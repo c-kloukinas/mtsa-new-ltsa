@@ -1,0 +1,91 @@
+set ControllableActions = {c1, c2, c3}
+set UncontrollableActions = {u1, u2}
+set UpdatingControllableActions = {c1, c2, c3, startNewSpec, stopOldSpec}
+set UpdatingUncontrollableActions = {u1, u2}
+set A = {c1, c2, startNewSpec, stopOldSpec}
+set All = {UpdatingControllableActions, UpdatingUncontrollableActions}
+
+ENV_OLD = (c1 -> ENV_OLD | c2 -> ENV_OLD_ | c3 -> ENV_OLD__),
+ENV_OLD_ = (u1 -> ENV_OLD),
+ENV_OLD__ = (u2 -> ENV_OLD).
+
+ENV_NEW = (c1 -> ENV_NEW | c2 -> ENV_NEW_),
+ENV_NEW_ = (u1 -> ENV_NEW).
+
+ltl_property UPD_OLD = (S_OLD W stopOldSpec)
+ltl_property UPD_NEW = [](startNewSpec -> []S_NEW)
+
+assert S_OLD = (!c3 && !c2)
+assert S_NEW = !c2
+
+ltl_property ALWAYS_C = [](!c3 && !c2)
+
+||OldEnvironment = (ENV_OLD).
+||NewEnvironment = (ENV_NEW).
+
+controller ||OldController = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (OldEnvironment || OldController).
+
+controllerSpec OldSpec = {
+	safety = {ALWAYS_C}
+	controllable = {ControllableActions}
+}
+
+fluent BeginUpdate = <beginUpdate, c1.old>
+assert A_BeginUpdate = BeginUpdate
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec = <startNewSpec, beginUpdate>
+
+controllerSpec UpdateSpec = {
+	safety =  {UPD_OLD, UPD_NEW}
+	assumption = {A_BeginUpdate}
+	liveness = {StopOldSpec, StartNewSpec}
+	nonblocking
+	controllable = {UpdatingControllableActions}
+}
+
+fluent C1_new = <c1,c2>
+fluent C2_new = <c2,c1>
+fluent C1_old = <c1,{c2,c3}>
+fluent C2_old = <c2,{c1,c3}>
+fluent C3 = <c3, {c1,c2}>
+fluent Uncontrollable_new = <u1, {c1,c2}>
+fluent Uncontrollable_old = <{u1,u2}, {c1,c2,c3}>
+
+updatingController UpdCont = {
+	oldController = EnvironmentAndController,
+	oldEnvironment = OldEnvironment,
+	newEnvironment = NewEnvironment,
+	newGoal	= UpdateSpec,
+	updateFluents = {
+		{C1_old, C1_new},
+		{C2_old, C2_new},
+		{Uncontrollable_old, Uncontrollable_new}
+	}
+}
+
+||UPD_CONT_ENVIRONMENT = UPD_CONT_ENVIRONMENT.
+
+	UPD_CONT_ENVIRONMENT = Q0,
+	Q0	= (c1.old -> Q0
+		  |beginUpdate -> Q1),
+	Q1	= ({c1, stopOldSpec} -> Q1
+		  |c3 -> Q2
+		  |c2 -> Q4
+		  |startNewSpec -> Q5),
+	Q2	= (stopOldSpec -> Q2
+		  |u2 -> Q3
+		  |startNewSpec -> Q5),
+	Q3	= (c1 -> Q1
+		  |c3 -> Q2
+		  |stopOldSpec -> Q3
+		  |c2 -> Q4),
+	Q4	= (u1 -> Q1
+		  |stopOldSpec -> Q4
+		  |startNewSpec -> Q6),
+	Q5	= ({c1, stopOldSpec} -> Q5
+		  |c2 -> Q6),
+	Q6	= (u1 -> Q5
+		  |stopOldSpec -> Q6).
+
+
