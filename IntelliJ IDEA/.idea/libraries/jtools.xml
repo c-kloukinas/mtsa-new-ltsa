@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="jtools">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/MTSAEnactment/lib/jtools.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

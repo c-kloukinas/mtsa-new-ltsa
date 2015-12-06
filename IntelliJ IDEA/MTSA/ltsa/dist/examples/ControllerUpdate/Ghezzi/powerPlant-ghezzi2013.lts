@@ -1,0 +1,431 @@
+set UpdatingControllableActions = {stopPump, startPump, procedure, ok, stopOldSpec, startNewSpec}
+set ControllableActions = {stopPump, startPump, procedure, ok}
+set A = {UpdatingControllableActions, request, beginUpdate}
+
+// Updating controller properties
+ltl_property UPD_OLD = (S_OLD W stopOldSpec)
+ltl_property UPD_NEW = [](startNewSpec -> []S_NEW)
+ltl_property DONT_DROP_TWICE = [](stopOldSpec -> X(!stopOldSpec))
+
+assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED &&
+			  PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
+assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUEST)
+
+//Updating controller fluents
+fluent StartNewSpec = <startNewSpec,beginUpdate>
+assert A_StartNewSpec = StartNewSpec
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+assert A_StopOldSpec = StopOldSpec
+fluent BeginUpdate = <beginUpdate, stopPump.old> // HACK! stopPump.old is guaranteed to not happen
+assert A_BeginUpdate = BeginUpdate
+
+    //OldEnvironment and NewEnvironment
+    MAINTENANCE = (request -> ok -> MAINTENANCE).
+
+    ENV = STARTED,
+    STARTED = (stopPump -> STOPPED |
+                    procedure -> STARTED | 
+                    ok -> STARTED),
+	STOPPED = (startPump -> STARTED |
+				procedure -> STOPPED |
+				ok -> STOPPED).
+
+||OldEnvironment = (MAINTENANCE || ENV).
+||NewEnvironment = (MAINTENANCE || ENV).
+
+//Fluents declaration
+fluent IsStopped = <{stopPump},{startPump}>
+fluent IsRunning = <{startPump},{stopPump}> initially 1
+fluent RequestPending = <{request},{ok}>
+fluent Procedure = <{procedure},{A\{procedure}}>
+fluent MainteinanceFinished = <{procedure}, {request}> 
+fluent PendingOk = <procedure, ok>
+fluent Request = <{request},{A\{request}}>
+
+//OLD controller spec
+assert PROCEDURE_WHILE_STOPPED = (procedure -> IsStopped)
+assert MAINTEINANCE_GUARANTEED = (ok -> (MainteinanceFinished && IsRunning))
+assert PROCEDURE_IF_REQUEST = (procedure -> RequestPending)
+assert PUMP_OFF_ONLY_OK_NOT_PENDING = (stopPump->!PendingOk)
+
+ltl_property P_PROCEDURE_WHILE_STOPPED = []PROCEDURE_WHILE_STOPPED
+ltl_property P_MAINTEINANCE_GUARANTEED = []MAINTEINANCE_GUARANTEED
+ltl_property P_PROCEDURE_IF_REQUEST = []PROCEDURE_IF_REQUEST
+ltl_property P_PUMP_OFF_ONLY_OK_NOT_PENDING = []PUMP_OFF_ONLY_OK_NOT_PENDING
+
+
+controller ||OldController = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (OldEnvironment || OldController).
+
+controllerSpec OldSpec = {
+    safety = {P_PROCEDURE_WHILE_STOPPED, P_MAINTEINANCE_GUARANTEED,
+			  P_PROCEDURE_IF_REQUEST, P_PUMP_OFF_ONLY_OK_NOT_PENDING}
+    controllable = {ControllableActions}
+}
+
+//new controller spec
+assert PROCEDURE_WHILE_RUNNING = (procedure -> IsRunning)
+assert MAINTEINANCE_GUARANTEED_NEW = (ok -> MainteinanceFinished)
+assert NEVER_STOP = (!stopPump)
+ltl_property P_PROCEDURE_WHILE_RUNNING = []PROCEDURE_WHILE_RUNNING
+ltl_property P_MAINTEINANCE_GUARANTEED_NEW = []MAINTEINANCE_GUARANTEED_NEW 
+ltl_property P_NEVER_STOP = []NEVER_STOP
+
+
+controller ||NewController = NewEnvironment~{NewSpec}.
+controllerSpec NewSpec= {
+    safety = {P_NEVER_STOP, P_MAINTEINANCE_GUARANTEED_NEW, P_PROCEDURE_IF_REQUEST}
+    controllable = {ControllableActions}
+}
+
+//GHEZZI
+fluent INIT = <request, A\{beginUpdate, startNewSpec, stopOldSpec, request}> 
+ltl_property GHEZZI_UPDATE = A_GHEZZI_UPDATE
+assert A_GHEZZI_UPDATE =[](
+					(((INIT && X(!INIT W beginUpdate)) && (S_NEW W startNewSpec)) || (startNewSpec -> INIT)) 
+						&& (stopOldSpec -> StartNewSpec))
+
+ltl_property T = [](ok -> IsRunning)
+//
+
+controllerSpec UpdateSpec = {
+    safety = {UPD_OLD, UPD_NEW, DONT_DROP_TWICE}//, T,GHEZZI_UPDATE}
+    assumption = {A_BeginUpdate}
+    liveness = {StopOldSpec, StartNewSpec}
+	nonblocking
+    controllable = {UpdatingControllableActions}
+}
+
+updatingController UpdCont = {
+    oldController = EnvironmentAndController,
+    oldEnvironment = OldEnvironment,
+    newEnvironment = NewEnvironment,
+	newGoal = UpdateSpec,
+    updateFluents = {{RequestPending,RequestPending}, {IsStopped,IsStopped}}
+
+}
+
+assert TEST_FORMULA1 = (S_OLD W stopOldSpec)
+assert TEST_FORMULA2 = [](startNewSpec -> S_NEW)
+assert TEST_FORMULA3 = [](stopOldSpec -> X (!stopOldSpec))
+assert TEST_FINAL_FORMULA = ((S_OLD W stopOldSpec) && [](startNewSpec -> S_NEW) && [](stopOldSpec -> X(!stopOldSpec)))
+// We should test what happen if the update happen while the bomb is stopped. 
+// The new controller should start the Bomb as first accion 
+
+
+||GhezziControllerP = GhezziController.
+property  ||TControllerP = TController.
+ ||TrueControllerP = TrueController.
+
+||Compare = (TControllerP || GhezziControllerP).
+
+	TrueController = Q0,
+	Q0	= (stopPump -> Q13
+		  |beginUpdate -> Q31
+		  |request -> Q35),
+	Q1	= (startNewSpec -> Q9
+		  |stopOldSpec -> Q19
+		  |stopPump -> Q32),
+	Q2	= (procedure -> Q2
+		  |startPump -> Q6
+		  |stopOldSpec -> Q24),
+	Q3	= (request -> Q4
+		  |stopOldSpec -> Q16
+		  |startPump -> Q20),
+	Q4	= (procedure -> Q2
+		  |startPump -> Q9
+		  |stopOldSpec -> Q17),
+	Q5	= (startNewSpec -> Q2
+		  |procedure -> Q5
+		  |stopOldSpec -> Q7
+		  |startPump -> Q38),
+	Q6	= (ok -> Q20
+		  |stopOldSpec -> Q28),
+	Q7	= (procedure -> Q7
+		  |ok -> Q11
+		  |startNewSpec -> Q24
+		  |startPump -> Q37),
+	Q8	= (ok -> Q30
+		  |beginUpdate -> Q38),
+	Q9	= (stopOldSpec -> Q26),
+	Q10	= (startNewSpec -> Q18
+		  |request -> Q19
+		  |stopPump -> Q21
+		  |procedure -> Q34),
+	Q11	= (procedure -> Q11
+		  |startNewSpec -> Q16
+		  |request -> Q27
+		  |startPump -> Q34),
+	Q12	= (request -> Q4
+		  |startPump -> Q15
+		  |stopOldSpec -> Q36),
+	Q13	= (startPump -> Q0
+		  |request -> Q14
+		  |beginUpdate -> Q25),
+	Q14	= (beginUpdate -> Q32
+		  |startPump -> Q35
+		  |procedure -> Q39),
+	Q15	= (request -> Q9
+		  |stopOldSpec -> Q18),
+	Q16	= (request -> Q17
+		  |startPump -> Q33),
+	Q17	= (procedure -> Q24
+		  |startPump -> Q26),
+	Q18	= (request -> Q26),
+	Q19	= (ok -> Q10
+		  |startNewSpec -> Q26
+		  |stopPump -> Q27
+		  |procedure -> Q37),
+	Q20	= (request -> Q9
+		  |stopOldSpec -> Q33),
+	Q21	= (startPump -> Q10
+		  |procedure -> Q11
+		  |request -> Q27
+		  |startNewSpec -> Q36),
+	Q22	= (startNewSpec -> Q3
+		  |stopOldSpec -> Q11
+		  |startPump -> Q23
+		  |request -> Q32),
+	Q23	= (request -> Q1
+		  |startNewSpec -> Q20
+		  |stopPump -> Q22
+		  |stopOldSpec -> Q34),
+	Q24	= (ok -> Q16
+		  |procedure -> Q24
+		  |startPump -> Q28),
+	Q25	= (startNewSpec -> Q12
+		  |stopOldSpec -> Q21
+		  |startPump -> Q31
+		  |request -> Q32),
+	Q26	= (procedure -> Q28),
+	Q27	= (procedure -> Q7
+		  |startNewSpec -> Q17
+		  |startPump -> Q19
+		  |ok -> Q21),
+	Q28	= (procedure -> Q28
+		  |ok -> Q33),
+	Q29	= (request -> Q14
+		  |beginUpdate -> Q22
+		  |startPump -> Q30),
+	Q30	= (beginUpdate -> Q23
+		  |stopPump -> Q29
+		  |request -> Q35),
+	Q31	= (request -> Q1
+		  |stopOldSpec -> Q10
+		  |startNewSpec -> Q15
+		  |stopPump -> Q25),
+	Q32	= (startPump -> Q1
+		  |startNewSpec -> Q4
+		  |procedure -> Q5
+		  |stopOldSpec -> Q27),
+	Q33	= (request -> Q26),
+	Q34	= (stopPump -> Q11
+		  |request -> Q19
+		  |startNewSpec -> Q33
+		  |procedure -> Q34),
+	Q35	= (beginUpdate -> Q1
+		  |stopPump -> Q14),
+	Q36	= (request -> Q17
+		  |startPump -> Q18),
+	Q37	= (stopPump -> Q7
+		  |startNewSpec -> Q28
+		  |ok -> Q34
+		  |procedure -> Q37),
+	Q38	= (startNewSpec -> Q6
+		  |ok -> Q23
+		  |stopOldSpec -> Q37),
+	Q39	= (beginUpdate -> Q5
+		  |startPump -> Q8
+		  |procedure -> Q39).
+
+
+
+	TController= Q0,
+	Q0	= (stopPump -> Q13
+		  |beginUpdate -> Q31
+		  |request -> Q35),
+	Q1	= (startNewSpec -> Q16
+		  |stopPump -> Q18
+		  |stopOldSpec -> Q19),
+	Q2	= (procedure -> Q2
+		  |startPump -> Q6
+		  |stopOldSpec -> Q24),
+	Q3	= (request -> Q9
+		  |startPump -> Q33),
+	Q4	= (procedure -> Q2
+		  |stopOldSpec -> Q9
+		  |startPump -> Q16),
+	Q5	= (startNewSpec -> Q6
+		  |stopOldSpec -> Q37
+		  |ok -> Q38),
+	Q6	= (ok -> Q20
+		  |stopOldSpec -> Q28),
+	Q7	= (procedure -> Q7
+		  |startNewSpec -> Q24
+		  |startPump -> Q37),
+	Q8	= (beginUpdate -> Q5
+		  |ok -> Q30),
+	Q9	= (procedure -> Q24
+		  |startPump -> Q26),
+	Q10	= (request -> Q19
+		  |stopPump -> Q21
+		  |procedure -> Q34
+		  |startNewSpec -> Q36),
+	Q11	= (startNewSpec -> Q3
+		  |procedure -> Q11
+		  |request -> Q27
+		  |startPump -> Q34),
+	Q12	= (request -> Q4
+		  |startPump -> Q15
+		  |stopOldSpec -> Q17),
+	Q13	= (startPump -> Q0
+		  |request -> Q14
+		  |beginUpdate -> Q25),
+	Q14	= (beginUpdate -> Q18
+		  |startPump -> Q35
+		  |procedure -> Q39),
+	Q15	= (request -> Q16
+		  |stopOldSpec -> Q36),
+	Q16	= (stopOldSpec -> Q26),
+	Q17	= (request -> Q9
+		  |startPump -> Q36),
+	Q18	= (startPump -> Q1
+		  |startNewSpec -> Q4
+		  |stopOldSpec -> Q27
+		  |procedure -> Q32),
+	Q19	= (ok -> Q10
+		  |startNewSpec -> Q26
+		  |stopPump -> Q27
+		  |procedure -> Q37),
+	Q20	= (request -> Q16
+		  |stopOldSpec -> Q33),
+	Q21	= (startPump -> Q10
+		  |procedure -> Q11
+		  |startNewSpec -> Q17
+		  |request -> Q27),
+	Q22	= (stopOldSpec -> Q3
+		  |request -> Q4
+		  |startPump -> Q20),
+	Q23	= (stopOldSpec -> Q11
+		  |request -> Q18
+		  |startNewSpec -> Q22
+		  |startPump -> Q38),
+	Q24	= (procedure -> Q24
+		  |startPump -> Q28),
+	Q25	= (startNewSpec -> Q12
+		  |request -> Q18
+		  |stopOldSpec -> Q21
+		  |startPump -> Q31),
+	Q26	= (procedure -> Q28),
+	Q27	= (procedure -> Q7
+		  |startNewSpec -> Q9
+		  |startPump -> Q19),
+	Q28	= (procedure -> Q28
+		  |ok -> Q33),
+	Q29	= (request -> Q14
+		  |beginUpdate -> Q23
+		  |startPump -> Q30),
+	Q30	= (stopPump -> Q29
+		  |request -> Q35
+		  |beginUpdate -> Q38),
+	Q31	= (request -> Q1
+		  |stopOldSpec -> Q10
+		  |startNewSpec -> Q15
+		  |stopPump -> Q25),
+	Q32	= (startNewSpec -> Q2
+		  |startPump -> Q5
+		  |stopOldSpec -> Q7
+		  |procedure -> Q32),
+	Q33	= (request -> Q26),
+	Q34	= (stopPump -> Q11
+		  |request -> Q19
+		  |startNewSpec -> Q33
+		  |procedure -> Q34),
+	Q35	= (beginUpdate -> Q1
+		  |stopPump -> Q14),
+	Q36	= (request -> Q26),
+	Q37	= (stopPump -> Q7
+		  |startNewSpec -> Q28
+		  |ok -> Q34
+		  |procedure -> Q37),
+	Q38	= (request -> Q1
+		  |startNewSpec -> Q20
+		  |stopPump -> Q23
+		  |stopOldSpec -> Q34),
+	Q39	= (startPump -> Q8
+		  |beginUpdate -> Q32
+		  |procedure -> Q39).
+
+
+	GhezziController = Q0,
+	Q0	= (beginUpdate -> Q1
+		  |request -> Q9
+		  |stopPump -> Q26),
+	Q1	= (stopPump -> Q22
+		  |request -> Q28),
+	Q2	= (ok -> Q6),
+	Q3	= (startPump -> Q2
+		  |procedure -> Q3),
+	Q4	= (procedure -> Q5
+		  |startPump -> Q19),
+	Q5	= (procedure -> Q5
+		  |startPump -> Q13
+		  |ok -> Q32),
+	Q6	= (stopPump -> Q17
+		  |request -> Q28),
+	Q7	= (beginUpdate -> Q6
+		  |request -> Q9
+		  |stopPump -> Q24),
+	Q8	= (request -> Q21),
+	Q9	= (stopPump -> Q12
+		  |beginUpdate -> Q28),
+	Q10	= (stopPump -> Q23),
+	Q11	= (procedure -> Q3
+		  |startPump -> Q10
+		  |startNewSpec -> Q14),
+	Q12	= (procedure -> Q16
+		  |startPump -> Q18
+		  |beginUpdate -> Q23),
+	Q13	= (ok -> Q8
+		  |procedure -> Q13),
+	Q14	= (stopOldSpec -> Q4
+		  |startPump -> Q20
+		  |procedure -> Q30),
+	Q15	= (stopOldSpec -> Q13
+		  |ok -> Q27),
+	Q16	= (beginUpdate -> Q3
+		  |procedure -> Q16
+		  |startPump -> Q31),
+	Q17	= (startPump -> Q6
+		  |request -> Q11),
+	Q18	= (beginUpdate -> Q10
+		  |stopPump -> Q12),
+	Q19	= (procedure -> Q13),
+	Q20	= (stopOldSpec -> Q19),
+	Q21	= (procedure -> Q13),
+	Q22	= (startPump -> Q1
+		  |request -> Q11),
+	Q23	= (procedure -> Q3
+		  |startPump -> Q10),
+	Q24	= (startPump -> Q7
+		  |beginUpdate -> Q17
+		  |request -> Q29),
+	Q25	= (stopOldSpec -> Q21),
+	Q26	= (startPump -> Q0
+		  |beginUpdate -> Q22
+		  |request -> Q29),
+	Q27	= (stopOldSpec -> Q8
+		  |request -> Q25),
+	Q28	= (stopPump -> Q23
+		  |startNewSpec -> Q25),
+	Q29	= (beginUpdate -> Q11
+		  |procedure -> Q16
+		  |startPump -> Q18),
+	Q30	= (stopOldSpec -> Q5
+		  |startPump -> Q15
+		  |procedure -> Q30),
+	Q31	= (beginUpdate -> Q2
+		  |ok -> Q7),
+	Q32	= (request -> Q4
+		  |startPump -> Q8).
+

@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="freehep-swing-2.0.3">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/vectorgraphics-2.1.1/freehep-swing-2.0.3.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

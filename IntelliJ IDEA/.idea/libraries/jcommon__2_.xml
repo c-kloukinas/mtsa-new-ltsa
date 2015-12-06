@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="jcommon (2)">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/MTSAEnactment/lib/jcommon.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

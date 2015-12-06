@@ -1,0 +1,26 @@
+<component name="libraryTable">
+  <library name="freehep-export-2.1.1 (2)">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-export-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphics2d-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-emf-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-java-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-pdf-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-ps-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-svg-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-swf-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-graphicsio-tests-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-io-2.0.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-swing-2.0.3.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-util-2.0.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/freehep-xml-2.1.1.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/jas-plotter-2.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/jdom-1.0.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/junit-3.8.2.jar!/" />
+      <root url="jar://$PROJECT_DIR$/ltsa/lib/vectorgraphics-2.1.1/openide-lookup-1.9-patched-1.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

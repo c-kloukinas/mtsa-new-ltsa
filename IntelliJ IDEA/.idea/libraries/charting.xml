@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="charting">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/MTSAEnactment/lib/charting.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

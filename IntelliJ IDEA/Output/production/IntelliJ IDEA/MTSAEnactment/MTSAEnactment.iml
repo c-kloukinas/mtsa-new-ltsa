@@ -1,0 +1,249 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<module type="JAVA_MODULE" version="4">
+  <component name="EclipseModuleManager">
+    <libelement value="jar://$MODULE_DIR$/lib/bcel.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/bluecove-gpl.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/charting.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/commons-cli.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/jcommon.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/jfreechart.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/jtools.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/pccomm.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/pctools.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/stax-api-1.0.1.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/log4j-1.2.17.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/jgraphx.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/yadrone_032.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/ardronelib/xuggle-xuggler-5.4.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/ardronelib/zxing/core-2.2.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/ardronelib/zxing/javase-2.2.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/ardronelib/slf4j-api-1.7.2.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/ardronelib/slf4j-jdk14-1.7.2.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/javaosc.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/javaoscfull.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/bluecove.jar!/" />
+    <libelement value="jar://$MODULE_DIR$/lib/jssc.jar!/" />
+    <src_description expected_position="0">
+      <src_folder value="file://$MODULE_DIR$/src" expected_position="0" />
+      <src_folder value="file://$MODULE_DIR$/test" expected_position="1" />
+    </src_description>
+  </component>
+  <component name="NewModuleRootManager" inherit-compiler-output="false">
+    <output url="file://$MODULE_DIR$/bin" />
+    <exclude-output />
+    <content url="file://$MODULE_DIR$">
+      <sourceFolder url="file://$MODULE_DIR$/src" isTestSource="false" />
+      <sourceFolder url="file://$MODULE_DIR$/test" isTestSource="false" />
+    </content>
+    <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="inheritedJdk" />
+    <orderEntry type="module-library">
+      <library name="junit4">
+        <CLASSES>
+          <root url="jar://$APPLICATION_HOME_DIR$/lib/junit-4.11.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="bcel.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/bcel.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="bluecove-gpl.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/bluecove-gpl.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="charting.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/charting.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="commons-cli.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/commons-cli.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="jcommon.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/jcommon.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="jfreechart.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/jfreechart.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="jtools.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/jtools.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="pccomm.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/pccomm.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="pctools.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/pctools.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="stax-api-1.0.1.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/stax-api-1.0.1.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="log4j-1.2.17.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/log4j-1.2.17.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="jgraphx.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/jgraphx.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="yadrone_032.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/yadrone_032.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="xuggle-xuggler-5.4.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/ardronelib/xuggle-xuggler-5.4.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="core-2.2.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/ardronelib/zxing/core-2.2.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="javase-2.2.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/ardronelib/zxing/javase-2.2.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="slf4j-api-1.7.2.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/ardronelib/slf4j-api-1.7.2.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="slf4j-jdk14-1.7.2.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/ardronelib/slf4j-jdk14-1.7.2.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="javaosc.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/javaosc.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="javaoscfull.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/javaoscfull.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module" module-name="MTSTools" />
+    <orderEntry type="module-library">
+      <library name="bluecove.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/bluecove.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+    <orderEntry type="module-library">
+      <library name="jssc.jar">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/jssc.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
+  </component>
+</module>

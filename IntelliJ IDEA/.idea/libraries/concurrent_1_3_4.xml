@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="concurrent-1.3.4">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/jung2-2_0_1/concurrent-1.3.4.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

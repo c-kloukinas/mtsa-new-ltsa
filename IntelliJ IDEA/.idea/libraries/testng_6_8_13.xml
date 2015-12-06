@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="testng-6.8.13">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/testng-6.8.13.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

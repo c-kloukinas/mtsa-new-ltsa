@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="jel">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/jel.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

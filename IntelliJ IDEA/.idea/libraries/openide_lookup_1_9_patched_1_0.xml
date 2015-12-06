@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="openide-lookup-1.9-patched-1.0">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/vectorgraphics-2.1.1/openide-lookup-1.9-patched-1.0.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

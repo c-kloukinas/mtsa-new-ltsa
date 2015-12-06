@@ -1,0 +1,3098 @@
+const LOWBAT = 1
+const MAXBAT = 10
+const MAXHEIGHT = 2
+range HEIGHT = 0..MAXHEIGHT
+
+set ControllableActions = {return2base, move, low, mid, high, scan, picture}
+set NewControllableActions = {return2base, move, low, mid, high, scan, picture, follow}
+set UpdatingControllableActions = {NewControllableActions, startNewSpec, stopOldSpec}
+set A = {UpdatingControllableActions, scan.val[0..1], lowBattery, pictureOk[0..1], beginUpdate}
+
+ltl_property UPD_OLD = (S_OLD W stopOldSpec)
+ltl_property UPD_NEW = [](startNewSpec -> []S_NEW)
+ltl_property DONT_DROP_TWICE = [](stopOldSpec -> X(!stopOldSpec))
+ltl_property TLOW = []((startNewSpec -> (FlyingLow || !HeightSet))) // same as T = True
+ltl_property TFOLLOW = [](InTransition -> (WildlifeDetected -> (follow W startNewSpec) )) // impossible to do now
+
+fluent HeightSet = <{high,mid,low},return2base>
+fluent INIT = <return2base, A\{beginUpdate, startNewSpec, stopOldSpec, return2base}> initially 1
+ltl_property GHEZZI_UPDATE = A_GHEZZI_UPDATE
+assert A_GHEZZI_UPDATE = [](
+					(((INIT && X(!INIT W beginUpdate)) && (S_NEW W startNewSpec)) || (startNewSpec -> INIT)) 
+						&& (stopOldSpec -> StartNewSpec))
+
+assert S_OLD = (ALWAYS_FLY_HIGH && DETECTED_ACTIONS && HIGH_PRIORITY_TO_MISSION && HOW_TO_MOVE && DONT_PICTURE_TWICE && DONT_SCAN_TWICE)
+assert S_NEW = (ALWAYS_FLY_LOW && FOLLOWING_ACTIONS && NO_FOLLOW_BEFORE_SCAN && HIGH_PRIORITY_TO_MISSION && NEW_HOW_TO_MOVE && DONT_SCAN_TWICE)
+
+// Updating Controller Fluents
+fluent InTransition = <stopOldSpec, startNewSpec>
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+assert A_StopOldSpec = StopOldSpec
+fluent StartNewSpec = <startNewSpec, beginUpdate>
+assert A_StartNewSpec = StartNewSpec
+fluent BeginUpdate = <beginUpdate, scan.old> // HACK! start.old is guaranteed to not happen after beginUpdate
+assert A_BeginUpdate = BeginUpdate
+
+    //oldEnvironment
+    MISSION 	= (start -> HEIGHT),
+	HEIGHT		= ({low,mid,high} -> UAV),
+    UAV			= ({move,low,mid,high} -> UAV
+                | return2base -> MISSION 
+				| picture -> pictureOk[0..1] -> UAV
+                | scan -> scan.val[0..1] -> UAV).
+
+
+	BATTERY_COUNTER(N=MAXBAT) = BAT[N],
+    BAT[i:0..N]= (when (i==LOWBAT) lowBattery -> BAT[i-1] |
+    			  when (i!=LOWBAT) {move,high,mid,low, scan, picture} -> BAT[i-1] |
+                  return2base -> BAT[N]
+                  ).
+
+    //NewEnvironment
+    NEW_MISSION     = (start -> HEIGHT),
+	HEIGHT			= ({high,mid,low} -> UAV),
+    UAV             = ({follow,move,high,mid,low} -> UAV 
+                    | return2base -> NEW_MISSION 
+					| picture -> pictureOk[0..1] -> UAV
+                    | scan -> scan.val[0..1] -> UAV).
+
+	NEW_BATTERY_COUNTER(N=MAXBAT) = BAT[N],
+    BAT[i:0..N]= (when (i==LOWBAT) lowBattery -> BAT[i-1] |
+    			  when (i!=LOWBAT) {move,high,mid,low, scan, picture, follow} -> BAT[i-1] |
+                  return2base -> BAT[N]
+                  ).
+
+||OldEnvironment = (MISSION || BATTERY_COUNTER).
+||NewEnvironment = (NEW_MISSION || NEW_BATTERY_COUNTER).
+
+fluent FlyingHigh = <high,{mid,low,return2base}>
+fluent FlyingMid = <mid,{high,low,return2base}>
+fluent FlyingLow = <low,{mid,high,return2base}>
+fluent ScanPending	  = <scan,scan.val[0..1]>
+fluent WildlifeDetected = <scan.val[1],{move,return2base}>
+fluent ScanProcessing	= <scan,{scan.val[0],pictureOk[1],return2base}>
+fluent PictureSent		= <pictureOk[1],{move,return2base}>
+fluent NoBattery        = <lowBattery,start>
+
+//Old Controller
+assert DONT_SCAN_TWICE			= (scan.val[0] -> (!scan W move))
+assert ALWAYS_FLY_HIGH 			= (MissionStarted -> (!FlyingLow && !FlyingMid))
+assert HOW_TO_MOVE				= ((move -> !ScanProcessing) )
+assert DONT_PICTURE_TWICE		= (PictureSent -> (!picture W (move || return2base)) )
+assert DETECTED_ACTIONS  		= ((picture -> WildlifeDetected) && (WildlifeDetected -> (!scan W (move || return2base))))
+assert HIGH_PRIORITY_TO_MISSION = (return2base -> NoBattery)
+
+ltl_property P_DONT_SCAN_TWICE = []DONT_SCAN_TWICE
+ltl_property P_ALWAYS_FLY_HIGH = []ALWAYS_FLY_HIGH 
+ltl_property P_HOW_TO_MOVE = []HOW_TO_MOVE
+ltl_property P_DONT_PICTURE_TWICE = []DONT_PICTURE_TWICE
+ltl_property P_DETECTED_ACTIONS = []DETECTED_ACTIONS
+ltl_property P_HIGH_PRIORITY_TO_MISSION = []HIGH_PRIORITY_TO_MISSION
+
+controllerSpec OldSpec = {
+    safety = {P_ALWAYS_FLY_HIGH, P_DETECTED_ACTIONS, P_HIGH_PRIORITY_TO_MISSION, P_HOW_TO_MOVE, P_DONT_PICTURE_TWICE, P_DONT_SCAN_TWICE}
+    controllable = {ControllableActions}
+}
+
+controller ||OldController = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (OldController || OldEnvironment).
+
+//New Controller
+
+fluent Following = <follow,return2base>
+
+assert ALWAYS_FLY_LOW = (MissionStarted -> (!FlyingHigh && !FlyingMid))
+assert NEW_HOW_TO_MOVE = ((move -> !Following) && (WildlifeDetected -> (!move W return2base)))
+assert FOLLOWING_ACTIONS = ((picture -> Following) && (Following -> (!scan W return2base) ) && (WildlifeDetected -> (!scan W return2base)) && (PictureSent -> !follow))
+assert NO_FOLLOW_BEFORE_SCAN = (follow -> WildlifeDetected)
+
+ltl_property P_ALWAYS_FLY_LOW = []ALWAYS_FLY_LOW
+ltl_property P_NEW_HOW_TO_MOVE = []NEW_HOW_TO_MOVE
+ltl_property P_FOLLOWING_ACTIONS = []FOLLOWING_ACTIONS
+ltl_property P_NO_FOLLOW_BEFORE_SCAN = []NO_FOLLOW_BEFORE_SCAN
+
+controllerSpec NewSpec = {
+    safety = {P_ALWAYS_FLY_LOW, P_FOLLOWING_ACTIONS, P_NO_FOLLOW_BEFORE_SCAN, P_HIGH_PRIORITY_TO_MISSION, P_NEW_HOW_TO_MOVE, P_DONT_SCAN_TWICE}
+    controllable = {NewControllableActions}
+}
+
+controller ||NewController = NewEnvironment~{NewSpec}.
+||NewControllerAndNewEnvironment = (NewController || NewEnvironment).
+
+
+//Updating Controller 
+controllerSpec UpdatingSpec = {
+    safety = {UPD_OLD,UPD_NEW,DONT_DROP_TWICE,GHEZZI_UPDATE}
+    assumption = {A_BeginUpdate}
+    liveness = {A_StopOldSpec, A_StartNewSpec}
+	nonblocking
+    controllable = {UpdatingControllableActions}
+}
+
+fluent MissionStarted = <start,return2base>
+fluent ScanFailed	  = <scan.val[0],{move,return2base}>
+fluent PicturePending   = <picture,pictureOk[0..1]>
+
+updatingController UpdCont = {
+    oldController = EnvironmentAndController,
+    oldEnvironment = OldEnvironment,
+    newEnvironment = NewEnvironment,
+    newGoal = UpdatingSpec,
+    updateFluents = {
+		{MissionStarted,MissionStarted},
+		{FlyingHigh,FlyingHigh},
+		{FlyingMid,FlyingMid},
+		{FlyingLow,FlyingLow},
+		{WildlifeDetected,WildlifeDetected},
+		{NoBattery,NoBattery},
+		{ScanPending,ScanPending},
+		{ScanFailed,ScanFailed},
+//		{PictureSent,PictureSent},
+		{PicturePending,PicturePending}
+	}
+}
+
+assert TEST_FORMULA1 = (S_OLD W stopOldSpec)
+assert TEST_FORMULA2 = [](startNewSpec -> []S_NEW)
+assert TEST_FROMULA3 = [](stopOldSpec -> X(!stopOldSpec))
+assert TEST_FINAL_FORMULA = ((S_OLD W stopOldSpec) && [](startNewSpec -> []S_NEW) && [](stopOldSpec -> X(!stopOldSpec)))
+
+||TrueController = CTTRUE.
+||LowController = CTLOW.
+property ||GHEZZIController = CTGHEZZI.
+
+
+||Compare = (TrueController || GHEZZIController).
+
+CTTRUE = Q0,
+	Q0	= (beginUpdate -> Q53
+		  |start -> Q192),
+	Q1	= (lowBattery -> Q44
+		  |picture -> Q142
+		  |low -> Q264),
+	Q2	= (low -> Q48
+		  |move -> Q253),
+	Q3	= ({low, move} -> Q24
+		  |scan -> Q74),
+	Q4	= (return2base -> Q252
+		  |beginUpdate -> Q279),
+	Q5	= (low -> Q40),
+	Q6	= (lowBattery -> Q97
+		  |return2base -> Q131),
+	Q7	= (startNewSpec -> Q260),
+	Q8	= (startNewSpec -> Q38),
+	Q9	= (beginUpdate -> Q51
+		  |high -> Q174
+		  |move -> Q381),
+	Q10	= (low -> Q138),
+	Q11	= (stopOldSpec -> Q27),
+	Q12	= (pictureOk[0..1] -> Q164),
+	Q13	= (return2base -> Q351),
+	Q14	= (lowBattery -> Q13
+		  |low -> Q80
+		  |move -> Q281),
+	Q15	= (picture -> Q20
+		  |{follow, low} -> Q24
+		  |lowBattery -> Q44),
+	Q16	= (lowBattery -> Q10
+		  |return2base -> Q131),
+	Q17	= (scan.val[1] -> Q146
+		  |scan.val[0] -> Q152
+		  |stopOldSpec -> Q299),
+	Q18	= ({follow, low} -> Q24),
+	Q19	= (scan.val[0] -> Q5
+		  |scan.val[1] -> Q33),
+	Q20	= (pictureOk[0..1] -> Q24
+		  |lowBattery -> Q132),
+	Q21	= (move -> Q22
+		  |{high, mid} -> Q33
+		  |low -> Q36
+		  |picture -> Q175
+		  |return2base -> Q204),
+	Q22	= (low -> Q7),
+	Q23	= (lowBattery -> Q44
+		  |low -> Q66
+		  |picture -> Q316),
+	Q24	= (lowBattery -> Q44),
+	Q25	= (stopOldSpec -> Q19
+		  |scan.val[0] -> Q51
+		  |scan.val[1] -> Q58),
+	Q26	= (startNewSpec -> Q149),
+	Q27	= (low -> Q7
+		  |scan -> Q19
+		  |{high, mid, move} -> Q22
+		  |picture -> Q41
+		  |return2base -> Q204),
+	Q28	= (startNewSpec -> Q102),
+	Q29	= (beginUpdate -> Q11
+		  |scan -> Q153
+		  |{high, move} -> Q229),
+	Q30	= (low -> Q39
+		  |return2base -> Q204),
+	Q31	= (stopOldSpec -> Q111),
+	Q32	= (low -> Q24
+		  |lowBattery -> Q44),
+	Q33	= (low -> Q36),
+	Q34	= (lowBattery -> Q127
+		  |return2base -> Q204),
+	Q35	= (low -> Q7
+		  |{high, mid, move} -> Q46
+		  |return2base -> Q204
+		  |picture -> Q225
+		  |scan -> Q312),
+	Q36	= (startNewSpec -> Q161),
+	Q37	= (stopOldSpec -> Q160),
+	Q38	= (lowBattery -> Q13
+		  |low -> Q115
+		  |move -> Q389),
+	Q39	= (lowBattery -> Q50
+		  |startNewSpec -> Q161),
+	Q40	= (startNewSpec -> Q99),
+	Q41	= (pictureOk[0] -> Q22
+		  |pictureOk[1] -> Q105),
+	Q42	= (stopOldSpec -> Q109),
+	Q43	= (pictureOk[0] -> Q133
+		  |pictureOk[1] -> Q193
+		  |beginUpdate -> Q210),
+	Q44	= (return2base -> Q125),
+	Q45	= ({high, mid, move} -> Q34
+		  |low -> Q39
+		  |return2base -> Q204
+		  |picture -> Q379),
+	Q46	= (low -> Q147
+		  |return2base -> Q204),
+	Q47	= (lowBattery -> Q44
+		  |follow -> Q139
+		  |low -> Q326),
+	Q48	= (low -> Q240
+		  |move -> Q295),
+	Q49	= (return2base -> Q204
+		  |low -> Q256),
+	Q50	= (startNewSpec -> Q44),
+	Q51	= (stopOldSpec -> Q116),
+	Q52	= (beginUpdate -> Q31
+		  |move -> Q380
+		  |high -> Q395),
+	Q53	= (start -> Q171
+		  |stopOldSpec -> Q204),
+	Q54	= (scan.val[0] -> Q13
+		  |scan.val[1] -> Q44),
+	Q55	= ({follow, low} -> Q15
+		  |lowBattery -> Q44
+		  |picture -> Q120),
+	Q56	= (beginUpdate -> Q11
+		  |scan -> Q121
+		  |{high, move} -> Q380),
+	Q57	= (lowBattery -> Q138
+		  |startNewSpec -> Q149),
+	Q58	= (stopOldSpec -> Q21),
+	Q59	= (low -> Q206),
+	Q60	= (stopOldSpec -> Q285),
+	Q61	= (beginUpdate -> Q11
+		  |scan -> Q241
+		  |{high, move} -> Q394),
+	Q62	= (pictureOk[0..1] -> Q13),
+	Q63	= (low -> Q122
+		  |follow -> Q288),
+	Q64	= (beginUpdate -> Q94
+		  |move -> Q237
+		  |high -> Q374),
+	Q65	= (lowBattery -> Q44
+		  |follow -> Q55
+		  |low -> Q85),
+	Q66	= (lowBattery -> Q44
+		  |picture -> Q214
+		  |low -> Q324),
+	Q67	= (beginUpdate -> Q25
+		  |scan.val[0] -> Q176
+		  |scan.val[1] -> Q283),
+	Q68	= (low -> Q8),
+	Q69	= (low -> Q147
+		  |return2base -> Q204
+		  |{high, mid, move} -> Q239
+		  |picture -> Q291
+		  |scan -> Q293),
+	Q70	= (pictureOk[0] -> Q180
+		  |pictureOk[1] -> Q369),
+	Q71	= (lowBattery -> Q13
+		  |low -> Q191
+		  |move -> Q359),
+	Q72	= (beginUpdate -> Q25
+		  |scan.val[0] -> Q289
+		  |scan.val[1] -> Q356),
+	Q73	= (beginUpdate -> Q11
+		  |{high, move} -> Q280
+		  |scan -> Q287),
+	Q74	= (scan.val[1] -> Q24
+		  |lowBattery -> Q54
+		  |scan.val[0] -> Q259),
+	Q75	= (low -> Q364),
+	Q76	= (startNewSpec -> Q38
+		  |lowBattery -> Q138),
+	Q77	= (pictureOk[1] -> Q23
+		  |lowBattery -> Q132
+		  |pictureOk[0] -> Q143),
+	Q78	= (scan.val[0] -> Q240
+		  |scan.val[1] -> Q366),
+	Q79	= (pictureOk[0] -> Q137
+		  |beginUpdate -> Q210
+		  |pictureOk[1] -> Q276),
+	Q80	= (lowBattery -> Q13
+		  |move -> Q93
+		  |low -> Q162),
+	Q81	= (scan -> Q257
+		  |{low, move} -> Q313),
+	Q82	= (beginUpdate -> Q11
+		  |{high, move} -> Q29
+		  |scan -> Q121),
+	Q83	= (stopOldSpec -> Q234),
+	Q84	= (low -> Q26),
+	Q85	= (follow -> Q15
+		  |lowBattery -> Q44
+		  |low -> Q202),
+	Q86	= (pictureOk[0..1] -> Q84),
+	Q87	= (picture -> Q43
+		  |beginUpdate -> Q58
+		  |high -> Q185),
+	Q88	= (lowBattery -> Q50
+		  |startNewSpec -> Q99),
+	Q89	= (low -> Q57
+		  |return2base -> Q131),
+	Q90	= (pictureOk[0..1] -> Q150
+		  |lowBattery -> Q301
+		  |stopOldSpec -> Q379),
+	Q91	= (beginUpdate -> Q258
+		  |high -> Q327
+		  |picture -> Q392),
+	Q92	= (stopOldSpec -> Q117),
+	Q93	= ({low, move} -> Q24
+		  |lowBattery -> Q44
+		  |scan -> Q74),
+	Q94	= (stopOldSpec -> Q315),
+	Q95	= (stopOldSpec -> Q69),
+	Q96	= (stopOldSpec -> Q16
+		  |lowBattery -> Q187),
+	Q97	= (low -> Q372),
+	Q98	= (beginUpdate -> Q230
+		  |{high, move} -> Q327
+		  |scan -> Q348),
+	Q99	= (lowBattery -> Q44
+		  |scan -> Q343
+		  |{low, move} -> Q389),
+	Q100	= ({high, mid} -> Q30
+		  |low -> Q36
+		  |move -> Q46
+		  |picture -> Q194
+		  |return2base -> Q204),
+	Q101	= (return2base -> Q131
+		  |low -> Q372),
+	Q102	= (lowBattery -> Q44
+		  |move -> Q99
+		  |low -> Q154
+		  |scan -> Q320),
+	Q103	= (low -> Q265),
+	Q104	= (move -> Q98
+		  |beginUpdate -> Q155
+		  |high -> Q346),
+	Q105	= (low -> Q28),
+	Q106	= (beginUpdate -> Q25
+		  |scan.val[0] -> Q384
+		  |scan.val[1] -> Q388),
+	Q107	= (scan.val[0] -> Q14
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q242),
+	Q108	= (beginUpdate -> Q31
+		  |high -> Q358
+		  |move -> Q383),
+	Q109	= (scan -> Q118
+		  |low -> Q147
+		  |{high, mid, move} -> Q159
+		  |return2base -> Q204
+		  |picture -> Q379),
+	Q110	= (pictureOk[0..1] -> Q369),
+	Q111	= (move -> Q22
+		  |low -> Q26
+		  |{high, mid} -> Q84
+		  |picture -> Q86
+		  |return2base -> Q131),
+	Q112	= (beginUpdate -> Q11
+		  |scan -> Q246
+		  |{high, move} -> Q381),
+	Q113	= (beginUpdate -> Q60
+		  |high -> Q145
+		  |move -> Q305),
+	Q114	= (startNewSpec -> Q75),
+	Q115	= (lowBattery -> Q13
+		  |low -> Q71
+		  |move -> Q344),
+	Q116	= (low -> Q8
+		  |move -> Q22
+		  |{high, mid} -> Q68
+		  |return2base -> Q131
+		  |picture -> Q211),
+	Q117	= (move -> Q22
+		  |{high, mid} -> Q59
+		  |return2base -> Q204
+		  |low -> Q206),
+	Q118	= (scan.val[0..1] -> Q159
+		  |lowBattery -> Q254),
+	Q119	= (picture -> Q70
+		  |{follow, low} -> Q180),
+	Q120	= (pictureOk[0] -> Q15
+		  |lowBattery -> Q132
+		  |pictureOk[1] -> Q264),
+	Q121	= (beginUpdate -> Q25
+		  |scan.val[1] -> Q302
+		  |scan.val[0] -> Q371),
+	Q122	= (follow -> Q119
+		  |low -> Q296),
+	Q123	= (beginUpdate -> Q25
+		  |scan.val[1] -> Q87
+		  |scan.val[0] -> Q216),
+	Q124	= (scan.val[0] -> Q129
+		  |scan.val[1] -> Q258
+		  |stopOldSpec -> Q312),
+	Q125	= (start -> Q75),
+	Q126	= (low -> Q196
+		  |return2base -> Q204),
+	Q127	= (low -> Q196),
+	Q128	= (beginUpdate -> Q31
+		  |high -> Q104
+		  |move -> Q381),
+	Q129	= (stopOldSpec -> Q329),
+	Q130	= (beginUpdate -> Q129
+		  |high -> Q207
+		  |move -> Q327),
+	Q131	= (start -> Q173
+		  |startNewSpec -> Q351),
+	Q132	= (pictureOk[0..1] -> Q44),
+	Q133	= (beginUpdate -> Q58
+		  |picture -> Q228
+		  |high -> Q267),
+	Q134	= (scan.val[1] -> Q91
+		  |beginUpdate -> Q124
+		  |scan.val[0] -> Q130),
+	Q135	= (beginUpdate -> Q31
+		  |high -> Q108
+		  |move -> Q370),
+	Q136	= (low -> Q2
+		  |move -> Q355),
+	Q137	= (picture -> Q43
+		  |beginUpdate -> Q58
+		  |high -> Q133),
+	Q138	= (startNewSpec -> Q13),
+	Q139	= (lowBattery -> Q44
+		  |{follow, low} -> Q244
+		  |picture -> Q269),
+	Q140	= ({high, mid} -> Q16
+		  |low -> Q76
+		  |return2base -> Q131
+		  |picture -> Q141
+		  |move -> Q159),
+	Q141	= (pictureOk[0..1] -> Q16
+		  |lowBattery -> Q390),
+	Q142	= (lowBattery -> Q132
+		  |pictureOk[0..1] -> Q264),
+	Q143	= (lowBattery -> Q44
+		  |{follow, low} -> Q139
+		  |picture -> Q297),
+	Q144	= (lowBattery -> Q54
+		  |scan.val[0] -> Q71
+		  |scan.val[1] -> Q166),
+	Q145	= (move -> Q237
+		  |high -> Q374
+		  |beginUpdate -> Q386),
+	Q146	= (stopOldSpec -> Q126),
+	Q147	= (lowBattery -> Q50
+		  |startNewSpec -> Q260),
+	Q148	= (stopOldSpec -> Q34
+		  |lowBattery -> Q146),
+	Q149	= (lowBattery -> Q13
+		  |low -> Q38
+		  |move -> Q99),
+	Q150	= (stopOldSpec -> Q159
+		  |lowBattery -> Q279),
+	Q151	= (lowBattery -> Q44
+		  |scan -> Q144
+		  |move -> Q344
+		  |low -> Q363),
+	Q152	= (stopOldSpec -> Q101),
+	Q153	= (beginUpdate -> Q25
+		  |scan.val[0] -> Q224
+		  |scan.val[1] -> Q310),
+	Q154	= (lowBattery -> Q44
+		  |low -> Q151
+		  |scan -> Q245
+		  |move -> Q389),
+	Q155	= (stopOldSpec -> Q332),
+	Q156	= (stopOldSpec -> Q19
+		  |scan.val[0] -> Q60
+		  |scan.val[1] -> Q325),
+	Q157	= (scan.val[0] -> Q96
+		  |stopOldSpec -> Q118
+		  |scan.val[1] -> Q150
+		  |lowBattery -> Q227),
+	Q158	= (low -> Q39
+		  |{high, mid, move} -> Q159
+		  |return2base -> Q204
+		  |picture -> Q379),
+	Q159	= (lowBattery -> Q183
+		  |return2base -> Q204),
+	Q160	= (move -> Q46
+		  |return2base -> Q204
+		  |low -> Q206
+		  |{high, mid} -> Q255),
+	Q161	= (lowBattery -> Q44
+		  |low -> Q168
+		  |follow -> Q282),
+	Q162	= (lowBattery -> Q13
+		  |move -> Q24
+		  |low -> Q259),
+	Q163	= (lowBattery -> Q44
+		  |low -> Q166),
+	Q164	= (low -> Q76
+		  |return2base -> Q131),
+	Q165	= (picture -> Q110
+		  |low -> Q369),
+	Q166	= (lowBattery -> Q44
+		  |low -> Q208),
+	Q167	= (startNewSpec -> Q54),
+	Q168	= (lowBattery -> Q44
+		  |low -> Q47
+		  |follow -> Q143),
+	Q169	= (lowBattery -> Q17
+		  |scan.val[1] -> Q148
+		  |scan.val[0] -> Q218
+		  |stopOldSpec -> Q293),
+	Q170	= (lowBattery -> Q54
+		  |scan.val[0] -> Q191
+		  |scan.val[1] -> Q208),
+	Q171	= (stopOldSpec -> Q181),
+	Q172	= (high -> Q52
+		  |beginUpdate -> Q314),
+	Q173	= (startNewSpec -> Q103),
+	Q174	= (beginUpdate -> Q60
+		  |move -> Q98
+		  |high -> Q130),
+	Q175	= (pictureOk[0] -> Q33
+		  |pictureOk[1] -> Q59),
+	Q176	= (beginUpdate -> Q51
+		  |move -> Q383
+		  |high -> Q384),
+	Q177	= (scan.val[0] -> Q38
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q161),
+	Q178	= (pictureOk[0..1] -> Q4
+		  |beginUpdate -> Q301),
+	Q179	= (high -> Q64
+		  |beginUpdate -> Q155
+		  |move -> Q305),
+	Q180	= (picture -> Q190
+		  |{follow, low} -> Q217),
+	Q181	= (low -> Q7
+		  |{high, mid} -> Q22
+		  |startNewSpec -> Q75),
+	Q182	= (low -> Q26
+		  |{high, mid} -> Q84
+		  |startNewSpec -> Q103),
+	Q183	= (low -> Q50),
+	Q184	= (high -> Q91
+		  |picture -> Q321
+		  |beginUpdate -> Q325),
+	Q185	= (beginUpdate -> Q58
+		  |high -> Q184
+		  |picture -> Q228),
+	Q186	= (scan.val[0] -> Q2
+		  |scan.val[1] -> Q296),
+	Q187	= (stopOldSpec -> Q266),
+	Q188	= (scan.val[1] -> Q18
+		  |scan.val[0] -> Q222),
+	Q189	= (pictureOk[1] -> Q1
+		  |pictureOk[0] -> Q55
+		  |lowBattery -> Q132),
+	Q190	= (pictureOk[0] -> Q217
+		  |pictureOk[1] -> Q250),
+	Q191	= (lowBattery -> Q13
+		  |low -> Q14
+		  |move -> Q247),
+	Q192	= (high -> Q82
+		  |beginUpdate -> Q171),
+	Q193	= (beginUpdate -> Q92
+		  |high -> Q294
+		  |move -> Q373),
+	Q194	= (pictureOk[0] -> Q30
+		  |pictureOk[1] -> Q255),
+	Q195	= (lowBattery -> Q54
+		  |scan.val[0] -> Q80
+		  |scan.val[1] -> Q85),
+	Q196	= (startNewSpec -> Q132),
+	Q197	= (stopOldSpec -> Q368),
+	Q198	= (move -> Q81
+		  |low -> Q226),
+	Q199	= (high -> Q135
+		  |beginUpdate -> Q314),
+	Q200	= (lowBattery -> Q261
+		  |beginUpdate -> Q262),
+	Q201	= (low -> Q32
+		  |lowBattery -> Q44),
+	Q202	= ({follow, low} -> Q24
+		  |lowBattery -> Q44),
+	Q203	= (lowBattery -> Q54
+		  |scan.val[0] -> Q80
+		  |scan.val[1] -> Q201),
+	Q204	= (start -> Q114
+		  |startNewSpec -> Q125),
+	Q205	= (beginUpdate -> Q11
+		  |{high, move} -> Q73
+		  |scan -> Q123),
+	Q206	= (startNewSpec -> Q272),
+	Q207	= (beginUpdate -> Q218
+		  |lowBattery -> Q270),
+	Q208	= (lowBattery -> Q44
+		  |low -> Q242),
+	Q209	= (pictureOk[0] -> Q119
+		  |pictureOk[1] -> Q165),
+	Q210	= (pictureOk[0] -> Q58
+		  |pictureOk[1] -> Q92
+		  |stopOldSpec -> Q175),
+	Q211	= (pictureOk[0..1] -> Q68),
+	Q212	= (beginUpdate -> Q171
+		  |high -> Q249),
+	Q213	= (beginUpdate -> Q210
+		  |pictureOk[1] -> Q290
+		  |pictureOk[0] -> Q388),
+	Q214	= (lowBattery -> Q132
+		  |pictureOk[0..1] -> Q324),
+	Q215	= (low -> Q165
+		  |picture -> Q274),
+	Q216	= (high -> Q9
+		  |beginUpdate -> Q51
+		  |move -> Q112),
+	Q217	= ({follow, low} -> Q236
+		  |picture -> Q273),
+	Q218	= (stopOldSpec -> Q6
+		  |lowBattery -> Q152),
+	Q219	= (scan.val[0] -> Q113
+		  |beginUpdate -> Q156
+		  |scan.val[1] -> Q267),
+	Q220	= (scan -> Q134
+		  |beginUpdate -> Q300
+		  |{high, move} -> Q304),
+	Q221	= (pictureOk[0..1] -> Q1
+		  |lowBattery -> Q132),
+	Q222	= (move -> Q24
+		  |low -> Q259),
+	Q223	= (beginUpdate -> Q31
+		  |high -> Q179
+		  |move -> Q373),
+	Q224	= (beginUpdate -> Q51
+		  |high -> Q243
+		  |move -> Q394),
+	Q225	= (pictureOk[0] -> Q46
+		  |pictureOk[1] -> Q49),
+	Q226	= (low -> Q136
+		  |move -> Q313),
+	Q227	= (scan.val[0] -> Q187
+		  |stopOldSpec -> Q254
+		  |scan.val[1] -> Q279),
+	Q228	= (beginUpdate -> Q235
+		  |pictureOk[0] -> Q267
+		  |pictureOk[1] -> Q294),
+	Q229	= (beginUpdate -> Q11
+		  |{high, move} -> Q205
+		  |scan -> Q241),
+	Q230	= (stopOldSpec -> Q347),
+	Q231	= (pictureOk[0..1] -> Q183),
+	Q232	= (pictureOk[0..1] -> Q338),
+	Q233	= (scan.val[0] -> Q14
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q65),
+	Q234	= (return2base -> Q204),
+	Q235	= (pictureOk[1] -> Q37
+		  |stopOldSpec -> Q175
+		  |pictureOk[0] -> Q325),
+	Q236	= (picture -> Q20
+		  |{follow, low} -> Q24),
+	Q237	= (lowBattery -> Q4
+		  |beginUpdate -> Q150),
+	Q238	= (beginUpdate -> Q146
+		  |return2base -> Q330),
+	Q239	= (return2base -> Q204
+		  |lowBattery -> Q234),
+	Q240	= (move -> Q3
+		  |low -> Q222),
+	Q241	= (beginUpdate -> Q25
+		  |scan.val[0] -> Q243
+		  |scan.val[1] -> Q337),
+	Q242	= (lowBattery -> Q44
+		  |low -> Q201),
+	Q243	= (beginUpdate -> Q51
+		  |high -> Q216
+		  |move -> Q331),
+	Q244	= (lowBattery -> Q44
+		  |{follow, low} -> Q55
+		  |picture -> Q189),
+	Q245	= (lowBattery -> Q54
+		  |scan.val[0] -> Q115
+		  |scan.val[1] -> Q163),
+	Q246	= (beginUpdate -> Q156
+		  |scan.val[0] -> Q174
+		  |scan.val[1] -> Q184),
+	Q247	= (lowBattery -> Q44
+		  |scan -> Q195
+		  |{low, move} -> Q281),
+	Q248	= (start -> Q172
+		  |beginUpdate -> Q317),
+	Q249	= (beginUpdate -> Q11
+		  |scan -> Q67
+		  |{high, move} -> Q370),
+	Q250	= (picture -> Q232
+		  |low -> Q338),
+	Q251	= (return2base -> Q204
+		  |lowBattery -> Q349),
+	Q252	= (beginUpdate -> Q53
+		  |start -> Q212),
+	Q253	= (scan -> Q78
+		  |{low, move} -> Q295),
+	Q254	= (scan.val[0..1] -> Q183),
+	Q255	= (return2base -> Q204
+		  |low -> Q275),
+	Q256	= (lowBattery -> Q50
+		  |startNewSpec -> Q102),
+	Q257	= (scan.val[1] -> Q122
+		  |scan.val[0] -> Q136),
+	Q258	= (stopOldSpec -> Q45),
+	Q259	= (lowBattery -> Q13),
+	Q260	= (lowBattery -> Q44
+		  |{low, move} -> Q99
+		  |scan -> Q177),
+	Q261	= (return2base -> Q0
+		  |beginUpdate -> Q83),
+	Q262	= (lowBattery -> Q83
+		  |stopOldSpec -> Q239),
+	Q263	= (high -> Q56
+		  |beginUpdate -> Q171),
+	Q264	= (picture -> Q20
+		  |low -> Q24
+		  |lowBattery -> Q44),
+	Q265	= (low -> Q198
+		  |move -> Q341),
+	Q266	= (return2base -> Q131
+		  |low -> Q138),
+	Q267	= (picture -> Q321
+		  |beginUpdate -> Q325
+		  |high -> Q365),
+	Q268	= (beginUpdate -> Q51
+		  |high -> Q113
+		  |move -> Q373),
+	Q269	= (lowBattery -> Q132
+		  |pictureOk[0] -> Q244
+		  |pictureOk[1] -> Q324),
+	Q270	= (beginUpdate -> Q152
+		  |return2base -> Q248),
+	Q271	= (beginUpdate -> Q31
+		  |move -> Q112
+		  |high -> Q128),
+	Q272	= (lowBattery -> Q44
+		  |low -> Q163),
+	Q273	= (pictureOk[0] -> Q236
+		  |pictureOk[1] -> Q338),
+	Q274	= (pictureOk[0..1] -> Q165),
+	Q275	= (lowBattery -> Q50
+		  |startNewSpec -> Q272),
+	Q276	= (beginUpdate -> Q92
+		  |high -> Q193
+		  |move -> Q298),
+	Q277	= (low -> Q88
+		  |return2base -> Q204),
+	Q278	= (low -> Q63
+		  |follow -> Q354),
+	Q279	= (stopOldSpec -> Q352),
+	Q280	= (beginUpdate -> Q11
+		  |{high, move} -> Q220
+		  |scan -> Q246),
+	Q281	= (lowBattery -> Q44
+		  |{low, move} -> Q93
+		  |scan -> Q340),
+	Q282	= (lowBattery -> Q44
+		  |picture -> Q77
+		  |{follow, low} -> Q143),
+	Q283	= (beginUpdate -> Q58
+		  |picture -> Q213
+		  |high -> Q388),
+	Q284	= ({high, mid, move} -> Q159
+		  |return2base -> Q204
+		  |low -> Q275),
+	Q285	= (low -> Q8
+		  |picture -> Q12
+		  |move -> Q46
+		  |return2base -> Q131
+		  |{high, mid} -> Q164),
+	Q286	= (beginUpdate -> Q25
+		  |scan.val[1] -> Q133
+		  |scan.val[0] -> Q268),
+	Q287	= (scan.val[0] -> Q9
+		  |beginUpdate -> Q25
+		  |scan.val[1] -> Q185),
+	Q288	= ({follow, low} -> Q119
+		  |picture -> Q209),
+	Q289	= (beginUpdate -> Q51
+		  |high -> Q336
+		  |move -> Q339),
+	Q290	= (beginUpdate -> Q92
+		  |move -> Q335
+		  |high -> Q362),
+	Q291	= (pictureOk[0..1] -> Q251
+		  |lowBattery -> Q361),
+	Q292	= (scan.val[1] -> Q32
+		  |lowBattery -> Q54
+		  |scan.val[0] -> Q162),
+	Q293	= (scan.val[0..1] -> Q34
+		  |lowBattery -> Q299),
+	Q294	= (beginUpdate -> Q37
+		  |move -> Q305
+		  |high -> Q376),
+	Q295	= ({low, move} -> Q3
+		  |scan -> Q188),
+	Q296	= (follow -> Q180
+		  |low -> Q391),
+	Q297	= (pictureOk[1] -> Q66
+		  |lowBattery -> Q132
+		  |pictureOk[0] -> Q139),
+	Q298	= (beginUpdate -> Q11
+		  |scan -> Q219
+		  |{high, move} -> Q373),
+	Q299	= (scan.val[0..1] -> Q127),
+	Q300	= (stopOldSpec -> Q35),
+	Q301	= (stopOldSpec -> Q231
+		  |pictureOk[0..1] -> Q279),
+	Q302	= (beginUpdate -> Q58
+		  |picture -> Q213
+		  |high -> Q310),
+	Q303	= (beginUpdate -> Q31
+		  |high -> Q271
+		  |move -> Q331),
+	Q304	= (beginUpdate -> Q95
+		  |{high, move} -> Q200
+		  |scan -> Q348),
+	Q305	= (beginUpdate -> Q42
+		  |{high, move} -> Q237
+		  |scan -> Q377),
+	Q306	= (beginUpdate -> Q187
+		  |return2base -> Q323),
+	Q307	= (beginUpdate -> Q31
+		  |high -> Q223
+		  |move -> Q298),
+	Q308	= (scan.val[1] -> Q47
+		  |lowBattery -> Q54
+		  |scan.val[0] -> Q71),
+	Q309	= (beginUpdate -> Q17
+		  |scan.val[1] -> Q238
+		  |scan.val[0] -> Q270),
+	Q310	= (beginUpdate -> Q58
+		  |high -> Q337
+		  |picture -> Q387),
+	Q311	= (scan.val[1] -> Q63
+		  |scan.val[0] -> Q226),
+	Q312	= (scan.val[1] -> Q30
+		  |scan.val[0] -> Q277),
+	Q313	= (scan -> Q186
+		  |{low, move} -> Q355),
+	Q314	= (stopOldSpec -> Q182),
+	Q315	= ({high, mid} -> Q16
+		  |low -> Q57
+		  |return2base -> Q131
+		  |picture -> Q141
+		  |move -> Q159),
+	Q316	= (pictureOk[0..1] -> Q66
+		  |lowBattery -> Q132),
+	Q317	= (stopOldSpec -> Q131
+		  |start -> Q314),
+	Q318	= (scan.val[0] -> Q198
+		  |scan.val[1] -> Q278),
+	Q319	= (scan.val[0] -> Q145
+		  |beginUpdate -> Q342
+		  |scan.val[1] -> Q365),
+	Q320	= (scan.val[0] -> Q38
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q272),
+	Q321	= (pictureOk[0] -> Q365
+		  |pictureOk[1] -> Q376
+		  |beginUpdate -> Q385),
+	Q322	= (beginUpdate -> Q31
+		  |high -> Q307
+		  |move -> Q339),
+	Q323	= (start -> Q199
+		  |beginUpdate -> Q317),
+	Q324	= (low -> Q1
+		  |lowBattery -> Q44
+		  |picture -> Q221),
+	Q325	= (stopOldSpec -> Q100),
+	Q326	= (lowBattery -> Q44
+		  |low -> Q65
+		  |follow -> Q244),
+	Q327	= (beginUpdate -> Q148
+		  |lowBattery -> Q238),
+	Q328	= (stopOldSpec -> Q284),
+	Q329	= ({high, mid} -> Q6
+		  |move -> Q34
+		  |low -> Q76
+		  |return2base -> Q131
+		  |picture -> Q141),
+	Q330	= (beginUpdate -> Q53
+		  |start -> Q263),
+	Q331	= (beginUpdate -> Q11
+		  |{high, move} -> Q112
+		  |scan -> Q287),
+	Q332	= (low -> Q26
+		  |move -> Q46
+		  |{high, mid} -> Q89
+		  |return2base -> Q131
+		  |picture -> Q378),
+	Q333	= (pictureOk[0..1] -> Q250),
+	Q334	= (beginUpdate -> Q31
+		  |high -> Q303
+		  |move -> Q394),
+	Q335	= (beginUpdate -> Q11
+		  |{high, move} -> Q339
+		  |scan -> Q350),
+	Q336	= (beginUpdate -> Q51
+		  |high -> Q268
+		  |move -> Q298),
+	Q337	= (beginUpdate -> Q58
+		  |picture -> Q79
+		  |high -> Q87),
+	Q338	= (picture -> Q20
+		  |low -> Q24),
+	Q339	= (beginUpdate -> Q11
+		  |scan -> Q286
+		  |{high, move} -> Q298),
+	Q340	= (lowBattery -> Q54
+		  |scan.val[0] -> Q162
+		  |scan.val[1] -> Q202),
+	Q341	= ({low, move} -> Q81
+		  |scan -> Q311),
+	Q342	= (stopOldSpec -> Q312
+		  |scan.val[1] -> Q367
+		  |scan.val[0] -> Q386),
+	Q343	= (lowBattery -> Q54
+		  |scan.val[0] -> Q115
+		  |scan.val[1] -> Q168),
+	Q344	= (lowBattery -> Q44
+		  |scan -> Q353
+		  |{low, move} -> Q359),
+	Q345	= (pictureOk[1] -> Q215
+		  |pictureOk[0] -> Q288),
+	Q346	= (beginUpdate -> Q197
+		  |high -> Q207
+		  |move -> Q327),
+	Q347	= ({high, mid, move} -> Q34
+		  |low -> Q147
+		  |return2base -> Q204
+		  |scan -> Q293
+		  |picture -> Q379),
+	Q348	= (beginUpdate -> Q169
+		  |scan.val[0] -> Q207
+		  |lowBattery -> Q309
+		  |scan.val[1] -> Q327),
+	Q349	= (low -> Q167),
+	Q350	= (beginUpdate -> Q25
+		  |scan.val[1] -> Q137
+		  |scan.val[0] -> Q336),
+	Q351	= (start -> Q103),
+	Q352	= (low -> Q50
+		  |return2base -> Q204),
+	Q353	= (lowBattery -> Q54
+		  |scan.val[0] -> Q191
+		  |scan.val[1] -> Q326),
+	Q354	= ({follow, low} -> Q288
+		  |picture -> Q345),
+	Q355	= ({low, move} -> Q253
+		  |scan -> Q375),
+	Q356	= (beginUpdate -> Q58
+		  |picture -> Q79
+		  |high -> Q137),
+	Q357	= (scan.val[1] -> Q4
+		  |beginUpdate -> Q227
+		  |scan.val[0] -> Q306),
+	Q358	= (beginUpdate -> Q31
+		  |high -> Q322
+		  |move -> Q335),
+	Q359	= (lowBattery -> Q44
+		  |scan -> Q233
+		  |{low, move} -> Q247),
+	Q360	= (lowBattery -> Q44
+		  |scan -> Q107
+		  |move -> Q247
+		  |low -> Q382),
+	Q361	= (pictureOk[0..1] -> Q349),
+	Q362	= (beginUpdate -> Q92
+		  |high -> Q276
+		  |move -> Q339),
+	Q363	= (lowBattery -> Q44
+		  |scan -> Q170
+		  |move -> Q359
+		  |low -> Q360),
+	Q364	= (scan -> Q318
+		  |{low, move} -> Q341),
+	Q365	= (high -> Q237
+		  |beginUpdate -> Q367
+		  |picture -> Q392),
+	Q366	= (low -> Q18
+		  |follow -> Q236),
+	Q367	= (stopOldSpec -> Q158),
+	Q368	= ({high, mid} -> Q6
+		  |move -> Q34
+		  |low -> Q57
+		  |return2base -> Q131
+		  |picture -> Q141),
+	Q369	= (low -> Q250
+		  |picture -> Q333),
+	Q370	= (beginUpdate -> Q11
+		  |scan -> Q106
+		  |{high, move} -> Q383),
+	Q371	= (beginUpdate -> Q51
+		  |move -> Q61
+		  |high -> Q224),
+	Q372	= (startNewSpec -> Q62),
+	Q373	= (beginUpdate -> Q300
+		  |{high, move} -> Q305
+		  |scan -> Q319),
+	Q374	= (beginUpdate -> Q96
+		  |lowBattery -> Q306),
+	Q375	= (scan.val[0] -> Q48
+		  |scan.val[1] -> Q391),
+	Q376	= ({high, move} -> Q237
+		  |beginUpdate -> Q328),
+	Q377	= (beginUpdate -> Q157
+		  |scan.val[1] -> Q237
+		  |lowBattery -> Q357
+		  |scan.val[0] -> Q374),
+	Q378	= (pictureOk[0..1] -> Q89),
+	Q379	= (pictureOk[0..1] -> Q159
+		  |lowBattery -> Q231),
+	Q380	= (beginUpdate -> Q11
+		  |{high, move} -> Q61
+		  |scan -> Q153),
+	Q381	= ({high, move} -> Q98
+		  |scan -> Q134
+		  |beginUpdate -> Q300),
+	Q382	= (lowBattery -> Q44
+		  |scan -> Q203
+		  |move -> Q281
+		  |low -> Q393),
+	Q383	= (beginUpdate -> Q11
+		  |scan -> Q72
+		  |{high, move} -> Q335),
+	Q384	= (beginUpdate -> Q51
+		  |high -> Q289
+		  |move -> Q335),
+	Q385	= (stopOldSpec -> Q194
+		  |pictureOk[1] -> Q328
+		  |pictureOk[0] -> Q367),
+	Q386	= (stopOldSpec -> Q140),
+	Q387	= (beginUpdate -> Q210
+		  |pictureOk[0] -> Q356
+		  |pictureOk[1] -> Q362),
+	Q388	= (beginUpdate -> Q58
+		  |high -> Q356
+		  |picture -> Q387),
+	Q389	= (lowBattery -> Q44
+		  |scan -> Q308
+		  |{low, move} -> Q344),
+	Q390	= (pictureOk[0..1] -> Q10),
+	Q391	= (follow -> Q217
+		  |low -> Q366),
+	Q392	= (beginUpdate -> Q90
+		  |lowBattery -> Q178
+		  |pictureOk[0..1] -> Q237),
+	Q393	= (lowBattery -> Q44
+		  |{low, move} -> Q93
+		  |scan -> Q292),
+	Q394	= (beginUpdate -> Q11
+		  |scan -> Q123
+		  |{high, move} -> Q331),
+	Q395	= (beginUpdate -> Q31
+		  |move -> Q61
+		  |high -> Q334).
+
+
+
+	CTLOW = Q0,
+	Q0	= (beginUpdate -> Q53
+		  |start -> Q185),
+	Q1	= (low -> Q45
+		  |move -> Q251),
+	Q2	= ({low, move} -> Q48
+		  |scan -> Q138),
+	Q3	= (return2base -> Q250
+		  |beginUpdate -> Q279),
+	Q4	= (low -> Q37),
+	Q5	= (lowBattery -> Q95
+		  |return2base -> Q128),
+	Q6	= (startNewSpec -> Q261),
+	Q7	= ({follow, low} -> Q15
+		  |lowBattery -> Q42
+		  |picture -> Q334),
+	Q8	= (startNewSpec -> Q41),
+	Q9	= (beginUpdate -> Q50
+		  |high -> Q164
+		  |move -> Q382),
+	Q10	= (low -> Q134),
+	Q11	= (stopOldSpec -> Q26),
+	Q12	= (pictureOk[0..1] -> Q155),
+	Q13	= (return2base -> Q350),
+	Q14	= (lowBattery -> Q13
+		  |low -> Q77
+		  |move -> Q281),
+	Q15	= (lowBattery -> Q42
+		  |{follow, low} -> Q48
+		  |picture -> Q205),
+	Q16	= (lowBattery -> Q10
+		  |return2base -> Q128),
+	Q17	= (scan.val[1] -> Q141
+		  |scan.val[0] -> Q146
+		  |stopOldSpec -> Q296),
+	Q18	= ({follow, low} -> Q48),
+	Q19	= (scan.val[0] -> Q4
+		  |scan.val[1] -> Q31),
+	Q20	= (pictureOk[0..1] -> Q42),
+	Q21	= (move -> Q22
+		  |{high, mid} -> Q31
+		  |low -> Q34
+		  |picture -> Q165
+		  |return2base -> Q196),
+	Q22	= (low -> Q6),
+	Q23	= (lowBattery -> Q42
+		  |picture -> Q194
+		  |low -> Q218),
+	Q24	= (stopOldSpec -> Q19
+		  |scan.val[0] -> Q50
+		  |scan.val[1] -> Q57),
+	Q25	= (startNewSpec -> Q144),
+	Q26	= (low -> Q6
+		  |scan -> Q19
+		  |{high, mid, move} -> Q22
+		  |picture -> Q38
+		  |return2base -> Q196),
+	Q27	= (startNewSpec -> Q298),
+	Q28	= (beginUpdate -> Q11
+		  |scan -> Q147
+		  |{high, move} -> Q229),
+	Q29	= (low -> Q36
+		  |return2base -> Q196),
+	Q30	= (stopOldSpec -> Q107),
+	Q31	= (low -> Q34),
+	Q32	= (lowBattery -> Q124
+		  |return2base -> Q196),
+	Q33	= (low -> Q6
+		  |{high, mid, move} -> Q44
+		  |return2base -> Q196
+		  |picture -> Q225
+		  |scan -> Q310),
+	Q34	= (startNewSpec -> Q331),
+	Q35	= (stopOldSpec -> Q154),
+	Q36	= (lowBattery -> Q47
+		  |startNewSpec -> Q331),
+	Q37	= (startNewSpec -> Q97),
+	Q38	= (pictureOk[0] -> Q22
+		  |pictureOk[1] -> Q102),
+	Q39	= (stopOldSpec -> Q105),
+	Q40	= (pictureOk[0] -> Q129
+		  |pictureOk[1] -> Q187
+		  |beginUpdate -> Q204),
+	Q41	= (lowBattery -> Q13
+		  |low -> Q112
+		  |move -> Q390),
+	Q42	= (return2base -> Q122),
+	Q43	= ({high, mid, move} -> Q32
+		  |low -> Q36
+		  |return2base -> Q196
+		  |picture -> Q379),
+	Q44	= (low -> Q142
+		  |return2base -> Q196),
+	Q45	= (low -> Q240
+		  |move -> Q293),
+	Q46	= (return2base -> Q196
+		  |low -> Q254),
+	Q47	= (startNewSpec -> Q42),
+	Q48	= (lowBattery -> Q42),
+	Q49	= (lowBattery -> Q13
+		  |low -> Q161
+		  |move -> Q359),
+	Q50	= (stopOldSpec -> Q114),
+	Q51	= (lowBattery -> Q42
+		  |scan -> Q200
+		  |move -> Q359
+		  |low -> Q368),
+	Q52	= (beginUpdate -> Q30
+		  |move -> Q381
+		  |high -> Q395),
+	Q53	= (start -> Q160
+		  |stopOldSpec -> Q196),
+	Q54	= (scan.val[0] -> Q13
+		  |scan.val[1] -> Q42),
+	Q55	= (beginUpdate -> Q11
+		  |scan -> Q118
+		  |{high, move} -> Q381),
+	Q56	= (lowBattery -> Q134
+		  |startNewSpec -> Q144),
+	Q57	= (stopOldSpec -> Q21),
+	Q58	= (low -> Q198),
+	Q59	= (stopOldSpec -> Q284),
+	Q60	= (beginUpdate -> Q11
+		  |scan -> Q241
+		  |{high, move} -> Q394),
+	Q61	= (pictureOk[0..1] -> Q13),
+	Q62	= (low -> Q119
+		  |follow -> Q287),
+	Q63	= (beginUpdate -> Q91
+		  |move -> Q237
+		  |high -> Q374),
+	Q64	= (lowBattery -> Q42
+		  |low -> Q212),
+	Q65	= (beginUpdate -> Q24
+		  |scan.val[0] -> Q166
+		  |scan.val[1] -> Q282),
+	Q66	= (lowBattery -> Q42
+		  |picture -> Q176
+		  |low -> Q265),
+	Q67	= (low -> Q8),
+	Q68	= (low -> Q142
+		  |return2base -> Q196
+		  |{high, mid, move} -> Q239
+		  |picture -> Q290
+		  |scan -> Q291),
+	Q69	= (pictureOk[0] -> Q170
+		  |pictureOk[1] -> Q367),
+	Q70	= (beginUpdate -> Q24
+		  |scan.val[0] -> Q288
+		  |scan.val[1] -> Q356),
+	Q71	= (beginUpdate -> Q11
+		  |{high, move} -> Q280
+		  |scan -> Q286),
+	Q72	= (low -> Q362),
+	Q73	= (startNewSpec -> Q41
+		  |lowBattery -> Q134),
+	Q74	= (lowBattery -> Q20
+		  |pictureOk[1] -> Q23
+		  |pictureOk[0] -> Q139),
+	Q75	= (scan.val[0] -> Q240
+		  |scan.val[1] -> Q364),
+	Q76	= (pictureOk[0] -> Q133
+		  |beginUpdate -> Q204
+		  |pictureOk[1] -> Q276),
+	Q77	= (lowBattery -> Q13
+		  |low -> Q178
+		  |move -> Q314),
+	Q78	= (scan -> Q255
+		  |{low, move} -> Q311),
+	Q79	= (beginUpdate -> Q11
+		  |{high, move} -> Q28
+		  |scan -> Q118),
+	Q80	= (stopOldSpec -> Q234),
+	Q81	= (low -> Q25),
+	Q82	= (follow -> Q15
+		  |lowBattery -> Q42
+		  |low -> Q214),
+	Q83	= (pictureOk[0..1] -> Q81),
+	Q84	= (picture -> Q40
+		  |beginUpdate -> Q57
+		  |high -> Q177),
+	Q85	= (lowBattery -> Q47
+		  |startNewSpec -> Q97),
+	Q86	= (low -> Q56
+		  |return2base -> Q128),
+	Q87	= (pictureOk[0..1] -> Q145
+		  |lowBattery -> Q299
+		  |stopOldSpec -> Q379),
+	Q88	= (beginUpdate -> Q257
+		  |high -> Q322
+		  |picture -> Q393),
+	Q89	= (stopOldSpec -> Q115),
+	Q90	= (lowBattery -> Q54
+		  |scan.val[0] -> Q178
+		  |scan.val[1] -> Q212),
+	Q91	= (stopOldSpec -> Q313),
+	Q92	= (stopOldSpec -> Q68),
+	Q93	= (stopOldSpec -> Q16
+		  |lowBattery -> Q181),
+	Q94	= (lowBattery -> Q42
+		  |follow -> Q199
+		  |low -> Q259),
+	Q95	= (low -> Q371),
+	Q96	= (beginUpdate -> Q230
+		  |{high, move} -> Q322
+		  |scan -> Q347),
+	Q97	= (lowBattery -> Q42
+		  |scan -> Q341
+		  |{low, move} -> Q390),
+	Q98	= ({high, mid} -> Q29
+		  |low -> Q34
+		  |move -> Q44
+		  |picture -> Q188
+		  |return2base -> Q196),
+	Q99	= (return2base -> Q128
+		  |low -> Q371),
+	Q100	= (low -> Q266),
+	Q101	= (move -> Q96
+		  |beginUpdate -> Q148
+		  |high -> Q345),
+	Q102	= (low -> Q27),
+	Q103	= (beginUpdate -> Q24
+		  |scan.val[0] -> Q384
+		  |scan.val[1] -> Q388),
+	Q104	= (beginUpdate -> Q30
+		  |high -> Q358
+		  |move -> Q383),
+	Q105	= (scan -> Q116
+		  |low -> Q142
+		  |{high, mid, move} -> Q153
+		  |return2base -> Q196
+		  |picture -> Q379),
+	Q106	= (pictureOk[0..1] -> Q367),
+	Q107	= (move -> Q22
+		  |low -> Q25
+		  |{high, mid} -> Q81
+		  |picture -> Q83
+		  |return2base -> Q128),
+	Q108	= (beginUpdate -> Q11
+		  |scan -> Q243
+		  |{high, move} -> Q382),
+	Q109	= (beginUpdate -> Q59
+		  |high -> Q140
+		  |move -> Q303),
+	Q110	= (lowBattery -> Q42
+		  |low -> Q94
+		  |follow -> Q135),
+	Q111	= (startNewSpec -> Q72),
+	Q112	= (lowBattery -> Q13
+		  |low -> Q49
+		  |move -> Q342),
+	Q113	= (lowBattery -> Q42
+		  |low -> Q152),
+	Q114	= (low -> Q8
+		  |move -> Q22
+		  |{high, mid} -> Q67
+		  |return2base -> Q128
+		  |picture -> Q206),
+	Q115	= (move -> Q22
+		  |{high, mid} -> Q58
+		  |return2base -> Q196
+		  |low -> Q198),
+	Q116	= (scan.val[0..1] -> Q153
+		  |lowBattery -> Q252),
+	Q117	= (picture -> Q69
+		  |{follow, low} -> Q170),
+	Q118	= (beginUpdate -> Q24
+		  |scan.val[1] -> Q300
+		  |scan.val[0] -> Q370),
+	Q119	= (follow -> Q117
+		  |low -> Q294),
+	Q120	= (beginUpdate -> Q24
+		  |scan.val[1] -> Q84
+		  |scan.val[0] -> Q211),
+	Q121	= (scan.val[0] -> Q126
+		  |scan.val[1] -> Q257
+		  |stopOldSpec -> Q310),
+	Q122	= (start -> Q72),
+	Q123	= (low -> Q190
+		  |return2base -> Q196),
+	Q124	= (low -> Q190),
+	Q125	= (beginUpdate -> Q30
+		  |high -> Q101
+		  |move -> Q382),
+	Q126	= (stopOldSpec -> Q324),
+	Q127	= (beginUpdate -> Q126
+		  |high -> Q202
+		  |move -> Q322),
+	Q128	= (start -> Q163
+		  |startNewSpec -> Q350),
+	Q129	= (beginUpdate -> Q57
+		  |picture -> Q228
+		  |high -> Q268),
+	Q130	= (scan.val[1] -> Q88
+		  |beginUpdate -> Q121
+		  |scan.val[0] -> Q127),
+	Q131	= (beginUpdate -> Q30
+		  |high -> Q104
+		  |move -> Q369),
+	Q132	= (low -> Q1
+		  |move -> Q355),
+	Q133	= (picture -> Q40
+		  |beginUpdate -> Q57
+		  |high -> Q129),
+	Q134	= (startNewSpec -> Q13),
+	Q135	= (lowBattery -> Q42
+		  |picture -> Q157
+		  |{follow, low} -> Q199),
+	Q136	= ({high, mid} -> Q16
+		  |low -> Q73
+		  |return2base -> Q128
+		  |picture -> Q137
+		  |move -> Q153),
+	Q137	= (pictureOk[0..1] -> Q16
+		  |lowBattery -> Q391),
+	Q138	= (scan.val[1] -> Q48
+		  |lowBattery -> Q54
+		  |scan.val[0] -> Q184),
+	Q139	= (lowBattery -> Q42
+		  |{follow, low} -> Q135
+		  |picture -> Q171),
+	Q140	= (move -> Q237
+		  |high -> Q374
+		  |beginUpdate -> Q386),
+	Q141	= (stopOldSpec -> Q123),
+	Q142	= (lowBattery -> Q47
+		  |startNewSpec -> Q261),
+	Q143	= (stopOldSpec -> Q32
+		  |lowBattery -> Q141),
+	Q144	= (lowBattery -> Q13
+		  |low -> Q41
+		  |move -> Q97),
+	Q145	= (stopOldSpec -> Q153
+		  |lowBattery -> Q279),
+	Q146	= (stopOldSpec -> Q99),
+	Q147	= (beginUpdate -> Q24
+		  |scan.val[0] -> Q224
+		  |scan.val[1] -> Q308),
+	Q148	= (stopOldSpec -> Q328),
+	Q149	= (stopOldSpec -> Q19
+		  |scan.val[0] -> Q59
+		  |scan.val[1] -> Q321),
+	Q150	= (scan.val[0] -> Q93
+		  |stopOldSpec -> Q116
+		  |scan.val[1] -> Q145
+		  |lowBattery -> Q227),
+	Q151	= (low -> Q36
+		  |{high, mid, move} -> Q153
+		  |return2base -> Q196
+		  |picture -> Q379),
+	Q152	= (lowBattery -> Q42
+		  |low -> Q64),
+	Q153	= (lowBattery -> Q174
+		  |return2base -> Q196),
+	Q154	= (move -> Q44
+		  |return2base -> Q196
+		  |low -> Q198
+		  |{high, mid} -> Q253),
+	Q155	= (low -> Q73
+		  |return2base -> Q128),
+	Q156	= (picture -> Q106
+		  |low -> Q367),
+	Q157	= (lowBattery -> Q20
+		  |pictureOk[0] -> Q199
+		  |pictureOk[1] -> Q373),
+	Q158	= (startNewSpec -> Q54),
+	Q159	= (lowBattery -> Q17
+		  |scan.val[1] -> Q143
+		  |scan.val[0] -> Q215
+		  |stopOldSpec -> Q291),
+	Q160	= (stopOldSpec -> Q172),
+	Q161	= (lowBattery -> Q13
+		  |low -> Q14
+		  |move -> Q244),
+	Q162	= (high -> Q52
+		  |beginUpdate -> Q312),
+	Q163	= (startNewSpec -> Q100),
+	Q164	= (beginUpdate -> Q59
+		  |move -> Q96
+		  |high -> Q127),
+	Q165	= (pictureOk[0] -> Q31
+		  |pictureOk[1] -> Q58),
+	Q166	= (beginUpdate -> Q50
+		  |move -> Q383
+		  |high -> Q384),
+	Q167	= (scan.val[0] -> Q41
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q331),
+	Q168	= (pictureOk[0..1] -> Q3
+		  |beginUpdate -> Q299),
+	Q169	= (high -> Q63
+		  |beginUpdate -> Q148
+		  |move -> Q303),
+	Q170	= (picture -> Q183
+		  |{follow, low} -> Q213),
+	Q171	= (lowBattery -> Q20
+		  |pictureOk[0] -> Q135
+		  |pictureOk[1] -> Q218),
+	Q172	= (low -> Q6
+		  |{high, mid} -> Q22
+		  |startNewSpec -> Q72),
+	Q173	= (low -> Q25
+		  |{high, mid} -> Q81
+		  |startNewSpec -> Q100),
+	Q174	= (low -> Q47),
+	Q175	= (high -> Q88
+		  |picture -> Q318
+		  |beginUpdate -> Q321),
+	Q176	= (lowBattery -> Q20
+		  |pictureOk[0..1] -> Q265),
+	Q177	= (beginUpdate -> Q57
+		  |high -> Q175
+		  |picture -> Q228),
+	Q178	= (lowBattery -> Q13
+		  |move -> Q48
+		  |low -> Q184),
+	Q179	= (scan.val[0] -> Q1
+		  |scan.val[1] -> Q294),
+	Q180	= (lowBattery -> Q42
+		  |low -> Q113),
+	Q181	= (stopOldSpec -> Q267),
+	Q182	= (scan.val[1] -> Q18
+		  |scan.val[0] -> Q221),
+	Q183	= (pictureOk[0] -> Q213
+		  |pictureOk[1] -> Q248),
+	Q184	= (lowBattery -> Q13),
+	Q185	= (high -> Q79
+		  |beginUpdate -> Q160),
+	Q186	= (lowBattery -> Q42
+		  |scan -> Q90
+		  |{low, move} -> Q314),
+	Q187	= (beginUpdate -> Q89
+		  |high -> Q292
+		  |move -> Q372),
+	Q188	= (pictureOk[0] -> Q29
+		  |pictureOk[1] -> Q253),
+	Q189	= (lowBattery -> Q54
+		  |scan.val[0] -> Q77
+		  |scan.val[1] -> Q82),
+	Q190	= (startNewSpec -> Q20),
+	Q191	= (stopOldSpec -> Q366),
+	Q192	= (move -> Q78
+		  |low -> Q226),
+	Q193	= (high -> Q131
+		  |beginUpdate -> Q312),
+	Q194	= (lowBattery -> Q20
+		  |pictureOk[0..1] -> Q218),
+	Q195	= (lowBattery -> Q262
+		  |beginUpdate -> Q263),
+	Q196	= (start -> Q111
+		  |startNewSpec -> Q122),
+	Q197	= (beginUpdate -> Q11
+		  |{high, move} -> Q71
+		  |scan -> Q120),
+	Q198	= (startNewSpec -> Q344),
+	Q199	= ({follow, low} -> Q7
+		  |lowBattery -> Q42
+		  |picture -> Q223),
+	Q200	= (lowBattery -> Q54
+		  |scan.val[1] -> Q113
+		  |scan.val[0] -> Q161),
+	Q201	= (lowBattery -> Q42
+		  |picture -> Q74
+		  |{follow, low} -> Q139),
+	Q202	= (beginUpdate -> Q215
+		  |lowBattery -> Q270),
+	Q203	= (pictureOk[0] -> Q117
+		  |pictureOk[1] -> Q156),
+	Q204	= (pictureOk[0] -> Q57
+		  |pictureOk[1] -> Q89
+		  |stopOldSpec -> Q165),
+	Q205	= (lowBattery -> Q20
+		  |pictureOk[0..1] -> Q48),
+	Q206	= (pictureOk[0..1] -> Q67),
+	Q207	= (beginUpdate -> Q160
+		  |high -> Q246),
+	Q208	= (beginUpdate -> Q204
+		  |pictureOk[1] -> Q289
+		  |pictureOk[0] -> Q388),
+	Q209	= (lowBattery -> Q20
+		  |pictureOk[0..1] -> Q373),
+	Q210	= (low -> Q156
+		  |picture -> Q274),
+	Q211	= (high -> Q9
+		  |beginUpdate -> Q50
+		  |move -> Q108),
+	Q212	= (lowBattery -> Q42
+		  |low -> Q48),
+	Q213	= ({follow, low} -> Q236
+		  |picture -> Q273),
+	Q214	= (lowBattery -> Q42
+		  |{follow, low} -> Q48),
+	Q215	= (stopOldSpec -> Q5
+		  |lowBattery -> Q146),
+	Q216	= (lowBattery -> Q54
+		  |scan.val[0] -> Q112
+		  |scan.val[1] -> Q258),
+	Q217	= (scan.val[0] -> Q109
+		  |beginUpdate -> Q149
+		  |scan.val[1] -> Q268),
+	Q218	= (lowBattery -> Q42
+		  |picture -> Q209
+		  |low -> Q373),
+	Q219	= (scan -> Q130
+		  |beginUpdate -> Q297
+		  |{high, move} -> Q302),
+	Q220	= (lowBattery -> Q20
+		  |pictureOk[0..1] -> Q66),
+	Q221	= (move -> Q48
+		  |low -> Q184),
+	Q222	= (beginUpdate -> Q30
+		  |high -> Q169
+		  |move -> Q372),
+	Q223	= (pictureOk[0] -> Q7
+		  |lowBattery -> Q20
+		  |pictureOk[1] -> Q66),
+	Q224	= (beginUpdate -> Q50
+		  |high -> Q242
+		  |move -> Q394),
+	Q225	= (pictureOk[0] -> Q44
+		  |pictureOk[1] -> Q46),
+	Q226	= (low -> Q132
+		  |move -> Q311),
+	Q227	= (scan.val[0] -> Q181
+		  |stopOldSpec -> Q252
+		  |scan.val[1] -> Q279),
+	Q228	= (beginUpdate -> Q235
+		  |pictureOk[0] -> Q268
+		  |pictureOk[1] -> Q292),
+	Q229	= (beginUpdate -> Q11
+		  |{high, move} -> Q197
+		  |scan -> Q241),
+	Q230	= (stopOldSpec -> Q346),
+	Q231	= (pictureOk[0..1] -> Q174),
+	Q232	= (pictureOk[0..1] -> Q336),
+	Q233	= (scan.val[0] -> Q14
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q259),
+	Q234	= (return2base -> Q196),
+	Q235	= (pictureOk[1] -> Q35
+		  |stopOldSpec -> Q165
+		  |pictureOk[0] -> Q321),
+	Q236	= ({follow, low} -> Q48
+		  |picture -> Q205),
+	Q237	= (lowBattery -> Q3
+		  |beginUpdate -> Q145),
+	Q238	= (beginUpdate -> Q141
+		  |return2base -> Q325),
+	Q239	= (return2base -> Q196
+		  |lowBattery -> Q234),
+	Q240	= (move -> Q2
+		  |low -> Q221),
+	Q241	= (beginUpdate -> Q24
+		  |scan.val[0] -> Q242
+		  |scan.val[1] -> Q335),
+	Q242	= (beginUpdate -> Q50
+		  |high -> Q211
+		  |move -> Q327),
+	Q243	= (beginUpdate -> Q149
+		  |scan.val[0] -> Q164
+		  |scan.val[1] -> Q175),
+	Q244	= (lowBattery -> Q42
+		  |scan -> Q189
+		  |{low, move} -> Q281),
+	Q245	= (start -> Q162
+		  |beginUpdate -> Q315),
+	Q246	= (beginUpdate -> Q11
+		  |scan -> Q65
+		  |{high, move} -> Q369),
+	Q247	= (lowBattery -> Q42
+		  |scan -> Q216
+		  |low -> Q272
+		  |move -> Q390),
+	Q248	= (picture -> Q232
+		  |low -> Q336),
+	Q249	= (return2base -> Q196
+		  |lowBattery -> Q348),
+	Q250	= (beginUpdate -> Q53
+		  |start -> Q207),
+	Q251	= (scan -> Q75
+		  |{low, move} -> Q293),
+	Q252	= (scan.val[0..1] -> Q174),
+	Q253	= (return2base -> Q196
+		  |low -> Q275),
+	Q254	= (lowBattery -> Q47
+		  |startNewSpec -> Q298),
+	Q255	= (scan.val[1] -> Q119
+		  |scan.val[0] -> Q132),
+	Q256	= (lowBattery -> Q42
+		  |low -> Q110
+		  |follow -> Q139),
+	Q257	= (stopOldSpec -> Q43),
+	Q258	= (lowBattery -> Q42
+		  |low -> Q180),
+	Q259	= (follow -> Q7
+		  |lowBattery -> Q42
+		  |low -> Q82),
+	Q260	= (lowBattery -> Q54
+		  |scan.val[1] -> Q64
+		  |scan.val[0] -> Q77),
+	Q261	= (lowBattery -> Q42
+		  |{low, move} -> Q97
+		  |scan -> Q167),
+	Q262	= (return2base -> Q0
+		  |beginUpdate -> Q80),
+	Q263	= (lowBattery -> Q80
+		  |stopOldSpec -> Q239),
+	Q264	= (high -> Q55
+		  |beginUpdate -> Q160),
+	Q265	= (lowBattery -> Q42
+		  |low -> Q48
+		  |picture -> Q205),
+	Q266	= (low -> Q192
+		  |move -> Q339),
+	Q267	= (return2base -> Q128
+		  |low -> Q134),
+	Q268	= (picture -> Q318
+		  |beginUpdate -> Q321
+		  |high -> Q363),
+	Q269	= (beginUpdate -> Q50
+		  |high -> Q109
+		  |move -> Q372),
+	Q270	= (beginUpdate -> Q146
+		  |return2base -> Q245),
+	Q271	= (beginUpdate -> Q30
+		  |move -> Q108
+		  |high -> Q125),
+	Q272	= (lowBattery -> Q42
+		  |low -> Q51
+		  |move -> Q342
+		  |scan -> Q380),
+	Q273	= (pictureOk[0] -> Q236
+		  |pictureOk[1] -> Q336),
+	Q274	= (pictureOk[0..1] -> Q156),
+	Q275	= (lowBattery -> Q47
+		  |startNewSpec -> Q344),
+	Q276	= (beginUpdate -> Q89
+		  |high -> Q187
+		  |move -> Q295),
+	Q277	= (low -> Q85
+		  |return2base -> Q196),
+	Q278	= (low -> Q62
+		  |follow -> Q353),
+	Q279	= (stopOldSpec -> Q351),
+	Q280	= (beginUpdate -> Q11
+		  |{high, move} -> Q219
+		  |scan -> Q243),
+	Q281	= (lowBattery -> Q42
+		  |{low, move} -> Q314
+		  |scan -> Q338),
+	Q282	= (beginUpdate -> Q57
+		  |picture -> Q208
+		  |high -> Q388),
+	Q283	= ({high, mid, move} -> Q153
+		  |return2base -> Q196
+		  |low -> Q275),
+	Q284	= (low -> Q8
+		  |picture -> Q12
+		  |move -> Q44
+		  |return2base -> Q128
+		  |{high, mid} -> Q155),
+	Q285	= (beginUpdate -> Q24
+		  |scan.val[1] -> Q129
+		  |scan.val[0] -> Q269),
+	Q286	= (scan.val[0] -> Q9
+		  |beginUpdate -> Q24
+		  |scan.val[1] -> Q177),
+	Q287	= ({follow, low} -> Q117
+		  |picture -> Q203),
+	Q288	= (beginUpdate -> Q50
+		  |high -> Q333
+		  |move -> Q337),
+	Q289	= (beginUpdate -> Q89
+		  |move -> Q332
+		  |high -> Q361),
+	Q290	= (pictureOk[0..1] -> Q249
+		  |lowBattery -> Q360),
+	Q291	= (scan.val[0..1] -> Q32
+		  |lowBattery -> Q296),
+	Q292	= (beginUpdate -> Q35
+		  |move -> Q303
+		  |high -> Q376),
+	Q293	= ({low, move} -> Q2
+		  |scan -> Q182),
+	Q294	= (follow -> Q170
+		  |low -> Q392),
+	Q295	= (beginUpdate -> Q11
+		  |scan -> Q217
+		  |{high, move} -> Q372),
+	Q296	= (scan.val[0..1] -> Q124),
+	Q297	= (stopOldSpec -> Q33),
+	Q298	= (lowBattery -> Q42
+		  |move -> Q97
+		  |low -> Q247
+		  |scan -> Q389),
+	Q299	= (stopOldSpec -> Q231
+		  |pictureOk[0..1] -> Q279),
+	Q300	= (beginUpdate -> Q57
+		  |picture -> Q208
+		  |high -> Q308),
+	Q301	= (beginUpdate -> Q30
+		  |high -> Q271
+		  |move -> Q327),
+	Q302	= (beginUpdate -> Q92
+		  |{high, move} -> Q195
+		  |scan -> Q347),
+	Q303	= (beginUpdate -> Q39
+		  |{high, move} -> Q237
+		  |scan -> Q377),
+	Q304	= (beginUpdate -> Q181
+		  |return2base -> Q320),
+	Q305	= (beginUpdate -> Q30
+		  |high -> Q222
+		  |move -> Q295),
+	Q306	= (scan.val[0] -> Q49
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q110),
+	Q307	= (beginUpdate -> Q17
+		  |scan.val[1] -> Q238
+		  |scan.val[0] -> Q270),
+	Q308	= (beginUpdate -> Q57
+		  |high -> Q335
+		  |picture -> Q387),
+	Q309	= (scan.val[1] -> Q62
+		  |scan.val[0] -> Q226),
+	Q310	= (scan.val[1] -> Q29
+		  |scan.val[0] -> Q277),
+	Q311	= (scan -> Q179
+		  |{low, move} -> Q355),
+	Q312	= (stopOldSpec -> Q173),
+	Q313	= ({high, mid} -> Q16
+		  |low -> Q56
+		  |return2base -> Q128
+		  |picture -> Q137
+		  |move -> Q153),
+	Q314	= (lowBattery -> Q42
+		  |{low, move} -> Q48
+		  |scan -> Q138),
+	Q315	= (stopOldSpec -> Q128
+		  |start -> Q312),
+	Q316	= (scan.val[0] -> Q192
+		  |scan.val[1] -> Q278),
+	Q317	= (scan.val[0] -> Q140
+		  |beginUpdate -> Q340
+		  |scan.val[1] -> Q363),
+	Q318	= (pictureOk[0] -> Q363
+		  |pictureOk[1] -> Q376
+		  |beginUpdate -> Q385),
+	Q319	= (beginUpdate -> Q30
+		  |high -> Q305
+		  |move -> Q337),
+	Q320	= (start -> Q193
+		  |beginUpdate -> Q315),
+	Q321	= (stopOldSpec -> Q98),
+	Q322	= (beginUpdate -> Q143
+		  |lowBattery -> Q238),
+	Q323	= (stopOldSpec -> Q283),
+	Q324	= ({high, mid} -> Q5
+		  |move -> Q32
+		  |low -> Q73
+		  |return2base -> Q128
+		  |picture -> Q137),
+	Q325	= (beginUpdate -> Q53
+		  |start -> Q264),
+	Q326	= (lowBattery -> Q42
+		  |low -> Q186
+		  |scan -> Q260
+		  |move -> Q281),
+	Q327	= (beginUpdate -> Q11
+		  |{high, move} -> Q108
+		  |scan -> Q286),
+	Q328	= (low -> Q25
+		  |move -> Q44
+		  |{high, mid} -> Q86
+		  |return2base -> Q128
+		  |picture -> Q378),
+	Q329	= (pictureOk[0..1] -> Q248),
+	Q330	= (beginUpdate -> Q30
+		  |high -> Q301
+		  |move -> Q394),
+	Q331	= (lowBattery -> Q42
+		  |follow -> Q201
+		  |low -> Q256),
+	Q332	= (beginUpdate -> Q11
+		  |{high, move} -> Q337
+		  |scan -> Q349),
+	Q333	= (beginUpdate -> Q50
+		  |high -> Q269
+		  |move -> Q295),
+	Q334	= (pictureOk[0] -> Q15
+		  |lowBattery -> Q20
+		  |pictureOk[1] -> Q265),
+	Q335	= (beginUpdate -> Q57
+		  |picture -> Q76
+		  |high -> Q84),
+	Q336	= (low -> Q48
+		  |picture -> Q205),
+	Q337	= (beginUpdate -> Q11
+		  |scan -> Q285
+		  |{high, move} -> Q295),
+	Q338	= (lowBattery -> Q54
+		  |scan.val[0] -> Q178
+		  |scan.val[1] -> Q214),
+	Q339	= ({low, move} -> Q78
+		  |scan -> Q309),
+	Q340	= (stopOldSpec -> Q310
+		  |scan.val[1] -> Q365
+		  |scan.val[0] -> Q386),
+	Q341	= (lowBattery -> Q54
+		  |scan.val[0] -> Q112
+		  |scan.val[1] -> Q256),
+	Q342	= (lowBattery -> Q42
+		  |scan -> Q352
+		  |{low, move} -> Q359),
+	Q343	= (pictureOk[1] -> Q210
+		  |pictureOk[0] -> Q287),
+	Q344	= (lowBattery -> Q42
+		  |low -> Q258),
+	Q345	= (beginUpdate -> Q191
+		  |high -> Q202
+		  |move -> Q322),
+	Q346	= ({high, mid, move} -> Q32
+		  |low -> Q142
+		  |return2base -> Q196
+		  |scan -> Q291
+		  |picture -> Q379),
+	Q347	= (beginUpdate -> Q159
+		  |scan.val[0] -> Q202
+		  |lowBattery -> Q307
+		  |scan.val[1] -> Q322),
+	Q348	= (low -> Q158),
+	Q349	= (beginUpdate -> Q24
+		  |scan.val[1] -> Q133
+		  |scan.val[0] -> Q333),
+	Q350	= (start -> Q100),
+	Q351	= (low -> Q47
+		  |return2base -> Q196),
+	Q352	= (lowBattery -> Q54
+		  |scan.val[1] -> Q94
+		  |scan.val[0] -> Q161),
+	Q353	= ({follow, low} -> Q287
+		  |picture -> Q343),
+	Q354	= (scan.val[0] -> Q14
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q152),
+	Q355	= ({low, move} -> Q251
+		  |scan -> Q375),
+	Q356	= (beginUpdate -> Q57
+		  |picture -> Q76
+		  |high -> Q133),
+	Q357	= (scan.val[1] -> Q3
+		  |beginUpdate -> Q227
+		  |scan.val[0] -> Q304),
+	Q358	= (beginUpdate -> Q30
+		  |high -> Q319
+		  |move -> Q332),
+	Q359	= (lowBattery -> Q42
+		  |scan -> Q233
+		  |{low, move} -> Q244),
+	Q360	= (pictureOk[0..1] -> Q348),
+	Q361	= (beginUpdate -> Q89
+		  |high -> Q276
+		  |move -> Q337),
+	Q362	= (scan -> Q316
+		  |{low, move} -> Q339),
+	Q363	= (high -> Q237
+		  |beginUpdate -> Q365
+		  |picture -> Q393),
+	Q364	= (low -> Q18
+		  |follow -> Q236),
+	Q365	= (stopOldSpec -> Q151),
+	Q366	= ({high, mid} -> Q5
+		  |move -> Q32
+		  |low -> Q56
+		  |return2base -> Q128
+		  |picture -> Q137),
+	Q367	= (low -> Q248
+		  |picture -> Q329),
+	Q368	= (lowBattery -> Q42
+		  |move -> Q244
+		  |low -> Q326
+		  |scan -> Q354),
+	Q369	= (beginUpdate -> Q11
+		  |scan -> Q103
+		  |{high, move} -> Q383),
+	Q370	= (beginUpdate -> Q50
+		  |move -> Q60
+		  |high -> Q224),
+	Q371	= (startNewSpec -> Q61),
+	Q372	= (beginUpdate -> Q297
+		  |{high, move} -> Q303
+		  |scan -> Q317),
+	Q373	= (lowBattery -> Q42
+		  |low -> Q66
+		  |picture -> Q220),
+	Q374	= (beginUpdate -> Q93
+		  |lowBattery -> Q304),
+	Q375	= (scan.val[0] -> Q45
+		  |scan.val[1] -> Q392),
+	Q376	= ({high, move} -> Q237
+		  |beginUpdate -> Q323),
+	Q377	= (beginUpdate -> Q150
+		  |scan.val[1] -> Q237
+		  |lowBattery -> Q357
+		  |scan.val[0] -> Q374),
+	Q378	= (pictureOk[0..1] -> Q86),
+	Q379	= (pictureOk[0..1] -> Q153
+		  |lowBattery -> Q231),
+	Q380	= (scan.val[0] -> Q49
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q180),
+	Q381	= (beginUpdate -> Q11
+		  |{high, move} -> Q60
+		  |scan -> Q147),
+	Q382	= ({high, move} -> Q96
+		  |scan -> Q130
+		  |beginUpdate -> Q297),
+	Q383	= (beginUpdate -> Q11
+		  |scan -> Q70
+		  |{high, move} -> Q332),
+	Q384	= (beginUpdate -> Q50
+		  |high -> Q288
+		  |move -> Q332),
+	Q385	= (stopOldSpec -> Q188
+		  |pictureOk[1] -> Q323
+		  |pictureOk[0] -> Q365),
+	Q386	= (stopOldSpec -> Q136),
+	Q387	= (beginUpdate -> Q204
+		  |pictureOk[0] -> Q356
+		  |pictureOk[1] -> Q361),
+	Q388	= (beginUpdate -> Q57
+		  |high -> Q356
+		  |picture -> Q387),
+	Q389	= (scan.val[0] -> Q41
+		  |lowBattery -> Q54
+		  |scan.val[1] -> Q344),
+	Q390	= (lowBattery -> Q42
+		  |scan -> Q306
+		  |{low, move} -> Q342),
+	Q391	= (pictureOk[0..1] -> Q10),
+	Q392	= (follow -> Q213
+		  |low -> Q364),
+	Q393	= (beginUpdate -> Q87
+		  |lowBattery -> Q168
+		  |pictureOk[0..1] -> Q237),
+	Q394	= (beginUpdate -> Q11
+		  |scan -> Q120
+		  |{high, move} -> Q327),
+	Q395	= (beginUpdate -> Q30
+		  |move -> Q60
+		  |high -> Q330).
+
+
+
+CTGHEZZI = Q0,
+	Q0	= (beginUpdate -> Q84
+		  |start -> Q229),
+	Q1	= (move -> Q268
+		  |high -> Q479),
+	Q2	= (low -> Q150
+		  |picture -> Q473),
+	Q3	= (start -> Q377
+		  |beginUpdate -> Q400),
+	Q4	= (pictureOk[0..1] -> Q397),
+	Q5	= (move -> Q192
+		  |high -> Q197
+		  |scan -> Q424
+		  |beginUpdate -> Q469),
+	Q6	= (high -> Q141
+		  |beginUpdate -> Q271
+		  |move -> Q279),
+	Q7	= (high -> Q323
+		  |move -> Q476),
+	Q8	= (lowBattery -> Q275
+		  |beginUpdate -> Q494),
+	Q9	= (scan.val[0] -> Q271
+		  |scan.val[1] -> Q289),
+	Q10	= (lowBattery -> Q51
+		  |beginUpdate -> Q80
+		  |scan.val[0] -> Q108
+		  |scan.val[1] -> Q274),
+	Q11	= (beginUpdate -> Q399
+		  |scan -> Q410
+		  |{high, move} -> Q477),
+	Q12	= (beginUpdate -> Q43
+		  |high -> Q112
+		  |move -> Q144),
+	Q13	= ({high, move} -> Q373),
+	Q14	= ({low, move} -> Q278
+		  |scan -> Q369),
+	Q15	= (high -> Q296
+		  |move -> Q374),
+	Q16	= ({high, move} -> Q399),
+	Q17	= (lowBattery -> Q263),
+	Q18	= (lowBattery -> Q332),
+	Q19	= (pictureOk[0..1] -> Q392),
+	Q20	= (scan.val[0] -> Q212
+		  |scan.val[1] -> Q475),
+	Q21	= (follow -> Q139
+		  |low -> Q208),
+	Q22	= ({high, move} -> Q38),
+	Q23	= (high -> Q212
+		  |move -> Q490),
+	Q24	= (lowBattery -> Q297),
+	Q25	= (high -> Q339),
+	Q26	= (low -> Q160
+		  |picture -> Q465),
+	Q27	= (high -> Q301
+		  |move -> Q375),
+	Q28	= ({high, move} -> Q185
+		  |scan -> Q210
+		  |beginUpdate -> Q375),
+	Q29	= (lowBattery -> Q164
+		  |scan.val[0] -> Q323
+		  |scan.val[1] -> Q494),
+	Q30	= (move -> Q190
+		  |beginUpdate -> Q237
+		  |high -> Q335),
+	Q31	= (picture -> Q347
+		  |high -> Q453
+		  |beginUpdate -> Q459),
+	Q32	= (move -> Q144
+		  |high -> Q154
+		  |beginUpdate -> Q293),
+	Q33	= (start -> Q118
+		  |stopOldSpec -> Q240),
+	Q34	= (low -> Q227
+		  |follow -> Q349),
+	Q35	= (high -> Q72
+		  |move -> Q155),
+	Q36	= (lowBattery -> Q359),
+	Q37	= (picture -> Q368
+		  |{follow, low} -> Q466),
+	Q38	= ({high, move} -> Q268),
+	Q39	= (scan -> Q134
+		  |{high, move} -> Q192
+		  |beginUpdate -> Q373),
+	Q40	= (high -> Q193
+		  |beginUpdate -> Q231
+		  |move -> Q249),
+	Q41	= (scan.val[1] -> Q17
+		  |scan.val[0] -> Q36
+		  |lowBattery -> Q198),
+	Q42	= (lowBattery -> Q348),
+	Q43	= (high -> Q358
+		  |move -> Q405),
+	Q44	= (scan -> Q201
+		  |{high, move} -> Q249
+		  |beginUpdate -> Q396),
+	Q45	= (lowBattery -> Q367),
+	Q46	= (picture -> Q328
+		  |{follow, low} -> Q450),
+	Q47	= (high -> Q228
+		  |beginUpdate -> Q288
+		  |move -> Q483),
+	Q48	= (scan.val[0] -> Q228
+		  |beginUpdate -> Q326
+		  |scan.val[1] -> Q417),
+	Q49	= (move -> Q279
+		  |high -> Q337
+		  |beginUpdate -> Q464),
+	Q50	= (move -> Q57
+		  |low -> Q496),
+	Q51	= (scan.val[0] -> Q285
+		  |scan.val[1] -> Q457
+		  |beginUpdate -> Q487),
+	Q52	= (move -> Q57
+		  |low -> Q140),
+	Q53	= (high -> Q361),
+	Q54	= (high -> Q147
+		  |move -> Q405),
+	Q55	= (scan.val[0] -> Q42
+		  |lowBattery -> Q186
+		  |scan.val[1] -> Q255),
+	Q56	= (high -> Q320),
+	Q57	= (scan -> Q353
+		  |{low, move} -> Q354),
+	Q58	= (scan.val[1] -> Q8
+		  |beginUpdate -> Q29
+		  |scan.val[0] -> Q204
+		  |lowBattery -> Q454),
+	Q59	= ({high, move} -> Q121),
+	Q60	= (beginUpdate -> Q248
+		  |picture -> Q347
+		  |high -> Q360),
+	Q61	= (lowBattery -> Q260),
+	Q62	= (lowBattery -> Q392),
+	Q63	= (scan -> Q131
+		  |{high, move} -> Q181
+		  |beginUpdate -> Q437),
+	Q64	= (lowBattery -> Q205),
+	Q65	= (scan.val[0] -> Q114
+		  |scan.val[1] -> Q126),
+	Q66	= (lowBattery -> Q397),
+	Q67	= (move -> Q241
+		  |beginUpdate -> Q379
+		  |high -> Q422),
+	Q68	= (move -> Q14
+		  |low -> Q385),
+	Q69	= (high -> Q126),
+	Q70	= (pictureOk[0] -> Q297
+		  |pictureOk[1] -> Q332),
+	Q71	= ({high, move} -> Q11
+		  |beginUpdate -> Q16
+		  |scan -> Q468),
+	Q72	= (move -> Q73
+		  |high -> Q271),
+	Q73	= ({high, move} -> Q299),
+	Q74	= (picture -> Q290
+		  |{follow, low} -> Q295),
+	Q75	= (return2base -> Q415
+		  |beginUpdate -> Q442),
+	Q76	= (pictureOk[0] -> Q306
+		  |pictureOk[1] -> Q409),
+	Q77	= (move -> Q181
+		  |high -> Q214
+		  |beginUpdate -> Q455),
+	Q78	= (high -> Q248),
+	Q79	= (scan.val[0] -> Q140
+		  |scan.val[1] -> Q208),
+	Q80	= (scan.val[0] -> Q88
+		  |scan.val[1] -> Q321
+		  |lowBattery -> Q487),
+	Q81	= (scan.val[1] -> Q60
+		  |scan.val[0] -> Q398
+		  |beginUpdate -> Q426),
+	Q82	= (move -> Q14
+		  |low -> Q146),
+	Q83	= (pictureOk[0] -> Q318
+		  |pictureOk[1] -> Q420),
+	Q84	= (start -> Q432),
+	Q85	= (move -> Q113
+		  |scan -> Q252
+		  |beginUpdate -> Q296
+		  |high -> Q414),
+	Q86	= (move -> Q185
+		  |beginUpdate -> Q262
+		  |high -> Q282),
+	Q87	= (scan.val[0] -> Q43
+		  |scan.val[1] -> Q339),
+	Q88	= (lowBattery -> Q367),
+	Q89	= (scan.val[1] -> Q31
+		  |scan.val[0] -> Q112
+		  |beginUpdate -> Q173),
+	Q90	= (scan.val[0] -> Q146
+		  |scan.val[1] -> Q227),
+	Q91	= (pictureOk[0] -> Q37
+		  |pictureOk[1] -> Q238),
+	Q92	= (scan.val[1] -> Q53
+		  |scan.val[0] -> Q165),
+	Q93	= (stopOldSpec -> Q418),
+	Q94	= (pictureOk[0] -> Q138
+		  |pictureOk[1] -> Q226
+		  |beginUpdate -> Q491),
+	Q95	= (start -> Q307
+		  |beginUpdate -> Q371),
+	Q96	= (pictureOk[0] -> Q46
+		  |pictureOk[1] -> Q169),
+	Q97	= (return2base -> Q371),
+	Q98	= ({high, move} -> Q162),
+	Q99	= (move -> Q178
+		  |high -> Q452),
+	Q100	= (start -> Q300),
+	Q101	= (low -> Q304
+		  |move -> Q395),
+	Q102	= (beginUpdate -> Q250
+		  |return2base -> Q393),
+	Q103	= (pictureOk[1] -> Q2
+		  |pictureOk[0] -> Q74),
+	Q104	= (return2base -> Q411),
+	Q105	= (startNewSpec -> Q33
+		  |start -> Q316),
+	Q106	= (lowBattery -> Q167
+		  |beginUpdate -> Q284
+		  |scan.val[1] -> Q294
+		  |scan.val[0] -> Q406),
+	Q107	= (start -> Q286),
+	Q108	= (beginUpdate -> Q88
+		  |lowBattery -> Q285),
+	Q109	= (scan -> Q265
+		  |{low, move} -> Q402),
+	Q110	= (high -> Q236
+		  |beginUpdate -> Q376
+		  |move -> Q389),
+	Q111	= (scan.val[0] -> Q161
+		  |scan.val[1] -> Q331),
+	Q112	= (move -> Q28
+		  |high -> Q159
+		  |beginUpdate -> Q358),
+	Q113	= (scan -> Q58
+		  |beginUpdate -> Q98
+		  |{high, move} -> Q370),
+	Q114	= (move -> Q59
+		  |high -> Q288),
+	Q115	= (beginUpdate -> Q53
+		  |high -> Q276
+		  |picture -> Q435),
+	Q116	= (scan -> Q319
+		  |{low, move} -> Q395),
+	Q117	= (low -> Q313
+		  |move -> Q402),
+	Q118	= (stopOldSpec -> Q419),
+	Q119	= (high -> Q44
+		  |beginUpdate -> Q222),
+	Q120	= ({high, move} -> Q374),
+	Q121	= ({high, move} -> Q178),
+	Q122	= (pictureOk[1] -> Q397
+		  |pictureOk[0] -> Q458),
+	Q123	= (scan.val[1] -> Q175
+		  |scan.val[0] -> Q288),
+	Q124	= (high -> Q310
+		  |beginUpdate -> Q327
+		  |move -> Q477),
+	Q125	= (low -> Q142
+		  |move -> Q402),
+	Q126	= (high -> Q175),
+	Q127	= (scan.val[0] -> Q77
+		  |scan.val[1] -> Q276
+		  |beginUpdate -> Q480),
+	Q128	= (low -> Q101
+		  |move -> Q116),
+	Q129	= (pictureOk[1] -> Q392
+		  |pictureOk[0] -> Q439),
+	Q130	= ({follow, low} -> Q287
+		  |picture -> Q303),
+	Q131	= (beginUpdate -> Q182
+		  |scan.val[0] -> Q214
+		  |scan.val[1] -> Q381),
+	Q132	= (low -> Q149
+		  |move -> Q395),
+	Q133	= (move -> Q109
+		  |low -> Q117),
+	Q134	= (scan.val[0] -> Q6
+		  |beginUpdate -> Q9
+		  |scan.val[1] -> Q230),
+	Q135	= (move -> Q59
+		  |high -> Q372),
+	Q136	= (high -> Q289),
+	Q137	= (beginUpdate -> Q207
+		  |scan.val[0] -> Q445
+		  |scan.val[1] -> Q449),
+	Q138	= (beginUpdate -> Q175
+		  |picture -> Q309
+		  |high -> Q417),
+	Q139	= (picture -> Q76
+		  |{follow, low} -> Q318),
+	Q140	= (move -> Q354
+		  |low -> Q485),
+	Q141	= (move -> Q187
+		  |beginUpdate -> Q200
+		  |high -> Q445),
+	Q142	= (move -> Q333
+		  |low -> Q403),
+	Q143	= (high -> Q163),
+	Q144	= ({high, move} -> Q28
+		  |scan -> Q312
+		  |beginUpdate -> Q405),
+	Q145	= (scan.val[0] -> Q117
+		  |scan.val[1] -> Q218),
+	Q146	= (move -> Q278
+		  |low -> Q472),
+	Q147	= (high -> Q262
+		  |move -> Q375),
+	Q148	= (scan.val[0] -> Q23
+		  |scan.val[1] -> Q408),
+	Q149	= (low -> Q382
+		  |move -> Q429),
+	Q150	= (picture -> Q364
+		  |low -> Q423),
+	Q151	= (scan.val[0] -> Q101
+		  |scan.val[1] -> Q183),
+	Q152	= (move -> Q225
+		  |high -> Q376),
+	Q153	= (pictureOk[0] -> Q31
+		  |pictureOk[1] -> Q154
+		  |beginUpdate -> Q346),
+	Q154	= (beginUpdate -> Q27
+		  |move -> Q28
+		  |high -> Q315),
+	Q155	= ({high, move} -> Q73),
+	Q156	= (move -> Q28
+		  |high -> Q86
+		  |beginUpdate -> Q147),
+	Q157	= (beginUpdate -> Q332
+		  |return2base -> Q415),
+	Q158	= (high -> Q1
+		  |move -> Q38),
+	Q159	= (move -> Q185
+		  |high -> Q484
+		  |beginUpdate -> Q493),
+	Q160	= (picture -> Q325
+		  |low -> Q413),
+	Q161	= (high -> Q196
+		  |move -> Q437),
+	Q162	= (lowBattery -> Q97),
+	Q163	= (high -> Q494),
+	Q164	= (scan.val[1] -> Q104
+		  |scan.val[0] -> Q250),
+	Q165	= (move -> Q437
+		  |high -> Q455),
+	Q166	= (return2base -> Q400),
+	Q167	= (scan.val[0] -> Q247
+		  |beginUpdate -> Q451
+		  |scan.val[1] -> Q471),
+	Q168	= (beginUpdate -> Q1
+		  |move -> Q257
+		  |high -> Q264
+		  |scan -> Q340),
+	Q169	= (low -> Q62
+		  |picture -> Q338),
+	Q170	= (beginUpdate -> Q22
+		  |scan -> Q201
+		  |{high, move} -> Q254),
+	Q171	= (scan.val[0] -> Q133
+		  |scan.val[1] -> Q467),
+	Q172	= (low -> Q52
+		  |move -> Q430),
+	Q173	= (scan.val[0] -> Q358
+		  |scan.val[1] -> Q459),
+	Q174	= (low -> Q42
+		  |move -> Q356),
+	Q175	= (high -> Q244),
+	Q176	= (low -> Q36
+		  |move -> Q363),
+	Q177	= (scan.val[0] -> Q128
+		  |scan.val[1] -> Q495),
+	Q178	= (lowBattery -> Q442),
+	Q179	= (picture -> Q94
+		  |beginUpdate -> Q320
+		  |high -> Q394),
+	Q180	= (return2base -> Q411),
+	Q181	= (beginUpdate -> Q225
+		  |{high, move} -> Q389
+		  |scan -> Q443),
+	Q182	= (scan.val[0] -> Q35
+		  |scan.val[1] -> Q209),
+	Q183	= (follow -> Q280
+		  |low -> Q386),
+	Q184	= (scan.val[1] -> Q320
+		  |scan.val[0] -> Q464),
+	Q185	= (beginUpdate -> Q272
+		  |{high, move} -> Q302
+		  |scan -> Q357),
+	Q186	= (scan.val[0] -> Q348
+		  |scan.val[1] -> Q481),
+	Q187	= (scan -> Q58
+		  |{high, move} -> Q241
+		  |beginUpdate -> Q490),
+	Q188	= (beginUpdate -> Q158
+		  |high -> Q168
+		  |move -> Q254
+		  |scan -> Q460),
+	Q189	= (move -> Q11
+		  |high -> Q124
+		  |beginUpdate -> Q213),
+	Q190	= (lowBattery -> Q75
+		  |beginUpdate -> Q178),
+	Q191	= (low -> Q255
+		  |follow -> Q466),
+	Q192	= (beginUpdate -> Q120
+		  |scan -> Q233
+		  |{high, move} -> Q266),
+	Q193	= (move -> Q63
+		  |high -> Q291
+		  |beginUpdate -> Q463),
+	Q194	= (move -> Q121
+		  |high -> Q224),
+	Q195	= (high -> Q67
+		  |move -> Q187
+		  |beginUpdate -> Q311),
+	Q196	= (move -> Q225
+		  |high -> Q390),
+	Q197	= (beginUpdate -> Q15
+		  |high -> Q85
+		  |move -> Q266
+		  |scan -> Q462),
+	Q198	= (scan.val[1] -> Q263
+		  |scan.val[0] -> Q359),
+	Q199	= (low -> Q17
+		  |follow -> Q450),
+	Q200	= (high -> Q7
+		  |move -> Q490),
+	Q201	= (beginUpdate -> Q92
+		  |scan.val[1] -> Q115
+		  |scan.val[0] -> Q329),
+	Q202	= (low -> Q82
+		  |move -> Q427),
+	Q203	= (move -> Q299
+		  |high -> Q311),
+	Q204	= (lowBattery -> Q102
+		  |beginUpdate -> Q323),
+	Q205	= (return2base -> Q234),
+	Q206	= (scan -> Q404
+		  |{low, move} -> Q427),
+	Q207	= (scan.val[0] -> Q7
+		  |scan.val[1] -> Q163),
+	Q208	= (follow -> Q318
+		  |low -> Q425),
+	Q209	= (high -> Q136),
+	Q210	= (beginUpdate -> Q65
+		  |scan.val[1] -> Q388
+		  |scan.val[0] -> Q484),
+	Q211	= (scan -> Q428
+		  |{low, move} -> Q430),
+	Q212	= (high -> Q88
+		  |move -> Q476),
+	Q213	= (high -> Q327
+		  |move -> Q399),
+	Q214	= (beginUpdate -> Q35
+		  |high -> Q384
+		  |move -> Q389),
+	Q215	= (beginUpdate -> Q70
+		  |pictureOk[1] -> Q157
+		  |pictureOk[0] -> Q471),
+	Q216	= (pictureOk[0..1] -> Q2),
+	Q217	= (return2base -> Q95
+		  |beginUpdate -> Q97),
+	Q218	= (follow -> Q261
+		  |low -> Q391),
+	Q219	= (high -> Q274
+		  |picture -> Q378
+		  |beginUpdate -> Q475),
+	Q220	= (startNewSpec -> Q93),
+	Q221	= (pictureOk[0] -> Q261
+		  |pictureOk[1] -> Q413),
+	Q222	= (startNewSpec -> Q93),
+	Q223	= (start -> Q93
+		  |stopOldSpec -> Q251),
+	Q224	= (high -> Q18
+		  |move -> Q178),
+	Q225	= ({high, move} -> Q155),
+	Q226	= (beginUpdate -> Q194
+		  |high -> Q365
+		  |move -> Q483),
+	Q227	= (follow -> Q306
+		  |low -> Q436),
+	Q228	= (beginUpdate -> Q99
+		  |move -> Q190
+		  |high -> Q406),
+	Q229	= (high -> Q188
+		  |beginUpdate -> Q432),
+	Q230	= (picture -> Q94
+		  |beginUpdate -> Q289
+		  |high -> Q341),
+	Q231	= (move -> Q355
+		  |high -> Q463),
+	Q232	= (high -> Q30
+		  |beginUpdate -> Q372
+		  |move -> Q483),
+	Q233	= (scan.val[0] -> Q141
+		  |scan.val[1] -> Q341
+		  |beginUpdate -> Q344),
+	Q234	= (start -> Q419),
+	Q235	= (pictureOk[0] -> Q280
+		  |pictureOk[1] -> Q423),
+	Q236	= (move -> Q401
+		  |beginUpdate -> Q412
+		  |high -> Q486),
+	Q237	= (move -> Q178
+		  |high -> Q387),
+	Q238	= (low -> Q66
+		  |picture -> Q342),
+	Q239	= (startNewSpec -> Q118),
+	Q240	= (start -> Q448),
+	Q241	= (lowBattery -> Q270
+		  |beginUpdate -> Q476),
+	Q242	= (high -> Q60
+		  |beginUpdate -> Q78
+		  |picture -> Q153),
+	Q243	= (return2base -> Q258),
+	Q244	= (high -> Q24),
+	Q245	= (scan.val[1] -> Q69
+		  |scan.val[0] -> Q493),
+	Q246	= (return2base -> Q251),
+	Q247	= (return2base -> Q3
+		  |beginUpdate -> Q166),
+	Q248	= (high -> Q56),
+	Q249	= ({high, move} -> Q63
+		  |scan -> Q127
+		  |beginUpdate -> Q355),
+	Q250	= (return2base -> Q105),
+	Q251	= (start -> Q444),
+	Q252	= (beginUpdate -> Q20
+		  |scan.val[1] -> Q219
+		  |scan.val[0] -> Q446),
+	Q253	= (move -> Q181
+		  |beginUpdate -> Q196
+		  |high -> Q398),
+	Q254	= (beginUpdate -> Q38
+		  |scan -> Q127
+		  |{high, move} -> Q257),
+	Q255	= (lowBattery -> Q481),
+	Q256	= (high -> Q31
+		  |picture -> Q153
+		  |beginUpdate -> Q339),
+	Q257	= (scan -> Q131
+		  |beginUpdate -> Q268
+		  |{high, move} -> Q330),
+	Q258	= (start -> Q418),
+	Q259	= (pictureOk[0] -> Q69
+		  |pictureOk[1] -> Q301),
+	Q260	= (return2base -> Q240),
+	Q261	= ({follow, low} -> Q46
+		  |picture -> Q91),
+	Q262	= (high -> Q135
+		  |move -> Q272),
+	Q263	= (return2base -> Q251),
+	Q264	= (scan -> Q81
+		  |move -> Q330
+		  |beginUpdate -> Q479
+		  |high -> Q488),
+	Q265	= (scan.val[0] -> Q304
+		  |scan.val[1] -> Q386),
+	Q266	= ({high, move} -> Q113
+		  |scan -> Q137
+		  |beginUpdate -> Q374),
+	Q267	= (scan.val[0] -> Q176
+		  |scan.val[1] -> Q199),
+	Q268	= ({high, move} -> Q13),
+	Q269	= (pictureOk[1] -> Q224
+		  |pictureOk[0] -> Q244),
+	Q270	= (beginUpdate -> Q308
+		  |return2base -> Q383),
+	Q271	= (high -> Q200
+		  |move -> Q299),
+	Q272	= ({high, move} -> Q59),
+	Q273	= (high -> Q49
+		  |move -> Q401
+		  |beginUpdate -> Q489),
+	Q274	= (beginUpdate -> Q321
+		  |lowBattery -> Q457),
+	Q275	= (beginUpdate -> Q104
+		  |return2base -> Q383),
+	Q276	= (picture -> Q153
+		  |beginUpdate -> Q361
+		  |high -> Q381),
+	Q277	= (beginUpdate -> Q136
+		  |high -> Q230
+		  |picture -> Q336),
+	Q278	= (scan -> Q171
+		  |{low, move} -> Q440),
+	Q279	= (scan -> Q137
+		  |{high, move} -> Q187
+		  |beginUpdate -> Q299),
+	Q280	= ({follow, low} -> Q37
+		  |picture -> Q96),
+	Q281	= (scan.val[0] -> Q174
+		  |scan.val[1] -> Q191),
+	Q282	= (beginUpdate -> Q135
+		  |high -> Q232
+		  |move -> Q302),
+	Q283	= (high -> Q242
+		  |beginUpdate -> Q331
+		  |picture -> Q435),
+	Q284	= (scan.val[1] -> Q24
+		  |lowBattery -> Q451
+		  |scan.val[0] -> Q452),
+	Q285	= (beginUpdate -> Q367
+		  |return2base -> Q393),
+	Q286	= (low -> Q202),
+	Q287	= (picture -> Q235
+		  |{follow, low} -> Q261),
+	Q288	= (high -> Q99
+		  |move -> Q121),
+	Q289	= (high -> Q143),
+	Q290	= (pictureOk[1] -> Q160
+		  |pictureOk[0] -> Q287),
+	Q291	= (high -> Q110
+		  |beginUpdate -> Q152
+		  |move -> Q181),
+	Q292	= (pictureOk[0..1] -> Q26),
+	Q293	= (high -> Q27
+		  |move -> Q405),
+	Q294	= (beginUpdate -> Q24
+		  |lowBattery -> Q471),
+	Q295	= (picture -> Q221
+		  |{follow, low} -> Q280),
+	Q296	= (move -> Q98
+		  |high -> Q416),
+	Q297	= (return2base -> Q482),
+	Q298	= (high -> Q71
+		  |beginUpdate -> Q362),
+	Q299	= ({high, move} -> Q490),
+	Q300	= (low -> Q172),
+	Q301	= (move -> Q272
+		  |high -> Q433),
+	Q302	= (scan -> Q48
+		  |beginUpdate -> Q59
+		  |{high, move} -> Q483),
+	Q303	= (pictureOk[1] -> Q150
+		  |pictureOk[0] -> Q295),
+	Q304	= (low -> Q174
+		  |move -> Q429),
+	Q305	= (scan.val[0] -> Q72
+		  |scan.val[1] -> Q136),
+	Q306	= ({follow, low} -> Q74
+		  |picture -> Q438),
+	Q307	= (high -> Q170
+		  |beginUpdate -> Q220),
+	Q308	= (return2base -> Q411),
+	Q309	= (beginUpdate -> Q269
+		  |pictureOk[1] -> Q365
+		  |pictureOk[0] -> Q417),
+	Q310	= (beginUpdate -> Q54
+		  |move -> Q144
+		  |high -> Q156),
+	Q311	= (high -> Q379
+		  |move -> Q490),
+	Q312	= (scan.val[0] -> Q159
+		  |beginUpdate -> Q245
+		  |scan.val[1] -> Q453),
+	Q313	= (low -> Q176
+		  |move -> Q333),
+	Q314	= (low -> Q50
+		  |move -> Q430),
+	Q315	= (move -> Q185
+		  |beginUpdate -> Q301
+		  |high -> Q407),
+	Q316	= (startNewSpec -> Q118),
+	Q317	= (scan.val[1] -> Q56
+		  |scan.val[0] -> Q489),
+	Q318	= (picture -> Q103
+		  |{follow, low} -> Q130),
+	Q319	= (scan.val[0] -> Q313
+		  |scan.val[1] -> Q391),
+	Q320	= (high -> Q408),
+	Q321	= (lowBattery -> Q180),
+	Q322	= (low -> Q68
+		  |move -> Q427),
+	Q323	= (lowBattery -> Q250),
+	Q324	= (beginUpdate -> Q25
+		  |high -> Q256
+		  |picture -> Q435),
+	Q325	= (pictureOk[0..1] -> Q423),
+	Q326	= (scan.val[0] -> Q99
+		  |scan.val[1] -> Q244),
+	Q327	= (high -> Q54
+		  |move -> Q474),
+	Q328	= (pictureOk[1] -> Q66
+		  |lowBattery -> Q122
+		  |pictureOk[0] -> Q466),
+	Q329	= (move -> Q63
+		  |high -> Q77
+		  |beginUpdate -> Q165),
+	Q330	= (beginUpdate -> Q13
+		  |{high, move} -> Q39
+		  |scan -> Q443),
+	Q331	= (high -> Q78),
+	Q332	= (return2base -> Q482),
+	Q333	= (scan -> Q55
+		  |{low, move} -> Q363),
+	Q334	= (scan.val[0] -> Q273
+		  |beginUpdate -> Q317
+		  |scan.val[1] -> Q360),
+	Q335	= (lowBattery -> Q247
+		  |beginUpdate -> Q387),
+	Q336	= (beginUpdate -> Q345
+		  |pictureOk[0] -> Q388
+		  |pictureOk[1] -> Q407),
+	Q337	= (beginUpdate -> Q23
+		  |move -> Q187
+		  |high -> Q446),
+	Q338	= (lowBattery -> Q4
+		  |pictureOk[0..1] -> Q66),
+	Q339	= (high -> Q459),
+	Q340	= (scan.val[1] -> Q242
+		  |scan.val[0] -> Q253
+		  |beginUpdate -> Q441),
+	Q341	= (beginUpdate -> Q143
+		  |picture -> Q309
+		  |high -> Q449),
+	Q342	= (lowBattery -> Q19
+		  |pictureOk[0..1] -> Q62),
+	Q343	= (move -> Q63
+		  |beginUpdate -> Q161
+		  |high -> Q253),
+	Q344	= (scan.val[1] -> Q143
+		  |scan.val[0] -> Q200),
+	Q345	= (pictureOk[0] -> Q126
+		  |pictureOk[1] -> Q433),
+	Q346	= (pictureOk[1] -> Q27
+		  |pictureOk[0] -> Q459),
+	Q347	= (beginUpdate -> Q259
+		  |pictureOk[1] -> Q315
+		  |pictureOk[0] -> Q453),
+	Q348	= (return2base -> Q107),
+	Q349	= (picture -> Q83
+		  |{follow, low} -> Q306),
+	Q350	= (move -> Q373
+		  |high -> Q469),
+	Q351	= (high -> Q12
+		  |beginUpdate -> Q421
+		  |move -> Q477),
+	Q352	= (high -> Q40
+		  |beginUpdate -> Q316),
+	Q353	= (scan.val[1] -> Q436
+		  |scan.val[0] -> Q472),
+	Q354	= (scan -> Q177
+		  |{low, move} -> Q461),
+	Q355	= ({high, move} -> Q437),
+	Q356	= (lowBattery -> Q243),
+	Q357	= (scan.val[0] -> Q47
+		  |beginUpdate -> Q123
+		  |scan.val[1] -> Q138),
+	Q358	= (move -> Q375
+		  |high -> Q493),
+	Q359	= (return2base -> Q100),
+	Q360	= (beginUpdate -> Q56
+		  |high -> Q179
+		  |picture -> Q336),
+	Q361	= (high -> Q209),
+	Q362	= (startNewSpec -> Q93),
+	Q363	= (lowBattery -> Q246),
+	Q364	= (pictureOk[0..1] -> Q413),
+	Q365	= (move -> Q190
+		  |beginUpdate -> Q224
+		  |high -> Q470),
+	Q366	= (low -> Q447
+		  |move -> Q461),
+	Q367	= (return2base -> Q105),
+	Q368	= (pictureOk[1] -> Q62
+		  |lowBattery -> Q129
+		  |pictureOk[0] -> Q450),
+	Q369	= (scan.val[1] -> Q425
+		  |scan.val[0] -> Q485),
+	Q370	= (beginUpdate -> Q162
+		  |lowBattery -> Q217),
+	Q371	= (start -> Q220
+		  |startNewSpec -> Q223),
+	Q372	= (move -> Q121
+		  |high -> Q237),
+	Q373	= ({high, move} -> Q120),
+	Q374	= ({high, move} -> Q98),
+	Q375	= ({high, move} -> Q272),
+	Q376	= (move -> Q155
+		  |high -> Q412),
+	Q377	= (high -> Q189
+		  |beginUpdate -> Q239),
+	Q378	= (lowBattery -> Q215
+		  |pictureOk[0] -> Q294
+		  |beginUpdate -> Q431
+		  |pictureOk[1] -> Q470),
+	Q379	= (high -> Q45
+		  |move -> Q476),
+	Q380	= (move -> Q440
+		  |low -> Q456),
+	Q381	= (beginUpdate -> Q209
+		  |high -> Q277
+		  |picture -> Q347),
+	Q382	= (low -> Q64
+		  |move -> Q356),
+	Q383	= (start -> Q119
+		  |beginUpdate -> Q411),
+	Q384	= (high -> Q6
+		  |beginUpdate -> Q72
+		  |move -> Q401),
+	Q385	= (move -> Q278
+		  |low -> Q380),
+	Q386	= (follow -> Q37
+		  |low -> Q191),
+	Q387	= (lowBattery -> Q166),
+	Q388	= (picture -> Q94
+		  |beginUpdate -> Q126
+		  |high -> Q138),
+	Q389	= (scan -> Q134
+		  |beginUpdate -> Q155
+		  |{high, move} -> Q401),
+	Q390	= (move -> Q155
+		  |high -> Q489),
+	Q391	= (follow -> Q46
+		  |low -> Q199),
+	Q392	= (return2base -> Q251),
+	Q393	= (beginUpdate -> Q105
+		  |start -> Q352),
+	Q394	= (high -> Q219
+		  |picture -> Q309
+		  |beginUpdate -> Q408),
+	Q395	= (scan -> Q267
+		  |{low, move} -> Q429),
+	Q396	= ({high, move} -> Q355),
+	Q397	= (return2base -> Q258),
+	Q398	= (high -> Q273
+		  |move -> Q389
+		  |beginUpdate -> Q390),
+	Q399	= ({high, move} -> Q474),
+	Q400	= (startNewSpec -> Q33
+		  |start -> Q239),
+	Q401	= (beginUpdate -> Q73
+		  |scan -> Q233
+		  |{high, move} -> Q279),
+	Q402	= (scan -> Q281
+		  |{low, move} -> Q333),
+	Q403	= (low -> Q61
+		  |move -> Q363),
+	Q404	= (scan.val[1] -> Q21
+		  |scan.val[0] -> Q52),
+	Q405	= ({high, move} -> Q375),
+	Q406	= (lowBattery -> Q247
+		  |beginUpdate -> Q452),
+	Q407	= (high -> Q226
+		  |move -> Q302
+		  |beginUpdate -> Q433),
+	Q408	= (high -> Q475),
+	Q409	= (low -> Q2
+		  |picture -> Q292),
+	Q410	= (scan.val[0] -> Q12
+		  |beginUpdate -> Q87
+		  |scan.val[1] -> Q256),
+	Q411	= (start -> Q222
+		  |startNewSpec -> Q223),
+	Q412	= (move -> Q73
+		  |high -> Q203),
+	Q413	= (low -> Q169
+		  |picture -> Q497),
+	Q414	= (scan -> Q10
+		  |{high, move} -> Q370
+		  |beginUpdate -> Q416),
+	Q415	= (start -> Q298
+		  |beginUpdate -> Q482),
+	Q416	= ({high, move} -> Q162),
+	Q417	= (beginUpdate -> Q244
+		  |high -> Q294
+		  |picture -> Q378),
+	Q418	= (low -> Q206),
+	Q419	= (low -> Q322),
+	Q420	= (low -> Q26
+		  |picture -> Q216),
+	Q421	= (high -> Q43
+		  |move -> Q474),
+	Q422	= (beginUpdate -> Q45
+		  |lowBattery -> Q285),
+	Q423	= (low -> Q238
+		  |picture -> Q478),
+	Q424	= (scan.val[0] -> Q49
+		  |scan.val[1] -> Q179
+		  |beginUpdate -> Q184),
+	Q425	= (follow -> Q130
+		  |low -> Q467),
+	Q426	= (scan.val[1] -> Q248
+		  |scan.val[0] -> Q390),
+	Q427	= ({low, move} -> Q14
+		  |scan -> Q79),
+	Q428	= (scan.val[1] -> Q34
+		  |scan.val[0] -> Q82),
+	Q429	= (scan -> Q41
+		  |{low, move} -> Q356),
+	Q430	= ({low, move} -> Q57
+		  |scan -> Q90),
+	Q431	= (pictureOk[1] -> Q18
+		  |pictureOk[0] -> Q24
+		  |lowBattery -> Q70),
+	Q432	= (high -> Q158),
+	Q433	= (move -> Q59
+		  |high -> Q194),
+	Q434	= (scan.val[1] -> Q25
+		  |scan.val[0] -> Q421),
+	Q435	= (pictureOk[1] -> Q32
+		  |pictureOk[0] -> Q256
+		  |beginUpdate -> Q492),
+	Q436	= (follow -> Q74
+		  |low -> Q495),
+	Q437	= ({high, move} -> Q225),
+	Q438	= (pictureOk[1] -> Q26
+		  |pictureOk[0] -> Q130),
+	Q439	= (return2base -> Q251),
+	Q440	= ({low, move} -> Q116
+		  |scan -> Q145),
+	Q441	= (scan.val[1] -> Q78
+		  |scan.val[0] -> Q196),
+	Q442	= (return2base -> Q482),
+	Q443	= (scan.val[1] -> Q277
+		  |beginUpdate -> Q305
+		  |scan.val[0] -> Q384),
+	Q444	= (low -> Q211),
+	Q445	= (beginUpdate -> Q7
+		  |high -> Q204
+		  |move -> Q241),
+	Q446	= (high -> Q108
+		  |beginUpdate -> Q212
+		  |move -> Q241),
+	Q447	= (move -> Q109
+		  |low -> Q125),
+	Q448	= (low -> Q314),
+	Q449	= (high -> Q8
+		  |beginUpdate -> Q163
+		  |picture -> Q378),
+	Q450	= (lowBattery -> Q439),
+	Q451	= (scan.val[0] -> Q166
+		  |scan.val[1] -> Q297),
+	Q452	= (lowBattery -> Q166),
+	Q453	= (beginUpdate -> Q69
+		  |picture -> Q336
+		  |high -> Q388),
+	Q454	= (scan.val[0] -> Q102
+		  |beginUpdate -> Q164
+		  |scan.val[1] -> Q275),
+	Q455	= (high -> Q35
+		  |move -> Q225),
+	Q456	= (move -> Q116
+		  |low -> Q132),
+	Q457	= (beginUpdate -> Q180
+		  |return2base -> Q383),
+	Q458	= (return2base -> Q258),
+	Q459	= (high -> Q69),
+	Q460	= (beginUpdate -> Q111
+		  |scan.val[1] -> Q283
+		  |scan.val[0] -> Q343),
+	Q461	= ({low, move} -> Q109
+		  |scan -> Q151),
+	Q462	= (beginUpdate -> Q148
+		  |scan.val[0] -> Q337
+		  |scan.val[1] -> Q394),
+	Q463	= (high -> Q152
+		  |move -> Q437),
+	Q464	= (high -> Q23
+		  |move -> Q299),
+	Q465	= (pictureOk[0..1] -> Q150),
+	Q466	= (lowBattery -> Q458),
+	Q467	= (low -> Q218
+		  |follow -> Q287),
+	Q468	= (scan.val[1] -> Q324
+		  |scan.val[0] -> Q351
+		  |beginUpdate -> Q434),
+	Q469	= (high -> Q15
+		  |move -> Q120),
+	Q470	= (beginUpdate -> Q18
+		  |lowBattery -> Q157),
+	Q471	= (beginUpdate -> Q297
+		  |return2base -> Q415),
+	Q472	= (low -> Q128
+		  |move -> Q440),
+	Q473	= (pictureOk[0..1] -> Q160),
+	Q474	= ({high, move} -> Q405),
+	Q475	= (high -> Q321),
+	Q476	= (lowBattery -> Q308),
+	Q477	= (scan -> Q89
+		  |{high, move} -> Q144
+		  |beginUpdate -> Q474),
+	Q478	= (pictureOk[0..1] -> Q169),
+	Q479	= (move -> Q13
+		  |high -> Q350),
+	Q480	= (scan.val[1] -> Q361
+		  |scan.val[0] -> Q455),
+	Q481	= (return2base -> Q258),
+	Q482	= (startNewSpec -> Q223
+		  |start -> Q362),
+	Q483	= (scan -> Q106
+		  |beginUpdate -> Q121
+		  |{high, move} -> Q190),
+	Q484	= (high -> Q47
+		  |beginUpdate -> Q114
+		  |move -> Q302),
+	Q485	= (low -> Q133
+		  |move -> Q461),
+	Q486	= (high -> Q195
+		  |beginUpdate -> Q203
+		  |move -> Q279),
+	Q487	= (scan.val[1] -> Q180
+		  |scan.val[0] -> Q367),
+	Q488	= (high -> Q5
+		  |move -> Q39
+		  |scan -> Q334
+		  |beginUpdate -> Q350),
+	Q489	= (move -> Q73
+		  |high -> Q464),
+	Q490	= ({high, move} -> Q476),
+	Q491	= (pictureOk[0] -> Q175
+		  |pictureOk[1] -> Q194),
+	Q492	= (pictureOk[1] -> Q293
+		  |pictureOk[0] -> Q339),
+	Q493	= (high -> Q114
+		  |move -> Q272),
+	Q494	= (lowBattery -> Q104),
+	Q495	= (low -> Q183
+		  |follow -> Q295),
+	Q496	= (move -> Q354
+		  |low -> Q366),
+	Q497	= (pictureOk[0..1] -> Q238).

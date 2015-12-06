@@ -1,0 +1,10 @@
+<component name="libraryTable">
+  <library name="reflections">
+    <CLASSES>
+      <root url="file://$PROJECT_DIR$/MTSA/MTSAEnactment/lib/ardronelib/reflections" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+    <jarDirectory url="file://$PROJECT_DIR$/MTSA/MTSAEnactment/lib/ardronelib/reflections" recursive="false" />
+  </library>
+</component>

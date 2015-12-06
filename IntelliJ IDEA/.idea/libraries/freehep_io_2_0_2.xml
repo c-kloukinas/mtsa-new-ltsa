@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="freehep-io-2.0.2">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/vectorgraphics-2.1.1/freehep-io-2.0.2.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

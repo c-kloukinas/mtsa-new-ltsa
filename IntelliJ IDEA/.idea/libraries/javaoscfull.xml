@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="javaoscfull">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/MTSAEnactment/lib/javaoscfull.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

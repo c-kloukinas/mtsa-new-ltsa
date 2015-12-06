@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="jung-api-2.0.1">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/jung2-2_0_1/jung-api-2.0.1.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

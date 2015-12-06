@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="LTL2Buchi">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/LTL2Buchi.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>

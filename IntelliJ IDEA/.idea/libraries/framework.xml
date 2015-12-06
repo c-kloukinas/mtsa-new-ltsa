@@ -1,0 +1,11 @@
+<component name="libraryTable">
+  <library name="framework">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/framework.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/framework.jar!/" />
+    </SOURCES>
+  </library>
+</component>

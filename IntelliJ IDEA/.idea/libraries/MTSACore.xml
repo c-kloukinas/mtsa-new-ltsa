@@ -1,0 +1,9 @@
+<component name="libraryTable">
+  <library name="MTSACore">
+    <CLASSES>
+      <root url="jar://$PROJECT_DIR$/MTSA/ltsa/lib/MTSACore.jar!/" />
+    </CLASSES>
+    <JAVADOC />
+    <SOURCES />
+  </library>
+</component>
