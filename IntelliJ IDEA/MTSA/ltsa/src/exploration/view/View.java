@@ -5,7 +5,6 @@ import com.google.common.primitives.Ints;
 import lts.CompactState;
 
 import java.util.HashSet;
-import java.util.stream.Collectors;
 
 public class View
 {
@@ -41,7 +40,8 @@ public class View
     {
         HashSet<String> currentStateActions = this.getCurrentStateActions(0);
         for (int i = 1; i < this.components.length; i++)
-            currentStateActions.addAll(this.getCurrentStateActions(i).stream().collect(Collectors.toList()));
+            for (String anAction : this.getCurrentStateActions(i))
+                currentStateActions.add(anAction);
 
         return currentStateActions;
     }
@@ -58,7 +58,12 @@ public class View
                             if (!Ints.contains(components[i].states[this.currentStates[i]].getEvents(), j))
                                 lockedActions.add(anAction);
 
-        return currentStateActions.stream().filter(anAction -> !lockedActions.contains(anAction)).collect(Collectors.toCollection(HashSet::new));
+        HashSet<String> currentStateAvaibleActions = new HashSet<>();
+        for (String anAction : currentStateActions)
+            if (!lockedActions.contains(anAction))
+                currentStateAvaibleActions.add(anAction);
+
+        return currentStateAvaibleActions;
     }
     public Pair<Integer, HashSet<String>> executeControllable(String nextAction, int componentNumber)
     {

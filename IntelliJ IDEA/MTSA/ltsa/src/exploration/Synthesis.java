@@ -8,7 +8,6 @@ import lts.EmptyLTSOuput;
 import lts.EventState;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Synthesis
 {
@@ -24,7 +23,9 @@ public class Synthesis
                 throw new UnsupportedOperationException("Goal corrupted");
 
         // Classify actions
-        ArrayList<String> controllableActions = goal.getControllableActions().stream().collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<String> controllableActions = new ArrayList<>();
+        for (String anAction : goal.getControllableActions())
+            controllableActions.add(anAction);
 
         ArrayList<String> uncontrollableActions = new ArrayList<>();
         for (int i = 1; i < mts.length; i++)

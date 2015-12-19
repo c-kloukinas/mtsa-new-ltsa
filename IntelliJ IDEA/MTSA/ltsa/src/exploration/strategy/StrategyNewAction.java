@@ -12,7 +12,6 @@ import lts.CompactState;
 import lts.EventState;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class StrategyNewAction extends Strategy
 {
@@ -108,17 +107,23 @@ public class StrategyNewAction extends Strategy
     private CompactState getControllerToState(CompactState machine, int stateNumber)
     {
         // Controlable actions
-        ArrayList<String> controllableActions = goal.getControllableActions().stream().collect(Collectors.toCollection(ArrayList::new));
+        ArrayList<String> controllableActions = new ArrayList<>();
+        for (String anAction : goal.getControllableActions())
+            controllableActions.add(anAction);
 
         Set<String> goalControllableActions = new HashSet<>();
         goalControllableActions.add("fluent_on");
-        goalControllableActions.addAll(controllableActions.stream().collect(Collectors.toList()));
+        for (String anAction : controllableActions)
+            goalControllableActions.add(anAction);
 
         // Fluent
         Set<Symbol> on = new HashSet<>();
         on.add(new SingleSymbol("fluent_on"));
 
-        Set<Symbol> off = goalControllableActions.stream().filter(anAction -> !anAction.equals("fluent_on")).map(SingleSymbol::new).collect(Collectors.toSet());
+        Set<Symbol> off = new HashSet<>();
+        for (String anAction : goalControllableActions)
+            if (!anAction.equals("fluent_on"))
+                off.add(new SingleSymbol(anAction));
 
         Fluent fluent = new FluentImpl("F_end", on, off, false);
         Set<Fluent> fluents = new HashSet<>();

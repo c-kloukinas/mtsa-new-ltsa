@@ -4,7 +4,6 @@ import lts.EventState;
 import lts.CompactState;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 public class Knowledge
 {
@@ -26,7 +25,7 @@ public class Knowledge
             this.components[i].states = Arrays.copyOf(components[i].states, components[i].states.length + 1);
             this.components[i].states[this.components[i].states.length - 1] = EventState.copy(this.components[i].states[0]);
             this.currentStates[i] = this.components[i].states.length - 1;
-            this.stateEquivalence.add(new ArrayList<>(1));
+            this.stateEquivalence.add(new ArrayList<StateEquivalence>(1));
             this.stateEquivalence.get(i).add(new StateEquivalence(0, this.components[i].states.length - 1));
         }
     }
@@ -48,7 +47,8 @@ public class Knowledge
     {
         // List of available possible actions
         HashSet<String> currentStateActions = new HashSet<>(0);
-        currentStateActions.addAll(actions.stream().map(action -> action + "?").collect(Collectors.toList()));
+        for (String action : actions)
+            currentStateActions.add(action + "?");
 
         int[] currentStateEvents = this.components[componentNumber].states[this.currentStates[componentNumber]].getEvents();
         for (int anEvent : currentStateEvents)

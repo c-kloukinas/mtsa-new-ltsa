@@ -43,7 +43,6 @@ import java.io.*;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
-import java.util.stream.Collectors;
 
 public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		LTSOutput, LTSError, Runnable {
@@ -2024,7 +2023,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		// Goal
 		GRControllerGoal<String> goal = current.goal;
 		HashSet<String> controlableActions  = new HashSet<>(0);
-		controlableActions.addAll(goal.getControllableActions().stream().filter(anAction -> !anAction.contains("[")).collect(Collectors.toList()));
+		for (String anAction : goal.getControllableActions())
+			if (!anAction.contains("["))
+				controlableActions.add(anAction);
 		goal.setControllableActions(controlableActions);
 
 		// Strategy manager
@@ -2461,21 +2462,23 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		}
 
 		enactorOptionsWindow.getOkButton().addActionListener(
-				e -> {
+				new ActionListener() {
+					public void actionPerformed(ActionEvent e) {
 
-                    enactmentOptions.scheduler = (String) enactorOptionsWindow
-                            .getCbSchedulers().getSelectedItem();
-                    int[] selectedIndices = enactorOptionsWindow
-                            .getEnactorList().getSelectedIndices();
-                    enactmentOptions.enactors.clear();
-					for (int selectedIndice : selectedIndices) {
-						enactmentOptions.enactors.add(enactorOptionsWindow
-								.getEnactorList().getModel()
-								.getElementAt(selectedIndice)
-								.toString());
+						enactmentOptions.scheduler = (String) enactorOptionsWindow
+								.getCbSchedulers().getSelectedItem();
+						int[] selectedIndices = enactorOptionsWindow
+								.getEnactorList().getSelectedIndices();
+						enactmentOptions.enactors.clear();
+						for (int selectedIndice : selectedIndices) {
+							enactmentOptions.enactors.add(enactorOptionsWindow
+									.getEnactorList().getModel()
+									.getElementAt(selectedIndice)
+									.toString());
+						}
+						enactorOptionsWindow.setVisible(false);
 					}
-                    enactorOptionsWindow.setVisible(false);
-                });
+				});
 		enactorOptionsWindow.setVisible(true);
 
 	}
@@ -2743,7 +2746,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		if (ls == null)
 			return null;
 
-		s.addAll(ls.getActions(null).stream().collect(Collectors.toList()));
+		for (String a : ls.getActions(null))
+			s.add(a);
 
 		return s;
 	}
@@ -2764,26 +2768,28 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		menuEnable(false);
 		// check_stop.setEnabled(true);
 		// stopTool.setEnabled(true);
-		executer = new Thread(() -> {
-            try {
-                if (showOutputPane)
-                    showOutput();
-                r.run();
+		executer = new Thread(new Runnable() {
+			public void run() {
+				try {
+					if (showOutputPane)
+						showOutput();
+					r.run();
 
-            } catch (Throwable e) {
-                showOutput();
-                outln("**** Runtime Exception: " + e);
-                e.printStackTrace();
-                current = null;
-                explorer = null;
-                explorerDefinitions = null;
+				} catch (Throwable e) {
+					showOutput();
+					outln("**** Runtime Exception: " + e);
+					e.printStackTrace();
+					current = null;
+					explorer = null;
+					explorerDefinitions = null;
 
-            } finally {
-                menuEnable(true);
-                // check_stop.setEnabled(false);
-                // stopTool.setEnabled(false);
-            }
-        });
+				} finally {
+					menuEnable(true);
+					// check_stop.setEnabled(false);
+					// stopTool.setEnabled(false);
+				}
+			}
+		});
 		executer.setPriority(Thread.NORM_PRIORITY - 1);
 		executer.start();
 	}
