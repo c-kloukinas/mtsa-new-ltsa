@@ -277,6 +277,8 @@ public class Symbol {
 			return "def";
 		case FOREACH:
 			return "foreach";
+		case HEURISTIC:
+			return "heuristic";
 		case BOOLEAN_TYPE:
 			return "boolean";
 		case DOUBLE_TYPE:
@@ -480,6 +482,7 @@ public class Symbol {
 	public static final int COMPONENT = 29;
 	public static final int DEF = 30;
 	public static final int FOREACH = 31;
+	public static final int HEURISTIC = 32;
 	
 	public static final int OPTIMISTIC = 1000;
 	public static final int PESSIMISTIC = 1001;
@@ -689,6 +692,7 @@ public class Symbol {
 		blueSymbols.add(GRAPH_INITIAL_STATE);
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
+		blueSymbols.add(HEURISTIC);
 		blueSymbols.add(ENACTMENT);
 	}
 

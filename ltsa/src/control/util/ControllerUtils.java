@@ -7,9 +7,12 @@ import static ac.ic.doc.mtstools.model.MTS.TransitionType.REQUIRED;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
 import java.util.Vector;
@@ -256,91 +259,171 @@ public class ControllerUtils {
 		return result;
 	}
 	
-	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control. 
-		public static MTS<Pair<Set<Long>, String>, String> getControllableDeterminisationFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
-			Pair<Set<Long>, String> initialSet = Pair.create(Collections.singleton(mts.getInitialState()), (String)null);
-			MTS<Pair<Set<Long>, String>, String> result = new MTSImpl<Pair<Set<Long>, String>, String>(initialSet);
-			
-			result.addActions(mts.getActions());
-			result.addAction("-1");
-			
-			Set<String> uncontrollable = new HashSet<String>(Sets.difference(mts.getActions(), controllable));
-			
-			Set<Pair<Set<Long>, String>> visited = new HashSet<Pair<Set<Long>, String>>();
-			Queue<Pair<Set<Long>, String>> pending = new LinkedList<Pair<Set<Long>, String>>();
-			pending.add(initialSet);
-			
-			while (!pending.isEmpty()) {
-				Pair<Set<Long>, String> current = pending.poll();
-				visited.add(current);
-				
-				Set<Long> mixedStates = new HashSet<Long>();
-				
-				for (Long smallState : current.getFirst()) { 
-					for (String action : uncontrollable) {
-						Set<Long> successors = mts.getTransitions(smallState, POSSIBLE).getImage(action);
-						if (!successors.isEmpty()) {
-							mixedStates.add(smallState);
+	private static void getAddPut(Map<String, Set<Long>> map, String key, Long value) {
+		Set<Long> set = map.get(key);
+		boolean miss = set == null;
+		if (miss) set = new HashSet<Long>();
+		set.add(value);
+		if (miss) map.put(key, set);
+	}	
+	
+	public static MTS<Pair<Set<Long>, String>, String> getControllableDeterminisationFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
+		Pair<Set<Long>, String> initialSet = Pair.create(Collections.singleton(mts.getInitialState()), (String)null);
+		MTS<Pair<Set<Long>, String>, String> result = new MTSImpl<Pair<Set<Long>, String>, String>(initialSet);
+		
+		result.addActions(mts.getActions());
+		result.addAction("-1");
+		
+		Set<Pair<Set<Long>, String>> visited = new HashSet<Pair<Set<Long>, String>>();
+		Queue<Pair<Set<Long>, String>> pending = new LinkedList<Pair<Set<Long>, String>>();
+		pending.add(initialSet);
+		
+		while (!pending.isEmpty()) {
+			Pair<Set<Long>, String> current = pending.poll();
+			visited.add(current);
+
+			int mixedStates = 0;
+			Map<String, Set<Long>> ureach = new HashMap<String, Set<Long>>();
+			Map<String, Set<Long>> creach = new HashMap<String, Set<Long>>();
+			for (Long smallState : current.getFirst()) {
+				Iterator<Pair<String, Long>> it = mts.getTransitions(smallState, POSSIBLE).iterator();
+				boolean ustate = false;
+				while (it.hasNext()) {
+					Pair<String, Long> next = it.next();
+					if (controllable.contains(next.getFirst())) {
+						boolean enabledFromAll = true;
+						for (Long state : current.getFirst()) {
+							if (mts.getTransitions(state, POSSIBLE).getImage(next.getFirst()).isEmpty()) {
+								enabledFromAll = false;
+								break;
+							}
 						}
+						if (enabledFromAll)
+							getAddPut(creach, next.getFirst(), next.getSecond());
+					} else {
+						getAddPut(ureach, next.getFirst(), next.getSecond());
+						ustate = true;
 					}
 				}
-				
-				
-				for (String action : uncontrollable) {
-					Set<Long> successors = new HashSet<Long>();
-					boolean enabled = false;
-					for (Long smallState : mixedStates) {
-						Set<Long> image = mts.getTransitions(smallState, POSSIBLE).getImage(action);
-						if (!image.isEmpty()) {
-							enabled = true;
-						}
-						successors.addAll(image);
-					}
-					if (enabled) {
-						Pair<Set<Long>, String> successor = Pair.create(successors, (String)null);
-						result.addState(successor);
-						result.addRequired(current, action, successor);
-						if (!visited.contains(successor)) {
-							pending.add(successor);
-						}
-					}
-				}
-				
-				Pair<Set<Long>, String> newActual = current;
-				if (current.getFirst().size()!=mixedStates.size()) {
-					//is either pure controllable or deadlock
-					Pair<Set<Long>, String> actualBis = Pair.create(current.getFirst(), "-1");
-					result.addState(actualBis);
-					result.addRequired(current, "-1", actualBis);
-					newActual = actualBis;
-				}
-				
-				for (String action : controllable) {
-					boolean enabled = false;
-					Set<Long> successors = new HashSet<Long>();
-					for (Long smallState : current.getFirst()) {
-						Set<Long> image = mts.getTransitions(smallState, POSSIBLE).getImage(action);
-						if (image.isEmpty()) {
-							enabled = false;
-							break;
-						}
-						enabled = true;
-						successors.addAll(image);
-					}
-					
-					if (enabled) {
-						Pair<Set<Long>, String> successor = Pair.create(successors, (String) null);
-						result.addState(successor);
-						result.addRequired(newActual, action, successor);
-						if (!visited.contains(successor)) {
-							pending.add(successor);
-						}
-					}
-				}
+				if (ustate)
+					++mixedStates;
 			}
-			result.removeUnreachableStates();
-			return result;
+			
+			for (Map.Entry<String, Set<Long>> entry : ureach.entrySet()) {
+				Pair<Set<Long>, String> successor = Pair.create(entry.getValue(), (String)null);
+				result.addState(successor);
+				result.addRequired(current, entry.getKey(), successor);
+				if (!visited.contains(successor))
+					pending.add(successor);
+			}
+			
+			Pair<Set<Long>, String> newActual = current;
+			if (current.getFirst().size() != mixedStates) {
+				//is either pure controllable or deadlock
+				Pair<Set<Long>, String> actualBis = Pair.create(current.getFirst(), "-1");
+				result.addState(actualBis);
+				result.addRequired(current, "-1", actualBis);
+				newActual = actualBis;
+			}
+			
+			for (Map.Entry<String, Set<Long>> entry : creach.entrySet()) {
+				Pair<Set<Long>, String> successor = Pair.create(entry.getValue(), (String)null);
+				result.addState(successor);
+				result.addRequired(newActual, entry.getKey(), successor);
+				if (!visited.contains(successor))
+					pending.add(successor);
+			}
 		}
+		
+		result.removeUnreachableStates();
+		return result;
+	}
+	
+	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control. 
+//		public static MTS<Pair<Set<Long>, String>, String> getControllableDeterminisationFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
+//			Pair<Set<Long>, String> initialSet = Pair.create(Collections.singleton(mts.getInitialState()), (String)null);
+//			MTS<Pair<Set<Long>, String>, String> result = new MTSImpl<Pair<Set<Long>, String>, String>(initialSet);
+//			
+//			result.addActions(mts.getActions());
+//			result.addAction("-1");
+//			
+//			Set<String> uncontrollable = new HashSet<String>(Sets.difference(mts.getActions(), controllable));
+//			
+//			Set<Pair<Set<Long>, String>> visited = new HashSet<Pair<Set<Long>, String>>();
+//			Queue<Pair<Set<Long>, String>> pending = new LinkedList<Pair<Set<Long>, String>>();
+//			pending.add(initialSet);
+//			
+//			while (!pending.isEmpty()) {
+//				Pair<Set<Long>, String> current = pending.poll();
+//				visited.add(current);
+//				
+//				Set<Long> mixedStates = new HashSet<Long>();
+//				
+//				for (Long smallState : current.getFirst()) { 
+//					for (String action : uncontrollable) {
+//						Set<Long> successors = mts.getTransitions(smallState, POSSIBLE).getImage(action);
+//						if (!successors.isEmpty()) {
+//							mixedStates.add(smallState);
+//						}
+//					}
+//				}
+//				
+//				
+//				for (String action : uncontrollable) {
+//					Set<Long> successors = new HashSet<Long>();
+//					boolean enabled = false;
+//					for (Long smallState : mixedStates) {
+//						Set<Long> image = mts.getTransitions(smallState, POSSIBLE).getImage(action);
+//						if (!image.isEmpty()) {
+//							enabled = true;
+//						}
+//						successors.addAll(image);
+//					}
+//					if (enabled) {
+//						Pair<Set<Long>, String> successor = Pair.create(successors, (String)null);
+//						result.addState(successor);
+//						result.addRequired(current, action, successor);
+//						if (!visited.contains(successor)) {
+//							pending.add(successor);
+//						}
+//					}
+//				}
+//				
+//				Pair<Set<Long>, String> newActual = current;
+//				if (current.getFirst().size()!=mixedStates.size()) {
+//					//is either pure controllable or deadlock
+//					Pair<Set<Long>, String> actualBis = Pair.create(current.getFirst(), "-1");
+//					result.addState(actualBis);
+//					result.addRequired(current, "-1", actualBis);
+//					newActual = actualBis;
+//				}
+//				
+//				for (String action : controllable) {
+//					boolean enabled = false;
+//					Set<Long> successors = new HashSet<Long>();
+//					for (Long smallState : current.getFirst()) {
+//						Set<Long> image = mts.getTransitions(smallState, POSSIBLE).getImage(action);
+//						if (image.isEmpty()) {
+//							enabled = false;
+//							break;
+//						}
+//						enabled = true;
+//						successors.addAll(image);
+//					}
+//					
+//					if (enabled) {
+//						Pair<Set<Long>, String> successor = Pair.create(successors, (String) null);
+//						result.addState(successor);
+//						result.addRequired(newActual, action, successor);
+//						if (!visited.contains(successor)) {
+//							pending.add(successor);
+//						}
+//					}
+//				}
+//			}
+//			result.removeUnreachableStates();
+//			return result;
+//		}
 		
 		public static void addExceptionTransitions(MTS<Long, String> c, ControllerGoal<String> goal) {
 			Set<Long> uncontrolledStates = new HashSet<Long>();

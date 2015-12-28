@@ -431,6 +431,7 @@ public class LTSCompiler {
 						|| current.kind == Symbol.MDP || current.kind == Symbol.STARENV 
 						|| current.kind == Symbol.PLANT || current.kind == Symbol.CONTROLLED_DET
 						|| current.kind == Symbol.SYNC_CONTROLLER
+						|| current.kind == Symbol.HEURISTIC
 						) {
 				// TODO: refactor needed. Some of the operations can be combined, however
 				// the parser does not allow some valid combinations. Also the order of the operations
@@ -454,6 +455,7 @@ public class LTSCompiler {
 				boolean makeStarEnv = false;
 				boolean makePlant = false;
 				boolean makeControlledDet = false;
+				boolean isHeuristic = false;
 				Symbol controlledActions = null;
 				
 				if (current.kind == Symbol.CLOUSURE) {
@@ -522,6 +524,10 @@ public class LTSCompiler {
 				}
 				if (current.kind == Symbol.MDP) {
 					isMDP= true;
+					next_symbol();
+				}
+				if (current.kind == Symbol.HEURISTIC) {
+					isHeuristic = true;
 					next_symbol();
 				}
 				if (current.kind == Symbol.ENACTMENT) {
@@ -593,6 +599,7 @@ public class LTSCompiler {
 					c.isStarEnv = makeStarEnv;
 					c.isPlant = makePlant;
 					c.isControlledDet = makeControlledDet;
+					c.isHeuristic = isHeuristic;
 					c.setMakeComponent(makeComponent);
 					c.compositionType = compositionType;
 					compositionType = -1;

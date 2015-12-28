@@ -46,6 +46,7 @@ import ac.ic.doc.mtstools.model.MTSConstants;
 import ac.ic.doc.mtstools.model.Refinement;
 import ac.ic.doc.mtstools.model.RefinementByRelation;
 import ac.ic.doc.mtstools.model.SemanticType;
+import ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import ac.ic.doc.mtstools.model.impl.MDP;
 import ac.ic.doc.mtstools.model.impl.MTSAdapter;
@@ -56,6 +57,7 @@ import ac.ic.doc.mtstools.model.impl.PlusCARulesApplier;
 import ac.ic.doc.mtstools.model.impl.WeakAlphabetPlusCROperator;
 import ac.ic.doc.mtstools.model.impl.WeakSemantics;
 import ac.ic.doc.mtstools.model.operations.Consistency;
+import ac.ic.doc.mtstools.model.operations.HeuristicSynthesizer;
 import ac.ic.doc.mtstools.model.operations.MTSAbstractBuilder;
 import ac.ic.doc.mtstools.model.operations.MTSConstraintBuilder;
 import ac.ic.doc.mtstools.model.operations.TauRemoval;
@@ -638,6 +640,26 @@ public class TransitionSystemDispatcher {
 //			compositeState.determinise(ltsOutput);
 		}
 //		return lts;
+	}
+	
+	public static void hcs(CompositeState compositeState, LTSOutput output) {
+		List<LTS<Long, String>> ltss = new ArrayList<LTS<Long, String>>();
+		for (CompactState automata : compositeState.getMachines())
+			ltss.add(new LTSAdapter<Long, String>(
+				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED));
+		HeuristicSynthesizer<Long,String> hcs = new HeuristicSynthesizer<Long,String>();
+		LTS<Long,String> controller = hcs.synthesize(ltss, compositeState.goal.getControllableActions(), "win"); // TODO: extract the reachable fluent from the goal specification
+		if (controller != null) {
+			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
+				new MTSAdapter<Long, String>(controller), compositeState.getName()));
+			output.outln("**************************************************************************");
+			output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
+			output.outln(hcs.getStatistics().toString());
+		} else {
+			output.outln("***********************************************************************************");
+			output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+			output.outln(hcs.getStatistics().toString());
+		}
 	}
 
 	public static boolean isLTSRefinement(CompactState refines, CompactState refined, LTSOutput output)

@@ -250,9 +250,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		// results window
 		output = new JTextArea("", 30, 100);
 		output.setEditable(false);
-		// output.setFont(FIXED);
+		output.setFont(FIXED);
 		// Dipi, only for viva
-		output.setFont(BIG);
+		//output.setFont(BIG);
 		output.setBackground(Color.white);
 		output.setLineWrap(true);
 		output.setWrapStyleWord(true);

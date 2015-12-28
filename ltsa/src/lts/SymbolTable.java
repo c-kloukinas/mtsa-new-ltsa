@@ -53,6 +53,7 @@ public class SymbolTable {
 		keyword.put("distributedAlphabets", new Integer(Symbol.DISTRIBUTED_ALPHABETS));
 		keyword.put("def", new Integer(Symbol.DEF));
 		keyword.put("foreach", new Integer(Symbol.FOREACH));
+		keyword.put("heuristic", new Integer(Symbol.HEURISTIC));
 
 		keyword.put("component", new Integer(Symbol.COMPONENT));
 		keyword.put("condition", new Integer(Symbol.CONDITION));
