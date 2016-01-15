@@ -53,7 +53,6 @@ public class SymbolTable {
 		keyword.put("distributedAlphabets", new Integer(Symbol.DISTRIBUTED_ALPHABETS));
 		keyword.put("def", new Integer(Symbol.DEF));
 		keyword.put("foreach", new Integer(Symbol.FOREACH));
-		keyword.put("heuristic", new Integer(Symbol.HEURISTIC));
 
 		keyword.put("component", new Integer(Symbol.COMPONENT));
 		keyword.put("condition", new Integer(Symbol.CONDITION));
@@ -99,6 +98,11 @@ public class SymbolTable {
 		keyword.put("graphUpdate", Symbol.GRAPH_UPDATE);
 		keyword.put("initialState", Symbol.GRAPH_INITIAL_STATE);
 		keyword.put("transitions", Symbol.GRAPH_TRANSITIONS);
+		
+		// Heuristic control synthesis
+		keyword.put("heuristic", new Integer(Symbol.HEURISTIC));
+		keyword.put("reach", new Integer(Symbol.REACH));
+		keyword.put("avoid", new Integer(Symbol.AVOID));
 	}
 
 	public static Integer get(String s) {

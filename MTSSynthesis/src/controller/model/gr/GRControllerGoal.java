@@ -27,6 +27,8 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
+	private Set<Action> reach;
+	private Set<Action> avoid;
 	
 	
 	public GRControllerGoal() {
@@ -42,7 +44,8 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
-
+		this.reach = new HashSet<Action>();
+		this.avoid = new HashSet<Action>();
 	}
 	
 	@Override
@@ -61,6 +64,8 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.maxControllers = this.maxControllers;
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
+		clone.reach = this.reach;
+		clone.avoid = this.avoid;
 		return clone;
 	}
 	
@@ -240,4 +245,21 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	public void setLazyness(Integer lazyness) {
 		this.lazyness = lazyness;
 	}
+	
+	public void setReach(Set<Action> reach) {
+		this.reach = reach;
+	}
+	
+	public Set<Action> getReach() {
+		return reach;
+	}
+	
+	public void setAvoid(Set<Action> avoid) {
+		this.avoid = avoid;
+	}
+	
+	public Set<Action> getAvoid() {
+		return avoid;
+	}
+	
 }

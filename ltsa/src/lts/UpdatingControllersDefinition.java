@@ -73,11 +73,10 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
 		ControllerGoalDefinition newGoalDef = ControllerGoalDefinition.getDefinition(this.getNewGoal());
 		Set<String> controllableSet = this.generateUpdatingControllableActions(oldGoalDef, newGoalDef);
-		Symbol controllableSetSymbol = LTSCompiler.saveControllableSet(controllableSet, this.getName().getName());
-		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(this, oldGoalDef, newGoalDef,
-			controllableSet);
-		ControllerGoalDefinition newGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
-			newGoalDef, controllableSetSymbol, output);
+		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(
+			this, oldGoalDef, newGoalDef, controllableSet);
+		ControllerGoalDefinition newGoal = UpdatingControllersUtils.generateSafetyGoalDef(
+			this, oldGoalDef, newGoalDef, controllableSet, output);
 
 		// MAPPING PROPERTIES
 		List<Fluent> properties = UpdatingControllersUtils.compileFluents(this.getUpdFluents());
@@ -92,13 +91,9 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 	}
 
 
-	private HashSet<String> compileSet(Symbol setSymbol) {
-		Hashtable<?, ?> constants = LabelSet.getConstants();
-		LabelSet labelSet = (LabelSet) constants.get(setSymbol.toString());
-		if (labelSet == null) {
+	private HashSet<String> compileSet(Vector<String> actions) {
+		if (actions == null)
 			Diagnostics.fatal("Set not defined.");
-		}
-		Vector<String> actions = labelSet.getActions(null);
 		return new HashSet<String>(actions);
 	}
 

@@ -3,15 +3,17 @@ package control;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Vector;
 
 import lts.Diagnostics;
+import lts.LabelSet;
 import lts.Symbol;
 
 import org.apache.commons.lang.Validate;
 
 public class ControllerGoalDefinition {
 	private Symbol name;
-	private Symbol controllableActionSet;
+	private Vector<String> controllableActionSet;
 	private List<Symbol> safetyDefinitions;
 	private List<Symbol> assumeDefinitions;
 	private List<Symbol> guaranteeDefinitions;
@@ -27,6 +29,8 @@ public class ControllerGoalDefinition {
 	private boolean reachability;
 	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
+	private Vector<String> reachDefinitions;
+	private Vector<String> avoidDefinitions;
 
 	public boolean isNonBlocking() {
 		return isNonBlocking;
@@ -101,6 +105,14 @@ public class ControllerGoalDefinition {
 
 	public List<Symbol> getSafetyDefinitions() {
 		return safetyDefinitions;
+	}
+	
+	public Vector<String> getReachDefinitions() {
+		return reachDefinitions;
+	}
+	
+	public Vector<String> getAvoidDefinitions() {
+		return avoidDefinitions;
 	}
 
 	public boolean addGuaranteeDefinition(Symbol guaranteeDefinition) {
@@ -200,12 +212,20 @@ public class ControllerGoalDefinition {
 	public void setActivityDefinitions(List<Symbol> activityDefinitions) {
 		this.activityDefinitions = activityDefinitions;
 	}
+	
+	public void setReachDefinitions(Vector<String> reachDefinitions) {
+		this.reachDefinitions = reachDefinitions;
+	}
+	
+	public void setAvoidDefinitions(Vector<String> avoidDefinitions) {
+		this.avoidDefinitions = avoidDefinitions;
+	}
 
-	public Symbol getControllableActionSet() {
+	public Vector<String> getControllableActionSet() {
 		return controllableActionSet;
 	}
 
-	public void setControllableActionSet(Symbol controllable) {
+	public void setControllableActionSet(Vector<String> controllable) {
 		this.controllableActionSet = controllable;
 	}
 

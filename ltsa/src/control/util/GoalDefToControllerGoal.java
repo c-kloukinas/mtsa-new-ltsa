@@ -6,7 +6,6 @@ import controller.model.ControllerGoal;
 import controller.model.gr.GRControllerGoal;
 import lts.Diagnostics;
 import lts.LabelSet;
-import lts.Symbol;
 import lts.chart.util.FormulaUtils;
 import lts.ltl.AssertDefinition;
 import lts.ltl.FormulaFactory;
@@ -34,20 +33,33 @@ public class GoalDefToControllerGoal {
         if(goalDef.isTestLatency()){
             result.setTestLatency(goalDef.getMaxSchedulers(), goalDef.getMaxControllers());
         }
+        buildHeuristicActionSets(result, goalDef);
 		return result;
 	}
 
 	@SuppressWarnings("unchecked")
 	private void buildControllableActionSet(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
-
-		Hashtable<?, ?> constants = LabelSet.getConstants();
-		Symbol controllableActionSet = goalDef.getControllableActionSet();
-		LabelSet labelSet = (LabelSet) constants.get(controllableActionSet.toString());
-		if (labelSet==null) {
+		Vector<String> actions = goalDef.getControllableActionSet();
+		if (actions == null)
 			Diagnostics.fatal("Controllable actions set not defined.");
-		}
-		Vector<String> actions = labelSet.getActions(null);
 		goal.addAllControllableActions(new HashSet<String>(actions));
+	}
+	
+	private void buildHeuristicActionSets(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
+		Hashtable<?, ?> constants = LabelSet.getConstants();
+		
+		Vector<String> reachDefinitions = goalDef.getReachDefinitions();
+		Set<String> reach = new HashSet<String>();
+		goal.setReach(reach);
+		if (reachDefinitions != null)
+			reach.addAll(reachDefinitions);
+		
+		Vector<String> avoidDefinitions = goalDef.getAvoidDefinitions();
+		Set<String> avoid = new HashSet<String>();
+		goal.setAvoid(avoid);
+		if (avoidDefinitions != null)
+			avoid.addAll(avoidDefinitions);
+			
 	}
 
 	private void buildSubGoals(ControllerGoal<String> result, ControllerGoalDefinition goalDef) {
@@ -118,12 +130,9 @@ public class GoalDefToControllerGoal {
 		}
 		result.addAllActivityFluents(activityFluents);
 		involvedFluents.addAll(activityFluents);
-		
-		
+
 		
 		result.addAllFluents(involvedFluents);
-		
-		
 		
 	}
 }

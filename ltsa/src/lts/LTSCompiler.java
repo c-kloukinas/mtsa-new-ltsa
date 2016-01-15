@@ -2049,70 +2049,75 @@ public class LTSCompiler {
 		expectLeftCurly();
 		next_symbol();
 		
-		if (current.kind == Symbol.PERMISSIVE) {
-			goal.setPermissive();
-			next_symbol();
+		boolean parserdControllable = false;
+		exit: while (current.kind != Symbol.RCURLY) {
+			switch (current.kind) {
+				case Symbol.REACH:
+					goal.setReachDefinitions(this.parseActionSet());
+					break;
+				case Symbol.AVOID:
+					goal.setAvoidDefinitions(this.parseActionSet());
+					break;
+				case Symbol.PERMISSIVE:
+					goal.setPermissive();
+					next_symbol();
+					break;
+				case Symbol.SAFETY:
+					goal.setSafetyDefinitions(this.controllerSubGoal());
+					break;
+				case Symbol.FAULT:
+					goal.setFaultsDefinitions(this.controllerSubGoal());
+					break;
+				case Symbol.ASSUME:
+					goal.setAssumeDefinitions(this.controllerSubGoal());
+					break;
+				case Symbol.GUARANTEE:
+					goal.setGuaranteeDefinitions(this.controllerSubGoal());
+					break;
+				case Symbol.EXCEPTION_HANDLING:
+					next_symbol();
+					goal.setExceptionHandling(true);
+					break;
+				case Symbol.CONTROLLER_NB:
+					next_symbol();
+					goal.setNonBlocking(true);
+					break;
+				case Symbol.CONCURRENCY_FLUENTS:
+					goal.setConcurrencyDefinitions(this.controllerSubGoal());
+					break;
+				case Symbol.CONTROLLER_LAZYNESS:
+					goal.setLazyness(this.controllerSubValue());
+					break;
+				case Symbol.NON_TRANSIENT:
+					next_symbol();
+					goal.setNonTransient(true);
+					break;
+				case Symbol.ACTIVITY_FLUENTS:
+					goal.setActivityDefinitions(this.controllerSubGoal());
+					break;
+				case Symbol.REACHABILITY:
+		            next_symbol();
+		            goal.setReachability(true);
+		            break;
+				case Symbol.TEST_LATENCY:
+		            next_symbol();
+		            goal.setTestLatency(true);
+		            Pair<Integer,Integer> value = this.controllerSubPair();
+		            goal.setMaxSchedulers(value.getFirst());
+		            goal.setMaxControllers(value.getSecond());
+		            break;
+				case Symbol.CONTROLLABLE:
+					goal.setControllableActionSet(this.parseActionSet());
+					//this.parseControllableActionSet(goal);
+					parserdControllable = true;
+					break;
+				default:
+					break exit;
+			}
 		}
 		
-		if (current.kind == Symbol.SAFETY) {
-			goal.setSafetyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.FAULT) {
-			goal.setFaultsDefinitions(this.controllerSubGoal());
-		}
-
-		if (current.kind == Symbol.ASSUME) {
-			goal.setAssumeDefinitions(this.controllerSubGoal());
-		}
-
-		if (current.kind == Symbol.GUARANTEE) {
-			goal.setGuaranteeDefinitions(this.controllerSubGoal());
-		}
-		
-		
-		if (current.kind == Symbol.EXCEPTION_HANDLING) {
-			next_symbol();
-			goal.setExceptionHandling(true);
-		}
-
-		if (current.kind == Symbol.CONTROLLER_NB) {
-			next_symbol();
-			goal.setNonBlocking(true);
-		}
-
-		if (current.kind == Symbol.CONCURRENCY_FLUENTS) {
-			goal.setConcurrencyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.CONTROLLER_LAZYNESS) {
-			goal.setLazyness(this.controllerSubValue());
-		}
-		
-		if (current.kind == Symbol.NON_TRANSIENT) {
-			next_symbol();
-			goal.setNonTransient(true);
-		}
-		
-		if (current.kind == Symbol.ACTIVITY_FLUENTS) {
-			goal.setActivityDefinitions(this.controllerSubGoal());
-		}
-		
-        if (current.kind == Symbol.REACHABILITY) {
-            next_symbol();
-            goal.setReachability(true);
-        }
-        
-        if (current.kind == Symbol.TEST_LATENCY) {
-            next_symbol();
-            goal.setTestLatency(true);
-            Pair<Integer,Integer> value = this.controllerSubPair();
-            goal.setMaxSchedulers(value.getFirst());
-            goal.setMaxControllers(value.getSecond());
-            
-        }
-		
-		this.parseControllableActionSet(goal);
+		if (!parserdControllable)
+			error("Controllable action set expected");
 		
 		ControllerGoalDefinition.put(goal);
 
@@ -2265,21 +2270,37 @@ public class LTSCompiler {
 		next_symbol();
 		
 		current_is(Symbol.UPPERIDENT, "action set identifier expected");
-		goal.setControllableActionSet(current);
+//		goal.setControllableActionSet(current);
 		next_symbol();
 		
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
 	}
+	
+	private Vector<String> parseActionSet() {
+		expectBecomes();
+		next_symbol();
+//		expectLeftCurly();
+//		next_symbol();
+//		current_is(Symbol.UPPERIDENT, "action set identifier expected");
+//		Symbol result = current;
+		Vector<String> actions = labelSet().getActions(null);
+//		expectRightCurly();
+//		next_symbol();
+		return actions;
+	}
 
 	private List<Symbol> controllerSubGoal() {
+		return controllerSubGoal(Symbol.UPPERIDENT);
+	}
+	
+	private List<Symbol> controllerSubGoal(int kind) {
 		expectBecomes();
 		List<Symbol> definitions = new ArrayList<Symbol>();
 		expectLeftCurly();
 		next_symbol();
 		boolean finish = false;
-		while (current.kind == Symbol.UPPERIDENT &&
-				!finish) {
+		while (current.kind == kind && !finish) {
 			definitions.add(current);
 			next_symbol();
 			if (current.kind != Symbol.COMMA) {

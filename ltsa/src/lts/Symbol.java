@@ -279,6 +279,10 @@ public class Symbol {
 			return "foreach";
 		case HEURISTIC:
 			return "heuristic";
+		case REACH:
+			return "reach";
+		case AVOID:
+			return "avoid";
 		case BOOLEAN_TYPE:
 			return "boolean";
 		case DOUBLE_TYPE:
@@ -482,8 +486,7 @@ public class Symbol {
 	public static final int COMPONENT = 29;
 	public static final int DEF = 30;
 	public static final int FOREACH = 31;
-	public static final int HEURISTIC = 32;
-	
+		
 	public static final int OPTIMISTIC = 1000;
 	public static final int PESSIMISTIC = 1001;
 	public static final int PLUS_CR = 1002;
@@ -559,6 +562,12 @@ public class Symbol {
 	public static final int GRAPH_UPDATE = 3211;
 	public static final int GRAPH_INITIAL_STATE = 3212;
 	public static final int GRAPH_TRANSITIONS = 3213;
+	
+	// Heuristic control synthesis
+	public static final int HEURISTIC = 3300;
+	public static final int REACH = 3301;
+	public static final int AVOID = 3302;
+	
 	// _______________________________________________________________________________________
 	// Expression symbols
 
@@ -693,6 +702,8 @@ public class Symbol {
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
 		blueSymbols.add(HEURISTIC);
+		blueSymbols.add(REACH);
+		blueSymbols.add(AVOID);
 		blueSymbols.add(ENACTMENT);
 	}
 

@@ -25,6 +25,7 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 import static updatingControllers.UpdateConstants.*;
 
@@ -108,8 +109,8 @@ public class UpdatingControllersUtils {
 
 	public static ControllerGoalDefinition generateSafetyGoalDef(UpdatingControllersDefinition updContDef,
 																 ControllerGoalDefinition oldGoalDef,
-																 ControllerGoalDefinition newGoalDef, Symbol
-																	 controllableSetSymbol, LTSOutput output) {
+																 ControllerGoalDefinition newGoalDef,
+																 Set<String> controllableSet, LTSOutput output) {
 		ControllerGoalDefinition cgd = new ControllerGoalDefinition(updContDef.getName());
 		cgd.addAssumeDefinition(new Symbol(123, "BeginUpdate")); //is this useless?we use the assumption in GR not here
 		cgd.addGuaranteeDefinition(new Symbol(123, "StopOldSpec")); //is this useless? we use Guarantee in GR not here
@@ -118,7 +119,7 @@ public class UpdatingControllersUtils {
 		addFailures(cgd, oldGoalDef); //same here, failures are for liveness right?
 		addFailures(cgd, newGoalDef);
 
-		cgd.setControllableActionSet(controllableSetSymbol);
+		cgd.setControllableActionSet(new Vector<String>(controllableSet));
 		cgd.setNonBlocking(updContDef.isNonblocking());
 
 		generateUpdateGoals(oldGoalDef, newGoalDef, updContDef.getSafety(), cgd);

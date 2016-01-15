@@ -403,7 +403,7 @@ public class TransitionSystemDispatcher {
 			else if (compositeState.makeEnactment)
 			{
 			  mdpComposeEnactment(compositeState, compositeState.enactmentControlled, ltsOutput);
-			} else {
+			} else if (!compositeState.isHeuristic){
 				compositeState.compose(ltsOutput);
 			}
 	}
@@ -643,22 +643,31 @@ public class TransitionSystemDispatcher {
 	}
 	
 	public static void hcs(CompositeState compositeState, LTSOutput output) {
+		List<String> names = new ArrayList<String>();
 		List<LTS<Long, String>> ltss = new ArrayList<LTS<Long, String>>();
-		for (CompactState automata : compositeState.getMachines())
+		for (CompactState automata : compositeState.getMachines()) {
+			names.add(automata.getName());
 			ltss.add(new LTSAdapter<Long, String>(
 				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED));
+		}
 		HeuristicSynthesizer<Long,String> hcs = new HeuristicSynthesizer<Long,String>();
-		LTS<Long,String> controller = hcs.synthesize(ltss, compositeState.goal.getControllableActions(), "win"); // TODO: extract the reachable fluent from the goal specification
-		if (controller != null) {
-			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
-				new MTSAdapter<Long, String>(controller), compositeState.getName()));
-			output.outln("**************************************************************************");
-			output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
-			output.outln(hcs.getStatistics().toString());
+		GRControllerGoal<String> goal = compositeState.goal;
+		if (goal.getReach().isEmpty()) {
+			output.outln("Reach action set required for heuristic analysis.");
 		} else {
 			output.outln("***********************************************************************************");
-			output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
-			output.outln(hcs.getStatistics().toString());
+			output.outln("Synthesizing controller by HCS...");
+			LTS<Long,String> controller = hcs.synthesize(
+				names, ltss, goal.getControllableActions(), goal.getReach(), goal.getAvoid());
+			if (controller != null) {
+				compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
+					new MTSAdapter<Long, String>(controller), compositeState.getName()));
+				output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
+				output.outln(hcs.getStatistics().toString());
+			} else {
+				output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+				output.outln(hcs.getStatistics().toString());
+			}
 		}
 	}
 
