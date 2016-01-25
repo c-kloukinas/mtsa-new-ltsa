@@ -31,6 +31,9 @@ public class HeuristicSynthesizer<State, Action> {
 	/** Constant used to represent an infinite distance to the goal. */
 	public static final int INF = Integer.MAX_VALUE;
 	
+	/** Constant used to represent the distance to the goal from a deadlock (almost INF). */
+	public static final int DEADLOCK = INF-1;
+	
 	/** Constant used to represent an undefined distance to the goal. */
 	public static final int UNDEF = -1;
 	
@@ -54,6 +57,9 @@ public class HeuristicSynthesizer<State, Action> {
 	
 	/** Set of transitions enabled by default by each LTS. */
 	private TransitionSet base;
+	
+	/** Set of forced actions (i.e. uncontrollable and non-synchronizing). */
+	private Set<Action> forced;
 	
 	/** Heuristic evaluator used to rank the transitions from a state. */
 	private HeuristicEvaluator heuristicEvaluator;
@@ -123,10 +129,14 @@ public class HeuristicSynthesizer<State, Action> {
 		ancestors = new ArrayDeque<>();
 		closed = new HashSet<>();
 		descendants = new ArrayDeque<>();
-		
-		base = new TransitionSet();
-		statistics = new Statistics();
 
+		{
+			Set<Action> alphabet = buildAlphabet();
+			base = new TransitionSet(alphabet);
+			forced = buildForcedActions(alphabet);
+		}
+
+		statistics = new Statistics();
 		poison = new Compostate(null);
 		
 		initial = buildInitialState();
@@ -225,6 +235,24 @@ public class HeuristicSynthesizer<State, Action> {
 	}
 	
 	
+	/** Populates the set of forced actions. */
+	private Set<Action> buildForcedActions(Set<Action> alphabet) {
+		Set<Action> result = new HashSet<Action>();
+		for (Action action : alphabet) {
+			if (!isControllable(action)) {
+				int count = 0;
+				for (int i = 0; i < ltss.size() && count < 2; ++i) {
+					if (ltss.get(i).getActions().contains(action))
+						count++;
+				}
+				if (count == 1)
+					result.add(action);
+			}
+		}
+		return result;
+	}
+	
+	
 	/** Evaluates through the heuristic the next state to open (if necessary). */
 	private void doEval() throws InterruptedException {
 		Compostate compostate = open.remove();
@@ -280,7 +308,7 @@ public class HeuristicSynthesizer<State, Action> {
 			if (image == null || image.isEmpty()) {
 				if (ltss.get(i).getActions().contains(action)) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
 					transitions.clear();
-					System.out.println("Invalid action: " + action);
+					System.err.println("Invalid action: " + action);
 					return; // do not expand an state through an invalid action
 				}
 				image = Collections.singleton(states.get(i));
@@ -337,6 +365,7 @@ public class HeuristicSynthesizer<State, Action> {
 		while (!expanded.isEmpty()) {
 			Compostate child = expanded.pop();
 			//System.out.println(compostate + " --" + recommendation + "--> " + child);
+			System.out.print(recommendation + " --> ");
 			if (isError(child))
 				propagateError(child);
 			else if (isGoal(child)) {
@@ -621,10 +650,10 @@ public class HeuristicSynthesizer<State, Action> {
 	}
 	
 	
-	/** This enum lists the possible types of a state. */
-	private enum Type {
-		CONTROLLABLE, UNCONTROLLABLE, MIXED, DEADLOCK
-	}
+//	/** This enum lists the possible types of a state. */
+//	private enum Type {
+//		CONTROLLABLE, UNCONTROLLABLE, MIXED, DEADLOCK
+//	}
 	
 	
 	
@@ -648,11 +677,17 @@ public class HeuristicSynthesizer<State, Action> {
 		/** States that have not been previously considered and that are now available. */
 		private Set<HState> fresh;
 		
+		/** States known to be deadlocks. */
+		private Set<HState> deadlocks;
+		
 		/** States known to be errors. */
 		private Set<HState> errors;
 		
 		/** Set of actions that are enabled by all the LTSs. */
 		private Set<Action> ready;
+		
+		
+		private int maximum; /// 
 		
 		/** Maps for each state known to be a goal the actions and parents that led to them. */
 		private Map<HState, BinaryRelation<Action,HState>> goals;
@@ -672,6 +707,7 @@ public class HeuristicSynthesizer<State, Action> {
 			states = new HashSet<>();
 			update = new HashSet<>();
 			fresh = new HashSet<>();
+			deadlocks = new HashSet<>();
 			errors = new HashSet<>();
 			ready = new HashSet<>();
 			goals = new HashMap<>();
@@ -740,14 +776,14 @@ public class HeuristicSynthesizer<State, Action> {
 			for (int i = 0; i < compostate.getStates().size(); ++i)
 				fresh.add(buildHState(i, compostate.getStates().get(i)).setGeneration(0));
 			states.addAll(fresh);
-			errors.addAll(fresh);
-			for (int generation = 0; updatePending(); ++generation) {
+			deadlocks.addAll(fresh);
+			for (maximum = 0; updatePending(); ++maximum) {
 				for (Action action : ready) {
 					Pair<Set<HState>,Set<HState>> associations = pending.get(action);
 					for (HState parent : associations.getFirst()) {
 						for (HState child : associations.getSecond()) {
 							if (parent.lts != child.lts || parent.getTransitions().getImage(action).contains(child.state))
-								updateFresh(parent, action, child, generation);
+								updateFresh(parent, action, child, maximum);
 						}
 					}
 					pending.remove(action); // I could clear both sets and cache the pair...
@@ -771,6 +807,14 @@ public class HeuristicSynthesizer<State, Action> {
 					if (enabled.contains(action) || enabled.add(state.lts, action))
 						ready.add(action); // may be inefficient processing all associations, but we need this for correctness
 				}
+				// FIXME: considering only the fresh actions is a nice trick, but does not work...
+                // If the action requires synchronization I need to cross it with every other state whith the enabled action...
+                // I need to keep a map of actions to states that allow that action, thus when I consider a new action
+                // I can just look up in the map the states I need to associate.
+                // This will make the abstraction grow quite a lot, but the estimates should be worth the effort.
+				// Actually I have to do another smart thing, and change the associations relation so that I can
+				// cross everything from the non-fresh map with all the fresh stuff, besides the huge cross of the fresh stuff...
+				// This requires some thinking.
 			}
 			fresh.clear();
 			// if starting isEmpty I can add each ready action here to the starting set to avoid the computation of the transitions of a compostate... dunno how that works with non-determinism
@@ -782,17 +826,21 @@ public class HeuristicSynthesizer<State, Action> {
 		 *  of the given parent, the parent is removed from the error set and
 		 *  assigned a generation in this step. */
 		private void updateFresh(HState parent, Action action, HState child, int generation) {
-			parent.updateType(action);
-			errors.remove(parent);
+			deadlocks.remove(parent);
 			parent.setGeneration(generation);
 			if (isGoal(action)) {
 				addGoal(child, action, parent, generation);
 			} else {
 				boolean novel = states.add(child); // states does not necessarily contains goals
 				child.addParent(action, parent);
+				///
+				if (isError(action)) {
+					errors.add(child); // I could end with the same state in goals and errors...
+				} else
+				///
 				if (novel) {
-					errors.add(child);
-					if (!isError(action)) // I could detect other unavoidable error states and skip the add...
+					deadlocks.add(child);
+					//if (!isError(action)) // I could detect other unavoidable error states and skip the add...
 						fresh.add(child);
 				}
 			}
@@ -830,7 +878,14 @@ public class HeuristicSynthesizer<State, Action> {
 					for (Pair<Action,HState> transition : current.getParents()) {
 						Action action = transition.getFirst();
 						HState parent = transition.getSecond();
-						int estimate = current.estimate == INF ? INF : current.estimate + Math.max(1, current.generation - parent.generation);
+						int estimate =
+							current.estimate == INF ? INF :
+							current.estimate == DEADLOCK ? DEADLOCK :
+							current.estimate + Math.max(1, current.generation - parent.generation);
+						///
+						if (estimate < DEADLOCK && estimate > maximum)
+							estimate = maximum;
+						///
 						int changes = parent.updateDirection(action, current, estimate);
 						if (changes != 0) // if the update may propagate changes
 							deferPropagation(parent);
@@ -863,7 +918,11 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Populates the update list with error states found during the
 		 *  construction of the abstraction. */
 		private void populateErrors() {
-			for (HState state : errors) {
+			for (HState state : deadlocks) {
+				state.estimate = DEADLOCK; // set biggest non-infinite estimate
+				update.add(state);
+			}
+			for (HState	state : errors) {
 				state.estimate = INF;
 				update.add(state);
 			}
@@ -911,8 +970,18 @@ public class HeuristicSynthesizer<State, Action> {
 				for (Entry<Action, Pair<HState, Integer>> sugestion : map.entrySet()) {
 					Pair<HState, Integer> pair = sugestion.getValue();
 					compostate.addRecommendation(sugestion.getKey(), pair.getSecond());
+//					if (pair.getSecond() != INF)
+//						System.out.println("[" + sugestion.getKey() + "]  " + path(pair.getFirst()));
 				}
 			}
+		}
+		
+		private String path(HState state) {
+			String result = "";
+			if (state.direction != null) {
+				result = state.toString() + "-" + state.direction + "(" + state.estimate + ")->" + path(state.debugchild);
+			}
+			return result;
 		}
 		
 		
@@ -966,6 +1035,7 @@ public class HeuristicSynthesizer<State, Action> {
 				for (Entry<State, HState> state : lts.getValue().entrySet())
 					state.getValue().clear();
 			update.clear();
+			deadlocks.clear();
 			errors.clear();
 			suggestions.clear();
 			goals.clear();
@@ -1014,10 +1084,12 @@ public class HeuristicSynthesizer<State, Action> {
 			private int estimate;
 			
 			/** Controllability type. */
-			private Type type;
+			//private Type type;
 			
 			/** Most promising direction to reach the goal. */
 			private Action direction;
+			
+			private HState debugchild;
 			
 			/** The LTS into which the direction points. */
 			private int machine;
@@ -1065,15 +1137,16 @@ public class HeuristicSynthesizer<State, Action> {
 			 *  in order to preserve admissibility despite that it may be
 			 *  too optimistic. */
 			public int updateDirection(Action action, HState child, int estimate) {
-				boolean equalActions = action.equals(direction);
-				boolean update = // FIXED: uncontrollable states are treated optimistically to preserve admissibility
-					this.estimate == UNDEF || this.estimate > estimate ||
-					(equalActions && this.machine == child.lts && addDirection(child) < 2);
 				int changes = 0;
+				boolean equalActions = action.equals(direction);
+				boolean upgrade = this.estimate == UNDEF || this.estimate > estimate;
+				boolean update = upgrade || // FIXED: uncontrollable states are treated optimistically to preserve admissibility, except for forced actions
+					(equalActions && this.machine == child.lts && addDirection(child) < 2); // allow a loop to be updated twice
 				if (update) {
 					this.estimate = estimate;
 					this.machine = child.lts;
 					direction = action;
+					debugchild = child;
 					changes = equalActions ? 1 : 2;
 					unpropagated.remove(child);
 				}
@@ -1081,21 +1154,21 @@ public class HeuristicSynthesizer<State, Action> {
 			}
 			
 			
-			/** Updates the type of this state considering a new enabled action from it. */
-			public void updateType(Action action) {
-				switch (type) {
-					case DEADLOCK:
-						type = isControllable(action) ? Type.CONTROLLABLE : Type.UNCONTROLLABLE;
-						break;
-					case CONTROLLABLE:
-						type = isControllable(action) ? Type.CONTROLLABLE : Type.MIXED;
-						break;
-					case UNCONTROLLABLE:
-						type = isControllable(action) ? Type.MIXED : Type.UNCONTROLLABLE;
-						break;
-					default:
-				}
-			}
+//			/** Updates the type of this state considering a new enabled action from it. */
+//			public void updateType(Action action) {
+//				switch (type) {
+//					case DEADLOCK:
+//						type = isControllable(action) ? Type.CONTROLLABLE : Type.UNCONTROLLABLE;
+//						break;
+//					case CONTROLLABLE:
+//						type = isControllable(action) ? Type.CONTROLLABLE : Type.MIXED;
+//						break;
+//					case UNCONTROLLABLE:
+//						type = isControllable(action) ? Type.MIXED : Type.UNCONTROLLABLE;
+//						break;
+//					default:
+//				}
+//			}
 			
 			
 			/** Returns the parents of this state in the abstraction. */
@@ -1113,7 +1186,7 @@ public class HeuristicSynthesizer<State, Action> {
 			
 			/** Sets the generation to this state if novel. */
 			public HState setGeneration(int generation) {
-				if (this.generation == INF)
+				if (this.generation == UNDEF)
 					this.generation = generation;
 				return this;
 			}
@@ -1121,12 +1194,13 @@ public class HeuristicSynthesizer<State, Action> {
 			
 			/** Clears the information on this state to allow reusing it. */
 			public void clear() {
-				generation = INF;
+				generation = UNDEF;
 				estimate = UNDEF;
 				unpropagated.clear();
 				repeated.clear();
-				type = Type.DEADLOCK;
+//				type = Type.DEADLOCK;
 				direction = null;
+				debugchild = null;
 				parents.clear();
 			}
 			
@@ -1146,7 +1220,11 @@ public class HeuristicSynthesizer<State, Action> {
 			/** Returns the string representation of this state. */
 			@Override
 			public String toString() {
-				return state.toString() + "_" + names.get(lts);
+				String machine = names.get(lts); 
+				int dot = machine.lastIndexOf('.');
+				if (dot != -1)
+					machine = machine.substring(dot+1);
+				return "[" + state.toString() + "]_" + machine;
 			}
 			
 		}
@@ -1218,6 +1296,9 @@ public class HeuristicSynthesizer<State, Action> {
 		/** An iterator for the ranking of recommendations. */
 		private Iterator<Recommendation> recommendit;
 		
+		/** Current recommendation (or null). */
+		private Recommendation recommendation;
+		
 		/** Indicates whether the state is actively being used. */
 		private boolean live;
 		
@@ -1278,7 +1359,8 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Updates this state distance considering the distance of one of its children. */
 		public void updateDistance(Action action) {
 			int dist = getChild(action).getDistance();
-			if (dist != INF) dist++;
+			if (dist < DEADLOCK)
+				dist++;
 			if (dist < distance)
 				distance = dist;
 		}
@@ -1317,7 +1399,9 @@ public class HeuristicSynthesizer<State, Action> {
 			Collections.sort(recommendationList);
 			if (!isControlled())
 				Collections.reverse(recommendationList);
+			System.out.println(recommendationList);
 			recommendit = recommendationList.iterator();
+			updateRecommendation(); ///
 		}
 		
 		
@@ -1338,7 +1422,9 @@ public class HeuristicSynthesizer<State, Action> {
 			
 			if (controlled || uncontrollableAction) { // update recommendation
 				Recommendation current = recommendations.get(action);
-				if (current == null || current.getEstimate() > estimate) // the best cross-lts action
+				if (current == null || estimate == INF || ///
+						(current.getEstimate() != INF &&
+						current.getEstimate() > estimate))// the best cross-lts action
 					recommendations.put(action, new Recommendation(action, estimate));
 			}
 		}
@@ -1346,16 +1432,26 @@ public class HeuristicSynthesizer<State, Action> {
 		
 		/** Returns whether the iterator points to a valid recommendation. */
 		public boolean hasValidRecommendation() {
-			return isEvaluated() && recommendit.hasNext();
+			return isEvaluated() && recommendation != null;
 		}
 		
 		
 		/** Advances the iterator to the next recommendation. */
 		public Recommendation nextRecommendation() {
-			Recommendation recommendation;
-			recommendation = recommendit.next();
-			setEstimate(recommendation.getEstimate()); // update this state estimate in case the state is reopened
+			Recommendation recommendation = this.recommendation; ///
+			updateRecommendation();
 			return recommendation;
+		}
+		
+		
+		/** Initializes the recommendation iterator and current estimate for the state. */
+		private void updateRecommendation() {
+			if (recommendit.hasNext()) {
+				this.recommendation = recommendit.next();
+				setEstimate(this.recommendation.getEstimate()); // update this state estimate in case the state is reopened
+			} else {
+				this.recommendation = null;
+			}
 		}
 		
 		
@@ -1364,6 +1460,7 @@ public class HeuristicSynthesizer<State, Action> {
 			if (isEvaluated()) {
 				recommendations.clear();
 				recommendit = Collections.emptyIterator();
+				recommendation = null;
 			}
 		}
 		
@@ -1533,27 +1630,20 @@ public class HeuristicSynthesizer<State, Action> {
 		private List<Set<Action>> enabledByLTS;
 		
 		
-		/** Constructor for a Transition Set. */
-		public TransitionSet() {
-			this(true);
-		}
-		
-		
-		/** Private constructor for a Transition Set that may avoid initialization. */
-		private TransitionSet(boolean initialize) {
-			if (initialize)
-				init();
+		/** Constructor for a Transition Set (avoids initialization if alphabet is null). */
+		public TransitionSet(Set<Action> alphabet) {
+			if (alphabet != null)
+				init(alphabet);
 		}
 		
 		
 		/** Initialization for a Transition Set, marks as enabled for each LTS
 		 *  all the actions that do not belong to its alphabet. */
-		private void init() {
+		private void init(Set<Action> alphabet) {
 			enabled = new HashSet<>();
 			enabledByLTS = new ArrayList<>(ltss.size());
 			for (int i = 0; i < ltss.size(); ++i)
 				enabledByLTS.add(new HashSet<Action>());
-			Set<Action> alphabet = buildAlphabet();
 			for (Action action : alphabet) {
 				boolean ready = true;
 				for (int i = 0; i < ltss.size(); ++i) {
@@ -1591,7 +1681,7 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Returns a new instance of a Transition Set by deep copying this. */
 		@Override
 		public TransitionSet clone() {
-			TransitionSet result = new TransitionSet(false);
+			TransitionSet result = new TransitionSet(null);
 			result.enabled = new HashSet<>();
 			result.enabled.addAll(this.enabled);
 			result.enabledByLTS = new ArrayList<>(this.enabledByLTS.size());
