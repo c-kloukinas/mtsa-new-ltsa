@@ -1,8 +1,10 @@
 package ac.ic.doc.mtstools.model.operations;
 
+import java.util.AbstractSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.BitSet;
 import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
@@ -22,7 +24,7 @@ import ac.ic.doc.commons.relations.Pair;
 import ac.ic.doc.mtstools.model.LTS;
 import ac.ic.doc.mtstools.model.impl.LTSImpl;
 
-// TODO: Use custom made Set<HState> with Bitsets (only for heavily reused sets).
+
 
 /** This class contains the logic to synthesize a controller for
  *  a deterministic environment using an heuristic procedure. */
@@ -83,7 +85,7 @@ public class HeuristicSynthesizer<State, Action> {
 	private Compostate initial;
 	
 	/** Keeps statistic information about the procedure. */
-	private Statistics statistics;
+	private Statistics statistics = new Statistics();
 	
 	
 	/** This method starts the heuristic synthesis of a controller.
@@ -102,6 +104,9 @@ public class HeuristicSynthesizer<State, Action> {
 		this.avoid = avoid;
 		this.controllable = controllable;
 		
+		statistics.clear();
+		statistics.start();
+		
 		open = new PriorityQueue<>();
 		evaluated = new LinkedList<>();
 		
@@ -115,28 +120,19 @@ public class HeuristicSynthesizer<State, Action> {
 		base = new TransitionSet(buildAlphabet());
 		heuristicEvaluator = new HeuristicEvaluator();
 
-		statistics = new Statistics();
-		
 		initial = buildInitialState();
 		initial.open();
 		
 		LTS<Long,Action> result = null;
 
-		try {
-			statistics.start();
-			
-			while (!isGoal(initial) && !isError(initial)) {
-				doEval();
-				doOpen();
-			}
-			
-			statistics.end();
-			result = buildController();
-			
-		} catch (InterruptedException e) {
-			e.printStackTrace();
+		while (!isGoal(initial) && !isError(initial)) {
+			doEval();
+			doOpen();
 		}
 		
+		statistics.end();
+		result = buildController();
+			
 		return result;
 	}
 	
@@ -184,7 +180,7 @@ public class HeuristicSynthesizer<State, Action> {
 	
 	
 	/** Evaluates through the heuristic the next state to open (if necessary). */
-	private void doEval() throws InterruptedException {
+	private void doEval() {
 		Compostate compostate = open.remove();
 		if (compostate.isLive()) {
 			if (!compostate.isEvaluated()) { // redundant
@@ -206,7 +202,7 @@ public class HeuristicSynthesizer<State, Action> {
 	 *  This avoids a DFS type of search. On the other hand, uncontrollable
 	 *  states are never left opened since all its children need to be explored
 	 *  eventually, thus a DFS to a failure seems like a better approach. */
-	private void doOpen() throws InterruptedException {
+	private void doOpen() {
 		Compostate compostate = evaluated.remove();
 		if (compostate.getStates() == null)
 			return;
@@ -219,6 +215,7 @@ public class HeuristicSynthesizer<State, Action> {
 			// what happens if it is a loop?
 		} else {
 			Recommendation recommendation = compostate.nextRecommendation();
+			statistics.setEstimate(recommendation.getEstimate());
 			expand(compostate, recommendation);
 			openChildren(compostate, recommendation);
 			if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate))
@@ -295,14 +292,12 @@ public class HeuristicSynthesizer<State, Action> {
 		while (!expanded.isEmpty()) {
 			Compostate child = expanded.pop();
 			//System.out.print(recommendation + " --> ");
-			if (isError(child)) 
-				propagateError(child);
-			else if (isGoal(child))
-				propagateGoal(recommendation.getAction(), compostate);
-				// I should check why errors and goals propagate from different points...
-                // Maybe I should always propagate from an action to a state, instead from the child alone
-			else if (child.isLive()) // FIXME: I need to properly detect loops and not necessarily propagate error (i.e. fairness constraints)
-				propagateError(child);
+			if (isGoal(child))
+				propagateGoal(child, recommendation.getAction(), compostate);
+			else if (isError(child)) 
+				propagateError(child, recommendation.getAction(), compostate);
+			else if (child.isLive() && isAncestor(child, compostate))
+				propagateError(child, recommendation.getAction(), compostate);
 			else
 				child.open();
 		}
@@ -310,16 +305,56 @@ public class HeuristicSynthesizer<State, Action> {
 	}
 	
 	
+	/** Determines whether the precursor state is an ancestor of the successor
+	 *  state by iteratively going backwards through the parent relation. */
+	private boolean isAncestor(Compostate precursor, Compostate successor) {
+		boolean result = false;
+		addAncestors(successor);
+		while (!ancestors.isEmpty()) {
+			for (Pair<Action,Compostate> predecesor : ancestors.pop()) {
+				Compostate predState = predecesor.getSecond();
+				if (result = predState.equals(precursor)) {
+					ancestors.clear();
+					break;
+				}
+				addAncestors(predState);
+			}
+		}
+		return result;
+	}
+	
+	
 	/** Given a state known to be an error this method propagates this
-	 *  information back to its ancestors. Uncontrollable ancestors are also
-	 *  marked as errors since we need all of their children to be goals. Then
-	 *  the other descendants are also closed. Controllable ancestors
-	 *  with remaining options stop the propagation, since we only need one of
-	 *  its children to reach the goal. However, exhausted controllable state
-	 *  are marked as errors and continue the propagation. */
+	 *  information back to its ancestors.
+	 *  @see propagateError() */
 	private void propagateError(Compostate compostate) {
 		addAncestors(compostate);
-		setError(compostate);
+		compostate.releaseParents();
+		propagateError();
+	}
+	
+
+	/** Given an ancestor relation (action,parent) from a child known to be
+	 *  a goal this method propagates this information back to its ancestors.
+	 *  @see propagateError() */
+	private void propagateError(Compostate child, Action action, Compostate parent) {
+		BinaryRelation<Action, Compostate> heir = new BinaryRelationImpl<>();
+		heir.addPair(action, parent);
+		ancestors.addLast(heir);
+		child.removeParent(action, parent);
+		propagateError();
+	}
+	
+	
+	/** Given an ancestor relation in the ancestors internal list from a
+	 *  state known to be an error this method propagates this information back.
+	 *  Uncontrollable ancestors are marked as errors since we need all of
+	 *  their children to be goals. Then the other descendants are also closed.
+	 *  Controllable ancestors with remaining options stop the propagation,
+	 *  since we only need one of its children to reach the goal. However,
+	 *  exhausted controllable state are marked as errors and continue the
+	 *  propagation. */
+	private void propagateError() {
 		while (!ancestors.isEmpty()) {
 			for (Pair<Action,Compostate> predecesor : ancestors.pop()) {
 				Compostate predState = predecesor.getSecond();
@@ -340,40 +375,35 @@ public class HeuristicSynthesizer<State, Action> {
 	
 	
 	/** Given a state known to be a goal this method propagates this
-	 *  information back to its ancestors. Controllable ancestors are marked
-	 *  as goals and continue the propagation, since we need only one of its
-	 *  children to reach the goal. Then the other descendants are closed.
-	 *  Uncontrollable states with remaining options stop the propagation,
-	 *  since we need all of their children to reach the goal. Thus, we
-	 *  reopen them to allow the exploration to continue. Exhausted
-	 *  uncontrollable states can be safely marked as goals and allow to
-	 *  continue with the propagation. */
+	 *  information back to its ancestors. 
+	 *  @see propagateGoal() */
 	private void propagateGoal(Compostate compostate) {
 		addAncestors(compostate);
+		compostate.releaseParents();
 		propagateGoal();
 	}
 	
 	
-	/** Given an ancestor relation (action,parent) from a state known to be
+	/** Given an ancestor relation (action,parent) from a child known to be
 	 *  a goal this method propagates this information back to its ancestors.
-	 *  Controllable ancestors are marked as goals and continue the propagation,
-	 *  since we need only one of its children to reach the goal.
-	 *  Uncontrollable states with remaining options stop the propagation,
-	 *  since we need all of their children to reach the goal. Thus, we
-	 *  reopen them to allow the exploration to continue. Exhausted
-	 *  uncontrollable states can be safely marked as goals and allow to
-	 *  continue with the propagation. */
-	private void propagateGoal(Action action, Compostate parent) {
-		BinaryRelation<Action, Compostate> heir = new BinaryRelationImpl<>(); // new MapSetBinaryRelation<>();
+	 *  @see propagateGoal() */
+	private void propagateGoal(Compostate child, Action action, Compostate parent) {
+		BinaryRelation<Action, Compostate> heir = new BinaryRelationImpl<>();
 		heir.addPair(action, parent);
 		ancestors.addLast(heir);
 		propagateGoal();
 	}
 	
 	
-	/** [INTERNAL] Given an ancestor relation in the ancestors internal
-	 *  list from a state known to be a goal this method propagates this 
-	 *  information back to its ancestors. */
+	/** Given an ancestor relation in the ancestors internal list from a state
+	 *  known to be a goal this method propagates this information back.
+	 *  Controllable ancestors are marked as goals and continue the propagation,
+	 *  since we need only one of its children to reach the goal.
+	 *  Uncontrollable states with remaining options stop the propagation,
+	 *  since we need all of their children to reach the goal. Thus, we
+	 *  reopen them to allow the exploration to continue. Exhausted
+	 *  uncontrollable states can be safely marked as goals and allow to
+	 *  continue with the propagation*/
 	private void propagateGoal() {
 		while (!ancestors.isEmpty()) {
 			for (Pair<Action,Compostate> predecesor : ancestors.pop()) {
@@ -407,10 +437,8 @@ public class HeuristicSynthesizer<State, Action> {
 	 *  goal and error propagation). */
 	private void addAncestors(Compostate compostate) {
 		BinaryRelation<Action,Compostate> parents = compostate.getParents();
-		if (parents != null) {
+		if (parents != null)
 			ancestors.add(parents);
-			compostate.releaseParents();
-		}
 	}
 	
 	
@@ -493,6 +521,7 @@ public class HeuristicSynthesizer<State, Action> {
 		compostate.close();
 		compostate.setEstimate(goal ? 0 : INF);
 		compostate.clearRecommendations();
+		compostate.releaseParents();
 	}
 	
 	
@@ -593,17 +622,21 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Cache of heuristic states used to reduce dynamic allocations. */
 		private Map<Integer, HashMap<State, HState>> cache;
 		
+		/** Cache of heuristic states ordered by creation order (used for perfect hashing). */
+		private List<HState> stash;
+		
 		/** Keeps the computed estimate for each transition. */
-		private Map<Transition, Integer> suggestions;
+		private Map<HTransition, Integer> suggestions;
 		
 		
 		/** Constructor for an heuristic evaluator. */
 		public HeuristicEvaluator() {
-			states = new HashSet<>();
-			update = new HashSet<>();
-			fresh = new HashSet<>();
-			deadlocks = new HashSet<>();
-			errors = new HashSet<>();
+			states = new HSet();
+			update = new HSet();
+			fresh = new HSet();
+			deadlocks = new HSet();
+			errors = new HSet();
+			stash = new ArrayList<>();
 			ready = new HashSet<>();
 			goals = new HashMap<>();
 			pending = new HashMap<>();
@@ -617,18 +650,43 @@ public class HeuristicSynthesizer<State, Action> {
 		 *  recommendations. */
 		private void eval(Compostate compostate) {
 			if (!compostate.isEvaluated()) {
-				init(compostate);
-				buildMonotonic(compostate);
-				if (!goals.isEmpty()) {
-					backPropagateEstimates(compostate);
+				Action action = compostate.estimate > 1 ? hasOneTransition(compostate) : null; // TODO: check if this is worth it and improve it
+				if (compostate.estimate > 1 && action != null) {
+					compostate.addRecommendation(action, compostate.estimate);
 					compostate.sortRecommendations();
-				} else { // goal unreachable (iff the heuristic proves to be admissible)
-					compostate.setEstimate(INF);
+				} else {
+					init(compostate);
+					buildMonotonic(compostate);
+					if (!goals.isEmpty()) {
+						backPropagateEstimates(compostate);
+						compostate.sortRecommendations();
+					} else { // goal unreachable (iff the heuristic proves to be admissible)
+						compostate.setEstimate(INF);
+					}
+					clear();
 				}
-				clear();
 			}
 		}
 		
+		private Action hasOneTransition(Compostate compostate) {
+			Action result = null;
+			int count = 0;
+			boolean controllable = true;
+			for (Action action : compostate.getTransitions()) {
+				boolean uncontrollable = !isControllable(action);
+				if (controllable && uncontrollable) {
+					count = 0;
+					controllable = false;
+				}
+				if (controllable || uncontrollable) {
+					++count;
+					result = action;
+				}
+				if (uncontrollable && count > 1)
+					break;
+			}
+			return count == 1 ? result : null;
+		}
 		
 		/** Initialize the heuristic evaluator state. */
 		private void init(Compostate compostate) {
@@ -727,7 +785,7 @@ public class HeuristicSynthesizer<State, Action> {
 				addGoal(child, action, parent, generation);
 			} else {
 				boolean novel = states.add(child); // states does not necessarily contains goals
-				child.addParent(action, parent);
+				child.addParent(action, parent); // TODO: maybe i can keep the action only for generation 0 states and reduce the number of connections (and goals and errors)
 				if (isError(action)) {
 					errors.add(child); // I could end with the same state in goals and errors...
 				} else if (novel) {
@@ -863,7 +921,7 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Extracts from the suggestions list actual recommendations for the composed state. */
 		private void extractRecommendations(Compostate compostate) {
 			Map<Pair<HState,Action>, Integer> guidance = new HashMap<>(); // A pair as a key is potentially inefficient
-			for (Entry<Transition, Integer> transition : suggestions.entrySet()) {
+			for (Entry<HTransition, Integer> transition : suggestions.entrySet()) {
 				Integer estimate = transition.getValue();
 				Pair<HState,Action> pair = transition.getKey().prefix();
 				Integer current = guidance.get(pair);
@@ -887,7 +945,7 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Updates an heuristic state suggestion with a new transition if better. */
 		private void updateSugestions(Compostate compostate, HState parent, Action action, HState child, int estimate) {
 			if (parent.generation == 0 && child.generation <= 1 && compostate.getTransitions().contains(action)) {
-				Transition transition = new Transition(parent, action, child);
+				HTransition transition = new HTransition(parent, action, child);
 				Integer current = suggestions.get(transition);
 				if (current == null || current > estimate)
 					suggestions.put(transition, estimate);
@@ -965,9 +1023,10 @@ public class HeuristicSynthesizer<State, Action> {
 			public HState(int lts, State state) {
 				this.lts = lts;
 				this.state = state;
-				this.hash = Arrays.asList(state,lts).hashCode();
 				this.parents = new BinaryRelationImpl<>();
 				this.unpropagated = new HashSet<>();
+				this.hash = stash.size(); // Arrays.asList(state,lts).hashCode();
+				stash.add(this);
 				clear();
 			}
 			
@@ -1062,7 +1121,7 @@ public class HeuristicSynthesizer<State, Action> {
 		
 		/** This class represents a transition in the abstraction, holding the
 		 *  parent and child states and the action relating them. */
-		private class Transition {
+		private class HTransition {
 			
 			/** Source state of the transition. */
 			private HState parent;
@@ -1077,7 +1136,7 @@ public class HeuristicSynthesizer<State, Action> {
 			private int hash;
 			
 			/** Constructor for a Transition. */
-			public Transition(HState parent, Action action, HState child) {
+			public HTransition(HState parent, Action action, HState child) {
 				this.parent = parent;
 				this.action = action;
 				this.child = child;
@@ -1091,9 +1150,9 @@ public class HeuristicSynthesizer<State, Action> {
 			@Override
 			public boolean equals(Object obj) {
 				boolean result = false;
-				if (obj != null && obj instanceof HeuristicSynthesizer.HeuristicEvaluator.Transition) {
+				if (obj != null && obj instanceof HeuristicSynthesizer.HeuristicEvaluator.HTransition) {
 					@SuppressWarnings("unchecked")
-					Transition other = (Transition)obj;
+					HTransition other = (HTransition)obj;
 					result = this.parent.equals(other.parent) &&
 							 this.child.equals(other.child) &&
 							 this.action.equals(other.action);
@@ -1108,6 +1167,112 @@ public class HeuristicSynthesizer<State, Action> {
 			/** Returns the String representation of this Transition. */
 			@Override
 			public String toString() { return parent + " --" + action + "-> " + child; }		
+			
+		}
+		
+		
+		/** Low-memory/high-performance Set of HStates implementation. */
+		private class HSet extends AbstractSet<HState> {
+			
+			/** Internal representation as a bitset. */
+			private BitSet bitset;
+			
+			/** Set cardinality. */
+			private int size;
+			
+			/** Constructor for a HSet. */
+			public HSet() {
+				bitset = new BitSet();
+				size = 0;
+			}
+			
+			/** Returns true if this set contains the state. */
+			@Override
+			public boolean contains(Object state) {
+				return bitset.get(state.hashCode());
+			}
+			
+			/** Adds a given state to this set and returns true if it was not contained. */
+			@Override
+			public boolean add(HState state) {
+				boolean result = contains(state);
+				bitset.set(state.hashCode());
+				if (!result) size++;
+				return !result;
+			}
+			
+			/** Removes a give state from this set and returns true if it was contained. */
+			@Override
+			public boolean remove(Object state) {
+				boolean result = contains(state);
+				bitset.clear(state.hashCode());
+				if (result) size--;
+				return result;
+			}
+			
+			/** Clears this set. */
+			@Override
+			public void clear() {
+				bitset.clear();
+				size = 0;
+			}
+			
+			/** Returns the number of states in this set. */
+			@Override
+			public int size() {
+				return size;
+			}
+			
+			/** Returns whether two HSets are equal. */
+			@Override
+			public boolean equals(Object obj) {
+				return obj != null && obj.equals(bitset);
+			}
+			
+			/** Returns the hash code for this set. */
+			@Override
+			public int hashCode() {
+				return bitset.hashCode();
+			}
+			
+			/** Returns an iterator for this set. */
+			@Override
+			public Iterator<HState> iterator() {
+				return new Bitit();
+			}
+			
+			/** This class implements an iterator for an HSet. */
+			private class Bitit implements Iterator<HState> {
+				
+				/** Index of the next element to be iterated. */
+				int index = bitset.nextSetBit(0);
+				
+				/** Index of the previous element iterated. */
+				int prev  = -1;
+
+				/** Returns whether there are more elements to be iterated. */
+				@Override
+				public boolean hasNext() {
+					return index != -1;
+				}
+
+				/** Returns the next element to be iterated and advences the iterator. */
+				@Override
+				public HState next() {
+					HState result = stash.get(index);
+					prev = index;
+					index = bitset.nextSetBit(index+1);
+					return result;
+				}
+
+				/** Removes from the set the last iterated element. */
+				@Override
+				public void remove() {
+					bitset.clear(prev);
+					size--;
+				}
+				
+			}
 			
 		}
 
@@ -1331,7 +1496,6 @@ public class HeuristicSynthesizer<State, Action> {
 		public void clearRecommendations() {
 			if (isEvaluated()) {
 				recommendations.clear();
-				//recommendit = Collections.emptyIterator();
 				recommendit = null;
 				recommendation = null;
 			}
@@ -1599,6 +1763,12 @@ public class HeuristicSynthesizer<State, Action> {
 		/** System wall clock in milliseconds at the end of the procedure. */
 		private long ended;
 		
+		/** Memory consumption before HCS started. */
+		private long base;
+		
+		/** Best estimated distance to the goal achieved so far. */
+		private int estimate = INF;
+		
 		
 		/** Increments the number of expended states. */
 		public synchronized void incExpanded() {
@@ -1619,20 +1789,55 @@ public class HeuristicSynthesizer<State, Action> {
 		
 		
 		/** Sets the number of states used in the generated controller. */
-		public synchronized void setUsed(int used) {
+		public void setUsed(int used) {
 			this.used = used;
 		}
 		
 		/** Marks the start of the procedure to measure elapsed time. */
-		public synchronized void start() {
+		public void start() {
 			started = System.currentTimeMillis();
+			base = getUsedMemory();
 		}
 
 		/** Marks the end of the procedure to measure elapsed time. */
-		public synchronized void end() {
+		public void end() {
 			ended = System.currentTimeMillis();
 		}
 		
+		/** Indicates if the heuristic procedure is running. */
+		public boolean isRunning() {
+			return ended == 0;
+		}
+		
+		/** Sets the current estimated distance to the goal (if better). */
+		public void setEstimate(int estimate) {
+			if (this.estimate > estimate)
+				this.estimate = estimate;
+		}
+		
+		/** Returns the number of expanded states (so far). */
+		public int getExpanded() {
+			return expanded;
+		}
+		
+		/** Returns the current estimate distance to the goal. */
+		public int getEstimate() {
+			return estimate;
+		}
+		
+		/** Returns the elapsed time from the start of the execution up to now. */
+		public long getElapsed() {
+			return System.currentTimeMillis() - started;
+		}
+		
+		/** Returns an approximation of the memory used by the procedure. */
+		public long getUsedMemory() {
+			Runtime runtime = Runtime.getRuntime();
+			return runtime.totalMemory() - runtime.freeMemory() /*- base*/;
+		}
+		
+		/** Resets the statistics. */
+		public void clear() {} // to do, but not really necessary 
 		
 		/** Returns a string with the statistic data. */
 		@Override
@@ -1644,8 +1849,56 @@ public class HeuristicSynthesizer<State, Action> {
 					"Elapsed: " + (ended - started) + " ms\n";
 		}
 		
+		/** Returns a string with live statistics. */
+		public String toLive() {
+			return  "  " + expanded + " states expanded " + // - estimated distance " + estimate // not very informative
+					" (" + formatTime(getElapsed()) + ", " + formatMemory(getUsedMemory()) + ")";
+		}
+		
+		/** Returns tab separated values with statistic data (expanded, evaluated, revisited, used, elapsed).*/
 		public String toTSV() {
 			return expanded + "\t" + evaluated + "\t" + revisited + "\t" + used + "\t" + (ended - started) + "\n";
+		}
+
+		/** Returns time in human readable format. */
+		private String formatTime(long time) {
+			long sec = 1000;
+			long min = 60 * sec;
+			long hour = 60 * min;
+			String result = "";
+			if (time > hour) {
+				result += (time / hour) + " h ";
+				time %= hour;
+			}
+			if (time > min) {
+				result += (time / min) + " min ";
+				time %= min;
+			}
+			if (time > sec) {
+				result += (time / sec) + " s ";
+				time %= sec;
+			}
+//			if (time != 0) {
+//				result += time + " ms";
+//			}
+			return result;
+		}
+		
+		/** Returns memory in human readable format. */
+		private String formatMemory(long memory) {
+			double kilo = 1024;
+			double mega = 1024 * kilo;
+			double giga = 1024 * mega;
+			String result;
+			if (memory > giga)
+				result = String.format("%02.2f", memory / giga) + " GB";
+			else if (memory > mega)
+				result = String.format("%02.2f",memory / mega) + " MB";
+			else if (memory > kilo)
+				result = String.format("%02.2f",memory / kilo) + " KB";
+			else
+				result = memory + " Bs";
+			return result;
 		}
 		
 	}

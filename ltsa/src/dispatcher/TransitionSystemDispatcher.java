@@ -1,5 +1,6 @@
 package dispatcher;
 
+import java.lang.Thread.State;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
@@ -9,6 +10,9 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+
+import javax.xml.ws.Action;
+
 import java.util.Set;
 import java.util.Vector;
 
@@ -642,7 +646,7 @@ public class TransitionSystemDispatcher {
 //		return lts;
 	}
 	
-	public static void hcs(CompositeState compositeState, LTSOutput output) {
+	public static void hcs(CompositeState compositeState, final LTSOutput output) {
 		List<String> names = new ArrayList<String>();
 		List<LTS<Long, String>> ltss = new ArrayList<LTS<Long, String>>();
 		for (CompactState automata : compositeState.getMachines()) {
@@ -656,17 +660,33 @@ public class TransitionSystemDispatcher {
 			output.outln("Reach action set required for heuristic analysis.");
 		} else {
 			output.outln("***********************************************************************************");
-			output.outln("Synthesizing controller by HCS...");
+			output.outln("Synthesizing controller by HCS...");			@SuppressWarnings("rawtypes")
+			final HeuristicSynthesizer.Statistics statistics = hcs.getStatistics();
+			new Thread() {	
+				public void run() {
+					try {
+						int expanded = 0;
+						Thread.sleep(5000);
+						while (statistics.isRunning()) {
+							if (expanded < statistics.getExpanded()) {
+								output.outln(statistics.toLive());
+								expanded = statistics.getExpanded();
+							}
+							Thread.sleep(5000);
+						}
+					} catch (InterruptedException e) {}
+				}
+			}.start();
 			LTS<Long,String> controller = hcs.synthesize(
 				names, ltss, goal.getControllableActions(), goal.getReach(), goal.getAvoid());
 			if (controller != null) {
 				compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
 					new MTSAdapter<Long, String>(controller), compositeState.getName()));
 				output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
-				output.outln(hcs.getStatistics().toString());
+				output.outln(statistics.toString());
 			} else {
 				output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
-				output.outln(hcs.getStatistics().toString());
+				output.outln(statistics.toString());
 			}
 		}
 	}
