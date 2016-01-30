@@ -140,11 +140,11 @@ public class LTSCompiler {
 	}
 
 	public void compile() {
-		processes = new Hashtable<String,ProcessSpec>(); // processes
-		composites = new Hashtable<String,CompositionExpression>(); // composites
-		explorers = new Hashtable<String, ExplorerDefinition>();
-		compiled = new Hashtable<String,CompactState>(); // compiled
-		allComposites = new Hashtable<String,CompositionExpression>(); // All composites
+		processes = new Hashtable<>(); // processes
+		composites = new Hashtable<>(); // composites
+		explorers = new Hashtable<>();
+		compiled = new Hashtable<>(); // compiled
+		allComposites = new Hashtable<>(); // All composites
 		
 		doparse(composites, processes, compiled);
 	}
@@ -2233,6 +2233,14 @@ public class LTSCompiler {
 		next_symbol();
 		explorerDefinition.setGoal(this.componentsByCount(1));
 
+		if (current.kind == Symbol.COMMA)
+		{
+			next_symbol();
+			current_is(Symbol.EXPLORATION_ENVIRONMENT_ACTIONS, "actions expected");
+            next_symbol();
+            explorerDefinition.setEnvironmentActions(this.listsOfComponentsNotEmpty());
+		}
+
 		explorers.put(explorerDefinition.getName(), explorerDefinition);
 
 		current_is(Symbol.RCURLY, "} expected");
@@ -2320,6 +2328,56 @@ public class LTSCompiler {
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
 	}
+
+    private List<List<Symbol>> listsOfComponentsNotEmpty()
+    {
+        List<List<Symbol>> listOfDefinitions = new ArrayList<>();
+
+        current_is(Symbol.BECOMES, "= expected");
+        next_symbol();
+
+        current_is(Symbol.LCURLY, "{ expected");
+        next_symbol();
+
+		current_is(Symbol.LCURLY, "{ expected");
+		while (current.kind == Symbol.LCURLY || current.kind == Symbol.COMMA)
+		{
+			List<Symbol> definitions = new ArrayList<>();
+
+			if (current.kind == Symbol.COMMA)
+				next_symbol();
+
+			current_is(Symbol.LCURLY, "{ expected");
+			next_symbol();
+			boolean finish = false;
+
+			current_is(Symbol.IDENTIFIER, "non empty set expected");
+			definitions.add(current);
+			next_symbol();
+			if (current.kind != Symbol.COMMA)
+				finish = true;
+			else
+				next_symbol();
+
+			while (current.kind == Symbol.IDENTIFIER && !finish)
+			{
+				definitions.add(current);
+				next_symbol();
+				if (current.kind != Symbol.COMMA)
+					break;
+				next_symbol();
+			}
+			current_is(Symbol.RCURLY, "} expected");
+			next_symbol();
+
+			listOfDefinitions.add(definitions);
+		}
+
+        current_is(Symbol.RCURLY, "} expected");
+        next_symbol();
+
+        return listOfDefinitions;
+    }
 
 	private List<Symbol> controllerSubGoal() {
 		List<Symbol> definitions = new ArrayList<Symbol>();

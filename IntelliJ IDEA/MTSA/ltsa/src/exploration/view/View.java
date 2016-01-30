@@ -4,6 +4,7 @@ import ac.ic.doc.commons.relations.Pair;
 import com.google.common.primitives.Ints;
 import lts.CompactState;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 
 public class View
@@ -75,9 +76,8 @@ public class View
     }
     public Pair<String, Pair<Integer, HashSet<String>>> executeUncontrollable(int componentNumber)
     {
-        String nextUncontrollableAction = this.nextConfigurations[componentNumber].nextAction();
+        String nextUncontrollableAction = this.nextConfigurations[componentNumber].nextAction(new ArrayList<>(this.getCurrentStateAvailableActions(componentNumber)));
         this.moveComponent(componentNumber, nextUncontrollableAction);
-        this.nextConfigurations[componentNumber].advance();
         return new Pair<>(nextUncontrollableAction, new Pair<>(currentStates[componentNumber], this.getCurrentStateActions(componentNumber)));
     }
     public void reset()

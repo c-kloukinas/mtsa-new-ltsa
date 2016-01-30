@@ -522,6 +522,7 @@ public class Symbol {
 	public static final int EXPLORATION_ENVIRONMENT = 3301;
 	public static final int EXPLORATION_MODEL = 3302;
 	public static final int EXPLORATION_GOAL = 3303;
+	public static final int EXPLORATION_ENVIRONMENT_ACTIONS = 3304;
 
 	//ControllerSynthesis
 	public static final int CONTROLLER = 3000;

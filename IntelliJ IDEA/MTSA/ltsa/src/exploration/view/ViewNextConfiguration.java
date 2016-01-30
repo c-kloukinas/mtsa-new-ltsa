@@ -1,5 +1,7 @@
 package exploration.view;
 
+import java.util.List;
+
 public abstract class ViewNextConfiguration
 {
     public ViewNextConfiguration()
@@ -7,7 +9,5 @@ public abstract class ViewNextConfiguration
 
     }
 
-    public abstract String nextAction();
-
-    public abstract void advance();
+    public abstract String nextAction(List<String> availableActions);
 }

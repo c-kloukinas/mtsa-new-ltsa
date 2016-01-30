@@ -1,3 +1,30 @@
 Manifest-Version: 1.0
+Class-Path: freehep-util-2.0.2.jar freehep-swing-2.0.3.jar spring-cont
+ ext-3.2.3.RELEASE.jar jcommon-1.0.16.jar core.jar yadrone_032.jar jun
+ it-3.8.2.jar bluecove-gpl.jar jung-jai-2.0.1.jar freehep-graphics2d-2
+ .1.1.jar wstx-asl-3.2.6.jar core-2.2.jar javase-2.2.jar jung-algorith
+ ms-2.0.1.jar testng-6.8.13.jar gnu-regexp-1.1.1.jar freehep-graphicsi
+ o-pdf-2.1.1.jar MTSACore.jar natutil.jar stax-api-1.0.1.jar junit-4.1
+ 2.jar hamcrest-core-1.3.jar animator.jar freehep-graphicsio-2.1.1.jar
+  jtools.jar LTL2Buchi.jar jung-jai-samples-2.0.1.jar framework.jar ju
+ ng-io-2.0.1.jar jung-api-2.0.1.jar freehep-graphicsio-swf-2.1.1.jar l
+ tsa.jar slf4j-api-1.7.2.jar freehep-graphicsio-ps-2.1.1.jar forms-1.3
+ .0.jar vecmath-1.3.1.jar xml.jar jung-samples-2.0.1.jar jssc.jar free
+ hep-graphicsio-svg-2.1.1.jar collections-generic-4.01.jar spring-core
+ -3.2.3.RELEASE.jar commons-io-1.3.2.jar javaosc.jar javaoscfull.jar c
+ ommons-cli.jar commons-net-3.2.jar guava-11.0.2.jar javassist-3.16.1-
+ GA.jar reflections-0.9.9-RC1.jar miglayout15-swing.jar scenebeans.jar
+  charting.jar jel.jar pctools.jar jung-3d-demos-2.0.1.jar freehep-xml
+ -2.1.1.jar slf4j-jdk14-1.7.2.jar colt-1.2.0.jar commons-lang-2.2.jar 
+ log4j-1.2.17.jar jdom-1.0.jar pccomm.jar concurrent-1.3.4.jar xuggle-
+ xuggler-5.4.jar freehep-export-2.1.1.jar bcel.jar jung-graph-impl-2.0
+ .1.jar jargs.jar freehep-graphicsio-emf-2.1.1.jar MTSSynthesis.jar gu
+ ava-12.0.1.jar openide-lookup-1.9-patched-1.0.jar freehep-graphicsio-
+ tests-2.1.1.jar jfreechart-1.0.13.jar jdom.jar jung-visualization-2.0
+ .1.jar jung-3d-2.0.1.jar jfreechart.jar freehep-io-2.0.2.jar com.micr
+ osoft.z3.jar commons-collections-3.2.jar swing-layout-1.0.jar freehep
+ -graphicsio-java-2.1.1.jar spring-expression-3.2.3.RELEASE.jar jcommo
+ n.jar jgraphx.jar j3d-core-1.3.1.jar spring-beans-3.2.3.RELEASE.jar b
+ luecove.jar jcommon.jar jas-plotter-2.2.jar commons-logging-1.1.3.jar
 Main-Class: ui.HPWindow
 

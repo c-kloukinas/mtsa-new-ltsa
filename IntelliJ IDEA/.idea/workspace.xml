@@ -32,29 +32,348 @@
   </component>
   <component name="FileEditorManager">
     <leaf SIDE_TABS_SIZE_LIMIT_KEY="300">
-      <file leaf-file-name="StrategyNewAction.java" pinned="false" current-in-tab="true">
-        <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategyNewAction.java">
+      <file leaf-file-name="LTSCompiler.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/lts/LTSCompiler.java">
           <provider selected="true" editor-type-id="text-editor">
-            <state vertical-scroll-proportion="0.36468646">
-              <caret line="13" column="19" selection-start-line="13" selection-start-column="19" selection-end-line="13" selection-end-column="19" />
+            <state vertical-scroll-proportion="-7.37931">
+              <caret line="2332" column="4" selection-start-line="2332" selection-start-column="4" selection-end-line="2332" selection-end-column="4" />
               <folding>
-                <element signature="imports" expanded="true" />
-                <element signature="n#!!doc;n#StrategyNewAction#0;n#StrategyNewAction#0" expanded="false" />
-                <element signature="method#StrategyNewAction#0;class#StrategyNewAction#0" expanded="false" />
-                <element signature="n#!!doc;n#chooseNextAction#0;n#StrategyNewAction#0" expanded="false" />
-                <element signature="method#chooseNextAction#0;class#StrategyNewAction#0" expanded="false" />
-                <element signature="n#!!doc;n#fullyExplored#0;n#StrategyNewAction#0" expanded="false" />
-                <element signature="method#fullyExplored#0;class#StrategyNewAction#0" expanded="false" />
-                <element signature="method#isPossibleAction#0;class#StrategyNewAction#0" expanded="false" />
-                <element signature="method#getControllerNextAction#0;class#StrategyNewAction#0" expanded="false" />
-                <element signature="method#getControllerToState#0;class#StrategyNewAction#0" expanded="false" />
-                <element signature="method#getActionFromController#0;class#StrategyNewAction#0" expanded="false" />
+                <element signature="method#LTSCompiler#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#current_is#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#current_is#1;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#compile#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#continueCompilation#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#9594#9627#0" expanded="false" />
+                <element signature="method#makeFluents#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#adaptFormulaAndCreateFluents#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="docComment;method#addAllToCompiled#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#addAllToCompiled#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#compileProcesses#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#compileSingleProcess#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#parse#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#doparse#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#18207#18265#0" expanded="false" />
+                <element signature="e#18677#18734#0" expanded="false" />
+                <element signature="e#19765#19838#0" expanded="false" />
+                <element signature="method#noCompositionExpression#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#composition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#compositebody#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#forallRanges#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#processRefs#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#relabelDefns#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#priorityDefn#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#relabelSet#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#relabelBoth#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#relabelDefn#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#processRef#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#actualParameters#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#stateDefns#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#parseControllerGoal#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#parseControllerGoal#1;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#isLabelSet#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#isLabel#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#importDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#animationDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#menuDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#progressDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#setDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#labelSet#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#setValue#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#labelElement#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#constantDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#paramDefns#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#parameterDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#stateDefn#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#getEvaluatedExpression#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#defDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#rangeDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#range#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#stateExpr#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#stateRef#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#choiceExpr#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#choiceElement#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#45417#45531#0" expanded="false" />
+                <element signature="method#event#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#labelConstant#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#set_select#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#unary#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#exponential#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#multiplicative#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#51541#51631#0" expanded="false" />
+                <element signature="method#additive#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#51889#51979#0" expanded="false" />
+                <element signature="method#shift#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#52237#52327#0" expanded="false" />
+                <element signature="method#relational#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#52690#52780#0" expanded="false" />
+                <element signature="method#equality#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#53042#53132#0" expanded="false" />
+                <element signature="method#and#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#53340#53430#0" expanded="false" />
+                <element signature="method#exclusive_or#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#53645#53735#0" expanded="false" />
+                <element signature="method#inclusive_or#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#53968#54058#0" expanded="false" />
+                <element signature="method#logical_and#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#54283#54373#0" expanded="false" />
+                <element signature="method#logical_or#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#54594#54684#0" expanded="false" />
+                <element signature="method#ternary_conditional#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#55042#55132#0" expanded="false" />
+                <element signature="e#55463#55553#0" expanded="false" />
+                <element signature="method#assertDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="docComment;method#validateUniqueProcessName#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#validateUniqueProcessName#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#modify#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#next_symbol_mod#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#58017#58107#0" expanded="false" />
+                <element signature="method#ltl_unary#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#59846#59936#0" expanded="false" />
+                <element signature="method#ltl_and#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#60220#60310#0" expanded="false" />
+                <element signature="method#ltl_or#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#60596#60686#0" expanded="false" />
+                <element signature="method#ltl_binary#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#61092#61094#0" expanded="false" />
+                <element signature="method#predicateDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#62067#62174#0" expanded="false" />
+                <element signature="method#getMaybeActionLabels#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#relabelMTS#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#63499#63591#0" expanded="false" />
+                <element signature="method#priorizeMaybeActions#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#processMTSActions#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#processActionSet#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="docComment;method#processActionName#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#processActionName#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllerDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#goalDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#explorerDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#updateControllerDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllerSubValue#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllableActionSet#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#listsOfComponentsNotEmpty#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllerSubGoal#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#componentsNotEmpty#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#componentsByCount#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllerSubUpdateController#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllerFluentsUpdateController#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controllerCheckTraceUpdateController#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controlStackDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#controlTierDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="docComment;method#distributionDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#distributionDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#parseDistributedAlphabets#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="docComment;method#triggeredScenarioDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#triggeredScenarioDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#conditionDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#restrictsDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#basicChartDefinition#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#locationValue#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="e#86261#86311#0" expanded="false" />
+                <element signature="method#namedFPLFormula#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="docComment;method#identifier#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#identifier#0;class#LTSCompiler#0" expanded="false" />
+                <element signature="method#chartInstancesValues#0;class#LTSCompiler#0" expanded="false" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="HPWindow.java" pinned="false" current-in-tab="true">
+        <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/ui/HPWindow.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state vertical-scroll-proportion="0.41057542">
+              <caret line="2036" column="27" selection-start-line="2036" selection-start-column="27" selection-end-line="2036" selection-end-column="27" />
+              <folding>
+                <element signature="method#HPWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#5596#5635#0" expanded="false" />
+                <element signature="class#5737:6776" expanded="false" />
+                <element signature="method#keyTyped#0;class#5737:6776" expanded="false" />
+                <element signature="method#keyPressed#0;class#5737:6776" expanded="false" />
+                <element signature="method#keyReleased#0;class#5737:6776" expanded="false" />
+                <element signature="e#6854#6875#0" expanded="false" />
+                <element signature="e#7045#7072#0" expanded="false" />
+                <element signature="e#7411#7436#0" expanded="false" />
+                <element signature="e#9661#9672#0" expanded="false" />
+                <element signature="e#17426#17485#0" expanded="false" />
+                <element signature="class#22269:22543" expanded="false" />
+                <element signature="method#currentTextComponent#0;class#22269:22543" expanded="false" />
+                <element signature="e#22547#22558#0" expanded="false" />
+                <element signature="method#centre#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#left#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#createTool#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#24079:24203" expanded="false" />
+                <element signature="method#createTextBox#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#menuEnable#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#do_action#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#26723#26754#0" expanded="false" />
+                <element signature="e#27153#27164#0" expanded="false" />
+                <element signature="e#28797#28829#0" expanded="false" />
+                <element signature="class#CloseWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#windowActivated#0;class#CloseWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#invalidateState#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#postState#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#29860#29935#0" expanded="false" />
+                <element signature="method#newFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#newExample#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#openAFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doOpenFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#saveAsFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#saveFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#exportFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#checkSave#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doFont#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#quitAll#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#35753#35765#0" expanded="false" />
+                <element signature="class#NewFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#NewFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#ExitFileAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#DoAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#OptionAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#OptionAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#SuperTraceOptionListener#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#41603#41637#0" expanded="false" />
+                <element signature="e#42868#42918#0" expanded="false" />
+                <element signature="class#44427:48931" expanded="false" />
+                <element signature="method#actionPerformed#0;class#44427:48931" expanded="false" />
+                <element signature="method#updateValues#0;class#44427:48931" expanded="false" />
+                <element signature="e#45297#45313#0" expanded="false" />
+                <element signature="e#47233#47249#0" expanded="false" />
+                <element signature="class#WinAlphabetAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#WinPrintAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#WinDrawAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#WinLayoutAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#HelpAboutAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#BlankAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#HelpManualAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#LivenessAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#LivenessAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#EditCutAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#EditPasteAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#TargetAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#TargetAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#52040#52111#0" expanded="false" />
+                <element signature="class#UndoHandler#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#undoableEditHappened#0;class#UndoHandler#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#UndoAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#UndoAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#RedoAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#RedoAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#EditFindAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#actionPerformed#0;class#EditFindAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#updateDoState#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#swapto#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#TabChange#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#stateChanged#0;class#TabChange#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#setEditControls#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#RequestFocus#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#OutputAppend#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#OutputClear#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#OutputShow#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#55440#55515#0" expanded="false" />
+                <element signature="method#nextChar#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#backChar#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#56002#56013#0" expanded="false" />
+                <element signature="method#compile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#displayError#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#docompile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doparse#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#compileIfChange#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#safety#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#57976#57987#0" expanded="false" />
+                <element signature="method#progress#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#58244#58250#0" expanded="false" />
+                <element signature="method#liveness#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#minimiseComposition#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doComposition#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#checkReplay#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#exploration_manual#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#exploration_stepover#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#exploration_resume#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#exploration_output#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#getStepsCount#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#animate#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#createCustom#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#reachable#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#newDrawWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#newLayoutWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#newPrintWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#newAlphabetWindow#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#aboutDialog#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#blankit#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#setSuperTraceOption#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doApplyPlusCROperator#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doApplyPlusCAOperator#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doDeterminise#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doDeadlockCheck#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doRefinement#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doConsistency#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doRunEnactors#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#doEnactorOptions#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#getMachinesNames#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#selectMachine#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#parse#1;class#HPWindow#0" expanded="false" />
+                <element signature="e#78826#78837#0" expanded="false" />
+                <element signature="method#displayManual#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#Hyperactive#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#hyperlinkUpdate#0;class#Hyperactive#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#main#0;class#HPWindow#0" expanded="false" />
+                <element signature="class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#ScheduleOpenFile#0;class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#hasLTL2BuchiJar#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#compile#1;class#HPWindow#0" expanded="false" />
+                <element signature="docComment;method#getTargetChoice#0;class#HPWindow#0" expanded="false" />
+                <element signature="docComment;method#newMachines#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#newMachines#0;class#HPWindow#0" expanded="false" />
+                <element signature="docComment;method#getLabelSet#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#getLabelSet#0;class#HPWindow#0" expanded="false" />
+                <element signature="docComment;method#performAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="method#performAction#0;class#HPWindow#0" expanded="false" />
+                <element signature="e#83810#83841#0" expanded="false" />
+                <element signature="e#84246#84278#0" expanded="false" />
+                <element signature="docComment;method#getApplicationContext#0;class#HPWindow#0" expanded="false" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="View.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/View.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state vertical-scroll-proportion="0.0">
+              <caret line="78" column="8" selection-start-line="78" selection-start-column="8" selection-end-line="78" selection-end-column="8" />
+              <folding>
+                <element signature="n#!!doc;n#View#0;n#View#0" expanded="false" />
+                <element signature="method#View#0;class#View#0" expanded="false" />
+                <element signature="n#!!doc;n#getComponents#0;n#View#0" expanded="false" />
+                <element signature="method#getCurrentStateActions#0;class#View#0" expanded="false" />
+                <element signature="method#getCurrentStateAvailableActions#0;class#View#0" expanded="false" />
+                <element signature="method#executeControllable#0;class#View#0" expanded="false" />
+                <element signature="method#getCurrentStateActions#1;class#View#0" expanded="false" />
+                <element signature="method#moveComponent#0;class#View#0" expanded="false" />
               </folding>
             </state>
           </provider>
         </entry>
       </file>
     </leaf>
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/.." />
   </component>
   <component name="GradleLocalSettings">
     <option name="externalProjectsViewState">
@@ -71,15 +390,21 @@
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/ui/LTSDrawWindow.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/ui/LTSLayoutWindow.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/model/Model.java" />
-        <option value="$PROJECT_DIR$/MTSA/ltsa/src/lts/LTSCompiler.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategyManager.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/Explorer.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/knowledge/Knowledge.java" />
-        <option value="$PROJECT_DIR$/MTSA/ltsa/src/ui/HPWindow.java" />
-        <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/View.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/Synthesis.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategySynthesisNewAction.java" />
         <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategyNewAction.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/lts/Symbol.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/lts/SymbolTable.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/ExplorerDefinition.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfigurationRandom.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfigurationTrace.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfiguration.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/View.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/lts/LTSCompiler.java" />
+        <option value="$PROJECT_DIR$/MTSA/ltsa/src/ui/HPWindow.java" />
       </list>
     </option>
   </component>
@@ -105,7 +430,7 @@
       </profile-state>
     </entry>
   </component>
-  <component name="ProjectLevelVcsManager" settingsEditedManually="false">
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
     <OptionsSetting value="true" id="Add" />
     <OptionsSetting value="true" id="Remove" />
     <OptionsSetting value="true" id="Checkout" />
@@ -130,7 +455,7 @@
       <foldersAlwaysOnTop value="true" />
     </navigator>
     <panes>
-      <pane id="Scope" />
+      <pane id="PackagesPane" />
       <pane id="ProjectPane">
         <subPane>
           <PATH>
@@ -225,32 +550,6 @@
               <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
             </PATH_ELEMENT>
             <PATH_ELEMENT>
-              <option name="myItemId" value="ui" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-          </PATH>
-          <PATH>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="IntelliJ IDEA" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.ProjectViewProjectNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="IntelliJ IDEA" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="MTSA" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="ltsa" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
-              <option name="myItemId" value="src" />
-              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
-            </PATH_ELEMENT>
-            <PATH_ELEMENT>
               <option name="myItemId" value="exploration" />
               <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
             </PATH_ELEMENT>
@@ -281,13 +580,13 @@
               <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
             </PATH_ELEMENT>
             <PATH_ELEMENT>
-              <option name="myItemId" value="strategy" />
+              <option name="myItemId" value="view" />
               <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
             </PATH_ELEMENT>
           </PATH>
         </subPane>
       </pane>
-      <pane id="PackagesPane" />
+      <pane id="Scope" />
       <pane id="Scratches" />
     </panes>
   </component>
@@ -297,11 +596,16 @@
     <property name="GenerateAntBuildDialog.forceTargetJdk" value="true" />
     <property name="GenerateAntBuildDialog.backupFiles" value="true" />
     <property name="GenerateAntBuildDialog.outputFileNameProperty" value="intellij_idea" />
-    <property name="settings.editor.selected.configurable" value="reference.projectsettings.compiler.javacompiler" />
+    <property name="settings.editor.selected.configurable" value="vcs.Git" />
     <property name="settings.editor.splitter.proportion" value="0.22722821" />
-    <property name="project.structure.last.edited" value="Project" />
+    <property name="project.structure.last.edited" value="Artifacts" />
     <property name="project.structure.proportion" value="0.15" />
     <property name="project.structure.side.proportion" value="0.2" />
+  </component>
+  <component name="RecentsManager">
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="exploration.view" />
+    </key>
   </component>
   <component name="RunManager" selected="Application.HPWindow">
     <configuration default="false" name="HPWindow" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
@@ -595,7 +899,7 @@
   </component>
   <component name="ToolWindowManager">
     <frame x="-8" y="-8" width="1936" height="1056" extended-state="6" />
-    <editor active="false" />
+    <editor active="true" />
     <layout>
       <window_info id="Palette" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
       <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="11" side_tool="false" content_ui="tabs" />
@@ -609,6 +913,7 @@
       <window_info id="Designer" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
       <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.18020834" sideWeight="0.5" order="3" side_tool="false" content_ui="combo" />
       <window_info id="Problems" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32980973" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
       <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
       <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
       <window_info id="UI Designer" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
@@ -619,7 +924,6 @@
       <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
       <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="10" side_tool="false" content_ui="tabs" />
       <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="5" side_tool="false" content_ui="combo" />
-      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32980973" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
     </layout>
   </component>
   <component name="Vcs.Log.UiProperties">
@@ -635,7 +939,7 @@
   </component>
   <component name="XDebuggerManager">
     <breakpoint-manager>
-      <option name="time" value="125" />
+      <option name="time" value="137" />
     </breakpoint-manager>
     <watches-manager />
   </component>
@@ -659,211 +963,6 @@
     </buildFile>
   </component>
   <component name="editorHistoryManager">
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategySynthesisNewAction.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="26" column="0" selection-start-line="26" selection-start-column="0" selection-end-line="26" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategyNewAction.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/ui/HPWindow.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="1999" column="0" selection-start-line="1999" selection-start-column="0" selection-end-line="1999" selection-end-column="0" />
-          <folding>
-            <element signature="method#HPWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#5543#5582#0" expanded="false" />
-            <element signature="class#5684:6723" expanded="false" />
-            <element signature="method#keyTyped#0;class#5684:6723" expanded="false" />
-            <element signature="method#keyPressed#0;class#5684:6723" expanded="false" />
-            <element signature="method#keyReleased#0;class#5684:6723" expanded="false" />
-            <element signature="e#6801#6822#0" expanded="false" />
-            <element signature="e#6992#7019#0" expanded="false" />
-            <element signature="e#7358#7383#0" expanded="false" />
-            <element signature="e#9608#9619#0" expanded="false" />
-            <element signature="e#17373#17432#0" expanded="false" />
-            <element signature="class#22216:22490" expanded="false" />
-            <element signature="method#currentTextComponent#0;class#22216:22490" expanded="false" />
-            <element signature="e#22494#22505#0" expanded="false" />
-            <element signature="method#centre#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#left#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#createTool#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#24026:24150" expanded="false" />
-            <element signature="method#createTextBox#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#menuEnable#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#do_action#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#26670#26701#0" expanded="false" />
-            <element signature="method#run#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#27100#27111#0" expanded="false" />
-            <element signature="e#28744#28776#0" expanded="false" />
-            <element signature="class#CloseWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#windowActivated#0;class#CloseWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#invalidateState#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#postState#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#29807#29882#0" expanded="false" />
-            <element signature="method#newFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newExample#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#openAFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doOpenFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#saveAsFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#saveFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exportFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#checkSave#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doFont#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#quitAll#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#35700#35712#0" expanded="false" />
-            <element signature="class#NewFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#NewFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ExitFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#DoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OptionAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#OptionAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#SuperTraceOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#41550#41584#0" expanded="false" />
-            <element signature="e#42815#42865#0" expanded="false" />
-            <element signature="class#44374:48878" expanded="false" />
-            <element signature="method#actionPerformed#0;class#44374:48878" expanded="false" />
-            <element signature="method#updateValues#0;class#44374:48878" expanded="false" />
-            <element signature="e#45244#45260#0" expanded="false" />
-            <element signature="e#47180#47196#0" expanded="false" />
-            <element signature="class#WinAlphabetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#WinPrintAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#WinDrawAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#WinLayoutAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#HelpAboutAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#BlankAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#HelpManualAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#LivenessAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#LivenessAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditCutAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditPasteAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#TargetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#TargetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#51987#52058#0" expanded="false" />
-            <element signature="class#UndoHandler#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#undoableEditHappened#0;class#UndoHandler#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#UndoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#UndoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#RedoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#RedoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditFindAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#EditFindAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#updateDoState#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#swapto#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#TabChange#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#stateChanged#0;class#TabChange#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#setEditControls#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#RequestFocus#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OutputAppend#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OutputClear#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OutputShow#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#55387#55462#0" expanded="false" />
-            <element signature="method#nextChar#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#backChar#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#55949#55960#0" expanded="false" />
-            <element signature="method#compile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#displayError#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#docompile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doparse#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#compileIfChange#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#safety#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#57923#57934#0" expanded="false" />
-            <element signature="method#progress#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#58191#58197#0" expanded="false" />
-            <element signature="method#liveness#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#minimiseComposition#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doComposition#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#checkReplay#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_new#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_manual#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_stepover#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_resume#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_output#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#getStepsCount#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#animate#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#createCustom#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#reachable#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newDrawWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newLayoutWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newPrintWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newAlphabetWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#aboutDialog#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#blankit#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#setSuperTraceOption#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doApplyPlusCROperator#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doApplyPlusCAOperator#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doDeterminise#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doDeadlockCheck#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doRefinement#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doConsistency#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doRunEnactors#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doEnactorOptions#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#getMachinesNames#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#selectMachine#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#parse#1;class#HPWindow#0" expanded="false" />
-            <element signature="e#78489#78500#0" expanded="false" />
-            <element signature="method#displayManual#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#Hyperactive#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#hyperlinkUpdate#0;class#Hyperactive#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#main#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#ScheduleOpenFile#0;class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#hasLTL2BuchiJar#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#compile#1;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#getTargetChoice#0;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#newMachines#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newMachines#0;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#getLabelSet#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#getLabelSet#0;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#performAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#performAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#83473#83504#0" expanded="false" />
-            <element signature="e#83909#83941#0" expanded="false" />
-            <element signature="docComment;method#getApplicationContext#0;class#HPWindow#0" expanded="false" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/Explorer.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="117" column="0" selection-start-line="117" selection-start-column="0" selection-end-line="117" selection-end-column="0" />
-          <folding>
-            <element signature="n#!!doc;n#getTraceLastStates#0;n#Explorer#0" expanded="false" />
-            <element signature="n#!!doc;n#getMTSControlProblemAnswer#0;n#Explorer#0" expanded="false" />
-            <element signature="method#getMTSControlProblemAnswer#0;class#Explorer#0" expanded="false" />
-            <element signature="method#explore#0;class#Explorer#0" expanded="false" />
-            <element signature="method#getAviableActions#0;class#Explorer#0" expanded="false" />
-            <element signature="method#reset#0;class#Explorer#0" expanded="false" />
-            <element signature="method#getCurrentStateNumbers#0;class#Explorer#0" expanded="false" />
-            <element signature="method#updateTracesControllable#0;class#Explorer#0" expanded="false" />
-            <element signature="method#updateTracesUncontrollable#0;class#Explorer#0" expanded="false" />
-            <element signature="method#cleanLastTraces#0;class#Explorer#0" expanded="false" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/MTSA/MTSTools/src/ac/ic/doc/commons/relations/Pair.java">
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.0">
@@ -877,35 +976,34 @@
           <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
           <folding>
             <element signature="method#HPWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#5543#5582#0" expanded="false" />
-            <element signature="class#5684:6723" expanded="false" />
-            <element signature="method#keyTyped#0;class#5684:6723" expanded="false" />
-            <element signature="method#keyPressed#0;class#5684:6723" expanded="false" />
-            <element signature="method#keyReleased#0;class#5684:6723" expanded="false" />
-            <element signature="e#6801#6822#0" expanded="false" />
-            <element signature="e#6992#7019#0" expanded="false" />
-            <element signature="e#7358#7383#0" expanded="false" />
-            <element signature="e#9608#9619#0" expanded="false" />
-            <element signature="e#17373#17432#0" expanded="false" />
-            <element signature="class#22216:22490" expanded="false" />
-            <element signature="method#currentTextComponent#0;class#22216:22490" expanded="false" />
-            <element signature="e#22494#22505#0" expanded="false" />
+            <element signature="e#5596#5635#0" expanded="false" />
+            <element signature="class#5737:6776" expanded="false" />
+            <element signature="method#keyTyped#0;class#5737:6776" expanded="false" />
+            <element signature="method#keyPressed#0;class#5737:6776" expanded="false" />
+            <element signature="method#keyReleased#0;class#5737:6776" expanded="false" />
+            <element signature="e#6854#6875#0" expanded="false" />
+            <element signature="e#7045#7072#0" expanded="false" />
+            <element signature="e#7411#7436#0" expanded="false" />
+            <element signature="e#9661#9672#0" expanded="false" />
+            <element signature="e#17426#17485#0" expanded="false" />
+            <element signature="class#22269:22543" expanded="false" />
+            <element signature="method#currentTextComponent#0;class#22269:22543" expanded="false" />
+            <element signature="e#22547#22558#0" expanded="false" />
             <element signature="method#centre#0;class#HPWindow#0" expanded="false" />
             <element signature="method#left#0;class#HPWindow#0" expanded="false" />
             <element signature="method#createTool#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#24026:24150" expanded="false" />
+            <element signature="class#24079:24203" expanded="false" />
             <element signature="method#createTextBox#0;class#HPWindow#0" expanded="false" />
             <element signature="method#menuEnable#0;class#HPWindow#0" expanded="false" />
             <element signature="method#do_action#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#26670#26701#0" expanded="false" />
-            <element signature="method#run#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#27100#27111#0" expanded="false" />
-            <element signature="e#28744#28776#0" expanded="false" />
+            <element signature="e#26723#26754#0" expanded="false" />
+            <element signature="e#27153#27164#0" expanded="false" />
+            <element signature="e#28797#28829#0" expanded="false" />
             <element signature="class#CloseWindow#0;class#HPWindow#0" expanded="false" />
             <element signature="method#windowActivated#0;class#CloseWindow#0;class#HPWindow#0" expanded="false" />
             <element signature="method#invalidateState#0;class#HPWindow#0" expanded="false" />
             <element signature="method#postState#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#29807#29882#0" expanded="false" />
+            <element signature="e#29860#29935#0" expanded="false" />
             <element signature="method#newFile#0;class#HPWindow#0" expanded="false" />
             <element signature="method#newExample#0;class#HPWindow#0" expanded="false" />
             <element signature="method#openAFile#0;class#HPWindow#0" expanded="false" />
@@ -916,7 +1014,7 @@
             <element signature="method#checkSave#0;class#HPWindow#0" expanded="false" />
             <element signature="method#doFont#0;class#HPWindow#0" expanded="false" />
             <element signature="method#quitAll#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#35700#35712#0" expanded="false" />
+            <element signature="e#35753#35765#0" expanded="false" />
             <element signature="class#NewFileAction#0;class#HPWindow#0" expanded="false" />
             <element signature="method#actionPerformed#0;class#NewFileAction#0;class#HPWindow#0" expanded="false" />
             <element signature="class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
@@ -934,13 +1032,13 @@
             <element signature="class#SuperTraceOptionListener#0;class#HPWindow#0" expanded="false" />
             <element signature="class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
             <element signature="method#actionPerformed#0;class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#41550#41584#0" expanded="false" />
-            <element signature="e#42815#42865#0" expanded="false" />
-            <element signature="class#44374:48878" expanded="false" />
-            <element signature="method#actionPerformed#0;class#44374:48878" expanded="false" />
-            <element signature="method#updateValues#0;class#44374:48878" expanded="false" />
-            <element signature="e#45244#45260#0" expanded="false" />
-            <element signature="e#47180#47196#0" expanded="false" />
+            <element signature="e#41603#41637#0" expanded="false" />
+            <element signature="e#42868#42918#0" expanded="false" />
+            <element signature="class#44427:48931" expanded="false" />
+            <element signature="method#actionPerformed#0;class#44427:48931" expanded="false" />
+            <element signature="method#updateValues#0;class#44427:48931" expanded="false" />
+            <element signature="e#45297#45313#0" expanded="false" />
+            <element signature="e#47233#47249#0" expanded="false" />
             <element signature="class#WinAlphabetAction#0;class#HPWindow#0" expanded="false" />
             <element signature="class#WinPrintAction#0;class#HPWindow#0" expanded="false" />
             <element signature="class#WinDrawAction#0;class#HPWindow#0" expanded="false" />
@@ -958,7 +1056,7 @@
             <element signature="class#EditPasteAction#0;class#HPWindow#0" expanded="false" />
             <element signature="class#TargetAction#0;class#HPWindow#0" expanded="false" />
             <element signature="method#actionPerformed#0;class#TargetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#51987#52058#0" expanded="false" />
+            <element signature="e#52040#52111#0" expanded="false" />
             <element signature="class#UndoHandler#0;class#HPWindow#0" expanded="false" />
             <element signature="method#undoableEditHappened#0;class#UndoHandler#0;class#HPWindow#0" expanded="false" />
             <element signature="class#UndoAction#0;class#HPWindow#0" expanded="false" />
@@ -976,24 +1074,23 @@
             <element signature="class#OutputAppend#0;class#HPWindow#0" expanded="false" />
             <element signature="class#OutputClear#0;class#HPWindow#0" expanded="false" />
             <element signature="class#OutputShow#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#55387#55462#0" expanded="false" />
+            <element signature="e#55440#55515#0" expanded="false" />
             <element signature="method#nextChar#0;class#HPWindow#0" expanded="false" />
             <element signature="method#backChar#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#55949#55960#0" expanded="false" />
+            <element signature="e#56002#56013#0" expanded="false" />
             <element signature="method#compile#0;class#HPWindow#0" expanded="false" />
             <element signature="method#displayError#0;class#HPWindow#0" expanded="false" />
             <element signature="method#docompile#0;class#HPWindow#0" expanded="false" />
             <element signature="method#doparse#0;class#HPWindow#0" expanded="false" />
             <element signature="method#compileIfChange#0;class#HPWindow#0" expanded="false" />
             <element signature="method#safety#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#57923#57934#0" expanded="false" />
+            <element signature="e#57976#57987#0" expanded="false" />
             <element signature="method#progress#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#58191#58197#0" expanded="false" />
+            <element signature="e#58244#58250#0" expanded="false" />
             <element signature="method#liveness#0;class#HPWindow#0" expanded="false" />
             <element signature="method#minimiseComposition#0;class#HPWindow#0" expanded="false" />
             <element signature="method#doComposition#0;class#HPWindow#0" expanded="false" />
             <element signature="method#checkReplay#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_new#0;class#HPWindow#0" expanded="false" />
             <element signature="method#exploration_manual#0;class#HPWindow#0" expanded="false" />
             <element signature="method#exploration_stepover#0;class#HPWindow#0" expanded="false" />
             <element signature="method#exploration_resume#0;class#HPWindow#0" expanded="false" />
@@ -1020,7 +1117,7 @@
             <element signature="method#getMachinesNames#0;class#HPWindow#0" expanded="false" />
             <element signature="method#selectMachine#0;class#HPWindow#0" expanded="false" />
             <element signature="method#parse#1;class#HPWindow#0" expanded="false" />
-            <element signature="e#78489#78500#0" expanded="false" />
+            <element signature="e#78826#78837#0" expanded="false" />
             <element signature="method#displayManual#0;class#HPWindow#0" expanded="false" />
             <element signature="class#Hyperactive#0;class#HPWindow#0" expanded="false" />
             <element signature="method#hyperlinkUpdate#0;class#Hyperactive#0;class#HPWindow#0" expanded="false" />
@@ -1036,8 +1133,8 @@
             <element signature="method#getLabelSet#0;class#HPWindow#0" expanded="false" />
             <element signature="docComment;method#performAction#0;class#HPWindow#0" expanded="false" />
             <element signature="method#performAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#83473#83504#0" expanded="false" />
-            <element signature="e#83909#83941#0" expanded="false" />
+            <element signature="e#83810#83841#0" expanded="false" />
+            <element signature="e#84246#84278#0" expanded="false" />
             <element signature="docComment;method#getApplicationContext#0;class#HPWindow#0" expanded="false" />
           </folding>
         </state>
@@ -1124,13 +1221,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/control/ControllerGoalDefinition.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.37037036">
-          <caret line="20" column="29" selection-start-line="20" selection-start-column="29" selection-end-line="20" selection-end-column="29" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/jung/LTSGraph.java">
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.11111111">
@@ -1170,19 +1260,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.2962963">
           <caret line="25" column="9" selection-start-line="25" selection-start-column="9" selection-end-line="25" selection-end-column="9" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/CycleDetector.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.46296296">
-          <caret line="65" column="53" selection-start-line="65" selection-start-column="53" selection-end-line="65" selection-end-column="53" />
-          <folding>
-            <element signature="n#!!doc;n#CycleDetector#0;n#CycleDetector#0" expanded="false" />
-            <element signature="method#CycleDetector#0;class#CycleDetector#0" expanded="false" />
-            <element signature="n#!!doc;n#haveCycle#0;n#CycleDetector#0" expanded="false" />
-            <element signature="method#haveCycle#0;class#CycleDetector#0" expanded="false" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -1232,19 +1309,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.3328877">
           <caret line="360" column="26" selection-start-line="360" selection-start-column="26" selection-end-line="360" selection-end-column="26" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/ExplorerDefinition.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="29" column="24" selection-start-line="29" selection-start-column="24" selection-end-line="29" selection-end-column="24" />
-          <folding>
-            <element signature="n#!!doc;n#ExplorerDefinition#0;n#ExplorerDefinition#0" expanded="false" />
-            <element signature="e#541#542#0" expanded="false" />
-            <element signature="e#569#570#0" expanded="false" />
-            <element signature="n#!!doc;n#setView#0;n#ExplorerDefinition#0" expanded="false" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -1317,13 +1381,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/lts/Symbol.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="299" column="0" selection-start-line="299" selection-start-column="0" selection-end-line="299" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/MTSA/MTSTools/src/ac/ic/doc/commons/relations/Pair.java">
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.5610561">
@@ -1356,20 +1413,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.0">
           <caret line="23" column="0" selection-start-line="23" selection-start-column="0" selection-end-line="23" selection-end-column="0" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfigurationTrace.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.0">
-          <caret line="8" column="53" selection-start-line="8" selection-start-column="53" selection-end-line="8" selection-end-column="53" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/lts/LTSCompiler.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.3328877">
-          <caret line="2222" column="22" selection-start-line="2222" selection-start-column="22" selection-end-line="2222" selection-end-column="22" />
         </state>
       </provider>
     </entry>
@@ -1410,7 +1453,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.27383015">
           <caret line="177" column="0" selection-start-line="177" selection-start-column="0" selection-end-line="177" selection-end-column="0" />
-          <folding />
         </state>
       </provider>
     </entry>
@@ -1418,212 +1460,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state vertical-scroll-proportion="0.037037037">
           <caret line="5" column="19" selection-start-line="5" selection-start-column="19" selection-end-line="5" selection-end-column="19" />
-          <folding>
-            <element signature="n#!!doc;n#Knowledge#0;n#Knowledge#0" expanded="false" />
-            <element signature="method#Knowledge#0;class#Knowledge#0" expanded="false" />
-            <element signature="n#!!doc;n#updateKnowledgeFromCurrentStateActions#0;n#Knowledge#0" expanded="false" />
-            <element signature="method#updateKnowledgeFromCurrentStateActions#0;class#Knowledge#0" expanded="false" />
-            <element signature="method#execute#0;class#Knowledge#0" expanded="false" />
-            <element signature="method#cloneForSynthesis#0;class#Knowledge#0" expanded="false" />
-            <element signature="method#getFirstStateNumber#0;class#Knowledge#0" expanded="false" />
-            <element signature="n#!!doc;n#removeEventFromCurrentState#0;n#Knowledge#0" expanded="false" />
-            <element signature="method#removeEventFromCurrentState#0;class#Knowledge#0" expanded="false" />
-            <element signature="method#changeState#0;class#Knowledge#0" expanded="false" />
-            <element signature="method#addState#0;class#Knowledge#0" expanded="false" />
-            <element signature="method#conifirmAction#0;class#Knowledge#0" expanded="false" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/ui/HPWindow.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.074074075">
-          <caret line="44" column="22" selection-start-line="44" selection-start-column="22" selection-end-line="44" selection-end-column="22" />
-          <folding>
-            <element signature="method#HPWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#5543#5582#0" expanded="false" />
-            <element signature="class#5684:6723" expanded="false" />
-            <element signature="method#keyTyped#0;class#5684:6723" expanded="false" />
-            <element signature="method#keyPressed#0;class#5684:6723" expanded="false" />
-            <element signature="method#keyReleased#0;class#5684:6723" expanded="false" />
-            <element signature="e#6801#6822#0" expanded="false" />
-            <element signature="e#6992#7019#0" expanded="false" />
-            <element signature="e#7358#7383#0" expanded="false" />
-            <element signature="e#9608#9619#0" expanded="false" />
-            <element signature="e#17373#17432#0" expanded="false" />
-            <element signature="class#22216:22490" expanded="false" />
-            <element signature="method#currentTextComponent#0;class#22216:22490" expanded="false" />
-            <element signature="e#22494#22505#0" expanded="false" />
-            <element signature="method#centre#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#left#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#createTool#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#24026:24150" expanded="false" />
-            <element signature="method#createTextBox#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#menuEnable#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#do_action#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#26670#26701#0" expanded="false" />
-            <element signature="method#run#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#27100#27111#0" expanded="false" />
-            <element signature="e#28744#28776#0" expanded="false" />
-            <element signature="class#CloseWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#windowActivated#0;class#CloseWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#invalidateState#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#postState#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#29807#29882#0" expanded="false" />
-            <element signature="method#newFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newExample#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#openAFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doOpenFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#saveAsFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#saveFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exportFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#checkSave#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doFont#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#quitAll#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#35700#35712#0" expanded="false" />
-            <element signature="class#NewFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#NewFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ExitFileAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#DoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OptionAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#OptionAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#SuperTraceOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#41550#41584#0" expanded="false" />
-            <element signature="e#42815#42865#0" expanded="false" />
-            <element signature="class#44374:48878" expanded="false" />
-            <element signature="method#actionPerformed#0;class#44374:48878" expanded="false" />
-            <element signature="method#updateValues#0;class#44374:48878" expanded="false" />
-            <element signature="e#45244#45260#0" expanded="false" />
-            <element signature="e#47180#47196#0" expanded="false" />
-            <element signature="class#WinAlphabetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#WinPrintAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#WinDrawAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#WinLayoutAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#HelpAboutAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#BlankAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#HelpManualAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#LivenessAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#LivenessAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditCutAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditPasteAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#TargetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#TargetAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#51987#52058#0" expanded="false" />
-            <element signature="class#UndoHandler#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#undoableEditHappened#0;class#UndoHandler#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#UndoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#UndoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#RedoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#RedoAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#EditFindAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#actionPerformed#0;class#EditFindAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#updateDoState#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#swapto#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#TabChange#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#stateChanged#0;class#TabChange#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#setEditControls#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#RequestFocus#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OutputAppend#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OutputClear#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#OutputShow#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#55387#55462#0" expanded="false" />
-            <element signature="method#nextChar#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#backChar#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#55949#55960#0" expanded="false" />
-            <element signature="method#compile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#displayError#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#docompile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doparse#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#compileIfChange#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#safety#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#57923#57934#0" expanded="false" />
-            <element signature="method#progress#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#58191#58197#0" expanded="false" />
-            <element signature="method#liveness#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#minimiseComposition#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doComposition#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#checkReplay#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_new#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_manual#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_stepover#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_resume#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#exploration_output#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#getStepsCount#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#animate#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#createCustom#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#reachable#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newDrawWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newLayoutWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newPrintWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newAlphabetWindow#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#aboutDialog#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#blankit#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#setSuperTraceOption#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doApplyPlusCROperator#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doApplyPlusCAOperator#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doDeterminise#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doDeadlockCheck#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doRefinement#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doConsistency#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doRunEnactors#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#doEnactorOptions#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#getMachinesNames#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#selectMachine#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#parse#1;class#HPWindow#0" expanded="false" />
-            <element signature="e#78489#78500#0" expanded="false" />
-            <element signature="method#displayManual#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#Hyperactive#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#hyperlinkUpdate#0;class#Hyperactive#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#main#0;class#HPWindow#0" expanded="false" />
-            <element signature="class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#ScheduleOpenFile#0;class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#hasLTL2BuchiJar#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#compile#1;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#getTargetChoice#0;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#newMachines#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#newMachines#0;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#getLabelSet#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#getLabelSet#0;class#HPWindow#0" expanded="false" />
-            <element signature="docComment;method#performAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="method#performAction#0;class#HPWindow#0" expanded="false" />
-            <element signature="e#83473#83504#0" expanded="false" />
-            <element signature="e#83909#83941#0" expanded="false" />
-            <element signature="docComment;method#getApplicationContext#0;class#HPWindow#0" expanded="false" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/View.java">
-      <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.037037037">
-          <caret line="6" column="25" selection-start-line="6" selection-start-column="25" selection-end-line="6" selection-end-column="25" />
-          <folding>
-            <element signature="n#!!doc;n#View#0;n#View#0" expanded="false" />
-            <element signature="method#View#0;class#View#0" expanded="false" />
-            <element signature="n#!!doc;n#getComponents#0;n#View#0" expanded="false" />
-            <element signature="n#!!doc;n#getCurrentStateActions#0;n#View#0" expanded="false" />
-            <element signature="method#getCurrentStateActions#0;class#View#0" expanded="false" />
-            <element signature="method#getCurrentStateAvailableActions#0;class#View#0" expanded="false" />
-            <element signature="method#executeControllable#0;class#View#0" expanded="false" />
-            <element signature="method#executeUncontrollable#0;class#View#0" expanded="false" />
-            <element signature="n#!!doc;n#getCurrentStateActions#1;n#View#0" expanded="false" />
-            <element signature="method#getCurrentStateActions#1;class#View#0" expanded="false" />
-            <element signature="method#moveComponent#0;class#View#0" expanded="false" />
-          </folding>
         </state>
       </provider>
     </entry>
@@ -1653,12 +1489,26 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/CycleDetector.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.055555556">
+          <caret line="4" column="0" selection-start-line="4" selection-start-column="0" selection-end-line="4" selection-end-column="0" />
+          <folding>
+            <element signature="n#!!doc;n#CycleDetector#0;n#CycleDetector#0" expanded="false" />
+            <element signature="method#CycleDetector#0;class#CycleDetector#0" expanded="false" />
+            <element signature="n#!!doc;n#haveCycle#0;n#CycleDetector#0" expanded="false" />
+            <element signature="method#haveCycle#0;class#CycleDetector#0" expanded="false" />
+            <element signature="n#!!doc;n#predict#0;n#CycleDetector#0" expanded="false" />
+            <element signature="method#predict#0;class#CycleDetector#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/strategy/StrategyNewAction.java">
       <provider selected="true" editor-type-id="text-editor">
-        <state vertical-scroll-proportion="0.36468646">
-          <caret line="13" column="19" selection-start-line="13" selection-start-column="19" selection-end-line="13" selection-end-column="19" />
+        <state vertical-scroll-proportion="0.037037037">
+          <caret line="2" column="7" selection-start-line="2" selection-start-column="7" selection-end-line="2" selection-end-column="7" />
           <folding>
-            <element signature="imports" expanded="true" />
             <element signature="n#!!doc;n#StrategyNewAction#0;n#StrategyNewAction#0" expanded="false" />
             <element signature="method#StrategyNewAction#0;class#StrategyNewAction#0" expanded="false" />
             <element signature="n#!!doc;n#chooseNextAction#0;n#StrategyNewAction#0" expanded="false" />
@@ -1669,6 +1519,416 @@
             <element signature="method#getControllerNextAction#0;class#StrategyNewAction#0" expanded="false" />
             <element signature="method#getControllerToState#0;class#StrategyNewAction#0" expanded="false" />
             <element signature="method#getActionFromController#0;class#StrategyNewAction#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/control/ControllerGoalDefinition.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.33333334">
+          <caret line="51" column="31" selection-start-line="51" selection-start-column="31" selection-end-line="51" selection-end-column="31" />
+          <folding>
+            <element signature="e#1515#1516#0" expanded="false" />
+            <element signature="e#1563#1564#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/lts/Symbol.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.7323529">
+          <caret line="502" column="38" selection-start-line="502" selection-start-column="28" selection-end-line="502" selection-end-column="38" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/lts/SymbolTable.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.4">
+          <caret line="87" column="9" selection-start-line="87" selection-start-column="9" selection-end-line="87" selection-end-column="9" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/ExplorerDefinition.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.62341326">
+          <caret line="57" column="54" selection-start-line="57" selection-start-column="48" selection-end-line="57" selection-end-column="54" />
+          <folding>
+            <element signature="n#!!doc;n#ExplorerDefinition#0;n#ExplorerDefinition#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/ui/Examples.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.0">
+          <caret line="0" column="0" selection-start-line="0" selection-start-column="0" selection-end-line="0" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfigurationRandom.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.045454547">
+          <caret line="2" column="0" selection-start-line="2" selection-start-column="0" selection-end-line="2" selection-end-column="22" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfigurationTrace.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.3409091">
+          <caret line="23" column="33" selection-start-line="23" selection-start-column="29" selection-end-line="23" selection-end-column="33" />
+          <folding>
+            <element signature="imports" expanded="true" />
+            <element signature="n#!!doc;n#ViewNextConfigurationTrace#0;n#ViewNextConfigurationTrace#0" expanded="false" />
+            <element signature="method#ViewNextConfigurationTrace#0;class#ViewNextConfigurationTrace#0" expanded="false" />
+            <element signature="method#nextAction#0;class#ViewNextConfigurationTrace#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/ViewNextConfiguration.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.20454545">
+          <caret line="11" column="42" selection-start-line="11" selection-start-column="38" selection-end-line="11" selection-end-column="42" />
+          <folding>
+            <element signature="method#ViewNextConfiguration#0;class#ViewNextConfiguration#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/exploration/view/View.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.0">
+          <caret line="78" column="8" selection-start-line="78" selection-start-column="8" selection-end-line="78" selection-end-column="8" />
+          <folding>
+            <element signature="n#!!doc;n#View#0;n#View#0" expanded="false" />
+            <element signature="method#View#0;class#View#0" expanded="false" />
+            <element signature="n#!!doc;n#getComponents#0;n#View#0" expanded="false" />
+            <element signature="method#getCurrentStateActions#0;class#View#0" expanded="false" />
+            <element signature="method#getCurrentStateAvailableActions#0;class#View#0" expanded="false" />
+            <element signature="method#executeControllable#0;class#View#0" expanded="false" />
+            <element signature="method#getCurrentStateActions#1;class#View#0" expanded="false" />
+            <element signature="method#moveComponent#0;class#View#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/lts/LTSCompiler.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="-7.37931">
+          <caret line="2332" column="4" selection-start-line="2332" selection-start-column="4" selection-end-line="2332" selection-end-column="4" />
+          <folding>
+            <element signature="method#LTSCompiler#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#current_is#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#current_is#1;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#compile#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#continueCompilation#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#9594#9627#0" expanded="false" />
+            <element signature="method#makeFluents#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#adaptFormulaAndCreateFluents#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="docComment;method#addAllToCompiled#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#addAllToCompiled#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#compileProcesses#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#compileSingleProcess#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#parse#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#doparse#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#18207#18265#0" expanded="false" />
+            <element signature="e#18677#18734#0" expanded="false" />
+            <element signature="e#19765#19838#0" expanded="false" />
+            <element signature="method#noCompositionExpression#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#composition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#compositebody#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#forallRanges#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#processRefs#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#relabelDefns#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#priorityDefn#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#relabelSet#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#relabelBoth#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#relabelDefn#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#processRef#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#actualParameters#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#stateDefns#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#parseControllerGoal#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#parseControllerGoal#1;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#isLabelSet#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#isLabel#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#importDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#animationDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#menuDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#progressDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#setDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#labelSet#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#setValue#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#labelElement#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#constantDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#paramDefns#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#parameterDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#stateDefn#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#getEvaluatedExpression#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#defDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#rangeDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#range#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#stateExpr#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#stateRef#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#choiceExpr#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#choiceElement#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#45417#45531#0" expanded="false" />
+            <element signature="method#event#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#labelConstant#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#set_select#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#unary#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#exponential#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#multiplicative#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#51541#51631#0" expanded="false" />
+            <element signature="method#additive#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#51889#51979#0" expanded="false" />
+            <element signature="method#shift#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#52237#52327#0" expanded="false" />
+            <element signature="method#relational#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#52690#52780#0" expanded="false" />
+            <element signature="method#equality#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#53042#53132#0" expanded="false" />
+            <element signature="method#and#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#53340#53430#0" expanded="false" />
+            <element signature="method#exclusive_or#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#53645#53735#0" expanded="false" />
+            <element signature="method#inclusive_or#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#53968#54058#0" expanded="false" />
+            <element signature="method#logical_and#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#54283#54373#0" expanded="false" />
+            <element signature="method#logical_or#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#54594#54684#0" expanded="false" />
+            <element signature="method#ternary_conditional#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#55042#55132#0" expanded="false" />
+            <element signature="e#55463#55553#0" expanded="false" />
+            <element signature="method#assertDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="docComment;method#validateUniqueProcessName#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#validateUniqueProcessName#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#modify#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#next_symbol_mod#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#58017#58107#0" expanded="false" />
+            <element signature="method#ltl_unary#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#59846#59936#0" expanded="false" />
+            <element signature="method#ltl_and#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#60220#60310#0" expanded="false" />
+            <element signature="method#ltl_or#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#60596#60686#0" expanded="false" />
+            <element signature="method#ltl_binary#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#61092#61094#0" expanded="false" />
+            <element signature="method#predicateDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#62067#62174#0" expanded="false" />
+            <element signature="method#getMaybeActionLabels#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#relabelMTS#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#63499#63591#0" expanded="false" />
+            <element signature="method#priorizeMaybeActions#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#processMTSActions#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#processActionSet#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="docComment;method#processActionName#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#processActionName#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllerDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#goalDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#explorerDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#updateControllerDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllerSubValue#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllableActionSet#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#listsOfComponentsNotEmpty#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllerSubGoal#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#componentsNotEmpty#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#componentsByCount#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllerSubUpdateController#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllerFluentsUpdateController#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controllerCheckTraceUpdateController#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controlStackDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#controlTierDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="docComment;method#distributionDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#distributionDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#parseDistributedAlphabets#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="docComment;method#triggeredScenarioDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#triggeredScenarioDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#conditionDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#restrictsDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#basicChartDefinition#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#locationValue#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="e#86261#86311#0" expanded="false" />
+            <element signature="method#namedFPLFormula#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="docComment;method#identifier#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#identifier#0;class#LTSCompiler#0" expanded="false" />
+            <element signature="method#chartInstancesValues#0;class#LTSCompiler#0" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/MTSA/ltsa/src/ui/HPWindow.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state vertical-scroll-proportion="0.41057542">
+          <caret line="2036" column="27" selection-start-line="2036" selection-start-column="27" selection-end-line="2036" selection-end-column="27" />
+          <folding>
+            <element signature="method#HPWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#5596#5635#0" expanded="false" />
+            <element signature="class#5737:6776" expanded="false" />
+            <element signature="method#keyTyped#0;class#5737:6776" expanded="false" />
+            <element signature="method#keyPressed#0;class#5737:6776" expanded="false" />
+            <element signature="method#keyReleased#0;class#5737:6776" expanded="false" />
+            <element signature="e#6854#6875#0" expanded="false" />
+            <element signature="e#7045#7072#0" expanded="false" />
+            <element signature="e#7411#7436#0" expanded="false" />
+            <element signature="e#9661#9672#0" expanded="false" />
+            <element signature="e#17426#17485#0" expanded="false" />
+            <element signature="class#22269:22543" expanded="false" />
+            <element signature="method#currentTextComponent#0;class#22269:22543" expanded="false" />
+            <element signature="e#22547#22558#0" expanded="false" />
+            <element signature="method#centre#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#left#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#createTool#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#24079:24203" expanded="false" />
+            <element signature="method#createTextBox#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#menuEnable#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#do_action#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#26723#26754#0" expanded="false" />
+            <element signature="e#27153#27164#0" expanded="false" />
+            <element signature="e#28797#28829#0" expanded="false" />
+            <element signature="class#CloseWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#windowActivated#0;class#CloseWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#invalidateState#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#postState#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#29860#29935#0" expanded="false" />
+            <element signature="method#newFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#newExample#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#openAFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doOpenFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#saveAsFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#saveFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#exportFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#checkSave#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doFont#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#quitAll#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#35753#35765#0" expanded="false" />
+            <element signature="class#NewFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#NewFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#OpenFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#SaveFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#SaveAsFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#ExportFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#ExitFileAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#DoAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#OptionAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#OptionAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#SuperTraceOptionListener#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#LayoutOptionListener#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#41603#41637#0" expanded="false" />
+            <element signature="e#42868#42918#0" expanded="false" />
+            <element signature="class#44427:48931" expanded="false" />
+            <element signature="method#actionPerformed#0;class#44427:48931" expanded="false" />
+            <element signature="method#updateValues#0;class#44427:48931" expanded="false" />
+            <element signature="e#45297#45313#0" expanded="false" />
+            <element signature="e#47233#47249#0" expanded="false" />
+            <element signature="class#WinAlphabetAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#WinPrintAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#WinDrawAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#WinLayoutAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#HelpAboutAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#BlankAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#HelpManualAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#ExecuteAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#LivenessAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#LivenessAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#EditCutAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#EditCopyAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#EditPasteAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#TargetAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#TargetAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#52040#52111#0" expanded="false" />
+            <element signature="class#UndoHandler#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#undoableEditHappened#0;class#UndoHandler#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#UndoAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#UndoAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#RedoAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#RedoAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#EditFindAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#actionPerformed#0;class#EditFindAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#updateDoState#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#swapto#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#TabChange#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#stateChanged#0;class#TabChange#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#setEditControls#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#RequestFocus#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#OutputAppend#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#OutputClear#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#OutputShow#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#55440#55515#0" expanded="false" />
+            <element signature="method#nextChar#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#backChar#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#56002#56013#0" expanded="false" />
+            <element signature="method#compile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#displayError#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#docompile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doparse#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#compileIfChange#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#safety#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#57976#57987#0" expanded="false" />
+            <element signature="method#progress#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#58244#58250#0" expanded="false" />
+            <element signature="method#liveness#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#minimiseComposition#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doComposition#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#checkReplay#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#exploration_manual#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#exploration_stepover#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#exploration_resume#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#exploration_output#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#getStepsCount#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#animate#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#createCustom#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#reachable#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#newDrawWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#newLayoutWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#newPrintWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#newAlphabetWindow#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#aboutDialog#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#blankit#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#setSuperTraceOption#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doApplyPlusCROperator#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doApplyPlusCAOperator#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doDeterminise#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doDeadlockCheck#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doRefinement#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doConsistency#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doRunEnactors#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#doEnactorOptions#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#getMachinesNames#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#selectMachine#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#parse#1;class#HPWindow#0" expanded="false" />
+            <element signature="e#78826#78837#0" expanded="false" />
+            <element signature="method#displayManual#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#Hyperactive#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#hyperlinkUpdate#0;class#Hyperactive#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#main#0;class#HPWindow#0" expanded="false" />
+            <element signature="class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#ScheduleOpenFile#0;class#ScheduleOpenFile#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#hasLTL2BuchiJar#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#compile#1;class#HPWindow#0" expanded="false" />
+            <element signature="docComment;method#getTargetChoice#0;class#HPWindow#0" expanded="false" />
+            <element signature="docComment;method#newMachines#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#newMachines#0;class#HPWindow#0" expanded="false" />
+            <element signature="docComment;method#getLabelSet#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#getLabelSet#0;class#HPWindow#0" expanded="false" />
+            <element signature="docComment;method#performAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="method#performAction#0;class#HPWindow#0" expanded="false" />
+            <element signature="e#83810#83841#0" expanded="false" />
+            <element signature="e#84246#84278#0" expanded="false" />
+            <element signature="docComment;method#getApplicationContext#0;class#HPWindow#0" expanded="false" />
           </folding>
         </state>
       </provider>
@@ -1732,7 +1992,6 @@
             <option name="proportions">
               <list>
                 <option value="0.2" />
-                <option value="0.6" />
               </list>
             </option>
           </splitter-proportions>

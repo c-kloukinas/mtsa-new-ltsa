@@ -1,9 +1,13 @@
 package exploration.view;
 
+import java.util.List;
+import java.util.Random;
+
 public class ViewNextConfigurationTrace extends ViewNextConfiguration
 {
     private int next;
     private String[] trace;
+    private Random randomGenerator;
 
     //region Constructor
     public ViewNextConfigurationTrace(String[] trace)
@@ -11,22 +15,24 @@ public class ViewNextConfigurationTrace extends ViewNextConfiguration
         super();
         this.next = 0;
         this.trace = trace;
+        this.randomGenerator = new Random();
     }
     //endregion
 
     //region Overrides
     @Override
-    public String nextAction()
+    public String nextAction(List<String> availableActions)
     {
-        return this.trace[this.next];
-    }
+        String nextInTrace = this.trace[this.next];
 
-    @Override
-    public void advance()
-    {
         this.next++;
         if (this.next == trace.length)
             this.next = 0;
+
+        if (availableActions.contains(nextInTrace))
+            return nextInTrace;
+        else
+            return availableActions.get(randomGenerator.nextInt(availableActions.size()));
     }
     //endregion
 }

@@ -10,6 +10,7 @@ public class ExplorerDefinition
     private List<Symbol> view;
     private List<Symbol> model;
     private Symbol goal;
+    private List<List<Symbol>> environmentActions;
 
     //region Constructor
     public ExplorerDefinition(Symbol name)
@@ -35,6 +36,10 @@ public class ExplorerDefinition
     {
         return goal;
     }
+    public List<List<Symbol>> getEnvironmentActions()
+    {
+        return this.environmentActions;
+    }
     //endregion
 
     //region Setters
@@ -49,6 +54,10 @@ public class ExplorerDefinition
     public void setGoal(List<Symbol> goal)
     {
         this.goal = goal.get(0);
+    }
+    public void setEnvironmentActions(List<List<Symbol>> environmentActions)
+    {
+        this.environmentActions = environmentActions;
     }
     //endregion
 

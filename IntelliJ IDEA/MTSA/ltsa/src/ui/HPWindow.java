@@ -18,6 +18,7 @@ import exploration.model.Model;
 import exploration.strategy.*;
 import exploration.view.View;
 import exploration.view.ViewNextConfiguration;
+import exploration.view.ViewNextConfigurationRandom;
 import exploration.view.ViewNextConfigurationTrace;
 import jung.LTSJUNGCanvas;
 import jung.LTSJUNGCanvas.EnumLayout;
@@ -1992,15 +1993,20 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
 					components[i] = current.machines.elementAt(j);
 
-		String[] trace = new String[14];
-		for (int i = 0; i < 11; i++)
-			trace[i] = "cerrar";
-		for (int i = 11; i < 14; i++)
-			trace[i] = "abrir";
-
+		List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
 		ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
 		for (int i = 1; i < components.length; i++)
-			view_configurations[i] = new ViewNextConfigurationTrace(trace);
+		{
+			if (environmentActions != null && environmentActions.size() > i - 1)
+            {
+                String[] trace = new String[environmentActions.get(i - 1).size()];
+                for (int j = 0; j < trace.length; j++)
+                    trace[j] = environmentActions.get(i - 1).get(j).toString();
+                view_configurations[i] = new ViewNextConfigurationTrace(trace);
+            }
+			else
+				view_configurations[i] = new ViewNextConfigurationRandom();
+		}
 
 		View view = new View(components, view_configurations);
 
@@ -2030,8 +2036,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 		// Strategy manager
 		Strategy[] strategies = new Strategy[1];
-		//strategies[0] = new StrategySynthesisNewAction(new StrategySynthesis(knowledge, goal.copy()), new StrategyNewAction(knowledge, goal.copy()));
-		strategies[0] = new StrategyNewAction(knowledge, goal.copy());
+		strategies[0] = new StrategySynthesisNewAction(new StrategySynthesis(knowledge, goal.copy()), new StrategyNewAction(knowledge, goal.copy()));
 		StrategyManager strategyManager = new StrategyManager(strategies);
 
 		// Explorer
