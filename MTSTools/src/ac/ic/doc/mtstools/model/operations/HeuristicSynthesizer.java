@@ -51,6 +51,8 @@ public class HeuristicSynthesizer<State, Action> {
 	/** Set of controllable actions. */
 	private Set<Action> controllable;
 	
+//	private BitSet winners; ///
+	
 	/** Set of transitions enabled by default by each LTS. */
 	private TransitionSet base;
 	
@@ -117,6 +119,7 @@ public class HeuristicSynthesizer<State, Action> {
 		closed = new ArrayList<>();
 		descendants = new ArrayDeque<>();
 
+//		winners = buildWinners();
 		base = new TransitionSet(buildAlphabet());
 		heuristicEvaluator = new HeuristicEvaluator();
 
@@ -179,13 +182,27 @@ public class HeuristicSynthesizer<State, Action> {
 	}
 	
 	
+//	private BitSet buildWinners() {
+//		BitSet winners = new BitSet();
+//		for (int i = 0; i < ltss.size(); ++i) {
+//			Set<Action> actions = ltss.get(i).getActions();
+//			for (Action win : reach)
+//				if (actions.contains(win)) {
+//					winners.set(i);
+//					break;
+//				}
+//			++i;
+//		}
+//		return winners;
+//	}
+	
+	
 	/** Evaluates through the heuristic the next state to open (if necessary). */
 	private void doEval() {
 		Compostate compostate = open.remove();
 		if (compostate.isLive()) {
 			if (!compostate.isEvaluated()) { // redundant
 				heuristicEvaluator.eval(compostate);
-				statistics.incEvaluated();
 			} else {
 				statistics.incRevisited();
 			}
@@ -371,6 +388,7 @@ public class HeuristicSynthesizer<State, Action> {
 				}
 			}
 		}
+		heuristicEvaluator.clearSuggestions(); // force recomputation of the abstraction
 	}
 	
 	
@@ -607,6 +625,15 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Set of actions that are enabled by all the LTSs. */
 		private Set<Action> ready;
 		
+		/** States with unpromoted children indexed by the number of such children. */
+		private Map<Integer, Set<HState>> unpromoted;
+		
+		/** Set with the numbers of unpromoted children. */
+		private BitSet missing; ///
+		
+		/** Index of the sets with minimum missing children. */
+		private int index;
+		
 		/** Number of generations in the abstraction (incremental while building). */
 		private int generations;
 		
@@ -620,13 +647,14 @@ public class HeuristicSynthesizer<State, Action> {
 		private Map<Action, Pair<Set<HState>,Set<HState>>> enablers;
 		
 		/** Cache of heuristic states used to reduce dynamic allocations. */
-		private Map<Integer, HashMap<State, HState>> cache;
+		private Map<Integer, HashMap<State, Integer>> cache;
 		
 		/** Cache of heuristic states ordered by creation order (used for perfect hashing). */
 		private List<HState> stash;
 		
 		/** Keeps the computed estimate for each transition. */
 		private Map<HTransition, Integer> suggestions;
+		private Map<HTransition, Integer> allSuggestions; /// I don't need two, with one I have everything I need, but should be indexed from parent to transition, or something like that
 		
 		
 		/** Constructor for an heuristic evaluator. */
@@ -643,54 +671,140 @@ public class HeuristicSynthesizer<State, Action> {
 			enablers = new HashMap<>();
 			cache = new HashMap<>();
 			suggestions = new HashMap<>();
+			missing = new BitSet();
+			unpromoted = new HashMap<>();
+			index = 0;
+			allSuggestions = new HashMap<>(); ///
 		}
 		
 		
 		/** Evaluates the heuristic for a given state and sets the ranking of
 		 *  recommendations. */
 		private void eval(Compostate compostate) {
-			if (!compostate.isEvaluated()) {
-				Action action = compostate.estimate > 1 ? hasOneTransition(compostate) : null; // TODO: check if this is worth it and improve it
-				if (compostate.estimate > 1 && action != null) {
-					compostate.addRecommendation(action, compostate.estimate);
+			if (!compostate.isEvaluated() && // !checkVapidTransitions(compostate) &&
+					!checkVapidRanking(compostate)) {
+				clear(); /// was at the end
+				init(compostate);
+				buildMonotonic(compostate);
+				if (!goals.isEmpty()) {
+					backPropagateEstimates(compostate);
+					System.out.print("Monod: ");
 					compostate.sortRecommendations();
-				} else {
-					init(compostate);
-					buildMonotonic(compostate);
-					if (!goals.isEmpty()) {
-						backPropagateEstimates(compostate);
-						compostate.sortRecommendations();
-					} else { // goal unreachable (iff the heuristic proves to be admissible)
-						compostate.setEstimate(INF);
-					}
-					clear();
+				} else { // goal unreachable (iff the heuristic proves to be admissible)
+					compostate.setEstimate(INF);
 				}
+				statistics.incEvaluated(); // do not consider vapid states as evaluated
 			}
 		}
 		
-		private Action hasOneTransition(Compostate compostate) {
-			Action result = null;
-			int count = 0;
-			boolean controllable = true;
-			for (Action action : compostate.getTransitions()) {
-				boolean uncontrollable = !isControllable(action);
-				if (controllable && uncontrollable) {
-					count = 0;
-					controllable = false;
-				}
-				if (controllable || uncontrollable) {
-					++count;
-					result = action;
-				}
-				if (uncontrollable && count > 1)
-					break;
+		
+//		/** Checks whether a given state has a banal next recommendation.
+//		 *  That is, if is one of the following:</br>
+//		 *  - a single available action</br>
+//		 *  - a controllable goal</br>
+//		 *  - an uncontrollable error</br>
+//		 *  And if it has such a recommendation sets it and returns true. */
+//		private boolean checkVapidTransitions(Compostate compostate) {
+//			if (compostate.getEstimate() <= 1)
+//				return false;
+//			Action vapid = null;
+//			int count = 0;
+//			boolean controllable = true,
+//					controllableGoal = false,
+//					uncontrollableError = false;
+//			for (Action action : compostate.getTransitions()) {
+//				boolean uncontrollable = !isControllable(action);
+//				if (controllable && uncontrollable) {
+//					count = 0;
+//					vapid = null;
+//					controllable = false;
+//					controllableGoal = false;
+//				}
+//				if (controllable || uncontrollable) {
+//					++count;
+//					if (controllable && !controllableGoal && isGoal(action)) {
+//						controllableGoal = true;
+//						vapid = action;
+//					} else if (uncontrollable && !uncontrollableError && isError(action)) {
+//						uncontrollableError = true;
+//						vapid = action;
+//					} else if (vapid == null) {
+//						vapid = action;
+//					}
+//				}
+//			}
+//			if (count == 1) {
+//				if (isGoal(vapid))
+//					controllableGoal = true;
+//				else if (isError(vapid))
+//					uncontrollableError = true;
+//			}
+//			boolean result = true;
+//			if (controllableGoal) {
+//				compostate.addRecommendation(vapid, 1);
+//				compostate.initRecommendations();
+//			} else if (uncontrollableError) {
+//				compostate.setEstimate(INF);
+//			} else if (count == 1) {
+//				compostate.addRecommendation(vapid, compostate.estimate);
+//				compostate.initRecommendations();
+//			} else {
+//				result = false;
+//			}
+//			return result;
+//		}
+		
+		// When should I force a re-compilation of the heuristic?
+		//   well when at least one action has no suggestion... but this is unlikely to happen
+		//   when the best new estimate is worse than the previous... but this is unlikely to happen
+		//   after generation steps... come on, after generation steps the estimates can be no good...
+		//     still this is no good, because for simple LTSs it triggers the monotonicity too often
+		//     while for large LTSs it never triggers the procedure...
+		// When is the estimate misleading?
+		private boolean checkVapidRanking(Compostate compostate) {
+			if (allSuggestions.isEmpty())
+				return false;
+			Set<HState> initials = new HashSet<>(); // TODO: this needs heavy optimizations
+			for (int i = 0; i < compostate.getStates().size(); ++i)
+				initials.add(buildHState(i, compostate.getStates().get(i)));
+			Map<Pair<HState,Action>, Integer> guidance = new HashMap<>();
+			for (Entry<HTransition, Integer> transition : allSuggestions.entrySet()) { // I should only iterate the suggestions for the initial HStates
+				Pair<HState,Action> pair = transition.getKey().prefix();
+				Integer estimate = transition.getValue();
+				Integer current = guidance.get(pair);
+				if (initials.contains(pair.getFirst()) && compostate.getTransitions().contains(pair.getSecond()) &&
+						(current == null || estimate == INF || (current != INF && current > estimate)))
+					guidance.put(pair, estimate);
 			}
-			return count == 1 ? result : null;
+			Map<Action, Integer> recommendations = new HashMap<>(); // there is a lot of repeated code with extractRecommendations
+			for (Entry<Pair<HState,Action>, Integer> guide : guidance.entrySet()) {
+				Action action = guide.getKey().getSecond();
+				Integer estimate = guide.getValue();
+				Integer current = recommendations.get(action);
+				if (current == null || current > estimate)
+					recommendations.put(action, estimate);
+			}
+			boolean result = true;
+			for (Action action : compostate.getTransitions()) {
+				if (!recommendations.containsKey(action)) {
+					result = false;
+					break;
+				}
+			}
+			if (result) {
+				for (Entry<Action, Integer> recommendation : recommendations.entrySet())
+					if (compostate.addRecommendation(recommendation.getKey(), recommendation.getValue()))
+						break;
+				System.out.print("Vapid: ");
+				compostate.sortRecommendations();
+			}
+			return result;
 		}
+		
 		
 		/** Initialize the heuristic evaluator state. */
 		private void init(Compostate compostate) {
-			enabled = base.clone();
+			enabled = base.clone(); // instead of cloning I could just "assign"
 		}
 		
 		
@@ -706,19 +820,26 @@ public class HeuristicSynthesizer<State, Action> {
 		}
 		
 		
+		/** Clears cached suggestions obtained by the last execution of the heuristic. */
+		private void clearSuggestions() {
+			allSuggestions.clear();
+		}
+		
+		
 		/** Builds (or retrieves from cache) an heuristic state. */
 		private HState buildHState(int lts, State state) {
-			HashMap<State, HState> table = cache.get(lts); 
+			HashMap<State, Integer> table = cache.get(lts); 
 			if (table == null) {
-				table = new HashMap<State, HState>();
+				table = new HashMap<State, Integer>();
 				cache.put(lts, table);
 			}
-			HState hstate = table.get(state);
-			if (hstate == null) {
-				hstate = new HState(lts, state);
-				table.put(state, hstate);
+			Integer index = table.get(state);
+			if (index == null) {
+				HState hstate = new HState(lts, state);
+				index = hstate.hashCode();
+				table.put(state, index);
 			}
-			return hstate;
+			return stash.get(index);
 		}
 		
 		
@@ -751,7 +872,6 @@ public class HeuristicSynthesizer<State, Action> {
 				}
 				updateEnablers();
 			}
-			states.clear();
 		}
 		
 		
@@ -760,7 +880,7 @@ public class HeuristicSynthesizer<State, Action> {
 		 *  pending transitions. Returns true if pending transitions were
 		 *  produced. */
 		private boolean updatePending() {
-			ready.clear();
+			ready.clear(); // TODO: change the ready set to HAction and use integers instead of strings... all Actions for HActions for that matter, centralizing behavior in the TransitionSet
 			for (HState state : fresh) {
 				for (Pair<Action,State> transition : state.getTransitions()) {
 					Action action = transition.getFirst();
@@ -772,6 +892,7 @@ public class HeuristicSynthesizer<State, Action> {
 			}
 			fresh.clear();
 			// if starting isEmpty I can add each ready action here to the starting set to avoid the computation of the transitions of a compostate... dunno how that works with non-determinism
+			// However, since I added vapid detection I compute the transitions almost every time...
 			return !ready.isEmpty();
 		}
 		
@@ -785,7 +906,7 @@ public class HeuristicSynthesizer<State, Action> {
 				addGoal(child, action, parent, generation);
 			} else {
 				boolean novel = states.add(child); // states does not necessarily contains goals
-				child.addParent(action, parent); // TODO: maybe i can keep the action only for generation 0 states and reduce the number of connections (and goals and errors)
+				child.addParent(action, parent);
 				if (isError(action)) {
 					errors.add(child); // I could end with the same state in goals and errors...
 				} else if (novel) {
@@ -840,14 +961,16 @@ public class HeuristicSynthesizer<State, Action> {
 			populateGoals(compostate);
 			while (!update.isEmpty()) {
 				for (HState current : update) {
-					for (Pair<Action,HState> transition : current.getParents()) {
-						Action action = transition.getFirst();
-						HState parent = transition.getSecond();
-						int estimate = computeEstimate(parent, current.estimate, current.generation);
-						int changes = parent.updateDirection(action, current, estimate);
-						if (changes != 0) // if the update may propagate changes
-							deferPropagation(parent);
-						updateSugestions(compostate, parent, action, current, estimate);
+					if (index == 0 || current.unpropagated.size() == index) {
+						for (Pair<Action,HState> transition : current.getParents()) {
+							Action action = transition.getFirst();
+							HState parent = transition.getSecond();
+							int estimate = computeEstimate(parent, current.estimate, current.generation);
+							int changes = parent.updateDirection(action, current, estimate);
+							if (changes != 0) // if the update may propagate changes
+								deferPropagation(parent);
+							updateSugestions(compostate, parent, action, current, estimate);
+						}
 					}
 				}
 				promotePropagation();
@@ -891,28 +1014,32 @@ public class HeuristicSynthesizer<State, Action> {
 		private void deferPropagation(HState state) {
 			if (state.unpropagated.isEmpty()) { // children propagation complete
 				fresh.add(state);
-				states.remove(state);
 			} else { // delay states with pending children propagations
-				states.add(state);
+				int postponed = state.unpropagated.size();
+				missing.set(postponed);
+				Set<HState> set = unpromoted.get(postponed);
+				if (set == null)
+					unpromoted.put(postponed, set = new HSet());
+				set.add(state);
 			} // Should I send to INF a loop? No, loops in the abstraction may not be real...
 		}
 		
 		
 		/** Sets the update list with the next states to propagate from. */
 		private void promotePropagation() {
-			if (fresh.isEmpty()) {
-				int missing = INF;
-				for (HState state : states)
-					missing = Math.min(missing, state.unpropagated.size());
-				if (missing > 0) {
-					for (HState state : states)
-						if (state.unpropagated.size() == missing)
-							fresh.add(state);
-					states.removeAll(fresh);
-				}
+			index = 0;
+			Set<HState> swap;
+			while (fresh.isEmpty() && !missing.isEmpty()) {
+				index = missing.nextSetBit(index);
+				Set<HState> set = unpromoted.get(index);
+				swap = fresh;
+				fresh = set;
+				set = swap;
+				unpromoted.put(index, set);
+				missing.clear(index);
 			}
 			update.clear();
-			Set<HState> swap = fresh;
+			swap = fresh;
 			fresh = update;
 			update = swap;
 		}
@@ -950,6 +1077,12 @@ public class HeuristicSynthesizer<State, Action> {
 				if (current == null || current > estimate)
 					suggestions.put(transition, estimate);
 			}
+			if (true /*parent.generation < 2*/) { ///
+				HTransition transition = new HTransition(parent, action, child);
+				Integer current = allSuggestions.get(transition);
+				if (current == null || current > estimate)
+					allSuggestions.put(transition, estimate);
+			}
 		}
 		
 		
@@ -959,7 +1092,7 @@ public class HeuristicSynthesizer<State, Action> {
 			if (relation == null)
 				goals.put(child, relation = new BinaryRelationImpl<>());
 			relation.addPair(action, parent);
-			parent.estimate = computeEstimate(parent, 0, generation); // can I set the estimate twice?
+			parent.estimate = computeEstimate(parent, 0, generation); // can I be setting the estimate twice?
 		}
 		
 		
@@ -978,15 +1111,19 @@ public class HeuristicSynthesizer<State, Action> {
 		
 		/** Clears the internal state of the heuristic evaluator. */
 		private void clear() {
-			for (Entry<Integer, HashMap<State, HState>> lts : cache.entrySet())
-				for (Entry<State, HState> state : lts.getValue().entrySet())
-					state.getValue().clear();
+			for (Entry<Integer, HashMap<State, Integer>> lts : cache.entrySet())
+				for (Entry<State, Integer> state : lts.getValue().entrySet())
+					stash.get(state.getValue()).clear();
 			update.clear();
 			deadlocks.clear();
 			errors.clear();
 			suggestions.clear();
 			goals.clear();
 			enablers.clear();
+			states.clear();
+			index = 0;
+			
+			allSuggestions.clear(); ///
 		}
 		
 		
@@ -1437,15 +1574,14 @@ public class HeuristicSynthesizer<State, Action> {
 			Collections.sort(recommendations);
 			if (!isControlled())
 				Collections.reverse(recommendations);
-			//System.out.println(recommendations);
-			recommendit = recommendations.iterator();
-			updateRecommendation();
+			System.out.println(recommendations);
+			initRecommendations();
 		}
 		
 		
 		/** Adds a new recommendation to this state and returns whether an
-		 *  error has been detected (no other recommendations should be added
-		 *  after an error is detected).
+		 *  error action has been introduced (no other recommendations should
+		 *  be added after an error is detected).
 		 *  Recommendations should not be added after they have been sorted and
 		 *  with an iterator in use. */
 		public boolean addRecommendation(Action action, int estimate) {
@@ -1478,6 +1614,13 @@ public class HeuristicSynthesizer<State, Action> {
 			Recommendation recommendation = this.recommendation;
 			updateRecommendation();
 			return recommendation;
+		}
+		
+		
+		/** Initializes the recommendation iterator guaranteeing representation invariants. */
+		private void initRecommendations() {
+			recommendit = recommendations.iterator();
+			updateRecommendation();
 		}
 		
 		
@@ -1559,10 +1702,10 @@ public class HeuristicSynthesizer<State, Action> {
 		
 		
 		/** Returns the set of actions enabled from this composed state. */
-		public Set<Action> getTransitions() { // Note: here I can code the wia and ia behaviour for non-deterministic ltss
+		public Set<Action> getTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
 			if (transitions == null) {
 				transitions = new HashSet<>();
-				TransitionSet enabled = base.clone();
+				TransitionSet enabled = base.clone(); // instead of an expensive cloning I could undo whatever I change
 				for (int i = 0; i < states.size(); ++i) {
 					for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
 						Action action = transition.getFirst();
@@ -1658,7 +1801,7 @@ public class HeuristicSynthesizer<State, Action> {
 	/** This class represents a set of synchronized transitions, that is to say,
 	 *  that a transition belongs to the set if all intervening LTSs allow the
 	 *  action. */
-	public class TransitionSet implements Cloneable {
+	public class TransitionSet implements Cloneable { // change the transition set to a "set of integers"
 		
 		/** The set of enabled transitions. */
 		private Set<Action> enabled;
@@ -1717,7 +1860,7 @@ public class HeuristicSynthesizer<State, Action> {
 		
 		/** Returns a new instance of a Transition Set by deep copying this. */
 		@Override
-		public TransitionSet clone() {
+		public TransitionSet clone() { // the problem with cloning is allocation
 			TransitionSet result = new TransitionSet(null);
 			result.enabled = new HashSet<>();
 			result.enabled.addAll(this.enabled);
@@ -1763,8 +1906,8 @@ public class HeuristicSynthesizer<State, Action> {
 		/** System wall clock in milliseconds at the end of the procedure. */
 		private long ended;
 		
-		/** Memory consumption before HCS started. */
-		private long base;
+		///** Memory consumption before HCS started. */
+		//private long base;
 		
 		/** Best estimated distance to the goal achieved so far. */
 		private int estimate = INF;
@@ -1796,7 +1939,7 @@ public class HeuristicSynthesizer<State, Action> {
 		/** Marks the start of the procedure to measure elapsed time. */
 		public void start() {
 			started = System.currentTimeMillis();
-			base = getUsedMemory();
+			//base = getUsedMemory();
 		}
 
 		/** Marks the end of the procedure to measure elapsed time. */
