@@ -1,6 +1,7 @@
 package ac.ic.doc.commons.relations;
 
 import java.util.AbstractSet;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -75,7 +76,8 @@ public class BinaryRelationImpl<E1, E2> extends AbstractSet<Pair<E1,E2>>  implem
 		private Iterator<Entry<E1, Set<E2>>> mapit;
 		private E1 e1;
 		private Set<E2> set;
-		private Iterator<E2> setit;
+		private Iterator<E2> setit = Collections.emptyIterator();
+		private RelPair<E1,E2> pair = new RelPair<E1,E2>();
 		
 		public Relit() {
 			mapit = map.entrySet().iterator();			
@@ -83,7 +85,7 @@ public class BinaryRelationImpl<E1, E2> extends AbstractSet<Pair<E1,E2>>  implem
 
 		@Override
 		public boolean hasNext() {
-			boolean setNext = (setit != null && setit.hasNext());
+			boolean setNext = setit.hasNext();
 			while (!setNext && mapit.hasNext()) {
 				Entry<E1, Set<E2>> entry = mapit.next();
 				e1 = entry.getKey();
@@ -96,13 +98,16 @@ public class BinaryRelationImpl<E1, E2> extends AbstractSet<Pair<E1,E2>>  implem
 
 		@Override
 		public Pair<E1, E2> next() {
-			if (setit == null || !setit.hasNext()) {
+			if (!setit.hasNext()) {
 				Entry<E1, Set<E2>> entry = mapit.next();
 				e1 = entry.getKey();
 				set = entry.getValue();
 				setit = set.iterator();
 			}
-			return new Pair<>(e1, setit.next());
+			pair.setFirst(e1);
+			pair.setSecond(setit.next());
+			return pair; // returns the pair with aliasing!
+			//return new Pair<>(e1, setit.next());
 		}
 
 		@Override
@@ -110,6 +115,31 @@ public class BinaryRelationImpl<E1, E2> extends AbstractSet<Pair<E1,E2>>  implem
 			setit.remove();
 			if (set.isEmpty())
 				mapit.remove();
+		}
+		
+	}
+	
+	public static class RelPair<E1,E2> extends Pair<E1, E2> {
+
+		public RelPair(E1 first, E2 second) {
+			super(first, second);
+		}
+		
+		public RelPair() {
+			this(null,null);
+		}
+		
+		public void setFirst(E1 e1) {
+			first = e1;
+		}
+		
+		public void setSecond(E2 e2) {
+			second = e2;
+		}
+		
+		public void copy(Pair<E1,E2> pair) {
+			setFirst(pair.getFirst());
+			setSecond(pair.getSecond());
 		}
 		
 	}
