@@ -2212,16 +2212,19 @@ public class HeuristicSynthesizer<State, Action> {
 			long min = 60 * sec;
 			long hour = 60 * min;
 			String result = "";
+			String space = "";
 			if (time > hour) {
-				result += (time / hour) + " h ";
+				result += (time / hour) + " h";
 				time %= hour;
+				space = " ";
 			}
 			if (time > min) {
-				result += (time / min) + " min ";
+				result += space + (time / min) + " min";
 				time %= min;
+				space = " ";
 			}
 			if (time > sec) {
-				result += (time / sec) + " s ";
+				result += space + (time / sec) + " s";
 				time %= sec;
 			}
 			return result;
