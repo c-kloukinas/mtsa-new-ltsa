@@ -61,7 +61,7 @@ import ac.ic.doc.mtstools.model.impl.PlusCARulesApplier;
 import ac.ic.doc.mtstools.model.impl.WeakAlphabetPlusCROperator;
 import ac.ic.doc.mtstools.model.impl.WeakSemantics;
 import ac.ic.doc.mtstools.model.operations.Consistency;
-import ac.ic.doc.mtstools.model.operations.HeuristicSynthesizer;
+import ac.ic.doc.mtstools.model.operations.DirectedControllerSynthesis;
 import ac.ic.doc.mtstools.model.operations.MTSAbstractBuilder;
 import ac.ic.doc.mtstools.model.operations.MTSConstraintBuilder;
 import ac.ic.doc.mtstools.model.operations.TauRemoval;
@@ -654,14 +654,14 @@ public class TransitionSystemDispatcher {
 			ltss.add(new LTSAdapter<Long, String>(
 				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED));
 		}
-		HeuristicSynthesizer<Long,String> hcs = new HeuristicSynthesizer<Long,String>();
+		DirectedControllerSynthesis<Long,String> dcs = new DirectedControllerSynthesis<Long,String>();
 		GRControllerGoal<String> goal = compositeState.goal;
 		if (goal.getReach().isEmpty()) {
 			output.outln("Reach action set required for heuristic analysis.");
 		} else {
 			output.outln("***********************************************************************************");
 			output.outln("Synthesizing controller by HCS...");			@SuppressWarnings("rawtypes")
-			final HeuristicSynthesizer.Statistics statistics = hcs.getStatistics();
+			final DirectedControllerSynthesis.Statistics statistics = dcs.getStatistics();
 			new Thread() {	
 				public void run() {
 					try {
@@ -677,7 +677,7 @@ public class TransitionSystemDispatcher {
 					} catch (InterruptedException e) {}
 				}
 			}.start();
-			LTS<Long,String> controller = hcs.synthesize(
+			LTS<Long,String> controller = dcs.synthesize(
 				names, ltss, goal.getControllableActions(), goal.getReach(), goal.getAvoid());
 			if (controller != null) {
 				compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
