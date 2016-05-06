@@ -76,6 +76,7 @@ public class SymbolTable {
 		keyword.put("checkCompatibility", new Integer(Symbol.CHECK_COMPATIBILITY));
 		keyword.put("permissive", new Integer(Symbol.PERMISSIVE));
 		keyword.put("controlled_det", new Integer(Symbol.CONTROLLED_DET));
+		keyword.put ("test_parallel", new Integer(Symbol.TEST_PARALLEL));
 		keyword.put("nonblocking", new Integer(Symbol.CONTROLLER_NB));
 		keyword.put("lazyness", new Integer(Symbol.CONTROLLER_LAZYNESS));
 		keyword.put("non_transient", new Integer(Symbol.NON_TRANSIENT));

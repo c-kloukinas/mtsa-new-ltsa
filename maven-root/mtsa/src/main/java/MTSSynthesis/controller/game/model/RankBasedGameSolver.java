@@ -1,47 +1,142 @@
 package MTSSynthesis.controller.game.model;
 
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Set;
+import java.io.*;
+import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.concurrent.ExecutorService;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
 
+import static java.util.concurrent.Executors.newFixedThreadPool;
+
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 	protected static final long TIME_TO_LOG = 15000;
-
-	protected abstract void addPredecessorsTo(Queue<StrategyState<S,M>> pending, StrategyState<S,M> strategyState, Rank bestRank);
-	protected abstract void updateRank(StrategyState<S,M> strategyState, Rank bestRank);
-	protected abstract void initialise(Queue<StrategyState<S,M>> pending);
-	protected abstract Rank best(StrategyState<S,M> strategyState);
-	protected abstract Rank getRank(StrategyState<S,M> strategyState);
-	protected abstract Set<S> getGameStates();
-
 	private boolean gameSolved;
+
+	protected abstract void addPredecessorsTo(Queue<StrategyState<S, M>> pending, StrategyState<S, M> strategyState, Rank bestRank);
+
+	protected abstract void updateRank(StrategyState<S, M> strategyState, Rank bestRank);
+
+	protected abstract void initialise(Queue<StrategyState<S, M>> pending);
+
+	protected abstract Rank best(StrategyState<S, M> strategyState);
+
+	protected abstract Rank getRank(StrategyState<S, M> strategyState);
+
+	protected abstract Set<S> getGameStates();
 
 	public boolean isGameSolved() {
 		return gameSolved;
 	}
+
 	protected void gameSolved() {
 		this.gameSolved = true;
 	}
-	
+
 	@Override
 	public void solveGame() {
-		if (this.isGameSolved()) {
-			return; 
+
+
+		if (this.isGameSolved()) return;
+
+
+		int gameSize = this.getGameStates().size();
+		//solo con fines de analisis del algoritmo
+		Enumeration e = new Vector(this.getGameStates()).elements();
+		int maxSuccesors = 0;
+		while (e.hasMoreElements()) {
+			int m = this.getGame().getSuccessors((S) e.nextElement()).size();
+
+			if(m>maxSuccesors)
+				maxSuccesors = m;
 		}
-		Queue<StrategyState<S,M>> pending = new LinkedList<StrategyState<S,M>>();
-		
-		System.out.println("Logging interval: " + TIME_TO_LOG/1000 + " seconds." );
-		
+
+		Integer nThreads = getGame().getGoal().parallelRankingThreads();
+		long initialTime = System.currentTimeMillis();
+
+		//  for 0 .. nthreads
+		// for  nthreads 0.. 3 promedio
+		if (nThreads > 0) parallelRankingSolving(nThreads);
+		else this.sequentialRankingSolving();
+
+		this.gameSolved = true;
+		//TODO averiguar si hay mejor manera de logear tiempos
+		long finalTime = System.currentTimeMillis();
+		long time = finalTime - initialTime;
+		//threads,tamañoJuego, maxSuccesors, tiempo
+		String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Integer.valueOf(maxSuccesors) + ","  + Long.valueOf(time) + "\n";
+		escribirArchivo(textOut);
+
+
+	}
+
+
+	void escribirArchivo(String texto) {
+
+		File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/resultados_pruebas.csv");
+		try {
+			if (f.isFile()) {
+				FileWriter w = new FileWriter(f, true);
+				BufferedWriter bw = new BufferedWriter(w);
+				PrintWriter wr = new PrintWriter(bw);
+				wr.append(texto);
+				wr.close();
+				bw.close();
+			} else {
+				f.createNewFile();
+				FileWriter w = new FileWriter(f);
+				BufferedWriter bw = new BufferedWriter(w);
+				PrintWriter wr = new PrintWriter(bw);
+				String heading = "#Threads, #estadosJuego, #maxSucesors, tiempo (Milisegundos)\n";
+				wr.write(heading);
+				wr.append(texto);
+				wr.close();
+				bw.close();
+			}
+		} catch (IOException e) {
+		}
+	}
+
+
+	private void parallelRankingSolving(Integer nThreads) {
+
+		// If you would like to use a Future for the sake of cancellability but not provide a usable result,
+		// you can declare types of the form Future<?> and return null as a result of the underlying task.
+
+		ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<>();
+		this.initialise(pending);
+
+
+		ExecutorService threadPool = newFixedThreadPool(nThreads);
+
+		//  out.println("Creando threads consumidores: " + nThreads.toString());
+
+		for (int i = 1; i <= nThreads; i++) {
+			threadPool.execute(new Thread(new Consumer(pending, this)));
+		}
+		threadPool.shutdown();
+
+		while (!threadPool.isTerminated()) {
+			//System.out.println("Esto sigue corriendo"+pending.size());
+		}
+
+
+	}
+
+	private void sequentialRankingSolving() {
+
+
+		Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
+
+		System.out.println("Logging interval: " + TIME_TO_LOG / 1000 + " seconds.");
+
 		this.initialise(pending);
 		long processed = 0;
 		long time = System.currentTimeMillis();
 		// Handle the pending states
 		while (!pending.isEmpty()) {
 
-			StrategyState<S,M> state = pending.poll();
+			StrategyState<S, M> state = pending.poll();
 
 			// The current rank of the state s
 			Rank rank = this.getRank(state);
@@ -71,20 +166,20 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 			processed++;
 			time = log(processed, time);
 		}
-		this.gameSolved = true;
+
 	}
-	
+
 	private long log(long processed, long time) {
-		if((System.currentTimeMillis()-time)>TIME_TO_LOG) {
+		if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
 			System.out.println("[" + processed + "]");
 			time = System.currentTimeMillis();
 		}
 		return time;
-	}	
-	
+	}
+
 	/* (non-Javadoc)
-	 * @see controller.GameSolver#getWinningStates()
-	 */
+     * @see controller.GameSolver#getWinningStates()
+     */
 	public Set<S> getWinningStates() {
 		Set<S> winning = new HashSet<S>();
 		if (!isGameSolved()) {

@@ -2147,75 +2147,53 @@ public class LTSCompiler {
 		this.expectBecomes();
 		expectLeftCurly();
 		next_symbol();
-		
-		if (current.kind == Symbol.PERMISSIVE) {
-			goal.setPermissive();
-			next_symbol();
-		}
-		
-		if (current.kind == Symbol.SAFETY) {
-			goal.setSafetyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.FAULT) {
-			goal.setFaultsDefinitions(this.controllerSubGoal());
-		}
 
-		if (current.kind == Symbol.ASSUME) {
-			goal.setAssumeDefinitions(this.controllerSubGoal());
-		}
+		while ((current.kind != Symbol.RCURLY)) {
+			if (current.kind == Symbol.PERMISSIVE) {
+				goal.setPermissive();
+				next_symbol();
+			} else if (current.kind == Symbol.SAFETY) {
+				goal.setSafetyDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.FAULT) {
+				goal.setFaultsDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.ASSUME) {
+				goal.setAssumeDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.GUARANTEE) {
+				goal.setGuaranteeDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.EXCEPTION_HANDLING) {
+				next_symbol();
+				goal.setExceptionHandling(true);
+			} else if (current.kind == Symbol.CONTROLLER_NB) {
+				next_symbol();
+				goal.setNonBlocking(true);
+			} else if (current.kind == Symbol.CONCURRENCY_FLUENTS) {
+				goal.setConcurrencyDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.CONTROLLER_LAZYNESS) {
+				goal.setLazyness(this.controllerSubValue());
+			} else if (current.kind == Symbol.NON_TRANSIENT) {
+				next_symbol();
+				goal.setNonTransient(true);
+			} else if (current.kind == Symbol.ACTIVITY_FLUENTS) {
+				goal.setActivityDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.REACHABILITY) {
+				next_symbol();
+				goal.setReachability(true);
+			} else if (current.kind == Symbol.TEST_LATENCY) {
+				next_symbol();
+				goal.setTestLatency(true);
+				Pair<Integer, Integer> value = this.controllerSubPair();
+				goal.setMaxSchedulers(value.getFirst());
+				goal.setMaxControllers(value.getSecond());
 
-		if (current.kind == Symbol.GUARANTEE) {
-			goal.setGuaranteeDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.TEST_PARALLEL) {
+				next_symbol();
+				goal.setParallel(true);
+			} else if (current.kind == Symbol.CONTROLLABLE) {
+				this.parseControllableActionSet(goal);
+			} else error("Controller symbol expected");
 		}
-		
-		
-		if (current.kind == Symbol.EXCEPTION_HANDLING) {
-			next_symbol();
-			goal.setExceptionHandling(true);
-		}
+			ControllerGoalDefinition.put(goal);
 
-		if (current.kind == Symbol.CONTROLLER_NB) {
-			next_symbol();
-			goal.setNonBlocking(true);
-		}
-
-		if (current.kind == Symbol.CONCURRENCY_FLUENTS) {
-			goal.setConcurrencyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.CONTROLLER_LAZYNESS) {
-			goal.setLazyness(this.controllerSubValue());
-		}
-		
-		if (current.kind == Symbol.NON_TRANSIENT) {
-			next_symbol();
-			goal.setNonTransient(true);
-		}
-		
-		if (current.kind == Symbol.ACTIVITY_FLUENTS) {
-			goal.setActivityDefinitions(this.controllerSubGoal());
-		}
-		
-        if (current.kind == Symbol.REACHABILITY) {
-            next_symbol();
-            goal.setReachability(true);
-        }
-        
-        if (current.kind == Symbol.TEST_LATENCY) {
-            next_symbol();
-            goal.setTestLatency(true);
-            Pair<Integer,Integer> value = this.controllerSubPair();
-            goal.setMaxSchedulers(value.getFirst());
-            goal.setMaxControllers(value.getSecond());
-            
-        }
-		
-		this.parseControllableActionSet(goal);
-		
-		ControllerGoalDefinition.put(goal);
-
-		current_is(Symbol.RCURLY, "} expected");
 	}
 
 	private void explorerDefinition(ExplorerDefinition explorerDefinition) {

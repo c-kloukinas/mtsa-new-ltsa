@@ -34,6 +34,7 @@ public class GoalDefToControllerGoal {
         if(goalDef.isTestLatency()){
             result.setTestLatency(goalDef.getMaxSchedulers(), goalDef.getMaxControllers());
         }
+		result.setParallel(goalDef.isParallel());
 		return result;
 	}
 

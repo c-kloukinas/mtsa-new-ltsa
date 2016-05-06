@@ -546,6 +546,7 @@ public class Symbol {
 	public static final int REACHABILITY = 3018;
 	public static final int TEST_LATENCY = 3019;
 	public static final int ACTIVITY_FLUENTS = 3020;
+	public static final int TEST_PARALLEL = 3021;
 	public static final int CONTROL_STACK = 3101;
 	public static final int CONTROL_TIER = 3102;
 	
@@ -688,6 +689,7 @@ public class Symbol {
 		blueSymbols.add(DEF);
 		blueSymbols.add(REACHABILITY);
 		blueSymbols.add(TEST_LATENCY);
+		blueSymbols.add(TEST_PARALLEL);
 		blueSymbols.add(UPDATE_CHECK_TRACE);
 		blueSymbols.add(OLD_CONTROLLER);
 		blueSymbols.add(OLD_ENVIRONMENT);
