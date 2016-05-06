@@ -163,7 +163,7 @@ public class UpdatingControllerSynthesizer {
 		Guarantees<Set<Long>> guarantees = formulasToGuarantees(perfectInfoGame.getStates(), newGoalGR.getGuarantees(), valuation);
 		Set<Set<Long>> faults = new HashSet<Set<Long>>();
 		
-		grGoal = new GRGoal<Set<Long>>(guarantees, assumptions, faults, newGoalGR.isPermissive());
+		grGoal = new GRGoal<Set<Long>>(guarantees, assumptions, faults, newGoalGR.isPermissive(), newGoalGR.parallelRankingThreads());
 		Set<Set<Long>> initialStates = new HashSet<Set<Long>>();
 		Set<Long> initialState = new HashSet<Long>();
 		initialState.add(safetyEnv.getInitialState());

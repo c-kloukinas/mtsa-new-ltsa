@@ -59,7 +59,7 @@ public class NondetControlProblem<S, A> implements ControlProblem<StrategyState<
 		Assumptions<Set<S>> assumptions = this.formulasToAssumptions(perfectInfoGame.getStates(), goal.getAssumptions(), valuation);
 		Guarantees<Set<S>> guarantees = this.formulasToGuarantees(perfectInfoGame.getStates(), goal.getGuarantees(), valuation);
 		Set<Set<S>> faults = this.formulaToStateSet(perfectInfoGame.getStates(), goal.getFaults(), valuation);
-		grGoal = new GRGoal<Set<S>>(guarantees, assumptions, faults, goal.isPermissive());
+		grGoal = new GRGoal<Set<S>>(guarantees, assumptions, faults, goal.isPermissive(),goal.parallelRankingThreads());
 		Set<Set<S>> initialStates = new HashSet<Set<S>>();
 		Set<S> initialState = new HashSet<S>();
 		initialState.add(env.getInitialState());

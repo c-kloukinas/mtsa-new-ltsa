@@ -1,5 +1,7 @@
 package MTSSynthesis.controller.game.model;
 
+import MTSSynthesis.controller.game.gr.StrategyState;
+
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 

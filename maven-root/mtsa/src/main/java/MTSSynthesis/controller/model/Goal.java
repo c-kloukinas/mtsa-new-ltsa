@@ -5,6 +5,4 @@ package MTSSynthesis.controller.model;
  *
  */
 public interface Goal {
-
-    Integer parallelRankingThreads();
 }

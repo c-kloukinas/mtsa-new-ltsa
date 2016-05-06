@@ -13,7 +13,7 @@ public class BGRGoal<State> extends GRGoal<State>{
 	public BGRGoal(Guarantees<State> guarantees,
 			Assumptions<State> assumptions, Set<State> faults,
 			Set<State> buchi) {
-		super(guarantees, assumptions, faults, false);
+		super(guarantees, assumptions, faults, false, 0);
 		this.setBuchi(buchi);
 	}
 

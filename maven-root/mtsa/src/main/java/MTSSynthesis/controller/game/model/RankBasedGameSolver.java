@@ -6,6 +6,7 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.model.gr.GRGoal;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
@@ -51,7 +52,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 				maxSuccesors = m;
 		}
 
-		Integer nThreads = getGame().getGoal().parallelRankingThreads();
+		int nThreads = ((GRGoal)getGame().getGoal()).parallelRankingThreads();
 		long initialTime = System.currentTimeMillis();
 
 		//  for 0 .. nthreads

@@ -27,7 +27,7 @@ public class ControllerGoalDefinition {
 	private boolean reachability;
 	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
-	private boolean parallel;
+	private int parallel;
 
 	public boolean isNonBlocking() {
 		return isNonBlocking;
@@ -58,7 +58,7 @@ public class ControllerGoalDefinition {
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
-		this.parallel = false;
+		this.parallel = 0;
 	}
 
 	public ControllerGoalDefinition(String name) {
@@ -291,11 +291,15 @@ public class ControllerGoalDefinition {
 		this.nonTransient = nonTransient;
 	}
 
-	public void setParallel(boolean parallel) {
+	public void setParallel(int parallel) {
 		this.parallel = parallel;
 	}
 
-	public boolean isParallel() {
+	/*public boolean isParallel() {
+		return parallel;
+	}*/
+
+	public int parallelRankingThreads() {
 		return parallel;
 	}
 }
