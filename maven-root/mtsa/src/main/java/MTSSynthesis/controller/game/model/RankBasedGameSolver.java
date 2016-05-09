@@ -1,6 +1,9 @@
 package MTSSynthesis.controller.game.model;
 
 import java.io.*;
+import java.text.SimpleDateFormat;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
@@ -74,8 +77,9 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     void escribirArchivo(String texto) {
 
-        Date today = Calendar.getInstance().getTime();
-        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/"+ today.toString() +"_resultados_pruebas.csv");
+        Date date = new Date();
+        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
+        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/"+ formattedDate +"_resultados_pruebas.csv");
         try {
             if (f.isFile()) {
                 FileWriter w = new FileWriter(f, true);

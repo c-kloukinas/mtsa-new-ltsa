@@ -28,7 +28,7 @@ import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class LTSTestHelper {
 
-	private static LTSTestHelper instance;
+	public static LTSTestHelper instance;
 
 	public static LTSTestHelper getInstance() {
 		if (instance == null)
@@ -49,7 +49,7 @@ public class LTSTestHelper {
         LTSTestHelper.getInstance().removeUnusedActionsFromLTS(mut);
         return mut;
     }
-	protected CompositeState getCompositeFromFile(String ltsFilename,
+    public static CompositeState getCompositeFromFile(String ltsFilename,
 			String controllerName) {
 		File ltsFile = new File(ltsFilename);
 		try {
@@ -70,7 +70,7 @@ public class LTSTestHelper {
 		}
 	}
 
-	protected static LTS<Long, String> getLTSFromFile(String ltsFilename,
+    public static  LTS<Long, String> getLTSFromFile(String ltsFilename,
                                                       String modelName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);
@@ -100,7 +100,7 @@ public class LTSTestHelper {
 		}
 	}
 
-	protected Set<LTS<Long, String>> getSafetyProcessesFromFile(
+    public static Set<LTS<Long, String>> getSafetyProcessesFromFile(
 			String ltsFilename, String controllerName, String controllerGoalName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);
@@ -142,7 +142,7 @@ public class LTSTestHelper {
 		}
 	}
 
-	protected Set<String> getControllableActionsFromFile(String ltsFilename,
+    public static Set<String> getControllableActionsFromFile(String ltsFilename,
 			String controllerName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);
@@ -164,7 +164,7 @@ public class LTSTestHelper {
 
 	}
 
-	protected GRGoal<Long> getGRGoalFromFile(String ltsFilename,
+    public static GRGoal<Long> getGRGoalFromFile(String ltsFilename,
 			String controllerName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);
@@ -190,7 +190,7 @@ public class LTSTestHelper {
 
 	}
 
-	protected GRControllerGoal<String> getGRControllerGoalFromFile(
+    public static GRControllerGoal<String> getGRControllerGoalFromFile(
 			String ltsFilename, String controllerName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);
@@ -211,7 +211,7 @@ public class LTSTestHelper {
 		}
 	}
 
-	protected void removeUnusedActionsFromLTS(LTS<Long, String> machine) {
+    public static void removeUnusedActionsFromLTS(LTS<Long, String> machine) {
 		Set<String> actionsToRemove = new HashSet<String>();
 		// remove unused actions in order to pass equivalence check for the
 		// result

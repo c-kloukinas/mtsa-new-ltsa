@@ -30,6 +30,9 @@ public class RankBasedGameSolverTests {
     @Parameterized.Parameters
     public static List<File> controllerFiles() {
         return Arrays.asList(new File[]{
+                new File("/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/depots.lts"),
+                new File("/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/services.lts"),
+                new File("/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/2012-Biscotti.lts"),
                 new File("/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/productionCell.lts")
         });
     }
