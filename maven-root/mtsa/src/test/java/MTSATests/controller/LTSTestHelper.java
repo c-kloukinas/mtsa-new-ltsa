@@ -5,6 +5,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
+import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSCompiler;
@@ -34,6 +36,19 @@ public class LTSTestHelper {
 		return instance;
 	}
 
+	public static LTS<Long, String> getExpected(String filename, String expectedName) {
+		LTS<Long, String> exp = LTSTestHelper.getInstance().getLTSFromFile(filename, expectedName);
+		LTSTestHelper.getInstance().removeUnusedActionsFromLTS(exp);
+		return exp;
+	}
+
+    public static LTS<Long, String> getMut(String filename, String mutName,
+                                           String controllerName, String controllerGoalName) {
+        LTS strategyMut = getLTSFromFile(filename, mutName);
+        LTS<Long, String> mut = new GenericLTSToLongStringLTSConverter<StrategyState<Long, Integer>, String>().transform(strategyMut);
+        LTSTestHelper.getInstance().removeUnusedActionsFromLTS(mut);
+        return mut;
+    }
 	protected CompositeState getCompositeFromFile(String ltsFilename,
 			String controllerName) {
 		File ltsFile = new File(ltsFilename);
@@ -55,8 +70,8 @@ public class LTSTestHelper {
 		}
 	}
 
-	protected LTS<Long, String> getLTSFromFile(String ltsFilename,
-			String modelName) {
+	protected static LTS<Long, String> getLTSFromFile(String ltsFilename,
+                                                      String modelName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);
 		try {
