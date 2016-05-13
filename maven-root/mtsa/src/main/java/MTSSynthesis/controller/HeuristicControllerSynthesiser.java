@@ -207,6 +207,8 @@ public class HeuristicControllerSynthesiser<S,A>{
 					heuristicComposedFinalStates.add(p);
 				}
 			}
+
+			
 		}
 		return heuristicComposedFinalStates;
 	}
