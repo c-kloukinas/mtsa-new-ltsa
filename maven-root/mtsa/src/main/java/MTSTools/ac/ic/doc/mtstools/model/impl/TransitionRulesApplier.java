@@ -9,12 +9,12 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 
 public interface TransitionRulesApplier {
 
-	public abstract TransitionType applyCompositionRules(Pair<Long, TransitionType> transitionOnActualAction,
-			Pair<Vector<Long>, TransitionType> acumulatedState);
+	TransitionType applyCompositionRules(Pair<Long, TransitionType> transitionOnActualAction,
+										 Pair<Vector<Long>, TransitionType> acumulatedState);
 
-	public abstract TransitionType applyCompositionRules(TransitionType transitionType);
+	TransitionType applyCompositionRules(TransitionType transitionType);
 	
-	public abstract <State, Action> boolean composableModels(List<MTS<State, Action>> mtss);
-	public abstract <State, Action> boolean composableStates(List<MTS<State, Action>> mtss, CompositionState state);
-	public abstract <State, Action> void cleanUp(MTS<State, Action> mts);
+	<State, Action> boolean composableModels(List<MTS<State, Action>> mtss);
+	<State, Action> boolean composableStates(List<MTS<State, Action>> mtss, CompositionState state);
+	<State, Action> void cleanUp(MTS<State, Action> mts);
 }

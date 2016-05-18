@@ -7,6 +7,6 @@ package MTSSynthesis.ar.dc.uba.model.condition;
  */
 public interface Valuation {
 
-	public boolean getValuation(PropositionalVariable variable);
+	boolean getValuation(PropositionalVariable variable);
 	
 }

@@ -1,6 +1,6 @@
 package ltsa.custom;
 
 public interface AnimationMessage {
-    public void traceMsg(String msg);
-    public void debugMsg(String msg);
+    void traceMsg(String msg);
+    void debugMsg(String msg);
 }

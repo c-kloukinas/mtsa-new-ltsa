@@ -7,9 +7,9 @@ package MTSSynthesis.ar.dc.uba.model.condition;
  */
 public interface Formula {
 
-	public boolean evaluate(Valuation valuation);
+	boolean evaluate(Valuation valuation);
 	
-	public static Formula TRUE_FORMULA = new Formula() {
+	Formula TRUE_FORMULA = new Formula() {
 
 		@Override
 		public boolean evaluate(Valuation valuation) {
@@ -21,7 +21,7 @@ public interface Formula {
 		}
 	};
 
-	public static Formula FALSE_FORMULA = new Formula() {
+	Formula FALSE_FORMULA = new Formula() {
 
 		@Override
 		public boolean evaluate(Valuation valuation) {

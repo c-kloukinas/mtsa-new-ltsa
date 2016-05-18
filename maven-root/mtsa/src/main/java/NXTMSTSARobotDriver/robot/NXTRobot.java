@@ -644,7 +644,7 @@ public abstract class NXTRobot extends Robot {
 	   		
            
 			//Utiliza ultimo valor leido
-			double lecturaRaw = (double) this.colorLecturaRaw;
+			double lecturaRaw = this.colorLecturaRaw;
 			error = lecturaRaw - offset;
 			ajuste = kp * error;
 			Motor.A.setSpeed((int) Math.round(velMax + ajuste));

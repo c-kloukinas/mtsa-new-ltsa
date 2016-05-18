@@ -47,7 +47,7 @@ public class MenuDefinition {
         Enumeration e = definitions.keys();
         int i = 0;
         while (e.hasMoreElements()) {
-            MenuDefinition m = (MenuDefinition)definitions.get((String)e.nextElement());
+            MenuDefinition m = (MenuDefinition)definitions.get(e.nextElement());
             na[i++] = m.target==null?true:targ.equals(m.target.toString());
         } 
         return na;

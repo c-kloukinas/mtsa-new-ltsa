@@ -1,43 +1,16 @@
 package MTSSynthesis.controller.gr.time;
 
+import MTSSynthesis.controller.gr.time.model.*;
+import MTSSynthesis.controller.gr.time.utils.TimeUtils;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import com.microsoft.z3.*;
+
 import java.io.BufferedWriter;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.Calendar;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
-import java.util.Stack;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-
-import com.microsoft.z3.ApplyResult;
-import com.microsoft.z3.BoolExpr;
-import com.microsoft.z3.Context;
-import com.microsoft.z3.Expr;
-import com.microsoft.z3.Goal;
-import com.microsoft.z3.Model;
-import com.microsoft.z3.RealExpr;
-import com.microsoft.z3.Solver;
-import com.microsoft.z3.Status;
-import com.microsoft.z3.Tactic;
-import com.microsoft.z3.Z3Exception;
-
-import MTSSynthesis.controller.gr.time.model.Activity;
-import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
-import MTSSynthesis.controller.gr.time.model.Result;
-import MTSSynthesis.controller.gr.time.model.TimedAutomata;
-import MTSSynthesis.controller.gr.time.model.TimedState;
-import MTSSynthesis.controller.gr.time.model.TimedTrace;
-import MTSSynthesis.controller.gr.time.utils.TimeUtils;
+import java.util.*;
 
 public class GamaComparator<A, S> {
 	private Context z3;
@@ -50,7 +23,7 @@ public class GamaComparator<A, S> {
 	private String stopwatchName1;
 	private String stopwatchName2;
 	private static final boolean PRINT_GAMA = false;
-	private static final boolean PRINT_DETAIL = false;
+	private static final boolean PRINT_DETAIL = true;
 	private static String URGENT_VAR = "cfkz1";
 	private Map<String,RealExpr> tempVar;
 	private BoolExpr positive;
@@ -205,7 +178,7 @@ public class GamaComparator<A, S> {
 	
 	
 	private Pair<Status, Model> check(List<BoolExpr> truth, BoolExpr question) throws Z3Exception {
-		Solver solver = z3.MkSolver("");
+		Solver solver = z3.MkSolver();
 		for (BoolExpr boolExpr : truth) {
 			solver.Assert(boolExpr);
 		}
@@ -225,30 +198,10 @@ public class GamaComparator<A, S> {
 		if(consts.containsKey(key))
 			return consts.get(key);
 		throw new RuntimeException("Not found key " + key);
-//		try {
-//			String[] parts = (key.trim()).split("\\+");;
-//			if(parts.length == 1){
-//				RealExpr r = z3.MkRealConst(key);
-//				consts.put(key,r);
-//				return r;
-//			}else{
-//				ArithExpr[] res = new ArithExpr[parts.length];
-//				int i = 0;
-//				for (String part : parts) {
-//					res[i] = getConst(part);
-//					i++;
-//				}
-//				return  (RealExpr) z3.MkAdd(res);
-//			}
-//			
-//		} catch (Z3Exception e) {
-//			e.printStackTrace();
-//			return null;
-//		}
 	}
 	
 	
-	public BoolExpr calculateGama(MTS<S, A> scheduled, String END_TO_END_NAME, MTS<S, A> original, Set<A> controllableActions, Set<S> finalStates)
+	public BoolExpr calculateGama(LTS<S, A> scheduled, String END_TO_END_NAME, LTS<S, A> original, Set<A> controllableActions, Set<S> finalStates)
 					throws Z3Exception {
 		Stack<Pair<A, S>> s  = new Stack<Pair<A, S>>();
 		Stack<Pair<A, S>> trace  = new Stack<Pair<A, S>>();
@@ -257,7 +210,6 @@ public class GamaComparator<A, S> {
 		String END_TO_END_END = "e" + END_TO_END_NAME;
 		String END_TO_END_TIME = TimeUtils.getTimeLabel(END_TO_END_NAME);
 		String END_TO_END_STOPWATCH = TimeUtils.getTimerFromTime(END_TO_END_TIME);
-		
 		
 		Map<S,TimedState> timedStates = new HashMap<S,TimedState>();
 		Map<TimedState,Set<String>> actTimers = new HashMap<TimedState,Set<String>>();
@@ -277,8 +229,7 @@ public class GamaComparator<A, S> {
 		Set<String> actualTimers =new HashSet<String>(); 
 		
 		actualTimers.add(END_TO_END_STOPWATCH);
-		
-		
+
 		TimedState initial = new TimedState(z3.MkTrue());
 		Set<RealExpr> actualValuations = new HashSet<RealExpr>();
 		
@@ -293,7 +244,7 @@ public class GamaComparator<A, S> {
 		
 		
 		//Add successors of initial state
-		for (Pair<A, S> transState : scheduled.getTransitions(scheduled.getInitialState(), TransitionType.REQUIRED)) {
+		for (Pair<A, S> transState : scheduled.getTransitions(scheduled.getInitialState())) {
 			s.push(transState);
 			translateTransitionToPTA(timedStates, actTimers, second, transState, original, controllableActions, allTimers, stateTimers);
 		}
@@ -305,13 +256,13 @@ public class GamaComparator<A, S> {
 			if(finalStates.contains(v.getSecond())){
 				if(!s.isEmpty()){
 					Pair<A, S> next = s.lastElement();
-					while(!trace.isEmpty() && !isSuccessor(trace.lastElement(), next,scheduled)){
+					while(!trace.isEmpty() && !isSuccessor(trace.lastElement(), next, scheduled)){
 						trace.pop();
 					}
 				}
 			}else{
 				trace.add(v);
-				for (Pair<A, S> pair : scheduled.getTransitions(v.getSecond(), TransitionType.REQUIRED)) {
+				for (Pair<A, S> pair : scheduled.getTransitions(v.getSecond())) {
 					s.push(pair);
 					translateTransitionToPTA(timedStates, actTimers, timedStates.get(v.getSecond()), pair, original, controllableActions, allTimers, stateTimers);
 				}
@@ -324,9 +275,9 @@ public class GamaComparator<A, S> {
 		for (S winning : winningStates) {
 			if(timedStates.containsKey(winning)){
 				BoolExpr entranceCondition = z3.MkEq(getConst(END_TO_END_STOPWATCH), getConst(END_TO_END_TIME));
-				Set<RealExpr> resetedClocks = new HashSet<RealExpr>();
-				resetedClocks.add(getConst(URGENT_VAR));
-				timedStates.get(winning).addSuccessor(entranceCondition, resetedClocks, END_TO_END_END ,ending);
+				Set<RealExpr> resetClocks = new HashSet<RealExpr>();
+				resetClocks.add(getConst(URGENT_VAR));
+				timedStates.get(winning).addSuccessor(entranceCondition, resetClocks, END_TO_END_END ,ending);
 			}else{
 				System.out.println("?");
 			}
@@ -462,7 +413,7 @@ public class GamaComparator<A, S> {
 			and[0] = phi;
 			and[1] = s2.getCondition();
 			
-			res 	= z3Existencial(z3.MkAnd(and), allTimers);
+			res 	= z3Exist(z3.MkAnd(and), allTimers);
 		} catch (Z3Exception e1) {
 			e1.printStackTrace();
 		}
@@ -474,7 +425,7 @@ public class GamaComparator<A, S> {
 			Map<S,TimedState> timedStates,
 			Map<TimedState, Set<String>> actTimers,
 			TimedState previous, Pair<A, S> transState,
-			MTS<S, A> original, Set<A> controllableActions, Set<String> allTimers, Map<TimedState, String> stateTimers)
+			LTS<S, A> original, Set<A> controllableActions, Set<String> allTimers, Map<TimedState, String> stateTimers)
 					throws Z3Exception {
 		
 		TimedState next = null;
@@ -569,8 +520,8 @@ public class GamaComparator<A, S> {
 
 	private static <A,S> boolean isSuccessor(Pair<A, S> lastElement,
 			Pair<A, S> next,
-			MTS<S, A> result) {
-		for (Pair<A, S> pair : result.getTransitions(lastElement.getSecond(), TransitionType.REQUIRED)) {
+			LTS<S, A> result) {
+		for (Pair<A, S> pair : result.getTransitions(lastElement.getSecond())) {
 			if(pair.equals(next))
 				return true;
 		}
@@ -612,7 +563,7 @@ public class GamaComparator<A, S> {
 	
 //	private static Map<BoolExpr,BoolExpr> exp = new HashMap<BoolExpr, BoolExpr>();
 	
-	private BoolExpr z3Existencial(BoolExpr formula, Set<String> allTimers) {
+	private BoolExpr z3Exist(BoolExpr formula, Set<String> allTimers) {
 		try {
 			String delta = deltaGenerator.getNextDelta();
 			RealExpr x = z3.MkRealConst(delta);
@@ -655,7 +606,7 @@ public class GamaComparator<A, S> {
 				result[i++] = boolExpr;
 			}
 			
-			BoolExpr res = (BoolExpr) z3.MkAnd(result);
+			BoolExpr res = z3.MkAnd(result);
 			a.Dispose();
 			g.Dispose();
 			p.Dispose();

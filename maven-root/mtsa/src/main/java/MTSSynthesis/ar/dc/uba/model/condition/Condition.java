@@ -7,7 +7,7 @@ package MTSSynthesis.ar.dc.uba.model.condition;
  */
 public interface Condition {
 
-	public String getName();
-	public Formula getFormula();
+	String getName();
+	Formula getFormula();
 	
 }

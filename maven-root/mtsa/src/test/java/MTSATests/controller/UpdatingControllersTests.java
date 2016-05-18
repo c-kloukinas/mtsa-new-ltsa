@@ -57,7 +57,7 @@ public class UpdatingControllersTests {
 	}
 
 	@Test(dataProvider = "environmentTest")
-	private void environmentTest(String filename) throws Exception, IOException {
+	private void environmentTest(String filename) throws Exception {
 		MTS<Long, String> expectedEnv = MTSCompiler.getInstance().compileMTS("UpdEnv", getFile(filename + env + ext));
 		CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("UpdCont", getFile(filename + ext));
 

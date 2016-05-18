@@ -19,10 +19,11 @@ public class TauRemoval {
 	
 	private static class IncompleteSet<T> extends AbstractSet<T> {
 		public int size() { return 0; }
-		public boolean equals(Object o) { return o != null && o instanceof IncompleteSet; };
+		public boolean equals(Object o) { return o != null && o instanceof IncompleteSet; }
+
 		public Iterator<T> iterator() { return emptyIterator(); }
-	};
-	
+	}
+
 	private static final Set incomplete = new IncompleteSet();
 	
 	private static final Set sink = singleton(-1);

@@ -2,8 +2,8 @@ package MTSSynthesis.controller.game.model;
 
 
 public interface Rank extends Comparable<Rank> {
-	public abstract boolean isInfinity();
-	public abstract void increase();
-	public abstract void setToInfinity();
-	public abstract void set(Rank rank);
+	boolean isInfinity();
+	void increase();
+	void setToInfinity();
+	void set(Rank rank);
 }

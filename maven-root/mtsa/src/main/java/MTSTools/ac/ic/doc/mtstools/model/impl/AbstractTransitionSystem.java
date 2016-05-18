@@ -1,21 +1,13 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
-import java.util.Set;
-
-import org.apache.commons.collections15.CollectionUtils;
-import org.apache.commons.lang.Validate;
-
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
+import org.apache.commons.collections15.CollectionUtils;
+import org.apache.commons.lang.Validate;
+
+import java.util.*;
 
 abstract class AbstractTransitionSystem<State, Action> implements TransitionSystem<State, Action> {
 
@@ -24,10 +16,13 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 	private Set<State> states;
 		
 	protected abstract BinaryRelation<Action, State> getTransitionsFrom(State toProcess); 
-	
-	protected AbstractTransitionSystem(State initialState) {
+
+	protected AbstractTransitionSystem(){
 		this.actions = new HashSet<Action>();
 		this.states = new HashSet<State>();
+	}
+	protected AbstractTransitionSystem(State initialState) {
+		this();
 		this.initialState = initialState;
 		this.addState(initialState);
 	}

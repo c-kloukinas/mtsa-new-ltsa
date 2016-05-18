@@ -37,7 +37,7 @@ public class EV3Robot extends Robot{
 	private double sensorWheelDistance = 5;
 	private double pathColor;
 	//private Color pathColorRGB;
-	private double intersectionColor;;
+	private double intersectionColor;
 	//private Color intersectionColorRGB;
 	private double  outOfPath;
 	//private Color outOfPathRGB;

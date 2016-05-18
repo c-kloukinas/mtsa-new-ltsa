@@ -207,7 +207,7 @@ public class UpdatingControllerSynthesizer {
 		
 		if (solver.isWinning(safetyEnv.getInitialState())) {
 			Strategy<Long, Integer> strategy = solver.buildStrategy();
-			GRGameSolver<Long> grSolver = (GRGameSolver<Long>) solver;
+			GRGameSolver<Long> grSolver = solver;
 			Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = grSolver.getWorseRank();
 			MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(safetyEnv, strategy, worseRank, newGoalGR.getLazyness());
 

@@ -27,9 +27,9 @@ public class Relation extends Hashtable {
      }
          
 
-     public boolean isRelation() {return is_relation;};
+     public boolean isRelation() {return is_relation;}
 
-     public Relation inverse() {
+    public Relation inverse() {
         Relation inv = new Relation();
         Enumeration k = keys();
         while (k.hasMoreElements()) {

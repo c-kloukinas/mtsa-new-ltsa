@@ -10,6 +10,6 @@ package MTSSynthesis.ar.dc.uba.model.lsc;
  */
 public interface LocationNamingStrategy {
 
-	public String calculateName(Interaction interaction);
-	public String calculateName(ConditionLocation conditionLocation);
+	String calculateName(Interaction interaction);
+	String calculateName(ConditionLocation conditionLocation);
 }

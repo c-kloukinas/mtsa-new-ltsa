@@ -22,9 +22,10 @@ public abstract class Declaration {
     public final static int ERROR = -1;
     public final static int STOP = 0;
     public final static int SUCCESS = 1;
-    public void explicitStates(StateMachine m){};
-    public void crunch(StateMachine m){}; // makes sure aliases refer to the same state
-    public void transition(StateMachine m) {};
+    public void explicitStates(StateMachine m){}
+
+    public void crunch(StateMachine m){} // makes sure aliases refer to the same state
+    public void transition(StateMachine m) {}
 }
 
 /* -----------------------------------------------------------------------*/
@@ -183,7 +184,7 @@ class StateDefn extends Declaration {
 
     private void crunchAlias(StateExpr st,String n,Hashtable locals,StateMachine m) {
         String s = st.evalName(locals,m);
-        Integer i = (Integer) m.explicit_states.get(s);
+        Integer i = m.explicit_states.get(s);
         if (i==null) {
             if(s.equals("STOP")) {
                 m.explicit_states.put("STOP",i=m.stateLabel.label());
@@ -201,7 +202,7 @@ class StateDefn extends Declaration {
         if (st.processes!=null) 
         	mach = st.makeInserts(locals,m);
         if (mach!=null)
-            m.preAddSequential((Integer)m.explicit_states.get(n),i,mach);
+            m.preAddSequential(m.explicit_states.get(n),i,mach);
         else 
            m.aliases.put(m.explicit_states.get(n),i);
     }
@@ -238,7 +239,7 @@ class StateDefn extends Declaration {
         if (stateExpr.name!=null) return; //this is an alias definition
         Hashtable locals = new Hashtable();
         if (range == null) {
-           from = ((Integer)m.explicit_states.get(""+ name)).intValue();
+           from = m.explicit_states.get(""+ name).intValue();
            stateExpr.firstTransition(from,locals,m);
            if (accept) {
             if(!m.alphabet.containsKey("@"))
@@ -249,7 +250,7 @@ class StateDefn extends Declaration {
         } else {
            range.initContext(locals, m.constants);
            while (range.hasMoreNames()) {
-                from = ((Integer)m.explicit_states.get(""+name+"."+range.nextName())).intValue();
+                from = m.explicit_states.get(""+name+"."+range.nextName()).intValue();
                 stateExpr.firstTransition(from,locals,m);
            }
            range.clearContext();
@@ -291,7 +292,7 @@ class SeqProcessRef {
         CompactState mach = LTSCompiler.compiled.get(refname);
         if (mach==null) {
           // we have not got one so first see if its a defined process
-          ProcessSpec p = (ProcessSpec)LTSCompiler.processes.get(name.toString());
+          ProcessSpec p = LTSCompiler.processes.get(name.toString());
           if (p!=null) {
           	   p = p.myclone();
               if (actualParams!=null) {  //check that parameter arity is correct
@@ -304,7 +305,7 @@ class SeqProcessRef {
           }
         }
         if (mach == null) {
-          CompositionExpression ce = (CompositionExpression)LTSCompiler.composites.get(name.toString());
+          CompositionExpression ce = LTSCompiler.composites.get(name.toString());
           if (ce!=null) {
             CompositeState cs = ce.compose(actuals);
             mach = cs.create(output);
@@ -419,7 +420,7 @@ class StateExpr extends Declaration {
     	} else {
 	    	Integer to;
 	        if (name!=null) {
-	            to = (Integer) m.explicit_states.get(evalName(locals,m));
+	            to = m.explicit_states.get(evalName(locals,m));
 	            if (to==null) {
 	                if(evalName(locals,m).equals("STOP")) {
 	                    m.explicit_states.put("STOP",to=m.stateLabel.label());
@@ -455,7 +456,7 @@ class StateExpr extends Declaration {
       } else {
         Integer to;
         if (name!=null) {
-            to = (Integer) m.explicit_states.get(evalName(locals,m));
+            to = m.explicit_states.get(evalName(locals,m));
             if (to==null) {
                 if(evalName(locals,m).equals("STOP")) {
                     m.explicit_states.put("STOP",to=m.stateLabel.label());

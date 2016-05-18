@@ -15,7 +15,7 @@ public class FileInput implements LTSInput {
 	int fPos = -1;
 	String fSrc;
 	
-	public FileInput(File f) throws FileNotFoundException, IOException {
+	public FileInput(File f) throws IOException {
 		FileInputStream s = new FileInputStream(f);
 		byte[] bytes = new byte[(int) f.length()];
 		s.read(bytes);

@@ -11,14 +11,14 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
  */
 public interface DistributionResult<S,A> {
 
-	public MTS<S,A> getMonolithicModel();
+	MTS<S,A> getMonolithicModel();
 
-	public List<DistributionFeedbackItem> getFeedback();
-	public void addFeedbackItem(DistributionFeedbackItem item);
+	List<DistributionFeedbackItem> getFeedback();
+	void addFeedbackItem(DistributionFeedbackItem item);
 	
-	public boolean isDistributable();
+	boolean isDistributable();
 	
-	public void setDistributable(boolean isDistributable);
+	void setDistributable(boolean isDistributable);
 	
 	/**
 	 * Gets the calculated component for the alphabet.
@@ -26,14 +26,14 @@ public interface DistributionResult<S,A> {
 	 *   
 	 * @return
 	 */
-	public MTS<Set<S>, A> getComponent(Set<A> alphabet);
+	MTS<Set<S>, A> getComponent(Set<A> alphabet);
 	
 	/**
 	 * Sets the component for the alphabet
 	 * @param alphabet
 	 * @param distributedComponent
 	 */
-	public void setComponent(Set<A> alphabet, MTS<Set<S>, A> distributedComponent);
+	void setComponent(Set<A> alphabet, MTS<Set<S>, A> distributedComponent);
 	
 	
 }

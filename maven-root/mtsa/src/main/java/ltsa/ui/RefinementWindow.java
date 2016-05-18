@@ -22,8 +22,8 @@ public class RefinementWindow extends JDialog { //JFrame {
     private RefinementOptions refinementOptions;
     
     
-    public enum Mode {REFINEMENT, CONSISTENCY};
-    
+    public enum Mode {REFINEMENT, CONSISTENCY}
+
     public RefinementWindow(HPWindow window, RefinementOptions refinementOptions, String[] models, SemanticType[] refinemetTypes, Mode mode) {
     	super(window, true);
     	initComponents(models, refinemetTypes, mode);

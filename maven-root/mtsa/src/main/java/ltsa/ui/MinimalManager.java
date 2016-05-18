@@ -75,7 +75,7 @@ public class MinimalManager implements LTSManager {
 		if (ls == null)
 			return null;
 		
-		for ( String a : (Vector<String>) ls.getActions(null) )
+		for ( String a : ls.getActions(null))
 			s.add(a);
 		
 		return s;

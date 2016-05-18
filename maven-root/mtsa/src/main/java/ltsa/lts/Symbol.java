@@ -18,7 +18,7 @@ public class Symbol {
 
 	public Symbol() {
 		this.kind = UNKNOWN_TYPE;
-	};
+	}
 
 	public Symbol(Symbol copy) {
 		this.kind = copy.kind;

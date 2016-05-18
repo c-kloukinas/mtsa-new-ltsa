@@ -26,7 +26,7 @@ public class ProjectionBuilder {
 	}
 
 	private ProjectionBuilder() {
-	};
+	}
 
 	public <S, A> Iterator<List<Pair<A, S>>> getProjectionIterator(
 			final MTS<S, A> mts, final S state, final A label,

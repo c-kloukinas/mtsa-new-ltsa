@@ -66,10 +66,10 @@ public class MTSMinimiserTest extends MTSTestBase {
 	private void assertMinimisation(String sourceString) throws Exception {
 		TestLTSOuput testLTSOuput = new TestLTSOuput();
 		CompositeState composite = LTSATestUtils.buildCompositeState(sourceString, testLTSOuput);
-		MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert((CompactState) composite.getComposition());
+		MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert(composite.getComposition());
 		
 		TransitionSystemDispatcher.minimise(composite, testLTSOuput);
-		MTS<Long, String> finalMTS = AutomataToMTSConverter.getInstance().convert((CompactState) composite.getComposition());
+		MTS<Long, String> finalMTS = AutomataToMTSConverter.getInstance().convert(composite.getComposition());
 
 		assertFalse(finalMTS.equals(originalMTS));
 		MTSTestUtils.areEquivalent(originalMTS, finalMTS, Collections.singleton(MTSConstants.TAU));

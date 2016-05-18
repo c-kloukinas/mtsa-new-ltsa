@@ -259,7 +259,6 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		case LTSEvent.KILL:
 			break;
 		default:
-			;
 		}
 	}
 

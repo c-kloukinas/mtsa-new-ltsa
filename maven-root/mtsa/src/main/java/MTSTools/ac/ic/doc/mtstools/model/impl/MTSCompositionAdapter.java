@@ -32,7 +32,7 @@ public class MTSCompositionAdapter<Action> {
 			Map<Action, List<Pair<Long, TransitionType>>> retValue = getTransitionsByLabel(state);
 			cacheTransitionsFromStateGroupedByAction.put(state, retValue);
 		}
-		return (Map<Action, List<Pair<Long, TransitionType>>>) cacheTransitionsFromStateGroupedByAction.get(state);
+		return cacheTransitionsFromStateGroupedByAction.get(state);
 	}
 
 	private Map<Action, List<Pair<Long, TransitionType>>> getTransitionsByLabel(Long state) {
@@ -58,7 +58,7 @@ public class MTSCompositionAdapter<Action> {
 			retValue.addAll(getTransitions(state, TransitionType.MAYBE));
 			cacheTransitionsFromState.put(state, retValue);
 		}
-		return (Collection<Transition<Action>>) cacheTransitionsFromState.get(state);
+		return cacheTransitionsFromState.get(state);
 	}
 	
 	public Collection<Transition<Action>> getTransitions(Long state, TransitionType type) {

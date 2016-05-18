@@ -152,73 +152,49 @@ public class ReflectionUtils {
     {
       if (primitive.equals(java.lang.Boolean.TYPE))
       {
-        if (boxed.equals(java.lang.Boolean.class))
-          return true;
-        else
-          return false;
+          return boxed.equals(Boolean.class);
       }
       else
       {
         if (primitive.equals(java.lang.Byte.TYPE))
         {
-          if (boxed.equals(java.lang.Byte.class))
-            return true;
-          else
-            return false;
+            return boxed.equals(Byte.class);
         }
         else
         {
           if (primitive.equals(java.lang.Character.TYPE))
           {
-            if (boxed.equals(java.lang.Character.class))
-              return true;
-            else
-              return false;
+              return boxed.equals(Character.class);
           }
           else
           {
             if (primitive.equals(java.lang.Double.TYPE))
             {
-              if (boxed.equals(java.lang.Double.class))
-                return true;
-              else
-                return false;
+                return boxed.equals(Double.class);
             }
             else
             {
               if (primitive.equals(java.lang.Float.TYPE))
               {
-                if (boxed.equals(java.lang.Float.class))
-                  return true;
-                else
-                  return false;
+                  return boxed.equals(Float.class);
               }
               else
               {
                 if (primitive.equals(java.lang.Integer.TYPE))
                 {
-                  if (boxed.equals(java.lang.Integer.class))
-                    return true;
-                  else
-                    return false;
+                    return boxed.equals(Integer.class);
                 }
                 else
                 {
                   if (primitive.equals(java.lang.Long.TYPE))
                   {
-                    if (boxed.equals(java.lang.Long.class))
-                      return true;
-                    else
-                      return false;
+                      return boxed.equals(Long.class);
                   }
                   else
                   {
                     if (primitive.equals(java.lang.Short.TYPE))
                     {
-                      if (boxed.equals(java.lang.Short.class))
-                        return true;
-                      else
-                        return false;
+                        return boxed.equals(Short.class);
                     }
                   }
                 }

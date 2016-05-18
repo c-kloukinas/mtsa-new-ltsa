@@ -166,7 +166,7 @@ public class BGRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 	}
 	
 	public BGRGame<S> getBGRGame() {
-		return (BGRGame<S>)this.game;
+		return this.game;
 	}	
 
 	@Override

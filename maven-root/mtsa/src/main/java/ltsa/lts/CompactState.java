@@ -38,7 +38,7 @@ public class CompactState implements Automata {
         maxStates = size;
         states = new EventState[maxStates];
         while(!transitions.empty()) {
-            int fromState = (int)transitions.getFrom();
+            int fromState = transitions.getFrom();
             int toState   = transitions.getTo()==null?-1:statemap.get(transitions.getTo());
             int bundle= 0;
             BigDecimal prob= BigDecimal.ZERO;
@@ -234,7 +234,7 @@ public class CompactState implements Automata {
                 o = oldtonew.get(old_prefix);
                 if (o!=null) {
                     if (o instanceof String) {
-                        na.setElementAt(((String)o) + alphabet[i].substring(prefix_end),i);
+                        na.setElementAt(o + alphabet[i].substring(prefix_end),i);
                     } else { //one - to - many
                         Vector<String> v = (Vector<String>)o;
                         na.setElementAt(v.firstElement() + alphabet[i].substring(prefix_end),i);
@@ -601,7 +601,7 @@ public class CompactState implements Automata {
    		if (seqs.size()==0) return null;
    		if (seqs.size()==1) return (CompactState)seqs.elementAt(0);
    		CompactState machines[] = new CompactState[seqs.size()];
-   		machines = (CompactState[])seqs.toArray(machines);
+   		machines = seqs.toArray(machines);
    		CompactState newMachine =  new CompactState();
    		newMachine.alphabet = sharedAlphabet(machines);
    		newMachine.maxStates = seqSize(machines);
@@ -755,7 +755,7 @@ public class CompactState implements Automata {
 	  else
 	     state = decode(fromState);
 		if (state<0 ||state>=maxStates) return tr;
-		if (states[(int)state]!=null)
+		if (states[state]!=null)
 		for(Enumeration<?> e = states[state].elements(); e.hasMoreElements();) {
                 EventState t = (EventState)e.nextElement();
                 tr.add(state,encode(t.next),t.event);

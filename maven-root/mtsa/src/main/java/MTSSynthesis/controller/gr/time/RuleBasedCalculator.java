@@ -45,7 +45,7 @@ public abstract class RuleBasedCalculator<A,S> {
 		if(consts.containsKey(key))
 			return consts.get(key);
 		try {
-			String[] parts = (key.trim()).split("\\+");;
+			String[] parts = (key.trim()).split("\\+");
 			if(parts.length == 1){
 				System.out.println(key);
 				RealExpr r = z3.MkRealConst(key);

@@ -36,7 +36,7 @@ public class AlphabetParser {
 		// Create each symbol from the string
 		Iterator<String> symbolsStrIt = symbolsStr.iterator();
 		while (symbolsStrIt.hasNext()) {
-			String symbolStr = (String) symbolsStrIt.next();
+			String symbolStr = symbolsStrIt.next();
 			// create and add the symbol to the symbols's set
 			symbols.add(new SingleSymbol(symbolStr));
 		}

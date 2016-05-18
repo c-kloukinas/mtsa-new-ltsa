@@ -104,7 +104,7 @@ public class PrintWindow extends JSplitPane implements LTSOutput, EventClient {
 		  case LTSEvent.KILL:
 		    //this.dispose();
 		    break;
-        default:;
+        default:
         }
 	}
 

@@ -124,7 +124,7 @@ public class Chart {
 		Set<Interaction> interactions = new HashSet<Interaction>();
 		Iterator<UniqueLocation> uniqueLocationInteractionsIt = uniqueLocationInteractions.iterator();
 		while (uniqueLocationInteractionsIt.hasNext()) {
-			UniqueLocation uniqueLocationInteraction = (UniqueLocation) uniqueLocationInteractionsIt
+			UniqueLocation uniqueLocationInteraction = uniqueLocationInteractionsIt
 					.next();
 			interactions.add((Interaction)uniqueLocationInteraction.getLocation());
 		}

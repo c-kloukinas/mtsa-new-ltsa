@@ -363,7 +363,7 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
 				break;
 			case LTSEvent.KILL:
 				break;
-			default:;
+			default:
 		}
 	}
     
@@ -429,7 +429,7 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
 			
 			final Enumeration<CompactState> e = cs.machines.elements();
 			for(int i=0; e.hasMoreElements(); i++)
-				sm[i] = (CompactState)e.nextElement();
+				sm[i] = e.nextElement();
 			Nmach = sm.length;
 			if (hasC==1)
 				sm[Nmach-1]=cs.composition;

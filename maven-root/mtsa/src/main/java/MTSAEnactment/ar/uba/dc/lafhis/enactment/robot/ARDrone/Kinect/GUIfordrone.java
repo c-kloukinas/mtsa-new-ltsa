@@ -104,7 +104,7 @@ public class GUIfordrone extends JPanel{
 						System.out.println(a[0]+","+a[1]);
 						System.out.println(b[0]+","+b[1]);
 						setText(a[0]+"/"+b[0]+","+a[1]+"/"+b[1]);
-					};
+					}
 					repaint();
 					break;
 				case KeyEvent.VK_N:

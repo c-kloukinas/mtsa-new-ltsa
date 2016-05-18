@@ -2,15 +2,14 @@ package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.Scheduler;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 import java.util.*;
 
 public class SchedulerIterator<S,A> extends RandomStrategyIterator<S, A>{
 	private Map<A,Integer> restrictions;
 	private ArrayList<Set<A>> relatedActions;
-	public SchedulerIterator(MTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates, ArrayList<Set<A>> relatedActions) {
+	public SchedulerIterator(LTS<S, A> lts, Set<A> controllableActions, Set<S> finalStates, ArrayList<Set<A>> relatedActions) {
 		restrictions = new HashMap<A,Integer>();
 		this.relatedActions = relatedActions;
 		for (int i=0; i< relatedActions.size();i++) {
@@ -19,8 +18,8 @@ public class SchedulerIterator<S,A> extends RandomStrategyIterator<S, A>{
 				restrictions.put(a, i);
 			}
 		}
-		super.init(mts, controllableActions, finalStates);
-		choicesBuilder = new RestrictedSchedulerChoicesBuilder<S,A>(new LTSAdapter<S,A>(mts, MTS.TransitionType.REQUIRED),controllableActions,finalStates);
+		super.init(lts, controllableActions, finalStates);
+		choicesBuilder = new RestrictedSchedulerChoicesBuilder<S,A>(lts,controllableActions,finalStates);
 	}
 
 	@Override

@@ -14,7 +14,7 @@ import org.apache.commons.collections15.Predicate;
  */
 public interface Location {
 
-	public static final Predicate<Location> isConditionPredicate = new Predicate<Location>() {
+	Predicate<Location> isConditionPredicate = new Predicate<Location>() {
 
 		public boolean evaluate(Location location) {
 			return location instanceof ConditionLocation;

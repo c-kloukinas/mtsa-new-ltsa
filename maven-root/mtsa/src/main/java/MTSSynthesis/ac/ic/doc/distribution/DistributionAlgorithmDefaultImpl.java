@@ -132,11 +132,7 @@ public class DistributionAlgorithmDefaultImpl<S, A> implements DistributionAlgor
 					systemModel.getTransitions(currentStateInSystemModel, TransitionType.POSSIBLE).getImage(transitionFromCurrentStateInComposition.getFirst());
 
 			boolean isMaybeTransition;
-			if(compositionMTS.getTransitions(currentStateInComposition, TransitionType.MAYBE).contains(transitionFromCurrentStateInComposition)) {
-				isMaybeTransition = true;
-			} else {
-				isMaybeTransition = false;
-			}
+			isMaybeTransition = compositionMTS.getTransitions(currentStateInComposition, TransitionType.MAYBE).contains(transitionFromCurrentStateInComposition);
 			MTSTransition<String, Long> transitionFromCurrentToNextStateInComposition = 
 					new MTSTransitionWithModalityInfo<String, Long>(currentStateInComposition, transitionFromCurrentStateInComposition.getFirst(), nextStateInComposition, isMaybeTransition);
 			

@@ -47,7 +47,7 @@ public class MTSDeterminiser {
 
 	protected void compute(int currentStateNumber, MTS<Long, String> determinisedMTS) {
 		if (currentStateNumber!=ERROR) {
-			MultipleState currentState = (MultipleState) multipleStates.get(currentStateNumber);
+			MultipleState currentState = multipleStates.get(currentStateNumber);
 			if (!this.forkSemantics && currentState.isDeadlock()) {
 				return;
 			}
@@ -113,7 +113,7 @@ public class MTSDeterminiser {
 	}
 
 	protected int addState(MultipleState state) {
-		Integer ii = (Integer) oldToNewStateMap.get(state);
+		Integer ii = oldToNewStateMap.get(state);
 		if (ii != null) {
 			return ii.intValue();
 		} else {

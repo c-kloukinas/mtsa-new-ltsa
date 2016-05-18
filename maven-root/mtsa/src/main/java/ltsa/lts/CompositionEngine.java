@@ -1,30 +1,30 @@
 package ltsa.lts;
 
 public interface CompositionEngine {
-	public void initialize();
-	public void teardown();
+	void initialize();
+	void teardown();
 	
-	public StateMap getExploredStates();
-	public StackCheck getStackChecker();
-	public void add(byte[] state);
-	public void add(byte[] state, int depth);
+	StateMap getExploredStates();
+	StackCheck getStackChecker();
+	void add(byte[] state);
+	void add(byte[] state, int depth);
 	
-	public byte[] getNextState();
-	public void removeNextState();
-	public boolean nextStateIsMarked();
+	byte[] getNextState();
+	void removeNextState();
+	boolean nextStateIsMarked();
 	
-	public void processNextState();
+	void processNextState();
 	
-	public String getExplorationStatistics();
+	String getExplorationStatistics();
 	
-	public void setModelExplorerContext(ModelExplorerContext ctx);
-	public ModelExplorerContext getModelExplorerContext();
+	void setModelExplorerContext(ModelExplorerContext ctx);
+	ModelExplorerContext getModelExplorerContext();
 	
-	public boolean deadlockDetected();
-	public void setMaxStateGeneration(long maxStates);
-	public long getMaxStateGeneration();
+	boolean deadlockDetected();
+	void setMaxStateGeneration(long maxStates);
+	long getMaxStateGeneration();
 	
-	public void pruneUnfinishedStates();
+	void pruneUnfinishedStates();
 	
-	public void setOutput(LTSOutput output);
+	void setOutput(LTSOutput output);
 }

@@ -1,23 +1,14 @@
 package MTSSynthesis.controller.gr.time.comparator;
 
-import java.util.Map;
-import java.util.Set;
-
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-
+import MTSSynthesis.controller.gr.time.*;
+import MTSSynthesis.controller.gr.time.model.ComparatorPool;
+import MTSSynthesis.controller.gr.time.model.Result;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Z3Exception;
 
-import MTSSynthesis.controller.gr.time.GamaComparator;
-import MTSSynthesis.controller.gr.time.GenericChooser;
-import MTSSynthesis.controller.gr.time.ResultCounter;
-import MTSSynthesis.controller.gr.time.SkeletonBuilder;
-import MTSSynthesis.controller.gr.time.Translator;
-import MTSSynthesis.controller.gr.time.model.ComparatorPool;
-import MTSSynthesis.controller.gr.time.model.Result;
+import java.util.Map;
+import java.util.Set;
 
 public class SchedulerByComparator<S,A,P> implements Runnable {
 
@@ -27,9 +18,9 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
 	Result ctr_res;
 	Set<Map<S, Integer>> skeletons;
 	ComparatorPool<A, P> comparatorPool;
-    MTS<P, A> result1;
+    LTS<P, A> result1;
 	Set<P> finalStates1; 
-	MTS<P, A> result2;
+	LTS<P, A> result2;
 	Set<P> finalStates2;
 	Integer id;
 	Translator<S, P> translator;
@@ -40,9 +31,9 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
 	String END_TO_END_NAME_2,
 	ResultCounter ctr_stats,
 	Result ctr_res,	ComparatorPool<A, P> comparatorPool,
-    MTS<P, A> result1,
+    LTS<P, A> result1,
 	Set<P> finalStates1, 
-	MTS<P, A> result2,
+	LTS<P, A> result2,
 	Set<P> finalStates2,
 	Integer id,
 	Translator<S, P> translator,
@@ -70,9 +61,9 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
     		Set<Map<S, Integer>> schedulers, 
     		SkeletonBuilder<S, A, P> skeletonBuilder,
     		ComparatorPool<A, P> comparatorPool,
-    	    MTS<P, A> result1,
+    	    LTS<P, A> result1,
     		Set<P> finalStates1, 
-    		MTS<P, A> result2,
+    		LTS<P, A> result2,
     		Set<P> finalStates2,
     		Integer id,
     		Translator<S, P> translator,
@@ -121,18 +112,12 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
 		if(ctr_stats.contains(Result.INCOMPARABLES) || (ctr_stats.contains(Result.WORSE) && ctr_stats.contains(Result.BETTER))){
 			ctr_res = Result.INCOMPARABLES;
 			ctr_stats.addStat(Result.INCOMPARABLES);
-//			System.out.println("RESULT_1");
-//			MTS<P, A> result_1_schedulled = new MTSAdapter<P, A>(scheduler.applyTo(new LTSAdapter<P,A>(result1, TransitionType.REQUIRED),translator));
-//			System.out.println(result_1_schedulled.toString());
-//			MTS<P, A> heuristic_schedulled = new MTSAdapter<P, A>(scheduler.applyTo(new LTSAdapter<P,A>(result2, TransitionType.REQUIRED),translator));
-//			System.out.println("RESULT_2");
-//			System.out.println(heuristic_schedulled.toString());
 		}
 		return ctr_res;
 	}
 
-	protected BoolExpr getGama(GenericChooser<S, A, P> scheduler, MTS<P, A> mts, Set<P> finalStates, String stopwatch, GamaComparator<A, P> comparator) throws Z3Exception {
-		MTS<P, A> schedulled = new MTSAdapter<P, A>(scheduler.applyTo(new LTSAdapter<P,A>(mts, TransitionType.REQUIRED),translator));
-		return comparator.calculateGama(schedulled , stopwatch, mts, controllableActions, finalStates);
+	protected BoolExpr getGama(GenericChooser<S, A, P> scheduler, LTS<P, A> mts, Set<P> finalStates, String stopwatch, GamaComparator<A, P> comparator) throws Z3Exception {
+		LTS<P, A> scheduled = scheduler.applyTo(mts,translator);
+		return comparator.calculateGama(scheduled , stopwatch, mts, controllableActions, finalStates);
 	}
 }

@@ -42,7 +42,7 @@ public class MyIntHash {
     	  int hash = key % table.length;
     	  MyIntHashEntry entry = table[hash];
         while (entry!=null) {
-            if (entry.key == key) {entry.value = value; return;};
+            if (entry.key == key) {entry.value = value; return;}
             entry = entry.next;
         }
         entry = new MyIntHashEntry(key,value);

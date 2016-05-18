@@ -596,7 +596,7 @@ public class Analyser implements Animator, Automata {
 	private void printPath(LinkedList v) {
 		Iterator t = v.iterator();
 		while (t.hasNext())
-			output.outln("\t" + (String) t.next());
+			output.outln("\t" + t.next());
 	}
 
 	LinkedList trace;

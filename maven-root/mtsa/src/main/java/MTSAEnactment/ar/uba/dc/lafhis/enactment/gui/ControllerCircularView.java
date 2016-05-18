@@ -120,7 +120,7 @@ public class ControllerCircularView<State, Action> extends JPanel
 			FontMetrics fm 		= g.getFontMetrics(g.getFont());
 			int textWidth		= fm.stringWidth(stateText);
 			int textHeight		= fm.getHeight();
-			g.drawString(stateText, (int)(x - textWidth / 2), (int)(y + textHeight / 2));
+			g.drawString(stateText, x - textWidth / 2, y + textHeight / 2);
 			stateIndex++;
 			Iterator<Pair<Action, State>> actionIterator	= lts.getTransitions(state).iterator();
 			while(actionIterator.hasNext()){
@@ -213,7 +213,7 @@ public class ControllerCircularView<State, Action> extends JPanel
 	
 	protected int getStateRadius(int stateIndex){
 		if(lts == null)
-			return (int)0;
+			return 0;
 		int i				= 0;
 		Set<State> states	= lts.getStates();
 		for(State state : states){

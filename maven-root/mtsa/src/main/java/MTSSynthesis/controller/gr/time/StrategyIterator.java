@@ -3,9 +3,7 @@ package MTSSynthesis.controller.gr.time;
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.Scheduler;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 import java.util.*;
 
@@ -24,14 +22,14 @@ public abstract class StrategyIterator<S,A>{
 	
 	protected StrategyIterator() {}
 	
-	public StrategyIterator(MTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates) {
+	public StrategyIterator(LTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates) {
 		init(mts, controllableActions, finalStates);
 	}
 
-	protected void init(MTS<S, A> mts,Set<A> controllableActions, Set<S> finalStates) {
+	protected void init(LTS<S, A> mts,Set<A> controllableActions, Set<S> finalStates) {
 		iter = 0;
 		this.controllableActions = controllableActions;
-		this.choicesBuilder = new ControllerChoicesBuilder<S,A>(new LTSAdapter(mts, MTS.TransitionType.REQUIRED), controllableActions, finalStates);
+		this.choicesBuilder = new ControllerChoicesBuilder<S,A>(mts, controllableActions, finalStates);
 		this.choices = choicesBuilder.getAllChoices();
 		this.uncontrollableActions = new HashSet<A>();
 		this.finalStates = finalStates;
@@ -42,15 +40,15 @@ public abstract class StrategyIterator<S,A>{
 		this.schedulers = this.generate(mts);
 	}
 
-	protected  List<Scheduler<S,A>> generate(MTS<S, A> mts){
+	protected  List<Scheduler<S,A>> generate(LTS<S, A> mts){
 		return this.generate(mts, mts.getInitialState());
 	}
 	
-	protected List<Scheduler<S,A>> generate(MTS<S, A> mts, S st) {
+	protected List<Scheduler<S,A>> generate(LTS<S, A> mts, S st) {
 		List<Scheduler<S, A>> res = new ArrayList<Scheduler<S,A>>();
 		//TODO: No there are not empty choices states. 
 		if(!this.choices.get(st).isEmpty()){
-			BinaryRelation<A, S> transitions = mts.getTransitions(st, TransitionType.REQUIRED);
+			BinaryRelation<A, S> transitions = mts.getTransitions(st);
 			for(Choice<A> c: this.getChoices(st)){
 				Map<A, List<Scheduler<S,A>>> Ss =  new HashMap<A, List<Scheduler<S,A>>>();
 				for (A l: c.getAvailableLabels()){

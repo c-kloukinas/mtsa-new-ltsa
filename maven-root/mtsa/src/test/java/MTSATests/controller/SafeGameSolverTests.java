@@ -51,7 +51,7 @@ public class SafeGameSolverTests{
 	@Test(dataProvider = "safeGameTest")
 	private void SafeGameTest(String filename, String mutName,
 			String expName, String controllerName, String controllerGoalName,
-			String resultFileName) throws Exception, IOException {
+			String resultFileName) throws Exception {
 		// TODO: check expected throwing null and gamesolver not adding states
 		// to winning
 		// TODO: this part is not consistent with our theory, but since we're

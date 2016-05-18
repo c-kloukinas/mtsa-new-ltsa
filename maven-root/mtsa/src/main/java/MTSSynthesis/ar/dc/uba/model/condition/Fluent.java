@@ -15,7 +15,7 @@ public interface Fluent {
 	 * Returns the Fluent's name
 	 * @return
 	 */
-	public String getName();
+	String getName();
 	
 	/**
 	 * Returns the Fluent's initial value
@@ -27,11 +27,11 @@ public interface Fluent {
 	 * Returns the Fluent's initiating actions
 	 * @return
 	 */
-	public Set<Symbol> getInitiatingActions();
+	Set<Symbol> getInitiatingActions();
 	
 	/**
 	 * Returns the Fluent's terminating actions
 	 * @return
 	 */
-	public Set<Symbol> getTerminatingActions();
+	Set<Symbol> getTerminatingActions();
 }

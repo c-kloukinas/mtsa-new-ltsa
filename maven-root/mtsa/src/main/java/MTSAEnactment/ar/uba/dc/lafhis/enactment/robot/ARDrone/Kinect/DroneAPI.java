@@ -100,8 +100,7 @@ public class DroneAPI {
 		try{
 			System.out.println("Land the Drone.");
 			drone.getCommandManager().landing();
-			if(gyro.getPitch()<20&&gyro.getRoll()<20)return true;
-			else return false;
+			return gyro.getPitch() < 20 && gyro.getRoll() < 20;
 		}catch(Exception e){
 			e.printStackTrace();
 			return false;

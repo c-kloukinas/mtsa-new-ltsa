@@ -7,16 +7,16 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 
 public interface RankSystem<State,Memory> {
 
-	public abstract Rank getMax(Set<StrategyState<State,Memory>> strategyStates);
+	Rank getMax(Set<StrategyState<State, Memory>> strategyStates);
 
-	public abstract Rank getMin(Set<StrategyState<State,Memory>> strategyStates);
+	Rank getMin(Set<StrategyState<State, Memory>> strategyStates);
 
-	public abstract void increase(StrategyState<State,Memory> strategyState);
+	void increase(StrategyState<State, Memory> strategyState);
 
-	public abstract boolean isInfinity(StrategyState<State,Memory> strategyState);
+	boolean isInfinity(StrategyState<State, Memory> strategyState);
 
-	public abstract void set(StrategyState<State,Memory> strategyState, Rank rank);
+	void set(StrategyState<State, Memory> strategyState, Rank rank);
 
-	public abstract Rank getRank(StrategyState<State,Memory> strategyState);
+	Rank getRank(StrategyState<State, Memory> strategyState);
 
 }

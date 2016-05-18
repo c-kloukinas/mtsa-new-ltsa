@@ -22,7 +22,7 @@ public class RefinementBetweenStatesTest extends MTSTestBase {
 		LTSOutput ltsOutput = new TestLTSOuput();
 		CompositeState composite = LTSATestUtils.buildAutomataFromSource(sourceString);
 		TransitionSystemDispatcher.parallelComposition(composite, ltsOutput);
-		MTS<Long, String> mts = AutomataToMTSConverter.getInstance().convert((CompactState) composite.getComposition());
+		MTS<Long, String> mts = AutomataToMTSConverter.getInstance().convert(composite.getComposition());
 		
 		BaseSemanticsByRelation weak = new WeakSemantics(Collections.EMPTY_SET);
 		/*

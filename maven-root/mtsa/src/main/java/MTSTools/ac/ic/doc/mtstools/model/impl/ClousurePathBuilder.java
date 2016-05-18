@@ -16,8 +16,8 @@ public class ClousurePathBuilder {
 		return singleton;
 	}
 	
-	private ClousurePathBuilder(){};
-	
+	private ClousurePathBuilder(){}
+
 	public <S, A> Iterator<List<Pair<A, S>>> getPathsIterator(final MTS<S, A> mts, final S state, final A label,
 			final TransitionType type, final Set<A> silentActions) {
 

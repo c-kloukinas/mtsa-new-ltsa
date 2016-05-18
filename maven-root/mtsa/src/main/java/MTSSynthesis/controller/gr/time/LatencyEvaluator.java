@@ -6,9 +6,6 @@ import MTSSynthesis.controller.gr.time.model.Chooser;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.model.Result;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Z3Exception;
 
@@ -17,8 +14,8 @@ import java.util.Set;
 
 public abstract class LatencyEvaluator<P,A,S>{
 
-	protected MTS<P, A> heuristic;
-	protected MTS<P, A> maximalControllerUsingGR1;
+	protected LTS<P, A> heuristic;
+	protected LTS<P, A> maximalControllerUsingGR1;
 	protected Set<P> heuristicFinalStates; 
 	protected Set<P> perfectFinalStates;
 	protected Translator<S, P> translator;
@@ -32,7 +29,7 @@ public abstract class LatencyEvaluator<P,A,S>{
 	private int numberOfThreadsByControllers;
 
 	
-	public LatencyEvaluator(MTS<P, A> heuristic, MTS<P, A> maximalControllerUsingGR1,Set<P> heuristicFinalStates, Set<P> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, P> translator2, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment ) {
+	public LatencyEvaluator(LTS<P, A> heuristic, LTS<P, A> maximalControllerUsingGR1,Set<P> heuristicFinalStates, Set<P> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, P> translator2, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment ) {
 		this.heuristic = heuristic;
 		this.maximalControllerUsingGR1 = maximalControllerUsingGR1;
 		this.heuristicFinalStates = heuristicFinalStates;
@@ -46,7 +43,7 @@ public abstract class LatencyEvaluator<P,A,S>{
 		this.numberOfThreadsByControllers =1;
 	}
 	
-	public void evaluateLatency(Integer maxControllers) {
+	public Result evaluateLatency(Integer maxControllers) {
 		//Start Z3 Definitions
 		ResultCounter stats = new ResultCounter();
 		HeuristicSolutionsSchedulerIterator<P,A> heuristicIterator  = new HeuristicSolutionsSchedulerIterator<P,A>(heuristic, controllableActions ,heuristicFinalStates);
@@ -57,10 +54,10 @@ public abstract class LatencyEvaluator<P,A,S>{
 //		Translator<P,P> trivialTranslator = new TrivialTranslator<P>();
 		while(heuristicIterator.hasNext() && doo){
 			Chooser<P,A> heuristicScheduler  =  heuristicIterator.next();
-			MTS<P, A> result2 = heuristicScheduler.applyTo(heuristic);
+			LTS<P, A> result2 = heuristicScheduler.applyTo(heuristic);
 			try{
 				preCalculateGamaForHeuristic();
-				ControllerGenerator<P, A> controllerGenerator = new ControllerGenerator<P, A>(new LTSAdapter<P,A>(maximalControllerUsingGR1, TransitionType.REQUIRED), controllableActions,perfectFinalStates);
+				ControllerGenerator<P, A> controllerGenerator = new ControllerGenerator<P, A>(maximalControllerUsingGR1, controllableActions,perfectFinalStates);
 				int warningBetter = 0, warningEq = 0, warningWorse= 0 ;
 				int i = 0;
 				int size = maxControllers/numberOfThreadsByControllers;
@@ -88,6 +85,23 @@ public abstract class LatencyEvaluator<P,A,S>{
 			}
 		}
 		this.comparatorPool.dispose();
+
+		return getResult(stats);
+	}
+
+	private Result getResult(ResultCounter stats) {
+		if(stats.contains(Result.INCOMPARABLES) ||
+				(stats.contains(Result.BETTER) && stats.contains(Result.WORSE)))
+			return Result.INCOMPARABLES;
+		else{
+			if(stats.contains(Result.BETTER)){
+				return Result.BETTER;
+			}else if(stats.contains(Result.WORSE)){
+				return Result.WORSE;
+			}else{
+				return Result.EQUALLYGOOD;
+			}
+		}
 	}
 
 //	protected BoolExpr getGama2(GenericChooser<S,A,P> scheduler) throws Z3Exception {
@@ -95,13 +109,13 @@ public abstract class LatencyEvaluator<P,A,S>{
 //	}
 	
 	protected abstract ControllerComparator<S, A, P> getControllerComparator(int i, Set<ControllerChooser<P, A>> controllerChooser, ResultCounter stats,
-			MTS<P, A> result1, Set<P> perfectFinalStates2, MTS<P, A> result2,
+			LTS<P, A> result1, Set<P> perfectFinalStates2, LTS<P, A> result2,
 			Set<P> heuristicFinalStates2, Integer maxSchedulers2,
 			Set<A> controllableActions2,
 			ActivityDefinitions<A> activityDefinitions2,
 			LTS<S, A> realEnvironment2, Translator<S, P> translator2, ComparatorPool<A, P> comparator2,  Integer maxThreads);
 
-	protected abstract Set<GenericChooser<S, A, P>> getSchedulers(MTS<P, A> result1, MTS<P, A> result2);
+	protected abstract Set<GenericChooser<S, A, P>> getSchedulers(LTS<P, A> result1, LTS<P, A> result2);
 	
 	protected abstract void preCalculateGamaForHeuristic() throws Z3Exception;
 	

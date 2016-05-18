@@ -581,7 +581,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
                 isAllException = false;
             }
             line = line.substring(0, line.length()-3); //remove last +
-            List<String> controlled = Arrays.asList(new String[]{"goto.r1", "goto.r2", "goto.r3", "goto.r4", "goto.r5"}); //hack 
+            List<String> controlled = Arrays.asList("goto.r1", "goto.r2", "goto.r3", "goto.r4", "goto.r5"); //hack
             if (state >= exceptionState || !isAllException || !controlled.contains(t.getAction())) //hack - never do a controlled action that only leads to exception
               writer.println(line+";");
           }

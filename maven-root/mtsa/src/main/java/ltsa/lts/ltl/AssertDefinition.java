@@ -136,7 +136,7 @@ public class AssertDefinition {
 	
 	public static CompactState compileConstraint(LTSOutput output, Symbol name, String refname, Vector pvalues)  {
         if (constraints==null) return null;
-		AssertDefinition p = (AssertDefinition)constraints.get(name.toString());	
+		AssertDefinition p = constraints.get(name.toString());
 		if (p==null) return null;
 		p.cached = null;
 		p.fac = new FormulaFactory();

@@ -200,7 +200,7 @@ class ActionSet extends ActionLabels {
 	}
 
 	protected String computeName() {
-		return (String) actions.elementAt(current);
+		return actions.elementAt(current);
 	}
 
 	protected int current, high, low;
@@ -241,7 +241,7 @@ class ActionSetExpr extends ActionLabels {
 	}
 
 	protected String computeName() {
-		return (String) actions.elementAt(current);
+		return actions.elementAt(current);
 	}
 
 	protected int current, high, low;
@@ -374,7 +374,7 @@ class ActionVarSet extends ActionSet {
 	}
 
 	protected String computeName() {
-		String s = (String) actions.elementAt(current);
+		String s = actions.elementAt(current);
 		if (locals != null)
 			locals.put(var.toString(), new Value(s));
 		return s;

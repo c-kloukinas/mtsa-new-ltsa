@@ -14,7 +14,7 @@ public class ProgressLTLPropertyCheck extends LTSLTLPropertyTest {
 	}	
 	
 	@Test(dataProvider = "progressLTLPropertyTest")
-	private void ProgressLTLPropertyTest(String filename, String[] properties) throws Exception, IOException {
+	private void ProgressLTLPropertyTest(String filename, String[] properties) throws Exception {
 		run(filename, "C", properties);
 	}
 }

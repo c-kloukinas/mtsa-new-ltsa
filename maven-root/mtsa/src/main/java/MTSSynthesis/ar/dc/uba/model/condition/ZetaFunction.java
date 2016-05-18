@@ -98,7 +98,7 @@ public class ZetaFunction implements Valuation {
 		private boolean currentValue;
 		
 		private FluentValuationTuple(FluentValuationTuple tuple) {
-			this.fluent = tuple.getFluent();;
+			this.fluent = tuple.getFluent();
 			this.currentValue = tuple.getCurrentValue();
 		}
 		

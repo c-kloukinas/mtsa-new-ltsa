@@ -150,7 +150,7 @@ public class SuperTrace {
  private void printPath(LinkedList v) {
         Iterator t = v.iterator();
         while (t.hasNext())
-            output.outln("\t"+(String)t.next());
+            output.outln("\t"+ t.next());
  }
 
  private LinkedList computeTrace(boolean error) {

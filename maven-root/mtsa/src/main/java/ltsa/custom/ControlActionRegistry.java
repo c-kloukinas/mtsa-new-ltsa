@@ -97,7 +97,7 @@ public class ControlActionRegistry {
             int ic = ((Integer)controlNumber.get(control)).intValue();
             Object actions = controlsToActions.get(control);
             if (actions instanceof String) {
-                int ia = ((Integer)actionNumber.get((String)actions)).intValue();
+                int ia = ((Integer)actionNumber.get(actions)).intValue();
                 temp = new int[1];
                 temp[0] = ia;
                 controlMap[ic] = temp;
@@ -127,7 +127,7 @@ public class ControlActionRegistry {
             int ia = ((Integer)actionNumber.get(action)).intValue();
             Object controls = actionsToControls.get(action);
             if (controls instanceof String) {
-                int ic = ((Integer)controlNumber.get((String)controls)).intValue();
+                int ic = ((Integer)controlNumber.get(controls)).intValue();
                 temp = new int[1];
                 temp[0] = ic;
                 actionMap[ia] = temp;

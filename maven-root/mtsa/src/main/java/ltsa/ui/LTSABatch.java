@@ -217,7 +217,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if (ls == null)
 			return null;
 		
-		for ( String a : (Vector<String>) ls.getActions(null) )
+		for ( String a : ls.getActions(null))
 			s.add(a);
 		
 		return s;

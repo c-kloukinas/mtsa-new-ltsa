@@ -9,5 +9,5 @@ package MTSSynthesis.ar.dc.uba.model.structure;
  */
 public interface Obligations {
 
-	public boolean isEmpty();
+	boolean isEmpty();
 }

@@ -21,7 +21,7 @@ public class MTSToAutomataConverterTest extends MTSTestBase {
 		MTS<Long, String> mts = this.buildBasicMTS();
 		
 		MTSToAutomataConverter converter = new MTSToAutomataConverter();
-		CompactState automata = (CompactState) converter.convert(mts, "dipi");
+		CompactState automata = converter.convert(mts, "dipi");
 		assertNotNull(automata);
 		
 		String[] alphabet = automata.getAlphabet();

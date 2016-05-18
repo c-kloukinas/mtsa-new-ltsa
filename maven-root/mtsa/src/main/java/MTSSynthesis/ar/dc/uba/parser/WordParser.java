@@ -32,7 +32,7 @@ public class WordParser {
 		StringTokenizer tokenizer = new StringTokenizer(wordStr, "|");
 		Symbol symbol;
 		while (tokenizer.hasMoreTokens()) {
-			String symbolStr = (String) tokenizer.nextToken();
+			String symbolStr = tokenizer.nextToken();
 			symbol = new SingleSymbol(symbolStr);
 			wordSymbols.add(symbol);
 		}

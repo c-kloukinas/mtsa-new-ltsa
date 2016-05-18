@@ -13,9 +13,9 @@ public class HashNAryRelationTest {
 	
 	@Test
 	public void tetAdd() {
-		List<Integer> list1 = Arrays.asList(new Integer[]{1,2,3});
-		List<Integer> list2 = Arrays.asList(new Integer[]{1,2,3});
-		List<Integer> list3 = Arrays.asList(new Integer[]{2,2,3});
+		List<Integer> list1 = Arrays.asList(1,2,3);
+		List<Integer> list2 = Arrays.asList(1,2,3);
+		List<Integer> list3 = Arrays.asList(2,2,3);
 		
 		NAryRelation<Integer> relation = new HashNAryRelation<Integer>(3);
 		

@@ -111,13 +111,13 @@ class StateMachine {
         CompactState c = new CompactState();
         c.name = kludgeName;
         c.maxStates = stateLabel.lastLabel().intValue();
-        Integer ii = (Integer)explicit_states.get("END");
+        Integer ii = explicit_states.get("END");
         if (ii!=null) c.endseq = ii.intValue();
         c.alphabet  = new String[alphabet.size()];
         Enumeration e = alphabet.keys();
         while(e.hasMoreElements()) {
             String s = (String)e.nextElement();
-            int j = ((Integer)alphabet.get(s)).intValue();
+            int j = alphabet.get(s).intValue();
             if (s.equals("@")) s = "@"+c.name;
             c.alphabet[j] = s;
         }
@@ -140,7 +140,7 @@ class StateMachine {
             if (action.contains(MAYBE_MARK)) {
             	action = getMaybeAction(action);
             }
-			int  ev = ((Integer)alphabet.get(action)).intValue();
+			int  ev = alphabet.get(action).intValue();
             EventState evSt= EventStateFactory.createEventState(ev, t);
             c.states[t.from] =EventStateUtils.add(c.states[t.from], evSt);
         }
@@ -166,10 +166,10 @@ class StateMachine {
         	throw new RuntimeException("Properties must be LTSs");
         }
         if (isOptimistic) {
-        	c = (CompactState) TransitionSystemDispatcher.getOptimisticModel(c, output);
+        	c = TransitionSystemDispatcher.getOptimisticModel(c, output);
         }
         if (isPessimistic) {
-        	c = (CompactState) TransitionSystemDispatcher.getPessimistModel(c);
+        	c = TransitionSystemDispatcher.getPessimistModel(c);
         }
         if (isMinimal) {
         	c = TransitionSystemDispatcher.minimise(c, output);
@@ -192,7 +192,7 @@ class StateMachine {
     
    // is the first state = ERROR ie P = ERROR?
    void check_for_ERROR(CompactState c) {
-   	 Integer I = (Integer)explicit_states.get(name);
+   	 Integer I = explicit_states.get(name);
    	 if (I.intValue()==Declaration.ERROR) 
       {
          c.states = new EventState[1];
@@ -220,8 +220,8 @@ class StateMachine {
        Enumeration e = preInsertsMach.keys();
        while(e.hasMoreElements()) {
          Integer start = (Integer)e.nextElement();
-         CompactState mach = (CompactState)preInsertsMach.get(start);
-         Integer end = (Integer)preInsertsLast.get(start);
+         CompactState mach = preInsertsMach.get(start);
+         Integer end = preInsertsLast.get(start);
          Integer newStart = new Integer(map[start.intValue()]);
          mach.offsetSeq(
            newStart.intValue(),
@@ -234,7 +234,7 @@ class StateMachine {
    private Integer number(Integer alias, Counter newLabel) {
        if (preInsertsMach==null) 
          return newLabel.label(); 
-       CompactState mach = (CompactState)preInsertsMach.get(alias);
+       CompactState mach = preInsertsMach.get(alias);
        if (mach == null) 
          return newLabel.label();
        return newLabel.interval(mach.maxStates);
@@ -255,7 +255,7 @@ class StateMachine {
         Enumeration e = aliases.keys();
         while (e.hasMoreElements()) {
           Integer targ  =  (Integer)e.nextElement();
-          Integer alias =  (Integer)aliases.get(targ);
+          Integer alias = aliases.get(targ);
           map[targ.intValue()] = alias.intValue();
         }
         //crunch aliases
@@ -271,7 +271,7 @@ class StateMachine {
                oldnew.put(alias, newi);
                map[i] = newi.intValue();
             } else {
-              Integer newi = (Integer)oldnew.get(alias);
+              Integer newi = oldnew.get(alias);
               map[i] = newi.intValue();
             }
         }
@@ -281,7 +281,7 @@ class StateMachine {
         e = explicit_states.keys();
         while (e.hasMoreElements()) {
             String s = (String) e.nextElement();
-            Integer ii = (Integer)explicit_states.get(s);
+            Integer ii = explicit_states.get(s);
             if (ii.intValue()>=0)
               explicit_states.put(s, new Integer(map[ii.intValue()]));
         }

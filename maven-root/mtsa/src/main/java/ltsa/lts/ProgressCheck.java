@@ -423,7 +423,7 @@ public class ProgressCheck {
 			return;
 		Enumeration e = trace.elements();
 		while (e.hasMoreElements())
-			output.outln("\t" + (String) e.nextElement());
+			output.outln("\t" + e.nextElement());
 	}
 
 	private boolean stateLabel(int act) {

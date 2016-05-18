@@ -1,10 +1,9 @@
 package MTSSynthesis.controller.gr.time.utils;
 
-import java.util.Set;
-
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+
+import java.util.Set;
 
 public abstract class TimeUtils {
 	
@@ -17,8 +16,7 @@ public abstract class TimeUtils {
 		String actionNoId = removeInicialIds(action);
 		return actionNoId.startsWith("s");
 	}
-	
-	
+
 	public static String getTimeLabel(String label){
 			return "T" + label;
 	}
@@ -29,10 +27,9 @@ public abstract class TimeUtils {
 		}
 		return "ST"+state.toString();
 	}
-	
-	
-	public static <A,S> boolean isTransient(S s, MTS<S, A> result, Set<A> controllableActions){
-		for (Pair<A, S> pair : result.getTransitions(s, TransitionType.REQUIRED)) {
+
+	public static <A,S> boolean isTransient(S s, LTS<S, A> result, Set<A> controllableActions){
+		for (Pair<A, S> pair : result.getTransitions(s)) {
 			A transition = pair.getFirst();
 			if(controllableActions.contains(transition)){
 				return true;
@@ -41,8 +38,8 @@ public abstract class TimeUtils {
 		return false;
 	}
 	
-	public static <A,S> boolean isFinal(MTS<S, A> result, S s){
-		return result.getTransitions(s, TransitionType.REQUIRED).isEmpty();
+	public static <A,S> boolean isFinal(LTS<S, A> result, S s){
+		return result.getTransitions(s).isEmpty();
 	}
 	
 	public static String getTimer(String action){

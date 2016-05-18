@@ -1,14 +1,13 @@
 package MTSSynthesis.controller.gr.time.model;
 
+import MTSSynthesis.controller.gr.time.StrategyIterator;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+
 import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
-
-import MTSSynthesis.controller.gr.time.StrategyIterator;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 
 public class Chooser<S,A> {
 	
@@ -39,8 +38,8 @@ public class Chooser<S,A> {
 		return this.choices.keySet();
 	}
 
-	public MTS<S, A> applyTo(MTS<S, A> mts){
-		MTS<S, A> result = new MTSImpl<S, A>(mts.getInitialState());
+	public LTS<S, A> applyTo(LTS<S, A> mts){
+		LTS<S, A> result = new LTSImpl<S, A>(mts.getInitialState());
 		result.addStates(mts.getStates());
 		result.addActions(mts.getActions());
 		for (S s : result.getStates()) {
@@ -50,8 +49,8 @@ public class Chooser<S,A> {
 	}
 	
 	
-	private void applyToState(S s, MTS<S, A> mts,	MTS<S, A> result) {
-		BinaryRelation<A, S> transitions = mts.getTransitions(s, TransitionType.REQUIRED);
+	private void applyToState(S s, LTS<S, A> mts,	LTS<S, A> result) {
+		BinaryRelation<A, S> transitions = mts.getTransitions(s);
 		//The state may not be defined for this scheduler if it's not reachable for every mts after applying the scheduler.
 		if(this.choices.containsKey(s)){
 			Choice<A> c = this.choices.get(s);
@@ -92,9 +91,9 @@ public class Chooser<S,A> {
 		}		
 	}
 
-	private void addTransitions(S s, MTS<S, A> result, BinaryRelation<A, S> transitions, A label) {
+	private void addTransitions(S s, LTS<S, A> result, BinaryRelation<A, S> transitions, A label) {
 		for(S to: transitions.getImage(label)){
-			result.addTransition(s, label, to ,TransitionType.REQUIRED);
+			result.addTransition(s, label, to);
 		}
 	}
 	

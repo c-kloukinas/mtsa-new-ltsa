@@ -250,9 +250,9 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
         				:
         					NavigationColors.Edge.def;
         	}
-        };
-      
-        class EdgeLabelColorRenderer extends DefaultEdgeLabelRenderer {
+        }
+
+		class EdgeLabelColorRenderer extends DefaultEdgeLabelRenderer {
             public EdgeLabelColorRenderer() {
                 super(NavigationColors.Edge.label);
             }
@@ -307,9 +307,9 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 							:
 								EditColors.Edge.def;
         	}
-        };
-        
-        class EdgeLabelColorRenderer extends DefaultEdgeLabelRenderer {
+        }
+
+		class EdgeLabelColorRenderer extends DefaultEdgeLabelRenderer {
             public EdgeLabelColorRenderer() {
                 super(EditColors.Edge.label);
             }
@@ -363,8 +363,8 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 	        					:
 	        						NavigationColors.Vertex.def;
         	}
-        };
-        class VertexLabelColorRenderer extends DefaultVertexLabelRenderer {
+        }
+		class VertexLabelColorRenderer extends DefaultVertexLabelRenderer {
         	protected Color unpickedLabelColor = Color.black;
 			public VertexLabelColorRenderer(Color pickedVertexLabelColor, Color unpickedColor) {
 				super(pickedVertexLabelColor);
@@ -412,9 +412,9 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 		        						: EditColors.Vertex.def)		        					)
         					);
         	}
-        };
-        
-        class VertexLabelColorRenderer extends DefaultVertexLabelRenderer {
+        }
+
+		class VertexLabelColorRenderer extends DefaultVertexLabelRenderer {
         	protected Color unpickedLabelColor = Color.black;
 			public VertexLabelColorRenderer(Color pickedVertexLabelColor, Color unpickedColor) {
 				super(pickedVertexLabelColor);

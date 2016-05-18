@@ -191,7 +191,7 @@ public class OppositeSafeGameSolverTests {
 	@Test(dataProvider = "oppositeGameTest")
 	private void OppositeSafeGameTest(String testName, String filename, String mutName,
 			String expName, String controllerName, String controllerGoalName,
-			String resultFileName) throws Exception, IOException {
+			String resultFileName) throws Exception {
 		this.testName = testName;
 		
 		exp = getExpected(filename, expName);		

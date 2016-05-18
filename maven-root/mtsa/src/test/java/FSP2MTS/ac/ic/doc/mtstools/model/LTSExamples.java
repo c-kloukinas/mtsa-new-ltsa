@@ -16,8 +16,8 @@ public class LTSExamples {
 	public static final LTS<Integer,String> LTS_WEIRD;
 	
 	static {
-		Collection<Integer> states = Arrays.asList(new Integer[]{0,1,2});
-		Collection<String> actions = Arrays.asList(new String[]{"a","b",TAU});
+		Collection<Integer> states = Arrays.asList(0,1,2);
+		Collection<String> actions = Arrays.asList("a","b",TAU);
 		
 		LTS_01 = new LTSImpl<Integer,String>(0);
 		LTS_01.addActions(actions);

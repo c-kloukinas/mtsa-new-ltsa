@@ -6,6 +6,6 @@ package ltsa.lts;
 
 public interface StackCheck {
 	
-	public boolean onStack(byte[] key); //return true if state is on the stack
+	boolean onStack(byte[] key); //return true if state is on the stack
 	
 }

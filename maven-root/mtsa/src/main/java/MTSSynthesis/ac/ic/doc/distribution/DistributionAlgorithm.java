@@ -11,6 +11,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
  */
 public interface DistributionAlgorithm<S, A> {
 
-	public abstract DistributionResult<S, A> tryDistribute(MTS<S, A> monolithicModel, AlphabetDistribution<A> alphabetDistribution, A tauAction);
+	DistributionResult<S, A> tryDistribute(MTS<S, A> monolithicModel, AlphabetDistribution<A> alphabetDistribution, A tauAction);
 
 }

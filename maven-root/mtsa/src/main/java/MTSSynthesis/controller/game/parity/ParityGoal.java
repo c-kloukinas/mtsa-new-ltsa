@@ -19,7 +19,7 @@ public class ParityGoal<State> implements Goal {
 			if (entry.getValue()%2==1) {
 				odds.add(entry.getKey());
 			}
-		};
+		}
 		return odds;
 	}
 

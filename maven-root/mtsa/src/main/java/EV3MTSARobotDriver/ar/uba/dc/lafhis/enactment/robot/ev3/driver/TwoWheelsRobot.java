@@ -19,10 +19,10 @@ public class TwoWheelsRobot extends EV3Robot{
 	private static double sensorWheelDistance = 6;
 	private static String colorSensorPort = "S1";
 	
-	private static RegulatedMotor leftMotor = new EV3LargeRegulatedMotor(MotorPort.A);;
-	private static RegulatedMotor rightMotor = new EV3LargeRegulatedMotor(MotorPort.C);;;
-	
-	
+	private static RegulatedMotor leftMotor = new EV3LargeRegulatedMotor(MotorPort.A);
+	private static RegulatedMotor rightMotor = new EV3LargeRegulatedMotor(MotorPort.C);
+
+
 	public TwoWheelsRobot(String name, RobotDriverComm comm)
 	{
 		super(name, comm,

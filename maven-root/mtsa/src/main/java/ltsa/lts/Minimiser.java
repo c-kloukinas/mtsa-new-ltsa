@@ -72,7 +72,7 @@ public class Minimiser {
     }
 
     private void dominimise() {
-        boolean more=true;;
+        boolean more=true;
         while (more) {
             output.out(".");
             more = false;

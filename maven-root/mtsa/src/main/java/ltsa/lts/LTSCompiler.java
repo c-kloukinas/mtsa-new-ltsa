@@ -259,10 +259,10 @@ public class LTSCompiler {
 			for (DistributionDefinition aDistributionDefinition : allDistributionDefinitions) {
 				Symbol systemModelId = aDistributionDefinition.getSystemModel();
 				// check if the system model has been compiled
-				CompactState systemModel = (CompactState) compiled.get(systemModelId.getName());
+				CompactState systemModel = compiled.get(systemModelId.getName());
 				if(systemModel == null) {
 					// it needs to be compiled
-					systemModel = this.compileSingleProcess((ProcessSpec) processes.get(systemModelId.getName()));
+					systemModel = this.compileSingleProcess(processes.get(systemModelId.getName()));
 				}
 				Collection<CompactState> distributedComponents = new HashSet<CompactState>();
 				boolean isDistributionSuccessful = TransitionSystemDispatcher.tryDistribution(systemModel, aDistributionDefinition, output, distributedComponents);
@@ -2071,7 +2071,7 @@ public class LTSCompiler {
 	private void processMTSActions(Vector<ActionName> allLabels) {
 		Set<ActionName> addLabels = new HashSet<ActionName>();
 		for (Iterator<ActionName> it = allLabels.iterator(); it.hasNext();) {
-			ActionLabels action = (ActionLabels) it.next();
+			ActionLabels action = it.next();
 			if (action instanceof ActionSet) {
 				this.processActionSet((ActionSet) action, addLabels);
 			} else if (action instanceof ActionName) {

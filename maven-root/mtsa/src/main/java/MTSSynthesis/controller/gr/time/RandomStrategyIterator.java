@@ -2,7 +2,7 @@ package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.Scheduler;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 import java.util.*;
 
@@ -11,34 +11,34 @@ public abstract class RandomStrategyIterator<S, A> extends StrategyIterator<S, A
 	HashMap<S, Integer> depth;
 	Random random;
 	static private int SEED_UID = 34496723;
-	MTS<S, A> mts;
+	LTS<S, A> mts;
 	Set<Map<S,Integer>> choosed;
 	Map<S,Integer> currentChoice;
 	protected RandomStrategyIterator(){}
-	public RandomStrategyIterator(MTS<S, A> mts, Set<A> controllableActions, Set<S> finalState, ArrayList<Set<A>> relatedActions) {
+	public RandomStrategyIterator(LTS<S, A> lts, Set<A> controllableActions, Set<S> finalState, ArrayList<Set<A>> relatedActions) {
 		//TODO: Check why we are not using related actions.
 		this.depth = new HashMap<S, Integer>();
-		init(mts, controllableActions, finalState);
+		init(lts, controllableActions, finalState);
 	}
 	@Override
-	protected void init(MTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates) {
-		this.random = new Random(mts.getStates().size()*SEED_UID);
+	protected void init(LTS<S, A> lts, Set<A> controllableActions, Set<S> finalStates) {
+		this.random = new Random(lts.getStates().size()*SEED_UID);
 		this.choosed = new HashSet<Map<S,Integer>>();
-		this.mts = mts;
-		super.init(mts, controllableActions, finalStates);
+		this.mts = lts;
+		super.init(lts, controllableActions, finalStates);
 	}
 	
 	@Override
-	protected List<Scheduler<S,A>> generate(MTS<S, A> mts){
+	protected List<Scheduler<S,A>> generate(LTS<S, A> mts){
 		this.currentChoice = new HashMap<S, Integer>();
 		return generate(mts,mts.getInitialState());
 	}
 	
-	protected List<Scheduler<S,A>> generate(MTS<S, A> mts, S st, int previous_deepth) {
+	protected List<Scheduler<S,A>> generate(LTS<S, A> lts, S st, int previous_deepth) {
 		if(!depth.containsKey(st)){
 			depth.put(st, previous_deepth);
 		}
-		List<Scheduler<S,A>> schedulers = super.generate(mts, st);
+		List<Scheduler<S,A>> schedulers = super.generate(lts, st);
 		return schedulers;
 	}
 

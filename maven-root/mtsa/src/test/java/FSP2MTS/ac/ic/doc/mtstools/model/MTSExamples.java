@@ -20,8 +20,8 @@ public class MTSExamples {
 	public static final MTS<Integer,String> MTS_LOOP;
 	
 	static {
-		Collection<Integer> states = Arrays.asList(new Integer[]{0,1,2});
-		Collection<String> actions = Arrays.asList(new String[]{"a","b",TAU});
+		Collection<Integer> states = Arrays.asList(0,1,2);
+		Collection<String> actions = Arrays.asList("a","b",TAU);
 		
 		MTS_01 = new MTSImpl<Integer,String>(0);
 		MTS_01.addStates(states);

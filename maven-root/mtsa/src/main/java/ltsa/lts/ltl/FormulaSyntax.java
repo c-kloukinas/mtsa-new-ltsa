@@ -65,7 +65,7 @@ public class FormulaSyntax  {
 				if (PredicateDefinition.definitions!=null && PredicateDefinition.definitions.containsKey(proposition.toString()))
 				  return fac.make(proposition);
 				else  {
-					AssertDefinition p = (AssertDefinition)AssertDefinition.definitions.get(proposition.toString());
+					AssertDefinition p = AssertDefinition.definitions.get(proposition.toString());
 					if (p==null)
 						Diagnostics.fatal ("LTL fluent or assertion not defined: "+proposition, proposition);
 					if (parameters==null)

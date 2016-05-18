@@ -54,11 +54,11 @@ public class UniversalNAryRelationTest {
 		assertEquals(24, relation.size());
 		
 		
-		List<Integer> tuple = Arrays.asList(new Integer[]{1,3,6});
+		List<Integer> tuple = Arrays.asList(1,3,6);
 		
 		Assert.assertTrue(relation.contains(tuple));
 		
-		tuple = Arrays.asList(new Integer[]{1,6,6});
+		tuple = Arrays.asList(1,6,6);
 		
 		Assert.assertFalse(relation.contains(tuple));
 	}

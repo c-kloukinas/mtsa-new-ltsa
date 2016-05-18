@@ -233,7 +233,7 @@ public class MTSUtils {
 	 */
 	public static boolean isEmptyMTS(CompactState compactState) {
 		MTS<Long, String> mts = AutomataToMTSConverter.getInstance().convert(
-				(CompactState) compactState);
+				compactState);
 		return mts.getTransitions(mts.getInitialState(),
 				TransitionType.POSSIBLE).size() == 0;
 	}
@@ -251,7 +251,7 @@ public class MTSUtils {
 	public static MTS<Long, String> getMTSComposition(CompositeState compositeState) {
 		if (compositeState.composition == null) {
 			List<MTS<Long, String>> toCompose = new ArrayList<MTS<Long, String>>();
-			for (CompactState compactState : (Vector<CompactState>) compositeState.getMachines()) {
+			for (CompactState compactState : compositeState.getMachines()) {
 				MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(compactState);
 				toCompose.add(convert);
 			}

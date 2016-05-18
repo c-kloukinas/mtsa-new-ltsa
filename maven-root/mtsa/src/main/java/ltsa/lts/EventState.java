@@ -468,7 +468,7 @@ public class EventState {
                     } else {
                         Vector<Integer> v = (Vector<Integer>)o;
                         for (Enumeration<Integer> e = v.elements();e.hasMoreElements();) {
-                            newhead = EventStateUtils.add(newhead,new EventState(((Integer)e.nextElement()).intValue(),q.next));
+                            newhead = EventStateUtils.add(newhead,new EventState(e.nextElement().intValue(),q.next));
                         }
                     }
                 }
@@ -734,7 +734,7 @@ public class EventState {
             	}
             } else {
             	EventState t = states[k];
-	            if (checkDeadlocks && t==null && k!=ignoreState) {res = Declaration.STOP; break;}; //DEADLOCK
+	            if (checkDeadlocks && t==null && k!=ignoreState) {res = Declaration.STOP; break;}//DEADLOCK
 	            while(t!=null) {
                 EventState q = t;
                 while (q!=null) {

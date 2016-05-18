@@ -222,10 +222,10 @@ public class RobotGui extends JFrame implements ActionListener {
 	        
 
 
-	    	String enactmentCommand = null;;
-	    	
-			
-	        if (fuente == buttonFollow) {
+	    	String enactmentCommand = null;
+
+
+			if (fuente == buttonFollow) {
 	            System.out.println("Evento Follow");
 	            enactmentCommand = actionFollow;
 	        } else if (fuente == buttonTurnBack) {

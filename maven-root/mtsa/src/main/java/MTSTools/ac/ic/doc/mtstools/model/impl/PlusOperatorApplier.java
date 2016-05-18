@@ -53,7 +53,7 @@ public abstract class PlusOperatorApplier implements TransitionRulesApplier {
 	
 	public <State, Action> void cleanUp(MTS<State, Action> mts) {
 		mts.removeUnreachableStates();
-		MTSAFacade.deleteTransitionsToDeadlock((MTS<Long, String>) mts);
+		MTSAFacade.deleteTransitionsToDeadlock(mts);
 		if (mts.getStates().isEmpty()){
 			throw new RuntimeException("There isn't a deadlock Free Model.");
 		}

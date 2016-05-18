@@ -6,22 +6,22 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 
 public interface MTS<State, Action> extends TransitionSystem<State, Action>{
 
-	public abstract Map<State, BinaryRelation<Action, State>> getTransitions(TransitionType type);
+	Map<State, BinaryRelation<Action, State>> getTransitions(TransitionType type);
 
-	public abstract BinaryRelation<Action, State> getTransitions(State state, TransitionType type);
+	BinaryRelation<Action, State> getTransitions(State state, TransitionType type);
 
-	public boolean addTransition(State from, Action label, State to, TransitionType type);
+	boolean addTransition(State from, Action label, State to, TransitionType type);
 	
-	public boolean addRequired(State from, Action label, State to);
-	public boolean addPossible(State from, Action label, State to);
+	boolean addRequired(State from, Action label, State to);
+	boolean addPossible(State from, Action label, State to);
 	
-	public boolean removeTransition(State from, Action label, State to, TransitionType type);
-	public boolean removePossible(State from, Action label, State to);
-	public boolean removeRequired(State from, Action label, State to);
+	boolean removeTransition(State from, Action label, State to, TransitionType type);
+	boolean removePossible(State from, Action label, State to);
+	boolean removeRequired(State from, Action label, State to);
 	
 //	public Set<State> getReachableStatesBy(State state, TransitionType transitionType);
 	
-	public enum TransitionType {
+	enum TransitionType {
 		REQUIRED {
 			public <State, Action> boolean addTransition(MTS<State, Action> mts, State from, Action label, State to ) {
 				return mts.addRequired(from, label, to);

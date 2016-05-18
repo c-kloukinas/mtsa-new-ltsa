@@ -6,7 +6,7 @@ public interface MTSConstants {
 	String TAU_MAYBE = "tau?";
 	String NON_HIDED_TAU = "emptyAction"; 
 	long ERROR_STATE = -1L;
-	final String ASTERIX = "*";
-	final String AT = "@";
+	String ASTERIX = "*";
+	String AT = "@";
 
 }

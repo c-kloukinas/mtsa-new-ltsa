@@ -103,7 +103,7 @@ public class PathBuilder {
 					for(A silentAction: silentActions ) {
 						for(S toState: transitions.getImage(silentAction)) {
 							if (!this.actualStates.contains(toState)) {
-								silentTransitions.add((Pair<A, S>) Pair.create(silentAction,toState));
+								silentTransitions.add(Pair.create(silentAction,toState));
 							}
 						}
 					}

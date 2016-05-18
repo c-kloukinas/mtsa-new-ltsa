@@ -26,7 +26,7 @@ public class MTSTestUtils extends TestCase {
 
 	public static MTS<Long, String> buildMTSFrom(String sourceString, LTSOutput ltsOuput) throws Exception {
 		CompositeState compositeOriginal = LTSATestUtils.buildCompositeState(sourceString, ltsOuput);
-		MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert((CompactState) compositeOriginal.getComposition());
+		MTS<Long, String> originalMTS = AutomataToMTSConverter.getInstance().convert(compositeOriginal.getComposition());
 		return originalMTS;
 	}
 

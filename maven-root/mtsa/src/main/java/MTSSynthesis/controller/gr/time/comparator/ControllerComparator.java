@@ -1,35 +1,23 @@
 package MTSSynthesis.controller.gr.time.comparator;
 
+import MTSSynthesis.controller.gr.time.*;
+import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
+import MTSSynthesis.controller.gr.time.model.ComparatorPool;
+import MTSSynthesis.controller.gr.time.model.Result;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import com.microsoft.z3.Z3Exception;
+
 import java.util.Calendar;
 import java.util.Map;
 import java.util.Set;
 
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-
-import com.microsoft.z3.Z3Exception;
-
-import MTSSynthesis.controller.gr.time.ControllerChooser;
-import MTSSynthesis.controller.gr.time.GamaComparator;
-import MTSSynthesis.controller.gr.time.GenericChooser;
-import MTSSynthesis.controller.gr.time.ResultCounter;
-import MTSSynthesis.controller.gr.time.SkeletonBuilder;
-import MTSSynthesis.controller.gr.time.Translator;
-import MTSSynthesis.controller.gr.time.TrivialTranslator;
-import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
-import MTSSynthesis.controller.gr.time.model.ComparatorPool;
-import MTSSynthesis.controller.gr.time.model.Result;
-
 public abstract class ControllerComparator<S,A,P> implements Runnable {
 
     ResultCounter stats; 
-    MTS<P, A> result1;
-    MTS<P, A> maximalController;
+    LTS<P, A> result1;
+    LTS<P, A> maximalController;
 	Set<P> finalStates1; 
-	MTS<P, A> result2;
+	LTS<P, A> result2;
 	Set<P> finalStates2;
 	Integer maxSchedulers;
 	Integer id;
@@ -42,8 +30,8 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 	ActivityDefinitions<A> activityDefinitions;
 	Integer maxThreads;
 	
-    public ControllerComparator(Integer id, ResultCounter stats, Set<ControllerChooser<P, A>> controllerChooser, MTS<P, A> maximalController,
-			Set<P> finalStates1, MTS<P, A> result2,
+    public ControllerComparator(Integer id, ResultCounter stats, Set<ControllerChooser<P, A>> controllerChooser, LTS<P, A> maximalController,
+			Set<P> finalStates1, LTS<P, A> result2,
 			Set<P> finalStates2, 
 			Integer maxSchedulers, 
 			Set<A> controllableActions, 
@@ -73,9 +61,9 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
         System.out.println(Thread.currentThread().getName() + " Start. Command = "+ id.toString());
         try {
         	int i = 0;
-        	    	
+
         	for (ControllerChooser<P, A> controllerScheduler : this.controllerChooser) {
-        		this.result1 = new MTSAdapter<P,A>(controllerScheduler.applyTo(new LTSAdapter<P,A>(maximalController, TransitionType.REQUIRED), trivialTranslator));
+        		this.result1 = controllerScheduler.applyTo(maximalController, trivialTranslator);
         		Result ctr_res = compare();
         		System.out.println("Controller: " + (id + i++) + " " + ctr_res);
 //        		comparator.disposeContext();
@@ -121,9 +109,6 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 			scheduler = getScheduler();
 		}
 		comparatorPool.releaseComparator(id);
-		
-		
-		
 		
 		if(!(ctr_stats.contains(Result.INCOMPARABLES))){
 			System.out.println("Start Generation" + Calendar.getInstance().getTime().toString());

@@ -39,9 +39,7 @@ public abstract class Message extends MessageDispatcher{
 		if(rawMessage.length() < MESSAGE_HEADER_LENGTH)
 			return false;
 		int expectedLength	= getLengthFromRawMessage(rawMessage);
-		if(expectedLength > rawMessage.length())
-			return false;
-		return true;
+		return expectedLength <= rawMessage.length();
 	}
 	
 	public static int getLengthFromRawMessage(String rawMessage){
@@ -65,7 +63,7 @@ public abstract class Message extends MessageDispatcher{
 		subClasses.addAll(ReflectionUtils.findSubClasses(Message.class.getPackage().getName(), Message.class.getName()
 				, 1, 4, 911, 911, 911, 911));		
 		for(int i = 0; i < subClasses.size(); i++){
-			Class c	= (Class)subClasses.get(i);
+			Class c	= subClasses.get(i);
 			try {
 				int classMID	= c.getField("MESSAGE_ID").getInt(null);
 				if(mid == classMID){

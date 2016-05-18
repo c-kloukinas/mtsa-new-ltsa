@@ -9,7 +9,7 @@ public class ARDroneRobot<State, Action> extends RobotAdapter<State, Action>
 	/*implements IMessageListener*/{
 	DroneAPI drone;
 
-	private PicWindow pWin;;
+	private PicWindow pWin;
 	private TextWindow tWin; 
 	
 	protected Action takeoff;

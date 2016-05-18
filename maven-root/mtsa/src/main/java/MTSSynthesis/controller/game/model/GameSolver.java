@@ -11,10 +11,10 @@ import java.util.Set;
  */
 public interface GameSolver<S, M> {
 
-	public abstract void solveGame();
-	public abstract Set<S> getWinningStates();
-	public abstract boolean isWinning(S state);
-	public abstract Strategy<S,M> buildStrategy();	
-	public abstract Game<S> getGame();
+	void solveGame();
+	Set<S> getWinningStates();
+	boolean isWinning(S state);
+	Strategy<S,M> buildStrategy();
+	Game<S> getGame();
 	
 }

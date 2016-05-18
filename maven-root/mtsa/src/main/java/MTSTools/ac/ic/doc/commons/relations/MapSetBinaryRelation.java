@@ -151,7 +151,7 @@ public class MapSetBinaryRelation<E1, E2> extends AbstractSet<Pair<E1,E2>> imple
 	public boolean contains(Object o) {
 		if (o instanceof Pair) {
 			Pair<E1,E2> pair = (Pair<E1,E2>) o;
-			Set<E2> image = this.internalRelation.get((E1) pair.getFirst());
+			Set<E2> image = this.internalRelation.get(pair.getFirst());
 			return image!=null && image.contains(pair.getSecond());
 		}
 		return false;

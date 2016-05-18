@@ -2,7 +2,7 @@ package ltsa.lts;
 
 public class Options {
 	public enum CompositionStrategy {
-		BFS_STRATEGY, DFS_STRATEGY, RANDOM_STRATEGY;
+		BFS_STRATEGY, DFS_STRATEGY, RANDOM_STRATEGY
 	}
 	
 	private static final String dfsClass= "ltsa.lts.DFSCompositionEngine";

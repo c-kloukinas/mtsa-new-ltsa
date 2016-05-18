@@ -68,7 +68,7 @@ public class MTSAvsLTSATest extends MTSTestBase {
 		List<MTS<Long, String>> result = new ArrayList<MTS<Long,String>>();
 		for (Iterator<CompactState> it = compositeByMTSA.getMachines().iterator(); it.hasNext();) {
 			CompactState compactState = it.next();
-			result.add(AutomataToMTSConverter.getInstance().convert((CompactState) compactState));
+			result.add(AutomataToMTSConverter.getInstance().convert(compactState));
 		}
 		return result;
 	}

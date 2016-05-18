@@ -5,5 +5,5 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 public interface ControlProblem<S, A> {
 
-	public abstract LTS<S, A> solve();
+	LTS<S, A> solve();
 }

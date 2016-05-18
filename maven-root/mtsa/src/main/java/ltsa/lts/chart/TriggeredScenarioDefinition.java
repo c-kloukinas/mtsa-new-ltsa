@@ -122,7 +122,7 @@ public abstract class TriggeredScenarioDefinition {
 		Collection<CompactState> compactStateCollection = new LinkedList<CompactState>();
 		Enumeration<TriggeredScenarioDefinition> lscDefinitions = definitions.elements();
 		while (lscDefinitions.hasMoreElements()) {
-			TriggeredScenarioDefinition definition = (TriggeredScenarioDefinition) lscDefinitions.nextElement();
+			TriggeredScenarioDefinition definition = lscDefinitions.nextElement();
 			compactStateCollection.add(definition.synthesise(output));
 		}
 		return compactStateCollection;

@@ -6,24 +6,24 @@ import MTSSynthesis.controller.model.Goal;
 
 public interface Game<State> {
 
-	public abstract boolean isUncontrollable(State state);
+	boolean isUncontrollable(State state);
 
-	public abstract Set<State> getUncontrollableSuccessors(State state);
+	Set<State> getUncontrollableSuccessors(State state);
 
-	public abstract Set<State> getControllableSuccessors(State state);
+	Set<State> getControllableSuccessors(State state);
 	
-	public abstract Set<State> getSuccessors(State state);
+	Set<State> getSuccessors(State state);
 
-	public abstract Set<State> getPredecessors(State state);
+	Set<State> getPredecessors(State state);
 
-	public abstract Set<State> getStates();
+	Set<State> getStates();
 
-	public abstract void addControllableSuccessor(State state1, State state2);
+	void addControllableSuccessor(State state1, State state2);
 
-	public abstract void addUncontrollableSuccessor(State predecessor, State successor);
+	void addUncontrollableSuccessor(State predecessor, State successor);
 	
-	public abstract Set<State> getInitialStates();
+	Set<State> getInitialStates();
 	
-	public abstract Goal getGoal();
+	Goal getGoal();
 
 }

@@ -5,31 +5,31 @@ public interface MTSTransition<Event, State> {
 	/**
 	 * @return the event
 	 */
-	public abstract Event getEvent();
+	Event getEvent();
 
 	/**
 	 * @param event the event to set
 	 */
-	public abstract void setEvent(Event event);
+	void setEvent(Event event);
 
 	/**
 	 * @return the stateTo
 	 */
-	public abstract State getStateTo();
+	State getStateTo();
 
 	/**
 	 * @param stateTo the stateTo to set
 	 */
-	public abstract void setStateTo(State stateTo);
+	void setStateTo(State stateTo);
 
 	/**
 	 * @return the stateFrom
 	 */
-	public abstract State getStateFrom();
+	State getStateFrom();
 
 	/**
 	 * @param stateFrom the stateFrom to set
 	 */
-	public abstract void setStateFrom(State stateFrom);
+	void setStateFrom(State stateFrom);
 
 }

@@ -56,7 +56,7 @@ public class TransitionEdge {
 	 */
 	public String toString() {
 		if (transitionLabel == null) {
-			Alphabet a = new Alphabet((String[])transitionLabels.toArray(new String[transitionLabels.size()]));
+			Alphabet a = new Alphabet(transitionLabels.toArray(new String[transitionLabels.size()]));
 			transitionLabel = a.toString();
 		}
 		return transitionLabel;

@@ -5,19 +5,19 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Created by ezecastellano on 13/05/16.
  */
 public class DoubleLinkedLTS<State,Action> extends LTSImpl<State,Action>{
-    Map<State, BinaryRelation<Action, State>> inverseTransitions;
+    Map<State, BinaryRelation<Action, State>> inverseTransitions =  new HashMap<State, BinaryRelation<Action,State>>();
 
     public DoubleLinkedLTS(State initial){
-        super(initial);
+        super();
+        inverseTransitions = new HashMap<State, BinaryRelation<Action,State>>();
+        this.setInitialState(initial);
+        this.addState(initial);
     }
 
     @Override
@@ -31,13 +31,17 @@ public class DoubleLinkedLTS<State,Action> extends LTSImpl<State,Action>{
     }
 
     public DoubleLinkedLTS(LTS<State,Action> lts){
-        super(lts.getInitialState());
+        this(lts.getInitialState());
         Map<State, BinaryRelation<Action, State>> transitions = lts.getTransitions();
         for(State state: transitions.keySet()){
             this.addState(state);
         }
         for(State state: transitions.keySet()){
             for (Pair<Action, State> transition : transitions.get(state)) {
+                Action action = transition.getFirst();
+                if(!this.getActions().contains(action)){
+                    this.addAction(action);
+                }
                 this.addTransition(state,transition.getFirst(),transition.getSecond());
             }
         }
@@ -65,4 +69,20 @@ public class DoubleLinkedLTS<State,Action> extends LTSImpl<State,Action>{
     public Collection<State> getReachableStatesBy(State state) {
         return super.getReachableStatesBy(state);
     }
+
+    public boolean isReachable(State source, State sink){
+        return this.getReachableStatesBy(source).contains(sink);
+    }
+
+    public boolean isReachable(DoubleLinkedLTS<State,Action> lts, State source, Set<State> sinks){
+        for (State sink: sinks) {
+            if(isReachable(source, sink)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+
+
 }

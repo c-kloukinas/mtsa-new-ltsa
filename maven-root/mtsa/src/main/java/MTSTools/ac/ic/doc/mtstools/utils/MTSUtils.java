@@ -163,11 +163,7 @@ public class MTSUtils<S, A>  {
 			if ( !visited.contains(nextState) ) {
 				
 				boolean isMaybeTransition;
-				if(mts.getTransitions(currentState, TransitionType.MAYBE).contains(transition)) {
-					isMaybeTransition = true;
-				} else {
-					isMaybeTransition = false;
-				}
+				isMaybeTransition = mts.getTransitions(currentState, TransitionType.MAYBE).contains(transition);
 				MTSTransition<A, S> transitionFromCurrentStateToNextState = new MTSTransitionWithModalityInfo<A,S>(currentState, transition.getFirst(), nextState, isMaybeTransition);
 				// Get the traces to states satisfying the predicate starting at the next state
 				Set<MTSTrace<A, S>> tracesToStateSatisfyingPredicateFromNextState = 

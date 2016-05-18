@@ -212,7 +212,7 @@ public class Gr2PICT extends java.awt.Graphics
     grpict.font = font;
     grpict.clipr = clipr;
     grpict.clr = clr;
-    return (Graphics) grpict;
+    return grpict;
   }
 
   /**

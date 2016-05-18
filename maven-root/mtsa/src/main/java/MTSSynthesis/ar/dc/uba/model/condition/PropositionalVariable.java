@@ -7,5 +7,5 @@ package MTSSynthesis.ar.dc.uba.model.condition;
  */
 public interface PropositionalVariable {
 
-	public abstract String getName();
+	String getName();
 }

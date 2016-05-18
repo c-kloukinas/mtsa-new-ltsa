@@ -86,9 +86,9 @@ public  class MTSDeadLockManipulatorImpl<State, Action> implements MTSDeadLockMa
 	//FIXME: If this method deletes a trace it could be useful to add it to MTSUtils. 
 	//FIXME: Change name of method if does not always delete the trace or add a comment. It deletes the trace partially sometimes. Add a comment with the criteria. Could this be added to MTSUtils? 
 	private void deleteTrace(MTS<State, Action> mts, MTSTrace<Action, State> trace) {
-		for (ListIterator<MTSTransition<Action, State>> it = (ListIterator<MTSTransition<Action, State>>) trace
+		for (ListIterator<MTSTransition<Action, State>> it = trace
 				.listIterator(trace.size()); it.hasPrevious();) {
-			MTSTransition<Action, State> transition = (MTSTransition<Action, State>) it.previous();
+			MTSTransition<Action, State> transition = it.previous();
 			if (mts.getTransitions(transition.getStateTo(), TransitionType.POSSIBLE).isEmpty()) {
 				mts.removePossible(transition.getStateFrom(), transition.getEvent(), transition.getStateTo());
 			}

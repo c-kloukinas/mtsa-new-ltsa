@@ -16,6 +16,6 @@ public interface ComponentProjectionBuilder {
 	 * @param componentActions
 	 * @return
 	 */
-	public abstract MTS<Long, String> buildComponentProjection(MTS<Long, String> centralisedMTS, Set<String> componentActions);
+	MTS<Long, String> buildComponentProjection(MTS<Long, String> centralisedMTS, Set<String> componentActions);
 	
 }

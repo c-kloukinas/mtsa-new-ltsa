@@ -34,7 +34,7 @@ public class LanguageParser {
 		// Parse each word from the string
 		Iterator<String> wordsStrIt = wordsStr.iterator();
 		while (wordsStrIt.hasNext()) {
-			String wordStr = (String) wordsStrIt.next();
+			String wordStr = wordsStrIt.next();
 			// parse and add the word to the word's set
 			words.add(wordParser.parseWord(wordStr));
 		}

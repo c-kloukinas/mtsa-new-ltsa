@@ -608,7 +608,7 @@ public class TransitionSystemDispatcher {
 	 * @return deterministic version of <code>lts</code>
 	 */
 	public static CompactState determinise(CompactState lts, LTSOutput ltsOutput) {
-		CompactState compactState = (CompactState) lts;
+		CompactState compactState = lts;
 		if (MTSUtils.isMTSRepresentation(compactState)) {
 			long initialTime = System.currentTimeMillis();
 //			ltsOutput.outln("Converting CompactState to MTS...");
@@ -665,9 +665,9 @@ public class TransitionSystemDispatcher {
 
 		Refinement refinement = semantic.getRefinement();
 		MTS<Long, String> refinedMTS = AutomataToMTSConverter.getInstance()
-				.convert((CompactState) refined);
+				.convert(refined);
 		MTS<Long, String> refinesMTS = AutomataToMTSConverter.getInstance()
-				.convert((CompactState) refines);
+				.convert(refines);
 		return isRefinement(refinesMTS, refines.name, refinedMTS, refined.name,
 				refinement, ltsOutput);
 	}
@@ -710,9 +710,9 @@ public class TransitionSystemDispatcher {
 
 		
 		MTS<Long, String> mtsA = AutomataToMTSConverter.getInstance()
-				.convert((CompactState) csA);
+				.convert(csA);
 		MTS<Long, String> mtsB = AutomataToMTSConverter.getInstance()
-				.convert((CompactState) csB);
+				.convert(csB);
 		return areConsistent(mtsA, csA.name, mtsB, csB.name,
 				semantic, ltsOutput);
 	}
@@ -767,7 +767,7 @@ public class TransitionSystemDispatcher {
 		if (MTSUtils.isMTSRepresentation(compositeState)) {
 			Validate.isTrue(compositeState.getComposition()!=null, "MTS ON-THE-FLY minimisation it is not implemented yet.");
 
-			CompactState compactState = (CompactState) compositeState
+			CompactState compactState = compositeState
 					.getComposition();
 			
 			// compactState may be null, for instance after trying
@@ -1067,7 +1067,7 @@ public class TransitionSystemDispatcher {
 		applyComposition(compositeState, ltsOutput);
 		if (MTSUtils.isMTSRepresentation(compositeState)) {
 			MTS<Long, String> mts = AutomataToMTSConverter.getInstance()
-					.convert((CompactState) compositeState.getComposition());
+					.convert(compositeState.getComposition());
 			
 			String reference = "[Mising Reference]";
 			int deadlockStatus = MTSAFacade.getDeadlockStatus(mts);
@@ -2036,7 +2036,7 @@ public class TransitionSystemDispatcher {
 
 	public static int numberMachinesToDraw(CompositeState compositeState) {
 		boolean isComposite = (compositeState != null && compositeState.composition != null);
-		int numMachines = compositeState.machines.size();;
+		int numMachines = compositeState.machines.size();
 		if(MTSUtils.isMTSRepresentation(compositeState)) {
 			if(isComposite)
 				return numMachines + 1;
@@ -2201,7 +2201,7 @@ public class TransitionSystemDispatcher {
 				}
 
 				MTSToAutomataConverter converter = new MTSToAutomataConverter();
-				CompactState compactState = (CompactState) converter.convert(
+				CompactState compactState = converter.convert(
 						mts, compositeState.name);
 				compositeState.setComposition(compactState);
 				output.outln("property model for: " + compositeState.name);

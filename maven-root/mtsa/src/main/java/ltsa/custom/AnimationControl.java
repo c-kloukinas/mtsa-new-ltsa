@@ -1,6 +1,6 @@
 package ltsa.custom;
 
 public interface AnimationControl {
-    public void signalControl(String name);
-    public void clearControl(String name);
+    void signalControl(String name);
+    void clearControl(String name);
 }

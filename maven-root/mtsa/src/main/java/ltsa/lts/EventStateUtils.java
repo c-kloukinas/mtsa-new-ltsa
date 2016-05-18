@@ -25,8 +25,8 @@ public class EventStateUtils {
 					while (probSt != null) {
 						next= probSt.next < 0 ? Declaration.ERROR : ((Integer) oldtonew.get(new Integer(probSt.next))).intValue();
 						newhead= EventStateUtils.add(newhead, new ProbabilisticEventState(probSt.event, next,
-													 ((ProbabilisticEventState) probSt).getProbability(),
-													 ((ProbabilisticEventState) probSt).getBundle()));
+													 probSt.getProbability(),
+													 probSt.getBundle()));
 						probSt= (ProbabilisticEventState) probSt.probTr;
 					}
 				}
@@ -54,8 +54,8 @@ public class EventStateUtils {
 					while (probSt != null) {
 						next= probSt.next < 0 ? Declaration.ERROR : oldtonew.get(probSt.next);
 						newhead= EventStateUtils.add(newhead, new ProbabilisticEventState(probSt.event, next,
-													 ((ProbabilisticEventState) probSt).getProbability(),
-													 ((ProbabilisticEventState) probSt).getBundle()));
+													 probSt.getProbability(),
+													 probSt.getBundle()));
 						probSt= (ProbabilisticEventState) probSt.probTr;
 					}
 				} else {

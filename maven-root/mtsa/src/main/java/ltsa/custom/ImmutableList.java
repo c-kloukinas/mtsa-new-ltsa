@@ -38,9 +38,9 @@ final class ImmutableListEnumerator implements Enumeration {
 
     private ImmutableList current;
 
-    ImmutableListEnumerator(ImmutableList l){current=l;};
+    ImmutableListEnumerator(ImmutableList l){current=l;}
 
-    public boolean hasMoreElements() {return current != null;}
+  public boolean hasMoreElements() {return current != null;}
 
     public Object nextElement() {
       if (current!=null) {

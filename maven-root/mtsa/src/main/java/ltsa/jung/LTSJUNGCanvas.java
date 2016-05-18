@@ -34,7 +34,7 @@ import edu.uci.ics.jung.visualization.picking.PickedState;
  */
 @SuppressWarnings("serial")
 public class LTSJUNGCanvas extends JPanel {
-    public static enum EnumLayout {
+    public enum EnumLayout {
     	KamadaKawai("Force-directed KK"), 
     	FruchtermanReingold("Force-directed FR"), 
     	ISOM("Space-filling ISOM"), 
@@ -45,21 +45,22 @@ public class LTSJUNGCanvas extends JPanel {
     	
     	private String name;
     	
-    	private EnumLayout(String name) {
+    	EnumLayout(String name) {
     		this.name = name;
     	}
 
     	@Override
     	public String toString() {
     		return name;
-    	};
-    }
-	public static enum EnumMode {Edit, Activate};
-	public static enum LayoutOptions {KK_length_factor, KK_distance, KK_max_iterations,
+    	}
+	}
+	public enum EnumMode {Edit, Activate}
+
+	public enum LayoutOptions {KK_length_factor, KK_distance, KK_max_iterations,
 										FR_attraction, FR_repulsion, FR_max_iterations,
-										Tree_distX, Tree_distY, Radial_distX, Radial_distY};
-    
-    private LTSViewer view;
+										Tree_distX, Tree_distY, Radial_distX, Radial_distY}
+
+	private LTSViewer view;
     private GraphZoomScrollPane scrollView; //the scrollview holding the view
     private ArrayList<LTSGraph> graphs;
     private Map<LTSGraph,EnumLayout> enumLayouts;

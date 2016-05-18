@@ -166,7 +166,7 @@ public class ARDroneRobotMoving<State, Action> extends RobotAdapter<State, Actio
 		}
 	}
 
-	private void moveTo(int m, int n) throws ARDroneException, Exception {
+	private void moveTo(int m, int n) throws Exception {
 		try{
 			m_last = m; n_last = n;
 			drone.move(m,n);

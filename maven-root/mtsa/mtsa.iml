@@ -11,6 +11,7 @@
     </content>
     <orderEntry type="jdk" jdkName="1.7" jdkType="JavaSDK" />
     <orderEntry type="sourceFolder" forTests="false" />
+    <orderEntry type="library" name="ev3classes-0.1" level="project" />
     <orderEntry type="library" name="Maven: net.sourceforge.collections:collections-generic:4.01" level="project" />
     <orderEntry type="library" name="Maven: commons-collections:commons-collections:3.2" level="project" />
     <orderEntry type="library" name="Maven: commons-lang:commons-lang:2.2" level="project" />
@@ -153,6 +154,14 @@
         <SOURCES />
       </library>
     </orderEntry>
-    <orderEntry type="library" name="ev3classes-0.1" level="project" />
+    <orderEntry type="module-library">
+      <library name="Maven: ev3classes:ev3classes:1.0">
+        <CLASSES>
+          <root url="jar://$MODULE_DIR$/lib/ev3classes/ev3classes/0.1/ev3classes-0.1.jar!/" />
+        </CLASSES>
+        <JAVADOC />
+        <SOURCES />
+      </library>
+    </orderEntry>
   </component>
 </module>

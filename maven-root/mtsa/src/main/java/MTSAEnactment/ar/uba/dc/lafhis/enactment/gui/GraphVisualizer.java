@@ -58,10 +58,7 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 		}
 		@Override
 		public boolean isCellMovable(Object cell) {
-			if(cell instanceof mxCell && ((mxCell)cell).isVertex()){
-		           return true;
-			}
-			return false;
+			return cell instanceof mxCell && ((mxCell) cell).isVertex();
 		}
 		@Override
 		public boolean isCellDisconnectable(Object obj1, Object obj2, boolean flag)

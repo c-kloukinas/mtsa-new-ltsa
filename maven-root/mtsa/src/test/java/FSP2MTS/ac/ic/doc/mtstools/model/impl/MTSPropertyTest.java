@@ -14,7 +14,7 @@ public class MTSPropertyTest extends MTSTestBase {
 	public void testPropertyA() throws Exception {
 		String sourceString = "property A = (a->A)+{b,c}.\r\n";
 		CompositeState buildCompositeState = LTSATestUtils.buildCompositeState(sourceString, new TestLTSOuput());
-		MTS<?, ?> mts = AutomataToMTSConverter.getInstance().convert((CompactState) buildCompositeState.getComposition());
+		MTS<?, ?> mts = AutomataToMTSConverter.getInstance().convert(buildCompositeState.getComposition());
 		System.out.println(mts);
 		boolean isMTS = MTSUtils.isMTSRepresentation(buildCompositeState);
 		assertFalse(isMTS);
