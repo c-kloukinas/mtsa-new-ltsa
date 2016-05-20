@@ -1,18 +1,14 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
 import java.util.Collection;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 
-public class LTSImpl<State, Action> 
-	extends AbstractTransitionSystem<State, Action>
-	implements LTS<State, Action> {
+public class LTSImpl<State, Action>  extends AbstractTransitionSystem<State, Action>	implements LTS<State, Action> {
 
 	private Map<State, BinaryRelation<Action, State>> transitions;
 
@@ -22,8 +18,7 @@ public class LTSImpl<State, Action>
 
 	public LTSImpl(State initialState) {
 		super(initialState);
-	}	
-	
+	}
 
 	public boolean addState(State state) {		
 		if (super.addState(state)) {
@@ -74,57 +69,5 @@ public class LTSImpl<State, Action>
 	@Override
 	protected void removeTransitions(Collection<State> unreachableStates) {
 		this.removeTransitions(this.transitions, unreachableStates);
-	}
-
-	@Override
-	public String toString() {
-		Hashtable dict = new Hashtable();
-		int i = 0;
-		String stateName = "";
-
-		for(State state : getStates()){
-			if(state.equals(this.getInitialState())){
-				stateName = "M";
-			}else{
-				stateName = String.format("E_%d",i);
-				i++;
-			}			
-			dict.put(state, stateName);
-		}
-
-		String result = String.format("%s = (%s)", "M", getStateValues(dict, getInitialState()));
-
-		for(State state : getStates()){
-			if(!state.equals(this.getInitialState())){
-				result += ",\n";
-				String stateValues = getStateValues(dict, state);
-				result += String.format("%s = (%s)", dict.get(state), stateValues);
-			}
-		}
-		result += ".\n";
-		return result;
-	}
-
-	private String getStateValues(Hashtable dict, State state) {
-		String stateValues;
-		boolean firstAction;
-		int j;
-		stateValues = "";
-		firstAction = true;
-		j = 0;
-		for (Pair<Action, State> transition: getTransitionsFrom(state)) {
-            j++;
-            if(firstAction){
-                firstAction = false;
-            }else{
-                stateValues += " | ";
-            }
-            try{
-                stateValues += String.format("%s -> %s", transition.getFirst(), dict.get(transition.getSecond()));
-            }catch(Exception e){
-                stateValues += String.format("action_%d -> %s", j, dict.get(transition.getSecond()));
-            }
-        }
-		return stateValues;
 	}
 }

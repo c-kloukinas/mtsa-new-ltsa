@@ -134,7 +134,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 
 	/*
 	 * (non-Javadoc)
-	 * 
+	 *
 	 * @see controller.GameSolver#buildStrategy()
 	 */
 	public Strategy<S, Integer> buildStrategy() {

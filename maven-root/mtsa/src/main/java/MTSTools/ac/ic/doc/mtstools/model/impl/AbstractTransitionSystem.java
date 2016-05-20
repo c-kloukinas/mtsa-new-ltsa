@@ -3,19 +3,16 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.lang.Validate;
 
 import java.util.*;
 
-abstract class AbstractTransitionSystem<State, Action> implements TransitionSystem<State, Action> {
+abstract class AbstractTransitionSystem<State, Action> implements MTSTools.ac.ic.doc.mtstools.model.TransitionSystem<State,Action> {
 
 	private Set<Action> actions;
 	private State initialState;
 	private Set<State> states;
-		
-	protected abstract BinaryRelation<Action, State> getTransitionsFrom(State toProcess); 
 
 	protected AbstractTransitionSystem(){
 		this.actions = new HashSet<Action>();
@@ -26,7 +23,9 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 		this.initialState = initialState;
 		this.addState(initialState);
 	}
-	
+
+	protected abstract BinaryRelation<Action, State> getTransitionsFrom(State toProcess);
+
 	public boolean addAction(Action action) {
 		return this.getInternalActions().add(action);
 	}
@@ -164,5 +163,57 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 		int result = actions != null ? actions.hashCode() : 0;
 		result = 31 * result + (states != null ? states.hashCode() : 0);
 		return result;
+	}
+
+	@Override
+	public String toString() {
+		com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable dict = new com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable();
+		int i = 0;
+		String stateName = "";
+
+		for(State state : getStates()){
+			if(state.equals(this.getInitialState())){
+				stateName = "M";
+			}else{
+				stateName = String.format("E_%d",i);
+				i++;
+			}
+			dict.put(state, stateName);
+		}
+
+		String result = String.format("%s = (%s)", "M", getStateValues(dict, getInitialState()));
+
+		for(State state : getStates()){
+			if(!state.equals(this.getInitialState())){
+				result += ",\n";
+				String stateValues = getStateValues(dict, state);
+				result += String.format("%s = (%s)", dict.get(state), stateValues);
+			}
+		}
+		result += ".\n";
+		return result;
+	}
+
+	private String getStateValues(com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable dict, State state) {
+		String stateValues;
+		boolean firstAction;
+		int j;
+		stateValues = "";
+		firstAction = true;
+		j = 0;
+		for (Pair<Action, State> transition: getTransitionsFrom(state)) {
+			j++;
+			if(firstAction){
+				firstAction = false;
+			}else{
+				stateValues += " | ";
+			}
+			try{
+				stateValues += String.format("%s -> %s", transition.getFirst(), dict.get(transition.getSecond()));
+			}catch(Exception e){
+				stateValues += String.format("action_%d -> %s", j, dict.get(transition.getSecond()));
+			}
+		}
+		return stateValues;
 	}
 }

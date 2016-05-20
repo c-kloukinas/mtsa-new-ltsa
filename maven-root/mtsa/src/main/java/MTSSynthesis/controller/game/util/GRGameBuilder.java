@@ -1,18 +1,6 @@
 package MTSSynthesis.controller.game.util;
 
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
-import org.apache.commons.lang.Validate;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
@@ -28,6 +16,17 @@ import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSSynthesis.controller.model.gr.concurrency.ConcurrencyLevel;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import org.apache.commons.lang.Validate;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Builds a GR game.
@@ -69,7 +68,7 @@ public class GRGameBuilder<State, Action> {
 		Set<State> failures = new HashSet<State>();
 		ConcurrencyLevel<State> concurrencyFluents = new ConcurrencyLevel<State>();
 		FluentStateValuation<State> valuation = buildGoalComponents(mts, goal, assumptions, guarantees, failures, concurrencyFluents);
-		
+
 		GRCGoal<State> grGoal = new GRCGoal<State>(guarantees, assumptions, failures,  goal.isPermissive(), concurrencyFluents);
 		Set<State> initialStates = new HashSet<State>();
 		initialStates.add(mts.getInitialState());				
@@ -95,9 +94,11 @@ public class GRGameBuilder<State, Action> {
 		this.formulasToAssumptions(assumptions, mts.getStates(), goal.getAssumptions(),valuation);
 		this.formulasToGuarantees(guarantees, mts.getStates(),goal.getGuarantees(),valuation);
 		this.formulaToStateSet(failures, mts.getStates(), goal.getFaults(), valuation);
-		for (Fluent f : goal.getFluents())
-      for (State s : valuation.getStates())
-        System.out.println("s"+s+" f "+f.getName()+" = "+valuation.isTrue(s, f));
+		for (Fluent f : goal.getFluents()){
+			for (State s : valuation.getStates()) {
+				System.out.println("s" + s + " f " + f.getName() + " = " + valuation.isTrue(s, f));
+			}
+		}
 		return valuation; //this contains the marked states, only fluents not a goal formula (even propositional), need to output formula itself into prism and evaluate there
 	}
 

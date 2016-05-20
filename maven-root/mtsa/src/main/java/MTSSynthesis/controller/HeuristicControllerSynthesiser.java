@@ -1,7 +1,9 @@
 package MTSSynthesis.controller;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.gr.time.*;
 import MTSSynthesis.controller.gr.time.comparator.SchedulerByComparator;
@@ -33,7 +35,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		GRGameControlProblem<S,A,Integer> cp = null;
 		boolean PERFECT = true;
 		if(PERFECT){
-			heuristicSolution = generateBestController(perfectSolution,realEnvironment,getActivityDefinition(goal.getActivityFluents()), getFinalStates(goal,perfectSolution), goal.getControllableActions(), goal.getMaxSchedulers()-1, goal.getMaxControllers()-1);
+			heuristicSolution = generateBestController(perfectSolution,realEnvironment, goal.getActivityFluents(), getFinalStates(goal,perfectSolution), goal.getControllableActions(), goal.getMaxSchedulers()-1, goal.getMaxControllers()-1);
 		}else if(goal.isNonTransient()){
 			cp = new TransientControlProblem<S, A, Integer>(perfectSolution, goal);
 			heuristicSolution =  cp.solve();
@@ -221,9 +223,15 @@ public class HeuristicControllerSynthesiser<S,A>{
 		return new ActivityDefinitions<A>(activities);
 	}
 
-	private LTS<S, A> generateBestController(LTS<S,A> controller, LTS<S,A> environment, ActivityDefinitions<A> activityDefinitions, Set<S> finalStates, Set<A> controllableActions, Integer maxSchedulers, Integer maxControllers){
+	private LTS<S, A> generateBestController(LTS<S,A> controller, LTS<S,A> environment, Set<Fluent> activityFluents, Set<S> finalStates, Set<A> controllableActions, Integer maxSchedulers, Integer maxControllers){
 		LTS<Pair<S,S>, A> composition = transformToReachability1(environment,controller,finalStates);
-		DoubleLinkedLTS<Pair<S,S>,A> bestController = new DoubleLinkedLTS<Pair<S,S>, A>(composition);
+
+		FluentStateValuation<Pair<S,S>> valuation = FluentUtils.getInstance().buildValuation(new MTSAdapter<Pair<S,S>,A>(composition), activityFluents);
+		ActivityDefinitions<A> activityDefinitions = getActivityDefinition(activityFluents);
+		valuation.getStatesFromFluents();
+
+		DoubleActivityLTS<Pair<S,S>,A> bestController = buildActivityLTS(composition,valuation,activityDefinitions);
+
 		Set<Pair<S, S>> compositionFinalStates = compositionFinalStates(finalStates, composition.getStates());
 		Set<Pair<S,S>> visited = new HashSet<Pair<S,S>>();
 		Queue<Pair<S,S>> pruningCandidates = new LinkedList<Pair<S,S>>();
@@ -247,6 +255,22 @@ public class HeuristicControllerSynthesiser<S,A>{
 		return result;
 	}
 
+	private DoubleActivityLTS<Pair<S,S>, A> buildActivityLTS(LTS<Pair<S,S>,A> controller, FluentStateValuation<Pair<S, S>> valuation, ActivityDefinitions<A> activityDefinitions) {
+		DoubleActivityLTS<Pair<S,S>,A> activityLTS = new DoubleActivityLTS<Pair<S,S>, A>(controller,activityDefinitions);
+		Map<String, Activity<A>> activityByName = new HashMap<String,Activity<A>>();
+		for(Activity<A> activity: activityDefinitions.getActivities()){
+			activityByName.put(activity.getName(),activity);
+		}
+		for(Pair<S,S> state: controller.getStates()){
+			Set<Activity<A>> currentActivities = new HashSet<Activity<A>>();
+			for(Fluent fluent: valuation.getStatesFromFluents().get(state)){
+				currentActivities.add(activityByName.get(fluent.getName()));
+			}
+			activityLTS.setRunningActivities(state,currentActivities);
+		}
+		return activityLTS;
+	}
+
 	LTS<S,A> removeEnvironmentState(LTS<Pair<S,S>,A> envController){
 		LTS<S,A> result = new LTSImpl<S,A>(envController.getInitialState().getSecond());
 		Set<Pair<S, S>> states = envController.getTransitions().keySet();
@@ -265,7 +289,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		return result;
 	}
 
-	private void addNonVisitedStates(Pair<S,S> state, DoubleLinkedLTS<Pair<S,S>,A> controller, Queue<Pair<S,S>> pruningCandidates, Set<Pair<S,S>> visited){
+	private void addNonVisitedStates(Pair<S,S> state, DoubleActivityLTS<Pair<S,S>,A> controller, Queue<Pair<S,S>> pruningCandidates, Set<Pair<S,S>> visited){
 		for(Pair<S,S> predecessor: controller.getPredecessors(state)){
 			if(!visited.contains(predecessor)){
 				pruningCandidates.add(predecessor);
@@ -274,7 +298,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 	}
 
 	/**@ezecastellano: Warning -- this method modifies the environment initial state.*/
-	private Choice<A> getAChoice(LTS<Pair<S, S>, A> controller, LTS<S, A> environment, Map<Pair<S, S>, List<Choice<A>>> choices, Pair<S, S> state, Translator<S, Pair<S, S>> translator, Set<Pair<S,S>> finalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Integer maxSchedulers, Integer maxControllers) {
+	private Choice<A> getAChoice(ActivityLTS<Pair<S, S>, A> controller, LTS<S, A> environment, Map<Pair<S, S>, List<Choice<A>>> choices, Pair<S, S> state, Translator<S, Pair<S, S>> translator, Set<Pair<S,S>> finalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Integer maxSchedulers, Integer maxControllers) {
 		List<Choice<A>> alternatives = choices.get(state);
 		Ranking ranking = new Ranking(alternatives);
 		S initial = environment.getInitialState();
@@ -300,7 +324,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		return choose(bestChoices);
 	}
 
-	private void removeOtherTransitions(Pair<S,S> state, DoubleLinkedLTS<Pair<S,S>,A> controller, Choice<A> choice){
+	private void removeOtherTransitions(Pair<S,S> state, DoubleActivityLTS<Pair<S,S>,A> controller, Choice<A> choice){
 		for(Pair<A,Pair<S,S>> transition : controller.getTransitions(state)){
 			if(!choice.getAvailableLabels().contains(transition.getFirst())){
 				controller.removeTransition(state,transition.getFirst(),transition.getSecond());
@@ -325,7 +349,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		return null;
 	}
 
-	private Result partialComparison(Pair<S,S> state, Choice<A> choice1, Choice<A> choice2, LTS<Pair<S,S>,A> controller, Set<Pair<S,S>> composedFinalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, LTS<S,A> environment, Integer maxSchedulers, Integer maxControllers, Translator<S,Pair<S,S>> translator){
+	private Result partialComparison(Pair<S,S> state, Choice<A> choice1, Choice<A> choice2, ActivityLTS<Pair<S,S>,A> controller, Set<Pair<S,S>> composedFinalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, LTS<S,A> environment, Integer maxSchedulers, Integer maxControllers, Translator<S,Pair<S,S>> translator){
 		//TODO: I was forgetting to initialise the clock variables of the running activities in the initial state.
 		//I am also not sure if I should do some changes in the initial values of the fluents.
 		LTS<Pair<S,S>, A> controller1 = new LTSChoiceView<Pair<S, S>, A>(controller,choice1,state);
@@ -352,7 +376,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 				composedFinalStates,
 				1,
 				translator,
-				controllableActions);
+				controllableActions, controller.getRunningActivitiesFrom(state));
 
 		schedulerByTask.run();
 

@@ -13,7 +13,7 @@ public interface TransitionSystem<State, Action> {
 	boolean addAction(Action action);
 	boolean addActions(Collection<? extends Action> actions);
 	void removeAction(Action action);
-	
+
 	boolean removeUnreachableStates();
 	
 	void setInitialState(State state);

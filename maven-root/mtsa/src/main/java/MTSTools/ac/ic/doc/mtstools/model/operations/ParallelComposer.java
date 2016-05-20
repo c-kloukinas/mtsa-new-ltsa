@@ -1,15 +1,15 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations;
 
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Set;
-
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.DoubleDictionary;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+
+import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.Queue;
+import java.util.Set;
 
 public class ParallelComposer<S,A,D> {
 	LTS <S,A> environment;
@@ -50,28 +50,24 @@ public class ParallelComposer<S,A,D> {
 			BinaryRelation<A,S> eTransitions  = environment.getTransitions(state.getFirst()); 
 			BinaryRelation<A,D> cTransitions  = controller.getTransitions(state.getSecond());
 			for (Pair<A, D> cTrans : cTransitions) {
-				A a = cTrans.getFirst();
-				D d = cTrans.getSecond();
-				Set<S> envSuccesors = eTransitions.getImage(a);
-//				if(envSuccesors == null || envSuccesors.isEmpty()){
-//					throw new RuntimeException("The environment couldn't imitate the taking the transition " + a.toString() + " at the state " + d.toString());
-//				}
-				
-				if(envSuccesors == null || envSuccesors.isEmpty()){
-					System.out.println("The environment couldn't imitate the taking the transition " + a.toString() + " at the state " + d.toString());
+				A controllerAction = cTrans.getFirst();
+				D controllerState = cTrans.getSecond();
+				Set<S> envSuccessors = eTransitions.getImage(controllerAction);
+				if(envSuccessors == null || envSuccessors.isEmpty()){
+					throw new RuntimeException("The environment couldn't imitate the taking the transition " + controllerAction.toString() + " at the state " + controllerState.toString());
 				}else{
-					for (S s : envSuccesors) {
-						Pair<S,D> succ;
-						if(!states.contains(s,d)){
-							succ = new Pair<S,D>(s,d);
-							states.put(s, d, succ);
-							result.addState(succ);
+					for (S s : envSuccessors) {
+						Pair<S,D> successor;
+						if(!states.contains(s,controllerState)){
+							successor = new Pair<S,D>(s,controllerState);
+							states.put(s, controllerState, successor);
+							result.addState(successor);
 						}else{
-							succ = states.get(s, d);
+							successor = states.get(s, controllerState);
 						}
-						result.addTransition(state, a, succ);
-						if(!visited.contains(succ)){
-							pending.add(succ);
+						result.addTransition(state, controllerAction, successor);
+						if(!visited.contains(successor)){
+							pending.add(successor);
 						}
 					}
 				}

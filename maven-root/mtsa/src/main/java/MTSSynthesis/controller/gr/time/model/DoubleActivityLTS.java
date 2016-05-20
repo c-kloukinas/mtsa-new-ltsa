@@ -3,18 +3,17 @@ package MTSSynthesis.controller.gr.time.model;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 import java.util.*;
 
 /**
  * Created by ezecastellano on 13/05/16.
  */
-public class DoubleLinkedLTS<State,Action> extends LTSImpl<State,Action>{
+public class DoubleActivityLTS<State,Action> extends ActivityLTSImpl<State,Action>{
     Map<State, BinaryRelation<Action, State>> inverseTransitions =  new HashMap<State, BinaryRelation<Action,State>>();
 
-    public DoubleLinkedLTS(State initial){
-        super();
+    public DoubleActivityLTS(State initial, ActivityDefinitions<Action> activityDefinitions){
+        super(activityDefinitions);
         inverseTransitions = new HashMap<State, BinaryRelation<Action,State>>();
         this.setInitialState(initial);
         this.addState(initial);
@@ -30,8 +29,8 @@ public class DoubleLinkedLTS<State,Action> extends LTSImpl<State,Action>{
         return false;
     }
 
-    public DoubleLinkedLTS(LTS<State,Action> lts){
-        this(lts.getInitialState());
+    public DoubleActivityLTS(LTS<State,Action> lts, ActivityDefinitions<Action> activityDefinitions){
+        this(lts.getInitialState(), activityDefinitions);
         Map<State, BinaryRelation<Action, State>> transitions = lts.getTransitions();
         for(State state: transitions.keySet()){
             this.addState(state);
@@ -74,7 +73,7 @@ public class DoubleLinkedLTS<State,Action> extends LTSImpl<State,Action>{
         return this.getReachableStatesBy(source).contains(sink);
     }
 
-    public boolean isReachable(DoubleLinkedLTS<State,Action> lts, State source, Set<State> sinks){
+    public boolean isReachable(DoubleActivityLTS<State,Action> lts, State source, Set<State> sinks){
         for (State sink: sinks) {
             if(isReachable(source, sink)){
                 return true;
