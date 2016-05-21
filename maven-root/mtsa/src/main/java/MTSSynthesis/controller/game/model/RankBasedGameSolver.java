@@ -69,13 +69,13 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         long time = finalTime - initialTime;
         //threads, tamañoJuego, maxSuccessors, tiempo
         String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Integer.valueOf(maxSuccessors) + "," + Long.valueOf(time) + "\n";
-        escribirArchivo(textOut);
+        escribirLogArchivo(textOut);
 
 
     }
 
 
-    void escribirArchivo(String texto) {
+    void escribirLogArchivo(String texto) {
 
         Date date = new Date();
         String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);

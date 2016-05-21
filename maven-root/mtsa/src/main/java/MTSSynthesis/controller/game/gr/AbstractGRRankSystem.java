@@ -25,7 +25,12 @@ public abstract class AbstractGRRankSystem<State,Memory> implements RankSystem<S
 
 	@Override
 	public void set(StrategyState<State,Memory> strategyState, Rank rank) {
-		this.getRankFunction(strategyState.getMemory()).setRank(strategyState.getState(), rank);
+		synchronized (strategyState){
+		RankFunction<State> rankFunction = this.getRankFunction(strategyState.getMemory());
+			if (rankFunction.getRank(strategyState.getState()).compareTo(rank)<=0)
+				rankFunction.setRank(strategyState.getState(),rank);
+		}
+
 	}
 
 	@Override

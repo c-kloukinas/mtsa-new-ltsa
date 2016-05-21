@@ -73,10 +73,15 @@ controllerSpec Goal_Parallel = {
   liveness = {Response}
   nonblocking
   controllable = {Controllable}
-test_parallel = {5}
+  test_parallel = {10}
 }
 
 controller ||SEQ = MinEnv~{Goal}.
+
 controller ||PARALLEL = MinEnv~{Goal_Parallel}.
+
+
+//assert TESTGOAL = []<> -> ([]<> (Response)
+
 minimal ||MinControler = Controller.
 

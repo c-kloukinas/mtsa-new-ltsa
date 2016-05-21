@@ -1,5 +1,7 @@
 package MTSSynthesis.controller.game.model;
 
+import org.junit.Assert;
+
 import java.util.Set;
 
 
@@ -25,6 +27,7 @@ public abstract class AbstractRankFunction<State> implements RankFunction<State>
 
 	@Override
 	public void setRank(State state, Rank rank) {
+		Assert.assertTrue("La cagaste vir!", rank.compareTo(this.getRank(state)) >= 0);
 		this.getRank(state).set(rank);
 	}
 

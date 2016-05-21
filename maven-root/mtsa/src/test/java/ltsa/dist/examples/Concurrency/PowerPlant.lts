@@ -35,11 +35,19 @@ ltl_property P_MAINTEINANCE_GUARANTEED = []MAINTEINANCE_GUARANTEED
 ltl_property P_PROCEDURE_IF_REQUEST = []PROCEDURE_IF_REQUEST
 ltl_property P_PUMP_OFF_ONLY_OK_NOT_PENDING = []PUMP_OFF_ONLY_OK_NOT_PENDING
 
-controller ||OldController = OldEnvironment~{OldSpec}.
+controller ||SEQ = OldEnvironment~{OldSpec_Seq}.
+controller ||PARALLEL = OldEnvironment~{OldSpec_Par}.
 ||EnvironmentAndController = (OldEnvironment || OldController).
 
-controllerSpec OldSpec = {
+controllerSpec OldSpec_Seq = {
     safety = {P_PROCEDURE_WHILE_STOPPED, P_MAINTEINANCE_GUARANTEED,
 			  P_PROCEDURE_IF_REQUEST, P_PUMP_OFF_ONLY_OK_NOT_PENDING}
     controllable = {ControllableActions}
+}
+
+controllerSpec OldSpec_Par = {
+    safety = {P_PROCEDURE_WHILE_STOPPED, P_MAINTEINANCE_GUARANTEED,
+			  P_PROCEDURE_IF_REQUEST, P_PUMP_OFF_ONLY_OK_NOT_PENDING}
+    controllable = {ControllableActions}
+    test_parallel = {4}
 }

@@ -1,9 +1,8 @@
 package MTSATests.controller;
 
-import java.io.File;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
@@ -34,6 +33,40 @@ public class LTSTestHelper {
 		if (instance == null)
 			instance = new LTSTestHelper();
 		return instance;
+	}
+
+
+	/**
+	 * @param text One line of text to be written in the log
+	 * @param path Complete path to write the log file
+	 * @param header In case of new log file, option to add a header with description of the data below.
+	 */
+	void writeLogToFile(String text, String path, String header) {
+
+		Date date = new Date();
+		String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
+		File f = new File(path+formattedDate+".log");
+		try {
+			if (f.isFile()) {
+				FileWriter w = new FileWriter(f, true);
+				BufferedWriter bw = new BufferedWriter(w);
+				PrintWriter wr = new PrintWriter(bw);
+				wr.append(text);
+				wr.close();
+				bw.close();
+			} else {
+				f.createNewFile();
+				FileWriter w = new FileWriter(f);
+				BufferedWriter bw = new BufferedWriter(w);
+				PrintWriter wr = new PrintWriter(bw);
+				String heading = header+"\n";
+				wr.write(heading);
+				wr.append(text);
+				wr.close();
+				bw.close();
+			}
+		} catch (IOException e) {
+		}
 	}
 
 	public static LTS<Long, String> getExpected(String filename, String expectedName) {
@@ -231,5 +264,12 @@ public class LTSTestHelper {
 		}
 		for (String actionToRemove : actionsToRemove)
 			machine.removeAction(actionToRemove);
+	}
+
+	public static GRGoal<Long> getGRControllerGoalFromFile(File inputLTS, String controllerName) {
+
+		String ltsFilename = inputLTS.toString();
+		return getGRGoalFromFile(ltsFilename, controllerName);
+
 	}
 }

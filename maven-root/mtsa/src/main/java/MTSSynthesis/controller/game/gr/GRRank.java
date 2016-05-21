@@ -53,7 +53,7 @@ public class GRRank implements Rank {
 		assume = 1;
 	}
 	
-	public synchronized void set(int value, int assumption) {
+	public void set(int value, int assumption) {
 		Validate.isTrue(this.getContext().inRange(value, assumption), "The rank values are out of range.");
 		this.value = value;
 		this.assume = assumption;

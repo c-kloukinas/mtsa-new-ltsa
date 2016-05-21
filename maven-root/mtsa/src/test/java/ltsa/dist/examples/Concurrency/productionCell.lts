@@ -1,4 +1,4 @@
-const MAX = 5
+const MAX = 8
 range Count = 0..MAX
 
 //ACTION SETS
@@ -101,8 +101,11 @@ controllerSpec RED_YELLOW_PARALLEL = {
 	assumption = {YELLOW_IN}
 	liveness = {RED_OUT}
 	controllable = {CA}
-	test_parallel = {10}
+	test_parallel = {8}
 }
+
+
+//assert TESTGOAL = []<> YELLOW_IN -> ([]<> (RED_OUT || FAILED_PICKUPS )
 
 controller ||SEQ = (ENV)~{RED_YELLOW_SEQ}.
 
