@@ -1,4 +1,4 @@
-const MAX = 8
+const MAX = 4
 range Count = 0..MAX
 
 //ACTION SETS
@@ -101,7 +101,7 @@ controllerSpec RED_YELLOW_PARALLEL = {
 	assumption = {YELLOW_IN}
 	liveness = {RED_OUT}
 	controllable = {CA}
-	test_parallel = {8}
+	test_parallel = {10}
 }
 
 

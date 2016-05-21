@@ -5,20 +5,9 @@ package MTSATests.controller.parallel;
  */
 
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
-import MTSATests.controller.LTSLTLPropertyTest;
-import MTSATests.controller.LTSTestHelper;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantee;
-import MTSSynthesis.controller.game.model.Guarantees;
-import MTSSynthesis.controller.model.gr.GRGoal;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
-import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.CompositeState;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.StandardOutput;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -26,6 +15,7 @@ import org.junit.runners.Parameterized;
 import java.io.File;
 import java.util.Arrays;
 import java.util.List;
+
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
@@ -39,11 +29,10 @@ public class RankBasedGameSolverTests {
         String origin = "/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/";
 
         return Arrays.asList(new Object[]{
-                new File(origin+"depots.lts"),
-                new File(origin+"services.lts"),
-                new File(origin+"2012-Biscotti.lts"),
-                new File(origin+"PowerPlant.lts"),
-                new File(origin+"productionCell.lts")
+                new File(origin + "depots.lts"),
+                new File(origin + "services.lts"),
+                new File(origin + "2012-Biscotti.lts"),
+                new File(origin + "productionCell.lts")
         });
     }
 
@@ -51,11 +40,12 @@ public class RankBasedGameSolverTests {
         this.inputLTS = inputLTS;
     }
 
-//    @Test
-//    public void nonEmptyControllers() throws Exception {
-//        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("PARALLEL", inputLTS);
-//        assertFalse( (parallelEnv.getStates()).isEmpty());
-//    }
+
+    @Test
+    public void nonEmptyControllers() throws Exception {
+        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("PARALLEL", inputLTS);
+        assertFalse((parallelEnv.getStates()).isEmpty());
+    }
 
 
     @Test
@@ -63,11 +53,14 @@ public class RankBasedGameSolverTests {
 
         MTS<Long, String> seqEnv = MTSCompiler.getInstance().compileMTS("SEQ", inputLTS);
         MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("PARALLEL", inputLTS);
+        IsDeterministicMTSPredicate deterministic = new IsDeterministicMTSPredicate(MTS.TransitionType.REQUIRED);
 
         LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
 
-        assertTrue(simulationSemantics.isARefinement(parallelEnv, seqEnv));
-        assertTrue(simulationSemantics.isARefinement(seqEnv, parallelEnv));
+        if (deterministic.evaluate(parallelEnv)) {
+            assertTrue(simulationSemantics.isARefinement(parallelEnv, seqEnv) &&
+                    simulationSemantics.isARefinement(seqEnv, parallelEnv));
+        }
     }
 
 //    @Test
@@ -87,15 +80,6 @@ public class RankBasedGameSolverTests {
 ////        String property = assumptions.toString() +" -> ("+ "[] <>"+ guarantees.toString() + "|| [] <>"+ failures.toString() +")";
 ////        CompositeState ltl_property = AssertDefinition.compile(output, property);
 //        //TODO: tengo que lograr comparar una property con el parallelEnv
-//    }
-
-//    @Test
-//    public void testNonDeterministic() throws Exception {
-//
-//        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("PARALLEL", inputLTS);
-//
-//        IsDeterministicMTSPredicate deterministic = new IsDeterministicMTSPredicate(MTS.TransitionType.REQUIRED);
-//        assertTrue(deterministic.evaluate(parallelEnv));
 //    }
 
 
