@@ -33,7 +33,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		LTS<S,A> perfectSolution =  new LTSAdapter<S,A>(controller, TransitionType.REQUIRED);
 		LTS<S,A> heuristicSolution = null;
 		GRGameControlProblem<S,A,Integer> cp = null;
-		boolean PERFECT = true;
+		boolean PERFECT = false;
 		if(PERFECT){
 			heuristicSolution = generateBestController(perfectSolution,realEnvironment, goal.getActivityFluents(), getFinalStates(goal,perfectSolution), goal.getControllableActions(), goal.getMaxSchedulers()-1, goal.getMaxControllers()-1);
 		}else if(goal.isNonTransient()){

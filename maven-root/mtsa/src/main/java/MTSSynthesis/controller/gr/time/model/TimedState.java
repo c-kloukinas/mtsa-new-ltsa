@@ -1,12 +1,12 @@
 package MTSSynthesis.controller.gr.time.model;
 
+import com.microsoft.z3.BoolExpr;
+import com.microsoft.z3.RealExpr;
+
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-
-import com.microsoft.z3.BoolExpr;
-import com.microsoft.z3.RealExpr;
 
 public class TimedState {
 	
@@ -22,8 +22,8 @@ public class TimedState {
 		predecessors = new HashSet<TimedState>();
 	}
 	
-	public void addSuccessor(BoolExpr condition, Set<RealExpr> resetedClocks, String label, TimedState state){
-		successors.put(state,new TimedTrace(condition,resetedClocks, label));
+	public void addSuccessor(BoolExpr condition, Set<RealExpr> resetClocks, String label, TimedState state){
+		successors.put(state,new TimedTrace(condition,resetClocks, label));
 		state.predecessors.add(this);
 	}
 	
