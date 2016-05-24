@@ -1,13 +1,14 @@
 package MTSSynthesis.controller.model.gr;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.model.ControllerGoal;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import MTSSynthesis.controller.model.ControllerGoal;
 
 public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneable{
 	private List<Formula> faults;
@@ -19,14 +20,13 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private boolean isPermissive;
 	private boolean isNonBlocking;
 	private boolean exceptionHandling;
-	private Set<Fluent> concurrencyFluents;
 	private Set<Fluent> activityFluents;
 	private Integer lazyness;
-	private boolean nonTransient;
 	private boolean testLatency;
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
+	private Heuristic heuristicType;
 	
 	
 	public GRControllerGoal() {
@@ -35,7 +35,6 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.guarantees = new ArrayList<Formula>();
 		this.fluents = new HashSet<Fluent>();
 		this.controllableActions = new HashSet<Action>();
-		this.concurrencyFluents = new HashSet<Fluent>();
 		this.activityFluents = new HashSet<Fluent>();
 		this.lazyness = 0;
 		this.testLatency = false;
@@ -53,14 +52,13 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.guarantees = this.guarantees;
 		clone.fluents = this.fluents;
 		clone.controllableActions = this.controllableActions;
-		clone.concurrencyFluents = this.concurrencyFluents;
 		clone.activityFluents = this.activityFluents;
 		clone.lazyness = this.lazyness;
-		clone.nonTransient = this.nonTransient;
 		clone.testLatency = this.testLatency;
 		clone.maxControllers = this.maxControllers;
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
+		clone.heuristicType = this.heuristicType;
 		return clone;
 	}
 	
@@ -78,14 +76,6 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 			e.printStackTrace();
 		}		
 		return reducedGoal;
-	}
-	
-	public boolean isNonTransient() {
-		return nonTransient;
-	}
-	
-	public void setNonTransient(boolean nonTransient) {
-		this.nonTransient = nonTransient;
 	}
 	
 	public void setReachability(boolean reachability) {
@@ -157,15 +147,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	public Set<Fluent> getActivityFluents() {
 		return activityFluents;
 	}
-	
-	
-	public boolean addAllConcurrencyFluents(Set<Fluent> concurrencyFluents) {
-		return this.concurrencyFluents.addAll(concurrencyFluents);
-	}
-	
-	public Set<Fluent> getConcurrencyFluents() {
-		return this.concurrencyFluents;
-	}
+
 	
 	/* (non-Javadoc)
 	 * @see controller.model.gr.ControllerGoal#getAssumptions()
@@ -252,14 +234,12 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		copy.isPermissive = this.isPermissive;
 		copy.isNonBlocking = this.isNonBlocking;
 		copy.exceptionHandling = this.exceptionHandling;
-		copy.nonTransient = this.nonTransient;
 		copy.lazyness = this.lazyness;
 		copy.faults = copyListFormula(this.faults);
 		copy.assumptions = copyListFormula(this.assumptions);
 		copy.guarantees = copyListFormula(this.guarantees);
 		copy.fluents = copySetaFluent(this.fluents);
 		copy.fluentsInFaults = copySetaFluent(this.fluentsInFaults);
-		copy.concurrencyFluents = copySetaFluent(this.concurrencyFluents);
 
 		if (this.controllableActions == null)
 			copy.controllableActions = null;
@@ -293,5 +273,13 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		for (Fluent aFluent : set)
 			copy.add(aFluent);
 		return copy;
+	}
+
+	public Heuristic getHeuristicType() {
+		return heuristicType;
+	}
+
+	public void setHeuristicType(Heuristic heuristicType) {
+		this.heuristicType = heuristicType;
 	}
 }

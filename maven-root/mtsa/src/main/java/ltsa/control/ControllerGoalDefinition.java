@@ -1,13 +1,13 @@
 package ltsa.control;
 
+import MTSSynthesis.controller.gr.time.Heuristic;
+import ltsa.lts.Diagnostics;
+import ltsa.lts.Symbol;
+import org.apache.commons.lang.Validate;
+
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
-
-import ltsa.lts.Diagnostics;
-import ltsa.lts.Symbol;
-
-import org.apache.commons.lang.Validate;
 
 public class ControllerGoalDefinition {
 	private Symbol name;
@@ -20,12 +20,11 @@ public class ControllerGoalDefinition {
 	private boolean isPermissive;
 	private boolean isNonBlocking;
 	private Integer lazyness;
-	private boolean nonTransient;
+	private Heuristic heuristicType;
 	private boolean testLatency;
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
-	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
 
 	public boolean isNonBlocking() {
@@ -49,14 +48,22 @@ public class ControllerGoalDefinition {
 		this.guaranteeDefinitions = new ArrayList<Symbol>();
 		this.faultsDefinitions = new ArrayList<Symbol>();
 		this.isPermissive = false;
-		this.concurrencyDefinitions = new ArrayList<Symbol>();
 		this.activityDefinitions = new ArrayList<Symbol>();
+		this.heuristicType = Heuristic.NONE;
 		this.lazyness = 0;
-		this.nonTransient = false;
 		this.testLatency = false;
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
+	}
+
+
+	public Heuristic getHeuristicType() {
+		return heuristicType;
+	}
+
+	public void setHeuristicType(Heuristic heuristicType) {
+		this.heuristicType = heuristicType;
 	}
 
 	public ControllerGoalDefinition(String name) {
@@ -86,11 +93,7 @@ public class ControllerGoalDefinition {
 	public List<Symbol> getGuaranteeDefinitions() {
 		return guaranteeDefinitions;
 	}
-	
-	public List<Symbol> getConcurrencyDefinitions() {
-		return concurrencyDefinitions;
-	}
-	
+
 	public List<Symbol> getActivityDefinitions() {
 		return activityDefinitions;
 	}
@@ -114,18 +117,6 @@ public class ControllerGoalDefinition {
 		}
 	}
 	
-	public boolean addConcurrencyDefinition(Symbol concurrencyDefinition) {
-		if (!this.concurrencyDefinitions.add(concurrencyDefinition)) {
-			Diagnostics.fatal(
-					"Duplicate Concurrency Fluent : " + concurrencyDefinition.getName(),
-					concurrencyDefinition.getName());
-			return false;
-		} else {
-			return true;
-		}
-	}
-	
-	
 	public boolean addActivityDefinition(Symbol activityDefinition) {
 		if (!this.activityDefinitions.add(activityDefinition)) {
 			Diagnostics.fatal(
@@ -136,7 +127,6 @@ public class ControllerGoalDefinition {
 			return true;
 		}
 	}
-
 
 	public boolean addFaultDefinition(Symbol faultDefinition) {
 		if (!this.faultsDefinitions.add(faultDefinition)) {
@@ -193,10 +183,6 @@ public class ControllerGoalDefinition {
 		this.guaranteeDefinitions = guaranteeDefinitions;
 	}
 	
-	public void setConcurrencyDefinitions(List<Symbol> concurrencyDefinitions) {
-		this.concurrencyDefinitions = concurrencyDefinitions;
-	}
-	
 	public void setActivityDefinitions(List<Symbol> activityDefinitions) {
 		this.activityDefinitions = activityDefinitions;
 	}
@@ -247,10 +233,6 @@ public class ControllerGoalDefinition {
 		return lazyness;
 	}
 	
-	public boolean isNonTransient() {
-		return nonTransient;
-	}
-	
 	public boolean isReachability() {
 		return reachability;
 	}
@@ -283,9 +265,5 @@ public class ControllerGoalDefinition {
 	
 	public void setReachability(boolean reachability) {
 		this.reachability = reachability;
-	}
-	
-	public void setNonTransient(boolean nonTransient) {
-		this.nonTransient = nonTransient;
 	}
 }

@@ -1,6 +1,7 @@
 package MTSSynthesis.controller;
 
-import MTSSynthesis.controller.gr.time.TestLatency;
+import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.LatencyTester;
 import MTSSynthesis.controller.gr.time.model.BetterLatencyControlProblem;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import MTSSynthesis.controller.model.ControlProblem;
@@ -26,20 +27,20 @@ public class HeuristicControllerSynthesiser<S,A>{
 		LTS<S,A> perfectSolution =  new LTSAdapter<S,A>(controller, TransitionType.REQUIRED);
 		LTS<S,A> heuristicSolution = null;
 		ControlProblem<S,A> cp = null;
-		boolean PERFECT = true;
-		if(PERFECT){
+
+		if(goal.getHeuristicType().equals(Heuristic.BEST)){
 			cp = new BetterLatencyControlProblem<S,A>(perfectSolution,realEnvironment,goal);
 			heuristicSolution = cp.solve();
-		}else if(goal.isNonTransient()){
+		}else if(goal.getHeuristicType().equals(Heuristic.MIN_NT)){
 			cp = new TransientControlProblem<S, A, Integer>(perfectSolution, goal);
 			heuristicSolution =  cp.solve();
-		}else if (goal.getConcurrencyFluents() != null && !goal.getConcurrencyFluents().isEmpty()){
+		}else if (goal.getHeuristicType().equals(Heuristic.MAX_ACT)){
 			cp = new ConcurrencyControlProblem<S, A, Integer>(perfectSolution, goal);
 			heuristicSolution =  cp.solve();
 		}
 		
 		if(goal.isTestLatency()){
-			TestLatency<S,A> test = new TestLatency<S,A>(goal, realEnvironment, heuristicSolution, perfectSolution);
+			LatencyTester<S,A> test = new LatencyTester<S,A>(goal, realEnvironment, heuristicSolution, perfectSolution);
 			test.run();
 		}
 		if(goal.isReachability()){

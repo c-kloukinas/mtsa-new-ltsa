@@ -9,8 +9,6 @@ import java.util.Set;
 
 
 public class HeuristicSolutionsSchedulerIterator<S,A> extends StrategyIterator<S,A> {
-	private ChoicesBuilder<S,A> choicesBuilder;
-
 	public HeuristicSolutionsSchedulerIterator(LTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates) {
 		super.init(mts, controllableActions, finalStates);
 	}

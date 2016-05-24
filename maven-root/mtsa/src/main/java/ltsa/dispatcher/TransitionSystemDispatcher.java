@@ -1,85 +1,52 @@
 package ltsa.dispatcher;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Map.Entry;
-import java.util.Set;
-import java.util.Vector;
-
-import ltsa.lts.Analyser;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.EmptyLTSOuput;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.Minimiser;
-import ltsa.lts.Symbol;
-import ltsa.lts.distribution.DistributionDefinition;
-import ltsa.lts.distribution.DistributionTransformationException;
-import ltsa.lts.util.MTSUtils;
-
-import org.apache.commons.collections15.CollectionUtils;
-import org.apache.commons.collections15.ListUtils;
-import org.apache.commons.lang.Validate;
-
-import ltsa.ui.MTSAnimator;
-import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
-import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
-import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
-import MTSTools.ac.ic.doc.mtstools.model.Refinement;
-import MTSTools.ac.ic.doc.mtstools.model.RefinementByRelation;
-import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MDP;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSDeterminiser;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSMinimiser;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSMultipleComposer;
-import MTSTools.ac.ic.doc.mtstools.model.impl.PlusCARulesApplier;
-import MTSTools.ac.ic.doc.mtstools.model.impl.WeakAlphabetPlusCROperator;
-import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSemantics;
-import MTSTools.ac.ic.doc.mtstools.model.operations.Consistency;
-import MTSTools.ac.ic.doc.mtstools.model.operations.MTSAbstractBuilder;
-import MTSTools.ac.ic.doc.mtstools.model.operations.MTSConstraintBuilder;
-import MTSTools.ac.ic.doc.mtstools.model.operations.TauRemoval;
-import MTSTools.ac.ic.doc.mtstools.model.operations.TraceInclusionClosure;
-import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
-import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
-import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMDPConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MDPToAutomataConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
-import ltsa.control.ControlStackSynthesiser;
-import ltsa.control.util.ControlConstants;
-import ltsa.control.util.ControllerUtils;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.HeuristicControllerSynthesiser;
 import MTSSynthesis.controller.NondetControlProblem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.gr.time.Heuristic;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
+import MTSTools.ac.ic.doc.mtstools.model.*;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
+import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
+import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
+import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMDPConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MDPToAutomataConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.ControlStackSynthesiser;
+import ltsa.control.util.ControlConstants;
+import ltsa.control.util.ControllerUtils;
+import ltsa.lts.*;
+import ltsa.lts.Minimiser;
+import ltsa.lts.distribution.DistributionDefinition;
+import ltsa.lts.distribution.DistributionTransformationException;
+import ltsa.lts.util.MTSUtils;
+import ltsa.ui.MTSAnimator;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
+import org.apache.commons.collections15.CollectionUtils;
+import org.apache.commons.collections15.ListUtils;
+import org.apache.commons.lang.Validate;
+
+import java.util.*;
+import java.util.Map.Entry;
 
 /**
  * This class consists exclusively of static methods that operate on or return
@@ -1615,12 +1582,11 @@ public class TransitionSystemDispatcher {
 	private static CompactState applyLatencyHeuristic(
 			CompositeState compositeState, CompactState synthesiseController) {
 		GRControllerGoal<String> goal = compositeState.goal;
-		boolean PRUNNING_HEURISTIC_DEFINED = goal.isNonTransient() || !goal.getConcurrencyFluents().isEmpty();
-		if(PRUNNING_HEURISTIC_DEFINED || goal.isReachability()){
+		if(!goal.getHeuristicType().equals(Heuristic.NONE) || goal.isReachability()){
 			MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
 			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
 			MTS<Long,String> plainController; 
-			if(PRUNNING_HEURISTIC_DEFINED){
+			if(!goal.getHeuristicType().equals(Heuristic.NONE)){
 				CompactState e =  compositeState.env;
 				MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
 				System.out.println("Applying Heuristics!");

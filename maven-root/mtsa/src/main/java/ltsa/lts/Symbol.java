@@ -265,7 +265,7 @@ public class Symbol {
 			return "controllable determinisation";
 		case CONTROLLER_NB:
 			return "Nonblocking controller";
-		case CONTROLLER_LAZYNESS:
+		case CONTROLLER_LAZINESS:
 			return "Controller Lazyness value";
 		case EXCEPTION_HANDLING:
 			return "Exception Handling controller";
@@ -540,12 +540,18 @@ public class Symbol {
 	public static final int CONTROLLER_NB = 3012;
 	public static final int EXCEPTION_HANDLING = 3013;
 	public static final int SYNC_CONTROLLER = 3014;
-	public static final int CONCURRENCY_FLUENTS = 3015;
-	public static final int CONTROLLER_LAZYNESS = 3016;
-	public static final int NON_TRANSIENT = 3017;
+
+	//Latency
+	public static final int CONTROLLER_LAZINESS = 3016;
 	public static final int REACHABILITY = 3018;
 	public static final int TEST_LATENCY = 3019;
 	public static final int ACTIVITY_FLUENTS = 3020;
+	public static final int HEURISTIC_TYPE = 3021;
+	public static final int MIN_NON_TRANSIENT = 3022;
+	public static final int BEST_LATENCY = 3023;
+	public static final int MAX_CONCURRENCY = 3024;
+
+	//Controller Stack
 	public static final int CONTROL_STACK = 3101;
 	public static final int CONTROL_TIER = 3102;
 	
@@ -680,11 +686,13 @@ public class Symbol {
 		blueSymbols.add(CONTROL_STACK);
 		blueSymbols.add(CONTROL_TIER);
 		blueSymbols.add(SYNC_CONTROLLER);
-		blueSymbols.add(CONCURRENCY_FLUENTS);
 		blueSymbols.add(ACTIVITY_FLUENTS);
+		blueSymbols.add(MAX_CONCURRENCY);
+		blueSymbols.add(MIN_NON_TRANSIENT);
+		blueSymbols.add(HEURISTIC_TYPE);
+		blueSymbols.add(BEST_LATENCY);
 		blueSymbols.add(UPDATING_CONTROLLER);
-		blueSymbols.add(CONTROLLER_LAZYNESS);
-		blueSymbols.add(NON_TRANSIENT);
+		blueSymbols.add(CONTROLLER_LAZINESS);
 		blueSymbols.add(DEF);
 		blueSymbols.add(REACHABILITY);
 		blueSymbols.add(TEST_LATENCY);

@@ -1,10 +1,10 @@
 package MTSSynthesis.controller.model;
 
-import java.util.List;
-import java.util.Set;
-
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * DIPI: Needs check. 
@@ -22,10 +22,6 @@ public interface ControllerGoal<Action> {
 	boolean addGuarantee(Formula guarantee);
 
 	boolean addAllFluents(Set<Fluent> involvedFluents);
-	
-	boolean addAllConcurrencyFluents(Set<Fluent> concurrencyFluents);
-	
-	Set<Fluent> getConcurrencyFluents();
 	
 	boolean addAllActivityFluents(Set<Fluent> activityFluents);
 	

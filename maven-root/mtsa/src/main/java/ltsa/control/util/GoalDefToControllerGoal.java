@@ -29,7 +29,7 @@ public class GoalDefToControllerGoal {
 		result.setExceptionHandling(goalDef.isExceptionHandling());
 		this.buildControllableActionSet(result, goalDef);
 		result.setLazyness(goalDef.getLazyness());
-		result.setNonTransient(goalDef.isNonTransient());
+		result.setHeuristicType(goalDef.getHeuristicType());
         result.setReachability(goalDef.isReachability());
         if(goalDef.isTestLatency()){
             result.setTestLatency(goalDef.getMaxSchedulers(), goalDef.getMaxControllers());
@@ -91,20 +91,6 @@ public class GoalDefToControllerGoal {
 			    Diagnostics.fatal("Fluent/assertion not defined [" + guaranteeDefinition.getName() + "].");
 			}
 		}
-		
-		Set<Fluent> concurrencyFluents = new HashSet<Fluent>();
-		//Convert faults to Set<Formula> 
-		for (ltsa.lts.Symbol concurrencyDefinition : goalDef.getConcurrencyDefinitions()) {
-			AssertDefinition def = AssertDefinition.getDefinition(concurrencyDefinition.getName());
-			if (def!=null){
-				FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), concurrencyFluents);
-			} else {
-				Diagnostics.fatal("Assertion not defined [" + concurrencyDefinition.getName() + "].");
-			}
-		}
-		result.addAllConcurrencyFluents(concurrencyFluents);
-		involvedFluents.addAll(concurrencyFluents);
-		
 
 		Set<Fluent> activityFluents = new HashSet<Fluent>();
 		//Convert faults to Set<Formula> 

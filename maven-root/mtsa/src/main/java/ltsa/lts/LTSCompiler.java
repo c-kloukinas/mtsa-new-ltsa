@@ -1,57 +1,33 @@
 package ltsa.lts;
 
-import static ltsa.lts.util.MTSUtils.getMaybeAction;
-import static ltsa.lts.util.MTSUtils.getOpositeActionLabel;
-
-import java.io.File;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Enumeration;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
-import java.util.Stack;
-import java.util.Vector;
-
-import ltsa.exploration.ExplorerDefinition;
-import MTSSynthesis.controller.game.util.GeneralConstants;
-import ltsa.lts.chart.BasicChartDefinition;
-import ltsa.lts.chart.ConditionDefinition;
-import ltsa.lts.chart.ConditionLocation;
-import ltsa.lts.chart.DuplicatedTriggeredScenarioDefinitionException;
-import ltsa.lts.chart.ExistentialTriggeredScenarioDefinition;
-import ltsa.lts.chart.Interaction;
-import ltsa.lts.chart.Location;
-import ltsa.lts.chart.TriggeredScenarioDefinition;
-import ltsa.lts.chart.UniversalTriggeredScenarioDefinition;
-import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
-import ltsa.lts.distribution.DistributionDefinition;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.lts.ltl.FormulaFactory;
-import ltsa.lts.ltl.FormulaSyntax;
-import ltsa.lts.ltl.FormulaTransformerVisitor;
-import ltsa.lts.ltl.NamedFPLFormula;
-import ltsa.lts.ltl.PredicateDefinition;
-import ltsa.lts.util.LTSUtils;
-
-import org.apache.commons.collections15.CollectionUtils;
-import org.apache.commons.collections15.PredicateUtils;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.control.ControlStackDefinition;
 import ltsa.control.ControlTierDefinition;
 import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.exploration.ExplorerDefinition;
+import ltsa.lts.chart.*;
+import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
+import ltsa.lts.distribution.DistributionDefinition;
+import ltsa.lts.ltl.*;
+import ltsa.lts.util.LTSUtils;
 import ltsa.updatingControllers.structures.UpdateGraphDefinition;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
+import org.apache.commons.collections15.CollectionUtils;
+import org.apache.commons.collections15.PredicateUtils;
+
+import java.io.File;
+import java.math.BigDecimal;
+import java.util.*;
+
+import static ltsa.lts.util.MTSUtils.getMaybeAction;
+import static ltsa.lts.util.MTSUtils.getOpositeActionLabel;
 
 public class LTSCompiler {
 
@@ -2180,17 +2156,13 @@ public class LTSCompiler {
 			goal.setNonBlocking(true);
 		}
 
-		if (current.kind == Symbol.CONCURRENCY_FLUENTS) {
-			goal.setConcurrencyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.CONTROLLER_LAZYNESS) {
+		if (current.kind == Symbol.CONTROLLER_LAZINESS) {
 			goal.setLazyness(this.controllerSubValue());
 		}
 		
-		if (current.kind == Symbol.NON_TRANSIENT) {
+		if (current.kind == Symbol.HEURISTIC_TYPE) {
 			next_symbol();
-			goal.setNonTransient(true);
+			goal.setHeuristicType(this.getHeuristicType());
 		}
 		
 		if (current.kind == Symbol.ACTIVITY_FLUENTS) {
@@ -2217,6 +2189,27 @@ public class LTSCompiler {
 
 		current_is(Symbol.RCURLY, "} expected");
 	}
+
+
+	private Heuristic getHeuristicType(){
+		current_is(Symbol.BECOMES, "= " + Heuristic.BEST.toString() +"/"+ Heuristic.MAX_ACT.toString() + "/"  + Heuristic.MIN_NT.toString() + "expected after heuristic type definition");
+		next_symbol();
+		Heuristic type;
+		if(current.kind == Symbol.BEST_LATENCY)
+			type =  Heuristic.BEST;
+		else if(current.kind == Symbol.MIN_NON_TRANSIENT)
+			type =  Heuristic.MIN_NT;
+		else if(current.kind == Symbol.MAX_CONCURRENCY)
+			type = Heuristic.MAX_ACT;
+		else{
+			error(Heuristic.BEST.toString() +"/"+ Heuristic.MAX_ACT.toString() + "/"  + Heuristic.MIN_NT.toString() + "expected after heuristic type definition");
+			type = null;
+		}
+		next_symbol();
+		return type;
+	}
+
+
 
 	private void explorerDefinition(ExplorerDefinition explorerDefinition) {
 		current_is(Symbol.BECOMES, "= expected after explorer identifier");

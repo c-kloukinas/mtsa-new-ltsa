@@ -17,14 +17,14 @@ import java.util.Set;
 /**
  * Created by ezecastellano on 24/05/16.
  */
-public class TestLatency<S,A> {
+public class LatencyTester<S,A> {
     GRControllerGoal<A> goal;
     LTS<S,A> environment;
     LTS<S,A> heuristicSolution;
     LTS<S,A> maximalSolution;
     LatencyUtils<S,A> utils;
 
-    public TestLatency(GRControllerGoal<A> goal, LTS<S, A> environment, LTS<S, A> heuristicSolution, LTS<S, A> maximalSolution) {
+    public LatencyTester(GRControllerGoal<A> goal, LTS<S, A> environment, LTS<S, A> heuristicSolution, LTS<S, A> maximalSolution) {
         this.goal = goal;
         this.environment = environment;
         this.heuristicSolution = heuristicSolution;

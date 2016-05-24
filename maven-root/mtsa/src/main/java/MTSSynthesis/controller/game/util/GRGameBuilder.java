@@ -82,7 +82,7 @@ public class GRGameBuilder<State, Action> {
 			GRControllerGoal<Action> goal, Assumptions<State> assumptions,
 			Guarantees<State> guarantees, Set<State> failures,ConcurrencyLevel<State> concurrencyFluents ){
 			FluentStateValuation<State> valuation = buildGoalComponents(mts, goal, assumptions, guarantees, failures);
-			this.formulasToConcurrency(concurrencyFluents, mts.getStates(), goal.getConcurrencyFluents(), valuation);
+			this.formulasToConcurrency(concurrencyFluents, mts.getStates(), goal.getActivityFluents(), valuation);
 			return valuation;
 	}
 

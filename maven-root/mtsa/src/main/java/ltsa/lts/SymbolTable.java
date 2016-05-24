@@ -1,5 +1,7 @@
 package ltsa.lts;
 
+import MTSSynthesis.controller.gr.time.Heuristic;
+
 import java.util.Hashtable;
 
 public class SymbolTable {
@@ -77,13 +79,15 @@ public class SymbolTable {
 		keyword.put("permissive", new Integer(Symbol.PERMISSIVE));
 		keyword.put("controlled_det", new Integer(Symbol.CONTROLLED_DET));
 		keyword.put("nonblocking", new Integer(Symbol.CONTROLLER_NB));
-		keyword.put("lazyness", new Integer(Symbol.CONTROLLER_LAZYNESS));
-		keyword.put("non_transient", new Integer(Symbol.NON_TRANSIENT));
-        keyword.put ("reachability", new Integer(Symbol.REACHABILITY));
+		keyword.put("lazyness", new Integer(Symbol.CONTROLLER_LAZINESS));
+		keyword.put ("reachability", new Integer(Symbol.REACHABILITY));
 		keyword.put("activityFluents", new Integer(Symbol.ACTIVITY_FLUENTS));
         keyword.put ("test_latency", new Integer(Symbol.TEST_LATENCY));
 		keyword.put("exceptionHandling", new Integer(Symbol.EXCEPTION_HANDLING));
-		keyword.put("concurrencyFluents", new Integer(Symbol.CONCURRENCY_FLUENTS));
+		keyword.put("heuristic", new Integer(Symbol.HEURISTIC_TYPE));
+		keyword.put(Heuristic.MIN_NT.toString(), new Integer(Symbol.MIN_NON_TRANSIENT));
+		keyword.put(Heuristic.MAX_ACT.toString(), new Integer(Symbol.MAX_CONCURRENCY));
+		keyword.put(Heuristic.BEST.toString(), new Integer(Symbol.BEST_LATENCY));
 		keyword.put("controlstack", new Integer(Symbol.CONTROL_STACK));
 		keyword.put("tier", new Integer(Symbol.CONTROL_TIER));
 		keyword.put("mdp", new Integer(Symbol.MDP));
