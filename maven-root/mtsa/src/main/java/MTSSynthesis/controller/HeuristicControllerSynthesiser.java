@@ -33,7 +33,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		LTS<S,A> perfectSolution =  new LTSAdapter<S,A>(controller, TransitionType.REQUIRED);
 		LTS<S,A> heuristicSolution = null;
 		GRGameControlProblem<S,A,Integer> cp = null;
-		boolean PERFECT = false;
+		boolean PERFECT = true;
 		if(PERFECT){
 			heuristicSolution = generateBestController(perfectSolution,realEnvironment, goal.getActivityFluents(), getFinalStates(goal,perfectSolution), goal.getControllableActions(), goal.getMaxSchedulers()-1, goal.getMaxControllers()-1);
 		}else if(goal.isNonTransient()){
@@ -47,9 +47,11 @@ public class HeuristicControllerSynthesiser<S,A>{
 		if(goal.isTestLatency()){
 			compareControllers(goal, realEnvironment, heuristicSolution, perfectSolution);
 		}
+		/*
 		if(goal.isReachability()){
+			//TODO: The set of final states must be calculated again. The id might change during the transformations.
 			GR1toReachability.transform(heuristicSolution, cp.getGRGame().getGoal().getGuarantee(1).getStateSet());
-		}
+		}*/
 		
 		return new MTSAdapter<S,A>(heuristicSolution);
 	}
@@ -311,9 +313,9 @@ public class HeuristicControllerSynthesiser<S,A>{
                 Result result = partialComparison(state, aChoice, otherChoice, controller, finalStates, controllableActions, activityDefinitions, environment, maxSchedulers, maxControllers, translator);
                 /**@ezecastellano: We are considering a tie as zero points.
 				Should we consider it as something positive?*/
-                if (result.equals(Result.BETTER)) {
+                if (result.equals(Result.WORSE)) {
 					ranking.increase(aChoice);
-				}else if (result.equals(Result.WORSE)){
+				}else if (result.equals(Result.BETTER)){
 					ranking.increase(otherChoice);
 
 				}

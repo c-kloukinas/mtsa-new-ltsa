@@ -235,24 +235,45 @@ public class GamaComparator<A, S> {
 		TimedState freshInitial = new TimedState(z3.MkTrue());
 		Set<RealExpr> resetClocks = new HashSet<RealExpr>();
 		resetClocks.add(getConst(END_TO_END_STOPWATCH));
-		resetClocks.add(getConst(URGENT_VAR));
 
-
-		Set<String> actualTimers = new HashSet<String>();
-	/*	for (Activity<A> activity: initialActivities) {
-			actualTimers.add(TimeUtils.getTimer(activity.getName()));
-			allTimers.add(TimeUtils.getTimer(activity.getName()));
-			resetClocks.add(getConst(TimeUtils.getTimer(activity.getName())));
-		}*/
-
-		//TODO: The condition of the initial state is not always urgent..
-		TimedState originalInitial = new TimedState(URG_COND);
-		
-		freshInitial.addSuccessor(z3.MkTrue(), resetClocks, END_TO_END_START,originalInitial);
 		activeTimersPerState.put(freshInitial, new HashSet<String>());
 
 		Set<String> activeTimers = new HashSet<String>();
 		activeTimers.add(END_TO_END_STOPWATCH);
+		for (Activity<A> activity: initialActivities) {
+			activeTimers.add(TimeUtils.getTimer(activity.getName()));
+			allTimers.add(TimeUtils.getTimer(activity.getName()));
+			resetClocks.add(getConst(TimeUtils.getTimer(activity.getName())));
+		}
+
+		String nextStateTimer = null;
+		BoolExpr condition;
+		if(TimeUtils.isFinal(original, scheduled.getInitialState()) || TimeUtils.isTransient(scheduled.getInitialState(), original, controllableActions)){
+			condition = URG_COND;
+			resetClocks.add(getConst(URGENT_VAR));
+		}
+		else{
+			Set<String> conditionTimers = new HashSet<String>();
+			conditionTimers.addAll(activeTimers);
+			if(activeTimers.size() == 1){
+				String label = TimeUtils.getLabelFromState(scheduled.getInitialState());
+				nextStateTimer = TimeUtils.getTimer(label);
+				allTimers.add(nextStateTimer);
+				String time = TimeUtils.getTimeFromTimer(nextStateTimer);
+				addConst(time);
+				conditionTimers.add(nextStateTimer);
+				resetClocks.add(getConst(nextStateTimer));
+			}
+			condition = respectZ3Timers(conditionTimers);
+		}
+
+		//TODO: The condition of the initial state is not always urgent..
+		TimedState originalInitial = new TimedState(condition);
+		if(nextStateTimer!=null){
+			stateTimers.put(originalInitial,nextStateTimer);
+		}
+
+		freshInitial.addSuccessor(z3.MkTrue(), resetClocks, END_TO_END_START, originalInitial);
 
 		activeTimersPerState.put(originalInitial, activeTimers);
 		timedStates.put(scheduled.getInitialState(),originalInitial);
@@ -263,6 +284,7 @@ public class GamaComparator<A, S> {
 		/**Processing states while translating outgoing transitions*/
 		while(!pendingStates.isEmpty()){
 			S pending = pendingStates.poll();
+			visited.add(pending);
 			visited.add(pending);
 			if(!finalStates.contains(pending)){
 				for (Pair<A, S> pair : scheduled.getTransitions(pending)) {
@@ -432,10 +454,9 @@ public class GamaComparator<A, S> {
 					throws Z3Exception {
 		
 		TimedState next = null;
-		Set<RealExpr> actualValuations = new HashSet<RealExpr>();
-		BoolExpr entranceCondition = null;
-		BoolExpr condition;
-		Set<String> actualTimers = null;
+		A action = transState.getFirst();
+
+		Set<String> actualTimers;
 		S state = transState.getSecond();
 		if(timedStates.keySet().contains(state)){
 			next = timedStates.get(state);
@@ -443,11 +464,59 @@ public class GamaComparator<A, S> {
 		}else{
 			actualTimers = new HashSet<String>(actTimers.get(previous));
 		}
+
+		Set<RealExpr> actualValuations = new HashSet<RealExpr>();
+		BoolExpr entranceCondition = getEntranceConditionAndUpdateActualTimersAndValuations(allTimers, actualValuations, actualTimers, action, stateTimers,previous);
+
+		next = getTimedState(timedStates, actTimers, original, controllableActions, allTimers, stateTimers, next, actualValuations, actualTimers, state);
 		
-		A action = transState.getFirst();
-		String transition = (String) transState.getFirst();
-		
-		if(activityDefinitions.isIntitiatingAction(action) || activityDefinitions.isTerminatingAction(action)){
+		previous.addSuccessor(entranceCondition, actualValuations, action.toString(), next);
+	}
+
+	private TimedState getTimedState(Map<S, TimedState> timedStates, Map<TimedState, Set<String>> actTimers, LTS<S, A> original, Set<A> controllableActions, Set<String> allTimers, Map<TimedState, String> stateTimers, TimedState next, Set<RealExpr> actualValuations, Set<String> actualTimers, S state) throws Z3Exception {
+		BoolExpr condition;
+		String nextStateTimer = null;
+		if(TimeUtils.isFinal(original, state) || TimeUtils.isTransient(state, original, controllableActions)){
+			condition = URG_COND;
+		}
+		else{
+			Set<String> conditionTimers = new HashSet<String>();
+			conditionTimers.addAll(actualTimers);
+			if(actualTimers.size() == 1){
+				String label = TimeUtils.getLabelFromState(state);
+				nextStateTimer = TimeUtils.getTimer(label);
+				allTimers.add(nextStateTimer);
+				String time = TimeUtils.getTimeFromTimer(nextStateTimer);
+				addConst(time);
+				conditionTimers.add(nextStateTimer);
+			}
+			condition = respectZ3Timers(conditionTimers);
+		}
+		if(next == null){
+			next =  new TimedState(condition);
+			timedStates.put(state, next);
+		}else{
+			if(!condition.equals(next.getCondition())){
+				throw new RuntimeException("The condition of the time state is different depending of the path.");
+			}
+		}
+		actTimers.put(next,actualTimers);
+		if(nextStateTimer != null){
+			RealExpr realTimer = getConst(nextStateTimer);
+			actualValuations.add(realTimer);
+			stateTimers.put(next, nextStateTimer);
+		}else if(condition.equals(URG_COND)){
+			actualValuations.add(getConst(URGENT_VAR));
+		}
+		return next;
+	}
+
+	private BoolExpr getEntranceConditionAndUpdateActualTimersAndValuations(Set<String> allTimers, Set<RealExpr> actualValuations, Set<String> actualTimers, A action, Map<TimedState,String> stateTimers, TimedState previous) throws Z3Exception {
+		BoolExpr entranceCondition;
+		if(stateTimers.containsKey(previous)){
+			String stateTimer = stateTimers.get(previous);
+			entranceCondition =  z3.MkEq(getConst(stateTimer), getConst(TimeUtils.getTimeFromTimer(stateTimer)));
+		}else if(activityDefinitions.isIntitiatingAction(action) || activityDefinitions.isTerminatingAction(action)){
 			String timer = TimeUtils.getTimer(activityDefinitions.getAssociatedActivity(action).getName());
 			if(activityDefinitions.isIntitiatingAction(action)){
 				RealExpr realTimer = getConst(timer);
@@ -464,70 +533,10 @@ public class GamaComparator<A, S> {
 		}else{
 			entranceCondition = z3.MkTrue();
 		}
-
-		String nextStateTimer = null;
-		if(TimeUtils.isFinal(original, state) || TimeUtils.isTransient(state, original, controllableActions)){
-			condition = URG_COND;
-			actualValuations.add(getConst(URGENT_VAR));
-		}
-		else{
-			Set<String> conditionTimers = new HashSet<String>();
-			conditionTimers.addAll(actualTimers);
-			if(actualTimers.size() == 1){
-				String label = TimeUtils.getLabelFromState(state);
-				nextStateTimer = TimeUtils.getTimer(label);
-				RealExpr realTimer = getConst(nextStateTimer);
-				actualValuations.add(realTimer);
-				allTimers.add(nextStateTimer);
-				String time = TimeUtils.getTimeFromTimer(nextStateTimer);
-				addConst(time);
-//				System.out.println("Reset: "+ state +", label: " + transition);
-				conditionTimers.add(nextStateTimer);
-			}
-			condition = respectZ3Timers(conditionTimers);
-		}
-
-		//TODO: Why are we rewriting the entranceCondition... it is nonsense from my point of view. Why we don't do it before?
-		if(stateTimers.containsKey(previous)){
-			String stateTimer = stateTimers.get(previous);
-
-			BoolExpr soujournCondition = z3.MkEq(getConst(stateTimer), getConst(TimeUtils.getTimeFromTimer(stateTimer)));
-
-			if(entranceCondition.equals(z3.MkTrue())){
-				entranceCondition = soujournCondition;
-			}else {
-				//TODO: It should not enter to the else branch, since if we are using the state clock
-				//to represent time here means that there are not possible endings.
-				BoolExpr[] entranceConditions = new BoolExpr[2];
-				entranceConditions[0] = entranceCondition;
-				entranceConditions[1] = soujournCondition;
-				entranceCondition = z3.MkAnd(entranceConditions);
-			}
-		}
-
-		if(next == null){
-			next =  new TimedState(condition);
-			timedStates.put(state, next);
-		}else{
-			if(!condition.equals(next.getCondition())){
-				throw new RuntimeException("The condition of the time state is different depending of the path.");
-			}
-		}
-
-
-		//TODO: This is probably associated with the state variable conditions, I should check if it is necessary to be added in the initial state..
-		actTimers.put(next,actualTimers);
-		if(nextStateTimer != null){
-			stateTimers.put(next, nextStateTimer);
-		}
-		//if(actualTimers.contains(TimeUtils.getTimer(TimeUtils.getLabelFromState(state)) != null)){ stateTimers.put(next, TimeUtils.getTimer(TimeUtils.getLabelFromState(state)));}
-		
-		previous.addSuccessor(entranceCondition, actualValuations, transition, next);
+		return entranceCondition;
 	}
 
-	private static <A,S> boolean isSuccessor(Pair<A, S> lastElement,
-			Pair<A, S> next,
-			LTS<S, A> result) {
+	private static <A,S> boolean isSuccessor(Pair<A, S> lastElement, Pair<A, S> next, LTS<S, A> result) {
 		for (Pair<A, S> pair : result.getTransitions(lastElement.getSecond())) {
 			if(pair.equals(next))
 				return true;

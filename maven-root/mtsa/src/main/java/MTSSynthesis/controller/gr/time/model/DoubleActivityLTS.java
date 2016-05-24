@@ -32,15 +32,12 @@ public class DoubleActivityLTS<State,Action> extends ActivityLTSImpl<State,Actio
     public DoubleActivityLTS(LTS<State,Action> lts, ActivityDefinitions<Action> activityDefinitions){
         this(lts.getInitialState(), activityDefinitions);
         Map<State, BinaryRelation<Action, State>> transitions = lts.getTransitions();
+        this.addActions(lts.getActions());
         for(State state: transitions.keySet()){
             this.addState(state);
         }
         for(State state: transitions.keySet()){
             for (Pair<Action, State> transition : transitions.get(state)) {
-                Action action = transition.getFirst();
-                if(!this.getActions().contains(action)){
-                    this.addAction(action);
-                }
                 this.addTransition(state,transition.getFirst(),transition.getSecond());
             }
         }
