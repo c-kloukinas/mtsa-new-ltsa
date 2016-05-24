@@ -4,6 +4,7 @@ import MTSSynthesis.controller.gr.time.*;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.model.Result;
+import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSSynthesis.controller.gr.time.utils.PruningUtils;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -15,12 +16,12 @@ import java.util.Set;
 public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A, Pair<S,S>> {
 	SchedulerGeneratorLight<S, A> schedulerGenerator;
 	PruningUtils<S,A> utils;
-	public ControllerPairsComparator(final Integer id, ResultCounter stats,Set<ControllerChooser<Pair<S, S>, A>> controllerChooser, final LTS<Pair<S, S>, A> maximalController,
-			final Set<Pair<S, S>> perfectFinalStates, final LTS<Pair<S, S>, A> result2,
-			final Set<Pair<S, S>> heuristicFinalStates, final Integer maxSchedulers,
-			final Set<A> controllableActions,
-			final ActivityDefinitions<A> activityDefinitions,
-			final LTS<S, A> realEnvironment, final Translator<S, Pair<S, S>> translator, ComparatorPool<A, Pair<S,S>> comparatorPool, Integer maxThreads) {
+	public ControllerPairsComparator(final Integer id, ResultCounter stats, Set<ControllerChooser<Pair<S, S>, A>> controllerChooser, final LTS<Pair<S, S>, A> maximalController,
+									 final Set<Pair<S, S>> perfectFinalStates, final LTS<Pair<S, S>, A> result2,
+									 final Set<Pair<S, S>> heuristicFinalStates, final Integer maxSchedulers,
+									 final Set<A> controllableActions,
+									 final ActivityDefinitions<A> activityDefinitions,
+									 final LTS<S, A> realEnvironment, final Translator<S, Pair<S, S>> translator, ComparatorPool<A, Pair<S,S>> comparatorPool, Integer maxThreads) {
 		super(id, stats, controllerChooser, maximalController, perfectFinalStates, result2, heuristicFinalStates,
 				maxSchedulers, controllableActions, activityDefinitions,
 				realEnvironment, translator, comparatorPool, maxThreads);

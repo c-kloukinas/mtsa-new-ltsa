@@ -57,5 +57,4 @@ public abstract class TimeUtils {
 	private static String removeInicialIds(String string) {
 		return string.replaceFirst("\\d+.", "");
 	}
-
 }

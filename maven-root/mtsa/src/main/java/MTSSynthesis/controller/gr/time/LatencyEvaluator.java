@@ -5,6 +5,7 @@ import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.Chooser;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.model.Result;
+import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Z3Exception;

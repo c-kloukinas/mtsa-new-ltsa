@@ -1,6 +1,7 @@
 package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
+import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;

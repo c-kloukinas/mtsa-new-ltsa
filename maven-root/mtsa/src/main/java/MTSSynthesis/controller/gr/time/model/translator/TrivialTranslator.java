@@ -1,4 +1,4 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.translator;
 
 
 public class TrivialTranslator<S> implements Translator<S, S> {

@@ -1,7 +1,6 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.utils;
 
 import MTSSynthesis.controller.gr.time.model.ChoiceType;
-import MTSSynthesis.controller.gr.time.utils.TimeUtils;
 
 import java.util.Set;
 

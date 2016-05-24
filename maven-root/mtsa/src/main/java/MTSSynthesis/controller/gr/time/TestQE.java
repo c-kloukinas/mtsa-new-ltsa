@@ -22,25 +22,6 @@ public class TestQE {
 		  * print t(Exists(x, And(t1 < x, x < t2)))
 		  * */
 		try {
-			
-//			Context ctx = new Context();
-//			RealExpr x2 = ctx.mkRealConst("t1");
-//			RealExpr x3 = ctx.mkRealConst("t2");
-//			
-//			RealExpr[] lamb = new RealExpr[0];
-//			
-//			BoolExpr a = ctx.mkGe(x2, lamb[0]);
-//			BoolExpr b = ctx.mkGe(lamb[0], x3);
-//
-//			BoolExpr temp = ctx.mkAnd(a , b);
-//
-//			Tactic t = ctx.mkTactic("qe");
-//			Solver s = ctx.mkSolver();
-//			BoolExpr e = ctx.mkExists(lamb, temp, 1, null, null, ctx.mkSymbol("Q2"), null);
-//			
-//			Goal g = ctx.mkGoal(arg0, arg1, arg2);
-			
-			
 			Context z3 = new Context();
 			RealExpr t1 = z3.MkRealConst("t1");
 			RealExpr t2 = z3.MkRealConst("t2");

@@ -3,6 +3,7 @@ package MTSSynthesis.controller.gr.time;
 import MTSSynthesis.controller.gr.time.comparator.ControllerComparator;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
+import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.Z3Exception;
 
@@ -11,7 +12,7 @@ import java.util.Set;
 public class LatencyPresetEvaluator<P,A,S> extends LatencyEvaluator<P,A,S> {
 	protected Set<GenericChooser<S, A, P>> schedulers;
 	
-	public LatencyPresetEvaluator(LTS<P, A> heuristic, LTS<P, A> maximalControllerUsingGR1,Set<P> heuristicFinalStates, Set<P> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, P> translator, Set<A> controllableAction, Set<GenericChooser<S, A, P>> schedulers, LTS<S,A> realEnvironment,Integer maxSchedulers) {
+	public LatencyPresetEvaluator(LTS<P, A> heuristic, LTS<P, A> maximalControllerUsingGR1, Set<P> heuristicFinalStates, Set<P> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, P> translator, Set<A> controllableAction, Set<GenericChooser<S, A, P>> schedulers, LTS<S,A> realEnvironment, Integer maxSchedulers) {
 		super(heuristic, maximalControllerUsingGR1, heuristicFinalStates, perfectFinalStates, activityDefinitions, translator, controllableAction, maxSchedulers, realEnvironment);
 		this.schedulers = schedulers;
 	}

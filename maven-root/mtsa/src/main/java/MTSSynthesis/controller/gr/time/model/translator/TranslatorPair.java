@@ -1,4 +1,4 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.translator;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 
