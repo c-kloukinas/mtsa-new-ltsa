@@ -47,11 +47,9 @@ public class HeuristicControllerSynthesiser<S,A>{
 		if(goal.isTestLatency()){
 			compareControllers(goal, realEnvironment, heuristicSolution, perfectSolution);
 		}
-		/*
 		if(goal.isReachability()){
-			//TODO: The set of final states must be calculated again. The id might change during the transformations.
-			GR1toReachability.transform(heuristicSolution, cp.getGRGame().getGoal().getGuarantee(1).getStateSet());
-		}*/
+			GR1toReachability.transform(heuristicSolution, getFinalStates(goal,heuristicSolution));
+		}
 		
 		return new MTSAdapter<S,A>(heuristicSolution);
 	}
