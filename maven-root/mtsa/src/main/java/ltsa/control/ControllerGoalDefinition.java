@@ -1,6 +1,7 @@
 package ltsa.control;
 
 import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.Symbol;
 import org.apache.commons.lang.Validate;
@@ -16,6 +17,7 @@ public class ControllerGoalDefinition {
 	private List<Symbol> assumeDefinitions;
 	private List<Symbol> guaranteeDefinitions;
 	private List<Symbol> faultsDefinitions;
+	private List<LogicExpression> activityRelations;
 	private boolean exceptionHandling;
 	private boolean isPermissive;
 	private boolean isNonBlocking;
@@ -49,6 +51,7 @@ public class ControllerGoalDefinition {
 		this.faultsDefinitions = new ArrayList<Symbol>();
 		this.isPermissive = false;
 		this.activityDefinitions = new ArrayList<Symbol>();
+		this.activityRelations = new ArrayList<LogicExpression>();
 		this.heuristicType = Heuristic.NONE;
 		this.lazyness = 0;
 		this.testLatency = false;
@@ -57,6 +60,14 @@ public class ControllerGoalDefinition {
 		this.reachability = false;
 	}
 
+
+	public void setActivityRelations(List<LogicExpression> activityRelations) {
+		this.activityRelations = activityRelations;
+	}
+
+	public List<LogicExpression> getActivityRelations() {
+		return activityRelations;
+	}
 
 	public Heuristic getHeuristicType() {
 		return heuristicType;

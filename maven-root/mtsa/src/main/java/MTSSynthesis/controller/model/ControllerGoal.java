@@ -2,6 +2,7 @@ package MTSSynthesis.controller.model;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.controller.gr.time.model.LogicExpression;
 
 import java.util.List;
 import java.util.Set;
@@ -24,6 +25,8 @@ public interface ControllerGoal<Action> {
 	boolean addAllFluents(Set<Fluent> involvedFluents);
 	
 	boolean addAllActivityFluents(Set<Fluent> activityFluents);
+
+	boolean addActivityRelations(List<LogicExpression> expressions);
 	
 	Set<Fluent> getActivityFluents();
 

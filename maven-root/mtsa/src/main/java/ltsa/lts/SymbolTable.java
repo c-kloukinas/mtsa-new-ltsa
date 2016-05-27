@@ -79,19 +79,21 @@ public class SymbolTable {
 		keyword.put("permissive", Symbol.PERMISSIVE);
 		keyword.put("controlled_det", Symbol.CONTROLLED_DET);
 		keyword.put("nonblocking", Symbol.CONTROLLER_NB);
-		keyword.put("lazyness", Symbol.CONTROLLER_LAZINESS);
+		keyword.put("laziness", Symbol.CONTROLLER_LAZINESS);
 		keyword.put ("reachability", Symbol.REACHABILITY);
-		keyword.put("activityFluents", Symbol.ACTIVITY_FLUENTS);
+		keyword.put("activityDefinitions", Symbol.ACTIVITY_DEFINITIONS);
 		keyword.put ("test_latency", Symbol.TEST_LATENCY);
 		keyword.put("exceptionHandling", Symbol.EXCEPTION_HANDLING);
 		keyword.put("heuristic", Symbol.HEURISTIC_TYPE);
 		keyword.put(Heuristic.MIN_NT.toString(), Symbol.MIN_NON_TRANSIENT);
 		keyword.put(Heuristic.MAX_ACT.toString(), Symbol.MAX_CONCURRENCY);
 		keyword.put(Heuristic.BEST.toString(), Symbol.BEST_LATENCY);
+		keyword.put("activityRelations",Symbol.ACTIVITY_RELATIONS);
 		keyword.put("controlstack", Symbol.CONTROL_STACK);
 		keyword.put("tier", Symbol.CONTROL_TIER);
 		keyword.put("mdp", Symbol.MDP);
 		keyword.put("probabilistic", Symbol.PROBABILISTIC);
+
 
 		//Updating controller problem
 		keyword.put("updatingController", Symbol.UPDATING_CONTROLLER);

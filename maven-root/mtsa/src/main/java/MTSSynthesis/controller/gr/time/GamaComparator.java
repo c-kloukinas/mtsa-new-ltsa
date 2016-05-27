@@ -5,6 +5,7 @@ import MTSSynthesis.controller.gr.time.utils.TimeUtils;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.*;
+import ltsa.lts.Symbol;
 
 import java.io.BufferedWriter;
 import java.io.File;
@@ -19,18 +20,21 @@ public class GamaComparator<A, S> {
 	private BoolExpr URG_COND;
 	private DeltaGenerator deltaGenerator; 
 	private DeltaGenerator tempVarGenerator;
-	private ActivityDefinitions<A> activityDefinitions; 
+	private ActivityDefinitions<A> activityDefinitions;
+	private List<LogicExpression> activityRelations;
 	private String stopwatchName1;
 	private String stopwatchName2;
 	private static final boolean PRINT_GAMA = false;
-	private static final boolean PRINT_DETAIL = true;
+	private static final boolean PRINT_DETAIL = false;
 	private static String URGENT_VAR = "cfkz1";
 	private Map<String,RealExpr> tempVar;
 	private BoolExpr positive;
+	private BoolExpr constraints;
 	private Set<S> states;
 	private int uses = 0;
 	private static int limit = 1000;
 	private Tactic tac;
+	private static String defaultErrorMsg = "Could not translate the activity relations to a z3 arithmetic expression.";
 	
 	public GamaComparator() {
 		deltaGenerator = new DeltaGenerator();
@@ -50,17 +54,18 @@ public class GamaComparator<A, S> {
 			throw new RuntimeException("Could not create Z3 Context or variable.");
 		}
 	}
-	
-	
-	public GamaComparator(ActivityDefinitions<A> activityDefinitions, Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2) {
+
+	public GamaComparator(ActivityDefinitions<A> activityDefinitions, Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2, List<LogicExpression> activityRelations) {
 		this();
 		this.activityDefinitions = activityDefinitions;
-		boot(activityDefinitions, states, END_TO_END_NAME1, END_TO_END_NAME2);
+		this.activityRelations = activityRelations;
+		this.states = states;
+		boot(activityDefinitions, states, END_TO_END_NAME1, END_TO_END_NAME2,activityRelations);
 	}
 
 
 	private void boot(ActivityDefinitions<A> activityDefinitions,
-			Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2) {
+			Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2, List<LogicExpression> activityRelations) {
 		BoolExpr[] and = new BoolExpr[(states.size()+activityDefinitions.getActivities().size()+2)*2];
 		int i=0;
 		for (Activity<A> activity : activityDefinitions.getActivities()) {
@@ -74,7 +79,6 @@ public class GamaComparator<A, S> {
 				e.printStackTrace();
 			}
 		}
-		this.states = states;
 		for (S state : states) {
 			String label = TimeUtils.getLabelFromState(state);
 			String timer = TimeUtils.getTimer(label);
@@ -110,6 +114,98 @@ public class GamaComparator<A, S> {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+		if(activityRelations.size()>0){
+			try {
+				BoolExpr[] boolExprs = new BoolExpr[activityRelations.size()];
+				int k = 0;
+				for(LogicExpression expression: activityRelations){
+					boolExprs[k++] = this.getActivityRelationsExpression(z3,expression);
+				}
+				this.constraints = z3.MkAnd(boolExprs);
+				if(!validateConstraints()){
+					throw new RuntimeException("The constraints defined are not satisfiable by itself.");
+				}
+			} catch (Z3Exception e) {
+				e.printStackTrace();
+				throw new RuntimeException("Unexpected error while translating the activity constraints to Z3.");
+			}
+		}else{
+			try{
+				constraints = z3.MkTrue();
+			} catch (Z3Exception e) {
+				e.printStackTrace();
+				throw new RuntimeException("Error while creating True value in Z3.");
+			}
+		}
+	}
+
+	private boolean validateConstraints() throws Z3Exception {
+		List<BoolExpr> truth = new ArrayList<BoolExpr>();
+		truth.add(constraints);
+		truth.add(positive);
+		return check(truth, z3.MkTrue()).getFirst().equals(Status.SATISFIABLE);
+	}
+
+	private BoolExpr getActivityRelationsExpression(Context z3, LogicExpression expression) {
+		ArithExpr right = convertToZ3(z3,expression.getRight().listIterator(expression.getRight().size()));
+		ArithExpr left = convertToZ3(z3,expression.getLeft().listIterator(expression.getLeft().size()));
+		Symbol operator = expression.getOperand();
+		try {
+			if(operator.kind == Symbol.LESS_THAN){
+				return z3.MkLt(right,left);
+			}else if (operator.kind == Symbol.LESS_THAN_EQUAL){
+				return z3.MkLe(right,left);
+			}else if (operator.kind == Symbol.EQUALS){
+				return z3. MkEq(right,left);
+			}else if(operator.kind == Symbol.GREATER_THAN){
+				return z3. MkGt(right,left);
+			}else if(operator.kind == Symbol.GREATER_THAN_EQUAL){
+				return z3. MkGe(right,left);
+			}else if(operator.kind == Symbol.NOT_EQUAL){
+				return z3.MkNot(z3.MkEq(right,left));
+			}else{
+				throw new RuntimeException("Operator " + operator + " translation to Z3 model not specified.");
+			}
+		} catch (Z3Exception e) {
+			throw new RuntimeException("Operator " + operator + " translation to Z3 model not specified.");
+		}
+	}
+
+	ArithExpr convertToZ3(Context z3, ListIterator<Symbol> symbols) {
+		Symbol symbol = symbols.previous();
+		if (symbol.kind == Symbol.UPPERIDENT) {
+			String timer = TimeUtils.getTimer(symbol.getName());
+			String time = TimeUtils.getTimeFromTimer(timer);
+			return getConst(time);
+		} else if (symbol.kind == Symbol.INT_VALUE || symbol.kind == Symbol.DOUBLE_VALUE) {
+			try {
+				return z3.MkReal(String.valueOf(symbol.doubleValue()));
+			} catch (Z3Exception e) {
+				throw new RuntimeException("The following symbol could not be transformed into a real value " + symbol);
+			}
+		} else {
+			try {
+				if (symbol.kind == Symbol.PLUS) {
+					ArithExpr[] tmp = new ArithExpr[2];
+					tmp[0] = convertToZ3(z3, symbols);
+					tmp[1] = convertToZ3(z3, symbols);
+					return z3.MkAdd(tmp);
+				} else if (symbol.kind == Symbol.STAR) {
+					ArithExpr[] tmp = new ArithExpr[2];
+					tmp[0] = convertToZ3(z3, symbols);
+					tmp[1] = convertToZ3(z3, symbols);
+					return z3.MkMul(tmp);
+				} else if (symbol.kind == Symbol.DIVIDE){
+					ArithExpr right = convertToZ3(z3, symbols);
+					ArithExpr left = convertToZ3(z3, symbols);
+					return z3.MkDiv(right,left);
+				}else{
+					throw new RuntimeException("Operation or symbol" + symbol.toString() + " not supported");
+				}
+			} catch (Z3Exception e) {
+				throw new RuntimeException(defaultErrorMsg);
+			}
+		}
 	}
 
 	public String getStopwatchName1() {
@@ -124,7 +220,7 @@ public class GamaComparator<A, S> {
 		try {
 			if(uses>limit){
 				this.disposeContext();
-				this.boot(activityDefinitions, states, stopwatchName1, stopwatchName2);
+				this.boot(activityDefinitions, states, stopwatchName1, stopwatchName2,activityRelations);
 				uses = 0;
 			}
 			uses++;
@@ -141,6 +237,7 @@ public class GamaComparator<A, S> {
 			truth.add(gama1);
 			truth.add(gama2);
 			truth.add(positive);
+			truth.add(constraints);
 
 			Pair<Status,Model> s1 = check(truth, question1);
 			Pair<Status,Model> s2 = check(truth, question2);
@@ -536,23 +633,13 @@ public class GamaComparator<A, S> {
 		return entranceCondition;
 	}
 
-	private static <A,S> boolean isSuccessor(Pair<A, S> lastElement, Pair<A, S> next, LTS<S, A> result) {
-		for (Pair<A, S> pair : result.getTransitions(lastElement.getSecond())) {
-			if(pair.equals(next))
-				return true;
-		}
-		return false;
-	}
-	
-	
 	private void addConst(String E2EndClock) throws Z3Exception {
 		if(!consts.keySet().contains(TimeUtils.getTimerFromTime(E2EndClock)))
 			consts.put(TimeUtils.getTimerFromTime(E2EndClock), z3.MkRealConst(TimeUtils.getTimerFromTime(E2EndClock)));
 		if(!consts.keySet().contains(E2EndClock))
 			consts.put(E2EndClock, z3.MkRealConst(E2EndClock));
 	}
-	
-	
+
 	private BoolExpr respectZ3Timers(Set<String> actualTimers) {
 		try {
 			if(actualTimers.size() == 0) {
@@ -575,10 +662,7 @@ public class GamaComparator<A, S> {
 		}
 		return null;
 	}
-	
-	
-//	private static Map<BoolExpr,BoolExpr> exp = new HashMap<BoolExpr, BoolExpr>();
-	
+
 	private BoolExpr z3Exist(BoolExpr formula, Set<String> allTimers) {
 		try {
 			String delta = deltaGenerator.getNextDelta();

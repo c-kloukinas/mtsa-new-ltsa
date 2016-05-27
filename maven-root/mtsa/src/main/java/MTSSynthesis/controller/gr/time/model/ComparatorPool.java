@@ -1,11 +1,8 @@
 package MTSSynthesis.controller.gr.time.model;
 
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
-import java.util.Stack;
-
 import MTSSynthesis.controller.gr.time.GamaComparator;
+
+import java.util.*;
 
 public class ComparatorPool<A,S> {
 
@@ -13,15 +10,19 @@ public class ComparatorPool<A,S> {
 	Stack<Integer> available;
 	private String stopwatchName1;
 	private String stopwatchName2;
-	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2) {
-		comparators = new HashMap<Integer,GamaComparator<A,S>>();
+	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2, List<LogicExpression> activityRelations) {
+		this.comparators = new HashMap<Integer,GamaComparator<A,S>>();
 		this.stopwatchName1 = END_TO_END_NAME1;
 		this.stopwatchName2 = END_TO_END_NAME2;
 		this.available = new Stack<Integer>();
 		while(cant>0){
-			available.add(--cant);
-			comparators.put(cant, new GamaComparator<A, S>(activityDefinitions, set, END_TO_END_NAME1,END_TO_END_NAME2));
+			this.available.add(--cant);
+			this.comparators.put(cant, new GamaComparator<A, S>(activityDefinitions, set, END_TO_END_NAME1,END_TO_END_NAME2, activityRelations));
 		}
+	}
+
+	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2){
+		this(cant, activityDefinitions, set, END_TO_END_NAME1, END_TO_END_NAME2, new LinkedList<LogicExpression>());
 	}
 	
 	public String getStopwatchName1() {

@@ -179,7 +179,7 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         LTS<S,A> prunedEnvironment = utils.pruneRealEnvironment(controller1, controller2, environment);
         SchedulerGeneratorLight<S,A> schedulerGenerator = new SchedulerGeneratorLight<S,A>(prunedEnvironment, controllableActions, activityDefinitions);
 
-        ComparatorPool<A,Pair<S,S>> comparatorPool = new ComparatorPool<A,Pair<S,S>>(1,activityDefinitions, controller.getStates(),"f1","f2");
+        ComparatorPool<A,Pair<S,S>> comparatorPool = new ComparatorPool<A,Pair<S,S>>(1,activityDefinitions, controller.getStates(),"f1","f2", goal.getActivityRelations());
 
         schedulerGenerator.next(100000);
         ResultCounter ctr_stats = new ResultCounter();

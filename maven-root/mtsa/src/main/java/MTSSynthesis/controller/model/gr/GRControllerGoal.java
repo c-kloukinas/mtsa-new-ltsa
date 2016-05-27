@@ -3,12 +3,10 @@ package MTSSynthesis.controller.model.gr;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import MTSSynthesis.controller.model.ControllerGoal;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneable{
 	private List<Formula> faults;
@@ -21,6 +19,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private boolean isNonBlocking;
 	private boolean exceptionHandling;
 	private Set<Fluent> activityFluents;
+	private List<LogicExpression> activityRelations;
 	private Integer lazyness;
 	private boolean testLatency;
 	private Integer maxControllers;
@@ -36,6 +35,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.fluents = new HashSet<Fluent>();
 		this.controllableActions = new HashSet<Action>();
 		this.activityFluents = new HashSet<Fluent>();
+		this.activityRelations = new LinkedList<LogicExpression>();
 		this.lazyness = 0;
 		this.testLatency = false;
 		this.maxControllers = 0;
@@ -53,6 +53,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.fluents = this.fluents;
 		clone.controllableActions = this.controllableActions;
 		clone.activityFluents = this.activityFluents;
+		clone.activityRelations = this.activityRelations;
 		clone.lazyness = this.lazyness;
 		clone.testLatency = this.testLatency;
 		clone.maxControllers = this.maxControllers;
@@ -143,15 +144,24 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	public boolean addAllActivityFluents(Set<Fluent> fluents){
 		return this.activityFluents.addAll(fluents);
 	}
-	
+
+	@Override
+	public boolean addActivityRelations(List<LogicExpression> expressions) {
+		return this.activityRelations.addAll(expressions);
+	}
+
 	public Set<Fluent> getActivityFluents() {
 		return activityFluents;
 	}
 
-	
+
+	public List<LogicExpression> getActivityRelations() {
+		return activityRelations;
+	}
+
 	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#getAssumptions()
-	 */
+         * @see controller.model.gr.ControllerGoal#getAssumptions()
+         */
 	public List<Formula> getAssumptions() {
 		return assumptions;
 	}

@@ -93,23 +93,19 @@ public class GoalDefToControllerGoal {
 		}
 
 		Set<Fluent> activityFluents = new HashSet<Fluent>();
-		//Convert faults to Set<Formula> 
+		//Convert faults to Set<Formula>
+		int previousSize = 0;
 		for (ltsa.lts.Symbol activityDefinition : goalDef.getActivityDefinitions()) {
-			AssertDefinition def = AssertDefinition.getDefinition(activityDefinition.getName());
-			if (def!=null){
-				FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), activityFluents);
-			} else {
-				Diagnostics.fatal("Assertion not defined [" + activityDefinition.getName() + "].");
+			FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), activityFluents);
+			if(activityFluents.size()!= (++previousSize)){
+				Diagnostics.fatal("Fluent not defined [" + activityDefinition.getName() + "].");
 			}
 		}
 		result.addAllActivityFluents(activityFluents);
 		involvedFluents.addAll(activityFluents);
-		
-		
-		
+
 		result.addAllFluents(involvedFluents);
-		
-		
-		
+
+		result.addActivityRelations(goalDef.getActivityRelations());
 	}
 }

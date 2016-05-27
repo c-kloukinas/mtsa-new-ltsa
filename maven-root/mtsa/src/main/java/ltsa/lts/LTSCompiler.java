@@ -5,6 +5,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.controller.game.util.GeneralConstants;
 import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.control.ControlStackDefinition;
 import ltsa.control.ControlTierDefinition;
@@ -2165,8 +2166,12 @@ public class LTSCompiler {
 			goal.setHeuristicType(this.getHeuristicType());
 		}
 		
-		if (current.kind == Symbol.ACTIVITY_FLUENTS) {
+		if (current.kind == Symbol.ACTIVITY_DEFINITIONS) {
 			goal.setActivityDefinitions(this.controllerSubGoal());
+		}
+
+		if(current.kind == Symbol.ACTIVITY_RELATIONS){
+			this.getActivityRelations(goal);
 		}
 		
         if (current.kind == Symbol.REACHABILITY) {
@@ -2385,6 +2390,68 @@ public class LTSCompiler {
 		next_symbol();
 		return value;
 	}
+
+	private void getActivityRelations(ControllerGoalDefinition goal){
+		expectBecomes();
+		expectLeftCurly();
+		parseSubExpr(goal);
+	}
+
+/*
+//UPPERIDENT
+Symbol.NOT_EQUAL // !=
+	public static final int PLING = 50; // !
+	public static final int LESS_THAN_EQUAL = 51; // <=
+	public static final int LESS_THAN = 52; // <
+	public static final int SHIFT_LEFT = 53; // <<
+	public static final int GREATER_THAN_EQUAL = 54; // >=
+	public static final int GREATER_THAN = 55; // >*/
+
+	private boolean isInequalityOperand(Symbol symbol){
+		return 	symbol.kind == Symbol.NOT_EQUAL ||
+				symbol.kind == Symbol.LESS_THAN_EQUAL ||
+				symbol.kind == Symbol.LESS_THAN ||
+				symbol.kind == Symbol.GREATER_THAN_EQUAL ||
+				symbol.kind == Symbol.GREATER_THAN ||
+				symbol.kind == Symbol.EQUALS;
+	}
+
+	private void parseSubExpr(ControllerGoalDefinition goal){
+		if(goal.getActivityDefinitions().size()==0){
+			error("The activityDefinitions must be defined first.");
+		}
+		List<LogicExpression> activityRelations = new LinkedList<LogicExpression>();
+		while(current != null && (current.kind != Symbol.RCURLY)){
+			next_symbol();
+			Stack<Symbol> left = getSimpleExpression(goal);
+			if(!isInequalityOperand(current))
+				error("Expected >=/>/==/</<=/!=");
+			Symbol operand = current;
+			next_symbol();
+			Stack<Symbol> right = getSimpleExpression(goal);
+			LogicExpression expression = new LogicExpression(operand,left,right);
+			activityRelations.add(expression);
+			if(current == null || !(current.kind==Symbol.COMMA || current.kind==Symbol.RCURLY)){
+				error("Expected , or }");
+				break;
+			}
+		}
+		current_is(Symbol.RCURLY, "} expected");
+		next_symbol();
+		goal.setActivityRelations(activityRelations);
+	}
+
+	private Stack<Symbol> getSimpleExpression(ControllerGoalDefinition goal) {
+		Stack<Symbol> left = new Stack<Symbol>();
+		simpleExpression(left);
+		for(Symbol symbol: left){
+            if(symbol.kind == Symbol.UPPERIDENT && !goal.getActivityDefinitions().contains(symbol)){
+                error(symbol.toString() + " is not defined as an activity.");
+            }
+        }
+		return left;
+	}
+
 
 	private void parseControllableActionSet(ControllerGoalDefinition goal) {
 		current_is(Symbol.CONTROLLABLE, "controllable action set expected");
