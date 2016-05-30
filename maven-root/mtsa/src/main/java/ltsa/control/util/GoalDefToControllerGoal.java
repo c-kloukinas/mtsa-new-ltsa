@@ -95,10 +95,16 @@ public class GoalDefToControllerGoal {
 		Set<Fluent> activityFluents = new HashSet<Fluent>();
 		//Convert faults to Set<Formula>
 		int previousSize = 0;
-		for (ltsa.lts.Symbol activityDefinition : goalDef.getActivityDefinitions()) {
-			FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), activityFluents);
-			if(activityFluents.size()!= (++previousSize)){
-				Diagnostics.fatal("Fluent not defined [" + activityDefinition.getName() + "].");
+		for (Symbol activityDefinition : goalDef.getActivityDefinitions()) {
+			AssertDefinition def = AssertDefinition.getDefinition(activityDefinition.getName());
+			//Defining the activity fluents as an assertion might be useful for cases that are parametric.
+			if(def!=null){
+				FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), activityFluents);
+			}else{
+				FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), activityFluents);
+				if(activityFluents.size()!= (++previousSize)){
+					Diagnostics.fatal("Fluent not defined [" + activityDefinition.getName() + "].");
+				}
 			}
 		}
 		result.addAllActivityFluents(activityFluents);
