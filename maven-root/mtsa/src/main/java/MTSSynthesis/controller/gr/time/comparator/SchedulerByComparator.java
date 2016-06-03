@@ -116,7 +116,7 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
 		}
     }
 
-	protected Result compare(GenericChooser<S, A, P> scheduler, GamaComparator<A, P> comparator) throws Z3Exception {
+	public Result compare(GenericChooser<S, A, P> scheduler, GamaComparator<A, P> comparator) throws Z3Exception {
 		BoolExpr gama1 = getGama(scheduler, result1,finalStates1, END_TO_END_NAME_1, comparator);
 		BoolExpr gama2 = getGama(scheduler, result2,finalStates2, END_TO_END_NAME_2, comparator);
 		Result res = comparator.compareControllers(gama1,gama2, END_TO_END_NAME_1, END_TO_END_NAME_2);

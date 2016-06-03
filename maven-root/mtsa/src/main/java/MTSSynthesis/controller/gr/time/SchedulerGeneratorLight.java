@@ -107,5 +107,12 @@ public class SchedulerGeneratorLight<S,A> extends AbstractSchedulerGenerator<S,A
 		return filteredChoices;
 	}
 
+	public GenericChooser<S, A, Pair<S, S>> getScheduler(){
+		Map<S,Integer> tmp = this.next();
+		if(tmp != null)
+			return 	this.build(tmp);
+		return null;
+	}
+
 }
 

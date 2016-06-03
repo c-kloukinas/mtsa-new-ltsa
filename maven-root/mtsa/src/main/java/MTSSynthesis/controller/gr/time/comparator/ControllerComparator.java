@@ -83,7 +83,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 		String END_TO_END_NAME_2 = comparatorPool.getStopwatchName2();
 		ResultCounter ctr_stats = new ResultCounter();
 		Result ctr_res = null;
-		int sused = 0;
+		int schedulers_used = 0;
         GenericChooser<S,A,P> scheduler = getScheduler();
         
         //First we are going to try to see if this is a case of Incomparable to avoid exploring all the schedulers.
@@ -105,9 +105,9 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
     		id = comparatorPool.getComparatorId();
     	}
     	GamaComparator<A, P> comparator = comparatorPool.getComparator(id);
-		while(scheduler!=null && sused < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
+		while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
 			singleComparator.compare(scheduler, comparator);
-			sused++;
+			schedulers_used++;
 			scheduler = getScheduler();
 		}
 		comparatorPool.releaseComparator(id);
@@ -134,7 +134,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 						controllableActions);
 //				executor.execute(schedulerByTask);
 				schedulerByTask.run();
-				sused+=getLastSkeletons().size();
+				schedulers_used+=getLastSkeletons().size();
 				System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
 //			}
 //			executor.shutdown();
@@ -143,16 +143,16 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 //			System.out.println("Finished all threads");
 		}
 		
-		System.out.println("Schedulers: " + sused /* + "/" + sgen*/);
+		System.out.println("Schedulers: " + schedulers_used /* + "/" + sgen*/);
 		if(ctr_res == null){
 			if(!ctr_stats.contains(Result.INCOMPARABLES) && !ctr_stats.contains(Result.WORSE)){
 				if(ctr_stats.contains(Result.BETTER)){
-					if(sused>=maxSchedulers)
+					if(schedulers_used>=maxSchedulers)
 						ctr_res = Result.BETTER_WARNING;
 					else
 						ctr_res = Result.BETTER;
 				}else{
-					if(sused>=maxSchedulers)
+					if(schedulers_used>=maxSchedulers)
 						ctr_res = Result.EQUALLYGOOD_WARNING;
 					else
 						ctr_res = Result.EQUALLYGOOD;
@@ -161,7 +161,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 					(ctr_stats.contains(Result.WORSE) && ctr_stats.contains(Result.BETTER))){
 				ctr_res = Result.INCOMPARABLES;
 			}else{
-				if(sused>=maxSchedulers)
+				if(schedulers_used>=maxSchedulers)
 					ctr_res = Result.WORSE_WARNING;
 				else
 					ctr_res = Result.WORSE;

@@ -15,8 +15,11 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+import com.microsoft.z3.Z3Exception;
 
 import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
 /**
  * Created by ezecastellano on 24/05/16.
@@ -179,13 +182,38 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         LTS<S,A> prunedEnvironment = utils.pruneRealEnvironment(controller1, controller2, environment);
         SchedulerGeneratorLight<S,A> schedulerGenerator = new SchedulerGeneratorLight<S,A>(prunedEnvironment, controllableActions, activityDefinitions);
 
-        ComparatorPool<A,Pair<S,S>> comparatorPool = new ComparatorPool<A,Pair<S,S>>(1,activityDefinitions, controller.getStates(),"f1","f2", goal.getActivityRelations());
+        int cores = Math.max(Runtime.getRuntime().availableProcessors()-1,1);
 
-        schedulerGenerator.next(100000);
+        System.out.println("Cores available: " + cores);
+
+        ComparatorPool<A,Pair<S,S>> comparatorPool = new ComparatorPool<A,Pair<S,S>>(cores,activityDefinitions, controller.getStates(),"f1","f2", goal.getActivityRelations());
+
         ResultCounter ctr_stats = new ResultCounter();
         Result ctr_res = null;
-        System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
-        SchedulerByComparator<S, A, Pair<S,S>> schedulerByTask = new SchedulerByComparator<S,A,Pair<S,S>>("Controller1",
+
+//        schedulerGenerator.next(100000);
+//        System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
+//        SchedulerByComparator<S, A, Pair<S,S>> schedulerByTask = new SchedulerByComparator<S,A,Pair<S,S>>("Controller1",
+//                "Controller2",
+//                ctr_stats,
+//                ctr_res, schedulerGenerator.getLasts(), schedulerGenerator, comparatorPool ,
+//                controller1,
+//                composedFinalStates,
+//                controller2,
+//                composedFinalStates,
+//                1,
+//                translator,
+//                controllableActions, controller.getRunningActivitiesFrom(state));
+//
+//        schedulerByTask.run();
+
+        int schedulers_used = 0;
+        GenericChooser<S,A,Pair<S,S>> scheduler = schedulerGenerator.getScheduler();
+
+        //First we are going to try to see if this is a case of Incomparable to avoid exploring all the schedulers.
+        int exploringMax = 25;
+        System.out.println("Exploring: " + exploringMax + " schedulers." );
+        SchedulerByComparator<S, A, Pair<S,S>> singleComparator = new SchedulerByComparator<S,A,Pair<S,S>>("Controller1",
                 "Controller2",
                 ctr_stats,
                 ctr_res, schedulerGenerator.getLasts(), schedulerGenerator, comparatorPool ,
@@ -197,8 +225,48 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                 translator,
                 controllableActions, controller.getRunningActivitiesFrom(state));
 
-        schedulerByTask.run();
+        Integer id = null;
+        while(id==null){
+            id = comparatorPool.getComparatorId();
+        }
+        GamaComparator<A, Pair<S,S>> comparator = comparatorPool.getComparator(id);
+        while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
+            try {
+                singleComparator.compare(scheduler, comparator);
+            } catch (Z3Exception e) {
+                e.printStackTrace();
+                throw new RuntimeException("Z3 Exception while performing comparison.");
+            }
+            schedulers_used++;
+            scheduler = schedulerGenerator.getScheduler();
+        }
+        comparatorPool.releaseComparator(id);
 
+        if(!(ctr_stats.contains(Result.INCOMPARABLES))){
+			ExecutorService executor = Executors.newFixedThreadPool(cores);
+			int sizeOf = 100;
+			while(!(ctr_stats.contains(Result.INCOMPARABLES)) && !schedulerGenerator.next(sizeOf).isEmpty()){
+                System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
+                SchedulerByComparator<S, A, Pair<S,S>> schedulerByTask = new SchedulerByComparator<S,A,Pair<S,S>>("Controller1",
+                        "Controller2",
+                        ctr_stats,
+                        ctr_res, schedulerGenerator.getLasts(), schedulerGenerator, comparatorPool ,
+                        controller1,
+                        composedFinalStates,
+                        controller2,
+                        composedFinalStates,
+                        1,
+                        translator,
+                        controllableActions, controller.getRunningActivitiesFrom(state));
+                schedulerByTask.run();
+                schedulers_used+=schedulerGenerator.getLasts().size();
+                System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
+			}
+			executor.shutdown();
+			while (!executor.isTerminated()) {
+			}
+			System.out.println("Finished all threads. Schedulers used: " + schedulers_used);
+        }
         if(ctr_res == null){
             if(!ctr_stats.contains(Result.INCOMPARABLES) && !ctr_stats.contains(Result.WORSE)){
                 if(ctr_stats.contains(Result.BETTER)){

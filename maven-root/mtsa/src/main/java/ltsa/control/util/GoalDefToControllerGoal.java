@@ -100,6 +100,7 @@ public class GoalDefToControllerGoal {
 			//Defining the activity fluents as an assertion might be useful for cases that are parametric.
 			if(def!=null){
 				FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), activityFluents);
+				previousSize = activityFluents.size();
 			}else{
 				FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), activityFluents);
 				if(activityFluents.size()!= (++previousSize)){

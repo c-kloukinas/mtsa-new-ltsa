@@ -37,10 +37,7 @@ public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A, P
 	
 	@Override
 	protected GenericChooser<S, A, Pair<S, S>> getScheduler(){
-		Map<S,Integer> tmp = schedulerGenerator.next();
-		if(tmp != null)
-			return 	schedulerGenerator.build(tmp);
-		return null;
+		return schedulerGenerator.getScheduler();
 	}
 
 	@Override
