@@ -6,6 +6,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Event;
 import java.awt.FileDialog;
 import java.awt.Font;
 import java.awt.Frame;
@@ -14,6 +15,7 @@ import java.awt.Point;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.BufferedReader;
@@ -48,6 +50,7 @@ import javax.swing.JScrollPane;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextArea;
 import javax.swing.JToolBar;
+import javax.swing.KeyStroke;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.WindowConstants;
@@ -82,6 +85,7 @@ import lts.LabelSet;
 import lts.MaxStatesDialog;
 import lts.MenuDefinition;
 import lts.Options;
+import lts.PDDLTranslator;
 import lts.ProgressCheck;
 import lts.RandomSeedDialog;
 import lts.Relation;
@@ -306,9 +310,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		edit.addSeparator();
 		edit_undo = new JMenuItem("Undo");
 		edit_undo.addActionListener(new UndoAction());
+		edit_undo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask()));
 		edit.add(edit_undo);
 		edit_redo = new JMenuItem("Redo");
 		edit_redo.addActionListener(new RedoAction());
+		edit_redo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, Toolkit.getDefaultToolkit().getMenuShortcutKeyMask() | Event.SHIFT_MASK));
 		edit.add(edit_redo);
 
 		// >>> AMES: Text Search
@@ -1064,25 +1070,31 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	private void exportFile() {
 		String message = "Export as Aldebaran format (.aut) to:";
 		FileDialog fd = new FileDialog(this, message, FileDialog.SAVE);
-		if (current == null || current.composition == null) {
+		if (current == null || (!current.isHeuristic && current.composition == null)) {
 			JOptionPane.showMessageDialog(this,
 					"No target composition to export");
 			return;
 		}
-		String fname = current.composition.name;
-		fd.setFile(fname + ".aut");
+		String fname = current.composition == null ? current.name : current.composition.name;
+		String extension = current.isHeuristic ? ".pddl" : ".aut";
+		fd.setFile(fname + extension);
 		fd.setDirectory(currentDirectory);
 		fd.setVisible(true);
 		String sn;
 		if ((sn = fd.getFile()) != null)
 			try {
 				int i = sn.indexOf('.', 0);
-				sn = sn.substring(0, i) + ".aut";
+				sn = sn.substring(0, i) + extension;
 				File file = new File(fd.getDirectory(), sn);
 				FileOutputStream fout = new FileOutputStream(file);
 				// now convert the FileOutputStream into a PrintStream
 				PrintStream myOutput = new PrintStream(fout);
-				current.composition.printAUT(myOutput);
+				if (extension.equals(".aut")) {
+					current.composition.printAUT(myOutput);
+				} else {
+					PDDLTranslator pddl = new PDDLTranslator();
+					pddl.translate(current, myOutput);
+				}
 				myOutput.close();
 				fout.close();
 				outln("Exported to: " + fd.getDirectory() + file);

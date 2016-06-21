@@ -40,8 +40,12 @@ public class GoalDefToControllerGoal {
 	@SuppressWarnings("unchecked")
 	private void buildControllableActionSet(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
 		Vector<String> actions = goalDef.getControllableActionSet();
-		if (actions == null)
-			Diagnostics.fatal("Controllable actions set not defined.");
+		if (actions == null) {
+			if (goalDef.getReachDefinitions().isEmpty())
+				Diagnostics.fatal("Controllable actions set not defined.");
+			else
+				actions = new Vector<String>();
+		}
 		goal.addAllControllableActions(new HashSet<String>(actions));
 	}
 	

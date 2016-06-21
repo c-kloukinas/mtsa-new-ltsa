@@ -2116,7 +2116,7 @@ public class LTSCompiler {
 			}
 		}
 		
-		if (!parserdControllable)
+		if (!parserdControllable && goal.getReachDefinitions().isEmpty())
 			error("Controllable action set expected");
 		
 		ControllerGoalDefinition.put(goal);

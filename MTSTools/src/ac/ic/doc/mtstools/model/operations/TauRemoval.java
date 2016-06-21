@@ -25,7 +25,7 @@ public class TauRemoval {
 	
 	private static final Set incomplete = new IncompleteSet();
 	
-	private static final Set sink = singleton(-1);
+	private static final Set sink = singleton((long)-1);
 
 	public static <State, Action> 
 	void apply(MTS<State, Action> mts, Action tau) {
@@ -34,6 +34,8 @@ public class TauRemoval {
 		Map<State, BinaryRelation<Action, State>> transitions = mts.getTransitions(TransitionType.REQUIRED);
 		for (State state : mts.getStates())
 			transitions.put(state, new MapSetBinaryRelation<Action, State>());
+		if (!mts.getStates().containsAll(sink))
+			mts.addStates(sink);
 		for (State state : conducing) {
 			for (Pair<Action, State> pair : walks.get(state))
 				mts.addTransition(
@@ -78,8 +80,15 @@ public class TauRemoval {
 		for (State state : conducing) {
 			BinaryRelation<Action, State> relation = new MapSetBinaryRelation<Action, State>();
 			relation.addAll(steps.get(state));
-			for (State tauReachable : taus.get(state))
-				relation.addAll(steps.get(tauReachable));
+			for (State tauReachable : taus.get(state)) {
+				BinaryRelation<Action, State> reachable = steps.get(tauReachable);
+				if (reachable != null) {
+					relation.addAll(steps.get(tauReachable));
+				} else {
+					relation.clear();
+					break;
+				}
+			}
 			walks.put(state, relation);
 		}
 		return walks;

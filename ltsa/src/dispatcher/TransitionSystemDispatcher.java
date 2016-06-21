@@ -660,7 +660,7 @@ public class TransitionSystemDispatcher {
 			output.outln("Reach action set required for heuristic analysis.");
 		} else {
 			output.outln("***********************************************************************************");
-			output.outln("Synthesizing controller by HCS...");			@SuppressWarnings("rawtypes")
+			output.outln("Synthesizing controller by DCS...");			@SuppressWarnings("rawtypes")
 			final DirectedControllerSynthesis.Statistics statistics = dcs.getStatistics();
 			new Thread() {	
 				public void run() {
