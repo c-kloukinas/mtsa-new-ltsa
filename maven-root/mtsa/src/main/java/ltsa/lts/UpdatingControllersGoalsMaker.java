@@ -39,24 +39,6 @@ public class UpdatingControllersGoalsMaker {
 		addFormula(cgd, formulaName.toString(), finalFormula, UpdateConstants.NEW_SUFFIX);
 	}
 
-	public static void addDontDoTwiceGoal(ControllerGoalDefinition cgd, String action, String formulaName) {
-
-		Symbol arrow = new Symbol(Symbol.ARROW);
-		Symbol always = new Symbol(Symbol.ALWAYS);
-		Symbol next = new Symbol(Symbol.NEXTTIME);
-		Symbol not = new Symbol(Symbol.PLING);
-		ActionName actionName = new ActionName(new Symbol(123, action));
-		FormulaSyntax formula = FormulaSyntax.make(actionName);
-
-		FormulaSyntax dontDo = FormulaSyntax.make(null, not, formula);
-		FormulaSyntax nextDontDo = FormulaSyntax.make(null, next, dontDo);
-		FormulaSyntax implicationFormula = FormulaSyntax.make(formula, arrow, nextDontDo);
-		FormulaSyntax finalFormula = FormulaSyntax.make(null, always, implicationFormula);
-
-		// saving formula
-		addFormula(cgd, formulaName, finalFormula, GeneralConstants.EMPTY_STRING);
-	}
-
 	/**
 	 * @param formulaName
 	 * @return

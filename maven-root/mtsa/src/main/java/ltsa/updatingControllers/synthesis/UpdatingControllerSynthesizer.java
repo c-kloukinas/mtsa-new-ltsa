@@ -1,5 +1,6 @@
 package ltsa.updatingControllers.synthesis;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -8,15 +9,17 @@ import java.util.Map.Entry;
 import java.util.Queue;
 import java.util.Set;
 import java.util.Vector;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import ltsa.lts.CompactState;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.LTSOutput;
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
+import MTSSynthesis.controller.game.util.*;
+import ltsa.lts.*;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 
+import ltsa.lts.ltl.FormulaSyntax;
 import org.apache.commons.collections15.map.HashedMap;
 
 import ltsa.updatingControllers.UpdateConstants;
@@ -46,10 +49,6 @@ import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantee;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.model.Strategy;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
-import MTSSynthesis.controller.game.util.SubsetConstructionBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
@@ -83,8 +82,12 @@ public class UpdatingControllerSynthesizer {
 
 		if (!uccs.debugModeOn() && uccs.getCheckTrace().isEmpty()) {
 
-			solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(),
-					uccs.getNewGoalDef(), output);
+
+			try {
+				solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 
 		} else {
 			if (!uccs.debugModeOn()) {
@@ -97,7 +100,7 @@ public class UpdatingControllerSynthesizer {
 	private static void solveControlProblem(
 			UpdatingControllerCompositeState uccs, UpdatingEnvironmentGenerator updEnvGenerator,
 			GRControllerGoal<String> newGoalGR,
-			ControllerGoalDefinition newGoalDef, LTSOutput output) {
+			ControllerGoalDefinition newGoalDef, LTSOutput output) throws IOException {
 
 		MTS<Long, String> environment = updEnvGenerator.getUpdEnv();
 		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, UpdatingControllersUtils.UPDATE_FLUENTS);
@@ -109,11 +112,13 @@ public class UpdatingControllerSynthesizer {
 		HashedMap<Long, ArrayList<Boolean>> valuation = rarePair.getFirst();
 		HashSet<Long> eParallelCStates = rarePair.getSecond();
 		
-		// This is the worst piece of code EVER!!
+		// This is the worst piece of code EVER!! This is for goals and we are using the fluent map
 		ArrayList<Fluent> propositions = (ArrayList<Fluent>) updEnvGenerator.getPropositions();
 		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositions);
 		//
-		
+
+		Pair<CompactState,CompactState> stopAndStart = addDontDoTwiceGoal(metaEnvironment, output);
+
 		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
 		MTS<Long, String> safetyEnv = applySafety(newGoalDef, metaEnvironment, fluentStateValuation);
 
@@ -129,6 +134,8 @@ public class UpdatingControllerSynthesizer {
 		machines.add(compactSafetyEnv);
 //		machines.add(compactMetaEnv);
 //		machines.add(compactEnv);
+		machines.add(stopAndStart.getFirst());
+		machines.add(stopAndStart.getSecond());
 
 		uccs.setMachines(machines);
 		
@@ -228,6 +235,24 @@ public class UpdatingControllerSynthesizer {
 		}
 		
 	}
+
+	public static Pair<CompactState,CompactState> addDontDoTwiceGoal(MTS<Long, String> env, LTSOutput output) {
+
+		CompositeState stop = new CompositeState();
+		CompositeState start = new CompositeState();
+		try {
+			stop = MTSCompiler.getInstance().compileCompositeState("DONT1", "DONT1 = (stopOldSpec -> stopOldSpec -> ERROR).");
+			start = MTSCompiler.getInstance().compileCompositeState("DONT2", "DONT2 = (startNewSpec -> startNewSpec -> ERROR).");
+
+		} catch (IOException e){
+			output.outln(e.getMessage());
+			e.printStackTrace();
+		}
+
+		Pair<CompactState,CompactState> pair = new Pair<CompactState,CompactState>(stop.getComposition(),start.getComposition());
+		return pair;
+	}
+
 
 	private static MTS<Long, String> applySafety( ControllerGoalDefinition newGoalDef, MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation) {
 		Set<Fluent> safetyFluents = new HashSet<Fluent>();

@@ -111,11 +111,14 @@ fluent InTransition = <stopOldSpec, startNewSpec>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
+fluent StartNewSpec_a = <startNewSpec, A\{startNewSpec}>
+fluent StopOldSpec_a = <stopOldSpec, A\{stopOldSpec}>
 
 ltl_property T_Empty = ((StopOldSpec && !StartNewSpec) -> (!AnyAction))
 assert AnyAction = (ValidateTOR_a || ValidateDSD1_a || ValidateQA_a || ValidateGF1_a || ReviewTOR_a || ReviewDSD1_a || ReadyTOR_a || ReadyDSD1_a)
 
-ltl_property T = ((StopOldSpec && TORDone) -> !StartNewSpec)
+ltl_property T = ((StopOldSpec && !StartNewSpec) -> ((TORDone && DSD1Done) || !TORDone))
+
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
@@ -124,7 +127,7 @@ updatingController UpdCont = {
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
-	transition = T,
+	transition = T_Empty,
 	nonblocking,
 	oldPropositions = {TorReceived, ValidatingTOR, TorDenied, ReviewingTOR, TorAccepted, 
         TORDone_, TORDone, Dsd1Received, ValidatingDSD1, Dsd1Denied, ReviewingDSD1, Dsd1Accepted, DSD1Done_, DSD1Done,
