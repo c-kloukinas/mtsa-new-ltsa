@@ -1,12 +1,12 @@
 package MTSSynthesis.controller.model.gr;
 
-import java.util.Set;
-
 import MTSSynthesis.controller.game.model.Assume;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantee;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.model.Goal;
+
+import java.util.Set;
 
 public class GRGoal<State> implements Goal {
 	
@@ -50,10 +50,6 @@ public class GRGoal<State> implements Goal {
 	
 	public int getAssumptionsQuantity() {
 		return this.assumptions.getSize();
-	}
-	
-	public Guarantees<State> guarantees() {
-		return this.guarantees;
 	}
 
 	public Guarantees<State> getGuarantees() {

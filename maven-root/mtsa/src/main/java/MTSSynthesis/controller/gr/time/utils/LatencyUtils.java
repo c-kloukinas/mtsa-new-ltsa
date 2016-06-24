@@ -41,7 +41,7 @@ public class LatencyUtils<S,A> {
 
     public Set<S> getFinalStates(GRControllerGoal<A> goal, LTS<S, A> heuristicSolution) {
         GRGame<S> heuristicGRGame = new GRGameBuilder<S,A>().buildGRGameFrom(new MTSAdapter<S,A>(heuristicSolution), goal);
-        Set<S> heuristicFinalStates = heuristicGRGame.getGoal().getGuarantee(1).getStateSet();
+        Set<S> heuristicFinalStates = heuristicGRGame.getGoal().getGuarantee(heuristicGRGame.getGoal().getGuaranteesQuantity()).getStateSet();
         return heuristicFinalStates;
     }
 

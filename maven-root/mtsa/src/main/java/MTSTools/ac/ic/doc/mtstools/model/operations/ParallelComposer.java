@@ -29,7 +29,7 @@ public class ParallelComposer<S,A,D> {
 		if(!environment.getActions().equals(controller.getActions())){
 			for (A a : controller.getActions()) {
 				if(!environment.getActions().contains(a) && !"-1".equals(a)){
-					throw new RuntimeException("This implementation of parallel composition assumes that you are composing a controller with the associated environment: " + environment.getActions() +" != "+ controller.getActions());
+					throw new RuntimeException("This implementation of parallel composition assumes that you are composing a controller with the associated environment. The environment does not have the action " +  a +". This are the complete set of actios of the environment: " + environment.getActions() +" and the controller: "+ controller.getActions());
 				}
 			}
 		}

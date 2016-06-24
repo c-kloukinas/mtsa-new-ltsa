@@ -3,6 +3,7 @@ package MTSSynthesis.controller.gr.time;
 import MTSSynthesis.controller.gr.time.comparator.ControllerComparator;
 import MTSSynthesis.controller.gr.time.comparator.ControllerPairsComparator;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
+import MTSSynthesis.controller.gr.time.model.ActivityRelations;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSSynthesis.controller.gr.time.utils.PruningUtils;
@@ -17,8 +18,8 @@ public class LatencyNotPresetEvaluator<S,A> extends LatencyEvaluator<Pair<S,S>,A
 	protected LTS<S,A> realEnvironment;
 	protected SchedulerGenerator<S, A> schedulerGenerator;
 	protected PruningUtils<S,A> utils;
-	public LatencyNotPresetEvaluator(LTS<Pair<S,S>, A> heuristic, LTS<Pair<S,S>, A> maximalControllerUsingGR1, Set<Pair<S,S>> heuristicFinalStates, Set<Pair<S,S>> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S,S>> translator, Set<A> controllableAction, LTS<S,A> realEnvironment, Integer maxSchedulers) {
-		super(heuristic, maximalControllerUsingGR1, heuristicFinalStates, perfectFinalStates, activityDefinitions, translator, controllableAction, maxSchedulers, realEnvironment);
+	public LatencyNotPresetEvaluator(LTS<Pair<S,S>, A> heuristic, LTS<Pair<S,S>, A> maximalControllerUsingGR1, Set<Pair<S,S>> heuristicFinalStates, Set<Pair<S,S>> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S,S>> translator, Set<A> controllableAction, LTS<S,A> realEnvironment, Integer maxSchedulers, ActivityRelations activityRelations) {
+		super(heuristic, maximalControllerUsingGR1, heuristicFinalStates, perfectFinalStates, activityDefinitions, translator, controllableAction, maxSchedulers, realEnvironment,activityRelations);
 		this.utils = new PruningUtils<S,A>();
 	}
 

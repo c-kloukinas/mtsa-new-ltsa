@@ -10,7 +10,7 @@ public class ComparatorPool<A,S> {
 	Stack<Integer> available;
 	private String stopwatchName1;
 	private String stopwatchName2;
-	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2, List<LogicExpression> activityRelations) {
+	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2, ActivityRelations activityRelations) {
 		this.comparators = new HashMap<Integer,GamaComparator<A,S>>();
 		this.stopwatchName1 = END_TO_END_NAME1;
 		this.stopwatchName2 = END_TO_END_NAME2;
@@ -22,7 +22,7 @@ public class ComparatorPool<A,S> {
 	}
 
 	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2){
-		this(cant, activityDefinitions, set, END_TO_END_NAME1, END_TO_END_NAME2, new LinkedList<LogicExpression>());
+		this(cant, activityDefinitions, set, END_TO_END_NAME1, END_TO_END_NAME2, new ActivityRelations());
 	}
 	
 	public String getStopwatchName1() {

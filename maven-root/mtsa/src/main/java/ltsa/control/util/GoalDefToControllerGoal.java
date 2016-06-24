@@ -1,21 +1,20 @@
 package ltsa.control.util;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.control.ControllerGoalDefinition;
+import MTSSynthesis.controller.gr.time.model.ActivityRelations;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.LabelSet;
 import ltsa.lts.Symbol;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
+import ltsa.lts.ltl.Formula;
 import ltsa.lts.ltl.FormulaFactory;
 import ltsa.lts.ltl.PredicateDefinition;
 
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 public class GoalDefToControllerGoal {
 	private static GoalDefToControllerGoal instance = new GoalDefToControllerGoal();
@@ -95,11 +94,23 @@ public class GoalDefToControllerGoal {
 		Set<Fluent> activityFluents = new HashSet<Fluent>();
 		//Convert faults to Set<Formula>
 		int previousSize = 0;
+		Map<Symbol,Fluent> assertionActivities = new HashMap<Symbol,Fluent>();
 		for (Symbol activityDefinition : goalDef.getActivityDefinitions()) {
 			AssertDefinition def = AssertDefinition.getDefinition(activityDefinition.getName());
 			//Defining the activity fluents as an assertion might be useful for cases that are parametric.
 			if(def!=null){
-				FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), activityFluents);
+				Formula formula = def.getFormula(true);
+				Set<Fluent> associatedFluents = new HashSet<>();
+				FormulaUtils.adaptFormulaAndCreateFluents(formula, associatedFluents);
+				//TODO: Mentira, debería permitir usar un assert para definir varias actividades y que sea más flexible en los ejemplos paramétricos.
+				//Creo que me la estoy complicando por no arreglar que en el parser de las activityRelations se pueda definir un fluent con parámetros.
+				if(associatedFluents.size()!=1){
+					throw new RuntimeException("Assertion can be used as a way to refer to parametric fluents. It must be associated to only one fluent.");
+				}
+				for(Fluent associatFluent: associatedFluents){
+					activityFluents.add(associatFluent);
+					assertionActivities.put(activityDefinition,associatFluent);
+				}
 				previousSize = activityFluents.size();
 			}else{
 				FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), activityFluents);
@@ -113,6 +124,6 @@ public class GoalDefToControllerGoal {
 
 		result.addAllFluents(involvedFluents);
 
-		result.addActivityRelations(goalDef.getActivityRelations());
+		result.addActivityRelations(new ActivityRelations(goalDef.getActivityRelations(),assertionActivities));
 	}
 }

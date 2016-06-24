@@ -1,10 +1,7 @@
 package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.comparator.ControllerComparator;
-import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
-import MTSSynthesis.controller.gr.time.model.Chooser;
-import MTSSynthesis.controller.gr.time.model.ComparatorPool;
-import MTSSynthesis.controller.gr.time.model.Result;
+import MTSSynthesis.controller.gr.time.model.*;
 import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.BoolExpr;
@@ -28,9 +25,9 @@ public abstract class LatencyEvaluator<P,A,S>{
 	ComparatorPool<A,P> comparatorPool;
 	private int maxThreadsByScheduler;
 	private int numberOfThreadsByControllers;
-
+	private ActivityRelations activityRelations;
 	
-	public LatencyEvaluator(LTS<P, A> heuristic, LTS<P, A> maximalControllerUsingGR1,Set<P> heuristicFinalStates, Set<P> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, P> translator2, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment ) {
+	public LatencyEvaluator(LTS<P, A> heuristic, LTS<P, A> maximalControllerUsingGR1,Set<P> heuristicFinalStates, Set<P> perfectFinalStates, ActivityDefinitions<A> activityDefinitions, Translator<S, P> translator2, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment, ActivityRelations activityRelations ) {
 		this.heuristic = heuristic;
 		this.maximalControllerUsingGR1 = maximalControllerUsingGR1;
 		this.heuristicFinalStates = heuristicFinalStates;
@@ -42,6 +39,7 @@ public abstract class LatencyEvaluator<P,A,S>{
 		this.realEnvironment = realEnvironment;
 		this.maxThreadsByScheduler = 8;
 		this.numberOfThreadsByControllers =1;
+		this.activityRelations = activityRelations;
 	}
 	
 	public Result evaluateLatency(Integer maxControllers) {
@@ -51,7 +49,7 @@ public abstract class LatencyEvaluator<P,A,S>{
 		System.out.println("#Heuristic Solutions:" + heuristicIterator.getSize());
 		boolean doo = true;
 		this.comparatorPool = new ComparatorPool<A,P>(maxThreadsByScheduler*numberOfThreadsByControllers
-				,activityDefinitions, maximalControllerUsingGR1.getStates(),"f1","f2");
+				,activityDefinitions, maximalControllerUsingGR1.getStates(),"f1","f2", activityRelations);
 //		Translator<P,P> trivialTranslator = new TrivialTranslator<P>();
 		while(heuristicIterator.hasNext() && doo){
 			Chooser<P,A> heuristicScheduler  =  heuristicIterator.next();

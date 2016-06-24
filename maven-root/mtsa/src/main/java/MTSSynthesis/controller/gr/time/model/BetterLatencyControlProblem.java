@@ -63,14 +63,29 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         Translator<S,Pair<S,S>> translator = new TranslatorPair<S,S>();
         while(!pruningCandidates.isEmpty()){
             Pair<S,S> state = pruningCandidates.poll();
-            if( !visited.contains(state)
+            if(!visited.contains(state)
                     && bestController.isReachable(bestController.getInitialState(), state) &&
                     bestController.isReachable(bestController, state, compositionFinalStates) && hasChoices(state,choices)){
-                Choice<A> choice = getAChoice(bestController, environment, choices, state, translator, compositionFinalStates, controllableActions,activityDefinitions,maxSchedulers,maxControllers);
-                removeOtherTransitions(state,bestController,choice);
+                boolean readyToUpdate = true;
+                for(Pair<A,Pair<S,S>> succ: bestController.getTransitions(state)){
+                    if(!visited.contains(succ.getSecond())){
+                        readyToUpdate = false;
+                        System.out.println("Hola Papu");
+                        break;
+                    }
+                }
+                if(readyToUpdate){
+                    Choice<A> choice = getAChoice(bestController, environment, choices, state, translator, compositionFinalStates, controllableActions,activityDefinitions,maxSchedulers,maxControllers);
+                    removeOtherTransitions(state,bestController,choice);
+                    visited.add(state);
+                    addNonVisitedStates(state, bestController, pruningCandidates,visited);
+                }else{
+                    pruningCandidates.add(state);
+                }
+            }else{
+                visited.add(state);
+                addNonVisitedStates(state, bestController, pruningCandidates,visited);
             }
-            visited.add(state);
-            addNonVisitedStates(state, bestController, pruningCandidates,visited);
         }
         bestController.removeUnreachableStates();
         LTS<S,A> result = removeEnvironmentState(bestController);
@@ -258,7 +273,7 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                         1,
                         translator,
                         controllableActions, controller.getRunningActivitiesFrom(state));
-                schedulerByTask.run();
+                executor.execute(schedulerByTask);
                 schedulers_used+=schedulerGenerator.getLasts().size();
                 System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
 			}

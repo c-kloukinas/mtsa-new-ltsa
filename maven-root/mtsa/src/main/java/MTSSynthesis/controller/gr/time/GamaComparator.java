@@ -21,7 +21,7 @@ public class GamaComparator<A, S> {
 	private DeltaGenerator deltaGenerator; 
 	private DeltaGenerator tempVarGenerator;
 	private ActivityDefinitions<A> activityDefinitions;
-	private List<LogicExpression> activityRelations;
+	private ActivityRelations activityRelations;
 	private String stopwatchName1;
 	private String stopwatchName2;
 	private static final boolean PRINT_GAMA = false;
@@ -55,7 +55,7 @@ public class GamaComparator<A, S> {
 		}
 	}
 
-	public GamaComparator(ActivityDefinitions<A> activityDefinitions, Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2, List<LogicExpression> activityRelations) {
+	public GamaComparator(ActivityDefinitions<A> activityDefinitions, Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2, ActivityRelations activityRelations) {
 		this();
 		this.activityDefinitions = activityDefinitions;
 		this.activityRelations = activityRelations;
@@ -65,7 +65,7 @@ public class GamaComparator<A, S> {
 
 
 	private void boot(ActivityDefinitions<A> activityDefinitions,
-			Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2, List<LogicExpression> activityRelations) {
+			Set<S> states, String END_TO_END_NAME1, String END_TO_END_NAME2, ActivityRelations activityRelations) {
 		BoolExpr[] and = new BoolExpr[(states.size()+activityDefinitions.getActivities().size()+2)*2];
 		int i=0;
 		for (Activity<A> activity : activityDefinitions.getActivities()) {
@@ -118,8 +118,8 @@ public class GamaComparator<A, S> {
 			try {
 				BoolExpr[] boolExprs = new BoolExpr[activityRelations.size()];
 				int k = 0;
-				for(LogicExpression expression: activityRelations){
-					boolExprs[k++] = this.getActivityRelationsExpression(z3,expression);
+				for(LogicExpression expression: activityRelations.getExpressions()){
+					boolExprs[k++] = this.getActivityRelationsExpression(z3,expression, activityRelations);
 				}
 				this.constraints = z3.MkAnd(boolExprs);
 				if(!validateConstraints()){
@@ -146,9 +146,9 @@ public class GamaComparator<A, S> {
 		return check(truth, z3.MkTrue()).getFirst().equals(Status.SATISFIABLE);
 	}
 
-	private BoolExpr getActivityRelationsExpression(Context z3, LogicExpression expression) {
-		ArithExpr right = convertToZ3(z3,expression.getRight().listIterator(expression.getRight().size()));
-		ArithExpr left = convertToZ3(z3,expression.getLeft().listIterator(expression.getLeft().size()));
+	private BoolExpr getActivityRelationsExpression(Context z3, LogicExpression expression, ActivityRelations activityRelations) {
+		ArithExpr right = convertToZ3(z3,expression.getRight().listIterator(expression.getRight().size()), activityRelations);
+		ArithExpr left = convertToZ3(z3,expression.getLeft().listIterator(expression.getLeft().size()), activityRelations);
 		Symbol operator = expression.getOperand();
 		try {
 			if(operator.kind == Symbol.LESS_THAN){
@@ -171,10 +171,10 @@ public class GamaComparator<A, S> {
 		}
 	}
 
-	ArithExpr convertToZ3(Context z3, ListIterator<Symbol> symbols) {
+	ArithExpr convertToZ3(Context z3, ListIterator<Symbol> symbols, ActivityRelations activityRelations) {
 		Symbol symbol = symbols.previous();
 		if (symbol.kind == Symbol.UPPERIDENT) {
-			String timer = TimeUtils.getTimer(symbol.getName());
+			String timer = TimeUtils.getTimer(activityRelations.getAssociatedFluent(symbol));
 			String time = TimeUtils.getTimeFromTimer(timer);
 			return getConst(time);
 		} else if (symbol.kind == Symbol.INT_VALUE || symbol.kind == Symbol.DOUBLE_VALUE) {
@@ -187,17 +187,17 @@ public class GamaComparator<A, S> {
 			try {
 				if (symbol.kind == Symbol.PLUS) {
 					ArithExpr[] tmp = new ArithExpr[2];
-					tmp[0] = convertToZ3(z3, symbols);
-					tmp[1] = convertToZ3(z3, symbols);
+					tmp[0] = convertToZ3(z3, symbols, activityRelations);
+					tmp[1] = convertToZ3(z3, symbols, activityRelations);
 					return z3.MkAdd(tmp);
 				} else if (symbol.kind == Symbol.STAR) {
 					ArithExpr[] tmp = new ArithExpr[2];
-					tmp[0] = convertToZ3(z3, symbols);
-					tmp[1] = convertToZ3(z3, symbols);
+					tmp[0] = convertToZ3(z3, symbols, activityRelations);
+					tmp[1] = convertToZ3(z3, symbols, activityRelations);
 					return z3.MkMul(tmp);
 				} else if (symbol.kind == Symbol.DIVIDE){
-					ArithExpr right = convertToZ3(z3, symbols);
-					ArithExpr left = convertToZ3(z3, symbols);
+					ArithExpr right = convertToZ3(z3, symbols, activityRelations);
+					ArithExpr left = convertToZ3(z3, symbols, activityRelations);
 					return z3.MkDiv(right,left);
 				}else{
 					throw new RuntimeException("Operation or symbol" + symbol.toString() + " not supported");
@@ -264,8 +264,12 @@ public class GamaComparator<A, S> {
 			}else {
 				result = Result.WORSE;
 			}
-			gama1.Dispose();
-			gama2.Dispose();
+			if(gama1!=null){
+				gama1.Dispose();
+			}
+			if(gama2 != null){
+				gama2.Dispose();
+			}
 			question1.Dispose();
 			question2.Dispose();
 			return result;
@@ -275,12 +279,17 @@ public class GamaComparator<A, S> {
 			return Result.EXCEPTION;
 		}		 
 	}
-	
+
 	
 	private Pair<Status, Model> check(List<BoolExpr> truth, BoolExpr question) throws Z3Exception {
 		Solver solver = z3.MkSolver();
 		for (BoolExpr boolExpr : truth) {
-			solver.Assert(boolExpr);
+			try{
+				solver.Assert(boolExpr);
+			}catch (Exception e){
+				System.out.println("Qué pasó??");
+			}
+
 		}
 		solver.Assert(question);
 		Status status = solver.Check();
@@ -320,7 +329,12 @@ public class GamaComparator<A, S> {
 			if(scheduled.getStates().contains(st))
 				winningStates.add(st);
 		}
-		
+
+		if(winningStates.size()==0){
+			System.out.println("Scheduled: " + scheduled.toString());
+			System.out.println("Original: "  + scheduled.toString());
+			throw new RuntimeException("There is no final state in the scheduled LTS.");
+		}
 
 		Set<String> allTimers = new HashSet<String>();
 		allTimers.add(END_TO_END_STOPWATCH);
@@ -459,6 +473,9 @@ public class GamaComparator<A, S> {
 			}
 		}
 		BoolExpr gama = calculated.get(a.getInicial());
+		if(gama==null){
+			System.out.println("Qué pasó papu?");
+		}
 		if(PRINT_GAMA){
 			Long timestamp = (Calendar.getInstance().getTimeInMillis());
 			try {

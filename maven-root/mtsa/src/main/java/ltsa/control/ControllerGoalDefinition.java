@@ -8,6 +8,7 @@ import org.apache.commons.lang.Validate;
 
 import java.util.ArrayList;
 import java.util.Hashtable;
+import java.util.LinkedList;
 import java.util.List;
 
 public class ControllerGoalDefinition {
@@ -51,7 +52,7 @@ public class ControllerGoalDefinition {
 		this.faultsDefinitions = new ArrayList<Symbol>();
 		this.isPermissive = false;
 		this.activityDefinitions = new ArrayList<Symbol>();
-		this.activityRelations = new ArrayList<LogicExpression>();
+		this.activityRelations = new LinkedList<LogicExpression>();
 		this.heuristicType = Heuristic.NONE;
 		this.lazyness = 0;
 		this.testLatency = false;
