@@ -9,7 +9,6 @@ import java.util.Map.Entry;
 import java.util.Queue;
 import java.util.Set;
 import java.util.Vector;
-import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -19,7 +18,6 @@ import ltsa.lts.*;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 
-import ltsa.lts.ltl.FormulaSyntax;
 import org.apache.commons.collections15.map.HashedMap;
 
 import ltsa.updatingControllers.UpdateConstants;
@@ -30,7 +28,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.operations.TauRemoval;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
@@ -117,10 +114,10 @@ public class UpdatingControllerSynthesizer {
 		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositions);
 		//
 
-		Pair<CompactState,CompactState> stopAndStart = addDontDoTwiceGoal(metaEnvironment, output);
-
 		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
 		MTS<Long, String> safetyEnv = applySafety(newGoalDef, metaEnvironment, fluentStateValuation);
+
+		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
 
 		output.outln("Environment states after safety: "+ safetyEnv.getStates().size());
 		
@@ -236,7 +233,7 @@ public class UpdatingControllerSynthesizer {
 		
 	}
 
-	public static Pair<CompactState,CompactState> addDontDoTwiceGoal(MTS<Long, String> env, LTSOutput output) {
+	public static Pair<CompactState,CompactState> getDontDoTwiceGoals(MTS<Long, String> env, LTSOutput output) {
 
 		CompositeState stop = new CompositeState();
 		CompositeState start = new CompositeState();
@@ -249,7 +246,12 @@ public class UpdatingControllerSynthesizer {
 			e.printStackTrace();
 		}
 
-		Pair<CompactState,CompactState> pair = new Pair<CompactState,CompactState>(stop.getComposition(),start.getComposition());
+		CompactState csStop = stop.getComposition();
+		csStop.name = "DONT_DROP_OLD_TWICE";
+		CompactState csStart = start.getComposition();
+		csStart.name = "DONT_START_NEW_TWICE";
+
+		Pair<CompactState,CompactState> pair = new Pair<CompactState,CompactState>(csStop,csStart);
 		return pair;
 	}
 
