@@ -115,7 +115,7 @@ public class UpdatingControllerSynthesizer {
 		//
 
 		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
-		MTS<Long, String> safetyEnv = applySafety(newGoalDef, metaEnvironment, fluentStateValuation);
+		MTS<Long, String> safetyEnv = applySafety(newGoalDef, metaEnvironment, fluentStateValuation, output);
 
 		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
 
@@ -256,12 +256,14 @@ public class UpdatingControllerSynthesizer {
 	}
 
 
-	private static MTS<Long, String> applySafety( ControllerGoalDefinition newGoalDef, MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation) {
+	private static MTS<Long, String> applySafety(ControllerGoalDefinition newGoalDef, MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation, LTSOutput output) {
 		Set<Fluent> safetyFluents = new HashSet<Fluent>();
 		List<Formula> safetyFormulas = new ArrayList<Formula>();
 		for (ltsa.lts.Symbol safetyDefinition : newGoalDef.getSafetyDefinitions()) {
-			AssertDefinition def = AssertDefinition
-					.getConstraint(safetyDefinition.getName());
+
+			output.outln("Processing formula for update: " + safetyDefinition.getName());
+			AssertDefinition def = AssertDefinition.getConstraint(safetyDefinition.getName());
+
 			if (def != null) {
 				safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
 

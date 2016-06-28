@@ -112,45 +112,45 @@ fluent AT_WEST 	= 	<AtWest,{AtEast,AtMiddle}>  initially 1
 fluent AT_MIDDLE= 	<AtMiddle,{AtWest,AtEast}>
 fluent AT_EAST 	= 	<AtEast,{AtWest,AtMiddle}>
 
-assert DONT_GO_LEFT = (go[LEFT] -> !AT_WEST) 
-assert DONT_GO_RIGHT = (go[RIGHT] -> !AT_EAST)
+assert DONT_GO_LEFT = (GoLeft_a -> !AT_WEST) 
+assert DONT_GO_RIGHT = (GoRight_a -> !AT_EAST)
 ltl_property P_DONT_GO_OFF_LIMITS = ([]DONT_GO_LEFT && []DONT_GO_RIGHT)
 
 //Pick-Put
-assert PICK_AT_EAST = (pick -> AT_EAST)
-assert DONT_PICK_TWICE_1 = (pick -> !PICKED)
+assert PICK_AT_EAST = (Pick_a -> AT_EAST)
+assert DONT_PICK_TWICE_1 = (Pick_a -> !PICKED)
 ltl_property P_PICK_AT_EAST = [](PICK_AT_EAST)
 ltl_property P_DONT_PICK_TWICE_1 = [](DONT_PICK_TWICE_1)
 
-assert PICK_AT_EAST_2 = (pickRed -> AT_EAST)
-assert DONT_PICK_TWICE_2 = (pickRed -> (!PICKED))
+assert PICK_AT_EAST_2 = (PickRed_a -> AT_EAST)
+assert DONT_PICK_TWICE_2 = (PickRed_a -> (!PICKED))
 ltl_property P_PICK_AT_EAST_2 = [](PICK_AT_EAST_2)
 ltl_property P_DONT_PICK_TWICE_2 = [](DONT_PICK_TWICE_2)
 
-assert PICK_AT_EAST_3 = (pickYellow -> AT_EAST)
-assert DONT_PICK_TWICE_3 = (pickYellow -> (!PICKED))
+assert PICK_AT_EAST_3 = (PickYellow_a -> AT_EAST)
+assert DONT_PICK_TWICE_3 = (PickYellow_a -> (!PICKED))
 ltl_property P_PICK_AT_EAST_3 = [](PICK_AT_EAST_3)
 ltl_property P_DONT_PICK_TWICE_3 = [](DONT_PICK_TWICE_3)
 
 fluent PICKED = <{pickSuccess}, {putSuccess}>
 
-assert PUT_WHEN_PICKED = (put -> PICKED)
-assert PUT_AT_WEST = (put -> AT_WEST)
+assert PUT_WHEN_PICKED = (Put_a -> PICKED)
+assert PUT_AT_WEST = (Put_a -> AT_WEST)
 ltl_property P_PUT_WHEN_PICKED = [](PUT_WHEN_PICKED)
 ltl_property P_PUT_AT_WEST = [](PUT_AT_WEST)
 
-assert DONT_GO_BACK = ((AT_MIDDLE && go[RIGHT] -> !PICKED) && (AT_MIDDLE && go[LEFT] -> PICKED))
+assert DONT_GO_BACK = ((AT_MIDDLE && GoRight_a -> !PICKED) && (AT_MIDDLE && GoLeft_a -> PICKED))
 ltl_property P_DONT_GO_BACK = [](DONT_GO_BACK)
-assert PICK_IT = ((AT_EAST && go[LEFT])-> PICKED)
-assert DROP_IT = ((AT_WEST && go[RIGHT])-> !PICKED)
+assert PICK_IT = ((AT_EAST && GoLeft_a)-> PICKED)
+assert DROP_IT = ((AT_WEST && GoRight_a)-> !PICKED)
 ltl_property P_PICK_IT = [](PICK_IT)
 ltl_property P_DROP_IT = [](DROP_IT)
 
 //Color
 fluent COLOR_ON = <{turnColorOn},{turnColorOff}>
 
-assert PICK_WHEN_COLOR_ON_2 = ((pickRed -> COLOR_ON))
-assert PICK_WHEN_COLOR_ON_3 = ((pickYellow -> COLOR_ON))
+assert PICK_WHEN_COLOR_ON_2 = ((PickRed_a -> COLOR_ON))
+assert PICK_WHEN_COLOR_ON_3 = ((PickYellow_a -> COLOR_ON))
 ltl_property P_PICK_WHEN_COLOR_ON_2 = [](PICK_WHEN_COLOR_ON_2)
 ltl_property P_PICK_WHEN_COLOR_ON_3 = [](PICK_WHEN_COLOR_ON_3)
 
@@ -188,8 +188,8 @@ controller ||CONTROLLER_3 = ENVIRONMENT_3~{SPECIFICATION_3}.
 // --------- T ------------
 assert FINISH_THE_JOB = (stopOldSpec -> (!PICKED))
 assert DONT_TURN_OFF = (!turnColorOff)
-assert TURN_OFF = (reconfigure -> !COLOR_ON)
-ltl_property T12 = [](
+assert TURN_OFF = (Reconfigure_a -> !COLOR_ON)
+ltl_property T12 = (
 	// FINISH_THE_JOB
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
@@ -199,7 +199,7 @@ ltl_property T12 = [](
 	&& DONT_PICK_TWICE_2
 )
 
-ltl_property T13 = [](
+ltl_property T13 = (
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
 	PICK_AT_EAST_3 &&
@@ -210,7 +210,7 @@ ltl_property T13 = [](
 	DONT_PICK_TWICE_3
 )
 
-ltl_property T21 = [](
+ltl_property T21 = (
 	TURN_OFF &&
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
@@ -220,7 +220,7 @@ ltl_property T21 = [](
 	DONT_PICK_TWICE_2
 )
 
-ltl_property T23 = [](
+ltl_property T23 = (
 	PICK_AT_EAST_2 &&
 	PICK_AT_EAST_3 &&
 	PUT_WHEN_PICKED &&
@@ -229,7 +229,7 @@ ltl_property T23 = [](
 	DONT_PICK_TWICE_3
 )
 
-ltl_property T31 = [](
+ltl_property T31 = (
 	TURN_OFF &&
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
@@ -243,6 +243,14 @@ ltl_property T31 = [](
 // --------- T ------------
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec = <startNewSpec, beginUpdate>
+
+fluent GoRight_a = <go[RIGHT],Alphabet1\{go[RIGHT]}>
+fluent GoLeft_a = <go[LEFT],Alphabet1\{go[LEFT]}>
+fluent Pick_a = <pick, Alphabet1\{pick}>
+fluent PickRed_a = <pickRed, Alphabet1\{pickRed}>
+fluent PickYellow_a = <pickYellow, Alphabet1\{pickYellow}>
+fluent Put_a = <put, Alphabet1\{put}>
+fluent Reconfigure_a = <reconfigure, Alphabet1\{reconfigure}>
 
 
 fluent MOVING_RIGHT = <go[RIGHT], {arriveFailure[p:Positions],arriveSuccess[p:Positions]}>
@@ -259,8 +267,10 @@ updatingController UpdatingController12 = {
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_2,
 	transition = T12,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING, 
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a} // Goals propositions
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING,
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController13 = {
@@ -270,8 +280,10 @@ updatingController UpdatingController13 = {
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_3,
 	transition = T13,
-    oldPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, FALSE, PUTTING}
-	newPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING}
+    oldPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, FALSE, PUTTING,
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
+	newPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING,
+		GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController21 = {
@@ -281,8 +293,10 @@ updatingController UpdatingController21 = {
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_1,
 	transition = T21,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING, 
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING,
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController23 = {
@@ -292,8 +306,10 @@ updatingController UpdatingController23 = {
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_3,
 	transition = T23,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, FALSE, PUTTING}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, FALSE, PUTTING, 
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING, 
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController31 = {
@@ -303,8 +319,10 @@ updatingController UpdatingController31 = {
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_1,
 	transition = T31,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PICKING, PUTTING}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING, 
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PICKING, PUTTING, 
+    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 
 }
 
@@ -315,8 +333,10 @@ updatingController UpdatingController32 = {
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_2,
 	transition = T23,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING2, PUTTING}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING,
+    	GoRight_a, Left_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING2, PUTTING,
+    	GoRight_a, Left_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 graphUpdate Graph = { 
@@ -338,9 +358,9 @@ DONT_GO_BACK && PICK_IT && DROP_IT && PICK_WHEN_COLOR_ON_2 && KEEP_IT_ON)
 
 assert TEST_FORMULA1 = (S_OLD W stopOldSpec)
 assert TEST_FORMULA2 = [](startNewSpec -> []S_NEW)
-assert TEST_FORMULA3 = [](stopOldSpec -> X(!stopOldSpec))
+//assert TEST_FORMULA3 = [](stopOldSpec -> X(!stopOldSpec))
 assert TEST_FORMULA4 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
-assert TEST_FINAL_FORMULA = ((S_OLD W stopOldSpec) && [](startNewSpec -> []S_NEW) && [](stopOldSpec -> X(!stopOldSpec)))
+assert TEST_FINAL_FORMULA = ((S_OLD W stopOldSpec) && [](startNewSpec -> []S_NEW)) //&& [](stopOldSpec -> X(!stopOldSpec)))
 
 ||A12 = (UpdatingController12).
 ||A13 = (UpdatingController13).
