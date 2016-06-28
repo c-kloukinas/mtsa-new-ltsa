@@ -21,11 +21,11 @@ set Alphabet3		= {Controllable3, Failures, Uncontrollable}
 //Environment 3
 ROBOT_3 = ROBOT_3[WEST],
 ROBOT_3[p:Positions] = (
-	turnColorOn ->	ROBOT_3[p]		|
-	turnColorOff ->	ROBOT_3[p]		|
+	turnColorOn ->	ROBOT_3[p]	|
+	turnColorOff ->	ROBOT_3[p]	|
 	pickRed ->	PICKER[p]		|
-	pickYellow ->	PICKER[p]		|
-	put ->	PUTER[p]		|
+	pickYellow ->	PICKER[p]	|
+	put ->	PUTER[p]			|
 	go[d:Directions]	-> MAP[p][d]
 ),
 
@@ -241,6 +241,9 @@ ltl_property T31 = [](
 	DONT_PICK_TWICE_3
 )
 // --------- T ------------
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec = <startNewSpec, beginUpdate>
+
 
 fluent MOVING_RIGHT = <go[RIGHT], {arriveFailure[p:Positions],arriveSuccess[p:Positions]}>
 fluent MOVING_LEFT = <go[LEFT], {arriveFailure[p:Positions],arriveSuccess[p:Positions]}>
@@ -256,17 +259,8 @@ updatingController UpdatingController12 = {
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_2,
 	transition = T12,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{FALSE, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING, PICKING2},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING}
 }
 
 updatingController UpdatingController13 = {
@@ -276,18 +270,8 @@ updatingController UpdatingController13 = {
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_3,
 	transition = T13,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{FALSE, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING, PICKING2},
-		{FALSE, PICKING3},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, FALSE, PUTTING}
+	newPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING}
 }
 
 updatingController UpdatingController21 = {
@@ -297,16 +281,8 @@ updatingController UpdatingController21 = {
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_1,
 	transition = T21,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING2, PICKING},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING}
 }
 
 updatingController UpdatingController23 = {
@@ -316,18 +292,8 @@ updatingController UpdatingController23 = {
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_3,
 	transition = T23,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{COLOR_ON, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING2, PICKING2},
-		{FALSE, PICKING3},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, FALSE, PUTTING}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING}
 }
 
 updatingController UpdatingController31 = {
@@ -337,17 +303,9 @@ updatingController UpdatingController31 = {
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_1,
 	transition = T31,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING3, PICKING},
-		{PICKING2, PICKING},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PICKING, PUTTING}
+
 }
 
 updatingController UpdatingController32 = {	
@@ -357,18 +315,8 @@ updatingController UpdatingController32 = {
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_2,
 	transition = T23,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{COLOR_ON, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING3, PICKING2},
-		{PICKING2, PICKING2},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING}
+    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING2, PUTTING}
 }
 
 graphUpdate Graph = { 
