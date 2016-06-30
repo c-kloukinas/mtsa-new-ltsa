@@ -109,7 +109,7 @@ public class UpdatingControllerSynthesizer {
 		HashedMap<Long, ArrayList<Boolean>> valuation = rarePair.getFirst();
 		HashSet<Long> eParallelCStates = rarePair.getSecond();
 		
-		// This is the worst piece of code EVER!! This is for goals and we are using the fluent map
+		// WARNING: This is for goals and we are using the fluent map
 		ArrayList<Fluent> propositions = (ArrayList<Fluent>) updEnvGenerator.getPropositions();
 		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositions);
 		//
@@ -268,8 +268,7 @@ public class UpdatingControllerSynthesizer {
 				safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
 
 			} else {
-				Diagnostics.fatal("Assertion not defined ["
-						+ safetyDefinition.getName() + "].");
+				Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
 			}
 		}
 		HashSet<Long> toBuild = new HashSet<Long>();
