@@ -81,23 +81,25 @@ fluent InTransition = <stopOldSpec, startNewSpec>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
+DONT_DROP_OLD_TWICE = (stopOldSpec -> stopOldSpec -> ERROR).
+DONT_START_NEW_TWICE = (startNewSpec -> startNewSpec -> ERROR).
 
 ltl_property LeavesPumpOn = ((StopOldSpec && !StartNewSpec) -> (EndProcedure_action -> !PumpOff))
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     oldEnvironment = OldEnvironment,
-    hatEnvironment = OldEnvironment,
     newEnvironment = NewEnvironment,
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
 	//transition = LeavesPumpOn,
 	nonblocking,
-    updateFluents = {RequestPending, PumpOff, MainteinanceFinished, PendingOk, StopPump_action, EndProcedure_action, Procedure_action}
+    oldPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk, StopPump_action, EndProcedure_action, Procedure_action}
+    newPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk, StopPump_action, EndProcedure_action, Procedure_action}
 }
 
-||UPDATE_CONTROLLER = UpdCont.
+||UPDATE_CONTROLLER = (UpdCont || DONT_DROP_OLD_TWICE || DONT_START_NEW_TWICE ).
 
 // ---------------------------TEST AND RESULTS-----------------------------
 assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)

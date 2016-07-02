@@ -123,9 +123,6 @@ public class UpdatingControllersUtils {
 
 		generateUpdateGoals(oldGoalDef, newGoalDef, updContDef.getSafety(), cgd);
 
-//		UpdatingControllersGoalsMaker.addDontDoTwiceGoal(cgd, STOP_OLD_SPEC, DONT_DROP_TWICE);
-//		UpdatingControllersGoalsMaker.addDontDoTwiceGoal(cgd, START_NEW_SPEC, DONT_START_TWICE);
-
 		// adding ControllerGoalDefinition
 		ControllerGoalDefinition.addDefinition(cgd.getNameString(), cgd);
 		AssertDefinition.compileAll(output); // this is for filling the fac attribute in constraints added before
