@@ -95,13 +95,16 @@ public class UpdatingControllerSynthesizer {
 
 		MTS<Long, String> environment = updEnvGenerator.getUpdEnv(); // plain E_u
         List<Formula> safetyFormulas = getSafetyFormulas(newGoalDef, output); // plain safety(G_u)
-        fillTerminatingActions(environment.getActions());
+        fillTerminatingActions(environment.getActions()); // set the action events fluents terminating with any action
 
-		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, UpdatingControllersUtils.UPDATE_FLUENTS); // bu, so, sn y reconf
-        metaEnvironment = ControllerUtils.removeTopStates(metaEnvironment, UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
+        Set<Fluent> specialFluentsAndActionFluents = new HashSet<Fluent>();
+        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // bu, so, sn y reconf
+        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
+		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, specialFluentsAndActionFluents);
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
-		
+
+        
 		Pair<Map<Long, ArrayList<Boolean>>, HashSet<Long>> rarePair = buildValuationsManually(environment, metaEnvironment, updEnvGenerator);
 		
 		Map<Long, ArrayList<Boolean>> valuation = rarePair.getFirst();
@@ -110,13 +113,15 @@ public class UpdatingControllerSynthesizer {
 		ArrayList<Fluent> propositionsForMapping = (ArrayList<Fluent>) updEnvGenerator.getPropositionsForMapping();
 		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositionsForMapping);
 
+
+
 		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
 
         addActionFluentsValuation(fluentStateValuation, metaEnvironment);
 
 		MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
 
-		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
+//		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
 
 		output.outln("Environment states after safety: "+ safetyEnv.getStates().size());
 		
@@ -364,6 +369,7 @@ public class UpdatingControllerSynthesizer {
 	private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
 
 		for (Formula formula : formulas) {
+			int i = 0;
 			for (Long state : allStates) {
 				formulaToStateSet(toBuild, formula, state, valuation);
 			}
