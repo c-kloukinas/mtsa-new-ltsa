@@ -35,6 +35,7 @@ public class UpdatingControllersUtils {
 	public static final Fluent stopFluent;
 	public static final Fluent reconFluent;
 	public static final Fluent startFluent;
+	public static final Set<Fluent> ACTION_FLUENTS_FOR_UPDATE = new HashSet<Fluent>();
 
 	static {
 		HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> beginAction = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();

@@ -27,11 +27,17 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 
 	private MTSSynthesis.ar.dc.uba.model.condition.Formula transformedFormula;
 	private Set<Fluent> involvedFluents = new HashSet<Fluent>();
-	
+	private Set<Fluent> actionFluentsForUpdate = new HashSet<Fluent>();
+
 	public Set<Fluent> getInvolvedFluents() {
 		return this.involvedFluents;
 	}
-	
+
+	public Set<Fluent> getActionFluentsForUpdate() {
+		return this.actionFluentsForUpdate;
+	}
+
+
 	public MTSSynthesis.ar.dc.uba.model.condition.Formula getTransformedFormula() {
 		return this.transformedFormula;
 	}
@@ -138,7 +144,9 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 
 		// the predicate definition is an event. Create a fluent.
 		if (predicateDefinition == null){
-			return generateFluentFromEvent(name);
+			Fluent resultantFluent = generateFluentFromEvent(name);
+			this.actionFluentsForUpdate.add(resultantFluent);
+			return resultantFluent;
 		}
 
 		PredicateDefinition.compile(predicateDefinition);

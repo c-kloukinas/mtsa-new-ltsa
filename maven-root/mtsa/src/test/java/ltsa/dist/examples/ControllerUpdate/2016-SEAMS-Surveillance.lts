@@ -75,12 +75,12 @@ fluent ScanFailed	  = <scan.val[0],{move,return2base}>
 fluent PicturePending   = <picture,pictureOk[0..1]>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
-assert DONT_SCAN_TWICE			= (Scan_action ->!ZoneScaned)
+assert DONT_SCAN_TWICE			= (scan ->!ZoneScaned)
 assert ALWAYS_FLY_HIGH 			= (MissionStarted -> (!FlyingLow && !FlyingMid))
-assert HOW_TO_MOVE				= ((Move_action -> !ScanProcessing) )
-assert DONT_PICTURE_TWICE		= (Picture_action -> !PictureSent)
-assert DETECTED_ACTIONS  		= ((Picture_action -> SuspiciousActivityDetected) && (Scan_action -> !SuspiciousActivityDetected))
-assert HIGH_PRIORITY_TO_MISSION = (Return2Base_action -> NoBattery)
+assert HOW_TO_MOVE				= ((move -> !ScanProcessing) )
+assert DONT_PICTURE_TWICE		= (picture -> !PictureSent)
+assert DETECTED_ACTIONS  		= ((picture -> SuspiciousActivityDetected) && (scan -> !SuspiciousActivityDetected))
+assert HIGH_PRIORITY_TO_MISSION = (return2base -> NoBattery)
 
 ltl_property P_DONT_SCAN_TWICE = []DONT_SCAN_TWICE
 ltl_property P_ALWAYS_FLY_HIGH = []ALWAYS_FLY_HIGH 
@@ -100,10 +100,10 @@ controller ||OldController = OldEnvironment~{OldSpec}.
 // ---------------------------NEW CONTROLLER SPEC-----------------------------
 
 assert ALWAYS_FLY_LOW = (MissionStarted -> (!FlyingHigh && !FlyingMid))
-assert NEW_HOW_TO_MOVE = ((Move_action -> !Following) && (Move_action -> !NewSuspiciousActivityDetected))
-assert FOLLOWING_ACTIONS = ((Picture_action -> Following) && (Scan_action -> !Following) &&
-					 (Scan_action -> !SuspiciousActivityDetected) && (PictureSent -> !Follow_action))
-assert NO_FOLLOW_BEFORE_SCAN = (Follow_action -> SuspiciousActivityDetected)
+assert NEW_HOW_TO_MOVE = ((move -> !Following) && (move -> !NewSuspiciousActivityDetected))
+assert FOLLOWING_ACTIONS = ((picture -> Following) && (scan -> !Following) &&
+					 (scan -> !SuspiciousActivityDetected) && (PictureSent -> !follow))
+assert NO_FOLLOW_BEFORE_SCAN = (follow -> SuspiciousActivityDetected)
 
 ltl_property P_ALWAYS_FLY_LOW = []ALWAYS_FLY_LOW
 ltl_property P_NEW_HOW_TO_MOVE = []NEW_HOW_TO_MOVE
@@ -120,30 +120,15 @@ controller ||NewController = NewEnvironment~{NewSpec}.
 ||NewControllerAndNewEnvironment = (NewController || NewEnvironment).
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
-//Action Fluents
-fluent Scan_action = <scan,AlphabetOld\{scan}>
-fluent Move_action = <move,AlphabetOld\{move}>
-fluent Picture_action = <picture,AlphabetOld\{picture}>
-fluent Return2Base_action = <return2base,AlphabetOld\{return2base}>
-fluent Follow_action = <follow,AlphabetNew\{follow}>
-fluent Low_action = <low,AlphabetOld\{low}>
-fluent Mid_action = <mid,AlphabetOld\{mid}>
-fluent High_action = <high,AlphabetOld\{high}>
-fluent LowBattery_action = <lowBattery,AlphabetOld\{lowBattery}>
-fluent PictureOk0_action = <pictureOk[0],AlphabetOld\{pictureOk[0]}>
-fluent PictureOk1_action = <pictureOk[1],AlphabetOld\{pictureOk[1]}>
-fluent ScanVal0_action = <scan.val[0],AlphabetOld\{scan.val[0]}>
-fluent ScanVal1_action = <scan.val[1],AlphabetOld\{scan.val[1]}>
 
-assert AnyAction = (Return2Base_action || Move_action || Low_action || Mid_action || High_action || 
-					 Scan_action || Picture_action || Follow_action ||  LowBattery_action || PictureOk0_action || 
-					PictureOk1_action || ScanVal0_action || PictureOk1_action)
+assert AnyAction = (return2Base || move || low || mid || high || scan ||
+				 picture || follow ||  lowBattery || pictureOk[0..1] || scan.val[0..1])
 
 ltl_property T_LOW = ((StartNewSpec -> (FlyingLow || !HeightSet))) // same as T = True
 ltl_property T_NO_TP_AND_NOT_UPDATE_AT_BASE = ((AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) ))) // No Controller
  && (StartNewSpec -> (MissionStarted && HeightSet))  )
-ltl_property T_NO_MOVE_WHILE_UPDATE = (Move_action -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
-ltl_property T_NO_PICTURE_WHILE_UPDATE = (Picture_action -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+ltl_property T_NO_MOVE_WHILE_UPDATE = (move -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+ltl_property T_NO_PICTURE_WHILE_UPDATE = (picture -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
 
 // Updating Controller Fluents
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
@@ -153,7 +138,6 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     oldEnvironment = OldEnvironment,
-	hatEnvironment = OldEnvironment,
     newEnvironment = NewEnvironment,
     oldGoal = OldSpec,
     newGoal = NewSpec,
@@ -161,12 +145,12 @@ updatingController UpdCont = {
 //    transition = T_LOW,
 //    transition = T_NO_TP_AND_NOT_UPDATE_AT_BASE,
 //    transition = T_NO_MOVE_WHILE_UPDATE,
-    transition = T_NO_PICTURE_WHILE_UPDATE,
+//    transition = T_NO_PICTURE_WHILE_UPDATE,
 	nonblocking,
-    updateFluents = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
-					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent, 
-					Scan_action, Move_action, Picture_action, Return2Base_action, Follow_action, Low_action, Mid_action, High_action, 
-					LowBattery_action, PictureOk0_action, PictureOk1_action, ScanVal0_action, ScanVal1_action}
+    oldPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
+					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
+    newPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
+					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
 }
 
 ||UPDATE_CONTROLLER = UpdCont.
