@@ -86,8 +86,6 @@ fluent WhoShouldPlay = <{brake,emergencyBrake,requestEnter,idle_c},{endOfTS,appr
 fluent EnterCrossingMade = <{enterCrossing},{endOfTS}>
 fluent LastEmergencyBrakeSection = <{lastEmergencyBrake},{endOfTS}>
 
-//fluent NewLastEmergencyBrakeSection = <{lastEmergencyBrake},{endOfTS,emergencyBrake}>
-
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 assert NOT_CRASH = !((CantEnter && TooLateToEmergencyBrake) || (!RequestedOnce && TooLateToEmergencyBrake))
 assert BRAKE_DURING_LASTBRAKE			= (brake -> !TooLateToBrake)
@@ -141,8 +139,8 @@ fluent StartNewSpec = <startNewSpec, beginUpdate>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-assert AnyAction = (requestEnter || brake|| emergencyBrake || idle_c || checkCrossingStatus|| endOfTS || approachingCrossing||
-			lastBrake|| lastEmergencyBrake|| noReturn|| enterCrossing|| enterAllowed[0..1] || working|| notWorking)
+assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCrossingStatus|| endOfTS || approachingCrossing||
+			lastBrake|| lastEmergencyBrake || noReturn || enterCrossing || enterAllowed[0] || enterAllowed[1] || working || notWorking)
 
 
 ltl_property T_BRAKE = ((StopOldSpec && !StartNewSpec) -> ((noReturn || brake) -> LastEmergencyBrakeSection))

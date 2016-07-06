@@ -13,10 +13,6 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 set ControllableActions = {stopPump, startPump, procedure, endProcedure}
 set A = {ControllableActions, request}
-// Action Fluentes
-//fluent StopPump_action = <{stopPump},A\{stopPump}>
-//fluent Procedure_action = <{procedure},A\{procedure}>
-//fluent EndProcedure_action = <{endProcedure},A\{endProcedure}>
 
     //OldEnvironment and NewEnvironment
     MAINTENANCE = (request -> endProcedure -> MAINTENANCE).

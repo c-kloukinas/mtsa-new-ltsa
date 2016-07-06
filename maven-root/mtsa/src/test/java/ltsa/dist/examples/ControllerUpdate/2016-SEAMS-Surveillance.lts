@@ -77,7 +77,7 @@ fluent PicturePending   = <picture,pictureOk[0..1]>
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 assert DONT_SCAN_TWICE			= (scan ->!ZoneScaned)
 assert ALWAYS_FLY_HIGH 			= (MissionStarted -> (!FlyingLow && !FlyingMid))
-assert HOW_TO_MOVE				= ((move -> !ScanProcessing) )
+assert HOW_TO_MOVE				= ((move -> !ScanProcessing))
 assert DONT_PICTURE_TWICE		= (picture -> !PictureSent)
 assert DETECTED_ACTIONS  		= ((picture -> SuspiciousActivityDetected) && (scan -> !SuspiciousActivityDetected))
 assert HIGH_PRIORITY_TO_MISSION = (return2base -> NoBattery)
@@ -121,8 +121,8 @@ controller ||NewController = NewEnvironment~{NewSpec}.
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 
-assert AnyAction = (return2Base || move || low || mid || high || scan ||
-				 picture || follow ||  lowBattery || pictureOk[0..1] || scan.val[0..1])
+assert AnyAction = (return2base || move || low || mid || high || scan ||
+				 picture || follow ||  lowBattery || pictureOk[0] || pictureOk[1] || scan.val[0] || scan.val[1])
 
 ltl_property T_LOW = ((StartNewSpec -> (FlyingLow || !HeightSet))) // same as T = True
 ltl_property T_NO_TP_AND_NOT_UPDATE_AT_BASE = ((AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) ))) // No Controller
@@ -145,7 +145,7 @@ updatingController UpdCont = {
 //    transition = T_LOW,
 //    transition = T_NO_TP_AND_NOT_UPDATE_AT_BASE,
 //    transition = T_NO_MOVE_WHILE_UPDATE,
-//    transition = T_NO_PICTURE_WHILE_UPDATE,
+    transition = T_NO_PICTURE_WHILE_UPDATE,
 	nonblocking,
     oldPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
 					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
