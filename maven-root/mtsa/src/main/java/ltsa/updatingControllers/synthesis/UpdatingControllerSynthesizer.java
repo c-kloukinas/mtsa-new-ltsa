@@ -36,7 +36,6 @@ import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import org.apache.commons.collections15.map.HashedMap;
 
 import java.io.IOException;
 import java.util.*;
@@ -94,7 +93,7 @@ public class UpdatingControllerSynthesizer {
 			ControllerGoalDefinition newGoalDef, LTSOutput output) throws IOException {
 
 		MTS<Long, String> environment = updEnvGenerator.getUpdEnv(); // plain E_u
-        List<Formula> safetyFormulas = getSafetyFormulas(newGoalDef, output); // plain safety(G_u)
+        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(newGoalDef, output); // plain safety(G_u)
         fillTerminatingActions(environment.getActions()); // set the action events fluents terminating with any action
 
         Set<Fluent> specialFluentsAndActionFluents = new HashSet<Fluent>();
@@ -104,22 +103,23 @@ public class UpdatingControllerSynthesizer {
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
 
-        
+        Pair<FluentStateValuation<Long>,Set<Long>> rarePair = buildValuations(metaEnvironment,safetyFormulasAndFluents.getSecond());
+        FluentStateValuation<Long> fluentStateValuation = rarePair.getFirst();
+        Set<Long> eParallelCStates = rarePair.getSecond();
+
+        /*
 		Pair<Map<Long, ArrayList<Boolean>>, HashSet<Long>> rarePair = buildValuationsManually(environment, metaEnvironment, updEnvGenerator);
-		
-		Map<Long, ArrayList<Boolean>> valuation = rarePair.getFirst();
-		HashSet<Long> eParallelCStates = rarePair.getSecond();
-		
+
 		ArrayList<Fluent> propositionsForMapping = (ArrayList<Fluent>) updEnvGenerator.getPropositionsForMapping();
 		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositionsForMapping);
+        */
 
-
-
+        // I think this code is useless because for synthesising safety controllable actions are useless
 		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
 
-        addActionFluentsValuation(fluentStateValuation, metaEnvironment);
+//        addActionFluentsValuation(fluentStateValuation, metaEnvironment);
 
-		MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
+		MTS<Long, String> safetyEnv = valuateSafety(safetyFormulasAndFluents.getFirst(), metaEnvironment, fluentStateValuation);
 
 //		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
 
@@ -152,6 +152,77 @@ public class UpdatingControllerSynthesizer {
 		}
 		
 	}
+
+    private static Pair<FluentStateValuation<Long>,Set<Long>> buildValuations(MTS<Long, String> metaEnv, Set<Fluent> fluents) {
+
+        FluentStateValuation<Long> fsv = new FluentStateValuation<Long>(metaEnv.getStates());
+        Set<Long> eParallelCStates = new HashSet<Long>();
+
+        // BFS
+        Queue<Long> toVisit = new LinkedList<Long>();
+        Long firstState = new Long(metaEnv.getInitialState());
+        eParallelCStates.add(firstState);
+        toVisit.add(firstState);
+        ArrayList<Long> discovered = new ArrayList<Long>();
+
+        // add initially true fluents to the initial state
+        for (Fluent fl : fluents){
+
+            if (fl.isInitialValue()){
+                fsv.addHoldingFluent(firstState,fl);
+            }
+        }
+
+        while (!toVisit.isEmpty()) {
+            Long actualInMetaEnv = toVisit.remove();
+            if (!discovered.contains(actualInMetaEnv)) {
+                discovered.add(actualInMetaEnv);
+
+                for (Pair<String, Long> action_toStateInMetaEnv : metaEnv.getTransitions(actualInMetaEnv,MTS.TransitionType.REQUIRED)) {
+
+                    boolean eParallelCFlag = false;
+
+                    String action = action_toStateInMetaEnv.getFirst();
+                    Long toState = action_toStateInMetaEnv.getSecond();
+
+                    // put same fluents from last state if not terminating
+                    for(Fluent fl : fsv.getFluentsFromState(actualInMetaEnv)){
+
+                        if (!fl.getTerminatingActions().contains(action)){
+                            fsv.addHoldingFluent(toState,fl);
+                            eParallelCFlag = isEParallelCState(fl);
+
+                        }
+                    }
+
+                    // Check If a new fluent turns on
+                    for (Fluent fl : fluents) {
+
+                        if (fl.getInitiatingActions().contains(action)) {
+                            fsv.addHoldingFluent(toState, fl);
+                            eParallelCFlag = isEParallelCState(fl);
+                        }
+                    }
+
+                    // add state if is a state from E || C
+                    if (eParallelCFlag) {
+                        eParallelCStates.add(toState);
+                    }
+
+                    toVisit.add(toState);
+                }
+            }
+        }
+
+        return new Pair(fsv,eParallelCStates);
+    }
+
+    private static boolean isEParallelCState(Fluent fl) {
+
+        return fl.getName().equals(new String("BeginUpdate"));
+
+
+    }
 
     private static void fillTerminatingActions(Set<String> actions) {
 
@@ -326,7 +397,7 @@ public class UpdatingControllerSynthesizer {
 		return safetyEnv;
 	}
 
-	private static List<Formula> getSafetyFormulas(ControllerGoalDefinition newGoalDef, LTSOutput output) {
+	private static Pair<List<Formula>, Set<Fluent>> getSafetyFormulas(ControllerGoalDefinition newGoalDef, LTSOutput output) {
 		Set<Fluent> safetyFluents = new HashSet<Fluent>();
 		List<Formula> safetyFormulas = new ArrayList<Formula>();
 		for (Symbol safetyDefinition : newGoalDef.getSafetyDefinitions()) {
@@ -341,7 +412,7 @@ public class UpdatingControllerSynthesizer {
 				Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
 			}
 		}
-		return safetyFormulas;
+		return new Pair<List<Formula>,Set<Fluent>>(safetyFormulas,safetyFluents);
 	}
 
 	private static MTS<Long, String> applySafetyInEnvironment(MTS<Long, String> metaEnvironment, HashSet<Long> toBuild) {
@@ -369,8 +440,7 @@ public class UpdatingControllerSynthesizer {
 	private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
 
 		for (Formula formula : formulas) {
-			int i = 0;
-			for (Long state : allStates) {
+            for (Long state : allStates) {
 				formulaToStateSet(toBuild, formula, state, valuation);
 			}
 			if (toBuild.isEmpty()) {
@@ -606,7 +676,7 @@ public class UpdatingControllerSynthesizer {
 
 	}
 	
-	private static void makeOldActionsUncontrollable(Set<String> controllableActions, HashSet<Long> eParallelCStates, MTS<Long, String> safetyEnv) {
+	private static void makeOldActionsUncontrollable(Set<String> controllableActions, Set<Long> eParallelCStates, MTS<Long, String> safetyEnv) {
 		for (Long state : eParallelCStates) 
 		{
 			List<Pair<String, Long>> toBeChanged = new ArrayList<Pair<String, Long>>();
