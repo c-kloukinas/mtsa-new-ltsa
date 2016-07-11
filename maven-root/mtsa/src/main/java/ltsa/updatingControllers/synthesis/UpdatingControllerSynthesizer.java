@@ -1,47 +1,25 @@
 package ltsa.updatingControllers.synthesis;
 
-import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import MTSSynthesis.ar.dc.uba.model.language.*;
-import MTSSynthesis.controller.game.gr.GRGameSolver;
-import MTSSynthesis.controller.game.gr.GRRankSystem;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.gr.knowledge.KnowledgeGRGame;
-import MTSSynthesis.controller.game.gr.knowledge.KnowledgeGRGameSolver;
-import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
-import MTSSynthesis.controller.game.model.*;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
-import MTSSynthesis.controller.game.util.SubsetConstructionBuilder;
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.*;
+import ltsa.lts.CompactState;
+import ltsa.lts.Diagnostics;
+import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
 import java.io.IOException;
 import java.util.*;
-import java.util.Map.Entry;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 /**
  * Created by lnahabedian on 10/06/15.
@@ -99,7 +77,7 @@ public class UpdatingControllerSynthesizer {
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
 
-        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas);
+        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, newGoalGR.getControllableActions());
 
         output.outln("Environment states after safety: "+ safetyEnv.getStates().size());
 

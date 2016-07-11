@@ -47,35 +47,12 @@ fluent ValidatingGF1 = <validateGF1,{adjustGF1,approveGF1,cancelGF1}>
 fluent Finished = <{approveGF1,cancelGF1},{validateTOR,validateDSD1,validateGF1}>
 fluent Adjusting = <adjustGF1,validateGF1>
 
-//actions fluents controllable
-fluent ValidateQA_a = <validateQA,A\{validateQA}>
-fluent ValidateTOR_a = <validateTOR,A\{validateTOR}>
-fluent ValidateDSD1_a = <validateDSD1,A\{validateDSD1}>
-fluent ValidateGF1_a = <validateGF1,A\{validateGF1}>
-fluent ReviewTOR_a = <reviewTOR,A\{reviewTOR}>
-fluent ReviewDSD1_a = <reviewDSD1,A\{reviewDSD1}>
-fluent ReadyTOR_a = <readyTOR,A\{readyTOR}> 
-fluent ReadyDSD1_a = <readyDSD1,A\{readyDSD1}> 
-//action fluents uncontrollable
-fluent ReceiveTOR_a = <receiveTOR,A\{receiveTOR}>
-fluent ReceiveDSD1_a = <receiveDSD1,A\{receiveDSD1}>
-fluent ReceiveGF1_a = <receiveGF1,A\{receiveGF1}>
-fluent TorOk0_a = <torOk[0],A\{torOk[0]}>
-fluent TorOk1_a = <torOk[1],A\{torOk[1]}>
-fluent Dsd1Ok0_a = <dsd1Ok[0], A\{dsd1Ok[0]}>
-fluent Dsd1Ok1_a = <dsd1Ok[1], A\{dsd1Ok[1]}>
-fluent QaOk0_a = <qaOk[0], A\{qaOk[0]}>
-fluent QaOk1_a = <qaOk[1], A\{qaOk[1]}>
-fluent AdjustGF1_a = <adjustGF1,A\{adjustGF1}>
-fluent ApproveGF1_a = <approveGF1, A\{approveGF1}>
-fluent CancelGF1_a = <cancelGF1, A\{cancelGF1}>
-
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 
-assert TOR_POLICY = ((ValidateDSD1_a || ValidateGF1_a) -> TORDone)
-assert DSD1_POLICY = ((ValidateGF1_a -> DSD1Done) && (DSD1Done -> !ValidateTOR_a))
-assert DO_NOT_SEND_TWICE = ((TORDone -> !ValidateTOR_a) && 
-							(DSD1Done -> !ValidateDSD1_a) && (Finished -> !ValidateGF1_a))
+assert TOR_POLICY = ((validateDSD1 || validateGF1) -> TORDone)
+assert DSD1_POLICY = ((validateGF1 -> DSD1Done) && (DSD1Done -> !validateTOR))
+assert DO_NOT_SEND_TWICE = ((TORDone -> !validateTOR) && 
+							(DSD1Done -> !validateDSD1) && (Finished -> !validateGF1))
 
 ltl_property P_TOR_POLICY = []TOR_POLICY
 ltl_property P_DSD1_POLICY = []DSD1_POLICY
@@ -91,8 +68,8 @@ controllerSpec OldSpec = {
 
 // ---------------------------NEW CONTROLLER SPEC-----------------------------
 
-assert NEW_TOR_POLICY = ((ValidateGF1_a -> TORDone) && (TORDone -> !ValidateDSD1_a))
-assert NEW_DSD1_POLICY = ((ValidateTOR_a || ValidateGF1_a ) -> DSD1Done)
+assert NEW_TOR_POLICY = ((validateGF1 -> TORDone) && (TORDone -> !validateDSD1))
+assert NEW_DSD1_POLICY = ((validateTOR || validateGF1 ) -> DSD1Done)
 
 ltl_property P_NEW_TOR_POLICY = []NEW_TOR_POLICY
 ltl_property P_NEW_DSD1_POLICY = []NEW_DSD1_POLICY
@@ -111,13 +88,11 @@ fluent InTransition = <stopOldSpec, startNewSpec>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
-fluent StartNewSpec_a = <startNewSpec, A\{startNewSpec}>
-fluent StopOldSpec_a = <stopOldSpec, A\{stopOldSpec}>
 
 ltl_property T_Empty = ((StopOldSpec && !StartNewSpec) -> (!AnyAction))
-assert AnyAction = (ValidateTOR_a || ValidateDSD1_a || ValidateQA_a || ValidateGF1_a || ReviewTOR_a || ReviewDSD1_a || ReadyTOR_a || ReadyDSD1_a)
+assert AnyAction = (validateTOR || validateDSD1 || validateQA || validateGF1 || reviewTOR || reviewDSD1 || readyTOR || readyDSD1)
 
-ltl_property T = ((StopOldSpec && !StartNewSpec) -> ((TORDone && DSD1Done) || !TORDone))
+ltl_property T = ((StopOldSpec && TORDone && !DSD1Done) -> (!StartNewSpec))
 
 
 updatingController UpdCont = {
@@ -127,17 +102,16 @@ updatingController UpdCont = {
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
-	transition = T_Empty,
+//	transition = T_Empty,
+	transition = T,
 	nonblocking,
 	oldPropositions = {TorReceived, ValidatingTOR, TorDenied, ReviewingTOR, TorAccepted, 
         TORDone_, TORDone, Dsd1Received, ValidatingDSD1, Dsd1Denied, ReviewingDSD1, Dsd1Accepted, DSD1Done_, DSD1Done,
-        ValidatingQA, QAAccepted, QADenied, Gf1Received, ValidatingGF1, Finished, Adjusting, 
-		ValidateTOR_a, ValidateDSD1_a, ValidateGF1_a}
+        ValidatingQA, QAAccepted, QADenied, Gf1Received, ValidatingGF1, Finished, Adjusting}
 
     newPropositions = {TorReceived, ValidatingTOR, TorDenied, ReviewingTOR, TorAccepted, 
         TORDone_, TORDone, Dsd1Received, ValidatingDSD1, Dsd1Denied, ReviewingDSD1, Dsd1Accepted, DSD1Done_, DSD1Done,
-        ValidatingQA, QAAccepted, QADenied, Gf1Received, ValidatingGF1, Finished, Adjusting,
-		ValidateTOR_a, ValidateDSD1_a, ValidateGF1_a}
+        ValidatingQA, QAAccepted, QADenied, Gf1Received, ValidatingGF1, Finished, Adjusting}
 
 }
 

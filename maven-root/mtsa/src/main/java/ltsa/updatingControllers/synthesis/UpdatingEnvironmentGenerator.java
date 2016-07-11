@@ -276,15 +276,14 @@ public class UpdatingEnvironmentGenerator {
 
 	private void setStatesForEachPart() {
 
-		Fluent afterBeginUpdateFluent = UpdatingControllerHandler.createOnlyTurnOnFluent(UpdateConstants.BEGIN_UPDATE);
 		Set<Fluent> fluentSet = new HashSet<Fluent>();
-		fluentSet.add(afterBeginUpdateFluent);
+		fluentSet.add(UpdatingControllersUtils.beginFluent);
 
 		FluentStateValuation<Long> valuationAfterBeginUpdate = FluentUtils.getInstance().buildValuation(updatingEnvironment,
 			fluentSet);
 
 		for (Long state : updatingEnvironment.getStates()) {
-			if (valuationAfterBeginUpdate.isTrue(state, afterBeginUpdateFluent)) {
+			if (valuationAfterBeginUpdate.isTrue(state, UpdatingControllersUtils.beginFluent)) {
 				addStopOldAndStartNewSpecActions(state);
 				oldEnvironmentStates.add(state);
 			} else {

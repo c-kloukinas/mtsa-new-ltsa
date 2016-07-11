@@ -238,9 +238,9 @@ public class TransitionSystemDispatcher {
 		toCompose.applyOperations(ltsOutput);
 		
 		// switch old actions to actions without old after having the winning game
-//		if (Symbol.UPDATING_CONTROLLER == toCompose.getCompositionType() && toCompose.composition != null){
-//			UpdatingControllerHandler.removeOldTransitions(toCompose);
-//		}
+		if (Symbol.UPDATING_CONTROLLER == toCompose.getCompositionType() && toCompose.composition != null){
+			UpdatingControllerHandler.removeOldTransitions(toCompose);
+		}
 	}
 
 	private static void compose(CompositeState toCompose, LTSOutput ltsOutput) {

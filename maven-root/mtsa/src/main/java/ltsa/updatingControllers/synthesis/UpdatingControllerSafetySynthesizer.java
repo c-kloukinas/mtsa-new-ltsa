@@ -2,6 +2,7 @@ package ltsa.updatingControllers.synthesis;
 
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
@@ -24,12 +25,11 @@ import java.util.logging.Logger;
 public class UpdatingControllerSafetySynthesizer {
 
 
-    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas) {
+    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
+
+        makeOldActionsUncontrollable(controllableActions, metaEnvironment);
 
         FluentStateValuation<Long> fluentStateValuation = buildValuations(metaEnvironment, goalFluents);
-
-        // I think this code is useless because for synthesising safety controllable actions are useless
-//		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
 
         MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
 
@@ -142,30 +142,37 @@ public class UpdatingControllerSafetySynthesizer {
 
     }
 
+    private static void makeOldActionsUncontrollable(Set<String> controllableActions, MTS<Long, String> env) {
 
-    private static void makeOldActionsUncontrollable(Set<String> controllableActions, Set<Long> eParallelCStates, MTS<Long, String> safetyEnv) {
-        for (Long state : eParallelCStates)
-        {
-            List<Pair<String, Long>> toBeChanged = new ArrayList<Pair<String, Long>>();
-            for (Pair<String, Long> action_toState : safetyEnv.getTransitions(state, MTS.TransitionType.REQUIRED)) {
-                if (controllableActions.contains(action_toState.getFirst())) {
-                    toBeChanged.add(action_toState);
+        Set<Fluent> fluentSet = new HashSet<Fluent>();
+        fluentSet.add(UpdatingControllersUtils.beginFluent);
+
+        FluentStateValuation<Long> beginUpdateValuation = FluentUtils.getInstance().buildValuation(env, fluentSet);
+
+        for (Long state : env.getStates()) {
+            if (! beginUpdateValuation.isTrue(state, UpdatingControllersUtils.beginFluent)) {
+
+                List<Pair<String, Long>> toBeChanged = new ArrayList<Pair<String, Long>>();
+                for (Pair<String, Long> action_toState : env.getTransitions(state, MTS.TransitionType.REQUIRED)) {
+                    if (controllableActions.contains(action_toState.getFirst())) {
+                        toBeChanged.add(action_toState);
+                    }
                 }
-            }
-            for (Pair<String, Long> action_toState : toBeChanged) {
-                String action = action_toState.getFirst();
-                Long toState = action_toState.getSecond();
-                safetyEnv.removeRequired(state, action, toState);
-                String actionWithOld = action + UpdateConstants.OLD_LABEL;
-                safetyEnv.addAction(actionWithOld);
-                safetyEnv.addRequired(state, actionWithOld, toState);
+                for (Pair<String, Long> action_toState : toBeChanged) {
+                    String action = action_toState.getFirst();
+                    Long toState = action_toState.getSecond();
+                    env.removeRequired(state, action, toState);
+                    String actionWithOld = action + UpdateConstants.OLD_LABEL;
+                    env.addAction(actionWithOld);
+                    env.addRequired(state, actionWithOld, toState);
+                }
             }
         }
         // add all .old accions to MTS so as to avoid problems while parallel composition
-        // I think is useless
+        // I think is useless but I want to keep the structure consistent
         for (String action : controllableActions) {
             if (UpdatingControllersUtils.isNotUpdateAction(action)) {
-                safetyEnv.addAction(action + UpdateConstants.OLD_LABEL);
+                env.addAction(action + UpdateConstants.OLD_LABEL);
             }
         }
     }
