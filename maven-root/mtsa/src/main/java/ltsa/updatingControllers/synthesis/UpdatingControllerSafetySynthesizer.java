@@ -1,6 +1,5 @@
 package ltsa.updatingControllers.synthesis;
 
-import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
@@ -9,12 +8,13 @@ import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
-import ltsa.lts.LTSOutput;
+import ltsa.ui.StandardOutput;
 import ltsa.updatingControllers.UpdateConstants;
 
-import java.io.IOException;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -33,9 +33,7 @@ public class UpdatingControllerSafetySynthesizer {
 
         MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
 
-//		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
-
-        return safetyEnv;
+		return getDontDoTwiceGoals(safetyEnv);
 
     }
 
@@ -177,26 +175,47 @@ public class UpdatingControllerSafetySynthesizer {
         }
     }
 
-    public static Pair<CompactState,CompactState> getDontDoTwiceGoals(MTS<Long, String> env, LTSOutput output) {
+    public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> SafetyEnv) {
 
-        CompositeState stop = new CompositeState();
-        CompositeState start = new CompositeState();
-        try {
-            stop = MTSCompiler.getInstance().compileCompositeState("DONT1", "DONT1 = (stopOldSpec -> stopOldSpec -> ERROR).");
-            start = MTSCompiler.getInstance().compileCompositeState("DONT2", "DONT2 = (startNewSpec -> startNewSpec -> ERROR).");
+        Vector<CompactState> machinesToCompose = new Vector<CompactState>();
+        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv"));
 
-        } catch (IOException e){
-            output.outln(e.getMessage());
-            e.printStackTrace();
+        // add machines from models that specify that special events cant be done twice
+        machinesToCompose.add(dontDoTwiceModel("stopOldSpec", SafetyEnv.getActions()));
+        machinesToCompose.add(dontDoTwiceModel("startNewSpec", SafetyEnv.getActions()));
+
+        CompositeState c = new CompositeState(machinesToCompose);
+        c.compose(new StandardOutput());
+        return AutomataToMTSConverter.getInstance().convert(c.composition);
+    }
+
+    private static CompactState dontDoTwiceModel(String dontDoTwiceAction, Set<String> alphabet) {
+
+        // states
+        Long initialState = new Long(0);
+        Long secondState = new Long(1);
+        Long errorState = new Long(-1);
+
+        // add states to model
+        MTS<Long, String> model = new MTSImpl<Long, String>(initialState);
+        model.addState(secondState);
+        model.addState(errorState);
+
+        // when I do the action twice I must go to ERROR
+        model.addAction(dontDoTwiceAction);
+        model.addRequired(initialState,dontDoTwiceAction,secondState);
+        model.addRequired(secondState,dontDoTwiceAction,errorState);
+
+        // In state 0 and 1 we can signaled any action
+        for(String action : alphabet){
+
+            if (! action.equals(dontDoTwiceAction)){
+                model.addAction(action);
+                model.addRequired(initialState,action,initialState);
+                model.addRequired(secondState,action,secondState);
+            }
         }
-
-        CompactState csStop = stop.getComposition();
-        csStop.name = "DONT_DROP_OLD_TWICE";
-        CompactState csStart = start.getComposition();
-        csStart.name = "DONT_START_NEW_TWICE";
-
-        Pair<CompactState,CompactState> pair = new Pair<CompactState,CompactState>(csStop,csStart);
-        return pair;
+        return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
     }
 
 }
