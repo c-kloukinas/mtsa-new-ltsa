@@ -91,8 +91,6 @@ public class UpdatingControllerSynthesizer {
         machines.add(compactSafetyEnv);
 //		machines.add(compactMetaEnv);
 //		machines.add(compactEnv);
-//		machines.add(stopAndStart.getFirst());
-//		machines.add(stopAndStart.getSecond());
 
         uccs.setMachines(machines);
 
