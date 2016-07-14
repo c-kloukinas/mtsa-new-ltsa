@@ -123,7 +123,7 @@ public class OppositeGR1GameSolverTests {
 			}
 
 			PerfectInfoOppositeGRControlProblem<Long, String> grControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(
-					env, grControllerGoal);
+					env, grControllerGoal, -1l);
 			
 			return grControlProblem.solve();
 
