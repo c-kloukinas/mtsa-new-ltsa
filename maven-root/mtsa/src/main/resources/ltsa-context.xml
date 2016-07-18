@@ -123,8 +123,24 @@
   		<constructor-arg index="11" value="lowBattery"/>
   		<constructor-arg index="12" value="charge"/>
 	</bean>
-	
 
+	<!-- Demo III -->
+	<bean id="ProductionCellUpdatingController" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ProductionCellUpdatingController">
+		<constructor-arg index="0" value="ARDrone Updating Controller"/>
+		<constructor-arg index="1" value="success"/>
+		<constructor-arg index="2" value="fail"/>
+		<constructor-arg index="3" value="lost"/>
+
+		<constructor-arg index="4" value="takeoff"/>
+		<constructor-arg index="5" value="land"/>
+		<constructor-arg index="6" value="blink"/>
+		<constructor-arg index="7" value="read"/>
+		<constructor-arg index="8" value="read.val.0"/>
+		<constructor-arg index="9" value="read.val.1"/>
+		<constructor-arg index="10" value="read.val.2"/>
+		<constructor-arg index="11" value="lowBattery"/>
+		<constructor-arg index="12" value="charge"/>
+	</bean>
 	
 	
 	
