@@ -2173,7 +2173,8 @@ public class LTSCompiler {
                 goal.setMaxSchedulers(value.getFirst());
                 goal.setMaxControllers(value.getSecond());
 
-            } else if (current.kind == Symbol.TEST_PARALLEL) {
+            } //TODO should remove test_PARALLEL from here. Already in MTSA
+              else if (current.kind == Symbol.TEST_PARALLEL) {
                 next_symbol();
                 goal.setParallel(this.controllerThreads());
             } else if (current.kind == Symbol.CONTROLLABLE) {
