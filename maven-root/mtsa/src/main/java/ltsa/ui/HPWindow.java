@@ -2,106 +2,8 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FileDialog;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.Insets;
-import java.awt.Point;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.PrintStream;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Vector;
-
-import javax.swing.ButtonGroup;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JCheckBoxMenuItem;
-import javax.swing.JComboBox;
-import javax.swing.JEditorPane;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JRadioButtonMenuItem;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.JTextArea;
-import javax.swing.JToolBar;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
-import javax.swing.border.EmptyBorder;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import javax.swing.event.HyperlinkEvent;
-import javax.swing.event.HyperlinkListener;
-import javax.swing.event.UndoableEditEvent;
-import javax.swing.event.UndoableEditListener;
-import javax.swing.text.JTextComponent;
-import javax.swing.undo.CannotUndoException;
-import javax.swing.undo.UndoManager;
-
-import ltsa.lts.Analyser;
-import ltsa.lts.Animator;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.CompositionExpression;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.EmptyLTSOuput;
-import ltsa.lts.EventManager;
-import ltsa.lts.LTSCanvas;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSError;
-import ltsa.lts.LTSEvent;
-import ltsa.lts.LTSException;
-import ltsa.lts.LTSInput;
-import ltsa.lts.LTSManager;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.LabelSet;
-import ltsa.lts.MaxStatesDialog;
-import ltsa.lts.MenuDefinition;
-import ltsa.lts.Options;
-import ltsa.lts.ProgressCheck;
-import ltsa.lts.RandomSeedDialog;
-import ltsa.lts.Relation;
-import ltsa.lts.RunMenu;
-import ltsa.lts.SuperTrace;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.lts.ltl.FormulaFactory;
-import ltsa.lts.util.LTSUtils;
-import ltsa.lts.util.MTSUtils;
-
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.support.ClassPathXmlApplicationContext;
-import org.springframework.context.support.FileSystemXmlApplicationContext;
-
-import ltsa.ui.enactment.EnactorOptionsWindows;
-import ltsa.ui.update.UpdateGraphSimulation;
-import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -125,12 +27,12 @@ import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.ltl.FormulaFactory;
 import ltsa.lts.util.MTSUtils;
+import ltsa.ui.enactment.EnactorOptionsWindows;
+import ltsa.ui.update.UpdateGraphSimulation;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.context.support.FileSystemXmlApplicationContext;
-import ltsa.ui.enactment.EnactorOptionsWindows;
-import ltsa.ui.LTSLayoutWindow;
-import org.springframework.core.io.DefaultResourceLoader;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -141,6 +43,7 @@ import javax.swing.undo.UndoManager;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
@@ -160,6 +63,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	JTabbedPane textIO;
 	JToolBar tools;
 	JTextField stepscount;
+	JTextField threadCount;
 
 	MTSAEnactmentSimulation<Long, String> enactmentSimulation = new MTSAEnactmentSimulation<Long, String>();
 	UpdateGraphSimulation updateGraphSimulation;
@@ -753,6 +657,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				new DoAction(DO_doComposition)));
 		tools.add(minimizeTool = createTool("src/main/java/ltsa/ui/icon/minimize.gif", "Minimize",
 				new DoAction(DO_minimiseComposition)));
+		tools.add(threadCount = createTextBox(String.valueOf(Runtime.getRuntime().availableProcessors())));
+		threadCount.setToolTipText("Number of threads used to synthesize.");
 		// status field used to name the composition we are wrking on
 		targetChoice = new JComboBox();
 		targetChoice.setEditable(false);
@@ -774,7 +680,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		tools.addSeparator();
 		tools.add(createTool("src/main/java/ltsa/ui/icon/exploration.gif", "Do Exploration", new DoAction(DO_EXPLORATION)));
 		tools.add(createTool("src/main/java/ltsa/ui/icon/manual.png", "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
-		tools.add(stepscount = createTextBox());
+		tools.add(stepscount = createTextBox("1"));
 		tools.add(createTool("src/main/java/ltsa/ui/icon/stepover.png", "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
 		tools.add(createTool("src/main/java/ltsa/ui/icon/resume.png", "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
@@ -859,9 +765,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		return b;
 	}
 
-	protected JTextField createTextBox()
+	protected JTextField createTextBox(String text)
 	{
-		JTextField t = new JTextField("1", 1);
+		JTextField t = new JTextField(text, 2);
 		t.setMaximumSize(new Dimension(300, 300));
 		return t;
 	}
@@ -2350,6 +2256,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		return count_integer;
 	}
 
+	private Integer getThreadCount() {
+		int count_integer;
+		String count_string = this.threadCount.getText();
+		count_integer = Integer.parseInt(count_string);
+
+		return count_integer;
+	}
+
 	private void animate() {
 		clearOutput();
 		compileIfChange();
@@ -2814,7 +2728,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 	// ------------------------------------------------------------------------
 
-	private void displayManual(boolean dispman) {
+		private void displayManual(boolean dispman) {
 		if (dispman && textIO.indexOfTab("Manual") < 0) {
 			// create Manual window
 			manual = new JEditorPane();
