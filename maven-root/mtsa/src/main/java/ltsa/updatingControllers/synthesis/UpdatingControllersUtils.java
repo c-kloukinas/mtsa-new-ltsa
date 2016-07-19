@@ -35,6 +35,7 @@ public class UpdatingControllersUtils {
 	public static final Fluent stopFluent;
 	public static final Fluent reconFluent;
 	public static final Fluent startFluent;
+	public static final Set<Fluent> ACTION_FLUENTS_FOR_UPDATE = new HashSet<Fluent>();
 
 	static {
 		HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> beginAction = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
@@ -122,9 +123,6 @@ public class UpdatingControllersUtils {
 		cgd.setNonBlocking(updContDef.isNonblocking());
 
 		generateUpdateGoals(oldGoalDef, newGoalDef, updContDef.getSafety(), cgd);
-
-//		UpdatingControllersGoalsMaker.addDontDoTwiceGoal(cgd, STOP_OLD_SPEC, DONT_DROP_TWICE);
-//		UpdatingControllersGoalsMaker.addDontDoTwiceGoal(cgd, START_NEW_SPEC, DONT_START_TWICE);
 
 		// adding ControllerGoalDefinition
 		ControllerGoalDefinition.addDefinition(cgd.getNameString(), cgd);

@@ -1,51 +1,18 @@
 package ltsa.updatingControllers.synthesis;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Map.Entry;
-import java.util.Queue;
-import java.util.Set;
-import java.util.Vector;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
-import ltsa.lts.CompactState;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.chart.util.FormulaUtils;
-import ltsa.lts.ltl.AssertDefinition;
-
-import org.apache.commons.collections15.map.HashedMap;
-
-import ltsa.updatingControllers.UpdateConstants;
-import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.operations.TauRemoval;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import ltsa.control.ControllerGoalDefinition;
-import ltsa.control.util.ControllerUtils;
+import MTSSynthesis.ar.dc.uba.model.language.*;
 import MTSSynthesis.controller.game.gr.GRGameSolver;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.gr.knowledge.KnowledgeGRGame;
 import MTSSynthesis.controller.game.gr.knowledge.KnowledgeGRGameSolver;
 import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
-import MTSSynthesis.controller.game.model.Assume;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantee;
-import MTSSynthesis.controller.game.model.Guarantees;
-import MTSSynthesis.controller.game.model.Strategy;
+import MTSSynthesis.controller.game.model.*;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
@@ -53,6 +20,29 @@ import MTSSynthesis.controller.game.util.SubsetConstructionBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.ControllerGoalDefinition;
+import ltsa.control.util.ControllerUtils;
+import ltsa.lts.*;
+import ltsa.lts.Symbol;
+import ltsa.lts.chart.util.FormulaUtils;
+import ltsa.lts.ltl.AssertDefinition;
+import ltsa.updatingControllers.UpdateConstants;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+import org.apache.commons.collections15.map.HashedMap;
+
+import java.io.IOException;
+import java.util.*;
+import java.util.Map.Entry;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Created by Victor Wjugow on 10/06/15.
@@ -83,8 +73,12 @@ public class UpdatingControllerSynthesizer {
 
 		if (!uccs.debugModeOn() && uccs.getCheckTrace().isEmpty()) {
 
-			solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(),
-					uccs.getNewGoalDef(), output);
+
+			try {
+				solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
 
 		} else {
 			if (!uccs.debugModeOn()) {
@@ -97,25 +91,37 @@ public class UpdatingControllerSynthesizer {
 	private static void solveControlProblem(
 			UpdatingControllerCompositeState uccs, UpdatingEnvironmentGenerator updEnvGenerator,
 			GRControllerGoal<String> newGoalGR,
-			ControllerGoalDefinition newGoalDef, LTSOutput output) {
+			ControllerGoalDefinition newGoalDef, LTSOutput output) throws IOException {
 
-		MTS<Long, String> environment = updEnvGenerator.getUpdEnv();
-		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, UpdatingControllersUtils.UPDATE_FLUENTS);
+		MTS<Long, String> environment = updEnvGenerator.getUpdEnv(); // plain E_u
+        List<Formula> safetyFormulas = getSafetyFormulas(newGoalDef, output); // plain safety(G_u)
+        fillTerminatingActions(environment.getActions()); // set the action events fluents terminating with any action
+
+        Set<Fluent> specialFluentsAndActionFluents = new HashSet<Fluent>();
+        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // bu, so, sn y reconf
+        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
+		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, specialFluentsAndActionFluents);
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
+
+        
+		Pair<Map<Long, ArrayList<Boolean>>, HashSet<Long>> rarePair = buildValuationsManually(environment, metaEnvironment, updEnvGenerator);
 		
-		Pair<HashedMap<Long, ArrayList<Boolean>>, HashSet<Long>> rarePair = buildValuationsManually(environment, metaEnvironment, updEnvGenerator);
-		
-		HashedMap<Long, ArrayList<Boolean>> valuation = rarePair.getFirst();
+		Map<Long, ArrayList<Boolean>> valuation = rarePair.getFirst();
 		HashSet<Long> eParallelCStates = rarePair.getSecond();
 		
-		// This is the worst piece of code EVER!!
-		ArrayList<Fluent> propositions = (ArrayList<Fluent>) updEnvGenerator.getPropositions();
-		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositions);
-		//
-		
+		ArrayList<Fluent> propositionsForMapping = (ArrayList<Fluent>) updEnvGenerator.getPropositionsForMapping();
+		FluentStateValuation<Long> fluentStateValuation = buildFluentStateValuation(metaEnvironment, valuation, propositionsForMapping);
+
+
+
 		makeOldActionsUncontrollable(newGoalGR.getControllableActions(), eParallelCStates, metaEnvironment);
-		MTS<Long, String> safetyEnv = applySafety(newGoalDef, metaEnvironment, fluentStateValuation);
+
+        addActionFluentsValuation(fluentStateValuation, metaEnvironment);
+
+		MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
+
+//		Pair<CompactState,CompactState> stopAndStart = getDontDoTwiceGoals(metaEnvironment, output);
 
 		output.outln("Environment states after safety: "+ safetyEnv.getStates().size());
 		
@@ -129,6 +135,8 @@ public class UpdatingControllerSynthesizer {
 		machines.add(compactSafetyEnv);
 //		machines.add(compactMetaEnv);
 //		machines.add(compactEnv);
+//		machines.add(stopAndStart.getFirst());
+//		machines.add(stopAndStart.getSecond());
 
 		uccs.setMachines(machines);
 		
@@ -145,7 +153,64 @@ public class UpdatingControllerSynthesizer {
 		
 	}
 
-	private static void nonBlockingGR(UpdatingControllerCompositeState uccs, GRControllerGoal<String> newGoalGR, LTSOutput output, MTS<Long, String> safetyEnv) {
+    private static void fillTerminatingActions(Set<String> actions) {
+
+        Set<Fluent> resultantFluents = new HashSet<Fluent>();
+        for (Fluent fl : UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE){
+
+            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> terminating = new HashSet<>();
+            for (String action : actions){
+
+                if (!action.equals(fl.getName().split("_a")[0])){
+                    terminating.add(new SingleSymbol(action));
+                }
+            }
+
+            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.isInitialValue());
+            resultantFluents.add(resultantFl);
+        }
+
+        UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
+        UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.addAll(resultantFluents);
+    }
+
+    private static void addActionFluentsValuation(FluentStateValuation<Long> fsv, MTS<Long, String> metaEnv) {
+
+        HashMap<String, Fluent> actionEventsFluents = new HashMap<String, Fluent>();
+
+        for (Fluent fl : UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE){
+            String label = fl.getName().split("_a")[0];
+            actionEventsFluents.put(label, fl);
+        }
+
+        // BFS
+        Queue<Long> toVisit = new LinkedList<Long>();
+        Long firstState = new Long(metaEnv.getInitialState());
+        toVisit.add(firstState);
+        ArrayList<Long> discovered = new ArrayList<Long>();
+
+        while (!toVisit.isEmpty()) {
+            Long actualInMetaEnv = toVisit.remove();
+            if (!discovered.contains(actualInMetaEnv)) {
+                discovered.add(actualInMetaEnv);
+
+                for (Pair<String, Long> action_toStateInMetaEnv : metaEnv.getTransitions(actualInMetaEnv, MTS.TransitionType.REQUIRED)) {
+
+                    String action = action_toStateInMetaEnv.getFirst();
+                    Long toState = action_toStateInMetaEnv.getSecond();
+
+                    if (actionEventsFluents.containsKey(action)){
+                        Fluent fl = actionEventsFluents.get(action);
+                        fsv.addHoldingFluent(toState, fl);
+                    }
+
+                    toVisit.add(toState);
+                }
+            }
+        }
+    }
+
+    private static void nonBlockingGR(UpdatingControllerCompositeState uccs, GRControllerGoal<String> newGoalGR, LTSOutput output, MTS<Long, String> safetyEnv) {
 		
 		KnowledgeGRGame<Long, String> game;
 		GRGoal<Set<Long>> grGoal;
@@ -229,25 +294,54 @@ public class UpdatingControllerSynthesizer {
 		
 	}
 
-	private static MTS<Long, String> applySafety( ControllerGoalDefinition newGoalDef, MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation) {
-		Set<Fluent> safetyFluents = new HashSet<Fluent>();
-		List<Formula> safetyFormulas = new ArrayList<Formula>();
-		for (ltsa.lts.Symbol safetyDefinition : newGoalDef.getSafetyDefinitions()) {
-			AssertDefinition def = AssertDefinition
-					.getConstraint(safetyDefinition.getName());
-			if (def != null) {
-				safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
+	public static Pair<CompactState,CompactState> getDontDoTwiceGoals(MTS<Long, String> env, LTSOutput output) {
 
-			} else {
-				Diagnostics.fatal("Assertion not defined ["
-						+ safetyDefinition.getName() + "].");
-			}
+		CompositeState stop = new CompositeState();
+		CompositeState start = new CompositeState();
+		try {
+			stop = MTSCompiler.getInstance().compileCompositeState("DONT1", "DONT1 = (stopOldSpec -> stopOldSpec -> ERROR).");
+			start = MTSCompiler.getInstance().compileCompositeState("DONT2", "DONT2 = (startNewSpec -> startNewSpec -> ERROR).");
+
+		} catch (IOException e){
+			output.outln(e.getMessage());
+			e.printStackTrace();
 		}
+
+		CompactState csStop = stop.getComposition();
+		csStop.name = "DONT_DROP_OLD_TWICE";
+		CompactState csStart = start.getComposition();
+		csStart.name = "DONT_START_NEW_TWICE";
+
+		Pair<CompactState,CompactState> pair = new Pair<CompactState,CompactState>(csStop,csStart);
+		return pair;
+	}
+
+
+	private static MTS<Long, String> valuateSafety(List<Formula> safetyFormulas , MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation) {
+
 		HashSet<Long> toBuild = new HashSet<Long>();
 		formulaToStateSet(toBuild, metaEnvironment.getStates(), safetyFormulas,	fluentStateValuation);
 		
 		MTS<Long, String> safetyEnv = applySafetyInEnvironment(metaEnvironment, toBuild);
 		return safetyEnv;
+	}
+
+	private static List<Formula> getSafetyFormulas(ControllerGoalDefinition newGoalDef, LTSOutput output) {
+		Set<Fluent> safetyFluents = new HashSet<Fluent>();
+		List<Formula> safetyFormulas = new ArrayList<Formula>();
+		for (Symbol safetyDefinition : newGoalDef.getSafetyDefinitions()) {
+
+			output.outln("Processing formula for update: " + safetyDefinition.getName());
+			AssertDefinition def = AssertDefinition.getConstraint(safetyDefinition.getName());
+
+			if (def != null) {
+				safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
+
+			} else {
+				Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
+			}
+		}
+		return safetyFormulas;
 	}
 
 	private static MTS<Long, String> applySafetyInEnvironment(MTS<Long, String> metaEnvironment, HashSet<Long> toBuild) {
@@ -275,6 +369,7 @@ public class UpdatingControllerSynthesizer {
 	private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
 
 		for (Formula formula : formulas) {
+			int i = 0;
 			for (Long state : allStates) {
 				formulaToStateSet(toBuild, formula, state, valuation);
 			}
@@ -294,7 +389,7 @@ public class UpdatingControllerSynthesizer {
 
 	private static FluentStateValuation<Long> buildFluentStateValuation(
 			MTS<Long, String> metaEnvironment,
-			HashedMap<Long, ArrayList<Boolean>> valuation,
+			Map<Long, ArrayList<Boolean>> valuation,
 			ArrayList<Fluent> propositions) {
 		FluentStateValuation<Long> fluentValuation = new FluentStateValuation<Long>(
 				metaEnvironment.getStates());
@@ -325,12 +420,12 @@ public class UpdatingControllerSynthesizer {
 	}
 
 	// order is: {OriginalFluents, begin, stopOld, startNew, reconfig}
-	private static Pair<HashedMap<Long, ArrayList<Boolean>>, HashSet<Long>> buildValuationsManually(
+	private static Pair<Map<Long, ArrayList<Boolean>>, HashSet<Long>> buildValuationsManually(
 			MTS<Long, String> env, MTS<Long, String> metaEnv,
 			UpdatingEnvironmentGenerator updEnvGenerator) {
 
-		HashedMap<Long, ArrayList<Boolean>> resultantValuation = new HashedMap<Long, ArrayList<Boolean>>();
-		HashedMap<Long, Long> statesMapping = new HashedMap<Long, Long>();
+		Map<Long, ArrayList<Boolean>> resultantValuation = new HashMap<Long, ArrayList<Boolean>>();
+		Map<Long, Long> statesMapping = new HashMap<Long, Long>();
 		HashSet<Long> eParallelCStates = new HashSet<Long>();
 
 		statesMapping.put(metaEnv.getInitialState(), env.getInitialState());
@@ -360,7 +455,7 @@ public class UpdatingControllerSynthesizer {
 					resultantValuation.put(actualInMetaEnv, valuation);
 					eParallelCStates.add(actualInMetaEnv);
 
-				} else if (updEnvGenerator.isHatEnvironmentState(statesMapping.get(actualInMetaEnv))) {
+				} else if (updEnvGenerator.isOldEnvironmentState(statesMapping.get(actualInMetaEnv))) {
 					ArrayList<Boolean> valuation = new ArrayList<Boolean>(updEnvGenerator.getOldValuation(statesMapping.get(actualInMetaEnv)));
 					valuation.add(true); // beginUpdate is true in E
 					valuation.add(isTrueStop(metaEnv, actualInMetaEnv)); 
@@ -389,17 +484,16 @@ public class UpdatingControllerSynthesizer {
 		completeResultantValuationWithNewEnvironment(env, metaEnv, resultantValuation, updEnvGenerator);
 		
 		
-		return new Pair<HashedMap<Long, ArrayList<Boolean>>, HashSet<Long>>(resultantValuation,eParallelCStates);
+		return new Pair<Map<Long, ArrayList<Boolean>>, HashSet<Long>>(resultantValuation,eParallelCStates);
 	}
 
 	private static ArrayList<Long> nextStatesToVisit(Long actualInMetaEnv,
 			Pair<String, Long> action_toStateInMetaEnv, MTS<Long, String> env,
-			HashedMap<Long, Long> statesMapping) {
+			Map<Long, Long> statesMapping) {
 
 		ArrayList<Long> toVisit = new ArrayList<Long>();
 		
-		for (Pair<String, Long> action_toStateInEnv : env
-				.getTransitions(statesMapping.get(actualInMetaEnv),	MTS.TransitionType.REQUIRED)) {
+		for (Pair<String, Long> action_toStateInEnv : env.getTransitions(statesMapping.get(actualInMetaEnv), MTS.TransitionType.REQUIRED)) {
 
 			String actionInEnv = action_toStateInEnv.getFirst();
 			Long toStateInEnv = action_toStateInEnv.getSecond();
@@ -417,12 +511,12 @@ public class UpdatingControllerSynthesizer {
 		return toVisit;
 	}
 	
-	private static void completeResultantValuationWithNewEnvironment(MTS<Long, String> env, MTS<Long, String> metaEnv, HashedMap<Long, ArrayList<Boolean>> resultantValuation, UpdatingEnvironmentGenerator updEnvGenerator) {
+	private static void completeResultantValuationWithNewEnvironment(MTS<Long, String> env, MTS<Long, String> metaEnv, Map<Long, ArrayList<Boolean>> resultantValuation, UpdatingEnvironmentGenerator updEnvGenerator) {
 		
 		Long initialEprimeMetaEnv = findNewEnvInitialState(metaEnv);
 		Long initialEprimeEnv = findNewEnvInitialState(env);
 		
-		HashedMap<Long, Long> statesMapping = new HashedMap<Long, Long>();
+		Map<Long, Long> statesMapping = new HashMap<Long, Long>();
 
 		statesMapping.put(initialEprimeMetaEnv, initialEprimeEnv);
 		Long initialStateInEPrimeWithOriginalId = updEnvGenerator.mapStateToValuationState(initialEprimeEnv);

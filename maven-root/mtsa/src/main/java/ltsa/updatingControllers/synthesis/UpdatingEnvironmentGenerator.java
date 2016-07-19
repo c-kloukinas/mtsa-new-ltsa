@@ -356,7 +356,7 @@ public class UpdatingEnvironmentGenerator {
 		return eParallelCStates.contains(state);
 	}
 	
-	public boolean isHatEnvironmentState(Long state){
+	public boolean isOldEnvironmentState(Long state){
 		return oldEnvironmentStates.contains(state);
 	}
 
@@ -377,10 +377,16 @@ public class UpdatingEnvironmentGenerator {
 		return null;
 	}
 
-	public List<Fluent> getPropositions() {
+	public List<Fluent> getPropositionsForMapping() {
 		
-		List<Fluent> result = oldPropositions;
-		result.addAll(newPropositions);
+		List<Fluent> result = new ArrayList<Fluent>();
+		result.addAll(oldPropositions);
+		for (Fluent fluent : newPropositions) {
+			if (!result.contains(fluent)) {
+				result.add(fluent);
+			}
+		} 
+		
 		return result;
 	}
 	

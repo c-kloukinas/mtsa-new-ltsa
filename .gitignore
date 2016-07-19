@@ -1,5 +1,6 @@
-.metadata*
-**/bin/*
-**/.recomenders*
-*/target/*
-*/log.out/*
+/target/
+maven-root/mtsa/mtsa.iml
+maven-root/mtsa/mtsa.ipr
+maven-root/mtsa/mtsa.iws
+maven-root/mtsa/log.out
+
