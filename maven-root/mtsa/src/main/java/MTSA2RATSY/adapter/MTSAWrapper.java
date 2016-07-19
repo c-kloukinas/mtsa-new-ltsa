@@ -77,10 +77,12 @@ public class MTSAWrapper {
 		Map<String, LTS<Long, String>> ltss	= new HashMap<String, LTS<Long, String>>();
 		// parse input file
 		try {
-			LTSInput input = new FileInput(ltsFile);
-
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
+			
+			LTSInput input = new FileInput(ltsFile);
+
+
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
 			compiler.compile();
@@ -179,9 +181,9 @@ public class MTSAWrapper {
 			TransitionSystemDispatcher.applyComposition(c, output);
 			Set<String> actions	= new HashSet<String>();
 			
-			Enumeration<String> elements	= c.getComponentAlphabet().elements();
-			while(elements.hasMoreElements()){
-				actions.add(elements.nextElement());
+			String[] elements	= c.composition.getAlphabet();
+			for(int i = 0; i < elements.length; i++){
+				actions.add(elements[i]);
 			}
 			return actions;
 		} catch (Exception e) {

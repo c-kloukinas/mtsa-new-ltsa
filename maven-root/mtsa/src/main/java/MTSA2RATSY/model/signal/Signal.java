@@ -42,7 +42,7 @@ public class Signal implements IRATSYSpecification {
 	public String getXMLDescription() {
 		// TODO Auto-generated method stub
 		return "<signal><name>" + id + "</name>" + this.type.getXMLDescription() + this.dataType.getXMLDescription()
-			+ "<auto_signal value=\"False\"><notes></notes></signal>";
+			+ "<auto_signal value=\"False\"/><notes></notes></signal>";
 	}
 
 }

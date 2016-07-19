@@ -104,7 +104,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 
 	@Override
 	public String getXMLDescription() {
-		String content	= "<project><signals>";
+		String content	= "<xml><project><signals>";
 		
 		for(Signal signal : environmentSignals){
 			content += signal.getXMLDescription();
@@ -144,7 +144,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 				+ "<name>Out of Date</name><editable>no</editable><notes>Contains the traces whose dependencies might "
 				+ "be no longer consistent</notes></category><category><name>Trash</name><editable>no</editable><notes>"
 				+ "Contains the traces that have been deleted</notes></category></categories><automata/>"
-				+ "<active_view>ga</active_view><notes></notes></project>";
+				+ "<active_view>ga</active_view><notes></notes></project><xml>";
 		
 		return content;
 	}
