@@ -1,8 +1,8 @@
 package MTSSynthesis.ar.dc.uba.model.condition;
 
-import java.util.Set;
-
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+
+import java.util.Set;
 
 /**
  * Fluent definition
@@ -34,4 +34,6 @@ public interface Fluent {
 	 * @return
 	 */
 	public Set<Symbol> getTerminatingActions();
+
+
 }

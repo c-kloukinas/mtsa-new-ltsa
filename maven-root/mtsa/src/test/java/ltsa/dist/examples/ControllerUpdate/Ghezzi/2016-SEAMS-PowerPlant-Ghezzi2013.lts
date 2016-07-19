@@ -13,10 +13,6 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 set ControllableActions = {stopPump, startPump, procedure, endProcedure}
 set A = {ControllableActions, request}
-// Action Fluentes
-//fluent StopPump_action = <{stopPump},A\{stopPump}>
-//fluent Procedure_action = <{procedure},A\{procedure}>
-//fluent EndProcedure_action = <{endProcedure},A\{endProcedure}>
 
     //OldEnvironment and NewEnvironment
     MAINTENANCE = (request -> endProcedure -> MAINTENANCE).
@@ -83,6 +79,7 @@ fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
 ltl_property LeavesPumpOn = ((StopOldSpec && !StartNewSpec) -> (endProcedure -> !PumpOff))
+ltl_property LeavesPumpOn2 = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
@@ -91,10 +88,10 @@ updatingController UpdCont = {
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
-	//transition = LeavesPumpOn,
+	transition = LeavesPumpOn,
 	nonblocking,
-    oldPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}//, StopPump_action, EndProcedure_action, Procedure_action}
-    newPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}//, StopPump_action, EndProcedure_action, Procedure_action}
+    oldPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
+    newPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
 }
 
 ||UPDATE_CONTROLLER = (UpdCont).

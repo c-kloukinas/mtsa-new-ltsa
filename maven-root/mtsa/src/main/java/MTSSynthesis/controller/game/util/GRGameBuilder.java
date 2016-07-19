@@ -52,7 +52,7 @@ public class GRGameBuilder<State, Action> {
 		FluentStateValuation<State> valuation = buildGoalComponents(mts, goal, assumptions, guarantees, failures);
 		
 		
-		GRGoal<State> grGoal = new GRGoal<State>(guarantees, assumptions, failures,  goal.isPermissive(), goal.parallelRankingThreads());
+		GRGoal<State> grGoal = new GRGoal<State>(guarantees, assumptions, failures,  goal.isPermissive());
 		Set<State> initialStates = new HashSet<State>();
 		initialStates.add(mts.getInitialState());			
 		GRGame<State> game = new GRGame<State>(initialStates, mts.getStates(), grGoal);

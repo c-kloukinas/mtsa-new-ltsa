@@ -54,8 +54,8 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
             if (m > maxSuccessors)
                 maxSuccessors = m;
         }
-
-        int nThreads = ((GRGoal) getGame().getGoal()).parallelRankingThreads();
+//TODO intermediate fix until I use the HPWindow threadCount variable
+        int nThreads = Runtime.getRuntime().availableProcessors();
         long initialTime = System.currentTimeMillis();
 
         //  for 0 .. nthreads

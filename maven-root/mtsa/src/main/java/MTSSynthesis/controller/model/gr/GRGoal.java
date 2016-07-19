@@ -14,15 +14,13 @@ public class GRGoal<State> implements Goal {
     private Guarantees<State> guarantees;
     private Assumptions<State> assumptions;
     private boolean permissiveStrategy;
-    private int parallelRankingThreads;
 
     public GRGoal(Guarantees<State> guarantees, Assumptions<State> assumptions,
-                  Set<State> faults, boolean permissive, int parallel) {
+                  Set<State> faults, boolean permissive) {
         this.setFailures(faults);
         this.setGuarantees(guarantees);
         this.addAssumptions(assumptions);
         this.permissiveStrategy = permissive;
-        this.parallelRankingThreads = parallel;
     }
 
     private void addAssumptions(Assumptions<State> assumptions) {
@@ -91,11 +89,5 @@ public class GRGoal<State> implements Goal {
         this.permissiveStrategy = permissive;
     }
 
-    /*public void setParallel(int parallel) {
-        this.parallelRankingThreads = parallel;
-    }*/
 
-    public int parallelRankingThreads() {
-        return parallelRankingThreads;
-    }
 }

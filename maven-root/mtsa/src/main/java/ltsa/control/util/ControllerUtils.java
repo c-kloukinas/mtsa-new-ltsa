@@ -1,24 +1,8 @@
 package ltsa.control.util;
 
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.MAYBE;
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.POSSIBLE;
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.REQUIRED;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Queue;
-import java.util.Set;
-import java.util.Vector;
-import java.util.logging.Logger;
-
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSOutput;
-import ltsa.ui.StandardOutput;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.collections.PowerSet;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationUtils;
@@ -28,14 +12,18 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import com.google.common.collect.Sets;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
+import ltsa.lts.LTSOutput;
+import ltsa.ui.StandardOutput;
 
-import com.google.common.collect.Sets;
+import java.util.*;
+import java.util.logging.Logger;
 
-import MTSSynthesis.controller.model.ControllerGoal;
+import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.*;
 
 //TODO Move to MTSSynthesis and make it generic
 public class ControllerUtils {

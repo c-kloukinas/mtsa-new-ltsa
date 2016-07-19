@@ -162,10 +162,20 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 
 	private Fluent generateFluentFromEvent(String name) {
 		HashSet<Symbol> initiating = new HashSet<>();
-		initiating.add(new SingleSymbol(name));
+		String fluentName = name + "_a";
+
+		if (name.contains(new String("[")) || name.contains(new String("["))){
+			String[] splited = name.split(new String("\\["));
+			String value = splited[1].split(new String("\\]"))[0];
+			initiating.add(new SingleSymbol(splited[0] + "." +value));
+			fluentName = splited[0] + "." +value + "_a";
+		} else {
+			initiating.add(new SingleSymbol(name));
+		}
+
 		HashSet<Symbol> terminating = new HashSet<>();
 		terminating.add(new SingleSymbol("*"));
-		return new FluentImpl(name+"_a", initiating, terminating, false);
+		return new FluentImpl(fluentName, initiating, terminating, false);
 	}
 
 	private Set<Symbol> transformFluentActions(Vector fluentActions) {

@@ -170,7 +170,7 @@ controller ||CONTROLLER_1 = ENVIRONMENT_1~{SPECIFICATION_1}.
 // 2
 controllerSpec SPECIFICATION_2 = {
 	safety = {P_DONT_GO_OFF_LIMITS, P_PICK_AT_EAST_2, P_PUT_AT_WEST, P_DONT_PICK_TWICE_2, P_PUT_WHEN_PICKED, P_DONT_GO_BACK, P_PICK_IT, P_DROP_IT,
-	P_PICK_WHEN_COLOR_ON_2, P_KEEP_IT_ON}
+	P_PICK_WHEN_COLOR_ON_2}//, P_KEEP_IT_ON}
     controllable = {Controllable2}
 }
 controller ||CONTROLLER_2 = ENVIRONMENT_2~{SPECIFICATION_2}.
@@ -179,7 +179,7 @@ controller ||CONTROLLER_2 = ENVIRONMENT_2~{SPECIFICATION_2}.
 // 3
 controllerSpec SPECIFICATION_3 = {
 	safety = {P_DONT_GO_OFF_LIMITS, P_PICK_AT_EAST_2, P_PICK_AT_EAST_3, P_PUT_AT_WEST, P_DONT_PICK_TWICE_2, P_DONT_PICK_TWICE_3, P_PUT_WHEN_PICKED, P_DONT_GO_BACK, P_PICK_IT, P_DROP_IT,
-	P_PICK_WHEN_COLOR_ON_2, P_PICK_WHEN_COLOR_ON_3, P_KEEP_IT_ON}
+	P_PICK_WHEN_COLOR_ON_2, P_PICK_WHEN_COLOR_ON_3}//, P_KEEP_IT_ON}
     controllable = {Controllable3}
 }
 controller ||CONTROLLER_3 = ENVIRONMENT_3~{SPECIFICATION_3}.
@@ -199,7 +199,7 @@ ltl_property T12 = (
 	&& DONT_PICK_TWICE_2
 )
 
-ltl_property T13 = [](
+ltl_property T13 = (
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
 	PICK_AT_EAST_3 &&
@@ -210,8 +210,8 @@ ltl_property T13 = [](
 	DONT_PICK_TWICE_3
 )
 
-ltl_property T21 = [](
-	TURN_OFF &&
+ltl_property T21 = (
+//	TURN_OFF &&
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
 	PUT_WHEN_PICKED &&
@@ -220,7 +220,7 @@ ltl_property T21 = [](
 	DONT_PICK_TWICE_2
 )
 
-ltl_property T23 = [](
+ltl_property T23 = (
 	PICK_AT_EAST_2 &&
 	PICK_AT_EAST_3 &&
 	PUT_WHEN_PICKED &&
@@ -229,8 +229,8 @@ ltl_property T23 = [](
 	DONT_PICK_TWICE_3
 )
 
-ltl_property T31 = [](
-	TURN_OFF &&
+ltl_property T31 = (
+//	TURN_OFF &&
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
 	PICK_AT_EAST_3 &&
@@ -260,7 +260,7 @@ updatingController UpdatingController12 = {
 	oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING }
     newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING}
 }
-/*
+
 updatingController UpdatingController13 = {
     oldController = CONTROLLER_ENVIRONMENT_1,
     oldEnvironment = ENVIRONMENT_1,
@@ -268,18 +268,8 @@ updatingController UpdatingController13 = {
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_3,
 	transition = T13,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{FALSE, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING, PICKING2},
-		{FALSE, PICKING3},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE,	PICKED,	FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, FALSE, PUTTING}
+	newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING}
 }
 
 updatingController UpdatingController21 = {
@@ -289,16 +279,8 @@ updatingController UpdatingController21 = {
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_1,
 	transition = T21,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING2, PICKING},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING}
+	newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING}
 }
 
 updatingController UpdatingController23 = {
@@ -308,18 +290,8 @@ updatingController UpdatingController23 = {
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_3,
 	transition = T23,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{COLOR_ON, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING2, PICKING2},
-		{FALSE, PICKING3},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, FALSE, PUTTING}
+	newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING}
 }
 
 updatingController UpdatingController31 = {
@@ -329,17 +301,8 @@ updatingController UpdatingController31 = {
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_1,
 	transition = T31,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING3, PICKING},
-		{PICKING2, PICKING},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING}
+	newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PICKING, PUTTING}
 }
 
 updatingController UpdatingController32 = {	
@@ -349,18 +312,8 @@ updatingController UpdatingController32 = {
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_2,
 	transition = T23,
-    updateFluents = {
-		{AT_WEST, AT_WEST},
-		{AT_EAST, AT_EAST},
-		{AT_MIDDLE, AT_MIDDLE},
-		{PICKED, PICKED},
-		{COLOR_ON, COLOR_ON},
-		{MOVING_RIGHT, MOVING_RIGHT},
-		{MOVING_LEFT, MOVING_LEFT},
-		{PICKING3, PICKING2},
-		{PICKING2, PICKING2},
-		{PUTTING, PUTTING}
-	}
+    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING}
+	newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING2, PUTTING}
 }
 
 graphUpdate Graph = { 
@@ -374,7 +327,11 @@ graphUpdate Graph = {
 		UpdatingController32
 	}
 }
-*/
+
+
+fluent StopOldSpec = <stopOldSpec,beginUpdate>
+fluent StartNewSpec = <startNewSpec,beginUpdate>
+
 assert S_OLD = (DONT_GO_LEFT && DONT_GO_RIGHT && PICK_AT_EAST && PUT_AT_WEST && DONT_PICK_TWICE_1 && PUT_WHEN_PICKED &&
 				DONT_GO_BACK && PICK_IT && DROP_IT)
 assert S_NEW = (DONT_GO_LEFT && DONT_GO_RIGHT && PICK_AT_EAST_2 && PUT_AT_WEST && DONT_PICK_TWICE_2 && PUT_WHEN_PICKED &&

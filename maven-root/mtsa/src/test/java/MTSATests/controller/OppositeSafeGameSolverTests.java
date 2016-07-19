@@ -247,11 +247,12 @@ public class OppositeSafeGameSolverTests {
 					.getInstance().convert(safetyComposite.composition),
 					TransitionType.POSSIBLE); 
 
-			ReportingPerfectInfoStateSpaceCuttingGRControlProblem<Long, String> grControlProblem = new ReportingPerfectInfoStateSpaceCuttingGRControlProblem<Long, String>(
-					testName, env, envForController, grControllerGoal, resultFileName, exp);
+			ReportingPerfectInfoStateSpaceCuttingGRControlProblem grControlProblem = new ReportingPerfectInfoStateSpaceCuttingGRControlProblem(
+					testName, env, envForController, grControllerGoal, resultFileName, exp, -1l, false, false, false, false, false, false, false);
+
 
 			LTS<Long, String> result = grControlProblem.solve();
-			reportString += grControlProblem.getReport(firstTime, "&", "|", "\\\\\n");
+			reportString += grControlProblem.getReportString(firstTime, false, "&", "|", "\\\\\n", false);
 			if(firstTime)
 				firstTime = false;
 			return result;

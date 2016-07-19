@@ -13,7 +13,7 @@ public class GRCGoal<State> extends GRGoal<State> {
 	public GRCGoal(Guarantees<State> guarantees,
 			Assumptions<State> assumptions, Set<State> faults,
 			boolean permissive, ConcurrencyLevel<State> concurrency, int parallel) {
-		super(guarantees, assumptions, faults, permissive, parallel);
+		super(guarantees, assumptions, faults, permissive);
 		this.concurrency = concurrency;
 	}
 	
