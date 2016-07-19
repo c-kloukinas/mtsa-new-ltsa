@@ -1,57 +1,32 @@
 package ltsa.lts;
 
-import static ltsa.lts.util.MTSUtils.getMaybeAction;
-import static ltsa.lts.util.MTSUtils.getOpositeActionLabel;
-
-import java.io.File;
-import java.math.BigDecimal;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Enumeration;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Set;
-import java.util.Stack;
-import java.util.Vector;
-
-import ltsa.exploration.ExplorerDefinition;
-import MTSSynthesis.controller.game.util.GeneralConstants;
-import ltsa.lts.chart.BasicChartDefinition;
-import ltsa.lts.chart.ConditionDefinition;
-import ltsa.lts.chart.ConditionLocation;
-import ltsa.lts.chart.DuplicatedTriggeredScenarioDefinitionException;
-import ltsa.lts.chart.ExistentialTriggeredScenarioDefinition;
-import ltsa.lts.chart.Interaction;
-import ltsa.lts.chart.Location;
-import ltsa.lts.chart.TriggeredScenarioDefinition;
-import ltsa.lts.chart.UniversalTriggeredScenarioDefinition;
-import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
-import ltsa.lts.distribution.DistributionDefinition;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.lts.ltl.FormulaFactory;
-import ltsa.lts.ltl.FormulaSyntax;
-import ltsa.lts.ltl.FormulaTransformerVisitor;
-import ltsa.lts.ltl.NamedFPLFormula;
-import ltsa.lts.ltl.PredicateDefinition;
-import ltsa.lts.util.LTSUtils;
-
-import org.apache.commons.collections15.CollectionUtils;
-import org.apache.commons.collections15.PredicateUtils;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.control.ControlStackDefinition;
 import ltsa.control.ControlTierDefinition;
 import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.exploration.ExplorerDefinition;
+import ltsa.lts.chart.*;
+import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
+import ltsa.lts.distribution.DistributionDefinition;
+import ltsa.lts.ltl.*;
+import ltsa.lts.util.LTSUtils;
 import ltsa.updatingControllers.structures.UpdateGraphDefinition;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
+import org.apache.commons.collections15.CollectionUtils;
+import org.apache.commons.collections15.PredicateUtils;
+
+import java.io.File;
+import java.math.BigDecimal;
+import java.util.*;
+
+import static ltsa.lts.util.MTSUtils.getMaybeAction;
+import static ltsa.lts.util.MTSUtils.getOpositeActionLabel;
 
 public class LTSCompiler {
 
@@ -60,12 +35,12 @@ public class LTSCompiler {
 	private String currentDirectory;
 	private Symbol current;
 
-	static Hashtable<String,ProcessSpec> processes;
-	static Hashtable<String,CompactState> compiled;
-	static Hashtable<String,CompositionExpression> composites;
-	static Hashtable<String,ExplorerDefinition> explorers;
-	private static Hashtable<String,CompositionExpression> allComposites;
-	
+	static Hashtable<String, ProcessSpec> processes;
+	static Hashtable<String, CompactState> compiled;
+	static Hashtable<String, CompositionExpression> composites;
+	static Hashtable<String, ExplorerDefinition> explorers;
+	private static Hashtable<String, CompositionExpression> allComposites;
+
 	private int compositionType = -1;
 
 	public LTSCompiler(LTSInput input, LTSOutput output, String currentDirectory) {
@@ -83,13 +58,13 @@ public class LTSCompiler {
 		Def.init();
 		PredicateDefinition.init();
 		AssertDefinition.init();
-        TriggeredScenarioDefinition.init();
-        ControllerDefinition.init();
-        ControllerGoalDefinition.init();
-        ControlStackDefinition.initDefinitionList();
-        DistributionDefinition.init();
+		TriggeredScenarioDefinition.init();
+		ControllerDefinition.init();
+		ControllerGoalDefinition.init();
+		ControlStackDefinition.initDefinitionList();
+		DistributionDefinition.init();
 	}
-	
+
 	private Symbol next_symbol() {
 		return (current = lex.next_symbol());
 	}
@@ -97,16 +72,16 @@ public class LTSCompiler {
 	private void push_symbol() {
 		lex.push_symbol();
 	}
-	
-	public Hashtable<String,CompositionExpression> getComposites(){
+
+	public Hashtable<String, CompositionExpression> getComposites() {
 		return composites;
 	}
 
-	public Hashtable<String,ExplorerDefinition> getExplorers(){
+	public Hashtable<String, ExplorerDefinition> getExplorers() {
 		return explorers;
 	}
 
-	public Hashtable<String,ProcessSpec> getProcesses(){
+	public Hashtable<String, ProcessSpec> getProcesses() {
 		return processes;
 	}
 
@@ -114,17 +89,15 @@ public class LTSCompiler {
 		return name != null ? allComposites.get(name) : null;
 	}
 
-	public static Hashtable<String,CompactState> getCompiled()
-  {
-    return compiled;
-  }
+	public static Hashtable<String, CompactState> getCompiled() {
+		return compiled;
+	}
 
-  public static Hashtable<String,CompositionExpression> getAllComposites()
-  {
-    return allComposites;
-  }
+	public static Hashtable<String, CompositionExpression> getAllComposites() {
+		return allComposites;
+	}
 
-  private void error(String errorMsg) {
+	private void error(String errorMsg) {
 		Diagnostics.fatal(errorMsg, current);
 	}
 
@@ -134,15 +107,15 @@ public class LTSCompiler {
 	}
 
 	private void current_is(Collection<Integer> possibleKind, String errorMsg) {
-		
-		if(!CollectionUtils.exists(possibleKind, PredicateUtils.equalPredicate(new Integer(current.kind)))) {
+
+		if (!CollectionUtils.exists(possibleKind, PredicateUtils.equalPredicate(new Integer(current.kind)))) {
 			error(errorMsg);
 		}
 	}
 
 	/**
 	 * Compiles the process specified by <i>name</i>.
-	 * 
+	 *
 	 * @return
 	 */
 	public void compile() {
@@ -151,19 +124,19 @@ public class LTSCompiler {
 		explorers = new Hashtable<>();
 		compiled = new Hashtable<>(); // compiled
 		allComposites = new Hashtable<>(); // All composites
-		
+
 		doparse(composites, processes, compiled);
 	}
-	public CompositeState continueCompilation(String name){
-		
+
+	public CompositeState continueCompilation(String name) {
+
 		ProgressDefinition.compile();
 		MenuDefinition.compile();
 		PredicateDefinition.compileAll();
 		AssertDefinition.compileAll(output);
 		CompositionExpression ce = composites.get(name);
 		if (ce == null && composites.size() > 0) {
-			if (explorers.containsKey(name))
-			{
+			if (explorers.containsKey(name)) {
 				ExplorerDefinition explorerDefinition = explorers.get(name);
 				Enumeration<CompositionExpression> e = composites.elements();
 				CompositionExpression fce = e.nextElement();
@@ -182,24 +155,20 @@ public class LTSCompiler {
 				ce.body = new CompositeBody();
 				ce.body.procRefs = new Vector<CompositeBody>(explorerDefinition.getView().size() + 1);
 
-				for (int i = 0; i < explorerDefinition.getView().size(); i++)
-				{
+				for (int i = 0; i < explorerDefinition.getView().size(); i++) {
 					CompositeBody aCompositeBody = new CompositeBody();
 					aCompositeBody.singleton = new ProcessRef(false, true);
 					aCompositeBody.singleton.name = explorerDefinition.getView().get(i);
 					ce.body.procRefs.add(aCompositeBody);
 				}
 
-				for (int i = 0; i < explorerDefinition.getModel().size(); i++)
-				{
+				for (int i = 0; i < explorerDefinition.getModel().size(); i++) {
 					CompositeBody aCompositeBody = new CompositeBody();
 					aCompositeBody.singleton = new ProcessRef(false, true);
 					aCompositeBody.singleton.name = explorerDefinition.getModel().get(i);
 					ce.body.procRefs.add(aCompositeBody);
 				}
-			}
-			else
-			{
+			} else {
 				Enumeration<CompositionExpression> e = composites.elements();
 				ce = e.nextElement();
 			}
@@ -209,8 +178,7 @@ public class LTSCompiler {
 			return ce.compose(null);
 		} else {
 
-			if (explorers.containsKey(name))
-			{
+			if (explorers.containsKey(name)) {
 				ExplorerDefinition explorerDefinition = explorers.get(name);
 
 				ce = new CompositionExpression();
@@ -226,16 +194,14 @@ public class LTSCompiler {
 				ce.body = new CompositeBody();
 				ce.body.procRefs = new Vector<CompositeBody>(explorerDefinition.getView().size() + 1);
 
-				for (int i = 0; i < explorerDefinition.getView().size(); i++)
-				{
+				for (int i = 0; i < explorerDefinition.getView().size(); i++) {
 					CompositeBody aCompositeBody = new CompositeBody();
 					aCompositeBody.singleton = new ProcessRef(false, true);
 					aCompositeBody.singleton.name = explorerDefinition.getView().get(i);
 					ce.body.procRefs.add(aCompositeBody);
 				}
 
-				for (int i = 0; i < explorerDefinition.getModel().size(); i++)
-				{
+				for (int i = 0; i < explorerDefinition.getModel().size(); i++) {
 					CompositeBody aCompositeBody = new CompositeBody();
 					aCompositeBody.singleton = new ProcessRef(false, true);
 					aCompositeBody.singleton.name = explorerDefinition.getModel().get(i);
@@ -245,7 +211,7 @@ public class LTSCompiler {
 				return ce.compose(null);
 			}
 
-			// There is no composite expression. 
+			// There is no composite expression.
 			try {
 				// All scenarios are synthesised
 				this.addAllToCompiled(TriggeredScenarioDefinition.synthesiseAll(output));
@@ -260,7 +226,7 @@ public class LTSCompiler {
 				Symbol systemModelId = aDistributionDefinition.getSystemModel();
 				// check if the system model has been compiled
 				CompactState systemModel = (CompactState) compiled.get(systemModelId.getName());
-				if(systemModel == null) {
+				if (systemModel == null) {
 					// it needs to be compiled
 					systemModel = this.compileSingleProcess((ProcessSpec) processes.get(systemModelId.getName()));
 				}
@@ -272,7 +238,7 @@ public class LTSCompiler {
 					compiled.put(component.getName(), component); // add to compiled process
 				}
 
-				if(!isDistributionSuccessful) {
+				if (!isDistributionSuccessful) {
 					Diagnostics.fatal("Model " + systemModelId.getName() + " could not be distributed.", systemModelId);
 				}
 			}
@@ -285,31 +251,32 @@ public class LTSCompiler {
 
 	public static void makeFluents(Symbol symbol, Set<Fluent> involvedFluents) {
 		AssertDefinition def = AssertDefinition.getDefinition(symbol.toString());
-		if (def!=null && !symbol.toString().equals(GeneralConstants.FALSE) && !symbol.toString().equals(GeneralConstants.TRUE)){
+		if (def != null && !symbol.toString().equals(GeneralConstants.FALSE) && !symbol.toString().equals(GeneralConstants.TRUE)) {
 			adaptFormulaAndCreateFluents(def.getFormula(true), involvedFluents);
 		} else {
-		  PredicateDefinition fdef = PredicateDefinition.get(symbol.toString());
-		  if (fdef != null ){
-		    adaptFormulaAndCreateFluents(new FormulaFactory().make(symbol), involvedFluents);
-		  } else if (symbol.toString().equals(GeneralConstants.FALSE)){
-			  involvedFluents.add(new FluentImpl(symbol.toString(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false));
-		  } else if (symbol.toString().equals(GeneralConstants.TRUE)){
-			  involvedFluents.add(new FluentImpl(symbol.toString(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), true));
-		  } else{
-			  //Diagnostics.fatal("Assertion not defined [" + guaranteeDefinition.getName() + "].");
-		    Diagnostics.fatal("Fluent/assertion not defined [" + symbol + "].");
-		  }
+			PredicateDefinition fdef = PredicateDefinition.get(symbol.toString());
+			if (fdef != null) {
+				adaptFormulaAndCreateFluents(new FormulaFactory().make(symbol), involvedFluents);
+			} else if (symbol.toString().equals(GeneralConstants.FALSE)) {
+				involvedFluents.add(new FluentImpl(symbol.toString(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false));
+			} else if (symbol.toString().equals(GeneralConstants.TRUE)) {
+				involvedFluents.add(new FluentImpl(symbol.toString(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), true));
+			} else {
+				//Diagnostics.fatal("Assertion not defined [" + guaranteeDefinition.getName() + "].");
+				Diagnostics.fatal("Fluent/assertion not defined [" + symbol + "].");
+			}
 		}
-		
+
 	}
 
 	/**
 	 * Returns a CompactState representation of a process given its name or null if no such process is present
+	 *
 	 * @param processName the name of the process to be returned as a compactState
 	 * @return a CompactState representation of an existing process give its name
 	 */
 	public CompactState getProcessCompactStateByName(String processName) {
-		if(!processes.containsKey(processName))
+		if (!processes.containsKey(processName))
 			return null;
 		ProcessSpec processSpec = processes.get(processName);
 		CompactState compiled;
@@ -317,29 +284,29 @@ public class LTSCompiler {
 			StateMachine one = new StateMachine(processSpec);
 			compiled = one.makeCompactState();
 			output.outln("Compiled: " + compiled.name);
-			
+
 		} else {
 			compiled = new AutCompactState(processSpec.name, processSpec.importFile);
 			output.outln("Imported: " + compiled.name);
 		}
 		return compiled;
 	}
-	
+
 	private static Formula adaptFormulaAndCreateFluents(ltsa.lts.ltl.Formula formula, Set<Fluent> involvedFluents) {
 		// create a visitor for the formula
 		FormulaTransformerVisitor formulaTransformerVisitor = new FormulaTransformerVisitor();
 		formula.accept(formulaTransformerVisitor);
-		
+
 		// After visiting the formula, the visitor has the transformed formula and the involved fluents
-		
+
 		involvedFluents.addAll(formulaTransformerVisitor.getInvolvedFluents());
 		return formulaTransformerVisitor.getTransformedFormula();
 	}
-	
+
 	/**
 	 * Add all the CompactState in compiledToBeAdded to the compiled table with
 	 * the name of the CompactState as key.
-	 * 
+	 *
 	 * @param compiledToBeAdded
 	 */
 	private void addAllToCompiled(Collection<CompactState> compiledToBeAdded) {
@@ -349,14 +316,13 @@ public class LTSCompiler {
 	}
 
 	// put compiled definitions in Hashtable compiled
-	private void compileProcesses(Hashtable<String,ProcessSpec> h, Hashtable<String,CompactState> compiled) {
-		for (ProcessSpec processSpec : h.values())
-		{
-		  CompactState compiledProcess = this.compileSingleProcess(processSpec);
-      compiled.put(compiledProcess.name, compiledProcess);
+	private void compileProcesses(Hashtable<String, ProcessSpec> h, Hashtable<String, CompactState> compiled) {
+		for (ProcessSpec processSpec : h.values()) {
+			CompactState compiledProcess = this.compileSingleProcess(processSpec);
+			compiled.put(compiledProcess.name, compiledProcess);
 		}
-		/*CompactState compiledProcess;
-		Enumeration e = h.elements();
+        /*CompactState compiledProcess;
+        Enumeration e = h.elements();
 		while (e.hasMoreElements()) { //***
 			processSpec = (ProcessSpec) e.nextElement();
 			compiledProcess = this.compileSingleProcess(processSpec);
@@ -371,360 +337,359 @@ public class LTSCompiler {
 			StateMachine one = new StateMachine(processSpec);
 			compiled = one.makeCompactState();
 			output.outln("Compiled: " + compiled.name);
-			
+
 		} else {
 			compiled = new AutCompactState(processSpec.name, processSpec.importFile);
 			output.outln("Imported: " + compiled.name);
 		}
 		return compiled;
 	}
-	
-	public void parse(Hashtable<String,CompositionExpression> composites, Hashtable<String,ProcessSpec> processes, Hashtable<String,ExplorerDefinition> explorations) {
+
+	public void parse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, ExplorerDefinition> explorations) {
 		doparse(composites, processes, null);
 	}
 
 	private void doparse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, CompactState> compiled) {
 		ProbabilisticTransition.setLastProbBundle(ProbabilisticTransition.NO_BUNDLE);
 		next_symbol();
-       try {
-		while (current.kind != Symbol.EOFSYM) {
-			if (current.kind == Symbol.CONSTANT) {
-				next_symbol();
-				constantDefinition(Expression.constants);
-			} else if (current.kind == Symbol.RANGE) {
-				next_symbol();
-				rangeDefinition();
-			} else if (current.kind == Symbol.SET) {
-				next_symbol();
-				setDefinition();
-			} else if (current.kind == Symbol.PROGRESS) {
-				next_symbol();
-				progressDefinition();
-			} else if (current.kind == Symbol.MENU) {
-				next_symbol();
-				menuDefinition();
-			} else if (current.kind == Symbol.ANIMATION) {
-				next_symbol();
-				animationDefinition();
-			} else if (current.kind == Symbol.ASSERT) {
-				next_symbol();
-				assertDefinition(false, false);
-			} else if (current.kind == Symbol.CONSTRAINT) {
-				next_symbol();
-				assertDefinition(true, false);
-			} else if (current.kind == Symbol.LTLPROPERTY) {
-				next_symbol();
-				assertDefinition(true, true);
-			} else if (current.kind == Symbol.PREDICATE) {
-				next_symbol();
-				predicateDefinition();
-			} else if (current.kind == Symbol.DEF) {
-				next_symbol();
-				defDefinition();
-			} else if (current.kind == Symbol.GOAL) {
-				next_symbol();
+		try {
+			while (current.kind != Symbol.EOFSYM) {
+				if (current.kind == Symbol.CONSTANT) {
+					next_symbol();
+					constantDefinition(Expression.constants);
+				} else if (current.kind == Symbol.RANGE) {
+					next_symbol();
+					rangeDefinition();
+				} else if (current.kind == Symbol.SET) {
+					next_symbol();
+					setDefinition();
+				} else if (current.kind == Symbol.PROGRESS) {
+					next_symbol();
+					progressDefinition();
+				} else if (current.kind == Symbol.MENU) {
+					next_symbol();
+					menuDefinition();
+				} else if (current.kind == Symbol.ANIMATION) {
+					next_symbol();
+					animationDefinition();
+				} else if (current.kind == Symbol.ASSERT) {
+					next_symbol();
+					assertDefinition(false, false);
+				} else if (current.kind == Symbol.CONSTRAINT) {
+					next_symbol();
+					assertDefinition(true, false);
+				} else if (current.kind == Symbol.LTLPROPERTY) {
+					next_symbol();
+					assertDefinition(true, true);
+				} else if (current.kind == Symbol.PREDICATE) {
+					next_symbol();
+					predicateDefinition();
+				} else if (current.kind == Symbol.DEF) {
+					next_symbol();
+					defDefinition();
+				} else if (current.kind == Symbol.GOAL) {
+					next_symbol();
 
-				current_is(Symbol.UPPERIDENT, "goal identifier expected");
+					current_is(Symbol.UPPERIDENT, "goal identifier expected");
 
-				this.validateUniqueProcessName(current);
-				ControllerGoalDefinition goal = new ControllerGoalDefinition(current);
-				this.goalDefinition(goal);
-				
-			} else if (current.kind == Symbol.EXPLORATION) {
-				next_symbol();
+					this.validateUniqueProcessName(current);
+					ControllerGoalDefinition goal = new ControllerGoalDefinition(current);
+					this.goalDefinition(goal);
 
-				current_is(Symbol.UPPERIDENT, "exploration identifier expected");
+				} else if (current.kind == Symbol.EXPLORATION) {
+					next_symbol();
 
-				this.validateUniqueProcessName(current);
-				ExplorerDefinition explorerDefinition = new ExplorerDefinition(current);
-				next_symbol();
+					current_is(Symbol.UPPERIDENT, "exploration identifier expected");
 
-				this.explorerDefinition(explorerDefinition);
+					this.validateUniqueProcessName(current);
+					ExplorerDefinition explorerDefinition = new ExplorerDefinition(current);
+					next_symbol();
 
-				output.outln("Explorer: " + explorerDefinition.getName());
+					this.explorerDefinition(explorerDefinition);
 
-			} else if (current.kind == Symbol.UPDATING_CONTROLLER) {
-				next_symbol();
+					output.outln("Explorer: " + explorerDefinition.getName());
 
-				current_is(Symbol.UPPERIDENT, "updating controller identifier expected");
+				} else if (current.kind == Symbol.UPDATING_CONTROLLER) {
+					next_symbol();
 
-				UpdatingControllersDefinition cuDefinition = new UpdatingControllersDefinition(current);
+					current_is(Symbol.UPPERIDENT, "updating controller identifier expected");
 
-				this.updateControllerDefinition(cuDefinition);
-				
-				if (composites.put(cuDefinition.getName().getName(), cuDefinition) != null) {
-					Diagnostics.fatal("duplicate composite definition: " + cuDefinition.getName(), cuDefinition.getName());
-				} else {
-					if (allComposites != null) {
-						allComposites.put(cuDefinition.getName().getName(), cuDefinition);
+					UpdatingControllersDefinition cuDefinition = new UpdatingControllersDefinition(current);
+
+					this.updateControllerDefinition(cuDefinition);
+
+					if (composites.put(cuDefinition.getName().getName(), cuDefinition) != null) {
+						Diagnostics.fatal("duplicate composite definition: " + cuDefinition.getName(), cuDefinition.getName());
+					} else {
+						if (allComposites != null) {
+							allComposites.put(cuDefinition.getName().getName(), cuDefinition);
+						}
 					}
-				}
 
-			} else if (current.kind == Symbol.GRAPH_UPDATE) {
-				expectIdentifier("Graph Update");
-				UpdateGraphDefinition graphDefinition = new UpdateGraphDefinition(current.getName());
-				expectBecomes();
-				expectLeftCurly();
-				graphDefinition.setInitialProblem(parseInitialState());
-				graphDefinition.setTransitions(parseTransitions());
-				expectRightCurly();
-				UpdateGraphGenerator.addGraphDefinition(graphDefinition);
-			} else if (current.kind == Symbol.CONTROL_STACK) {
+				} else if (current.kind == Symbol.GRAPH_UPDATE) {
+					expectIdentifier("Graph Update");
+					UpdateGraphDefinition graphDefinition = new UpdateGraphDefinition(current.getName());
+					expectBecomes();
+					expectLeftCurly();
+					graphDefinition.setInitialProblem(parseInitialState());
+					graphDefinition.setTransitions(parseTransitions());
+					expectRightCurly();
+					UpdateGraphGenerator.addGraphDefinition(graphDefinition);
+				} else if (current.kind == Symbol.CONTROL_STACK) {
 
-				ControlStackDefinition def = this.controlStackDefinition();
-				ControlStackDefinition.addDefinition(def);
+					ControlStackDefinition def = this.controlStackDefinition();
+					ControlStackDefinition.addDefinition(def);
 
-				CompositionExpression c = new CompositionExpression();
-				c.name = def.getName();
-				c.setComposites(composites);
-				c.processes = processes;
-				c.compiledProcesses = compiled;
-				c.controlStackEnvironments = new Vector<Symbol>();
-				for (ControlTierDefinition tier : def) {
-					c.controlStackEnvironments.add(tier.getEnvModel());
-				}
-				c.output = output;
-				c.makeControlStack = true;
-				if (allComposites != null) {
-					allComposites.put(c.name.toString(), c);
-				}
-				if (composites.put(c.name.toString(), c) != null) {
-					Diagnostics.fatal("duplicate composite definition: " + c.name, c.name);
-				}
-
-			} else if (current.kind == Symbol.IMPORT) {
-				next_symbol();
-				ProcessSpec p = importDefinition();
-				if (processes.put(p.name.toString(), p) != null) {
-					Diagnostics.fatal(
-							"duplicate process definition: " + p.name, p.name);
-				}
-			} else if (current.kind == Symbol.E_TRIGGERED_SCENARIO) {
-				next_symbol();
-				// Check the syntax
-				current_is(Symbol.UPPERIDENT, "chart identifier expected");
-
-				this.validateUniqueProcessName(current);
-
-				// create the existential triggeredScenario with the given
-				// identifier
-				TriggeredScenarioDefinition eTSDefinition = new ExistentialTriggeredScenarioDefinition(current);
-
-				next_symbol();
-				this.triggeredScenarioDefinition(eTSDefinition);
-			} else if (current.kind == Symbol.U_TRIGGERED_SCENARIO) {
-				next_symbol();
-				// Check the syntax
-				current_is(Symbol.UPPERIDENT, "chart identifier expected");
-
-				this.validateUniqueProcessName(current);
-
-				// create the universal triggered Scenario with the given
-				// identifier
-				TriggeredScenarioDefinition uTSDefinition = new UniversalTriggeredScenarioDefinition(current);
-
-				next_symbol();
-				this.triggeredScenarioDefinition(uTSDefinition);
-			} else if (current.kind == Symbol.DISTRIBUTION) {
-				this.distributionDefinition();
-			} else if (current.kind == Symbol.DETERMINISTIC
-						|| current.kind == Symbol.MINIMAL || current.kind == Symbol.PROPERTY
-						|| current.kind == Symbol.COMPOSE || current.kind == Symbol.OPTIMISTIC
-						|| current.kind == Symbol.PESSIMISTIC || LTSUtils.isCompositionExpression(current)
-						|| current.kind == Symbol.CLOUSURE || current.kind == Symbol.ABSTRACT
-						|| current.kind == Symbol.CONTROLLER || current.kind == Symbol.CHECK_COMPATIBILITY 
-						|| current.kind == Symbol.COMPONENT || current.kind == Symbol.PROBABILISTIC
-						|| current.kind == Symbol.MDP || current.kind == Symbol.STARENV 
-						|| current.kind == Symbol.PLANT || current.kind == Symbol.CONTROLLED_DET
-						|| current.kind == Symbol.SYNC_CONTROLLER
-						) {
-				// TODO: refactor needed. Some of the operations can be combined, however
-				// the parser does not allow some valid combinations. Also the order of the operations
-				// is not kept when the operations are applied
-				
-				boolean makeDet = false;
-				boolean makeMin = false;
-				boolean makeProp = false;
-				boolean makeComp = false;
-				boolean makeOptimistic = false;
-				boolean makePessimistic = false;
-				boolean makeClousure = false;
-				boolean makeAbstract = false;
-				boolean makeController = false;
-				boolean makeSyncController = false;
-				boolean checkCompatible = false;
-				boolean makeComponent = false;
-				boolean probabilistic= false;
-				boolean isMDP= false;
-				boolean isEnactment = false;
-				boolean makeStarEnv = false;
-				boolean makePlant = false;
-				boolean makeControlledDet = false;
-				Symbol controlledActions = null;
-				
-				if (current.kind == Symbol.CLOUSURE) {
-					makeClousure = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.ABSTRACT) {
-					makeAbstract = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.DETERMINISTIC) {
-					makeDet = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.MINIMAL) {
-					makeMin = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.COMPOSE) {
-					makeComp = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.PROPERTY) {
-					makeProp = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.OPTIMISTIC) {
-					makeOptimistic = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.PESSIMISTIC) {
-					makePessimistic = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.COMPONENT) {
-					makeComponent = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.CONTROLLER) {
-					makeController = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.SYNC_CONTROLLER) {
-					makeSyncController = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.STARENV) {
-					makeStarEnv = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.PLANT) {
-					makePlant = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.CHECK_COMPATIBILITY) {
-					checkCompatible = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.CONTROLLED_DET) {
-					makeControlledDet = true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.PROBABILISTIC) {
-					probabilistic= true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.MDP) {
-					isMDP= true;
-					next_symbol();
-				}
-				if (current.kind == Symbol.ENACTMENT) {
-				  isEnactment = true;
-          next_symbol();
-          if (current.kind == Symbol.LCURLY)
-          {
-            next_symbol();
-            controlledActions = current;
-            next_symbol();
-            //}
-            next_symbol();
-          }
-        }
-				
-				if (current.kind != Symbol.OR && current.kind != Symbol.PLUS_CA
-							&& current.kind != Symbol.PLUS_CR && current.kind != Symbol.MERGE) {
-					ProcessSpec p = stateDefns();
-					if (processes.put(p.name.toString(), p) != null) {
-						Diagnostics.fatal("duplicate process definition: " + p.name, p.name);
-					}
-					p.isProperty = makeProp;
-					p.isMinimal = makeMin;
-					p.isDeterministic = makeDet;
-					p.isOptimistic = makeOptimistic;
-					p.isPessimistic = makePessimistic;
-					p.isClousure = makeClousure;
-					p.isAbstract = makeAbstract;
-					p.isProbabilistic= probabilistic;
-					p.isMDP= isMDP;
-					p.isStarEnv = makeStarEnv;
-					
-					if (makeController || checkCompatible || makePlant || makeControlledDet || makeSyncController) {
-						Diagnostics.fatal("The operation requires a composite model.");
-					}
-					
-					if (makeComponent) {
-						Diagnostics.fatal("A component can only be created from a composite model.");
-					}
-					
-					if (probabilistic && (makeProp || makeMin || makeDet || makeOptimistic ||
-										  makePessimistic || makeClousure || makeAbstract)) {
-						Diagnostics.fatal("Probabilistic automata cannot be combined with other options.");
-					}
-					
-					if (probabilistic != isMDP) { // x to account for future probabilistic variations
-						Diagnostics.fatal("Probabilistic automata must be one of: mdp.");
-					}
-				} else if (LTSUtils.isCompositionExpression(current)) {
-					CompositionExpression c = composition();
+					CompositionExpression c = new CompositionExpression();
+					c.name = def.getName();
 					c.setComposites(composites);
 					c.processes = processes;
 					c.compiledProcesses = compiled;
+					c.controlStackEnvironments = new Vector<Symbol>();
+					for (ControlTierDefinition tier : def) {
+						c.controlStackEnvironments.add(tier.getEnvModel());
+					}
 					c.output = output;
-					c.makeDeterministic = makeDet;
-					c.makeProperty = makeProp;
-					c.makeMinimal = makeMin;
-					c.makeCompose = makeComp;
-					c.makeOptimistic = makeOptimistic;
-					c.makePessimistic = makePessimistic;
-					c.makeClousure = makeClousure;
-					c.makeAbstract = makeAbstract;
-					c.makeMDP = isMDP;
-					c.makeEnactment = isEnactment;
-					c.enactmentControlled = controlledActions;
-					c.makeController = makeController;
-					c.makeSyncController = makeSyncController;
-					c.checkCompatible = checkCompatible;
-					c.isStarEnv = makeStarEnv;
-					c.isPlant = makePlant;
-					c.isControlledDet = makeControlledDet;
-					c.setMakeComponent(makeComponent);
-					c.compositionType = compositionType;
-					compositionType = -1;
-					if (allComposites!=null){
+					c.makeControlStack = true;
+					if (allComposites != null) {
 						allComposites.put(c.name.toString(), c);
 					}
 					if (composites.put(c.name.toString(), c) != null) {
 						Diagnostics.fatal("duplicate composite definition: " + c.name, c.name);
 					}
-				}
-			} else {
-				ProcessSpec p = stateDefns();
-				if (processes.put(p.name.toString(), p) != null) {
-					Diagnostics.fatal(
-							"duplicate process definition: " + p.name, p.name);
-				}
-			}
 
-			next_symbol();
-	       }
-       } catch (DuplicatedTriggeredScenarioDefinitionException e) {
-    	   Diagnostics.fatal ("duplicate Chart definition: "+ e.getName());
-       }
+				} else if (current.kind == Symbol.IMPORT) {
+					next_symbol();
+					ProcessSpec p = importDefinition();
+					if (processes.put(p.name.toString(), p) != null) {
+						Diagnostics.fatal(
+								"duplicate process definition: " + p.name, p.name);
+					}
+				} else if (current.kind == Symbol.E_TRIGGERED_SCENARIO) {
+					next_symbol();
+					// Check the syntax
+					current_is(Symbol.UPPERIDENT, "chart identifier expected");
+
+					this.validateUniqueProcessName(current);
+
+					// create the existential triggeredScenario with the given
+					// identifier
+					TriggeredScenarioDefinition eTSDefinition = new ExistentialTriggeredScenarioDefinition(current);
+
+					next_symbol();
+					this.triggeredScenarioDefinition(eTSDefinition);
+				} else if (current.kind == Symbol.U_TRIGGERED_SCENARIO) {
+					next_symbol();
+					// Check the syntax
+					current_is(Symbol.UPPERIDENT, "chart identifier expected");
+
+					this.validateUniqueProcessName(current);
+
+					// create the universal triggered Scenario with the given
+					// identifier
+					TriggeredScenarioDefinition uTSDefinition = new UniversalTriggeredScenarioDefinition(current);
+
+					next_symbol();
+					this.triggeredScenarioDefinition(uTSDefinition);
+				} else if (current.kind == Symbol.DISTRIBUTION) {
+					this.distributionDefinition();
+				} else if (current.kind == Symbol.DETERMINISTIC
+						|| current.kind == Symbol.MINIMAL || current.kind == Symbol.PROPERTY
+						|| current.kind == Symbol.COMPOSE || current.kind == Symbol.OPTIMISTIC
+						|| current.kind == Symbol.PESSIMISTIC || LTSUtils.isCompositionExpression(current)
+						|| current.kind == Symbol.CLOUSURE || current.kind == Symbol.ABSTRACT
+						|| current.kind == Symbol.CONTROLLER || current.kind == Symbol.CHECK_COMPATIBILITY
+						|| current.kind == Symbol.COMPONENT || current.kind == Symbol.PROBABILISTIC
+						|| current.kind == Symbol.MDP || current.kind == Symbol.STARENV
+						|| current.kind == Symbol.PLANT || current.kind == Symbol.CONTROLLED_DET
+						|| current.kind == Symbol.SYNC_CONTROLLER
+						) {
+					// TODO: refactor needed. Some of the operations can be combined, however
+					// the parser does not allow some valid combinations. Also the order of the operations
+					// is not kept when the operations are applied
+
+					boolean makeDet = false;
+					boolean makeMin = false;
+					boolean makeProp = false;
+					boolean makeComp = false;
+					boolean makeOptimistic = false;
+					boolean makePessimistic = false;
+					boolean makeClousure = false;
+					boolean makeAbstract = false;
+					boolean makeController = false;
+					boolean makeSyncController = false;
+					boolean checkCompatible = false;
+					boolean makeComponent = false;
+					boolean probabilistic = false;
+					boolean isMDP = false;
+					boolean isEnactment = false;
+					boolean makeStarEnv = false;
+					boolean makePlant = false;
+					boolean makeControlledDet = false;
+					Symbol controlledActions = null;
+
+					if (current.kind == Symbol.CLOUSURE) {
+						makeClousure = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.ABSTRACT) {
+						makeAbstract = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.DETERMINISTIC) {
+						makeDet = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.MINIMAL) {
+						makeMin = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.COMPOSE) {
+						makeComp = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.PROPERTY) {
+						makeProp = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.OPTIMISTIC) {
+						makeOptimistic = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.PESSIMISTIC) {
+						makePessimistic = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.COMPONENT) {
+						makeComponent = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.CONTROLLER) {
+						makeController = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.SYNC_CONTROLLER) {
+						makeSyncController = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.STARENV) {
+						makeStarEnv = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.PLANT) {
+						makePlant = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.CHECK_COMPATIBILITY) {
+						checkCompatible = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.CONTROLLED_DET) {
+						makeControlledDet = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.PROBABILISTIC) {
+						probabilistic = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.MDP) {
+						isMDP = true;
+						next_symbol();
+					}
+					if (current.kind == Symbol.ENACTMENT) {
+						isEnactment = true;
+						next_symbol();
+						if (current.kind == Symbol.LCURLY) {
+							next_symbol();
+							controlledActions = current;
+							next_symbol();
+							//}
+							next_symbol();
+						}
+					}
+
+					if (current.kind != Symbol.OR && current.kind != Symbol.PLUS_CA
+							&& current.kind != Symbol.PLUS_CR && current.kind != Symbol.MERGE) {
+						ProcessSpec p = stateDefns();
+						if (processes.put(p.name.toString(), p) != null) {
+							Diagnostics.fatal("duplicate process definition: " + p.name, p.name);
+						}
+						p.isProperty = makeProp;
+						p.isMinimal = makeMin;
+						p.isDeterministic = makeDet;
+						p.isOptimistic = makeOptimistic;
+						p.isPessimistic = makePessimistic;
+						p.isClousure = makeClousure;
+						p.isAbstract = makeAbstract;
+						p.isProbabilistic = probabilistic;
+						p.isMDP = isMDP;
+						p.isStarEnv = makeStarEnv;
+
+						if (makeController || checkCompatible || makePlant || makeControlledDet || makeSyncController) {
+							Diagnostics.fatal("The operation requires a composite model.");
+						}
+
+						if (makeComponent) {
+							Diagnostics.fatal("A component can only be created from a composite model.");
+						}
+
+						if (probabilistic && (makeProp || makeMin || makeDet || makeOptimistic ||
+								makePessimistic || makeClousure || makeAbstract)) {
+							Diagnostics.fatal("Probabilistic automata cannot be combined with other options.");
+						}
+
+						if (probabilistic != isMDP) { // x to account for future probabilistic variations
+							Diagnostics.fatal("Probabilistic automata must be one of: mdp.");
+						}
+					} else if (LTSUtils.isCompositionExpression(current)) {
+						CompositionExpression c = composition();
+						c.setComposites(composites);
+						c.processes = processes;
+						c.compiledProcesses = compiled;
+						c.output = output;
+						c.makeDeterministic = makeDet;
+						c.makeProperty = makeProp;
+						c.makeMinimal = makeMin;
+						c.makeCompose = makeComp;
+						c.makeOptimistic = makeOptimistic;
+						c.makePessimistic = makePessimistic;
+						c.makeClousure = makeClousure;
+						c.makeAbstract = makeAbstract;
+						c.makeMDP = isMDP;
+						c.makeEnactment = isEnactment;
+						c.enactmentControlled = controlledActions;
+						c.makeController = makeController;
+						c.makeSyncController = makeSyncController;
+						c.checkCompatible = checkCompatible;
+						c.isStarEnv = makeStarEnv;
+						c.isPlant = makePlant;
+						c.isControlledDet = makeControlledDet;
+						c.setMakeComponent(makeComponent);
+						c.compositionType = compositionType;
+						compositionType = -1;
+						if (allComposites != null) {
+							allComposites.put(c.name.toString(), c);
+						}
+						if (composites.put(c.name.toString(), c) != null) {
+							Diagnostics.fatal("duplicate composite definition: " + c.name, c.name);
+						}
+					}
+				} else {
+					ProcessSpec p = stateDefns();
+					if (processes.put(p.name.toString(), p) != null) {
+						Diagnostics.fatal(
+								"duplicate process definition: " + p.name, p.name);
+					}
+				}
+
+				next_symbol();
+			}
+		} catch (DuplicatedTriggeredScenarioDefinitionException e) {
+			Diagnostics.fatal("duplicate Chart definition: " + e.getName());
+		}
 	}
 
-	private CompositeState noCompositionExpression(Hashtable<String,CompactState> h) {
+	private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
 		Vector<CompactState> v = new Vector<CompactState>(16);
 		v.addAll(h.values());
 		return new CompositeState(v);
@@ -953,7 +918,7 @@ public class LTSCompiler {
 		if (Symbol.SINE == current.kind) {
 			parseControllerGoal(p);
 		}
-		
+
 		p.getname();
 		current_is(Symbol.DOT, "dot expected");
 		return p;
@@ -1132,24 +1097,24 @@ public class LTSCompiler {
 			error("identifier, label set or range expected");
 		}
 
-		ActionLabels e= null;
+		ActionLabels e = null;
 		if (current.kind == Symbol.IDENTIFIER) {
-			String toString= current.toString();
+			String toString = current.toString();
 			if ("tau".equals(toString) || "tau?".equals(toString))
 				error("'tau' cannot be used as an action label");
-			e= new ActionName(current);
+			e = new ActionName(current);
 			next_symbol();
 		} else if (isLabelSet()) {
-			LabelSet left= labelSet();
+			LabelSet left = labelSet();
 			if (current.kind == Symbol.BACKSLASH) {
 				next_symbol();
-				LabelSet right= labelSet();
-				e= new ActionSetExpr(left, right);
+				LabelSet right = labelSet();
+				e = new ActionSetExpr(left, right);
 			} else {
-				e= new ActionSet(left);
+				e = new ActionSet(left);
 			}
 		} else if (current.kind == Symbol.LSQUARE) {
-			e= range();
+			e = range();
 		}
 
 		if (current.kind == Symbol.DOT || current.kind == Symbol.LSQUARE) {
@@ -1162,7 +1127,7 @@ public class LTSCompiler {
 		return e;
 	}
 
-	private void constantDefinition(Hashtable<String,Value> p) {
+	private void constantDefinition(Hashtable<String, Value> p) {
 		current_is(Symbol.UPPERIDENT,
 				"constant, upper case identifier expected");
 		Symbol name = current;
@@ -1176,7 +1141,7 @@ public class LTSCompiler {
 		}
 	}
 
-	private void paramDefns(Hashtable<String,Value> p, Vector<String> parameters) {
+	private void paramDefns(Hashtable<String, Value> p, Vector<String> parameters) {
 		if (current.kind == Symbol.LROUND) {
 			next_symbol();
 			parameterDefinition(p, parameters);
@@ -1189,7 +1154,7 @@ public class LTSCompiler {
 		}
 	}
 
-	private void parameterDefinition(Hashtable<String,Value> p, Vector<String> parameters) {
+	private void parameterDefinition(Hashtable<String, Value> p, Vector<String> parameters) {
 		current_is(Symbol.UPPERIDENT,
 				"parameter, upper case identifier expected");
 		Symbol name = current;
@@ -1237,11 +1202,11 @@ public class LTSCompiler {
 		} else {
 			tmp.push(new Symbol(Symbol.DOUBLE_VALUE, v));
 		}
-				
-		
+
+
 		return tmp;
 	}
-	
+
 	private void defDefinition() {
 		current_is(Symbol.UPPERIDENT, "def name, upper case identifier expected");
 		Symbol nameSymbol = current;
@@ -1294,7 +1259,7 @@ public class LTSCompiler {
 					r = new ActionSet(labelSet());
 				} else if (current.kind == Symbol.UPPERIDENT
 						&& Range.ranges.containsKey(current.toString())) {
-                      r = new ActionRange((Range)Range.ranges.get(current.toString()));
+					r = new ActionRange((Range) Range.ranges.get(current.toString()));
 					next_symbol();
 				} else {
 					low = new Stack<Symbol>();
@@ -1316,7 +1281,7 @@ public class LTSCompiler {
 						r = new ActionVarSet(varname, labelSet());
 					} else if (current.kind == Symbol.UPPERIDENT
 							&& Range.ranges.containsKey(current.toString())) {
-                      r = new ActionVarRange(varname,(Range)Range.ranges.get(current.toString()));
+						r = new ActionVarRange(varname, (Range) Range.ranges.get(current.toString()));
 						next_symbol();
 					} else {
 						low = new Stack<Symbol>();
@@ -1418,7 +1383,7 @@ public class LTSCompiler {
 	}
 
 	private ChoiceElement choiceElement() {
-		boolean isProbabilistic= false;
+		boolean isProbabilistic = false;
 		ChoiceElement first = new ChoiceElement();
 		if (current.kind == Symbol.WHEN) {
 			next_symbol();
@@ -1434,41 +1399,41 @@ public class LTSCompiler {
 		// we expect targets of the form {<float constant> : UPPERIDENT (+ <float constant> : UPPERIDENT)* }
 		// TODO EPAVESE this is not ok, isProbabilistic should be globally defined as a machine, not a transition
 		if (current.kind == Symbol.LCURLY) {
-			isProbabilistic= true;
+			isProbabilistic = true;
 			next_symbol();
 		}
 
-		if (isProbabilistic && 
-			(current.kind == Symbol.DOUBLE_VALUE ||
-			 current.kind == Symbol.UPPERIDENT)) {
-			ProbabilisticChoiceElement newFirst= new ProbabilisticChoiceElement(first);
-			int bundle= ProbabilisticTransition.getNextProbBundle();
+		if (isProbabilistic &&
+				(current.kind == Symbol.DOUBLE_VALUE ||
+						current.kind == Symbol.UPPERIDENT)) {
+			ProbabilisticChoiceElement newFirst = new ProbabilisticChoiceElement(first);
+			int bundle = ProbabilisticTransition.getNextProbBundle();
 
-			BigDecimal totalProbs= BigDecimal.ZERO;
-			StateExpr stateExpression= new StateExpr();
-			stateExpression.choices= new Vector<ChoiceElement>();
+			BigDecimal totalProbs = BigDecimal.ZERO;
+			StateExpr stateExpression = new StateExpr();
+			stateExpression.choices = new Vector<ChoiceElement>();
 			while (current.kind == Symbol.DOUBLE_VALUE ||
-				   current.kind == Symbol.UPPERIDENT) {
+					current.kind == Symbol.UPPERIDENT) {
 				BigDecimal nextProb;
 				if (current.kind == Symbol.DOUBLE_VALUE)
-					nextProb= current.doubleValue();
+					nextProb = current.doubleValue();
 				else {
 					if (!Expression.constants.containsKey(current.toString())) {
 						error("Identifier " + current.toString() + " is undefined");
 					}
-					Value val= (Value) Expression.constants.get(current.toString());
-					nextProb= val.doubleValue();
+					Value val = (Value) Expression.constants.get(current.toString());
+					nextProb = val.doubleValue();
 				}
-				totalProbs= totalProbs.add(nextProb);
+				totalProbs = totalProbs.add(nextProb);
 				next_symbol();
 				current_is(Symbol.COLON, "':' expected");
 				next_symbol();
 				current_is(Symbol.UPPERIDENT, "process identifier expected");
-				
+
 				// TODO get the process identifier, build the (Probabilistic)ChoiceElement
-				stateExpression= stateExpr();
+				stateExpression = stateExpr();
 				newFirst.addProbabilisticChoice(nextProb, bundle, stateExpression);
-				
+
 				if (current.kind != Symbol.PLUS && current.kind != Symbol.RCURLY)
 					error("'+', '}' expected");
 				if (current.kind == Symbol.PLUS) {
@@ -1501,7 +1466,7 @@ public class LTSCompiler {
 			return first;
 		}
 	}
-	
+
 	private Symbol event() {
 		current_is(Symbol.IDENTIFIER, "event identifier expected");
 		Symbol e = current;
@@ -1542,73 +1507,73 @@ public class LTSCompiler {
 	private void unary(Stack<Symbol> expr) { // +, -, identifier,
 		Symbol unary_operator;
 		switch (current.kind) {
-		case Symbol.PLUS:
-			unary_operator = current;
-			unary_operator.kind = Symbol.UNARY_PLUS;
-			next_symbol();
-			break;
-		case Symbol.MINUS:
-			unary_operator = current;
-			unary_operator.kind = Symbol.UNARY_MINUS;
-			next_symbol();
-			break;
-		case Symbol.PLING:
-		case Symbol.SINE:
-			unary_operator = current;
-			next_symbol();
-			break;
+			case Symbol.PLUS:
+				unary_operator = current;
+				unary_operator.kind = Symbol.UNARY_PLUS;
+				next_symbol();
+				break;
+			case Symbol.MINUS:
+				unary_operator = current;
+				unary_operator.kind = Symbol.UNARY_MINUS;
+				next_symbol();
+				break;
+			case Symbol.PLING:
+			case Symbol.SINE:
+				unary_operator = current;
+				next_symbol();
+				break;
 
-		default:
-			unary_operator = null;
+			default:
+				unary_operator = null;
 		}
 		switch (current.kind) {
-		case Symbol.UPPERIDENT:
-			Def d = Def.get(current);
-			if (d != null) {
-				next_symbol();
-				current_is(Symbol.LROUND, "( expected to assign def arguments");
-				next_symbol();
-				List<Stack<Symbol>> arguments = new ArrayList<Stack<Symbol>>();
-				while (current.kind != Symbol.RROUND) {
-					Stack<Symbol> arg = new Stack<Symbol>();
-					arguments.add(arg);
-					expression(arg);
-					if (arguments.size() < d.getParameterCount()) {
-						current_is(Symbol.COMMA, "',' expected delimiting def arguments");
-						next_symbol();
-					} else {
-						current_is(Symbol.RROUND, ") expected to end def arguments");
+			case Symbol.UPPERIDENT:
+				Def d = Def.get(current);
+				if (d != null) {
+					next_symbol();
+					current_is(Symbol.LROUND, "( expected to assign def arguments");
+					next_symbol();
+					List<Stack<Symbol>> arguments = new ArrayList<Stack<Symbol>>();
+					while (current.kind != Symbol.RROUND) {
+						Stack<Symbol> arg = new Stack<Symbol>();
+						arguments.add(arg);
+						expression(arg);
+						if (arguments.size() < d.getParameterCount()) {
+							current_is(Symbol.COMMA, "',' expected delimiting def arguments");
+							next_symbol();
+						} else {
+							current_is(Symbol.RROUND, ") expected to end def arguments");
+						}
 					}
+					next_symbol();
+					d.pushExpressionStack(arguments, expr);
+					break;
 				}
+			case Symbol.IDENTIFIER:
+			case Symbol.INT_VALUE:
+			case Symbol.DOUBLE_VALUE:
+				expr.push(current);
 				next_symbol();
-				d.pushExpressionStack(arguments, expr);
 				break;
-			}
-		case Symbol.IDENTIFIER:
-		case Symbol.INT_VALUE:
-		case Symbol.DOUBLE_VALUE:
-			expr.push(current);
-			next_symbol();
-			break;
-		case Symbol.LROUND:
-			next_symbol();
-			expression(expr);
-			current_is(Symbol.RROUND, ") expected to end expression");
-			next_symbol();
-			break;
-		case Symbol.HASH:
-			unary_operator = new Symbol(current);
-		case Symbol.QUOTE: // this is a labelConstant
-			Symbol temp = current; // preserve marker
-			temp.setAny(labelConstant());
-			temp.kind = Symbol.LABELCONST;
-			expr.push(temp);
-			break;
-		case Symbol.AT:
-			set_select(expr);
-			break;
-		default:
-			error("syntax error in expression");
+			case Symbol.LROUND:
+				next_symbol();
+				expression(expr);
+				current_is(Symbol.RROUND, ") expected to end expression");
+				next_symbol();
+				break;
+			case Symbol.HASH:
+				unary_operator = new Symbol(current);
+			case Symbol.QUOTE: // this is a labelConstant
+				Symbol temp = current; // preserve marker
+				temp.setAny(labelConstant());
+				temp.kind = Symbol.LABELCONST;
+				expr.push(temp);
+				break;
+			case Symbol.AT:
+				set_select(expr);
+				break;
+			default:
+				error("syntax error in expression");
 		}
 
 		if (unary_operator != null)
@@ -1619,22 +1584,22 @@ public class LTSCompiler {
 	private void exponential(Stack<Symbol> expr) { // **
 		unary(expr);
 		while (current.kind == Symbol.POWER) {
-			Symbol op= current;
+			Symbol op = current;
 			next_symbol();
 			unary(expr);
 			expr.push(op);
 		}
 	}
-	
+
 	// MULTIPLICATIVE
 	private void multiplicative(Stack<Symbol> expr) { // *, /, %
 		exponential(expr);
-    	while (
-    		current.kind == Symbol.STAR      ||
-    		current.kind == Symbol.DIVIDE    ||
-    		current.kind == Symbol.BACKSLASH ||
-    		current.kind == Symbol.MODULUS
-    	) {
+		while (
+				current.kind == Symbol.STAR ||
+						current.kind == Symbol.DIVIDE ||
+						current.kind == Symbol.BACKSLASH ||
+						current.kind == Symbol.MODULUS
+				) {
 			Symbol op = current;
 			next_symbol();
 			exponential(expr);
@@ -1763,21 +1728,21 @@ public class LTSCompiler {
 			expr.push(op);
 		}
 	}
-	
+
 	// _______________________________________________________________________________________
 	// TERNARY_CONDITIOAL
-	
+
 	private void ternary_conditional(Stack<Symbol> expr) { // _ ? _ : _
 		logical_or(expr);
 		if (current.kind == Symbol.QUESTION) {
 			Symbol op1 = current;
 			next_symbol();
 			ternary_conditional(expr);
-			
+
 			current_is(Symbol.COLON, "':' expected");
 			next_symbol();
 			ternary_conditional(expr);
-			
+
 			expr.push(op1);
 		}
 	}
@@ -1802,7 +1767,7 @@ public class LTSCompiler {
 	// LINEAR TEMPORAL LOGIC ASSERTIONS
 
 	private void assertDefinition(boolean isConstraint, boolean isProperty) {
-		Hashtable<String,Value> initparams = new Hashtable<String,Value>();
+		Hashtable<String, Value> initparams = new Hashtable<String, Value>();
 		Vector<String> params = new Vector<String>();
 		LabelSet ls = null;
 
@@ -1826,12 +1791,12 @@ public class LTSCompiler {
 				isConstraint, isProperty);
 
 		// Negation of the formula
-		if (! (isConstraint && isProperty)) {
+		if (!(isConstraint && isProperty)) {
 			Symbol notName = new Symbol(name);
 			notName.setString(AssertDefinition.NOT_DEF + notName.getName());
 			Symbol s = new Symbol(Symbol.PLING);
 			FormulaSyntax notF = FormulaSyntax.make(null, s, formula);
-			
+
 			this.validateUniqueProcessName(notName);
 			AssertDefinition.put(notName, notF, ls, initparams, params, isConstraint, isProperty);
 		}
@@ -1840,15 +1805,14 @@ public class LTSCompiler {
 	/**
 	 * Validates that there is no process or composite process with name
 	 * designated by <code>processName</code> If so it reports the fatal error
-	 * 
 	 */
 	private void validateUniqueProcessName(Symbol processName) {
 		if (processes != null && processes.get(processName.toString()) != null
 				|| composites != null
 				&& composites.get(processName.toString()) != null ||
-				(AssertDefinition.getDefinition(processName.toString())!= null) ||
+				(AssertDefinition.getDefinition(processName.toString()) != null) ||
 				(TriggeredScenarioDefinition.contains(processName)) ||
-				DistributionDefinition.contains(processName) 
+				DistributionDefinition.contains(processName)
 				) { // XXX: shouldn't controller definitions be here too?
 			Diagnostics.fatal("name already defined  " + processName.toString(), processName);
 		}
@@ -1889,58 +1853,58 @@ public class LTSCompiler {
 	private FormulaSyntax ltl_unary() { // !,<>,[]
 		Symbol op = current;
 		switch (current.kind) {
-		case Symbol.PLING:
-		case Symbol.NEXTTIME:
-		case Symbol.EVENTUALLY:
-		case Symbol.ALWAYS:
-			next_symbol_mod();
-			return FormulaSyntax.make(null, op, ltl_unary());
-		case Symbol.UPPERIDENT:
-			next_symbol_mod();
-			if (current.kind == Symbol.LSQUARE) {
-				ActionLabels range = forallRanges();
-				current = modify(current);
-				return FormulaSyntax.make(op, range);
-			} else if (current.kind == Symbol.LROUND) {
-				Vector<Stack<Symbol>> actparams = actualParameters();
-				return FormulaSyntax.make(op, actparams);
-			} else {
-				return FormulaSyntax.make(op);
-			}
-		case Symbol.LROUND:
-			next_symbol_mod();
-			FormulaSyntax right = ltl_or();
-			current_is(Symbol.RROUND, ") expected to end LTL expression");
-			next_symbol_mod();
-			return right;
-		case Symbol.IDENTIFIER:
-		case Symbol.LSQUARE:
-		case Symbol.LCURLY:
-			ActionLabels ts = labelElement();
-			push_symbol();
-			next_symbol_mod();
-			return FormulaSyntax.make(ts);
-		case Symbol.EXISTS:
-			next_symbol_mod();
-			ActionLabels ff = forallRanges();
-			push_symbol();
-			next_symbol_mod();
-			return FormulaSyntax.make(new Symbol(Symbol.OR), ff, ltl_unary());
-		case Symbol.FORALL:
-			next_symbol_mod();
-			ff = forallRanges();
-			push_symbol();
-			next_symbol_mod();
-			return FormulaSyntax.make(new Symbol(Symbol.AND), ff, ltl_unary());
-		case Symbol.RIGID:
-			next_symbol_mod();
-			Stack<Symbol> tmp = new Stack<Symbol>();
-			simpleExpression(tmp);
-			push_symbol();
-			next_symbol_mod();
-			return FormulaSyntax.makeE(op, tmp);
-		default:
-			Diagnostics.fatal("syntax error in LTL expression", current);
+			case Symbol.PLING:
+			case Symbol.NEXTTIME:
+			case Symbol.EVENTUALLY:
+			case Symbol.ALWAYS:
+				next_symbol_mod();
+				return FormulaSyntax.make(null, op, ltl_unary());
+			case Symbol.UPPERIDENT:
+				next_symbol_mod();
+				if (current.kind == Symbol.LSQUARE) {
+					ActionLabels range = forallRanges();
+					current = modify(current);
+					return FormulaSyntax.make(op, range);
+				} else if (current.kind == Symbol.LROUND) {
+					Vector<Stack<Symbol>> actparams = actualParameters();
+					return FormulaSyntax.make(op, actparams);
+				} else {
+					return FormulaSyntax.make(op);
+				}
+			case Symbol.LROUND:
+				next_symbol_mod();
+				FormulaSyntax right = ltl_or();
+				current_is(Symbol.RROUND, ") expected to end LTL expression");
+				next_symbol_mod();
+				return right;
+			case Symbol.IDENTIFIER:
+			case Symbol.LSQUARE:
+			case Symbol.LCURLY:
+				ActionLabels ts = labelElement();
+				push_symbol();
+				next_symbol_mod();
+				return FormulaSyntax.make(ts);
+			case Symbol.EXISTS:
+				next_symbol_mod();
+				ActionLabels ff = forallRanges();
+				push_symbol();
+				next_symbol_mod();
+				return FormulaSyntax.make(new Symbol(Symbol.OR), ff, ltl_unary());
+			case Symbol.FORALL:
+				next_symbol_mod();
+				ff = forallRanges();
+				push_symbol();
+				next_symbol_mod();
+				return FormulaSyntax.make(new Symbol(Symbol.AND), ff, ltl_unary());
+			case Symbol.RIGID:
+				next_symbol_mod();
+				Stack<Symbol> tmp = new Stack<Symbol>();
+				simpleExpression(tmp);
+				push_symbol();
+				next_symbol_mod();
+				return FormulaSyntax.makeE(op, tmp);
+			default:
+				Diagnostics.fatal("syntax error in LTL expression", current);
 		}
 		return null;
 	}
@@ -2025,28 +1989,28 @@ public class LTSCompiler {
 	// *******************************************************************************************************/
 	// MTS operations
 	// *******************************************************************************************************/
-	
+
 
 	private ActionLabels getMaybeActionLabels(ActionLabels actionLabel) {
 		ActionLabels result = null;
 		if (actionLabel instanceof ActionName) {
-			ActionName actionName = (ActionName)actionLabel;
+			ActionName actionName = (ActionName) actionLabel;
 			Symbol symbol = actionName.name;
 			result = new ActionName(new Symbol(symbol, getMaybeAction(symbol.getName())));
 		} else if (actionLabel instanceof ActionSet) {
-			ActionSet actionSet = (ActionSet)actionLabel;
+			ActionSet actionSet = (ActionSet) actionLabel;
 			Vector<ActionLabels> maybeSetLabels = new Vector<ActionLabels>();
-			for (ActionLabels setLabel : (Vector<ActionLabels>)actionSet.set.labels)
+			for (ActionLabels setLabel : (Vector<ActionLabels>) actionSet.set.labels)
 				maybeSetLabels.add(getMaybeActionLabels(setLabel));
 			result = new ActionSet(new LabelSet(maybeSetLabels));
 		}
 		return result;
 	}
-	
+
 	/*
-	 * This method extends the set of labels to be relabeled with the maybe or
-	 * the required labels.
-	 */
+     * This method extends the set of labels to be relabeled with the maybe or
+     * the required labels.
+     */
 	private void relabelMTS(Vector<RelabelDefn> relabels, RelabelDefn relabelDefn) {
 		RelabelDefn relabelMaybe = new RelabelDefn();
 		relabelMaybe.oldlabel = getMaybeActionLabels(relabelDefn.oldlabel);
@@ -2070,7 +2034,7 @@ public class LTSCompiler {
 
 	private void processMTSActions(Vector<ActionName> allLabels) {
 		Set<ActionName> addLabels = new HashSet<ActionName>();
-		for (Iterator<ActionName> it = allLabels.iterator(); it.hasNext();) {
+		for (Iterator<ActionName> it = allLabels.iterator(); it.hasNext(); ) {
 			ActionLabels action = (ActionLabels) it.next();
 			if (action instanceof ActionSet) {
 				this.processActionSet((ActionSet) action, addLabels);
@@ -2087,7 +2051,7 @@ public class LTSCompiler {
 
 	private void processActionSet(ActionSet actionLabels, Set<ActionName> addLabels) {
 		ActionSet actionSet = actionLabels;
-		for (Iterator<String> it = actionSet.getActions(null, null).iterator(); it.hasNext();) {
+		for (Iterator<String> it = actionSet.getActions(null, null).iterator(); it.hasNext(); ) {
 			String actionLabel = it.next();
 			actionLabel = getOpositeActionLabel(actionLabel);
 			addLabels.add(new ActionName(new Symbol(Symbol.STRING_VALUE,
@@ -2097,37 +2061,36 @@ public class LTSCompiler {
 
 	/**
 	 * Computes the set of actions defined by <i>actionsName</i>
-	 * and add for each of them the action with opposite maybe condition. 
-	 * 
+	 * and add for each of them the action with opposite maybe condition.
+	 * <p>
 	 * For example, if <i>actionsName</i> is the label "a", it returns "a?".
-	 *  
 	 */
 	public void processActionName(ActionName actionName, Set<ActionName> toAdd) {
-		
+
 		String name = actionName.name.toString();
 		name = getMaybeAction(name);
 		ActionName tempActionName1 = new ActionName(new Symbol(actionName.name, name));
 		tempActionName1.follower = actionName.follower;
 		toAdd.add(tempActionName1);
-			
+
 		name = getOpositeActionLabel(name);
 		ActionName tempActionName2 = new ActionName(new Symbol(actionName.name, name));
 		tempActionName2.follower = actionName.follower;
 		toAdd.add(tempActionName2);
 	}
-	
+
 	/*
-	 * Not used yet
-	 */
+     * Not used yet
+     */
 	private void controllerDefinition(ControllerDefinition controllerDefinition) {
 		current_is(Symbol.BECOMES, "= expected after controller identifier");
 		expectLeftCurly();
 		next_symbol();
-		
+
 		current_is(Symbol.UPPERIDENT, "goal identifier expected");
 		controllerDefinition.setProcess(current);
 		next_symbol();
-		
+
 		current_is(Symbol.COMMA, ", expected after goal identifier");
 		next_symbol();
 
@@ -2137,85 +2100,60 @@ public class LTSCompiler {
 
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
-		
+
 		ControllerDefinition.put(controllerDefinition);
-		
+
 		push_symbol();
 	}
-	
+
 	private void goalDefinition(ControllerGoalDefinition goal) {
 		this.expectBecomes();
 		expectLeftCurly();
 		next_symbol();
-		
-		if (current.kind == Symbol.PERMISSIVE) {
-			goal.setPermissive();
-			next_symbol();
-		}
-		
-		if (current.kind == Symbol.SAFETY) {
-			goal.setSafetyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.FAULT) {
-			goal.setFaultsDefinitions(this.controllerSubGoal());
-		}
+		while ((current.kind != Symbol.RCURLY)) {
+			if (current.kind == Symbol.PERMISSIVE) {
+				goal.setPermissive();
+				next_symbol();
+			} else if (current.kind == Symbol.SAFETY) {
+				goal.setSafetyDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.FAULT) {
+				goal.setFaultsDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.ASSUME) {
+				goal.setAssumeDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.GUARANTEE) {
+				goal.setGuaranteeDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.EXCEPTION_HANDLING) {
+				next_symbol();
+				goal.setExceptionHandling(true);
+			} else if (current.kind == Symbol.CONTROLLER_NB) {
+				next_symbol();
+				goal.setNonBlocking(true);
+			} else if (current.kind == Symbol.CONCURRENCY_FLUENTS) {
+				goal.setConcurrencyDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.CONTROLLER_LAZYNESS) {
+				goal.setLazyness(this.controllerSubValue());
+			} else if (current.kind == Symbol.NON_TRANSIENT) {
+				next_symbol();
+				goal.setNonTransient(true);
+			} else if (current.kind == Symbol.ACTIVITY_FLUENTS) {
+				goal.setActivityDefinitions(this.controllerSubGoal());
+			} else if (current.kind == Symbol.REACHABILITY) {
+				next_symbol();
+				goal.setReachability(true);
+			} else if (current.kind == Symbol.TEST_LATENCY) {
+				next_symbol();
+				goal.setTestLatency(true);
+				Pair<Integer, Integer> value = this.controllerSubPair();
+				goal.setMaxSchedulers(value.getFirst());
+				goal.setMaxControllers(value.getSecond());
+			} else if (current.kind == Symbol.CONTROLLABLE) {
+				this.parseControllableActionSet(goal);
+			} else
+				error("Controller symbol expected");
 
-		if (current.kind == Symbol.ASSUME) {
-			goal.setAssumeDefinitions(this.controllerSubGoal());
-		}
 
-		if (current.kind == Symbol.GUARANTEE) {
-			goal.setGuaranteeDefinitions(this.controllerSubGoal());
+			ControllerGoalDefinition.put(goal);
 		}
-		
-		
-		if (current.kind == Symbol.EXCEPTION_HANDLING) {
-			next_symbol();
-			goal.setExceptionHandling(true);
-		}
-
-		if (current.kind == Symbol.CONTROLLER_NB) {
-			next_symbol();
-			goal.setNonBlocking(true);
-		}
-
-		if (current.kind == Symbol.CONCURRENCY_FLUENTS) {
-			goal.setConcurrencyDefinitions(this.controllerSubGoal());
-		}
-		
-		if (current.kind == Symbol.CONTROLLER_LAZYNESS) {
-			goal.setLazyness(this.controllerSubValue());
-		}
-		
-		if (current.kind == Symbol.NON_TRANSIENT) {
-			next_symbol();
-			goal.setNonTransient(true);
-		}
-		
-		if (current.kind == Symbol.ACTIVITY_FLUENTS) {
-			goal.setActivityDefinitions(this.controllerSubGoal());
-		}
-		
-        if (current.kind == Symbol.REACHABILITY) {
-            next_symbol();
-            goal.setReachability(true);
-        }
-        
-        if (current.kind == Symbol.TEST_LATENCY) {
-            next_symbol();
-            goal.setTestLatency(true);
-            Pair<Integer,Integer> value = this.controllerSubPair();
-            goal.setMaxSchedulers(value.getFirst());
-            goal.setMaxControllers(value.getSecond());
-            
-        }
-		
-		this.parseControllableActionSet(goal);
-		
-		ControllerGoalDefinition.put(goal);
-
-		current_is(Symbol.RCURLY, "} expected");
 	}
 
 	private void explorerDefinition(ExplorerDefinition explorerDefinition) {
@@ -2239,51 +2177,50 @@ public class LTSCompiler {
 		next_symbol();
 		explorerDefinition.setGoal(this.componentsByCount(1));
 
-		if (current.kind == Symbol.COMMA)
-		{
+		if (current.kind == Symbol.COMMA) {
 			next_symbol();
 			current_is(Symbol.EXPLORATION_ENVIRONMENT_ACTIONS, "actions expected");
-            next_symbol();
-            explorerDefinition.setEnvironmentActions(this.listsOfComponentsNotEmpty());
+			next_symbol();
+			explorerDefinition.setEnvironmentActions(this.listsOfComponentsNotEmpty());
 		}
 
 		explorers.put(explorerDefinition.getName(), explorerDefinition);
 
 		current_is(Symbol.RCURLY, "} expected");
 	}
-	
-	
-    private Pair<Integer,Integer> controllerSubPair() {
-        current_is(Symbol.BECOMES, "= expected");
-        next_symbol();
-        
-        current_is(Symbol.LCURLY, "{ expected");
-        next_symbol();
-        
-        current_is(Symbol.INT_VALUE,"Expected max number of schedulers value int.");
-        Integer schedulers = current.doubleValue().intValue();
-        next_symbol();
-        
-        current_is(Symbol.COMMA, ", expected");
-        next_symbol();  
-        
-        current_is(Symbol.INT_VALUE,"Expected max number of controllers value int.");
-        Integer controllers = current.doubleValue().intValue();
-        next_symbol();
-        
-        current_is(Symbol.RCURLY, "} expected");
-        next_symbol();      
-        
-        
-        return new Pair<Integer, Integer>(schedulers,controllers);
-    }
+
+
+	private Pair<Integer, Integer> controllerSubPair() {
+		current_is(Symbol.BECOMES, "= expected");
+		next_symbol();
+
+		current_is(Symbol.LCURLY, "{ expected");
+		next_symbol();
+
+		current_is(Symbol.INT_VALUE, "Expected max number of schedulers value int.");
+		Integer schedulers = current.doubleValue().intValue();
+		next_symbol();
+
+		current_is(Symbol.COMMA, ", expected");
+		next_symbol();
+
+		current_is(Symbol.INT_VALUE, "Expected max number of controllers value int.");
+		Integer controllers = current.doubleValue().intValue();
+		next_symbol();
+
+		current_is(Symbol.RCURLY, "} expected");
+		next_symbol();
+
+
+		return new Pair<Integer, Integer>(schedulers, controllers);
+	}
 
 	private void updateControllerDefinition(UpdatingControllersDefinition ucDefinition) {
-		
+
 		expectBecomes();
 		expectLeftCurly();
 		next_symbol();
-		
+
 		if (current.kind == Symbol.OLD_CONTROLLER) {
 			ucDefinition.setOldController(this.controllerSubUpdateController());
 			current_is(Symbol.COMMA, ", expected");
@@ -2342,16 +2279,16 @@ public class LTSCompiler {
 		if (current.kind == Symbol.OLD_PROPOSITIONS) {
 			ucDefinition.setOldPropositions(this.controllerSubGoal());
 		}
-		
+
 		if (current.kind == Symbol.NEW_PROPOSITIONS) {
 			ucDefinition.setNewPropositions(this.controllerSubGoal());
 		}
-		
+
 		if (current.kind == Symbol.UPDATE_DEBUG) {
 			next_symbol();
 			ucDefinition.setDebugMode();
 		}
-		if (current.kind == Symbol.UPDATE_CHECK_TRACE){
+		if (current.kind == Symbol.UPDATE_CHECK_TRACE) {
 			ucDefinition.setCheckTrace(this.controllerCheckTraceUpdateController());
 		}
 
@@ -2376,7 +2313,7 @@ public class LTSCompiler {
 		while (current.kind == Symbol.UPPERIDENT) {
 			list.add(current);
 			next_symbol();
-			if (current.kind == Symbol.COMMA){
+			if (current.kind == Symbol.COMMA) {
 				next_symbol();
 			}
 		}
@@ -2387,7 +2324,7 @@ public class LTSCompiler {
 	private Integer controllerSubValue() {
 		expectBecomes();
 		next_symbol();
-		current_is(Symbol.INT_VALUE,"Expected lazyness value int.");
+		current_is(Symbol.INT_VALUE, "Expected lazyness value int.");
 		Integer value = current.doubleValue().intValue();
 		next_symbol();
 		return value;
@@ -2400,28 +2337,26 @@ public class LTSCompiler {
 		current_is(Symbol.BECOMES, "= expected for controllable action set");
 		expectLeftCurly();
 		next_symbol();
-		
+
 		current_is(Symbol.UPPERIDENT, "action set identifier expected");
 		goal.setControllableActionSet(current);
 		next_symbol();
-		
+
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
 	}
 
-    private List<List<Symbol>> listsOfComponentsNotEmpty()
-    {
-        List<List<Symbol>> listOfDefinitions = new ArrayList<>();
+	private List<List<Symbol>> listsOfComponentsNotEmpty() {
+		List<List<Symbol>> listOfDefinitions = new ArrayList<>();
 
-        current_is(Symbol.BECOMES, "= expected");
-        next_symbol();
-
-        current_is(Symbol.LCURLY, "{ expected");
-        next_symbol();
+		current_is(Symbol.BECOMES, "= expected");
+		next_symbol();
 
 		current_is(Symbol.LCURLY, "{ expected");
-		while (current.kind == Symbol.LCURLY || current.kind == Symbol.COMMA)
-		{
+		next_symbol();
+
+		current_is(Symbol.LCURLY, "{ expected");
+		while (current.kind == Symbol.LCURLY || current.kind == Symbol.COMMA) {
 			List<Symbol> definitions = new ArrayList<>();
 
 			if (current.kind == Symbol.COMMA)
@@ -2439,8 +2374,7 @@ public class LTSCompiler {
 			else
 				next_symbol();
 
-			while (current.kind == Symbol.IDENTIFIER && !finish)
-			{
+			while (current.kind == Symbol.IDENTIFIER && !finish) {
 				definitions.add(current);
 				next_symbol();
 				if (current.kind != Symbol.COMMA)
@@ -2453,11 +2387,11 @@ public class LTSCompiler {
 			listOfDefinitions.add(definitions);
 		}
 
-        current_is(Symbol.RCURLY, "} expected");
-        next_symbol();
+		current_is(Symbol.RCURLY, "} expected");
+		next_symbol();
 
-        return listOfDefinitions;
-    }
+		return listOfDefinitions;
+	}
 
 	private List<Symbol> controllerSubGoal() {
 		expectBecomes();
@@ -2477,7 +2411,7 @@ public class LTSCompiler {
 		}
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
-		
+
 		return definitions;
 	}
 
@@ -2498,8 +2432,7 @@ public class LTSCompiler {
 		else
 			next_symbol();
 
-		while (current.kind == Symbol.UPPERIDENT && !finish)
-		{
+		while (current.kind == Symbol.UPPERIDENT && !finish) {
 			definitions.add(current);
 			next_symbol();
 			if (current.kind != Symbol.COMMA) {
@@ -2531,8 +2464,7 @@ public class LTSCompiler {
 		else
 			next_symbol();
 
-		while (current.kind == Symbol.UPPERIDENT && !finish)
-		{
+		while (current.kind == Symbol.UPPERIDENT && !finish) {
 			definitions.add(current);
 			next_symbol();
 			if (current.kind != Symbol.COMMA) {
@@ -2557,13 +2489,13 @@ public class LTSCompiler {
 		current_is(Symbol.UPPERIDENT, "Upperident expected");
 		definitions.add(current);
 		next_symbol();
-		
+
 		return definitions;
-	
+
 	}
-	
-	private ArrayList<Pair<Symbol,Symbol>> controllerFluentsUpdateController() {
-		ArrayList<Pair<Symbol,Symbol>> definitions = new ArrayList<Pair<Symbol,Symbol>>();
+
+	private ArrayList<Pair<Symbol, Symbol>> controllerFluentsUpdateController() {
+		ArrayList<Pair<Symbol, Symbol>> definitions = new ArrayList<Pair<Symbol, Symbol>>();
 		current_is(Symbol.BECOMES, "= expected");
 		next_symbol();
 
@@ -2576,17 +2508,17 @@ public class LTSCompiler {
 			next_symbol();
 			Symbol first = null;
 			Symbol second = null;
-			if (current.kind == Symbol.UPPERIDENT){
+			if (current.kind == Symbol.UPPERIDENT) {
 				first = current;
 				next_symbol();
 			}
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
-			if (current.kind == Symbol.UPPERIDENT){
+			if (current.kind == Symbol.UPPERIDENT) {
 				second = current;
 				next_symbol();
 			}
-			Pair<Symbol,Symbol> subDefinition = new Pair<Symbol,Symbol>(first,second);
+			Pair<Symbol, Symbol> subDefinition = new Pair<Symbol, Symbol>(first, second);
 			definitions.add(subDefinition);
 			next_symbol();
 			if (current.kind != Symbol.COMMA) {
@@ -2597,7 +2529,7 @@ public class LTSCompiler {
 		}
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
-		
+
 		return definitions;
 	}
 
@@ -2613,13 +2545,13 @@ public class LTSCompiler {
 			if (current.kind == Symbol.RCURLY) {
 				finish = true;
 				break;
-			} else if (current.kind == Symbol.DOT ) {
+			} else if (current.kind == Symbol.DOT) {
 				while (current.kind != Symbol.COMMA && current.kind != Symbol.RCURLY) {
-					Symbol lastDef = definitions.get(definitions.size()-1);
+					Symbol lastDef = definitions.get(definitions.size() - 1);
 					String parametricValue = lastDef.toString() + ".";
 					next_symbol();
 					parametricValue = parametricValue + current.toString();
-					definitions.remove(definitions.size()-1);
+					definitions.remove(definitions.size() - 1);
 					definitions.add(new Symbol(Symbol.IDENTIFIER, parametricValue));
 					next_symbol();
 				}
@@ -2628,21 +2560,21 @@ public class LTSCompiler {
 		}
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
-		
+
 		return definitions;
 	}
-	
+
 	/*
-	 controlstack ||PROCNAME@{CONTSET} = {
-	   tier (ENVNAME, GOALNAME)
-	   tier (ENVNAME, GOALNAME)
-	 }
-	 
-	 controlstack ||PROCNAME@{CONTSET}(action, action) = {
+     controlstack ||PROCNAME@{CONTSET} = {
+       tier (ENVNAME, GOALNAME)
+       tier (ENVNAME, GOALNAME)
+     }
+
+     controlstack ||PROCNAME@{CONTSET}(action, action) = {
      tier (ENVNAME, GOALNAME)
      tier (ENVNAME, GOALNAME)
    }
-	*/
+    */
 	private ControlStackDefinition controlStackDefinition() {
 		next_symbol();
 
@@ -2679,67 +2611,63 @@ public class LTSCompiler {
 
 		return def;
 	}
-	
-	private ControlTierDefinition controlTierDefinition()
-	{
-	  next_symbol();
-    
-    current_is(Symbol.LROUND, "( expected");
-    next_symbol();
-    
-    current_is(Symbol.UPPERIDENT, "process identifier expected");
-    Symbol env = current;
-    next_symbol();
-    
-    current_is(Symbol.COMMA, ", expected");
-    next_symbol();
-    
-    current_is(Symbol.UPPERIDENT, "goal identifier expected");
-    Symbol goal = current;
-    next_symbol();
-    
-    ControlTierDefinition def = new ControlTierDefinition(env, goal);
-    
-    if (current.kind == Symbol.COMMA)
-    {
-      expectLeftCurly();
-      next_symbol();
-      
-      List<String> initialTrace = new ArrayList<String>();
-      while (current.kind == Symbol.IDENTIFIER)
-      {
-        //only flat dotted IDs
-        String label = current.toString();
-        next_symbol();
-        while (current.kind == Symbol.DOT)
-        {
-          next_symbol();
-          
-          current_is(Symbol.IDENTIFIER, "action label expected");
-          label += "."+current.toString();
-          next_symbol();
-        }
-        initialTrace.add(label);
-        
-        //if a comma, consume it
-        if (current.kind == Symbol.COMMA)
-          next_symbol();
-      }
-      
-      current_is(Symbol.RCURLY, "} expected");
-      next_symbol();
-      
-      def.setInitialTrace(initialTrace);
-    }
-    
-    current_is(Symbol.RROUND, ") expected");
-    next_symbol();
-    
-    return def;
+
+	private ControlTierDefinition controlTierDefinition() {
+		next_symbol();
+
+		current_is(Symbol.LROUND, "( expected");
+		next_symbol();
+
+		current_is(Symbol.UPPERIDENT, "process identifier expected");
+		Symbol env = current;
+		next_symbol();
+
+		current_is(Symbol.COMMA, ", expected");
+		next_symbol();
+
+		current_is(Symbol.UPPERIDENT, "goal identifier expected");
+		Symbol goal = current;
+		next_symbol();
+
+		ControlTierDefinition def = new ControlTierDefinition(env, goal);
+
+		if (current.kind == Symbol.COMMA) {
+			expectLeftCurly();
+			next_symbol();
+
+			List<String> initialTrace = new ArrayList<String>();
+			while (current.kind == Symbol.IDENTIFIER) {
+				//only flat dotted IDs
+				String label = current.toString();
+				next_symbol();
+				while (current.kind == Symbol.DOT) {
+					next_symbol();
+
+					current_is(Symbol.IDENTIFIER, "action label expected");
+					label += "." + current.toString();
+					next_symbol();
+				}
+				initialTrace.add(label);
+
+				//if a comma, consume it
+				if (current.kind == Symbol.COMMA)
+					next_symbol();
+			}
+
+			current_is(Symbol.RCURLY, "} expected");
+			next_symbol();
+
+			def.setInitialTrace(initialTrace);
+		}
+
+		current_is(Symbol.RROUND, ") expected");
+		next_symbol();
+
+		return def;
 	}
-	
+
 	/**
-	 * 
+	 *
 	 */
 	private void distributionDefinition() {
 		// parse the components name
@@ -2754,20 +2682,20 @@ public class LTSCompiler {
 			// Check the syntax and that the process name for the component is unique
 			current_is(Symbol.UPPERIDENT, "component identifier expected");
 			this.validateUniqueProcessName(current);
-			
+
 			componentsName.add(current);
 			next_symbol();
-			
+
 			// next symbol should be = or ,
 			current_is(expected, "= or , expected");
-			
-		} while(current.kind != Symbol.BECOMES);				
+
+		} while (current.kind != Symbol.BECOMES);
 		current_is(Symbol.BECOMES, "= expected");
 
 		expectLeftCurly();
 		// parse body
 		next_symbol();
-		
+
 		// parse components alphabet
 		List<Symbol> alphabets = this.parseDistributedAlphabets();
 
@@ -2777,45 +2705,45 @@ public class LTSCompiler {
 
 		// parse system model name
 		current_is(Symbol.SYSTEM_MODEL, "systemModel expected");
-		
+
 		expectBecomes();
-		
+
 		next_symbol();
 		current_is(Symbol.UPPERIDENT, "component identifier expected");
 		Symbol systemModel = current;
-		
+
 		// parse output file name
 		String outputFileName;
 		next_symbol();
-		
-		if(current.equals(Symbol.OUTPUT_FILE_NAME)) {
+
+		if (current.equals(Symbol.OUTPUT_FILE_NAME)) {
 			expectBecomes();
 			next_symbol();
 			current_is(Symbol.STRING_VALUE, "String with file name expected");
 			outputFileName = current.toString();
-			if(outputFileName == null) {
+			if (outputFileName == null) {
 				error("Problem parsing output file name");
 			} else {
 				try {
-				File testFile = new File(outputFileName);
-				testFile.createNewFile();
-				testFile.canWrite();
-				} catch(Exception e) {
+					File testFile = new File(outputFileName);
+					testFile.createNewFile();
+					testFile.canWrite();
+				} catch (Exception e) {
 					error("Problem handling file with name " + outputFileName + ". " + e.getMessage());
 				}
 			}
 			next_symbol();
-			
+
 		} else {
 			outputFileName = null;
 		}
-		
+
 		current_is(Symbol.RCURLY, "} expected");
-		
-		
+
+
 		DistributionDefinition distributionDefinition;
 		// create the distribution
-		if(outputFileName != null) {
+		if (outputFileName != null) {
 			distributionDefinition = new DistributionDefinition(systemModel, componentsName, alphabets, outputFileName);
 		} else {
 			distributionDefinition = new DistributionDefinition(systemModel, componentsName, alphabets);
@@ -2826,7 +2754,7 @@ public class LTSCompiler {
 	private List<Symbol> parseDistributedAlphabets() {
 		current_is(Symbol.DISTRIBUTED_ALPHABETS, "distributedAlphabets expected");
 		expectBecomes();
-		
+
 		expectLeftCurly();
 		List<Integer> expected = new LinkedList<Integer>();
 		expected.add(Symbol.RCURLY);
@@ -2837,15 +2765,15 @@ public class LTSCompiler {
 			next_symbol();
 			// Check the syntax and that the process name for the component is unique
 			current_is(Symbol.UPPERIDENT, "set identifier expected");
-			
+
 			result.add(current);
 			next_symbol();
-			
+
 			// next symbol should be } or ,
 			current_is(expected, "} or , expected");
-			
-		} while(current.kind != Symbol.RCURLY);				
-		
+
+		} while (current.kind != Symbol.RCURLY);
+
 		current_is(Symbol.RCURLY, "} expected");
 		next_symbol();
 		return result;
@@ -2920,7 +2848,7 @@ public class LTSCompiler {
 
 			while (current.kind != Symbol.RCURLY) {
 				try {
-				result.add((Interaction)locationValue(false, tsDefinition));
+					result.add((Interaction) locationValue(false, tsDefinition));
 				} catch (ClassCastException e) {
 					error("Restrictions can only be Interactions");
 					return null;
@@ -2935,8 +2863,8 @@ public class LTSCompiler {
 		next_symbol();
 		BasicChartDefinition chartDefinition = new BasicChartDefinition();
 		chartDefinition.addLocation(locationValue(isPrechartDefinition, tsDefinition));
-		
-		while(current.kind != Symbol.RCURLY) {
+
+		while (current.kind != Symbol.RCURLY) {
 			chartDefinition.addLocation(locationValue(isPrechartDefinition, tsDefinition));
 		}
 		return chartDefinition;
@@ -2948,48 +2876,48 @@ public class LTSCompiler {
 		// Conditions are like: UPPERIDENT [UPPERIDENT UPPERIDENT...]. The first ident is the name of the condition and then
 		// comes the set of instances that the condition synchronises.
 		Symbol previous = this.identifier();
-		
-		if(current.kind == Symbol.ARROW) {
+
+		if (current.kind == Symbol.ARROW) {
 			// Location is an Interaction
 			next_symbol();
-			
+
 			// previous symbol is the interaction's source
 			String source = previous.getName();
 			String message = this.event().getName();
-			
+
 			current_is(Symbol.ARROW, "-> expected");
 			next_symbol();
-			
+
 			String target = this.identifier().getName();
-			
+
 			return new Interaction(source, message, target);
 		} else if (current.kind == Symbol.LSQUARE) {
 			// Conditions can only be placed in the Prechart
-			if(!isPrechartDefinition) {
+			if (!isPrechartDefinition) {
 				error("Conditions can only be placed in the Prechart");
 				return null;
 			} else {
 				// Location is a Condition
 				next_symbol();
-				
+
 				// previous symbol is the condition's identifier
-				if(!tsDefinition.hasCondition(previous.getName())) {
+				if (!tsDefinition.hasCondition(previous.getName())) {
 					// Condition must be defined previously in the TriggeredScenario.
 					error("Condition not defined: " + previous.getName());
 					return null;
 				} else {
 					String conditionName = previous.getName();
-					
+
 					// get the instances synchronising with this condition
 					Set<String> instances = new HashSet<String>();
-		
+
 					// at least there must be an instance
 					instances.add(this.identifier().getName());
-					while(current.kind != Symbol.RSQUARE) {
+					while (current.kind != Symbol.RSQUARE) {
 						instances.add(this.identifier().getName());
 					}
 					next_symbol();
-					
+
 					return new ConditionLocation(conditionName, instances);
 				}
 			}
@@ -2998,11 +2926,11 @@ public class LTSCompiler {
 			return null;
 		}
 	}
-	
+
 	private NamedFPLFormula guaranteeDefinition() {
 		return namedFPLFormula();
 	}
-	
+
 	private NamedFPLFormula assumeDefinition() {
 		return namedFPLFormula();
 	}
@@ -3024,7 +2952,7 @@ public class LTSCompiler {
 
 		return new NamedFPLFormula(name.getName(), formula);
 	}
-	
+
 	/**
 	 * Checks that next symbol is an identifier and gets it.
 	 */
