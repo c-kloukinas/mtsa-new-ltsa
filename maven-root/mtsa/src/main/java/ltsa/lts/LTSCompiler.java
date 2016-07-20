@@ -2151,9 +2151,8 @@ public class LTSCompiler {
 			} else
 				error("Controller symbol expected");
 
-
-			ControllerGoalDefinition.put(goal);
 		}
+		ControllerGoalDefinition.put(goal);
 	}
 
 	private void explorerDefinition(ExplorerDefinition explorerDefinition) {

@@ -34,6 +34,12 @@ public class MTSAWrapper {
 	
 	protected File ltsFile;
 	
+	protected CompositeState compositeState;
+	protected Map<String, LTS<Long, String>> ltss;
+	protected Map<String,LTS<Long, String>> safetyReqs;
+	protected Set<String> actions;
+	protected GRGoal<Long> grGoal;
+	
 	public String getLtsFileLocation(){ 
 		return ltsFileLocation; 
 	}
@@ -52,9 +58,11 @@ public class MTSAWrapper {
 		this.controllerGoalName	= controllerGoalName;
 		
 		ltsFile = new File(ltsFileLocation);
+		
+		initialize();
 	}
-
-	protected CompositeState getComposite() {
+	
+	protected void initialize(){
 		try {
 			LTSInput input = new FileInput(ltsFile);
 			StandardOutput output = new StandardOutput();
@@ -62,81 +70,14 @@ public class MTSAWrapper {
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
 			compiler.compile();
-
-			// get model name
-			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
-			return c;
-		} catch (Exception e) {
-			e.printStackTrace();
-			return null;
-		}
-	}
-
-	public Map<String, LTS<Long, String>> getAllLTSs() {
-		Map<String, LTS<Long, String>> ltss	= new HashMap<String, LTS<Long, String>>();
-		// parse input file
-		try {
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			
-			LTSInput input = new FileInput(ltsFile);
-
-
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-			// get model name
 			Enumeration<String> keys = compiler.getComposites().keys();
 			while(keys.hasMoreElements()){
 				String key	= keys.nextElement();
 				ltss.put(key, getLTS(key));
 			}
-		} catch (Exception e) {
-			return null;
-		}
-		return ltss;
-	}	
-	
-	public LTS<Long, String> getLTS(String modelName) {
-		// parse input file
-		try {
-			LTSInput input = new FileInput(ltsFile);
-
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
 			// get model name
-			CompactState c = compiler.getProcessCompactStateByName(modelName);
-			if (c == null) {
-				CompositeState compo = compiler.continueCompilation(modelName);
-				compo.compose(output);
-				if (compo != null)
-					c = compo.composition;
-			}
-			// get model lts
-			LTSAdapter<Long, String> env = new LTSAdapter<Long, String>(
-					AutomataToMTSConverter.getInstance().convert(c),
-					TransitionType.POSSIBLE);
-			return env;
-		} catch (Exception e) {
-			return null;
-		}
-	}
+			compositeState = compiler.continueCompilation(controllerName);
 
-	public Map<String, LTS<Long, String>> getSafetyProcesses() {
-		// parse input file
-		try {
-			LTSInput input = new FileInput(ltsFile);
-
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-			compiler.continueCompilation(controllerName);
 			// CompositeState c = compiler.continueCompilation(controllerName);
 			// TransitionSystemDispatcher.applyComposition(c, output);
 			// get model name
@@ -145,7 +86,7 @@ public class MTSAWrapper {
 			ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
 					.getDefinition(controllerSymbol);
 
-			Map<String,LTS<Long, String>> safetyReqs = new HashMap<String,LTS<Long, String>>();
+			safetyReqs	= new HashMap<String, LTS<Long,String>>();
 			
 			for (Symbol safetyDef : goalDefinition.getSafetyDefinitions()) {
 				CompactState c = compiler
@@ -159,116 +100,58 @@ public class MTSAWrapper {
 						AutomataToMTSConverter.getInstance().convert(c),
 						TransitionType.POSSIBLE);
 				safetyReqs.put(safetyDef.getName(), safe);
-			}
-
-			return safetyReqs;
-		} catch (Exception e) {
-			return null;
-		}
-	}
-
-	public Set<String> getActions() {
-		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-
-			// get model name
-			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
-			Set<String> actions	= new HashSet<String>();
+			}			
 			
-			String[] elements	= c.composition.getAlphabet();
+			TransitionSystemDispatcher.applyComposition(compositeState, output);
+			
+			actions	= new HashSet<String>();
+			
+			String[] elements	= compositeState.composition.getAlphabet();
 			for(int i = 0; i < elements.length; i++){
 				actions.add(elements[i]);
-			}
-			return actions;
-		} catch (Exception e) {
-			return null;
-		}
-
-	}	
-	
-	public Set<String> getControllableActions() {
-		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-
-			// get model name
-			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
-			return c.goal.getControllableActions();
-		} catch (Exception e) {
-			return null;
-		}
-
-	}
-
-	public GRGoal<Long> getGRGoal() {
-		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-
-			// get model name
-			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
+			}			
+			
 			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
 			GRGame<Long> grGame = grGameBuilder
 					.buildGRGameFrom(AutomataToMTSConverter.getInstance()
-							.convert(c.composition), c.goal);
-			return grGame.getGoal();
+							.convert(compositeState.composition), compositeState.goal);
+			grGoal	= grGame.getGoal();			
+			
 		} catch (Exception e) {
-			return null;
+			e.printStackTrace();
 		}
+	}
 
+	public Map<String, LTS<Long, String>> getAllLTSs() {
+		return ltss;
+	}	
+	
+	public LTS<Long, String> getLTS(String modelName) {
+		return ltss.get(modelName);
+	}
+
+	public Map<String, LTS<Long, String>> getSafetyProcesses() {
+		return safetyReqs;
+	}
+
+	public Set<String> getActions() {
+		return actions;
+	}	
+	
+	public Set<String> getControllableActions() {
+		return compositeState.goal.getControllableActions();
+	}
+
+	public GRGoal<Long> getGRGoal() {
+		return grGoal;
 	}
 
 	public GRControllerGoal<String> getGRControllerGoal() {
-		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-
-			// get model name
-			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
-			return c.goal;
-		} catch (Exception e) {
-			return null;
-		}
+		return compositeState.goal;
 	}
 	
 	public Set<Fluent> getFluents() {
-		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-
-			// get model name
-			CompositeState c = compiler.continueCompilation(controllerName);
-			TransitionSystemDispatcher.applyComposition(c, output);
-			
-			return c.goal.getFluents();
-		} catch (Exception e) {
-			return null;
-		}
+		return compositeState.goal.getFluents();
 	}
 
 	public void removeUnusedActionsFromLTS(LTS<Long, String> machine) {
