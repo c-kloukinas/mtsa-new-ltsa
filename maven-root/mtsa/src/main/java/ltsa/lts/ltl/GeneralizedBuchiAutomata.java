@@ -1,6 +1,4 @@
 package ltsa.lts.ltl;
-import gov.nasa.ltl.graph.Edge;
-import gov.nasa.ltl.graph.Graph;
 
 import java.util.ArrayList;
 import java.util.BitSet;
@@ -11,6 +9,8 @@ import java.util.ListIterator;
 import java.util.SortedSet;
 import java.util.Vector;
 
+import gov.nasa.ltl.graph.Edge;
+import gov.nasa.ltl.graph.Graph;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.LTSOutput;
 
