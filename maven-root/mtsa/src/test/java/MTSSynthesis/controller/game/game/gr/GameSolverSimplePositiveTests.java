@@ -70,7 +70,7 @@ public class GameSolverSimplePositiveTests extends GRGameSolverBaseTestCase {
 
 		Set<Long> faults = new HashSet<Long>();
 		
-		GRGoal<Long> grGoal = new GRGoal<Long>(guarantees, assumptions, faults, false, 0);
+		GRGoal<Long> grGoal = new GRGoal<Long>(guarantees, assumptions, faults, false);
 		Set<Long> initialStates = new HashSet<Long>();
 		initialStates.add(state1);		
 		GRGame<Long> game = new GRGame<Long>(initialStates, states, grGoal);		
