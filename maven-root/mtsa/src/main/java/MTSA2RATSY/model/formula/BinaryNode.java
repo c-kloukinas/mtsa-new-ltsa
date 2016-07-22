@@ -35,7 +35,10 @@ public class BinaryNode extends FormulaNode {
 	
 	@Override
 	public String getDescription() {
-		return "(" + leftNode.getDescription() + operator.getDescription() + rightNode.getDescription() + ")";
+		if(encloseFormula)
+			return "(" + leftNode.getDescription() + " " + operator.getDescription() + " " + rightNode.getDescription() + ")";
+		else
+			return leftNode.getDescription() + " " + operator.getDescription() + " " + rightNode.getDescription();
 	}
 
 	@Override

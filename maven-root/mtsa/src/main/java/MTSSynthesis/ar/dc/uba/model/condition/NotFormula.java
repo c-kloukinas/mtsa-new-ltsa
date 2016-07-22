@@ -9,6 +9,10 @@ public class NotFormula implements Formula {
 
 	private Formula formula;
 	
+	public Formula getInnerFormula(){
+		return formula;
+	}
+	
 	public NotFormula(Formula formula) {
 		this.formula = formula;
 	}

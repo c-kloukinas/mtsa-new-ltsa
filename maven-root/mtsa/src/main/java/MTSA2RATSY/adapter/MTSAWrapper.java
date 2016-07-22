@@ -17,6 +17,7 @@ import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
@@ -70,14 +71,30 @@ public class MTSAWrapper {
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
 			compiler.compile();
-			Enumeration<String> keys = compiler.getComposites().keys();
+
+
+			ltss	= new HashMap<String, LTS<Long,String>>();
+			
+			Enumeration<String> keys = compiler.getProcesses().keys();
 			while(keys.hasMoreElements()){
 				String key	= keys.nextElement();
-				ltss.put(key, getLTS(key));
-			}
+				CompactState c = compiler.getProcessCompactStateByName(key);
+				if (c == null) {
+					CompositeState compo = compiler.continueCompilation(key);
+					compo.compose(output);
+					if (compo != null)
+						c = compo.composition;
+				}
+				// get model lts				
+				ltss.put(key, new LTSAdapter<Long, String>(
+						AutomataToMTSConverter.getInstance().convert(c),
+						TransitionType.POSSIBLE));
+			}			
+			
 			// get model name
 			compositeState = compiler.continueCompilation(controllerName);
-
+			
+			
 			// CompositeState c = compiler.continueCompilation(controllerName);
 			// TransitionSystemDispatcher.applyComposition(c, output);
 			// get model name
@@ -108,7 +125,8 @@ public class MTSAWrapper {
 			
 			String[] elements	= compositeState.composition.getAlphabet();
 			for(int i = 0; i < elements.length; i++){
-				actions.add(elements[i]);
+				if(!(elements[i].equals(MTSConstants.TAU)))
+					actions.add(elements[i]);
 			}			
 			
 			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();

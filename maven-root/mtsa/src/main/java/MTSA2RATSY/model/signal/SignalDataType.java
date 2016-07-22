@@ -40,6 +40,6 @@ public class SignalDataType implements IRATSYSpecification{
 	@Override
 	public String getXMLDescription() {
 		// TODO Auto-generated method stub
-		return "<type>" + getDescription() + "</type>";
+		return "\t\t\t<type>" + getDescription() + "</type>\n";
 	}
 }

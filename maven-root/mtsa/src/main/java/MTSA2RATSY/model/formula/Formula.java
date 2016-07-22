@@ -37,9 +37,9 @@ public class Formula implements IRATSYSpecification {
 
 	@Override
 	public String getXMLDescription() {
-		return "<requirement><name>" + id + "</name><property>" + rootNode.getDescription() 
-			+ "</property><kind>" + getControllableDefinition() + "</kind>"
-			+ "<base_automaton_name></base_automaton_name><notes></notes><toggled>1</toggled></requirement>";
+		return "\t\t<requirement>\n\t\t\t<name>" + id + "</name>\n\t\t\t<property>" + rootNode.getDescription() 
+			+ "</property>\n\t\t\t<kind>" + getControllableDefinition() + "</kind>\n\t\t\t"
+			+ "<base_automaton_name></base_automaton_name>\n\t\t\t<notes></notes>\n\t\t\t<toggled>1</toggled>\n\t\t</requirement>\n";
 	}
 
 }

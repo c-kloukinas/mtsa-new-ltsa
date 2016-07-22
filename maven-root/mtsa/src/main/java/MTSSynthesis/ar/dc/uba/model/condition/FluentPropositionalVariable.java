@@ -13,6 +13,10 @@ public class FluentPropositionalVariable implements Formula, PropositionalVariab
 		this.fluent = fluent;
 	}
 	
+	public Fluent getFluent(){
+		return fluent;
+	}
+	
 	@Override
 	public boolean evaluate(Valuation valuation) {
 		return valuation.getValuation(this);

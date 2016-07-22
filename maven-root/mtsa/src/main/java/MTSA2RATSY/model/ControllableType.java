@@ -19,6 +19,6 @@ public class ControllableType implements IRATSYSpecification {
 	@Override
 	public String getXMLDescription() {
 		// TODO Auto-generated method stub
-		return "<kind>" + getDescription() + "</kind>";
+		return "\t\t\t<kind>" + getDescription() + "</kind>\n";
 	}
 }
