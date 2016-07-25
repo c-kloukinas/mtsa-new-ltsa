@@ -123,8 +123,52 @@
   		<constructor-arg index="11" value="lowBattery"/>
   		<constructor-arg index="12" value="charge"/>
 	</bean>
-	
 
+	<bean id="ProductionCellUpdatingController" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ProductionCellUpdatingController">
+		<constructor-arg index="0" value="ProductionCell Updating Controller"/>
+		<constructor-arg index="1" value="success"/>
+		<constructor-arg index="2" value="fail"/>
+		<constructor-arg index="3" value="lost"/>
+
+		<constructor-arg index="4" value="gPaint1"/>
+		<constructor-arg index="5" value="gPaint2"/>
+		<constructor-arg index="6" value="drill1"/>
+		<constructor-arg index="7" value="drill2"/>
+		<constructor-arg index="8" value="dry1"/>
+		<constructor-arg index="9" value="dry2"/>
+		<constructor-arg index="10" value="out1"/>
+		<constructor-arg index="11" value="out2"/>
+		<constructor-arg index="12" value="in1"/>
+		<constructor-arg index="13" value="in2"/>
+		<constructor-arg index="14" value="drillOk1"/>
+		<constructor-arg index="15" value="drillOk2"/>
+		<constructor-arg index="16" value="drillNOk1"/>
+		<constructor-arg index="17" value="drillNOk2"/>
+		<constructor-arg index="18" value="gPaintOk1"/>
+		<constructor-arg index="19" value="gPaintOk2"/>
+		<constructor-arg index="20" value="gPaintNOk1"/>
+		<constructor-arg index="21" value="gPaintNOk2"/>
+		<constructor-arg index="22" value="dryOk1"/>
+		<constructor-arg index="23" value="dryOk2"/>
+		<constructor-arg index="24" value="dryNOk1"/>
+		<constructor-arg index="25" value="dryNOk2"/>
+		<constructor-arg index="26" value="reset1"/>
+		<constructor-arg index="27" value="reset2"/>
+
+		<constructor-arg index="28" value="mPaint1"/>
+		<constructor-arg index="29" value="mPaint2"/>
+		<constructor-arg index="30" value="varnish1"/>
+		<constructor-arg index="31" value="varnish2"/>
+		<constructor-arg index="32" value="mPaintOk1"/>
+		<constructor-arg index="33" value="mPaintOk2"/>
+		<constructor-arg index="34" value="mPaintNOk1"/>
+		<constructor-arg index="35" value="mPaintNOk2"/>
+		<constructor-arg index="36" value="varnishOk1"/>
+		<constructor-arg index="37" value="varnishOk2"/>
+		<constructor-arg index="38" value="varnishNOk1"/>
+		<constructor-arg index="39" value="varnishNOk2"/>
+
+	</bean>
 	
 	
 	
@@ -221,3 +265,4 @@
 	
 	
 </beans>
+
