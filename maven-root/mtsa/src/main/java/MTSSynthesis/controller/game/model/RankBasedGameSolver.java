@@ -10,6 +10,7 @@ import java.util.concurrent.ExecutorService;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.model.gr.GRGoal;
+import ltsa.ui.MTSASettings;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
@@ -43,7 +44,6 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         if (this.isGameSolved()) return;
 
-
         int gameSize = this.getGameStates().size();
         //solo con fines de analisis del algoritmo
         Enumeration e = new Vector(this.getGameStates()).elements();
@@ -55,7 +55,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 maxSuccessors = m;
         }
 //TODO intermediate fix until I use the HPWindow threadCount variable
-        int nThreads = Runtime.getRuntime().availableProcessors();
+        int nThreads = MTSASettings.getInstance().threadCountGameSolver;
         long initialTime = System.currentTimeMillis();
 
         //  for 0 .. nthreads
@@ -79,7 +79,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         Date date = new Date();
         String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/"+ formattedDate +"_resultados_pruebas.csv");
+        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/" + formattedDate + "_resultados_pruebas.csv");
         try {
             if (f.isFile()) {
                 FileWriter w = new FileWriter(f, true);
