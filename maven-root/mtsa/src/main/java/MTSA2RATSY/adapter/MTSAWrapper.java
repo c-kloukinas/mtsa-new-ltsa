@@ -16,11 +16,13 @@ import ltsa.lts.ltl.AssertDefinition;
 import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
+import ltsa.control.util.ControllerUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -35,6 +37,7 @@ public class MTSAWrapper {
 	
 	protected File ltsFile;
 	
+	protected LTS<Long, String> environment;
 	protected CompositeState compositeState;
 	protected Map<String, LTS<Long, String>> ltss;
 	protected Map<String,LTS<Long, String>> safetyReqs;
@@ -43,6 +46,10 @@ public class MTSAWrapper {
 	
 	public String getLtsFileLocation(){ 
 		return ltsFileLocation; 
+	}
+	
+	public LTS<Long, String> getEnvironment(){
+		return environment;
 	}
 	
 	public String getControllerName(){ 
@@ -134,6 +141,11 @@ public class MTSAWrapper {
 					.buildGRGameFrom(AutomataToMTSConverter.getInstance()
 							.convert(compositeState.composition), compositeState.goal);
 			grGoal	= grGame.getGoal();			
+			
+			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());
+			env = ControllerUtils.embedFluents(env, compositeState.goal, output);			
+			
+			environment	=  new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
 			
 		} catch (Exception e) {
 			e.printStackTrace();

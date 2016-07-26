@@ -113,18 +113,28 @@ public class SymbolicBuilder {
 		}
 	}
 	
-	public void buildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
+	public void buildSpecification(String outputFileLocation, String simplifiedOutputFileLocation, boolean useOnlyEnvironment){
 		
 		FormulaBuilder fb	= formulaBuilder;		
 		
-		Map<String, LTS<Long, String>> ltss		= wrapper.getAllLTSs();
-		Map<String, LTS<Long, String>> safety	= wrapper.getSafetyProcesses();
-		Set<Fluent> fluentValues				= wrapper.getFluents();
+		Map<String, LTS<Long, String>> ltss;
+		Map<String, LTS<Long, String>> safety;
+		Set<Fluent> fluentValues;
 		Set<String> controllableActions			= wrapper.getControllableActions();
 		Set<String> nonControllableActions		= new HashSet<String>();
 		Set<String> actions						= wrapper.getActions();
 		GRGoal<Long> grGoal						= wrapper.getGRGoal();
 		GRControllerGoal<String> grControllerGoal	= wrapper.getGRControllerGoal();
+		if(useOnlyEnvironment){
+			ltss		= new HashMap<String, LTS<Long, String>>();
+			ltss.put("env", wrapper.getEnvironment());
+			safety		= new HashMap<String, LTS<Long, String>>();
+			fluentValues= new HashSet<Fluent>();
+		}else{
+			ltss		= wrapper.getAllLTSs();
+			safety		= wrapper.getSafetyProcesses();
+			fluentValues= wrapper.getFluents();		
+		}
 		
 		Set<SignalNode> signals;
 		Set<SignalNode> controllableSignals;
@@ -177,11 +187,30 @@ public class SymbolicBuilder {
 		signals				= fb.createSignalsFromActions(actions, actionSignals);
 		controllableSignals		= fb.createSignalsFromActions(controllableActions, actionSignals);
 		nonControllableSignals	= Sets.difference(signals,  controllableSignals);
+
+		/*
+		//SYSTEM TURN MANAGEMENT
+		specification.addEnvironmentSignal(RATSYFormulaConstants.SYSTEM_TURN_SIGNAL);
+		specification.addEnvironmentInitialFormula(new Formula("init system turn", 
+				fb.getSystemTurn(false), nonControllableType));		
+		specification.addEnvironmentSafetyFormula(new Formula("system turn release", 
+				fb.always(fb.imply(fb.getSystemTurn(true), fb.next(fb.getSystemTurn(false))))
+				, nonControllableType));
+		//CANT PULL TURN IF NO ENV ACTION TAKEN
+		specification.addEnvironmentSafetyFormula(new Formula("system turn keep up", 
+				fb.always(fb.imply(fb.conjunct(fb.getSystemTurn(true), fb.conjunctSignals(nonControllableSignals, false))
+						, fb.next(fb.getSystemTurn(true))))
+				, nonControllableType));		
+		//CANT PUSH TURN IF ENV ACTION TAKEN
+		specification.addEnvironmentSafetyFormula(new Formula("system turn keep down", 
+				fb.always(fb.imply(fb.conjunct(fb.getSystemTurn(false), fb.disjunctSignals(nonControllableSignals, true))
+						, fb.next(fb.getSystemTurn(false))))
+				, nonControllableType));
+		*/
 		
 		for(Fluent fluent : fluentValues){
 			fluents.put(fluent.getName(), fluent);
 		}
-		
 		
 		//initialize automata-alphabet dictionaries
 		for(String key:ltss.keySet()){
@@ -265,7 +294,11 @@ public class SymbolicBuilder {
 			int stateCount	= lts.getStates().size();
 			currentSignal	= new Signal(RATSYFormulaConstants.STATE_PREFIX + key, true, 0, stateCount-1, true);
 			stateSignals.put(RATSYFormulaConstants.STATE_PREFIX + key, new SignalNode(currentSignal));
-			specification.addSystemSignal(currentSignal);
+			Set<Signal> automatonStateSignals	= formulaBuilder.initializeStateSignals(key, stateCount);
+			
+			for(Signal signal: automatonStateSignals){
+				specification.addSystemSignal(signal);
+			}
 		}
 		
 		//add fluents states
@@ -276,9 +309,9 @@ public class SymbolicBuilder {
 			specification.addSystemSignal(currentSignal);
 		}
 		
-		BinaryNode leftNode		= null;
-		BinaryNode currentNode	= null;
-		BinaryNode nextNode		= null;
+		FormulaNode leftNode		= null;
+		FormulaNode currentNode	= null;
+		FormulaNode nextNode		= null;
 
 		//add fluent formulas
 		for(String key:fluents.keySet()){
@@ -347,13 +380,13 @@ public class SymbolicBuilder {
 			//fb.initialEnvironmentFormula( enabledEnvironmentActions, externalEnvironmentActions, disabledEnvironmentActions)
 			if(initiatingNonControllableSignals.size() > 0)
 				specification.addEnvironmentInitialFormula(new Formula("init env fluent " + fluent.getName() + " formula"
-						, fb.initialEnvironmentFormula(signalNodesUnion(initiatingNonControllableSignals, terminatingNonControllableSignals), externalNonControllableSignals
-								, new HashSet<SignalNode>())
+						, fb.initialEnvironmentFormula(initiatingNonControllableSignals, externalNonControllableSignals
+								,  terminatingNonControllableSignals)
 						, nonControllableType));
 			//fb.initialSystemFormula(currentState, environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions)
 			specification.addSystemInitialFormula(new Formula("init sys fluent " + fluent.getName() + " formula"
-					, fb.initialSystemFormula(currentNode, nonControllableSignals, signalNodesUnion(initiatingControllableSignals, terminatingControllableSignals) 
-							, fluentEnabledAndExternalSystemSignals, new HashSet<SignalNode>()), controllableType));			
+					, fb.initialSystemFormula(currentNode, nonControllableSignals, initiatingControllableSignals 
+							, fluentEnabledAndExternalSystemSignals, terminatingControllableSignals), controllableType));			
 			
 			//adding transition formulas
 			specification.addSystemSafetyFormula(new Formula(fluent.getName() + " initiating sys trans", fb.transitionFormula(currentNode
@@ -361,10 +394,12 @@ public class SymbolicBuilder {
 			specification.addSystemSafetyFormula(new Formula(fluent.getName() + " terminating sys trans",fb.transitionFormula(nextNode
 					, terminatingSignals, currentNode), controllableType));
 			//add self loops to allow others to advance
+			/*
 			specification.addSystemSafetyFormula(new Formula(fluent.getName() + " terminating self loop trans", fb.transitionFormula(nextNode
 					, initiatingSignals, nextNode), controllableType));
 			specification.addSystemSafetyFormula(new Formula(fluent.getName() + " initiating self loop trans",fb.transitionFormula(currentNode
 					, terminatingSignals, currentNode), controllableType));
+			*/
 			
 			if(externalSignals.size() > 0)
 				specification.addSystemSafetyFormula(new Formula(fluent.getName() + " external event supressing trans",fb.selfLoopFormula(currentNode
@@ -418,7 +453,8 @@ public class SymbolicBuilder {
 		//add automata transition formulas
 		for(String key:ltss.keySet()){
 			LTS<Long, String> lts			= ltss.get(key);
-			SignalNode automatonSignalNode	= stateSignals.get(RATSYFormulaConstants.STATE_PREFIX + key);
+			int statesCount					= lts.getStates().size();
+			//SignalNode automatonSignalNode	= stateSignals.get(RATSYFormulaConstants.STATE_PREFIX + key);
 			
 			Set<SignalNode> automatonSignals	= new HashSet<SignalNode>();
 			Set<SignalNode> externalSignals		= new HashSet<SignalNode>();			
@@ -439,7 +475,7 @@ public class SymbolicBuilder {
 			
 			//add initial formulas
 			Long initialState	= lts.getInitialState();
-			currentNode			= fb.initializeNumericSignal(automatonSignalNode , initialState);
+			currentNode			= fb.initializeNumericSignal(key , initialState, statesCount);
 			Set<SignalNode> currentStateOutgoingControllableSignals		= automataOutoingControllableActions.get(key).get(initialState);
 			Set<SignalNode> currentStateOutgoingNonControllableSignals	= automataOutoingNonControllableActions.get(key).get(initialState);			
 			Set<SignalNode> nextStateOutgoingControllableSignals;
@@ -447,7 +483,7 @@ public class SymbolicBuilder {
 			
 			//add initial formulas
 			//fb.initialEnvironmentFormula( enabledEnvironmentActions, externalEnvironmentActions, disabledEnvironmentActions)			
-			if(currentStateOutgoingNonControllableSignals.size() > 0)
+			if(currentStateOutgoingNonControllableSignals.size() > 0 || currentAutomatonNonControllableSignals.size() > 0)
 				specification.addEnvironmentInitialFormula(new Formula("init env " + key + " formula"
 						, fb.initialEnvironmentFormula(currentStateOutgoingNonControllableSignals, currentAutomataExternalNonControllableSignals
 								, signalNodesDifference(currentAutomatonNonControllableSignals, currentStateOutgoingNonControllableSignals))
@@ -475,15 +511,15 @@ public class SymbolicBuilder {
 					nextStateOutgoingNonControllableSignals	= automataOutoingNonControllableActions.get(key).get(toState);						
 										
 					
-					currentNode	= fb.initializeNumericSignal(automatonSignalNode , fromState);
-					nextNode	= fb.initializeNumericSignal(automatonSignalNode , toState);
+					currentNode	= fb.initializeNumericSignal(key , fromState, statesCount);
+					nextNode	= fb.initializeNumericSignal(key , toState, statesCount);
 					
 					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " sys trans to " + 
 							String.valueOf(toState), fb.transitionFormula(currentNode
 							, actionSignals.get(currentAction), nextNode), controllableType));
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
-					if(nextStateOutgoingNonControllableSignals.size() > 0){
+					if(currentAutomatonNonControllableSignals.size() > 0){
 						specification.addEnvironmentSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " env enabling"
 								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals

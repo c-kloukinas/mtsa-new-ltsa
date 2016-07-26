@@ -17,6 +17,9 @@ import MTSA2RATSY.util.RATSYFormulaConstants;
 public class FormulaBuilder {
 	public FormulaBuilder(){}
 	
+	public FormulaNode getSystemTurn(boolean value){
+		return initializeSignal(new SignalNode(RATSYFormulaConstants.SYSTEM_TURN_SIGNAL), value);
+	}
 	
 	public Set<SignalNode> createSignalsFromActions(Set<String> actions, Map<String, SignalNode> actionSignals){
 		Set<SignalNode> signalNodes	= new HashSet<SignalNode>();
@@ -33,6 +36,45 @@ public class FormulaBuilder {
 		return new BinaryNode(RATSYFormulaConstants.EQUAL_OPERATOR, signalNode, new SignalNode(value? RATSYFormulaConstants.ONE_SIGNAL : RATSYFormulaConstants.ZERO_SIGNAL), false);
 	}
 
+	protected double log2(int value){
+		return Math.ceil(Math.log(value) / Math.log(2));
+	}
+	
+	public Set<Signal> initializeStateSignals(String automatonStateName, int stateCount){
+		int signalCount	= (int)log2(stateCount);
+	    Set<Signal> signals	= new HashSet<Signal>();
+	    
+	    for(int i = 0; i < signalCount; i++)
+	    	signals.add(new Signal(automatonStateName + "_s" + String.valueOf(i), true));
+	    
+		return signals;
+	}
+	
+	public FormulaNode initializeNumericSignal(String automatonStateName, Long value, int stateCount){
+		int signalCount	= (int)log2(stateCount);
+	    int binary[]= new int[signalCount];
+	    int index 	= 0;
+	    int num		= value.intValue();
+	    int l		= 0;
+	    while(num > 0){
+			binary[index++] = num%2;
+			num = num/2;
+			l++;
+	    }		
+	    for(int i = l; i < signalCount; i++){
+	    	binary[i]	= 0;
+	    }
+	    
+	    Set<FormulaNode> signalFormulas	= new HashSet<FormulaNode>();
+	    
+	    for(int i = 0; i < signalCount; i++){
+	    	signalFormulas.add(initializeSignal(new SignalNode(new Signal(automatonStateName + "_s" + String.valueOf(i), true))
+	    			, binary[i] == 1));
+	    }
+	    
+		return conjunct(signalFormulas);
+	}	
+	
 	public BinaryNode initializeNumericSignal(SignalNode signalNode, Long value){
 		return new BinaryNode(RATSYFormulaConstants.EQUAL_OPERATOR, signalNode, new SignalNode(new Signal(String.valueOf(value), true)), false);
 	}	
@@ -173,7 +215,7 @@ public class FormulaBuilder {
 			, Set<SignalNode> enabledAndExternalActions, Set<SignalNode> disabledSystemActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
 		leftSideNodes.add(currentState);
-		if(enabledSystemActions.size() > 0)
+		if(enabledSystemActions.size() > 0 || disabledSystemActions.size() > 0)
 			leftSideNodes.add(rightHandEnablingSystem(environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions));
 		return conjunct(leftSideNodes);
 	}		
@@ -226,37 +268,52 @@ public class FormulaBuilder {
 	protected FormulaNode rightHandEnablingEnvironment(Set<SignalNode> enabledEnvironmentActions, Set<SignalNode> externalEnvironmentActions
 			, Set<SignalNode> disabledEnvironmentActions){
 		//only one enabled local action
-		FormulaNode E_e_i		= exclusiveDisjunctSignals(enabledEnvironmentActions);
+		FormulaNode E_e_i		= null;
 		//no external action
 		FormulaNode N_e_noti	= null;
 		//no enabled local action
-		FormulaNode N_e_i		= conjunctSignals(enabledEnvironmentActions, false);
+		FormulaNode N_e_i		= null;
 		//at least one external action
 		FormulaNode S_e_i		= null;
 		//no disabled local action
 		FormulaNode ND_e_i;
 
-		FormulaNode localEvent	= null;		
-		FormulaNode externalEvent = null;
-		FormulaNode partialNode;
+		FormulaNode localEvent		= null;		
+		FormulaNode externalEvent 	= null;
+		FormulaNode partialNode		= null;
 
+		if(enabledEnvironmentActions.size() > 0){
+			E_e_i		= exclusiveDisjunctSignals(enabledEnvironmentActions);
+			N_e_i		= conjunctSignals(enabledEnvironmentActions, false);			
+			if(externalEnvironmentActions.size() > 0){
+				N_e_noti	= conjunctSignals(externalEnvironmentActions, false);
+				localEvent	= conjunct(E_e_i, N_e_noti);
+				S_e_i		= disjunctSignals(externalEnvironmentActions, true);
+				externalEvent	= conjunct(N_e_i, S_e_i);
+				partialNode	= disjunct(localEvent, externalEvent);
+			}else{
+				partialNode	= E_e_i;
+			}
+		}		
+
+		/*
+		if(allowSystemTurn){
+			if(enabledEnvironmentActions.size() > 0){
+				partialNode	= disjunct(partialNode, conjunct(N_e_i, getSystemTurn(true)));
+			}else{
+				partialNode	= getSystemTurn(true);			
+			}
+		}*/
 		
-		if(externalEnvironmentActions.size() > 0){
-			N_e_noti	= conjunctSignals(externalEnvironmentActions, false);
-			localEvent	= conjunct(E_e_i, N_e_noti);
-			S_e_i		= disjunctSignals(externalEnvironmentActions, true);
-			externalEvent	= conjunct(N_e_i, S_e_i);
-			partialNode	= disjunct(localEvent, externalEvent);
-		}else{
-			partialNode	= E_e_i;
-		}
-				
 		if(disabledEnvironmentActions.size() > 0){
 			ND_e_i	= conjunctSignals(disabledEnvironmentActions, false);
-			return conjunct(partialNode, ND_e_i);
-		}else{
-			return partialNode;
+			if(partialNode != null)
+				partialNode = conjunct(partialNode, ND_e_i);
+			else
+				partialNode = ND_e_i;
 		}
+
+		return partialNode;
 	}
 	
 	protected FormulaNode rightHandEnablingSystem(Set<SignalNode> environmentActions, Set<SignalNode> enabledSystemActions
@@ -276,23 +333,30 @@ public class FormulaBuilder {
 		FormulaNode localEvent		= null;
 		FormulaNode externalEvent 	= null;
 		FormulaNode sysEvent		= null;		
-		FormulaNode partialNode;
+		FormulaNode partialNode		= null;
 		
+		if(enabledSystemActions.size() > 0){
+			N_s_i	= conjunctSignals(enabledSystemActions, false);
+			EE_s_i	= exclusiveDisjunctSignals(enabledAndExternalActions);		
 		
-		if(environmentActions.size()> 0){
-			S_e		= disjunctSignals(environmentActions, true);
-			N_e		= conjunctSignals(environmentActions, false);
-			envEvent	= conjunct(S_e, N_s_i);
-			sysEvent	= conjunct(N_e, EE_s_i);
-			
-			partialNode	= disjunct(envEvent, sysEvent);
-		}else{
-			partialNode	= EE_s_i;
+			if(environmentActions.size()> 0){
+				S_e		= disjunctSignals(environmentActions, true);
+				N_e		= conjunctSignals(environmentActions, false);
+				envEvent	= conjunct(S_e, N_s_i);
+				sysEvent	= conjunct(N_e, EE_s_i);
+				
+				partialNode	= disjunct(envEvent, sysEvent);
+			}else{
+				partialNode	= EE_s_i;
+			}
 		}
-		
+			
 		if(disabledSystemActions.size() > 0){
 			ND_s_i	= conjunct(disabledSystemActions, false);
-			return conjunct(partialNode, ND_s_i);
+			if(partialNode == null)
+				return ND_s_i;
+			else
+				return conjunct(partialNode, ND_s_i);
 		}else{
 			return partialNode;
 		}
