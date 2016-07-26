@@ -32,7 +32,7 @@ public class Formula implements IRATSYSpecification {
 	
 	@Override
 	public String getDescription() {
-		return id + "," + getControllableDefinition() + "," +  rootNode.getDescription();
+		return id + "\t" + getControllableDefinition() + "\t" +  rootNode.getDescription().replaceAll(" ", "").replaceAll("&amp;", "&").replaceAll("&gt;", ">");
 	}
 
 	@Override

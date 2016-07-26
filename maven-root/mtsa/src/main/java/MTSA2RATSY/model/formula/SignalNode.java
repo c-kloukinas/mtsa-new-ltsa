@@ -1,5 +1,6 @@
 package MTSA2RATSY.model.formula;
 
+
 import MTSA2RATSY.model.signal.Signal;
 
 public class SignalNode extends FormulaNode {
@@ -24,4 +25,13 @@ public class SignalNode extends FormulaNode {
 		return "<signal>" + getDescription() + "</signal>";
 	}
 
+	@Override
+	public boolean equals(Object obj) {
+		if(!(obj instanceof SignalNode))
+			return false;
+		SignalNode otherNode	= (SignalNode)obj;
+		
+		return otherNode.getSignal().getID().equals(signal.getID());
+	}
+	
 }

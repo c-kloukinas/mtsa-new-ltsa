@@ -49,7 +49,7 @@ public class Signal implements IRATSYSpecification {
 	
 	@Override
 	public String getDescription() {
-		return id + "," + type.getDescription() + "," + dataType.getDescription();
+		return id + "\t" + type.getDescription() + "\t" + dataType.getDescription();
 	}
 
 	@Override

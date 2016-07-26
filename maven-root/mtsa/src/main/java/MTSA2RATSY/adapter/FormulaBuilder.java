@@ -86,7 +86,7 @@ public class FormulaBuilder {
 	}	
 	
 	public FormulaNode conjunct(FormulaNode leftNode, FormulaNode rightNode){
-		return new BinaryNode(RATSYFormulaConstants.AND_OPERATOR, leftNode, rightNode, false);
+		return new BinaryNode(RATSYFormulaConstants.AND_OPERATOR, leftNode, rightNode, true);
 	}
 	
 	public FormulaNode conjunct(Set<FormulaNode> nodes){
@@ -107,7 +107,6 @@ public class FormulaBuilder {
 		Set<FormulaNode> currentSubFormula = new HashSet<FormulaNode>();
 		
 		for(SignalNode node: signalNodes){
-			currentSubFormula	= new HashSet<FormulaNode>();
 			currentSubFormula.add(initializeSignal(node, value));
 		}
 		
@@ -115,7 +114,7 @@ public class FormulaBuilder {
 	}	
 	
 	public FormulaNode disjunct(FormulaNode leftNode, FormulaNode rightNode){
-		return new BinaryNode(RATSYFormulaConstants.OR_OPERATOR, leftNode, rightNode, false);
+		return new BinaryNode(RATSYFormulaConstants.OR_OPERATOR, leftNode, rightNode, true);
 	}		
 	
 	public FormulaNode disjunct(Set<FormulaNode> nodes){
@@ -136,7 +135,6 @@ public class FormulaBuilder {
 		Set<FormulaNode> currentSubFormula = new HashSet<FormulaNode>();
 		
 		for(SignalNode node: signalNodes){
-			currentSubFormula	= new HashSet<FormulaNode>();
 			currentSubFormula.add(initializeSignal(node, value));
 		}
 		
@@ -152,7 +150,7 @@ public class FormulaBuilder {
 			currentSubFormula	= new HashSet<FormulaNode>();
 			currentSubFormula.add(initializeSignal(node, true));
 			for(SignalNode node2: signalNodes){
-				if(node2.getSignal().getID().equals(node2.getSignal().getID()))
+				if(node2.getSignal().equals(node.getSignal()))
 					continue;
 				currentSubFormula.add(initializeSignal(node2, false));	
 			}	
@@ -162,109 +160,168 @@ public class FormulaBuilder {
 		return disjunct(formulaConjunction);
 	}
 
-	//(s_i && (only one outgoing event) && (none of the other local events) || (none local && at least one external) 
-	public FormulaNode initialFormula(FormulaNode currentStateNode, Set<SignalNode> outgoingNodes, Set<SignalNode> completeNodes, Set<SignalNode> disabledNodes){
+	//s_0 && env_enabling(s_0) 
+	public FormulaNode initialEnvironmentFormula(FormulaNode currentState, Set<SignalNode> enabledEnvironmentActions
+			, Set<SignalNode> externalEnvironmentActions, Set<SignalNode> disabledEnvironmentActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-		leftSideNodes.add(currentStateNode);
-		leftSideNodes.add(exclusiveDisjunctSignals(outgoingNodes));
-		if(completeNodes.size() > 0)
-			leftSideNodes.add(conjunctSignals(Sets.difference(completeNodes,  outgoingNodes), false));
-		if(disabledNodes.size() > 0)
-			return disjunct(conjunct(leftSideNodes), conjunct(disjunctSignals(disabledNodes,true),conjunctSignals(completeNodes, false)));
-		else
-			return conjunct(leftSideNodes);
+		leftSideNodes.add(currentState);
+		leftSideNodes.add(rightHandEnablingEnvironment(enabledEnvironmentActions, externalEnvironmentActions, disabledEnvironmentActions));
+		return conjunct(leftSideNodes);
 	}	
 	
-	//G(s_i && one event to s_j up -> X(only one of the outgoing if there's anay and none of the others)) 	 FOR ENV THETA
-	public FormulaNode enablingFormula(FormulaNode currentStateNode, SignalNode outgoingNode, Set<SignalNode> exclusiveEnvNodes, Set<SignalNode> disabledEnvNodes){
+	//s_0 && sys_enabling(s_0)
+	public FormulaNode initialSystemFormula(FormulaNode currentState, Set<SignalNode> environmentActions, Set<SignalNode> enabledSystemActions
+			, Set<SignalNode> enabledAndExternalActions, Set<SignalNode> disabledSystemActions){
+		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
+		leftSideNodes.add(currentState);
+		leftSideNodes.add(rightHandEnablingSystem(environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions));
+		return conjunct(leftSideNodes);
+	}		
+	
+	//G(s_i && a -> X(s_j && env_enabling(s_j)))
+	public FormulaNode enablingEnvironmentFormula(FormulaNode currentState, SignalNode outgoingAction
+			, Set<SignalNode> nextStateEnabledEnvironmentActions
+			, Set<SignalNode> nextStateExternalEnvironmentActions, Set<SignalNode> nextStateDisabledEnvironmentActions){
 		Set<SignalNode> dummySet	= new HashSet<SignalNode>();
-		dummySet.add(outgoingNode);
-		return enablingFormula(currentStateNode, dummySet, exclusiveEnvNodes, disabledEnvNodes);
+		dummySet.add(outgoingAction);
+		return enablingEnvironmentFormula(currentState, dummySet, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions
+				, nextStateDisabledEnvironmentActions);
 	}	
 	
-	//G(s_i && (at least one event to s_j up) -> X(only one of the outgoing if there's any and none of the others)) 	 FOR ENV THETA
-	public FormulaNode enablingFormula(FormulaNode currentStateNode, Set<SignalNode> outgoingNodes, Set<SignalNode> exclusiveEnvNodes, Set<SignalNode> disabledEnvNodes){
+	//G(s_i && a -> X(s_j && env_enabling(s_j)))
+	public FormulaNode enablingEnvironmentFormula(FormulaNode currentState, Set<SignalNode> outgoingActions
+			, Set<SignalNode> nextStateEnabledEnvironmentActions, Set<SignalNode> nextStateExternalEnvironmentActions
+			, Set<SignalNode> nextStateDisabledEnvironmentActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-		leftSideNodes.add(currentStateNode);
-		leftSideNodes.add(disjunctSignals(outgoingNodes, true));
-		
-		FormulaNode rightSideNode		= null;
-		if(exclusiveEnvNodes.size() > 0){//set one exclusive outgoing event
-			if(disabledEnvNodes.size() > 0){
-				rightSideNode				= next(conjunct(exclusiveDisjunctSignals(exclusiveEnvNodes), conjunctSignals(disabledEnvNodes, false)));
-			}else{
-				rightSideNode				= next(exclusiveDisjunctSignals(exclusiveEnvNodes));
-			}
-		}else{//if no outgoing event is enabled just let them down
-			rightSideNode				= next(conjunctSignals(disabledEnvNodes, false));
-		}
+		leftSideNodes.add(currentState);
+		leftSideNodes.add(disjunctSignals(outgoingActions, true));
+		FormulaNode rightSideNode		= next(rightHandEnablingEnvironment(nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions
+				, nextStateDisabledEnvironmentActions));
 		
 		return always(imply(conjunct(leftSideNodes), rightSideNode));
 	}		
 
-	//G(s_i && one event to s_j up -> X(only one of the outgoing while none of the others || at least one of the external others)) 	FOR SYS THETA
-	public FormulaNode enablingFormula(FormulaNode currentStateNode, SignalNode outgoingNode, Set<SignalNode> envNodes
-			, Set<SignalNode> exclusiveSysNodes, Set<SignalNode> disabledSysNodes){
+	//G(s_i && a -> X(s_j && sys_enabling(s_j)))
+	public FormulaNode enablingSystemFormula(FormulaNode currentState, SignalNode outgoingAction, Set<SignalNode> nextStateEnvironmentActions
+			, Set<SignalNode> nextStateEnabledSystemActions, Set<SignalNode> nextStateEnabledAndExternalActions, Set<SignalNode> nextStateDisabledSystemActions){
 		Set<SignalNode> dummySet	= new HashSet<SignalNode>();
-		dummySet.add(outgoingNode);
+		dummySet.add(outgoingAction);
 		
-		return enablingFormula(currentStateNode, dummySet, envNodes, exclusiveSysNodes, disabledSysNodes);
+		return enablingSystemFormula(currentState, dummySet, nextStateEnvironmentActions
+				, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions);
 	}
 	
-	//G(s_i && (at least one event to s_j up) -> X(only one of the outgoing while none of the others || at least one of the external others)) 	FOR SYS THETA
-	public FormulaNode enablingFormula(FormulaNode currentStateNode, Set<SignalNode> outgoingNodes, Set<SignalNode> envNodes
-			, Set<SignalNode> exclusiveSysNodes, Set<SignalNode> disabledSysNodes){
+	//G(s_i && a -> X(s_j && sys_enabling(s_j)))
+	public FormulaNode enablingSystemFormula(FormulaNode currentState, Set<SignalNode> outgoingActions, Set<SignalNode> nextStateEnvironmentActions
+			, Set<SignalNode> nextStateEnabledSystemActions, Set<SignalNode> nextStateEnabledAndExternalActions, Set<SignalNode> nextStateDisabledSystemActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-
-		leftSideNodes.add(currentStateNode);
-		leftSideNodes.add(disjunctSignals(outgoingNodes, true));
-		
-		FormulaNode rightSideNode		= null;
-		if(exclusiveSysNodes.size() > 0){//set one exclusive outgoing event
-			if(envNodes.size() > 0){
-				if(disabledSysNodes.size() > 0){
-					rightSideNode			= next(disjunct(imply(conjunctSignals(envNodes, false), exclusiveDisjunctSignals(exclusiveSysNodes))
-							, conjunctSignals(disabledSysNodes, false)));
-				}else{
-					rightSideNode			= next(imply(conjunctSignals(envNodes, false), exclusiveDisjunctSignals(exclusiveSysNodes)));
-				}
-			}else{
-				if(disabledSysNodes.size() > 0){
-					rightSideNode			= next(disjunct(exclusiveDisjunctSignals(exclusiveSysNodes), conjunctSignals(disabledSysNodes, false)));
-				}else{
-					rightSideNode			= next(exclusiveDisjunctSignals(exclusiveSysNodes));
-				}
-			}
-		}else{//if no outgoing event is enabled just let them down
-			rightSideNode				= next(conjunctSignals(disabledSysNodes, false));
-		}		
+		leftSideNodes.add(currentState);
+		leftSideNodes.add(disjunctSignals(outgoingActions, true));
+		FormulaNode rightSideNode		= next(rightHandEnablingSystem(nextStateEnvironmentActions
+				, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions));
 		
 		return always(imply(conjunct(leftSideNodes), rightSideNode));
 	}	
 	
+	protected FormulaNode rightHandEnablingEnvironment(Set<SignalNode> enabledEnvironmentActions, Set<SignalNode> externalEnvironmentActions
+			, Set<SignalNode> disabledEnvironmentActions){
+		//only one enabled local action
+		FormulaNode E_e_i		= exclusiveDisjunctSignals(enabledEnvironmentActions);
+		//no external action
+		FormulaNode N_e_noti	= null;
+		//no enabled local action
+		FormulaNode N_e_i		= conjunctSignals(enabledEnvironmentActions, false);
+		//at least one external action
+		FormulaNode S_e_i		= null;
+		//no disabled local action
+		FormulaNode ND_e_i;
+
+		FormulaNode localEvent	= null;		
+		FormulaNode externalEvent = null;
+		FormulaNode partialNode;
+
+		
+		if(externalEnvironmentActions.size() > 0){
+			N_e_noti	= conjunctSignals(externalEnvironmentActions, false);
+			localEvent	= conjunct(E_e_i, N_e_noti);
+			S_e_i		= disjunctSignals(externalEnvironmentActions, true);
+			externalEvent	= conjunct(N_e_i, S_e_i);
+			partialNode	= disjunct(localEvent, externalEvent);
+		}else{
+			partialNode	= E_e_i;
+		}
+				
+		if(disabledEnvironmentActions.size() > 0){
+			ND_e_i	= conjunctSignals(disabledEnvironmentActions, false);
+			return conjunct(partialNode, ND_e_i);
+		}else{
+			return partialNode;
+		}
+	}
+	
+	protected FormulaNode rightHandEnablingSystem(Set<SignalNode> environmentActions, Set<SignalNode> enabledSystemActions
+			, Set<SignalNode> enabledAndExternalActions, Set<SignalNode> disabledSystemActions){
+		//at least one environment action
+		FormulaNode S_e		= null;
+		//no enabled local action
+		FormulaNode N_s_i	= conjunctSignals(enabledSystemActions, false);
+		//no environment action
+		FormulaNode N_e		= null;
+		//only one enabled or external action
+		FormulaNode EE_s_i	= exclusiveDisjunctSignals(enabledAndExternalActions);
+		//no disabled local action
+		FormulaNode ND_s_i	= null;
+		
+		FormulaNode envEvent		= null;
+		FormulaNode localEvent		= null;
+		FormulaNode externalEvent 	= null;
+		FormulaNode sysEvent		= null;		
+		FormulaNode partialNode;
+		
+		
+		if(environmentActions.size()> 0){
+			S_e		= disjunctSignals(environmentActions, true);
+			N_e		= conjunctSignals(environmentActions, false);
+			envEvent	= conjunct(S_e, N_s_i);
+			sysEvent	= conjunct(N_e, EE_s_i);
+			
+			partialNode	= disjunct(envEvent, sysEvent);
+		}else{
+			partialNode	= EE_s_i;
+		}
+		
+		if(disabledSystemActions.size() > 0){
+			ND_s_i	= conjunct(disabledSystemActions, false);
+			return conjunct(partialNode, ND_s_i);
+		}else{
+			return partialNode;
+		}
+		
+	}	
+	
 	
 	//G(s_i && (at least one event to s_j up) -> X(s_j)) 
-	public FormulaNode transitionFormula(FormulaNode currentStateNode, Set<SignalNode> outgoingNodes, FormulaNode nextStateNode){
+	public FormulaNode transitionFormula(FormulaNode currentState, Set<SignalNode> outgoingActions, FormulaNode nextState){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-		leftSideNodes.add(currentStateNode);
-		leftSideNodes.add(disjunct(outgoingNodes, true));
-		return always(imply(conjunct(leftSideNodes), next(nextStateNode)));
+		leftSideNodes.add(currentState);
+		leftSideNodes.add(disjunct(outgoingActions, true));
+		return always(imply(conjunct(leftSideNodes), next(nextState)));
 	}
 	
 	//G(s_i && one event to s_j up -> X(s_j)) 	
-	public FormulaNode transitionFormula(FormulaNode currentStateNode, SignalNode outgoingNode, FormulaNode nextStateNode){
+	public FormulaNode transitionFormula(FormulaNode currentState, SignalNode outgoingAction, FormulaNode nextState){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-		leftSideNodes.add(currentStateNode);
-		leftSideNodes.add(initializeSignal(outgoingNode, true));
-		return always(imply(conjunct(leftSideNodes), next(nextStateNode)));
+		leftSideNodes.add(currentState);
+		leftSideNodes.add(initializeSignal(outgoingAction, true));
+		return always(imply(conjunct(leftSideNodes), next(nextState)));
 	}	
 	
 	// G(s_i && (at least one external up) -> X(s_i))
-	public FormulaNode selfLoopFormula(FormulaNode currentStateNode, Set<SignalNode> externalNodes){
+	public FormulaNode selfLoopFormula(FormulaNode currentState, Set<SignalNode> externalActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-		leftSideNodes.add(currentStateNode);
-		if(externalNodes.size() > 0)
-			leftSideNodes.add(disjunct(externalNodes, true));
-		return always(imply(conjunct(leftSideNodes), next(currentStateNode)));
+		leftSideNodes.add(currentState);
+		if(externalActions.size() > 0)
+			leftSideNodes.add(disjunct(externalActions, true));
+		return always(imply(conjunct(leftSideNodes), next(currentState)));
 	}	
 }

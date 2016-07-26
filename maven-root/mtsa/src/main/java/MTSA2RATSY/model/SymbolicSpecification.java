@@ -98,8 +98,39 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	
 	@Override
 	public String getDescription() {
-		// TODO Auto-generated method stub
-		return null;
+		String content	= "[signals]\n";
+		
+		for(Signal signal : environmentSignals){
+			content += signal.getDescription() + "\n";
+		}
+
+		for(Signal signal : systemSignals){
+			content += signal.getDescription() + "\n";
+		}		
+		
+		content +="[requirements]\n";
+		content +="[initial]\n";
+		for(Formula formula : environmentInitialFormulas){
+			content += formula.getDescription() + "\n";
+		}
+		for(Formula formula : systemInitialFormulas){
+			content += formula.getDescription() + "\n";
+		}
+		content +="[safety]\n";			
+		for(Formula formula : environmentSafetyFormulas){
+			content += formula.getDescription() + "\n";
+		}
+		for(Formula formula : systemSafetyFormulas){
+			content += formula.getDescription() + "\n";
+		}
+		content +="[liveness]\n";		
+		for(Formula formula : environmentLivenessFormulas){
+			content += formula.getDescription() + "\n";
+		}
+		for(Formula formula : systemLivenessFormulas){
+			content += formula.getDescription() + "\n";
+		}
+		return content;
 	}
 
 	@Override
