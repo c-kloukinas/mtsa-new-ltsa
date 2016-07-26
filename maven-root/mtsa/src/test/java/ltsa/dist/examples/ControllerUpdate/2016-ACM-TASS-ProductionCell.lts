@@ -146,26 +146,31 @@ controller ||C_PAINT_DRY = (OLD_ENV)~{PAINT_DRY}.
 assert NEW_TOOL_ORDER1 = ((dry[1] -> MattPainted1) && (varnish[1] -> MattPainted1))
 assert NEW_OUT_IF_FINISHED1 = (out[1] -> (Drilled1 && MattPainted1 && Dried1 && Varnished1))
 assert NEW_PAINT_ONCE1 =   ( matt.paint[1] -> !MattPainted1)
+assert VARNISH_ONCE1 = (varnish[1] -> !Varnished1)
 
 assert NEW_TOOL_ORDER2 = ((dry[2] -> MattPainted2) && (varnish[2] -> MattPainted2))
 assert NEW_OUT_IF_FINISHED2 = (out[2] -> (Drilled2 && MattPainted2 && Dried2 && Varnished2))
 assert NEW_PAINT_ONCE2 =   ( matt.paint[2] -> !MattPainted2 )
+assert VARNISH_ONCE2 = (varnish[2] -> !Varnished2)
 
 ltl_property P_NEW_TOOL_ORDER1 = []NEW_TOOL_ORDER1
 ltl_property P_NEW_OUT_IF_FINISHED1 = []NEW_OUT_IF_FINISHED1
 ltl_property P_NEW_PAINT_ONCE1 = []NEW_PAINT_ONCE1
+ltl_property P_VARNISH_ONCE1 = []VARNISH_ONCE1
 
 ltl_property P_NEW_TOOL_ORDER2 = []NEW_TOOL_ORDER2
 ltl_property P_NEW_OUT_IF_FINISHED2 = []NEW_OUT_IF_FINISHED2
 ltl_property P_NEW_PAINT_ONCE2 = []NEW_PAINT_ONCE2
+ltl_property P_VARNISH_ONCE2 = []VARNISH_ONCE2
 
 
 controllerSpec VARNISH = {
 	safety = {P_NEW_TOOL_ORDER1, P_NEW_OUT_IF_FINISHED1,
-			P_DRILL_ONCE1, P_DRY_ONCE1, P_NEW_PAINT_ONCE1,
+			P_DRILL_ONCE1, P_DRY_ONCE1, P_NEW_PAINT_ONCE1, P_VARNISH_ONCE1,
+			
 
 			P_NEW_TOOL_ORDER2, P_NEW_OUT_IF_FINISHED2,
-			P_DRILL_ONCE2, P_DRY_ONCE2, P_NEW_PAINT_ONCE2}
+			P_DRILL_ONCE2, P_DRY_ONCE2, P_NEW_PAINT_ONCE2, P_VARNISH_ONCE2}
 	controllable = {NewControllableActions}
 }
 controller ||C_VARNISH = (NEW_ENV)~{VARNISH}.

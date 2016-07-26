@@ -1,11 +1,11 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
-import org.springframework.core.env.SystemEnvironmentPropertySource;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -17,14 +17,17 @@ import java.io.IOException;
 public class ProductionCellUpdatingController<State, Action> extends
         RobotAdapter<State, Action> {
 
-    JFrame simulationWindow = new JFrame("Simulation");
+    public static String IMAGE_PATH = System.getProperty("user.dir") + "/src/main/resources/ProductionCellUpdateImg/";
+    int statusLine1 = 0;
+    int statusLine2 = 0;
+    JLabel product1 = null;
+    JLabel product2 = null;
 
     // controllable
     protected Action gPaint1, gPaint2;
     protected Action drill1, drill2;
     protected Action dry1, dry2;
     protected Action out1, out2;
-
     // uncontrollable
     protected Action in1, in2;
     protected Action drillOk1, drillOk2;
@@ -34,16 +37,15 @@ public class ProductionCellUpdatingController<State, Action> extends
     protected Action dryOk1, dryOk2;
     protected Action dryNOk1, dryNOk2;
     protected Action reset1, reset2;
-
     // new controllable
     protected Action mPaint1, mPaint2;
     protected Action varnish1, varnish2;
-
     // new uncontrollable
     protected Action mPaintOk1, mPaintOk2;
     protected Action mPaintNOk1, mPaintNOk2;
     protected Action varnishOk1, varnishOk2;
     protected Action varnishNOk1, varnishNOk2;
+    JFrame simulationWindow = new JFrame("ProductionCell Simulation");
 
 
     public ProductionCellUpdatingController(String name, Action success, Action failure, Action lost, Action gPaint1, Action gPaint2, Action drill1, Action drill2, Action dry1, Action dry2, Action out1, Action out2, Action in1, Action in2, Action drillOk1, Action drillOk2, Action drillNOk1, Action drillNOk2, Action gPaintOk1, Action gPaintOk2, Action gPaintNOk1, Action gPaintNOk2, Action dryOk1, Action dryOk2, Action dryNOk1, Action dryNOk2, Action reset1, Action reset2, Action mPaint1, Action mPaint2, Action varnish1, Action varnish2, Action mPaintOk1, Action mPaintOk2, Action mPaintNOk1, Action mPaintNOk2, Action varnishOk1, Action varnishOk2, Action varnishNOk1, Action varnishNOk2) {
@@ -87,149 +89,229 @@ public class ProductionCellUpdatingController<State, Action> extends
     }
 
     @Override
-    protected void primitiveHandleTransitionEvent(
-            TransitionEvent<Action> transitionEvent) throws Exception {
-//        if (transitionEvent.getAction().equals(in1)) {
-//            simulationWindow.add(new PartialProductImg());
-//            simulationWindow.setVisible(true);
-//            if (drone.takeoff()) {
-//                System.out.println("SuccessTakeOff");
-//                // Success
-//            } else {
-//                System.out.println("FailTakeOff");
-//                // Failure
-//            }
-//            drone.hover(5000);
-//        } else if (transitionEvent.getAction().equals(land)) {
-//            System.out.println("LAND");
-//            drone.landing();
-//            drone.wait(10000);
-//        } else if (transitionEvent.getAction().equals(blink)) {
-//            System.out.println("BLINK");
-//            if (drone.blinkLED("ORANGE")) {
-//                System.out.println("SuccessBlink");
-//            } else {
-//                System.out.println("FailBlink");
-//            }
-//            drone.hover(500);
-//        } else if (transitionEvent.getAction().equals(read)) {
-//            System.out.println("READ");
-//            int times = 200;
-//            tWin.text = "";
-//      //      while (times > 0 && isLabel(tWin.text)) {
-//                // bottomWin.image = drone.takeBottomPicture();
-//                // bottomWin.repaint();
-//                frontWin.image = drone.takeFrontPicture();
-//                frontWin.repaint();
-//
-//                tWin.text = drone.readFront();
-//                tWin.repaint();
-//                drone.hover(500);
-//                // if(!isLabel(tWin.text)){
-//                // System.out.println("BOTTOM");
-//                // tWin.text = drone.readBottom();
-//                // tWin.repaint();
-//                // drone.hover(500);
-//                // }
-//                times--;
-//
-////            }
-////            interpretate(tWin.text);
-//
-//        } else if (transitionEvent.getAction().equals(readValue0)) {
-//            System.out.println("READ VALUE 0");
-//        } else if (transitionEvent.getAction().equals(readValue1)) {
-//            System.out.println("READ VALUE 1");
-//        } else if (transitionEvent.getAction().equals(readValue2)) {
-//            System.out.println("READ VALUE 2");
-//        } else if (transitionEvent.getAction().equals(lowBattery)) {
-//            System.out.println("LOW BATTERY");
-//            drone.blinkLED("RED");
-//        } else if (transitionEvent.getAction().equals(charge)) {
-//            System.out.println("CHARGE");
-//            drone.blinkLED("GREEN");
-//        }
-    }
-        @Override
-        public void setUp () {
-            System.out.println("SET UP");
+    protected void primitiveHandleTransitionEvent(TransitionEvent<Action> transitionEvent) throws Exception {
 
-            System.out.println("Created GUI on EDT? " + SwingUtilities.isEventDispatchThread());
-            simulationWindow.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
-            simulationWindow.setSize(400, 300);
-            simulationWindow.add(new ProductionCellArm());
-            simulationWindow.setVisible(true);
-
-        }
-//        if (frontWin == null) {
-//            frontWin = new PicWindow();
-//        } else {
-//            frontWin.setVisible(true);
-//        }
-//        // if(bottomWin==null){
-//        // bottomWin = new PicWindow();
-//        // }else{
-//        // bottomWin.setVisible(true);
-//        // }
-//        if (tWin == null) {
-//            tWin = new TextWindow();
-//        } else {
-//            tWin.setVisible(true);
-//        }
-//        drone = new DroneAPI();
-//        drone.start();
-
-        @Override
-        public void tearDown () {
-            System.out.println("TEAR DOWN");
-//        drone.stop();
-//        frontWin.setVisible(false);
-//        // bottomWin.setVisible(false);
-//        tWin.setVisible(false);
+        if (transitionEvent.getAction().equals(in1)) {
+            inImageAt(1);
+            statusLine1 = 1;
+        } else if (transitionEvent.getAction().equals(in2)) {
+            inImageAt(2);
+            statusLine2 = 1;
+        } else if (transitionEvent.getAction().equals(drillOk1)){
+            statusLine1 = drillImageAt(1, statusLine1);
+        } else if (transitionEvent.getAction().equals(drillOk2)) {
+            statusLine2 = drillImageAt(2, statusLine2);
+        } else if (transitionEvent.getAction().equals(gPaintOk1)){
+            statusLine1 = gPaintImageAt(1, statusLine1);
+        } else if (transitionEvent.getAction().equals(gPaintOk2)){
+            statusLine2 = gPaintImageAt(2, statusLine2);
+        } else if (transitionEvent.getAction().equals(dryOk1)){
+            statusLine1 = dryImageAt(1, statusLine1);
+        } else if (transitionEvent.getAction().equals(dryOk2)){
+            statusLine2 = dryImageAt(2, statusLine2);
+        } else if (transitionEvent.getAction().equals(mPaintOk1)){
+            statusLine1 = mPaintImageAt(1, statusLine1);
+        } else if (transitionEvent.getAction().equals(mPaintOk2)){
+            statusLine2 = mPaintImageAt(2, statusLine2);
+        } else if (transitionEvent.getAction().equals(varnishOk1)){
+            statusLine1 = varnishImageAt(1, statusLine1);
+        } else if (transitionEvent.getAction().equals(varnishOk2)){
+            statusLine2 = varnishImageAt(2, statusLine2);
+        }  else if (transitionEvent.getAction().equals(out1)){
+            outImageAt(1);
+            statusLine1 = 0;
+        }  else if (transitionEvent.getAction().equals(out2)){
+            outImageAt(2);
+            statusLine2 = 0;
         }
     }
 
+    private void inImageAt(int line) {
 
-    class ProductionCellArm extends JPanel {
+        BufferedImage image = loadImage("carRaw.png");
 
-        private BufferedImage image;
-        String path = "src/main/java/resources/ProductionCellUpdateImg/Robotic-arm.png";
+        if (line == 1) {
+            product1 = new JLabel(new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH)));
+            product1.setBounds(200,200,70,50);
+            simulationWindow.add(product1);
+        } else {
+            product2 = new JLabel(new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH)));
+            product2.setBounds(320,200,70,50);
+            simulationWindow.add(product2);
+        }
+        simulationWindow.revalidate();
+        simulationWindow.repaint();
 
-        public ProductionCellArm() {
-            try {
-                image = ImageIO.read(new File(path));
-            } catch (IOException ex) {
-                System.out.println("Image " + path + " not found");
-            }
+    }
+
+    private int gPaintImageAt(int line, int status) {
+
+        BufferedImage image = null;
+        int newStatus = 99999;
+
+        if (status == 1) { // car is raw
+            image = loadImage("GlossyCar.png");
+            newStatus = 6;
+        } else if (status == 2) { // DrilledCar
+            image = loadImage("DrilledGlossyCar.png");
+            newStatus = 4;
         }
 
-        @Override
-        protected void paintComponent(Graphics g) {
-            super.paintComponent(g);
-            g.drawImage(image, 0, 0, getWidth(), getHeight(), this);
+        setImage(line, image);
+        return newStatus;
+    }
+
+    private int mPaintImageAt(int line, int status) {
+
+        BufferedImage image = null;
+        int newStatus = 99999;
+
+        if (status == 1) { // car is raw
+            image = loadImage("MattedCar.png");
+            newStatus = 8;
+        } else if (status == 2) { // DrilledCar
+            image = loadImage("DrilledMattedCar.png");
+            newStatus = 3;
+        }
+
+        setImage(line, image);
+        return newStatus;
+    }
+
+    private int dryImageAt(int line, int status) {
+
+        BufferedImage image = null;
+        int newStatus = 99999;
+
+        if (status == 3) { // DrilledMattedCar
+            image = loadImage("DrilledDriedMattedCar.png");
+            newStatus = 10;
+        } else if (status == 4) { // DrilledGlossyCar
+            image = loadImage("FinishedCar.png");
+            newStatus = 5;
+        } else if (status == 6) { // GlossyCar
+            image = loadImage("GlossyDriedCar.png");
+            newStatus = 7;
+        } else if (status == 8) { // MattedCar
+            image = loadImage("MattedDriedCar.png");
+            newStatus = 9;
+        }
+
+        setImage(line, image);
+        return newStatus;
+    }
+
+    private int drillImageAt(int line, int status) {
+
+        BufferedImage image = null;
+        int newStatus = 99999;
+
+        if (status == 1) { // car is raw
+            image = loadImage("carDrilled.png");
+            newStatus = 2;
+        } else if (status == 6){ // glossyCar
+            image = loadImage("DrilledGlossyCar.png");
+            newStatus = 4;
+        } else if (status == 7){ // glossyDriedCar
+            image = loadImage("FinishedCar.png");
+            newStatus = 5;
+        } else if (status == 8){ // mattedCar
+            image = loadImage("DrilledMattedCar.png");
+            newStatus = 3;
+        } else if (status == 9){ // mattedDriedCar
+            image = loadImage("DrilledDriedMattedCar.png");
+            newStatus = 10;
+        }
+
+        setImage(line, image);
+        return newStatus;
+    }
+
+    private int varnishImageAt(int line, int status) {
+
+        BufferedImage image = null;
+        int newStatus = 99999;
+
+        if (status == 3) { // DrilledMattedCar
+            image = loadImage("DrilledGlossyCar.png");
+            newStatus = 4;
+        } else if (status == 8) { // MattedCar
+            image = loadImage("GlossyCar.png");
+            newStatus = 6;
+        } else if (status == 9) { // MattedDriedCar
+            image = loadImage("GlossyDriedCar.png");
+            newStatus = 7;
+        } else if (status == 10) { // DrilledDriedMattedCar
+            image = loadImage("FinishedCar.png");
+            newStatus = 5;
+        }
+
+        setImage(line, image);
+        return newStatus;
+    }
+
+    private void outImageAt(int line) {
+
+        if (line == 1){
+            simulationWindow.remove(product1);
+        } else {
+            simulationWindow.remove(product2);
+        }
+
+        simulationWindow.revalidate();
+        simulationWindow.repaint();
+
+    }
+
+    @Override
+    public void setUp() {
+        System.out.println("SET UP");
+
+        // create labels
+        BufferedImage image1 = loadImage("Robotic-arm1.png");
+        BufferedImage image2 = loadImage("Robotic-arm2.png");
+
+        JLabel arm1 = new JLabel(new ImageIcon(image1.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        JLabel arm2 = new JLabel(new ImageIcon(image2.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+
+        // Create Simulation window
+        System.out.println("Created GUI on EDT? " + SwingUtilities.isEventDispatchThread());
+        simulationWindow.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        simulationWindow.setSize(600, 400);
+        simulationWindow.getContentPane().setBackground(Color.WHITE);
+        simulationWindow.add(arm1, BorderLayout.WEST);
+        simulationWindow.add(arm2, BorderLayout.EAST);
+        simulationWindow.setVisible(true);
+        simulationWindow.setLayout(null);
+
+        // Create user menu window
+
+    }
+
+    private BufferedImage loadImage(String filename) {
+        BufferedImage image = null;
+        try {
+            image = ImageIO.read(new File(ProductionCellUpdatingController.IMAGE_PATH + filename));
+        } catch (IOException ex) {
+            System.out.println("Image "+ filename +" not found");
+        }
+        return image;
+    }
+
+    private void setImage(int line, BufferedImage image) {
+        if (line == 1){
+            product1.setIcon(new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH)));
+        } else {
+            product2.setIcon(new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH)));
         }
     }
-//
-//
-//    class PartialProductImg extends JPanel {
-//
-//        private BufferedImage image;
-//        String path = "src/main/java/resources/ProductionCellUpdateImg/";
-//
-//        public PartialProductImg() {
-//            try {
-//                image = ImageIO.read(new File(path));
-//            } catch (IOException ex) {
-//                System.out.println("Image " + path + " not found");
-//            }
-//        }
-//
-//        @Override
-//        protected void paintComponent(Graphics g) {
-//            super.paintComponent(g);
-//            g.drawImage(image, 0, 0, getWidth(), getHeight(), this);
-//        }
-//    }
+
+    @Override
+    public void tearDown() {
+        System.out.println("TEAR DOWN");
+        simulationWindow.dispatchEvent(new WindowEvent(simulationWindow, WindowEvent.WINDOW_CLOSING));
+    }
+}
 
 
 
