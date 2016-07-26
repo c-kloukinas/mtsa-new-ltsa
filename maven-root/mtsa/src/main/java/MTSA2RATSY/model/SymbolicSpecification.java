@@ -1,6 +1,8 @@
 package MTSA2RATSY.model;
 
 import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Set;
 
 import MTSA2RATSY.model.formula.Formula;
@@ -8,92 +10,92 @@ import MTSA2RATSY.model.signal.Signal;
 
 public class SymbolicSpecification implements IRATSYSpecification {
 
-	protected Set<Signal> environmentSignals;
-	protected Set<Signal> systemSignals;
+	protected List<Signal> environmentSignals;
+	protected List<Signal> systemSignals;
 	
-	protected Set<Formula> environmentInitialFormulas;
-	protected Set<Formula> systemInitialFormulas;	
+	protected List<Formula> environmentInitialFormulas;
+	protected List<Formula> systemInitialFormulas;	
 	
-	protected Set<Formula> environmentSafetyFormulas;
-	protected Set<Formula> systemSafetyFormulas;
+	protected List<Formula> environmentSafetyFormulas;
+	protected List<Formula> systemSafetyFormulas;
 	
-	protected Set<Formula> environmentLivenessFormulas;
-	protected Set<Formula> systemLivenessFormulas;	
+	protected List<Formula> environmentLivenessFormulas;
+	protected List<Formula> systemLivenessFormulas;	
 	
-	protected <A> Set<A> copySet(Set<A> originalSet){
-		Set<A> newSet	= new HashSet<A>();
+	protected <A> List<A> copyList(List<A> originalSet){
+		List<A> newList	= new LinkedList<A>();
 		
 		for(A a : originalSet){
-			newSet.add(a);
+			newList.add(a);
 		}
 		
-		return newSet;
+		return newList;
 	}
 	
-	protected <A> boolean setRemove(Set<A> originalSet, A element){
-		if(!originalSet.contains(element))
+	protected <A> boolean listRemove(List<A> originalList, A element){
+		if(!originalList.contains(element))
 			return false;
-		originalSet.remove(element);
+		originalList.remove(element);
 		return true;
 	}
 	
-	protected <A> boolean setAdd(Set<A> originalSet, A element){
-		if(originalSet.contains(element))
+	protected <A> boolean listAdd(List<A> originalList, A element){
+		if(originalList.contains(element))
 			return false;
-		originalSet.add(element);
+		originalList.add(element);
 		return true;
 	}	
 	
-	public Set<Signal> getEnvironmentSignalsCopy(){ return copySet(environmentSignals);}
+	public List<Signal> getEnvironmentSignalsCopy(){ return copyList(environmentSignals);}
 	public boolean containsEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return environmentSignals.contains(signal);}
-	public boolean addEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return setAdd(environmentSignals, signal);}
-	public boolean removeEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return setRemove(environmentSignals, signal);}
+	public boolean addEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return listAdd(environmentSignals, signal);}
+	public boolean removeEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return listRemove(environmentSignals, signal);}
 
-	public Set<Formula> getEnvironmentInitialFormulasCopy(){ return copySet(environmentInitialFormulas);}
+	public List<Formula> getEnvironmentInitialFormulasCopy(){ return copyList(environmentInitialFormulas);}
 	public boolean containsEnvironmentInitialFormula(Formula formula){ if(formula.getType().isControllable())return false; return environmentInitialFormulas.contains(formula);}
-	public boolean addEnvironmentInitialFormula(Formula formula){ if(formula.getType().isControllable())return false; return setAdd(environmentInitialFormulas, formula);}
-	public boolean removeEnvironmentInitialFormula(Formula formula){ if(formula.getType().isControllable())return false; return setRemove(environmentInitialFormulas, formula);}
+	public boolean addEnvironmentInitialFormula(Formula formula){ if(formula.getType().isControllable())return false; return listAdd(environmentInitialFormulas, formula);}
+	public boolean removeEnvironmentInitialFormula(Formula formula){ if(formula.getType().isControllable())return false; return listRemove(environmentInitialFormulas, formula);}
 
-	public Set<Formula> getEnvironmentSafetyFormulasCopy(){ return copySet(environmentSafetyFormulas);}
+	public List<Formula> getEnvironmentSafetyFormulasCopy(){ return copyList(environmentSafetyFormulas);}
 	public boolean containsEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return environmentSafetyFormulas.contains(formula);}
-	public boolean addEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return setAdd(environmentSafetyFormulas, formula);}
-	public boolean removeEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return setRemove(environmentSafetyFormulas, formula);}
+	public boolean addEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return listAdd(environmentSafetyFormulas, formula);}
+	public boolean removeEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return listRemove(environmentSafetyFormulas, formula);}
 
-	public Set<Formula> getEnvironmentLivenessFormulasCopy(){ return copySet(environmentLivenessFormulas);}
+	public List<Formula> getEnvironmentLivenessFormulasCopy(){ return copyList(environmentLivenessFormulas);}
 	public boolean containsEnvironmentLivenessFormula(Formula formula){ if(formula.getType().isControllable())return false; return environmentLivenessFormulas.contains(formula);}
-	public boolean addEnvironmentLivenessFormula(Formula formula){ if(formula.getType().isControllable())return false; return setAdd(environmentLivenessFormulas, formula);}
-	public boolean removeEnvironmentLivenessFormula(Formula formula){ if(formula.getType().isControllable())return false; return setRemove(environmentLivenessFormulas, formula);}
+	public boolean addEnvironmentLivenessFormula(Formula formula){ if(formula.getType().isControllable())return false; return listAdd(environmentLivenessFormulas, formula);}
+	public boolean removeEnvironmentLivenessFormula(Formula formula){ if(formula.getType().isControllable())return false; return listRemove(environmentLivenessFormulas, formula);}
 
-	public Set<Signal> getSystemSignalsCopy(){ return copySet(systemSignals);}
+	public List<Signal> getSystemSignalsCopy(){ return copyList(systemSignals);}
 	public boolean containsSystemSignal(Signal signal){ if(!signal.getType().isControllable())return false; return systemSignals.contains(signal);}
-	public boolean addSystemSignal(Signal signal){ if(!signal.getType().isControllable())return false; return setAdd(systemSignals, signal);}
-	public boolean removeSystemSignal(Signal signal){ if(!signal.getType().isControllable())return false; return setRemove(systemSignals, signal);}
+	public boolean addSystemSignal(Signal signal){ if(!signal.getType().isControllable())return false; return listAdd(systemSignals, signal);}
+	public boolean removeSystemSignal(Signal signal){ if(!signal.getType().isControllable())return false; return listRemove(systemSignals, signal);}
 
-	public Set<Formula> getSystemInitialFormulasCopy(){ return copySet(systemInitialFormulas);}
+	public List<Formula> getSystemInitialFormulasCopy(){ return copyList(systemInitialFormulas);}
 	public boolean containsSystemInitialFormula(Formula formula){ if(!formula.getType().isControllable())return false; return systemInitialFormulas.contains(formula);}
-	public boolean addSystemInitialFormula(Formula formula){ if(!formula.getType().isControllable())return false; return setAdd(systemInitialFormulas, formula);}
-	public boolean removeSystemInitialFormula(Formula formula){ if(!formula.getType().isControllable())return false; return setRemove(systemInitialFormulas, formula);}
+	public boolean addSystemInitialFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemInitialFormulas, formula);}
+	public boolean removeSystemInitialFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemInitialFormulas, formula);}
 
-	public Set<Formula> getSystemSafetyFormulasCopy(){ return copySet(systemSafetyFormulas);}
+	public List<Formula> getSystemSafetyFormulasCopy(){ return copyList(systemSafetyFormulas);}
 	public boolean containsSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return systemSafetyFormulas.contains(formula);}
-	public boolean addSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return setAdd(systemSafetyFormulas, formula);}
-	public boolean removeSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return setRemove(systemSafetyFormulas, formula);}
+	public boolean addSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemSafetyFormulas, formula);}
+	public boolean removeSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemSafetyFormulas, formula);}
 
-	public Set<Formula> getSystemLivenessFormulasCopy(){ return copySet(systemLivenessFormulas);}
+	public List<Formula> getSystemLivenessFormulasCopy(){ return copyList(systemLivenessFormulas);}
 	public boolean containsSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return systemLivenessFormulas.contains(formula);}
-	public boolean addSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return setAdd(systemLivenessFormulas, formula);}
-	public boolean removeSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return setRemove(systemLivenessFormulas, formula);}
+	public boolean addSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemLivenessFormulas, formula);}
+	public boolean removeSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemLivenessFormulas, formula);}
 
 	public SymbolicSpecification() {
-		environmentSignals		= new HashSet<Signal>();
-		systemSignals			= new HashSet<Signal>();
+		environmentSignals		= new LinkedList<Signal>();
+		systemSignals			= new LinkedList<Signal>();
 		
-		environmentInitialFormulas	= new HashSet<Formula>();
-		systemInitialFormulas		= new HashSet<Formula>();
-		environmentSafetyFormulas	= new HashSet<Formula>();
-		systemSafetyFormulas		= new HashSet<Formula>();
-		environmentLivenessFormulas	= new HashSet<Formula>();
-		systemLivenessFormulas		= new HashSet<Formula>();
+		environmentInitialFormulas	= new LinkedList<Formula>();
+		systemInitialFormulas		= new LinkedList<Formula>();
+		environmentSafetyFormulas	= new LinkedList<Formula>();
+		systemSafetyFormulas		= new LinkedList<Formula>();
+		environmentLivenessFormulas	= new LinkedList<Formula>();
+		systemLivenessFormulas		= new LinkedList<Formula>();
 	}
 	
 	@Override
