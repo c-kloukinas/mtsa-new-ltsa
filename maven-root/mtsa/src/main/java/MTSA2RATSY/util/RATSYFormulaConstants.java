@@ -7,8 +7,10 @@ public class RATSYFormulaConstants {
 	public static String STATE_PREFIX		= "s_";
 	public static String FLUENT_PREFIX		= "f_";	
 	//dummy signals
-	public static Signal TRUE_SIGNAL		= new Signal("1", true);
-	public static Signal FALSE_SIGNAL		= new Signal("0", true);		
+	public static Signal ONE_SIGNAL		= new Signal("1", true);
+	public static Signal ZERO_SIGNAL	= new Signal("0", true);
+	public static Signal TRUE_SIGNAL	= new Signal("TRUE", true);
+	public static Signal FALSE_SIGNAL	= new Signal("FALSE", true);	
 	//operators
 	public static Operator EQUAL_OPERATOR	= new Operator("=");
 	public static Operator AND_OPERATOR		= new Operator("&amp;&amp;");

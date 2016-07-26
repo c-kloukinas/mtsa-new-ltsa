@@ -36,7 +36,9 @@ public class MTSAFormulaAdapter {
 	} 
 	
 	public FormulaNode translate(FluentPropositionalVariable fluentFormula){
-		return new SignalNode(new Signal(RATSYFormulaConstants.FLUENT_PREFIX + fluentFormula.getName(), true));
+		SignalNode signalNode	=  new SignalNode(new Signal(RATSYFormulaConstants.FLUENT_PREFIX + fluentFormula.getName(), true));
+		
+		return formulaBuilder.initializeSignal(signalNode, true);
 	}
 	
 	public FormulaNode translate(MTSSynthesis.ar.dc.uba.model.condition.Formula formula){

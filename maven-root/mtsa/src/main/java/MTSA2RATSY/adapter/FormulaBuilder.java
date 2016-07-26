@@ -30,7 +30,7 @@ public class FormulaBuilder {
 	
 	//utility methods for formula handling
 	public BinaryNode initializeSignal(SignalNode signalNode, boolean value){
-		return new BinaryNode(RATSYFormulaConstants.EQUAL_OPERATOR, signalNode, new SignalNode(value? RATSYFormulaConstants.TRUE_SIGNAL : RATSYFormulaConstants.FALSE_SIGNAL), false);
+		return new BinaryNode(RATSYFormulaConstants.EQUAL_OPERATOR, signalNode, new SignalNode(value? RATSYFormulaConstants.ONE_SIGNAL : RATSYFormulaConstants.ZERO_SIGNAL), false);
 	}
 
 	public BinaryNode initializeNumericSignal(SignalNode signalNode, Long value){
@@ -161,10 +161,9 @@ public class FormulaBuilder {
 	}
 
 	//s_0 && env_enabling(s_0) 
-	public FormulaNode initialEnvironmentFormula(FormulaNode currentState, Set<SignalNode> enabledEnvironmentActions
+	public FormulaNode initialEnvironmentFormula(Set<SignalNode> enabledEnvironmentActions
 			, Set<SignalNode> externalEnvironmentActions, Set<SignalNode> disabledEnvironmentActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
-		leftSideNodes.add(currentState);
 		leftSideNodes.add(rightHandEnablingEnvironment(enabledEnvironmentActions, externalEnvironmentActions, disabledEnvironmentActions));
 		return conjunct(leftSideNodes);
 	}	
@@ -174,7 +173,8 @@ public class FormulaBuilder {
 			, Set<SignalNode> enabledAndExternalActions, Set<SignalNode> disabledSystemActions){
 		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
 		leftSideNodes.add(currentState);
-		leftSideNodes.add(rightHandEnablingSystem(environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions));
+		if(enabledSystemActions.size() > 0)
+			leftSideNodes.add(rightHandEnablingSystem(environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions));
 		return conjunct(leftSideNodes);
 	}		
 	

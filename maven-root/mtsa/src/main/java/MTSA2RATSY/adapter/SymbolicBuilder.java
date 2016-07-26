@@ -143,6 +143,9 @@ public class SymbolicBuilder {
 		Map<String, Set<String>> automataExternalAlphabet				= new HashMap<String, Set<String>>();
 		Map<String, Set<String>> automataExternalControllableAlphabet	= new HashMap<String, Set<String>>();
 		Map<String, Set<String>> automataExternalNonControllableAlphabet= new HashMap<String, Set<String>>();
+		Map<String, Set<SignalNode>> automataExternalSignals				= new HashMap<String, Set<SignalNode>>();
+		Map<String, Set<SignalNode>> automataExternalControllableSignals	= new HashMap<String, Set<SignalNode>>();
+		Map<String, Set<SignalNode>> automataExternalNonControllableSignals= new HashMap<String, Set<SignalNode>>();		
 		Map<String, Set<String>> fluentAlphabet		= new HashMap<String, Set<String>>();
 		Map<String, Set<String>> fluentNAlphabet	= new HashMap<String, Set<String>>();
 		
@@ -182,15 +185,33 @@ public class SymbolicBuilder {
 		
 		//initialize automata-alphabet dictionaries
 		for(String key:ltss.keySet()){
-			LTS<Long, String> lts	= ltss.get(key);
+			LTS<Long, String> lts									= ltss.get(key);
 			lts.removeAction(MTSConstants.TAU);
 			automataAlphabet.put(key, lts.getActions());
 			automataControllableAlphabet.put(key,  fb.createSignalsFromActions(Sets.intersection(controllableActions, lts.getActions()), actionSignals));
 			automataNonControllableAlphabet.put(key, fb.createSignalsFromActions(Sets.difference(lts.getActions(), controllableActions), actionSignals));
-			Set<String> automatonExternalAlphabet	= Sets.difference(actions, lts.getActions());
+			Set<String> automatonExternalAlphabet					= Sets.difference(actions, lts.getActions());
 			automataExternalAlphabet.put(key, automatonExternalAlphabet);
-			automataExternalControllableAlphabet.put(key, Sets.intersection(controllableActions, automatonExternalAlphabet));
-			automataExternalNonControllableAlphabet.put(key, Sets.difference(automatonExternalAlphabet, controllableActions));
+			Set<String> automatonControllableExternalAlphabet		= Sets.intersection(controllableActions, automatonExternalAlphabet);
+			automataExternalControllableAlphabet.put(key, automatonControllableExternalAlphabet);
+			Set<String> automatonNonControllableExternalAlphabet	= Sets.difference(automatonExternalAlphabet, controllableActions);
+			automataExternalNonControllableAlphabet.put(key, automatonNonControllableExternalAlphabet);
+			
+			Set<SignalNode>	automatonExternalSignals				= new HashSet<SignalNode>();
+			Set<SignalNode>	automatonControllableExternalSignals	= new HashSet<SignalNode>();
+			Set<SignalNode>	automatonNonControllableExternalSignals	= new HashSet<SignalNode>();
+			
+			for(String action : automatonExternalAlphabet){
+				automatonExternalSignals.add(actionSignals.get(action));
+				if(controllableActions.contains(action)){
+					automatonControllableExternalSignals.add(actionSignals.get(action));	
+				}else{
+					automatonNonControllableExternalSignals.add(actionSignals.get(action));
+				}
+			}
+			automataExternalSignals.put(key, automatonExternalSignals);
+			automataExternalControllableSignals.put(key, automatonControllableExternalSignals);
+			automataExternalNonControllableSignals.put(key, automatonNonControllableExternalSignals);
 			
 			automataOutoingControllableActions.put(key,  new HashMap<Long,Set<SignalNode>>());
 			automataOutoingNonControllableActions.put(key,  new HashMap<Long,Set<SignalNode>>());
@@ -244,13 +265,15 @@ public class SymbolicBuilder {
 			int stateCount	= lts.getStates().size();
 			currentSignal	= new Signal(RATSYFormulaConstants.STATE_PREFIX + key, true, 1, stateCount, true);
 			stateSignals.put(RATSYFormulaConstants.STATE_PREFIX + key, new SignalNode(currentSignal));
+			specification.addSystemSignal(currentSignal);
 		}
 		
 		//add fluents states
 		for(String key: fluents.keySet()){
 			Fluent fluent	= fluents.get(key);
 			currentSignal	= new Signal(RATSYFormulaConstants.FLUENT_PREFIX + fluent.getName(), true, true);
-			stateSignals.put(RATSYFormulaConstants.FLUENT_PREFIX + fluent.getName(), new SignalNode(currentSignal));			
+			stateSignals.put(RATSYFormulaConstants.FLUENT_PREFIX + fluent.getName(), new SignalNode(currentSignal));
+			specification.addSystemSignal(currentSignal);
 		}
 		
 		BinaryNode leftNode		= null;
@@ -315,21 +338,20 @@ public class SymbolicBuilder {
 			
 			//define current and next node (states)
 			currentNode	= new BinaryNode(RATSYFormulaConstants.EQUAL_OPERATOR, stateSignals.get(RATSYFormulaConstants.FLUENT_PREFIX + fluent.getName())
-					, new SignalNode(fluent.isInitialValue() ? RATSYFormulaConstants.TRUE_SIGNAL : RATSYFormulaConstants.FALSE_SIGNAL), false);
+					, new SignalNode(fluent.isInitialValue() ? RATSYFormulaConstants.ONE_SIGNAL : RATSYFormulaConstants.ZERO_SIGNAL), false);
 			nextNode	= new BinaryNode(RATSYFormulaConstants.EQUAL_OPERATOR, stateSignals.get(RATSYFormulaConstants.FLUENT_PREFIX + fluent.getName())
-					, new SignalNode(fluent.isInitialValue() ? RATSYFormulaConstants.FALSE_SIGNAL : RATSYFormulaConstants.TRUE_SIGNAL), false);
+					, new SignalNode(fluent.isInitialValue() ? RATSYFormulaConstants.ZERO_SIGNAL : RATSYFormulaConstants.ONE_SIGNAL), false);
 			
 			//add initial formulas
 			//fb.initialEnvironmentFormula(currentState, enabledEnvironmentActions, externalEnvironmentActions, disabledEnvironmentActions)
 			if(initiatingNonControllableSignals.size() > 0)
 				specification.addEnvironmentInitialFormula(new Formula("init env fluent " + fluent.getName() + " formula"
-						, fb.initialEnvironmentFormula(currentNode, initiatingNonControllableSignals, externalNonControllableSignals, terminatingNonControllableSignals)
+						, fb.initialEnvironmentFormula(initiatingNonControllableSignals, externalNonControllableSignals, terminatingNonControllableSignals)
 						, nonControllableType));
 			//fb.initialSystemFormula(currentState, environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions)
-			if(initiatingControllableSignals.size() > 0)			
-				specification.addSystemInitialFormula(new Formula("init sys fluent " + fluent.getName() + " formula"
-						, fb.initialSystemFormula(currentNode, nonControllableSignals, initiatingControllableSignals 
-								, fluentEnabledAndExternalSystemSignals, terminatingControllableSignals), controllableType));			
+			specification.addSystemInitialFormula(new Formula("init sys fluent " + fluent.getName() + " formula"
+					, fb.initialSystemFormula(currentNode, nonControllableSignals, initiatingControllableSignals 
+							, fluentEnabledAndExternalSystemSignals, terminatingControllableSignals), controllableType));			
 			
 			//adding transition formulas
 			specification.addSystemSafetyFormula(new Formula(fluent.getName() + " initiating sys trans", fb.transitionFormula(currentNode
@@ -378,7 +400,7 @@ public class SymbolicBuilder {
 		}
 		
 
-		/*
+		
 		//add automata transition formulas
 		for(String key:ltss.keySet()){
 			LTS<Long, String> lts			= ltss.get(key);
@@ -395,10 +417,34 @@ public class SymbolicBuilder {
 				externalSignals.add(actionSignals.get(action));
 			}						
 			
+			Set<SignalNode> currentAutomataExternalSignals				= automataExternalSignals.get(key);
+			Set<SignalNode> currentAutomataExternalControllableSignals	= automataExternalControllableSignals.get(key);
+			Set<SignalNode> currentAutomataExternalNonControllableSignals	= automataExternalNonControllableSignals.get(key);
+			Set<SignalNode> currentAutomatonControllableSignals			= automataControllableAlphabet.get(key);
+			Set<SignalNode> currentAutomatonNonControllableSignals		= automataNonControllableAlphabet.get(key);
+			
 			//add initial formulas
 			Long initialState	= lts.getInitialState();
+			Set<SignalNode> currentStateOutgoingControllableSignals		= automataOutoingControllableActions.get(key).get(initialState);
+			Set<SignalNode> currentStateOutgoingNonControllableSignals	= automataOutoingNonControllableActions.get(key).get(initialState);			
+			Set<SignalNode> nextStateOutgoingControllableSignals;
+			Set<SignalNode> nextStateOutgoingNonControllableSignals;			
+			
+			//add initial formulas
+			//fb.initialEnvironmentFormula(currentState, enabledEnvironmentActions, externalEnvironmentActions, disabledEnvironmentActions)			
+			if(currentStateOutgoingNonControllableSignals.size() > 0)
+				specification.addEnvironmentInitialFormula(new Formula("init env " + key + " formula"
+						, fb.initialEnvironmentFormula(currentStateOutgoingNonControllableSignals, currentAutomataExternalNonControllableSignals
+								, signalNodesDifference(currentAutomatonNonControllableSignals, currentStateOutgoingNonControllableSignals))
+						, nonControllableType));
+			//fb.initialSystemFormula(currentState, environmentActions, enabledSystemActions, enabledAndExternalActions, disabledSystemActions)
+			specification.addSystemInitialFormula(new Formula("init sys " + key + " formula"
+					, fb.initialSystemFormula(currentNode, nonControllableSignals, currentStateOutgoingControllableSignals 
+							, signalNodesUnion(currentStateOutgoingControllableSignals, currentAutomataExternalControllableSignals)
+							, signalNodesDifference(currentAutomatonControllableSignals, currentStateOutgoingControllableSignals)), controllableType));		
 			
 			for(Long fromState : lts.getTransitions().keySet()){
+				
 				//add next transitions
 				Iterator<Pair<String, Long>> currentRelationIterator	= lts.getTransitions().get(fromState).iterator();
 				Set<SignalNode> enabledLocalActions						= new HashSet<SignalNode>();
@@ -407,14 +453,12 @@ public class SymbolicBuilder {
 					Pair<String,Long> currentPair	= currentRelationIterator.next();
 					String currentAction			= currentPair.getFirst();
 					Long toState					= currentPair.getSecond();
-					
-					//Set<SignalNode> outgoingEnvActions	= automataOutoingNonControllableActions.get(key).get(toState);
-					Set<SignalNode> exclusiveEnvActions	= Sets.difference(automataNonControllableAlphabet.get(key), automataOutoingNonControllableActions.get(key).get(toState));
-					Set<SignalNode> disabledEnvActions	= Sets.difference(nonControllableSignals, exclusiveEnvActions);
-					
-					Set<SignalNode> exclusiveSysActions	= Sets.difference(automataControllableAlphabet.get(key), automataOutoingControllableActions.get(key).get(toState));
-					Set<SignalNode> disabledSysActions	= Sets.difference(controllableSignals, exclusiveSysActions);
-					
+
+					currentStateOutgoingControllableSignals		= automataOutoingControllableActions.get(key).get(fromState);
+					currentStateOutgoingNonControllableSignals	= automataOutoingNonControllableActions.get(key).get(fromState);						
+					nextStateOutgoingControllableSignals	= automataOutoingControllableActions.get(key).get(toState);
+					nextStateOutgoingNonControllableSignals	= automataOutoingNonControllableActions.get(key).get(toState);						
+										
 					
 					currentNode	= fb.initializeNumericSignal(automatonSignalNode , fromState);
 					nextNode	= fb.initializeNumericSignal(automatonSignalNode , toState);
@@ -422,22 +466,34 @@ public class SymbolicBuilder {
 					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " sys trans to " + 
 							String.valueOf(toState), fb.transitionFormula(currentNode
 							, actionSignals.get(currentAction), nextNode), controllableType));
-					//add enabling transition
-					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
-							String.valueOf(toState) + " env enabling", fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction)
-							, exclusiveEnvActions
-							, disabledEnvActions), nonControllableType));
-					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
-							String.valueOf(toState) + " sys enabling", fb.enablingSystemFormula(currentNode, actionSignals.get(currentAction)
-							, exclusiveEnvActions, exclusiveSysActions, disabledSysActions), controllableType));
+					
+					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
+					if(nextStateOutgoingNonControllableSignals.size() > 0){
+						specification.addEnvironmentSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+								String.valueOf(toState) + " env enabling"
+								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals
+										,currentAutomataExternalNonControllableSignals
+										, signalNodesDifference(currentAutomataExternalNonControllableSignals, nextStateOutgoingNonControllableSignals)), nonControllableType));
+					}
+					//fb.enablingSystemFormula(currentState, outgoingActions, nextStateEnvironmentActions, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions)
+					if(nextStateOutgoingControllableSignals.size() > 0){
+						specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+								String.valueOf(toState) + " sys enabling" 
+								, fb.enablingSystemFormula(currentNode, actionSignals.get(currentAction)
+										, nextStateOutgoingNonControllableSignals, nextStateOutgoingControllableSignals
+										, signalNodesUnion(currentAutomataExternalControllableSignals, nextStateOutgoingControllableSignals)
+										, signalNodesDifference(currentAutomatonControllableSignals, nextStateOutgoingControllableSignals)), controllableType));
+					}					
+
 												
 				}
 				//add self loop transition
-				specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " external event supressing trans",fb.selfLoopFormula(currentNode
-						, externalSignals), controllableType));
+				if(externalSignals.size() > 0)
+					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " external event supressing trans",fb.selfLoopFormula(currentNode
+							, externalSignals), controllableType));
 			}
 		}
-		*/
+		
 		//add assumptions
 		
 		MTSAFormulaAdapter formulaAdapter	= new MTSAFormulaAdapter();
@@ -464,6 +520,17 @@ public class SymbolicBuilder {
 		saveSpecification(outputFileLocation);
 		saveSimplifiedSpecification(simplifiedOutputFileLocation);
 	}
+
+	
+	protected Set<SignalNode> signalNodesUnion(Set<SignalNode> setA, Set<SignalNode> setB){
+		Set<SignalNode> returnSet	= new HashSet<SignalNode>();
+		
+		returnSet.addAll(setA);
+		returnSet.addAll(setB);
+		
+		return returnSet;
+	}	
+	
 	
 	protected Set<SignalNode> signalNodesDifference(Set<SignalNode> setA, Set<SignalNode> setB){
 		Set<SignalNode> returnSet	= new HashSet<SignalNode>();
