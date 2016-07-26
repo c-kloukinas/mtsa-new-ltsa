@@ -720,7 +720,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         JTextField threadCount = createTextBox(defaultValue);
 
         threadCount.setToolTipText("Number of threads used to synthesize.");
-
+        threadCount.setBackground(Color.WHITE);
         //Change setting value
         mtsaSettings.threadCountGameSolver = Integer.parseInt(defaultValue);
 
@@ -2043,8 +2043,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
     private void doComposition() {
         clearOutput();
-        compileIfChange();
         updateThreadCount();
+        compileIfChange();
         if (current != null) {
             TransitionSystemDispatcher.applyComposition(current, this);
             postState(current);
@@ -2260,6 +2260,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
         if (count_integer < 1)
             count_integer = 1;
+
+        threadCount.setText(String.valueOf(count_integer));
 
         return count_integer;
     }
