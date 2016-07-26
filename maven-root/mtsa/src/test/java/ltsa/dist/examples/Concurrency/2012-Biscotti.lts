@@ -33,7 +33,7 @@ controllerSpec G_P = {
        assumption = {NotCooking}
        liveness = {MOVE_TO_BELT}
        controllable = {Controllable}
-test_parallel = {3}
+
 }
 
 controllerSpec G = {
@@ -41,5 +41,5 @@ controllerSpec G = {
        assumption = {NotCooking}
        liveness = {MOVE_TO_BELT}
        controllable = {Controllable}
-test_parallel = {3}
+
 }
