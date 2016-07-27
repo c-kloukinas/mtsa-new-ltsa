@@ -124,6 +124,47 @@
   		<constructor-arg index="12" value="charge"/>
 	</bean>
 
+	<bean id="ProductionCellEnvironment" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.RecoverEnactor">
+		<constructor-arg index="0" value="ProductionCell Environment"/>
+		<!-- Transitions that triggers the enactor -->
+		<property name="triggerActions">	<!-- Available options to replay -->
+			<list>
+			</list>
+		</property>
+		<property name="optionActions">	<!-- Available options to replay -->
+			<list>
+				<value>in.1</value>
+				<value>in.2</value>
+				<value>drillOk.1</value>
+				<value>drillOk.2</value>
+				<value>drillNOk.1</value>
+				<value>drillNOk.2</value>
+				<value>glossy.paintOk.1</value>
+				<value>glossy.paintNOk.1</value>
+				<value>glossy.paintOk.2</value>
+				<value>glossy.paintNOk.2</value>
+				<value>dryOk.1</value>
+				<value>dryNOk.1</value>
+				<value>dryOk.2</value>
+				<value>dryNOk.2</value>
+				<value>reset.1</value>
+				<value>reset.2</value>
+
+				<value>matt.paintOk.1</value>
+				<value>matt.paintNOk.1</value>
+				<value>matt.paintOk.2</value>
+				<value>matt.paintNOk.2</value>
+				<value>varnishOk.1</value>
+				<value>varnishNOk.1</value>
+				<value>varnishOk.2</value>
+				<value>varnishNOk.2</value>
+
+			</list>
+		</property>
+	</bean>
+
+
+
 	<bean id="ProductionCellUpdatingController" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ProductionCellUpdatingController">
 		<constructor-arg index="0" value="ProductionCell Updating Controller"/>
 		<constructor-arg index="1" value="success"/>
@@ -251,6 +292,10 @@
 	<!-- Schedulers -->
 	<bean id="randomScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.RandomController">
 		<constructor-arg index="0" value="Random Controller"/>	
+	</bean>
+
+	<bean id="fullRandomScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.FullRandomController">
+		<constructor-arg index="0" value="Full Random Controller"/>
 	</bean>
 	
 	<!-- Schedulers -->

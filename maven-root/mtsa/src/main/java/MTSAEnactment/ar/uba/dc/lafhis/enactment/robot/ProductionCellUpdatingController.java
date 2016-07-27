@@ -46,6 +46,7 @@ public class ProductionCellUpdatingController<State, Action> extends
     protected Action varnishOk1, varnishOk2;
     protected Action varnishNOk1, varnishNOk2;
     JFrame simulationWindow = new JFrame("ProductionCell Simulation");
+    JFrame updateMenu = new JFrame("Update Menu");
 
 
     public ProductionCellUpdatingController(String name, Action success, Action failure, Action lost, Action gPaint1, Action gPaint2, Action drill1, Action drill2, Action dry1, Action dry2, Action out1, Action out2, Action in1, Action in2, Action drillOk1, Action drillOk2, Action drillNOk1, Action drillNOk2, Action gPaintOk1, Action gPaintOk2, Action gPaintNOk1, Action gPaintNOk2, Action dryOk1, Action dryOk2, Action dryNOk1, Action dryNOk2, Action reset1, Action reset2, Action mPaint1, Action mPaint2, Action varnish1, Action varnish2, Action mPaintOk1, Action mPaintOk2, Action mPaintNOk1, Action mPaintNOk2, Action varnishOk1, Action varnishOk2, Action varnishNOk1, Action varnishNOk2) {
@@ -117,11 +118,15 @@ public class ProductionCellUpdatingController<State, Action> extends
             statusLine1 = varnishImageAt(1, statusLine1);
         } else if (transitionEvent.getAction().equals(varnishOk2)){
             statusLine2 = varnishImageAt(2, statusLine2);
-        }  else if (transitionEvent.getAction().equals(out1)){
+        } else if (transitionEvent.getAction().equals(out1)) {
             outImageAt(1);
-            statusLine1 = 0;
-        }  else if (transitionEvent.getAction().equals(out2)){
+        } else if (transitionEvent.getAction().equals(out2)){
             outImageAt(2);
+        }  else if (transitionEvent.getAction().equals(reset1)){
+            resetImageAt(1);
+            statusLine1 = 0;
+        }  else if (transitionEvent.getAction().equals(reset2)){
+            resetImageAt(2);
             statusLine2 = 0;
         }
     }
@@ -251,6 +256,11 @@ public class ProductionCellUpdatingController<State, Action> extends
     }
 
     private void outImageAt(int line) {
+        BufferedImage image = loadImage("OutCar.png");
+        setImage(line,image);
+    }
+
+    private void resetImageAt(int line) {
 
         if (line == 1){
             simulationWindow.remove(product1);
@@ -267,6 +277,12 @@ public class ProductionCellUpdatingController<State, Action> extends
     public void setUp() {
         System.out.println("SET UP");
 
+        createSimulationWindow();
+        createUpdateMenu();
+    }
+
+    private void createSimulationWindow() {
+
         // create labels
         BufferedImage image1 = loadImage("Robotic-arm1.png");
         BufferedImage image2 = loadImage("Robotic-arm2.png");
@@ -274,8 +290,6 @@ public class ProductionCellUpdatingController<State, Action> extends
         JLabel arm1 = new JLabel(new ImageIcon(image1.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
         JLabel arm2 = new JLabel(new ImageIcon(image2.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
 
-        // Create Simulation window
-        System.out.println("Created GUI on EDT? " + SwingUtilities.isEventDispatchThread());
         simulationWindow.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
         simulationWindow.setSize(600, 400);
         simulationWindow.getContentPane().setBackground(Color.WHITE);
@@ -283,8 +297,25 @@ public class ProductionCellUpdatingController<State, Action> extends
         simulationWindow.add(arm2, BorderLayout.EAST);
         simulationWindow.setVisible(true);
         simulationWindow.setLayout(null);
+    }
 
-        // Create user menu window
+    private void createUpdateMenu() {
+
+        // combo for update targets
+        String[] pepe = {"One", "Two"};
+        JComboBox combo = new JComboBox(pepe);
+
+        JPopupMenu popup = new JPopupMenu("Select Update problem to solve");
+        popup.add(combo);
+
+        // create update button
+        JButton updateButton = new JButton("Update");
+        updateButton.add(popup);
+
+        updateMenu.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        updateMenu.setSize(300, 200);
+        updateMenu.add(updateButton);
+        updateMenu.setVisible(true);
 
     }
 
@@ -310,6 +341,7 @@ public class ProductionCellUpdatingController<State, Action> extends
     public void tearDown() {
         System.out.println("TEAR DOWN");
         simulationWindow.dispatchEvent(new WindowEvent(simulationWindow, WindowEvent.WINDOW_CLOSING));
+        updateMenu.dispatchEvent(new WindowEvent(updateMenu, WindowEvent.WINDOW_CLOSING));
     }
 }
 
