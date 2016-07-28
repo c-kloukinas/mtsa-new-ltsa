@@ -53,9 +53,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
     /**
-     * Get MTSA Settings singleton class. Share variables across MTSA using this setting file.
+     * Get Computer Settings singleton class. Share variables across MTSA using this setting file.
      */
-    MTSASettings mtsaSettings = MTSASettings.getInstance();
+    private ComputerOptions computerOptions = ComputerOptions.getInstance();
 
     JTextArea output;
     JEditorPane input;
@@ -722,7 +722,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         threadCount.setToolTipText("Number of threads used to synthesize.");
         threadCount.setBackground(Color.WHITE);
         //Change setting value
-        mtsaSettings.threadCountGameSolver = Integer.parseInt(defaultValue);
+        computerOptions.setAllowedThreads(Integer.parseInt(defaultValue));
 
         return threadCount;
     }
@@ -2053,7 +2053,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
     private void updateThreadCount() {
 
-        mtsaSettings.threadCountGameSolver = getThreadCount();
+        computerOptions.setAllowedThreads(getThreadCount());
     }
 
     // ------------------------------------------------------------------------
