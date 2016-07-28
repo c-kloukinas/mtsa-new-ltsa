@@ -5,13 +5,13 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 
-public class Consumer implements Runnable {
+public class RankBasedGameSolverWorker implements Runnable {
 
     private ConcurrentLinkedQueue pendingQueue;
     private RankBasedGameSolver rankBasedGameSolver;
     // private Boolean running;
 
-    public Consumer(ConcurrentLinkedQueue q, RankBasedGameSolver rb) {
+    public RankBasedGameSolverWorker(ConcurrentLinkedQueue q, RankBasedGameSolver rb) {
         pendingQueue = q;
         rankBasedGameSolver = rb;
     }

@@ -115,7 +115,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         //  out.println("Creando threads consumidores: " + nThreads.toString());
 
         for (int i = 1; i <= nThreads; i++) {
-            threadPool.execute(new Thread(new Consumer(pending, this)));
+            threadPool.execute(new Thread(new RankBasedGameSolverWorker(pending, this)));
         }
         threadPool.shutdown();
 
