@@ -1,4 +1,4 @@
-const MAX = 4
+const MAX = 20
 range Count = 0..MAX
 
 //ACTION SETS
@@ -83,17 +83,8 @@ fluent FFAILED_PICKUPS =
 		<FAILURE_SET, A\{FAILURE_SET}>
 assert YELLOW_IN = F_SUPPLY_YELLOW
 assert RED_OUT = F_COLOUR_PUT['out]['red]
-controllerSpec RED_YELLOW_SEQ = {
-	safety = {OUT_PROTOCOL,
-			TOOL_ORDER, 
-			PICK_UP_IF_OBJECT_PRESENT}
-	failure = {FAILED_PICKUPS}
-	assumption = {YELLOW_IN}
-	liveness = {RED_OUT}
-	controllable = {CA}
-}
 
-controllerSpec RED_YELLOW_PARALLEL = {
+controllerSpec RED_YELLOW= {
 	safety = {OUT_PROTOCOL,
 			TOOL_ORDER, 
 			PICK_UP_IF_OBJECT_PRESENT}
@@ -101,14 +92,11 @@ controllerSpec RED_YELLOW_PARALLEL = {
 	assumption = {YELLOW_IN}
 	liveness = {RED_OUT}
 	controllable = {CA}
-	test_parallel = {10}
 }
 
 
 //assert TESTGOAL = []<> YELLOW_IN -> ([]<> (RED_OUT || FAILED_PICKUPS )
 
-controller ||SEQ = (ENV)~{RED_YELLOW_SEQ}.
-
-controller ||PARALLEL = (ENV)~{RED_YELLOW_PARALLEL}.
+controller ||C = (ENV)~{RED_YELLOW}.
 
 checkCompatibility ||COMP = (ENV)~{RED_YELLOW}.

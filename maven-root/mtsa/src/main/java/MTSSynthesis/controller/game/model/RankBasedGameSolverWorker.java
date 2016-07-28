@@ -2,16 +2,16 @@ package MTSSynthesis.controller.game.model;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
 
-import java.util.concurrent.ConcurrentLinkedQueue;
+import java.util.Queue;
 
 
 public class RankBasedGameSolverWorker implements Runnable {
 
-    private ConcurrentLinkedQueue pendingQueue;
+    private Queue pendingQueue;
     private RankBasedGameSolver rankBasedGameSolver;
     // private Boolean running;
 
-    public RankBasedGameSolverWorker(ConcurrentLinkedQueue q, RankBasedGameSolver rb) {
+    public RankBasedGameSolverWorker(Queue q, RankBasedGameSolver rb) {
         pendingQueue = q;
         rankBasedGameSolver = rb;
     }

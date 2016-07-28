@@ -1,13 +1,13 @@
 package MTSSynthesis.controller.game.model;
 
+import MTSSynthesis.controller.game.gr.StrategyState;
+import ltsa.ui.ComputerOptions;
+
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
-
-import MTSSynthesis.controller.game.gr.StrategyState;
-import ltsa.ui.ComputerOptions;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
@@ -31,9 +31,6 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return gameSolved;
     }
 
-    protected void gameSolved() {
-        this.gameSolved = true;
-    }
 
     @Override
     public void solveGame() {
@@ -42,16 +39,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         if (this.isGameSolved()) return;
 
         int gameSize = this.getGameStates().size();
-        //solo con fines de analisis del algoritmo
-        Enumeration e = new Vector(this.getGameStates()).elements();
-        int maxSuccessors = 0;
-        while (e.hasMoreElements()) {
-            int m = this.getGame().getSuccessors((S) e.nextElement()).size();
 
-            if (m > maxSuccessors)
-                maxSuccessors = m;
-        }
-//TODO intermediate fix until I use the HPWindow threadCount variable
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
         long initialTime = System.currentTimeMillis();
 
@@ -61,43 +49,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         else this.sequentialRankingSolving();
 
         this.gameSolved = true;
-        //TODO averiguar si hay mejor manera de logear tiempos
+
         long finalTime = System.currentTimeMillis();
         long time = finalTime - initialTime;
-        //threads, tamañoJuego, maxSuccessors, tiempo
-        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Integer.valueOf(maxSuccessors) + "," + Long.valueOf(time) + "\n";
+        //threads, gameSize, duration
+        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(time) + "\n";
         escribirLogArchivo(textOut);
 
 
-    }
-
-
-    void escribirLogArchivo(String texto) {
-
-        Date date = new Date();
-        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/" + formattedDate + "_resultados_pruebas.csv");
-        try {
-            if (f.isFile()) {
-                FileWriter w = new FileWriter(f, true);
-                BufferedWriter bw = new BufferedWriter(w);
-                PrintWriter wr = new PrintWriter(bw);
-                wr.append(texto);
-                wr.close();
-                bw.close();
-            } else {
-                f.createNewFile();
-                FileWriter w = new FileWriter(f);
-                BufferedWriter bw = new BufferedWriter(w);
-                PrintWriter wr = new PrintWriter(bw);
-                String heading = "#Threads, #estadosJuego, #maxSucesors, tiempo (Milisegundos)\n";
-                wr.write(heading);
-                wr.append(texto);
-                wr.close();
-                bw.close();
-            }
-        } catch (IOException e) {
-        }
     }
 
 
@@ -109,10 +68,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<>();
         this.initialise(pending);
 
-
         ExecutorService threadPool = newFixedThreadPool(nThreads);
-
-        //  out.println("Creando threads consumidores: " + nThreads.toString());
 
         for (int i = 1; i <= nThreads; i++) {
             threadPool.execute(new Thread(new RankBasedGameSolverWorker(pending, this)));
@@ -120,7 +76,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         threadPool.shutdown();
 
         while (!threadPool.isTerminated()) {
-            //System.out.println("Esto sigue corriendo"+pending.size());
+
         }
 
 
@@ -131,46 +87,12 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
 
-        System.out.println("Logging interval: " + TIME_TO_LOG / 1000 + " seconds.");
-
         this.initialise(pending);
-        long processed = 0;
-        long time = System.currentTimeMillis();
-        // Handle the pending states
-        while (!pending.isEmpty()) {
 
-            StrategyState<S, M> state = pending.poll();
+        new RankBasedGameSolverWorker(pending, this);
 
-            // The current rank of the state s
-            Rank rank = this.getRank(state);
-
-            // If current rank is already infinity, it obviously should
-            // not be increased.
-            if (rank.isInfinity()) {
-                continue;
-            }
-
-            // What is the best possible ranking that s could have according to
-            // it's successors?
-            Rank bestRank = this.best(state);
-
-            // The existing ranking is already higher or equal then nothing needs to be
-            // done. Go to the next state in the set of pending
-            if (bestRank.compareTo(rank) <= 0) {
-                continue;
-            }
-
-            // set the new ranking of the state to the computed best value
-            // If the new value is infinity it can be set for all rankings.
-            this.updateRank(state, bestRank);
-
-            this.addPredecessorsTo(pending, state, bestRank);
-
-            processed++;
-            time = log(processed, time);
         }
 
-    }
 
     private long log(long processed, long time) {
         if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
@@ -194,5 +116,35 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
             }
         }
         return winning;
+
+    }
+
+
+    void escribirLogArchivo(String texto) {
+
+        Date date = new Date();
+        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
+        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/" + formattedDate + "_resultados_pruebas.csv");
+        try {
+            if (f.isFile()) {
+                FileWriter w = new FileWriter(f, true);
+                BufferedWriter bw = new BufferedWriter(w);
+                PrintWriter wr = new PrintWriter(bw);
+                wr.append(texto);
+                wr.close();
+                bw.close();
+            } else {
+                f.createNewFile();
+                FileWriter w = new FileWriter(f);
+                BufferedWriter bw = new BufferedWriter(w);
+                PrintWriter wr = new PrintWriter(bw);
+                String heading = "#Threads, #estadosJuego, tiempo (Milisegundos)\n";
+                wr.write(heading);
+                wr.append(texto);
+                wr.close();
+                bw.close();
+            }
+        } catch (IOException e) {
+        }
     }
 }
