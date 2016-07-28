@@ -2,15 +2,12 @@ package MTSSynthesis.controller.game.model;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
-import java.time.LocalDate;
-import java.time.ZoneId;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.model.gr.GRGoal;
-import ltsa.ui.MTSASettings;
+import ltsa.ui.ComputerOptions;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
@@ -55,7 +52,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 maxSuccessors = m;
         }
 //TODO intermediate fix until I use the HPWindow threadCount variable
-        int nThreads = MTSASettings.getInstance().threadCountGameSolver;
+        int nThreads = ComputerOptions.getInstance().getAllowedThreads();
         long initialTime = System.currentTimeMillis();
 
         //  for 0 .. nthreads
