@@ -193,8 +193,6 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		//Try to load Spring ltsa-context.xml file
 		try {
 			applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
-			String current = new java.io.File( "." ).getCanonicalPath();
-			System.out.println("Current dir:"+current);
 		} catch (Exception e)
 		{
 			//applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
