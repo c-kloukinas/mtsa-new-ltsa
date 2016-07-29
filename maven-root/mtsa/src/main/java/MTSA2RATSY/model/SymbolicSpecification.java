@@ -1,10 +1,10 @@
 package MTSA2RATSY.model;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import MTSA2RATSY.model.formula.Formula;
 import MTSA2RATSY.model.signal.Signal;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class SymbolicSpecification implements IRATSYSpecification {
 

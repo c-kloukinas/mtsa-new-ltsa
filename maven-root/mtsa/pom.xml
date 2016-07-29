@@ -16,7 +16,7 @@
                     <target>1.7</target>
                 </configuration>
             </plugin>
-            <plugin>
+          <!--  <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-report-plugin</artifactId>
                 <version>2.19.1</version>
@@ -30,35 +30,62 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-site-plugin</artifactId>
                 <version>2.1</version>
-            </plugin>
+            </plugin> -->
+            <!--  <plugin>
+                 <groupId>org.apache.maven.plugins</groupId>
+                 <artifactId>maven-jar-plugin</artifactId>
+                 <configuration>
+                     <archive>
+                         <manifest>
+                             <addClasspath>true</addClasspath>
+                             <mainClass>ltsa.ui.HPWindow</mainClass>
+                         </manifest>
+                     </archive>
+                 </configuration>
+             </plugin> -->
+            <!-- <plugin>
+                 <groupId>org.codehaus.mojo</groupId>
+                 <artifactId>exec-maven-plugin</artifactId>
+                 <version>1.2.1</version>
+                 <executions>
+                     <execution>
+                         <goals>
+                             <goal>java</goal>
+                         </goals>
+                     </execution>
+                 </executions>
+                 <configuration>
+                     <mainClass>ltsa.ui.HPWindow</mainClass>
+                 </configuration>
+                 </plugin> -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jar-plugin</artifactId>
-                <configuration>
-                    <archive>
-                        <manifest>
-                            <addClasspath>true</addClasspath>
-                            <mainClass>ltsa.ui.HPWindow</mainClass>
-                        </manifest>
-                    </archive>
-                </configuration>
-            </plugin>
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>1.2.1</version>
+                <artifactId>maven-shade-plugin</artifactId>
+                <version>2.4.3</version>
                 <executions>
                     <execution>
+                        <phase>package</phase>
                         <goals>
-                            <goal>java</goal>
+                            <goal>shade</goal>
                         </goals>
+                        <configuration>
+                            <transformers>
+                                <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <manifestEntries>
+                                        <Main-Class>ltsa.ui.HPWindow</Main-Class>
+                                        <Class-Path>lib/**</Class-Path>
+                                    </manifestEntries>
+                                </transformer>
+                                <!-- <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                    <mainClass>ltsa.ui.HPWindow</mainClass>
+
+                                </transformer> -->
+                            </transformers>
+                        </configuration>
                     </execution>
                 </executions>
-                <configuration>
-                    <mainClass>ltsa.ui.HPWindow</mainClass>
-                </configuration>
-                </plugin>
-                <plugin>
+            </plugin>
+               <!-- <plugin>
                     <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-assembly-plugin</artifactId>
                     <version>2.6</version>
@@ -74,20 +101,20 @@
                     </configuration>
                     <executions>
                         <execution>
-                            <id>make-assembly</id> <!-- this is used for inheritance merges -->
-                            <phase>package</phase> <!-- bind to the packaging phase -->
+                            <id>make-assembly</id>
+                            <phase>package</phase>
                             <goals>
                                 <goal>single</goal>
                             </goals>
                         </execution>
                     </executions>
-                </plugin>
+                </plugin> -->
         </plugins>
     </build>
     <repositories>
         <repository>
             <id>lib</id>
-            <url>${project.basedir}/lib</url>
+            <url>file://${project.basedir}/lib</url>
         </repository>
     </repositories>
     <dependencies>
@@ -250,71 +277,51 @@
             <groupId>jadrone</groupId>
             <artifactId>jadrone</artifactId>
             <version>0.32</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/jadrone/jadrone/0.32/jadrone-0.32.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>pccomm</groupId>
             <artifactId>pccomm</artifactId>
             <version>0.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/pccomm/pccomm/0.1/pccomm-0.1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>jgraphx</groupId>
             <artifactId>jgraphx</artifactId>
             <version>0.1</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/jgraphx/jgraphx/0.1/jgraphx-0.1.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>com.microsoft</groupId>
             <artifactId>z3</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/com/microsoft/z3/1.0/z3-1.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>synoptic</groupId>
             <artifactId>synoptic</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/synoptic/synoptic/1.0/synoptic-1.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>jargs</groupId>
             <artifactId>jargs</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/jargs/jargs/1.0/jargs-1.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>javacv</groupId>
             <artifactId>javacv</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/javacv/javacv/1.0/javacv-1.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>scenebeans</groupId>
             <artifactId>scenebeans</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/scenebeans/scenebeans/1.0/scenebeans-1.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>lejos</groupId>
             <artifactId>nxt</artifactId>
             <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/lejos/nxt/1.0/nxt-1.0.jar</systemPath>
         </dependency>
         <dependency>
             <groupId>ev3classes</groupId>
             <artifactId>ev3classes</artifactId>
-            <version>1.0</version>
-            <scope>system</scope>
-            <systemPath>${project.basedir}/lib/ev3classes/ev3classes/0.1/ev3classes-0.1.jar</systemPath>
+            <version>0.1</version>
         </dependency>
     </dependencies>
 </project>
