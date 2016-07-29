@@ -1,6 +1,7 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
+import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -46,7 +47,7 @@ public class ProductionCellUpdatingController<State, Action> extends
     protected Action varnishOk1, varnishOk2;
     protected Action varnishNOk1, varnishNOk2;
     JFrame simulationWindow = new JFrame("ProductionCell Simulation");
-    JFrame updateMenu = new JFrame("Update Menu");
+    UpdatePanel updateMenu;
 
 
     public ProductionCellUpdatingController(String name, Action success, Action failure, Action lost, Action gPaint1, Action gPaint2, Action drill1, Action drill2, Action dry1, Action dry2, Action out1, Action out2, Action in1, Action in2, Action drillOk1, Action drillOk2, Action drillNOk1, Action drillNOk2, Action gPaintOk1, Action gPaintOk2, Action gPaintNOk1, Action gPaintNOk2, Action dryOk1, Action dryOk2, Action dryNOk1, Action dryNOk2, Action reset1, Action reset2, Action mPaint1, Action mPaint2, Action varnish1, Action varnish2, Action mPaintOk1, Action mPaintOk2, Action mPaintNOk1, Action mPaintNOk2, Action varnishOk1, Action varnishOk2, Action varnishNOk1, Action varnishNOk2) {
@@ -301,20 +302,7 @@ public class ProductionCellUpdatingController<State, Action> extends
 
     private void createUpdateMenu() {
 
-        // combo for update targets
-        String[] pepe = {"One", "Two"};
-        JComboBox combo = new JComboBox(pepe);
-
-        JPopupMenu popup = new JPopupMenu("Select Update problem to solve");
-        popup.add(combo);
-
-        // create update button
-        JButton updateButton = new JButton("Update");
-        updateButton.add(popup);
-
-        updateMenu.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
-        updateMenu.setSize(300, 200);
-        updateMenu.add(updateButton);
+        updateMenu = new UpdatePanel("Update Menu");
         updateMenu.setVisible(true);
 
     }

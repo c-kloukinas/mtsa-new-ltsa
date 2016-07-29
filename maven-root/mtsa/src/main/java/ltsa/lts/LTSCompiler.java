@@ -18,6 +18,8 @@ import ltsa.lts.ltl.*;
 import ltsa.lts.util.LTSUtils;
 import ltsa.updatingControllers.structures.UpdateGraphDefinition;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
+import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.collections15.PredicateUtils;
 
@@ -417,6 +419,8 @@ public class LTSCompiler {
 					UpdatingControllersDefinition cuDefinition = new UpdatingControllersDefinition(current);
 
 					this.updateControllerDefinition(cuDefinition);
+
+                    UpdatingControllerHandler.updateDefinitions.put(cuDefinition.getName().getName(), cuDefinition);
 
 					if (composites.put(cuDefinition.getName().getName(), cuDefinition) != null) {
 						Diagnostics.fatal("duplicate composite definition: " + cuDefinition.getName(), cuDefinition.getName());

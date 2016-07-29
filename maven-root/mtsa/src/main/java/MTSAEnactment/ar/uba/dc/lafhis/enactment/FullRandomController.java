@@ -15,8 +15,9 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 /**
- * @author Julio
- *
+ * @author lnahabedian
+ * This is a scheduler that triggers every action on the model
+ * (i.e. controllable and uncontrollable actions)
  */
 public class FullRandomController<State, Action> extends BaseController<State, Action> {
     private Logger logger = LogManager.getLogger(RandomController.class.getName());
@@ -67,7 +68,11 @@ public class FullRandomController<State, Action> extends BaseController<State, A
         logger.info("Random Controller (" + this.getName() + ") takeNextAction " + nextAction.toString()  + " out of [" + availablesText + "]");
 
         this.addTransition(new TransitionEvent<Action>(this, nextAction));
-        wait(1000);
+
+        synchronized (this) {
+            this.wait(2000);
+        }
+
 
     }
 }

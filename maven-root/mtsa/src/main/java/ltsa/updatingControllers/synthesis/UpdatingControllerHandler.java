@@ -1,24 +1,25 @@
 package ltsa.updatingControllers.synthesis;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
+import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
-import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
-import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
+import ltsa.lts.UpdatingControllersDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 
-import java.util.HashSet;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 public class UpdatingControllerHandler {
+
+	public static Map<String, UpdatingControllersDefinition> updateDefinitions = new HashMap<String, UpdatingControllersDefinition>();
 
 	public static Fluent createOnlyTurnOnFluent(String initAction) {
 		HashSet<Symbol> initiatingActions = new HashSet<Symbol>();

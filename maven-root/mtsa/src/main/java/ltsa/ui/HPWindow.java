@@ -52,6 +52,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         LTSOutput, LTSError, Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
+    public static HPWindow instance; // for having HPWindow in Update animation
     /**
      * Get MTSA Settings singleton class. Share variables across MTSA using this setting file.
      */
@@ -713,6 +714,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         // close window action
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new CloseWindow());
+        instance = this;
     }
 
     private JTextField newThreadCount() {
