@@ -1,16 +1,19 @@
 package MTSSynthesis.controller.game.model;
 
+import java.util.ArrayList;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
+import java.util.List;
 import java.util.Queue;
 import java.util.Set;
 
 import sun.reflect.generics.reflectiveObjects.NotImplementedException;
-
+import MTSSynthesis.controller.game.SimpleLabelledGame;
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.oppositeSafe.OppositeSafeGame;
-
+//import gnu.trove.list.linked.TLongLinkedList;
+//import gnu.trove.set.hash.TLongHashSet;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 public class OppositeSafeGameSolver<S, A> extends
@@ -18,68 +21,340 @@ public class OppositeSafeGameSolver<S, A> extends
 
 	protected static int DUMMY_GOAL = 1;
 
+	protected Set<S> assumptionsStates;
+	
+	boolean relaxAllControllables;
+	boolean relaxOnAssumptions;
+	boolean relaxSelfLoops;
+	
+	//protected TLongHashSet tLosingStates;	
+	
 	public OppositeSafeGameSolver(LTS<S, A> env, Set<A> controllable,
-			Set<Set<S>> goalStates) {
-		super(new OppositeSafeGame<S, A>(env, controllable),goalStates);
+			Set<Set<S>> goalStates, Set<S> assumptionsStates, boolean relaxAllControllables, boolean relaxOnAssumptions, boolean relaxSelfLoops) {
+		super(new SimpleLabelledGame<S, A>(env, controllable),goalStates);
+		this.relaxAllControllables	= relaxAllControllables;
+		this.assumptionsStates = assumptionsStates;
+		this.relaxOnAssumptions = relaxOnAssumptions;
+		this.relaxSelfLoops		= relaxSelfLoops;
 	}
+
+	@Override
+	public LabelledGame<S, A> getLabelledGame() {
+		return game;
+	}	
 
 	public void solveGame() {
 		// Initialize
+		//tLosingStates = new TLongHashSet();
+		losingStates = new HashSet<S>();
+		
 		Queue<S> losing = new LinkedList<S>();
-		for (Set<S> actualGoalSet : this.goalStates) {
-			this.initialise(losing, actualGoalSet);
+		List<Set<S>> uncontrollableSuccessors = new ArrayList<Set<S>>();
+		boolean[] isUncontrollable = new boolean[game.getStates().size()+1];
+		HashMap<S, Integer> stateToIndex = new HashMap<S, Integer>();
+		
+		Set<S> currentUncontrollableSuccesors;
+		Set<S> currentSet; 
+		int i;
+		int indexCount = 0;
+		for(S state:game.getStates()){
+			stateToIndex.put(state, indexCount);
+			 //if(i == -1)
+				//continue;
+			currentUncontrollableSuccesors = ((Set<S>)this.game.getUncontrollableSuccessors(state));
+			currentSet = new HashSet<S>();
+	
+			if(!relaxAllControllables){
+				for(S s: currentUncontrollableSuccesors){
+					if((!relaxOnAssumptions || (!assumptionsStates.contains(s) || assumptionsStates.contains(state))
+							&& (!relaxSelfLoops || (!s.equals(state)))))
+	
+						currentSet.add(s);
+				}
+			}
+			 uncontrollableSuccessors.add(currentSet);
+			 isUncontrollable[indexCount] = currentSet.size() > 0;
+			 indexCount+=1;
+		}
 
+		losingStates.addAll(game.getStates());
+		
+		Set<S> currentLosingStates;
+		for (Set<S> actualGoalSet : this.goalStates) {
+			losing.addAll(actualGoalSet);
+			currentLosingStates	= new HashSet<S>();
+			
 			// Handle the pending states
 			while (!losing.isEmpty()) {
 				S state = losing.poll();
 
-				if (losingStates.contains(state)) {
-					continue;
-				}
-
-				losingStates.add(state);
-				// TODO: review, I would like to understand better the use I am
-				// giving to both losing and losingStates
-				// even the name is misleading
-
-				// a state will be losing if it has uncontrollable predecessors
-				// but none leads to a non-losing state
-				// or if it has only controllable predecessors since the system
-				// can take the game to a env-losing state
+				
+				currentLosingStates.add(state);
 
 				Set<S> predecessors = this.game.getPredecessors(state);
 				for (S pred : predecessors) {
-					if (!game.isUncontrollable(pred)) {
+					if(losing.contains(pred) || currentLosingStates.contains(pred))
+						continue;
+					
+					i = stateToIndex.get(pred);
+					//if(i == -1)
+						//continue;
+					if (!isUncontrollable[i]) {
 						losing.add(pred);
-					} else {
-						boolean atLeastOneUncontrollableWinning = false;
-						for (S succ : this.game
-								.getUncontrollableSuccessors(pred)) {
-							if (!losing.contains(succ)
-									&& !losingStates.contains(succ)
-									&& succ != pred) {
-								atLeastOneUncontrollableWinning = true;// what
-																		// happens
-																		// if
-																		// succ
-																		// ==
-																		// pred?
-								break;
-							}
-						}
-						if (!atLeastOneUncontrollableWinning)
+					}else{
+						uncontrollableSuccessors.get(i).remove(state);
+						if(uncontrollableSuccessors.get(i).isEmpty())
 							losing.add(pred);
 					}
 				}
 			}
+			
+			losingStates.retainAll(currentLosingStates);
+			
 		}
+
+
+		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+		
+		this.gameSolved = true;
+	}	
+	
+	public void solveGame5() {
+		// Initialize
+		//tLosingStates = new TLongHashSet();
+		losingStates = new HashSet<S>();
+		
+		Queue<S> losing = new LinkedList<S>();
+		List<Set<S>> uncontrollableSuccessors = new ArrayList<Set<S>>();
+		boolean[] isUncontrollable = new boolean[game.getStates().size()+1];
+		HashMap<S, Integer> stateToIndex = new HashMap<S, Integer>();
+		
+		Set<S> currentUncontrollableSuccesors;
+		Set<S> currentSet; 
+		int i;
+		int indexCount = 0;
+		for(S state:game.getStates()){
+			stateToIndex.put(state, indexCount);
+			 //if(i == -1)
+				//continue;
+			currentUncontrollableSuccesors = ((Set<S>)this.game.getUncontrollableSuccessors(state));
+			currentSet = new HashSet<S>();
+			for(S s: currentUncontrollableSuccesors){
+				if((!relaxOnAssumptions || (!assumptionsStates.contains(s) || assumptionsStates.contains(state))
+						&& (!relaxSelfLoops || (!s.equals(state)))))
+					currentSet.add(s);
+			}
+			 uncontrollableSuccessors.add(currentSet);
+			 isUncontrollable[indexCount] = currentSet.size() > 0;
+			 indexCount+=1;
+		}
+
+		losingStates.addAll(game.getStates());
+		
+		Set<S> currentLosingStates;
+		for (Set<S> actualGoalSet : this.goalStates) {
+			losing.addAll(actualGoalSet);
+			currentLosingStates	= new HashSet<S>();
+			
+			// Handle the pending states
+			while (!losing.isEmpty()) {
+				S state = losing.poll();
+
+				
+				currentLosingStates.add(state);
+
+				Set<S> predecessors = this.game.getPredecessors(state);
+				for (S pred : predecessors) {
+					if(losing.contains(pred) || currentLosingStates.contains(pred))
+						continue;
+					
+					i = stateToIndex.get(pred);
+					//if(i == -1)
+						//continue;
+					if (!isUncontrollable[i]) {
+						losing.add(pred);
+					}else{
+						uncontrollableSuccessors.get(i).remove(state);
+						if(uncontrollableSuccessors.get(i).isEmpty())
+							losing.add(pred);
+					}
+				}
+			}
+			
+			losingStates.retainAll(currentLosingStates);
+			
+		}
+
+
+		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+		
+		this.gameSolved = true;
+	}		
+	
+	
+	public void solveGame4() {
+		// Initialize
+		//tLosingStates = new TLongHashSet();
+		losingStates = new HashSet<S>();
+		
+		Queue<S> losing = new LinkedList<S>();
+		List<Set<S>> uncontrollableSuccessors = new ArrayList<Set<S>>();
+		boolean[] isUncontrollable = new boolean[game.getStates().size()+1];
+		HashMap<S, Integer> stateToIndex = new HashMap<S, Integer>();
+		
+		Set<S> currentUncontrollableSuccesors;
+		Set<S> currentSet; 
+		int i;
+		int indexCount = 0;
+		for(S state:game.getStates()){
+			stateToIndex.put(state, indexCount);
+			 //if(i == -1)
+				//continue;
+			currentUncontrollableSuccesors = ((Set<S>)this.game.getUncontrollableSuccessors(state));
+			currentSet = new HashSet<S>();
+			for(S s: currentUncontrollableSuccesors){
+				if((!relaxOnAssumptions || (!assumptionsStates.contains(s) || assumptionsStates.contains(state))
+						&& (!relaxSelfLoops || (!s.equals(state)))))
+					currentSet.add(s);
+			}
+			 uncontrollableSuccessors.add(currentSet);
+			 isUncontrollable[indexCount] = currentSet.size() > 0;
+			 indexCount+=1;
+		}
+		
+		for (Set<S> actualGoalSet : this.goalStates) {
+			losing.addAll(actualGoalSet);
+		}
+
+		// Handle the pending states
+		while (!losing.isEmpty()) {
+			S state = losing.poll();
+
+			
+			losingStates.add(state);
+
+			Set<S> predecessors = this.game.getPredecessors(state);
+			for (S pred : predecessors) {
+				if(losing.contains(pred) || losingStates.contains(pred))
+					continue;
+				
+				i = stateToIndex.get(pred);
+				//if(i == -1)
+					//continue;
+				if (!isUncontrollable[i]) {
+					losing.add(pred);
+				}else{
+					uncontrollableSuccessors.get(i).remove(state);
+					if(uncontrollableSuccessors.get(i).isEmpty())
+						losing.add(pred);
+				}
+			}
+		}
+
+		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+		
+		this.gameSolved = true;
+	}		
+	
+	
+	public void solveGame3() {
+		// Initialize
+		//tLosingStates = new TLongHashSet();
+		losingStates = new HashSet<S>();
+		Queue<S> losing = new LinkedList<S>();
+		int[] uncontrollableCount = new int[game.getStates().size()+1];
+		int[] uncontrollableLosingCount = new int[game.getStates().size()+1];
+		boolean[] isUncontrollable = new boolean[game.getStates().size()+1];
+		HashMap<S, Integer> stateToIndex = new HashMap<S, Integer>();
+		
+		Set<S> uncontrollableSuccesors;
+		int i;
+		int indexCount = 0;
+		for(S state:game.getStates()){
+			stateToIndex.put(state, indexCount);
+			 //if(i == -1)
+				//continue;
+			 uncontrollableSuccesors = ((Set<S>)this.game.getUncontrollableSuccessors(state));
+
+			 uncontrollableCount[indexCount] = uncontrollableSuccesors.size();
+			 uncontrollableLosingCount[indexCount] = 0;
+			 isUncontrollable[indexCount] = game.isUncontrollable(state);
+			 indexCount+=1;
+		}
+		
+		for (Set<S> actualGoalSet : this.goalStates) {
+			losing.addAll(actualGoalSet);
+		}
+
+		// Handle the pending states
+		while (!losing.isEmpty()) {
+			S state = losing.poll();
+
+			
+			losingStates.add(state);
+
+			Set<S> predecessors = this.game.getPredecessors(state);
+			for (S pred : predecessors) {
+				if(losing.contains(pred) || losingStates.contains(pred))
+					continue;
+				
+				i = stateToIndex.get(pred);
+				//if(i == -1)
+					//continue;
+				if (!isUncontrollable[i]) {
+					losing.add(pred);
+				}else{
+					uncontrollableLosingCount[i]++;
+					if (uncontrollableLosingCount[i] == uncontrollableCount[i])
+						losing.add(pred);
+				}
+			}
+		}
+
+		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+		
 		this.gameSolved = true;
 	}
-
-	private void initialise(Collection<S> pending, Set<S> actualGoalStates) {
-		for (S state : actualGoalStates) {
-			pending.add(state);
+	
+	
+	public void solveGame2() {
+		// Initialize
+		losingStates = new HashSet<S>();
+		Queue<S> losing = new LinkedList<S>();
+		for (Set<S> actualGoalSet : this.goalStates) {
+			losing.addAll(actualGoalSet);
 		}
+
+		// Handle the pending states
+		while (!losing.isEmpty()) {
+			S state = losing.poll();
+
+			losingStates.add(state);
+
+
+			Set<S> predecessors = this.game.getPredecessors(state);
+			for (S pred : predecessors) {
+				if (!(game.isUncontrollable(pred))) {
+					if(!losingStates.contains(pred) && !losing.contains(pred))
+						losing.add(pred);
+				}else{
+					Set<S> uncontrollableSuccesors = this.game.getUncontrollableSuccessors(pred);
+					int losingSuccesors = 0;
+					for (S succ : uncontrollableSuccesors) {
+							
+						if (losing.contains(succ)
+								|| losingStates.contains(succ) || succ == pred) {
+							losingSuccesors++;
+						}
+					}
+					if (losingSuccesors == uncontrollableSuccesors.size())
+						if(!losingStates.contains(pred) && !losing.contains(pred))
+							losing.add(pred);
+				}
+			}
+		}
+
+		this.gameSolved = true;
 	}
 
 	public Set<S> getWinningStates() {
@@ -153,6 +428,8 @@ public class OppositeSafeGameSolver<S, A> extends
 		}
 		return result;
 	}
+
+
 
 
 }

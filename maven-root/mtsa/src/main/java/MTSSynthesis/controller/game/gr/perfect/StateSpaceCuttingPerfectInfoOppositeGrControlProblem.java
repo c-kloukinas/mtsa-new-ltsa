@@ -8,9 +8,13 @@ import com.google.common.collect.Sets.SetView;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+import MTSSynthesis.controller.game.SimpleLabelledGame;
+import MTSSynthesis.controller.game.gr.GRLabelledGame;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.GameSolver;
+import MTSSynthesis.controller.game.model.LabelledGame;
+import MTSSynthesis.controller.game.model.LabelledGameSolver;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
 import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
@@ -19,73 +23,110 @@ import MTSSynthesis.controller.model.PerfectInfoOppositeGRControlProblem;
 import MTSSynthesis.controller.model.StateSpaceCuttingControlProblem;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
+import MTSSynthesis.controller.model.gr.GRGoal;
 
-public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem<S,A> extends
-		StateSpaceCuttingControlProblem<S, A> {
-	
+public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
+		StateSpaceCuttingControlProblem<Long, String> {
+	protected boolean runNoG;
+	protected boolean runAssumptions;
+	protected boolean relaxAllControllables;
+	protected boolean relaxOnAssumptions;
+	protected boolean relaxSelfLoops;
+	protected boolean runGR;
+	protected Set<Long> losingStates;
 
-	public StateSpaceCuttingPerfectInfoOppositeGrControlProblem(LTS<S, A> env,
-			GRControllerGoal<A> grControlGoal) {
-		super(env, grControlGoal);
+	public StateSpaceCuttingPerfectInfoOppositeGrControlProblem(LTS<Long, String> env,
+			GRControllerGoal<String> grControlGoal, Long trapState, boolean runNoG, boolean runAssumptions, boolean runGR, boolean relaxAllControllables, boolean relaxOnAssumptions, boolean relaxSelfLoops) {
+		super(env, grControlGoal, trapState);
+		
+		this.runNoG			= runNoG;
+		this.runAssumptions	= runAssumptions;
+		this.relaxAllControllables	= relaxAllControllables;
+		this.relaxOnAssumptions = relaxOnAssumptions;
+		this.relaxSelfLoops	= relaxSelfLoops;
+		this.runGR			= runGR;
 	}
 
-	protected Set<S> solveOppositeSafe(LTS<S,A> currentEnvironment){
-		OppositeSafeControlProblem<S, A> safeControlProblem = new OppositeSafeControlProblem<S, A>(currentEnvironment, grControllerGoal);
+	protected Set<Long> solveOppositeSafe(LTS<Long,String> currentEnvironment){
+		OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(currentEnvironment, grControllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 		return safeControlProblem.getWinningStates();		
 	}
-	
-	protected Set<S> solveOppositeGR(LTS<S,A> currentEnvironment){
-		PerfectInfoOppositeGRControlProblem<S, A> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<S, A>(currentEnvironment, grControllerGoal);
-		return oppositeGRControlProblem.getWinningStates();		
-	}
-	
-	@Override
-	protected LTS<S, A> primitiveSolve() {
-		Set<S> winningNoG = solveOppositeSafe(environment);
-		Set<S> winningAssumptions = solveOppositeGR(environment);
-		
-		SetView<S> losingStates = Sets.difference(winningNoG, winningAssumptions);
-		removelosingStates(losingStates);
-		gameSolver.solveGame();
-		return environment;
-	}	
-	
-	public LTS<S, A> buildStrategy(){
-		LTS<StrategyState<S, Integer>, A> result = GameStrategyToLTSBuilder.getInstance().buildLTSFrom(environment, gameSolver.buildStrategy());		
-		return new GenericLTSStrategyStateToStateConverter<S, A, Integer>().transform(result);		
-	}
-	
-	@Override
-	protected GameSolver<S, Integer> buildGameSolver() {
-		// TODO Auto-generated method stub
-		GRGame<S> game = new GRGameBuilder<S, A>().buildGRGameFrom(new MTSAdapter<S,A>(this.environment), grControllerGoal);
-		GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());		
-		return new PerfectInfoGRGameSolver<S>(game, system);
-	}
-	
-	protected LTS<S, A> removelosingStates(Set<S> losingStates) {
 
-		// remove transitions to winningstates
-		for (S s : environment.getStates()) {
-			for (Pair<A, S> p : environment.getTransitions(s)) {
-				if (losingStates.contains(p.getSecond()))
-					environment.removeTransition(s, p.getFirst(),
-							p.getSecond());
+	
+	protected Set<Long> solveAssumptions(LTS<Long,String> currentEnvironment){
+		GRControllerGoal<String> assumptionsAsGoals = grControllerGoal.cloneWithAssumptionsAsGoals();
+		GRGoal<Long> grGoal 		= getGRGoalFromControllerGoal(this.environment, assumptionsAsGoals);
+		LabelledGame<Long,String> game = new SimpleLabelledGame<Long, String>(this.environment, controllable);
+		GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(), grGoal.getGuarantees(), grGoal.getAssumptions(), grGoal.getFailures());
+		PerfectInfoOppositeGRLabelledGameSolver<Long,String> solver = new PerfectInfoOppositeGRLabelledGameSolver<Long,String>(game, system);
+		solver.solveGame();
+		return 	solver.getWinningStates();
+	}
+	
+	@Override
+	protected LTS<Long, String> primitiveSolve() {
+			//OPPOSITE SAFE
+			Set<Long> winningNoG = null;
+			
+			if(runNoG){
+				OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(environment, grControllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
+				safeControlProblem.solve();
+				winningNoG =  safeControlProblem.getWinningStates();
 			}
-		}
-		// remove transitions from winningstates
-		for (S s : losingStates) {
-			if(environment.getTransitions(s) != null){
-				for (Pair<A, S> p : environment.getTransitions(s)) {
-					environment.removeTransition(s, p.getFirst(),
-							p.getSecond());
+	
+			//OPPOSITE GR
+			Set<Long> winningAssumptions = null;
+			
+			if(runAssumptions){
+				PerfectInfoOppositeGRControlProblem<Long, String> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(environment, grControllerGoal,trapState);
+				oppositeGRControlProblem.solve();
+				winningAssumptions =  oppositeGRControlProblem.getWinningStates();			
+			}
+			
+			losingStates = null;
+			if(runAssumptions && runNoG){
+				losingStates = Sets.intersection(winningNoG, winningAssumptions);
+			}
+			
+			else if(runAssumptions)
+				losingStates = Sets.difference(environment.getStates(), winningAssumptions);
+			else if(runNoG)
+				losingStates =  winningNoG;
+			
+			if(runGR){
+	
+				if(losingStates !=null)
+					environment 		=  removeInnerStates(losingStates);
+				
+				if(runGR){
+					this.gameSolver = buildGameSolver();
+		
+					gameSolver.solveGame();
 				}
 			}
+			return environment;
+	}	
+
+	@Override
+	public Set<Long> getWinningStates() {
+		if(runGR){
+			return super.getWinningStates();
+		}else{
+			return Sets.difference(this.getGameSolver().getGame().getStates(), losingStates);
 		}
-		environment.removeUnreachableStates();
-		return environment;
 	}
 	
+	public LTS<Long, String> buildStrategy(){
+		LTS<StrategyState<Long, Integer>, String> result = GameStrategyToLTSBuilder.getInstance().buildLTSFrom(environment, gameSolver.buildStrategy());		
+		return new GenericLTSStrategyStateToStateConverter<Long, String, Integer>().transform(result);		
+	}
 	
+	@Override
+	protected LabelledGameSolver<Long, String, Integer> buildGameSolver() {
+		// TODO Auto-generated method stub
+		GRGoal<Long> grGoal 			= getGRGoalFromControllerGoal(this.environment, grControllerGoal);
+		GRLabelledGame<Long,String> game 	= new GRLabelledGame<Long, String>(this.environment, grControllerGoal.getControllableActions(), grGoal);
+		GRRankSystem<Long> system 		= new GRRankSystem<Long>(game.getStates(), grGoal.getGuarantees(), grGoal.getAssumptions(), grGoal.getFailures());		
+		return new PerfectInfoOppositeGRLabelledGameSolver<Long,String>(game, system);
+	}	
 }

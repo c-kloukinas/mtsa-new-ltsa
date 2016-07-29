@@ -20,7 +20,7 @@ import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
 
 
 public class PerfectInfoStateSpaceCuttingGRControlProblem<S,A> extends
-	GRControlProblem<S, A, Integer>{
+	GRControProblem<S, A, Integer>{
 
 	protected List<String> stateSpaceCuttingControlProblems;
 	protected PerfectInfoGRGameSolver<S> perfectInfoGRControlProblem;
@@ -62,7 +62,6 @@ public class PerfectInfoStateSpaceCuttingGRControlProblem<S,A> extends
 			try {
 				StateSpaceCuttingControlProblem<S, A> cuttingControlProblem = createStateSpaceCuttingControlProblem(s);
 				cuttingControlProblem.solve();
-				environment = cuttingControlProblem.cutOriginalStateSpace();
 			} catch (Exception e) {
 				// TODO Auto-generated catch block
 				e.printStackTrace();

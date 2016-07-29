@@ -15,30 +15,42 @@ import java.util.List;
 import java.util.Set;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+//import ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+//import control.util.ControllerUtils;
 
 import com.google.common.collect.Sets;
 import com.google.common.collect.Sets.SetView;
 
+import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
+import MTSSynthesis.controller.game.model.SafeGameSolver;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+//import lts.CompactState;
+//import lts.CompositeState;
+//import lts.Diagnostics;
+//import lts.LTSOutput;
+//import lts.util.MTSUtils;
 
-public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem<S, A>
-		extends StateSpaceCuttingPerfectInfoOppositeGrControlProblem<S, A> {
+public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
+		extends StateSpaceCuttingPerfectInfoOppositeGrControlProblem {
 
-	class CompositeReport {
+	public class CompositeReport {
 		public String testName;
 		public int guaranteesCount;
 		public int assumptionsCount;
 		public int failuresCount;
 		public boolean simulatesController;
 		public boolean simulatedByController;
+		public boolean isCompatible;
 
 		public boolean isEquivalent() {
 			return simulatesController && simulatedByController;
@@ -46,34 +58,58 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem<S, A>
 
 		public List<CutterReport> cutterReports;
 
-		public CompositeReport(String testName, GRControllerGoal<A> goal,
-				List<CutterReport> cutterReports, LTS<S, A> mut, LTS<S, A> exp) {
+		public CompositeReport(String testName, GRControllerGoal<String> goal,
+				List<CutterReport> cutterReports, LTS<Long, String> mut, LTS<Long, String> exp) {
+			this(testName, goal, cutterReports, mut, exp, true);
+		}
+		
+		
+		public CompositeReport(String testName, GRControllerGoal<String> goal,
+				List<CutterReport> cutterReports, LTS<Long, String> mut, LTS<Long, String> exp,
+				boolean checkCompatibility) {
 			this.testName = testName;
 			this.cutterReports = cutterReports;
 			this.guaranteesCount = goal.getGuarantees().size();
 			this.assumptionsCount = goal.getAssumptions().size();
 			this.failuresCount = goal.getFaults().size();
 
-			removeUnusedActionsFromLTS(mut);
-			removeUnusedActionsFromLTS(exp);
-
-			MTSAdapter<S, A> mutAdapter = new MTSAdapter<S, A>(mut);
-			MTSAdapter<S, A> expAdapter = new MTSAdapter<S, A>(exp);
+			//removeUnusedActionsFromLTS(mut);
+			//removeUnusedActionsFromLTS(exp);
+			//we add missing actions from expected
+			Set<String> expActions = exp.getActions();
+			
+			for(String action:mut.getActions())
+				if(!expActions.contains(action))
+					exp.addAction(action);
+			
+			
+			MTSAdapter<Long, String> mutAdapter = new MTSAdapter<Long, String>(mut);
+			MTSAdapter<Long, String> expAdapter = new MTSAdapter<Long, String>(exp);
+			
+			
 			LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
+			/*
 			simulatesController = simulationSemantics.isARefinement(mutAdapter,
 					expAdapter);
 			simulatedByController = simulationSemantics.isARefinement(
 					expAdapter, mutAdapter);
+			*/
+			ControllerSynthesisFacade<Long, String, Integer> instance = new ControllerSynthesisFacade<Long, String, Integer>();
+			if(checkCompatibility)
+				this.isCompatible = instance.checkAssumptionsCompatibility(mutAdapter, goal);
+			else
+				this.isCompatible	= true;
 		}
+				
 
-		protected void removeUnusedActionsFromLTS(LTS<S, A> machine) {
-			Set<A> actionsToRemove = new HashSet<A>();
+		protected void removeUnusedActionsFromLTS(LTS<Long, String> machine) {
+			Set<String> actionsToRemove = new HashSet<String>();
 			// remove unused actions in order to pass equivalence check for the
 			// result
-			for (A action : machine.getActions()) {
+			for (String action : machine.getActions()) {
 				boolean hasAction = false;
-				for (S s : machine.getStates()) {
-					Set<S> image = machine.getTransitions(s).getImage(action);
+				for (Long s : machine.getStates()) {
+					Set<Long> image = machine.getTransitions(s).getImage(action);
 					if (image != null && image != Collections.EMPTY_SET) {
 						if (image.size() > 0) {
 							hasAction = true;
@@ -84,7 +120,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem<S, A>
 				if (!hasAction)
 					actionsToRemove.add(action);
 			}
-			for (A actionToRemove : actionsToRemove)
+			for (String actionToRemove : actionsToRemove)
 				machine.removeAction(actionToRemove);
 		}
 
@@ -93,103 +129,145 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem<S, A>
 		}
 
 		public String toString() {
-			return toString(false, "\t", "|", "\n");
+			return toString(false, false, "\t", "|", "\n", false);
 		}
 
 		public String getHeader() {
-			return getHeader("\t", "", "\n");
+			return getHeader("\t", "", "\n", false);
 		}
 
-		public String getHeader(String columnSeparator, String sectionSeparator, String rowSeparator) {
+		public String getHeader(String columnSeparator, String sectionSeparator, String rowSeparator, boolean forLatex) {
 			String cutsHeader = "";
+			String cutsAlignment = "";
+			if(forLatex){
+				cutsAlignment = "\\begin{tabular}{ | c | c c c c c c c | ";
+				for (int i = 0; i < cutterReports.size(); i++)
+					cutsAlignment += "c c c c c | ";
+				cutsAlignment += "}" + rowSeparator;
+			}
 			for (CutterReport report : cutterReports)
 				cutsHeader += columnSeparator + sectionSeparator
-						+ report.getHeader(columnSeparator, "");
-			return "test name" + columnSeparator + "c'=c" + columnSeparator
-					/*+ "c'<c" + columnSeparator + "c'>c" + columnSeparator*/
-					+ "#As" + columnSeparator + "#G" + columnSeparator + "#F"
-					+ cutsHeader + rowSeparator;
+						+ report.getHeader(columnSeparator, "", forLatex);
+			if(forLatex){
+				return cutsAlignment + "\\rot{test name}" + columnSeparator + "\\rot{$c'=c$}" + columnSeparator
+						+ "\\rot{$c'<c$}" + columnSeparator + "\\rot{$c'>c$}" + columnSeparator
+						+ "\\rot{$|As|$}" + columnSeparator + "\\rot{$|G|$}" + columnSeparator + "\\rot{$|F|$}"
+						+ columnSeparator + "\\rot{ass.Comp.}" + cutsHeader + rowSeparator;
+			}else{
+				return "test name" + columnSeparator + "c'=c" + columnSeparator
+						+ "c'<c" + columnSeparator + "c'>c" + columnSeparator
+						+ "#As" + columnSeparator + "#G" + columnSeparator + "#F"
+						+ columnSeparator + "ass.comp." + cutsHeader + rowSeparator;
+			}
 		}
+		
+		public String getFooter() {
+			return getFooter("\t", "\n", false);
+		}
+		
+		public String getFooter(String columnSeparator, String rowSeparator, boolean forLatex) {
+			if(forLatex){
+				return "\\end{tabular}"+ rowSeparator;
+			}else{
+				return "";
+			}
+			
+		}		
 
-		public String toString(boolean printHeader, String columnSeparator
-				, String sectionSeparator, String rowSeparator) {
+		public String toString(boolean printHeader, boolean printFooter, String columnSeparator
+				, String sectionSeparator, String rowSeparator, boolean forLatex) {
 			String returnString = "";
 			if (printHeader)
-				returnString = getHeader(columnSeparator, sectionSeparator, rowSeparator);
+				returnString = getHeader(columnSeparator, sectionSeparator, rowSeparator, forLatex);
 			String cutsString = "";
 			for (CutterReport report : cutterReports)
 				cutsString += columnSeparator
-						+ report.toString(false, columnSeparator, "");
+						+ report.toString(false, columnSeparator, "", forLatex);
 			returnString = returnString + testName + columnSeparator
 					+ boolToString(isEquivalent()) + columnSeparator
-					/*+ boolToString(simulatesController) + columnSeparator
-					+ boolToString(simulatedByController) + columnSeparator*/
+					+ boolToString(simulatesController) + columnSeparator
+					+ boolToString(simulatedByController) + columnSeparator
 					+ assumptionsCount + columnSeparator + guaranteesCount
-					+ columnSeparator + failuresCount + cutsString
+					+ columnSeparator + failuresCount + columnSeparator + boolToString(isCompatible) + cutsString
 					+ rowSeparator;
+			if(printFooter)
+				returnString += getFooter(columnSeparator, rowSeparator, forLatex);
 			return returnString;
 		}
 	}
 
-	class CutterReport {
-		public Date initialTime;
-		public Date finishingTime;
+	public class CutterReport {
+		public long initialTime;
+		public long finishingTime;
 		public String cutterName;
 		public int initialStatesCount;
 		public int finishingStatesCount;
+		public boolean initialStateWinning;
 
 		public CutterReport(String cutterName, int initialStatesCount) {
-			this(cutterName, new Date(), new Date(), initialStatesCount,
+			this(cutterName, System.nanoTime(), System.nanoTime(), initialStatesCount,
 					initialStatesCount);
 		}
 
-		public CutterReport(String cutterName, Date initialTime,
+		public CutterReport(String cutterName, long initialTime,
 				int initialStatesCount) {
 			this(cutterName, initialTime, initialTime, initialStatesCount,
 					initialStatesCount);
 		}
 
-		public CutterReport(String cutterName, Date initialTime,
-				Date finishingTime, int initialStatesCount,
+		public CutterReport(String cutterName, long initialTime,
+				long finishingTime, int initialStatesCount,
 				int finishingStatesCount) {
 			this.cutterName = cutterName;
 			this.initialTime = initialTime;
 			this.initialStatesCount = initialStatesCount;
 			this.finishingStatesCount = finishingStatesCount;
+			this.finishingTime = System.nanoTime();
 		}
 
 		public int getStatesCountDelta() {
-			return finishingStatesCount - initialStatesCount;
+			return (finishingStatesCount - initialStatesCount);
 		}
 
 		public long getTimeDelta() {
-			return finishingTime.getTime() - initialTime.getTime();
+			return (finishingTime - initialTime)/1000000;
 		}
 
 		public String toString() {
-			return toString(false, "\t", "\n");
+			return toString(false, "\t", "\n", false);
 		}
 
-		public String getHeader() {
-			return getHeader("\t", "\n");
+		public String getHeader(boolean forLatex) {
+			return getHeader("\t", "\n", forLatex);
 		}
 
-		public String getHeader(String columnSeparator, String rowSeparator) {
-			return "cut name" + columnSeparator + /*"#S_0" + columnSeparator
-					+ "#S_f" + columnSeparator +*/ "#S_d" + columnSeparator
-					+ "T_d"
-					+ rowSeparator;
+		public String getHeader(String columnSeparator, String rowSeparator, boolean forLatex) {
+			if(forLatex){
+				return "\\rot{cut name}" + columnSeparator + "\\rot{$|Long\\_0|$}" + columnSeparator
+						+ "\\rot{$|Long\\_f|$" + columnSeparator + "\rot{$|S_d|$}" + columnSeparator
+						+ "\rot{$\\exists C$}" + columnSeparator
+						+ "\\rot{$T_d$}"
+						+ rowSeparator;
+			}else{
+				return "cut name" + columnSeparator + "|S_0|" + columnSeparator
+				+ "|S_f|" + columnSeparator + "|S_d|" + columnSeparator
+				+ "hasCtrl" + columnSeparator
+				+ "T_d"
+				+ rowSeparator;
+			}
 		}
+				
 
 		public String toString(boolean printHeader, String columnSeparator,
-				String rowSeparator) {
+				String rowSeparator, boolean forLatex) {
 			String returnString = "";
 			if (printHeader)
-				returnString = getHeader(columnSeparator, rowSeparator);
+				returnString = getHeader(columnSeparator, rowSeparator, forLatex);
 			returnString = returnString + cutterName + columnSeparator
-					/*+ initialStatesCount + columnSeparator
-					+ finishingStatesCount + columnSeparator*/
+					+ initialStatesCount + columnSeparator
+					+ finishingStatesCount + columnSeparator
 					+ getStatesCountDelta() + columnSeparator
+					+ (initialStateWinning? "T" :"F") + columnSeparator
 					+ getTimeDelta() + rowSeparator;
 			return returnString;
 		}
@@ -197,92 +275,248 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem<S, A>
 
 	protected CompositeReport generalReport;
 
-	protected LTS<S, A> expectedResult;
+	protected LTS<Long, String> expectedResult;
 
-	public String getReport(boolean hasHeader, String columnSeparator,
-			String sectionSeparator, String rowSeparator) {
+	public CompositeReport getReport() {
+		return generalReport;
+	}
+
+	
+	public String getReportString(boolean hasHeader, boolean hasFooter, String columnSeparator,
+			String sectionSeparator, String rowSeparator, boolean forLatex) {
 		if (generalReport == null)
 			return "";
-		return generalReport.toString(hasHeader, columnSeparator, sectionSeparator, rowSeparator);
+		return generalReport.toString(hasHeader, hasFooter, columnSeparator, sectionSeparator, rowSeparator, forLatex);
 	}
 
 	protected String outputFileName;
 	protected String testName;
-	protected LTS<S, A> envForController;
+	protected LTS<Long, String> envForController;
+	
+	protected boolean runNoG;
+	protected boolean runAssumptions;
+	protected boolean runAllNoG;
+	protected boolean removeSafeStatesFirst;
 	
 	public ReportingPerfectInfoStateSpaceCuttingGRControlProblem(
 			String testName, 
-			LTS<S, A> originalEnvironment,
-			LTS<S, A> originalEnvironmentForController,
-			GRControllerGoal<A> grControllerGoal, String outputFileName,
-			LTS<S, A> expectedResult) {
-		super(originalEnvironment, grControllerGoal);
+			LTS<Long, String> originalEnvironment,
+			LTS<Long, String> originalEnvironmentForController,
+			GRControllerGoal<String> grControllerGoal, String outputFileName,
+			LTS<Long, String> expectedResult,
+			Long trapState,
+			boolean runNoG,
+			boolean relaxAllControllables,
+			boolean relaxOnAssumptions,
+			boolean relaxSelfLoops,
+			boolean runAssumptions,
+			boolean runAllNoG,
+			boolean removeSafeStatesFirst) {
+		super(originalEnvironment, grControllerGoal, trapState, runNoG, runAssumptions, true, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 
 		this.testName		= testName;
 		this.outputFileName = outputFileName;
 		this.envForController = originalEnvironmentForController;
 		this.expectedResult = expectedResult;
+		
+		this.runNoG 		= runNoG;
+		this.runAssumptions = runAssumptions;
+		this.runAllNoG		= runAllNoG;
+		this.removeSafeStatesFirst	= removeSafeStatesFirst;
 	}
 
 	@Override
-	protected LTS<S, A> primitiveSolve() {
+	protected LTS<Long, String> primitiveSolve() {
 		List<CutterReport> reports = new ArrayList<CutterReport>();
-		//ORIGINAL GR
+		//ORIGINAL GR			
+
+		System.gc();
+		GRGame<Long> game = new GRGameBuilder<Long, String>().buildGRGameFrom(new MTSAdapter<Long,String>(envForController), grControllerGoal);
+		GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());		
+		
+		PerfectInfoGRGameSolver<Long> originalGameSolver = new PerfectInfoGRGameSolver<Long>(game, system);		
+
 		CutterReport originalSolverReport = new CutterReport("GR",
 				environment.getStates().size());
-		reports.add(originalSolverReport);		
+		reports.add(originalSolverReport);			
 		
-		GRGame<S> game = new GRGameBuilder<S, A>().buildGRGameFrom(new MTSAdapter<S,A>(envForController), grControllerGoal);
-		GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());		
-		PerfectInfoGRGameSolver<S> originalGameSolver = new PerfectInfoGRGameSolver<S>(game, system);		
-
 		originalGameSolver.solveGame();
 		
-		originalSolverReport.finishingTime = new Date();
-		originalSolverReport.finishingStatesCount = originalGameSolver.getWinningStates().size();				
+		originalSolverReport.finishingTime = System.nanoTime();
+		originalSolverReport.finishingStatesCount = originalGameSolver.getWinningStates().size();
+		originalSolverReport.initialStateWinning = originalGameSolver.getWinningStates().containsAll(game.getInitialStates());
+		System.gc();
 		
 		//WHOLE PROBLEM
 		CutterReport grReport = new CutterReport("GR+CUT", environment
 				.getStates().size());
 		reports.add(grReport);
 		
-		//OPPOSITE SAFE
-		CutterReport oppositeSafeReport = new CutterReport("Opp.Safe",
+		//GR AFTER CUT
+		CutterReport onlyGRAfterCutReport = new CutterReport("GR.only",
 				environment.getStates().size());
-		reports.add(oppositeSafeReport);
+		reports.add(onlyGRAfterCutReport);
+		
+		//OPPOSITE SAFE
+		Set<Long> winningNoG = null;
+		
+		if(runNoG){
+			if(removeSafeStatesFirst){
+				SafeGameSolver<Long, String> safeGameSolver	= new SafeGameSolver<Long, String>(environment, controllable);
+				
+				CutterReport safeReport = new CutterReport("Safe",
+						environment.getStates().size());
+				reports.add(safeReport);			
+				
+				safeGameSolver.solveGame();
+	
+				safeReport.finishingTime = System.nanoTime();			
+				
+				System.gc();
+				
+				
+				try {
+					File innerfile = new File(outputFileName + ".rep");
+					FileOutputStream innerfout = new FileOutputStream(innerfile);
+					// now convert the FileOutputStream into a PrintStream
+					PrintStream innerOutput = new PrintStream(innerfout);
+					innerOutput.close();
+					innerfout.close();
+				} catch (FileNotFoundException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				} catch (IOException e1) {
+					// TODO Auto-generated catch block
+					e1.printStackTrace();
+				}			
+				safeReport.finishingStatesCount = safeGameSolver.getWinningStates().size();
+				safeReport.initialStateWinning = !(safeGameSolver.getWinningStates().containsAll(safeGameSolver.getGame().getInitialStates()));
+				
+				CutterReport safeRemoveReport = new CutterReport("SafeRemove",
+						environment.getStates().size());
+				reports.add(safeRemoveReport);			
+				
+				Set<Long> safeLosingStates	= Sets.difference(environment.getStates(), safeGameSolver.getWinningStates()); 
+				environment	= removeInnerStates(safeLosingStates);
+				
+				
+				safeRemoveReport.finishingTime = System.nanoTime();			
 
-		OppositeSafeControlProblem<S, A> safeControlProblem = new OppositeSafeControlProblem<S, A>(environment, grControllerGoal);
-		Set<S> winningNoG =  safeControlProblem.getWinningStates();
+				
+				
+				safeRemoveReport.finishingStatesCount = safeGameSolver.getWinningStates().size();
+				safeRemoveReport.initialStateWinning = !(safeGameSolver.getWinningStates().containsAll(safeGameSolver.getGame().getInitialStates()));				
+				
+			}
+			
+			OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(environment, grControllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 
-		oppositeSafeReport.finishingTime = new Date();
-		oppositeSafeReport.finishingStatesCount = safeControlProblem.getWinningStates().size();
+			safeControlProblem.getGameSolver();
+			
+			CutterReport oppositeSafeReport = new CutterReport("Opp.Safe",
+					environment.getStates().size());
+			reports.add(oppositeSafeReport);			
+			
+			safeControlProblem.solve();
+
+			oppositeSafeReport.finishingTime = System.nanoTime();			
+			
+			System.gc();
+			
+			winningNoG =  safeControlProblem.getWinningStates();
+			
+			System.out.println("TIME DELTA for safety on " + testName + ":" + oppositeSafeReport.getTimeDelta() + " size: " + winningNoG.size());
+			try {
+				File innerfile = new File(outputFileName + ".rep");
+				FileOutputStream innerfout = new FileOutputStream(innerfile);
+				// now convert the FileOutputStream into a PrintStream
+				PrintStream innerOutput = new PrintStream(innerfout);
+				innerOutput.println("TIME DELTA for safety on " + testName + ":" + oppositeSafeReport.getTimeDelta() + " size: " + winningNoG.size());
+				innerOutput.close();
+				innerfout.close();
+			} catch (FileNotFoundException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			} catch (IOException e1) {
+				// TODO Auto-generated catch block
+				e1.printStackTrace();
+			}			
+			oppositeSafeReport.finishingStatesCount = safeControlProblem.getWinningStates().size();
+			oppositeSafeReport.initialStateWinning = !(safeControlProblem.getWinningStates().containsAll(safeControlProblem.getGameSolver().getGame().getInitialStates()));
+			//return null;
+		}
+
+
 
 		//OPPOSITE GR
-		CutterReport oppositeGRReport = new CutterReport("Opp.GR", environment
-				.getStates().size());
-		reports.add(oppositeGRReport);
+		Set<Long> winningAssumptions = null;
+		
+		if(runAssumptions){
+			PerfectInfoOppositeGRControlProblem<Long, String> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(environment, grControllerGoal,trapState);
 
-		PerfectInfoOppositeGRControlProblem<S, A> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<S, A>(environment, grControllerGoal);
-		Set<S> winningAssumptions =  oppositeGRControlProblem.getWinningStates();			
+			CutterReport oppositeGRReport = new CutterReport("Opp.GR", environment
+					.getStates().size());
+			reports.add(oppositeGRReport);			
+			
+			oppositeGRControlProblem.solve();
 
-		oppositeGRReport.finishingTime = new Date();
-		oppositeGRReport.finishingStatesCount = oppositeGRControlProblem.getWinningStates().size();
+			oppositeGRReport.finishingTime = System.nanoTime();
+	
+			winningAssumptions =  oppositeGRControlProblem.getWinningStates();			
+	
+			oppositeGRReport.finishingStatesCount = oppositeGRControlProblem.getWinningStates().size();
+			oppositeGRReport.initialStateWinning = oppositeGRControlProblem.getWinningStates().containsAll(oppositeGRControlProblem.getGameSolver().getGame().getInitialStates());
+			
+		}
+		
+		Set<Long> losingStates		= null;
+		if(runAssumptions && runNoG){
+			CutterReport intersectionReport = new CutterReport("Intersection", environment
+					.getStates().size());
+			reports.add(intersectionReport);
 
-		SetView<S> losingStates = Sets.difference(winningNoG,
-				winningAssumptions);
-		removelosingStates(losingStates);
+			losingStates = Sets.intersection(winningNoG, winningAssumptions);
+			
+			intersectionReport.finishingTime = System.nanoTime();
+			intersectionReport.finishingStatesCount = losingStates.size();
+		}else if(runAssumptions){
+			losingStates 	= Sets.difference(environment.getStates(), winningAssumptions);
+		}else if(runNoG){
+			losingStates 	=  winningNoG;
+		}
+		
+		if(losingStates != null)
+			environment 		=  removeInnerStates(losingStates);
+		
+		
+		
+		//TODO:this should go elsewhere because we're doing it twice
+		this.gameSolver = buildGameSolver();
+
+		onlyGRAfterCutReport.initialTime = System.nanoTime();		
+		
 		gameSolver.solveGame();
 
-		grReport.finishingTime = new Date();
+		grReport.finishingTime = System.nanoTime();
 		grReport.finishingStatesCount = gameSolver.getWinningStates().size();
-
-		LTS<S, A> result = buildStrategy();		
+		onlyGRAfterCutReport.finishingTime = grReport.finishingTime;
+		onlyGRAfterCutReport.finishingStatesCount = grReport.finishingStatesCount;
+		onlyGRAfterCutReport.initialStateWinning = gameSolver.getWinningStates().containsAll(gameSolver.getGame().getInitialStates());
+				
+		System.gc();
+		
+		LTS<Long, String> result = buildStrategy();
+				generalReport = new CompositeReport(testName, grControllerGoal,
+				reports, result, expectedResult);
+		
+		//LTS<Long, String> result = new LTSImpl<Long, String>(1L);
+		
 		
 		generalReport = new CompositeReport(testName, grControllerGoal,
-				reports, result, expectedResult);
+				reports, result, expectedResult, true);
 
 		try {
-			LTSImpl<S, A> resultImpl = (LTSImpl<S, A>) result;
+			LTSImpl<Long, String> resultImpl = (LTSImpl<Long, String>) result;
 			File file = new File(outputFileName + ".lts");
 			FileOutputStream fout = new FileOutputStream(file);
 			// now convert the FileOutputStream into a PrintStream
@@ -302,7 +536,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem<S, A>
 		PrintWriter writer;
 		try {
 			writer = new PrintWriter(outputFileName, "UTF-8");
-			writer.print(generalReport.toString(true, "&", "|", "\\\n"));
+			writer.print(generalReport.toString(true, true, "&", "|", "\\\n", true));
 			writer.close();
 		} catch (FileNotFoundException e1) {
 			// TODO Auto-generated catch block
