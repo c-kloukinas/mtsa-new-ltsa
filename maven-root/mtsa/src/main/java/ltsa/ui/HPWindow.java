@@ -2,106 +2,8 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.Dimension;
-import java.awt.FileDialog;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.Insets;
-import java.awt.Point;
-import java.awt.Toolkit;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.WindowAdapter;
-import java.awt.event.WindowEvent;
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileInputStream;
-import java.io.FileOutputStream;
-import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.io.PrintStream;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Vector;
-
-import javax.swing.ButtonGroup;
-import javax.swing.ImageIcon;
-import javax.swing.JButton;
-import javax.swing.JCheckBoxMenuItem;
-import javax.swing.JComboBox;
-import javax.swing.JEditorPane;
-import javax.swing.JFrame;
-import javax.swing.JMenu;
-import javax.swing.JMenuBar;
-import javax.swing.JMenuItem;
-import javax.swing.JOptionPane;
-import javax.swing.JRadioButtonMenuItem;
-import javax.swing.JScrollPane;
-import javax.swing.JTabbedPane;
-import javax.swing.JTextArea;
-import javax.swing.JToolBar;
-import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
-import javax.swing.WindowConstants;
-import javax.swing.border.EmptyBorder;
-import javax.swing.event.ChangeEvent;
-import javax.swing.event.ChangeListener;
-import javax.swing.event.HyperlinkEvent;
-import javax.swing.event.HyperlinkListener;
-import javax.swing.event.UndoableEditEvent;
-import javax.swing.event.UndoableEditListener;
-import javax.swing.text.JTextComponent;
-import javax.swing.undo.CannotUndoException;
-import javax.swing.undo.UndoManager;
-
-import ltsa.lts.Analyser;
-import ltsa.lts.Animator;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.CompositionExpression;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.EmptyLTSOuput;
-import ltsa.lts.EventManager;
-import ltsa.lts.LTSCanvas;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSError;
-import ltsa.lts.LTSEvent;
-import ltsa.lts.LTSException;
-import ltsa.lts.LTSInput;
-import ltsa.lts.LTSManager;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.LabelSet;
-import ltsa.lts.MaxStatesDialog;
-import ltsa.lts.MenuDefinition;
-import ltsa.lts.Options;
-import ltsa.lts.ProgressCheck;
-import ltsa.lts.RandomSeedDialog;
-import ltsa.lts.Relation;
-import ltsa.lts.RunMenu;
-import ltsa.lts.SuperTrace;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.lts.ltl.FormulaFactory;
-import ltsa.lts.util.LTSUtils;
-import ltsa.lts.util.MTSUtils;
-
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.support.ClassPathXmlApplicationContext;
-import org.springframework.context.support.FileSystemXmlApplicationContext;
-
-import ltsa.ui.enactment.EnactorOptionsWindows;
-import ltsa.ui.update.UpdateGraphSimulation;
-import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -125,12 +27,11 @@ import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.ltl.FormulaFactory;
 import ltsa.lts.util.MTSUtils;
+import ltsa.ui.enactment.EnactorOptionsWindows;
+import ltsa.ui.update.UpdateGraphSimulation;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
-import org.springframework.context.support.FileSystemXmlApplicationContext;
-import ltsa.ui.enactment.EnactorOptionsWindows;
-import ltsa.ui.LTSLayoutWindow;
-import org.springframework.core.io.DefaultResourceLoader;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -141,6 +42,7 @@ import javax.swing.undo.UndoManager;
 import java.awt.*;
 import java.awt.event.*;
 import java.io.*;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
@@ -290,10 +192,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 		//Try to load Spring ltsa-context.xml file
 		try {
-			applicationContext = new ClassPathXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
+			applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
+			String current = new java.io.File( "." ).getCanonicalPath();
+			System.out.println("Current dir:"+current);
 		} catch (Exception e)
 		{
-			applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
+			//applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
 		}
 		
 		isApplet = isap;
@@ -728,30 +632,30 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		// toolbar
 		tools = new JToolBar();
 		tools.setFloatable(false);
-		tools.add(newFileTool = createTool("src/main/java/ltsa/ui/icon/new.gif", "New file",
+		tools.add(newFileTool = createTool(getClass().getClassLoader().getResource("icon/new.gif"), "New file",
 				new NewFileAction()));
-		tools.add(openFileTool = createTool("src/main/java/ltsa/ui/icon/open.gif", "Open file",
+		tools.add(openFileTool = createTool(getClass().getClassLoader().getResource("icon/open.gif"), "Open file",
 				new OpenFileAction()));
-		tools.add(saveFileTool = createTool("src/main/java/ltsa/ui/icon/save.gif", "Save File",
+		tools.add(saveFileTool = createTool(getClass().getClassLoader().getResource("icon/save.gif"), "Save File",
 				new SaveFileAction()));
 		tools.addSeparator();
-		tools.add(cutTool = createTool("src/main/java/ltsa/ui/icon/cut.gif", "Cut",
+		tools.add(cutTool = createTool(getClass().getClassLoader().getResource("icon/cut.gif"), "Cut",
 				new EditCutAction()));
-		tools.add(createTool("src/main/java/ltsa/ui/icon/copy.gif", "Copy", new EditCopyAction()));
-		tools.add(pasteTool = createTool("src/main/java/ltsa/ui/icon/paste.gif", "Paste",
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/copy.gif"), "Copy", new EditCopyAction()));
+		tools.add(pasteTool = createTool(getClass().getClassLoader().getResource("icon/paste.gif"), "Paste",
 				new EditPasteAction()));
-		tools.add(undoTool = createTool("src/main/java/ltsa/ui/icon/undo.gif", "Undo",
+		tools.add(undoTool = createTool(getClass().getClassLoader().getResource("icon/undo.gif"), "Undo",
 				new UndoAction()));
-		tools.add(redoTool = createTool("src/main/java/ltsa/ui/icon/redo.gif", "Redo",
+		tools.add(redoTool = createTool(getClass().getClassLoader().getResource("icon/redo.gif"), "Redo",
 				new RedoAction()));
 		tools.addSeparator();
-		tools.add(parseTool = createTool("src/main/java/ltsa/ui/icon/parse.gif", "Parse",
+		tools.add(parseTool = createTool(getClass().getClassLoader().getResource("icon/parse.gif"), "Parse",
 				new DoAction(DO_parse)));
-		tools.add(compileTool = createTool("src/main/java/ltsa/ui/icon/compile.gif", "Compile",
+		tools.add(compileTool = createTool(getClass().getClassLoader().getResource("icon/compile.gif"), "Compile",
 				new DoAction(DO_compile)));
-		tools.add(composeTool = createTool("src/main/java/ltsa/ui/icon/compose.gif", "Compose",
+		tools.add(composeTool = createTool(getClass().getClassLoader().getResource("icon/compose.gif"), "Compose",
 				new DoAction(DO_doComposition)));
-		tools.add(minimizeTool = createTool("src/main/java/ltsa/ui/icon/minimize.gif", "Minimize",
+		tools.add(minimizeTool = createTool(getClass().getClassLoader().getResource("icon/minimize.gif"), "Minimize",
 				new DoAction(DO_minimiseComposition)));
 		// status field used to name the composition we are wrking on
 		targetChoice = new JComboBox();
@@ -762,25 +666,25 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		targetChoice.addActionListener(new TargetAction());
 		tools.add(targetChoice);
 		tools.addSeparator();
-		tools.add(safetyTool = createTool("src/main/java/ltsa/ui/icon/safety.gif", "Check safety",
+		tools.add(safetyTool = createTool(getClass().getClassLoader().getResource("icon/safety.gif"), "Check safety",
 				new DoAction(DO_safety)));
-		tools.add(progressTool = createTool("src/main/java/ltsa/ui/icon/progress.gif",
+		tools.add(progressTool = createTool(getClass().getClassLoader().getResource("icon/progress.gif"),
 				"Check Progress", new DoAction(DO_progress)));
 		// tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop",
 		// new StopAction()));
 		// stopTool.setEnabled(false);
 		tools.addSeparator();
-		tools.add(createTool("src/main/java/ltsa/ui/icon/alphabet.gif", "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/alphabet.gif"), "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
 		tools.addSeparator();
-		tools.add(createTool("src/main/java/ltsa/ui/icon/exploration.gif", "Do Exploration", new DoAction(DO_EXPLORATION)));
-		tools.add(createTool("src/main/java/ltsa/ui/icon/manual.png", "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/exploration.gif"), "Do Exploration", new DoAction(DO_EXPLORATION)));
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/manual.png"), "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
 		tools.add(stepscount = createTextBox());
-		tools.add(createTool("src/main/java/ltsa/ui/icon/stepover.png", "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
-		tools.add(createTool("src/main/java/ltsa/ui/icon/resume.png", "Resume", new DoAction(DO_EXPLORATION_RESUME)));
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/stepover.png"), "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/resume.png"), "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
 		getContentPane().add("North", tools);
 		tools.addSeparator();
-		tools.add(createTool("src/main/java/ltsa/ui/icon/blanker.gif", "Blank Screen",
+		tools.add(createTool(getClass().getClassLoader().getResource("icon/blanker.gif"), "Blank Screen",
 				new BlankAction()));
 
 		// >>> AMES: Text Search
@@ -845,6 +749,21 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			e.printStackTrace();
 		}
 
+
+		JButton b = new JButton(
+				new ImageIcon(url)) {
+			public float getAlignmentY() {
+				return 0.5f;
+			}
+		};
+		b.setRequestFocusEnabled(false);
+		b.setMargin(new Insets(0, 0, 0, 0));
+		b.setToolTipText(tip);
+		b.addActionListener(act);
+		return b;
+	}
+
+	protected JButton createTool(URL url, String tip, ActionListener act) {
 
 		JButton b = new JButton(
 				new ImageIcon(url)) {

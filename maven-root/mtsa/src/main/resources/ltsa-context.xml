@@ -217,7 +217,7 @@
 	
 	<!-- Scheduler Factory -->
 	<bean id="SchedulerFactory" class="ltsa.enactment.SchedulerFactory">
-		<property name="name" value="SchedulerFactory" />
+	<!--	<property name="name" value="SchedulerFactory" /> -->
 	</bean>
 	
 	
