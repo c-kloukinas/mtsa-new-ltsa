@@ -19,20 +19,21 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
  * This is a scheduler that triggers every action on the model
  * (i.e. controllable and uncontrollable actions)
  */
-public class FullRandomController<State, Action> extends BaseController<State, Action> {
+public class UpdatingControllerScheduler<State, Action> extends BaseController<State, Action> {
+
     private Logger logger = LogManager.getLogger(RandomController.class.getName());
 
-    public FullRandomController(String name)
+    public UpdatingControllerScheduler(String name)
     {
         super(name);
 
     }
-    public FullRandomController(LTS<State, Action> lts, Set<Action> controllableActions)
+    public UpdatingControllerScheduler(LTS<State, Action> lts, Set<Action> controllableActions)
     {
         super("Random Scheduler", lts, controllableActions);
 
     }
-    public FullRandomController(String name, LTS<State, Action> lts, Set<Action> controllableActions)
+    public UpdatingControllerScheduler(String name, LTS<State, Action> lts, Set<Action> controllableActions)
     {
         super(name, lts, controllableActions);
 
@@ -40,6 +41,11 @@ public class FullRandomController<State, Action> extends BaseController<State, A
 
     @Override
     public void takeNextAction() throws Exception{
+
+        synchronized (this) {
+            this.wait(2000);
+        }
+
         BinaryRelation<Action, State> states = lts.getTransitions(currentState);
 
         if (states == null || states.size() == 0)
@@ -68,11 +74,6 @@ public class FullRandomController<State, Action> extends BaseController<State, A
         logger.info("Random Controller (" + this.getName() + ") takeNextAction " + nextAction.toString()  + " out of [" + availablesText + "]");
 
         this.addTransition(new TransitionEvent<Action>(this, nextAction));
-
-        synchronized (this) {
-            this.wait(2000);
-        }
-
 
     }
 }

@@ -2,6 +2,7 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
 import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import org.apache.commons.collections.ArrayStack;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -10,6 +11,7 @@ import java.awt.event.WindowEvent;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 
 
 /**
@@ -92,6 +94,8 @@ public class ProductionCellUpdatingController<State, Action> extends
 
     @Override
     protected void primitiveHandleTransitionEvent(TransitionEvent<Action> transitionEvent) throws Exception {
+
+        updateMenu.executeAction(transitionEvent.getAction());
 
         if (transitionEvent.getAction().equals(in1)) {
             inImageAt(1);

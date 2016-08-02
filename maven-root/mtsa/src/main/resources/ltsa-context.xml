@@ -294,17 +294,16 @@
 		<constructor-arg index="0" value="Random Controller"/>	
 	</bean>
 
-	<bean id="fullRandomScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.FullRandomController">
-		<constructor-arg index="0" value="Full Random Controller"/>
+	<bean id="UpdatingControllerScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.UpdatingControllerScheduler">
+		<constructor-arg index="0" value="Updating Controller Scheduler"/>
 	</bean>
 	
-	<!-- Schedulers -->
+
 	<bean id="UIController" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.UIController">
 		<constructor-arg index="0" value="UI Controller"/>	
 	</bean>
 	
-	
-	<!-- Scheduler Factory -->
+
 	<bean id="schedullerFactory" class="ltsa.enactment.SchedulerFactory"/>
 	
 	

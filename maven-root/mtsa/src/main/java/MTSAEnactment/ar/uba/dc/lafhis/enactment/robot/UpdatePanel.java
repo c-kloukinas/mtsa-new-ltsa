@@ -1,6 +1,7 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.control.util.ControlConstants;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.LTSCompiler;
@@ -15,6 +16,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
+import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Set;
 
@@ -23,18 +25,22 @@ import java.util.Set;
  */
 public class UpdatePanel extends JFrame{
 
+    ArrayList<String> executedActions;
     JComboBox updateCombo;
     JTextArea console;
     JPanel rootPanel;
     LTSOutput output;
     JPanel menuPanel;
+    MTS<Long,String> updCont;
 
 
     public UpdatePanel(String title) {
 
         super(title);
 
+        this.executedActions = new ArrayList<>();
         this.console = this.initConsole();
+        JScrollPane scroll = new JScrollPane(console, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
         this.output = this.initOutput();
         this.updateCombo = initCombo(HPWindow.instance, System.getProperty("user.dir"));
@@ -43,7 +49,7 @@ public class UpdatePanel extends JFrame{
         this.rootPanel = new JPanel();
         this.rootPanel.setLayout(new BorderLayout(0, 0));
         this.rootPanel.add(menuPanel, BorderLayout.NORTH);
-        this.rootPanel.add(console, BorderLayout.CENTER);
+        this.rootPanel.add(scroll, BorderLayout.CENTER);
 
         super.getContentPane().add(rootPanel, BorderLayout.CENTER);
         super.setSize(800, 600);
@@ -107,7 +113,7 @@ public class UpdatePanel extends JFrame{
         FlowLayout fl_panel = new FlowLayout(FlowLayout.LEADING, 5, 5);
         menuPanel.setLayout(fl_panel);
         menuPanel.add(this.initCompileButton(input, currentDirectory));
-        menuPanel.add(this.initStartButton());
+        menuPanel.add(this.hotSwapButton());
         menuPanel.add(this.updateCombo);
         return menuPanel;
     }
@@ -123,23 +129,8 @@ public class UpdatePanel extends JFrame{
                     LTSCompiler compiler = new LTSCompiler(input, input, currentDirectory);
                     try {
 
-                        // ACA COMPILA
-                        compiler.compile();
-                        UpdatingControllersDefinition def =  UpdatingControllerHandler.updateDefinitions.get(selectedItem);
-                        UpdatingControllerCompositeState updateController = (UpdatingControllerCompositeState) compiler
-                                .continueCompilation(def.getName().getName());
-                        TransitionSystemDispatcher.applyComposition(updateController, output);
-                        if (updateController.getComposition().getName().endsWith(ControlConstants.NO_CONTROLLER)) {
-                            throw new LTSException("update controller could not be generated because controller " + def.getName() + " could " +
-                                    "not be generated");
-                        }
+                        compileUpdateOfController(selectedItem, compiler);
 
-
-
-                        //UpdateGraphGenerator.generateGraph((String) selectedItem, compiler, output);
-//                    } catch (ParseException e) {
-//                        output.outln(e.getMessage());
-//                        e.printStackTrace();
                     } catch (LTSException e) {
                         output.outln(e.getMessage());
                         e.printStackTrace();
@@ -158,7 +149,20 @@ public class UpdatePanel extends JFrame{
         return compileButton;
     }
 
-    private JButton initStartButton() {
+    private void compileUpdateOfController(Object selectedItem, LTSCompiler compiler) {
+        compiler.compile();
+        UpdatingControllersDefinition def =  UpdatingControllerHandler.updateDefinitions.get(selectedItem);
+        UpdatingControllerCompositeState updContCompositeState = (UpdatingControllerCompositeState) compiler
+                .continueCompilation(def.getName().getName());
+        TransitionSystemDispatcher.applyComposition(updContCompositeState, output);
+        if (updContCompositeState.getComposition().getName().endsWith(ControlConstants.NO_CONTROLLER)) {
+            throw new LTSException("update controller could not be generated because controller " + def.getName() + " could " +
+                    "not be generated");
+        }
+        updCont = updContCompositeState.getUpdateController();
+    }
+
+    private JButton hotSwapButton() {
         JButton startButton = new JButton("Hot-Swap!");
         AbstractAction action = new AbstractAction() {
             @Override
@@ -168,6 +172,7 @@ public class UpdatePanel extends JFrame{
                     UpdatingControllersDefinition def = UpdatingControllerHandler.updateDefinitions.get(selectedItem);
                     if (def != null) {
 
+                        setActualState();
                         // ACA HACE EL HOTSWAP
                         //graphGUI.init(updateGraph);
                         repaint();
@@ -182,4 +187,15 @@ public class UpdatePanel extends JFrame{
         return startButton;
     }
 
+    public <Action> void executeAction(Action action) {
+        executedActions.add((String) action);
+    }
+
+    private void setActualState() {
+
+        for (String elem : executedActions){
+            output.outln(elem);
+        }
+
+    }
 }
