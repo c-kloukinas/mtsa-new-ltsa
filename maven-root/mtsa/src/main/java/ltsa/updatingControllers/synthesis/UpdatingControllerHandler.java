@@ -20,6 +20,8 @@ import java.util.*;
 public class UpdatingControllerHandler {
 
 	public static Map<String, UpdatingControllersDefinition> updateDefinitions = new HashMap<String, UpdatingControllersDefinition>();
+	public static boolean hotSwapDone = false;
+	public static MTS<Long, String> updateController;
 
 	public static Fluent createOnlyTurnOnFluent(String initAction) {
 		HashSet<Symbol> initiatingActions = new HashSet<Symbol>();
@@ -27,6 +29,26 @@ public class UpdatingControllerHandler {
 				
 		Fluent onlyTurnOnFluent = new FluentImpl(new String(initAction), initiatingActions, new HashSet<Symbol>(), false);
 		return onlyTurnOnFluent;
+	}
+
+	public static Long getActualStateFromTheUpdateController(ArrayList<String> executedActions) {
+
+		Long actualState = updateController.getInitialState();
+
+        executedActions.remove(executedActions.size() - 1); // remove the last action to match the current execution
+
+		for (String action : executedActions){
+
+			Set<Long> toStates = updateController.getTransitions(actualState, MTS.TransitionType.REQUIRED).getImage(action);
+
+			if (toStates.size() > 1 || toStates.size() < 1) {
+                System.out.println("Executed Action: " + action +  " does not match with the updating controller");
+			} else {
+                actualState = toStates.iterator().next();
+            }
+		}
+
+		return actualState;
 	}
 	
 	///////////////////////////////// FOR DEBUGING //////////////////////////////////////////

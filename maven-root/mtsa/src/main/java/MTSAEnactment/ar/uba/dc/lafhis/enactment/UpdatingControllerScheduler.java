@@ -7,6 +7,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
@@ -19,8 +22,9 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
  * This is a scheduler that triggers every action on the model
  * (i.e. controllable and uncontrollable actions)
  */
-public class UpdatingControllerScheduler<State, Action> extends BaseController<State, Action> {
+public class UpdatingControllerScheduler extends BaseController<Long, String> {
 
+    private ArrayList<String> executedActions = new ArrayList<>();
     private Logger logger = LogManager.getLogger(RandomController.class.getName());
 
     public UpdatingControllerScheduler(String name)
@@ -28,12 +32,12 @@ public class UpdatingControllerScheduler<State, Action> extends BaseController<S
         super(name);
 
     }
-    public UpdatingControllerScheduler(LTS<State, Action> lts, Set<Action> controllableActions)
+    public UpdatingControllerScheduler(LTS<Long, String> lts, Set<String> controllableActions)
     {
         super("Random Scheduler", lts, controllableActions);
 
     }
-    public UpdatingControllerScheduler(String name, LTS<State, Action> lts, Set<Action> controllableActions)
+    public UpdatingControllerScheduler(String name, LTS<Long, String> lts, Set<String> controllableActions)
     {
         super(name, lts, controllableActions);
 
@@ -46,7 +50,7 @@ public class UpdatingControllerScheduler<State, Action> extends BaseController<S
             this.wait(2000);
         }
 
-        BinaryRelation<Action, State> states = lts.getTransitions(currentState);
+        BinaryRelation<String, Long> states = lts.getTransitions(currentState);
 
         if (states == null || states.size() == 0)
         {
@@ -56,8 +60,8 @@ public class UpdatingControllerScheduler<State, Action> extends BaseController<S
 
         String availablesText = "";
 
-        List<Pair<Action, State>> availables = new ArrayList<Pair<Action, State>>();
-        for (Pair<Action, State> pair : states)
+        List<Pair<String, Long>> availables = new ArrayList<Pair<String, Long>>();
+        for (Pair<String, Long> pair : states)
         {
 
             availables.add(pair);
@@ -68,12 +72,24 @@ public class UpdatingControllerScheduler<State, Action> extends BaseController<S
 
 
         int randomPos = (int) (Math.random() * availables.size());
-        Action nextAction = availables.get(randomPos).getFirst();
+        String nextAction = availables.get(randomPos).getFirst();
 
 
-        logger.info("Random Controller (" + this.getName() + ") takeNextAction " + nextAction.toString()  + " out of [" + availablesText + "]");
+        logger.info("Random Controller (" + this.getName() + ") takeNextAction " + nextAction  + " out of [" + availablesText + "]");
 
-        this.addTransition(new TransitionEvent<Action>(this, nextAction));
+        this.addTransition(new TransitionEvent<String>(this, nextAction));
+
+        executedActions.add(nextAction);
+
+        if (UpdatingControllerHandler.hotSwapDone){
+
+            LTSAdapter<Long,String> toLTS = new LTSAdapter<Long,String>(UpdatingControllerHandler.updateController, MTS.TransitionType.REQUIRED);
+
+            setLts(toLTS,UpdatingControllerHandler.getActualStateFromTheUpdateController(executedActions));
+
+            UpdatingControllerHandler.hotSwapDone = false;
+
+        }
 
     }
 }

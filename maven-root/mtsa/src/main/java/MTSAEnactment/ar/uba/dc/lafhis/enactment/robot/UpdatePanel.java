@@ -2,12 +2,10 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSSynthesis.controller.game.util.GeneralConstants;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControlConstants;
 import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSException;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.UpdatingControllersDefinition;
+import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
@@ -16,7 +14,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
 import java.awt.event.ActionEvent;
-import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.Set;
 
@@ -25,7 +22,6 @@ import java.util.Set;
  */
 public class UpdatePanel extends JFrame{
 
-    ArrayList<String> executedActions;
     JComboBox updateCombo;
     JTextArea console;
     JPanel rootPanel;
@@ -38,7 +34,6 @@ public class UpdatePanel extends JFrame{
 
         super(title);
 
-        this.executedActions = new ArrayList<>();
         this.console = this.initConsole();
         JScrollPane scroll = new JScrollPane(console, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
@@ -55,6 +50,8 @@ public class UpdatePanel extends JFrame{
         super.setSize(800, 600);
         super.setLocationRelativeTo(null);
         setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+
+        updCont = null;
 
         //super.addWindowListener(new UpdateGraphWindowListener(running, graphGUI));
 
@@ -160,6 +157,7 @@ public class UpdatePanel extends JFrame{
                     "not be generated");
         }
         updCont = updContCompositeState.getUpdateController();
+        int i = 0;
     }
 
     private JButton hotSwapButton() {
@@ -167,19 +165,11 @@ public class UpdatePanel extends JFrame{
         AbstractAction action = new AbstractAction() {
             @Override
             public void actionPerformed(ActionEvent e) {
-                Object selectedItem = updateCombo.getSelectedItem();
-                if (selectedItem != null) {
-                    UpdatingControllersDefinition def = UpdatingControllerHandler.updateDefinitions.get(selectedItem);
-                    if (def != null) {
 
-                        setActualState();
-                        // ACA HACE EL HOTSWAP
-                        //graphGUI.init(updateGraph);
-                        repaint();
-
-                    } else {
-                        output.outln("Please compile before starting the Update Simulation");
-                    }
+                if (updCont != null) {
+                    doHotSwap();
+                } else {
+                    output.outln("Please compile before starting the Update Simulation");
                 }
             }
         };
@@ -187,15 +177,10 @@ public class UpdatePanel extends JFrame{
         return startButton;
     }
 
-    public <Action> void executeAction(Action action) {
-        executedActions.add((String) action);
-    }
+    private void doHotSwap() {
 
-    private void setActualState() {
-
-        for (String elem : executedActions){
-            output.outln(elem);
-        }
+        UpdatingControllerHandler.hotSwapDone = true;
+        UpdatingControllerHandler.updateController = updCont;
 
     }
 }

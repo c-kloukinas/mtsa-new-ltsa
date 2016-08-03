@@ -92,7 +92,7 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 ltl_property T_Empty = ((StopOldSpec && !StartNewSpec) -> (!AnyAction))
 assert AnyAction = (validateTOR || validateDSD1 || validateQA || validateGF1 || reviewTOR || reviewDSD1 || readyTOR || readyDSD1)
 
-ltl_property T = ((StopOldSpec && TORDone && !DSD1Done) -> (!StartNewSpec))
+ltl_property T = ((StopOldSpec && TORDone && !DSD1Done) -> (!StartNewSpec)) // there is no controller
 
 
 updatingController UpdCont = {

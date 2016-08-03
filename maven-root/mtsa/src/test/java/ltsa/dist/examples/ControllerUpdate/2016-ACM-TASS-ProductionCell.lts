@@ -59,7 +59,7 @@ set NewAlphabet = {NewControllableActions, in[ID], varnishOk[ID], varnishNOk[ID]
 	DRILLED = ({drillOk[1],drillNOk[1]} -> ARM),
 	PAINTED = ({matt.paintOk[1],matt.paintNOk[1]} -> ARM),
 	DRIED = ({dryOk[1],dryNOk[1]} -> ARM),
-	VARNISHED = ({varnishOk[1], varnishiNOk[1]} -> ARM).
+	VARNISHED = ({varnishOk[1], varnishNOk[1]} -> ARM).
 
 	PRODUCTION_CELL_NEW2 = PRODUCTION_CELL_NEW,
 	PRODUCTION_CELL_NEW = (in[2] -> ARM),
@@ -71,7 +71,7 @@ set NewAlphabet = {NewControllableActions, in[ID], varnishOk[ID], varnishNOk[ID]
 	DRILLED = ({drillOk[2],drillNOk[2]} -> ARM),
 	PAINTED = ({matt.paintOk[2],matt.paintNOk[2]} -> ARM),
 	DRIED = ({dryOk[2],dryNOk[2]} -> ARM),
-	VARNISHED = ({varnishOk[2], varnishiNOk[2]} -> ARM).
+	VARNISHED = ({varnishOk[2], varnishNOk[2]} -> ARM).
 
 ||OLD_ENV = (PRODUCTION_CELL_OLD1 || PRODUCTION_CELL_OLD2).
 ||NEW_ENV = (PRODUCTION_CELL_NEW1 || PRODUCTION_CELL_NEW2).
@@ -103,6 +103,9 @@ fluent VarnishPending2 = <varnish[2],{varnishOk[2],varnishNOk[2]}>
 
 fluent Processing1 = <in[1],reset[1]>
 fluent Processing2 = <in[2],reset[2]>
+
+fluent Out1 = <out[1],reset[1]>
+fluent Out2 = <out[2],reset[2]>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 assert OLD_TOOL_ORDER1 = ((dry[1] -> GlossyPainted1))
@@ -195,10 +198,10 @@ updatingController UpdCont = {
 //    newPropositions = {Drilled1, Drilled2, FALSE, FALSE, Dried1, Dried2, Processing1, Processing2, 
 //				DrillPending1, DrillPending2, FALSE, FALSE, DryPending1, DryPending2}
 
-    oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2,
-				DrillPending1, DrillPending2, DryPending1, DryPending2}
-    newPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, 
-				DrillPending1, DrillPending2, DryPending1, DryPending2}
+    oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, FALSE, FALSE, FALSE, FALSE,
+				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2}
+    newPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, Varnished1, Varnished2, MattPainted1, MattPainted2,
+				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2}
 
 }
 
@@ -210,8 +213,8 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 
 assert S_OLD = (OLD_TOOL_ORDER1  && OLD_OUT_IF_FINISHED1 && DRILL_ONCE1 && OLD_PAINT_ONCE1 && DRY_ONCE1 &&
 				OLD_TOOL_ORDER2  && OLD_OUT_IF_FINISHED2 && DRILL_ONCE2 && OLD_PAINT_ONCE2 && DRY_ONCE2)
-assert S_NEW = (NEW_TOOL_ORDER1 && NEW_OUT_IF_FINISHED1 && DRILL_ONCE1 && NEW_PAINT_ONCE1 && DRY_ONCE1 &&
-				NEW_TOOL_ORDER2 && NEW_OUT_IF_FINISHED2 && DRILL_ONCE2 && NEW_PAINT_ONCE2 && DRY_ONCE2)
+assert S_NEW = (NEW_TOOL_ORDER1 && NEW_OUT_IF_FINISHED1 && DRILL_ONCE1 && NEW_PAINT_ONCE1 && DRY_ONCE1 && VARNISH_ONCE1 &&
+				NEW_TOOL_ORDER2 && NEW_OUT_IF_FINISHED2 && DRILL_ONCE2 && NEW_PAINT_ONCE2 && DRY_ONCE2 && VARNISH_ONCE2)
 
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
