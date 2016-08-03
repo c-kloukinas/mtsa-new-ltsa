@@ -1,0 +1,2 @@
+0: {goal}
+1: {plant,plant_state1,plant_state0}

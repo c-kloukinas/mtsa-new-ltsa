@@ -1,0 +1,6 @@
+style "treeview-trace-style" {
+	GtkTreeView::horizontal-separator = 0
+        GtkTreeView::focus-line-width = 0
+}
+
+class "GtkTreeView" style "treeview-trace-style"

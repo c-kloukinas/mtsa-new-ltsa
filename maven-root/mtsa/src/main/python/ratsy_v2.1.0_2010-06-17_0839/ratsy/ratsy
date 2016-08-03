@@ -1,0 +1,17 @@
+#! /bin/sh
+
+pgm=$0
+
+pgmdir=`dirname ${pgm}`
+
+# from http://www.shelldorado.com/shelltips/script_programmer.html
+abspgmdir="`cd \"${pgmdir}\" 2>/dev/null && pwd || echo \"${pgmdir}\"`"
+
+PYTHONPATH="$PYTHONPATH:$pgmdir/../marduk/src:$pgmdir/../marduk/src/nusmv:$pgmdir/../marduk/src/spec_debug"
+LD_LIBRARY_PATH="$LD_LIBRARY_PATH:$abspgmdir/../NuSMV-game/NuSMVWrap/nusmv/clib"
+
+export PYTHONPATH
+export LD_LIBRARY_PATH
+
+exec python ${pgmdir}/ratsy.py $* 2>&1 
+

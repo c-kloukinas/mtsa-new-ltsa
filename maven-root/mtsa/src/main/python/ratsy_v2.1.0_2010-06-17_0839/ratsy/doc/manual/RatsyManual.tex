@@ -1,0 +1,182 @@
+% $Id: RatManual.tex,v 1.1 2006/12/27 09:01:08 nusmv Exp $
+\documentclass[a4paper]{prosyd}
+\usepackage{amsmath}
+\usepackage{nusmv}
+\usepackage{xspace}
+\usepackage{booktabs}
+\usepackage{url}
+
+\hyphenation{pro-per-ties}
+
+%\newcommand{\AP}{\ensuremath{\textit{AP}}}
+%\newcommand{\lab}{\ensuremath{L}}
+%\newcommand{\lev}{\operatorname{lev}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+% BEGIN ITC MACROS
+
+%\newcommand\TODO[1]{\cite{!!!!!#1!!!!!}}
+\newcommand\PSL{PSL\xspace}
+%\newcommand\PSLparser{PSL\_parser\xspace}
+\newcommand\BDD{BDD\xspace}
+\newcommand\SAT{\mbox{SAT}\xspace}
+%\newcommand\RBC{RBC\xspace}
+%\newcommand\BE{BE\xspace}
+%\newcommand\LTL{LTL\xspace}
+%\newcommand\CTL{CTL\xspace}
+%\newcommand\OBE{OBE\xspace}
+%\newcommand\SERE{SERE\xspace}
+%\newcommand{\subf}[1]{\ensuremath{|[s_{#1}]|}}
+\newcommand\linux{\mbox{\textit{GNU/Linux}}\xspace}
+\newcommand\python{\mbox{\textit{Python}}\xspace}
+\newcommand\pygtk{\mbox{\textit{PyGTK}}\xspace}
+\newcommand\ratsy{\mbox{\textsc{RATSY}}\xspace}
+\newcommand\marduk{\mbox{\textsc{Marduk}}\xspace}
+\newcommand\lily{\mbox{\textsc{Lily}}\xspace}
+\newcommand\mvc{\mbox{\textit{MVC}}\xspace}
+\newcommand\observer{\mbox{\textit{Observer}}\xspace}
+
+\newcommand\vis{\textsc{Vis}\xspace}
+
+
+
+% END ITC MACROS
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\setlength{\marginparsep}{-2mm}
+
+\newcommand{\annotatedmarginremark}[4]{$^#1$\marginpar{\begin{tabular}[t]{p{0mm} p{1.7cm}}#2&#3:\tiny \singlespace#4\end{tabular}}}
+
+\newcommand{\marginremark}[1]{\annotatedmarginremark{!}{\large !}{#1}}
+\newcommand{\marginquestion}[1]{\annotatedmarginremark{?}{\large ?}{#1}}
+\newcommand{\margintodo}[1]{\annotatedmarginremark{!}{\framebox[2mm]{\tiny \begin{tabular}[t]{c}T\\[-1.3mm] O\\[-1.3mm] D\\[-1.3mm] O\end{tabular}}}{#1}}
+
+\newcommand{\rbnote}[1]{\marginremark{RB}{#1}}
+\newcommand{\ipnote}[1]{\marginremark{IP}{#1}}
+\newcommand{\agnote}[1]{\marginremark{AG}{#1}}
+\newcommand{\dfnote}[1]{\marginremark{DF}{#1}}
+\newcommand{\ssnote}[1]{\marginremark{SS}{#1}}
+\newcommand{\mrnote}[1]{\marginremark{MR}{#1}}
+\newcommand{\atnote}[1]{\marginremark{AT}{#1}}
+\newcommand{\iptodo}[1]{\margintodo{IP}{#1}}
+\newcommand{\rbtodo}[1]{\margintodo{RB}{#1}}
+\newcommand{\agtodo}[1]{\margintodo{AG}{#1}}
+\newcommand{\dftodo}[1]{\margintodo{DF}{#1}}
+\newcommand{\sstodo}[1]{\margintodo{SS}{#1}}
+\newcommand{\mrtodo}[1]{\margintodo{MR}{#1}}
+\newcommand{\rcnote}[1]{\marginremark{RC}{#1}}
+\newcommand{\rctodo}[1]{\margintodo{RC}{#1}}
+\newcommand{\ghnote}[1]{\marginremark{GH}{#1}}
+\newcommand{\ghtodo}[1]{\margintodo{GH}{#1}}
+\newcommand{\reviewernote}[1]{\footnote{\textbf{Note to the reviewer:} #1}}
+
+\newcommand{\Buechi}{B\"{u}chi}
+\newcommand{\with}{\triangleright}
+\newcommand{\MX}{\mathsf{MX\,}}
+\newcommand{\MG}{\mathsf{MG\,}}
+\newcommand{\pmixed}{\mathsf{M}}
+\newcommand{\onarrow}[1]{\stackrel{#1}{\longrightarrow}}
+
+\usepackage{setspace}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{definition}{Definition}
+
+
+\prosydtitle{RATSY --- Requirements Analysis Tool with Synthesis}
+\prosydauthor{M.R and A.T}
+\prosydyear{2009}
+\prosydcontact{RATSY ratsy@list.fbk.eu}
+
+%\prosyddeliverable{(Combined Deliverable for 1.2/4 and 1.2/5)}
+%\prosyddeliverableleader{TU-Graz}
+%\prosyddeliverablenum{1.2/4-5}
+%\prosydduedate{December 1, 2005}
+%\prosydsubmissiondate{November 30, 2005}
+% Possible arguments are RE, PU, CO, PP
+%\prosyddisseminationlevel{PU}
+%\prosydrevisionnum{0.97}
+
+
+\singlespace
+\begin{document}
+\pagenumbering{roman}%
+
+% \prosydtitlepage{}
+
+\begin{titlepage}
+\ 
+\vskip 4cm
+\begin{center}
+\begin{tabular}{c}
+\textbf{\Huge RATSY} \\[5mm] 
+\textbf{\huge Requirements Analysis Tool with Synthesis}\\[3mm]
+Version 2.1\\[2cm]
+\large \textbf{Authors}\\
+Roderick Bloem, Roberto Cavada,
+Alessandro Cimatti, Karin Greimel, \\
+Georg Hofferek, Robert Koenighofer,
+Alessandro Mariotti, Ingo Pill,\\
+Marco Pensallorto, Marco Roveri,
+Viktor Schuppan, Richard Seeber,\\
+Simone Semprini, Andrei Tchaltsev, and Martin Weiglhofer
+\end{tabular}
+\end{center}
+\vfill
+\copyright 2005, 2009, 2010 by FBK-irst and Graz University of Technology
+\end{titlepage}
+
+\pagestyle{proshead}
+
+{
+\newcommand{\nspace}{\\[0.01\textheight]}
+\parskip=0.01\textheight
+\parindent=0pt
+\textbf{Notices}
+
+For information, contact \texttt{RATSY (ratsy@list.fbk.eu)}.
+
+The first version of this tool (RAT) has been developed within the
+PROSYD European project, contract number 507219
+(\url{http://www.prosyd.org}). The current version (RATSY) has been
+created within the COCONUT European project, contract number 217069
+(\url{http://www.coconut-project.eu}), within the DIAMOND European
+project, contract number 248613 (\url{http://www.fp7-diamond.eu/}), and
+within the Provincia Autonoma di Trento project EMTELOS.
+
+The information in this document is provided "as is", and no guarantee
+or warranty is given that the information is fit for any particular
+purpose. The user thereof uses the information at its sole risk and
+liability.
+
+\copyright{} Copyright 2005, 2009, 2010 FBK-irst and Graz University of
+Technology. All rights reserved.
+}
+\newpage
+
+\onehalfspace
+
+% The Executive Summary
+\tableofcontents
+% List of Tables
+\listoffigures
+% List of Tables
+\listoftables
+% do not remove this clearpage
+\clearpage
+% DO NOT REMOVE FOLLOWING LINE
+\prosydbody
+
+\input{RatsyManual_Usage}
+\input{RatsyManual_Architecture}
+\input{RatsyManual_Installation}
+
+
+\nocite{roveri06}
+\nocite{roveri06b}
+\nocite{RAT}
+\nocite{PROSYD}
+\prosydbibliography{prosyd}
+
+\end{document}

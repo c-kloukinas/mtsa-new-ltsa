@@ -1,0 +1,72 @@
+gtk-icon-sizes = "gtk-menu=12,12:gtk-small-toolbar=13,13:gtk-large-toolbar=20,20:gtk-dnd=24,24"
+gtk-toolbar-icon-size = small-toolbar
+
+# disable images in buttons. i've only seen ugly delphi apps use this feature.
+gtk-button-images = 1
+
+# enable/disable images in menus. most "stock" microsoft apps don't use these, except sparingly.
+# the office apps use them heavily, though.
+gtk-menu-images = 1
+
+# use the win32 button ordering instead of the GNOME HIG one, where applicable
+gtk-alternative-button-order = 1
+
+
+style "msw-default"
+{
+
+  font_name = "tahoma bold 12"
+
+  GtkWidget::interior-focus = 1
+  GtkOptionMenu::indicator-size = { 7, 3 }
+  GtkOptionMenu::indicator-spacing = { 6, 4, 1, 1 }
+  GtkSpinButton::shadow-type = in
+
+  # Owen and I disagree that these should be themable
+  #GtkUIManager::add-tearoffs = 0
+  #GtkComboBox::add-tearoffs = 0
+  
+  GtkComboBox::appears-as-list = 1
+  GtkComboBox::focus-on-click = 1
+  
+  GOComboBox::add_tearoffs = 0
+
+  # this enables rules in tree views.
+  GtkTreeView::allow-rules = 0
+  GtkTreeView::expander-size = 11
+
+  GtkExpander::expander-size = 11
+
+  GtkSeparatorMenuItem::horizontal-padding = 1
+
+  # Paned
+  # GtkPaned::handle_size = 20
+
+  engine "wimp" 
+  {
+  }
+}
+
+style "msw-default-paned"
+{
+  # Paned
+  GtkPaned::handle_size = 8
+
+  fg[NORMAL]      = { 0.00, 0.00, 0.00 }
+  fg[PRELIGHT]    = { 0.00, 0.00, 0.00 }
+  fg[ACTIVE]      = { 0.00, 0.00, 0.00 }
+  fg[SELECTED]    = { 0.00, 0.00, 0.00 }
+  bg[NORMAL]      = { 0.91, 0.92, 0.83 }
+  bg[PRELIGHT]    = { 0.91, 0.92, 0.83 }
+  bg[ACTIVE]      = { 0.91, 0.92, 0.83 }
+  bg[SELECTED]    = { 0.91, 0.92, 0.83 }
+
+  engine "pixmap" 
+  {
+  }
+}
+
+class "*" style "msw-default"
+
+class "Gtk*Paned" style "msw-default-paned"
+

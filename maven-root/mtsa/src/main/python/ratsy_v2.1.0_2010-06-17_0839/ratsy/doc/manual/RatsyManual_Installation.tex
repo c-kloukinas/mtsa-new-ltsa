@@ -1,0 +1,107 @@
+% $Id: RatManual_Installation.tex,v 1.1 2006/12/27 09:01:08 nusmv Exp $
+
+\section{\ratsy Installation and Distribution}
+\label{sec:installation}
+
+This section gives information on installation and distribution related issues.
+\ratsy can be downloaded in the form of binaries for 32-bit and 64-bit
+Linux systems, and also as a source tree.
+
+
+%--------------------------------------------------------------------
+\subsection{Installing the Binary Distribution}
+\label{sed:inst_bin}
+To start \ratsy from the binary distribution, simply extract the downloaded
+archive into any directory and start the script \texttt{ratsy/ratsy}.
+For more convenience, you can add the \texttt{ratsy} folder to your
+\texttt{PATH} environment variable.
+
+The archive contains binaries of all external tools such as the model
+checkers \vis and \nusmv. You do not need to download and install them
+separately.
+The one exception is the tool \lily, which is needed to perform realizability
+checks on full LTL specifications (not only on specifications given in
+\textit{Generalized Reactivity(1)} format). If you do not need this feature,
+then you do not have to install \lily. If you do, simply download
+\lily\footnote{\url{http://www.iaik.tugraz.at/content/research/design_verification/lily/}},
+extract the archive, patch it with \texttt{NuSMV-game/nugat/contrib/Lily-1.0.2.patch},
+and include it into your PATH and PERL5LIB environment variables.
+
+\subsection{Installing the Source Distribution}
+
+To build \ratsy and all the external tools such as the model checkers \vis and
+\nusmv from source, simply extract the downloaded source archive into any
+directory and execute the \texttt{build.sh} script in the top-level
+directory. Follow the instructions of this script.
+As for the binary distribution, if you need support for full LTL realizability
+checking, you have to install \lily (see Section~\ref{sed:inst_bin}).
+When the build process has finished, the script \texttt{ratsy/ratsy} starts
+up \ratsy.
+
+Known issues:
+\begin{itemize}
+\item The NuSMV wrapper does not compile with Swig Version 1.3.39 or above
+installed. The reason is that Swig changed interface names (see
+\url{http://www.swig.org/Release/CHANGES} at date 2008-12-04) without
+backward compatibility. As a workaround you could
+  \begin{itemize}
+  \item use the binary distribution,
+  \item downgrade Swig to Version 1.3.38 or below, or
+  \item use the patched%
+  \footnote{\url{https://swig.svn.sourceforge.net/svnroot/swig/trunk/Tools/pyname_patch.py}}
+  file \texttt{NuSMV-game/NuSMVWrap/dd.ini.swig.1.3.39}.
+  \end{itemize}
+\end{itemize}
+
+
+\subsection{Running \marduk}
+\label{sec:installMarduk}
+
+No matter whether you use the binary distribution or the source distribution,
+in order to run the \marduk tool stand-alone, go to the
+\texttt{marduk/src} folder and launch the file \texttt{marduk.py} with
+your Python interpreter. Make sure to set your environment variable
+\texttt{LD\_LIBRARY\_PATH} such that it also includes the directory
+\texttt{NuSMV-game/NuSMVWrap/nusmv/clib}. This is necessary for
+\marduk to find and use the \nusmv wrapper. Run \code{python marduk.py
+-h} to display a help message, detailing the options and arguments of
+\marduk. In order to test whether the installation was
+successful, you can run the script \texttt{marduk/src/test\_marduk.sh}.
+
+
+%--------------------------------------------------------------------
+\subsection{Licensing}
+
+
+\ratsy and \marduk are distributed under GNU LESSER GENERAL PUBLIC
+LICENSE Version 2.1, February 1999 (LGPL) with the copyright held by
+Graz University of Technology and FBK-irst. See \texttt{ratsy/License} for
+a copy of this license.
+
+\nusmv (\url{http://nusmv.fbk.eu}) is distributed under the same license
+with the copyright held by FBK-irst only. See \texttt{NuSMV-game/nusmv/README}
+for details. Since the same licence applies, NuSMV sources are included in
+the source distribution of \ratsy for convenience.
+
+\vis is available under a different (and even less restricted) licence.
+See \url{http://vlsi.colorado.edu/~vis/} for details. The \vis sources are
+not included in the source distribution of \ratsy. For convenience, the
+build script of \ratsy automatically downloads the \vis sources, however.
+
+Note that the license for \ratsy, \vis sources and \nusmv sources allows
+for commercial use (currently the use of \vis and \nusmv takes place
+in commercial settings).
+
+The development of the first version of this tool (RAT) has been
+supported in part by the European Union under contract 507219
+(PROSYD)\footnote{\url{http://www.prosyd.org/}}. The current version
+(RATSY) has been supported by the European Union under contract 217069
+(COCONUT)\footnote{\url{http://www.coconut-project.eu/}} and 248613
+(DIAMOND)\footnote{\url{http://www.fp7-diamond.eu/}}, as well as by the
+Provincia Autonoma di Trento (project EMTELOS).
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "RatsyManual"
+%%% End: 

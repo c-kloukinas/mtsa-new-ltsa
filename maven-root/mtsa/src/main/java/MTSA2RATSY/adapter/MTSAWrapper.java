@@ -119,7 +119,9 @@ public class MTSAWrapper {
 				if (c == null)
 					c = AssertDefinition.compileConstraint(output,
 							safetyDef.getName());
-
+				
+				if(c == null)
+					continue;
 				LTSAdapter<Long, String> safe = new LTSAdapter<Long, String>(
 						AutomataToMTSConverter.getInstance().convert(c),
 						TransitionType.POSSIBLE);

@@ -1,0 +1,2921 @@
+<?xml version="1.0" ?>
+<project>
+  <signals>
+    <signal>
+      <name>
+        r0
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r1
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r2
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r3
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r4
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r5
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r6
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r7
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r8
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r9
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r10
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r11
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r12
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r13
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r14
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r15
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r16
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r17
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r18
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r19
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r20
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r21
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r22
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r23
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r24
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r25
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r26
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r27
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r28
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        r29
+      </name>
+      <kind>
+        E
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g0
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g1
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g2
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g3
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g4
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g5
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g6
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g7
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g8
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g9
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g10
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g11
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g12
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g13
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g14
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g15
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g16
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g17
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g18
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g19
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g20
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g21
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g22
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g23
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g24
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g25
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g26
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g27
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g28
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+    <signal>
+      <name>
+        g29
+      </name>
+      <kind>
+        S
+      </kind>
+      <type>
+        boolean
+      </type>
+      <notes>
+         
+      </notes>
+    </signal>
+  </signals>
+  <requirements>
+    <requirement>
+      <name>
+        env init 0
+      </name>
+      <property>
+        r0=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 1
+      </name>
+      <property>
+        r1=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 2
+      </name>
+      <property>
+        r2=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 3
+      </name>
+      <property>
+        r3=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 4
+      </name>
+      <property>
+        r4=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 5
+      </name>
+      <property>
+        r5=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 6
+      </name>
+      <property>
+        r6=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 7
+      </name>
+      <property>
+        r7=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 8
+      </name>
+      <property>
+        r8=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 9
+      </name>
+      <property>
+        r9=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 10
+      </name>
+      <property>
+        r10=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 11
+      </name>
+      <property>
+        r11=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 12
+      </name>
+      <property>
+        r12=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 13
+      </name>
+      <property>
+        r13=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 14
+      </name>
+      <property>
+        r14=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 15
+      </name>
+      <property>
+        r15=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 16
+      </name>
+      <property>
+        r16=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 17
+      </name>
+      <property>
+        r17=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 18
+      </name>
+      <property>
+        r18=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 19
+      </name>
+      <property>
+        r19=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 20
+      </name>
+      <property>
+        r20=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 21
+      </name>
+      <property>
+        r21=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 22
+      </name>
+      <property>
+        r22=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 23
+      </name>
+      <property>
+        r23=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 24
+      </name>
+      <property>
+        r24=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 25
+      </name>
+      <property>
+        r25=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 26
+      </name>
+      <property>
+        r26=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 27
+      </name>
+      <property>
+        r27=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 28
+      </name>
+      <property>
+        r28=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env init 29
+      </name>
+      <property>
+        r29=0
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 0
+      </name>
+      <property>
+        g0=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 1
+      </name>
+      <property>
+        g1=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 2
+      </name>
+      <property>
+        g2=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 3
+      </name>
+      <property>
+        g3=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 4
+      </name>
+      <property>
+        g4=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 5
+      </name>
+      <property>
+        g5=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 6
+      </name>
+      <property>
+        g6=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 7
+      </name>
+      <property>
+        g7=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 8
+      </name>
+      <property>
+        g8=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 9
+      </name>
+      <property>
+        g9=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 10
+      </name>
+      <property>
+        g10=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 11
+      </name>
+      <property>
+        g11=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 12
+      </name>
+      <property>
+        g12=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 13
+      </name>
+      <property>
+        g13=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 14
+      </name>
+      <property>
+        g14=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 15
+      </name>
+      <property>
+        g15=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 16
+      </name>
+      <property>
+        g16=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 17
+      </name>
+      <property>
+        g17=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 18
+      </name>
+      <property>
+        g18=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 19
+      </name>
+      <property>
+        g19=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 20
+      </name>
+      <property>
+        g20=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 21
+      </name>
+      <property>
+        g21=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 22
+      </name>
+      <property>
+        g22=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 23
+      </name>
+      <property>
+        g23=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 24
+      </name>
+      <property>
+        g24=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 25
+      </name>
+      <property>
+        g25=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 26
+      </name>
+      <property>
+        g26=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 27
+      </name>
+      <property>
+        g27=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 28
+      </name>
+      <property>
+        g28=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys init 29
+      </name>
+      <property>
+        g29=0
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env tran 0
+      </name>
+      <property>
+        G((((r0=1)&amp;&amp;(g0=0)-&gt;(X(r0=1)))&amp;&amp;((r0=0)&amp;&amp;(g0=1)-&gt;(X(r0=0))))&amp;&amp;(((r1=1)&amp;&amp;(g1=0)-&gt;(X(r1=1)))&amp;&amp;((r1=0)&amp;&amp;(g1=1)-&gt;(X(r1=0))))&amp;&amp;(((r2=1)&amp;&amp;(g2=0)-&gt;(X(r2=1)))&amp;&amp;((r2=0)&amp;&amp;(g2=1)-&gt;(X(r2=0))))&amp;&amp;(((r3=1)&amp;&amp;(g3=0)-&gt;(X(r3=1)))&amp;&amp;((r3=0)&amp;&amp;(g3=1)-&gt;(X(r3=0))))&amp;&amp;(((r4=1)&amp;&amp;(g4=0)-&gt;(X(r4=1)))&amp;&amp;((r4=0)&amp;&amp;(g4=1)-&gt;(X(r4=0))))&amp;&amp;(((r5=1)&amp;&amp;(g5=0)-&gt;(X(r5=1)))&amp;&amp;((r5=0)&amp;&amp;(g5=1)-&gt;(X(r5=0))))&amp;&amp;(((r6=1)&amp;&amp;(g6=0)-&gt;(X(r6=1)))&amp;&amp;((r6=0)&amp;&amp;(g6=1)-&gt;(X(r6=0))))&amp;&amp;(((r7=1)&amp;&amp;(g7=0)-&gt;(X(r7=1)))&amp;&amp;((r7=0)&amp;&amp;(g7=1)-&gt;(X(r7=0))))&amp;&amp;(((r8=1)&amp;&amp;(g8=0)-&gt;(X(r8=1)))&amp;&amp;((r8=0)&amp;&amp;(g8=1)-&gt;(X(r8=0))))&amp;&amp;(((r9=1)&amp;&amp;(g9=0)-&gt;(X(r9=1)))&amp;&amp;((r9=0)&amp;&amp;(g9=1)-&gt;(X(r9=0))))&amp;&amp;(((r10=1)&amp;&amp;(g10=0)-&gt;(X(r10=1)))&amp;&amp;((r10=0)&amp;&amp;(g10=1)-&gt;(X(r10=0))))&amp;&amp;(((r11=1)&amp;&amp;(g11=0)-&gt;(X(r11=1)))&amp;&amp;((r11=0)&amp;&amp;(g11=1)-&gt;(X(r11=0))))&amp;&amp;(((r12=1)&amp;&amp;(g12=0)-&gt;(X(r12=1)))&amp;&amp;((r12=0)&amp;&amp;(g12=1)-&gt;(X(r12=0))))&amp;&amp;(((r13=1)&amp;&amp;(g13=0)-&gt;(X(r13=1)))&amp;&amp;((r13=0)&amp;&amp;(g13=1)-&gt;(X(r13=0))))&amp;&amp;(((r14=1)&amp;&amp;(g14=0)-&gt;(X(r14=1)))&amp;&amp;((r14=0)&amp;&amp;(g14=1)-&gt;(X(r14=0))))&amp;&amp;(((r15=1)&amp;&amp;(g15=0)-&gt;(X(r15=1)))&amp;&amp;((r15=0)&amp;&amp;(g15=1)-&gt;(X(r15=0))))&amp;&amp;(((r16=1)&amp;&amp;(g16=0)-&gt;(X(r16=1)))&amp;&amp;((r16=0)&amp;&amp;(g16=1)-&gt;(X(r16=0))))&amp;&amp;(((r17=1)&amp;&amp;(g17=0)-&gt;(X(r17=1)))&amp;&amp;((r17=0)&amp;&amp;(g17=1)-&gt;(X(r17=0))))&amp;&amp;(((r18=1)&amp;&amp;(g18=0)-&gt;(X(r18=1)))&amp;&amp;((r18=0)&amp;&amp;(g18=1)-&gt;(X(r18=0))))&amp;&amp;(((r19=1)&amp;&amp;(g19=0)-&gt;(X(r19=1)))&amp;&amp;((r19=0)&amp;&amp;(g19=1)-&gt;(X(r19=0))))&amp;&amp;(((r20=1)&amp;&amp;(g20=0)-&gt;(X(r20=1)))&amp;&amp;((r20=0)&amp;&amp;(g20=1)-&gt;(X(r20=0))))&amp;&amp;(((r21=1)&amp;&amp;(g21=0)-&gt;(X(r21=1)))&amp;&amp;((r21=0)&amp;&amp;(g21=1)-&gt;(X(r21=0))))&amp;&amp;(((r22=1)&amp;&amp;(g22=0)-&gt;(X(r22=1)))&amp;&amp;((r22=0)&amp;&amp;(g22=1)-&gt;(X(r22=0))))&amp;&amp;(((r23=1)&amp;&amp;(g23=0)-&gt;(X(r23=1)))&amp;&amp;((r23=0)&amp;&amp;(g23=1)-&gt;(X(r23=0))))&amp;&amp;(((r24=1)&amp;&amp;(g24=0)-&gt;(X(r24=1)))&amp;&amp;((r24=0)&amp;&amp;(g24=1)-&gt;(X(r24=0))))&amp;&amp;(((r25=1)&amp;&amp;(g25=0)-&gt;(X(r25=1)))&amp;&amp;((r25=0)&amp;&amp;(g25=1)-&gt;(X(r25=0))))&amp;&amp;(((r26=1)&amp;&amp;(g26=0)-&gt;(X(r26=1)))&amp;&amp;((r26=0)&amp;&amp;(g26=1)-&gt;(X(r26=0))))&amp;&amp;(((r27=1)&amp;&amp;(g27=0)-&gt;(X(r27=1)))&amp;&amp;((r27=0)&amp;&amp;(g27=1)-&gt;(X(r27=0))))&amp;&amp;(((r28=1)&amp;&amp;(g28=0)-&gt;(X(r28=1)))&amp;&amp;((r28=0)&amp;&amp;(g28=1)-&gt;(X(r28=0))))&amp;&amp;(((r29=1)&amp;&amp;(g29=0)-&gt;(X(r29=1)))&amp;&amp;((r29=0)&amp;&amp;(g29=1)-&gt;(X(r29=0)))))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys tran 0
+      </name>
+      <property>
+        G((!((X(g0=1))&amp;&amp;(X(g1=1))&amp;&amp;(X(g2=1))&amp;&amp;(X(g3=1))&amp;&amp;(X(g4=1))&amp;&amp;(X(g5=1))&amp;&amp;(X(g6=1))&amp;&amp;(X(g7=1))&amp;&amp;(X(g8=1))&amp;&amp;(X(g9=1))&amp;&amp;(X(g10=1))&amp;&amp;(X(g11=1))&amp;&amp;(X(g12=1))&amp;&amp;(X(g13=1))&amp;&amp;(X(g14=1))&amp;&amp;(X(g15=1))&amp;&amp;(X(g16=1))&amp;&amp;(X(g17=1))&amp;&amp;(X(g18=1))&amp;&amp;(X(g19=1))&amp;&amp;(X(g20=1))&amp;&amp;(X(g21=1))&amp;&amp;(X(g22=1))&amp;&amp;(X(g23=1))&amp;&amp;(X(g24=1))&amp;&amp;(X(g25=1))&amp;&amp;(X(g26=1))&amp;&amp;(X(g27=1))&amp;&amp;(X(g28=1))&amp;&amp;(X(g29=1))))&amp;&amp;((((r0=0)&amp;&amp;(g0=0))-&gt;(X(g0=0)))&amp;&amp;(((r0=1)&amp;&amp;(g0=1))-&gt;(X(g0=1))))&amp;&amp;((((r1=0)&amp;&amp;(g1=0))-&gt;(X(g1=0)))&amp;&amp;(((r1=1)&amp;&amp;(g1=1))-&gt;(X(g1=1))))&amp;&amp;((((r2=0)&amp;&amp;(g2=0))-&gt;(X(g2=0)))&amp;&amp;(((r2=1)&amp;&amp;(g2=1))-&gt;(X(g2=1))))&amp;&amp;((((r3=0)&amp;&amp;(g3=0))-&gt;(X(g3=0)))&amp;&amp;(((r3=1)&amp;&amp;(g3=1))-&gt;(X(g3=1))))&amp;&amp;((((r4=0)&amp;&amp;(g4=0))-&gt;(X(g4=0)))&amp;&amp;(((r4=1)&amp;&amp;(g4=1))-&gt;(X(g4=1))))&amp;&amp;((((r5=0)&amp;&amp;(g5=0))-&gt;(X(g5=0)))&amp;&amp;(((r5=1)&amp;&amp;(g5=1))-&gt;(X(g5=1))))&amp;&amp;((((r6=0)&amp;&amp;(g6=0))-&gt;(X(g6=0)))&amp;&amp;(((r6=1)&amp;&amp;(g6=1))-&gt;(X(g6=1))))&amp;&amp;((((r7=0)&amp;&amp;(g7=0))-&gt;(X(g7=0)))&amp;&amp;(((r7=1)&amp;&amp;(g7=1))-&gt;(X(g7=1))))&amp;&amp;((((r8=0)&amp;&amp;(g8=0))-&gt;(X(g8=0)))&amp;&amp;(((r8=1)&amp;&amp;(g8=1))-&gt;(X(g8=1))))&amp;&amp;((((r9=0)&amp;&amp;(g9=0))-&gt;(X(g9=0)))&amp;&amp;(((r9=1)&amp;&amp;(g9=1))-&gt;(X(g9=1))))&amp;&amp;((((r10=0)&amp;&amp;(g10=0))-&gt;(X(g10=0)))&amp;&amp;(((r10=1)&amp;&amp;(g10=1))-&gt;(X(g10=1))))&amp;&amp;((((r11=0)&amp;&amp;(g11=0))-&gt;(X(g11=0)))&amp;&amp;(((r11=1)&amp;&amp;(g11=1))-&gt;(X(g11=1))))&amp;&amp;((((r12=0)&amp;&amp;(g12=0))-&gt;(X(g12=0)))&amp;&amp;(((r12=1)&amp;&amp;(g12=1))-&gt;(X(g12=1))))&amp;&amp;((((r13=0)&amp;&amp;(g13=0))-&gt;(X(g13=0)))&amp;&amp;(((r13=1)&amp;&amp;(g13=1))-&gt;(X(g13=1))))&amp;&amp;((((r14=0)&amp;&amp;(g14=0))-&gt;(X(g14=0)))&amp;&amp;(((r14=1)&amp;&amp;(g14=1))-&gt;(X(g14=1))))&amp;&amp;((((r15=0)&amp;&amp;(g15=0))-&gt;(X(g15=0)))&amp;&amp;(((r15=1)&amp;&amp;(g15=1))-&gt;(X(g15=1))))&amp;&amp;((((r16=0)&amp;&amp;(g16=0))-&gt;(X(g16=0)))&amp;&amp;(((r16=1)&amp;&amp;(g16=1))-&gt;(X(g16=1))))&amp;&amp;((((r17=0)&amp;&amp;(g17=0))-&gt;(X(g17=0)))&amp;&amp;(((r17=1)&amp;&amp;(g17=1))-&gt;(X(g17=1))))&amp;&amp;((((r18=0)&amp;&amp;(g18=0))-&gt;(X(g18=0)))&amp;&amp;(((r18=1)&amp;&amp;(g18=1))-&gt;(X(g18=1))))&amp;&amp;((((r19=0)&amp;&amp;(g19=0))-&gt;(X(g19=0)))&amp;&amp;(((r19=1)&amp;&amp;(g19=1))-&gt;(X(g19=1))))&amp;&amp;((((r20=0)&amp;&amp;(g20=0))-&gt;(X(g20=0)))&amp;&amp;(((r20=1)&amp;&amp;(g20=1))-&gt;(X(g20=1))))&amp;&amp;((((r21=0)&amp;&amp;(g21=0))-&gt;(X(g21=0)))&amp;&amp;(((r21=1)&amp;&amp;(g21=1))-&gt;(X(g21=1))))&amp;&amp;((((r22=0)&amp;&amp;(g22=0))-&gt;(X(g22=0)))&amp;&amp;(((r22=1)&amp;&amp;(g22=1))-&gt;(X(g22=1))))&amp;&amp;((((r23=0)&amp;&amp;(g23=0))-&gt;(X(g23=0)))&amp;&amp;(((r23=1)&amp;&amp;(g23=1))-&gt;(X(g23=1))))&amp;&amp;((((r24=0)&amp;&amp;(g24=0))-&gt;(X(g24=0)))&amp;&amp;(((r24=1)&amp;&amp;(g24=1))-&gt;(X(g24=1))))&amp;&amp;((((r25=0)&amp;&amp;(g25=0))-&gt;(X(g25=0)))&amp;&amp;(((r25=1)&amp;&amp;(g25=1))-&gt;(X(g25=1))))&amp;&amp;((((r26=0)&amp;&amp;(g26=0))-&gt;(X(g26=0)))&amp;&amp;(((r26=1)&amp;&amp;(g26=1))-&gt;(X(g26=1))))&amp;&amp;((((r27=0)&amp;&amp;(g27=0))-&gt;(X(g27=0)))&amp;&amp;(((r27=1)&amp;&amp;(g27=1))-&gt;(X(g27=1))))&amp;&amp;((((r28=0)&amp;&amp;(g28=0))-&gt;(X(g28=0)))&amp;&amp;(((r28=1)&amp;&amp;(g28=1))-&gt;(X(g28=1))))&amp;&amp;((((r29=0)&amp;&amp;(g29=0))-&gt;(X(g29=0)))&amp;&amp;(((r29=1)&amp;&amp;(g29=1))-&gt;(X(g29=1)))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 0
+      </name>
+      <property>
+        G(F((r0=0)||(g0=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 1
+      </name>
+      <property>
+        G(F((r1=0)||(g1=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 2
+      </name>
+      <property>
+        G(F((r2=0)||(g2=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 3
+      </name>
+      <property>
+        G(F((r3=0)||(g3=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 4
+      </name>
+      <property>
+        G(F((r4=0)||(g4=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 5
+      </name>
+      <property>
+        G(F((r5=0)||(g5=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 6
+      </name>
+      <property>
+        G(F((r6=0)||(g6=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 7
+      </name>
+      <property>
+        G(F((r7=0)||(g7=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 8
+      </name>
+      <property>
+        G(F((r8=0)||(g8=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 9
+      </name>
+      <property>
+        G(F((r9=0)||(g9=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 10
+      </name>
+      <property>
+        G(F((r10=0)||(g10=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 11
+      </name>
+      <property>
+        G(F((r11=0)||(g11=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 12
+      </name>
+      <property>
+        G(F((r12=0)||(g12=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 13
+      </name>
+      <property>
+        G(F((r13=0)||(g13=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 14
+      </name>
+      <property>
+        G(F((r14=0)||(g14=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 15
+      </name>
+      <property>
+        G(F((r15=0)||(g15=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 16
+      </name>
+      <property>
+        G(F((r16=0)||(g16=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 17
+      </name>
+      <property>
+        G(F((r17=0)||(g17=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 18
+      </name>
+      <property>
+        G(F((r18=0)||(g18=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 19
+      </name>
+      <property>
+        G(F((r19=0)||(g19=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 20
+      </name>
+      <property>
+        G(F((r20=0)||(g20=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 21
+      </name>
+      <property>
+        G(F((r21=0)||(g21=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 22
+      </name>
+      <property>
+        G(F((r22=0)||(g22=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 23
+      </name>
+      <property>
+        G(F((r23=0)||(g23=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 24
+      </name>
+      <property>
+        G(F((r24=0)||(g24=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 25
+      </name>
+      <property>
+        G(F((r25=0)||(g25=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 26
+      </name>
+      <property>
+        G(F((r26=0)||(g26=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 27
+      </name>
+      <property>
+        G(F((r27=0)||(g27=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 28
+      </name>
+      <property>
+        G(F((r28=0)||(g28=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        env fair 29
+      </name>
+      <property>
+        G(F((r29=0)||(g29=0)))
+      </property>
+      <kind>
+        A
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 0
+      </name>
+      <property>
+        G(F(((r0=1)&amp;&amp;(g0=1))||((r0=0)&amp;&amp;(g0=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 1
+      </name>
+      <property>
+        G(F(((r1=1)&amp;&amp;(g1=1))||((r1=0)&amp;&amp;(g1=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 2
+      </name>
+      <property>
+        G(F(((r2=1)&amp;&amp;(g2=1))||((r2=0)&amp;&amp;(g2=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 3
+      </name>
+      <property>
+        G(F(((r3=1)&amp;&amp;(g3=1))||((r3=0)&amp;&amp;(g3=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 4
+      </name>
+      <property>
+        G(F(((r4=1)&amp;&amp;(g4=1))||((r4=0)&amp;&amp;(g4=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 5
+      </name>
+      <property>
+        G(F(((r5=1)&amp;&amp;(g5=1))||((r5=0)&amp;&amp;(g5=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 6
+      </name>
+      <property>
+        G(F(((r6=1)&amp;&amp;(g6=1))||((r6=0)&amp;&amp;(g6=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 7
+      </name>
+      <property>
+        G(F(((r7=1)&amp;&amp;(g7=1))||((r7=0)&amp;&amp;(g7=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 8
+      </name>
+      <property>
+        G(F(((r8=1)&amp;&amp;(g8=1))||((r8=0)&amp;&amp;(g8=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 9
+      </name>
+      <property>
+        G(F(((r9=1)&amp;&amp;(g9=1))||((r9=0)&amp;&amp;(g9=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 10
+      </name>
+      <property>
+        G(F(((r10=1)&amp;&amp;(g10=1))||((r10=0)&amp;&amp;(g10=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 11
+      </name>
+      <property>
+        G(F(((r11=1)&amp;&amp;(g11=1))||((r11=0)&amp;&amp;(g11=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 12
+      </name>
+      <property>
+        G(F(((r12=1)&amp;&amp;(g12=1))||((r12=0)&amp;&amp;(g12=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 13
+      </name>
+      <property>
+        G(F(((r13=1)&amp;&amp;(g13=1))||((r13=0)&amp;&amp;(g13=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 14
+      </name>
+      <property>
+        G(F(((r14=1)&amp;&amp;(g14=1))||((r14=0)&amp;&amp;(g14=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 15
+      </name>
+      <property>
+        G(F(((r15=1)&amp;&amp;(g15=1))||((r15=0)&amp;&amp;(g15=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 16
+      </name>
+      <property>
+        G(F(((r16=1)&amp;&amp;(g16=1))||((r16=0)&amp;&amp;(g16=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 17
+      </name>
+      <property>
+        G(F(((r17=1)&amp;&amp;(g17=1))||((r17=0)&amp;&amp;(g17=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 18
+      </name>
+      <property>
+        G(F(((r18=1)&amp;&amp;(g18=1))||((r18=0)&amp;&amp;(g18=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 19
+      </name>
+      <property>
+        G(F(((r19=1)&amp;&amp;(g19=1))||((r19=0)&amp;&amp;(g19=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 20
+      </name>
+      <property>
+        G(F(((r20=1)&amp;&amp;(g20=1))||((r20=0)&amp;&amp;(g20=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 21
+      </name>
+      <property>
+        G(F(((r21=1)&amp;&amp;(g21=1))||((r21=0)&amp;&amp;(g21=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 22
+      </name>
+      <property>
+        G(F(((r22=1)&amp;&amp;(g22=1))||((r22=0)&amp;&amp;(g22=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 23
+      </name>
+      <property>
+        G(F(((r23=1)&amp;&amp;(g23=1))||((r23=0)&amp;&amp;(g23=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 24
+      </name>
+      <property>
+        G(F(((r24=1)&amp;&amp;(g24=1))||((r24=0)&amp;&amp;(g24=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 25
+      </name>
+      <property>
+        G(F(((r25=1)&amp;&amp;(g25=1))||((r25=0)&amp;&amp;(g25=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 26
+      </name>
+      <property>
+        G(F(((r26=1)&amp;&amp;(g26=1))||((r26=0)&amp;&amp;(g26=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 27
+      </name>
+      <property>
+        G(F(((r27=1)&amp;&amp;(g27=1))||((r27=0)&amp;&amp;(g27=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 28
+      </name>
+      <property>
+        G(F(((r28=1)&amp;&amp;(g28=1))||((r28=0)&amp;&amp;(g28=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+    <requirement>
+      <name>
+        sys fair 29
+      </name>
+      <property>
+        G(F(((r29=1)&amp;&amp;(g29=1))||((r29=0)&amp;&amp;(g29=0))))
+      </property>
+      <kind>
+        G
+      </kind>
+      <notes>
+         
+      </notes>
+      <toggled>
+        1
+      </toggled>
+    </requirement>
+  </requirements>
+</project>

@@ -1,0 +1,20 @@
+--------  S0:  ----------
+current u is: 0
+current g is: 1
+current d_u is: 0
+current d_g is: 1
+current c is: 0
+indices of environment fairness conditions fulfilled: 0
+indices of system fairness conditions fulfilled: 
+The environment tries to fulfill fairness condition nr 0 next
+I have not decided yet which fairness condition of the system I will try to evade
+--------  S1:  ----------
+current u is: 0
+current g is: 1
+current d_u is: 1
+current d_g is: 0
+current c is: 0
+indices of environment fairness conditions fulfilled: 0
+indices of system fairness conditions fulfilled: 
+The environment tries to fulfill fairness condition nr 0 next
+I try to keep the system from fulfilling fairness condition nr: 0

@@ -1,0 +1,1321 @@
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+ Some statistics:
+  Aborted HSTree computation as all further diagnoses would have more than 3 elememts.
+  Computation of first conflict took 23.16 seconds
+  For the first conflict:
+  Overapproximated checks:
+   371 checks for realizability had to be done
+   311 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 60 checks were actually carried out
+  Exact checks:
+   7 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 7 checks were actually carried out
+  10 diagnoses found
+  Diagnoses computation took 600.69 seconds
+  10 times, no conflict existed
+  31 conflicts had to be computed
+  23 conflicts could be reused
+  8 conflicts really had to be computed
+  Overapproximated checks:
+   2057 checks for realizability had to be done
+   1776 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 281 checks were actually carried out
+  Exact checks:
+   1746 checks for realizability had to be done
+   1447 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 299 checks were actually carried out
+ Computing the winning region for environment took 0.01 seconds
+ Computing the counterstrategy took 0.04 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Aborted HSTree computation as all further diagnoses would have more than 3 elememts.
+  Computation of first conflict took 24.24 seconds
+  For the first conflict:
+  Overapproximated checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   593 checks for realizability had to be done
+   520 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 73 checks were actually carried out
+  8 diagnoses found
+  Diagnoses computation took 821.91 seconds
+  8 times, no conflict existed
+  51 conflicts had to be computed
+  43 conflicts could be reused
+  8 conflicts really had to be computed
+  Overapproximated checks:
+   8 checks for realizability had to be done
+   7 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   5753 checks for realizability had to be done
+   5106 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 647 checks were actually carried out
+ Computing the winning region for environment took 0.01 seconds
+ Computing the counterstrategy took 0.04 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================synthesising genbuf_5.xml================
+================testing debugging techniques on genbuf_5_woef_a.xml================
+================testing deltadebugging on genbuf_5_woef_a.xml================
+================testing debugging techniques on genbuf_5_wsf_a.xml================
+================testing deltadebugging on genbuf_5_wsf_a.xml================
+================testing debugging techniques on genbuf_5_wsf_b.xml================
+================testing deltadebugging on genbuf_5_wsf_b.xml================
+================testing debugging techniques on genbuf_5_wst_a.xml================
+================testing deltadebugging on genbuf_5_wst_a.xml================
+================testing debugging techniques on genbuf_5_wst_b.xml================
+================testing deltadebugging on genbuf_5_wst_b.xml================
+================synthesising amba_2.xml================
+================testing debugging techniques on amba_2_woef_a.xml================
+================testing deltadebugging on amba_2_woef_a.xml================
+================testing debugging techniques on amba_2_wsf_a.xml================
+================testing deltadebugging on amba_2_wsf_a.xml================
+================testing debugging techniques on amba_2_wsf_b.xml================
+================testing deltadebugging on amba_2_wsf_b.xml================
+================testing debugging techniques on amba_2_wst_a.xml================
+================testing deltadebugging on amba_2_wst_a.xml================
+================testing debugging techniques on amba_2_wst_b.xml================
+================testing deltadebugging on amba_2_wst_b.xml================
+================synthesising genbuf_20.xml================
+================testing debugging techniques on genbuf_20_woef_a.xml================
+================testing deltadebugging on genbuf_20_woef_a.xml================
+================testing debugging techniques on genbuf_20_wsf_a.xml================
+================testing deltadebugging on genbuf_20_wsf_a.xml================
+================testing debugging techniques on genbuf_20_wsf_b.xml================
+================testing deltadebugging on genbuf_20_wsf_b.xml================
+================testing debugging techniques on genbuf_20_wst_a.xml================
+================testing deltadebugging on genbuf_20_wst_a.xml================
+================testing debugging techniques on genbuf_20_wst_b.xml================
+================testing deltadebugging on genbuf_20_wst_b.xml================
+================synthesising amba_3.xml================
+================testing debugging techniques on amba_3_woef_a.xml================
+================testing deltadebugging on amba_3_woef_a.xml================
+================testing debugging techniques on amba_3_wsf_a.xml================
+================testing deltadebugging on amba_3_wsf_a.xml================
+================testing debugging techniques on amba_3_wsf_b.xml================
+================testing deltadebugging on amba_3_wsf_b.xml================
+================testing debugging techniques on amba_3_wst_a.xml================
+================testing deltadebugging on amba_3_wst_a.xml================
+================testing debugging techniques on amba_3_wst_b.xml================
+================testing deltadebugging on amba_3_wst_b.xml================
+================synthesising genbuf_40.xml================
+================testing debugging techniques on genbuf_40_woef_a.xml================
+================testing deltadebugging on genbuf_40_woef_a.xml================
+================testing debugging techniques on genbuf_40_wsf_a.xml================
+================testing deltadebugging on genbuf_40_wsf_a.xml================
+================testing debugging techniques on genbuf_40_wsf_b.xml================
+================testing deltadebugging on genbuf_40_wsf_b.xml================
+================testing debugging techniques on genbuf_40_wst_a.xml================
+================testing deltadebugging on genbuf_40_wst_a.xml================
+================testing debugging techniques on genbuf_40_wst_b.xml================
+================testing deltadebugging on genbuf_40_wst_b.xml================
+================synthesising amba_4.xml================
+================testing debugging techniques on amba_4_woef_a.xml================
+================testing deltadebugging on amba_4_woef_a.xml================
+================testing debugging techniques on amba_4_wsf_a.xml================
+================testing deltadebugging on amba_4_wsf_a.xml================
+================testing debugging techniques on amba_4_wsf_b.xml================
+================testing deltadebugging on amba_4_wsf_b.xml================
+================testing debugging techniques on amba_4_wst_a.xml================
+================testing deltadebugging on amba_4_wst_a.xml================
+================testing debugging techniques on amba_4_wst_b.xml================
+================testing deltadebugging on amba_4_wst_b.xml================
+================synthesising genbuf_60.xml================
+================testing debugging techniques on genbuf_60_woef_a.xml================
+================testing deltadebugging on genbuf_60_woef_a.xml================
+================testing debugging techniques on genbuf_60_wsf_a.xml================
+================testing deltadebugging on genbuf_60_wsf_a.xml================
+================testing debugging techniques on genbuf_60_wsf_b.xml================
+================testing deltadebugging on genbuf_60_wsf_b.xml================
+================testing debugging techniques on genbuf_60_wst_a.xml================
+================testing deltadebugging on genbuf_60_wst_a.xml================
+================testing debugging techniques on genbuf_60_wst_b.xml================
+================testing deltadebugging on genbuf_60_wst_b.xml================
+================synthesising amba_5.xml================
+================testing debugging techniques on amba_5_woef_a.xml================
+================testing deltadebugging on amba_5_woef_a.xml================
+================testing debugging techniques on amba_5_wsf_a.xml================
+================testing deltadebugging on amba_5_wsf_a.xml================
+================testing debugging techniques on amba_5_wsf_b.xml================
+================testing deltadebugging on amba_5_wsf_b.xml================
+================testing debugging techniques on amba_5_wst_a.xml================
+================testing deltadebugging on amba_5_wst_a.xml================
+================testing debugging techniques on amba_5_wst_b.xml================
+================testing deltadebugging on amba_5_wst_b.xml================
+================synthesising genbuf_80.xml================
+================testing debugging techniques on genbuf_80_woef_a.xml================
+================testing deltadebugging on genbuf_80_woef_a.xml================
+================testing debugging techniques on genbuf_80_wsf_a.xml================
+================testing deltadebugging on genbuf_80_wsf_a.xml================
+================testing debugging techniques on genbuf_80_wsf_b.xml================
+================testing deltadebugging on genbuf_80_wsf_b.xml================
+================testing debugging techniques on genbuf_80_wst_a.xml================
+================testing deltadebugging on genbuf_80_wst_a.xml================
+================testing debugging techniques on genbuf_80_wst_b.xml================
+================testing deltadebugging on genbuf_80_wst_b.xml================
+================synthesising amba_6.xml================
+================testing debugging techniques on amba_6_woef_a.xml================
+================testing deltadebugging on amba_6_woef_a.xml================
+================testing debugging techniques on amba_6_wsf_a.xml================
+================testing deltadebugging on amba_6_wsf_a.xml================
+================testing debugging techniques on amba_6_wsf_b.xml================
+================testing deltadebugging on amba_6_wsf_b.xml================
+================testing debugging techniques on amba_6_wst_a.xml================
+================testing deltadebugging on amba_6_wst_a.xml================
+================testing debugging techniques on amba_6_wst_b.xml================
+================testing deltadebugging on amba_6_wst_b.xml================
+================synthesising genbuf_100.xml================
+================testing debugging techniques on genbuf_100_woef_a.xml================
+================testing deltadebugging on genbuf_100_woef_a.xml================
+================testing debugging techniques on genbuf_100_wsf_a.xml================
+================testing deltadebugging on genbuf_100_wsf_a.xml================
+================testing debugging techniques on genbuf_100_wsf_b.xml================
+================testing deltadebugging on genbuf_100_wsf_b.xml================
+================testing debugging techniques on genbuf_100_wst_a.xml================
+================testing deltadebugging on genbuf_100_wst_a.xml================
+================testing debugging techniques on genbuf_100_wst_b.xml================
+================testing deltadebugging on genbuf_100_wst_b.xml================
+================synthesising genbuf_5.xml================
+================testing debugging techniques on genbuf_5_woef_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.03 seconds
+ Computing the counterstrategy took 0.10 seconds
+ compute_countertrace took 0.00 seconds
+ Could NOT find a countertrace!
+Nr of states in graph: 192
+ Computing the graphs took 1.87 seconds
+================testing deltadebugging on genbuf_5_woef_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 10 formulas
+  outputs: 15 formulas --reduced to--> 8 formulas
+  All in all: 81 formulas --reduced to--> 18 formulas
+  81 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 81 checks were actually carried out
+  time for minimization: 0.75 seconds
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 8 formulas
+  outputs: 15 formulas --reduced to--> 7 formulas
+  All in all: 81 formulas --reduced to--> 15 formulas
+  Overapproximated checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   466 checks for realizability had to be done
+   416 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 50 checks were actually carried out
+  time for minimization: 0.41 seconds
+  Details to the first step:
+   guarantees: 66 formulas --reduced to--> 66 formulas
+   outputs: 15 formulas --reduced to--> 15 formulas
+   All in all: 81 formulas --reduced to--> 81 formulas
+   time for approximation: 0.01 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.01 seconds
+ compute_countertrace took 0.00 seconds
+ Could NOT find a countertrace!
+Nr of states in graph: 52
+ Computing the graphs took 0.18 seconds
+================testing debugging techniques on genbuf_5_wsf_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.03 seconds
+ Computing the counterstrategy took 0.02 seconds
+ compute_countertrace took 0.00 seconds
+ Could NOT find a countertrace!
+Nr of states in graph: 249
+ Computing the graphs took 2.92 seconds
+================testing deltadebugging on genbuf_5_wsf_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 12 formulas
+  outputs: 15 formulas --reduced to--> 8 formulas
+  All in all: 82 formulas --reduced to--> 20 formulas
+  82 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 82 checks were actually carried out
+  time for minimization: 0.83 seconds
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 11 formulas
+  outputs: 15 formulas --reduced to--> 8 formulas
+  All in all: 82 formulas --reduced to--> 19 formulas
+  Overapproximated checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   856 checks for realizability had to be done
+   780 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 76 checks were actually carried out
+  time for minimization: 1.01 seconds
+  Details to the first step:
+   guarantees: 67 formulas --reduced to--> 67 formulas
+   outputs: 15 formulas --reduced to--> 15 formulas
+   All in all: 82 formulas --reduced to--> 82 formulas
+   time for approximation: 0.01 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.04 seconds
+ Could NOT find a countertrace!
+Nr of states in graph: 2
+ Computing the graphs took 0.00 seconds
+================testing debugging techniques on genbuf_5_wsf_b.xml================
+ checking satisfiability took 0.00 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.03 seconds
+ Computing the counterstrategy took 0.02 seconds
+ compute_countertrace took 0.00 seconds
+ Could NOT find a countertrace!
+Graph contains more than 1000 states -> aborted
+ Computing the graphs took 43.63 seconds
+================testing deltadebugging on genbuf_5_wsf_b.xml================
+ checking satisfiability took 0.00 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 7 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 82 formulas --reduced to--> 12 formulas
+  82 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 82 checks were actually carried out
+  time for minimization: 0.40 seconds
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 4 formulas
+  outputs: 15 formulas --reduced to--> 3 formulas
+  All in all: 82 formulas --reduced to--> 7 formulas
+  Overapproximated checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   217 checks for realizability had to be done
+   181 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 36 checks were actually carried out
+  time for minimization: 0.14 seconds
+  Details to the first step:
+   guarantees: 67 formulas --reduced to--> 67 formulas
+   outputs: 15 formulas --reduced to--> 15 formulas
+   All in all: 82 formulas --reduced to--> 82 formulas
+   time for approximation: 0.01 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Could NOT find a countertrace!
+Nr of states in graph: 63
+ Computing the graphs took 0.18 seconds
+================testing debugging techniques on genbuf_5_wst_a.xml================
+ checking satisfiability took 0.00 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.01 seconds
+ Computing the counterstrategy took 0.02 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 7
+ Computing the graphs took 0.01 seconds
+================testing deltadebugging on genbuf_5_wst_a.xml================
+ checking satisfiability took 0.00 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 3 formulas
+  outputs: 15 formulas --reduced to--> 4 formulas
+  All in all: 82 formulas --reduced to--> 7 formulas
+  82 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 82 checks were actually carried out
+  time for minimization: 0.52 seconds
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 3 formulas
+  outputs: 15 formulas --reduced to--> 4 formulas
+  All in all: 82 formulas --reduced to--> 7 formulas
+  Overapproximated checks:
+   234 checks for realizability had to be done
+   199 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 35 checks were actually carried out
+  Exact checks:
+   7 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 7 checks were actually carried out
+  time for minimization: 0.11 seconds
+  Details to the first step:
+   guarantees: 67 formulas --reduced to--> 3 formulas
+   outputs: 15 formulas --reduced to--> 4 formulas
+   All in all: 82 formulas --reduced to--> 7 formulas
+   time for approximation: 0.08 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 4
+ Computing the graphs took 0.00 seconds
+================testing debugging techniques on genbuf_5_wst_b.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.01 seconds
+ Computing the counterstrategy took 0.03 seconds
+ compute_countertrace took 0.00 seconds
+ Could NOT find a countertrace!
+Nr of states in graph: 37
+ Computing the graphs took 0.16 seconds
+================testing deltadebugging on genbuf_5_wst_b.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 6 formulas
+  outputs: 15 formulas --reduced to--> 3 formulas
+  All in all: 82 formulas --reduced to--> 9 formulas
+  82 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 82 checks were actually carried out
+  time for minimization: 0.57 seconds
+ Some statistics:
+  guarantees: 67 formulas --reduced to--> 6 formulas
+  outputs: 15 formulas --reduced to--> 3 formulas
+  All in all: 82 formulas --reduced to--> 9 formulas
+  Overapproximated checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   357 checks for realizability had to be done
+   314 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 43 checks were actually carried out
+  time for minimization: 0.22 seconds
+  Details to the first step:
+   guarantees: 67 formulas --reduced to--> 67 formulas
+   outputs: 15 formulas --reduced to--> 15 formulas
+   All in all: 82 formulas --reduced to--> 82 formulas
+   time for approximation: 0.01 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.01 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 4
+ Computing the graphs took 0.00 seconds
+================synthesising amba_2.xml================
+================testing debugging techniques on amba_2_woef_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.11 seconds
+ Computing the counterstrategy took 0.14 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 1 
+    length stem: 3 
+Nr of states in graph: 27
+ Computing the graphs took 0.11 seconds
+================testing deltadebugging on amba_2_woef_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 65 formulas --reduced to--> 17 formulas
+  outputs: 15 formulas --reduced to--> 11 formulas
+  All in all: 80 formulas --reduced to--> 28 formulas
+  80 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 80 checks were actually carried out
+  time for minimization: 1.85 seconds
+ Some statistics:
+  guarantees: 65 formulas --reduced to--> 4 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 80 formulas --reduced to--> 9 formulas
+  Overapproximated checks:
+   343 checks for realizability had to be done
+   295 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 48 checks were actually carried out
+  Exact checks:
+   9 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 9 checks were actually carried out
+  time for minimization: 0.15 seconds
+  Details to the first step:
+   guarantees: 65 formulas --reduced to--> 4 formulas
+   outputs: 15 formulas --reduced to--> 5 formulas
+   All in all: 80 formulas --reduced to--> 9 formulas
+   time for approximation: 0.13 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 1 
+    length stem: 3 
+Nr of states in graph: 5
+ Computing the graphs took 0.00 seconds
+================testing debugging techniques on amba_2_wsf_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.16 seconds
+ Computing the counterstrategy took 0.05 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 5 
+Nr of states in graph: 59
+ Computing the graphs took 0.19 seconds
+================testing deltadebugging on amba_2_wsf_a.xml================
+ checking satisfiability took 0.02 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 5 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 81 formulas --reduced to--> 10 formulas
+  81 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 81 checks were actually carried out
+  time for minimization: 3.05 seconds
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 4 formulas
+  outputs: 15 formulas --reduced to--> 4 formulas
+  All in all: 81 formulas --reduced to--> 8 formulas
+  Overapproximated checks:
+   240 checks for realizability had to be done
+   202 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 38 checks were actually carried out
+  Exact checks:
+   8 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 8 checks were actually carried out
+  time for minimization: 0.13 seconds
+  Details to the first step:
+   guarantees: 66 formulas --reduced to--> 4 formulas
+   outputs: 15 formulas --reduced to--> 4 formulas
+   All in all: 81 formulas --reduced to--> 8 formulas
+   time for approximation: 0.11 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 2 
+Nr of states in graph: 5
+ Computing the graphs took 0.00 seconds
+================testing debugging techniques on amba_2_wsf_b.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.15 seconds
+ Computing the counterstrategy took 0.06 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 9
+ Computing the graphs took 0.02 seconds
+================testing deltadebugging on amba_2_wsf_b.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 6 formulas
+  outputs: 15 formulas --reduced to--> 6 formulas
+  All in all: 81 formulas --reduced to--> 12 formulas
+  81 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 81 checks were actually carried out
+  time for minimization: 2.80 seconds
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 6 formulas
+  outputs: 15 formulas --reduced to--> 6 formulas
+  All in all: 81 formulas --reduced to--> 12 formulas
+  Overapproximated checks:
+   438 checks for realizability had to be done
+   384 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 54 checks were actually carried out
+  Exact checks:
+   12 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 12 checks were actually carried out
+  time for minimization: 0.23 seconds
+  Details to the first step:
+   guarantees: 66 formulas --reduced to--> 6 formulas
+   outputs: 15 formulas --reduced to--> 6 formulas
+   All in all: 81 formulas --reduced to--> 12 formulas
+   time for approximation: 0.17 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 4 
+Nr of states in graph: 11
+ Computing the graphs took 0.01 seconds
+================testing debugging techniques on amba_2_wst_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.06 seconds
+ Computing the counterstrategy took 0.08 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 25
+ Computing the graphs took 0.03 seconds
+================testing deltadebugging on amba_2_wst_a.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 4 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 81 formulas --reduced to--> 9 formulas
+  81 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 81 checks were actually carried out
+  time for minimization: 1.80 seconds
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 4 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 81 formulas --reduced to--> 9 formulas
+  Overapproximated checks:
+   254 checks for realizability had to be done
+   212 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 42 checks were actually carried out
+  Exact checks:
+   9 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 9 checks were actually carried out
+  time for minimization: 0.15 seconds
+  Details to the first step:
+   guarantees: 66 formulas --reduced to--> 4 formulas
+   outputs: 15 formulas --reduced to--> 5 formulas
+   All in all: 81 formulas --reduced to--> 9 formulas
+   time for approximation: 0.12 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 7
+ Computing the graphs took 0.01 seconds
+================testing debugging techniques on amba_2_wst_b.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Computing the winning region for environment took 0.05 seconds
+ Computing the counterstrategy took 0.03 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 7
+ Computing the graphs took 0.01 seconds
+================testing deltadebugging on amba_2_wst_b.xml================
+ checking satisfiability took 0.01 seconds
+The specification IS satisfiable
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 5 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 81 formulas --reduced to--> 10 formulas
+  81 checks for realizability had to be done
+  0 checks could be omitted, because a superset was already realizable
+  0 checks could be omitted, because a subset was already unrealizable
+  -> only 81 checks were actually carried out
+  time for minimization: 1.37 seconds
+ Some statistics:
+  guarantees: 66 formulas --reduced to--> 5 formulas
+  outputs: 15 formulas --reduced to--> 5 formulas
+  All in all: 81 formulas --reduced to--> 10 formulas
+  Overapproximated checks:
+   332 checks for realizability had to be done
+   285 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 47 checks were actually carried out
+  Exact checks:
+   10 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 10 checks were actually carried out
+  time for minimization: 0.17 seconds
+  Details to the first step:
+   guarantees: 66 formulas --reduced to--> 5 formulas
+   outputs: 15 formulas --reduced to--> 5 formulas
+   All in all: 81 formulas --reduced to--> 10 formulas
+   time for approximation: 0.14 seconds
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+ compute_countertrace took 0.00 seconds
+ Countertrace FOUND
+Countertrace has:
+    length loop: 2 
+    length stem: 3 
+Nr of states in graph: 7
+ Computing the graphs took 0.01 seconds
+================synthesising genbuf_20.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================testing debugging techniques on genbuf_20_woef_a.xml================
+ checking satisfiability took 0.08 seconds
+The specification IS satisfiable
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Aborted HSTree computation as all further diagnoses would have more than 3 elememts.
+  Computation of first conflict took 23.60 seconds
+  For the first conflict:
+  Overapproximated checks:
+   371 checks for realizability had to be done
+   311 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 60 checks were actually carried out
+  Exact checks:
+   7 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 7 checks were actually carried out
+  10 diagnoses found
+  Diagnoses computation took 608.75 seconds
+  10 times, no conflict existed
+  31 conflicts had to be computed
+  23 conflicts could be reused
+  8 conflicts really had to be computed
+  Overapproximated checks:
+   2057 checks for realizability had to be done
+   1776 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 281 checks were actually carried out
+  Exact checks:
+   1746 checks for realizability had to be done
+   1447 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 299 checks were actually carried out
+ Computing the winning region for environment took 0.01 seconds
+ Computing the counterstrategy took 0.04 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Aborted HSTree computation as all further diagnoses would have more than 3 elememts.
+  Computation of first conflict took 24.85 seconds
+  For the first conflict:
+  Overapproximated checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   593 checks for realizability had to be done
+   520 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 73 checks were actually carried out
+  8 diagnoses found
+  Diagnoses computation took 851.11 seconds
+  8 times, no conflict existed
+  51 conflicts had to be computed
+  43 conflicts could be reused
+  8 conflicts really had to be computed
+  Overapproximated checks:
+   8 checks for realizability had to be done
+   7 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  Exact checks:
+   5753 checks for realizability had to be done
+   5106 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 647 checks were actually carried out
+ Computing the winning region for environment took 0.02 seconds
+ Computing the counterstrategy took 0.04 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_a.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   4 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 4 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  3 diagnoses found
+  Diagnoses computation took 0.01 seconds
+  3 times, no conflict existed
+  2 conflicts had to be computed
+  0 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   31 checks for realizability had to be done
+   18 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 13 checks were actually carried out
+  Exact checks:
+   8 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 8 checks were actually carried out
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   4 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 4 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  3 diagnoses found
+  Diagnoses computation took 0.01 seconds
+  3 times, no conflict existed
+  2 conflicts had to be computed
+  0 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   31 checks for realizability had to be done
+   18 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 13 checks were actually carried out
+  Exact checks:
+   8 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 8 checks were actually carried out
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   4 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 4 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  3 diagnoses found
+  Diagnoses computation took 0.01 seconds
+  3 times, no conflict existed
+  2 conflicts had to be computed
+  0 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   31 checks for realizability had to be done
+   18 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 13 checks were actually carried out
+  Exact checks:
+   8 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 8 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   4 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 4 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  3 diagnoses found
+  Diagnoses computation took 0.01 seconds
+  3 times, no conflict existed
+  2 conflicts had to be computed
+  0 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   31 checks for realizability had to be done
+   18 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 13 checks were actually carried out
+  Exact checks:
+   8 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 8 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   30 checks for realizability had to be done
+   20 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 10 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+  2 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  2 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   30 checks for realizability had to be done
+   20 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 10 checks were actually carried out
+  Exact checks:
+   4 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 4 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   27 checks for realizability had to be done
+   18 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 9 checks were actually carried out
+  Exact checks:
+   3 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 3 checks were actually carried out
+  9 diagnoses found
+  Diagnoses computation took 0.02 seconds
+  9 times, no conflict existed
+  4 conflicts had to be computed
+  2 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   55 checks for realizability had to be done
+   39 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 16 checks were actually carried out
+  Exact checks:
+   18 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 18 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.00 seconds
+  For the first conflict:
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   1 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 1 checks were actually carried out
+  1 diagnoses found
+  Diagnoses computation took 0.00 seconds
+  1 times, no conflict existed
+  1 conflicts had to be computed
+  0 conflicts could be reused
+  1 conflicts really had to be computed
+  Overapproximated checks:
+   5 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 5 checks were actually carried out
+  Exact checks:
+   2 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 2 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.01 seconds
+  For the first conflict:
+  Overapproximated checks:
+   73 checks for realizability had to be done
+   54 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 19 checks were actually carried out
+  Exact checks:
+   7 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 7 checks were actually carried out
+  7 diagnoses found
+  Diagnoses computation took 0.02 seconds
+  7 times, no conflict existed
+  2 conflicts had to be computed
+  0 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   174 checks for realizability had to be done
+   142 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 32 checks were actually carried out
+  Exact checks:
+   22 checks for realizability had to be done
+   7 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 15 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+================computing 3-diagnoses diagnoses for genbuf_100_wst_b.xml================
+ Some statistics:
+  Computation of first conflict took 0.01 seconds
+  For the first conflict:
+  Overapproximated checks:
+   73 checks for realizability had to be done
+   54 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 19 checks were actually carried out
+  Exact checks:
+   7 checks for realizability had to be done
+   0 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 7 checks were actually carried out
+  7 diagnoses found
+  Diagnoses computation took 0.03 seconds
+  7 times, no conflict existed
+  2 conflicts had to be computed
+  0 conflicts could be reused
+  2 conflicts really had to be computed
+  Overapproximated checks:
+   174 checks for realizability had to be done
+   142 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 32 checks were actually carried out
+  Exact checks:
+   22 checks for realizability had to be done
+   7 checks could be omitted, because a superset was already realizable
+   0 checks could be omitted, because a subset was already unrealizable
+   -> only 15 checks were actually carried out
+ Computing the winning region for environment took 0.00 seconds
+ Computing the counterstrategy took 0.00 seconds

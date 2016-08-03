@@ -1,0 +1,10 @@
+{sys tran 5475}
+{BtoR_REQ0,sys tran 5465}
+{BtoR_REQ0,sys tran 5469}
+{BtoR_REQ0,ENQ}
+{BtoR_REQ0,DEQ}
+{BtoR_REQ1,sys tran 5466}
+{BtoR_REQ1,sys tran 5469}
+{BtoR_REQ1,ENQ}
+{BtoR_REQ1,DEQ}
+{SLC1,ENQ}

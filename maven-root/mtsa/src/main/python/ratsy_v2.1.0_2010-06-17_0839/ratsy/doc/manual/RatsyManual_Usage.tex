@@ -1,0 +1,1665 @@
+%$Id: RatManual_Usage.tex,v 1.1 2006/12/27 09:01:08 nusmv Exp $
+\section{\ratsy Users Manual}
+\label{sec:usermanual}
+
+The tool \ratsy fulfills the need for a proper technological support to
+formal methods in the setting of requirements analysis and synthesis by 
+providing its users with the integration of four sets of functionalities:
+Property Simulation, Property Assurance, Property Realizability and 
+Synthesis, and Property Debugging using Games. In this section we show how
+to interact with \ratsy in order to accomplish the tasks related to these 
+four methodologies.
+
+All the examples in the following sections are written in the Verilog
+flavor of \PSL as from \cite{PSL}, the language supported by the
+verification engines \vis and \nusmv.
+
+Some of the screenshots in this manual (especially in the sections
+about Property Assurance and Property Simulation)  were taken from a previous
+version of the tool (RAT). Thus, they might look slightly
+different than what you will see in the current version (\ratsy{}). This
+should, however, not affect understanding of the respective sections.
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+\subsection{Running \ratsy}
+
+\ratsy can be executed from the command line by the following command
+
+\begin{nusmvCommand}{ratsy} {Launches the python interpreter
+    to execute the \ratsy program}
+
+
+\cmdLine{ratsy [-h|--help] [-v|--version] \\ 
+         \hspace*{1cm} [-f <FILE.rat> | --project = <FILE.rat>]}
+
+\begin{cmdOpt}
+
+\opt{-h}{Prints the command usage.}
+\opt{-v}{Prints the program version.}
+\opt{-f <FILE.rat>}{Loads the given project file}
+
+\end{cmdOpt}
+\end{nusmvCommand}
+
+Figure \ref{rat-main} shows the start-up screen-shot of \ratsy when the
+tool is launched without any project as argument.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.55]{rat_figs/rat_main}
+  \caption{\ratsy - Main window. \label{rat-main}}
+\end{figure}
+
+The unit of interaction with \ratsy is the \emph{project}, i.e. a
+collection of formal properties and results of verification checks. 
+%
+The relevance of the role of a project, as an object with a state that
+can be saved and reloaded is clear as far as Property Assurance and
+Property Realizability are
+regarded: the user that builds formal specifications and inspects their
+quality, must have the possibility to work in different sessions and
+of saving the results of the work performed from session to session.
+%
+With Property Simulation, such a feature could seem less relevant, but
+the value of having the possibility of saving simulation sessions
+(i.e. the properties simulated and the connected traces) shows clearly
+if we think of long time consuming work sessions and of the importance
+of having a quick reference to their results.
+
+Through the menu \texttt{File} or the command \texttt{New} in the tool
+bar it is possible to access the wizard for the creation of new
+projects, shown in Figure \ref{rat-wizard}, select the kind of
+project, and specify the details of the project entering the data in
+the fields shown in Figure \ref{rat-wizard-info}. 
+
+\begin{figure}[ht]  
+  \includegraphics[scale=0.55]{rat_figs/rat_wizard}
+  \caption{\ratsy - New project wizard. \label{rat-wizard}}
+\end{figure}
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.55]{rat_figs/rat_wizard_info}
+  \caption{\ratsy - New project wizard, project data. \label{rat-wizard-info}}
+\end{figure}
+
+As a result of the integration of Property Simulation, Assurance and
+Realizability into \ratsy (rather than simply juxtaposing them), it is
+possible to shift between these three kinds of projects at any time,
+and to load properties, for example, from Property Assurance into
+Property Simulation or Property Realizability. A project hence sums up all the
+history of a design development process, from the initial explorations
+of properties prototypes, to the definition of a set of requirements,
+from the inspection of requirements adherence to the intended meaning,
+to the possible use of simulation to perform a fine grained inspection
+of properties coming from Property Assurance, and to checking the
+interplay between controlled and uncontrolled signals and their
+requirements with Realizability.
+
+Once a project has been created, the user can proceed as described in
+Sections \ref{sec:usagepropass}, \ref{sec:usagepropsim} and
+\ref{sec:usagepropreal}.
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+\subsection{Property Assurance in \ratsy}
+\label{sec:usagepropass}
+%
+\ratsy enacts the Property Assurance Methodology (see
+\cite{D124-5} Section~2.2) by supporting the users in Property
+Assurance related tasks; \ratsy provides a proper framework for managing
+set of properties, a user-friendly interface towards verification
+engines, and a proper framework for managing the results of Property
+Assurance proof obligations. In this section we describe how to
+interact with the tool by following a typical use case, which
+encompasses the following steps:
+
+\begin{itemize}
+\item editing of a project;
+  \begin{itemize}
+  \item editing of signals
+  \item editing of requirements
+  \item editing of possibilities
+  \item editing of assertions
+  \end{itemize}
+\item verification
+  \begin{itemize}
+    \item activation of the checks
+    \item management of traces
+  \end{itemize}
+\end{itemize}
+
+In the setting of Property Assurance, \emph{Projects} are the entities
+that correspond to the ensemble of a specification together with the
+results obtained by the connected proof obligations. The building
+blocks of a specification in the Property Assurance Methodology are
+\emph{requirements}, \emph{possibilities} and \emph{assertion}, all of
+which are properties formally expressed on a set of atomic symbols
+called \emph{signals}. Following the methodology, given a
+specification, some proof obligation need to be discharged; in \cite{D124-5}
+Section 2.2 it has been shown how these proof
+obligations can be mapped onto \SAT\ technology: the tool provides an
+interface towards this technology and communicates the results of the
+performed verification checks by means of extended waveforms called
+\emph{traces} that show the evolution of the values of signals in
+possible models of the system under specification.
+
+%--------------------------------------------------------------------------
+\subsubsection{The Main Window}
+\label{sec:usagepropass:mainwindow}
+
+\ratsy main window when in Property Assurance mode is shown in
+Figure~\ref{rat-main-assurance}.
+%
+In the upper part of the body of the window there are the tables for
+the management of signals and requirements; in the middle the are the
+tabbed tables for the management of possibilities and assertions (on
+the left), and the control panel for the verification tasks (on the
+right); the bottom of the window is occupied by a text box showing the
+output of the verification activity.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.55]{rat_figs/rat_main_assurance}
+  \caption{Property Assurance main window. \label{rat-main-assurance}}
+\end{figure}
+
+
+\paragraph{Adding and modifying elements of a project.}
+
+The activities of adding, editing and removing items from the sets of
+signals, requirements, possibilities and assertions follow the same
+pattern regardless the class the items belong to. The screen-shots in
+Figure~\ref{rat-new-elements1}~and~\ref{rat-new-elements2} show the
+windows for creating a new signal, a new requirement, a new
+possibility and a new assertion respectively, all of which are
+accessible by clicking on the first one among the buttons on the top
+right of the table of the proper class.
+
+Note that in Property Realizability signals are distinguished of being System
+or Environment. Similarly, requirements are distinguished of being
+Assumption or Guarantee. For Property Assurance and Property
+Simulation these distinctions are of no importance and therefore
+ignored.
+
+\begin{figure}[ht]
+%\begin{table}[thb]
+%\begin{tabular}{c}
+  \includegraphics[width=6cm,keepaspectratio]{rat_figs/rat_new_signal}\\
+  \includegraphics[width=8cm,keepaspectratio]{rat_figs/rat_new_req} \\
+%\end{tabular}
+  \caption{Creating signals, requirements.}
+  \label{rat-new-elements1}
+%\end{table}
+\end{figure}
+
+\begin{figure}[ht]
+%\begin{table}[thb]
+%\begin{tabular}{c}
+  \includegraphics[width=8cm,keepaspectratio]{rat_figs/rat_new_poss} \\
+  \includegraphics[width=8cm,keepaspectratio]{rat_figs/rat_new_ass} 
+%\end{tabular}
+  \caption{Creating possibilities and assertions.}
+  \label{rat-new-elements2}
+%\end{table}
+\end{figure}
+
+Once an item is created, it is shown in the table of its class and it
+is possible to modify or to delete it by clicking on the proper button
+on the table of the class of the item. 
+%
+A window similar to the one used for creation is used for editing, and
+a warning window will ask for the user's confirmation before deleting
+an item. Multiple selection is allowed (\texttt{Ctrl} keyboard button pressed when
+left-clicking with the mouse on the desired items) and hence is
+possible to open the editing windows of several items at one time, or
+to delete more than one item at one time.
+%
+Multi-row editing and parenthesis highlighting are provided to ease
+the input of properties and to make more effective their visualization.
+%
+Notice that, all the tasks that can be performed on signals,
+requirements, possibilities, assertion, traces and categories are
+accessible also through pop-up menus that shows when the user
+right-click with the mouse on an item; the pop-up menus offer also
+selection facilities like ``select all'', ``deselect all'' and
+``invert selection''.
+
+Since, as pointed out in \cite{D124-5} Section~2, it may be of
+great use to simulate a property when the results of a Property
+Assurance check are not of ease comprehension, the user is provided
+with the possibility of loading an item that belongs to requirements,
+possibilities or assertions into Property Simulation mode; this can be
+accomplished by selecting the desired items and clicking on the last
+one among the four buttons on the top right corner of the proper
+table, or by selecting the voice \texttt{Load into Simulation} from
+the pop-up menu accessible by right clicking on the selected
+items. The logical conjunction of the selected items is copied in the
+\texttt{Property} text box in the Property Simulation mode (See
+Section~\ref{sec:usagepropsim}).
+
+
+\paragraph{Verification}
+
+The verification tabbed panel, on the middle right of the window,
+provides the user with control on the execution of the verification
+engine used to perform Property Assurance related checks. The two
+tabs, shown in Figure~\ref{rat-verification}, allow to chose among
+\SAT-based BMC techniques or \BDD-based MC techniques, and to set the
+respective options. As far as \SAT-based BMC is regarded, it is
+possible to choose which \SAT solver to use, whether incremental
+techniques should be used, the depth of the BMC problem generated, and
+the value for the loop back. With regard to \BDD-based MC, the user can
+define the partition method, whether using Cone of Influence
+techniques, and which kind of dynamic reordering should be used, if
+any. For more details on the meaning of these options, the user can
+refer to the user manual of \nusmv~\cite{nusmvweb}.
+
+
+\begin{figure}[ht]
+%\begin{table}
+%\begin{tabular}{cc}
+  \includegraphics[scale=0.55]{rat_figs/rat_verification_panel_SAT} %&
+  \includegraphics[scale=0.55]{rat_figs/rat_verification_panel_BDD}
+%\end{tabular}
+  \caption{Verification panels.}
+  \label{rat-verification}
+%\end{table}
+\end{figure}
+
+%--------------------------------------------------------------------------
+\subsubsection{Traces and their management}
+
+The results of verification checks are shown as traces, which are
+shown as new tabs beside the \texttt{Output} tab as depicted in
+Figure~\ref{rat-exampletrace}.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.6]{rat_figs/rat-exampletrace} 
+  \caption{An example of trace visualization.}
+  \label{rat-exampletrace}
+\end{figure}
+
+Each trace has a name and is connected to the requirements and the
+possibilities/assertions it has been generated from, i.e. those that
+were selected to perform the check of which the trace is the
+result. These data allow to track the dependencies among the traces
+and the other elements of the project; for example, knowing which
+requirements a trace depends on allows the system to signal it as out
+of date or no longer meaningful if some changes have been performed
+to one of the requirements the trace depends on.
+
+In Figure~\ref{rat-exampletrace}, the trace shown is composed by an
+initial step followed by an infinite repetition of the second step,
+i.e. a loop. Loops are signaled by a little black arrow close to the
+name of the step they start from. Color of steps changes to help
+depicting the finite prefix and the infinite loop in traces, light
+gray for the former, dark gray for the latter.
+
+To ease their management and to reflect the typical use case of
+Property Assurance, traces are organized in different
+\emph{categories} among which the following system categories are
+provided:
+%
+\begin{description}
+  \item[\texttt{New}:] the category where traces generated in the
+        current session are stored by default;
+  \item[\texttt{Default}:] the category where up to date traces that
+        have been generated in previous sessions are stored;
+  \item[\texttt{Out of date}:] the category where out of date traces
+        are stored (a trace is out of date when some element in its
+        dependencies have been deleted or modified);
+  \item[\texttt{Trash}:] the category of traces the user scheduled for
+        deletion.
+\end{description}
+
+A simple way of managing traces with respect to categories is provided
+by the buttons \texttt{Trash} and \texttt{Move} on the right of each
+trace in the main window, as shown in Figure~\ref{rat-exampletrace}.
+
+Clicking on the button \texttt{Traces} in the tool-bar, it is possible
+to access the window of the \emph{trace manager}, as shown in
+Figure~\ref{rat-tracemanager}, which allows the user to manage traces
+by editing the associated data, moving them from a category to another
+category, deleting them, creating new categories and editing the data
+connected to categories.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.5]{rat_figs/rat-tracemanager} 
+  \caption{An example of trace visualization.}
+  \label{rat-tracemanager}
+\end{figure}
+
+At the top left corner of the trace manager window the list of
+categories is shown, where each category has a name and a
+\texttt{Description}; it is possible to select more than one category
+and, on selection, the contained traces are shown on the right part of
+the window grouped under the name of the category they belong to. In
+the left bottom corner of the window there is the list of the names of
+the traces contained in the selected categories, by selecting or
+de-selecting names it is possible to show or hide traces in the right
+part.  As shown, each trace is visualized together with its complete
+data that comprise a brief description, the notes entered by the user,
+the list of dependences and the history (when the trace was generated,
+etc.).  Categories and traces tables on the left part of the window,
+allow the users to edit, delete or add items, in
+Figure~\ref{rat-editcathegory} and Figure~\ref{rat-edittrace} the
+editing dialog for categories and traces are shown.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.5]{rat_figs/rat-editingcathegory} 
+  \caption{Editing a category.}
+  \label{rat-editcathegory}
+\end{figure}
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.5]{rat_figs/rat-editingtrace} 
+  \caption{Editing a trace.}
+  \label{rat-edittrace}
+\end{figure}
+
+
+
+%--------------------------------------------------------------------------
+\subsubsection{An Example}
+\label{sec-example}
+
+In this section we work out a simple but meaningful example that
+covers the most relevant Property Assurance features of \ratsy, and link
+together in a cohesive view the usage information given in the
+previous section.
+
+The example we are going to tackle is the specification of a bounded
+counter (an instantiation of what described in \cite{D124-5} 
+Section~2.2); a first naiv\"e specification
+could be the one shown in Figure~\ref{pa-screen0}.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.5]{rat_figs/pa-screen0} 
+  \caption{Counter - initial specification.}
+  \label{pa-screen0}
+\end{figure}
+
+The specification is based on the following signals:
+\begin{description}
+\item[\texttt{inc}:] the signal that models the issuing of increment operations
+\item[\texttt{dec}:] the signal that models the issuing of decrement operations
+\item[\texttt{v}:] the signal (integer valued) that models the value
+  of the counter
+\end{description}
+
+this signals are shown in the \texttt{Signals} table together with
+their type and notes.
+
+The \texttt{Requirements} table collects three requirements that
+constitute an initial specification of the functional behavior of the
+counter, and of the assumptions on the environment
+%
+\begin{description}
+  \item[\texttt{R1}:] prescribes that any increment operation is
+        immediately followed by a unit increment in the value of the
+        counter
+  \item[\texttt{R2}:] prescribes that any decrement operation is
+        immediately followed by a unit decrement in the value of the
+        counter
+  \item[\texttt{R3}:] states that increment and decrement operations
+        must not occur simultaneously (this is a constraint on the
+        environment)
+\end{description}
+
+Once this initial specification is entered by the user, it is possible
+to proceed and check it for consistency, i.e. checking that the
+requirements are not mutually contradictory. This can be achieved by
+selecting all the requirements, by ticking the check box
+\texttt{Consistency check}, and by clicking on the \texttt{Check}
+button in the control panel at the top. Figure~\ref{pa-screen0} shown
+the result of this check is positive: the output from the verification
+engine, shown in the tab \texttt{Output}, reports that the run of the
+engine has completed successfully and no warning message is issued by
+\ratsy. As shown in the control panel, this check has been performed
+using \SAT technology with a depth of the problem equal to 30, and
+checking for all possible loop-backs.
+
+Now that we have an initial consistent specification, we can start
+analyzing it and check if it describes exactly the behavior we have
+in mind. 
+
+The first step can be that of checking that the value of our counter
+is always coherent with the inputs received. In particular, we want to be
+sure that if no operation is issued, the value of the counter does not
+change, whatever the value is; this is the meaning of assertion
+\texttt{A1} shown in the \texttt{Assertions} table in
+Figure~\ref{pa-screen1}.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.5]{rat_figs/pa-screen1} 
+  \caption{Counter - checking an assertion.}
+  \label{pa-screen1}
+\end{figure}
+
+Once \texttt{A1} has been entered, we can check it against all the
+requirements and get the result shown in Figure~\ref{pa-screen1}: the
+assertion is signaled as \emph{failed} by a red bullet next to its
+name in the \texttt{Assertions} table, and a trace showing a
+counterexample to \texttt{A1} is created and shown at the bottom of
+the main window. Note that a summary of the information related to the
+trace is provided close to the trace itself. By examining
+the trace, we notice that the counterexample shown has an
+initial \emph{step} in which the value of the counter is -2 and no
+operation is issued, and a second step in which the value of the
+counter is changed to 4. Note that the last state is actually the
+first and only one of an infinite loop, as signaled by the little
+black arrow close to the name of the step in the header of the
+trace. A review of the requirements reveals that actually nothing is
+said about the evolution of signal \texttt{v} when no operation is
+issued, and this leads us to the definition of a new requirements that
+fills this hole
+
+\begin{description}
+\item[\texttt{R4}:] prescribes that if no operation is issued the
+  value of the counter remains unchanged
+\end{description}
+
+\begin{figure}[htbp]
+  \includegraphics[scale=0.5]{rat_figs/pa-screen2} 
+  \caption{Counter - fixing the specification.}
+  \label{pa-screen2}
+\end{figure}
+
+Figure~\ref{pa-screen2} illustrates the new state of the specification
+and shows that if \texttt{R4} is added, the check for \texttt{A1}
+passes, as signaled by the green bullet in the \texttt{Assertions}
+table. Note that in this case the check has been performed using \BDD
+technology with the \texttt{Sift} dynamic reordering method. In this
+case no trace is shown because no counterexamples has been found.
+
+Once the check for \texttt{A1} is passed, we gained more confidence on
+how the counter reacts to the stimuli of the environment. Now we can
+check that the system exhibits desired behaviors, i.e. that it is
+possible that something happens, even if not mandatory. For example,
+we may want to check that it is actually the case that the value of
+the counter may change, this means looking for a scenario in which the
+system evolves reacting to the stimuli of the environment in such a
+way to modify the initial value of the counter. This check can be
+performed by the possibility \texttt{P1} shown in
+Figure~\ref{pa-screen3}.
+
+\begin{figure}[htbp]
+  \includegraphics[scale=0.5]{rat_figs/pa-screen3} 
+  \caption{Counter - checking a possibility.}
+  \label{pa-screen3}
+\end{figure}
+
+The possibility is signaled as \emph{passed} in the
+\texttt{Possibilities} table, and a trace corresponding to a witness
+of the desired system behavior is shown; the trace exhibits a five
+step loop in which initially \texttt{v} is 1 and two consecutive \texttt{inc}
+operations are issued (the value of \texttt{v} changes accordingly)
+and then two \texttt{dec} operations are issued making the value of \texttt{v}
+going back to 1 in the fifth step.
+
+The result of a work session is a specification, a set of
+possibilities, a set of assertions and a set of traces corresponding
+to the results of the checks performed. Figure~\ref{pa-screen4} shows
+the trace manager window with the traces generated during this session
+(actually other traces are shown that we do not described but that
+have been generated within this section).
+
+\begin{figure}[htbp]
+  \includegraphics[scale=0.5]{rat_figs/pa-screen4} 
+  \caption{Counter - traces of the session.}
+  \label{pa-screen4}
+\end{figure}
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+\subsection{Property Simulation in \ratsy}
+\label{sec:usagepropsim}
+This section illustrates the \ratsy Property Simulation features. Some
+general GUI features will be introduced, followed by explanations of
+the main and analysis windows and an example scenario for a simple
+standard property.  
+
+%--------------------------------------------------------------------------
+\subsubsection{The Main Window}
+
+When enacting Property Simulation in \ratsy you will see the \ratsy main
+window to change to Property Simulation mode as illustrated in
+Figure~\ref{fig:psMainWindow}.  Please note that the user is able to
+switch the mode at any time using the switch controls in the upper
+right of the main window.
+
+\begin{figure}[htbp]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_main_window}
+  \caption{Property Simulation Main Window.\label{fig:psMainWindow}}
+\end{figure}
+
+In the figure you see the three main sections of the Property
+Simulation interface. On the upper left you can see a multi-row text
+entry window where you can enter your property. The various lines are
+combined to a single property, thus you may split your property to
+several lines for a better overview. 
+
+\par The middle section of the Property Simulation window consists of
+two widgets showing waveforms.  The upper one illustrates the derived
+example behavior using waveforms. The different waveforms illustrate
+the signal values for every time step in the trace.  The whole trace
+is determined by the finite part as prefix completed by an infinite
+repetition of the infinite parts.  The background color indicates
+whether the value is in the finite or infinite part of the
+trace. Light grey corresponds to the finite part and dark grey to the
+infinite part. You may select a single signal to highlight its
+waveform, there is no further impact of such a selection. The
+trace/signal view offers the possibility to request features for the
+next trace. A click on the right button of your mouse on a step of the
+trace produces a pop-up window offering the following requests:
+
+\begin{itemize}
+  \item \textbf{Insert timestep:} Another time-step is entered just
+        before the one you have clicked on. The default value is `Do
+        not care', which means that you don't have any preference for
+        the value in the next trace.
+  \item \textbf{Remove timestep:} A given time-step is removed
+        in the next trace.
+  \item \textbf{Fix value to False:} In the next trace this value
+        shall be false.
+  \item \textbf{Fix value to True:} In the next trace this value shall
+        be true.
+  \item \textbf{Set to `Do not care':} You do not care about the
+        signals value at this time step in the next trace. This option can
+        be used to unset required values.
+\end{itemize}
+
+When you establish requests you will notice that the color of the
+trace for this signal and time step changes to red. Red parts in the
+trace show that these parts are requested to be fixed to the current
+values for the next trace request. You'll also notice that the status
+Value at the bottom changes to ``Outdated'' and the waveform color of
+the formula evaluation changes to black. This means that
+the tree-view for the Formula/Property evaluation does not correspond
+to the trace anymore.  
+
+\par The tree-view for the Formula/Property evaluation beneath the
+Trace/Signal view is not editable, so you cannot shape the waveform
+here. It illustrates and correlates the single parts of the property
+to the trace. For each time-step of the trace the property and all its
+sub-formulae are evaluated to true or false, visualized by waveforms
+organized in a tree. The tree structure is derived from the property
+to illustrate the dependencies between the parts of the property. Use
+the tree-view to make sure that the formula has been parsed the way
+you expected.  Relating the waveforms to each other shows how the
+different parts of the property interact with each other interpreted
+on the trace.
+
+\par The last part of the Property Simulation main window is the
+control and status bar located at the bottom. It includes the
+following contents:
+
+\begin{itemize}
+  \item \textbf{Witness Button:} Pressing this button you can ask \ratsy
+        to derive a trace living up to the property and the feature
+        requests you may have stated.
+  \item \textbf{Counterexample Button:} With a click on this button
+        you can ask \ratsy to provide a trace contradicting the property
+        or possible feature requests.
+  \item \textbf{Status:} At this location you can always see what \ratsy
+        is up to when doing a computation and the status of the trace
+        and evaluation when idle. Examples are \emph{Witness,
+        Counterexample, \vis Error, ...}.
+  \item \textbf{Analysis Button} A click on this button raises another
+        second analysis window offering coverage information and
+        controls as discussed in the very next section.
+\end{itemize}
+
+%--------------------------------------------------------------------------
+\subsubsection{The Analysis Window}
+
+The analysis window completes the information and controls of the main
+window. For each sub-formula of the property the window contains
+coverage statistics and offers controls to request for the next trace
+that this part should evaluate globally or finally to true or false.
+
+The coverage statistics tell how often a properties part evaluates to
+true and false, and how often this evaluation change during the
+evaluation of the trace. These statistics are derived for the finite
+and infinite parts of the trace, complemented by numbers for the
+entire trace including possible changes at the interconnection of the
+trace and the transition from the last state to the first state of the
+infinite part.
+
+\par The graphical concept uses a tree-view for organization of the
+visualization and offers a `close' button at the bottom to close the
+window. The tree-view shows the coverage statistics for each part of
+the property and the controls to request features. The first column
+contains the name of the part, followed by nine columns to illustrate
+the coverage information. For each part there are columns labeled
+\emph{`0'},\emph{`1'}, and \emph{`C'}, corresponding to the numbers
+for false (\emph{`0'}), true (\emph{`1'}) and evaluation result
+changes(\emph{`C'}). The three sections for the finite, infinite
+parts, and the whole trace are distinguished by the used background
+colors. The sections for the finite and infinite parts use the same
+colors used for the waveforms; light grey and dark grey. The section
+for the whole trace uses a very dark grey.
+
+\par Additional four columns offer the option to request features for
+the next trace. You can request a sub-formula to evaluate a property
+eventually to true (\emph{`F(==1)'}), globally to true
+(\emph{`G(==1)'}), finally to false (\emph{`F(==0)'}), or
+(\emph{`G(==0)'}).  A green zero for a request indicates that there is
+no request for the next trace, whereas a red one indicates a desired
+request.  Pressing the right mouse button on a value produces a pop-up
+window enabling to set or unset a request.
+%
+\par Considering the tree structure and the coverage information can
+be of great help in exploring the behavior of a property.  Considering
+the example of a property requiring an request to be acknowledged the
+coverage information may show that there is no request happening
+(columns labeled `1' show zero values for request) for a vacuous
+trace. So by setting the request to be eventually true you can ask for
+a more interesting trace for example. When a part of the property
+doesn't evaluate to a specific value at any time you may ask for an
+illustration of what happens if it does by seating the corresponding
+request.
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_coverage_window}
+  \caption{Property Simulation Evaluation Analysis Window.\label{fig:psCoverageWindow}}
+\end{figure}
+%--------------------------------------------------------------------------
+\subsubsection{An example}
+
+This section illustrates \ratsy Property Simulation functionality with a
+simple example. For this example scenario we will consider the
+informal property that a request should be eventually acknowledged .
+\par First we have to start a new project. This is done by calling rat
+and clicking the ``New'' button at the top of the window.  As for this
+example we decide to do Property Simulation only we can skip the step
+of entering project details at this stage; Property Simulation
+extracts the information it needs for its computations directly from
+the property itself.  With a click on the finish button
+(Figure~\ref{fig:psCreateScreen}) we are presented with the main
+window of Property Simulation (Figure~\ref{fig:psInitialScreen}).
+Please note that if you would like to perform Property Simulation in
+an existing requirements engineering project for a device under
+construction, you can switch to Property Simulation by clicking the
+control button at the top right of the main window.
+
+\begin{figure}[ht]
+  \includegraphics[width=8cm, keepaspectratio]{rat_figs/ps_story_creation}
+  \caption{Create a project for Property Simulation.\label{fig:psCreateScreen}}
+\end{figure}
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_initial}
+  \caption{Property Simulation Start Window.\label{fig:psInitialScreen}}
+\end{figure}
+
+Our first guess on \PSL syntax for our informal property is
+$G(r\mapsto F(a))$. G (``Globally'') is the short form of the \PSL
+operator ``always'', and F (``Eventually, Finally'') is the short form
+of the ``eventually!'' operator.  We enter that property into the
+entry widget of the Property Simulation main window and press the
+''Witness'' button to ask for an example trace fulfilling and
+illustrating the property.  We're presented with the trace illustrated
+in Figure~\ref{fig:psStoryStep1}.
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step1}
+  \caption{Witness for property $G(r\mapsto F(a))$.\label{fig:psStoryStep1}}
+\end{figure}
+
+The trace is vacuous because there is no request, but actually there
+are acknowledges. We see that the property does neither need a request
+to happen, nor that there is a request for an acknowledge to
+occur. Although the example
+is very simple and we can obtain that information by judging and
+interpreting the waveforms we now press the analysis button to show
+the coverage information illustrated by Figure~\ref{fig:psStoryStep2}.
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step2}
+  \caption{Analysis of trace for property $G(r\mapsto F(a))$.\label{fig:psStoryStep2}}
+\end{figure}
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step3}
+  \caption{Ask for a request on signal r.\label{fig:psStoryStep3}}
+\end{figure}
+
+ 
+A check of the analysis reassures our preliminary conclusions. To gain
+a more interesting trace we request a request to eventually happen as
+illustrated in Figure~\ref{fig:psStoryStep3}. We keep the analysis
+window opened and ask for a new witness by pressing the corresponding
+button in the main window.
+
+We are presented with the trace illustrated in
+Figure~\ref{fig:psStoryStep4}. As we are satisfied with the trace and
+want a request to happen for future examples we change our property to
+$G(r\mapsto F(a)) \&\& F(r)$. By asking for a new witness we want to
+recheck this change.Please note that the requests are reset for every
+trace; so you might not include a forgotten request forever resulting
+in the miss of interesting behaviors during property exploration.
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step4}
+  \caption{Witness with request for property $G(r\mapsto F(a))$.\label{fig:psStoryStep4}}
+\end{figure}
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step5}
+  \caption{Witness for property $G(r\mapsto F(a))\&\&F(r)$.\label{fig:psStoryStep5}}
+\end{figure}
+
+
+The derived trace illustrated in Figure~\ref{fig:psStoryStep5}
+however, unveils that we have got something wrong, as the tree
+structure does not fit our intention. By the investigation of the tree
+structure we uncover that we have forgotten two brackets.  We have to
+put the \emph{G()} part of the property into brackets, otherwise the
+\emph{logical and} binds the \emph{F(r)} to the implication part and
+not to the globally part. We add additional brackets to the property
+to gain $(G(r\mapsto F(a)))\&\&(F(r))$. By asking for a new witness we
+recheck the property and are satisfied with the presented trace and
+evaluation (Figure~\ref{fig:psStoryStep6}).
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step6}
+  \caption{Witness for property $(G(r\mapsto F(a))) \&\& (F(r))$.\label{fig:psStoryStep6}}
+\end{figure}
+
+
+Now we want to check if a single of the two acknowledges conforms to
+the property. Again this might be obvious for our example, but it
+might not be obvious for a more complex one. Thus we shape the trace
+by editing the waveform. We fix the values of signal \emph{r} to the
+values of the trace and signal \emph{a} to true for time-step one and
+false for the remaining time-steps (Figure~\ref{fig:psStoryStep7}).
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step7}
+  \caption{Shaping the trace.\label{fig:psStoryStep7}}
+\end{figure}
+
+\begin{figure}[ht]
+  \includegraphics[width=10cm, keepaspectratio]{rat_figs/ps_story_step8}
+  \caption{Witness for shaped trace request.\label{fig:psStoryStep8}}
+\end{figure}
+
+Asking for a new witness produces a trace illustrating that our
+requests are satisfiable (Figure~\ref{fig:psStoryStep8}).
+%
+\par We have used all elements of the Property Simulation interface so
+far, and now it is up to you to explore the property and the potential
+of Property Simulation on your own. To give you some initial direction
+we would like to suggest to enhance the property to allow an
+acknowledge only on a request, or to limit the length of an
+acknowledge to one time-step.
+
+%--------------------------------------------------------------------------
+%--------------------------------------------------------------------------
+\subsection{Property Realizability and Synthesis in \ratsy}
+\label{sec:usagepropreal}
+
+This section illustrates the \ratsy Property Realizability and Synthesis 
+features.
+
+For using the Realizability feature the enhanced version of 
+\nusmv~\cite{D128} is required. For using the Synthesis feature the 
+command line tool \marduk is required. See Section~\ref{sec:installation} 
+for details.
+
+%--------------------------------------------------------------------------
+\subsubsection{Realizability Problem}
+\label{sec:usagepropreal:RealProb}
+
+Informally, the Property Realizability problem can be described as
+follows. All signals are divided into two disjoint sets --
+uncontrolled (environment) signals and controlled (system)
+signals. Similarly, every requirement belongs to one of two sets --
+the assumptions and the guarantees. At every time step the environment 
+variables are set to some unknown-beforehand values and then the system 
+decides values for its variables. Assuming that the assumptions hold 
+the task of the system is to satisfy the guarantees. If the system is 
+able to do that for every possible behavior of the environment the 
+specification is Realizable. Otherwise the specification is Unrealizable.
+%
+For a detailed definition of the Realizability problem see~\cite{D128}.
+
+
+%--------------------------------------------------------------------------
+\subsubsection{Specifying a Realizability Problem}
+\label{sec:usagepropreal:SpecRealProb}
+
+As was told in Section~\ref{sec:usagepropass:mainwindow} the
+distinction of signals in System and Environment as well as the
+distinction of requirements in Assumption and Guarantee is important
+only for Property Realizability.
+%
+Thus now, a user has to specify explicitly whether a signal is an
+environment signal or a system signal.
+%
+For example, Figure~\ref{fig:signal} shows the wizard to specify an environment
+signal \code{inc} of type boolean.
+%
+\begin{figure}[ht]
+  \includegraphics[width=6cm,keepaspectratio]{rat_figs/rat_new_signal}
+  \caption{\label{fig:signal}Specification of an environment signal in \ratsy.}
+\end{figure}
+%
+Similarly, a requirement describes an assumption on the behavior of the
+environment, or a guarantee on the behavior of the system.
+%
+For instance, Figure~\ref{fig:requirements} show the \ratsy wizard to
+specify the system guarantee \code{always(forall M in \{-6:5\}: ((v=M
+\&\& inc) -> next(v=(M+1))))}.
+
+\begin{figure}[htb]
+  \includegraphics[width=8cm,keepaspectratio]{rat_figs/rat_new_req_new}
+  \caption{\label{fig:requirements}Specification of a system guarantee property in \ratsy.}
+\end{figure}
+
+%--------------------------------------------------------------------------
+\subsubsection{The Main Window}
+\label{sec:usagepropreal:MainWindow}
+
+Once all the signals and all the requirements have been inserted in
+the \ratsy project, it is possible to move to the Realizability window
+where the button that performs the check of realizability for the
+selected properties can be pressed to start the check for
+realizability. 
+%
+Figure~\ref{fig:realizability_1} shows the Realizability window with an 
+example of realizability problem.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/realizability_1_new.eps}
+  \end{center}
+  \caption{\label{fig:realizability_1}The Realizability window in \ratsy.}
+\end{figure}
+
+The \code{Check Realizability} button on the right in the Realizability window of
+\ratsy activates the realizability checks. The result of the check is
+shown in the left text area. In this particular example the
+specification is unrealizable because the system may force the
+violation of the guarantee requirements by setting both signals
+\code{inc} and \code{dec} up.
+%
+\footnote{The cause of unrealizability may not always be so obvious. See
+Section \ref{sec:usagegame} to learn how to debug an
+unrealizable specification.}
+%
+To avoid such behavior we can add an
+assumption requirement \code{never(inc \&\& dec)}. With this
+assumption the specification becomes realizable (Figure~\ref{fig:realizability_2}).
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/realizability_2_new.eps}
+  \end{center}
+  \caption{\label{fig:realizability_2}The Realizability window in \ratsy.}
+\end{figure}
+
+A set of assumptions and guarantees is internally converted into an
+equivalent \nusmv game structure, and depending on the generated game
+structure the corresponding check algorithms are invoked (with the
+help of the enhanced version of \nusmv~\cite{D128}).
+%
+The generated game structure is printed in the log tab, as to allow
+the user to inspect it. Note that, such a game structure may have
+fresh variables introduced during conversion.
+%
+If the tool is not able to convert a \ratsy specification into a \nusmv
+game structure an error message with the subexpression causing the
+problem is printed out.
+
+
+\subsubsection{Synthesis}
+\label{sec:usagepropreal:synthesis}
+
+For realizable specifications an implementation can be automatically
+synthesized. Synthesis works according to the algorithm presented in
+\cite{PnueliVMCAI06}. To perform synthesis, \ratsy relies on the command line
+tool \marduk, which it calls as an external process. Since synthesis can take a
+very long time (for larger specifications), it might be preferable to invoke
+the \marduk tool directly from the command line, in order to have it run in
+background and independent of the graphical user interface. \marduk is able to
+read and process \ratsy project files. Also, the command line tool provides some
+advanced and experimental features and options, which are not available via the
+graphical user interface of \ratsy.
+%
+If you want to start synthesis directly from inside \ratsy, click the
+\code{Synthesize} button and select a file to store the synthesis results. The
+following options for controlling the synthesis process are available on the
+lower right-hand side of the window. The synthesis process will also respect
+the options for dynamic reordering, which can be set right below the
+\code{Check Realizability} button.\footnote{It is highly recommended to use
+  dynamic reordering, as it will greatly reduce memory and CPU time usage.}
+%
+Before starting the synthesis process, the desired mode should be selected. At
+present, the following modes are available.
+%
+\begin{enumerate}
+  \item \textbf{COFACTOR:} A cofactor-based approach, presented in \cite{Bloem07},
+    and the BDD-Restrict operation of the CUDD package
+    is used to compute output functions from the strategy.
+  \item \textbf{IRRSOP:} This mode is based on the Minato-Morreale
+    algorithm for computing \textit{irredundant sums-of-products}
+    \cite{Minato2001zero}, combined with a cache of already implemented
+    subfunctions, to find deterministic output functions.
+  \item \textbf{FACTOR:} This mode is a generalization of the IRRSOP
+    mode. Instead of single literals, arbitrary Boolean functions are
+    used in each recursive step. This mode is experimental!
+  \item \textbf{OLD:} This mode is a legacy mode from a previous
+    release. It is basically the same as the COFACTOR mode, except
+    that the output file is directly dumped from the CUDD
+    package. This might save a little computation time, but it limits
+    the output format to BLIF.
+\end{enumerate}
+%
+After setting the mode, one of three different output languages can be
+selected: BLIF (Berkeley Logic Interchange Format), Verilog, and HIF
+(HDL Intermediate Format)\footnote{See
+  \url{http://hifsuite.edalab.it/} for details.}.
+%
+Below the mode and language selection box, some more options about
+BDDs are available. The first checkbox lets you enforce a reordering
+of the BDDs after reading the specification and creating BDDs for all
+assumptions and guarantees. It is recommended to leave this option
+turned on, as it usually shortens synthesis time.
+%
+The next option enforces a reordering after the strategy has been
+synthesized. The third option will delete the strategy BDD and also trigger a
+reordering, once the output functions have been determined. It is recommended
+to turn the latter two option on in BLIF mode, and turn them off in the IRRSOP
+modes. In IRRSOP mode, output functions are not represented as BDDs any more,
+so reordering will not improve synthesis results, but just take time.
+%
+The next option enforces a transfer of all BDDs that represent output functions
+to a new DD manager, before they are dumped into the output. Experience showed
+that turning this option on slightly improves synthesis results, at very little
+extra time. This option is only available in BLIF mode.
+%
+The reorder method for forced reordering may differ from the one used for
+dynamic reordering. Experience shows that using one of the ``converging''
+methods is preferable.
+%
+Finally, it is possible to choose between two different encodings of the
+\code{jx} state variables. These variables store which fairness condition the
+system is going to fulfill next (cf. \cite{PnueliVMCAI06} for details). The
+default value is \code{Binary}.
+
+\paragraph{Caveats}
+There are two very common scenarios which can cause the synthesis process to
+terminate abnormally. Due to limitations of the implementation the current
+version of \ratsy does not specifically report the causes of abnormal termination
+in these cases. Thus, if \ratsy reports that the synthesis process terminated
+abnormally, you should check whether one of the two following scenarios applies
+to your project. First, \ratsy can only synthesize specifications in
+\textit{Generalized Reactivity(1)} format. That means that (at least) one
+assumption and (at least) one guarantee must be a fairness/liveness
+constraint. If your specification violates this restriction you will see a
+message similar to the following at the end of the \code{Checking Outcomes}
+window.
+\texttt{Error: The given specification is not a 'GenReactivity' specification.
+        The game type is 'AvoidDeadlock'.}
+If you see such a message you should augment your specification with a
+guarantee/assumption of the form \code{G(F(TRUE))}, to make it a GR(1)
+specification.
+
+Second, if one of your requirements causes a parse error, the synthesis process
+will also terminate abnormally. Unfortunately the synthesis process can not
+give information about which of the requirements is malformed. The error
+message in the \code{Checking Outcomes} window will look like this:
+\texttt{ERROR! Encountered an exception!
+Error: could not parse the input file!}
+If you click the \code{Check Realizability} button without changing your
+specification, the realizability check will report in more detail which of your
+requirements is malformed. These information will be displayed in the
+\code{Checking Outcomes} window.
+        
+\subsubsection{The Automaton Editor}
+\label{sec:usagepropreal:automatoneditor}
+Specifications for reactive systems are often easily expressible as a set of
+deterministic and complete B\"uchi word automata, where the edges
+correspond to safety constraints, and the accepting states correspond to
+fairness/liveness constraints. \ratsy provides a graphical tool to create and
+edit such automata. The automata are automatically converted into PSL
+formulas, which can then be used as requirements.
+%
+The following example illustrates the use of the automaton editor. Think of a
+very simple arbiter, with just one request line (\code{req}) and one
+acknowledge line (\code{ack}). We want to model a property that captures the
+fact that every request should eventually be acknowledged. We
+will do so by means of a simple B\"uchi automaton with 2
+states.\footnote{This example is included in the \ratsy{}
+  distribution. The corresponding project file is \code{examples/demo/DemoAutomaton.rat}.}
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=8cm]{rat_figs/automaton_create.eps}
+  \end{center}
+  \caption{\label{fig:automaton_create}Create a new automaton.}
+\end{figure}
+%
+First click the plus sign above the automata list to add a new automaton. In
+the dialog window that opens (Fig. \ref{fig:automaton_create}), specify a name
+for this automaton. Then click the \code{Edit} button to actually create/edit
+the automaton. In the main automaton editor window, click the buttons \code{New
+  State} and then click on an empty spot in the editor pane to add a state to
+the automaton. Double-click the state to edit its properties
+(Fig. \ref{fig:automaton_state}). You can specify a name for the state, whether
+or not it is the initial state of the automaton, and whether or not this state
+is one of the accepting states. Name the state \code{s0}, and make it initial
+and accepting. Create a second state, which should not be accepting, and label
+it \code{s1}.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=6cm]{rat_figs/automaton_state.eps}
+  \end{center}
+  \caption{\label{fig:automaton_state}Edit the properties of a state in the automaton.}
+\end{figure}
+%
+You will notice that the new states have a dangling edge labeled
+\code{true}. Dangling edges lead to an implicit, non-accepting \code{dead}
+state, which has a self-loop labeled \code{true}. For reasons of clarity this
+\code{dead} state is not drawn explicitly. The editor keeps the automaton
+deterministic and complete at all times. Since we have not specified any
+transitions yet, all transitions (hence the label \code{true}) lead to the
+\code{dead} state.
+%
+In order to specify transitions of our own, we must first add signal
+names. Right-click in the list of signal names in the lower-right part of the
+editor window and select \code{Create}. Specify a name for the signal and
+click \code{Ok}. The signal names that you specify here will be used to 
+create the PSL formula representing the automaton. Thus, make sure that 
+you only use names of signals that you created in your main project. 
+Otherwise the resulting formulas will not work.
+%
+After you have created signals named \code{req} and \code{ack}, you are ready
+to add the edges to the automaton.  First, we
+want to create an edge from \code{s0} to \code{s1}. Thus, first click the
+\code{New Edge} button, then click on \code{s0}, and finally on \code{s1}. A
+new edge from \code{s0} to \code{s1} will be displayed. Notice that the new
+edge is labeled \code{true}, and that the dangling edge of \code{s0} has
+disappeared, to keep the automaton deterministic and complete. We will label
+the newly created edge later, after we have created all the edges we
+need. Next, create an edge back from \code{s1} to \code{s0}. Note that you can
+add way points to edges. After you clicked \code{s1}, click on an empty spot in
+the editor pane, before you click \code{s0}. The new edge will pass through the
+point you clicked. You can of course move the way point at any later time. You
+can also add new way points to an edge, by first selecting it with a left-click
+and then clicking the middle mouse button somewhere on the edge. Way points can
+also be deleted by selecting them (left-click) and using the \code{Delete}
+button on the right-hand side.
+%
+Next, add loop edges to both \code{s0} and \code{s1}. Doing so is straight
+forward. Just click \code{New Edge}, and then click twice on the state you want
+to have a loop edge.
+
+After you have created all the states and edges, we are going to specify the
+transition condition for the edges. The idea is that state \code{s0} is the
+state in which there are no outstanding requests. Thus, it is an accepting
+state and should be visited infinitely often. On the other hand, \code{s1} is
+the state in which there is a request which has not yet been acknowledged. So
+the transition from \code{s0} to \code{s1} should be taken whenever
+\code{req=1} and \code{ack=0}. Double-click the edge to edit its properties
+(cf. Fig. \ref{fig:automaton_edge}). In the \code{Minterm} field enter
+\code{10}, meaning \code{req=1} and \code{ack=0}.\footnote{The order of signals
+  for specifying minterms corresponds to the order on the lower-right side of
+  the automaton editor window.}
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=6cm]{rat_figs/automaton_edge.eps}
+  \end{center}
+  \caption{\label{fig:automaton_edge}Specify the transition condition for an edge.}
+\end{figure}
+%
+If there is no request (\code{req=0}), we don't care about the value of
+\code{ack}, and stay in \code{s0}. Also, if a request is immediately answered
+(\code{req=1}, \code{ack=1}), we stay in \code{s0}. These two cases correspond
+to the minterms \code{0-} and \code{11}. Enter them for the loop edge on
+\code{s0}, one minterm per line.
+%
+For the state \code{s1}, we want to stay there as long as we do not answer the
+outstanding request. Thus, set the minterm for the loop edge to \code{-0}. You
+will notice that the edge from \code{s1} to \code{s0} is automatically updated
+from \code{true} to \code{ack}, because the automaton is always kept
+deterministic. Thus, we are already finished. Your automaton should now look
+like in Fig. \ref{fig:automaton_editor}. Click \code{Ok} to close the
+editor. You will see the formula that has been automatically generated in the
+remaining dialog window.
+%
+There are two ways in which the formula can be generated, which differ in the
+way in which they handle the implicit dead state that has been mentioned
+before. If the checkbox \code{Generate dead state formula} is ticked, the
+implicit dead state will be treated just like any other state. It will be
+encoded using state variables, it will be a non-accepting state, and it will
+have a self-loop labeled \code{true}.  If this checkbox is not ticked, the
+dead state will not be treated as a real state of its own. No state encoding
+will be assigned to it. Instead, whenever an edge which would lead to the dead
+state is traversed, a special signal \code{dead} is asserted. However, the
+formula contains also a conjunct stating \code{G(dead=0)}. Note that both types of
+formulas define the same $\omega$-regular language. Choose whatever suits your
+needs or your liking better, but don't forget to create the signal \code{dead} in
+your main project if you decide to use the latter case. Finally, click \code{Ok}
+again to save the automaton.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/automaton_editor.eps}
+  \end{center}
+  \caption{\label{fig:automaton_editor}The main window of the automaton editor.}
+\end{figure}
+
+On a side note: The labels on the edges can also be moved. To do so, first
+select the edge with a left-click. Then press and hold the left mouse button on
+an arbitrary position along the edge. If you now move the mouse to the right
+(while still holding down the left mouse button), the label of the edge will be
+moved along the edge, towards the target state. If you move the mouse to the
+left, the label will move towards the source state.  If necessary, you
+can also zoom  the editor pane at any time, by using the scroll wheel
+of your mouse.
+
+Once the automaton has been saved, you can use it as a requirement. To do so,
+type the name of the automaton in the corresponding field in the requirements
+dialog (cf. Fig. \ref{fig:requirements}). After you typed in the automaton
+name, the formula corresponding to the automaton will be automatically inserted
+into the property field. Note that in this case you cannot manually edit the
+formula. With the radio buttons below, you can choose whether the automaton
+represents a guarantee or an assumption. Click \code{Ok} to save the
+requirement. Note that if you do changes to the automaton at a later time, the
+PSL formula in the requirement will be automatically updated to match the
+latest version. Furthermore you may use template-parameters to reuse the same
+automaton several times. Parameters have the form \code{\%\{name\}} and may 
+be used in the signal names of the automaton. Parameter names may only 
+consist of letters, numbers and underscores and must start with a letter or 
+an underscore. If you use an automaton with parameters as a requirement, 
+an additional field will appear where you can assign values to the parameters.
+Note that you still have to create the signals, that are finally used,
+in your main project, including those used to encode the
+current state of the automaton. To facilitate the creation of these
+signals a refresh button is provided above the signal list which adds
+all missing signals used by automata. The signals created in this way
+will be marked as automatically generated, which means that if their
+names change or they become obsolete, for example because the
+requirement using them was deleted, you can easily update them by
+clicking refresh again. You may edit an automatic signal as well, for
+example to change its type, but in this case it loses its automatic
+status and has to be maintained manually.
+
+% \atnote{After implementation finished add the explanation of possible
+% \ratsy's answers, i.e. is there deadlocks or not, etc.}
+
+
+\subsection{Simulating and Debugging Specifications using Games}
+\label{sec:usagegame}
+
+The game part of \ratsy provides three main features. It allows you
+\begin{enumerate}
+\item to play a normal game in order to test the specified system,
+\item to play a countergame in order to understand why a
+certain specification is unrealizable, and
+\item to specify desired behavior if undesired behavior was observed
+during a play.
+\end{enumerate}
+
+In the normal game, you are in the role of the environment while the
+tool is in the role of the system.  In every time step, you first
+choose values for the inputs.  Then the system responds with outputs
+that conform to the specification.  In order to find such outputs, a
+winning strategy for the system is synthesized. 
+
+In the countergame, you are in the role of the system while the
+tool is in the role of the environment. In every time step, the tool
+first provides input values. You are then asked to choose the
+values of the outputs in such a way that the specification is fulfilled.
+You win if you manage to fulfill the specification. You lose
+otherwise. The tool uses a counterstrategy to find problematic inputs,
+i.e., inputs for which no behavior of the system can fulfill the
+specification. Hence, you will lose for sure. However, while
+losing, you will understand where the specification is too restrictive
+to be realizable. This knowledge can then be used to correct the
+specification in order to obtain a realizable specification. More
+information on debugging unrealizable specifications with
+countergames can be found in \cite{fmcad09}.
+
+As within Property Realizability, signals are distinguished
+of being under the control of the system or the environment.
+Furthermore, requirements can be assumptions or guarantees. The
+specification requires the system to fulfill all guarantees if all
+assumptions are fulfilled by the environment. Similar to the synthesis
+feature of \ratsy, the game part requires the specification to be in
+the \textit{Generalized Reactivity(1)} format, i.e., at least one
+assumption and at least one guarantee must be a fairness/liveness
+constraint. Otherwise an according error message is printed when trying
+to start a game.
+
+
+\subsubsection{How to play a Game}
+
+Figure~\ref{fig:game_main} shows the Game window in action.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/game_screen.eps}
+  \end{center}
+  \caption{\label{fig:game_main}The Game window in \ratsy.}
+\end{figure}
+%
+Initially,
+the trace views labeled with ``Inputs'' and ``Outputs'' are empty.
+The button \code{Start} starts the game. First, the tool checks the
+specification for realizability. If it is realizable, a normal game
+is started, otherwise a countergame is started.
+
+In either case, the current time step of the game is marked with red
+letters. You are only allowed to modify signal values in the current
+time step. Signal values can be modified by right clicking onto the
+according position in the trace. A pop-up menu appears that allows to
+set the value to $0$, $1$, or ``don't care'' (see
+Figure~\ref{fig:game_main}). In the normal game, you are only
+allowed to modify input signals. In the countergame, you can only
+modify the output signals.
+
+Different waveform colors are used to mark different
+origins of signal values.
+\begin{itemize}
+\item Black is used if the signal value is the only possibility
+fulfilling the safety requirements.
+\item Red is used for user selections.
+\item Blue is used if the signal value is a consequence of some user
+selection for other signals.
+\item Green is used if the signal value was chosen completely
+arbitrarily.
+\end{itemize}
+During the play the tool enforces that all safety requirements are met.
+When your choice violates some safety requirement, an error
+message is printed.
+
+After setting all signals to their desired values in the current time step, click \code{Next Step} and the next
+time step can be edited. By clicking  \code{Clear}, all user
+selections for the current time step are cleared again, i.e., set to
+``don't care''.
+If some signal values are still ``don't care'' when the
+\code{Next Step} button is clicked, these signals will be chosen
+arbitrarily by the tool. With the button \code{Prev.\ Step}, the
+previous time step of the play can be edited again. This is useful when
+you want to change some selection in some previous time step.
+Note, that the user selections for the current time step are lost when
+going back to the previous step.
+
+You can put time steps into the infinite loop or put them back into
+the finite part by right clicking onto any signal in that time step and
+choosing the according menu item. Only the last time step
+before the loop can be put into the loop and only the first time
+step of the loop can be removed from the loop. This restriction avoids
+that you end up with more than one infinite loop or that the loop
+is not located at the end of the trace. Time steps within the
+finite part are marked with light gray background. Time steps with
+dark gray background belong to the infinite loop.
+
+You can finish a play by clicking the \code{Done} button. This causes the
+tool to analyze the play in order to find out the winner. Furthermore,
+explanations to this verdict are printed to make you accept that
+you have indeed lost the play. When you finally click the
+\code{Stop} button, the play engine is reset and a new game can be
+started by a subsequently clicking \code{Start}. Changes of the
+specification that are made during a play do not affect the play.
+One has to click \code{Stop} followed by \code{Start} to start a new
+game using the modified specification.
+
+Game traces can be exported by clicking the button \code{Export}.
+You can choose between three formats: \code{jpeg}, \code{png}
+and \code{vcd} (Value Change Dump). Exporting the game traces as
+\code{jpeg} or \code{png} improves over a simple screenshot in that
+no part of the trace is hidden due to scroll bars. Game traces exported
+as \code{vcd} can be opened by most waveform viewers. However, the
+colors in the trace as well as the position of the infinite loop are
+lost when exporting traces as \code{vcd}. This is due to a lack of
+support of such elements in the Value Change Dump format.
+Note, that there is (currently) no way to save the current state of a
+play. In particular, exported game traces cannot be loaded again to
+continue a play.
+
+There are two sub-windows related to the Game window: the Game Log
+window and the Automata window. Both can be shown or hidden
+with the buttons \code{Show Subviews} and \code{Hide Subviews},
+respectively. These sub-windows are described in the next sections.
+
+\subsubsection{The Game Log Window}
+
+The Game Log window is also shown in Figure~\ref{fig:game_main}. It
+contains three types of log messages:
+\begin{itemize}
+\item Results: Written in red, they contain the main results obtained
+by the tool during the play.
+\item Operations: Such messages show what the tool is currently doing.
+They are written in black.
+\item Help Messages: These messages guide you through a game.
+They are written in blue.
+\end{itemize}
+All types of messages can be enabled or disabled with the
+corresponding checkboxes. Information will be stored in the
+background, even while a particular message type is disabled. When
+re-enabling it later, the messages will be displayed as if the message
+type was never disabled.
+
+\subsubsection{Integration with the Automaton Editor}
+The following features are only available if the specification contains
+automata constructed with the automaton editor (see
+Section~\ref{sec:usagepropreal:automatoneditor}).
+
+Figure~\ref{fig:game_demo6} shows an example for the Automata
+sub-window of the game. The names of all automata of the specification
+are shown on the left side (in case of Figure~\ref{fig:game_demo6}
+there is only one). One such name can be selected, and this selected
+automaton is shown on the right side. The current state of the play is
+marked with yellow in the automaton. Also, all edges that are still
+possible with the current user selection in the Game window are marked
+yellow. If you want to traverse a certain (yellow) edge of the
+automaton in the game, you can simply select this edge with a mouse
+click.  The restrictions imposed by traversing this edge are then
+added as additional user selections to the signals that are under
+control of the user in the game. User selections obtained by selecting
+edges can be cleared again by clicking the \code{Clear} button in the
+Game window or by setting the corresponding signal values to ``don't
+care''.
+
+Not only the current state of the play but arbitrary time steps can
+be displayed in the automata. Simply right click onto any
+signal in the desired time step and selects the menu item
+\code{Show step in automata}.
+
+
+\subsubsection{Specifying Design Intent}
+When you observe undesired behavior of the system while playing
+a normal game, you can switch into the
+\code{Specify Design Intent} - mode
+by selecting the corresponding radio button in the Game window
+(on the bottom of the right-hand side in Figure~\ref{fig:game_main}).
+The game trace can be used as a starting point to specify the desired
+behavior of the system. You can change the value of any signal
+(inputs and outputs) in any time step to $0$, $1$, or ``don't care''.
+This is done by right clicking onto the signal in that time step and
+selecting the corresponding menu item. It is also possible to
+set a certain signal in all time steps to a certain value by right
+clicking onto the signal name in the trace. The waveform color black is
+used for signal values that came from the game. The waveform is colored
+in red if the signal value was changed by you.
+The finite part and the infinite loop of the trace can be edited in the
+same way as in the game. Unlike in the game, new time steps can be
+inserted and existing time steps can be removed from the trace, again by
+right clicking onto the desired position and choosing the corresponding menu
+item.
+
+In the end, the input trace and the output trace should represent the
+desired behavior in the following way: If the behavior of the
+environment matches the specified input trace, then the behavior of the
+system must match the specified output trace.  Finally, click
+\code{Done} and an automaton that accepts only the desired
+behavior is created automatically and added to the table of automata in
+the project. It can be added as an additional guarantee to the
+specification as described in
+Section~\ref{sec:usagepropreal:automatoneditor}.
+This eliminates the undesired behavior originally observed during the
+play. Clicking \code{Stop} clears all data from the traces.
+
+Once the \code{Specify Design Intent} - mode is activated, you
+cannot return to the Game mode again. You have to click 
+\code{Stop} followed by \code{Start} to start a new game. Specifying
+design intent is only possible from a normal game but not from a
+countergame.
+
+\subsubsection{Additional Features for the Normal Game}
+
+There is a special waveform \code{jx} in the output trace that does not
+correspond to an output signal. It contains the memory content of the
+strategy according to \cite{PnueliVMCAI06}. This memory content is the
+index of the fairness constraint of the system that will be fulfilled
+next. You can simply ignore this row if you are not familiar with
+the work of \cite{PnueliVMCAI06}.
+
+\subsubsection{Additional Features for the Countergame}
+
+Following \cite{fmcad09}, the countergame is integrated with
+additional features that make it easier for you to find out why the
+specification is unrealizable.
+
+\paragraph{SAT-check:} Unrealizable specifications are checked for
+satisfiability first. The result is written to the Game Log window.
+If a specification turns out to be unsatisfiable, you do not
+have to play a game in order to understand the problem. You can also
+use Property Simulation to learn why no trace can fulfill the
+specification. This may lead to simpler explanations. However,
+as unsatisfiability is just a special case of unrealizability, the
+countergame can also be used to explain unsatisfiability.
+If undesired, the SAT-check can be deactivated with the corresponding
+checkbox in the Game window.
+
+
+\paragraph{Minimization:} All output signals and guarantees that are
+irrelevant for the unrealizability problem are removed from the
+specification before a counterstrategy is computed. A guarantee is
+irrelevant if you cannot fulfill the specification even if you
+would not have to fulfill this guarantee. A signal is irrelevant if
+you cannot fulfill the specification even if you could choose the
+value of the signal completely arbitrarily in every time step without
+any consequences for other signals. Irrelevant guarantees and signals
+are not included in the game. This helps you focus on the actual problem.
+The irrelevant guarantees are deactivated in the table of requirements
+of the project. Which signals are irrelevant can be seen from the Game
+Log window. Minimization can be deactivated with the corresponding checkbox
+in the Game window.
+
+\paragraph{Countertraces:} A \emph{counterstrategy} is a strategy for
+the environment to find problematic inputs, i.e., inputs for which no
+behavior of the system can fulfill the specification. The inputs
+suggested by the counterstrategy depend on the outputs previously
+chosen by the user. On the other hand, a \emph{countertrace} is a fixed
+trace of inputs for
+which no behavior of the system can fulfill the specification. It is
+independent of the moves of the system and thus easier to understand.
+\ratsy heuristically searches for a countertrace. If it could find one,
+this countertrace is used instead of the counterstrategy in the
+countergame. The complete countertrace is shown right from the beginning
+of the play, so you know in advance how the environment will
+behave. This makes it easier for you to localize the problem in the
+specification.
+
+\paragraph{Summarizing Graph:} A graph is computed that summarizes all
+plays that are possible when the environment adheres to the
+counterstrategy (or the countertrace). Its vertices correspond to
+states in the game, edges correspond to state transitions which are
+possible in the game.
+This graph can be seen as a ``cheat sheet'' for the interactive game. It
+allows you to see how the environment will react to your outputs.
+Thus, you may discard some choices a priori. This reduces the
+number of plays necessary to understand the cause of unrealizability.
+
+The graph is written in two version into the files
+\verb'game_data/graph.dot' and \verb'game_data/graph_with_signals.dot'.
+The latter contains the signal values that make a certain state
+transition possible, the former does not. Pictures of the graph can
+be produced with the DOT program by typing for example:
+\begin{verbatim}
+ dot -Tpdf ./graph_with_signals.dot -o ./graph_with_signals.pdf
+\end{verbatim}
+in a shell opened in the directory \verb'game_data'. Detailed
+information to the graphs is written into the file
+\verb'game_data/graph.info'. This file contains the signal values
+corresponding to the different vertices of the graph. 
+
+The current state of the play in the graph is displayed in the
+waveform labeled with \code{state in graph} of the input trace.
+For larger specifications, the graph tends to become huge. Huge graphs
+are no real help for the user, so their computation is aborted if
+they exceed $100$ vertices. With the checkbox in the Game window, 
+graph computation can be disabled completely.
+
+\paragraph{Special Waveforms:} The input trace in the Game window
+contains some waveforms that do not represent input signals.
+The special waveform \code{state in graph} contains the current state
+of the play in the graph as already explained in the previous
+paragraph. The waveforms labeled with \code{ix} and \code{jx} show the
+memory content of the counterstrategy as defined in \cite{fmcad09}.
+The value of \code{ix} gives the index of the fairness constraint of the
+environment that will be fulfilled next. The value of \code{jx} gives
+the index of the fairness constraint of the system which the environment
+tries to evade. Thus, you can concentrate on fulfilling this
+fairness constraint only. The environment can change this index a finite
+number of times. The maximal number of changes of \code{jx} is contained
+in the waveform \code{jx changes}. All these values are addressed to
+advanced users, they can also be ignored.
+
+\subsubsection{Example}
+
+This section illustrates on a concrete example how the game features
+can be used.  We will use the specification depicted in
+Figure~\ref{fig:game_demo1}.\footnote{This example is included in the
+\ratsy{} distribution. The corresponding project file is
+\code{examples/demo/DemoGame1.rat}.}
+It defines a simple arbiter for some
+resource shared by two entities. With the inputs \code{r0} and
+\code{r1}, access to the resource can be requested by entity 0
+and entity 1, respectively. With the outputs \code{g0} and
+\code{g1}, the resource is granted to the entities. The output
+\code{error} signals an error. Forget about \code{startup\_failed} for a
+moment.
+All signals are initialized to 0 (\code{env~init} and \code{sys~init}).
+There is a guarantee that enforces that the resource is not granted to
+both entities at the same time (\code{sys~tran~0}). There is a guarantee
+that ensures that no grant is given in case of an error
+(\code{sys~tran~1}). Finally, there are guarantees that state that every
+request must be granted eventually (\code{sys~fair~0} and
+\code{sys~fair~1}). The assumption \code{env~fair} is added so that
+\nusmv identifies the specification as a \textit{Generalized
+Reactivity(1)} specification and not as a B\"uchi game specification.
+(Remember that games can only be played on \textit{Generalized
+Reactivity(1)} specifications).
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/game_demo1.eps}
+  \end{center}
+  \caption{\label{fig:game_demo1}The specification used for Game demo.}
+\end{figure}
+
+When the button \code{Start} is clicked, the tool first checks if the
+specification is realizable. This specification is indeed realizable,
+so the tool starts a normal game. You can define values for the
+inputs and the tool responds with outputs that conform to the
+specification. A possible simulation run is depicted in
+Figure~\ref{fig:game_demo2}.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=0.5\textwidth]{rat_figs/game_demo2.eps}
+  \end{center}
+  \caption{\label{fig:game_demo2}A possible simulation run.}
+\end{figure}
+
+Suppose now that you are not satisfied with the behavior of the
+system during simulation. Suppose that the original, informal design
+intent was that the output signal \code{error} has to be set
+indefinitely if \code{startup\_failed} is always set after the first
+time step. This behavior cannot be observed
+in Figure~\ref{fig:game_demo2}. You
+can now switch into the \code{Specify Design Intent} - mode in order to
+use the simulation trace as starting point for the definition of the
+desired behavior.
+
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=0.5\textwidth]{rat_figs/game_demo3.eps}
+  \end{center}
+  \caption{\label{fig:game_demo3}The specified design intent.}
+\end{figure}
+
+Figure~\ref{fig:game_demo3} shows the result of the specification of
+the desired behavior. When \code{startup\_failed = 1} right after the
+initial state until infinity, then so must be the output signal
+\code{error}.
+
+Click the \code{Done} button, and an automaton is created
+automatically which accepts only the desired behavior.
+Add the automaton to the specification and obtain the
+specification depicted in
+Figure~\ref{fig:game_demo5}.\footnote{This example is included in
+the \ratsy{} distribution. The corresponding project file is
+\code{examples/demo/DemoGame2.rat}.}
+
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/game_demo5.eps}
+  \end{center}
+  \caption{\label{fig:game_demo5}The new specification containing
+           the desired behavior.}
+\end{figure}
+
+The play engine is reset with the button \code{Stop} and a new game
+with the enhanced specification can be started by clicking
+\code{Start} again. The tool finds out that the enhanced specification
+is unrealizable, so it starts a countergame in order to illustrate the
+cause of unrealizability. It first minimizes the
+specification. The tool says that the specification is still
+unrealizable if the system can choose the value of \code{g1}
+completely arbitrarily in every time step. It furthermore states that
+the specification is still unrealizable if the system does not have to
+fulfill \code{sys~fair~1} (eventually a grant for entity 1)
+and \code{sys~tran~0} (never more than one grant). The countergame is
+played on this simplified specification, where \code{g1},
+\code{sys~fair~1} and \code{sys~tran~0} have been removed.
+
+Next, the tool computes a counterstrategy and attempts to obtain a
+countertrace from it. Our heuristic is able to find such a
+countertrace. This countertrace is used in the countergame as depicted
+in Figure~\ref{fig:game_demo7}. It sets \code{startup\_failed = 1} and
+\code{r0 = 1} forever. Due to our design intent, \code{error} must be
+raised. Due to \code{sys~tran~1} (no grant on error), no grant can be
+given. Additionally, \code{r0 = 1} forever, so the guarantee
+\code{sys~fair~0} cannot be fulfilled. This explanation is also given
+by the tool in the Game Log of Figure~\ref{fig:game_demo7}.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=\textwidth]{rat_figs/game_demo7.eps}
+  \end{center}
+  \caption{\label{fig:game_demo7}The countergame containing the
+           countertrace.}
+\end{figure}
+
+Figure~\ref{fig:game_demo6} shows the Automata window in Step 2 of
+the play. It contains only the automaton representing the design intent
+which we specified earlier. In Step 2, we are in the state \code{V2}.
+We have that \code{startup\_failed = 1}, so we can only set \code{error
+= 1} in order to stay in \code{V2}, which is accepting. Setting
+\code{error = 0} would bring us to the state \code{R2}. This step is
+non-accepting and it cannot be left any more if not the environment
+sets \code{startup\_failed = 0} (which it does not, following its
+countertrace). Clicking on one of the yellow edges in the Automata
+window makes \code{error = 1} or \code{error = 0} in the Game window.
+%
+\begin{figure}[htb]
+  \begin{center}
+    \includegraphics[width=0.5\textwidth]{rat_figs/game_demo6.eps}
+  \end{center}
+  \caption{\label{fig:game_demo6}The state of the play in an
+           automaton.}
+\end{figure}
+
+The countergame helps you to understand the conflict between the
+specified design intent and the rest of the specification, that is,
+why the enhanced specification is unrealizable. The elimination
+of the problem is up to you, as there are typically various
+solution. You could allow grants to be given on error, you could
+restrict the fairness guarantees \code{sys~fair~0} and \code{sys~fair~1}
+to cases where \code{error = 0}, you could add an assumption that
+forbids that \code{startup\_failed = 1} forever, etc.
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "RatsyManual"
+%%% End: 

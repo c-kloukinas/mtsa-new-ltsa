@@ -1,0 +1,8 @@
+0: {sys tran 5462,sys tran 5465,sys tran 5466,sys tran 5469,sys tran 5475,sys fair 99,BtoS_ACK99,ENQ,DEQ}
+1: {sys tran 5460,sys tran 5465,sys tran 5466,sys tran 5469,sys tran 5475,sys fair 98,BtoS_ACK98,ENQ,DEQ}
+2: {sys tran 5252,sys tran 5254,sys tran 5334,sys tran 5475,sys fair 35,BtoS_ACK35,BtoR_REQ0,BtoR_REQ1,ENQ}
+3: {sys tran 5250,sys tran 5254,sys tran 5334,sys tran 5475,sys fair 35,BtoS_ACK35,BtoR_REQ0,BtoR_REQ1,ENQ}
+4: {sys tran 5252,sys tran 5253,sys tran 5334,sys tran 5475,sys fair 35,BtoS_ACK35,BtoR_REQ0,BtoR_REQ1,ENQ}
+5: {sys tran 5252,sys tran 5253,sys tran 5332,sys tran 5475,sys fair 34,BtoS_ACK34,BtoR_REQ0,BtoR_REQ1,ENQ}
+6: {sys tran 5252,sys tran 5332,sys tran 5466,sys tran 5469,sys tran 5475,sys fair 34,BtoS_ACK34,BtoR_REQ0,ENQ,DEQ}
+7: {sys tran 5254,sys tran 5332,sys tran 5465,sys tran 5469,sys tran 5475,sys fair 34,BtoS_ACK34,BtoR_REQ1,ENQ,DEQ}

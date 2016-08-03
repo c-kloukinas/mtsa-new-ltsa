@@ -1,0 +1,60 @@
+This file lists user visible changes compared to Version 2.0.0.
+
+
+NEW FEATURES AND IMPROVEMENTS:
+
+* Main window is now resizable.
+
+* Circuit synthesis is now also able to output the result in HIF
+  format. The HIFSuite (http://hifsuite.edalab.it/) can then be
+  used to transform this format into many other descriptions such
+  as VHDL, Verilog, SystemC-RTL, SystemC-TLM, and NuSMV.
+
+* The synthesis algorithm is now decoupled from the output format.
+  Previously you could only output Verilog code in when using the
+  IRRSOP algorithm. Otherwise only BLIF output was possible.
+
+* Improved the performance for the computation of unrealizable cores
+  when debugging unrealizable specifications: It now computes an
+  approximation of the core in the first step, and the exact core
+  in a second step.
+
+* Changed the semantics of the realizability check from 'realizable
+  iff a winning strategy exists from ALL initial states' to
+  'realizable iff for all initial inputs, there exist some initial
+  outputs such that a winning strategy exists from the thus formed
+  initial state'.
+
+* Model-based diagnosis is available from the command-line of Marduk.
+  Refer to the help-message of Marduk to see how to use it.
+  This feature is still somewhat experimental. It might be improved
+  and connected to the GUI in the future.
+
+* Added a script that automatically tests some features of Marduk.
+
+* Switched to from NuSMV 2.4.3 to NuSMV 2.5.0.
+  See NuSMV-game/nusmv/NEWS and NuSMV-game/nusmv/ChangeLog (only
+  available in the source distribution) for information about
+  changes and bugfixes in NuSMV.
+
+* The main new feature coming with NuSMV 2.5.0 is that
+  realizability can be checked for full LTL and not only for GR(1)
+  specifications (and specifications that can be transformed into
+  GR(1) by NuSMV) in the Realizability-tab.
+
+
+BUGFIXES:
+
+* Fixed a problem when parsing the command line option
+  '-t' in Marduk.
+
+* An appropriate error message is now produced when trying to
+  synthesize an unrealizable specification in the Realizablity tab.
+  Previously, synthesis did not terminate because the debugging
+  features were started, waiting for input from the user.
+
+* The GUI now does not shut down any more if a parse error
+  occurs when parsing the specification in the Game-tab. Instead, an
+  appropriate error message is displayed.
+
+

@@ -1,0 +1,459 @@
+% $Id: RatManual_Architecture.tex,v 1.1 2006/12/27 09:01:08 nusmv Exp $
+
+\section{\ratsy Architecture}
+\label{sec:architecture}
+
+In the following the design and implementation of \ratsy will be
+discussed.
+%
+The general information about \ratsy implementation and run time
+environment will be described in Section~\ref{sec:archnotes}.
+%
+Section~\ref{sec:archpatt} explains architectural patterns used during
+\ratsy development.
+%
+The hierarchy of the \ratsy software is described in
+Section~\ref{sec:softstruct}.
+
+%--------------------------------------------------------------------
+\subsection{Architecture and Implementation Notes}
+\label{sec:archnotes}
+
+\ratsy is a stand-alone multi-platform application that runs in one
+process. Even if multi-threading is used to run external verification
+engines, the GUI part fits into a single main thread.
+
+\ratsy has been fully developed with the \python object-oriented
+programming language, and the GUI part relies on the \pygtk graphical
+toolkit to draw itself to the screen, and to handle the interaction
+with the user.
+
+The coding followed a few standards "de facto". Classes, methods and
+functions names follow \pygtk's convention (see
+\url{http://www.pygtk.org}), that derives from the GTK's one (see
+\url{http://www.gtk.org}). Style and indentation are strictly \python
+compliant. Packages and filenames are java style, but slightly less
+restrictive: e.g. a file \texttt{foo\_and\_foo.py} contains definition
+of class \texttt{FooAndFoo}, but may contain the definitions of other
+classes if convenient.
+
+\ratsy uses external tools to check properties for Property Assurance,
+Simulation, Realizability, and Synthesis. In particular currently it relies on the
+\nusmv and \vis model checkers that are written in Posix C language.
+Furthermore it uses the \marduk tool, written in Python, which in turn uses
+some functions from \nusmv via a wrapper.
+The tools are called and used by \ratsy as external processes, and are
+kept separated from \ratsy by an abstraction layer called \emph{Stub}
+that exports a standard interface. The \marduk tool is partially tighter
+integrated with \ratsy, since both are written in Python. Especially the Game
+features rely on this integration.
+
+\ratsy is based on several other software entities, that affect its
+software architecture. The picture in Figure~\ref{fig:rat-arch} shows the
+main set of layered software entities which \ratsy relies on. The layers
+depict the dependencies among the entities, as higher parts depend on
+lower parts.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.4]{rat_figs/architecture}
+  \caption{\ratsy - Software parts and collocation \label{fig:rat-arch}}
+\end{figure}
+
+At the top is positioned the \ratsy Application, gray shaded to make it
+clearly distinguishable from the other parts.
+
+The single parts are described in the following from the bottom to the
+top.
+
+\begin{description}
+ \item [Operating System \& Runtime System Libraries] Those depend on
+ the specific architecture implemented on the host computer. Currently
+ \ratsy has been tested under \linux with a 2.4 and 2.6 kernel.
+
+ \item [GTK Toolkit] GTK is a set of libraries that provide a pretty
+ platform independent support for drawing and handling graphical
+ widgets like windows, buttons, text entries, fonts, etc.  See
+ \url{http://www.gtk.org} for further information about GTK and its
+ components.
+
+ \item [Python Library] This is a general multi-platform runtime
+ environment provided by the \python environment. It provides a large
+ set of features and data structures to be used from any \python-based
+ application. It also provides a portable abstraction layer over the
+ underlying Operating System, making the application platform
+ independent. See \url{http://www.python.org} for further information. 
+
+ \item [\nusmv and \vis] These are the Model Checkers \ratsy is currently
+ based on.
+
+ \item [\marduk] is a command-line Python program for synthesis and
+ specification debugging.
+
+ \item [\pygtk Bindings] This is a \python binding that allows \python
+ programs to use the GTK Toolkit. See at \url{http://www.pygtk.org} for
+ further information.
+
+ \item [MVC \& Observer Infrastructure] This is a \python package that
+ helps to design and develop GUI applications. It implements the
+ \emph{Model-View-Controller} and the \emph{Observer} patterns
+ developed specifically for \pygtk. 
+
+ \item [\ratsy Application] This is the set of \python packages that
+ implement the \ratsy application. The underlying layers make \ratsy
+ platform independent, and the internal sub-part \emph{Tool Stubs}
+ insulates \ratsy even from the model checkers. 
+
+\end{description}
+
+
+%--------------------------------------------------------------------
+\subsection{Architectural Patterns}
+\label{sec:archpatt}
+
+\ratsy has a pretty complex structure, as it currently fits in six
+packages, about 68 modules and 21400 lines of \python code (including
+comments, excluding blank lines). \ratsy is characterized by strongly
+interconnected features,
+and by the need of horizontal communication among independent
+parts. Furthermore, it provides many different independent views over
+the same objects, and those views are often potentially editable by
+the user. Whenever one of those view is changed by the user or by \ratsy
+itself, all the other should react accordingly.
+
+To reduce the structural complexity, to keep a clean design, and to
+minimize the development and maintenance costs, two architectural
+patterns were considered: The Model View Controller (\mvc) and the
+\observer patterns, see \cite{MVC}.
+
+\subsubsection{The Model-View-Controller pattern}
+\mvc is an architectural pattern that forces the designer to break up
+the application being designed among three main parts: a Model, a View
+and Controller. The traditional implementation of this pattern
+reflects the normal data flow of non-GUI applications: data input,
+data processing, and result presentation. Historically, the \mvc
+pattern is an attempt to map this natural data flow to the GUI
+design. In fact, it associates the data input to the Controller, the
+data processing to the Model, and the result presentation to the
+View. 
+
+In \ratsy this pattern is implemented in the \emph{MVC and Observer
+Infrastructure}. This implementation wanted to be different from the
+traditional one, as it is specific for the underlying graphical
+toolkit (\pygtk) and language (\python) to exploit their peculiarities
+and features. In particular, a part of the traditional View's features
+have been moved to the Controller, and the model has been made not
+aware of the existence of any Controller or View. In combination with
+the \observer pattern (see next section), this allows for a real
+separation of the application logic from the presentation layer. 
+
+\begin {description}
+\item [Model] Contains the logic of the program, intended as data and
+  data manipulation routines.  Models can communicate with other
+  models (especially with models that they contain), but do not know
+  the other parts of the \mvc pattern, namely the Controller and the
+  View. This limitation guarantees the insulation between the
+  application logic and presentation.
+
+ \item [View] Contains the presentation layer. The View constituted by
+   a set of graphical widgets organized as a forest (typically a
+   single tree). A single \emph{widget} is one atomic GUI element,
+   like a button, a text label, a window, etc. Often widgets are
+   containers for other widgets, hence widgets are organized in trees,
+   where vertices represents the containment relations. As for the
+   models, views do not know the models they are connected to, as the
+   connection is delegated to the controllers. This is another
+   variation with respect to the original \mvc pattern, as this
+   implementation is intended to fit better with the \pygtk
+   toolkit. 
+
+ \item [Controller] Contains the actions that must be carried out when
+   a view event requires the interaction with the model's logic. The
+   Controller is always connected to a single Model, and to a single
+   View, making a sort of link among these two separated parts of the
+   pattern. If a Controller can be connected to one Model, the same
+   model can connect more controllers at a given time.
+
+\end {description}
+
+
+\subsubsection{The Observer pattern}
+
+The \observer pattern connects the application logic to the
+presentation layer, by allowing the latter to be notified when the
+former changes. 
+
+The \observer pattern is ofter used together with the \mvc pattern,
+and to a certain extent it may be considered as complementary, as it
+handles the data flow from the model to the view, whereas in the \mvc
+pattern the communication goes generally from the View to the Model
+through the Controller.
+
+This communication is carried out without making the model even know
+the existence of the view, by using observable properties within the
+model, and by defining observers over those properties. The observers
+will be notified of any changing that occur to the observable
+properties.
+
+In \ratsy the \emph{MVC and Observer Infrastructure} provides an
+implementation for both the patterns. In particular, any Model can
+contain observable properties, and any Controller is by default an
+Observer for the Model it is connected to.
+
+
+%--------------------------------------------------------------------
+\subsection {Software Structure}
+\label{sec:softstruct}
+
+The software structure of \ratsy is strongly affected by the patterns it
+is based on, and by the other software entities it relies on, that
+have been already shown in Figure~\ref{fig:rat-arch}.
+
+The main part of \ratsy is represented by its core, fully based on the
+\emph{MVC \& Observer Infrastructure}. At the core sides, there exist
+services and resources, that are available transversally to the
+core. Figure \ref{fig:rat-stru} provides more details about the core and
+the provided services.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.4]{rat_figs/components}
+  \caption{\ratsy - Software Structure \label{fig:rat-stru}}
+\end{figure}
+
+At the leftmost side of Figure~\ref{fig:rat-stru} are depicted the most
+important services that are available to models, controllers and
+views. These services do not fit well with the \mvc and \observer
+patterns as they do not have any associated view, or any user
+interaction.
+
+\begin{description}
+  \item [Utilities and Services] Contains general utilities, globally
+  accessible data, etc. 
+
+  \item [Tool Stubs] Stubs are those entities that isolate \ratsy from
+  the external Model Checkers. Stubs export an interface known to
+  \ratsy, and each model checker has an associated stub. The result is
+  that \ratsy can call a model checker careless of the specific Model
+  Checker it is actually calling.
+
+  \item [Threading Control] Provides fine-grained portable control
+    over threads.  This service is used for example in stubs
+    invocation, for running the model checkers in background, for
+    controlling the associated process, and for capturing its output.
+
+\end{description}
+
+At the rightmost side of Figure \ref{fig:rat-stru} are depicted those
+resources that are exclusively used by the \ratsy Views. Noticeable
+resources are:
+\begin{description}
+
+  \item [Glade Files] As already mentioned, a Views is a forest of
+    widgets. The widgets can be build and connected each other by
+    hand, or by using programming tools like \emph{glade} (see
+    \url{http://glade.gnome.org}). This tool can be used to visually
+    design a forest of widgets representing the view's widgets. With
+    very few limitations, this tool can be used then to set the
+    properties of all widgets, and to associate action to be carried
+    out when a certain events occur (signals). For example a widget
+    like a button can be associated with a function name to be called
+    when clicked. The result of this creation and setting process is a
+    glade file, that can be loaded at runtime by the \emph{MVC and
+    Observer Infrastructure} that provides the needed support for
+    Views creation based on glade files, and to connect the associated
+    Controllers that provide the implementation of signals actions.
+ 
+ \item [Images] Contains icons, and other images to be shown by the
+   views.
+
+\end{description}
+
+\subsubsection{Tools Stubs}
+\label {par:tools-stubs}
+
+As already mentioned, the interaction with the model checkers like
+\nusmv and \vis is managed by a \emph{Stub}, a software entity that
+provides platform and Operating System independent support for running
+generic external model checkers. The execution of a model checker is
+restricted to a stand-alone thread that controls the model checker
+within a \emph{session}. The session is monitored, and can be stopped
+at any time if the underlying Operating System supports process
+interruption. Also, the stub provides access to the session I/O,
+allowing to capture the model checker standard output and error, and
+to control its standard input.
+
+A stub execution is a sequence of events:
+\begin {enumerate}
+ \item The stub is initialized.
+ \item A session is initialized. \label{session-start}
+ \item The session is prepared (setting of session options).
+ \item The session is run.
+ \item Session results are processed.
+ \item The session is de-initialized. \label{session-stop}
+ \item The stub is de-initialized. 
+\end {enumerate}
+
+The phases from \ref{session-start} to \ref{session-stop} may be
+possibly repeated indefinitely. 
+
+A generic stub might control a model checker in any way, either in
+batch mode, in interactive mode or through its library. In \ratsy the
+stubs that control both \nusmv and \vis use the model checkers in
+batch mode, launching their respective executable files. This is
+achieved by specializing the generic stub classes, by implementing
+some interfaces and overloading some class methods that handles the
+execution of a single session in batch mode. 
+
+
+\subsubsection{A vertical view over the Software Structure}
+\label {par:vertview-stru}
+The \ratsy software structure has been split horizontally by using the
+\emph{MVC and Observer Infrastructure}. There exists also a vertical
+splitting that breaks the software structure up through a hierarchy of
+software entities.
+
+\begin{figure}[ht]
+  \includegraphics[scale=0.33]{rat_figs/hierarchy}
+  \caption{\ratsy - Hierarchy of main software entities\label{fig:rat-hier}}
+\end{figure}
+
+Figure \ref{fig:rat-hier} depicts the hierarchy of the main software
+entities that occur within \ratsy. Each of the boxes represents a
+software entity, and each vertex of the hierarchy tree is a
+containment relation, where cardinality is not expressed. That means
+for example that an Application contains one (or more) software
+entities to represent a Project and the Options of the Application.
+
+The way each software entity is implemented depends on the entity's
+role. Those entities that need to be shown, will follow the \mvc
+pattern, and will be mapped down to three object-oriented classes (or
+to a triple of a limited set of classes) to associate to each entity a
+Model, a View and a Controller. For example, the entity application's
+Options has a model to hold the options, and a couple View/Controller
+to present the options to the user, and to allow the user to modify
+the options. Those entities that instead do not need to be shown
+(e.g. the stubs), will be mapped directly down to one class, or to a
+set of classes.
+
+In the following the software entities depicted in Figure
+\ref{fig:rat-hier} are detailed.
+
+\begin{description}
+ \item [Application] The application is the top-level entity. When the
+   \ratsy executable file is run, a triple Model, View and Controller of
+   this entity will be instantiated and connected each other, and \ratsy
+   will finally enter in the main event loop to handle user
+   interaction and events.
+
+ \item [Application Options] This entity is a container for
+   application's options. For example tools paths, and other general
+   purpose options should be localized within this entity. At the
+   moment this entity is empty, and there is not an associated View
+   for it.
+
+ \item [Project] This entity represents a \ratsy project. The project's
+   model contains most of the application logic, meaning that most of
+   the application's models are contained within this model. The view
+   is embedded within the application's main window whenever a project
+   is created, and it is constituted by a large number of sub-views
+   corresponding to the contained entities.
+
+ \item [Project Options] This entity is a container for the project's
+   options.  Similarly to the Application Options entity, this entity
+   is currently empty, and there is no associated view.
+
+ \item [Signals] This entity contains the set of signals used by
+   Property Assurance, Realizability, Synthesis, and the Games.
+
+ \item [Requirements] This entity contains the set of requirements
+   used by Property Assurance, Realizability, Synthesis, and the Games.
+
+ \item [Automata] This entity contains the set of automata. Automata
+   can be instantiated to Requirements.
+
+ \item [Property Assurance] This is the entity for Property
+   Assurance. Its view is shown when the Property Assurance feature
+   is selected at the application level.
+
+ \item [Property Simulation] This is the entity for Property
+   Simulation. Its view is shown when the Property Simulation feature
+   is selected at the application level.
+
+ \item [Property Realizability \& Synthesis] This is the entity for Property
+   Realizability \& Synthesis. Its view is shown when the Property
+   Realizability \& Synthesis
+   feature is selected at the application level.
+
+ \item [Games] This is the entity for playing games. Its view is shown when the
+   Game feature is selected at application level. This entity is quite
+   interweaved with \marduk, and hence, accesses \marduk directly and not
+   via a stub.
+
+ \item [Traces Manager] This entity handles the set of traces that
+   have been generated in the project. Also, this entity organizes the
+   set of traces within a set of categories that traces belong to.
+
+ \item [Assurance \nusmv Stub] The Property Assurance \nusmv stub
+   handles the interaction of \ratsy with the \nusmv model checker when
+   Property Assurance is run. This entities has no associated View and
+   Controller, and it is implemented by a single class. This class is
+   the specialization of a more generic classes hierarchy that
+   provides support for implementing specific tool stubs.
+
+ \item [Realizability \nusmv Stub] The Property Realizability \nusmv
+   stub handles the interaction of \ratsy with the enhanced version of
+   \nusmv~\cite{D128} when Property Realizability is run. This
+   entities has no associated View and Controller, and it is
+   implemented by a single class. Similarly to the Property Assurance
+   \nusmv Stub already available in \ratsy, this class is the
+   specialization of a more generic classes hierarchy that provides
+   support for implementing specific tool stubs.
+
+ \item[\marduk] The \marduk tool handles synthesis as well as strategy
+   computation for the Game features.
+
+ \item[\marduk Stub] Like the \nusmv Stubs entities, but specific for
+   \marduk.
+   
+ \item [Possibilities] Contained within the Property Assurance entity,
+   this entity represents the set of possibilities for Property
+   Assurance.
+
+ \item [Assertions] Contained within the Property Assurance entity,
+   this entity represents the set of assertions for Property
+   Assurance.
+
+ \item [Signal] This entity represent a single signal. The model
+   contains information about the signal, like the name and type
+   information. The view is shown when the user wants to create or
+   edit a signal.
+
+ \item [\vis Stub] Like the \nusmv Stubs entities, but specific for the
+   \vis model checker.
+   
+ \item [Trace] A trace is the result of model checking, and can
+   represent either a witness or a counter-example. In \ratsy there
+   exist several view over a trace, as they can occur within the main
+   application window, and within the Trace Manager window. In general
+   a trace can be shown as a graphical waveform, with some associated
+   information like the category it belongs to, the number of steps,
+   the loop information, etc.
+
+ \item [Property] This entity represent a single property, like a
+   requirement or a possibility. The model contains information about
+   the property, like the name and formula. The view is shown when the
+   user wants to create or edit a property. There exist a dependency
+   between a property and those traces there were generated from
+   it. Whenever a property's formula is changed, the corresponding
+   traces will be invalidated. 
+
+\end{description}
+
+More information about \ratsy implementation details can be obtain in
+\cite{D124-5}.
+
+
+
+%%% Local Variables: 
+%%% mode: latex
+%%% TeX-master: "RatsyManual"
+%%% End: 

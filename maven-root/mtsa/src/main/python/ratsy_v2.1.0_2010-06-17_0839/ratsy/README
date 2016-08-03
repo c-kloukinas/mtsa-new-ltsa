@@ -1,0 +1,113 @@
+README for Requirements Analysis Tool with Synthesis Version 2.0
+================================================================
+
+This file gives information on installation and distribution
+related issues. RATSY can be downloaded in the form of binaries
+for 32-bit and 64-bit Linux systems, and also as a source tree.
+
+
+Installing the Binary Distribution
+----------------------------------
+
+To start RATSY from the binary distribution, simply extract the
+downloaded archive into any directory and start the script
+'ratsy/ratsy'. For more convenience, you can add the 'ratsy'
+folder to your PATH environment variable.
+
+The archive contains binaries of all external tools such as the model
+checkers VIS and NuSMV. You do not need to download and install them
+separately. The one exception is the tool LILY, which is needed to
+perform realizability checks on full LTL specifications (not only on
+specifications given in Generalized Reactivity(1) format). If you do
+not need this feature, then you do not have to install LILY. If you
+do, simply download LILY[1], extract the archive, patch it with
+'NuSMV-game/nugat/contrib/Lily-1.0.2.patch', and include it into your
+PATH and PERL5LIB environment variables.
+
+Installing the Source Distribution
+----------------------------------
+
+To build RATSY and all the external tools such as the model checkers
+VIS and NuSMV from source, simply extract the downloaded source archive
+into any directory and execute the 'build.sh' script in the top-level
+directory. Follow the instructions of this script. As for the binary
+distribution, if you need support for full LTL realizability checking,
+you have to install LILY (see previous section). When the build
+process has finished, the script ratsy/ratsy starts up RATSY.
+
+Known issues:
+- The NuSMV wrapper does not compile with Swig Version 1.3.39 or above
+  installed. The reason is that Swig changed interface names (see
+  http://www.swig.org/Release/CHANGES at date 2008-12-04) without
+  backward compatibility. As a workaround you could
+  - use the binary distribution,
+  - downgrade Swig to Version 1.3.38 or below, or
+  - use the patched [7] file NuSMV-game/NuSMVWrap/dd.ini.swig.1.3.39.
+
+
+Running Marduk
+--------------
+
+No matter whether you use the binary distribution or the source
+distribution, in order to run the Marduk tool stand-alone, go to the
+'marduk/src' folder and launch the file 'marduk.py' with your Python
+interpreter. Make sure to set your environment variable
+LD_LIBRARY_PATH such that it also includes the directory
+'NuSMV-game/NuSMVWrap/nusmv/clib'. This is necessary for Marduk to
+find and use the NuSMV wrapper. Run 'python marduk.py -h' to display
+a help message, detailing the options and arguments of Marduk. In
+order to test whether the installation was successful, you can run
+the script 'marduk/src/test_marduk.sh'.
+
+
+Licensing
+---------
+
+
+RATSY and Marduk are distributed under GNU LESSER GENERAL PUBLIC
+LICENSE Version 2.1, February 1999 (LGPL) with the copyright held by
+Graz University of Technology and FBK-irst. See ratsy/License for
+a copy of this license.
+
+NuSMV[2] is distributed under the same license with the copyright
+held by FBK-irst only. See NuSMV-game/nusmv/README for details. Since
+the same licence applies, NuSMV sources are included in the source
+distribution of RATSY for convenience.
+
+VIS[3] is available under a different (and even less restricted)
+licence. See [3] for details. The VIS sources are not included in
+the source distribution of RATSY. For convenience, the build script
+of RATSY automatically downloads the VIS sources, however.
+
+Note that the license for RATSY, VIS sources and NuSMV sources allows
+for commercial use (currently the use of VIS and NuSMV takes place
+in commercial settings).
+
+The development of the first version of this tool (RAT) has been
+supported in part by the European Union under contract 507219
+(PROSYD, [4]). The current version (RATSY) has been supported by the
+European Union under contract 217069 (COCONUT, [5]) and 248613
+(DIAMOND, [6]), as well as by the Provincia Autonoma di Trento
+(project EMTELOS).
+
+
+
+
+Documentation:
+--------------
+
+In the doc subdirectory you can find the latex sources for a pdf
+document containing a user's manual and methodolical documentation
+of the RATSY architecture and methodology. Simply type 'make' to
+in the 'doc' directory to compile the document.
+
+
+References:
+===========
+[1] http://www.iaik.tugraz.at/content/research/design_verification/lily/
+[2] http://nusmv.fbk.eu
+[3] http://vlsi.colorado.edu/~vis
+[4] http://www.prosyd.org/
+[5] http://www.coconut-project.eu/
+[6] http://www.fp7-diamond.eu/
+[7] https://swig.svn.sourceforge.net/svnroot/swig/trunk/Tools/pyname_patch.py

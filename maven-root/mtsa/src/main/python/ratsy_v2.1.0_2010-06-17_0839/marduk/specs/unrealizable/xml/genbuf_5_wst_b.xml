@@ -1,0 +1,921 @@
+<?xml version="1.0" ?>
+<project>
+  <signals>
+    <signal>
+      <name>StoB_REQ0</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>StoB_REQ1</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>StoB_REQ2</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>StoB_REQ3</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>StoB_REQ4</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>RtoB_ACK0</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>RtoB_ACK1</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>FULL</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>EMPTY</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoS_ACK0</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoS_ACK1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoS_ACK2</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoS_ACK3</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoS_ACK4</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoR_REQ0</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>BtoR_REQ1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>stateG7_0</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>stateG7_1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>ENQ</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>DEQ</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>stateG12</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>SLC0</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>SLC1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+    <signal>
+      <name>SLC2</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <notes> </notes>
+    </signal>
+  </signals>
+  <requirements>
+    <requirement>
+      <name>env init 0</name>
+      <property>StoB_REQ0=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 1</name>
+      <property>StoB_REQ1=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 2</name>
+      <property>StoB_REQ2=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 3</name>
+      <property>StoB_REQ3=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 4</name>
+      <property>StoB_REQ4=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 5</name>
+      <property>RtoB_ACK0=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 6</name>
+      <property>RtoB_ACK1=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 7</name>
+      <property>FULL=0</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env init 8</name>
+      <property>EMPTY=1</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 0</name>
+      <property>BtoS_ACK0=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 1</name>
+      <property>BtoS_ACK1=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 2</name>
+      <property>BtoS_ACK2=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 3</name>
+      <property>BtoS_ACK3=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 4</name>
+      <property>BtoS_ACK4=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 5</name>
+      <property>BtoR_REQ0=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 6</name>
+      <property>BtoR_REQ1=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 7</name>
+      <property>stateG7_0=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 8</name>
+      <property>stateG7_1=1</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 9</name>
+      <property>ENQ=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 10</name>
+      <property>DEQ=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 11</name>
+      <property>stateG12=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 12</name>
+      <property>SLC0=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 13</name>
+      <property>SLC1=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys init 14</name>
+      <property>SLC2=0</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 0</name>
+      <property>G((StoB_REQ0=1&amp;&amp;BtoS_ACK0=0)-&gt;(X(StoB_REQ0=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 1</name>
+      <property>G(BtoS_ACK0=1-&gt;(X(StoB_REQ0=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 2</name>
+      <property>G((StoB_REQ1=1&amp;&amp;BtoS_ACK1=0)-&gt;(X(StoB_REQ1=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 3</name>
+      <property>G(BtoS_ACK1=1-&gt;(X(StoB_REQ1=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 4</name>
+      <property>G((StoB_REQ2=1&amp;&amp;BtoS_ACK2=0)-&gt;(X(StoB_REQ2=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 5</name>
+      <property>G(BtoS_ACK2=1-&gt;(X(StoB_REQ2=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 6</name>
+      <property>G((StoB_REQ3=1&amp;&amp;BtoS_ACK3=0)-&gt;(X(StoB_REQ3=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 7</name>
+      <property>G(BtoS_ACK3=1-&gt;(X(StoB_REQ3=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 8</name>
+      <property>G((StoB_REQ4=1&amp;&amp;BtoS_ACK4=0)-&gt;(X(StoB_REQ4=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 9</name>
+      <property>G(BtoS_ACK4=1-&gt;(X(StoB_REQ4=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 10</name>
+      <property>G(BtoR_REQ0=0-&gt;(X(RtoB_ACK0=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 11</name>
+      <property>G((BtoR_REQ0=1&amp;&amp;RtoB_ACK0=1)-&gt;(X(RtoB_ACK0=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 12</name>
+      <property>G(BtoR_REQ1=0-&gt;(X(RtoB_ACK1=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 13</name>
+      <property>G((BtoR_REQ1=1&amp;&amp;RtoB_ACK1=1)-&gt;(X(RtoB_ACK1=1)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 14</name>
+      <property>G((ENQ=1&amp;&amp;DEQ=0)-&gt;(X(EMPTY=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 15</name>
+      <property>G((DEQ=1&amp;&amp;ENQ=0)-&gt;(X(FULL=0)))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env tran 16</name>
+      <property>G((ENQ=1&lt;-&gt;DEQ=1)-&gt;((FULL=1&lt;-&gt;(X(FULL=1)))&amp;&amp;(EMPTY=1&lt;-&gt;(X(EMPTY=1)))))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 0</name>
+      <property>G((StoB_REQ0=0&amp;&amp;(X(StoB_REQ0=1)))-&gt;(X(BtoS_ACK0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 1</name>
+      <property>G((BtoS_ACK0=0&amp;&amp;StoB_REQ0=0)-&gt;(X(BtoS_ACK0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 2</name>
+      <property>G((BtoS_ACK0=1&amp;&amp;StoB_REQ0=1)-&gt;(X(BtoS_ACK0=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 3</name>
+      <property>G((BtoS_ACK0=0)||(BtoS_ACK1=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 4</name>
+      <property>G((BtoS_ACK0=0)||(BtoS_ACK2=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 5</name>
+      <property>G((BtoS_ACK0=0)||(BtoS_ACK3=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 6</name>
+      <property>G((BtoS_ACK0=0)||(BtoS_ACK4=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 7</name>
+      <property>G((StoB_REQ1=0&amp;&amp;(X(StoB_REQ1=1)))-&gt;(X(BtoS_ACK1=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 8</name>
+      <property>G((BtoS_ACK1=0&amp;&amp;StoB_REQ1=0)-&gt;(X(BtoS_ACK1=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 9</name>
+      <property>G((BtoS_ACK1=1&amp;&amp;StoB_REQ1=1)-&gt;(X(BtoS_ACK1=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 10</name>
+      <property>G((BtoS_ACK1=0)||(BtoS_ACK2=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 11</name>
+      <property>G((BtoS_ACK1=0)||(BtoS_ACK3=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 12</name>
+      <property>G((BtoS_ACK1=0)||(BtoS_ACK4=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 13</name>
+      <property>G((StoB_REQ2=0&amp;&amp;(X(StoB_REQ2=1)))-&gt;(X(BtoS_ACK2=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 14</name>
+      <property>G((BtoS_ACK2=0&amp;&amp;StoB_REQ2=0)-&gt;(X(BtoS_ACK2=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 15</name>
+      <property>G((BtoS_ACK2=1&amp;&amp;StoB_REQ2=1)-&gt;(X(BtoS_ACK2=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 16</name>
+      <property>G((BtoS_ACK2=0)||(BtoS_ACK3=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 17</name>
+      <property>G((BtoS_ACK2=0)||(BtoS_ACK4=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 18</name>
+      <property>G((StoB_REQ3=0&amp;&amp;(X(StoB_REQ3=1)))-&gt;(X(BtoS_ACK3=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 19</name>
+      <property>G((BtoS_ACK3=0&amp;&amp;StoB_REQ3=0)-&gt;(X(BtoS_ACK3=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 20</name>
+      <property>G((BtoS_ACK3=1&amp;&amp;StoB_REQ3=1)-&gt;(X(BtoS_ACK3=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 21</name>
+      <property>G((BtoS_ACK3=0)||(BtoS_ACK4=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 22</name>
+      <property>G((StoB_REQ4=0&amp;&amp;(X(StoB_REQ4=1)))-&gt;(X(BtoS_ACK4=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 23</name>
+      <property>G((BtoS_ACK4=0&amp;&amp;StoB_REQ4=0)-&gt;(X(BtoS_ACK4=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 24</name>
+      <property>G((BtoS_ACK4=1&amp;&amp;StoB_REQ4=1)-&gt;(X(BtoS_ACK4=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 25</name>
+      <property>G((BtoR_REQ0=1&amp;&amp;RtoB_ACK0=0)-&gt;(X(BtoR_REQ0=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 26</name>
+      <property>G((BtoR_REQ0=0)||(BtoR_REQ1=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 27</name>
+      <property>G(RtoB_ACK0=1-&gt;(X(BtoR_REQ0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 28</name>
+      <property>G((BtoR_REQ1=1&amp;&amp;RtoB_ACK1=0)-&gt;(X(BtoR_REQ1=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 29</name>
+      <property>G(RtoB_ACK1=1-&gt;(X(BtoR_REQ1=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 30</name>
+      <property>G((BtoR_REQ0=1&amp;&amp;BtoR_REQ1=1)-&gt;FALSE)</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 31</name>
+      <property>G((stateG7_1=0&amp;&amp;BtoR_REQ0=0&amp;&amp;BtoR_REQ1=1)-&gt;(X(stateG7_1=1&amp;&amp;stateG7_0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 32</name>
+      <property>G((stateG7_1=1&amp;&amp;BtoR_REQ0=1&amp;&amp;BtoR_REQ1=0)-&gt;(X(stateG7_1=0&amp;&amp;stateG7_0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 33</name>
+      <property>G((stateG7_1=0&amp;&amp;BtoR_REQ0=0&amp;&amp;BtoR_REQ1=0)-&gt;(X(stateG7_1=0&amp;&amp;stateG7_0=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 34</name>
+      <property>G((stateG7_1=1&amp;&amp;BtoR_REQ0=0&amp;&amp;BtoR_REQ1=0)-&gt;(X(stateG7_1=1&amp;&amp;stateG7_0=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 35</name>
+      <property>G((stateG7_1=0&amp;&amp;stateG7_0=0&amp;&amp;BtoR_REQ0=1&amp;&amp;BtoR_REQ1=0)-&gt;(X(stateG7_1=0&amp;&amp;stateG7_0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 36</name>
+      <property>G((stateG7_1=1&amp;&amp;stateG7_0=0&amp;&amp;BtoR_REQ0=0&amp;&amp;BtoR_REQ1=1)-&gt;(X(stateG7_1=1&amp;&amp;stateG7_0=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 37</name>
+      <property>G((stateG7_1=0&amp;&amp;stateG7_0=1&amp;&amp;BtoR_REQ0=1)-&gt;FALSE)</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 38</name>
+      <property>G((stateG7_1=1&amp;&amp;stateG7_0=1&amp;&amp;BtoR_REQ1=1)-&gt;FALSE)</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 39</name>
+      <property>G((BtoS_ACK0=0&amp;&amp;(X(BtoS_ACK0=1)))-&gt;(X(ENQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 40</name>
+      <property>G((BtoS_ACK0=0&amp;&amp;(X(BtoS_ACK0=1)))-&gt;(X(SLC0=0&amp;&amp;SLC1=0&amp;&amp;SLC2=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 41</name>
+      <property>G((BtoS_ACK1=0&amp;&amp;(X(BtoS_ACK1=1)))-&gt;(X(ENQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 42</name>
+      <property>G((BtoS_ACK1=0&amp;&amp;(X(BtoS_ACK1=1)))&lt;-&gt;(X(SLC0=1&amp;&amp;SLC1=0&amp;&amp;SLC2=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 43</name>
+      <property>G((BtoS_ACK2=0&amp;&amp;(X(BtoS_ACK2=1)))-&gt;(X(ENQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 44</name>
+      <property>G((BtoS_ACK2=0&amp;&amp;(X(BtoS_ACK2=1)))&lt;-&gt;(X(SLC0=0&amp;&amp;SLC1=1&amp;&amp;SLC2=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 45</name>
+      <property>G((BtoS_ACK3=0&amp;&amp;(X(BtoS_ACK3=1)))-&gt;(X(ENQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 46</name>
+      <property>G((BtoS_ACK3=0&amp;&amp;(X(BtoS_ACK3=1)))&lt;-&gt;(X(SLC0=1&amp;&amp;SLC1=1&amp;&amp;SLC2=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 47</name>
+      <property>G((BtoS_ACK4=0&amp;&amp;(X(BtoS_ACK4=1)))-&gt;(X(ENQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 48</name>
+      <property>G((BtoS_ACK4=0&amp;&amp;(X(BtoS_ACK4=1)))&lt;-&gt;(X(SLC0=0&amp;&amp;SLC1=0&amp;&amp;SLC2=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 49</name>
+      <property>G(((BtoS_ACK0=1||(X(BtoS_ACK0=0)))&amp;&amp;(BtoS_ACK1=1||(X(BtoS_ACK1=0)))&amp;&amp;(BtoS_ACK2=1||(X(BtoS_ACK2=0)))&amp;&amp;(BtoS_ACK3=1||(X(BtoS_ACK3=0)))&amp;&amp;(BtoS_ACK4=1||(X(BtoS_ACK4=0))))-&gt;(X(ENQ=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 50</name>
+      <property>G((RtoB_ACK0=1&amp;&amp;(X(RtoB_ACK0=0)))-&gt;(X(DEQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 51</name>
+      <property>G((RtoB_ACK1=1&amp;&amp;(X(RtoB_ACK1=0)))-&gt;(X(DEQ=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 52</name>
+      <property>G(((RtoB_ACK0=0||(X(RtoB_ACK0=1)))&amp;&amp;(RtoB_ACK1=0||(X(RtoB_ACK1=1))))-&gt;(X(DEQ=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 53</name>
+      <property>G((FULL=1&amp;&amp;DEQ=0)-&gt;ENQ=0)</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 54</name>
+      <property>G(EMPTY=1-&gt;DEQ=0)</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 55</name>
+      <property>G((stateG12=0&amp;&amp;EMPTY=1)-&gt;(X(stateG12=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 56</name>
+      <property>G((stateG12=0&amp;&amp;DEQ=1)-&gt;(X(stateG12=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 57</name>
+      <property>G((stateG12=0&amp;&amp;EMPTY=0&amp;&amp;DEQ=0)-&gt;(X(stateG12=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 58</name>
+      <property>G((stateG12=1&amp;&amp;DEQ=0)-&gt;(X(stateG12=1)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 59</name>
+      <property>G((stateG12=1&amp;&amp;DEQ=1)-&gt;(X(stateG12=0)))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys tran 60</name>
+      <property>G(ENQ=0)</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env fair 0</name>
+      <property>G(F(BtoR_REQ0=1&lt;-&gt;RtoB_ACK0=1))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env fair 1</name>
+      <property>G(F(BtoR_REQ1=1&lt;-&gt;RtoB_ACK1=1))</property>
+      <kind>A</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys fair 0</name>
+      <property>G(F(StoB_REQ0=1&lt;-&gt;BtoS_ACK0=1))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys fair 1</name>
+      <property>G(F(StoB_REQ1=1&lt;-&gt;BtoS_ACK1=1))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys fair 2</name>
+      <property>G(F(StoB_REQ2=1&lt;-&gt;BtoS_ACK2=1))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys fair 3</name>
+      <property>G(F(StoB_REQ3=1&lt;-&gt;BtoS_ACK3=1))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys fair 4</name>
+      <property>G(F(StoB_REQ4=1&lt;-&gt;BtoS_ACK4=1))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>sys fair 5</name>
+      <property>G(F(stateG12=0))</property>
+      <kind>G</kind>
+      <notes> </notes>
+      <toggled>1</toggled>
+    </requirement>
+  </requirements>
+</project>

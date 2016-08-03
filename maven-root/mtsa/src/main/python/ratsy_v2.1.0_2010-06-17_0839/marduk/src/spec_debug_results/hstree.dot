@@ -1,0 +1,42 @@
+digraph G {
+  node [shape = record];
+  subgraph cluster1 {
+    subgraph cluster11 {
+      A[label = "{node name | node type | conflict}"];
+      label = "Node Contents";
+    }
+    B[label = "{Abbreviations:|{ 2 =  s0 u1 sys trans \n 3 =  s0 u2 sys trans \n 8 =  s1 u1 sys trans \n 9 =  s1 u1 sys enabling \n |  18 =  goal \n 19 =  g \n 20 =  s0 \n 21 =  s1 \n}}"];
+    label = "Explanation";
+    color=blue;
+  }  subgraph cluster2 {
+  n0[label = "{n0 | INNER NODE  | [3, 8, 9, 18, 19, 20, 21]}"];
+  n1[label = "{n1 | INNER NODE  | [2, 8, 9, 18, 19, 20, 21]}"];
+  n0 -> n1[label = "3"];
+  n2[label = "{n2 | LEAF HS  | None}"];
+  n0 -> n2[label = "8"];
+  n3[label = "{n3 | LEAF HS  | None}"];
+  n0 -> n3[label = "9"];
+  n4[label = "{n4 | LEAF HS  | None}"];
+  n0 -> n4[label = "18"];
+  n5[label = "{n5 | LEAF HS  | None}"];
+  n0 -> n5[label = "19"];
+  n6[label = "{n6 | LEAF HS  | None}"];
+  n0 -> n6[label = "20"];
+  n7[label = "{n7 | LEAF HS  | None}"];
+  n0 -> n7[label = "21"];
+  n8[label = "{n8 | LEAF HS  | None}"];
+  n1 -> n8[label = "2"];
+  n9[label = "{n9 | LEAF PRUNE  | None}"];
+  n1 -> n9[label = "8"];
+  n10[label = "{n10 | LEAF PRUNE  | None}"];
+  n1 -> n10[label = "9"];
+  n11[label = "{n11 | LEAF PRUNE  | None}"];
+  n1 -> n11[label = "18"];
+  n12[label = "{n12 | LEAF PRUNE  | None}"];
+  n1 -> n12[label = "19"];
+  n13[label = "{n13 | LEAF PRUNE  | None}"];
+  n1 -> n13[label = "20"];
+  n14[label = "{n14 | LEAF PRUNE  | None}"];
+  n1 -> n14[label = "21"];
+  }
+  B -> n0[color=white];}

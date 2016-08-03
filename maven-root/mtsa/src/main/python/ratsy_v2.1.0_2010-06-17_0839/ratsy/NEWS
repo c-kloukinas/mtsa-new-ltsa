@@ -1,0 +1,30 @@
+RATSY - release 2.0.0
+September 2009
+
+Features:
+ - Synthesis
+ - Automaton Editor
+ - Games for Debugging
+
+
+RAT - release 1.1.0 
+Tue, Aug 22 2006
+
+New features and bug fixes:
+
+Features
+  - The underlying engine for Property Assurance is NuSMV-2.4.0
+  - Added SBMC options and commands
+  - Added indentation to the properties editor.
+  - Saving of projects is perfomed in background
+
+
+Bug fixes
+  - Opening RAT project files with an extension different from .rat is now allowed.
+  - Changing properties check status and trace's properties allows the project to be saved.
+  - In a trace's history, bmc parameters are stored in submitted command.
+  - Limited the width of a trace's dependency list in versions of
+    pygtk older than 2.6
+  - Added a (still limited) support for running RAT under MS Windows XP
+
+    

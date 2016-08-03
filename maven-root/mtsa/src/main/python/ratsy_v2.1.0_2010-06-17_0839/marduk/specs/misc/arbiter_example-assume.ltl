@@ -1,0 +1,59 @@
+# [ENV_INITIAL]
+# ra=0;
+# rb=0;
+# rc=0;
+# rd=0;
+# re=0;
+# rf=0;
+
+# [SYS_INITIAL]
+# ga=0;
+# gb=0;
+# gc=0;
+# gd=0;
+# ge=0;
+# gf=0;
+
+# [ENV_TRANSITIONS]		
+\define A0 G((((ra=1)*(ga=0)->X(ra=1)) * ((ra=0)*(ga=1)->X(ra=0))) * (((rb=1)*(gb=0)->X(rb=1)) * ((rb=0)*(gb=1)->X(rb=0))) * (((rc=1)*(gc=0)->X(rc=1)) * ((rc=0)*(gc=1)->X(rc=0))) * (((rd=1)*(gd=0)->X(rd=1)) * ((rd=0)*(gd=1)->X(rd=0))) * (((re=1)*(ge=0)->X(re=1)) * ((re=0)*(ge=1)->X(re=0))) * (((rf=1)*(gf=0)->X(rf=1)) * ((rf=0)*(gf=1)->X(rf=0))))
+
+# [ENV_FAIRNESS]
+\define A1 G(F((ra=0)+(ga=0)))
+\define A2 G(F((rb=0)+(gb=0)))
+\define A3 G(F((rc=0)+(gc=0)))
+\define A4 G(F((rd=0)+(gd=0)))
+\define A5 G(F((re=0)+(ge=0)))
+\define A6 G(F((rf=0)+(gf=0)))
+
+
+\define assume ((\A0) * (\A1) * (\A2) * (\A3) * (\A4) * (\A5) * (\A6))
+
+
+# [SYS_FAIRNESS]
+#G(F(((ga=1) + (ga=0))));
+\assume -> (G(F(((ra=1)*(ga=1)) + ((ra=0)*(ga=0)))));
+\assume -> (G(F(((rb=1)*(gb=1)) + ((rb=0)*(gb=0)))));
+\assume -> (G(F(((rc=1)*(gc=1)) + ((rc=0)*(gc=0)))));
+\assume -> (G(F(((rd=1)*(gd=1)) + ((rd=0)*(gd=0)))));
+\assume -> (G(F(((re=1)*(ge=1)) + ((re=0)*(ge=0)))));
+\assume -> (G(F(((rf=1)*(gf=1)) + ((rf=0)*(gf=0)))));
+
+
+# [SYS_TRANSITIONS]
+\assume -> (G((!(X(ga=1)* X(gb=1)* X(gc=1)* X(gd=1)* X(ge=1)* X(gf=1))) * ((((ra=0)*(ga=0))-> X(ga=0)) * (((ra=1)*(ga=1))-> X(ga=1))) * ((((rb=0)*(gb=0))-> X(gb=0)) * (((rb=1)*(gb=1))-> X(gb=1))) * ((((rc=0)*(gc=0))-> X(gc=0)) * (((rc=1)*(gc=1))-> X(gc=1))) * ((((rd=0)*(gd=0))-> X(gd=0)) * (((rd=1)*(gd=1))-> X(gd=1))) * ((((re=0)*(ge=0))-> X(ge=0)) * (((re=1)*(ge=1))-> X(ge=1))) * ((((rf=0)*(gf=0))-> X(gf=0)) * (((rf=1)*(gf=1))-> X(gf=1)))));
+
+# [INPUT_VARIABLES]
+# ra;
+# rb;
+# rc;
+# rd;
+# re;
+# rf;
+
+# [OUTPUT_VARIABLES]
+# ga;
+# gb;
+# gc;
+# gd;
+# ge;
+# gf;

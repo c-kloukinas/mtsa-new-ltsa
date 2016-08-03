@@ -1,0 +1,46 @@
+<!element project (signals, requirements, 
+                   property_assurance, property_synthesis,
+                   categories, active_view, notes?)>
+
+<!element signals (signal*)>
+<!element requirements (requirement*)>
+
+<!element property_synthesis ANY>
+
+<!element property_assurance (possibilities, assertions)>
+<!element possibilities (possibility*)>
+<!element assertions (assertion*)>
+
+<!element signal (name, kind, type, notes?)>
+<!element requirement (name, kind, property, notes?)>
+<!element possibility (name, property, status, notes?)>
+<!element assertion (name, property, status, notes?)>
+
+<!element name (#CDATA)>
+<!element property (#CDATA)>
+<!element status (#CDATA)>
+<!element notes (#CDATA)> 
+<!element type (#CDATA)> 
+<!element kind (#CDATA)> 
+<!element editable (#CDATA)>
+<!element last_view (#CDATA)>
+
+
+<!element categories (category*)>
+
+<!element category (name, editable, notes?, trace*)>
+
+<!element trace (name, dependencies, loops, stripe*, notes, creation_info, property, history?)>
+
+<!element dependencies (dependency*)>
+<!element dependency (#CDATA)>
+
+<!element loops (#CDATA)>
+
+<!element creation_info (#CDATA)>
+
+<!element stripe (name, type, step*, stripe*)>
+<!element step (name, value)>
+<!element value (#CDATA)>
+
+
