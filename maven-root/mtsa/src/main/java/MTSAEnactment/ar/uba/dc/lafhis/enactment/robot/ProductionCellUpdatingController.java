@@ -18,10 +18,19 @@ public class ProductionCellUpdatingController<State, Action> extends
         RobotAdapter<State, Action> {
 
     public static String IMAGE_PATH = System.getProperty("user.dir") + "/src/main/resources/ProductionCellUpdateImg/";
-    int statusLine1 = 0;
-    int statusLine2 = 0;
-    JLabel product1 = null;
-    JLabel product2 = null;
+
+    private int statusLine1;
+    private int statusLine2;
+    private BufferedImage imageArm1;
+    private BufferedImage imageArm2;
+    private JLabel arm1;
+    private JLabel arm2;
+    private JLabel product1;
+    private JLabel product2;
+    private JLabel labelFailed1;
+    private JLabel labelFailed2;
+    private boolean failed1;
+    private boolean failed2;
 
     // controllable
     protected Action gPaint1, gPaint2;
@@ -46,7 +55,8 @@ public class ProductionCellUpdatingController<State, Action> extends
     protected Action varnishOk1, varnishOk2;
     protected Action varnishNOk1, varnishNOk2;
     JFrame simulationWindow = new JFrame("ProductionCell Simulation");
-    JFrame updateMenu = new JFrame("Update Menu");
+    UpdatePanel updateMenu;
+
 
 
     public ProductionCellUpdatingController(String name, Action success, Action failure, Action lost, Action gPaint1, Action gPaint2, Action drill1, Action drill2, Action dry1, Action dry2, Action out1, Action out2, Action in1, Action in2, Action drillOk1, Action drillOk2, Action drillNOk1, Action drillNOk2, Action gPaintOk1, Action gPaintOk2, Action gPaintNOk1, Action gPaintNOk2, Action dryOk1, Action dryOk2, Action dryNOk1, Action dryNOk2, Action reset1, Action reset2, Action mPaint1, Action mPaint2, Action varnish1, Action varnish2, Action mPaintOk1, Action mPaintOk2, Action mPaintNOk1, Action mPaintNOk2, Action varnishOk1, Action varnishOk2, Action varnishNOk1, Action varnishNOk2) {
@@ -87,40 +97,59 @@ public class ProductionCellUpdatingController<State, Action> extends
         this.varnishOk2 = varnishOk2;
         this.varnishNOk1 = varnishNOk1;
         this.varnishNOk2 = varnishNOk2;
+
+        this.statusLine1 = 0;
+        this.statusLine2 = 0;
+        failed1 = false;
+        failed2 = false;
     }
 
     @Override
     protected void primitiveHandleTransitionEvent(TransitionEvent<Action> transitionEvent) throws Exception {
 
         if (transitionEvent.getAction().equals(in1)) {
+            downArm(1);
             inImageAt(1);
             statusLine1 = 1;
         } else if (transitionEvent.getAction().equals(in2)) {
+            downArm(2);
             inImageAt(2);
             statusLine2 = 1;
         } else if (transitionEvent.getAction().equals(drillOk1)){
+            downArm(1);
             statusLine1 = drillImageAt(1, statusLine1);
         } else if (transitionEvent.getAction().equals(drillOk2)) {
+            downArm(2);
             statusLine2 = drillImageAt(2, statusLine2);
         } else if (transitionEvent.getAction().equals(gPaintOk1)){
+            downArm(1);
             statusLine1 = gPaintImageAt(1, statusLine1);
         } else if (transitionEvent.getAction().equals(gPaintOk2)){
+            downArm(2);
             statusLine2 = gPaintImageAt(2, statusLine2);
         } else if (transitionEvent.getAction().equals(dryOk1)){
+            downArm(1);
             statusLine1 = dryImageAt(1, statusLine1);
         } else if (transitionEvent.getAction().equals(dryOk2)){
+            downArm(2);
             statusLine2 = dryImageAt(2, statusLine2);
         } else if (transitionEvent.getAction().equals(mPaintOk1)){
+            downArm(1);
             statusLine1 = mPaintImageAt(1, statusLine1);
         } else if (transitionEvent.getAction().equals(mPaintOk2)){
+            downArm(2);
             statusLine2 = mPaintImageAt(2, statusLine2);
         } else if (transitionEvent.getAction().equals(varnishOk1)){
+            downArm(1);
             statusLine1 = varnishImageAt(1, statusLine1);
         } else if (transitionEvent.getAction().equals(varnishOk2)){
+            downArm(2);
             statusLine2 = varnishImageAt(2, statusLine2);
         } else if (transitionEvent.getAction().equals(out1)) {
+            downArm(1);
             outImageAt(1);
         } else if (transitionEvent.getAction().equals(out2)){
+            downArm(2);
             outImageAt(2);
         }  else if (transitionEvent.getAction().equals(reset1)){
             resetImageAt(1);
@@ -128,7 +157,73 @@ public class ProductionCellUpdatingController<State, Action> extends
         }  else if (transitionEvent.getAction().equals(reset2)){
             resetImageAt(2);
             statusLine2 = 0;
+        } else if (isAnArm1Action(transitionEvent.getAction())){
+            upArm(1);
+        } else if (isAnArm2Action(transitionEvent.getAction())){
+            upArm(2);
+        } else if (isNotOkArm1(transitionEvent.getAction())){
+            downArm(1);
+            labelFailed1.setVisible(true);
+        } else if (isNotOkArm2(transitionEvent.getAction())){
+            downArm(2);
+            labelFailed2.setVisible(true);
         }
+
+        simulationWindow.revalidate();
+        simulationWindow.repaint();
+
+    }
+
+    private void downArm(int line) {
+        if (line == 1) {
+            arm1.setIcon(new ImageIcon(imageArm1.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        } else {
+            arm2.setIcon(new ImageIcon(imageArm2.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        }
+    }
+
+    private boolean isNotOkArm1(Action action) {
+
+        return action.equals(drillNOk1) || action.equals(dryNOk1) ||
+                action.equals(mPaintNOk1) || action.equals(gPaintNOk1) ||
+                action.equals(varnishNOk1);
+    }
+
+    private boolean isNotOkArm2(Action action) {
+
+        return action.equals(drillNOk2) || action.equals(dryNOk2) ||
+                action.equals(mPaintNOk2) || action.equals(gPaintNOk2) ||
+                action.equals(varnishNOk2);
+    }
+
+    private void upArm(int line) {
+
+        BufferedImage image;
+        if (line == 1) {
+            labelFailed1.setVisible(false);
+            image = loadImage("Robotic-arm1_used.png");
+            arm1.setIcon(new ImageIcon(image.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        } else{
+            labelFailed2.setVisible(false);
+            image = loadImage("Robotic-arm2_used.png");
+            arm2.setIcon(new ImageIcon(image.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        }
+    }
+
+    private boolean isAnArm1Action(Action action) {
+
+        return action.equals(drill1) || action.equals(dry1) ||
+                action.equals(mPaint1) || action.equals(gPaint1) ||
+                action.equals(varnish1);
+
+    }
+
+    private boolean isAnArm2Action(Action action) {
+
+        return  action.equals(drill2) || action.equals(dry2) ||
+                action.equals(mPaint2) || action.equals(gPaint2) ||
+                action.equals(varnish2);
+
     }
 
     private void inImageAt(int line) {
@@ -284,11 +379,22 @@ public class ProductionCellUpdatingController<State, Action> extends
     private void createSimulationWindow() {
 
         // create labels
-        BufferedImage image1 = loadImage("Robotic-arm1.png");
-        BufferedImage image2 = loadImage("Robotic-arm2.png");
+        this.imageArm1 = loadImage("Robotic-arm1.png");
+        this.imageArm2 = loadImage("Robotic-arm2.png");
 
-        JLabel arm1 = new JLabel(new ImageIcon(image1.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
-        JLabel arm2 = new JLabel(new ImageIcon(image2.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        arm1 = new JLabel(new ImageIcon(imageArm1.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+        arm2 = new JLabel(new ImageIcon(imageArm2.getScaledInstance(250, 300, Image.SCALE_SMOOTH)));
+
+        BufferedImage failedImage = loadImage("not_ok.png");
+        labelFailed1 = new JLabel(new ImageIcon(failedImage.getScaledInstance(50, 50, Image.SCALE_SMOOTH)));
+        labelFailed1.setBounds(150,150,70,50);
+        simulationWindow.add(labelFailed1);
+        labelFailed1.setVisible(false);
+
+        labelFailed2 = new JLabel(new ImageIcon(failedImage.getScaledInstance(50, 50, Image.SCALE_SMOOTH)));
+        labelFailed2.setBounds(375,150,70,50);
+        simulationWindow.add(labelFailed2);
+        labelFailed2.setVisible(false);
 
         simulationWindow.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
         simulationWindow.setSize(600, 400);
@@ -301,20 +407,7 @@ public class ProductionCellUpdatingController<State, Action> extends
 
     private void createUpdateMenu() {
 
-        // combo for update targets
-        String[] pepe = {"One", "Two"};
-        JComboBox combo = new JComboBox(pepe);
-
-        JPopupMenu popup = new JPopupMenu("Select Update problem to solve");
-        popup.add(combo);
-
-        // create update button
-        JButton updateButton = new JButton("Update");
-        updateButton.add(popup);
-
-        updateMenu.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
-        updateMenu.setSize(300, 200);
-        updateMenu.add(updateButton);
+        updateMenu = new UpdatePanel("Update Menu");
         updateMenu.setVisible(true);
 
     }

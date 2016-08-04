@@ -60,6 +60,13 @@ public abstract class BaseController<State, Action> extends Enactor<State, Actio
 		currentState	= lts.getInitialState();
 
 	}
+
+	public void setLts(LTS<State, Action> lts, State actualState){
+
+		this.lts = lts;
+		currentState = actualState;
+
+	}
 	
 	/**
 	 * @return scheduler current state

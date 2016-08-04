@@ -294,7 +294,7 @@
 		<constructor-arg index="0" value="Random Controller"/>	
 	</bean>
 
-	<bean id="fullRandomScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.FullRandomController">
+	<bean id="fullRandomScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.UpdatingControllerScheduler">
 		<constructor-arg index="0" value="Full Random Controller"/>
 	</bean>
 	
