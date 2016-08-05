@@ -22,6 +22,7 @@ public class UpdateUISchedulerGui extends JFrame {
     private JPanel panel_1;
     private JScrollPane scrollPane;
     private JScrollPane scrollPane_1;
+    private JSpinner waitingTimeInput;
 
 
     /**
@@ -44,6 +45,10 @@ public class UpdateUISchedulerGui extends JFrame {
      * Create the frame.
      */
     public UpdateUISchedulerGui() {
+
+        SpinnerModel model = new SpinnerNumberModel(2,1,10,1);
+        waitingTimeInput = new JSpinner(model);
+
         setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
         setBounds(100, 100, 1000, 500);
         contentPane = new JPanel();
@@ -75,6 +80,7 @@ public class UpdateUISchedulerGui extends JFrame {
         panelControllable.setBackground(Color.LIGHT_GRAY);
         scrollPane = new JScrollPane(panelControllable);
         panel.add(scrollPane);
+
 
         panel_1 = new JPanel();
         panelButtons.add(panel_1);
@@ -135,5 +141,9 @@ public class UpdateUISchedulerGui extends JFrame {
         panelEnvironment.removeAll();
         panelEnvironment.revalidate();
         this.repaint();
+    }
+
+    public Integer getWaitingTime() {
+        return (Integer) waitingTimeInput.getValue();
     }
 }
