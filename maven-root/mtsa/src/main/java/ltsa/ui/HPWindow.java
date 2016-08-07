@@ -1914,6 +1914,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             return false;
         }
         postState(current);
+        int[] current_states = new int[current.machines.size()];
+        for (int i = 0; i < current.machines.size(); i++)
+            current_states[i] = 0;
+        layouts.setCurrentState(current_states);
         return true;
     }
 
@@ -2055,6 +2059,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         {
             TransitionSystemDispatcher.applyComposition(current, this);
             postState(current);
+            int[] current_states = new int[current.machines.size() + 1];
+            for (int i = 0; i < current.machines.size() + 1; i++)
+                current_states[i] = 0;
+            layouts.setCurrentState(current_states);
         }
     }
 
