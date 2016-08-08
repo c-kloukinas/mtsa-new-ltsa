@@ -29,8 +29,6 @@ public class ProductionCellUpdatingController<State, Action> extends
     private JLabel product2;
     private JLabel labelFailed1;
     private JLabel labelFailed2;
-    private boolean failed1;
-    private boolean failed2;
 
     // controllable
     protected Action gPaint1, gPaint2;
@@ -100,8 +98,6 @@ public class ProductionCellUpdatingController<State, Action> extends
 
         this.statusLine1 = 0;
         this.statusLine2 = 0;
-        failed1 = false;
-        failed2 = false;
     }
 
     @Override

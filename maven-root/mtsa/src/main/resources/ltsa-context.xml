@@ -297,7 +297,10 @@
 	<bean id="UpdatingControllerScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.UpdatingControllerScheduler">
 		<constructor-arg index="0" value="Updating Controller Scheduler"/>
 	</bean>
-	
+
+	<bean id="UpdateUIScheduler" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.UpdateUIScheduler">
+		<constructor-arg index="0" value="Update UI Scheduler"/>
+	</bean>
 
 	<bean id="UIController" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.UIController">
 		<constructor-arg index="0" value="UI Controller"/>	

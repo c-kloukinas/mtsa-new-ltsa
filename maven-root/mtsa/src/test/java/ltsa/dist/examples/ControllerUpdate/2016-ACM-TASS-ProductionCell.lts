@@ -19,7 +19,7 @@ range ID = 1..B
 
 //ACTION SETS
 set ControllableActions = {glossy.paint[ID], drill[ID], dry[ID], out[ID]}
-set OldAlphabet = {ControllableActions, in[ID], drillOk[ID], drillNOk[ID], 
+set OldAlphabet = {ControllableActions, drillOk[ID], drillNOk[ID], in[ID],
 		glossy.paintOk[ID], glossy.paintNOk[ID], dryOk[ID], dryNOk[ID], reset[ID]}
 set NewControllableActions = {matt.paint[ID], drill[ID], dry[ID], varnish[ID], out[ID]}
 set NewAlphabet = {NewControllableActions, in[ID], varnishOk[ID], varnishNOk[ID], 
@@ -35,7 +35,6 @@ set NewAlphabet = {NewControllableActions, in[ID], varnishOk[ID], varnishNOk[ID]
 	DRILLED = ({drillOk[2],drillNOk[2]}  -> ARM),
 	PAINTED = ({glossy.paintOk[2],glossy.paintNOk[2]} -> ARM),
 	DRIED = ({dryOk[2],dryNOk[2]} -> ARM).
-// \ {glossy.paint[1], drill[1], dry[1], out[1], in[1], drillOk[1], drillNOk[1], glossy.paintOk[1], glossy.paintNOk[1], dryOk[1], dryNOk[1], reset[1]}.
 
 	PRODUCTION_CELL_OLD1 = PRODUCTION_CELL_OLD,
 	PRODUCTION_CELL_OLD = (in[1] -> ARM),
@@ -46,7 +45,6 @@ set NewAlphabet = {NewControllableActions, in[ID], varnishOk[ID], varnishNOk[ID]
 	DRILLED = ({drillOk[1],drillNOk[1]}  -> ARM),
 	PAINTED = ({glossy.paintOk[1],glossy.paintNOk[1]} -> ARM),
 	DRIED = ({dryOk[1],dryNOk[1]} -> ARM).
-// \ {glossy.paint[2], drill[2], dry[2], out[2], in[2], drillOk[2], drillNOk[2], glossy.paintOk[2], glossy.paintNOk[2], dryOk[2], dryNOk[2], reset[2]}.
 
 //Domain New Model
 	PRODUCTION_CELL_NEW1 = PRODUCTION_CELL_NEW,
@@ -181,8 +179,9 @@ controller ||C_VARNISH = (NEW_ENV)~{VARNISH}.
 
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
-//ltl_property T_UPDATE_WHILE_EMPTY = (StartNewSpec -> !Processing) // should give no controller because in is uncontrollable
-//ltl_property T_REMOVE_POLISHED = ((StopOldSpec && !StartNewSpec) -> (S_NEW || (out -> Faulty)) )
+ltl_property T_UPDATE_WHILE_EMPTY = (startNewSpec -> (!Processing1 && !Processing2)) // should give no controller because in is uncontrollable
+//ltl_property T = ((StopOldSpec && !StartNewSpec) -> (S_NEW || (out -> Faulty)) )
+
 
 updatingController UpdCont = {
     oldController = PaintDry,
@@ -191,16 +190,11 @@ updatingController UpdCont = {
     oldGoal = PAINT_DRY,
     newGoal = VARNISH,
 //    transition = T_REMOVE_POLISHED,
-	//transition = T_UPDATE_WHILE_EMPTY,
+//	transition = T_UPDATE_WHILE_EMPTY,
     nonblocking,
-//    oldPropositions = {Drilled1, Drilled2, GlossyPainted1, GlossyPainted2, Dried1, Dried2, Processing1, Processing2,
-//				DrillPending1, DrillPending2, GlossyPaintPending1, GlossyPaintPending2, DryPending1, DryPending2}
-//    newPropositions = {Drilled1, Drilled2, FALSE, FALSE, Dried1, Dried2, Processing1, Processing2, 
-//				DrillPending1, DrillPending2, FALSE, FALSE, DryPending1, DryPending2}
-
-    oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, FALSE, FALSE, FALSE, FALSE,
+    oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2,// GlossyPainted1, GlossyPainted2,
 				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2}
-    newPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, Varnished1, Varnished2, MattPainted1, MattPainted2,
+    newPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2,// FALSE, FALSE,
 				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2}
 
 }
