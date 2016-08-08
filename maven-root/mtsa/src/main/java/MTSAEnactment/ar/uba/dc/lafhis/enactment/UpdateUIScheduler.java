@@ -5,7 +5,6 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment;
  */
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.gui.UpdateUISchedulerGui;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -32,6 +31,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     private List<String> optControllableActions;
     private List<String> optEnvironmentActions;
     private ArrayList<String> executedActions = new ArrayList<>();
+    private boolean buttonPressed;
 
 
     public UpdateUIScheduler(String name, LTS<Long, String> lts,
@@ -55,6 +55,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     @Override
     public void takeNextAction() throws Exception {
 
+        buttonPressed = false;
 
         Iterator<Pair<String, Long>> stateIterator = lts.getTransitions(currentState).iterator();
 
@@ -68,6 +69,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
         optControllableActions = new ArrayList<String>();
         optEnvironmentActions = new ArrayList<String>();
+        List<Pair<String, Long>> availables = new ArrayList<Pair<String, Long>>();
 
         while (stateIterator.hasNext()) {
             Pair<String, Long> currentPair = stateIterator.next();
@@ -77,12 +79,18 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
             } else {
                 optEnvironmentActions.add(currentPair.getFirst());
             }
-        }
+            availables.add(currentPair);
 
+        }
+        if (availables.size() == 0) return;
 
         chooseActionInterface();
 
-        executeRandomAfterTime(uiControllerGui.getWaitingTime());
+        waitForUser(uiControllerGui.getWaitingTime());
+
+        if (buttonPressed) return; // action is already executed
+
+        executeRandom(availables);
 
         if (UpdatingControllerHandler.hotSwapDone) {
             doHotSwap();
@@ -108,6 +116,8 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
                         uiControllerGui.removeActions();
 
                         fireAction(srcName);
+                        executedActions.add(srcName);
+                        buttonPressed = true;
                     }
 
                 }
@@ -123,6 +133,8 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
                         uiControllerGui.removeActions();
 
                         fireAction(srcName);
+                        executedActions.add(srcName);
+                        buttonPressed = true;
                     }
 
                 }
@@ -146,7 +158,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
         if (uiControllerGui == null) return;
         this.uiControllerGui.appendMessage(message);
-        logger.info("Update Scheduler (" + this.getName() + ") takeNextAction " + action );
+        logger.info("Update Scheduler (" + this.getName() + ") takeNextAction " + action);
 
         try {
             addTransition(new TransitionEvent<String>(this, action));
@@ -157,27 +169,15 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
     }
 
-
-    private void executeRandomAfterTime(Integer waitingTime) throws Exception {
+    private void waitForUser(Integer waitingTime) throws InterruptedException {
 
         synchronized (this) {
             this.wait(waitingTime * 1000);
         }
 
-        BinaryRelation<String, Long> toStates = lts.getTransitions(currentState);
+    }
 
-        if (toStates == null || toStates.size() == 0) {
-            logger.error("Deadlock state reached");
-        }
-
-        List<Pair<String, Long>> availables = new ArrayList<Pair<String, Long>>();
-        for (Pair<String, Long> pair : toStates) {
-
-            availables.add(pair);
-
-        }
-        if (availables.size() == 0) return;
-
+    private void executeRandom(List<Pair<String, Long>> availables) throws Exception {
 
         int randomPos = (int) (Math.random() * availables.size());
         String nextAction = availables.get(randomPos).getFirst();

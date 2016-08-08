@@ -180,7 +180,7 @@ controller ||C_VARNISH = (NEW_ENV)~{VARNISH}.
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 ltl_property T_UPDATE_WHILE_EMPTY = (startNewSpec -> (!Processing1 && !Processing2)) // should give no controller because in is uncontrollable
-//ltl_property T = ((StopOldSpec && !StartNewSpec) -> (S_NEW || (out -> Faulty)) )
+ltl_property T_NOT_A_ELEMENTS = (startNewSpec -> !Processing1 )
 
 
 updatingController UpdCont = {
@@ -189,7 +189,7 @@ updatingController UpdCont = {
     newEnvironment = NEW_ENV,
     oldGoal = PAINT_DRY,
     newGoal = VARNISH,
-//    transition = T_REMOVE_POLISHED,
+//    transition = T_NOT_A_ELEMENTS,
 //	transition = T_UPDATE_WHILE_EMPTY,
     nonblocking,
     oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2,// GlossyPainted1, GlossyPainted2,

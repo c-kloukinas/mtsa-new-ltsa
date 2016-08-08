@@ -46,9 +46,6 @@ public class UpdateUISchedulerGui extends JFrame {
      */
     public UpdateUISchedulerGui() {
 
-        SpinnerModel model = new SpinnerNumberModel(2,1,10,1);
-        waitingTimeInput = new JSpinner(model);
-
         setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
         setBounds(100, 100, 1000, 500);
         contentPane = new JPanel();
@@ -56,18 +53,26 @@ public class UpdateUISchedulerGui extends JFrame {
         contentPane.setLayout(new BorderLayout(0, 0));
         setContentPane(contentPane);
 
+        // time input
+        SpinnerModel model = new SpinnerNumberModel(2,1,10,1);
+        waitingTimeInput = new JSpinner(model);
+
         JSplitPane splitPane = new JSplitPane();
-        splitPane.setResizeWeight(0.5);
+        splitPane.setResizeWeight(0.05);
         splitPane.setOrientation(JSplitPane.VERTICAL_SPLIT);
         contentPane.add(splitPane, BorderLayout.CENTER);
 
+        splitPane.setLeftComponent(waitingTimeInput);
+        //
+
         panelButtons = new JPanel();
         splitPane.setRightComponent(panelButtons);
-        panelButtons.setLayout(new GridLayout(1, 2, 0, 0));
+        panelButtons.setLayout(new GridLayout(1, 3, 0, 0));
 
         panel = new JPanel();
         panelButtons.add(panel);
 
+        // Controllable menu
         panel.setLayout(new GridLayout(2,1,0,0));
 
         lblControllableLabel = new JLabel("<html><div style='text-align: center;'>Controller<br/>Actions</div></html>");
@@ -80,8 +85,18 @@ public class UpdateUISchedulerGui extends JFrame {
         panelControllable.setBackground(Color.LIGHT_GRAY);
         scrollPane = new JScrollPane(panelControllable);
         panel.add(scrollPane);
+        //
 
+        // message logger
+        textArea = new JTextArea();
+        textArea.setEditable(false);
+        JScrollPane ltsOutputPane			= new JScrollPane(textArea);
+        ltsOutputPane.setMinimumSize(new Dimension(23, 100));
 
+        panelButtons.add(ltsOutputPane);
+        //
+
+        // Environment menu
         panel_1 = new JPanel();
         panelButtons.add(panel_1);
 
@@ -97,14 +112,11 @@ public class UpdateUISchedulerGui extends JFrame {
         panelEnvironment.setBackground(Color.LIGHT_GRAY);
         scrollPane_1 = new JScrollPane(panelEnvironment);
         panel_1.add(scrollPane_1);
+        //
 
 
-        textArea = new JTextArea();
-        textArea.setEditable(false);
-        JScrollPane ltsOutputPane			= new JScrollPane(textArea);
-        ltsOutputPane.setMinimumSize(new Dimension(23, 100));
 
-        splitPane.setLeftComponent(ltsOutputPane);
+        //splitPane.setLeftComponent(ltsOutputPane);
     }
 
     public void appendMessage(String message)
