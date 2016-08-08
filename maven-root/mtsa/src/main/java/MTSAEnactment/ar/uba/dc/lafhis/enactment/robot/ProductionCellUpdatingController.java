@@ -52,7 +52,7 @@ public class ProductionCellUpdatingController<State, Action> extends
     protected Action mPaintNOk1, mPaintNOk2;
     protected Action varnishOk1, varnishOk2;
     protected Action varnishNOk1, varnishNOk2;
-    JFrame simulationWindow = new JFrame("ProductionCell Simulation");
+    ProductionCellEnvironmentSimulation simulationWindow;
     UpdatePanel updateMenu;
 
 
@@ -228,12 +228,12 @@ public class ProductionCellUpdatingController<State, Action> extends
 
         if (line == 1) {
             product1 = new JLabel(new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH)));
-            product1.setBounds(200,200,70,50);
-            simulationWindow.add(product1);
+            //product1.setBounds(200,200,70,50);
+            simulationWindow.addProduct(line, product1);
         } else {
             product2 = new JLabel(new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH)));
-            product2.setBounds(320,200,70,50);
-            simulationWindow.add(product2);
+            //product2.setBounds(320,200,70,50);
+            simulationWindow.addProduct(line, product2);
         }
         simulationWindow.revalidate();
         simulationWindow.repaint();
@@ -384,21 +384,14 @@ public class ProductionCellUpdatingController<State, Action> extends
         BufferedImage failedImage = loadImage("not_ok.png");
         labelFailed1 = new JLabel(new ImageIcon(failedImage.getScaledInstance(50, 50, Image.SCALE_SMOOTH)));
         labelFailed1.setBounds(150,150,70,50);
-        simulationWindow.add(labelFailed1);
         labelFailed1.setVisible(false);
 
         labelFailed2 = new JLabel(new ImageIcon(failedImage.getScaledInstance(50, 50, Image.SCALE_SMOOTH)));
         labelFailed2.setBounds(375,150,70,50);
-        simulationWindow.add(labelFailed2);
         labelFailed2.setVisible(false);
 
-        simulationWindow.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
-        simulationWindow.setSize(600, 400);
-        simulationWindow.getContentPane().setBackground(Color.WHITE);
-        simulationWindow.add(arm1, BorderLayout.WEST);
-        simulationWindow.add(arm2, BorderLayout.EAST);
-        simulationWindow.setVisible(true);
-        simulationWindow.setLayout(null);
+        simulationWindow = new ProductionCellEnvironmentSimulation("ProductionCell Environment", arm1, arm2, labelFailed1, labelFailed2);
+
     }
 
     private void createUpdateMenu() {

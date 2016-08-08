@@ -39,6 +39,10 @@ public abstract class BaseController<State, Action> extends Enactor<State, Actio
 		setControllableActions(controllableActions);
 	}
 
+	public Set<Action> getControllableActions(){
+		return controllableActions;
+	}
+
 	public boolean isControllable(Action action){
 		return controllableActions.contains(action);
 	}	

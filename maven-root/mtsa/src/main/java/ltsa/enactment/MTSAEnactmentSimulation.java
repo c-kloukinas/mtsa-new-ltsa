@@ -10,6 +10,7 @@ import java.awt.event.WindowListener;
 import java.util.HashSet;
 import java.util.Set;
 
+import ltsa.ui.HPWindow;
 import org.apache.log4j.Logger;
 import org.springframework.context.ApplicationContext;
 
@@ -317,6 +318,7 @@ public class MTSAEnactmentSimulation<State, Action> implements Runnable {
 			enactor.tearDown();
 		}
 		this.getRunEnactorsWindow().setVisible(false);
+		HPWindow.instance.setVisible(true);
 		
 		
 		

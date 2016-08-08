@@ -2553,9 +2553,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             return;
         }
 
+        this.setVisible(false);
         if (this.enactmentSimulation != null)
-            this.enactmentSimulation.runSimulation(current,
-                    getApplicationContext(), enactmentOptions);
+            this.enactmentSimulation.runSimulation(current, getApplicationContext(), enactmentOptions);
 
     }
 
