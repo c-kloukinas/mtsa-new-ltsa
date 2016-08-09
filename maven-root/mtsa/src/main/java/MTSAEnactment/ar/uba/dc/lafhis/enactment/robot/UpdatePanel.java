@@ -53,6 +53,8 @@ public class UpdatePanel extends JFrame{
 
         updCont = null;
 
+        setVisible(true);
+
         //super.addWindowListener(new UpdateGraphWindowListener(running, graphGUI));
 
     }

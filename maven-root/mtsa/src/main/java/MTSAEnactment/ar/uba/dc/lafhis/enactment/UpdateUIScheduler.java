@@ -5,6 +5,7 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment;
  */
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.gui.UpdateUISchedulerGui;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.UpdatePanel;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -16,6 +17,7 @@ import org.apache.log4j.Logger;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.WindowEvent;
 import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
@@ -32,6 +34,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     private List<String> optEnvironmentActions;
     private ArrayList<String> executedActions = new ArrayList<>();
     private boolean buttonPressed;
+    private UpdatePanel updateMenu;
 
 
     public UpdateUIScheduler(String name, LTS<Long, String> lts,
@@ -49,7 +52,9 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     public void setUp() {
         super.setUp();
         //this.addTransitionEventListener(this);
+        updateMenu = new UpdatePanel("Update Menu");
         this.setReactItSelf(true);
+
     }
 
     @Override
@@ -98,6 +103,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     }
 
     private void chooseActionInterface() {
+
         if (this.uiControllerGui == null) {
             this.uiControllerGui = new UpdateUISchedulerGui();
             this.uiControllerGui.setTitle(this.getName());
@@ -199,6 +205,8 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
     @Override
     public void tearDown() {
+        updateMenu.dispatchEvent(new WindowEvent(updateMenu, WindowEvent.WINDOW_CLOSING));
+
         this.uiControllerGui.dispose();
         this.uiControllerGui.setVisible(false);
         this.uiControllerGui = null;

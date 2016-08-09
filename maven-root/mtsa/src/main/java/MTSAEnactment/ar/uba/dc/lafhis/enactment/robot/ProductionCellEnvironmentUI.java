@@ -1,0 +1,159 @@
+package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
+
+import javax.imageio.ImageIO;
+import javax.swing.*;
+import java.awt.*;
+import java.awt.image.BufferedImage;
+import java.io.File;
+import java.io.IOException;
+
+/**
+ * Created by lnahabedian on 08/08/16.
+ */
+public class ProductionCellEnvironmentUI extends JFrame{
+
+    protected JPanel actualEnvironmentActionsPanel;
+    protected JPanel animation;
+    protected JSplitPane split;
+
+    private JLabel arm1;
+    private JLabel arm2;
+    private JLabel product1;
+    private JLabel product2;
+
+    private BufferedImage imageArm1;
+    private BufferedImage imageArm2;
+    private BufferedImage usedArm1;
+    private BufferedImage usedArm2;
+    private BufferedImage armFailed1;
+    private BufferedImage armFailed2;
+
+
+
+    public ProductionCellEnvironmentUI(String name) {
+        super(name);
+
+        this.imageArm1 = loadImage("Robotic-arm1.png");
+        this.imageArm2 = loadImage("Robotic-arm2.png");
+
+        this.usedArm1 = loadImage("Robotic-arm1_used.png");
+        this.usedArm2 = loadImage("Robotic-arm2_used.png");
+
+        this.armFailed1 = loadImage("Robotic-arm1Failed.png");
+        this.armFailed2 = loadImage("Robotic-arm2Failed.png");
+
+
+        arm1 = new JLabel(new ImageIcon(imageArm1.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
+        arm2 = new JLabel(new ImageIcon(imageArm2.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
+        arm1.setBounds( 20,40,250,150);
+        arm2.setBounds( 270,40,250,150);
+
+        product1 = new JLabel();
+        product2 = new JLabel();
+        product1.setBounds(170,150,70,50);
+        product2.setBounds(300,150,70,50);
+
+        setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        setSize(800, 300);
+
+        animation = new JPanel();
+        animation.setBackground(Color.WHITE);
+        animation.setLayout(null);
+        animation.add(this.arm1);
+
+        animation.add(product1);
+        animation.add(product2);
+        animation.add(this.arm2);
+        setVisible(true);
+
+        animation.setVisible(true);
+
+        split = new JSplitPane();
+        split.setResizeWeight(0.7);
+        split.setOrientation(JSplitPane.HORIZONTAL_SPLIT);
+
+        split.setLeftComponent(animation);
+
+        actualEnvironmentActionsPanel = new JPanel();
+        actualEnvironmentActionsPanel.setLayout(new BoxLayout(actualEnvironmentActionsPanel, BoxLayout.Y_AXIS));
+
+        actualEnvironmentActionsPanel.setBackground(Color.LIGHT_GRAY);
+        JScrollPane scrollPane = new JScrollPane(actualEnvironmentActionsPanel);
+        split.setRightComponent(scrollPane);
+
+        add(split);
+
+        revalidate();
+        repaint();
+
+    }
+
+    public void setProductImage(int line, BufferedImage image){
+
+        ImageIcon product = new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH));
+        if (line == 1){
+            product1.setIcon(product);
+        } else {
+            product2.setIcon(product);
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    public void removeProduct(int line) {
+        if (line == 1){
+            remove(product1);
+        } else {
+            remove(product2);
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    public void downArm(int line) {
+        if (line == 1){
+            arm1.setIcon(new ImageIcon(imageArm1.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
+        } else {
+            arm2.setIcon(new ImageIcon(imageArm2.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    public void upArm(int line) {
+        if (line == 1){
+            arm1.setIcon(new ImageIcon(usedArm1.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
+        } else {
+            arm2.setIcon(new ImageIcon(usedArm2.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    public void failArm(int line){
+        if (line == 1){
+            arm1.setIcon(new ImageIcon(armFailed1.getScaledInstance(250,200, Image.SCALE_SMOOTH)));
+        } else {
+            arm2.setIcon(new ImageIcon(armFailed2.getScaledInstance(250,200, Image.SCALE_SMOOTH)));
+        }
+
+        revalidate();
+        repaint();
+    }
+
+    private BufferedImage loadImage(String filename) {
+        BufferedImage image = null;
+        try {
+            image = ImageIO.read(new File(ProductionCellEnvironmentSimulation.IMAGE_PATH + filename));
+        } catch (IOException ex) {
+            System.out.println("Image " + filename + " not found");
+        }
+        return image;
+    }
+}
+
+

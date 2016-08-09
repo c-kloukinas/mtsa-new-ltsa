@@ -165,8 +165,8 @@
 
 
 
-	<bean id="ProductionCellUpdatingController" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ProductionCellUpdatingController">
-		<constructor-arg index="0" value="ProductionCell Updating Controller"/>
+	<bean id="ProductionCellEnvironmentSimulation" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ProductionCellEnvironmentSimulation">
+		<constructor-arg index="0" value="ProductionCell Environment Simulation"/>
 		<constructor-arg index="1" value="success"/>
 		<constructor-arg index="2" value="fail"/>
 		<constructor-arg index="3" value="lost"/>
