@@ -28,6 +28,7 @@ public class UpdatePanel extends JFrame{
     LTSOutput output;
     JPanel menuPanel;
     MTS<Long,String> updCont;
+    Set<String> updControllableActions;
 
 
     public UpdatePanel(String title) {
@@ -159,7 +160,8 @@ public class UpdatePanel extends JFrame{
                     "not be generated");
         }
         updCont = updContCompositeState.getUpdateController();
-        int i = 0;
+        updControllableActions = updContCompositeState.getControllableActions();
+
     }
 
     private JButton hotSwapButton() {
@@ -183,6 +185,7 @@ public class UpdatePanel extends JFrame{
 
         UpdatingControllerHandler.hotSwapDone = true;
         UpdatingControllerHandler.updateController = updCont;
+        UpdatingControllerHandler.updControllableActions = updControllableActions;
 
     }
 }

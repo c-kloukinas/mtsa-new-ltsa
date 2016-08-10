@@ -115,8 +115,6 @@ public class UpdateUISchedulerGui extends JFrame {
         //
 
 
-
-        //splitPane.setLeftComponent(ltsOutputPane);
     }
 
     public void appendMessage(String message)

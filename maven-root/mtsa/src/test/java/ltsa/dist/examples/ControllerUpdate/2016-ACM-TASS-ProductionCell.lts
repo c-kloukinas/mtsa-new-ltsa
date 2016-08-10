@@ -192,10 +192,10 @@ updatingController UpdCont = {
 //    transition = T_NOT_A_ELEMENTS,
 //	transition = T_UPDATE_WHILE_EMPTY,
     nonblocking,
-    oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2,// GlossyPainted1, GlossyPainted2,
-				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2}
-    newPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2,// FALSE, FALSE,
-				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2}
+    oldPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, FALSE, FALSE, FALSE, FALSE,
+				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2, FALSE, FALSE, FALSE, FALSE}
+    newPropositions = {Drilled1, Drilled2, Dried1, Dried2, Processing1, Processing2, MattPainted1, MattPainted2, MattPaintPending1, MattPaintPending2,
+				DrillPending1, DrillPending2, DryPending1, DryPending2, Out1, Out2, Varnished1, Varnished2, VarnishPending1, VarnishPending2}
 
 }
 

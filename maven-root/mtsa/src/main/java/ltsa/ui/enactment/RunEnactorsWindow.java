@@ -12,6 +12,7 @@ import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TakeFirstController;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.gui.GraphVisualizer;
+import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
 
 import java.awt.Color;
 import java.awt.BorderLayout;
@@ -37,10 +38,8 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
     protected JPanel mainPanel;
     protected JScrollPane ltsOutputPane;
     protected JTextArea ltsOutputTextPane;
-    //protected ControllerCircularView<State, Action> ltsView;       
+
     protected GraphVisualizer<State, Action> ltsView;
-    protected JPanel actualControllableActionsPanel;
-    protected JSpinner controllerSpeed;
     private JSplitPane splitPane;
     
     private JPanel panel;
@@ -52,7 +51,7 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 	public RunEnactorsWindow(BaseController<State, Action> controllerScheduler)
 	{
 		
-		mainPanel				= new JPanel();
+		mainPanel = new JPanel();
 		
 		panel = new JPanel();
 		panel.setBackground(Color.WHITE);
@@ -60,7 +59,7 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 		FlowLayout fl_panel = new FlowLayout(FlowLayout.LEADING, 5, 5);
 		panel.setLayout(fl_panel);
 		
-		pauseButton = new JButton("Pause Simulation");
+		pauseButton = new JButton("Pause Controller Simulation");
 		panel.add(pauseButton);
 		
 		stopButton = new JButton("Stop & Close");
@@ -87,9 +86,12 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 
         // time input
         SpinnerModel model = new SpinnerNumberModel(3,0,10,1);
-        controllerSpeed = new JSpinner(model);
+        UpdatingControllerHandler.controllerSpeed = new JSpinner(model);
 
-        panel.add(controllerSpeed);
+        JLabel speedLabel = new JLabel("Controller Speed:");
+
+        panel.add(speedLabel);
+        panel.add(UpdatingControllerHandler.controllerSpeed);
         //
 
 
@@ -106,11 +108,10 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 		ltsView					= new GraphVisualizer<State, Action>();
 
         // splitting left panel in top and bottom
-        actualControllableActionsPanel = new JPanel();
-        actualControllableActionsPanel.setLayout(new BoxLayout(actualControllableActionsPanel, BoxLayout.Y_AXIS));
+        UpdatingControllerHandler.actualControllableActionsPanel.setLayout(new BoxLayout(UpdatingControllerHandler.actualControllableActionsPanel, BoxLayout.Y_AXIS));
 
-        actualControllableActionsPanel.setBackground(Color.LIGHT_GRAY);
-        JScrollPane scrollPane = new JScrollPane(actualControllableActionsPanel);
+        UpdatingControllerHandler.actualControllableActionsPanel.setBackground(Color.LIGHT_GRAY);
+        JScrollPane scrollPane = new JScrollPane(UpdatingControllerHandler.actualControllableActionsPanel);
 
         JSplitPane splitPane_1 = new JSplitPane();
         splitPane_1.setResizeWeight(0.4);
@@ -154,8 +155,6 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 		
 	}
 
-
-
 	/**
 	 * @return the pauseButton
 	 */
@@ -176,22 +175,5 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 	{
 		ltsView.zoomToFixViewPort();
 	}
-
-
-    private JButton createButton(String label, ActionListener actionListener)
-    {
-        JButton btnAction;
-        btnAction = new JButton();
-        btnAction.setName(label);
-        btnAction.setText(label);
-        btnAction.addActionListener(actionListener);
-        return btnAction;
-    }
-
-
-    public void addControllableAction(String label, ActionListener actionListener)
-    {
-        actualControllableActionsPanel.add(createButton(label, actionListener));
-    }
 
 }

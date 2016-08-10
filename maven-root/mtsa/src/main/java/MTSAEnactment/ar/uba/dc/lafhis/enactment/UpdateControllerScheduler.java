@@ -10,6 +10,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
@@ -26,9 +27,9 @@ import java.util.Set;
 /**
  * @author lnahabedian
  */
-public class UpdateUIScheduler extends BaseController<Long, String> {
+public class UpdateControllerScheduler extends BaseController<Long, String> {
 
-    private UpdateUISchedulerGui uiControllerGui = null;
+    //private UpdateUISchedulerGui uiControllerGui = null;
     private Logger logger = LogManager.getLogger(TakeFirstController.class.getName());
     private List<String> optControllableActions;
     private List<String> optEnvironmentActions;
@@ -37,13 +38,13 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     private UpdatePanel updateMenu;
 
 
-    public UpdateUIScheduler(String name, LTS<Long, String> lts,
-                             Set<String> controllableActions) {
+    public UpdateControllerScheduler(String name, LTS<Long, String> lts,
+                                     Set<String> controllableActions) {
         super(name, lts, controllableActions);
 
     }
 
-    public UpdateUIScheduler(String name) {
+    public UpdateControllerScheduler(String name) {
         super(name);
 
     }
@@ -53,14 +54,67 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
         super.setUp();
         //this.addTransitionEventListener(this);
         updateMenu = new UpdatePanel("Update Menu");
+
+        getActualActions();
+
+        makeControllableButtons();
+        makeEnvironmentButtons();
+
         this.setReactItSelf(true);
 
     }
 
-    @Override
-    public void takeNextAction() throws Exception {
+    private void makeControllableButtons() {
 
-        buttonPressed = false;
+        for (final String action : this.optControllableActions)
+            UpdatingControllerHandler.addControllableButton(action.toString(), action.toString(), new ActionListener() {
+
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (e.getSource() instanceof JButton) {
+                        JButton sourceButton = (JButton) e.getSource();
+                        String srcName = sourceButton.getName();
+                        UpdatingControllerHandler.removeActions();
+
+                        fireAction(srcName);
+                        executedActions.add(srcName);
+                        buttonPressed = true;
+                    }
+
+                }
+            });
+
+        UpdatingControllerHandler.actualControllableActionsPanel.setVisible(true);
+        UpdatingControllerHandler.actualControllableActionsPanel.revalidate();
+        UpdatingControllerHandler.actualControllableActionsPanel.repaint();
+    }
+
+    private void makeEnvironmentButtons() {
+
+        for (String action : this.optEnvironmentActions)
+            UpdatingControllerHandler.addEnvironmentButton(action.toString(), action.toString(), new ActionListener() {
+
+                @Override
+                public void actionPerformed(ActionEvent e) {
+                    if (e.getSource() instanceof JButton) {
+                        JButton sourceButton = (JButton) e.getSource();
+                        String srcName = sourceButton.getName();
+                        UpdatingControllerHandler.removeActions();
+
+                        fireAction(srcName);
+                        executedActions.add(srcName);
+                        buttonPressed = true;
+                    }
+
+                }
+            });
+
+        UpdatingControllerHandler.actualEnvironmentActionsPanel.setVisible(true);
+        UpdatingControllerHandler.actualEnvironmentActionsPanel.revalidate();
+        UpdatingControllerHandler.actualEnvironmentActionsPanel.repaint();
+    }
+
+    private List<Pair<String, Long>> getActualActions() {
 
         Iterator<Pair<String, Long>> stateIterator = lts.getTransitions(currentState).iterator();
 
@@ -68,9 +122,8 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
             String exceptionString = "";
             logger.error(String.format("[Scheduler::primitiveHandleTransitionEvent] there is no reachable state from currentState %s"
                     , currentState.toString(), exceptionString));
-            throw new Exception(exceptionString);
-        }
 
+        }
 
         optControllableActions = new ArrayList<String>();
         optEnvironmentActions = new ArrayList<String>();
@@ -87,11 +140,21 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
             availables.add(currentPair);
 
         }
-        if (availables.size() == 0) return;
+
+        return availables;
+    }
+
+    @Override
+    public void takeNextAction() throws Exception {
+
+        buttonPressed = false;
+
+        List<Pair<String, Long>> availables =  getActualActions();
+        if (availables.size() == 0) return ;
 
         chooseActionInterface();
 
-        waitForUser(uiControllerGui.getWaitingTime());
+        waitForUser();
 
         if (buttonPressed) return; // action is already executed
 
@@ -104,48 +167,10 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
     private void chooseActionInterface() {
 
-        if (this.uiControllerGui == null) {
-            this.uiControllerGui = new UpdateUISchedulerGui();
-            this.uiControllerGui.setTitle(this.getName());
-        }
+        UpdatingControllerHandler.removeActions();
 
-        this.uiControllerGui.removeActions();
-
-        for (final String action : this.optControllableActions)
-            this.uiControllerGui.addControllableAction(action.toString(), action.toString(), new ActionListener() {
-
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    if (e.getSource() instanceof JButton) {
-                        JButton sourceButton = (JButton) e.getSource();
-                        String srcName = sourceButton.getName();
-                        uiControllerGui.removeActions();
-
-                        fireAction(srcName);
-                        executedActions.add(srcName);
-                        buttonPressed = true;
-                    }
-
-                }
-            });
-        for (String action : this.optEnvironmentActions)
-            this.uiControllerGui.addUnControllableAction(action.toString(), action.toString(), new ActionListener() {
-
-                @Override
-                public void actionPerformed(ActionEvent e) {
-                    if (e.getSource() instanceof JButton) {
-                        JButton sourceButton = (JButton) e.getSource();
-                        String srcName = sourceButton.getName();
-                        uiControllerGui.removeActions();
-
-                        fireAction(srcName);
-                        executedActions.add(srcName);
-                        buttonPressed = true;
-                    }
-
-                }
-            });
-        this.uiControllerGui.setVisible(true);
+        makeControllableButtons();
+        makeEnvironmentButtons();
 
     }
 
@@ -162,9 +187,7 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
     private void processActionList(String action, String message) {
 
-        if (uiControllerGui == null) return;
-        this.uiControllerGui.appendMessage(message);
-        logger.info("Update Scheduler (" + this.getName() + ") takeNextAction " + action);
+        logger.info(message);
 
         try {
             addTransition(new TransitionEvent<String>(this, action));
@@ -175,10 +198,13 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
     }
 
-    private void waitForUser(Integer waitingTime) throws InterruptedException {
+    private void waitForUser() throws InterruptedException {
+
+        Integer contSpeed = (Integer) UpdatingControllerHandler.controllerSpeed.getValue();
+        Integer envSpeed = (Integer) UpdatingControllerHandler.environmentSpeed.getValue();
 
         synchronized (this) {
-            this.wait(waitingTime * 1000);
+            this.wait(11000 - (Math.min(contSpeed, envSpeed) * 1000));
         }
 
     }
@@ -196,8 +222,9 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
 
     private void doHotSwap() {
 
+        logger.info("hot-swap DONE!");
         LTSAdapter<Long, String> toLTS = new LTSAdapter<Long, String>(UpdatingControllerHandler.updateController, MTS.TransitionType.REQUIRED);
-        setLts(toLTS, UpdatingControllerHandler.getActualStateFromTheUpdateController(executedActions));
+        setLts(toLTS, UpdatingControllerHandler.getActualStateFromTheUpdateController(executedActions), UpdatingControllerHandler.updControllableActions);
         UpdatingControllerHandler.hotSwapDone = false;
 
     }
@@ -207,9 +234,6 @@ public class UpdateUIScheduler extends BaseController<Long, String> {
     public void tearDown() {
         updateMenu.dispatchEvent(new WindowEvent(updateMenu, WindowEvent.WINDOW_CLOSING));
 
-        this.uiControllerGui.dispose();
-        this.uiControllerGui.setVisible(false);
-        this.uiControllerGui = null;
     }
 
 }

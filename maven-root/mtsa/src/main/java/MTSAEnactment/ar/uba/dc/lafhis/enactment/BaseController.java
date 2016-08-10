@@ -65,10 +65,11 @@ public abstract class BaseController<State, Action> extends Enactor<State, Actio
 
 	}
 
-	public void setLts(LTS<State, Action> lts, State actualState){
+	public void setLts(LTS<State, Action> lts, State actualState, Set<Action> controllableActions){
 
 		this.lts = lts;
 		currentState = actualState;
+		this.controllableActions = controllableActions;
 
 	}
 	

@@ -15,13 +15,52 @@ import ltsa.lts.CompositeState;
 import ltsa.lts.UpdatingControllersDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 
+import javax.swing.*;
+import java.awt.event.ActionListener;
 import java.util.*;
 
 public class UpdatingControllerHandler {
 
 	public static Map<String, UpdatingControllersDefinition> updateDefinitions = new HashMap<String, UpdatingControllersDefinition>();
+
+	// attributes for animation
 	public static boolean hotSwapDone = false;
 	public static MTS<Long, String> updateController;
+	public static JPanel actualControllableActionsPanel = new JPanel();
+	public static JPanel actualEnvironmentActionsPanel  = new JPanel();
+    public static Set<String> updControllableActions;
+    public static JSpinner controllerSpeed;
+    public static JSpinner environmentSpeed;
+
+    public static void addControllableButton(String name, String label, ActionListener actionListener)
+	{
+        actualControllableActionsPanel.add(createButton(name, label, actionListener));
+	}
+	public static void addEnvironmentButton(String name, String label, ActionListener actionListener)
+	{
+        actualEnvironmentActionsPanel.add(createButton(name, label, actionListener));
+	}
+
+	public static void removeActions()
+	{
+        actualControllableActionsPanel.removeAll();
+        actualControllableActionsPanel.revalidate();
+        actualControllableActionsPanel.repaint();
+        actualEnvironmentActionsPanel.removeAll();
+        actualEnvironmentActionsPanel.revalidate();
+        actualEnvironmentActionsPanel.repaint();
+
+	}
+
+	private static JButton createButton(String name, String label, ActionListener actionListener)
+	{
+		JButton btnAction;
+		btnAction = new JButton();
+		btnAction.setName(label);
+		btnAction.setText(label);
+		btnAction.addActionListener(actionListener);
+		return btnAction;
+	}
 
 	public static Fluent createOnlyTurnOnFluent(String initAction) {
 		HashSet<Symbol> initiatingActions = new HashSet<Symbol>();

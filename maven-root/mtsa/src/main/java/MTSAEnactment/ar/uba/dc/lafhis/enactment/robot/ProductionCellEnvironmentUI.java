@@ -1,5 +1,7 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
+import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
@@ -27,11 +29,30 @@ public class ProductionCellEnvironmentUI extends JFrame{
     private BufferedImage usedArm2;
     private BufferedImage armFailed1;
     private BufferedImage armFailed2;
-
+    private JButton pauseButton;
 
 
     public ProductionCellEnvironmentUI(String name) {
         super(name);
+
+        // time input
+        JPanel panel = new JPanel();
+        panel.setBackground(Color.WHITE);
+        panel.setMinimumSize(new Dimension(10, 20));
+        FlowLayout fl_panel = new FlowLayout(FlowLayout.LEADING, 5, 5);
+        panel.setLayout(fl_panel);
+
+        pauseButton = new JButton("Pause Environment Simulation");
+        panel.add(pauseButton);
+
+        SpinnerModel model = new SpinnerNumberModel(3,0,10,1);
+        UpdatingControllerHandler.environmentSpeed = new JSpinner(model);
+        JLabel speedLabel = new JLabel("Environment Speed:");
+
+        panel.add(pauseButton);
+        panel.add(speedLabel);
+        panel.add(UpdatingControllerHandler.environmentSpeed);
+        //
 
         this.imageArm1 = loadImage("Robotic-arm1.png");
         this.imageArm2 = loadImage("Robotic-arm2.png");
@@ -53,9 +74,6 @@ public class ProductionCellEnvironmentUI extends JFrame{
         product1.setBounds(170,150,70,50);
         product2.setBounds(300,150,70,50);
 
-        setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
-        setSize(800, 300);
-
         animation = new JPanel();
         animation.setBackground(Color.WHITE);
         animation.setLayout(null);
@@ -74,14 +92,19 @@ public class ProductionCellEnvironmentUI extends JFrame{
 
         split.setLeftComponent(animation);
 
-        actualEnvironmentActionsPanel = new JPanel();
-        actualEnvironmentActionsPanel.setLayout(new BoxLayout(actualEnvironmentActionsPanel, BoxLayout.Y_AXIS));
 
-        actualEnvironmentActionsPanel.setBackground(Color.LIGHT_GRAY);
-        JScrollPane scrollPane = new JScrollPane(actualEnvironmentActionsPanel);
+        UpdatingControllerHandler.actualEnvironmentActionsPanel.setLayout(new BoxLayout(UpdatingControllerHandler.actualEnvironmentActionsPanel, BoxLayout.Y_AXIS));
+
+        UpdatingControllerHandler.actualEnvironmentActionsPanel.setBackground(Color.LIGHT_GRAY);
+        JScrollPane scrollPane = new JScrollPane(UpdatingControllerHandler.actualEnvironmentActionsPanel);
         split.setRightComponent(scrollPane);
 
-        add(split);
+        setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
+        setSize(800, 300);
+        setLayout(new BorderLayout(5,5));
+        add(panel, BorderLayout.NORTH);
+        add(split, BorderLayout.CENTER);
+
 
         revalidate();
         repaint();
