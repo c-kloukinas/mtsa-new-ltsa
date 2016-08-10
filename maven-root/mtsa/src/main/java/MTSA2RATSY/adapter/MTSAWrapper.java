@@ -138,14 +138,21 @@ public class MTSAWrapper {
 					actions.add(elements[i]);
 			}			
 			
+			/*
 			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
 			GRGame<Long> grGame = grGameBuilder
 					.buildGRGameFrom(AutomataToMTSConverter.getInstance()
 							.convert(compositeState.composition), compositeState.goal);
 			grGoal	= grGame.getGoal();			
+			*/
 			
 			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());
 			env = ControllerUtils.embedFluents(env, compositeState.goal, output);			
+			
+			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
+			GRGame<Long> grGame = grGameBuilder
+					.buildGRGameFrom(env, compositeState.goal);
+			grGoal	= grGame.getGoal();				
 			
 			environment	=  new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
 			
@@ -207,5 +214,6 @@ public class MTSAWrapper {
 		for (String actionToRemove : actionsToRemove)
 			machine.removeAction(actionToRemove);
 	}
+
 	
 }

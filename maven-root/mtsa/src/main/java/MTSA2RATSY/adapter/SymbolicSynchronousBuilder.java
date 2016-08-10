@@ -45,7 +45,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 
 public class SymbolicSynchronousBuilder extends SymbolicBuilder{
-	
+	public static String WHOLE_ENVIRONMENT_NAME		= "env";
 	
 	public SymbolicSynchronousBuilder(MTSAWrapper wrapper){
 		super(wrapper);
@@ -53,7 +53,8 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	
 	
 	public void primitiveBuildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
-		boolean useOnlyEnvironment	= true;
+		boolean useOnlyEnvironment		= true;
+		int wholeEnvironmentStateCount	= 0;
 		
 		FormulaBuilder fb	= formulaBuilder;		
 		
@@ -67,7 +68,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		GRControllerGoal<String> grControllerGoal	= wrapper.getGRControllerGoal();
 		if(useOnlyEnvironment){
 			ltss		= new HashMap<String, LTS<Long, String>>();
-			ltss.put("env", wrapper.getEnvironment());
+			ltss.put(WHOLE_ENVIRONMENT_NAME, wrapper.getEnvironment());
 			safety		= new HashMap<String, LTS<Long, String>>();
 			fluentValues= new HashSet<Fluent>();
 		}else{
@@ -394,6 +395,10 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		for(String key:ltss.keySet()){
 			LTS<Long, String> lts			= ltss.get(key);
 			int statesCount					= lts.getStates().size();
+			
+			if(useOnlyEnvironment)
+				wholeEnvironmentStateCount	= statesCount;
+			
 			//SignalNode automatonSignalNode	= stateSignals.get(RATSYFormulaConstants.STATE_PREFIX + key);
 			
 			Set<SignalNode> automatonSignals	= new HashSet<SignalNode>();
@@ -488,22 +493,88 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		
 		//add assumptions
 		
-		MTSAFormulaAdapter formulaAdapter	= new MTSAFormulaAdapter(true);
+		MTSAFormulaAdapter formulaAdapter	= new MTSAFormulaAdapter();
+		String fluentName					= "";
+		boolean hasAssumptions				= false;
+		boolean hasGoals					= false;
 		
-		Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> assumeIterator	= grControllerGoal.getAssumptions().iterator();
-		while(assumeIterator.hasNext()){
-			MTSSynthesis.ar.dc.uba.model.condition.Formula assumption	= assumeIterator.next();
-			specification.addEnvironmentLivenessFormula(new Formula("Assumption " + assumption.toString()
-					, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(assumption)))
-					, nonControllableType));
-		}
+		if(useOnlyEnvironment){
+
+			Set<Long> fluentStates;
+			Set<FormulaNode> fluentFormulaNodes;
+			
+			if(grControllerGoal.getAssumptions().size() > 0){
+				for(int i = 0; i < grGoal.getAssumptionsQuantity(); i++){
+					fluentName						= grControllerGoal.getAssumptions().get(i).toString();
+					fluentStates					= grGoal.getAssumption(i + 1).getStateSet();
+					fluentFormulaNodes				= new HashSet<FormulaNode>();
+					for(Long s: fluentStates){
+						fluentFormulaNodes.add(fb.initializeNumericSignal(WHOLE_ENVIRONMENT_NAME
+								, s, wholeEnvironmentStateCount));
+					}
+					if(fluentStates.size() > 0){
+						hasAssumptions					= true;
+						specification.addEnvironmentLivenessFormula(new Formula("Assumption " + fluentName
+						, fb.always(fb.eventually(fb.disjunct(fluentFormulaNodes)))
+						, nonControllableType));
+					}
+				}
+			}
+			if(!hasAssumptions){
+				specification.addEnvironmentLivenessFormula(new Formula("Assumption DUMMY"
+						, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.TRUE_SIGNAL)))
+						, nonControllableType));
+			}			
+			
+			if(grControllerGoal.getGuarantees().size() > 0){
+				for(int i = 0; i < grGoal.getGuaranteesQuantity(); i++){
+					fluentName						= grControllerGoal.getGuarantees().get(i).toString();
+					fluentStates					= grGoal.getGuarantee(i + 1).getStateSet();
+					fluentFormulaNodes				= new HashSet<FormulaNode>();
+					for(Long s: fluentStates){
+						fluentFormulaNodes.add(fb.initializeNumericSignal(WHOLE_ENVIRONMENT_NAME
+								, s, wholeEnvironmentStateCount));
+					}
+					if(fluentStates.size() > 0){
+						hasGoals					= true;				
+						specification.addSystemLivenessFormula(new Formula("Goal " + fluentName
+						, fb.always(fb.eventually(fb.disjunct(fluentFormulaNodes)))
+						, controllableType));
+					}
+				}			
+			}
+				
+			if(!hasGoals){
+				specification.addSystemLivenessFormula(new Formula("GOAL DUMMY"
+						, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.FALSE_SIGNAL)))
+						, controllableType));
+			}					
+			
+		}else{
 		
-		Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> guaranteesIterator = grControllerGoal.getGuarantees().iterator();
-		while(guaranteesIterator.hasNext()){
-			MTSSynthesis.ar.dc.uba.model.condition.Formula guarantee	= guaranteesIterator.next();
-			specification.addSystemLivenessFormula(new Formula("Goal " + guarantee.toString()
-			, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(guarantee)))
-			, controllableType));
+			Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> assumeIterator	= grControllerGoal.getAssumptions().iterator();
+			while(assumeIterator.hasNext()){
+				hasAssumptions					= true;
+				MTSSynthesis.ar.dc.uba.model.condition.Formula assumption	= assumeIterator.next();
+				specification.addEnvironmentLivenessFormula(new Formula("Assumption " + assumption.toString()
+						, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(assumption)))
+						, nonControllableType));
+			}
+			
+			if(!hasAssumptions){
+				specification.addEnvironmentLivenessFormula(new Formula("Assumption DUMMY"
+						, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.TRUE_SIGNAL)))
+						, nonControllableType));
+			}
+			
+			Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> guaranteesIterator = grControllerGoal.getGuarantees().iterator();
+			while(guaranteesIterator.hasNext()){
+				MTSSynthesis.ar.dc.uba.model.condition.Formula guarantee	= guaranteesIterator.next();
+				specification.addSystemLivenessFormula(new Formula("Goal " + guarantee.toString()
+				, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(guarantee)))
+				, controllableType));
+			}
+
 		}
 	}
 

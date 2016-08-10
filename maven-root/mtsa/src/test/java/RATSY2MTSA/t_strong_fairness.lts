@@ -1,0 +1,26 @@
+set Alphabet 		= {try, succ, fail, l, start, end}
+set Controllable 	= {try}
+
+M1		= (try -> M1_2),
+M1_2	= (succ -> M1_3 | fail -> M1_5),
+M1_5	= (start -> M1),
+M1_3	= (l -> M1 | start -> M1_4),
+M1_4 	= (end -> M1).
+
+
+fluent F_GOAL = <end, Alphabet\{end}>
+fluent F_ASS = <start, Alphabet\{start}>
+
+//assert MoveToBelt = F_MoveToBelt
+assert GOAL = F_GOAL
+assert ASS = F_ASS
+
+//controllers
+controller ||C = (M1)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}

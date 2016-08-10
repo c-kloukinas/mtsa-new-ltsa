@@ -1,6 +1,7 @@
 package MTSA2RATSY.model.formula;
 
 import MTSA2RATSY.model.IRATSYSpecification;
+import MTSA2RATSY.util.RATSYSanitizer;
 
 public class Operator implements IRATSYSpecification{
 	protected String id;
@@ -10,7 +11,7 @@ public class Operator implements IRATSYSpecification{
 	}
 	
 	public Operator(String id){
-		this.id	= id;
+		this.id	= RATSYSanitizer.getInstance().sanitize(id);
 	}
 
 	@Override
@@ -20,6 +21,6 @@ public class Operator implements IRATSYSpecification{
 
 	@Override
 	public String getXMLDescription() {
-		return "<id>"+ id +"</id>";
+		return "<id>"+ RATSYSanitizer.getInstance().sanitize(id) +"</id>";
 	}
 }

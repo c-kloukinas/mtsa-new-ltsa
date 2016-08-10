@@ -1,0 +1,1173 @@
+// Model of a tv controller
+// ************************
+
+// data types
+const N = 1				// nbr of tv channels
+const Default = 1		// default tv channel when tv turned on
+range Channel = 1..N
+
+// agent actions
+set T = {select[c: Channel]} 									// Tuner INPUT actions
+set S = {signal.[c: Channel], signal.static} 					// Tuner OUTPUT actions & Screen INPUT actions
+set I = {tune, end_tune} 										// Tuner OUTPUT actions & TV_Controller INPUT actions
+set D = {display.[c: Channel], display.static, display.blank} 	// Screen OUTPUT actions
+set O = {blank, unblank} 										// TV_Controller OUTPUT actions
+set UserActions = {T, idle}
+set TunerActions = {T, S, I}
+set TunerControllableActions = {S, I}
+set ScreenActions = {S, D, O}
+set ScreenControllableActions = {D}
+set TVControllerActions = {I, O}
+set TVControllableActions = {O}
+set AllDomainActions = {UserActions, TunerActions, ScreenActions, TVControllerActions, tick}
+set Controllable = {O, tick}
+set Uncontrollable = {UserActions, TunerActions, ScreenActions}
+
+// ==============================================
+// Required in all translations from Goals to LTS
+// ==============================================
+// Start with a tick so 'goals take immediate effect'
+StartWithTick = (tick -> S0),
+	S0 = ({AllDomainActions, tick} -> S0).
+
+/****************************
+Agent: USER
+output: select[Channel]
+*****************************/
+
+// User flooding restriction: Maximum of channel selections per slot of time
+InterleavingCstr_for_UserActions = (tick -> S0),
+	S0 = (tick -> S0 | {UserActions} -> tick -> S0).
+
+minimal || USER = (InterleavingCstr_for_UserActions).
+
+
+// TODO : Por que Letier no necesita restringir signal.static
+/****************************
+Agent: TUNER
+input: select[Channel]
+output: signal.{static, Channel}, tune, end_tune
+*****************************/
+/*TUNER_PROCESS = TUNING[Default],
+				TUNING[c: Channel] = ( signal.static -> SignalStatic_Restrict[c]//TUNING[c]
+								 	| signal.[c] -> JUST_TUNED[c]
+								 	| select[c1:Channel] -> if (c1==c) then TUNING[c] else JUST_SELECTED[c1]),
+				SignalStatic_Restrict[c: Channel] = ( signal.[c] -> JUST_TUNED[c]
+								 	| select[c1:Channel] -> if (c1==c) then SignalStatic_Restrict[c] else JUST_SELECTED[c1]),
+				JUST_TUNED[c: Channel] = ( end_tune -> TUNED[c]
+								 	| select[c1:Channel] -> if (c1==c) then JUST_TUNED[c] else JUST_SELECTED[c1]),		
+				JUST_SELECTED[c: Channel] = (tune -> TUNING[c] 
+									| select[c1:Channel] -> JUST_SELECTED[c1]),
+				TUNED[c:Channel] = ( signal.[c] -> TUNED[c]
+									| select[c1:Channel] -> if (c1==c) then TUNED[c] else JUST_SELECTED[c1]).*/
+
+TUNER_PROCESS = (select[c1:Channel] -> tune -> signal.static -> signal.[c1] -> end_tune -> TUNER_PROCESS).
+
+
+InterleavingCstr_for_TunerActions = (tick -> S0),
+	S0 = (tick -> S0 | {TunerControllableActions} -> tick -> S0).
+
+minimal ||TUNER = (TUNER_PROCESS || InterleavingCstr_for_TunerActions).
+
+/******************************
+Agent: SCREEN
+input: signal.[Channel], blank, unblank
+output: display.{[Channel], blank, static}
+*******************************/
+SCREEN_PROCESS = BLANK_STATIC,
+				 BLANK[c:Channel] = ( display.blank -> BLANK[c]
+									| unblank -> DISPLAY[c]
+									| blank -> BLANK[c]
+									| signal.[c1:Channel] -> BLANK[c1]
+									| signal.static -> BLANK_STATIC),
+				BLANK_STATIC = ( display.blank -> BLANK_STATIC
+									| unblank -> DISPLAY_STATIC
+									| blank -> BLANK_STATIC
+									| signal.[c:Channel] -> BLANK[c]
+									| signal.static -> BLANK_STATIC),
+				DISPLAY[c:Channel] = (display.[c] -> DISPLAY[c]
+									| blank -> BLANK[c]
+									| unblank -> DISPLAY[c]
+									| signal.[c1:Channel] -> DISPLAY[c1]
+									| signal.static -> DISPLAY_STATIC),
+				DISPLAY_STATIC = (display.static -> DISPLAY_STATIC
+									| blank -> BLANK_STATIC
+									| signal.[c1:Channel] -> DISPLAY[c1]
+									| signal.static -> DISPLAY_STATIC).
+
+InterleavingCstr_for_ScreenActions = (tick -> S0),
+	S0 = (tick -> S0 | {ScreenControllableActions} -> tick -> S0).
+
+minimal ||SCREEN = (SCREEN_PROCESS || InterleavingCstr_for_ScreenActions).
+
+/******************************
+Agent: TV_CONTROLLER
+input: tune, end_tune
+output: blank, unblank
+*******************************/
+TV_Controller_Restrict = (end_tune -> unblank -> TV_Controller_Restrict).
+
+/***************
+  ENVIRONMENT
+***************/
+minimal || DOM = (USER || TUNER || SCREEN || StartWithTick || TV_Controller_Restrict)\{S}.// /{signal.dummy/signal.static,signal.dummy/signal.[c:Channel]}.//\{S}.
+
+/**************
+	GOALS
+**************/
+
+// Goal: Avoid[NoiseDisplay] (G1)
+fluent DISPLAY_STATIC = <display.static, AllDomainActions\{display.static}>
+ltl_property Avoid_StaticDisplay = [] (!DISPLAY_STATIC)
+|| G1 = Avoid_StaticDisplay. 
+assert CHECK_G1 = [] (!DISPLAY_STATIC)
+
+// Goal: Achieve [ChannelDisplayed]
+fluent WaitingC1 = <select[1], {select[2], display.[1]}>
+fluent WaitingC2 = <select[2], {select[1], display.[2]}>
+fluent PendingC1 = <select[1], {display.[1]}>
+fluent PendingC2 = <select[2], {display.[2]}>
+assert G2 = !PendingC1//((!WaitingC1 && !WaitingC2) || (PendingC1 && PendingC2))//
+
+assert CHECK_G2_LTL = []<>G2
+|| CHECK_G2 = CHECK_G2_LTL.
+
+/****************
+  TV_CONTROLLER
+****************/
+
+fluent Tick = <tick, AllDomainActions\{tick, S}>
+assert TimePasses = Tick
+
+controllerSpec SPEC = {
+       safety = {G1}
+       liveness = {TimePasses, G2}
+	   nonblocking 
+       controllable = {Controllable}
+}
+
+
+controller || CONTROLLER = (DOM)~{SPEC}.
+|| TV_CONTROLLER = (CONTROLLER).
+|| SYSTEM = (DOM || TV_CONTROLLER).
+
+
+/************************
+  TV_CONTROLLER_PARC_OBS
+************************/
+|| DOM_PARC_OBS = (USER || TUNER || SCREEN || StartWithTick)/{signal.dummy/signal.static,signal.dummy/signal.[c:Channel]}.//\{S}.
+|| TV_CONTROLLER_PARC_OBS = (TESTD).//(DOM_PARC_OBS).//
+|| SYSTEM_PARC_OBS = (DOM_PARC_OBS || TV_CONTROLLER_PARC_OBS).
+
+TESTD = Q0,
+	Q0	= (tick -> Q1),
+	Q1	= ({blank, tick} -> Q2
+		  |idle -> Q3
+		  |select[1] -> Q4
+		  |display.blank -> Q5),
+	Q2	= (tick -> Q1
+		  |blank -> Q6
+		  |idle -> Q7
+		  |select[1] -> Q8
+		  |display.blank -> Q9),
+	Q3	= (display.blank -> Q0
+		  |tick -> Q1
+		  |blank -> Q7),
+	Q4	= (display.blank -> Q10
+		  |tune -> Q11tune),
+	Q11tune=(tick->Q11tune|end_tune->Q36),
+	Q5	= (idle -> Q0
+		  |tick -> Q1
+		  |blank -> Q9
+		  |select[1] -> Q12),
+	Q6	= (tick -> Q1
+		  |idle -> Q7
+		  |select[1] -> Q8
+		  |display.blank -> Q9),
+	Q7	= (display.blank -> Q0
+		  |tick -> Q1),
+	Q8	= (display.blank -> Q12
+		  |tick -> Q13
+		  |tune -> Q14tune),
+	Q14tune=(tick->Q14tune|end_tune->Q36),
+	Q9	= (idle -> Q0
+		  |tick -> Q1
+		  |select[1] -> Q12),
+	Q10	= (tune -> Q15),
+	Q11	= (display.blank -> Q15
+		  |tick -> Q16),
+	Q12	= (tick -> Q13
+		  |tune -> Q17),
+	Q13	= (idle -> Q4
+		  |{blank, tick} -> Q18
+		  |display.blank -> Q19
+		  |tune -> Q20),
+	Q14	= (display.blank -> Q17
+		  |tick -> Q21),
+	Q15	= (tick -> Q16),
+	Q16	= (idle -> Q22
+		  |display.blank -> Q23
+		  |tick -> Q24),
+	Q17	= (tick -> Q21),
+	Q18	= (idle -> Q4
+		  |display.blank -> Q19
+		  |tune -> Q20),
+	Q19	= (idle -> Q10
+		  |tune -> Q25),
+	Q20	= (idle -> Q11
+		  |tick -> Q16
+		  |display.blank -> Q25),
+	Q21	= (blank -> Q16
+		  |idle -> Q22
+		  |display.blank -> Q23
+		  |tick -> Q26),
+	Q22	= (tick -> Q24
+		  |display.blank -> Q27),
+	Q23	= (tick -> Q24
+		  |idle -> Q27),
+	Q24	= (idle -> Q28
+		  |display.blank -> Q29
+		  |tick -> Q30),
+	Q25	= (idle -> Q15
+		  |tick -> Q16),
+	Q26	= (idle -> Q31
+		  |display.blank -> Q32
+		  |tick -> Q33),
+	Q27	= (tick -> Q24),
+	Q28	= (tick -> Q30
+		  |display.blank -> Q34),
+	Q29	= (tick -> Q30
+		  |idle -> Q34),
+	Q30	= (idle -> Q35
+		  |end_tune -> Q36
+		  |display.blank -> Q37),
+	Q31	= (tick -> Q33
+		  |display.blank -> Q38),
+	Q32	= (tick -> Q33
+		  |idle -> Q38),
+	Q33	= (tick -> Q30
+		  |end_tune -> Q36
+		  |idle -> Q39
+		  |display.blank -> Q40),
+	Q34	= (tick -> Q30),
+	Q35	= (end_tune -> Q41
+		  |display.blank -> Q42),
+	Q36	= (idle -> Q41
+		  |select[1] -> Q43
+		  |display.blank -> Q44
+		  |unblank -> Q45),
+	Q37	= (idle -> Q42
+		  |end_tune -> Q44),
+	Q38	= (tick -> Q33),
+	Q39	= (tick -> Q30
+		  |end_tune -> Q41
+		  |display.blank -> Q46),
+	Q40	= (tick -> Q30
+		  |end_tune -> Q44
+		  |idle -> Q46),
+	Q41	= (display.blank -> Q47
+		  |unblank -> Q48),
+	Q42	= (end_tune -> Q47),
+	Q43	= (display.blank -> Q49
+		  |unblank -> Q50),
+	Q44	= (idle -> Q47
+		  |select[1] -> Q49
+		  |unblank -> Q51),
+	Q45	= (idle -> Q48
+		  |select[1] -> Q50
+		  |display[1] -> Q52),
+	Q46	= (tick -> Q30
+		  |end_tune -> Q47),
+	Q47	= (unblank -> Q53),
+	Q48	= (display[1] -> Q54),
+	Q49	= (unblank -> Q55),
+	Q50	= (display[1] -> Q56),
+	Q51	= (idle -> Q53
+		  |select[1] -> Q55
+		  |tick -> Q57),
+	Q52	= (blank -> Q58
+		  |idle -> Q59
+		  |select[1] -> Q60
+		  |tick -> Q61),
+	Q53	= (tick -> Q57),
+	Q54	= (blank -> Q0
+		  |tick -> Q61),
+	Q55	= (tick -> Q62),
+	Q56	= (blank -> Q63
+		  |tick -> Q64),
+	Q57	= (idle -> Q48
+		  |display[1] -> Q65
+		  |select[1] -> Q66),
+	Q58	= (idle -> Q0
+		  |tick -> Q1
+		  |select[1] -> Q67),
+	Q59	= (tick -> Q61),
+	Q60	= (tick -> Q68),
+	Q61	= (blank -> Q2
+		  |display[1] -> Q65
+		  |select[1] -> Q66
+		  |idle -> Q69
+		  |tick -> Q70),
+	Q62	= (idle -> Q66
+		  |display[1] -> Q71
+		  |tune -> Q72),
+	Q63	= (tick -> Q73),
+	Q64	= (display[1] -> Q71
+		  |blank -> Q74
+		  |idle -> Q75
+		  |tick -> Q76
+		  |tune -> Q77),
+	Q65	= (blank -> Q9
+		  |idle -> Q59
+		  |tick -> Q61
+		  |select[1] -> Q78),
+	Q66	= (display[1] -> Q79
+		  |tune -> Q80),
+	Q67	= (tick -> Q13),
+	Q68	= (blank -> Q18
+		  |tick -> Q62
+		  |idle -> Q66
+		  |display[1] -> Q71
+		  |tune -> Q72),
+	Q69	= (blank -> Q7
+		  |display[1] -> Q59
+		  |tick -> Q61),
+	Q70	= (blank -> Q6
+		  |tick -> Q61
+		  |display[1] -> Q65
+		  |idle -> Q81
+		  |select[1] -> Q82),
+	Q71	= (tick -> Q64
+		  |idle -> Q79
+		  |blank -> Q83
+		  |tune -> Q84),
+	Q72	= (idle -> Q80
+		  |display[1] -> Q84),
+	Q73	= ({blank, tick} -> Q74
+		  |idle -> Q85
+		  |display.blank -> Q86
+		  |tune -> Q87),
+	Q74	= (tick -> Q73
+		  |display.blank -> Q83
+		  |blank -> Q88
+		  |idle -> Q89
+		  |tune -> Q90),
+	Q75	= (tick -> Q64
+		  |display[1] -> Q79
+		  |blank -> Q89
+		  |tune -> Q91),
+	Q76	= (tick -> Q64
+		  |display[1] -> Q71
+		  |idle -> Q75
+		  |tune -> Q77
+		  |blank -> Q88),
+	Q77	= (display[1] -> Q84
+		  |blank -> Q90
+		  |idle -> Q91),
+	Q78	= (blank -> Q12
+		  |tick -> Q68
+		  |tune -> Q92),
+	Q79	= (tick -> Q64
+		  |blank -> Q93
+		  |tune -> Q94),
+	Q80	= (display[1] -> Q94),
+	Q81	= (display[1] -> Q59
+		  |tick -> Q61),
+	Q82	= (blank -> Q8
+		  |tick -> Q68
+		  |display[1] -> Q79
+		  |tune -> Q95),
+	Q83	= (tick -> Q73
+		  |idle -> Q93
+		  |tune -> Q96),
+	Q84	= (idle -> Q94
+		  |blank -> Q96),
+	Q85	= (tick -> Q73
+		  |blank -> Q89
+		  |display.blank -> Q93
+		  |tune -> Q97),
+	Q86	= (tick -> Q73
+		  |blank -> Q83
+		  |idle -> Q93
+		  |tune -> Q96),
+	Q87	= (blank -> Q90
+		  |display.blank -> Q96
+		  |idle -> Q97
+		  |tick -> Q98),
+	Q88	= (tick -> Q73
+		  |display.blank -> Q83
+		  |idle -> Q89
+		  |tune -> Q90),
+	Q89	= (tick -> Q73
+		  |display.blank -> Q93
+		  |tune -> Q97),
+	Q90	= (display.blank -> Q96
+		  |idle -> Q97
+		  |tick -> Q98),
+	Q91	= (display[1] -> Q94
+		  |blank -> Q97),
+	Q92	= (blank -> Q17),
+	Q93	= (tick -> Q73
+		  |tune -> Q99),
+	Q94	= (blank -> Q99),
+	Q95	= (blank -> Q14
+		  |display[1] -> Q94),
+	Q96	= (tick -> Q98
+		  |idle -> Q99),
+	Q97	= (tick -> Q98
+		  |display.blank -> Q99),
+	Q98	= (blank -> Q100
+		  |idle -> Q101
+		  |display.blank -> Q102
+		  |tick -> Q103),
+	Q99	= (tick -> Q98),
+	Q100	= (blank -> Q104
+		  |idle -> Q105
+		  |display.blank -> Q106
+		  |tick -> Q107),
+	Q101	= (blank -> Q105
+		  |tick -> Q107
+		  |display.blank -> Q108),
+	Q102	= (blank -> Q106
+		  |tick -> Q107
+		  |idle -> Q108),
+	Q103	= (blank -> Q109
+		  |idle -> Q110
+		  |display.blank -> Q111
+		  |tick -> Q112),
+	Q104	= (idle -> Q105
+		  |display.blank -> Q106
+		  |tick -> Q107),
+	Q105	= (tick -> Q107
+		  |display.blank -> Q108),
+	Q106	= (tick -> Q107
+		  |idle -> Q108),
+	Q107	= (blank -> Q113
+		  |idle -> Q114
+		  |display.blank -> Q115
+		  |tick -> Q116),
+	Q108	= (tick -> Q107),
+	Q109	= (tick -> Q112
+		  |blank -> Q117
+		  |idle -> Q118
+		  |display.blank -> Q119),
+	Q110	= (tick -> Q112
+		  |blank -> Q120
+		  |display.blank -> Q121),
+	Q111	= (tick -> Q112
+		  |idle -> Q121
+		  |blank -> Q122),
+	Q112	= (tick -> Q116
+		  |blank -> Q123
+		  |idle -> Q124
+		  |end_tune -> Q125
+		  |display.blank -> Q126),
+	Q113	= (tick -> Q112
+		  |idle -> Q118
+		  |display.blank -> Q119
+		  |blank -> Q127),
+	Q114	= (tick -> Q112
+		  |blank -> Q118
+		  |display.blank -> Q121),
+	Q115	= (tick -> Q112
+		  |blank -> Q119
+		  |idle -> Q121),
+	Q116	= (tick -> Q112
+		  |end_tune -> Q125
+		  |blank -> Q128
+		  |idle -> Q129
+		  |display.blank -> Q130),
+	Q117	= (idle -> Q120
+		  |display.blank -> Q122
+		  |tick -> Q131),
+	Q118	= (tick -> Q112
+		  |display.blank -> Q121),
+	Q119	= (tick -> Q112
+		  |idle -> Q121),
+	Q120	= (tick -> Q131
+		  |display.blank -> Q132),
+	Q121	= (tick -> Q112),
+	Q122	= (tick -> Q131
+		  |idle -> Q132),
+	Q123	= (tick -> Q112
+		  |blank -> Q133
+		  |idle -> Q134
+		  |end_tune -> Q135
+		  |display.blank -> Q136),
+	Q124	= (tick -> Q112
+		  |blank -> Q134
+		  |end_tune -> Q137
+		  |display.blank -> Q138),
+	Q125	= (blank -> Q135
+		  |idle -> Q137
+		  |select[1] -> Q139
+		  |display.blank -> Q140
+		  |tick -> Q141
+		  |unblank -> Q142),
+	Q126	= (tick -> Q112
+		  |blank -> Q136
+		  |idle -> Q138
+		  |end_tune -> Q140),
+	Q127	= (tick -> Q112
+		  |idle -> Q118
+		  |display.blank -> Q119),
+	Q128	= (tick -> Q112
+		  |idle -> Q134
+		  |end_tune -> Q135
+		  |display.blank -> Q136
+		  |blank -> Q143),
+	Q129	= (tick -> Q112
+		  |end_tune -> Q137
+		  |display.blank -> Q138
+		  |blank -> Q144),
+	Q130	= (tick -> Q112
+		  |idle -> Q138
+		  |end_tune -> Q140
+		  |blank -> Q145),
+	Q131	= (end_tune -> Q125
+		  |blank -> Q146
+		  |idle -> Q147
+		  |display.blank -> Q148
+		  |tick -> Q149),
+	Q132	= (tick -> Q131),
+	Q133	= (tick -> Q112
+		  |idle -> Q134
+		  |end_tune -> Q135
+		  |display.blank -> Q136),
+	Q134	= (tick -> Q112
+		  |end_tune -> Q137
+		  |display.blank -> Q138),
+	Q135	= (idle -> Q137
+		  |select[1] -> Q139
+		  |display.blank -> Q140
+		  |tick -> Q141),
+	Q136	= (tick -> Q112
+		  |idle -> Q138
+		  |end_tune -> Q140),
+	Q137	= (tick -> Q141
+		  |display.blank -> Q150),
+	Q138	= (tick -> Q112
+		  |end_tune -> Q150),
+	Q139	= (display.blank -> Q151
+		  |tick -> Q152),
+	Q140	= (tick -> Q141
+		  |idle -> Q150
+		  |select[1] -> Q151),
+	Q141	= (unblank -> Q70
+		  |{blank, tick} -> Q153
+		  |idle -> Q154
+		  |select[1] -> Q155
+		  |display.blank -> Q156),
+	Q142	= (tick -> Q61
+		  |idle -> Q81
+		  |display[1] -> Q157
+		  |select[1] -> Q158),
+	Q143	= (tick -> Q131
+		  |end_tune -> Q135
+		  |idle -> Q144
+		  |display.blank -> Q145),
+	Q144	= (tick -> Q131
+		  |end_tune -> Q137
+		  |display.blank -> Q159),
+	Q145	= (tick -> Q131
+		  |end_tune -> Q140
+		  |idle -> Q159),
+	Q146	= (tick -> Q131
+		  |end_tune -> Q135
+		  |blank -> Q143
+		  |idle -> Q144
+		  |display.blank -> Q145),
+	Q147	= (tick -> Q131
+		  |end_tune -> Q137
+		  |blank -> Q144
+		  |display.blank -> Q159),
+	Q148	= (tick -> Q131
+		  |end_tune -> Q140
+		  |blank -> Q145
+		  |idle -> Q159),
+	Q149	= (end_tune -> Q125
+		  |tick -> Q131
+		  |blank -> Q160
+		  |idle -> Q161
+		  |display.blank -> Q162),
+	Q150	= (tick -> Q141),
+	Q151	= (tick -> Q152),
+	Q152	= (unblank -> Q62
+		  |idle -> Q155
+		  |{blank, tick} -> Q163
+		  |display.blank -> Q164
+		  |tune -> Q165),
+	Q153	= (unblank -> Q70
+		  |idle -> Q137
+		  |tick -> Q141
+		  |blank -> Q166
+		  |select[1] -> Q167
+		  |display.blank -> Q168),
+	Q154	= (unblank -> Q81
+		  |blank -> Q137
+		  |tick -> Q141
+		  |display.blank -> Q150),
+	Q155	= (unblank -> Q66
+		  |display.blank -> Q169
+		  |tune -> Q170),
+	Q156	= (unblank -> Q65
+		  |tick -> Q141
+		  |idle -> Q150
+		  |blank -> Q168
+		  |select[1] -> Q171),
+	Q157	= (idle -> Q59
+		  |select[1] -> Q60
+		  |tick -> Q61),
+	Q158	= (tick -> Q68
+		  |display[1] -> Q172),
+	Q159	= (tick -> Q131
+		  |end_tune -> Q150),
+	Q160	= (tick -> Q131
+		  |end_tune -> Q135
+		  |idle -> Q144
+		  |display.blank -> Q145
+		  |blank -> Q173),
+	Q161	= (tick -> Q131
+		  |end_tune -> Q137
+		  |display.blank -> Q159
+		  |blank -> Q174),
+	Q162	= (tick -> Q131
+		  |end_tune -> Q140
+		  |idle -> Q159
+		  |blank -> Q175),
+	Q163	= (unblank -> Q62
+		  |idle -> Q155
+		  |display.blank -> Q164
+		  |tune -> Q165),
+	Q164	= (idle -> Q169
+		  |tune -> Q176),
+	Q165	= (unblank -> Q72
+		  |idle -> Q170
+		  |display.blank -> Q176
+		  |tick -> Q177),
+	Q166	= (idle -> Q137
+		  |tick -> Q141
+		  |select[1] -> Q167
+		  |display.blank -> Q168),
+	Q167	= (tick -> Q152
+		  |display.blank -> Q171
+		  |tune -> Q178),
+	Q168	= (tick -> Q141
+		  |idle -> Q150
+		  |select[1] -> Q171),
+	Q169	= (tune -> Q179),
+	Q170	= (unblank -> Q80
+		  |tick -> Q177
+		  |display.blank -> Q179),
+	Q171	= (tick -> Q152
+		  |tune -> Q180),
+	Q172	= (tick -> Q64),
+	Q173	= (end_tune -> Q135
+		  |idle -> Q174
+		  |display.blank -> Q175
+		  |tick -> Q181),
+	Q174	= (end_tune -> Q137
+		  |tick -> Q181
+		  |display.blank -> Q182),
+	Q175	= (end_tune -> Q140
+		  |tick -> Q181
+		  |idle -> Q182),
+	Q176	= (tick -> Q177
+		  |idle -> Q179),
+	Q177	= (idle -> Q183
+		  |display.blank -> Q184
+		  |tick -> Q185),
+	Q178	= (display.blank -> Q180
+		  |tick -> Q186),
+	Q179	= (tick -> Q177),
+	Q180	= (tick -> Q186),
+	Q181	= (end_tune -> Q125
+		  |{blank, tick} -> Q187
+		  |idle -> Q188
+		  |display.blank -> Q189),
+	Q182	= (end_tune -> Q150
+		  |tick -> Q181),
+	Q183	= (tick -> Q185
+		  |display.blank -> Q190),
+	Q184	= (tick -> Q185
+		  |idle -> Q190),
+	Q185	= (idle -> Q191
+		  |display.blank -> Q192
+		  |unblank -> Q193),
+	Q186	= (blank -> Q177
+		  |idle -> Q183
+		  |display.blank -> Q184
+		  |tick -> Q194),
+	Q187	= (end_tune -> Q135
+		  |blank -> Q173
+		  |idle -> Q174
+		  |display.blank -> Q175
+		  |tick -> Q181),
+	Q188	= (end_tune -> Q137
+		  |blank -> Q174
+		  |tick -> Q181
+		  |display.blank -> Q182),
+	Q189	= (end_tune -> Q140
+		  |blank -> Q175
+		  |tick -> Q181
+		  |idle -> Q182),
+	Q190	= (tick -> Q185),
+	Q191	= (display.blank -> Q195
+		  |unblank -> Q196),
+	Q192	= (idle -> Q195
+		  |unblank -> Q197),
+	Q193	= (idle -> Q196
+		  |display[1] -> Q198),
+	Q194	= (tick -> Q185
+		  |unblank -> Q193
+		  |idle -> Q199
+		  |display.blank -> Q200),
+	Q195	= (unblank -> Q201),
+	Q196	= (display[1] -> Q202),
+	Q197	= (idle -> Q201
+		  |tick -> Q203),
+	Q198	= (blank -> Q204
+		  |idle -> Q205
+		  |tick -> Q206),
+	Q199	= (tick -> Q185
+		  |unblank -> Q196
+		  |display.blank -> Q207),
+	Q200	= (tick -> Q185
+		  |unblank -> Q197
+		  |idle -> Q207),
+	Q201	= (tick -> Q203),
+	Q202	= (tick -> Q206
+		  |blank -> Q208),
+	Q203	= (display[1] -> Q209
+		  |idle -> Q210
+		  |end_tune -> Q211),
+	Q204	= (tick -> Q181
+		  |idle -> Q208),
+	Q205	= (tick -> Q206),
+	Q206	= (blank -> Q187
+		  |display[1] -> Q209
+		  |idle -> Q212
+		  |end_tune -> Q213
+		  |tick -> Q214),
+	Q207	= (tick -> Q185
+		  |unblank -> Q201),
+	Q208	= (tick -> Q181),
+	Q209	= (blank -> Q175
+		  |tick -> Q206
+		  |idle -> Q215
+		  |end_tune -> Q216),
+	Q210	= (display[1] -> Q217
+		  |end_tune -> Q218),
+	Q211	= (idle -> Q218
+		  |display[1] -> Q219
+		  |select[1] -> Q220),
+	Q212	= (blank -> Q174
+		  |tick -> Q206
+		  |display[1] -> Q215
+		  |end_tune -> Q221),
+	Q213	= (blank -> Q135
+		  |unblank -> Q142
+		  |display[1] -> Q216
+		  |idle -> Q221
+		  |select[1] -> Q222
+		  |tick -> Q223),
+	Q214	= (blank -> Q173
+		  |tick -> Q206
+		  |display[1] -> Q224
+		  |idle -> Q225
+		  |end_tune -> Q226),
+	Q215	= (tick -> Q206
+		  |end_tune -> Q227),
+	Q216	= (tick -> Q223
+		  |idle -> Q227
+		  |select[1] -> Q228),
+	Q217	= (blank -> Q182
+		  |tick -> Q206
+		  |end_tune -> Q227),
+	Q218	= (display[1] -> Q229),
+	Q219	= (blank -> Q140
+		  |unblank -> Q157
+		  |tick -> Q223
+		  |idle -> Q227
+		  |select[1] -> Q228),
+	Q220	= (display[1] -> Q230),
+	Q221	= (tick -> Q223
+		  |display[1] -> Q227),
+	Q222	= (display[1] -> Q231
+		  |tick -> Q232),
+	Q223	= (unblank -> Q70
+		  |blank -> Q153
+		  |display[1] -> Q233
+		  |idle -> Q234
+		  |select[1] -> Q235
+		  |tick -> Q236),
+	Q224	= (tick -> Q206
+		  |idle -> Q215
+		  |end_tune -> Q216),
+	Q225	= (tick -> Q206
+		  |display[1] -> Q215
+		  |end_tune -> Q221),
+	Q226	= (display[1] -> Q216
+		  |idle -> Q221
+		  |select[1] -> Q222
+		  |tick -> Q223),
+	Q227	= (tick -> Q223),
+	Q228	= (tick -> Q232),
+	Q229	= (unblank -> Q59
+		  |blank -> Q150
+		  |tick -> Q223),
+	Q230	= (unblank -> Q172
+		  |blank -> Q237
+		  |tick -> Q238),
+	Q231	= (tick -> Q238),
+	Q232	= (unblank -> Q62
+		  |blank -> Q163
+		  |idle -> Q235
+		  |display[1] -> Q239
+		  |tick -> Q240
+		  |tune -> Q241),
+	Q233	= (unblank -> Q65
+		  |blank -> Q168
+		  |tick -> Q223
+		  |idle -> Q227
+		  |select[1] -> Q242),
+	Q234	= (unblank -> Q81
+		  |blank -> Q137
+		  |tick -> Q223
+		  |display[1] -> Q227),
+	Q235	= (display[1] -> Q243
+		  |tune -> Q244),
+	Q236	= (unblank -> Q70
+		  |blank -> Q166
+		  |idle -> Q221
+		  |tick -> Q223
+		  |display[1] -> Q245
+		  |select[1] -> Q246),
+	Q237	= (tick -> Q247),
+	Q238	= (unblank -> Q76
+		  |display[1] -> Q239
+		  |blank -> Q248
+		  |idle -> Q249
+		  |tick -> Q250
+		  |tune -> Q251),
+	Q239	= (unblank -> Q71
+		  |tick -> Q238
+		  |blank -> Q252
+		  |idle -> Q253
+		  |tune -> Q254),
+	Q240	= (idle -> Q235
+		  |display[1] -> Q239
+		  |tune -> Q241),
+	Q241	= (idle -> Q244
+		  |display[1] -> Q255),
+	Q242	= (blank -> Q171
+		  |tick -> Q232
+		  |tune -> Q256),
+	Q243	= (unblank -> Q79
+		  |tick -> Q238
+		  |blank -> Q257
+		  |tune -> Q258),
+	Q244	= (display[1] -> Q259),
+	Q245	= (blank -> Q168
+		  |tick -> Q223
+		  |idle -> Q227
+		  |select[1] -> Q242),
+	Q246	= (blank -> Q167
+		  |tick -> Q232
+		  |display[1] -> Q253
+		  |tune -> Q260),
+	Q247	= (unblank -> Q76
+		  |{blank, tick} -> Q248
+		  |idle -> Q261
+		  |display.blank -> Q262
+		  |tune -> Q263),
+	Q248	= (unblank -> Q76
+		  |tick -> Q247
+		  |display.blank -> Q252
+		  |blank -> Q264
+		  |idle -> Q265
+		  |tune -> Q266),
+	Q249	= (unblank -> Q75
+		  |tick -> Q238
+		  |display[1] -> Q253
+		  |blank -> Q265
+		  |tune -> Q267),
+	Q250	= (unblank -> Q76
+		  |tick -> Q238
+		  |blank -> Q264
+		  |display[1] -> Q268
+		  |idle -> Q269
+		  |tune -> Q270),
+	Q251	= (unblank -> Q77
+		  |display[1] -> Q254
+		  |blank -> Q266
+		  |idle -> Q267),
+	Q252	= (tick -> Q247
+		  |idle -> Q257
+		  |tune -> Q271),
+	Q253	= (tick -> Q238
+		  |blank -> Q257
+		  |tune -> Q258),
+	Q254	= (idle -> Q258
+		  |blank -> Q271),
+	Q255	= (unblank -> Q84
+		  |idle -> Q258
+		  |blank -> Q271),
+	Q256	= (blank -> Q180),
+	Q257	= (tick -> Q247
+		  |tune -> Q272),
+	Q258	= (blank -> Q272),
+	Q259	= (unblank -> Q94
+		  |blank -> Q272),
+	Q260	= (blank -> Q178
+		  |display[1] -> Q258),
+	Q261	= (unblank -> Q75
+		  |tick -> Q247
+		  |display.blank -> Q257
+		  |blank -> Q265
+		  |tune -> Q273),
+	Q262	= (unblank -> Q71
+		  |tick -> Q247
+		  |blank -> Q252
+		  |idle -> Q257
+		  |tune -> Q271),
+	Q263	= (unblank -> Q77
+		  |blank -> Q266
+		  |display.blank -> Q271
+		  |idle -> Q273
+		  |tick -> Q274),
+	Q264	= (tick -> Q247
+		  |display.blank -> Q252
+		  |idle -> Q265
+		  |tune -> Q266),
+	Q265	= (tick -> Q247
+		  |display.blank -> Q257
+		  |tune -> Q273),
+	Q266	= (display.blank -> Q271
+		  |idle -> Q273
+		  |tick -> Q274),
+	Q267	= (display[1] -> Q258
+		  |blank -> Q273),
+	Q268	= (tick -> Q238
+		  |blank -> Q252
+		  |idle -> Q253
+		  |tune -> Q254),
+	Q269	= (tick -> Q238
+		  |display[1] -> Q253
+		  |blank -> Q265
+		  |tune -> Q267),
+	Q270	= (display[1] -> Q254
+		  |blank -> Q266
+		  |idle -> Q267),
+	Q271	= (idle -> Q272
+		  |tick -> Q274),
+	Q272	= (tick -> Q274),
+	Q273	= (display.blank -> Q272
+		  |tick -> Q274),
+	Q274	= (blank -> Q275
+		  |idle -> Q276
+		  |display.blank -> Q277
+		  |tick -> Q278),
+	Q275	= (blank -> Q279
+		  |idle -> Q280
+		  |display.blank -> Q281
+		  |tick -> Q282),
+	Q276	= (blank -> Q280
+		  |tick -> Q282
+		  |display.blank -> Q283),
+	Q277	= (blank -> Q281
+		  |tick -> Q282
+		  |idle -> Q283
+		  |unblank -> Q284),
+	Q278	= (blank -> Q285
+		  |idle -> Q286
+		  |display.blank -> Q287
+		  |tick -> Q288
+		  |unblank -> Q289),
+	Q279	= (idle -> Q280
+		  |display.blank -> Q281
+		  |tick -> Q282),
+	Q280	= (tick -> Q282
+		  |display.blank -> Q283),
+	Q281	= (tick -> Q282
+		  |idle -> Q283),
+	Q282	= (unblank -> Q289
+		  |blank -> Q290
+		  |idle -> Q291
+		  |display.blank -> Q292
+		  |tick -> Q293),
+	Q283	= (tick -> Q282),
+	Q284	= (blank -> Q106
+		  |idle -> Q294),
+	Q285	= (tick -> Q288
+		  |blank -> Q295
+		  |idle -> Q296
+		  |display.blank -> Q297),
+	Q286	= (tick -> Q288
+		  |blank -> Q298
+		  |display.blank -> Q299),
+	Q287	= (tick -> Q288
+		  |idle -> Q299
+		  |blank -> Q300
+		  |unblank -> Q301),
+	Q288	= (unblank -> Q214
+		  |tick -> Q293
+		  |blank -> Q302
+		  |idle -> Q303
+		  |display.blank -> Q304),
+	Q289	= (tick -> Q206
+		  |display[1] -> Q301
+		  |idle -> Q305),
+	Q290	= (tick -> Q288
+		  |idle -> Q296
+		  |display.blank -> Q297
+		  |blank -> Q306),
+	Q291	= (tick -> Q288
+		  |blank -> Q296
+		  |display.blank -> Q299),
+	Q292	= (tick -> Q288
+		  |blank -> Q297
+		  |idle -> Q299
+		  |unblank -> Q307),
+	Q293	= (unblank -> Q214
+		  |tick -> Q288
+		  |blank -> Q308
+		  |idle -> Q309
+		  |display.blank -> Q310),
+	Q294	= (blank -> Q108),
+	Q295	= (idle -> Q298
+		  |display.blank -> Q300
+		  |tick -> Q311),
+	Q296	= (tick -> Q288
+		  |display.blank -> Q299),
+	Q297	= (tick -> Q288
+		  |idle -> Q299),
+	Q298	= (tick -> Q311
+		  |display.blank -> Q312),
+	Q299	= (tick -> Q288),
+	Q300	= (tick -> Q311
+		  |idle -> Q312),
+	Q301	= (idle -> Q205
+		  |tick -> Q206),
+	Q302	= (tick -> Q288
+		  |idle -> Q296
+		  |display.blank -> Q297
+		  |blank -> Q306
+		  |unblank -> Q313),
+	Q303	= (unblank -> Q225
+		  |tick -> Q288
+		  |blank -> Q296
+		  |display.blank -> Q299),
+	Q304	= (tick -> Q288
+		  |blank -> Q297
+		  |idle -> Q299
+		  |unblank -> Q314),
+	Q305	= (display[1] -> Q205
+		  |tick -> Q206),
+	Q306	= (tick -> Q288
+		  |idle -> Q296
+		  |display.blank -> Q297),
+	Q307	= (blank -> Q106
+		  |tick -> Q206
+		  |idle -> Q315),
+	Q308	= (tick -> Q288
+		  |blank -> Q295
+		  |idle -> Q296
+		  |display.blank -> Q297
+		  |unblank -> Q313),
+	Q309	= (unblank -> Q225
+		  |tick -> Q288
+		  |blank -> Q298
+		  |display.blank -> Q299),
+	Q310	= (unblank -> Q224
+		  |tick -> Q288
+		  |idle -> Q299
+		  |blank -> Q300),
+	Q311	= (unblank -> Q214
+		  |blank -> Q316
+		  |idle -> Q317
+		  |display.blank -> Q318
+		  |tick -> Q319),
+	Q312	= (tick -> Q311),
+	Q313	= (tick -> Q206
+		  |display[1] -> Q224
+		  |idle -> Q225
+		  |end_tune -> Q226),
+	Q314	= (blank -> Q106
+		  |tick -> Q206
+		  |end_tune -> Q216
+		  |idle -> Q320),
+	Q315	= (blank -> Q108
+		  |tick -> Q206),
+	Q316	= (blank -> Q295
+		  |idle -> Q298
+		  |display.blank -> Q300
+		  |tick -> Q311
+		  |unblank -> Q313),
+	Q317	= (unblank -> Q225
+		  |blank -> Q298
+		  |tick -> Q311
+		  |display.blank -> Q312),
+	Q318	= (unblank -> Q224
+		  |blank -> Q300
+		  |tick -> Q311
+		  |idle -> Q312),
+	Q319	= (unblank -> Q214
+		  |tick -> Q311
+		  |blank -> Q321
+		  |idle -> Q322
+		  |display.blank -> Q323),
+	Q320	= (blank -> Q108
+		  |tick -> Q206
+		  |end_tune -> Q227),
+	Q321	= (idle -> Q298
+		  |display.blank -> Q300
+		  |tick -> Q311
+		  |unblank -> Q313
+		  |blank -> Q324),
+	Q322	= (unblank -> Q225
+		  |tick -> Q311
+		  |display.blank -> Q312
+		  |blank -> Q325),
+	Q323	= (unblank -> Q224
+		  |tick -> Q311
+		  |idle -> Q312
+		  |blank -> Q326),
+	Q324	= (idle -> Q325
+		  |display.blank -> Q326
+		  |tick -> Q327),
+	Q325	= (tick -> Q327
+		  |display.blank -> Q328),
+	Q326	= (tick -> Q327
+		  |idle -> Q328),
+	Q327	= (unblank -> Q214
+		  |{blank, tick} -> Q329
+		  |idle -> Q330
+		  |display.blank -> Q331),
+	Q328	= (tick -> Q327),
+	Q329	= (unblank -> Q313
+		  |blank -> Q324
+		  |idle -> Q325
+		  |display.blank -> Q326
+		  |tick -> Q327),
+	Q330	= (unblank -> Q225
+		  |blank -> Q325
+		  |tick -> Q327
+		  |display.blank -> Q328),
+	Q331	= (unblank -> Q224
+		  |blank -> Q326
+		  |tick -> Q327
+		  |idle -> Q328).
+
+
+/****************
+     NOTES
+****************/
+// USER and TV_CONTROLLER_RESTRICT -> Required for ticks.
+// Only G1 -> Controller never enables display by never unblanking the Screen.
+// But G2 unrealizable
+//  - User can select the same channel while tunning it [select.1 tick select.1 tick...] -> NotSelectionWhileTunning_Restrict 
+//  - User can change channels undefinetly [select.1 tick select.2 tick...] -> Assumption UserNotRegretInfinitely
+//  - Tuner can only send signal.static [signal.static tick signal.static tick] -> SignalStatic_Restrict
+// Even with the assumptions and restrictions mentioned the controller always force to generate traces satisfying !A by only blanking the screen to make TimePasses.
+//  - Controller can only perform blank [blank blank blank]

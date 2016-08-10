@@ -40,6 +40,15 @@ public class LTSCompiler {
 	static Hashtable<String, CompositionExpression> composites;
 	static Hashtable<String, ExplorerDefinition> explorers;
 	private static Hashtable<String, CompositionExpression> allComposites;
+	
+	public static void resetGlobalState(){
+		processes		= null;
+		compiled		= null;
+		composites		= null;
+		explorers		= null;
+		allComposites	= null;		
+	}
+	
 
 	private int compositionType = -1;
 

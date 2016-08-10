@@ -4,6 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import MTSA2RATSY.adapter.FormulaBuilder;
+import MTSA2RATSY.adapter.MTSAWrapper;
 import MTSA2RATSY.model.formula.FormulaNode;
 import MTSA2RATSY.model.formula.SignalNode;
 import MTSA2RATSY.model.signal.Signal;
@@ -12,24 +13,14 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.condition.NotFormula;
 import MTSSynthesis.ar.dc.uba.model.condition.OrFormula;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.gr.GRGoal;
 
 public class MTSAFormulaAdapter {
 	protected FormulaBuilder formulaBuilder;
-	protected boolean expandFluents;
-	
-	public boolean getExpandFluents(){
-		return expandFluents;
-	}
-	
+
 	public MTSAFormulaAdapter(){
-		this(false);
-	}
-	
-	public MTSAFormulaAdapter(boolean expandFluents){
-		
 		formulaBuilder	= new FormulaBuilder();
-		
-		this.expandFluents	= expandFluents;
 	}
 	
 	public FormulaNode getRATSYFormula(MTSSynthesis.ar.dc.uba.model.condition.Formula mtsaFormula){
@@ -41,24 +32,25 @@ public class MTSAFormulaAdapter {
 	}
 	
 	public FormulaNode translate(OrFormula orFormula){
-		return formulaBuilder.disjunct(translate(orFormula.getLeftFormula()), translate(orFormula.getRightFormula()));
+		return formulaBuilder.disjunct(translate(orFormula.getLeftFormula())
+				, translate(orFormula.getRightFormula()));
 	}
 	
 	public FormulaNode translate(AndFormula andFormula){
-		return formulaBuilder.conjunct(translate(andFormula.getLeftFormula()), translate(andFormula.getRightFormula()));
+		return formulaBuilder.conjunct(translate(andFormula.getLeftFormula())
+				, translate(andFormula.getRightFormula()));
 	} 
 	
 	public FormulaNode translate(FluentPropositionalVariable fluentFormula){
-		if(!expandFluents){
-			SignalNode signalNode	=  new SignalNode(new Signal(RATSYFormulaConstants.FLUENT_PREFIX + fluentFormula.getName(), true));
-			return formulaBuilder.initializeSignal(signalNode, true);
-		}else{
+		SignalNode signalNode	=  new SignalNode(new Signal(RATSYFormulaConstants.FLUENT_PREFIX + fluentFormula.getName(), true));
+		return formulaBuilder.initializeSignal(signalNode, true);
+			/*WAS USED WITH EXPANDFLUENTS, should be deprecated
 			Set<SignalNode>	fluentActionSignals	= new HashSet<SignalNode>();
 			for(Symbol symbol : fluentFormula.getFluent().getInitiatingActions()){
 				fluentActionSignals.add(new SignalNode(new Signal(symbol.toString(), true)));
 			}
-			return formulaBuilder.disjunctSignals(fluentActionSignals, true);	
-		}
+			return formulaBuilder.disjunctSignals(fluentActionSignals, true);
+			*/	
 	}
 	
 	public FormulaNode translate(MTSSynthesis.ar.dc.uba.model.condition.Formula formula){

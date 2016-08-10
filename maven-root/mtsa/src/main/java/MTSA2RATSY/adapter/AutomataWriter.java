@@ -5,6 +5,7 @@ import java.io.FileNotFoundException;
 import java.io.PrintWriter;
 import java.nio.file.Files;
 import java.nio.file.Paths;
+import java.util.Set;
 
 import javax.xml.transform.TransformerFactoryConfigurationError;
 
@@ -22,7 +23,7 @@ public class AutomataWriter {
 	}
 	
 	public void writeAutomata(String outputFileLocation){
-		saveSpecification(outputFileLocation, parser.getInducedAutomataFSP());
+		saveSpecification(outputFileLocation, parser.getInducedAutomataFSPs());
 	}
 	
 	protected String readConflictContents(){
@@ -36,20 +37,24 @@ public class AutomataWriter {
 		return "";
 	}
 	
-	protected void saveSpecification(String outputFileLocation, String contents){
+	protected void saveSpecification(String outputFileLocation, Set<String> contentSet){
 		PrintWriter out;
 		
-		try {
-			out = new PrintWriter(outputFileLocation);
-
-			out.print(contents);
-			out.close();
-		} catch (FileNotFoundException e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
-		} catch (TransformerFactoryConfigurationError e) {
-			// TODO Auto-generated catch block
-			e.printStackTrace();
+		int i = 0;
+		
+		for(String content : contentSet){
+			try {
+				out = new PrintWriter(outputFileLocation + (i == 0 ? "" : String.valueOf(i)));
+				i++;
+				out.print(content);
+				out.close();
+			} catch (FileNotFoundException e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			} catch (TransformerFactoryConfigurationError e) {
+				// TODO Auto-generated catch block
+				e.printStackTrace();
+			}
 		}
 	}	
 }

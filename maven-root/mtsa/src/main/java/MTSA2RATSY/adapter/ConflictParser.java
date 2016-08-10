@@ -1,6 +1,10 @@
 package MTSA2RATSY.adapter;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -14,17 +18,29 @@ public class ConflictParser {
 	
 	protected Map<String,Map<Long, Map<String, Long>>> edges;
 	protected Map<String, LTS<Long, String>> inducedAutomata;
+	protected Set<Map<String, LTS<Long, String>>> conflicts;
 	
-	public Map<String, LTS<Long, String>> getInducedAutomata(){ return inducedAutomata; }
+	public Set<Map<String, LTS<Long, String>>> getConflicts(){ return conflicts; }
 	
 	public ConflictParser(String conflictContents){
 		this.conflictContents		= conflictContents;
 		
 		edges						= new HashMap<String, Map<Long, Map<String,Long>>>();
 		
-		inducedAutomata				= new HashMap<String, LTS<Long, String>>();
+		conflicts					= new HashSet<Map<String, LTS<Long, String>>>();
 		
-		parseConflictContents();
+		BufferedReader bufReader 	= new BufferedReader(new StringReader(conflictContents));
+		
+		String currentConflict		= null;
+		try {
+			while( (currentConflict = bufReader.readLine()) != null )
+			{
+				conflicts.add(parseConflictContents(currentConflict));
+			}
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
 	}
 	
 	/**
@@ -35,9 +51,12 @@ public class ConflictParser {
 	 * a is the action
 	 * t is the destination state
 	 */
-	protected void parseConflictContents(){
+	protected Map<String, LTS<Long, String>> parseConflictContents(String currentConflict){
+
+		inducedAutomata				= new HashMap<String, LTS<Long, String>>();		
+		
 		Pattern transitionPattern	= Pattern.compile("\\*\\[([^\\]]*)\\]");
-		Matcher matcher				= transitionPattern.matcher(conflictContents);
+		Matcher matcher				= transitionPattern.matcher(currentConflict);
 
 		String currentTransition;
 		String[] values;
@@ -88,16 +107,21 @@ public class ConflictParser {
 			}
 			inducedAutomata.put(key, lts);
 		}
+		
+		return inducedAutomata;
 	}
 	
-	public String getInducedAutomataFSP(){
-		String result = "//automatically generated report\n//the following automata represent a\n//conlifct within your specification\n\n";
-		
-		for(String key : inducedAutomata.keySet()){
-			result += "// - " + key + " - \n";
-			result += inducedAutomata.get(key).toString();
+	public Set<String> getInducedAutomataFSPs(){
+		Set<String> returnSet	= new HashSet<String>();
+		for(Map<String, LTS<Long, String>> currentAutomata : conflicts){
+			String result = "//automatically generated report\n//the following automata represent a\n//conlifct within your specification\n\n";
+			
+			for(String key : currentAutomata.keySet()){
+				result += "// - " + key + " - \n";
+				result += currentAutomata.get(key).toString();
+			}
+			returnSet.add(result);
 		}
-		
-		return result;
+		return returnSet;
 	}
 }

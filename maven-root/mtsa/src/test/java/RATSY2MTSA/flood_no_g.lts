@@ -1,0 +1,23 @@
+set Alphabet 		= {c1, c2, u1, u2, g}
+set Controllable 	= {c1, c2}
+
+M1 		= (c1 -> M1_1 | c2 -> M1_2),
+M1_1	= (u1 -> M1_1 | u2 -> M1_3),
+M1_2	= (u1 -> M1_2 | u2 -> M1_3),
+M1_3	= (u1 -> M1_3)+{g}.
+
+fluent F_GOAL = <g, Alphabet\{g}>
+
+assert GOAL = F_GOAL
+assert TRUE = (GOAL || !GOAL)
+
+
+//controllers
+controller ||C = (M1)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {TRUE}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}

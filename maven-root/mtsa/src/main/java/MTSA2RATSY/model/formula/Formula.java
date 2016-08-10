@@ -2,6 +2,7 @@ package MTSA2RATSY.model.formula;
 
 import MTSA2RATSY.model.ControllableType;
 import MTSA2RATSY.model.IRATSYSpecification;
+import MTSA2RATSY.util.RATSYSanitizer;
 
 public class Formula implements IRATSYSpecification {
 	protected String 			id;
@@ -21,7 +22,7 @@ public class Formula implements IRATSYSpecification {
 	}
 	
 	public Formula(String id, FormulaNode rootNode, ControllableType type){
-		this.id			= id;
+		this.id			= RATSYSanitizer.getInstance().sanitize(id);
 		this.rootNode	= rootNode;
 		this.type		= type;
 	}

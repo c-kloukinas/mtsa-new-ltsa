@@ -1,6 +1,7 @@
 package MTSA2RATSY.model.signal;
 
 import MTSA2RATSY.model.IRATSYSpecification;
+import MTSA2RATSY.util.RATSYSanitizer;
 import MTSA2RATSY.model.ControllableType;
 
 public class Signal implements IRATSYSpecification {
@@ -41,7 +42,7 @@ public class Signal implements IRATSYSpecification {
 	}
 	
 	public Signal(String id, boolean isControllable, int lowerBound, int upperBound, boolean stateSignal){
-		this.id			= id;
+		this.id			= RATSYSanitizer.getInstance().sanitize(id);
 		this.type		= new ControllableType(isControllable);
 		this.dataType	= new SignalDataType(lowerBound, upperBound);
 		this.stateSignal	= stateSignal;

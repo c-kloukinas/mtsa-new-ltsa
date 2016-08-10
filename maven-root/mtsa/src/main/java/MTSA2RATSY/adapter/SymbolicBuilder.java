@@ -78,7 +78,7 @@ public abstract class SymbolicBuilder {
 		formulaBuilder		= new FormulaBuilder();
 	}
 	
-	protected void saveSimplifiedSpecification(String simplifiedOutputFileLocation){
+	protected boolean saveSimplifiedSpecification(String simplifiedOutputFileLocation){
 		PrintWriter out;
 		
 		try {
@@ -86,6 +86,7 @@ public abstract class SymbolicBuilder {
 			String description	= getSpecification().getDescription();
 			out.print(description);
 			out.close();
+			return true;
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -93,9 +94,10 @@ public abstract class SymbolicBuilder {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+		return false;
 	}	
 	
-	protected void saveSpecification(String outputFileLocation){
+	protected boolean saveSpecification(String outputFileLocation){
 		PrintWriter out;
 		
 		try {
@@ -104,6 +106,7 @@ public abstract class SymbolicBuilder {
 
 			out.print(description);
 			out.close();
+			return true;
 		} catch (FileNotFoundException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -111,13 +114,16 @@ public abstract class SymbolicBuilder {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
+		return false;
 	}
 	
-	public void buildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
+	public boolean buildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
 		primitiveBuildSpecification(outputFileLocation, simplifiedOutputFileLocation);
 		
-		saveSpecification(outputFileLocation);
-		saveSimplifiedSpecification(simplifiedOutputFileLocation);
+		boolean result 	= true;
+		result 			= result && saveSpecification(outputFileLocation);
+		result			= result && saveSimplifiedSpecification(simplifiedOutputFileLocation);
+		return result;
 	}
 
 	protected abstract void primitiveBuildSpecification(String outputFileLocation, String simplifiedOutputFileLocation);
