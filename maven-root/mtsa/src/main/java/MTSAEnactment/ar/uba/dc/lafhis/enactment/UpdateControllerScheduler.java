@@ -154,8 +154,6 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
 
         chooseActionInterface();
 
-        waitForUser();
-
         if (buttonPressed) return; // action is already executed
 
         executeRandom(availables);
@@ -198,7 +196,7 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
 
     }
 
-    private void waitForUser() throws InterruptedException {
+    private void executeRandom(List<Pair<String, Long>> availables) throws Exception {
 
         Integer contSpeed = (Integer) UpdatingControllerHandler.controllerSpeed.getValue();
         Integer envSpeed = (Integer) UpdatingControllerHandler.environmentSpeed.getValue();
@@ -207,9 +205,6 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
             this.wait(11000 - (Math.min(contSpeed, envSpeed) * 1000));
         }
 
-    }
-
-    private void executeRandom(List<Pair<String, Long>> availables) throws Exception {
 
         int randomPos = (int) (Math.random() * availables.size());
         String nextAction = availables.get(randomPos).getFirst();
