@@ -1601,6 +1601,7 @@ public class TransitionSystemDispatcher {
 		if (composition != null) {
 			if (compositeState.goal!=null) {
 				CompactState synthesiseController = synthesiseGRNoText(compositeState, compositeState.goal, output);
+				composition = compositeState.getComposition();
 				if (synthesiseController!=null) {
 					compositeState.setComposition(synthesiseController);
 				} else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
