@@ -201,8 +201,14 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
         Integer contSpeed = (Integer) UpdatingControllerHandler.controllerSpeed.getValue();
         Integer envSpeed = (Integer) UpdatingControllerHandler.environmentSpeed.getValue();
 
+        Integer waitingTime = Math.min(contSpeed, envSpeed);
         synchronized (this) {
-            this.wait(11000 - (Math.min(contSpeed, envSpeed) * 1000));
+            int i = 10;
+            while (i > 0) {
+                this.wait(1100 - ( waitingTime * 100));
+                if (buttonPressed) return;
+                i--;
+            }
         }
 
 
