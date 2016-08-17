@@ -5,13 +5,13 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import java.util.Queue;
 
 
-public class RankBasedGameSolverWorker implements Runnable {
+public class RankBasedGameSolverWorker<S,M> implements Runnable {
 
-    private Queue pendingQueue;
-    private RankBasedGameSolver rankBasedGameSolver;
+    private Queue<StrategyState<S, M>> pendingQueue;
+    private RankBasedGameSolver<S,M> rankBasedGameSolver;
     // private Boolean running;
 
-    public RankBasedGameSolverWorker(Queue q, RankBasedGameSolver rb) {
+    public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S,M> rb) {
         pendingQueue = q;
         rankBasedGameSolver = rb;
     }
@@ -23,9 +23,9 @@ public class RankBasedGameSolverWorker implements Runnable {
     }
 
     void consume() {
-        StrategyState state;
+    	StrategyState<S, M> state;
         //try {
-        state = (StrategyState) pendingQueue.poll();
+        state = (StrategyState<S,M>) pendingQueue.poll();
         if(state == null) {
             return;
         }
@@ -56,7 +56,7 @@ public class RankBasedGameSolverWorker implements Runnable {
         rankBasedGameSolver.updateRank(state, bestRank);
 
         rankBasedGameSolver.addPredecessorsTo(pendingQueue, state, bestRank);
-
+        
     }
 
     private void stopRun() {

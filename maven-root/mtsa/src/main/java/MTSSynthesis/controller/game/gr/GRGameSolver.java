@@ -243,8 +243,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 				// for this guaranteeId the rank is "zero"
 				return new GRRank(initialGuaranteeContext);
 			}
-		} else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(
-				state)) {
+		} else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(state)) {
 			bestRank.increase();
 		}
 

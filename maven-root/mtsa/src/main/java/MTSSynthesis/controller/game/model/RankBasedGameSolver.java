@@ -8,6 +8,8 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
@@ -71,7 +73,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         ExecutorService threadPool = newFixedThreadPool(nThreads);
 
         for (int i = 1; i <= nThreads; i++) {
-            threadPool.execute(new Thread(new RankBasedGameSolverWorker(pending, this)));
+            threadPool.execute(new Thread(new RankBasedGameSolverWorker<S,M>(pending, this)));
         }
         threadPool.shutdown();
 
@@ -89,14 +91,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         this.initialise(pending);
 
-        new RankBasedGameSolverWorker(pending, this);
+        new RankBasedGameSolverWorker<S,M>(pending, this);
 
         }
 
 
     private long log(long processed, long time) {
         if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
-            System.out.println("[" + processed + "]");
+            Logger.getAnonymousLogger().log(Level.INFO, "[" + processed + "]");
             time = System.currentTimeMillis();
         }
         return time;
