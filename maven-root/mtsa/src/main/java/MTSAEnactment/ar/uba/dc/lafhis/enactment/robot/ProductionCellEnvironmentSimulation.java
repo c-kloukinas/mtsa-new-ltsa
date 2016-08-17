@@ -219,6 +219,8 @@ public class ProductionCellEnvironmentSimulation<State, Action> extends
         } else if (status == 2) { // DrilledCar
             image = loadImage("DrilledGlossyCar.png");
             newStatus = 4;
+        } else {
+            return status;
         }
 
         setProductImage(line, image);
@@ -236,6 +238,8 @@ public class ProductionCellEnvironmentSimulation<State, Action> extends
         } else if (status == 2) { // DrilledCar
             image = loadImage("DrilledMattedCar.png");
             newStatus = 3;
+        } else {
+            return status;
         }
 
         setProductImage(line, image);
@@ -259,6 +263,8 @@ public class ProductionCellEnvironmentSimulation<State, Action> extends
         } else if (status == 8) { // MattedCar
             image = loadImage("MattedDriedCar.png");
             newStatus = 9;
+        } else {
+            return status;
         }
 
         setProductImage(line, image);
@@ -285,6 +291,8 @@ public class ProductionCellEnvironmentSimulation<State, Action> extends
         } else if (status == 9) { // mattedDriedCar
             image = loadImage("DrilledDriedMattedCar.png");
             newStatus = 10;
+        } else {
+            return status;
         }
 
         setProductImage(line, image);
@@ -308,6 +316,8 @@ public class ProductionCellEnvironmentSimulation<State, Action> extends
         } else if (status == 10) { // DrilledDriedMattedCar
             image = loadImage("FinishedCar.png");
             newStatus = 5;
+        } else {
+            return status;
         }
 
         setProductImage(line, image);

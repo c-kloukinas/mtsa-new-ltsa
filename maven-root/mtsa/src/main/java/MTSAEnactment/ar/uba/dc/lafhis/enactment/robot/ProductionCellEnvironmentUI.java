@@ -116,8 +116,10 @@ public class ProductionCellEnvironmentUI extends JFrame{
         ImageIcon product = new ImageIcon(image.getScaledInstance(70, 50, Image.SCALE_SMOOTH));
         if (line == 1){
             product1.setIcon(product);
+            product1.setVisible(true);
         } else {
             product2.setIcon(product);
+            product2.setVisible(true);
         }
 
         revalidate();
@@ -126,9 +128,9 @@ public class ProductionCellEnvironmentUI extends JFrame{
 
     public void removeProduct(int line) {
         if (line == 1){
-            remove(product1);
+            product1.setVisible(false);
         } else {
-            remove(product2);
+            product2.setVisible(false);
         }
 
         revalidate();
