@@ -31,14 +31,15 @@ public class UpdatingControllersAnimatorUtils {
     public static Set<String> updControllableActions;
     public static JSpinner controllerSpeed;
     public static JSpinner environmentSpeed;
+    public static int pauseEnvironment = 0;
 
-    public static void addControllableButton(String name, String label, ActionListener actionListener)
+    public static void addControllableButton(String label, ActionListener actionListener)
 	{
-        actualControllableActionsPanel.add(createButton(name, label, actionListener));
+        actualControllableActionsPanel.add(createButton(label, actionListener));
 	}
-	public static void addEnvironmentButton(String name, String label, ActionListener actionListener)
+	public static void addEnvironmentButton(String label, ActionListener actionListener)
 	{
-        actualEnvironmentActionsPanel.add(createButton(name, label, actionListener));
+        actualEnvironmentActionsPanel.add(createButton(label, actionListener));
 	}
 
 	public static void removeActions()
@@ -52,7 +53,7 @@ public class UpdatingControllersAnimatorUtils {
 
 	}
 
-	private static JButton createButton(String name, String label, ActionListener actionListener)
+	private static JButton createButton(String label, ActionListener actionListener)
 	{
 		JButton btnAction;
 		btnAction = new JButton();

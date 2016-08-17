@@ -27,7 +27,6 @@ import java.util.Set;
  */
 public class UpdateControllerScheduler extends BaseController<Long, String> {
 
-    //private UpdateUISchedulerGui uiControllerGui = null;
     private Logger logger = LogManager.getLogger(TakeFirstController.class.getName());
     private List<String> optControllableActions;
     private List<String> optEnvironmentActions;
@@ -50,7 +49,6 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
     @Override
     public void setUp() {
         super.setUp();
-        //this.addTransitionEventListener(this);
         updateMenu = new UpdatePanel("Update Menu");
 
         getActualActions();
@@ -65,7 +63,7 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
     private void makeControllableButtons() {
 
         for (final String action : this.optControllableActions)
-            UpdatingControllersAnimatorUtils.addControllableButton(action.toString(), action.toString(), new ActionListener() {
+            UpdatingControllersAnimatorUtils.addControllableButton(action.toString(), new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -90,7 +88,7 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
     private void makeEnvironmentButtons() {
 
         for (String action : this.optEnvironmentActions)
-            UpdatingControllersAnimatorUtils.addEnvironmentButton(action.toString(), action.toString(), new ActionListener() {
+            UpdatingControllersAnimatorUtils.addEnvironmentButton(action.toString(), new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
@@ -154,7 +152,7 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
 
         if (buttonPressed) return; // action is already executed
 
-        executeRandom(availables);
+        executeRandom();
 
         if (UpdatingControllersAnimatorUtils.hotSwapDone) {
             doHotSwap();
@@ -194,12 +192,12 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
 
     }
 
-    private void executeRandom(List<Pair<String, Long>> availables) throws Exception {
+    private void executeRandom() throws Exception {
 
         Integer contSpeed = (Integer) UpdatingControllersAnimatorUtils.controllerSpeed.getValue();
         Integer envSpeed = (Integer) UpdatingControllersAnimatorUtils.environmentSpeed.getValue();
 
-        Integer waitingTime = Math.min(contSpeed, envSpeed);
+        Integer waitingTime = Math.max(contSpeed, envSpeed);
         synchronized (this) {
             int i = 10;
             while (i > 0) {
@@ -209,9 +207,16 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
             }
         }
 
+        List<String> possibles = new ArrayList<>();
+        if (contSpeed > 0) possibles.addAll(optControllableActions);
+        if (envSpeed > 0 && UpdatingControllersAnimatorUtils.pauseEnvironment == 0) possibles.addAll(optEnvironmentActions);
 
-        int randomPos = (int) (Math.random() * availables.size());
-        String nextAction = availables.get(randomPos).getFirst();
+        if (contSpeed > envSpeed) possibles.addAll(optControllableActions);
+        if (contSpeed < envSpeed) possibles.addAll(optEnvironmentActions);
+        if (possibles.size() == 0) return;
+
+        int randomPos = (int) (Math.random() * possibles.size());
+        String nextAction = possibles.get(randomPos);
 
         fireAction(nextAction);
 

@@ -5,6 +5,8 @@ import ltsa.updatingControllers.synthesis.UpdatingControllersAnimatorUtils;
 import javax.imageio.ImageIO;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.IOException;
@@ -43,6 +45,20 @@ public class ProductionCellEnvironmentUI extends JFrame{
         panel.setLayout(fl_panel);
 
         pauseButton = new JButton("Pause Environment Simulation");
+        pauseButton.addActionListener(new ActionListener() {
+            @Override
+            public void actionPerformed(ActionEvent e) {
+
+                UpdatingControllersAnimatorUtils.pauseEnvironment = 1 - UpdatingControllersAnimatorUtils.pauseEnvironment;
+                if (UpdatingControllersAnimatorUtils.pauseEnvironment == 1){
+                    pauseButton.setText("Resume Environment Simulation");
+                } else {
+                    pauseButton.setText("Pause Environment Simulation");
+                }
+
+
+            }
+        });
         panel.add(pauseButton);
 
         SpinnerModel model = new SpinnerNumberModel(3,0,10,1);
