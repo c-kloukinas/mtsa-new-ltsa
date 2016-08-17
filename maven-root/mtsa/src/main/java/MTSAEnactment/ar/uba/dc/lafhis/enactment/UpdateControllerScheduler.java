@@ -4,14 +4,12 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment;
  * Created by lnahabedian on 04/08/16.
  */
 
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.gui.UpdateUISchedulerGui;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.UpdatePanel;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import ltsa.updatingControllers.UpdateConstants;
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import ltsa.updatingControllers.synthesis.UpdatingControllersAnimatorUtils;
 import org.apache.log4j.LogManager;
 import org.apache.log4j.Logger;
 
@@ -67,14 +65,14 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
     private void makeControllableButtons() {
 
         for (final String action : this.optControllableActions)
-            UpdatingControllerHandler.addControllableButton(action.toString(), action.toString(), new ActionListener() {
+            UpdatingControllersAnimatorUtils.addControllableButton(action.toString(), action.toString(), new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     if (e.getSource() instanceof JButton) {
                         JButton sourceButton = (JButton) e.getSource();
                         String srcName = sourceButton.getName();
-                        UpdatingControllerHandler.removeActions();
+                        UpdatingControllersAnimatorUtils.removeActions();
 
                         fireAction(srcName);
                         executedActions.add(srcName);
@@ -84,22 +82,22 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
                 }
             });
 
-        UpdatingControllerHandler.actualControllableActionsPanel.setVisible(true);
-        UpdatingControllerHandler.actualControllableActionsPanel.revalidate();
-        UpdatingControllerHandler.actualControllableActionsPanel.repaint();
+        UpdatingControllersAnimatorUtils.actualControllableActionsPanel.setVisible(true);
+        UpdatingControllersAnimatorUtils.actualControllableActionsPanel.revalidate();
+        UpdatingControllersAnimatorUtils.actualControllableActionsPanel.repaint();
     }
 
     private void makeEnvironmentButtons() {
 
         for (String action : this.optEnvironmentActions)
-            UpdatingControllerHandler.addEnvironmentButton(action.toString(), action.toString(), new ActionListener() {
+            UpdatingControllersAnimatorUtils.addEnvironmentButton(action.toString(), action.toString(), new ActionListener() {
 
                 @Override
                 public void actionPerformed(ActionEvent e) {
                     if (e.getSource() instanceof JButton) {
                         JButton sourceButton = (JButton) e.getSource();
                         String srcName = sourceButton.getName();
-                        UpdatingControllerHandler.removeActions();
+                        UpdatingControllersAnimatorUtils.removeActions();
 
                         fireAction(srcName);
                         executedActions.add(srcName);
@@ -109,9 +107,9 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
                 }
             });
 
-        UpdatingControllerHandler.actualEnvironmentActionsPanel.setVisible(true);
-        UpdatingControllerHandler.actualEnvironmentActionsPanel.revalidate();
-        UpdatingControllerHandler.actualEnvironmentActionsPanel.repaint();
+        UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel.setVisible(true);
+        UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel.revalidate();
+        UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel.repaint();
     }
 
     private List<Pair<String, Long>> getActualActions() {
@@ -158,14 +156,14 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
 
         executeRandom(availables);
 
-        if (UpdatingControllerHandler.hotSwapDone) {
+        if (UpdatingControllersAnimatorUtils.hotSwapDone) {
             doHotSwap();
         }
     }
 
     private void chooseActionInterface() {
 
-        UpdatingControllerHandler.removeActions();
+        UpdatingControllersAnimatorUtils.removeActions();
 
         makeControllableButtons();
         makeEnvironmentButtons();
@@ -198,8 +196,8 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
 
     private void executeRandom(List<Pair<String, Long>> availables) throws Exception {
 
-        Integer contSpeed = (Integer) UpdatingControllerHandler.controllerSpeed.getValue();
-        Integer envSpeed = (Integer) UpdatingControllerHandler.environmentSpeed.getValue();
+        Integer contSpeed = (Integer) UpdatingControllersAnimatorUtils.controllerSpeed.getValue();
+        Integer envSpeed = (Integer) UpdatingControllersAnimatorUtils.environmentSpeed.getValue();
 
         Integer waitingTime = Math.min(contSpeed, envSpeed);
         synchronized (this) {
@@ -224,9 +222,9 @@ public class UpdateControllerScheduler extends BaseController<Long, String> {
     private void doHotSwap() {
 
         logger.info("hot-swap DONE!");
-        LTSAdapter<Long, String> toLTS = new LTSAdapter<Long, String>(UpdatingControllerHandler.updateController, MTS.TransitionType.REQUIRED);
-        setLts(toLTS, UpdatingControllerHandler.getActualStateFromTheUpdateController(executedActions), UpdatingControllerHandler.updControllableActions);
-        UpdatingControllerHandler.hotSwapDone = false;
+        LTSAdapter<Long, String> toLTS = new LTSAdapter<Long, String>(UpdatingControllersAnimatorUtils.updateController, MTS.TransitionType.REQUIRED);
+        setLts(toLTS, UpdatingControllersAnimatorUtils.getActualStateFromTheUpdateController(executedActions), UpdatingControllersAnimatorUtils.updControllableActions);
+        UpdatingControllersAnimatorUtils.hotSwapDone = false;
 
     }
 

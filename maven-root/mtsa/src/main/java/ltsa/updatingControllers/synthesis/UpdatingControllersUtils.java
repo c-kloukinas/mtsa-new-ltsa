@@ -1,30 +1,25 @@
 package ltsa.updatingControllers.synthesis;
 
+import MTSSynthesis.ar.dc.uba.model.language.*;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.utils.GraphUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
-import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSOutput;
+import ltsa.lts.*;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import ltsa.lts.Symbol;
-import ltsa.lts.UpdatingControllersGoalsMaker;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.lts.ltl.PredicateDefinition;
 import ltsa.updatingControllers.UpdateConstants;
-import ltsa.lts.UpdatingControllersDefinition;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 import static ltsa.updatingControllers.UpdateConstants.*;
 
@@ -199,14 +194,14 @@ public class UpdatingControllersUtils {
 	 * @return
 	 */
 	private static FluentPropositionalVariable generateAndAddFluent(Set<Fluent> fluents, String action) {
-		Fluent turnOnFluent = UpdatingControllerHandler.createOnlyTurnOnFluent(action);
+		Fluent turnOnFluent = createOnlyTurnOnFluent(action);
 		fluents.add(turnOnFluent);
 		FluentPropositionalVariable fluentPropositionalVariable = new FluentPropositionalVariable(turnOnFluent);
 		return fluentPropositionalVariable;
 	}
 
 	/**
-	 * Changes the safety goals of each controller to (OLD W stopOldSPec) and [](startNewSpec -> []NEW). Adds T too.
+	 * Changes the safety goals of each controller to (!StopOldSpec -> OLD) and (StartNewSpec -> NEW). Adds T too.
 	 *
 	 * @param oldGoalDef
 	 * @param newGoalDef
@@ -240,4 +235,54 @@ public class UpdatingControllersUtils {
 		//		CompactState minimised = TransitionSystemDispatcher.minimise(markedCu, output);
 		return new MarkedMTS<Long, String>(updateController, updateController.getInitialState(), terminalSets);
 	}
+
+    private static Fluent createOnlyTurnOnFluent(String initAction) {
+        HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiatingActions = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
+        initiatingActions.add(new SingleSymbol(initAction));
+
+        Fluent onlyTurnOnFluent = new FluentImpl(new String(initAction), initiatingActions, new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false);
+        return onlyTurnOnFluent;
+    }
+
+	/////////////////////////////THIS CODE IS FOR RELABELING ACTIONS ///////////////////////////////
+	public static void removeOldTransitions(CompositeState cs) {
+
+		MTS<Long, String> mts = AutomataToMTSConverter.getInstance().convert(cs.composition);
+		MTS<Long, String> resultMts = new MTSImpl<Long, String>(mts.getInitialState());
+		for (String action : mts.getActions()) {
+			if (!isOld(action)){
+				resultMts.addAction(action);
+			}
+		}
+
+		for (Long state : mts.getStates()) {
+
+			resultMts.addState(state);
+
+			for (Pair<String, Long> action_toState : mts.getTransitions(state, MTS.TransitionType.REQUIRED)) {
+
+				if (!isOld(action_toState.getFirst())){
+					resultMts.addState(action_toState.getSecond());
+					resultMts.addRequired(state, action_toState.getFirst(), action_toState.getSecond());
+
+				} else {
+					resultMts.addState(action_toState.getSecond());
+					resultMts.addRequired(state, withoutOld(action_toState.getFirst()), action_toState.getSecond());
+				}
+			}
+		}
+		cs.composition = MTSToAutomataConverter.getInstance().convert(resultMts, cs.composition.getName(), false);
+
+	}
+
+	private static String withoutOld(String action) {
+
+		return action.substring(0, action.length() - UpdateConstants.OLD_LABEL.length());
+	}
+
+	private static boolean isOld(String action) {
+
+		return action.contains(UpdateConstants.OLD_LABEL);
+	}
+
 }

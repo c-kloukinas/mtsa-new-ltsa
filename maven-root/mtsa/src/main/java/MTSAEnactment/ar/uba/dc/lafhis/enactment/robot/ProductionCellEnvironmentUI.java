@@ -1,6 +1,6 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import ltsa.updatingControllers.synthesis.UpdatingControllersAnimatorUtils;
 
 import javax.imageio.ImageIO;
 import javax.swing.*;
@@ -46,12 +46,12 @@ public class ProductionCellEnvironmentUI extends JFrame{
         panel.add(pauseButton);
 
         SpinnerModel model = new SpinnerNumberModel(3,0,10,1);
-        UpdatingControllerHandler.environmentSpeed = new JSpinner(model);
+        UpdatingControllersAnimatorUtils.environmentSpeed = new JSpinner(model);
         JLabel speedLabel = new JLabel("Environment Speed:");
 
         panel.add(pauseButton);
         panel.add(speedLabel);
-        panel.add(UpdatingControllerHandler.environmentSpeed);
+        panel.add(UpdatingControllersAnimatorUtils.environmentSpeed);
         //
 
         this.imageArm1 = loadImage("Robotic-arm1.png");
@@ -93,10 +93,10 @@ public class ProductionCellEnvironmentUI extends JFrame{
         split.setLeftComponent(animation);
 
 
-        UpdatingControllerHandler.actualEnvironmentActionsPanel.setLayout(new BoxLayout(UpdatingControllerHandler.actualEnvironmentActionsPanel, BoxLayout.Y_AXIS));
+        UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel.setLayout(new BoxLayout(UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel, BoxLayout.Y_AXIS));
 
-        UpdatingControllerHandler.actualEnvironmentActionsPanel.setBackground(Color.LIGHT_GRAY);
-        JScrollPane scrollPane = new JScrollPane(UpdatingControllerHandler.actualEnvironmentActionsPanel);
+        UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel.setBackground(Color.LIGHT_GRAY);
+        JScrollPane scrollPane = new JScrollPane(UpdatingControllersAnimatorUtils.actualEnvironmentActionsPanel);
         split.setRightComponent(scrollPane);
 
         setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);

@@ -2,13 +2,12 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSSynthesis.controller.game.util.GeneralConstants;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControlConstants;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import ltsa.updatingControllers.synthesis.UpdatingControllersAnimatorUtils;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -92,12 +91,12 @@ public class UpdatePanel extends JFrame{
     }
 
     private JComboBox<String> initCombo(HPWindow input, String currentDirectory) {
-        Set<String> updateNames = UpdatingControllerHandler.updateDefinitions.keySet();
+        Set<String> updateNames = UpdatingControllersAnimatorUtils.updateDefinitions.keySet();
         if (updateNames.isEmpty()) {
             input.resetInput();
             LTSCompiler compiler = new LTSCompiler(input, input, currentDirectory);
             compiler.parse(new Hashtable(), new Hashtable(), new Hashtable());
-            updateNames = UpdatingControllerHandler.updateDefinitions.keySet();
+            updateNames = UpdatingControllersAnimatorUtils.updateDefinitions.keySet();
         }
 
         JComboBox<String> updateCombo = new JComboBox<String>();
@@ -151,7 +150,7 @@ public class UpdatePanel extends JFrame{
 
     private void compileUpdateOfController(Object selectedItem, LTSCompiler compiler) {
         compiler.compile();
-        UpdatingControllersDefinition def =  UpdatingControllerHandler.updateDefinitions.get(selectedItem);
+        UpdatingControllersDefinition def =  UpdatingControllersAnimatorUtils.updateDefinitions.get(selectedItem);
         UpdatingControllerCompositeState updContCompositeState = (UpdatingControllerCompositeState) compiler
                 .continueCompilation(def.getName().getName());
         TransitionSystemDispatcher.applyComposition(updContCompositeState, output);
@@ -183,9 +182,9 @@ public class UpdatePanel extends JFrame{
 
     private void doHotSwap() {
 
-        UpdatingControllerHandler.hotSwapDone = true;
-        UpdatingControllerHandler.updateController = updCont;
-        UpdatingControllerHandler.updControllableActions = updControllableActions;
+        UpdatingControllersAnimatorUtils.hotSwapDone = true;
+        UpdatingControllersAnimatorUtils.updateController = updCont;
+        UpdatingControllersAnimatorUtils.updControllableActions = updControllableActions;
 
     }
 }

@@ -9,17 +9,15 @@ import javax.swing.*;
 import javax.swing.border.TitledBorder;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.TakeFirstController;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.gui.GraphVisualizer;
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
+import ltsa.updatingControllers.synthesis.UpdatingControllersAnimatorUtils;
 
 import java.awt.Color;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Set;
 
 
 /**
@@ -86,12 +84,12 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 
         // time input
         SpinnerModel model = new SpinnerNumberModel(3,0,10,1);
-        UpdatingControllerHandler.controllerSpeed = new JSpinner(model);
+        UpdatingControllersAnimatorUtils.controllerSpeed = new JSpinner(model);
 
         JLabel speedLabel = new JLabel("Controller Speed:");
 
         panel.add(speedLabel);
-        panel.add(UpdatingControllerHandler.controllerSpeed);
+        panel.add(UpdatingControllersAnimatorUtils.controllerSpeed);
         //
 
 
@@ -108,10 +106,10 @@ public class RunEnactorsWindow<State, Action> extends JFrame  {
 		ltsView					= new GraphVisualizer<State, Action>();
 
         // splitting left panel in top and bottom
-        UpdatingControllerHandler.actualControllableActionsPanel.setLayout(new BoxLayout(UpdatingControllerHandler.actualControllableActionsPanel, BoxLayout.Y_AXIS));
+        UpdatingControllersAnimatorUtils.actualControllableActionsPanel.setLayout(new BoxLayout(UpdatingControllersAnimatorUtils.actualControllableActionsPanel, BoxLayout.Y_AXIS));
 
-        UpdatingControllerHandler.actualControllableActionsPanel.setBackground(Color.LIGHT_GRAY);
-        JScrollPane scrollPane = new JScrollPane(UpdatingControllerHandler.actualControllableActionsPanel);
+        UpdatingControllersAnimatorUtils.actualControllableActionsPanel.setBackground(Color.LIGHT_GRAY);
+        JScrollPane scrollPane = new JScrollPane(UpdatingControllersAnimatorUtils.actualControllableActionsPanel);
 
         JSplitPane splitPane_1 = new JSplitPane();
         splitPane_1.setResizeWeight(0.4);

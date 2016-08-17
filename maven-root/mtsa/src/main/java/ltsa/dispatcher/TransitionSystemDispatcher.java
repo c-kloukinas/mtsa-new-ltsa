@@ -24,6 +24,7 @@ import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.distribution.DistributionTransformationException;
 import ltsa.lts.util.MTSUtils;
 
+import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
@@ -31,7 +32,6 @@ import org.apache.commons.lang.Validate;
 import ltsa.ui.MTSAnimator;
 import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
@@ -239,7 +239,7 @@ public class TransitionSystemDispatcher {
 		
 		// switch old actions to actions without old after having the winning game
 		if (Symbol.UPDATING_CONTROLLER == toCompose.getCompositionType() && toCompose.composition != null){
-			UpdatingControllerHandler.removeOldTransitions(toCompose);
+			UpdatingControllersUtils.removeOldTransitions(toCompose);
 		}
 	}
 
