@@ -16,7 +16,6 @@ import java.io.IOException;
  */
 public class ProductionCellEnvironmentUI extends JFrame{
 
-    protected JPanel actualEnvironmentActionsPanel;
     protected JPanel animation;
     protected JSplitPane split;
 
