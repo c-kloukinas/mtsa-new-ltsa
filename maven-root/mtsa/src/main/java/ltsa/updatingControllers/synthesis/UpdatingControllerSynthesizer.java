@@ -71,11 +71,12 @@ public class UpdatingControllerSynthesizer {
         fillTerminatingActions(environment.getActions(), goalFluents); // set the action events fluents terminating with any action
 
         Set<Fluent> specialFluentsAndActionFluents = new HashSet<Fluent>();
-        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // bu, so, sn y reconf
+        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // beginUpdate, StopOld, StartNew y Reconf
         specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
 		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, specialFluentsAndActionFluents);
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
+        output.outln("Solving safety goals for the controller synthesis");
 
         MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, newGoalGR.getControllableActions());
 
@@ -100,6 +101,13 @@ public class UpdatingControllerSynthesizer {
 
 	}
 
+    /**
+     *  get the list of safety formulas from old and new and the set of propositions used in every formula
+     *
+     * @param newGoalDef
+     * @param output
+     * @return
+     */
     private static Pair<List<Formula>, Set<Fluent>> getSafetyFormulas(ControllerGoalDefinition newGoalDef, LTSOutput output) {
         Set<Fluent> safetyFluents = new HashSet<Fluent>();
         List<Formula> safetyFormulas = new ArrayList<Formula>();
@@ -118,6 +126,13 @@ public class UpdatingControllerSynthesizer {
         return new Pair<List<Formula>,Set<Fluent>>(safetyFormulas,safetyFluents);
     }
 
+    /**
+     * Event actions fluents are define as <"actionName",{}, false>. This method fill
+     * the empty set with all actions from the alphabet but not the action "actionName".
+     *
+     * @param actions
+     * @param goalFluents
+     */
     private static void fillTerminatingActions(Set<String> actions, Set<Fluent> goalFluents) {
 
         Set<Fluent> resultantFluents = new HashSet<Fluent>();

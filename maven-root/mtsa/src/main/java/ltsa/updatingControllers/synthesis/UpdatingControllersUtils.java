@@ -275,12 +275,12 @@ public class UpdatingControllersUtils {
 
 	}
 
-	private static String withoutOld(String action) {
+	public static String withoutOld(String action) {
 
 		return action.substring(0, action.length() - UpdateConstants.OLD_LABEL.length());
 	}
 
-	private static boolean isOld(String action) {
+	public static boolean isOld(String action) {
 
 		return action.contains(UpdateConstants.OLD_LABEL);
 	}

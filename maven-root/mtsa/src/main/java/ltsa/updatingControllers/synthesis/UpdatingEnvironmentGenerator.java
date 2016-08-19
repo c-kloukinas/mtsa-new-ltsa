@@ -93,10 +93,15 @@ public class UpdatingEnvironmentGenerator {
 		
 		oldEnvironment.addActions(newEnvironment.getActions());
 		newEnvironment.addActions(oldEnvironment.getActions());
-		
-		oldEnvironment = ControllerUtils.removeTopStates(oldEnvironment, oldPropositions);
-		newEnvironment = ControllerUtils.removeTopStates(newEnvironment, newPropositions);
-		
+
+		Set<Fluent> props = new HashSet<>();
+		props.addAll(oldPropositions);
+		props.addAll(newPropositions);
+
+		oldEnvironment = ControllerUtils.removeTopStates(oldEnvironment, props);
+		newEnvironment = ControllerUtils.removeTopStates(newEnvironment, props);
+		// we need to have the LTKSs for every proposition defined
+
 	}
 
 	private void generateOldPart() {

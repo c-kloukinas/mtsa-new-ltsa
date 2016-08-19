@@ -18,11 +18,11 @@ range B_IDs = (A+1)..B
 range ID = 1..B
 
 //ACTION SETS
-set ControllableActions = {glossy.paint[ID], drill[ID], dry[ID], out[ID]}
-set OldAlphabet = {ControllableActions, drillOk[ID], drillNOk[ID], in[ID],
+set ControllableActions = {glossy.paint[ID], drill[ID], dry[ID], out[ID], in[ID]}
+set OldAlphabet = {ControllableActions, drillOk[ID], drillNOk[ID],
 		glossy.paintOk[ID], glossy.paintNOk[ID], dryOk[ID], dryNOk[ID], reset[ID]}
-set NewControllableActions = {matt.paint[ID], drill[ID], dry[ID], varnish[ID], out[ID]}
-set NewAlphabet = {NewControllableActions, in[ID], varnishOk[ID], varnishNOk[ID], 
+set NewControllableActions = {matt.paint[ID], drill[ID], dry[ID], varnish[ID], out[ID], in[ID]}
+set NewAlphabet = {NewControllableActions, varnishOk[ID], varnishNOk[ID], 
 		drillOk[ID], drillNOk[ID], matt.paintOk[ID], matt.paintNOk[ID], dryOk[ID], dryNOk[ID], reset[ID]}
 
 //Domain Old Model
@@ -181,7 +181,7 @@ controller ||C_VARNISH = (NEW_ENV)~{VARNISH}.
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 ltl_property T_UPDATE_WHILE_EMPTY = ((Processing1 && Processing2) -> (!stopOldSpec && !startNewSpec)) // should give no controller because in is uncontrollable
 //ltl_property T_NOT_A_ELEMENTS = (!startNewSpec ->  )
-ltl_property T_ = ((startNewSpec -> !GlossyPainted1))// && (GlossyPainted2 -> !StartNewSpec))
+ltl_property T_ = ( (StartNewSpec -> !GlossyPainted1) && (StartNewSpec -> (!GlossyPainted2)) )// && (GlossyPainted2 -> !StartNewSpec))
 
 updatingController UpdCont = {
     oldController = PaintDry,
