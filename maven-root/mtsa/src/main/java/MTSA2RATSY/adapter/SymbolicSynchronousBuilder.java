@@ -240,6 +240,12 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			for(Signal signal: automatonStateSignals){
 				specification.addSystemSignal(signal);
 			}
+			
+			if(formulaBuilder.impossibleStatesCount(stateCount) > 0){
+				specification.addSystemSafetyFormula(new Formula("restrict forbidden states"
+						, formulaBuilder.avoidImpossibleStates(key, stateCount)
+						, controllableType));
+			}
 		}
 		
 		//add fluents states

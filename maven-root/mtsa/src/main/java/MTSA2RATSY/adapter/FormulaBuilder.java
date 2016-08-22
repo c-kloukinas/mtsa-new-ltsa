@@ -4,6 +4,8 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+import org.bytedeco.javacpp.FlyCapture2_C.fc2BusEventCallback;
+
 import com.google.common.collect.Sets;
 
 import MTSA2RATSY.model.formula.BinaryNode;
@@ -49,6 +51,25 @@ public class FormulaBuilder {
 	    
 		return signals;
 	}
+	
+	public int impossibleStatesCount(int stateCount){
+		int signalCount	= (int)log2(stateCount);
+		int totalStates	= (int)Math.pow(2, signalCount);
+		int difference	= totalStates - stateCount;
+		return difference;
+	}
+	
+	public FormulaNode avoidImpossibleStates(String automatonStateName, int stateCount){
+		int difference	= impossibleStatesCount(stateCount);
+		
+		Set<FormulaNode> stateFormulas	= new HashSet<FormulaNode>();
+		
+		for(int i = 0; i < difference; i++){
+			stateFormulas.add(negate(initializeNumericSignal(automatonStateName,(new Integer(stateCount + i)).longValue(), stateCount)));
+		}
+	    	    
+		return always(conjunct(stateFormulas));
+	}	
 	
 	public FormulaNode initializeNumericSignal(String automatonStateName, Long value, int stateCount){
 		int signalCount	= (int)log2(stateCount);

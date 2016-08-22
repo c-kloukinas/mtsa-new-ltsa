@@ -27,7 +27,7 @@ public class MTSA2RATSYApplication {
 	public static void main(String[] args) {
 		
 		boolean keep	= false;
-/*
+
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/flood_no_g.conflicts.lts");
 		if(!keep)
@@ -37,7 +37,6 @@ public class MTSA2RATSYApplication {
 				,true, "./src/test/java/RATSY2MTSA/flood.conflicts.lts");
 		if(!keep)
 			return;
-		
 		
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/no_flood_no_g.conflicts.lts");
@@ -57,18 +56,16 @@ public class MTSA2RATSYApplication {
 				,true, "src/test/java/RATSY2MTSA/more_simple.conflicts.lts");
 		if(!keep)
 			return;
-
 		
 		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1"
 				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.conflicts.lts");
 		if(!keep)
 			return;		
-		
+/*		
 		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC"
 				,true, "src/test/java/RATSY2MTSA/tv_controller.conflicts.lts");
 		if(!keep)
 			return;
-*/
 		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs.lts", "CONTROLLER", "SPEC"
 				,true, "src/test/java/RATSY2MTSA/tv_controller_partial_obs.conflicts.lts");
 		if(!keep)
@@ -77,8 +74,25 @@ public class MTSA2RATSYApplication {
 				,true, "src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.conflicts.lts");
 		if(!keep)
 			return;
-
-	
+		*/			
+		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1"
+				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.b.conflicts.lts");
+		if(!keep)
+			return;
+					
+		runMarduk("./src/test/java/RATSY2MTSA/flood_no_g.lts.b.tmp.xml");
+		runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION
+				, "./src/test/java/RATSY2MTSA/flood_no_g.b.conflicts.lts");
+		
+		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.c.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/flood_no_g.c.conflicts.lts");
+		if(!keep)
+			return;						
+		
+		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/flood_no_g.d.conflicts.lts");
+		if(!keep)
+			return;				
 	}
 	
 	protected static void clearConflictsFile(){
@@ -104,7 +118,6 @@ public class MTSA2RATSYApplication {
 
 		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal
 				, inputFileLocation + ".tmp.xml", inputFileLocation + ".simpl", wholeEnvironment, outputFileLocation);
-		System.out.println("Translation of " + inputFileLocation + " " + (result? "OK" : "NOK"));
 		return result;
 	}
 	
@@ -114,15 +127,9 @@ public class MTSA2RATSYApplication {
 		clearConflictsFile();
 		boolean retValue	= runMTSA2RATSYExample(inputFileLocation, controllerName, controllerGoal, temporalFileLocation, simplifiedOutputFileLocation, wholeEnvironment);
 		if(retValue){
-			try {
-				FileUtils.copyFile(new File(CONFLICTS_FILE_LOCATION), new File(outputFileLocation + ".source"));
-			} catch (IOException e) {
-				// TODO Auto-generated catch block
-				e.printStackTrace();
-			}
 			runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION, outputFileLocation);
 		}
-		
+		System.out.println("Translation of " + inputFileLocation + " " + (retValue? "OK" : "NOK"));		
 		return retValue;
 	}
 	
@@ -136,8 +143,15 @@ public class MTSA2RATSYApplication {
 		
 		if(!result)
 			return false;
+		
+		return runMarduk(outputFileLocation);
+
+	}
+	
+	protected static boolean runMarduk(String temporalFileLocation){
 		//DuvtSTuGP
 		//Duve3
+		//Duvm3
 		
 		/*
 		 *         This method parses the debug_mode string passed to the debug()-
@@ -160,13 +174,15 @@ public class MTSA2RATSYApplication {
          - The default debug mode is 'MuvSTuGP'
 		 * */
 		
-		String args 	= "-d --r1 --r2 -i " + outputFileLocation +" -o ./out0.v --dm Duvm3 1";
+		String args 	= "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum3 1";
 		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
+		
+		boolean retValue= false;
 		try {
 			Process p = Runtime.getRuntime().exec(cmd);
 			p.waitFor();
 			
-			return p.exitValue() == 0;
+			retValue = p.exitValue() == 0;
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
@@ -174,7 +190,16 @@ public class MTSA2RATSYApplication {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
 		}
-		return false;
+		
+		try {
+			FileUtils.copyFile(new File(CONFLICTS_FILE_LOCATION), new File(temporalFileLocation + ".source"));
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}		
+				
+		
+		return retValue;
 	}
 
 	protected static void runRATSY2MTSAExample(String inputFileLocation, String outputFileLocation){
