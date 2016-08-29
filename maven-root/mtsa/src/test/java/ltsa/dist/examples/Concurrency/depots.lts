@@ -61,18 +61,13 @@ controllerSpec Goal = {
   controllable = {Controllable}
 }
 
-controllerSpec Goal_parallel = {
-  liveness = {F_Win}
-  controllable = {Controllable}
-  test_parallel = {6}
-}
+
 
 
 //assert TESTGOAL = []<> -> ([]<> (F_Win)
 
 
-controller ||SEQ = Game~{Goal}.
-controller ||PARALLEL = Game~{Goal_parallel}.
+controller ||C = Game~{Goal}.
 
 minimal ||MinControler = Controller.
 

@@ -68,17 +68,8 @@ controllerSpec Goal = {
   controllable = {Controllable}
 }
 
-controllerSpec Goal_Parallel = {
-  safety = {QueryOnRequest,OneQuery,CompletePack,FailUnavail,FailNoBuy,FailClean}
-  liveness = {Response}
-  nonblocking
-  controllable = {Controllable}
-  test_parallel = {10}
-}
 
-controller ||SEQ = MinEnv~{Goal}.
-
-controller ||PARALLEL = MinEnv~{Goal_Parallel}.
+controller ||C = MinEnv~{Goal}.
 
 
 //assert TESTGOAL = []<> -> ([]<> (Response)

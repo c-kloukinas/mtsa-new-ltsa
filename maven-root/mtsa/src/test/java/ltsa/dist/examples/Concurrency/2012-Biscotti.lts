@@ -23,23 +23,14 @@ starenv ||TT = (SUCCESSFULLY_COOKED_TWICE || BISCOTTI || NotOverHeated).
 starenv ||BIS = BISCOTTI.
 
 //controllers
-controller ||PARALLEL = (BISCOTTI)~{G_P}.
-controller ||SEQ = (BISCOTTI)~{G}.
+controller ||C = (BISCOTTI)~{G}.
 checkCompatibility ||Comp = (BISCOTTI)~{G1}.
 
 //Goals
-controllerSpec G_P = {
-       safety = {SUCCESSFULLY_COOKED_TWICE, NotOverHeated}
-       assumption = {NotCooking}
-       liveness = {MOVE_TO_BELT}
-       controllable = {Controllable}
-
-}
 
 controllerSpec G = {
        safety = {SUCCESSFULLY_COOKED_TWICE, NotOverHeated}
        assumption = {NotCooking}
        liveness = {MOVE_TO_BELT}
        controllable = {Controllable}
-
 }

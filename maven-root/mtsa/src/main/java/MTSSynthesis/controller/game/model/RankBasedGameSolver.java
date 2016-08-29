@@ -47,8 +47,11 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         //  for 0 .. nthreads
         // for  nthreads 0.. 3 promedio
-        if (nThreads > 0) parallelRankingSolving(nThreads);
-        else this.sequentialRankingSolving();
+        if (nThreads > 1) {
+            parallelRankingSolving(nThreads);
+        } else {
+            sequentialRankingSolving();
+        }
 
         this.gameSolved = true;
 
@@ -93,7 +96,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         new RankBasedGameSolverWorker<S,M>(pending, this);
 
-        }
+    }
 
 
     private long log(long processed, long time) {

@@ -21,9 +21,9 @@ public class RankBasedGameSolverTestHelperTests {
                         "productionCell.bic",
                         "../../../ltsa/dist/examples/Concurrency/productionCell.lts",
                         "ENV",
-                        "RED_YELLOW_PARALLEL",
-                        "RED_YELLOW_SEQ",
-                        "SEQ",
+                        "RED_YELLOW",
+                        "ENV",
+                        "RED_YELLOW",
                         "../../../ltsa/dist/examples/Concurrency/productionCell.result"},
         };
     }

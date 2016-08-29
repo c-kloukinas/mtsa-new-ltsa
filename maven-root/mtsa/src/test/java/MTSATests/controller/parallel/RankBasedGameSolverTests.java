@@ -30,6 +30,7 @@ public class RankBasedGameSolverTests {
 
         return Arrays.asList(new Object[]{
                 new File(origin + "depots.lts"),
+                new File(origin + "factory.lts"),
                 new File(origin + "services.lts"),
                 new File(origin + "2012-Biscotti.lts"),
                 new File(origin + "productionCell.lts")
@@ -43,7 +44,7 @@ public class RankBasedGameSolverTests {
 
     @Test
     public void nonEmptyControllers() throws Exception {
-        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("PARALLEL", inputLTS);
+        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
         assertFalse((parallelEnv.getStates()).isEmpty());
     }
 
@@ -51,8 +52,8 @@ public class RankBasedGameSolverTests {
     @Test
     public void testDeterministicBisimilar() throws Exception {
 
-        MTS<Long, String> seqEnv = MTSCompiler.getInstance().compileMTS("SEQ", inputLTS);
-        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("PARALLEL", inputLTS);
+        MTS<Long, String> seqEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
         IsDeterministicMTSPredicate deterministic = new IsDeterministicMTSPredicate(MTS.TransitionType.REQUIRED);
 
         LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
