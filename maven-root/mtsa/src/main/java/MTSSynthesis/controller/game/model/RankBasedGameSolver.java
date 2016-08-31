@@ -36,32 +36,33 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     @Override
     public void solveGame() {
-
-
         if (this.isGameSolved()) return;
 
         int gameSize = this.getGameStates().size();
 
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
+        int iterate = 0;
+        long averageVar = 3;
         long initialTime = System.currentTimeMillis();
-
-        //  for 0 .. nthreads
-        // for  nthreads 0.. 3 promedio
-        if (nThreads > 1) {
-            parallelRankingSolving(nThreads);
-        } else {
-            sequentialRankingSolving();
+        while (iterate < averageVar) {
+            System.gc();
+            iterate++;
+            // for  nthreads 0.. 3 promedio
+            if (nThreads > 1) {
+                parallelRankingSolving(nThreads);
+            } else {
+                sequentialRankingSolving();
+            }
         }
+        long finalTime = System.currentTimeMillis();
+        long totalTime = finalTime - initialTime;
+        long average = (totalTime / averageVar);
+        //threads, gameSize, duration
+        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(average) + "\n";
+        escribirLogArchivo(textOut);
+        log(gameSize, average);
 
         this.gameSolved = true;
-
-        long finalTime = System.currentTimeMillis();
-        long time = finalTime - initialTime;
-        //threads, gameSize, duration
-        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(time) + "\n";
-        escribirLogArchivo(textOut);
-
-
     }
 
 
@@ -76,7 +77,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         ExecutorService threadPool = newFixedThreadPool(nThreads);
 
         for (int i = 1; i <= nThreads; i++) {
-            threadPool.execute(new Thread(new RankBasedGameSolverWorker<S,M>(pending, this)));
+            threadPool.execute(new Thread(new RankBasedGameSolverWorker<S, M>(pending, this)));
         }
         threadPool.shutdown();
 
@@ -94,7 +95,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         this.initialise(pending);
 
-        new RankBasedGameSolverWorker<S,M>(pending, this);
+        new RankBasedGameSolverWorker<S, M>(pending, this);
 
     }
 
