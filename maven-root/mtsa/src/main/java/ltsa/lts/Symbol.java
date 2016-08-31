@@ -247,10 +247,6 @@ public class Symbol {
 			return "old propositions";
 		case NEW_PROPOSITIONS:
 			return "new propositions";
-		case UPDATE_DEBUG:
-			return "debug mode";
-		case UPDATE_CHECK_TRACE:
-			return "check trace in environment";
 		case GRAPH_UPDATE:
 			return "graph update";
 		case GRAPH_INITIAL_STATE:
@@ -562,8 +558,6 @@ public class Symbol {
 	public static final int NEW_GOAL = 3206;
 	public static final int TRANSITION = 3207; //transition T
 	//public static final int UPDATE_FLUENTS = 3208;
-	public static final int UPDATE_DEBUG = 3209; // debug
-	public static final int UPDATE_CHECK_TRACE = 3210; //checkTrace
 	public static final int GRAPH_UPDATE = 3211;
 	public static final int GRAPH_INITIAL_STATE = 3212;
 	public static final int GRAPH_TRANSITIONS = 3213;
@@ -688,7 +682,6 @@ public class Symbol {
 		blueSymbols.add(DEF);
 		blueSymbols.add(REACHABILITY);
 		blueSymbols.add(TEST_LATENCY);
-		blueSymbols.add(UPDATE_CHECK_TRACE);
 		blueSymbols.add(OLD_CONTROLLER);
 		blueSymbols.add(OLD_ENVIRONMENT);
 		blueSymbols.add(HAT_ENVIRONMENT);
@@ -699,7 +692,6 @@ public class Symbol {
 		//blueSymbols.add(UPDATE_FLUENTS);
 		blueSymbols.add(OLD_PROPOSITIONS);
 		blueSymbols.add(NEW_PROPOSITIONS);
-		blueSymbols.add(UPDATE_DEBUG);
 		blueSymbols.add(GRAPH_UPDATE);
 		blueSymbols.add(GRAPH_INITIAL_STATE);
 		blueSymbols.add(GRAPH_TRANSITIONS);

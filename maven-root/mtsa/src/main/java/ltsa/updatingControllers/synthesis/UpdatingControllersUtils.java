@@ -71,17 +71,6 @@ public class UpdatingControllersUtils {
 		return compiledDef;
 	}
 
-	public static ArrayList<String> compileCheckTraces(ArrayList<Symbol> checkTraceDef) {
-
-		ArrayList<String> compiledDef = new ArrayList<String>();
-
-		for (Symbol symbolAction : checkTraceDef) {
-			compiledDef.add(symbolAction.toString());
-		}
-
-		return compiledDef;
-	}
-
 	public static GRControllerGoal<String> generateGRUpdateGoal(UpdatingControllersDefinition updContDef,
 																ControllerGoalDefinition oldGoalDef,
 																ControllerGoalDefinition newGoalDef, Set<String>

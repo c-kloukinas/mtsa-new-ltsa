@@ -101,8 +101,6 @@ public class SymbolTable {
 		//keyword.put("updateFluents", new Integer(Symbol.UPDATE_FLUENTS));
 		keyword.put("oldPropositions", new Integer(Symbol.OLD_PROPOSITIONS));
 		keyword.put("newPropositions", new Integer(Symbol.NEW_PROPOSITIONS));
-		keyword.put("debug", new Integer(Symbol.UPDATE_DEBUG));
-		keyword.put("checkTrace", new Integer(Symbol.UPDATE_CHECK_TRACE));
 		keyword.put("graphUpdate", Symbol.GRAPH_UPDATE);
 		keyword.put("initialState", Symbol.GRAPH_INITIAL_STATE);
 		keyword.put("transitions", Symbol.GRAPH_TRANSITIONS);

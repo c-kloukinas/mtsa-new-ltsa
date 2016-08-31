@@ -33,29 +33,18 @@ public class UpdatingControllerSynthesizer {
 		// set environment
 		MTS<Long, String> oldC = uccs.getOldController();
 		MTS<Long, String> oldE = uccs.getOldEnvironment();
-//		MTS<Long, String> hatE = uccs.getHatEnvironment();
 		MTS<Long, String> newE = uccs.getNewEnvironment();
-//		List<Fluent> propositions = uccs.getUpdProperties();
 		List<Fluent> oldPropositions = uccs.getOldPropositions();
 		List<Fluent> newPropositions = uccs.getNewPropositions();
-//		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, hatE, newE, propositions);
 		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, newE, oldPropositions, newPropositions);
 		updEnvGenerator.generateEnvironment(contActions, output);
 
-		if (!uccs.debugModeOn() && uccs.getCheckTrace().isEmpty()) {
-
-			try {
-				solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
-			} catch (IOException e) {
-				e.printStackTrace();
-			}
-
-		} else {
-			if (!uccs.debugModeOn()) {
-				// removed support for debugging
-//				 updateHandler.checkMappingValue(uccs.getCheckTrace(), output);
-			}
+		try {
+			solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
+		} catch (IOException e) {
+			e.printStackTrace();
 		}
+
 	}
 
 	private static void solveControlProblem(
