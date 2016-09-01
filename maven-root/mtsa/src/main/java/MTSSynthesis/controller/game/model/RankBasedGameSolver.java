@@ -95,7 +95,13 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         this.initialise(pending);
 
-        new Thread(new RankBasedGameSolverWorker<S, M>(pending, this)).start();
+        Thread seq = new Thread(new RankBasedGameSolverWorker<S, M>(pending, this));
+        seq.start();
+
+
+        while (seq.isAlive()) {
+
+        }
 
     }
 

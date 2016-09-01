@@ -74,5 +74,5 @@ controller ||C = MinEnv~{Goal}.
 
 //assert TESTGOAL = []<> -> ([]<> (Response)
 
-minimal ||MinControler = Controller.
+minimal ||MinControler = C.
 

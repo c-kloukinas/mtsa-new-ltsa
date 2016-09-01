@@ -1,4 +1,4 @@
-const MAX = 20
+const MAX = 1
 range Count = 0..MAX
 
 //ACTION SETS
