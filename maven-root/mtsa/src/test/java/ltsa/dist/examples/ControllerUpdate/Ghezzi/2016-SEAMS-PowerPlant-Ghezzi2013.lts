@@ -78,8 +78,7 @@ fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-ltl_property LeavesPumpOn = ((StopOldSpec && !StartNewSpec) -> (endProcedure -> !PumpOff))
-ltl_property LeavesPumpOn2 = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
+ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
@@ -105,4 +104,4 @@ assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec))
 assert LeavesPumpOn = []((StopOldSpec && !StartNewSpec) -> (endProcedure -> !PumpOff))
 
-assert DESIRABLE_BEHAVIOUR = !<>[]PumpOff
+assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)

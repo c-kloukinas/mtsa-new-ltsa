@@ -22,14 +22,14 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	private ControllerGoalDefinition newGoalDef;
 	private GRControllerGoal<String> newGoalGR;
 	private Set<String> controllableActions;
-	private List<Fluent> oldPropositions;
-	private List<Fluent> newPropositions;
+	private Set<Fluent> oldPropositions;
+	private Set<Fluent> newPropositions;
 	private MTS<Long, String> updateEnvironment;
 
 
 	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState oldEnvironment,
 			CompositeState newEnvironment, ControllerGoalDefinition newGoal, GRControllerGoal<String> newGoalGR, 
-			List<Fluent> oldPropositions, List<Fluent> newPropositions, String name) {
+			Set<Fluent> oldPropositions, Set<Fluent> newPropositions, String name) {
 		super.setMachines(new Vector<CompactState>());
 		this.oldController = oldController;
 		this.oldEnvironment = oldEnvironment;
@@ -63,11 +63,11 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return controllableActions;
 	}
 
-	public List<Fluent> getOldPropositions() {
+	public Set<Fluent> getOldPropositions() {
 		return oldPropositions;
 	}
 	
-	public List<Fluent> getNewPropositions() {
+	public Set<Fluent> getNewPropositions() {
 		return newPropositions;
 	}
 	

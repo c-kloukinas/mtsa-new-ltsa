@@ -54,8 +54,8 @@ public class UpdatingControllersUtils {
 	}
 
 
-	public static List<Fluent> compileFluents(List<Symbol> updPropertyDef) {
-		List<Fluent> compiledDef = new ArrayList<Fluent>();
+	public static Set<Fluent> compileFluents(List<Symbol> updPropertyDef) {
+		Set<Fluent> compiledFluents = new HashSet<Fluent>();
 		for (Symbol toCompileProperty : updPropertyDef) {
 			
 			Set<Fluent> involvedFluents = new HashSet<Fluent>();
@@ -63,12 +63,12 @@ public class UpdatingControllersUtils {
 			LTSCompiler.makeFluents(toCompileProperty, involvedFluents);
 			
 			if (involvedFluents.size() == 1) {
-				compiledDef.add(involvedFluents.iterator().next());
+				compiledFluents.add(involvedFluents.iterator().next());
 			} else {
 				System.out.println("TWO OR MORE FLUENT NOT EXPECTED");
 			}
 		}
-		return compiledDef;
+		return compiledFluents;
 	}
 
 	public static GRControllerGoal<String> generateGRUpdateGoal(UpdatingControllersDefinition updContDef,

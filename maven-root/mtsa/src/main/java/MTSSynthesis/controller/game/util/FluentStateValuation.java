@@ -71,8 +71,11 @@ public class FluentStateValuation<State> implements Valuation {
 		return false;
 	}
 	
-	public Set<State> getStates()
-	{
+	public Set<State> getStates() {
 	  return statesFromFluents.keySet();
 	}
+
+    public void addState(State state){
+        statesFromFluents.put(state, new HashSet<Fluent>());
+    }
 }

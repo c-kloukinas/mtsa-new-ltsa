@@ -34,9 +34,9 @@ public class UpdatingControllerSynthesizer {
 		MTS<Long, String> oldC = uccs.getOldController();
 		MTS<Long, String> oldE = uccs.getOldEnvironment();
 		MTS<Long, String> newE = uccs.getNewEnvironment();
-		List<Fluent> oldPropositions = uccs.getOldPropositions();
-		List<Fluent> newPropositions = uccs.getNewPropositions();
-		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, newE, oldPropositions, newPropositions);
+		Set<Fluent> oldPropositions = uccs.getOldPropositions();
+		Set<Fluent> newPropositions = uccs.getNewPropositions();
+		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, newE, oldPropositions, newPropositions, output);
 		updEnvGenerator.generateEnvironment(contActions, output);
 
 		try {
@@ -73,18 +73,18 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setUpdateEnvironment(safetyEnv);
 
-        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
-//		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
+//        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
+		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
 //		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(environment, "E_u", false);
 
         Vector<CompactState> machines = new Vector<CompactState>();
-        machines.add(compactSafetyEnv);
-//		machines.add(compactMetaEnv);
+//        machines.add(compactSafetyEnv);
+		machines.add(compactMetaEnv);
 //		machines.add(compactEnv);
 
         uccs.setMachines(machines);
 
-        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, newGoalGR, safetyEnv, output);
+//        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, newGoalGR, safetyEnv, output);
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 

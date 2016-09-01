@@ -73,8 +73,8 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 			newGoalDef, controllableSetSymbol, output);
 
 		// MAPPING PROPOSITIONS
-		List<Fluent> oldPropositions = UpdatingControllersUtils.compileFluents(this.getOldPropositions());
-		List<Fluent> newPropositions = UpdatingControllersUtils.compileFluents(this.getNewPropositions());
+		Set<Fluent> oldPropositions = UpdatingControllersUtils.compileFluents(this.getOldPropositions());
+		Set<Fluent> newPropositions = UpdatingControllersUtils.compileFluents(this.getNewPropositions());
 
 		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, oldE, newE, newGoal,
 				grGoal, oldPropositions, newPropositions, name.getName());

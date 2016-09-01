@@ -188,8 +188,8 @@ updatingController UpdCont = {
 //				DryPending1, DryPending2, Out1, Out2, FALSE, FALSE, FALSE, FALSE}
 //    newPropositions = {Dried1, Dried2, Processing1, Processing2, MattPainted1, MattPainted2, MattPaintPending1, MattPaintPending2,
 //				DryPending1, DryPending2, Out1, Out2, Varnished1, Varnished2, VarnishPending1, VarnishPending2}
-    oldPropositions = {Processing1, FALSE, FALSE, GlossyPainted1, GlossyPaintPending1, Out1}
-    newPropositions = {Processing1, MattPainted1, MattPaintPending1, GlossyPainted1, GlossyPaintPending1, Out1}
+    oldPropositions = {Processing1, GlossyPainted1, Out1, GlossyPaintPending1}
+    newPropositions = {Processing1, MattPainted1, MattPaintPending1, Out1}
 
 }
 
