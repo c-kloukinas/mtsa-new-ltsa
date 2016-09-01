@@ -79,6 +79,41 @@ public class RankBasedGameSolverTests {
         } else assertFalse(true);
     }
 
+
+    @Test
+    public void test4ThreadfasterThanSeq() throws Exception {
+        this.computerOptions.setAllowedThreads(1);
+        long initSeq = System.currentTimeMillis();
+        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        long finalSeq = System.currentTimeMillis();
+        long totalSeq = finalSeq - initSeq;
+
+        this.computerOptions.setAllowedThreads(4);
+        long init4thread = System.currentTimeMillis();
+        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        long final4thread = System.currentTimeMillis();
+        long total4thread = final4thread - init4thread;
+
+        assertTrue(total4thread<totalSeq);
+    }
+
+    @Test
+    public void test2ThreadfasterThanSeq() throws Exception {
+        this.computerOptions.setAllowedThreads(1);
+        long initSeq = System.currentTimeMillis();
+        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        long finalSeq = System.currentTimeMillis();
+        long totalSeq = finalSeq - initSeq;
+
+        this.computerOptions.setAllowedThreads(2);
+        long init2thread = System.currentTimeMillis();
+        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        long final2thread = System.currentTimeMillis();
+        long total2thread = final2thread - init2thread;
+
+        assertTrue(total2thread<totalSeq);
+    }
+
 //    @Test
 //    public void parallelAssertGoals() throws Exception {
 //
