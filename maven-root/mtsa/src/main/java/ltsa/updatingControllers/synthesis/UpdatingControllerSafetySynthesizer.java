@@ -10,6 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.ui.StandardOutput;
@@ -64,6 +65,10 @@ public class UpdatingControllerSafetySynthesizer {
 
                     String action = action_toStateInMetaEnv.getFirst();
                     Long toState = action_toStateInMetaEnv.getSecond();
+
+                    if (UpdatingControllersUtils.isOld(action)){
+                        action = UpdatingControllersUtils.withoutOld(action);
+                    }
 
                     // put same fluents from last state if not terminating
                     for(Fluent fl : fsv.getFluentsFromState(actualInMetaEnv)){

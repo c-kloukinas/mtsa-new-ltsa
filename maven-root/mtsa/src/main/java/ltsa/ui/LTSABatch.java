@@ -15,7 +15,7 @@ public class LTSABatch
     /**
      * Get MTSA Settings singleton class. Share variables across MTSA using this setting file.
      */
-    ComputerOptions computerOptions = ComputerOptions.getInstance();
+    static ComputerOptions computerOptions = ComputerOptions.getInstance();
 
     CompositeState current = null;
     Set<String> compositeNames = new HashSet<String>();
@@ -290,7 +290,7 @@ public class LTSABatch
             }
         }
         if (threadCountValue != null) {
-            ComputerOptions.getInstance().setAllowedThreads(threadCountValue);
+            computerOptions.setAllowedThreads(threadCountValue);
         }
         // analyse all options, sift through illegal combos
         if ((recurseValue != null && memoize != null) ||

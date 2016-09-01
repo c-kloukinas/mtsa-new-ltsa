@@ -1,22 +1,19 @@
 package MTSSynthesis.ar.dc.uba.lsc;
 
-import static org.junit.Assert.assertEquals;
+import MTSSynthesis.ar.dc.uba.model.lsc.Chart;
+import MTSSynthesis.ar.dc.uba.model.lsc.ChartLanguageGenerationException;
+import MTSSynthesis.ar.dc.uba.model.lsc.Location;
+import MTSSynthesis.ar.dc.uba.model.lsc.LocationNamingStrategyImpl;
+import MTSSynthesis.ar.dc.uba.parser.ConditionLocationParser;
+import MTSSynthesis.ar.dc.uba.parser.InteractionParser;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.Ignore;
-import org.junit.Test;
-
-import MTSSynthesis.ar.dc.uba.model.lsc.Chart;
-import MTSSynthesis.ar.dc.uba.model.lsc.ChartLanguageGenerationException;
-import MTSSynthesis.ar.dc.uba.model.lsc.Interaction;
-import MTSSynthesis.ar.dc.uba.model.lsc.Location;
-import MTSSynthesis.ar.dc.uba.model.lsc.LocationNamingStrategyImpl;
-import MTSSynthesis.ar.dc.uba.parser.ConditionLocationParser;
-import MTSSynthesis.ar.dc.uba.parser.InteractionParser;
+import static org.junit.Assert.assertEquals;
 
 public class ChartTest {
 
@@ -395,7 +392,6 @@ public class ChartTest {
 		assertEquals(linearisations,this.createSeveralLinearisationsChartWithInteractionAndConditions().getLinearisations());
 	}
 
-	@Ignore
 	@Test
 	public void testTwoLinearisationsWithInteractionsAndConditionsA() {
 		// first linearisation
@@ -434,7 +430,6 @@ public class ChartTest {
 		assertEquals(linearisations,this.createSeveralLinearisationsChartWithInteractionAndConditionsA().getLinearisations());
 	}
 
-	@Ignore
 	@Test
 	public void testTwoLinearisationsWithInteractionsAndConditionsB() {
 		// first linearisation
