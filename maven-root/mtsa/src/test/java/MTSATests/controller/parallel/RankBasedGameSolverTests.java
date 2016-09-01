@@ -8,6 +8,7 @@ import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
+import ltsa.ui.ComputerOptions;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -23,15 +24,16 @@ import static org.testng.Assert.assertTrue;
 @RunWith(Parameterized.class)
 public class RankBasedGameSolverTests {
     private File inputLTS;
+    private ComputerOptions computerOptions = ComputerOptions.getInstance();
 
     @Parameterized.Parameters(name = "{index}: Bisimilarity || vs seq ({0})")
     public static List<Object> controllerFiles() {
         String origin = "/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/";
 
         return Arrays.asList(new Object[]{
-                new File(origin + "depots.lts"),
+                //new File(origin + "depots.lts"),
                 new File(origin + "factory.lts"),
-                new File(origin + "services.lts"),
+                //new File(origin + "services.lts"),
                 new File(origin + "2012-Biscotti.lts"),
                 new File(origin + "productionCell.lts")
         });
@@ -43,16 +45,25 @@ public class RankBasedGameSolverTests {
 
 
     @Test
-    public void nonEmptyControllers() throws Exception {
+    public void nonEmptyControllersTwoConcurrentThreads() throws Exception {
+        this.computerOptions.setAllowedThreads(2);
+        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        assertFalse((parallelEnv.getStates()).isEmpty());
+    }
+
+    @Test
+    public void nonEmptyControllersSequential() throws Exception {
+        this.computerOptions.setAllowedThreads(1);
         MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
         assertFalse((parallelEnv.getStates()).isEmpty());
     }
 
 
     @Test
-    public void testDeterministicBisimilar() throws Exception {
-
+    public void testDeterministicBisimilarSeq4Threads() throws Exception {
+        this.computerOptions.setAllowedThreads(1);
         MTS<Long, String> seqEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        this.computerOptions.setAllowedThreads(4);
         MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
         IsDeterministicMTSPredicate deterministic = new IsDeterministicMTSPredicate(MTS.TransitionType.REQUIRED);
 
@@ -61,7 +72,7 @@ public class RankBasedGameSolverTests {
         if (deterministic.evaluate(parallelEnv)) {
             assertTrue(simulationSemantics.isARefinement(parallelEnv, seqEnv) &&
                     simulationSemantics.isARefinement(seqEnv, parallelEnv));
-        }
+        } else assertFalse(true);
     }
 
 //    @Test

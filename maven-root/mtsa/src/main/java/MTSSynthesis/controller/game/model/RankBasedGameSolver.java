@@ -60,7 +60,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         //threads, gameSize, duration
         String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(average) + "\n";
         escribirLogArchivo(textOut);
-        log(gameSize, average);
+       // log(gameSize, average);
 
         this.gameSolved = true;
     }
@@ -71,7 +71,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         // If you would like to use a Future for the sake of cancellability but not provide a usable result,
         // you can declare types of the form Future<?> and return null as a result of the underlying task.
 
-        ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<>();
+        ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<StrategyState<S, M>>();
         this.initialise(pending);
 
         ExecutorService threadPool = newFixedThreadPool(nThreads);
@@ -95,7 +95,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         this.initialise(pending);
 
-        new RankBasedGameSolverWorker<S, M>(pending, this);
+        new Thread(new RankBasedGameSolverWorker<S, M>(pending, this)).start();
 
     }
 

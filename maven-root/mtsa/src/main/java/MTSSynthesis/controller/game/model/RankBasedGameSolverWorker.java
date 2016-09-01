@@ -24,8 +24,7 @@ public class RankBasedGameSolverWorker<S,M> implements Runnable {
 
     void consume() {
     	StrategyState<S, M> state;
-        //try {
-        state = (StrategyState<S,M>) pendingQueue.poll();
+        state = pendingQueue.poll();
         if(state == null) {
             return;
         }
@@ -60,7 +59,7 @@ public class RankBasedGameSolverWorker<S,M> implements Runnable {
     }
 
     private void stopRun() {
-        if (Thread.currentThread().getState() == Thread.State.BLOCKED) {
+        if (Thread.currentThread().getState() == Thread.State.WAITING) {
             Thread.currentThread().interrupt();
         }
     }
