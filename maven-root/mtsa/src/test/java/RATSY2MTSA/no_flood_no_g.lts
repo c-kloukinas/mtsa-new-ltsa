@@ -4,7 +4,7 @@ set Controllable 	= {c1, c2}
 M1 		= (c1 -> M1_1 | c2 -> M1_2),
 M1_1	= (u2 -> M1_3),
 M1_2	= (u2 -> M1_3),
-M1_3	= (u1 -> M1_3).
+M1_3	= (u1 -> M1_3)+{g}.
 
 fluent F_GOAL = <g, Alphabet\{g}>
 

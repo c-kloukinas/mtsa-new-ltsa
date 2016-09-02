@@ -443,8 +443,16 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			specification.addSystemInitialFormula(new Formula("init sys " + key + " formula"
 					, fb.initialSystemFormula(currentNode, nonControllableSignals, currentStateOutgoingControllableSignals 
 							, signalNodesUnion(currentStateOutgoingControllableSignals, currentAutomataExternalControllableSignals)
-							, signalNodesDifference(currentAutomatonControllableSignals, currentStateOutgoingControllableSignals)), controllableType));		
+							, signalNodesDifference(currentAutomatonControllableSignals, currentStateOutgoingControllableSignals)), controllableType));
 			
+			//add keep transition for deadlocks
+			for(Long state : lts.getStates()){
+				if(lts.getTransitions(state).isEmpty()){
+					currentNode	= fb.initializeNumericSignal(key , state, statesCount);
+					specification.addSystemSafetyFormula(new Formula( key + " " + String.valueOf(state) + " deadlock keep trans"
+							, fb.deadlockKeepFormula(currentNode), controllableType));					
+				}
+			}
 			for(Long fromState : lts.getTransitions().keySet()){
 				
 				//add next transitions
@@ -471,22 +479,22 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 							, actionSignals.get(currentAction), nextNode), controllableType));
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
-					if(currentAutomatonNonControllableSignals.size() > 0){
+					//if(currentAutomatonNonControllableSignals.size() > 0){
 						specification.addEnvironmentSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " env enabling"
 								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals
 										,currentAutomataExternalNonControllableSignals
 										, signalNodesDifference(currentAutomatonNonControllableSignals, nextStateOutgoingNonControllableSignals)), nonControllableType));
-					}
+					//}
 					//fb.enablingSystemFormula(currentState, outgoingActions, nextStateEnvironmentActions, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions)
-					if(nextStateOutgoingControllableSignals.size() > 0){
+					//if(nextStateOutgoingControllableSignals.size() > 0){
 						specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " sys enabling" 
 								, fb.enablingSystemFormula(currentNode, actionSignals.get(currentAction)
 										, nextStateOutgoingNonControllableSignals, nextStateOutgoingControllableSignals
 										, signalNodesUnion(currentAutomataExternalControllableSignals, nextStateOutgoingControllableSignals)
 										, signalNodesDifference(currentAutomatonControllableSignals, nextStateOutgoingControllableSignals)), controllableType));
-					}					
+					//}					
 
 												
 				}

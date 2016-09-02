@@ -74,15 +74,15 @@ public class MTSA2RATSYApplication {
 				,true, "src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.conflicts.lts");
 		if(!keep)
 			return;
-		*/			
+					
+		runMarduk("./src/test/java/RATSY2MTSA/flood_no_g.lts.b.tmp.xml");
+		runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION
+				, "./src/test/java/RATSY2MTSA/flood_no_g.b.conflicts.lts");			
+		
 		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1"
 				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.b.conflicts.lts");
 		if(!keep)
 			return;
-					
-		runMarduk("./src/test/java/RATSY2MTSA/flood_no_g.lts.b.tmp.xml");
-		runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION
-				, "./src/test/java/RATSY2MTSA/flood_no_g.b.conflicts.lts");
 		
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.c.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/flood_no_g.c.conflicts.lts");
@@ -92,7 +92,12 @@ public class MTSA2RATSYApplication {
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/flood_no_g.d.conflicts.lts");
 		if(!keep)
-			return;				
+			return;
+									*/
+		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/several_conflicts_vic.conflicts.lts");
+		if(!keep)
+			return;		
 	}
 	
 	protected static void clearConflictsFile(){
@@ -174,7 +179,7 @@ public class MTSA2RATSYApplication {
          - The default debug mode is 'MuvSTuGP'
 		 * */
 		
-		String args 	= "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum3 1";
+		String args 	= "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum5 1";
 		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
 		
 		boolean retValue= false;

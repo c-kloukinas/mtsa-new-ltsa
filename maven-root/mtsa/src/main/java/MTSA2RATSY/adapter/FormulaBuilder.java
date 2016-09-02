@@ -384,6 +384,10 @@ public class FormulaBuilder {
 		
 	}	
 	
+	//G(s_i -> X(s_i)) 	
+	public FormulaNode deadlockKeepFormula(FormulaNode currentState){
+		return always(imply(currentState, next(currentState)));
+	}		
 	
 	//G(s_i && (at least one event to s_j up) -> X(s_j)) 
 	public FormulaNode transitionFormula(FormulaNode currentState, Set<SignalNode> outgoingActions, FormulaNode nextState){
