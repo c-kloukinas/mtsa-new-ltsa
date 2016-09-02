@@ -31,15 +31,17 @@ public class RankBasedGameSolverTests {
         String origin = "/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/";
 
         return Arrays.asList(new Object[]{
-                new File(origin + "depots.lts"),
-                new File(origin + "factory.lts"),
-                new File(origin + "services.lts"),
-                new File(origin + "2012-Biscotti.lts"),
-                new File(origin + "productionCell.lts"),
-                new File(origin + "two-room-arriveBackwards.lts"),
-                new File(origin + "TomAndJerryV12-4Celdas.lts"),
-                new File(origin + "TomAndJerryV12-3Celdas.lts"),
-                new File(origin + "TomAndJerryV12-4CeldasCuadrado.lts")
+
+               // new File(origin + "PowerPlant.lts"),
+                //new File(origin + "factory.lts"),
+               // new File(origin + "2012-Biscotti.lts"),
+                new File(origin + "productionCellMax6.lts")
+               // new File(origin + "two-room-arriveBackwards.lts"),
+              //  new File(origin + "TomAndJerryV12-4Celdas.lts"),
+               // new File(origin + "TomAndJerryV12-3Celdas.lts"),
+               // new File(origin + "TomAndJerryV12-4CeldasCuadrado.lts"),
+                //new File(origin + "depots.lts"),
+                //new File(origin + "services.lts")
         });
     }
 
@@ -73,7 +75,7 @@ public class RankBasedGameSolverTests {
 
         LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
 
-        if (deterministic.evaluate(parallelEnv) & (!(parallelEnv.getStates()).isEmpty() || !(seqEnv.getStates()).isEmpty())) {
+        if (deterministic.evaluate(parallelEnv) && (!(parallelEnv.getStates()).isEmpty() || !(seqEnv.getStates()).isEmpty())) {
             assertTrue(simulationSemantics.isARefinement(parallelEnv, seqEnv) &&
                     simulationSemantics.isARefinement(seqEnv, parallelEnv));
         } else assertFalse(true);

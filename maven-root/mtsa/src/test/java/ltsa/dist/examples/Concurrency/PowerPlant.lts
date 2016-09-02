@@ -25,17 +25,17 @@ fluent PendingOk = <procedure, endProcedure>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 
-assert PROCEDURE_WHILE_STOPPED = (Procedure_action -> PumpOff)
-assert MAINTEINANCE_GUARANTEED = (EndProcedure_action -> (MainteinanceFinished && !PumpOff))
-assert PROCEDURE_IF_REQUEST = (Procedure_action -> RequestPending)
-assert PUMP_OFF_ONLY_OK_NOT_PENDING = (StopPump_action->!PendingOk)
+assert PROCEDURE_WHILE_STOPPED = (procedure -> PumpOff)
+assert MAINTEINANCE_GUARANTEED = (endProcedure -> (MainteinanceFinished && !PumpOff))
+assert PROCEDURE_IF_REQUEST = (procedure -> RequestPending)
+assert PUMP_OFF_ONLY_OK_NOT_PENDING = (stopPump -> !PendingOk)
 
 ltl_property P_PROCEDURE_WHILE_STOPPED = []PROCEDURE_WHILE_STOPPED
 ltl_property P_MAINTEINANCE_GUARANTEED = []MAINTEINANCE_GUARANTEED
 ltl_property P_PROCEDURE_IF_REQUEST = []PROCEDURE_IF_REQUEST
 ltl_property P_PUMP_OFF_ONLY_OK_NOT_PENDING = []PUMP_OFF_ONLY_OK_NOT_PENDING
 
-controller ||C = OldEnvironment~{OldSpec}.
+controller ||C = Environment~{OldSpec}.
 ||EnvironmentAndController = (OldEnvironment || OldController).
 
 controllerSpec OldSpec = {
