@@ -30,6 +30,7 @@ import ltsa.lts.util.MTSUtils;
 import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+import org.junit.runner.Computer;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.context.support.FileSystemXmlApplicationContext;
@@ -1979,8 +1980,8 @@ private JTextField newThreadCount() {
 
     private boolean compileIfChange() {
         String tmp = input.getText();
-        if (current == null || !tmp.equals(lastCompiled)
-                || !current.getName().equals(targetChoice.getSelectedItem())) {
+        if ((current == null) || !tmp.equals(lastCompiled)
+                || !current.getName().equals(targetChoice.getSelectedItem()) || (Integer.parseInt(threadCount.getText()) != (computerOptions.getAllowedThreads()))) {
             lastCompiled = tmp;
             return compile();
         }

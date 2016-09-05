@@ -27,7 +27,6 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
-	private int parallel;
 	
 	
 	public GRControllerGoal() {
@@ -43,7 +42,6 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
-		this.parallel = 0;
 
 	}
 	
@@ -63,7 +61,6 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.maxControllers = this.maxControllers;
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
-		clone.parallel = this.parallel;
 		return clone;
 	}
 	
@@ -248,12 +245,6 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	public void setLazyness(Integer lazyness) {
 		this.lazyness = lazyness;
 	}
-
-	public void setParallel(int parallel) {
-		this.parallel = parallel;
-	}
-
-	public int parallelRankingThreads() {return parallel;}
 
 	public GRControllerGoal<String> copy()
 	{

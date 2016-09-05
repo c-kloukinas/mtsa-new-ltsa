@@ -70,7 +70,7 @@ public class GRGameBuilder<State, Action> {
 		ConcurrencyLevel<State> concurrencyFluents = new ConcurrencyLevel<State>();
 		FluentStateValuation<State> valuation = buildGoalComponents(mts, goal, assumptions, guarantees, failures, concurrencyFluents);
 		
-		GRCGoal<State> grGoal = new GRCGoal<State>(guarantees, assumptions, failures,  goal.isPermissive(), concurrencyFluents, goal.parallelRankingThreads());
+		GRCGoal<State> grGoal = new GRCGoal<State>(guarantees, assumptions, failures,  goal.isPermissive(), concurrencyFluents);
 		Set<State> initialStates = new HashSet<State>();
 		initialStates.add(mts.getInitialState());				
 		GRCGame<State> game = new GRCGame<State>(initialStates, mts.getStates(), grGoal);

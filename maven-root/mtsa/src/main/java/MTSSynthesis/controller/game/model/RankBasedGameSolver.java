@@ -45,7 +45,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         long averageVar = 3;
         long initialTime = System.currentTimeMillis();
         while (iterate < averageVar) {
-            System.gc();
+            //System.gc();
             iterate++;
             // for  nthreads 0.. 3 promedio
             if (nThreads > 1) {

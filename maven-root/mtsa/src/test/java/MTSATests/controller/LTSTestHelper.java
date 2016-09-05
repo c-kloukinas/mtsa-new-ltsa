@@ -1,29 +1,25 @@
 package MTSATests.controller;
 
-import java.io.*;
-import java.text.SimpleDateFormat;
-import java.util.*;
-
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSInput;
-import ltsa.lts.Symbol;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.FileInput;
-import ltsa.ui.StandardOutput;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.control.ControllerGoalDefinition;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
+import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.FileInput;
+import ltsa.ui.StandardOutput;
+
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
 
 public class LTSTestHelper {
 
@@ -266,7 +262,7 @@ public class LTSTestHelper {
 			machine.removeAction(actionToRemove);
 	}
 
-	public static GRGoal<Long> getGRControllerGoalFromFile(File inputLTS, String controllerName) {
+	public static GRGoal getGRControllerGoalFromFile(File inputLTS, String controllerName) {
 
 		String ltsFilename = inputLTS.toString();
 		return getGRGoalFromFile(ltsFilename, controllerName);

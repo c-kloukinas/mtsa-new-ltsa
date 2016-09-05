@@ -27,6 +27,7 @@ public interface LTSControllerSynthesiser<S, A> {
 	 * @param mts
 	 * @param goal
 	 */
+
 	boolean checkGRAssumptionsCompatibility(MTS<S, A> env, GRControllerGoal<A> goal);
 //TODO env must be am LTS. assumptions compatibility is not defined for MTSs.
 	
