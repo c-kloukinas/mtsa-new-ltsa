@@ -39,18 +39,15 @@ public class UpdatingControllerSynthesizer {
 		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, newE, oldPropositions, newPropositions, output);
 		updEnvGenerator.generateEnvironment(contActions, output);
 
-		try {
-			solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
+		solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
+
 
 	}
 
 	private static void solveControlProblem(
 			UpdatingControllerCompositeState uccs, UpdatingEnvironmentGenerator updEnvGenerator,
 			GRControllerGoal<String> newGoalGR,
-			ControllerGoalDefinition newGoalDef, LTSOutput output) throws IOException {
+			ControllerGoalDefinition newGoalDef, LTSOutput output) {
 
 		MTS<Long, String> environment = updEnvGenerator.getUpdEnv(); // plain E_u
         Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(newGoalDef, output); // plain safety(G_u)
@@ -73,18 +70,18 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setUpdateEnvironment(safetyEnv);
 
-//        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
-		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
+        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
+//		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
 //		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(environment, "E_u", false);
 
         Vector<CompactState> machines = new Vector<CompactState>();
-//        machines.add(compactSafetyEnv);
-		machines.add(compactMetaEnv);
+        machines.add(compactSafetyEnv);
+//		machines.add(compactMetaEnv);
 //		machines.add(compactEnv);
 
         uccs.setMachines(machines);
 
-//        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, newGoalGR, safetyEnv, output);
+        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, newGoalGR, safetyEnv, output);
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 
