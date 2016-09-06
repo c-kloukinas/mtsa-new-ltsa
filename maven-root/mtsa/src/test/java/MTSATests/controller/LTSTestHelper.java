@@ -6,8 +6,10 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSemantics;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
@@ -20,6 +22,8 @@ import ltsa.ui.StandardOutput;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
+
+import static org.junit.Assert.assertTrue;
 
 public class LTSTestHelper {
 
@@ -267,5 +271,10 @@ public class LTSTestHelper {
 		String ltsFilename = inputLTS.toString();
 		return getGRGoalFromFile(ltsFilename, controllerName);
 
+	}
+
+	public static <State, Action> void areLTSEquivalent(MTS<State, Action> originalMTS, MTS<State, Action> finalMTS, Set<Action> invisibleActions) {
+		WeakSemantics strong = new WeakSemantics(Collections.EMPTY_SET);
+		assertTrue("StrongSemantics: The LTSs are NOT equivalent.", strong.isARefinement(finalMTS, originalMTS));
 	}
 }

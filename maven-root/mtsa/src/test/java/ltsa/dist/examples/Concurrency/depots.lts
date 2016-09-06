@@ -61,13 +61,12 @@ controllerSpec Goal = {
   controllable = {Controllable}
 }
 
-
-
-
-//assert TESTGOAL = []<> -> ([]<> (F_Win)
-
-
 controller ||C = Game~{Goal}.
 
-minimal ||MinControler = Controller.
+
+
+
+assert TESTGOAL = ([]<> (F_Win))
+
+
 
