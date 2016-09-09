@@ -1,0 +1,209 @@
+package MTSA2RATSY.adapter;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+
+public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuilder {
+	public SymbolicSynchronousFragmentBuilder(MTSAWrapper wrapper){
+		super(wrapper);
+	}
+	
+	@Override
+	public void primitiveBuildSpecification(String outputFileLocation, String simplifiedOutputFileLocation) {
+		// TODO Auto-generated method stub
+		super.primitiveBuildSpecification(outputFileLocation, simplifiedOutputFileLocation);
+		
+		//add controllable blocks tags to specification
+		writeControllableBlocks();
+
+		//add non deadlock nodes tags to specification
+		writeNonDeadlockNodes();
+		
+		//add controllable blocks tags to specification
+		writeNodesToReqsMap();		
+	}
+	
+	protected void writeControllableBlocks(){
+		Map<String, LTS<Long, String>> ltss	= wrapper.getAllLTSs();
+		Set<String> controllableActions		= wrapper.getControllableActions();
+		Set<Long> controllableStates;
+		
+		for(String key : ltss.keySet()){
+			LTS<Long, String> lts	= ltss.get(key);
+			
+			controllableStates		= new HashSet<Long>();
+			//get controllableStates
+			for(Long state : lts.getStates()){
+				boolean isControllable	= true;
+				if(lts.getTransitions(state).size() > 0){
+					Iterator<Pair<String, Long>> it	= lts.getTransitions(state).iterator();
+					while(it.hasNext()){
+						if(!controllableActions.contains(it.next().getFirst())){
+							isControllable = false;
+							break;
+						}
+					}
+					if(isControllable){
+						controllableStates.add(state);
+					}
+				}
+			}
+			
+			//get controllable blocks
+			//set each state as a potential block
+			List<Set<Long>> controllableBlocks	= new ArrayList<Set<Long>>();
+			Set<Long> controllableBlock;
+			for(Long state : controllableStates){
+				controllableBlock	= new HashSet<Long>();
+				controllableBlock.add(state);
+				controllableBlocks.add(controllableBlock);
+			}
+			
+			boolean shouldMergeBlocks	= true;
+			
+			//keep merging blocks if any two states are related through a transition
+			while(shouldMergeBlocks){
+				shouldMergeBlocks	= false;
+				for(int i = 0; i < controllableBlocks.size() && !shouldMergeBlocks; i++){
+					for(int j = 0; j < controllableBlocks.size() && !shouldMergeBlocks; j++){
+						if(i != j){
+							
+							for(Long s_i : controllableBlocks.get(i)){
+								for(Long s_j : controllableBlocks.get(j)){
+									for(Pair<String,Long> trans : lts.getTransitions(s_i)){
+										if(trans.getSecond() == s_j)
+											shouldMergeBlocks	= true;
+									}
+									for(Pair<String,Long> trans : lts.getTransitions(s_j)){
+										if(trans.getSecond() == s_i)
+											shouldMergeBlocks	= true;
+									}								
+									
+									if(shouldMergeBlocks){
+										controllableBlocks.get(i).addAll(controllableBlocks.get(j));
+										controllableBlocks.remove(j);
+										break;
+									}
+								}
+								if(shouldMergeBlocks)
+									break;
+							}
+						}
+					}
+				}
+			}
+			String ltsBlockEntry	= "";
+			boolean firstEntry		= true;
+			for(int i = 0; i < controllableBlocks.size(); i++){
+				if(!firstEntry){
+					ltsBlockEntry += ",";
+				}
+				firstEntry			= false;
+				
+				ltsBlockEntry 		+= "{"; 
+				
+				controllableBlock	= controllableBlocks.get(i);
+				
+				boolean firstState	= true;
+				for(Long state : controllableBlock){
+					if(!firstState){
+						ltsBlockEntry 	+= ",";
+					}
+					firstState			= false;
+					
+					ltsBlockEntry 		+= String.valueOf(state);	
+				}
+				ltsBlockEntry		+= "}";
+			}
+			specification.addControllableBlock(key + ":" + ltsBlockEntry);
+		}
+	}
+	
+	protected void writeNonDeadlockNodes(){
+		Map<String, LTS<Long, String>> ltss	= wrapper.getAllLTSs();
+		String nonDeadLockStates;
+		
+		for(String key : ltss.keySet()){
+			LTS<Long, String> lts	= ltss.get(key);
+			
+			nonDeadLockStates		= "";
+			
+			boolean firstState		= true;
+			//get controllableStates
+			for(Long state : lts.getStates()){
+				if(lts.getTransitions(state).size() > 0){
+					if(!firstState){
+						nonDeadLockStates 	+= ",";
+					}
+					firstState			= false;					
+					nonDeadLockStates	+= String.valueOf(state);
+				}
+			}
+			
+			specification.addNonDeadlockStates(key + ":{" + nonDeadLockStates + "}");
+		}		
+	}
+	
+	protected void writeNodesToReqsMap(){
+		Map<String, LTS<Long, String>> ltss	= wrapper.getAllLTSs();
+		String nodesToReqsMap;
+		
+		for(String key : ltss.keySet()){
+			LTS<Long, String> lts	= ltss.get(key);
+			
+			nodesToReqsMap		= "";
+			
+			boolean firstState		= true;
+			//get controllableStates
+			for(Long state : lts.getStates()){
+				if(!firstState){
+					nodesToReqsMap 	+= ";";
+				}
+				firstState			= false;			
+				
+				boolean firstIncoming	= true;
+				
+				Set<Integer> incomingTransitions	= 
+						specification.getIncomingTransitionRequirementIndexesForState(state);
+
+				nodesToReqsMap 	+=  String.valueOf(state) + ":{";
+				
+				for(Integer index : incomingTransitions){
+					if(!firstIncoming){
+						nodesToReqsMap 	+= ",";
+					}
+					firstIncoming			= false;
+					
+					nodesToReqsMap 	+= String.valueOf(index);
+				}
+				
+				nodesToReqsMap 	+= "},{";
+				
+				boolean firstOutgoing	= true;				
+
+				Set<Integer> outgoingTransitions	= 
+						specification.getOutgoingTransitionRequirementIndexesForState(state);				
+				
+				for(Integer index : outgoingTransitions){
+					if(!firstOutgoing){
+						nodesToReqsMap 	+= ",";
+					}
+					firstOutgoing			= false;
+					
+					nodesToReqsMap 	+= String.valueOf(index);
+				}
+				
+				nodesToReqsMap 	+= "}";
+			}
+			
+			specification.addStatesToTransMap(key + ":[" + nodesToReqsMap + "]");
+		}		
+	}
+}

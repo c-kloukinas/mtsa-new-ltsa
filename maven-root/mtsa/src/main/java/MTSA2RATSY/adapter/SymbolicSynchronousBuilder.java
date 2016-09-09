@@ -30,6 +30,7 @@ import MTSA2RATSY.model.formula.Formula;
 import MTSA2RATSY.model.formula.FormulaNode;
 import MTSA2RATSY.model.formula.Operator;
 import MTSA2RATSY.model.formula.SignalNode;
+import MTSA2RATSY.model.formula.TransitionFormula;
 import MTSA2RATSY.model.formula.UnaryNode;
 import MTSA2RATSY.model.signal.Signal;
 import MTSA2RATSY.util.MTSAFormulaAdapter;
@@ -473,14 +474,14 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					currentNode	= fb.initializeNumericSignal(key , fromState, statesCount);
 					nextNode	= fb.initializeNumericSignal(key , toState, statesCount);
 					
-					specification.addSystemSafetyFormula(new Formula("*[" + key + "," + String.valueOf(fromState) + "," + currentAction 
+					specification.addSystemTransitionFormula(new TransitionFormula("*[" + key + "," + String.valueOf(fromState) + "," + currentAction 
 							+ "," + String.valueOf(toState) + "]" + key + " " + String.valueOf(fromState) + " " + currentAction + " sys trans to " + 
 							String.valueOf(toState), fb.transitionFormula(currentNode
-							, actionSignals.get(currentAction), nextNode), controllableType));
+							, actionSignals.get(currentAction), nextNode), fromState, currentAction, toState));
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
 					//if(currentAutomatonNonControllableSignals.size() > 0){
-						specification.addEnvironmentSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+						specification.addEnvironmentEnablingFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " env enabling"
 								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals
 										,currentAutomataExternalNonControllableSignals
@@ -488,7 +489,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					//}
 					//fb.enablingSystemFormula(currentState, outgoingActions, nextStateEnvironmentActions, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions)
 					//if(nextStateOutgoingControllableSignals.size() > 0){
-						specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+						specification.addSystemEnablingFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " sys enabling" 
 								, fb.enablingSystemFormula(currentNode, actionSignals.get(currentAction)
 										, nextStateOutgoingNonControllableSignals, nextStateOutgoingControllableSignals

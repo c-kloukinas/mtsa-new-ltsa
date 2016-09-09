@@ -143,7 +143,8 @@ public class MTSA2RATSYApplication {
 		boolean result;
 		LTSCompiler.resetGlobalState();
 		MTSAWrapper wrapper		= new MTSAWrapper(inputFileLocation, controllerName, controllerGoal);
-		SymbolicBuilder builder	= new SymbolicSynchronousBuilder(wrapper);
+		
+		SymbolicBuilder builder	= new SymbolicSynchronousFragmentBuilder(wrapper);// new SymbolicSynchronousBuilder(wrapper);
 		result					= builder.buildSpecification(outputFileLocation, simplifiedOutputFileLocation);
 		
 		if(!result)
@@ -187,7 +188,9 @@ public class MTSA2RATSYApplication {
 			Process p = Runtime.getRuntime().exec(cmd);
 			p.waitFor();
 			
-			retValue = p.exitValue() == 0;
+			int exitValue	= p.exitValue();
+			
+			retValue = exitValue == 0 || exitValue == 1;
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();
