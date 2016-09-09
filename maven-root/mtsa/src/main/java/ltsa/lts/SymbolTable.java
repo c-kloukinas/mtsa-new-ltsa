@@ -98,6 +98,7 @@ public class SymbolTable {
 		keyword.put("oldGoal", new Integer(Symbol.OLD_GOAL));
 		keyword.put("newGoal", new Integer(Symbol.NEW_GOAL));
 		keyword.put("transition", new Integer(Symbol.TRANSITION));
+		keyword.put("mapping", new Integer(Symbol.MAPPING));
 		//keyword.put("updateFluents", new Integer(Symbol.UPDATE_FLUENTS));
 		keyword.put("oldPropositions", new Integer(Symbol.OLD_PROPOSITIONS));
 		keyword.put("newPropositions", new Integer(Symbol.NEW_PROPOSITIONS));

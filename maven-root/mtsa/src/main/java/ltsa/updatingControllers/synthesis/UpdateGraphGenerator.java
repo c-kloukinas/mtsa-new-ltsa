@@ -103,7 +103,7 @@ public class UpdateGraphGenerator {
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
 		MarkedMTS<Long, String> marked = UpdatingControllersUtils.markCuTerminalSet(updateController);
 		transition.setUpdateController(marked);
-		transition.setControllableActions(updtControllerCS.getNewGoalGR().getControllableActions());
+		transition.setControllableActions(updtControllerCS.getUpdateGRGoal().getControllableActions());
 		return transition;
 	}
 

@@ -2233,11 +2233,18 @@ public class LTSCompiler {
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
 		}
+		if (current.kind == Symbol.OLD_PROPOSITIONS) {
+			ucDefinition.setOldPropositions(this.controllerSubGoal());
+		}
 
 		if (current.kind == Symbol.NEW_ENVIRONMENT) {
 			ucDefinition.setNewEnvironment(this.controllerSubUpdateController());
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
+		}
+
+		if (current.kind == Symbol.NEW_PROPOSITIONS) {
+			ucDefinition.setNewPropositions(this.controllerSubGoal());
 		}
 
 		if (current.kind == Symbol.OLD_GOAL) {
@@ -2274,13 +2281,11 @@ public class LTSCompiler {
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
 		}
-		if (current.kind == Symbol.OLD_PROPOSITIONS) {
-			ucDefinition.setOldPropositions(this.controllerSubGoal());
+
+		if (current.kind == Symbol.MAPPING) {
+			ucDefinition.setMapping(this.getMapping());
 		}
 
-		if (current.kind == Symbol.NEW_PROPOSITIONS) {
-			ucDefinition.setNewPropositions(this.controllerSubGoal());
-		}
 		current_is(Symbol.RCURLY, "} expected");
 	}
 
@@ -3011,5 +3016,55 @@ public class LTSCompiler {
 	private void expectComma() {
 		next_symbol();
 		current_is(Symbol.COMMA, ", expected");
+	}
+
+	public List<Pair<List<Symbol>,List<Symbol>>> getMapping() {
+		expectBecomes();
+		List<Pair<List<Symbol>,List<Symbol>>> definitions = new ArrayList<>();
+		expectLeftCurly();
+		next_symbol();
+		boolean finish = false;
+		while (current.kind == Symbol.LROUND && !finish) {
+			List<Symbol> left = new ArrayList<>();
+			expectLeftCurly();
+			while (current.kind == Symbol.UPPERIDENT) {
+				left.add(current);
+				next_symbol();
+				if (current.kind != Symbol.COMMA){
+					break;
+				}
+				next_symbol();
+			}
+			expectRightCurly();
+
+			expectComma();
+
+			List<Symbol> right = new ArrayList<>();
+			expectLeftCurly();
+			while (current.kind == Symbol.UPPERIDENT) {
+				right.add(current);
+				next_symbol();
+				if (current.kind != Symbol.COMMA){
+					break;
+				}
+				next_symbol();
+
+			}
+			expectRightCurly();
+			expectRightParenthesis();
+			definitions.add(new Pair<>(left, right));
+
+			next_symbol();
+			if (current.kind != Symbol.COMMA){
+				break;
+			}
+			next_symbol();
+		}
+
+		current_is(Symbol.RCURLY, "} expected");
+		next_symbol();
+
+
+		return definitions;
 	}
 }

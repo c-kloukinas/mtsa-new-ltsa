@@ -18,27 +18,30 @@ public class UpdatingControllerCompositeState extends CompositeState {
 
 	private CompositeState oldController;
 	private CompositeState oldEnvironment;
-	private CompositeState newEnvironment;
-	private ControllerGoalDefinition newGoalDef;
-	private GRControllerGoal<String> newGoalGR;
+    private Set<Fluent> oldPropositions;
+    private CompositeState newEnvironment;
+    private Set<Fluent> newPropositions;
+	private ControllerGoalDefinition updateSafetyGoals;
+	private GRControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
-	private Set<Fluent> oldPropositions;
-	private Set<Fluent> newPropositions;
+    private PropositionMapping mapping;
 	private MTS<Long, String> updateEnvironment;
 
 
-	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState oldEnvironment,
-			CompositeState newEnvironment, ControllerGoalDefinition newGoal, GRControllerGoal<String> newGoalGR, 
-			Set<Fluent> oldPropositions, Set<Fluent> newPropositions, String name) {
+	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState oldEnvironment, Set<Fluent> oldPropositions,
+                                            CompositeState newEnvironment, Set<Fluent> newPropositions, ControllerGoalDefinition newGoal,
+                                            GRControllerGoal<String> updateGRGoal, PropositionMapping mapping, String name) {
 		super.setMachines(new Vector<CompactState>());
 		this.oldController = oldController;
 		this.oldEnvironment = oldEnvironment;
-		this.newEnvironment = newEnvironment;
-		this.newGoalDef = newGoal;
-		this.newGoalGR = newGoalGR;
-		this.controllableActions = this.newGoalGR.getControllableActions();
-		this.oldPropositions = oldPropositions;
-		this.newPropositions = newPropositions;
+        this.oldPropositions = oldPropositions;
+        this.newEnvironment = newEnvironment;
+        this.newPropositions = newPropositions;
+        this.updateSafetyGoals = newGoal;
+		this.updateGRGoal = updateGRGoal;
+		this.controllableActions = this.updateGRGoal.getControllableActions();
+        this.mapping = mapping;
+
 		super.setCompositionType(Symbol.UPDATING_CONTROLLER);
 		super.name = name;
 	}
@@ -54,23 +57,23 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	public MTS<Long, String> getOldEnvironment() {
 		return MTSUtils.getMTSComposition(oldEnvironment);
 	}
-	
+
+    public Set<Fluent> getOldPropositions() {
+        return oldPropositions;
+    }
+
 	public MTS<Long, String> getNewEnvironment() {
 		return MTSUtils.getMTSComposition(newEnvironment);
 	}
+
+    public Set<Fluent> getNewPropositions() {
+        return newPropositions;
+    }
 
 	public Set<String> getControllableActions() {
 		return controllableActions;
 	}
 
-	public Set<Fluent> getOldPropositions() {
-		return oldPropositions;
-	}
-	
-	public Set<Fluent> getNewPropositions() {
-		return newPropositions;
-	}
-	
 	public List<Fluent> getAllPropositions() {
 		List<Fluent> result = new ArrayList<Fluent>();
 		result.addAll(oldPropositions);
@@ -78,13 +81,15 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return result;
 	}
 
-	public ControllerGoalDefinition getNewGoalDef() {
-		return newGoalDef;
+	public ControllerGoalDefinition getUpdateSafetyGoals() {
+		return updateSafetyGoals;
 	}
 
-	public GRControllerGoal<String> getNewGoalGR() {
-		return newGoalGR;
+	public GRControllerGoal<String> getUpdateGRGoal() {
+		return updateGRGoal;
 	}
+
+    public PropositionMapping getMapping() { return mapping; }
 
 	public MTS<Long, String> getUpdateEnvironment() {
 		return updateEnvironment;
@@ -97,8 +102,8 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	@Override
 	public UpdatingControllerCompositeState clone() {
 		UpdatingControllerCompositeState clone = new UpdatingControllerCompositeState(
-				oldController, oldEnvironment, newEnvironment, newGoalDef,
-				newGoalGR, oldPropositions, newPropositions, name);
+				oldController, oldEnvironment, oldPropositions, newEnvironment, newPropositions, updateSafetyGoals,
+                updateGRGoal, mapping, name);
 		clone.setCompositionType(getCompositionType());
 		clone.makeAbstract = makeAbstract;
 		clone.makeClousure = makeClousure;

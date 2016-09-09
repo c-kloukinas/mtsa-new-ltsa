@@ -7,7 +7,9 @@ import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.updatingControllers.UpdateConstants;
+import ltsa.updatingControllers.structures.PropositionMapping;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
@@ -25,6 +27,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 	private Boolean nonblocking;
 	private List<Symbol> oldPropositions;
 	private List<Symbol> newPropositions;
+	private List<Pair<List<Symbol>, List<Symbol>>> parsedMapping;
 
 	public UpdatingControllersDefinition(Symbol current) {
 		super();
@@ -53,14 +56,14 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	@Override
 	protected CompositeState compose(Vector<Value> actuals) {
-		CompositionExpression oldController = LTSCompiler.getComposite(this.getOldController().toString());
-		CompositeState oldC = oldController.compose(null);
 
-		CompositionExpression oldEnvironment = LTSCompiler.getComposite(this.getOldEnvironment().toString());
-		CompositeState oldE = oldEnvironment.compose(null);
-		
-		CompositionExpression newEnvironment = LTSCompiler.getComposite(this.getNewEnvironment().toString());
-		CompositeState newE = newEnvironment.compose(null);
+        CompositeState oldC = composeLTS(this.getOldController().toString());
+
+        CompositeState oldE = composeLTS(this.getOldEnvironment().toString());
+        Set<Fluent> oldPropositions = UpdatingControllersUtils.compileFluents(this.getOldPropositions());
+
+		CompositeState newE = composeLTS(this.getNewEnvironment().toString());
+        Set<Fluent> newPropositions = UpdatingControllersUtils.compileFluents(this.getNewPropositions());
 
 		// GOAL
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
@@ -72,15 +75,18 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		ControllerGoalDefinition newGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
 			newGoalDef, controllableSetSymbol, output);
 
-		// MAPPING PROPOSITIONS
-		Set<Fluent> oldPropositions = UpdatingControllersUtils.compileFluents(this.getOldPropositions());
-		Set<Fluent> newPropositions = UpdatingControllersUtils.compileFluents(this.getNewPropositions());
+        // MAPPING
+        PropositionMapping mapping = new PropositionMapping(parsedMapping);
 
-		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, oldE, newE, newGoal,
-				grGoal, oldPropositions, newPropositions, name.getName());
+		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, oldE, oldPropositions,
+                newE, newPropositions, newGoal, grGoal, mapping, name.getName());
 		return ucce;
 	}
 
+    private CompositeState composeLTS(String target) {
+        CompositionExpression lts = LTSCompiler.getComposite(target);
+        return lts.compose(null);
+    }
 
 	private HashSet<String> compileSet(Symbol setSymbol) {
 		Hashtable<?, ?> constants = LabelSet.getConstants();
@@ -112,15 +118,9 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.nonblocking = true;
 	}
 
-	public void setOldPropositions(List<Symbol> input) {
-		this.oldPropositions = input;
-		
-	}
+	public void setOldPropositions(List<Symbol> input) { this.oldPropositions = input; }
 	
-	public void setNewPropositions(List<Symbol> input) {
-		this.newPropositions = input;
-		
-	}
+	public void setNewPropositions(List<Symbol> input) { this.newPropositions = input; }
 
 	public Symbol getOldController() {
 		return oldController;
@@ -142,9 +142,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		return nonblocking;
 	}
 
-	public List<Symbol> getOldPropositions() {
-		return oldPropositions;
-	}
+	public List<Symbol> getOldPropositions() { return oldPropositions; }
 		
 	public List<Symbol> getNewPropositions() {
 		return newPropositions;
@@ -166,4 +164,5 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.oldGoal = oldGoal;
 	}
 
+	public void setMapping(List<Pair<List<Symbol>,List<Symbol>>> parsedMapping) {this.parsedMapping = parsedMapping; }
 }

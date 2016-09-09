@@ -16,9 +16,9 @@ import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
+import ltsa.updatingControllers.structures.PropositionMapping;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
-import java.io.IOException;
 import java.util.*;
 
 /**
@@ -28,29 +28,27 @@ public class UpdatingControllerSynthesizer {
 
 	public static void generateController(UpdatingControllerCompositeState uccs, LTSOutput output) {
 
-        Set<String> contActions = uccs.getControllableActions();
+        Set<String> controllableActions = uccs.getControllableActions();
 
 		// set environment
 		MTS<Long, String> oldC = uccs.getOldController();
 		MTS<Long, String> oldE = uccs.getOldEnvironment();
+        Set<Fluent> oldPropositions = uccs.getOldPropositions();
 		MTS<Long, String> newE = uccs.getNewEnvironment();
-		Set<Fluent> oldPropositions = uccs.getOldPropositions();
 		Set<Fluent> newPropositions = uccs.getNewPropositions();
-		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, newE, oldPropositions, newPropositions, output);
-		updEnvGenerator.generateEnvironment(contActions, output);
+        PropositionMapping mapping = uccs.getMapping();
+		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, oldPropositions, newE, newPropositions, mapping, output);
+		updEnvGenerator.generateEnvironment(controllableActions, output);
 
-		solveControlProblem(uccs, updEnvGenerator, uccs.getNewGoalGR(), uccs.getNewGoalDef(), output);
-
+		solveControlProblem(uccs, updEnvGenerator, output);
 
 	}
 
 	private static void solveControlProblem(
-			UpdatingControllerCompositeState uccs, UpdatingEnvironmentGenerator updEnvGenerator,
-			GRControllerGoal<String> newGoalGR,
-			ControllerGoalDefinition newGoalDef, LTSOutput output) {
+			UpdatingControllerCompositeState uccs, UpdatingEnvironmentGenerator updEnvGenerator, LTSOutput output) {
 
 		MTS<Long, String> environment = updEnvGenerator.getUpdEnv(); // plain E_u
-        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(newGoalDef, output); // plain safety(G_u)
+        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
         List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
         Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
 
@@ -64,7 +62,7 @@ public class UpdatingControllerSynthesizer {
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
 
-        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, newGoalGR.getControllableActions());
+        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
 
         output.outln("Environment states after safety: "+ safetyEnv.getStates().size());
 
@@ -81,7 +79,7 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setMachines(machines);
 
-        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, newGoalGR, safetyEnv, output);
+        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 

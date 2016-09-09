@@ -7,6 +7,7 @@ import java.util.Set;
 
 public class Symbol {
 
+
 	public int kind;
 	public int startPos; // start offset of token in input
 	public int endPos = -1; // end offset of token in input
@@ -241,6 +242,8 @@ public class Symbol {
 			return "new goal";
 		case TRANSITION:
 			return "transition";
+		case MAPPING:
+			return "states mapping";
 //		case UPDATE_FLUENTS:
 //			return "update fluents";
 		case OLD_PROPOSITIONS:
@@ -557,6 +560,7 @@ public class Symbol {
 	public static final int OLD_GOAL = 3205;
 	public static final int NEW_GOAL = 3206;
 	public static final int TRANSITION = 3207; //transition T
+	public static final int MAPPING = 3208;
 	//public static final int UPDATE_FLUENTS = 3208;
 	public static final int GRAPH_UPDATE = 3211;
 	public static final int GRAPH_INITIAL_STATE = 3212;
@@ -689,6 +693,7 @@ public class Symbol {
 		blueSymbols.add(OLD_GOAL);
 		blueSymbols.add(NEW_GOAL);
 		blueSymbols.add(TRANSITION);
+		blueSymbols.add(MAPPING);
 		//blueSymbols.add(UPDATE_FLUENTS);
 		blueSymbols.add(OLD_PROPOSITIONS);
 		blueSymbols.add(NEW_PROPOSITIONS);
