@@ -1,0 +1,25 @@
+set ALL ={a,b,c,d,e,f}
+set Controllable = {b,e,f,a,d}
+
+INIT = (b->B|a->A),
+A = (d->A | c->C),
+B = (f->C | e->B).
+
+//noController
+fluent OnD = <d, ALL\{d}>
+assert ALWAYS_D = OnD
+
+fluent OnA = <ALL\{a}, a >
+fluent OnC = <ALL\{c}, c >
+assert Not_A = OnA
+assert Not_C = OnC
+
+controllerSpec G = {
+		liveness = {ALWAYS_D}
+		assumption = {Not_A, Not_C}
+		controllable = {Controllable}
+}
+
+
+
+controller ||C = (INIT)~{G}.

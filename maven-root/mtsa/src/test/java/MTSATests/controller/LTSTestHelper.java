@@ -16,6 +16,7 @@ import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.ComputerOptions;
 import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 
@@ -272,9 +273,9 @@ public class LTSTestHelper {
 		return getGRGoalFromFile(ltsFilename, controllerName);
 
 	}
-
+//added by vir
 	public static <State, Action> void areLTSEquivalent(MTS<State, Action> originalMTS, MTS<State, Action> finalMTS, Set<Action> invisibleActions) {
 		WeakSemantics strong = new WeakSemantics(Collections.EMPTY_SET);
-		assertTrue("StrongSemantics: The LTSs are NOT equivalent.", strong.isARefinement(finalMTS, originalMTS));
+		assertTrue("StrongSemantics: The LTSs are NOT equivalent.Threads used: " + ComputerOptions.getInstance().getAllowedThreads(), strong.isARefinement(finalMTS, originalMTS));
 	}
 }

@@ -5,9 +5,11 @@ package MTSATests.controller.parallel;
  */
 
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
-import MTSATests.controller.LTSTestHelper;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompositeState;
+import ltsa.lts.ltl.AssertDefinition;
 import ltsa.ui.ComputerOptions;
 import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
@@ -18,9 +20,9 @@ import org.junit.runners.Parameterized;
 import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
-import java.util.Collections;
 import java.util.List;
 
+import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
 
 
@@ -36,16 +38,16 @@ public class RankBasedGameSolverTests {
 
         return Arrays.asList(new Object[]{
 
-                (origin + "PowerPlant.lts"),
-                (origin + "factory.lts"),
-                (origin + "2012-Biscotti.lts"),
-                (origin + "productionCellMax6.lts"),
-                (origin + "two-room-arriveBackwards.lts"),
-                (origin + "TomAndJerryV12-4Celdas.lts"),
-                (origin + "TomAndJerryV12-3Celdas.lts"),
-                (origin + "TomAndJerryV12-4CeldasCuadrado.lts"),
+//                (origin + "PowerPlant.lts"),
+//                (origin + "factory.lts"),
+//                (origin + "2012-Biscotti.lts"),
+//                (origin + "two-room-arriveBackwards.lts"),
+//                (origin + "TomAndJerryV12-4Celdas.lts"),
+//                (origin + "TomAndJerryV12-3Celdas.lts"),
+//                (origin + "TomAndJerryV12-4CeldasCuadrado.lts"),
                 (origin + "depots.lts"),
-                (origin + "services.lts")
+//                (origin + "services.lts"),
+//                (origin + "productionCellMax6.lts"),
         });
     }
 
@@ -76,61 +78,65 @@ public class RankBasedGameSolverTests {
         assertTrue(!parallelC.name.contains("#"));
     }
 
+    //[9:34:04 PM] Nicolas D'Ippolito: public static <State, Action> void areLTSEquivalent(MTS<State, Action> originalMTS, MTS<State, Action> finalMTS, Set<Action> invisibleActions) {
+//		WeakSemantics strong = new WeakSemantics(Collections.EMPTY_SET);
+//
+//		assertTrue("StrongSemantics: The LTSs are NOT equivalent.", strong.isARefinement(finalMTS, originalMTS));
+//	}
+//[9:35:08 PM] Nicolas D'Ippolito: L1 L2
+//[9:35:20 PM] Nicolas D'Ippolito: areLTSequivalent(L1,L1)
+//[9:35:23 PM] Nicolas D'Ippolito: L1, L2
+//[9:35:26 PM] Nicolas D'Ippolito: L2, L1
+
     @Test
     public void testDeterministicBisimilarSeq4Threads() throws Exception {
         this.computerOptions.setAllowedThreads(1);
         MTS seqC = MTSCompiler.getInstance().compileMTS("C", inputFile);
-        if (seqC.getStates().size() < 100) {
-            //CompositeState seqC = MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
+        if (seqC.getStates().size() < 1000) {
             this.computerOptions.setAllowedThreads(4);
             MTS parallelC = MTSCompiler.getInstance().compileMTS("C", inputFile);
-            //compileComposite("C", inputLTS, new StandardOutput());
-            //StandardOutput parallelCOutput = new StandardOutput();
-            //parallelC.compose(parallelCOutput);
-            LTSTestHelper.areLTSEquivalent(seqC, seqC, Collections.EMPTY_SET);
-            LTSTestHelper.areLTSEquivalent(parallelC, parallelC, Collections.EMPTY_SET);
-            LTSTestHelper.areLTSEquivalent(parallelC, seqC, Collections.EMPTY_SET);
-        }
-        assertTrue(true, "Too big to check bisimilarity");
+            boolean seqseq = TransitionSystemDispatcher.isRefinement(seqC, "SeqC", seqC, "SeqC", new LTSSimulationSemantics(), new StandardOutput());
+            boolean parpar = TransitionSystemDispatcher.isRefinement(parallelC, "ParallelC", parallelC, "ParallelC", new LTSSimulationSemantics(), new StandardOutput());
+            boolean seqpar = TransitionSystemDispatcher.isRefinement(seqC, "SeqC", parallelC, "ParallelC", new LTSSimulationSemantics(), new StandardOutput());
+            boolean parseq = TransitionSystemDispatcher.isRefinement(parallelC, "ParallelC", seqC, "SeqC", new LTSSimulationSemantics(), new StandardOutput());
+//            LTSTestHelper.areLTSEquivalent(parallelC, seqC, Collections.EMPTY_SET);
+//            LTSTestHelper.areLTSEquivalent(seqC, seqC, Collections.EMPTY_SET);
+//            LTSTestHelper.areLTSEquivalent(parallelC, parallelC, Collections.EMPTY_SET);
+            assertTrue(seqpar && seqseq && parpar && parseq);
+        } else
+
+            assertFalse(false, "Too big to check bisimilarity: " + seqC.getStates().size());
     }
 
 
-    /*
-
-[9:34:04 PM] Nicolas D'Ippolito: public static <State, Action> void areLTSEquivalent(MTS<State, Action> originalMTS, MTS<State, Action> finalMTS, Set<Action> invisibleActions) {
-		WeakSemantics strong = new WeakSemantics(Collections.EMPTY_SET);
-
-		assertTrue("StrongSemantics: The LTSs are NOT equivalent.", strong.isARefinement(finalMTS, originalMTS));
-	}
-[9:35:08 PM] Nicolas D'Ippolito: L1 L2
-[9:35:20 PM] Nicolas D'Ippolito: areLTSequivalent(L1,L1)
-[9:35:23 PM] Nicolas D'Ippolito: L1, L2
-[9:35:26 PM] Nicolas D'Ippolito: L2, L1
-[9:41:14 PM] Nicolas D'Ippolito: TRansitionSystemDispatcher checkFLTL
-[9:41:27 PM] Nicolas D'Ippolito: HPWindow liveness
-[9:49:15 PM] Nicolas D'Ippolito: []<> A1 && ... && []<> An -> []<> G1 && .. && []<> Gn
-[9:51:57 PM] Nicolas D'Ippolito: for each assumption in assumptions
-[9:53:26 PM] Nicolas D'Ippolito: assert TESTGOAL = ([]<>NotCooking) -> ([]<> !F_Cooking)
-[9:55:06 PM] Virginia Brassesco: si
-/*
+    //TODO: ExpectedC... que me dejen este Goal y que sea bisimilar con lo que ya obtengo
 
 
-//expectedC
-
-
-
-    /*
-
-    @Test
     //TODO: tengo que lograr comparar una property con el parallelEnv
+    //[9:41:14 PM] Nicolas D'Ippolito: TRansitionSystemDispatcher checkFLTL
+    //[9:41:27 PM] Nicolas D'Ippolito: HPWindow liveness
+    //[9:49:15 PM] Nicolas D'Ippolito: []<> A1 && ... && []<> An -> []<> G1 && .. && []<> Gn
+    //[9:51:57 PM] Nicolas D'Ippolito: for each assumption in assumptions
+    //[9:53:26 PM] Nicolas D'Ippolito: assert TESTGOAL = ([]<>NotCooking) -> ([]<> !F_Cooking)
     //LTLCheck
+    @Test
     public void parallelAssertGoals() throws Exception {
         //agregar formula fsp en el lts y chequear la propiedad liveness desde el codigo
         //despues si eso funiona agregar cosas a mano for each assumption ... for each guarantee.
+        this.computerOptions.setAllowedThreads(4);
 
-        MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
-        GRGoal goal = LTSTestHelper.getGRControllerGoalFromFile(inputLTS, "C");
-        parallelEnv.getTransitions(MTS.TransitionType.REQUIRED);
+        CompositeState parallelC = MTSCompiler.getInstance().compileCompositeState("C", inputLTS);
+
+        CompositeState not_ltl_property = MTSCompiler.getInstance().compileComposite(AssertDefinition.NOT_DEF + "FALSE", inputLTS, new StandardOutput());
+        CompositeState ltl_property = MTSCompiler.getInstance().compileCompositeState("FALSE", inputLTS);
+        TransitionSystemDispatcher.checkFLTL(parallelC, ltl_property, not_ltl_property, false, new StandardOutput());
+        // / CompactState.
+        // MTS<Long, String> parallelC = MTSCompiler.getInstance().compileMTS("C", inputFile);
+        //TransitionSystemDispatcher.isLTSRefinement(parallelC,parallelC, new StandardOutput());
+
+        //MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        //GRGoal goal = LTSTestHelper.getGRControllerGoalFromFile(inputLTS, "C")  ;
+        //parallelC.getTransitions(MTS.TransitionType.REQUIRED);
         //MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
         //LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
         //Set<LTS<Long, String>> ss = LTSTestHelper.getSafetyProcessesFromFile(inputLTS.toString(), "C", "TESTGOAL");
@@ -143,12 +149,13 @@ public class RankBasedGameSolverTests {
         //CompositeState ltl_property = AssertDefinition.compile(output, property);
 
     }
-*/
+
 
 }
 
 /*
-
+No tiene sentido "testear" tiempos, pueden variar los tiempos y
+eso no me dice nada de la correctitud del codigo, o de la parte funcional de este.
 
     @Test
     public void test4ThreadfasterThanSeq() throws Exception {

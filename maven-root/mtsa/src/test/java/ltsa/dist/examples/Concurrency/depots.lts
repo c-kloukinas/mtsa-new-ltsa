@@ -63,8 +63,8 @@ controllerSpec Goal = {
 
 controller ||C = Game~{Goal}.
 
-
-
+fluent Falseando = <load[0] ,produce[0]>
+assert FALSE = ([]<> Falseando )
 
 assert TESTGOAL = ([]<> (F_Win))
 
