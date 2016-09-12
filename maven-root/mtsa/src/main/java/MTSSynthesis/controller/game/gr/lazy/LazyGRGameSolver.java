@@ -1,16 +1,15 @@
 package MTSSynthesis.controller.game.gr.lazy;
 
-import java.util.HashSet;
-import java.util.Set;
-
-import org.apache.commons.lang.Validate;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.model.gr.GRGame;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import org.apache.commons.lang.Validate;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class LazyGRGameSolver<State> extends PerfectInfoGRGameSolver<State> {
 	
@@ -56,7 +55,7 @@ public class LazyGRGameSolver<State> extends PerfectInfoGRGameSolver<State> {
 					
 					Set<StrategyState<State,Integer>> successors = new HashSet<StrategyState<State,Integer>>();
 					
-					this.addUncontrollableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors, lazynessCanDecrease, goalIsSatisfied);
+					this.addUncontrollableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors, goalIsSatisfied);
 					
 					this.addControllableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors, lazynessCanDecrease, goalIsSatisfied);
 					Validate.notEmpty(successors, "\n State:" + source + " should have at least one successor.");
@@ -69,7 +68,7 @@ public class LazyGRGameSolver<State> extends PerfectInfoGRGameSolver<State> {
 	}
 	
 	protected void addUncontrollableSuccesors(State state, StrategyState<State, Integer> source, 
-			int nextMemoryToConsider, boolean rankMayIncrease, Set<StrategyState<State, Integer>> successors, boolean lazynessCanDecrease, boolean goalIsSatisfied) {
+			int nextMemoryToConsider, boolean rankMayIncrease, Set<StrategyState<State, Integer>> successors, boolean goalIsSatisfied) {
 		for (State succ : this.getGame().getUncontrollableSuccessors(state)) {
 			boolean isBetterThan = this.isBetterThan(source, new StrategyState<State,Integer>(succ, nextMemoryToConsider),rankMayIncrease);
 			Validate.isTrue(isBetterThan,"State: " + succ + " must have a better rank than state: " + state);

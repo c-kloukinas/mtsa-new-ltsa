@@ -70,12 +70,12 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                 for(Pair<A,Pair<S,S>> succ: bestController.getTransitions(state)){
                     if(!visited.contains(succ.getSecond())){
                         readyToUpdate = false;
-                        System.out.println("Hola Papu");
+                        System.out.println("Let's wait for the successors");
                         break;
                     }
                 }
                 if(readyToUpdate){
-                    Choice<A> choice = getAChoice(bestController, environment, choices, state, translator, compositionFinalStates, controllableActions,activityDefinitions,maxSchedulers,maxControllers);
+                    Set<Choice<A>> choice = getAChoice(bestController, environment, choices, state, translator, compositionFinalStates, controllableActions,activityDefinitions,maxSchedulers,maxControllers);
                     removeOtherTransitions(state,bestController,choice);
                     visited.add(state);
                     addNonVisitedStates(state, bestController, pruningCandidates,visited);
@@ -136,12 +136,14 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
     }
 
     /**@ezecastellano: Warning -- this method modifies the environment initial state.*/
-    private Choice<A> getAChoice(ActivityLTS<Pair<S, S>, A> controller, LTS<S, A> environment, Map<Pair<S, S>, List<Choice<A>>> choices, Pair<S, S> state, Translator<S, Pair<S, S>> translator, Set<Pair<S,S>> finalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Integer maxSchedulers, Integer maxControllers) {
+    private Set<Choice<A>> getAChoice(ActivityLTS<Pair<S, S>, A> controller, LTS<S, A> environment, Map<Pair<S, S>, List<Choice<A>>> choices, Pair<S, S> state, Translator<S, Pair<S, S>> translator, Set<Pair<S,S>> finalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Integer maxSchedulers, Integer maxControllers) {
         List<Choice<A>> alternatives = choices.get(state);
         Ranking ranking = new Ranking(alternatives);
         S initial = environment.getInitialState();
         environment.setInitialState(state.getFirst());
         System.out.println("Alternatives: " + alternatives.toString());
+        Set<Choice<A>> gotWorse = new HashSet<>();
+
         for(int i=0; i < alternatives.size(); i++){
             Choice<A> aChoice  = alternatives.get(i);
             for(int j = i+1; j < alternatives.size(); j++) {
@@ -150,21 +152,42 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                 /**@ezecastellano: We are considering a tie as zero points.
                 Should we consider it as something positive?*/
                 if (result.equals(Result.WORSE)) {
+                    gotWorse.add(otherChoice);
                     ranking.increase(aChoice);
                 }else if (result.equals(Result.BETTER)){
+                    gotWorse.add(aChoice);
                     ranking.increase(otherChoice);
                 }
             }
         }
+
+
         environment.setInitialState(initial);
         Set<Choice<A>> bestChoices = ranking.best();
-        return choose(bestChoices);
+        for (Choice<A> chB: bestChoices){
+            if(gotWorse.contains(chB)){
+                System.out.println("Unexpected: " + chB);
+                System.out.println("Worse: " + gotWorse.toString());
+                System.out.println("Controller: " + controller.toString());
+                throw new RuntimeException("No puede ser...");
+            }
+        }
+        System.out.println("The number of choices is " + bestChoices.size());
+        //return choose(bestChoices);
+        return bestChoices;
     }
 
-    private void removeOtherTransitions(Pair<S,S> state, DoubleActivityLTS<Pair<S,S>,A> controller, Choice<A> choice){
+    private void removeOtherTransitions(Pair<S,S> state, DoubleActivityLTS<Pair<S,S>,A> controller, Set<Choice<A>> choice){
         for(Pair<A,Pair<S,S>> transition : controller.getTransitions(state)){
-            if(!choice.getAvailableLabels().contains(transition.getFirst())){
-                controller.removeTransition(state,transition.getFirst(),transition.getSecond());
+            boolean remove = true;
+            for(Choice<A> ch : choice){
+                if(ch.getAvailableLabels().contains(transition.getFirst())){
+                    remove = false;
+                    break;
+                }
+            }
+            if(remove) {
+                controller.removeTransition(state, transition.getFirst(), transition.getSecond());
             }
         }
     }

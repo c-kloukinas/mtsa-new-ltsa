@@ -31,14 +31,14 @@ public abstract class RandomStrategyIterator<S, A> extends StrategyIterator<S, A
 	@Override
 	protected List<Scheduler<S,A>> generate(LTS<S, A> mts){
 		this.currentChoice = new HashMap<S, Integer>();
-		return generate(mts,mts.getInitialState());
+		return generate(mts,mts.getInitialState(), new HashSet<S>());
 	}
 	
 	protected List<Scheduler<S,A>> generate(LTS<S, A> lts, S st, int previous_deepth) {
 		if(!depth.containsKey(st)){
 			depth.put(st, previous_deepth);
 		}
-		List<Scheduler<S,A>> schedulers = super.generate(lts, st);
+		List<Scheduler<S,A>> schedulers = super.generate(lts, st, new HashSet<S>());
 		return schedulers;
 	}
 

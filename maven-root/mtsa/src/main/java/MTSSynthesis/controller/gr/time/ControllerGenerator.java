@@ -61,7 +61,7 @@ public class ControllerGenerator<S,A> extends Generator<S,A>{
 		return generated;
 	}
 	
-	private void chooseActions(ControllerChooser<S, A> scheduler, S initial, Set<S> visited) {
+	private void  chooseActions(ControllerChooser<S, A> scheduler, S initial, Set<S> visited) {
 		Set<S> added = new HashSet<S>();
 		Queue<S> pending  = new LinkedList<S>();
 		pending.add(initial);

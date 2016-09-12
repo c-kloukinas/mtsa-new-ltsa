@@ -41,22 +41,23 @@ public abstract class StrategyIterator<S,A>{
 	}
 
 	protected  List<Scheduler<S,A>> generate(LTS<S, A> mts){
-		return this.generate(mts, mts.getInitialState());
+		return this.generate(mts, mts.getInitialState(), new HashSet<S>());
 	}
 	
-	protected List<Scheduler<S,A>> generate(LTS<S, A> mts, S st) {
+	protected List<Scheduler<S,A>> generate(LTS<S, A> mts, S st, Set<S> visited) {
 		List<Scheduler<S, A>> res = new ArrayList<Scheduler<S,A>>();
-		//TODO: No there are not empty choices states. 
-		if(!this.choices.get(st).isEmpty()){
+		if(!finalStates.contains(st)){
 			BinaryRelation<A, S> transitions = mts.getTransitions(st);
 			for(Choice<A> c: this.getChoices(st)){
 				Map<A, List<Scheduler<S,A>>> Ss =  new HashMap<A, List<Scheduler<S,A>>>();
 				for (A l: c.getAvailableLabels()){
 					Set<S> succs = transitions.getImage(l);
 					for (S succ : succs) {
-						//TODO: Avoid revisiting states 
-						if(!st.equals(succ)){
-							List<Scheduler<S,A>> scheds = generate(mts, succ);
+						//TODO: Avoid revisiting states
+						if(!st.equals(succ) && !visited.contains(succ)){
+							Set<S> newVisited = new HashSet<S>(visited);
+							newVisited.add(succ);
+							List<Scheduler<S,A>> scheds = generate(mts, succ, newVisited);
 							if(!Ss.containsKey(l))
 								Ss.put(l, scheds);
 							else 
