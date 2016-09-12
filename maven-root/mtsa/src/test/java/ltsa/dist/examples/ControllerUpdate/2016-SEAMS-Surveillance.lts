@@ -138,7 +138,11 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     oldEnvironment = OldEnvironment,
+    oldPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NoBattery, ScanPending, 
+					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
     newEnvironment = NewEnvironment,
+    newPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
+					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
     oldGoal = OldSpec,
     newGoal = NewSpec,
 //    T = True is executed if no transition requirement is set
@@ -147,10 +151,8 @@ updatingController UpdCont = {
 //    transition = T_NO_MOVE_WHILE_UPDATE,
     transition = T_NO_PICTURE_WHILE_UPDATE,
 	nonblocking,
-    oldPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
-					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
-    newPropositions = {MissionStarted, FlyingHigh, FlyingMid, FlyingLow, SuspiciousActivityDetected, NewSuspiciousActivityDetected, NoBattery, ScanPending, 
-					ScanFailed, PicturePending,Following, ZoneScaned, PictureSent}
+
+
 }
 
 ||UPDATE_CONTROLLER = UpdCont.

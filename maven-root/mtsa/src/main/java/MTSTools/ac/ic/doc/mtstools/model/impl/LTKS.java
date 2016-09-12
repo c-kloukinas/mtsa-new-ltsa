@@ -9,7 +9,9 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
 import ltsa.control.util.ControllerUtils;
+import ltsa.updatingControllers.structures.PropositionMapping;
 import org.apache.commons.collections15.CollectionUtils;
+import org.apache.commons.collections15.iterators.EntrySetMapIterator;
 import org.apache.commons.lang.Validate;
 
 import java.util.*;
@@ -41,16 +43,15 @@ public class LTKS implements TransitionSystem<Long,String> {
     }
 
 
-    public LTKS(MTS<Long, String> automaton, Set<Fluent> propositions) {
+    public LTKS(MTS<Long, String> automaton, Set<Fluent> propositions, Set<String> actions) {
 
         automaton = ControllerUtils.removeTopStates(automaton, propositions);
         initialState = automaton.getInitialState();
         states = automaton.getStates();
-        actions = automaton.getActions();
+        this.actions = actions;
         transitions = automaton.getTransitions(MTS.TransitionType.REQUIRED);
         this.propositions = propositions;
         valuations = FluentUtils.getInstance().buildValuation(automaton, this.propositions);
-
     }
 
     @Override
@@ -200,5 +201,22 @@ public class LTKS implements TransitionSystem<Long,String> {
 
     public Map<Long,BinaryRelation<String,Long>> getTransitions() {
         return transitions;
+    }
+
+    public void embed(PropositionMapping mapping) {
+
+        Set<Long> toRemove = new HashSet<Long>();
+        for (Long state : states){
+            Set<Fluent> valuation = valuations.getFluentsFromState(state);
+            if (! mapping.validate(valuation)){
+                toRemove.add(state);
+            }
+        }
+
+        if (! toRemove.isEmpty()) {
+            states = new HashSet<Long>(CollectionUtils.subtract(getStates(), toRemove));
+            removeUnreachableStates();
+        }
+
     }
 }

@@ -35,17 +35,15 @@ public class UpdatingEnvironmentGenerator {
 	private Set<Long> eParallelCStates; // used for relabeling actions
 	private Set<Long> oldEnvironmentStates;
 	private HashMap<Long, Long> newEnvToThis;
-    private PropositionMapping mapping;
     private LTSOutput output;
 
 	public UpdatingEnvironmentGenerator(MTS<Long, String> oldController, MTS<Long, String> oldEnvironment, Set<Fluent> oldPropositions,
         		MTS<Long, String> newEnvironment, Set<Fluent> newPropositions, PropositionMapping mapping, LTSOutput output) {
 
 		this.oldController = oldController;
-        this.oldEnvironment = new LTKS(oldEnvironment, oldPropositions);
-        this.newEnvironment = new LTKS(newEnvironment, newPropositions);
 
-		this.mapping = mapping;
+        this.embed(oldEnvironment, oldPropositions, newEnvironment, newPropositions, mapping);
+
 		this.newEnvToThis = null;
 
 		updatingEnvironment = new LTKS();
@@ -69,7 +67,6 @@ public class UpdatingEnvironmentGenerator {
         // here oldPart is E||C -> E
         this.changePairsToLong(); // should be an Util. Maybe it already exists
         // here updatingEnvironment is E||C -> E
-		//mapping = new PropositionMapping(updatingEnvironment, newEnvironment);
 		this.newEnvToThis = this.linkStatesWithSameFluentValues();
 		this.completeWithNewEnvironment(newEnvToThis);
 	}
@@ -97,13 +94,20 @@ public class UpdatingEnvironmentGenerator {
         }
 	}
 
-    private void embed() {
+    private void embed(MTS oldEnv, Set<Fluent> oldProps, MTS newEnv, Set<Fluent> newProps, PropositionMapping mapping) {
 
-		oldEnvironment.addActions(newEnvironment.getActions());
-		newEnvironment.addActions(oldEnvironment.getActions());
+        Set<Fluent> allProps = new HashSet<>(oldProps);
+        allProps.addAll(newProps);
+        Set<String> allActions = new HashSet<>(oldEnv.getActions());
+        allActions.addAll(newEnv.getActions());
 
-        oldEnvironment.addPropositions(newEnvironment.getPropositions());
-        newEnvironment.addPropositions(oldEnvironment.getPropositions());
+        oldEnvironment = new LTKS(oldEnv, allProps, allActions);
+        newEnvironment = new LTKS(newEnv, allProps, allActions);
+
+        if (mapping.isDefined()) {
+            oldEnvironment.embed(mapping);
+            newEnvironment.embed(mapping);
+        }
 
     }
 
@@ -274,40 +278,18 @@ public class UpdatingEnvironmentGenerator {
             for (Long newEnvironmentState : newEnvironment.getStates()){
                 Set<Fluent> newValuation = newEnvironment.getValuation(newEnvironmentState);
 
-                if (sameValuation(oldValuation, newValuation) && dontBrakeMappingRules(oldValuation, newValuation)){
+                if (sameValuation(oldValuation, newValuation)){
 					addReconfigureAction(newEnvToUpdEnv, oldEnvState, newEnvironmentState);
 				}
             }
         }
 
-//        for (ArrayList<Boolean> oldValuation : mapping.valuationsOld()) {
-//			for (Long oldEnvState : mapping.getOldStates(oldValuation)) {
-//				//Build a no deterministic MTS
-//				if (mapping.containsNewValuation(oldValuation) && oldEnvironmentStates.contains(oldEnvState)) {
-//					for (Long newEnvironmentState : mapping.getNewStates(oldValuation)) {
-//						addReconfigureAction(newEnvToUpdEnv, oldEnvState, newEnvironmentState);
-//					}
-//				}
-//			}
-//		}
 		return newEnvToUpdEnv;
 	}
 
     private boolean sameValuation(Set<Fluent> oldValuation, Set<Fluent> newValuation) {
 
-        oldValuation.retainAll(newEnvironment.getPropositions());
-        newValuation.retainAll(oldEnvironment.getPropositions());
         return oldValuation.equals(newValuation);
-    }
-
-    private boolean dontBrakeMappingRules(Set<Fluent> oldValuation, Set<Fluent> newValuation) {
-
-        for (MappingRule rule : mapping.getRules()){
-            if (! rule.valuate(oldValuation, newValuation)){
-                return false;
-            }
-        }
-        return true;
     }
 
     private void addReconfigureAction(HashMap<Long, Long> newEnvToUpdEnv, Long oldEnvState, Long newEnvironmentState) {

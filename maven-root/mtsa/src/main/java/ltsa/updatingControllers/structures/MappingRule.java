@@ -1,6 +1,7 @@
 package ltsa.updatingControllers.structures;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import org.apache.commons.collections.CollectionUtils;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -10,22 +11,22 @@ import java.util.Set;
  */
 public class MappingRule {
 
-    private Set<Fluent> oldPropositions;
-    private Set<Fluent> newPropositions;
+    private Set<Fluent> preCondition;
+    private Set<Fluent> postCondition;
 
-    public MappingRule(HashSet<Fluent> oldProps, HashSet<Fluent> newProps) {
+    public MappingRule(HashSet<Fluent> pre, HashSet<Fluent> post) {
 
-        oldPropositions = oldProps;
-        newPropositions = newProps;
+        preCondition = pre;
+        postCondition = post;
 
     }
 
-    public boolean valuate(Set<Fluent> oldValuation, Set<Fluent> newValuation) {
+    public boolean validate(Set<Fluent> valuation) {
 
-        if (!oldValuation.contains(oldPropositions)){
+        if (!valuation.containsAll(preCondition)){
             return true;
         } else {
-            return newValuation.contains(oldPropositions);
+            return valuation.containsAll(postCondition);
         }
     }
 }

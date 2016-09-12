@@ -61,7 +61,7 @@ set AlphabetNew = {ControllableActionsNew, endOfTS, lastBrake, lastEmergencyBrak
 					checkCrossingStatus -> E_N[i] |
                     idle_c -> E_N[i]).
 
-	REQUEST_STATUS = (checkCrossingStatus -> ANSWER | {lastBrake, brake, emergencyBrake, enterCrossing} -> REQUEST_STATUS),
+	REQUEST_STATUS = (approachingCrossing -> checkCrossingStatus -> ANSWER | {lastBrake, brake, emergencyBrake, enterCrossing} -> REQUEST_STATUS),
 	ANSWER 		   = ({working,notWorking, brake, emergencyBrake, enterCrossing} -> REQUEST_STATUS).
 
 
@@ -170,7 +170,7 @@ updatingController UpdCont = {
 assert S_OLD = (BRAKE_DURING_LASTBRAKE && EBRAKE_DURING_ELASTBRAKE && NOT_CRASH && 
             BRAKE_ONLY_IF_IM_NOT_ALLOWED && EBRAKE_ONLY_IF_IM_NOT_ALLOWED)
 assert S_NEW = (BRAKE_DURING_LASTBRAKE && EBRAKE_DURING_ELASTBRAKE && NEW_NOT_CRASH && CHECK_STATUS_BEFORE_LAST_EMERGENCY_BRAKE &&
-            BRAKE_IF_SOMETHING_BAD && EBRAKE_IF_SOMETHING_BAD)// && CHECK_STATUS_AFTER_APPROACHING_CROSSING)
+            BRAKE_IF_SOMETHING_BAD && EBRAKE_IF_SOMETHING_BAD && CHECK_STATUS_AFTER_APPROACHING_CROSSING)
 
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)

@@ -83,14 +83,17 @@ ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     oldEnvironment = OldEnvironment,
+    oldPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
     newEnvironment = NewEnvironment,
+    newPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
 	transition = LeavesPumpOn,
+//	mapping = 
 	nonblocking,
-    oldPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
-    newPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
+
+
 }
 
 ||UPDATE_CONTROLLER = (UpdCont).
@@ -102,6 +105,6 @@ assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUES
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec))
-assert LeavesPumpOn = []((StopOldSpec && !StartNewSpec) -> (endProcedure -> !PumpOff))
+assert LeavesPumpOn = []((StopOldSpec && !StartNewSpec) -> (!StartNewSpec))
 
 assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)

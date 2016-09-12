@@ -28,7 +28,7 @@ set NewAlphabet = {NewControllableActions, varnishOk[ID], varnishNOk[ID], matt.p
 set ControllableActions = {glossy.paint[1], /*dry[1],*/ out[1]}
 set OldAlphabet = {ControllableActions, in[1], glossy.paintOk[1], glossy.paintNOk[1], /*dryOk[1], dryNOk[1],*/ reset[1]}
 set NewControllableActions = {matt.paint[1], /*dry[1], varnish[1],*/ out[1]}
-set NewAlphabet = {NewControllableActions, /*varnishOk[1], varnishNOk[1],*/ matt.paintOk[1], matt.paintNOk[1], /*dryOk[1], dryNOk[1],*/ reset[1], in[1]}
+set NewAlphabet = {NewControllableActions, varnishOk[1], varnishNOk[1], matt.paintOk[1], matt.paintNOk[1], /*dryOk[1], dryNOk[1],*/ reset[1], in[1]}
 
 
 //Domain Old Model
@@ -53,11 +53,11 @@ set NewAlphabet = {NewControllableActions, /*varnishOk[1], varnishNOk[1],*/ matt
 	PRODUCTION_CELL_NEW = (in[1] -> ARM),
 	ARM = ( matt.paint[1] -> PAINTED 
 //		| dry[1] -> DRIED
-//		| varnish[1] -> VARNISHED
+		| varnish[1] -> VARNISHED
 		| out[1] -> reset[1] -> PRODUCTION_CELL_NEW),
-	PAINTED = ({matt.paintOk[1],matt.paintNOk[1]} -> ARM).
+	PAINTED = ({matt.paintOk[1],matt.paintNOk[1]} -> ARM),
 //	DRIED = ({dryOk[1],dryNOk[1]} -> ARM),
-//	VARNISHED = ({varnishOk[1], varnishNOk[1]} -> ARM).
+	VARNISHED = ({varnishOk[1], varnishNOk[1]} -> ARM).
 
 	PRODUCTION_CELL_NEW2 = PRODUCTION_CELL_NEW,
 	PRODUCTION_CELL_NEW = (in[2] -> ARM),
@@ -88,9 +88,9 @@ fluent MattPainted1 = <matt.paintOk[1],reset[1]>
 //fluent MattPainted2 = <matt.paintOk[2],reset[2]>
 fluent MattPaintPending1 = <matt.paint[1],{matt.paintOk[1],matt.paintNOk[1]}>
 //fluent MattPaintPending2 = <matt.paint[2],{matt.paintOk[2],matt.paintNOk[2]}>
-//fluent Varnished1 = <varnishOk[1],reset[1]>
+fluent Varnished1 = <varnishOk[1],reset[1]>
 //fluent Varnished2 = <varnishOk[2],reset[2]>
-//fluent VarnishPending1 = <varnish[1],{varnishOk[1],varnishNOk[1]}>
+fluent VarnishPending1 = <varnish[1],{varnishOk[1],varnishNOk[1]}>
 //fluent VarnishPending2 = <varnish[2],{varnishOk[2],varnishNOk[2]}>
 
 fluent Processing1 = <in[1],reset[1]>
@@ -177,19 +177,16 @@ ltl_property T__ = (!StopOldSpec -> !MattPainted1)
 updatingController UpdCont = {
     oldController = PaintDry,
     oldEnvironment = OLD_ENV,
+    oldPropositions = {Processing1, GlossyPainted1, Out1, GlossyPaintPending1}
     newEnvironment = NEW_ENV,
+    newPropositions = {Processing1, MattPainted1, MattPaintPending1, Out1, Varnished1, VarnishPending1}
     oldGoal = PAINT_DRY,
     newGoal = VARNISH,
 //    transition = T_NOT_A_ELEMENTS,
 //	transition = T_,
 //	transition = T__,
     nonblocking,
-//    oldPropositions = {Dried1, Dried2, Processing1, Processing2, FALSE, FALSE, FALSE, FALSE,
-//				DryPending1, DryPending2, Out1, Out2, FALSE, FALSE, FALSE, FALSE}
-//    newPropositions = {Dried1, Dried2, Processing1, Processing2, MattPainted1, MattPainted2, MattPaintPending1, MattPaintPending2,
-//				DryPending1, DryPending2, Out1, Out2, Varnished1, Varnished2, VarnishPending1, VarnishPending2}
-    oldPropositions = {Processing1, GlossyPainted1, Out1, GlossyPaintPending1}
-    newPropositions = {Processing1, MattPainted1, MattPaintPending1, Out1}
+	mapping = {GlossyPainted1},{MattPainted1,Varnished1}
 
 }
 

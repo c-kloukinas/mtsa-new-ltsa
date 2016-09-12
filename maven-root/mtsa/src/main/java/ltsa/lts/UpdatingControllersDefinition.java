@@ -39,6 +39,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		nonblocking = false;
 		oldPropositions = new ArrayList<Symbol>();
 		newPropositions = new ArrayList<Symbol>();
+		parsedMapping = new ArrayList<>();
 	}
 
 	public Set<String> generateUpdatingControllableActions(ControllerGoalDefinition oldGoalDef,
@@ -164,5 +165,5 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.oldGoal = oldGoal;
 	}
 
-	public void setMapping(List<Pair<List<Symbol>,List<Symbol>>> parsedMapping) {this.parsedMapping = parsedMapping; }
+	public void addMap(Pair<List<Symbol>,List<Symbol>> parsedMap) {this.parsedMapping.add(parsedMap);}
 }
