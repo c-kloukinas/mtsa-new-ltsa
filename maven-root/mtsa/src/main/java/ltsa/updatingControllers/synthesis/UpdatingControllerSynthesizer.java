@@ -79,7 +79,7 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setMachines(machines);
 
-        //UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
+//        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 

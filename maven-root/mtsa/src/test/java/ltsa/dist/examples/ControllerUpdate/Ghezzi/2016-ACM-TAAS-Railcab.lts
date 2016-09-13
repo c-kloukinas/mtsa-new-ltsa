@@ -46,10 +46,10 @@ fluent RequestedOnce = <{requestEnter},{endOfTS}>
 fluent CantEnter = <{enterAllowed[0]},{endOfTS}>
 fluent ResponseRecieve = <{enterAllowed[0..1]},{endOfTS}>
 fluent EndOfTS = <{endOfTS},{enterCrossing, brake}>
-fluent LastBrake = <{lastBrake},{endOfTS}>
+fluent LastBrake = <{lastBrake},{enterCrossing, brake}>
 fluent BrakeMade = <{brake},{endOfTS}>
 fluent ResponsePending = <{requestEnter},{enterAllowed[0..1], endOfTS}>
-fluent ApproachingCrossingHappen = <{approachingCrossing},{endOfTS}>
+fluent ApproachingCrossingHappen = <{approachingCrossing},{enterCrossing, brake}>
 //fluent WhoShouldPlay = <{brake,emergencyBrake,requestEnter,idle_c},{endOfTS,approachingCrossing,lastBrake,lastEmergencyBrake,noReturn,enterCrossing}>
 fluent EnterCrossingMade = <{enterCrossing},{endOfTS}>
 

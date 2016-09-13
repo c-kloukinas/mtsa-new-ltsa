@@ -28,29 +28,14 @@ public class LTKS implements TransitionSystem<Long,String> {
     private FluentStateValuation<Long> valuations;
     private Long initialState;
 
+    public LTKS(MTS<Long, String> automaton, Set<Fluent> props, Set<String> acts) {
 
-    public LTKS(){
-
-        states = new HashSet<Long>();
-        initialState = new Long(0);
-        states.add(initialState);
-        actions = new HashSet<String>();
-        transitions = new HashMap<>();
-        transitions.put(initialState, newRelation());
-        propositions = new HashSet<Fluent>();
-        valuations = new FluentStateValuation<Long>(states);
-
-    }
-
-
-    public LTKS(MTS<Long, String> automaton, Set<Fluent> propositions, Set<String> actions) {
-
-        automaton = ControllerUtils.removeTopStates(automaton, propositions);
+        automaton = ControllerUtils.removeTopStates(automaton, props);
         initialState = automaton.getInitialState();
-        states = automaton.getStates();
-        this.actions = actions;
+        states = new HashSet<Long>(automaton.getStates());
+        actions = new HashSet<>(acts);
         transitions = automaton.getTransitions(MTS.TransitionType.REQUIRED);
-        this.propositions = propositions;
+        propositions = props;
         valuations = FluentUtils.getInstance().buildValuation(automaton, this.propositions);
     }
 
@@ -146,17 +131,16 @@ public class LTKS implements TransitionSystem<Long,String> {
         initialState = state;
     }
 
-    protected void removeStates(Collection<Long> unreachableStates) {
-        this.removeTransitions(unreachableStates);
-        this.getStates().removeAll(unreachableStates);
-    }
+    protected void removeStates(Collection<Long> toRemove) {
+        this.removeTransitions(toRemove);
+        states = new HashSet<Long>(CollectionUtils.subtract(getStates(), toRemove));    }
 
-    protected void removeTransitions(Collection<Long> unreachableStates) {
-        transitions.keySet().removeAll(unreachableStates);
+    protected void removeTransitions(Collection<Long> toRemove) {
+        transitions.keySet().removeAll(toRemove);
         for (BinaryRelation<String, Long> rel : transitions.values()) {
             for (Iterator<Pair<String, Long>> iter = rel.iterator(); iter.hasNext(); ) {
                 Long state = iter.next().getSecond();
-                if (unreachableStates.contains(state)) {
+                if (toRemove.contains(state)) {
                     iter.remove();
                 }
             }
@@ -214,7 +198,7 @@ public class LTKS implements TransitionSystem<Long,String> {
         }
 
         if (! toRemove.isEmpty()) {
-            states = new HashSet<Long>(CollectionUtils.subtract(getStates(), toRemove));
+            removeStates(toRemove);
             removeUnreachableStates();
         }
 
