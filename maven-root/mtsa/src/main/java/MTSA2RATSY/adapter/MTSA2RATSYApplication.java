@@ -29,10 +29,10 @@ public class MTSA2RATSYApplication {
 		boolean keep	= false;
 
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/flood_no_g.conflicts.lts");
+				,true, "./src/test/java/RATSY2MTSA/flood_no_g.conflicts.lts",true);
 		if(!keep)
 			return;
-
+/*
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/flood.conflicts.lts");
 		if(!keep)
@@ -56,9 +56,10 @@ public class MTSA2RATSYApplication {
 				,true, "src/test/java/RATSY2MTSA/more_simple.conflicts.lts");
 		if(!keep)
 			return;
+		*/
 		
 		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.conflicts.lts");
+				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.conflicts.lts", true);
 		if(!keep)
 			return;		
 /*		
@@ -93,11 +94,12 @@ public class MTSA2RATSYApplication {
 				,true, "./src/test/java/RATSY2MTSA/flood_no_g.d.conflicts.lts");
 		if(!keep)
 			return;
-									*/
+									
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/several_conflicts_vic.conflicts.lts");
 		if(!keep)
 			return;		
+			*/
 	}
 	
 	protected static void clearConflictsFile(){
@@ -117,20 +119,27 @@ public class MTSA2RATSYApplication {
 		}
 	
 	}
-	
+
 	protected static boolean runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
 			, boolean wholeEnvironment, String outputFileLocation){
+		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal, wholeEnvironment, outputFileLocation, false);
+		return result;		
+	}
+	
+	protected static boolean runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
+			, boolean wholeEnvironment, String outputFileLocation, boolean lookForFragment){
 
 		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal
-				, inputFileLocation + ".tmp.xml", inputFileLocation + ".simpl", wholeEnvironment, outputFileLocation);
+				, inputFileLocation + ".tmp.xml", inputFileLocation + ".simpl", wholeEnvironment, outputFileLocation, lookForFragment);
 		return result;
 	}
 	
 	protected static boolean  runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
 			, String temporalFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment
-			, String outputFileLocation){
+			, String outputFileLocation, boolean lookForFragment){
 		clearConflictsFile();
-		boolean retValue	= runMTSA2RATSYExample(inputFileLocation, controllerName, controllerGoal, temporalFileLocation, simplifiedOutputFileLocation, wholeEnvironment);
+		boolean retValue	= runMTSA2RATSYExample(inputFileLocation, controllerName, controllerGoal, temporalFileLocation, simplifiedOutputFileLocation
+				, wholeEnvironment, lookForFragment);
 		if(retValue){
 			runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION, outputFileLocation);
 		}
@@ -139,7 +148,7 @@ public class MTSA2RATSYApplication {
 	}
 	
 	protected static boolean runMTSA2RATSYExample(String inputFileLocation, String controllerName, String controllerGoal
-			, String outputFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment){
+			, String outputFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment, boolean lookForFragment){
 		boolean result;
 		LTSCompiler.resetGlobalState();
 		MTSAWrapper wrapper		= new MTSAWrapper(inputFileLocation, controllerName, controllerGoal);
@@ -150,11 +159,11 @@ public class MTSA2RATSYApplication {
 		if(!result)
 			return false;
 		
-		return runMarduk(outputFileLocation);
+		return runMarduk(outputFileLocation, lookForFragment);
 
 	}
 	
-	protected static boolean runMarduk(String temporalFileLocation){
+	protected static boolean runMarduk(String temporalFileLocation, boolean lookForFragment){
 		//DuvtSTuGP
 		//Duve3
 		//Duvm3
@@ -177,10 +186,15 @@ public class MTSA2RATSYApplication {
          - Tu:   search for countertrace and use it
          - G:    compute graph that summarizes all plays
          - P:    play the interactive game
+         - F:    in order to search for a proper fragment
          - The default debug mode is 'MuvSTuGP'
 		 * */
 		
-		String args 	= "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum5 1";
+		String args;
+		if(lookForFragment)
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Duve3F 1";
+		else
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum5 1";
 		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
 		
 		boolean retValue= false;

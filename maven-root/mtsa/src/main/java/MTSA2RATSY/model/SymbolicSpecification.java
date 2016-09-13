@@ -1,8 +1,10 @@
 package MTSA2RATSY.model;
 
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import MTSA2RATSY.model.formula.Formula;
@@ -11,6 +13,7 @@ import MTSA2RATSY.model.signal.Signal;
 
 public class SymbolicSpecification implements IRATSYSpecification {
 
+	
 	protected List<Signal> environmentSignals;
 	protected List<Signal> systemSignals;
 	
@@ -55,6 +58,10 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		originalList.add(element);
 		return true;
 	}	
+	
+	protected int getTransitionsOffset(){
+		return environmentInitialFormulas.size() + systemInitialFormulas.size();
+	}
 	
 	public List<Signal> getEnvironmentSignalsCopy(){ return copyList(environmentSignals);}
 	public boolean containsEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return environmentSignals.contains(signal);}
@@ -124,7 +131,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	public List<String> getStatesToTransMapCopy(){ return copyList(statesToTransMap);}
 	public boolean containsStatesToTransMap(String maps){ return statesToTransMap.contains(maps);}
 	public boolean addStatesToTransMap(String maps){ return listAdd(statesToTransMap, maps);}
-	public boolean removeStatesToTransMap(String maps){ return listRemove(statesToTransMap, maps);}		
+	public boolean removeStatesToTransMap(String maps){ return listRemove(statesToTransMap, maps);}
 	
 	public SymbolicSpecification() {
 		environmentSignals		= new LinkedList<Signal>();
@@ -206,7 +213,14 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		content +="[states to trans maps]\n";		
 		for(String map : statesToTransMap){
 			content += map + "\n";
+		}
+		
+		/*
+		content +="[trans to states maps]\n";		
+		for(String map : transToStatesMap){
+			content += map + "\n";
 		}		
+		*/
 		
 		return content;
 	}
@@ -224,7 +238,13 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		}		
 		
 		content +="\t</signals>\n\t<requirements>\n";
-		
+
+		for(Formula formula : environmentInitialFormulas){
+			content += formula.getXMLDescription();
+		}
+		for(Formula formula : systemInitialFormulas){
+			content += formula.getXMLDescription();
+		}		
 		for(Formula formula : systemTransitionFormulas){
 			content += formula.getXMLDescription();
 		}
@@ -234,12 +254,6 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		for(Formula formula : environmentEnablingFormulas){
 			content += formula.getXMLDescription();
 		}						
-		for(Formula formula : environmentInitialFormulas){
-			content += formula.getXMLDescription();
-		}
-		for(Formula formula : systemInitialFormulas){
-			content += formula.getXMLDescription();
-		}
 		for(Formula formula : environmentSafetyFormulas){
 			content += formula.getXMLDescription();
 		}
@@ -255,26 +269,6 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		
 		content += "\t</requirements>\n";
 		
-		content +="\t<controllable_blocks>\n";		
-		for(String block : controllableBlocks){
-			content += "\t\t<controllable_block>" + block + "</controllable_block>\n";
-		}
-		content +="\t</controllable_blocks>\n";		
-		
-		content +="\t<non_deadlock_states>\n";		
-		for(String state : nonDeadlockStates){
-			content += "\t\t<non_deadlock_state>" + state + "</non_deadlock_states>\n";
-		}
-		content +="\t</non_deadlock_states>\n";
-
-
-		content +="\t<states_to_trans_maps>\n";		
-		for(String map : statesToTransMap){
-			content += "\t\t<states_to_trans_map>" + map + "</states_to_trans_map>\n";
-		}
-		content +="\t</states_to_trans_maps>\n";
-	
-		
 		content += "<property_assurance><possibilities/><assertions/></property_assurance><property_simulation/>"
 				+ "<categories><category><name>New</name><editable>no</editable><notes>This is the category of those "
 				+ "traces that have been just created</notes></category><category><name>Default</name>"
@@ -282,7 +276,57 @@ public class SymbolicSpecification implements IRATSYSpecification {
 				+ "<name>Out of Date</name><editable>no</editable><notes>Contains the traces whose dependencies might "
 				+ "be no longer consistent</notes></category><category><name>Trash</name><editable>no</editable><notes>"
 				+ "Contains the traces that have been deleted</notes></category></categories><automata/>"
-				+ "<active_view>ga</active_view><notes></notes></project>";
+				+ "<active_view>ga</active_view>\n\t<notes>\n";		
+		
+		
+
+		content +="\t\t<controllable_blocks>\n";		
+		for(String block : controllableBlocks){
+			content += "\t\t\t<controllable_block>" + block + "</controllable_block>\n";
+		}
+		content +="\t\t</controllable_blocks>\n";		
+		
+		content +="\t\t<non_deadlock_states>\n";		
+		for(String state : nonDeadlockStates){
+			content += "\t\t\t<non_deadlock_state>" + state + "</non_deadlock_state>\n";
+		}
+		content +="\t\t</non_deadlock_states>\n";
+
+
+		content +="\t\t<states_to_trans_maps>\n";		
+		for(String map : statesToTransMap){
+			content += "\t\t\t<states_to_trans_map>" + map + "</states_to_trans_map>\n";
+		}
+		content +="\t\t</states_to_trans_maps>\n";
+	
+		Map<String, String> transitionsByAutomaton	= new HashMap<String, String>();
+		for(int i = 0; i < systemTransitionFormulas.size(); i++){
+			TransitionFormula trans	= systemTransitionFormulas.get(i);
+			String automatonKey		= trans.getAutomatonName();
+			
+			if(!transitionsByAutomaton.containsKey(automatonKey)){
+				transitionsByAutomaton.put(automatonKey, "");
+			}
+			String currentAutomatonValue	= transitionsByAutomaton.get(automatonKey);
+			
+			if(currentAutomatonValue.length() > 0){
+				currentAutomatonValue 		+= ";";
+			}
+			
+			currentAutomatonValue			+= "" + (i + getTransitionsOffset()) + "=" 
+					+ String.valueOf(trans.getFromState()) + "," + String.valueOf(trans.getToState()) + "";
+			
+			transitionsByAutomaton.put(automatonKey, currentAutomatonValue);
+		}
+		content +="\t\t<trans_to_states_maps>\n";
+		for(String automatonKey : transitionsByAutomaton.keySet()){
+			content += "\t\t\t<trans_to_states_map>" + automatonKey + ":" + 
+					transitionsByAutomaton.get(automatonKey) + "</trans_to_states_map>\n";
+		}		
+		content +="\t\t</trans_to_states_maps>\n";
+		
+
+		content += "\t</notes>\n</project>";	
 		
 		return content;
 	}
@@ -293,7 +337,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
 			TransitionFormula formula	= systemTransitionFormulas.get(i);
 			if(formula.getFromState() == state)
-				requirementIndexes.add(i);
+				requirementIndexes.add(i + getTransitionsOffset());
 		}
 		
 		return requirementIndexes;
@@ -305,7 +349,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
 			TransitionFormula formula	= systemTransitionFormulas.get(i);
 			if(formula.getToState() == state)
-				requirementIndexes.add(i);
+				requirementIndexes.add(i + getTransitionsOffset());
 		}
 		
 		return requirementIndexes;
@@ -317,7 +361,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
 			TransitionFormula formula	= systemTransitionFormulas.get(i);
 			if(formula.involvesState(state))
-				requirementIndexes.add(i);
+				requirementIndexes.add(i + getTransitionsOffset());
 		}
 		
 		return requirementIndexes;

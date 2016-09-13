@@ -31,8 +31,6 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 	}
 	
 	protected void writeControllableBlocks(){
-		Map<String, LTS<Long, String>> ltss	= wrapper.getAllLTSs();
-		Set<String> controllableActions		= wrapper.getControllableActions();
 		Set<Long> controllableStates;
 		
 		for(String key : ltss.keySet()){
@@ -103,11 +101,11 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 			boolean firstEntry		= true;
 			for(int i = 0; i < controllableBlocks.size(); i++){
 				if(!firstEntry){
-					ltsBlockEntry += ",";
+					ltsBlockEntry += ";";
 				}
 				firstEntry			= false;
 				
-				ltsBlockEntry 		+= "{"; 
+				ltsBlockEntry 		+= ""; 
 				
 				controllableBlock	= controllableBlocks.get(i);
 				
@@ -120,14 +118,13 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 					
 					ltsBlockEntry 		+= String.valueOf(state);	
 				}
-				ltsBlockEntry		+= "}";
+				ltsBlockEntry		+= "";
 			}
 			specification.addControllableBlock(key + ":" + ltsBlockEntry);
 		}
 	}
 	
 	protected void writeNonDeadlockNodes(){
-		Map<String, LTS<Long, String>> ltss	= wrapper.getAllLTSs();
 		String nonDeadLockStates;
 		
 		for(String key : ltss.keySet()){
@@ -147,12 +144,11 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 				}
 			}
 			
-			specification.addNonDeadlockStates(key + ":{" + nonDeadLockStates + "}");
+			specification.addNonDeadlockStates(key + ":" + nonDeadLockStates);
 		}		
 	}
 	
 	protected void writeNodesToReqsMap(){
-		Map<String, LTS<Long, String>> ltss	= wrapper.getAllLTSs();
 		String nodesToReqsMap;
 		
 		for(String key : ltss.keySet()){
@@ -173,7 +169,7 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 				Set<Integer> incomingTransitions	= 
 						specification.getIncomingTransitionRequirementIndexesForState(state);
 
-				nodesToReqsMap 	+=  String.valueOf(state) + ":{";
+				nodesToReqsMap 	+=  String.valueOf(state) + "=";
 				
 				for(Integer index : incomingTransitions){
 					if(!firstIncoming){
@@ -184,7 +180,7 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 					nodesToReqsMap 	+= String.valueOf(index);
 				}
 				
-				nodesToReqsMap 	+= "},{";
+				nodesToReqsMap 	+= ".";
 				
 				boolean firstOutgoing	= true;				
 
@@ -200,10 +196,11 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 					nodesToReqsMap 	+= String.valueOf(index);
 				}
 				
-				nodesToReqsMap 	+= "}";
+				nodesToReqsMap 	+= "";
 			}
 			
-			specification.addStatesToTransMap(key + ":[" + nodesToReqsMap + "]");
+			specification.addStatesToTransMap(key + ":" + nodesToReqsMap );
 		}		
 	}
+
 }

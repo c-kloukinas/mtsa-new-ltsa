@@ -203,6 +203,13 @@ class SpecDebugger(object):
         #: @type: bool
         self.__play_game = True
 
+        #: Flag for looking for a valid fragment of an automaton.
+        #:
+        #: True if only valid automaton fragments should be evaluated, False
+        #: otherwise.
+        #: @type: bool
+        self.__check_for_fragments = True
+
         #: A module containing a lot of utility-functions.
         #: @type: L{SpecDebugUtils}
         self.__utils = SpecDebugUtils(marduk)
@@ -231,6 +238,7 @@ class SpecDebugger(object):
          - Tu:   search for countertrace and use it
          - G:    compute graph that summarizes all plays
          - P:    play the interactive game
+         - F:    check for valid automaton fragment
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should
@@ -372,6 +380,8 @@ class SpecDebugger(object):
             self.__compute_graph = False
         if debug_mode.find("P") < 0:
             self.__play_game = False
+        if debug_mode.find("F") < 0:
+            self.__check_for_fragments = False
         print "debug mode is: %s" % debug_mode
         print "   computeDiagnoses = %d" % self.__compute_diagnoses
         print "   useDiagnosisConflict = %d" % self.__use_diagnoses_conflict
@@ -387,6 +397,7 @@ class SpecDebugger(object):
         print "   useCountertrace = %d" % self.__use_countertrace
         print "   computeGraph = %d" % self.__compute_graph
         print "   playGame = %d" % self.__play_game
+        print "   check for fragment = %d" % self.__check_for_fragments
 
 
     def _compute_diagnoses(self):
@@ -409,7 +420,7 @@ class SpecDebugger(object):
 
         # Creating the components needed for diagnoses computation:
         min_target = RatMinTargetOverApprox(self.__utils, minimize, \
-                     self.__use_diagnoses_conflict,
+                     self.__use_diagnoses_conflict, self.__check_for_fragments,
                      "./spec_debug_results/conflict.xml")
         minimizer = ApproxMinimizer(min_target, None)
         diagnoses_finder = DiagnosesFinder(self.__utils, minimizer, min_target,
@@ -461,7 +472,7 @@ class SpecDebugger(object):
             print "Minimizing the spec with the trivial approach ..."
             print "  (this is just done for evaluating the performance",
             print    "of the fully optimized minimization)"
-            target = RatMinTarget(self.__utils, minimize, False,
+            target = RatMinTarget(self.__utils, minimize, False, self.__check_for_fragments,
                                   "spec_debug_results/simple.xml")
             minimizer = SimpleMinimizer(target, "spec_debug_results/simple.log")
             minimizer.start()
@@ -474,7 +485,7 @@ class SpecDebugger(object):
             print "Minimizing the spec with the delta debugging algorithm ..."
             print "  (this is just done for evaluating the performance",
             print    "of the fully optimized minimization)"
-            target = RatMinTarget(self.__utils, minimize, False,
+            target = RatMinTarget(self.__utils, minimize, False, self.__check_for_fragments,
                                   "spec_debug_results/delta.xml")
             minimizer = DeltaDebugger(target, "spec_debug_results/delta.log")
             minimizer.start()

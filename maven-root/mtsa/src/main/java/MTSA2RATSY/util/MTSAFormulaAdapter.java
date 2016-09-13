@@ -42,15 +42,15 @@ public class MTSAFormulaAdapter {
 	} 
 	
 	public FormulaNode translate(FluentPropositionalVariable fluentFormula){
+		Set<SignalNode>	fluentActionSignals	= new HashSet<SignalNode>();
+		for(Symbol symbol : fluentFormula.getFluent().getInitiatingActions()){
+			fluentActionSignals.add(new SignalNode(new Signal(symbol.toString(), true)));
+		}
+		return formulaBuilder.disjunctSignals(fluentActionSignals, true);
+		/*
 		SignalNode signalNode	=  new SignalNode(new Signal(RATSYFormulaConstants.FLUENT_PREFIX + fluentFormula.getName(), true));
 		return formulaBuilder.initializeSignal(signalNode, true);
-			/*WAS USED WITH EXPANDFLUENTS, should be deprecated
-			Set<SignalNode>	fluentActionSignals	= new HashSet<SignalNode>();
-			for(Symbol symbol : fluentFormula.getFluent().getInitiatingActions()){
-				fluentActionSignals.add(new SignalNode(new Signal(symbol.toString(), true)));
-			}
-			return formulaBuilder.disjunctSignals(fluentActionSignals, true);
-			*/	
+		 */
 	}
 	
 	public FormulaNode translate(MTSSynthesis.ar.dc.uba.model.condition.Formula formula){

@@ -47,26 +47,30 @@ import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 
 public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	public static String WHOLE_ENVIRONMENT_NAME		= "env";
+
+	protected boolean useOnlyEnvironment;
+	
+	
+	protected Map<String, LTS<Long, String>> ltss;
+	protected 	Map<String, LTS<Long, String>> safety;
+	protected Set<Fluent> fluentValues;
+	protected Set<String> controllableActions;
+	protected Set<String> nonControllableActions;
+	protected Set<String> actions;
+	protected GRGoal<Long> grGoal;
+	protected GRControllerGoal<String> grControllerGoal;	
 	
 	public SymbolicSynchronousBuilder(MTSAWrapper wrapper){
 		super(wrapper);
-	}
-	
-	
-	public void primitiveBuildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
+		
 		boolean useOnlyEnvironment		= true;
-		int wholeEnvironmentStateCount	= 0;
 		
-		FormulaBuilder fb	= formulaBuilder;		
+		controllableActions			= wrapper.getControllableActions();
+		nonControllableActions		= new HashSet<String>();
+		actions						= wrapper.getActions();
+		grGoal						= wrapper.getGRGoal();
+		grControllerGoal	= wrapper.getGRControllerGoal();
 		
-		Map<String, LTS<Long, String>> ltss;
-		Map<String, LTS<Long, String>> safety;
-		Set<Fluent> fluentValues;
-		Set<String> controllableActions			= wrapper.getControllableActions();
-		Set<String> nonControllableActions		= new HashSet<String>();
-		Set<String> actions						= wrapper.getActions();
-		GRGoal<Long> grGoal						= wrapper.getGRGoal();
-		GRControllerGoal<String> grControllerGoal	= wrapper.getGRControllerGoal();
 		if(useOnlyEnvironment){
 			ltss		= new HashMap<String, LTS<Long, String>>();
 			ltss.put(WHOLE_ENVIRONMENT_NAME, wrapper.getEnvironment());
@@ -76,7 +80,14 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			ltss		= wrapper.getAllLTSs();
 			safety		= wrapper.getSafetyProcesses();
 			fluentValues= wrapper.getFluents();		
-		}
+		}		
+	}
+	
+	
+	public void primitiveBuildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
+		int wholeEnvironmentStateCount	= 0;
+
+		FormulaBuilder fb	= formulaBuilder;		
 		
 		Set<SignalNode> signals;
 		Set<SignalNode> controllableSignals;
@@ -477,7 +488,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					specification.addSystemTransitionFormula(new TransitionFormula("*[" + key + "," + String.valueOf(fromState) + "," + currentAction 
 							+ "," + String.valueOf(toState) + "]" + key + " " + String.valueOf(fromState) + " " + currentAction + " sys trans to " + 
 							String.valueOf(toState), fb.transitionFormula(currentNode
-							, actionSignals.get(currentAction), nextNode), fromState, currentAction, toState));
+							, actionSignals.get(currentAction), nextNode), key, fromState, currentAction, toState));
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
 					//if(currentAutomatonNonControllableSignals.size() > 0){

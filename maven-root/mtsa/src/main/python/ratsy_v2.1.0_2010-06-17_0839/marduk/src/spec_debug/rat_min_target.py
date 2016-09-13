@@ -384,7 +384,7 @@ class RatMinTarget(MinTarget):
     @author: Robert Koenighofer <robert.koenighofer@student.tugraz.at>
     @version: 1.0.0
     """
-    def __init__(self, utils, minimize, use_result, target_file_name):
+    def __init__(self, utils, minimize, use_result, check_for_fragments, target_file_name):
         """
         Constructor
 
@@ -402,6 +402,9 @@ class RatMinTarget(MinTarget):
         @param use_result: True if the result of the minimization should be
                stored in self._utils, False otherwise.
         @type use_result: bool
+        @param check_for_fragments: True if proper automaton fragments should
+                be evaluated, False otherwise.
+        @type use_result: bool        
         @param target_file_name: The name of the file for the minimized
                specification or None if it should not be written.
         @type target_file_name: string
@@ -435,6 +438,8 @@ class RatMinTarget(MinTarget):
         #: self._utils, False otherwise.
         #: @type: bool
         self._use_result = use_result
+        
+        self._check_for_fragments = check_for_fragments
 
         #: The name of the file for the minimized specification.
         #: @type: string
@@ -466,6 +471,8 @@ class RatMinTarget(MinTarget):
         #: of the system is already unrealizable.
         #: @type: int
         self._checks_covered_by_subsets = 0
+        
+        self._check_covered_by_non_fragments = 0
 
         #: A list of all specifications that are realizable.
         #:
@@ -485,11 +492,11 @@ class RatMinTarget(MinTarget):
 
         # In order to be able to remove parts of the specification, we fist
         # need to split it into its requirements:
-        splitter = SpecSplitter(self._utils)
+        self._splitter = SpecSplitter(self._utils)
 
         #: All requirements that occur in the specification.
         #: @type: list<RatRequirement>
-        self._all_reqs = splitter.get_requirements()
+        self._all_reqs = self._splitter.get_requirements()
 
         #: All guarantees which are not minimized.
         #:
@@ -568,7 +575,14 @@ class RatMinTarget(MinTarget):
         @rtype: bool
         """
 
+        if self._check_for_fragments and len(subset) > 0:
+            if  not self._splitter.is_valid_fragment_single_automaton(subset):
+                self._check_covered_by_non_fragments += 1
+                return True
+                #TODO: this should be None
         return self._is_realizable(subset, spaces)
+        
+        
 
     def get_string_rep(self, subset):
         """
@@ -725,7 +739,11 @@ class RatMinTarget(MinTarget):
         msg += "already realizable\n"
         msg += "  %d" % self._checks_covered_by_subsets
         msg += " checks could be omitted, because a subset was "
-        msg += "already unrealizable\n  -> only "
+        msg += "already unrealizable\n"
+        msg += "  %d" % self._check_covered_by_non_fragments
+        msg += " checks could be omitted, because subset was not "
+        msg += "a proper automaton fragment\n"        
+        msg += "-> only "
         done = self._realizability_checks
         done -= self._checks_covered_by_supersets
         done -= self._checks_covered_by_subsets
@@ -1451,7 +1469,7 @@ class RatMinTargetOverApprox(RatMinTarget):
     @version: 1.0.0
     """
 
-    def __init__(self, utils, minimize, use_result, target_file_name):
+    def __init__(self, utils, minimize, use_result, check_for_fragments, target_file_name):
         """
         Constructor
 
@@ -1469,6 +1487,8 @@ class RatMinTargetOverApprox(RatMinTarget):
         @param use_result: True if the result of the minimization should be
                stored in self._utils, False otherwise.
         @type use_result: bool
+        @param check_for_fragments: True if a proper fragment of the automaton should be searched.
+        @type check_for_fragments: bool        
         @param target_file_name: The name of the file for the minimized
                specification or None if it should not be written.
         @type target_file_name: string
@@ -1478,7 +1498,7 @@ class RatMinTargetOverApprox(RatMinTarget):
        # quantification of outputs as done in RatMinTarget is more intuitive:
        #RatMinTargetQuantifyProduct.__init__(self, utils, minimize, use_result,
        #                                     target_file_name)
-        RatMinTarget.__init__(self, utils, minimize, use_result,
+        RatMinTarget.__init__(self, utils, minimize, use_result, check_for_fragments,
                               target_file_name)
 
         #: A counter, counting the overapproximated realizability checks.
@@ -1674,6 +1694,12 @@ class RatMinTargetOverApprox(RatMinTarget):
                  otherwise.
         @rtype: bool
         """
+
+        if self._check_for_fragments and len(subset) > 0:
+            if  not self._splitter.is_valid_fragment_single_automaton(subset):
+                self._check_covered_by_non_fragments += 1
+                return True
+                #TODO: this should be None
 
         starttime = time.clock()
         self._realizability_checks_over_approx += 1
@@ -2418,7 +2444,15 @@ class SpecSplitter(object):
         #: A list of RatRequirements that were created from the spec.
         #: @type: list<L{RatRequirement}>
         self.__requirements = []
+        
+        #: A list of non deadlock nodes in the automaton specification.
+        self.__non_deadlock_nodes = {}
+        #: A list of controllable blocks in the automaton specification.
+        self.__controllable_blocks = {}
 
+        self.__states_to_transitions = {}
+        self.__transitions_to_states = {}
+        
         #: The name of the temporary file used.
         #: @type: string
         self._tmp_file_name = "./tmp_nusmv_in"
@@ -2426,6 +2460,8 @@ class SpecSplitter(object):
         # we start the computation of the requirements:
         self._compute_requirements()
 
+        # we get additional automata information, if present
+        self._compute_automata_information()
 
     def get_requirements(self):
         """
@@ -2489,6 +2525,153 @@ class SpecSplitter(object):
         #self._reset_nusmv()
         #self.__utils.spec.readSpecification()
         os.remove(self._tmp_file_name)
+
+    def get_automata_names(self):
+        if not self.__non_deadlock_nodes:
+            return []
+        return self.__non_deadlock_nodes.keys()
+    
+    def get_non_deadlock_nodes(self, automaton_name):
+        return self.__non_deadlock_nodes[automaton_name]
+    
+    def get_controllable_blocks(self, automaton_name):
+        return self.__controllable_blocks[automaton_name]
+    
+    def belongs_to_controllable_block(self, automaton_name, node):
+        return node in self.__controllable_blocks[automaton_name]
+    
+    def get_states_to_transitions_map(self, automaton_name):
+        return self.__states_to_transitions[automaton_name]
+    
+    def get_transitions(self, automaton_name, node):
+        return self.get_incoming_transitions(automaton_name, node) + self.get_outgoing_transitions(automaton_name, node)
+
+    def get_incoming_transitions(self, automaton_name, node):
+        trans = self.__states_to_transitions[automaton_name]
+        node = trans[node]
+        return node[0]
+
+    def get_outgoing_transitions(self, automaton_name, node):
+        return self.__states_to_transitions[automaton_name][node][1]
+    
+    def get_transitions_to_states_map(self, automaton_name):
+        return self.__transitions_to_states[automaton_name]
+    
+    def get_states(self, automaton_name, transition):
+        return self.__transitions_to_states[automaton_name][transition]
+    
+    def contains_no_partial_blocks(self, automaton_name, reqs):
+        states = self.get_states_from_set(automaton_name, reqs)
+        return reduce(lambda x, y: x and (len(self.get_set_intersection(y, states)) == 0 or len(self.get_set_intersection(y, states)) == len(y)), self.get_controllable_blocks(automaton_name), True)
+
+    def get_states_from_set(self, automaton_name, transitions):
+        lst = reduce(lambda x, y: x + self.get_states(automaton_name, y), transitions, [])
+        ret = []
+        for e in lst:
+            if not e in ret:
+                ret.append(e)
+        return ret
+    
+    def contains_no_new_deadlocks(self, automaton_name, reqs):
+        states = self.get_states_from_set(automaton_name, reqs)
+        return reduce(lambda x, state: x and (len(self.get_outgoing_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_outgoing_transitions(automaton_name, state), reqs)) > 0)
+                      and (len(self.get_incoming_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_incoming_transitions(automaton_name, state), reqs)) > 0), states, True)
+        #return reduce(lambda x, y: x and len(self.get_set_intersection(self.get_outgoing_transitions(automaton_name, y), reqs)) > 0, states, True)
+    
+    def is_valid_fragment(self, automaton_name, reqs):
+        return self.contains_no_partial_blocks(automaton_name, reqs) and not self.contains_new_deadlocks(automaton_name, reqs)
+
+    def is_valid_fragment_single_automaton(self, reqs):
+        automata_names = self.__non_deadlock_nodes.keys()
+        automaton_name = next(iter(automata_names))
+        transitions_reqs = self.get_set_intersection(reqs, self.__transitions_to_states[automaton_name].keys())
+        if len(transitions_reqs) == 0:
+            return False
+        return self.contains_no_partial_blocks(automaton_name, transitions_reqs) and self.contains_no_new_deadlocks(automaton_name, transitions_reqs)
+
+    def get_set_intersection(self, c1, c2):
+        return list(set(c1) & set(c2))
+
+    #def get_intersection(self, c1, c2):    
+    #    return [list(filter(lambda x: x in c1, sublist)) for sublist in c2]
+    
+
+    def _compute_automata_information(self):
+        """
+        Creates specific information concerning the original automata information, if present.
+
+        This method recovers automata information in the case that the specification was
+        built from an lts definition.
+        """
+
+
+        # parsing the input file:
+        dom = parse(self.__utils.input_file)
+
+        # self.__non_deadlock_nodes = []
+        # self.__controllable_blocks = []
+        # self.__states_to_transitions = {}
+        # self.__transitions_to_states = {}
+
+        for non_deadlock_str in dom.getElementsByTagName("non_deadlock_state"):
+            non_deadlock_key_and_value = non_deadlock_str.firstChild.data.strip().rstrip().split(":")
+            non_deadlock_key = non_deadlock_key_and_value[0]
+            non_deadlock_values = non_deadlock_key_and_value[1].split(",")
+            non_deadlock_parsed_values = []
+            for e in non_deadlock_values:
+                non_deadlock_parsed_values.append(int(e))
+            self.__non_deadlock_nodes[non_deadlock_key] = non_deadlock_parsed_values
+
+        for block_str in dom.getElementsByTagName("controllable_block"):
+            block_key_and_value = block_str.firstChild.data.strip().rstrip().split(":")
+            block_key = block_key_and_value[0]
+            block_values = block_key_and_value[1].split(";")
+            block_parsed_values = []
+            for e in block_values:
+                block_value = e.split(",")
+                block_parsed_values.append([int(i) for i in block_value])
+            self.__controllable_blocks[block_key] = block_parsed_values
+            
+        for state_to_trans_str in dom.getElementsByTagName("states_to_trans_map"):
+            state_to_trans_key_and_value = state_to_trans_str.firstChild.data.strip().rstrip().split(":")
+            state_to_trans_key = state_to_trans_key_and_value[0]
+            state_to_trans_values = state_to_trans_key_and_value[1].split(";")
+            state_dict = {}
+            for e in state_to_trans_values:
+                state_keys_and_values = e.split("=")
+                state_values = state_keys_and_values[1].split(".")
+                state_parsed_values = []
+                if len(state_values[0]) > 0:
+                    incoming = state_values[0].split(",")
+                    if len(incoming) > 0:
+                        state_parsed_values.append([int(i) for i in incoming])
+                    else:
+                        state_parsed_values.append([])
+                else:
+                    state_parsed_values.append([])
+                if len(state_values[1]) > 0:
+                    outgoing = state_values[1].split(",")
+                    if len(outgoing) > 0:
+                        state_parsed_values.append([int(i) for i in outgoing])
+                    else:
+                        state_parsed_values.append([])
+                else:
+                    state_parsed_values.append([])
+
+                state_dict[int(state_keys_and_values[0])] = state_parsed_values
+            self.__states_to_transitions[state_to_trans_key] = state_dict     
+            
+        for trans_to_state_str in dom.getElementsByTagName("trans_to_states_map"):
+            trans_to_state_key_and_value = trans_to_state_str.firstChild.data.strip().rstrip().split(":")
+            trans_to_state_key = trans_to_state_key_and_value[0]
+            trans_to_state_values = trans_to_state_key_and_value[1].split(";")
+            trans_dict = {}            
+            for e in trans_to_state_values:
+                trans_keys_and_values = e.split("=")
+                trans_values = trans_keys_and_values[1].split(",")
+                trans_parsed_values = [int(i) for i in trans_values]
+                trans_dict[int(trans_keys_and_values[0])] = trans_parsed_values
+            self.__transitions_to_states[trans_to_state_key] = trans_dict                       
 
     def _dom_to_requirement(self, dom, kind, name):
         """
