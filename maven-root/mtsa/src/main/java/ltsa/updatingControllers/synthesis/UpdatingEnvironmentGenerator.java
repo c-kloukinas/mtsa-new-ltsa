@@ -11,10 +11,7 @@ import ltsa.updatingControllers.UpdateConstants;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
 import ltsa.updatingControllers.structures.PropositionMapping;
-import org.apache.commons.collections.CollectionUtils;
 
 public class UpdatingEnvironmentGenerator {
 
@@ -24,7 +21,6 @@ public class UpdatingEnvironmentGenerator {
 	private Long lastState;
 	private Set<Long> eParallelCStates; // used for relabeling actions
 	private Set<Long> oldEnvironmentStates;
-	private HashMap<Long, Long> newEnvToThis;
     private LTSOutput output;
 
 	public UpdatingEnvironmentGenerator(MTS<Long, String> oldController, MTS<Long, String> oldEnv, Set<Fluent> oldProps,
@@ -34,8 +30,6 @@ public class UpdatingEnvironmentGenerator {
 
 		updatingEnvironment = new LTKS(oldController, oldProps, oldController.getActions()); // begins with the old controller
         lastState = new Long(Collections.max(updatingEnvironment.getStates()));
-
-        this.newEnvToThis = null;
 
 		eParallelCStates = new HashSet<>(updatingEnvironment.getStates());
 		oldEnvironmentStates = new HashSet<Long>();
@@ -47,11 +41,13 @@ public class UpdatingEnvironmentGenerator {
 		this.checkLTKS(oldEnvironment, "old environment");
         this.checkLTKS(newEnvironment, "new environment");
 
+        // here updatingEnvironment is E||C
         Map<Long, Long> oldEnvToUpdEnv = linkOldStatesWithBeginUpdate();
         completeWithOldEnvironment(oldEnvToUpdEnv);
         // here updatingEnvironment is E||C -> E
-		Map<Long, Long> newEnvToUpdEnv = this.linkStatesWithReconfigure();
+		Map<Long, Long> newEnvToUpdEnv = this.linkStatesWithReconfigure(oldEnvToUpdEnv);
 		this.completeWithNewEnvironment(newEnvToUpdEnv);
+        // here updatingEnvironment is E||C -> E -> E'
 	}
 
     private void checkLTKS(LTKS ltks, String name) {
@@ -109,7 +105,7 @@ public class UpdatingEnvironmentGenerator {
             for (Long oldEnvironmentState : oldEnvironment.getStates()){
                 Set<Fluent> oldEnvValuation = oldEnvironment.getValuation(oldEnvironmentState);
 
-                if (oldEnvValuation.containsAll(controllerValuation)){
+                if (sameOldValuation(controllerValuation, oldEnvValuation)){
 
                     addBeginUpdateTransition(controllerState, oldEnvToUpdEnv, oldEnvironmentState);
                 }
@@ -119,6 +115,19 @@ public class UpdatingEnvironmentGenerator {
         return oldEnvToUpdEnv;
 
     }
+
+	private boolean sameOldValuation(Set<Fluent> controllerValuation, Set<Fluent> oldEnvValuation) {
+
+        for (Fluent originalProp : updatingEnvironment.getPropositions()){
+            if (controllerValuation.contains(originalProp) && !oldEnvValuation.contains(originalProp)) {
+                return false;
+            } else if (!controllerValuation.contains(originalProp) && oldEnvValuation.contains(originalProp))
+                return false;
+        }
+
+        return true;
+
+	}
 
 //    private void generateOldPart() {
 //
@@ -183,6 +192,7 @@ public class UpdatingEnvironmentGenerator {
 
             oldEnvToUpdEnv.put(originalOldEnvState, freshState);
             oldEnvironmentStates.add(freshState);
+            addStopOldAndStartNewSpecActions(freshState);
             lastState++;
         }
     }
@@ -198,12 +208,15 @@ public class UpdatingEnvironmentGenerator {
                     Long updEnvState = oldEnvToUpdEnv.get(originalOldEnvState);
                     Set<Long> freshState = addTransitionCreatingNewStates(action_toState, updEnvState, oldEnvToUpdEnv);
                     oldEnvironmentStates.addAll(freshState);
+                    addStopOldAndStartNewSpecActions(freshState);
                 } else {
 
                     Long freshUpdEnvState = addState(originalOldEnvState, oldEnvToUpdEnv);
                     oldEnvironmentStates.add(freshUpdEnvState);
+                    addStopOldAndStartNewSpecActions(freshUpdEnvState);
                     Set<Long> freshState = addTransitionCreatingNewStates(action_toState, freshUpdEnvState, oldEnvToUpdEnv);
                     oldEnvironmentStates.addAll(freshState);
+                    addStopOldAndStartNewSpecActions(freshState);
 
                 }
             }
@@ -260,7 +273,7 @@ public class UpdatingEnvironmentGenerator {
 
     /////////////////////////////////// reconfigure link //////////////////////////////////////////////
 
-    private void setStatesForEachPart() {
+    private void checkSplittedStates() {
 
         for (Long state : oldEnvironmentStates){
             if (eParallelCStates.contains(state)){
@@ -275,6 +288,11 @@ public class UpdatingEnvironmentGenerator {
 
     }
 
+    private void addStopOldAndStartNewSpecActions(Set<Long> freshState) {
+        if (freshState.isEmpty()) return;
+        addStopOldAndStartNewSpecActions(freshState.iterator().next());
+    }
+
     private void addStopOldAndStartNewSpecActions(Long state) {
         updatingEnvironment.addAction(UpdateConstants.STOP_OLD_SPEC);
         updatingEnvironment.addAction(UpdateConstants.START_NEW_SPEC);
@@ -282,22 +300,22 @@ public class UpdatingEnvironmentGenerator {
         updatingEnvironment.addTransition(state, UpdateConstants.START_NEW_SPEC, state);
     }
 
-	private HashMap<Long, Long> linkStatesWithReconfigure() {
+	private HashMap<Long, Long> linkStatesWithReconfigure(Map<Long, Long> oldEnvToUpdEnv) {
 
-		setStatesForEachPart();
+		checkSplittedStates();
 
 		updatingEnvironment.addAction(UpdateConstants.RECONFIGURE);
 
 		HashMap<Long, Long> newEnvToUpdEnv = new HashMap<Long, Long>();
-        for (Long oldEnvState : oldEnvironmentStates){
+        for (Long oldEnvState : oldEnvironment.getStates()){
 
-            Set<Fluent> oldValuation = updatingEnvironment.getValuation(oldEnvState);
+            Set<Fluent> oldValuation = oldEnvironment.getValuation(oldEnvState);
 
             for (Long newEnvironmentState : newEnvironment.getStates()){
                 Set<Fluent> newValuation = newEnvironment.getValuation(newEnvironmentState);
 
                 if (sameValuation(oldValuation, newValuation)){
-					addReconfigureAction(newEnvToUpdEnv, oldEnvState, newEnvironmentState);
+					addReconfigureAction(newEnvToUpdEnv, oldEnvToUpdEnv.get(oldEnvState), newEnvironmentState);
 				}
             }
         }
@@ -315,7 +333,7 @@ public class UpdatingEnvironmentGenerator {
             Long toState = newEnvToUpdEnv.get(newEnvironmentState);
             updatingEnvironment.addTransition(oldEnvState, UpdateConstants.RECONFIGURE, toState);
         } else {
-            Long newState = new Long(lastState);
+            Long newState = new Long(lastState + 1);
             updatingEnvironment.addState(newState);
             updatingEnvironment.addTransition(oldEnvState, UpdateConstants.RECONFIGURE, newState);
 
