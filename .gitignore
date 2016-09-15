@@ -9,6 +9,9 @@ maven-root/mtsa/log.out
 *.ear
 *.class
 *.pyc
+*~
+*.tmp.xml
+*.lts.source
 
 # eclipse specific git ignore
 *.pydevproject
