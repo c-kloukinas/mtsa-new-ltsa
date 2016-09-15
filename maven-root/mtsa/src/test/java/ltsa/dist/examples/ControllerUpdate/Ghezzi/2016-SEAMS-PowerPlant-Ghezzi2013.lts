@@ -90,7 +90,6 @@ updatingController UpdCont = {
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
 	transition = LeavesPumpOn,
-//	mapping = 
 	nonblocking,
 
 

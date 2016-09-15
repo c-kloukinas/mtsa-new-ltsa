@@ -50,7 +50,8 @@ fluent LastBrake = <{lastBrake},{enterCrossing, brake}>
 fluent BrakeMade = <{brake},{endOfTS}>
 fluent ResponsePending = <{requestEnter},{enterAllowed[0..1], endOfTS}>
 fluent ApproachingCrossingHappen = <{approachingCrossing},{enterCrossing, brake}>
-//fluent WhoShouldPlay = <{brake,emergencyBrake,requestEnter,idle_c},{endOfTS,approachingCrossing,lastBrake,lastEmergencyBrake,noReturn,enterCrossing}>
+fluent WhoShouldPlay = <{brake,requestEnter,idle_c},{endOfTS,lastBrake,enterCrossing}>
+fluent NewWhoShouldPlay = <{brake,requestEnter,idle_c},{endOfTS,approachingCrossing,lastBrake,enterCrossing}>
 fluent EnterCrossingMade = <{enterCrossing},{endOfTS}>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
@@ -101,9 +102,9 @@ assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCr
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     oldEnvironment = OldEnvironment,
-    oldPropositions = {EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter}
+    oldPropositions = {EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, WhoShouldPlay}
     newEnvironment = NewEnvironment,
-    newPropositions = { EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, ApproachingCrossingHappen}
+    newPropositions = { EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, ApproachingCrossingHappen, NewWhoShouldPlay}
     oldGoal = OldSpec,
     newGoal = NewSpec,
 	// T = True is executed if no transition requirement is set

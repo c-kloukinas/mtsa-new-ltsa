@@ -96,17 +96,19 @@ ltl_property T_PAY_THE_COST = ((StopOldSpec && !StartNewSpec) -> (archive -> rol
 updatingController UpdCont = { 
     oldController = Concurrent,
     oldEnvironment = Environment,
+    oldPropositions = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
+        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
+        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone}
     newEnvironment = Environment,
+    newPropositions = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
+        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
+        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone}
     oldGoal = ConcurrentSpec,
     newGoal = SequentialSpec,
 //    transition = T_PAY_THE_COST,
     nonblocking,
-    oldPropositions = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
-        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
-        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone}
-    newPropositions = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
-        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
-        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone}
+
+
 
 }
 

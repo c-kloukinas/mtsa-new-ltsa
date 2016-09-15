@@ -30,6 +30,7 @@ public class LTKS implements TransitionSystem<Long,String> {
 
     public LTKS(MTS<Long, String> automaton, Set<Fluent> props, Set<String> acts) {
 
+        automaton.addActions(acts);
         automaton = ControllerUtils.removeTopStates(automaton, props);
         initialState = automaton.getInitialState();
         states = new HashSet<Long>(automaton.getStates());

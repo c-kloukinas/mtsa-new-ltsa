@@ -83,6 +83,7 @@ public class UpdatingControllerSynthesizer {
 
         if (uccs.getComposition() == null){
             uccs.setComposition(compactEnv);
+            uccs.getMachines().clear();
         }
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
