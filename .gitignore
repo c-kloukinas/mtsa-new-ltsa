@@ -3,4 +3,31 @@ maven-root/mtsa/mtsa.iml
 maven-root/mtsa/mtsa.ipr
 maven-root/mtsa/mtsa.iws
 maven-root/mtsa/log.out
+*target*
+*.jar
+*.war
+*.ear
+*.class
+*.pyc
 
+# eclipse specific git ignore
+*.pydevproject
+.project
+.metadata
+bin/**
+tmp/**
+tmp/**/*
+*.tmp
+*.bak
+*.swp
+*~.nib
+local.properties
+.classpath
+.settings/
+.loadpath
+
+# External tool builders
+.externalToolBuilders/
+
+# Locally stored "Eclipse launch configurations"
+*.launch
