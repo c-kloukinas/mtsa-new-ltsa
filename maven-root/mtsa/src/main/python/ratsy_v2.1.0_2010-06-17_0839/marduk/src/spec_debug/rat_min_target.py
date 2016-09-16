@@ -575,11 +575,15 @@ class RatMinTarget(MinTarget):
         @rtype: bool
         """
 
-        if self._check_for_fragments and len(subset) > 0:
+        check_msg = "checking for " + ','.join(str(e) for e in subset)  
+        
+        if self._check_for_fragments and len(subset) > 0: 
             if  not self._splitter.is_valid_fragment_single_automaton(subset):
                 self._check_covered_by_non_fragments += 1
+                print check_msg + " [not fragment]"
                 return True
                 #TODO: this should be None
+        print check_msg + " [fragment]"                
         return self._is_realizable(subset, spaces)
         
         
@@ -820,6 +824,17 @@ class RatMinTarget(MinTarget):
             self._log(msg, spaces)
             return True
 
+        check_msg = "checking for " + ','.join(str(e) for e in subset) 
+        
+        if self._check_for_fragments and len(subset) > 0: 
+            if  not self._splitter.is_valid_fragment_single_automaton(subset):
+                self._check_covered_by_non_fragments += 1
+                print check_msg + " [not fragment]"
+                return True
+                #TODO: this should be None
+        print check_msg + " [fragment]"
+        
+        
         if self._subset_already_unrealizable(subset):
             self._checks_covered_by_subsets += 1
             msg = "checking with " + self.get_string_rep(subset)
@@ -2453,6 +2468,9 @@ class SpecSplitter(object):
         self.__states_to_transitions = {}
         self.__transitions_to_states = {}
         
+        self.__automata_nodes = {}
+        self.__automata_dist = {}
+        
         #: The name of the temporary file used.
         #: @type: string
         self._tmp_file_name = "./tmp_nusmv_in"
@@ -2537,6 +2555,12 @@ class SpecSplitter(object):
     def get_controllable_blocks(self, automaton_name):
         return self.__controllable_blocks[automaton_name]
     
+    def get_controllable_trans_from_blocks(self, automaton_name):
+        return reduce(lambda x, y: x + [self.get_outgoing_transitions_from_set(automaton_name, y)], self.get_controllable_blocks(automaton_name), [])
+    
+    def get_outgoing_transitions_from_set(self, automaton_name, nodes):
+        return reduce(lambda x, y: x + self.get_outgoing_transitions(automaton_name, y), nodes, [])
+    
     def belongs_to_controllable_block(self, automaton_name, node):
         return node in self.__controllable_blocks[automaton_name]
     
@@ -2562,7 +2586,9 @@ class SpecSplitter(object):
     
     def contains_no_partial_blocks(self, automaton_name, reqs):
         states = self.get_states_from_set(automaton_name, reqs)
-        return reduce(lambda x, y: x and (len(self.get_set_intersection(y, states)) == 0 or len(self.get_set_intersection(y, states)) == len(y)), self.get_controllable_blocks(automaton_name), True)
+        trans_blocks = self.get_controllable_trans_from_blocks(automaton_name)
+        return reduce(lambda x, y: x and (len(self.get_set_intersection(y, reqs)) == 0 or len(self.get_set_intersection(y, reqs)) == len(y)), trans_blocks, True)
+        #return reduce(lambda x, y: x and (len(self.get_set_intersection(y, states)) == 0 or len(self.get_set_intersection(y, states)) == len(y)), self.get_controllable_blocks(automaton_name), True)
 
     def get_states_from_set(self, automaton_name, transitions):
         lst = reduce(lambda x, y: x + self.get_states(automaton_name, y), transitions, [])
@@ -2587,7 +2613,7 @@ class SpecSplitter(object):
         transitions_reqs = self.get_set_intersection(reqs, self.__transitions_to_states[automaton_name].keys())
         if len(transitions_reqs) == 0:
             return False
-        return self.contains_no_partial_blocks(automaton_name, transitions_reqs) and self.contains_no_new_deadlocks(automaton_name, transitions_reqs)
+        return self.contains_no_partial_blocks(automaton_name, transitions_reqs) and self.contains_no_new_deadlocks(automaton_name, transitions_reqs) and self._get_automaton_connected(automaton_name, transitions_reqs)
 
     def get_set_intersection(self, c1, c2):
         return list(set(c1) & set(c2))
@@ -2671,7 +2697,51 @@ class SpecSplitter(object):
                 trans_values = trans_keys_and_values[1].split(",")
                 trans_parsed_values = [int(i) for i in trans_values]
                 trans_dict[int(trans_keys_and_values[0])] = trans_parsed_values
-            self.__transitions_to_states[trans_to_state_key] = trans_dict                       
+            self.__transitions_to_states[trans_to_state_key] = trans_dict    
+
+    def _get_automaton_connected(self, automaton_name, transitions):
+        nodes_and_dist = self._get_automaton_distances(automaton_name, transitions)
+        nodes = nodes_and_dist["nodes"]
+        dist = nodes_and_dist["dist"]
+        
+        for i in nodes:
+            if dist[0][i] == -1:
+                return False
+        
+        return True 
+    
+    def _get_automaton_distances(self, automaton_name, transitions):
+        #initialize states 
+        nodes = self.__states_to_transitions[automaton_name].keys()
+        #initialize edges
+        dist = {}
+
+        for i in nodes:
+            dist[i] = {}
+            for j in nodes:
+                if i == j:
+                    dist[i][j] = 0
+                else:
+                    dist[i][j] = -1        
+
+
+        for trans_key in transitions:
+            trans = self.__transitions_to_states[automaton_name][trans_key]
+            dist[trans[0]][trans[1]] = 1
+                    
+        for k in nodes:
+            for i in nodes:
+                for j in nodes:
+                    if dist[i][k] > -1 and dist[k][j] > -1:
+                        if dist[i][j] == -1 or (dist[i][j] > dist[i][k] + dist[k][j]):
+                             dist[i][j] = dist[i][k] + dist[k][j]
+                             
+        retValue = {} 
+        retValue["nodes"] = nodes
+        retValue["dist"] = dist       
+                
+        return retValue
+            
 
     def _dom_to_requirement(self, dom, kind, name):
         """

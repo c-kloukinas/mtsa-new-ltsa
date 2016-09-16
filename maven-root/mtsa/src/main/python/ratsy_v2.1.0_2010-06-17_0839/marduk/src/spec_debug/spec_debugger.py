@@ -498,7 +498,7 @@ class SpecDebugger(object):
         print "unrealizable core ..."
 
         target = RatMinTargetOverApprox(self.__utils, minimize,
-                 self.__use_min_result, "spec_debug_results/unreal_core.xml")
+                 self.__use_min_result, self.__check_for_fragments, "spec_debug_results/unreal_core.xml")
         mini = ApproxMinimizer(target, "spec_debug_results/unreal_core.log")
 
         #self.__utils.disable_dyn_reordering()

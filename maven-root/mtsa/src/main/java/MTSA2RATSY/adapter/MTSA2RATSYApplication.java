@@ -17,9 +17,9 @@ import ltsa.lts.LTSCompiler;
 
 public class MTSA2RATSYApplication {
 
-	public static String APP_DIRECTORY				= "./target/classes";
+	public static String APP_DIRECTORY				= "./src/main/python/ratsy_v2.1.0_2010-06-17_0839/marduk/src";
 	
-	public static String MARDUK_FILE_LOCATION		= "/marduk/marduk.py";
+	public static String MARDUK_FILE_LOCATION		= "/marduk.py";
 	public static String CONFLICTS_FILE_LOCATION	= "./spec_debug_results/conflicts.txt";
 	
 		
@@ -32,7 +32,7 @@ public class MTSA2RATSYApplication {
 				,true, "./src/test/java/RATSY2MTSA/flood_no_g.conflicts.lts",true);
 		if(!keep)
 			return;
-/*
+
 		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/flood.conflicts.lts");
 		if(!keep)
@@ -56,7 +56,7 @@ public class MTSA2RATSYApplication {
 				,true, "src/test/java/RATSY2MTSA/more_simple.conflicts.lts");
 		if(!keep)
 			return;
-		*/
+		
 		
 		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1"
 				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.conflicts.lts", true);
@@ -75,8 +75,8 @@ public class MTSA2RATSYApplication {
 				,true, "src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.conflicts.lts");
 		if(!keep)
 			return;
-					
-		runMarduk("./src/test/java/RATSY2MTSA/flood_no_g.lts.b.tmp.xml");
+		*/			
+		//runMarduk("./src/test/java/RATSY2MTSA/flood_no_g.lts.b.tmp.xml");
 		runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION
 				, "./src/test/java/RATSY2MTSA/flood_no_g.b.conflicts.lts");			
 		
@@ -99,7 +99,7 @@ public class MTSA2RATSYApplication {
 				,true, "./src/test/java/RATSY2MTSA/several_conflicts_vic.conflicts.lts");
 		if(!keep)
 			return;		
-			*/
+			
 	}
 	
 	protected static void clearConflictsFile(){
