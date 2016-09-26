@@ -52,7 +52,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	
 	
 	protected Map<String, LTS<Long, String>> ltss;
-	protected 	Map<String, LTS<Long, String>> safety;
+	protected Map<String, LTS<Long, String>> safety;
 	protected Set<Fluent> fluentValues;
 	protected Set<String> controllableActions;
 	protected Set<String> nonControllableActions;
@@ -61,9 +61,12 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	protected GRControllerGoal<String> grControllerGoal;	
 	
 	public SymbolicSynchronousBuilder(MTSAWrapper wrapper){
+		this(wrapper, true);
+	}
+	
+	public SymbolicSynchronousBuilder(MTSAWrapper wrapper, boolean useOnlyEnvironment){
 		super(wrapper);
 		
-		boolean useOnlyEnvironment		= true;
 		
 		controllableActions			= wrapper.getControllableActions();
 		nonControllableActions		= new HashSet<String>();
@@ -80,10 +83,10 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			ltss		= wrapper.getAllLTSs();
 			safety		= wrapper.getSafetyProcesses();
 			fluentValues= wrapper.getFluents();		
-		}		
+		}	
+		
 	}
-	
-	
+		
 	public void primitiveBuildSpecification(String outputFileLocation, String simplifiedOutputFileLocation){
 		int wholeEnvironmentStateCount	= 0;
 
@@ -462,7 +465,16 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 				if(lts.getTransitions(state).isEmpty()){
 					currentNode	= fb.initializeNumericSignal(key , state, statesCount);
 					specification.addSystemSafetyFormula(new Formula( key + " " + String.valueOf(state) + " deadlock keep trans"
-							, fb.deadlockKeepFormula(currentNode), controllableType));					
+							, fb.deadlockKeepFormula(currentNode), controllableType));
+
+					nextStateOutgoingNonControllableSignals = new HashSet<SignalNode>();
+					nextStateOutgoingControllableSignals = new HashSet<SignalNode>();
+					
+					specification.addEnvironmentEnablingFormula(new Formula(key + " " + String.valueOf(state) + " deadlock env disabling "
+							, fb.disablingFormula(currentNode, currentAutomatonNonControllableSignals), nonControllableType));
+					specification.addSystemEnablingFormula(new Formula(key + " " + String.valueOf(state) + " deadlock sys disabling "
+							, fb.disablingFormula(currentNode, currentAutomatonControllableSignals), controllableType));
+										
 				}
 			}
 			for(Long fromState : lts.getTransitions().keySet()){

@@ -152,7 +152,7 @@ class DiagnosesFinder(object):
         starttime = time.clock()
 
         # computing the first conflict
-        conflict = self.__conflict_finder.compute_conflict_not_containing([])
+        conflict = self.__conflict_finder.compute_conflict_not_containing([]) 
         time_first_conflict = time.clock() - starttime
         checks_first_conflict = self.__min_target.get_check_statistics()
 
@@ -190,6 +190,8 @@ class DiagnosesFinder(object):
         msg += self.__conflict_finder.get_statistics()
         msg += self.__min_target.get_check_statistics()
         PLog.log(msg)
+        
+        print "CONFLICTS \n" + '\n\t'.join(str(e) for e in (self.get_conflicts())) + "\n"        
 
     def write_hstree_dot(self, filename):
         """

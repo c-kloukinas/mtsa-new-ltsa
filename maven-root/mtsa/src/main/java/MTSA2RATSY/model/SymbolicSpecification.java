@@ -331,8 +331,8 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		return content;
 	}
 
-	public Set<Integer> getOutgoingTransitionRequirementIndexesForState(Long state){
-		Set<Integer> requirementIndexes	= new HashSet<Integer>();
+	public List<Integer> getOutgoingTransitionRequirementIndexesForState(Long state){
+		List<Integer> requirementIndexes	= new LinkedList<Integer>();
 		
 		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
 			TransitionFormula formula	= systemTransitionFormulas.get(i);
@@ -343,8 +343,20 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		return requirementIndexes;
 	}		
 	
-	public Set<Integer> getIncomingTransitionRequirementIndexesForState(Long state){
-		Set<Integer> requirementIndexes	= new HashSet<Integer>();
+	public List<TransitionFormula> getOutgoingTransitionRequirementsForState(Long state){
+		List<TransitionFormula> requirementIndexes	= new LinkedList<TransitionFormula>();
+		
+		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
+			TransitionFormula formula	= systemTransitionFormulas.get(i);
+			if(formula.getFromState() == state)
+				requirementIndexes.add(formula);
+		}
+		
+		return requirementIndexes;
+	}	
+	
+	public List<Integer> getIncomingTransitionRequirementIndexesForState(Long state){
+		List<Integer> requirementIndexes	= new LinkedList<Integer>();
 		
 		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
 			TransitionFormula formula	= systemTransitionFormulas.get(i);
@@ -354,6 +366,18 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		
 		return requirementIndexes;
 	}	
+	
+	public List<TransitionFormula> getIncomingTransitionRequirementsForState(Long state){
+		List<TransitionFormula> requirementIndexes	= new LinkedList<TransitionFormula>();
+		
+		for(int i = 0 ; i < systemTransitionFormulas.size(); i++){
+			TransitionFormula formula	= systemTransitionFormulas.get(i);
+			if(formula.getToState() == state)
+				requirementIndexes.add(formula);
+		}
+		
+		return requirementIndexes;
+	}		
 	
 	public Set<Integer> getTransitionRequirementIndexesForState(Long state){
 		Set<Integer> requirementIndexes	= new HashSet<Integer>();

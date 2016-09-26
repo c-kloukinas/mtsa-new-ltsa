@@ -22,84 +22,57 @@ public class MTSA2RATSYApplication {
 	public static String MARDUK_FILE_LOCATION		= "/marduk.py";
 	public static String CONFLICTS_FILE_LOCATION	= "./spec_debug_results/conflicts.txt";
 	
+	protected static void runHeavyDiagnoses(boolean useProperFragments){
+		runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC"
+				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 		
+		runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs.lts", "CONTROLLER", "SPEC"
+				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller_partial_obs.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.lts", "CONTROLLER", "SPEC"
+				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller_partial_obs_2.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+	}
+	
+	protected static void runLightDiagnoses(boolean useProperFragments){
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/no_flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/2012-Biscotti.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("src/test/java/RATSY2MTSA/simple.lts", "C", "G1"
+				,true, "src/test/java/RATSY2MTSA/light/simple.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("src/test/java/RATSY2MTSA/more_simple.lts", "C", "G1"
+				,true, "src/test/java/RATSY2MTSA/light/more_simple.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1"
+				,true, "src/test/java/RATSY2MTSA/light/t_strong_fairness.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1"
+				,true, "src/test/java/RATSY2MTSA/light/t_strong_fairness.b.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.c.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.c.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+									
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/several_conflicts_vic.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		
+	}
+	
 	
 	public static void main(String[] args) {
-		
-		boolean keep	= false;
-
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/flood_no_g.conflicts.lts",true);
-		if(!keep)
-			return;
-
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/flood.conflicts.lts");
-		if(!keep)
-			return;
-		
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/no_flood_no_g.conflicts.lts");
-		if(!keep)
-			return;				
-		
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/2012-Biscotti.conflicts.lts");
-		if(!keep)
-			return;
-		
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/simple.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/simple.conflicts.lts");
-		if(!keep)
-			return;
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/more_simple.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/more_simple.conflicts.lts");
-		if(!keep)
-			return;
-		
-		
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.conflicts.lts", true);
-		if(!keep)
-			return;		
-/*		
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC"
-				,true, "src/test/java/RATSY2MTSA/tv_controller.conflicts.lts");
-		if(!keep)
-			return;
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs.lts", "CONTROLLER", "SPEC"
-				,true, "src/test/java/RATSY2MTSA/tv_controller_partial_obs.conflicts.lts");
-		if(!keep)
-			return;
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.lts", "CONTROLLER", "SPEC"
-				,true, "src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.conflicts.lts");
-		if(!keep)
-			return;
-		*/			
-		//runMarduk("./src/test/java/RATSY2MTSA/flood_no_g.lts.b.tmp.xml");
-		runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION
-				, "./src/test/java/RATSY2MTSA/flood_no_g.b.conflicts.lts");			
-		
-		keep = runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/t_strong_fairness.b.conflicts.lts");
-		if(!keep)
-			return;
-		
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.c.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/flood_no_g.c.conflicts.lts");
-		if(!keep)
-			return;						
-		
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/flood_no_g.d.conflicts.lts");
-		if(!keep)
-			return;
-									
-		keep = runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/several_conflicts_vic.conflicts.lts");
-		if(!keep)
-			return;		
-			
+		runLightDiagnoses(true);
+		runLightDiagnoses(false);
 	}
 	
 	protected static void clearConflictsFile(){

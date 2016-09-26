@@ -894,6 +894,9 @@ class GameLogicModel(Model):
         @type exit_code: int
         """
 
+        if remaining_req_names == None:
+            remaining_req_names = []
+
         if self.do_minimization:
             self.log(Helper.MIN_DONE_MSG, GameLogModel.TAG_HLP)
             # All requirements that were removed during minimization are

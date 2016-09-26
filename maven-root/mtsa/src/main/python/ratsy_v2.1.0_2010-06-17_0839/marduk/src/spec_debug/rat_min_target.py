@@ -583,8 +583,13 @@ class RatMinTarget(MinTarget):
                 print check_msg + " [not fragment]"
                 return True
                 #TODO: this should be None
-        print check_msg + " [fragment]"                
-        return self._is_realizable(subset, spaces)
+        
+        realizable = self._is_realizable(subset, spaces)
+        appendix = "U"
+        if realizable:
+            appendix = "R"
+        print check_msg + " [fragment]" + appendix                
+        return realizable
         
         
 
@@ -832,7 +837,7 @@ class RatMinTarget(MinTarget):
                 print check_msg + " [not fragment]"
                 return True
                 #TODO: this should be None
-        print check_msg + " [fragment]"
+        
         
         
         if self._subset_already_unrealizable(subset):
@@ -842,6 +847,7 @@ class RatMinTarget(MinTarget):
             msg += " (%10.3f sec)" % (time.clock() - starttime)
             msg += " -> unrealizable"
             self._log(msg, spaces)
+            print check_msg + " [fragment]U"
             return False
 
         # Writing all formulas that are listed in subset into self._current:
@@ -860,11 +866,13 @@ class RatMinTarget(MinTarget):
             self._realizable_sets.append(set(subset))
             msg += "(%10.3f sec) -> realizable" % (time.clock() - starttime)
             self._log(msg, spaces)
+            print check_msg + " [fragment]R"
             return True
 
         self._unrealizable_sets.append(set(subset))
         msg +="(%10.3f sec) -> unrealizable" % (time.clock() - starttime)
         self._log(msg, spaces)
+        print check_msg + " [fragment]U"
         return False
 
     def _prepare_configuration(self, subset):
@@ -884,17 +892,26 @@ class RatMinTarget(MinTarget):
         @type subset: list<int>
         """
 
-        vars_to_remove = self._get_vars_to_remove(subset)
-
+        if not self._check_for_fragments:
+            vars_to_remove = self._get_vars_to_remove(subset)
+        else:
+            disabled_actions = self._splitter.get_disabled_actions(subset)
+            
         all_guarantees = RatRequirement(self._utils)
         all_guarantees.kind = RatRequirement.GUARANTEE
 
         for fixed in self._fixed_guarantees:
-            all_guarantees *= fixed.copy().remove_vars(vars_to_remove)
+            if not self._check_for_fragments:
+                all_guarantees *= fixed.copy().remove_vars(vars_to_remove)
+            else:
+                all_guarantees *= self._update_req(fixed.copy(), disabled_actions)
 
         for index in subset:
             if index < len(self._all_reqs):
-                req = self._all_reqs[index].copy().remove_vars(vars_to_remove)
+                if not self._check_for_fragments:
+                    req = self._all_reqs[index].copy().remove_vars(vars_to_remove)
+                else:
+                    req = self._update_req(self._all_reqs[index].copy(), disabled_actions)
                 all_guarantees *= req
 
         self._current[GR1Sect.SYS_INIT] = all_guarantees.init_bdd
@@ -909,6 +926,8 @@ class RatMinTarget(MinTarget):
         if len(self._current[GR1Sect.ENV_FAIR]) == 0:
             self._current[GR1Sect.ENV_FAIR].append(BDD.ONE(mgr))
 
+    def _update_req(self, req, disabled_actions):
+        return req
 
     def _winm_contains_initial(self):
         """
@@ -2470,6 +2489,7 @@ class SpecSplitter(object):
         
         self.__automata_nodes = {}
         self.__automata_dist = {}
+
         
         #: The name of the temporary file used.
         #: @type: string
@@ -2571,12 +2591,16 @@ class SpecSplitter(object):
         return self.get_incoming_transitions(automaton_name, node) + self.get_outgoing_transitions(automaton_name, node)
 
     def get_incoming_transitions(self, automaton_name, node):
-        trans = self.__states_to_transitions[automaton_name]
-        node = trans[node]
-        return node[0]
+        return [e[0] for e in self.__states_to_transitions[automaton_name][node][0]]
 
     def get_outgoing_transitions(self, automaton_name, node):
-        return self.__states_to_transitions[automaton_name][node][1]
+        return [e[0] for e in self.__states_to_transitions[automaton_name][node][1]]
+
+    def get_incoming_actions(self, automaton_name, node):
+        return [e[1] for e in self.__states_to_transitions[automaton_name][node][0]]
+
+    def get_outgoing_actions(self, automaton_name, node):
+        return [e[1] for e in self.__states_to_transitions[automaton_name][node][1]]
     
     def get_transitions_to_states_map(self, automaton_name):
         return self.__transitions_to_states[automaton_name]
@@ -2617,6 +2641,36 @@ class SpecSplitter(object):
 
     def get_set_intersection(self, c1, c2):
         return list(set(c1) & set(c2))
+
+    def get_disabled_actions(self, reqs):
+        """
+        Computes disabled actions for the current subset of requirements.
+
+        @param subset: set of indexes for the remaining requirements
+        @type: L{int} list of integers
+        @return: Returns a dictionary of disabled events by state.
+        @rtype: L{Dict<state, action>}
+        """        
+        disabled = {}
+
+        automata_names = self.__non_deadlock_nodes.keys()
+        automaton_name = next(iter(automata_names))
+        keys = self.__transitions_to_states[automaton_name].keys()
+        transitions_reqs = self.get_set_intersection(reqs, keys)    
+        states = self.get_states_from_set(automaton_name, transitions_reqs)
+        
+        for s in states:
+            disabled[s] = []
+            out_transitions = self.get_outgoing_transitions(automaton_name, s)
+            out_actions = self.get_outgoing_actions(automaton_name, s)
+            if len(out_transitions) > 0:
+                l = list(range(0,len(out_transitions)))
+                for i in l:
+                    trans = out_transitions[i]
+                    if not trans in transitions_reqs:
+                        disabled[s].append(out_actions[i])
+        
+        return disabled        
 
     #def get_intersection(self, c1, c2):    
     #    return [list(filter(lambda x: x in c1, sublist)) for sublist in c2]
@@ -2670,7 +2724,14 @@ class SpecSplitter(object):
                 if len(state_values[0]) > 0:
                     incoming = state_values[0].split(",")
                     if len(incoming) > 0:
-                        state_parsed_values.append([int(i) for i in incoming])
+                        incoming_elem = []
+                        for e in incoming:
+                            incoming_inner_elem = []
+                            incoming_inner_elems = e.split("|")
+                            incoming_inner_elem.append(int(incoming_inner_elems[0]))
+                            incoming_inner_elem.append(incoming_inner_elems[1])
+                            incoming_elem.append(incoming_inner_elem)
+                        state_parsed_values.append(incoming_elem)
                     else:
                         state_parsed_values.append([])
                 else:
@@ -2678,7 +2739,14 @@ class SpecSplitter(object):
                 if len(state_values[1]) > 0:
                     outgoing = state_values[1].split(",")
                     if len(outgoing) > 0:
-                        state_parsed_values.append([int(i) for i in outgoing])
+                        outgoing_elem = []
+                        for e in outgoing:
+                            outgoing_inner_elem = []
+                            outgoing_inner_elems = e.split("|")
+                            outgoing_inner_elem.append(int(outgoing_inner_elems[0]))
+                            outgoing_inner_elem.append(outgoing_inner_elems[1])
+                            outgoing_elem.append(outgoing_inner_elem)
+                        state_parsed_values.append(outgoing_elem)
                     else:
                         state_parsed_values.append([])
                 else:
@@ -2698,6 +2766,9 @@ class SpecSplitter(object):
                 trans_parsed_values = [int(i) for i in trans_values]
                 trans_dict[int(trans_keys_and_values[0])] = trans_parsed_values
             self.__transitions_to_states[trans_to_state_key] = trans_dict    
+            
+        
+        
 
     def _get_automaton_connected(self, automaton_name, transitions):
         nodes_and_dist = self._get_automaton_distances(automaton_name, transitions)

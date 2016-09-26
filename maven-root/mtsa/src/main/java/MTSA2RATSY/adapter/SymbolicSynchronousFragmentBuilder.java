@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import MTSA2RATSY.model.formula.TransitionFormula;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
@@ -166,34 +167,40 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 				
 				boolean firstIncoming	= true;
 				
-				Set<Integer> incomingTransitions	= 
+				List<Integer> incomingTransitionIndexes	= 
 						specification.getIncomingTransitionRequirementIndexesForState(state);
+				List<TransitionFormula> incomingTransitions	= 
+						specification.getIncomingTransitionRequirementsForState(state);
 
 				nodesToReqsMap 	+=  String.valueOf(state) + "=";
 				
-				for(Integer index : incomingTransitions){
+				for(int i = 0; i < incomingTransitionIndexes.size(); i++){
+					Integer index	= incomingTransitionIndexes.get(i);
 					if(!firstIncoming){
 						nodesToReqsMap 	+= ",";
 					}
 					firstIncoming			= false;
 					
-					nodesToReqsMap 	+= String.valueOf(index);
+					nodesToReqsMap 	+= String.valueOf(index) + "|" + incomingTransitions.get(i).getAction().replaceAll("\\.","_");
 				}
 				
 				nodesToReqsMap 	+= ".";
 				
 				boolean firstOutgoing	= true;				
 
-				Set<Integer> outgoingTransitions	= 
-						specification.getOutgoingTransitionRequirementIndexesForState(state);				
+				List<Integer> outgoingTransitionIndexes	= 
+						specification.getOutgoingTransitionRequirementIndexesForState(state);
+				List<TransitionFormula> outgoingTransitions =
+						specification.getOutgoingTransitionRequirementsForState(state);
 				
-				for(Integer index : outgoingTransitions){
+				for(int i = 0; i < outgoingTransitionIndexes.size(); i++){
+					Integer index	= outgoingTransitionIndexes.get(i);
 					if(!firstOutgoing){
 						nodesToReqsMap 	+= ",";
 					}
 					firstOutgoing			= false;
 					
-					nodesToReqsMap 	+= String.valueOf(index);
+					nodesToReqsMap 	+= String.valueOf(index) + "|" + outgoingTransitions.get(i).getAction().replaceAll("\\.", "_");
 				}
 				
 				nodesToReqsMap 	+= "";

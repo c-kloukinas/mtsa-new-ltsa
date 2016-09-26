@@ -264,6 +264,15 @@ public class FormulaBuilder {
 		return always(imply(conjunct(leftSideNodes), rightSideNode));
 	}		
 
+	//G(s_i -> X(env_disabling(s_j)))
+	public FormulaNode disablingFormula(FormulaNode currentState, Set<SignalNode> nonControllableActions){
+		Set<FormulaNode> leftSideNodes	= new HashSet<FormulaNode>();
+		leftSideNodes.add(currentState);
+		FormulaNode rightSideNode		= next(conjunctSignals(nonControllableActions, false));
+		
+		return always(imply(conjunct(leftSideNodes), rightSideNode));
+	}		
+	
 	//G(s_i && a -> X(s_j && sys_enabling(s_j)))
 	public FormulaNode enablingSystemFormula(FormulaNode currentState, SignalNode outgoingAction, Set<SignalNode> nextStateEnvironmentActions
 			, Set<SignalNode> nextStateEnabledSystemActions, Set<SignalNode> nextStateEnabledAndExternalActions, Set<SignalNode> nextStateDisabledSystemActions){
@@ -285,6 +294,7 @@ public class FormulaBuilder {
 		
 		return always(imply(conjunct(leftSideNodes), rightSideNode));
 	}	
+	
 	
 	protected FormulaNode rightHandEnablingEnvironment(Set<SignalNode> enabledEnvironmentActions, Set<SignalNode> externalEnvironmentActions
 			, Set<SignalNode> disabledEnvironmentActions){
