@@ -72,7 +72,7 @@ controllerSpec Goal = {
 controller ||C = MinEnv~{Goal}.
 
 
-//assert TESTGOAL = []<> -> ([]<> (Response)
+assert TESTGOAL = []<>Response
 
 minimal ||MinControler = C.
 
