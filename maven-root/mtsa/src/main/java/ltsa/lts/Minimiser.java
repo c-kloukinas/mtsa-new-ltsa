@@ -71,13 +71,13 @@ public class Minimiser {
         output.out(".");
     }
 
-    private void dominimise() {
-        boolean more=true;;
+    private void doMinimise() {
+        boolean more=true;
         while (more) {
             output.out(".");
             more = false;
             for (int i=0; i<E.length; i++) {
-                Thread.yield();
+                //Thread.yield();
                 for(int j=0; j<i; j++)
                     if (E[i].get(j)){
                         boolean b = is_equivalent(i,j) && is_equivalent(j,i);
@@ -124,7 +124,7 @@ public class Minimiser {
              T=null; // release storage
          }
         initialise();
-        dominimise();
+        doMinimise();
         /*   makeNewMachine() uses machine. If first overwrite machine with saved you loose minimization
         machine = saved;
         CompactState c = makeNewMachine();
