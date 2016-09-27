@@ -33,10 +33,12 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return gameSolved;
     }
 
+    public long processed = 0;
 
     @Override
     public void solveGame() {
         if (this.isGameSolved()) return;
+        Game<S> game = this.getGame();
 
         int gameSize = this.getGameStates().size();
 
@@ -44,21 +46,25 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         int iterate = 0;
         long averageVar = 3;
         long initialTime = System.currentTimeMillis();
-        while (iterate < averageVar) {
+        log(processed,initialTime);
+       // while (iterate < averageVar) {
             //System.gc();
-            iterate++;
+           // iterate++;
             // for  nthreads 0.. 3 promedio
             if (nThreads > 1) {
                 parallelRankingSolving(nThreads);
             } else {
                 sequentialRankingSolving();
             }
-        }
+       // }
         long finalTime = System.currentTimeMillis();
+
         long totalTime = finalTime - initialTime;
-        long average = (totalTime / averageVar);
+       // long average = (totalTime / averageVar);
+      //  log(processed, average);
+        log(processed,finalTime);
         //threads, gameSize, duration
-        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(average) + "\n";
+        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(finalTime) + "\n";
         escribirLogArchivo(textOut);
        // log(gameSize, average);
 

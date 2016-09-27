@@ -4,11 +4,14 @@ package MTSATests.controller.parallel;
  * Created by princesamee on 5/6/16.
  */
 
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
+import ltsa.lts.LTSOutput;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.ui.ComputerOptions;
 import ltsa.ui.FileInput;
@@ -19,8 +22,10 @@ import org.junit.runners.Parameterized;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Vector;
 
 import static org.testng.Assert.assertFalse;
 import static org.testng.Assert.assertTrue;
@@ -37,7 +42,8 @@ public class RankBasedGameSolverTests {
         String origin = "/home/princesamee/Documents/Facultad/MTSA/mtsa/maven-root/mtsa/src/test/java/ltsa/dist/examples/Concurrency/";
 
         return Arrays.asList(new Object[]{
-
+                (origin + "YesController.lts"),
+                (origin + "NoController.lts"),
 //                (origin + "PowerPlant.lts"),
 //                (origin + "factory.lts"),
 //                (origin + "2012-Biscotti.lts"),
@@ -45,7 +51,7 @@ public class RankBasedGameSolverTests {
 //                (origin + "TomAndJerryV12-4Celdas.lts"),
 //                (origin + "TomAndJerryV12-3Celdas.lts"),
 //                (origin + "TomAndJerryV12-4CeldasCuadrado.lts"),
-                (origin + "depots.lts"),
+//                (origin + "depots.lts"),
 //                (origin + "services.lts"),
 //                (origin + "productionCellMax6.lts"),
         });
@@ -89,7 +95,7 @@ public class RankBasedGameSolverTests {
 //[9:35:26 PM] Nicolas D'Ippolito: L2, L1
 
     @Test
-    public void testDeterministicBisimilarSeq4Threads() throws Exception {
+    public void testBisimilarSeq4Threads() throws Exception {
         this.computerOptions.setAllowedThreads(1);
         MTS seqC = MTSCompiler.getInstance().compileMTS("C", inputFile);
         if (seqC.getStates().size() < 1000) {
@@ -119,38 +125,24 @@ public class RankBasedGameSolverTests {
     //[9:51:57 PM] Nicolas D'Ippolito: for each assumption in assumptions
     //[9:53:26 PM] Nicolas D'Ippolito: assert TESTGOAL = ([]<>NotCooking) -> ([]<> !F_Cooking)
     //LTLCheck
+
     @Test
     public void parallelAssertGoals() throws Exception {
-        //agregar formula fsp en el lts y chequear la propiedad liveness desde el codigo
-        //despues si eso funiona agregar cosas a mano for each assumption ... for each guarantee.
-        this.computerOptions.setAllowedThreads(4);
 
-        CompositeState parallelC = MTSCompiler.getInstance().compileCompositeState("C", inputLTS);
+        CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("C", inputFile);
+        LTSOutput output = new TestLTSOuput();
 
-        CompositeState not_ltl_property = MTSCompiler.getInstance().compileComposite(AssertDefinition.NOT_DEF + "FALSE", inputLTS, new StandardOutput());
-        CompositeState ltl_property = MTSCompiler.getInstance().compileCompositeState("FALSE", inputLTS);
-        TransitionSystemDispatcher.checkFLTL(parallelC, ltl_property, not_ltl_property, false, new StandardOutput());
-        // / CompactState.
-        // MTS<Long, String> parallelC = MTSCompiler.getInstance().compileMTS("C", inputFile);
-        //TransitionSystemDispatcher.isLTSRefinement(parallelC,parallelC, new StandardOutput());
+        CompositeState ltlProperty = AssertDefinition.compile(output, "TESTGOAL");
+        compiled.setErrorTrace(new ArrayList<String>());
 
-        //MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
-        //GRGoal goal = LTSTestHelper.getGRControllerGoalFromFile(inputLTS, "C")  ;
-        //parallelC.getTransitions(MTS.TransitionType.REQUIRED);
-        //MTS<Long, String> parallelEnv = MTSCompiler.getInstance().compileMTS("C", inputLTS);
-        //LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
-        //Set<LTS<Long, String>> ss = LTSTestHelper.getSafetyProcessesFromFile(inputLTS.toString(), "C", "TESTGOAL");
+        Vector<CompactState> machines = new Vector<CompactState>();
+        machines.add(compiled.getComposition());
+        CompositeState cs = new CompositeState(compiled.name, machines);
+        cs.checkLTL(output, ltlProperty);
 
-        //Set failures = goal.getFailures();
-        //Assumptions assumptions = goal.getAssumptions();
-        //Guarantees guarantees = goal.getGuarantees();
-        //StandardOutput output = new StandardOutput();
-        //String property = assumptions.toString() + " -> (" + "[] <>" + guarantees.toString() + "|| [] <>" + failures.toString() + ")";
-        //CompositeState ltl_property = AssertDefinition.compile(output, property);
+        assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
 
     }
-
-
 }
 
 /*
@@ -161,34 +153,36 @@ eso no me dice nada de la correctitud del codigo, o de la parte funcional de est
     public void test4ThreadfasterThanSeq() throws Exception {
         this.computerOptions.setAllowedThreads(1);
         long initSeq = System.currentTimeMillis();
-        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        MTSCompiler.getInstance().compileMTS("C", inputFile);
         long finalSeq = System.currentTimeMillis();
         long totalSeq = finalSeq - initSeq;
 
         this.computerOptions.setAllowedThreads(4);
         long init4thread = System.currentTimeMillis();
-        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        MTSCompiler.getInstance().compileMTS("C", inputFile);
         long final4thread = System.currentTimeMillis();
         long total4thread = final4thread - init4thread;
 
-        assertTrue(total4thread < totalSeq);
+        assertTrue(total4thread <= totalSeq, "Seq:" + totalSeq + ", 4 Thread:" + total4thread + "\n");
     }
 
     @Test
     public void test2ThreadfasterThanSeq() throws Exception {
         this.computerOptions.setAllowedThreads(1);
         long initSeq = System.currentTimeMillis();
-        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        MTSCompiler.getInstance().compileMTS("C", inputFile);
         long finalSeq = System.currentTimeMillis();
         long totalSeq = finalSeq - initSeq;
 
         this.computerOptions.setAllowedThreads(2);
         long init2thread = System.currentTimeMillis();
-        MTSCompiler.getInstance().compileMTS("C", inputLTS);
+        MTSCompiler.getInstance().compileMTS("C", inputFile);
         long final2thread = System.currentTimeMillis();
         long total2thread = final2thread - init2thread;
 
-        assertTrue(total2thread < totalSeq);
+        assertTrue(total2thread <= totalSeq, "Seq:" + totalSeq + ", 2 Thread:" + total2thread + "\n");
     }
+
+}
 
 */

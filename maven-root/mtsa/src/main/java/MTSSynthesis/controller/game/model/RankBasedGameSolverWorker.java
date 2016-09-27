@@ -29,6 +29,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
         if (state == null) {
             return;
         }
+        rankBasedGameSolver.processed += 1;
 
         //CSPM: >stable(v)
         // The current rank of the state s
@@ -49,7 +50,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
         // The existing ranking is already higher or equal then nothing needs to be
         // done. Go to the next state in the set of pending
-        //todo: the rank value could have changed. Use the getRank() that should have a syncronize(state)
+
         synchronized (state){
             if (bestRank.compareTo(rankBasedGameSolver.getRank(state)) <= 0) {
                 return;

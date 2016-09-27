@@ -24,3 +24,5 @@ controllerSpec G = {
 
 
 controller ||C = (INIT)~{G}.
+
+assert TESTGOAL = []<>ALWAYS_E
