@@ -1,7 +1,7 @@
 package MTSATests.controller.parallel;
 
 /**
- * Created by princesamee on 5/6/16.
+ * Created by Virginia Brassesco on 5/6/16.
  */
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
@@ -44,16 +44,16 @@ public class RankBasedGameSolverTests {
         return Arrays.asList(new Object[]{
                 (origin + "YesController.lts"),
                 (origin + "NoController.lts"),
-//                (origin + "PowerPlant.lts"),
-//                (origin + "factory.lts"),
-//                (origin + "2012-Biscotti.lts"),
-//                (origin + "two-room-arriveBackwards.lts"),
-//                (origin + "TomAndJerryV12-4Celdas.lts"),
-//                (origin + "TomAndJerryV12-3Celdas.lts"),
-//                (origin + "TomAndJerryV12-4CeldasCuadrado.lts"),
-//                (origin + "depots.lts"),
-//                (origin + "services.lts"),
-//                (origin + "productionCellMax6.lts"),
+                (origin + "PowerPlant.lts"),
+                (origin + "factory.lts"),
+                (origin + "2012-Biscotti.lts"),
+                (origin + "two-room-arriveBackwards.lts"),
+                (origin + "TomAndJerryV12-4Celdas.lts"),
+                (origin + "TomAndJerryV12-3Celdas.lts"),
+                (origin + "TomAndJerryV12-4CeldasCuadrado.lts"),
+                (origin + "depots.lts"),
+                (origin + "services.lts"),
+                (origin + "productionCellMax6.lts"),
         });
     }
 
@@ -84,16 +84,6 @@ public class RankBasedGameSolverTests {
         assertTrue(!parallelC.name.contains("#"));
     }
 
-    //[9:34:04 PM] Nicolas D'Ippolito: public static <State, Action> void areLTSEquivalent(MTS<State, Action> originalMTS, MTS<State, Action> finalMTS, Set<Action> invisibleActions) {
-//		WeakSemantics strong = new WeakSemantics(Collections.EMPTY_SET);
-//
-//		assertTrue("StrongSemantics: The LTSs are NOT equivalent.", strong.isARefinement(finalMTS, originalMTS));
-//	}
-//[9:35:08 PM] Nicolas D'Ippolito: L1 L2
-//[9:35:20 PM] Nicolas D'Ippolito: areLTSequivalent(L1,L1)
-//[9:35:23 PM] Nicolas D'Ippolito: L1, L2
-//[9:35:26 PM] Nicolas D'Ippolito: L2, L1
-
     @Test
     public void testBisimilarSeq4Threads() throws Exception {
         this.computerOptions.setAllowedThreads(1);
@@ -118,30 +108,27 @@ public class RankBasedGameSolverTests {
     //TODO: ExpectedC... que me dejen este Goal y que sea bisimilar con lo que ya obtengo
 
 
-    //TODO: tengo que lograr comparar una property con el parallelEnv
-    //[9:41:14 PM] Nicolas D'Ippolito: TRansitionSystemDispatcher checkFLTL
-    //[9:41:27 PM] Nicolas D'Ippolito: HPWindow liveness
-    //[9:49:15 PM] Nicolas D'Ippolito: []<> A1 && ... && []<> An -> []<> G1 && .. && []<> Gn
-    //[9:51:57 PM] Nicolas D'Ippolito: for each assumption in assumptions
-    //[9:53:26 PM] Nicolas D'Ippolito: assert TESTGOAL = ([]<>NotCooking) -> ([]<> !F_Cooking)
-    //LTLCheck
-
     @Test
     public void parallelAssertGoals() throws Exception {
-
+        this.computerOptions.setAllowedThreads(4);
         CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("C", inputFile);
         LTSOutput output = new TestLTSOuput();
 
         CompositeState ltlProperty = AssertDefinition.compile(output, "TESTGOAL");
-        compiled.setErrorTrace(new ArrayList<String>());
+        if (ltlProperty != null) {
+            compiled.setErrorTrace(new ArrayList<String>());
 
-        Vector<CompactState> machines = new Vector<CompactState>();
-        machines.add(compiled.getComposition());
-        CompositeState cs = new CompositeState(compiled.name, machines);
-        cs.checkLTL(output, ltlProperty);
+            Vector<CompactState> machines = new Vector<CompactState>();
+            machines.add(compiled.getComposition());
+            CompositeState cs = new CompositeState(compiled.name, machines);
+            cs.checkLTL(output, ltlProperty);
 
-        assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
+            if (output.toString().contains("check safety"))
+                TransitionSystemDispatcher.checkSafety(cs,output);
+            else assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
 
+        } else
+            assertTrue(false, "TESTGOAL not present in lts");
     }
 }
 

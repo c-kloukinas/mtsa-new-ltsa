@@ -24,4 +24,4 @@ controllerSpec G = {
 
 controller ||C = (INIT)~{G}.
 
-assert TESTGOAL = []<>Not_A
+assert TESTGOAL = (([]<>Not_A && []<>Not_C) -> []<>ALWAYS_D)

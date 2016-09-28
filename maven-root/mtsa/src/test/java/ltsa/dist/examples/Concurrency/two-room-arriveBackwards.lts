@@ -53,8 +53,13 @@ controllerSpec Goal = {
 	liveness = {A_PICKING, A_PUTTING}
 	controllable = {Cont}
 }
-checkCompatibility ||Compatible = (DOMAIN)~{Goal}.
+
+//checkCompatibility ||Compatible = (DOMAIN)~{Goal}.
 controller ||C = (DOMAIN)~{Goal}.
+
+
+
+assert TESTGOAL =  ([]<>ASSUMEDOOROPENS -> ([]<>A_PICKING && []<>A_PUTTING))
 
 //NEVERCLOSE = STOP + {doorClosed}.
 //||FAST = (C||NEVERCLOSE).

@@ -34,3 +34,6 @@ controllerSpec G = {
        liveness = {MOVE_TO_BELT}
        controllable = {Controllable}
 }
+
+
+assert TESTGOAL = ([]<>NotCooking -> []<>MOVE_TO_BELT)

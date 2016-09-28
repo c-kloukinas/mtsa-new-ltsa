@@ -95,3 +95,6 @@ controllerSpec RED_YELLOW = {
 controller ||C = (ENV)~{RED_YELLOW}.
 checkCompatibility ||COMP = (ENV)~{RED_YELLOW}.
 
+
+assert TESTGOAL = ([]<>YELLOW_IN -> []<>RED_OUT)
+

@@ -30,26 +30,12 @@ assert TRUE = (MOUSE_IN_0 && !MOUSE_IN_0)
 ltl_property SAFE = []( !exists[i:Rooms] (CATROOM[i] && MOUSEROOM[i]))
 
 controllerSpec G1 = {
-safety = {SAFE}
-assumption = {} 
-liveness = {MOUSE_IN_0, MOUSE_IN_1, CAT_IN_0, CAT_IN_1}
-controllable = {Controllable}
+	safety = {SAFE}
+	liveness = {MOUSE_IN_0, MOUSE_IN_1, CAT_IN_0, CAT_IN_1}
+	controllable = {Controllable}
 }
 
 ||Tom_Jerry = (CAT || MOUSE).
 controller	||C = (Tom_Jerry)~{G1}.
-||RUNLiveAndSafe = C.
-||Analysed_Env = (Tom_Jerry || SAFE).
 
-animation MAZElAs = "xml/catmousemaze.xml" target RUNLiveAndSafe  
-                 actions {
-                    forall[i:CatFlaps] {[i]/[i]},
-					forall[i:MouseFlaps] {[i]/[i]}
-                 }
-                 controls {
-                    cat_in[Rooms]/end,
-                    mouse_in[Rooms]/mend,
-                    start/start
-                 }
-
-
+assert TESTGOAL = ([]<>MOUSE_IN_0 && []<>MOUSE_IN_1 && []<>CAT_IN_0 && []<>CAT_IN_1)
