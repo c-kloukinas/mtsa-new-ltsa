@@ -79,11 +79,16 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setMachines(machines);
 
-        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
+//        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
 
         if (uccs.getComposition() == null){
-            uccs.setComposition(compactEnv);
-            uccs.getMachines().clear();
+            output.outln("Running in debug mode");
+            machines.clear();
+            machines.add(compactEnv); // 0
+            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getOldEnvironment(), "OldEnvironment LTKS", false)); // 1
+            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getNewEnvironment(), "NewEnvironment LTKS", false)); // 2
+            uccs.setComposition(machines.get(0));
+
         }
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();

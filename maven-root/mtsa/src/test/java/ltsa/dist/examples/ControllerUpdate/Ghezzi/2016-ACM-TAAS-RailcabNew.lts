@@ -1,0 +1,147 @@
+// -----------------------------COMMENTS-------------------------------
+
+// - To execute the solution for update controllers select in the dropdown menu 
+// the "UPDATE_CONTROLLER" label, and then press the compose button (||).
+// - In the section of UPDATING CONTROLLER SPEC, in this file, you can specify
+// different transition requeriments presented in the paper.
+// - You can animate the controller obtained pressing the blue A in the top bar.
+// - After composing, you can validate that the controller obtained satisfy 
+// each updating controller goal formula by modelchecking.
+// In the top menu go to Check >> LTL property >> TEST_FORMULA1/2/3
+
+// ---------------------------ENVIRONMENTS-----------------------------
+set ControllableActionsOld = {requestEnter, brake, idle_c}
+set ControllableActionsNew = {requestEnter, brake, idle_c}
+set AlphabetOld = {ControllableActionsOld, endOfTS, lastBrake, enterCrossing, enterAllowed[0..1]}
+set AlphabetNew = {ControllableActionsNew, endOfTS, lastBrake, enterCrossing, enterAllowed[0..1], approachingCrossing}
+
+    //oldEnvironment
+	MILESTONES_OLD = (endOfTS -> ENDOFTS),
+	ENDOFTS = (approachingCrossing-> AC | brake -> MILESTONES_OLD),
+	AC = (lastBrake -> LB| brake -> MILESTONES_OLD),
+	LB = ({brake, enterCrossing} -> MILESTONES_OLD).
+
+	REQUEST_ATOMIC_OLD = (requestEnter -> RESPONSE | {AlphabetOld\ControllableActionsOld}\{enterAllowed[0..1]} -> REQUEST_ATOMIC_OLD),
+	RESPONSE = (enterAllowed[0..1] -> REQUEST_ATOMIC_OLD).
+
+	CONTROL_OLD = (ControllableActionsOld -> CONTROL_OLD).
+
+	TURNS_OLD = ({AlphabetOld\ControllableActionsOld}\{enterAllowed[0..1],enterCrossing} -> TURNS2 | enterCrossing -> TURNS_OLD),
+	TURNS2 = (ControllableActionsOld -> TURNS_OLD).
+	
+
+
+
+    //NewEnvironment
+	MILESTONES_NEW = (endOfTS -> ENDOFTS),
+	ENDOFTS = (approachingCrossing -> AC | brake -> MILESTONES_NEW),
+	AC = (lastBrake -> LB| brake -> MILESTONES_NEW),
+	LB = ({brake, enterCrossing} -> MILESTONES_NEW).
+
+	REQUEST_ATOMIC_NEW = (requestEnter -> RESPONSE | {AlphabetNew\ControllableActionsNew}\{enterAllowed[0..1]} -> REQUEST_ATOMIC_NEW),
+	RESPONSE = (enterAllowed[0..1] -> REQUEST_ATOMIC_NEW).
+
+	CONTROL_NEW = (ControllableActionsNew -> CONTROL_NEW).
+
+	TURNS_NEW = ({AlphabetNew\ControllableActionsNew}\{enterAllowed[0..1],enterCrossing} -> TURNS2 | enterCrossing -> TURNS_NEW),
+	TURNS2 = (ControllableActionsNew -> TURNS_NEW).
+	
+	UPD_ENV = MILESTONES_OLD,
+	MILESTONES_OLD= (endOfTS -> ENDOFTS_OLD | reconfigure -> MILESTONES_NEW),
+	ENDOFTS_OLD  = (lastBrake -> LB_OLD | brake -> MILESTONES_OLD | reconfigure -> ENDOFTS_NEW | reconfigure -> AC),
+	LB_OLD = ({brake, enterCrossing} -> MILESTONES_OLD | reconfigure -> LB_NEW),
+
+	MILESTONES_NEW = (endOfTS -> ENDOFTS_NEW),
+	ENDOFTS_NEW = (approachingCrossing -> AC | brake -> MILESTONES_NEW),
+	AC = (lastBrake -> LB_NEW| brake -> MILESTONES_NEW),
+	LB_NEW = ({brake, enterCrossing} -> MILESTONES_NEW).
+
+
+||OldEnvironment = (MILESTONES_OLD).// || REQUEST_ATOMIC_OLD || CONTROL_OLD || TURNS_OLD).
+||NewEnvironment = (MILESTONES_NEW).// || REQUEST_ATOMIC_NEW || CONTROL_NEW || TURNS_NEW).
+
+//Fluents declaration
+fluent RequestedOnce = <{requestEnter},{endOfTS}>
+fluent CantEnter = <{enterAllowed[0]},{endOfTS}>
+fluent ResponseRecieve = <{enterAllowed[0..1]},{endOfTS}>
+fluent EndOfTS = <{endOfTS},{enterCrossing, brake}>
+fluent LastBrake = <{lastBrake},{endOfTS}>
+fluent BrakeMade = <{brake},{endOfTS}>
+fluent ResponsePending = <{requestEnter},{enterAllowed[0..1], endOfTS}>
+fluent ApproachingCrossingHappen = <{approachingCrossing},{endOfTS}>
+fluent EnterCrossingMade = <{enterCrossing},{endOfTS}>
+
+// ---------------------------OLD CONTROLLER SPEC-----------------------------
+assert NOT_CRASH = !((CantEnter && EnterCrossingMade) || (!RequestedOnce && EnterCrossingMade))
+assert BRAKE_DURING_LASTBRAKE			= (brake -> !EnterCrossingMade)
+assert BRAKE_ONLY_IF_IM_NOT_ALLOWED		= (brake -> CantEnter)
+assert REQUEST_POLICY					= (requestEnter -> (!ResponseRecieve && !LastBrake))
+ltl_property P_NOT_CRASH						= []NOT_CRASH
+ltl_property P_BRAKE_DURING_LASTBRAKE			= []BRAKE_DURING_LASTBRAKE
+ltl_property P_BRAKE_ONLY_IF_IM_NOT_ALLOWED		= []BRAKE_ONLY_IF_IM_NOT_ALLOWED
+ltl_property P_REQUEST_POLICY					= []REQUEST_POLICY
+
+
+//Old Controller
+controllerSpec OldSpec = {
+    safety = {P_BRAKE_DURING_LASTBRAKE, P_NOT_CRASH, P_BRAKE_ONLY_IF_IM_NOT_ALLOWED, P_REQUEST_POLICY}
+    controllable = {ControllableActionsOld}
+}
+
+controller ||OldController = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (OldController || OldEnvironment).
+
+// ---------------------------NEW CONTROLLER SPEC-----------------------------
+
+//assert CHECK_STATUS_AFTER_APPROACHING_CROSSING = (checkCrossingStatus -> ApproachingCrossingHappen)
+//ltl_property P_CHECK_STATUS_AFTER_APPROACHING_CROSSING = []CHECK_STATUS_AFTER_APPROACHING_CROSSING
+
+controllerSpec NewSpec = {
+    safety = {P_BRAKE_DURING_LASTBRAKE, P_NOT_CRASH, P_BRAKE_ONLY_IF_IM_NOT_ALLOWED, P_REQUEST_POLICY}
+    controllable = {ControllableActionsNew}
+}
+
+controller ||NewController = NewEnvironment~{NewSpec}.
+||NewControllerAndNewEnvironment = (NewController || NewEnvironment).
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+
+// Updating Controller Fluents
+fluent StartNewSpec = <startNewSpec, beginUpdate>
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+
+assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCrossingStatus|| endOfTS || approachingCrossing||
+			lastBrake|| lastEmergencyBrake || noReturn || enterCrossing || enterAllowed[0] || enterAllowed[1] || working || notWorking)
+
+
+//ltl_property T_BRAKE = ((StopOldSpec && !StartNewSpec) -> ((noReturn || brake) -> LastEmergencyBrakeSection))
+//ltl_property T_NO_TP = (AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+
+updatingController UpdCont = {
+    oldController = EnvironmentAndController,
+    oldEnvironment = OldEnvironment,
+    oldPropositions = {EndOfTS, LastBrake, EnterCrossingMade, BrakeMade}//, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter}
+    newEnvironment = NewEnvironment,
+    newPropositions = { EndOfTS, LastBrake, EnterCrossingMade, BrakeMade,ApproachingCrossingHappen}// RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, ApproachingCrossingHappen}
+    oldGoal = OldSpec,
+    newGoal = NewSpec,
+	// T = True is executed if no transition requirement is set
+	//transition = T_NO_TP,
+	//transition = T_BRAKE,
+	nonblocking,
+//	mapping = {LastBrake}, {ApproachingCrossingHappen}
+//	mapping = {ApproachingCrossingHappen}, {EndOfTS}
+
+}
+
+||UPDATE_CONTROLLER = UpdCont.
+
+// ---------------------------TEST AND RESULTS-----------------------------
+assert S_OLD = (BRAKE_DURING_LASTBRAKE && NOT_CRASH && BRAKE_ONLY_IF_IM_NOT_ALLOWED)
+assert S_NEW = (BRAKE_DURING_LASTBRAKE && NOT_CRASH && BRAKE_ONLY_IF_IM_NOT_ALLOWED)
+
+assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+

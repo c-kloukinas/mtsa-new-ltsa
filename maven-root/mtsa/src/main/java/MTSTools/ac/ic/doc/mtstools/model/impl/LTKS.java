@@ -204,4 +204,11 @@ public class LTKS implements TransitionSystem<Long,String> {
         }
 
     }
+
+    public LTKS copy() {
+
+        MTS<Long, String> automata = ControllerUtils.LTKS2MTS(this);
+        return new LTKS(automata, this.getPropositions(), this.getActions());
+
+    }
 }

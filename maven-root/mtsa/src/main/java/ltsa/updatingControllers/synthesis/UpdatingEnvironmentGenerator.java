@@ -28,7 +28,8 @@ public class UpdatingEnvironmentGenerator {
 
 		this.embed(oldEnv, oldProps, newEnv, newProps, mapping);
 
-		updatingEnvironment = new LTKS(oldController, oldProps, oldController.getActions()); // begins with the old controller
+		//updatingEnvironment = new LTKS(oldController, oldProps, oldController.getActions()); // begins with the old controller
+        updatingEnvironment = this.oldEnvironment.copy();
         lastState = new Long(Collections.max(updatingEnvironment.getStates()));
 
 		eParallelCStates = new HashSet<>(updatingEnvironment.getStates());
@@ -42,10 +43,11 @@ public class UpdatingEnvironmentGenerator {
         this.checkLTKS(newEnvironment, "new environment");
 
         // here updatingEnvironment is E||C
-        Map<Long, Long> oldEnvToUpdEnv = linkOldStatesWithBeginUpdate();
-        completeWithOldEnvironment(oldEnvToUpdEnv);
+//        Map<Long, Long> oldEnvToUpdEnv = linkOldStatesWithBeginUpdate();
+//        completeWithOldEnvironment(oldEnvToUpdEnv);
         // here updatingEnvironment is E||C -> E
-		Map<Long, Long> newEnvToUpdEnv = this.linkStatesWithReconfigure(oldEnvToUpdEnv);
+//		Map<Long, Long> newEnvToUpdEnv = this.linkStatesWithReconfigure(oldEnvToUpdEnv);
+        Map<Long, Long> newEnvToUpdEnv = this.linkStatesWithReconfigure(null);
 		this.completeWithNewEnvironment(newEnvToUpdEnv);
         // here updatingEnvironment is E||C -> E -> E'
 	}
@@ -315,7 +317,8 @@ public class UpdatingEnvironmentGenerator {
                 Set<Fluent> newValuation = newEnvironment.getValuation(newEnvironmentState);
 
                 if (sameValuation(oldValuation, newValuation)){
-					addReconfigureAction(newEnvToUpdEnv, oldEnvToUpdEnv.get(oldEnvState), newEnvironmentState);
+//					addReconfigureAction(newEnvToUpdEnv, oldEnvToUpdEnv.get(oldEnvState), newEnvironmentState);
+                    addReconfigureAction(newEnvToUpdEnv, oldEnvState, newEnvironmentState);
 				}
             }
         }
@@ -325,6 +328,7 @@ public class UpdatingEnvironmentGenerator {
 
     private boolean sameValuation(Set<Fluent> oldValuation, Set<Fluent> newValuation) {
 
+        oldValuation.retainAll(newEnvironment.getPropositions());
         return oldValuation.equals(newValuation);
     }
 
@@ -352,12 +356,12 @@ public class UpdatingEnvironmentGenerator {
 
 					Long updEnvState = newEnvToUpdEnv.get(state);
 					addTransitionCreatingNewStates(action_toState, updEnvState, newEnvToUpdEnv);
-					addStopOldAndStartNewSpecActions(updEnvState);
+					//addStopOldAndStartNewSpecActions(updEnvState);
 				} else {
 
 					Long updEnvState = addState(state, newEnvToUpdEnv);
 					addTransitionCreatingNewStates(action_toState, updEnvState, newEnvToUpdEnv);
-					addStopOldAndStartNewSpecActions(updEnvState);
+				//	addStopOldAndStartNewSpecActions(updEnvState);
 				}
 			}
 		}
@@ -398,5 +402,13 @@ public class UpdatingEnvironmentGenerator {
 	public MTS<Long, String> getUpdEnv(){
 		return ControllerUtils.LTKS2MTS(updatingEnvironment);
 	}
+
+    public MTS<Long, String> getOldEnvironment(){
+        return ControllerUtils.LTKS2MTS(oldEnvironment);
+    }
+
+    public MTS<Long, String> getNewEnvironment(){
+        return ControllerUtils.LTKS2MTS(newEnvironment);
+    }
 
 }

@@ -102,17 +102,17 @@ assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCr
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     oldEnvironment = OldEnvironment,
-    oldPropositions = {EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, WhoShouldPlay}
+    oldPropositions = {EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter}
     newEnvironment = NewEnvironment,
-    newPropositions = { EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, ApproachingCrossingHappen, NewWhoShouldPlay}
+    newPropositions = { EndOfTS, LastBrake, EnterCrossingMade, BrakeMade, RequestedOnce, ResponsePending, ResponseRecieve, CantEnter, ApproachingCrossingHappen}
     oldGoal = OldSpec,
     newGoal = NewSpec,
 	// T = True is executed if no transition requirement is set
 	//transition = T_NO_TP,
 	//transition = T_BRAKE,
 	nonblocking,
-	mapping = {LastBrake}, {ApproachingCrossingHappen}
-	mapping = {ApproachingCrossingHappen}, {EndOfTS}
+//	mapping = {LastBrake}, {ApproachingCrossingHappen}
+//	mapping = {ApproachingCrossingHappen}, {EndOfTS}
 
 }
 
