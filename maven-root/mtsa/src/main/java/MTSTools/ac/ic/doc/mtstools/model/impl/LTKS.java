@@ -186,23 +186,6 @@ public class LTKS implements TransitionSystem<Long,String> {
         return transitions;
     }
 
-    public void embed(PropositionMapping mapping) {
-
-        Set<Long> toRemove = new HashSet<Long>();
-        for (Long state : states){
-            Set<Fluent> valuation = valuations.getFluentsFromState(state);
-            if (! mapping.validate(valuation)){
-                toRemove.add(state);
-            }
-        }
-
-        if (! toRemove.isEmpty()) {
-            removeStates(toRemove);
-            removeUnreachableStates();
-        }
-
-    }
-
     public LTKS copy() {
 
         MTS<Long, String> automata = ControllerUtils.LTKS2MTS(this);
