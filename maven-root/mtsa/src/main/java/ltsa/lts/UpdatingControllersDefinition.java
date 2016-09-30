@@ -1,20 +1,13 @@
 package ltsa.lts;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.updatingControllers.UpdateConstants;
-import ltsa.updatingControllers.structures.PropositionMapping;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+
+import java.util.*;
 
 public class UpdatingControllersDefinition extends CompositionExpression {
 
@@ -27,7 +20,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 	private Boolean nonblocking;
 	private List<Symbol> oldPropositions;
 	private List<Symbol> newPropositions;
-	private List<Pair<List<Symbol>, List<Symbol>>> parsedMapping;
+	private Symbol mapping;
 
 	public UpdatingControllersDefinition(Symbol current) {
 		super();
@@ -39,7 +32,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		nonblocking = false;
 		oldPropositions = new ArrayList<Symbol>();
 		newPropositions = new ArrayList<Symbol>();
-		parsedMapping = new ArrayList<>();
+		mapping = new Symbol();
 	}
 
 	public Set<String> generateUpdatingControllableActions(ControllerGoalDefinition oldGoalDef,
@@ -77,7 +70,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 			newGoalDef, controllableSetSymbol, output);
 
         // MAPPING
-        PropositionMapping mapping = new PropositionMapping(parsedMapping);
+		CompositeState mapping = composeLTS(this.getMapping().toString());
 
 		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, oldE, oldPropositions,
                 newE, newPropositions, newGoal, grGoal, mapping, name.getName());
@@ -165,5 +158,9 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.oldGoal = oldGoal;
 	}
 
-	public void addMap(Pair<List<Symbol>,List<Symbol>> parsedMap) {this.parsedMapping.add(parsedMap);}
+	public void setMap(ArrayList<Symbol> parsedMapping) {
+		this.mapping = parsedMapping.get(0);
+	}
+
+	public Symbol getMapping() { return mapping; }
 }

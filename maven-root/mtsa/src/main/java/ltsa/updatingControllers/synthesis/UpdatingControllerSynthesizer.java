@@ -4,19 +4,14 @@ import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.CompactState;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.Symbol;
+import ltsa.lts.*;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.updatingControllers.structures.PropositionMapping;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
 import java.util.*;
@@ -36,7 +31,7 @@ public class UpdatingControllerSynthesizer {
         Set<Fluent> oldPropositions = uccs.getOldPropositions();
 		MTS<Long, String> newE = uccs.getNewEnvironment();
 		Set<Fluent> newPropositions = uccs.getNewPropositions();
-        PropositionMapping mapping = uccs.getMapping();
+        MTS<Long, String> mapping = uccs.getMapping();
 		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, oldPropositions, newE, newPropositions, mapping, output);
 		updEnvGenerator.generateEnvironment(controllableActions, output);
 

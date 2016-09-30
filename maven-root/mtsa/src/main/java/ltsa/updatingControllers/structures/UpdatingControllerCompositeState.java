@@ -24,13 +24,13 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	private ControllerGoalDefinition updateSafetyGoals;
 	private GRControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
-    private PropositionMapping mapping;
+    private CompositeState mapping;
 	private MTS<Long, String> updateEnvironment;
 
 
 	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState oldEnvironment, Set<Fluent> oldPropositions,
                                             CompositeState newEnvironment, Set<Fluent> newPropositions, ControllerGoalDefinition newGoal,
-                                            GRControllerGoal<String> updateGRGoal, PropositionMapping mapping, String name) {
+                                            GRControllerGoal<String> updateGRGoal, CompositeState mapping, String name) {
 		super.setMachines(new Vector<CompactState>());
 		this.oldController = oldController;
 		this.oldEnvironment = oldEnvironment;
@@ -89,7 +89,7 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return updateGRGoal;
 	}
 
-    public PropositionMapping getMapping() { return mapping; }
+    public MTS<Long, String> getMapping() { return MTSUtils.getMTSComposition(mapping); }
 
 	public MTS<Long, String> getUpdateEnvironment() {
 		return updateEnvironment;

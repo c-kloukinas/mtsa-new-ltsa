@@ -11,7 +11,6 @@ import ltsa.updatingControllers.UpdateConstants;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.updatingControllers.structures.PropositionMapping;
 
 public class UpdatingEnvironmentGenerator {
 
@@ -24,9 +23,9 @@ public class UpdatingEnvironmentGenerator {
     private LTSOutput output;
 
 	public UpdatingEnvironmentGenerator(MTS<Long, String> oldController, MTS<Long, String> oldEnv, Set<Fluent> oldProps,
-        		MTS<Long, String> newEnv, Set<Fluent> newProps, PropositionMapping mapping, LTSOutput output) {
+        		MTS<Long, String> newEnv, Set<Fluent> newProps, MTS<Long, String> mapping, LTSOutput output) {
 
-		this.embed(oldEnv, oldProps, newEnv, newProps, mapping);
+		this.embed(oldEnv, oldProps, newEnv, newProps);
 
 		//updatingEnvironment = new LTKS(oldController, oldProps, oldController.getActions()); // begins with the old controller
         updatingEnvironment = this.oldEnvironment.copy();
@@ -75,7 +74,7 @@ public class UpdatingEnvironmentGenerator {
         }
 	}
 
-    private void embed(MTS oldEnv, Set<Fluent> oldProps, MTS newEnv, Set<Fluent> newProps, PropositionMapping mapping) {
+    private void embed(MTS oldEnv, Set<Fluent> oldProps, MTS newEnv, Set<Fluent> newProps) {
 
         Set<Fluent> allProps = new HashSet<>(oldProps);
         allProps.addAll(newProps);
@@ -85,10 +84,6 @@ public class UpdatingEnvironmentGenerator {
         oldEnvironment = new LTKS(oldEnv, allProps, allActions);
         newEnvironment = new LTKS(newEnv, allProps, allActions);
 
-        if (mapping.isDefined()) {
-            oldEnvironment.embed(mapping);
-            newEnvironment.embed(mapping);
-        }
 
     }
 

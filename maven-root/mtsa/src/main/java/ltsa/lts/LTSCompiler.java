@@ -2283,8 +2283,9 @@ public class LTSCompiler {
 		}
 
 		while (current.kind == Symbol.MAPPING) {
-			ucDefinition.addMap(this.getMap());
-            next_symbol();
+			ucDefinition.setMap(this.controllerSubUpdateController());
+			current_is(Symbol.COMMA, ", expected");
+			next_symbol();
 		}
 
 		current_is(Symbol.RCURLY, "} expected");
@@ -3017,38 +3018,5 @@ public class LTSCompiler {
 	private void expectComma() {
 		next_symbol();
 		current_is(Symbol.COMMA, ", expected");
-	}
-
-	public Pair<List<Symbol>,List<Symbol>> getMap() {
-		expectBecomes();
-        List<Symbol> left = new ArrayList<>();
-		expectLeftCurly();
-		next_symbol();
-		while (current.kind == Symbol.UPPERIDENT) {
-			left.add(current);
-			next_symbol();
-			if (current.kind != Symbol.COMMA){
-				break;
-			}
-			next_symbol();
-		}
-        current_is(Symbol.RCURLY, "} expected");
-        expectComma();
-
-    	List<Symbol> right = new ArrayList<>();
-		expectLeftCurly();
-        next_symbol();
-        while (current.kind == Symbol.UPPERIDENT) {
-			right.add(current);
-			next_symbol();
-			if (current.kind != Symbol.COMMA){
-				break;
-			}
-			next_symbol();
-		}
-        current_is(Symbol.RCURLY, "} expected");
-
-		Pair<List<Symbol>, List<Symbol>> definition = new Pair(left,right);
-		return definition;
 	}
 }

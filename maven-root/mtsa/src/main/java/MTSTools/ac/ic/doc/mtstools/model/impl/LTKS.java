@@ -9,9 +9,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
 import ltsa.control.util.ControllerUtils;
-import ltsa.updatingControllers.structures.PropositionMapping;
 import org.apache.commons.collections15.CollectionUtils;
-import org.apache.commons.collections15.iterators.EntrySetMapIterator;
 import org.apache.commons.lang.Validate;
 
 import java.util.*;
