@@ -779,6 +779,9 @@ class RatMinTarget(MinTarget):
             req = self._all_reqs[req_nr]
             if req.kind == RatRequirement.ASSUMPTION:
                 continue
+            if self._check_for_fragments and (req.name.find("sys enabling") >= 0 or req.name.find("restrict forbidden states") >= 0):
+                self._fixed_guarantees.append(req)
+                continue
             # a guarantee is minimized if it contains at least some part that
             # should be minimized:
             if (req.has_init() and self._minimize[GR1Sect.SYS_INIT]) or \

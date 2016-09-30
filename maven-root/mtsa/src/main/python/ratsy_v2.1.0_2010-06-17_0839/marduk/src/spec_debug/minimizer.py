@@ -531,7 +531,7 @@ class SimpleMinimizer(Minimizer):
         for elem in all_elements:
             tmp = result[:]
             tmp.remove(elem)
-            if not self.test_function(tmp, 2):
+            if self.test_function(tmp, 2) == False:
               result = tmp
 
         return result
