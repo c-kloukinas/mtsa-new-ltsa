@@ -1,16 +1,14 @@
 package ltsa.updatingControllers.synthesis;
 
-import java.util.*;
-
-import ltsa.control.util.ControllerUtils;
-import ltsa.lts.LTSOutput;
-
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTKS;
-
-import ltsa.updatingControllers.UpdateConstants;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTKS;
+import ltsa.control.util.ControllerUtils;
+import ltsa.lts.LTSOutput;
+import ltsa.updatingControllers.UpdateConstants;
+
+import java.util.*;
 
 public class UpdatingEnvironmentGenerator {
 

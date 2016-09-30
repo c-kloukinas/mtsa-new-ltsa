@@ -2282,10 +2282,8 @@ public class LTSCompiler {
 			next_symbol();
 		}
 
-		while (current.kind == Symbol.MAPPING) {
+		if (current.kind == Symbol.MAPPING) {
 			ucDefinition.setMap(this.controllerSubUpdateController());
-			current_is(Symbol.COMMA, ", expected");
-			next_symbol();
 		}
 
 		current_is(Symbol.RCURLY, "} expected");

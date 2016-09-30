@@ -89,6 +89,7 @@ set NewAlphabet = {NewControllableActions, varnishOk[1], varnishNOk[1], matt.pai
 
 ||OLD_ENV = (PRODUCTION_CELL_OLD1).// || PRODUCTION_CELL_OLD2).
 ||NEW_ENV = (PRODUCTION_CELL_NEW1 || GLOSSY).// || PRODUCTION_CELL_NEW2).
+||MAPPING_ENV = UPDATE_ENV.
 
 
 //DEFINED FLUENTS 
@@ -204,7 +205,7 @@ updatingController UpdCont = {
 //	transition = T_,
 //	transition = T__,
     nonblocking,
-//	mapping = {GlossyPainted1},{MattPainted1,Varnished1}
+	mapping = MAPPING_ENV
 
 }
 
