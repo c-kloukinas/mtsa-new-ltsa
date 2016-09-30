@@ -30,7 +30,7 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 		//add controllable blocks tags to specification
 		writeNodesToReqsMap();		
 	}
-	
+
 	protected void writeControllableBlocks(){
 		Set<Long> controllableStates;
 		

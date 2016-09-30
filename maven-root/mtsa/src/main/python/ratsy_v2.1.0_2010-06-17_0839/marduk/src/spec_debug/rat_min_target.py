@@ -517,20 +517,22 @@ class RatMinTarget(MinTarget):
         #: @type: list<L{Variable}>
         self._remaining_outputs = []
 
-        # In this implementation of a minimization target, the assumptions
-        # are not touched. Hence, we can put them into self._current[]. They
-        # won't change during the whole minimization algorithm.
-        all_assumptions = RatRequirement(self._utils)
-        all_assumptions.kind = RatRequirement.ASSUMPTION
-        for req in self._all_reqs:
-            if req.kind == RatRequirement.ASSUMPTION:
-                all_assumptions *= req
-                # we do not need the sole assumptions any more:
-                # (deleting bdds often improves the performance)
-                req.destroy_bdds()
-        self._current[GR1Sect.ENV_INIT] = all_assumptions.init_bdd
-        self._current[GR1Sect.ENV_FAIR] = all_assumptions.fair_bdds
-        self._current[GR1Sect.ENV_TRANS] = all_assumptions.trans_bdd
+        
+        if not self._check_for_fragments:
+            # In this implementation of a minimization target, the assumptions
+            # are not touched. Hence, we can put them into self._current[]. They
+            # won't change during the whole minimization algorithm.            
+            all_assumptions = RatRequirement(self._utils)
+            all_assumptions.kind = RatRequirement.ASSUMPTION
+            for req in self._all_reqs:
+                if req.kind == RatRequirement.ASSUMPTION:
+                    all_assumptions *= req
+                    # we do not need the sole assumptions any more:
+                    # (deleting bdds often improves the performance)
+                    req.destroy_bdds()
+            self._current[GR1Sect.ENV_INIT] = all_assumptions.init_bdd
+            self._current[GR1Sect.ENV_FAIR] = all_assumptions.fair_bdds
+            self._current[GR1Sect.ENV_TRANS] = all_assumptions.trans_bdd
 
         # computes self._indices_of_things_to_minimize and
         # self._fixed_guarantees:
@@ -899,6 +901,10 @@ class RatMinTarget(MinTarget):
             
         all_guarantees = RatRequirement(self._utils)
         all_guarantees.kind = RatRequirement.GUARANTEE
+        
+        all_assumptions = RatRequirement(self._utils)
+        all_assumptions.kind = RatRequirement.ASSUMPTION
+        
 
         for fixed in self._fixed_guarantees:
             if not self._check_for_fragments:
@@ -913,6 +919,16 @@ class RatMinTarget(MinTarget):
                 else:
                     req = self._update_req(self._all_reqs[index].copy(), disabled_actions)
                 all_guarantees *= req
+         
+        #we are also updating assumptions in order to keep fragment as a proper subplant       
+        if self._check_for_fragments:
+            for req in self._all_reqs:
+                if req.kind == RatRequirement.ASSUMPTION:
+                    all_assumptions *= self._update_req(req.copy(), disabled_actions)
+
+        self._current[GR1Sect.ENV_INIT] = all_assumptions.init_bdd
+        self._current[GR1Sect.ENV_FAIR] = all_assumptions.fair_bdds
+        self._current[GR1Sect.ENV_TRANS] = all_assumptions.trans_bdd
 
         self._current[GR1Sect.SYS_INIT] = all_guarantees.init_bdd
         self._current[GR1Sect.SYS_FAIR] = all_guarantees.fair_bdds
@@ -927,7 +943,145 @@ class RatMinTarget(MinTarget):
             self._current[GR1Sect.ENV_FAIR].append(BDD.ONE(mgr))
 
     def _update_req(self, req, disabled_actions):
+        state_size = len(disabled_actions.keys())-1
+        state_bool_size = state_size.bit_length()
+        state_indexes = self._get_state_indexes(state_bool_size)
+        current_state = -1
+        l = list(range(0, state_size))
+        is_initial_req = False
+        is_initial_req =  self._is_initial_req(req)
+        if is_initial_req or self._is_transition_req(req):
+            for i in l:
+                bin_array = [b for b in bin(i)[2:]]
+                if len(bin_array) != state_bool_size:
+                    padding = []
+                    len_diff = state_bool_size - len(bin_array)
+                    for x in xrange(0, len_diff):
+                        padding.append('0')
+                    bin_array = sum([padding, bin_array],[])  
+                if self._check_state(req, state_indexes, bin_array, is_initial_req):
+                    #print "H [s_" + str(i) + "]" + req.name 
+                    current_state = i
+                #else:
+                    #print "NH [s_" + str(i) + "]" + req.name
+        if current_state == -1 or len(disabled_actions[current_state]) == 0:
+            return req
+        if current_state == -1:
+            return req
+        if self._is_initial_req(req):
+            return self._disable_initial_actions(req, disabled_actions, current_state)
+        if self._is_transition_req(req):
+            return self._disable_transition_actions(req, disabled_actions, current_state)
         return req
+
+    def _get_single_automaton_name(self):
+        return  self._splitter.get_first_automaton_name()
+
+    def _get_state_indexes(self, state_bool_size):
+        automaton_name = self._get_single_automaton_name()
+        first_state_index = 0
+        state_indexes = []
+        
+        l = list(range(0, len(self._utils.output_vars) - 1))
+        for i in l:
+            if self._utils.output_vars[i].name.find(automaton_name) >= 0:
+                first_state_index = i
+                break
+        r = list(range(0, state_bool_size))
+        
+        for j in r:
+            state_indexes.append(first_state_index)
+            first_state_index += 1
+        
+        return state_indexes
+                
+
+    def _is_initial_req(self, req):
+        return req.name.find("init") >= 0
+
+    def _is_transition_req(self, req):
+        return req.name.find("trans") >= 0
+
+    def _disable_initial_actions(self, req, disabled_actions, current_state):
+        #TODO: hay que liberar los bdd que se piden
+        automaton_name = self._get_single_automaton_name()
+        update_req = req.copy()
+        update_bdd = req.init_bdd.copy()
+        action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
+        for act in action_signals:
+            update_bdd *= ~act.ps
+
+        update_req.init_bdd = update_bdd
+        return update_req        
+
+    
+    def _disable_transition_actions(self, req, disabled_actions, current_state):
+        #TODO: hay que liberar los bdd que se piden
+        automaton_name = self._get_single_automaton_name()
+        update_req = req.copy()
+        update_bdd = req.trans_bdd.copy()
+        action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
+        for act in action_signals:
+            update_bdd //= ~act.ns
+
+        update_req.trans_bdd = update_bdd  
+        return update_req
+
+    def _get_state_signal(self, automaton_name, index):
+        state_signal_name = automaton_name + "_s_" + str(index)
+        for state_signal in self._utils.output_vars:
+            if state_signal.name == state_signal_name:
+                return state_signal
+        return None
+
+    def _get_action_signals(self, automaton_name, action_names):
+        action_signals = []
+        for action_name in action_names:
+            action_signals.append(self._get_action_signal(automaton_name, action_name))
+        return action_signals
+    
+    def _get_action_signal(self, automaton_name, action_name):
+        for state_signal in self._utils.output_vars:
+            if state_signal.name == action_name:
+                return state_signal
+        for state_signal in self._utils.input_vars:
+            if state_signal.name == action_name:
+                return state_signal            
+        return None
+
+    def _check_state(self, req, state_indexes, state_values, is_initial):
+        #TODO: hay que liberar los bdd que se piden
+        base_bdd = None
+        check_bdd = None
+        if is_initial:
+            base_bdd = req.init_bdd.copy()
+            check_bdd = BDD.ONE(self._utils.dd_mgr)
+        else:
+            base_bdd = req.trans_bdd.copy()
+            check_bdd = BDD.ZERO(self._utils.dd_mgr)
+
+        for i in xrange(0, len(state_indexes)):
+            index = state_indexes[i]
+            value = False
+            if state_values[i] == '1':
+                value = True
+            if is_initial:
+                if value:
+                    check_bdd *= self._utils.output_vars[index].ps
+                else:
+                    check_bdd *= ~self._utils.output_vars[index].ps
+            else:
+                if value:
+                    check_bdd += ~self._utils.output_vars[index].ps
+                else:
+                    check_bdd += self._utils.output_vars[index].ps                
+
+        if is_initial:
+            return (base_bdd.copy() * check_bdd)   == base_bdd
+        else:
+            return (base_bdd.copy() + check_bdd)   == base_bdd          
+            
+
 
     def _winm_contains_initial(self):
         """
@@ -2563,6 +2717,11 @@ class SpecSplitter(object):
         #self._reset_nusmv()
         #self.__utils.spec.readSpecification()
         os.remove(self._tmp_file_name)
+
+    def get_first_automaton_name(self):
+        automata_names = self.__non_deadlock_nodes.keys()
+        return next(iter(automata_names))
+
 
     def get_automata_names(self):
         if not self.__non_deadlock_nodes:

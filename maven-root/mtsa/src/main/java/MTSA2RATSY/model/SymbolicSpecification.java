@@ -117,7 +117,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	public boolean containsSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return systemLivenessFormulas.contains(formula);}
 	public boolean addSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemLivenessFormulas, formula);}
 	public boolean removeSystemLivenessFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemLivenessFormulas, formula);}
-
+	
 	public List<String> getControllableBlocksCopy(){ return copyList(controllableBlocks);}
 	public boolean containsControllableBlock(String block){ return controllableBlocks.contains(block);}
 	public boolean addControllableBlock(String block){ return listAdd(controllableBlocks, block);}
@@ -198,7 +198,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		}
 		for(Formula formula : systemLivenessFormulas){
 			content += formula.getDescription() + "\n";
-		}
+		}	
 		
 		content +="[controllable blocks]\n";		
 		for(String block : controllableBlocks){
@@ -277,9 +277,8 @@ public class SymbolicSpecification implements IRATSYSpecification {
 				+ "be no longer consistent</notes></category><category><name>Trash</name><editable>no</editable><notes>"
 				+ "Contains the traces that have been deleted</notes></category></categories><automata/>"
 				+ "<active_view>ga</active_view>\n\t<notes>\n";		
-		
-		
 
+		
 		content +="\t\t<controllable_blocks>\n";		
 		for(String block : controllableBlocks){
 			content += "\t\t\t<controllable_block>" + block + "</controllable_block>\n";

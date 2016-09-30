@@ -36,15 +36,15 @@ public class MTSA2RATSYApplication {
 	protected static void runLightDiagnoses(boolean useProperFragments){
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-
+		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);		
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/no_flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-		
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/2012-Biscotti.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/several_conflicts_vic.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/simple.lts", "C", "G1"
 				,true, "src/test/java/RATSY2MTSA/light/simple.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
@@ -63,10 +63,10 @@ public class MTSA2RATSYApplication {
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-									
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/several_conflicts_vic.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/2012-Biscotti.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+											
 	}
 	
 	

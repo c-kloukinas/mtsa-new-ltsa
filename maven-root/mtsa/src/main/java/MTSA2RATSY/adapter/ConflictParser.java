@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.io.StringReader;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedList;
+import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.regex.Matcher;
@@ -18,16 +20,16 @@ public class ConflictParser {
 	
 	protected Map<String,Map<Long, Map<String, Long>>> edges;
 	protected Map<String, LTS<Long, String>> inducedAutomata;
-	protected Set<Map<String, LTS<Long, String>>> conflicts;
+	protected List<Map<String, LTS<Long, String>>> conflicts;
 	
-	public Set<Map<String, LTS<Long, String>>> getConflicts(){ return conflicts; }
+	public List<Map<String, LTS<Long, String>>> getConflicts(){ return conflicts; }
 	
 	public ConflictParser(String conflictContents){
 		this.conflictContents		= conflictContents;
 		
 		edges						= new HashMap<String, Map<Long, Map<String,Long>>>();
 		
-		conflicts					= new HashSet<Map<String, LTS<Long, String>>>();
+		conflicts					= new LinkedList<Map<String, LTS<Long, String>>>();
 		
 		BufferedReader bufReader 	= new BufferedReader(new StringReader(conflictContents));
 		
