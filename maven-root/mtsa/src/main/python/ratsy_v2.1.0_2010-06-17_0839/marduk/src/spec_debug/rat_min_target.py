@@ -2786,8 +2786,9 @@ class SpecSplitter(object):
     
     def contains_no_new_deadlocks(self, automaton_name, reqs):
         states = self.get_states_from_set(automaton_name, reqs)
-        return reduce(lambda x, state: x and (len(self.get_outgoing_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_outgoing_transitions(automaton_name, state), reqs)) > 0)
-                      and (len(self.get_incoming_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_incoming_transitions(automaton_name, state), reqs)) > 0), states, True)
+        return reduce(lambda x, state: x and (len(self.get_outgoing_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_outgoing_transitions(automaton_name, state), reqs)) > 0), states, True)        
+        #return reduce(lambda x, state: x and (len(self.get_outgoing_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_outgoing_transitions(automaton_name, state), reqs)) > 0)
+        #              and (len(self.get_incoming_transitions(automaton_name, state)) == 0 or len(self.get_set_intersection(self.get_incoming_transitions(automaton_name, state), reqs)) > 0), states, True)
         #return reduce(lambda x, y: x and len(self.get_set_intersection(self.get_outgoing_transitions(automaton_name, y), reqs)) > 0, states, True)
     
     def is_valid_fragment(self, automaton_name, reqs):
