@@ -2228,23 +2228,14 @@ public class LTSCompiler {
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
 		}
-		if (current.kind == Symbol.OLD_ENVIRONMENT) {
-			ucDefinition.setOldEnvironment(this.controllerSubUpdateController());
+
+		if (current.kind == Symbol.MAPPING) {
+			ucDefinition.setMapping(this.controllerSubUpdateController());
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
 		}
-		if (current.kind == Symbol.OLD_PROPOSITIONS) {
-			ucDefinition.setOldPropositions(this.controllerSubGoal());
-		}
-
-		if (current.kind == Symbol.NEW_ENVIRONMENT) {
-			ucDefinition.setNewEnvironment(this.controllerSubUpdateController());
-			current_is(Symbol.COMMA, ", expected");
-			next_symbol();
-		}
-
-		if (current.kind == Symbol.NEW_PROPOSITIONS) {
-			ucDefinition.setNewPropositions(this.controllerSubGoal());
+		if (current.kind == Symbol.UPDATE_FLUENTS) {
+			ucDefinition.setUpdateFluents(this.controllerSubGoal());
 		}
 
 		if (current.kind == Symbol.OLD_GOAL) {
@@ -2269,7 +2260,7 @@ public class LTSCompiler {
 			this.expectBecomes();
 			next_symbol();
 			current_is(Symbol.UPPERIDENT, "T definition expected");
-			ucDefinition.addSafety(current);
+			ucDefinition.addTransitionGoal(current);
 			next_symbol();
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
@@ -2278,13 +2269,9 @@ public class LTSCompiler {
 		if (current.kind == Symbol.CONTROLLER_NB) {
 			next_symbol();
 			ucDefinition.setNonblocking();
-			current_is(Symbol.COMMA, ", expected");
-			next_symbol();
 		}
 
-		if (current.kind == Symbol.MAPPING) {
-			ucDefinition.setMap(this.controllerSubUpdateController());
-		}
+
 
 		current_is(Symbol.RCURLY, "} expected");
 	}

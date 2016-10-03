@@ -9,7 +9,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelationUtils;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTKS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -373,7 +373,7 @@ public class ControllerUtils {
 	}
 
 
-	public static MTS<Long, String> LTKS2MTS(LTKS ltks) {
+	public static MTS<Long, String> UpdateEnvironment2MTS(UpdatingEnvironment ltks) {
 		MTS<Long, String> mts = new MTSImpl<Long, String>(ltks.getInitialState());
 		mts.addStates(ltks.getStates());
 		mts.addActions(ltks.getActions());

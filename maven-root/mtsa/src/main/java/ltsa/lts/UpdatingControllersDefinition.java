@@ -3,6 +3,7 @@ package ltsa.lts;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
+import ltsa.control.util.ControllerUtils;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
@@ -12,27 +13,21 @@ import java.util.*;
 public class UpdatingControllersDefinition extends CompositionExpression {
 
 	private Symbol oldController;
-	private Symbol oldEnvironment;
-	private Symbol newEnvironment;
+	private Symbol mapping;
+	private List<Symbol> updateFluents;
 	private Symbol oldGoal;
 	private Symbol newGoal;
-	private List<Symbol> safety;
+	private List<Symbol> transitionGoals;
 	private Boolean nonblocking;
-	private List<Symbol> oldPropositions;
-	private List<Symbol> newPropositions;
-	private Symbol mapping;
 
 	public UpdatingControllersDefinition(Symbol current) {
 		super();
 		super.setName(current);
 		oldController = new Symbol();
-		oldEnvironment = new Symbol();
-		newEnvironment = new Symbol();
-		safety = new ArrayList<Symbol>();
-		nonblocking = false;
-		oldPropositions = new ArrayList<Symbol>();
-		newPropositions = new ArrayList<Symbol>();
 		mapping = new Symbol();
+		updateFluents = new ArrayList<Symbol>();
+		transitionGoals = new ArrayList<Symbol>();
+		nonblocking = false;
 	}
 
 	public Set<String> generateUpdatingControllableActions(ControllerGoalDefinition oldGoalDef,
@@ -51,13 +46,14 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 	@Override
 	protected CompositeState compose(Vector<Value> actuals) {
 
+		// OLD CONTROLLER
         CompositeState oldC = composeLTS(this.getOldController().toString());
 
-        CompositeState oldE = composeLTS(this.getOldEnvironment().toString());
-        Set<Fluent> oldPropositions = UpdatingControllersUtils.compileFluents(this.getOldPropositions());
+		// MAPPING
+		CompositeState mapping = composeLTS(this.getMapping().toString());
 
-		CompositeState newE = composeLTS(this.getNewEnvironment().toString());
-        Set<Fluent> newPropositions = UpdatingControllersUtils.compileFluents(this.getNewPropositions());
+		// FLUENTS
+        Set<Fluent> updateFluents = UpdatingControllersUtils.compileFluents(this.getUpdateFluents());
 
 		// GOAL
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
@@ -66,14 +62,12 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		Symbol controllableSetSymbol = LTSCompiler.saveControllableSet(controllableSet, this.getName().getName());
 		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(this, oldGoalDef, newGoalDef,
 			controllableSet);
-		ControllerGoalDefinition newGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
+		ControllerGoalDefinition safetyGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
 			newGoalDef, controllableSetSymbol, output);
 
-        // MAPPING
-		CompositeState mapping = composeLTS(this.getMapping().toString());
 
-		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, oldE, oldPropositions,
-                newE, newPropositions, newGoal, grGoal, mapping, name.getName());
+
+		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, updateFluents, safetyGoal, grGoal, name.getName());
 		return ucce;
 	}
 
@@ -96,71 +90,38 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.oldController = oldController.get(0);
 	}
 
-	public void setOldEnvironment(ArrayList<Symbol> oldEnvironment) {
-		this.oldEnvironment = oldEnvironment.get(0);
+	public void setMapping(ArrayList<Symbol> mapping) {this.mapping = mapping.get(0);}
+
+	public void setUpdateFluents(List<Symbol> input) { this.updateFluents = input; }
+
+	public void addTransitionGoal(Symbol safety) {
+		this.transitionGoals.add(safety);
 	}
+
+	public void setNewGoal(Symbol newGoal) {this.newGoal = newGoal; }
+
+	public void setOldGoal(Symbol oldGoal) { this.oldGoal = oldGoal; }
+
+	public void setNonblocking() {this.nonblocking = true; }
+
+	public Symbol getOldController() {return oldController; }
+
+	public Symbol getMapping() {
+		return mapping;
+	}
+
+	public List<Symbol> getUpdateFluents() {return updateFluents;}
 	
-	public void setNewEnvironment(ArrayList<Symbol> newEnvironment) {
-		this.newEnvironment = newEnvironment.get(0);
-	}
+	public List<Symbol> getTransitionGoals() { return transitionGoals; }
 
-	public void addSafety(Symbol safety) {
-		this.safety.add(safety);
-	}
-
-	public void setNonblocking() {
-		this.nonblocking = true;
-	}
-
-	public void setOldPropositions(List<Symbol> input) { this.oldPropositions = input; }
-	
-	public void setNewPropositions(List<Symbol> input) { this.newPropositions = input; }
-
-	public Symbol getOldController() {
-		return oldController;
-	}
-
-	public Symbol getOldEnvironment() {
-		return oldEnvironment;
-	}
-	
-	public Symbol getNewEnvironment() {
-		return newEnvironment;
-	}
-
-	public List<Symbol> getSafety() {
-		return safety;
-	}
-
-	public Boolean isNonblocking() {
-		return nonblocking;
-	}
-
-	public List<Symbol> getOldPropositions() { return oldPropositions; }
-		
-	public List<Symbol> getNewPropositions() {
-		return newPropositions;
-	}
-	
 	public Symbol getNewGoal() {
 		return newGoal;
-	}
-
-	public void setNewGoal(Symbol newGoal) {
-		this.newGoal = newGoal;
 	}
 
 	public Symbol getOldGoal() {
 		return oldGoal;
 	}
 
-	public void setOldGoal(Symbol oldGoal) {
-		this.oldGoal = oldGoal;
-	}
+	public Boolean isNonblocking() {return nonblocking; }
 
-	public void setMap(ArrayList<Symbol> parsedMapping) {
-		this.mapping = parsedMapping.get(0);
-	}
-
-	public Symbol getMapping() { return mapping; }
 }

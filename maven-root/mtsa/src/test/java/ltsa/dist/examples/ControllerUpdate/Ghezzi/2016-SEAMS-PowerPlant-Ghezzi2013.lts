@@ -25,8 +25,14 @@ set A = {ControllableActions, request}
 				procedure -> STOPPED |
 				endProcedure -> STOPPED).
 
+    //Mapping Environment
+	BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+	AFTER_RECONF = (A -> AFTER_RECONF).
+
+
 ||OldEnvironment = (MAINTENANCE || ENV).
 ||NewEnvironment = (MAINTENANCE || ENV).
+||MappingEnvironment = (MAINTENANCE || ENV || BEFORE_RECONF).
 
 //Fluents declaration
 fluent PumpOff = <{stopPump},{startPump}>
@@ -48,7 +54,7 @@ ltl_property P_PROCEDURE_IF_REQUEST = []PROCEDURE_IF_REQUEST
 ltl_property P_PUMP_OFF_ONLY_OK_NOT_PENDING = []PUMP_OFF_ONLY_OK_NOT_PENDING
 
 controller ||OldController = OldEnvironment~{OldSpec}.
-||EnvironmentAndController = (OldEnvironment || OldController).
+minimal ||EnvironmentAndController = (OldEnvironment || OldController).
 
 controllerSpec OldSpec = {
     safety = {P_PROCEDURE_WHILE_STOPPED, P_MAINTEINANCE_GUARANTEED,
@@ -82,17 +88,13 @@ ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
-    oldEnvironment = OldEnvironment,
-    oldPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
-    newEnvironment = NewEnvironment,
-    newPropositions = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
+    mapping = MappingEnvironment,
+    updateFluents = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
 	transition = LeavesPumpOn,
-	nonblocking,
-
-
+	nonblocking
 }
 
 ||UPDATE_CONTROLLER = (UpdCont).

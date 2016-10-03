@@ -106,7 +106,7 @@ public class UpdatingControllersUtils {
 		cgd.setControllableActionSet(controllableSetSymbol);
 		cgd.setNonBlocking(updContDef.isNonblocking());
 
-		generateUpdateGoals(oldGoalDef, newGoalDef, updContDef.getSafety(), cgd);
+		generateUpdateGoals(oldGoalDef, newGoalDef, updContDef.getTransitionGoals(), cgd);
 
 		// adding ControllerGoalDefinition
 		ControllerGoalDefinition.addDefinition(cgd.getNameString(), cgd);
@@ -194,11 +194,11 @@ public class UpdatingControllersUtils {
 	 *
 	 * @param oldGoalDef
 	 * @param newGoalDef
-	 * @param safety
+	 * @param transitionGoalDef
 	 * @param cgd
 	 */
 	private static void generateUpdateGoals(ControllerGoalDefinition oldGoalDef, ControllerGoalDefinition newGoalDef,
-											List<Symbol> safety, ControllerGoalDefinition cgd) {
+											List<Symbol> transitionGoalDef, ControllerGoalDefinition cgd) {
 		
 		for (Symbol formula : oldGoalDef.getSafetyDefinitions()) {
 			UpdatingControllersGoalsMaker.addOldGoals(formula, cgd);
@@ -206,7 +206,7 @@ public class UpdatingControllersUtils {
 		for (Symbol formula : newGoalDef.getSafetyDefinitions()) {
 			UpdatingControllersGoalsMaker.addImplyUpdatingGoal(formula, cgd);
 		}
-		for (Symbol transitionSymbol : safety) {
+		for (Symbol transitionSymbol : transitionGoalDef) {
 			cgd.addSafetyDefinition(transitionSymbol);
 		}
 	}

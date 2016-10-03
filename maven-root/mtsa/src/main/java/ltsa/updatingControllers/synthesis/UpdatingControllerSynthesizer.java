@@ -27,12 +27,10 @@ public class UpdatingControllerSynthesizer {
 
 		// set environment
 		MTS<Long, String> oldC = uccs.getOldController();
-		MTS<Long, String> oldE = uccs.getOldEnvironment();
-        Set<Fluent> oldPropositions = uccs.getOldPropositions();
-		MTS<Long, String> newE = uccs.getNewEnvironment();
-		Set<Fluent> newPropositions = uccs.getNewPropositions();
         MTS<Long, String> mapping = uccs.getMapping();
-		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, oldE, oldPropositions, newE, newPropositions, mapping, output);
+        Set<Fluent> updateFluents = uccs.getUpdateFluents();
+
+		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping, updateFluents, output);
 		updEnvGenerator.generateEnvironment(controllableActions, output);
 
 		solveControlProblem(uccs, updEnvGenerator, output);
@@ -80,8 +78,8 @@ public class UpdatingControllerSynthesizer {
             output.outln("Running in debug mode");
             machines.clear();
             machines.add(compactEnv); // 0
-            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getOldEnvironment(), "OldEnvironment LTKS", false)); // 1
-            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getNewEnvironment(), "NewEnvironment LTKS", false)); // 2
+//            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getOldEnvironment(), "OldEnvironment UpdatingEnvironment", false)); // 1
+//            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getNewEnvironment(), "NewEnvironment UpdatingEnvironment", false)); // 2
             uccs.setComposition(machines.get(0));
 
         }

@@ -1,8 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -17,25 +14,21 @@ import java.util.*;
 /**
  * Created by lnahabedian on 31/08/16.
  */
-public class LTKS implements TransitionSystem<Long,String> {
+public class UpdatingEnvironment implements TransitionSystem<Long,String> {
 
     private Set<Long> states;
     private Set<String> actions;
     private Map<Long, BinaryRelation<String, Long>> transitions;
-    private Set<Fluent> propositions;
-    private FluentStateValuation<Long> valuations;
     private Long initialState;
+    private Long lastState;
 
-    public LTKS(MTS<Long, String> automaton, Set<Fluent> props, Set<String> acts) {
+    public UpdatingEnvironment(MTS<Long, String> automaton) {
 
-        automaton.addActions(acts);
-        automaton = ControllerUtils.removeTopStates(automaton, props);
         initialState = automaton.getInitialState();
         states = new HashSet<Long>(automaton.getStates());
-        actions = new HashSet<>(acts);
+        actions = new HashSet<>(automaton.getActions());
         transitions = automaton.getTransitions(MTS.TransitionType.REQUIRED);
-        propositions = props;
-        valuations = FluentUtils.getInstance().buildValuation(automaton, this.propositions);
+        lastState = new Long(Collections.max(states));
     }
 
     @Override
@@ -57,7 +50,6 @@ public class LTKS implements TransitionSystem<Long,String> {
     public boolean addState(Long state) {
         if (states.add(state)) {
             this.transitions.put(state, this.newRelation());
-            this.valuations.addState(state);
             return true;
         }
         return false;
@@ -72,7 +64,6 @@ public class LTKS implements TransitionSystem<Long,String> {
         if (this.states.addAll(states)){
             for (Long state : states){
                 this.transitions.put(state,this.newRelation());
-                this.valuations.addState(state);
             }
             return true;
         }
@@ -146,18 +137,6 @@ public class LTKS implements TransitionSystem<Long,String> {
         }
     }
 
-    public Set<Fluent> getValuation(Long state) {
-        return valuations.getFluentsFromState(state);
-    }
-
-    public Set<Fluent> getPropositions(){
-        return this.propositions;
-    }
-
-    public void addPropositions(Collection<Fluent> props){
-        this.propositions.addAll(props);
-    }
-
     public boolean addTransition(Long from, String label, Long to) {
         this.validateNewTransition(from, label, to);
         boolean added = this.getTransitionsFrom(from).addPair(label, to);
@@ -171,25 +150,18 @@ public class LTKS implements TransitionSystem<Long,String> {
 
     }
 
-    public void setValuation(Long from, Set<Fluent> valuation) {
-        for (Fluent fl : valuation){
-            Validate.isTrue(this.propositions.contains(fl), "Proposition: " + fl.getName() + " is not in the LTKS proposition set" );
-            this.valuations.addHoldingFluent(from, fl);
-        }
-    }
-
-    public void setPropositions(Set<Fluent> propositions) {
-        this.propositions = propositions;
-    }
-
     public Map<Long,BinaryRelation<String,Long>> getTransitions() {
         return transitions;
     }
 
-    public LTKS copy() {
+    public UpdatingEnvironment copy() {
 
-        MTS<Long, String> automata = ControllerUtils.LTKS2MTS(this);
-        return new LTKS(automata, this.getPropositions(), this.getActions());
+        MTS<Long, String> automata = ControllerUtils.UpdateEnvironment2MTS(this);
+        return new UpdatingEnvironment(automata);
 
+    }
+
+    public Long newState() {
+        return new Long(++lastState);
     }
 }

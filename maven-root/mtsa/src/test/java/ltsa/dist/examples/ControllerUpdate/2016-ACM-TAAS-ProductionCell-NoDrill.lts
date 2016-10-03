@@ -195,17 +195,15 @@ ltl_property T__ = (!StopOldSpec -> !MattPainted1)
 
 updatingController UpdCont = {
     oldController = PaintDry,
-    oldEnvironment = OLD_ENV,
-    oldPropositions = {Processing1, GlossyPainted1, Out1, GlossyPaintPending1}
-    newEnvironment = NEW_ENV,
-    newPropositions = {Processing1, MattPainted1, Out1, Varnished1, MattPaintPending1, VarnishPending1}
+	mapping = MAPPING_ENV,
+    updateFluents = {Processing1, MattPainted1, Out1, Varnished1, GlossyPainted1}
     oldGoal = PAINT_DRY,
     newGoal = VARNISH,
 //    transition = T_NOT_A_ELEMENTS,
 //	transition = T_,
 //	transition = T__,
-    nonblocking,
-	mapping = MAPPING_ENV
+    nonblocking
+
 
 }
 
