@@ -34,6 +34,9 @@ public class MTSA2RATSYApplication {
 	}
 	
 	protected static void runLightDiagnoses(boolean useProperFragments){
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/counterplay_tea.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
+		/*
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 		
@@ -66,7 +69,7 @@ public class MTSA2RATSYApplication {
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/2012-Biscotti.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-											
+			*/								
 	}
 	
 	

@@ -1,0 +1,33 @@
+set Alphabet 		= {prepareTea, heat, reachMax, disable, enable, makeTea, serveTea, decreaseCoins, error, insertCoin, retrieveCoins}
+set Controllable 	= {prepareTea, heat, reachMax, disable, enable, makeTea, serveTea, decreaseCoins, error}
+
+SERVE_TEA = (makeTea -> serveTea -> SERVE_TEA_RESPONSE),
+SERVE_TEA_RESPONSE = (decreaseCoins -> SERVE_TEA | error -> SERVE_TEA).
+
+PREPARE_TEA = (prepareTea -> heat -> reachMax -> disable -> makeTea -> enable -> PREPARE_TEA).
+
+CASHIER = (insertCoin -> CASHIER_HAS_COINS | disable -> enable -> CASHIER),
+CASHIER_HAS_COINS = (retrieveCoins -> CASHIER | insertCoin -> CASHIER_HAS_COINS | disable -> enable -> CASHIER_HAS_COINS).
+
+COUNTER = (insertCoin -> COUNTER_1),
+COUNTER_1 = (insertCoin -> COUNTER_2 | retrieveCoins -> COUNTER),
+COUNTER_2 = (prepareTea -> COUNTER_2 | {retrieveCoins, decreaseCoins} -> COUNTER | insertCoin -> error -> COUNTER).
+
+||ENV = (SERVE_TEA || PREPARE_TEA || CASHIER || COUNTER).
+
+fluent F_GOAL = <decreaseCoins, Alphabet\{decreaseCoins}>
+fluent F_ASS = <prepareTea, Alphabet\{prepareTea}>
+
+//assert MoveToBelt = F_MoveToBelt
+assert GOAL = F_GOAL
+assert ASS = F_ASS
+
+//controllers
+controller ||C = (ENV)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}
