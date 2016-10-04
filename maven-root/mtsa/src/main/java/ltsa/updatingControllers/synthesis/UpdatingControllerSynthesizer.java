@@ -6,10 +6,14 @@ import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.*;
+import ltsa.lts.CompactState;
+import ltsa.lts.Diagnostics;
+import ltsa.lts.LTSOutput;
+import ltsa.lts.Symbol;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
@@ -28,29 +32,28 @@ public class UpdatingControllerSynthesizer {
 		// set environment
 		MTS<Long, String> oldC = uccs.getOldController();
         MTS<Long, String> mapping = uccs.getMapping();
-        Set<Fluent> updateFluents = uccs.getUpdateFluents();
 
-		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping, updateFluents, output);
-		updEnvGenerator.generateEnvironment(controllableActions, output);
+		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping);
+		updEnvGenerator.generateEnvironment();
 
-		solveControlProblem(uccs, updEnvGenerator, output);
+		solveControlProblem(uccs, updEnvGenerator.getUpdEnv(), output);
 
 	}
 
 	private static void solveControlProblem(
-			UpdatingControllerCompositeState uccs, UpdatingEnvironmentGenerator updEnvGenerator, LTSOutput output) {
+            UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output) {
 
-		MTS<Long, String> environment = updEnvGenerator.getUpdEnv(); // plain E_u
+        MTS<Long, String> E_u = ControllerUtils.UpdateEnvironment2MTS(updEnv);
         Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
         List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
         Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
 
-        fillTerminatingActions(environment.getActions(), goalFluents); // set the action events fluents terminating with any action
+        fillTerminatingActions(E_u.getActions(), goalFluents); // set the action events fluents terminating with any action
 
-        Set<Fluent> specialFluentsAndActionFluents = new HashSet<Fluent>();
-        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // beginUpdate, StopOld, StartNew y Reconf
-        specialFluentsAndActionFluents.addAll(UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
-		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(environment, specialFluentsAndActionFluents);
+        Set<Fluent> fluentsAndActionFluents = new HashSet<Fluent>(uccs.getUpdateFluents());
+        fluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // beginUpdate, StopOld, StartNew y Reconf
+        fluentsAndActionFluents.addAll(UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
+		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, fluentsAndActionFluents);
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
@@ -63,7 +66,7 @@ public class UpdatingControllerSynthesizer {
 
         CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
 //		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
-		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(environment, "E_u", false);
+		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(E_u, "E_u", false);
 
         Vector<CompactState> machines = new Vector<CompactState>();
         machines.add(compactSafetyEnv);
@@ -72,14 +75,12 @@ public class UpdatingControllerSynthesizer {
 
         uccs.setMachines(machines);
 
-//        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
+        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
 
         if (uccs.getComposition() == null){
             output.outln("Running in debug mode");
             machines.clear();
             machines.add(compactEnv); // 0
-//            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getOldEnvironment(), "OldEnvironment UpdatingEnvironment", false)); // 1
-//            machines.add(MTSToAutomataConverter.getInstance().convert(updEnvGenerator.getNewEnvironment(), "NewEnvironment UpdatingEnvironment", false)); // 2
             uccs.setComposition(machines.get(0));
 
         }

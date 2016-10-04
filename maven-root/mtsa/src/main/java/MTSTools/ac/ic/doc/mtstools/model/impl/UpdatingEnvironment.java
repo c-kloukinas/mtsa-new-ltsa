@@ -162,6 +162,7 @@ public class UpdatingEnvironment implements TransitionSystem<Long,String> {
     }
 
     public Long newState() {
-        return new Long(++lastState);
+        this.addState(new Long(++lastState));
+        return lastState;
     }
 }

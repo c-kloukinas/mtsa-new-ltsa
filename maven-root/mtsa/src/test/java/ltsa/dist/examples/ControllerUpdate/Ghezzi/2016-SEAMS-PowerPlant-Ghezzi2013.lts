@@ -106,6 +106,6 @@ assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUES
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec))
-assert LeavesPumpOn = []((StopOldSpec && !StartNewSpec) -> (!StartNewSpec))
+assert LeavesPumpOn = []((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)
