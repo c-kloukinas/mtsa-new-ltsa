@@ -3,7 +3,7 @@ range Count = 0..MAX
 
 //ACTION SETS
 set Colours = {yellow, red}
-set Tools = {drill}
+set Tools = {drill, paint}
 set GetLocations = {drill, paint, in}
 set PutLocations = {drill, paint, out, trash}
 set Puts = {putdownat.PutLocations.Colours}
