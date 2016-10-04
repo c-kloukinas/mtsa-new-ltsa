@@ -779,7 +779,8 @@ class RatMinTarget(MinTarget):
             req = self._all_reqs[req_nr]
             if req.kind == RatRequirement.ASSUMPTION:
                 continue
-            if self._check_for_fragments and (req.name.find("sys enabling") >= 0 or req.name.find("restrict forbidden states") >= 0):
+            if self._check_for_fragments and (req.name.find("sys enabling") >= 0 or \
+                req.name.find("restrict forbidden states") >= 0) or req.name.find("deadlock keep trans") >= 0:
                 self._fixed_guarantees.append(req)
                 continue
             # a guarantee is minimized if it contains at least some part that
@@ -922,6 +923,7 @@ class RatMinTarget(MinTarget):
                 else:
                     req = self._update_req(self._all_reqs[index].copy(), disabled_actions)
                 all_guarantees *= req
+                req = None
          
         #we are also updating assumptions in order to keep fragment as a proper subplant       
         if self._check_for_fragments:
@@ -946,6 +948,8 @@ class RatMinTarget(MinTarget):
             self._current[GR1Sect.ENV_FAIR].append(BDD.ONE(mgr))
 
     def _update_req(self, req, disabled_actions):
+
+        '''
         state_size = len(disabled_actions.keys())-1
         state_bool_size = state_size.bit_length()
         state_indexes = self._get_state_indexes(state_bool_size)
@@ -953,6 +957,7 @@ class RatMinTarget(MinTarget):
         l = list(range(0, state_size))
         is_initial_req = False
         is_initial_req =  self._is_initial_req(req)
+
         if is_initial_req or self._is_transition_req(req):
             for i in l:
                 bin_array = [b for b in bin(i)[2:]]
@@ -967,14 +972,17 @@ class RatMinTarget(MinTarget):
                     current_state = i
                 #else:
                     #print "NH [s_" + str(i) + "]" + req.name
+        '''
+        current_state = self._splitter.get_req_state(req)
+
         if current_state == -1 or len(disabled_actions[current_state]) == 0:
             return req
         if current_state == -1:
-            return req
+            return req 
         if self._is_initial_req(req):
-            return self._disable_initial_actions(req, disabled_actions, current_state)
+            self._disable_initial_actions(req, disabled_actions, current_state)
         if self._is_transition_req(req):
-            return self._disable_transition_actions(req, disabled_actions, current_state)
+            self._disable_transition_actions(req, disabled_actions, current_state)
         return req
 
     def _get_single_automaton_name(self):
@@ -1008,27 +1016,22 @@ class RatMinTarget(MinTarget):
     def _disable_initial_actions(self, req, disabled_actions, current_state):
         #TODO: hay que liberar los bdd que se piden
         automaton_name = self._get_single_automaton_name()
-        update_req = req.copy()
         update_bdd = req.init_bdd.copy()
         action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
         for act in action_signals:
             update_bdd *= ~act.ps
-
-        update_req.init_bdd = update_bdd
-        return update_req        
+        req.init_bdd = update_bdd
+  
 
     
     def _disable_transition_actions(self, req, disabled_actions, current_state):
         #TODO: hay que liberar los bdd que se piden
         automaton_name = self._get_single_automaton_name()
-        update_req = req.copy()
         update_bdd = req.trans_bdd.copy()
         action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
         for act in action_signals:
             update_bdd //= ~act.ns
-
-        update_req.trans_bdd = update_bdd  
-        return update_req
+        req.trans_bdd = update_bdd  
 
     def _get_state_signal(self, automaton_name, index):
         state_signal_name = automaton_name + "_s_" + str(index)
@@ -1079,10 +1082,16 @@ class RatMinTarget(MinTarget):
                 else:
                     check_bdd += self._utils.output_vars[index].ps                
 
+        tmp_bdd = base_bdd.copy()
         if is_initial:
-            return (base_bdd.copy() * check_bdd)   == base_bdd
+            retValue = (tmp_bdd * check_bdd)   == base_bdd
         else:
-            return (base_bdd.copy() + check_bdd)   == base_bdd          
+            retValue = (tmp_bdd + check_bdd)   == base_bdd
+                
+        tmp_bdd = None
+        check_bdd = None
+        base_bdd = None
+        return retValue          
             
 
 
@@ -2646,6 +2655,9 @@ class SpecSplitter(object):
         
         self.__automata_nodes = {}
         self.__automata_dist = {}
+        
+        self.__state_to_reqs = {}
+        self.__req_to_state = {}
 
         
         #: The name of the temporary file used.
@@ -2769,6 +2781,11 @@ class SpecSplitter(object):
     
     def get_states(self, automaton_name, transition):
         return self.__transitions_to_states[automaton_name][transition]
+    
+    def get_req_state(self, req):
+        if not self.__req_to_state.has_key(req):
+            return -1
+        return self.__req_to_state[req]
     
     def contains_no_partial_blocks(self, automaton_name, reqs):
         states = self.get_states_from_set(automaton_name, reqs)
@@ -2930,7 +2947,29 @@ class SpecSplitter(object):
                 trans_dict[int(trans_keys_and_values[0])] = trans_parsed_values
             self.__transitions_to_states[trans_to_state_key] = trans_dict    
             
-        
+        #get state to req information
+        for i in xrange(0, len(self.__requirements)):
+            req = self.__requirements[i]
+            name = req.name
+            state = -1
+            if name.find("*") == 0:
+                state = int(name.split(",")[1])
+            elif name.find("init ") == 0:
+                state = 0
+            else:
+                continue
+            
+            if not self.__state_to_reqs.has_key(state):
+                self.__state_to_reqs[state] = []
+            self.__req_to_state[i] = state
+
+            self.__state_to_reqs[state].append(i)
+
+
+        # reading the orignial spec again just costs time, so we skip it:
+        #self._reset_nusmv()
+        #self.__utils.spec.readSpecification()
+        print " "
         
 
     def _get_automaton_connected(self, automaton_name, transitions):

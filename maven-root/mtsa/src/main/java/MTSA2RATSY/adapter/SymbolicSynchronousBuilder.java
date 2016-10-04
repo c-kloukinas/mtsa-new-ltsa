@@ -49,6 +49,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	public static String WHOLE_ENVIRONMENT_NAME		= "env";
 
 	protected boolean useOnlyEnvironment;
+	protected boolean expandFluents;
 	
 	
 	protected Map<String, LTS<Long, String>> ltss;
@@ -61,13 +62,14 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	protected GRControllerGoal<String> grControllerGoal;	
 	
 	public SymbolicSynchronousBuilder(MTSAWrapper wrapper){
-		this(wrapper, true);
+		this(wrapper, true, false);
 	}
 	
-	public SymbolicSynchronousBuilder(MTSAWrapper wrapper, boolean useOnlyEnvironment){
+	public SymbolicSynchronousBuilder(MTSAWrapper wrapper, boolean useOnlyEnvironment, boolean expandFluents){
 		super(wrapper);
 		
-		
+		this.expandFluents			= expandFluents;
+		this.useOnlyEnvironment		= useOnlyEnvironment;
 		controllableActions			= wrapper.getControllableActions();
 		nonControllableActions		= new HashSet<String>();
 		actions						= wrapper.getActions();
@@ -114,6 +116,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		Map<String, Set<SignalNode>> automataExternalNonControllableSignals= new HashMap<String, Set<SignalNode>>();		
 		Map<String, Set<String>> fluentAlphabet		= new HashMap<String, Set<String>>();
 		Map<String, Set<String>> fluentNAlphabet	= new HashMap<String, Set<String>>();
+		Map<String, Set<FormulaNode>> deadlockStates= new HashMap<String,Set<FormulaNode>>(); 
 		
 		Map<String, Map<Long, Set<SignalNode>>> automataOutoingControllableActions		= new HashMap<String, Map<Long,Set<SignalNode>>>();
 		Map<String, Map<Long, Set<SignalNode>>> automataOutoingNonControllableActions	= new HashMap<String, Map<Long,Set<SignalNode>>>();
@@ -460,10 +463,13 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 							, signalNodesUnion(currentStateOutgoingControllableSignals, currentAutomataExternalControllableSignals)
 							, signalNodesDifference(currentAutomatonControllableSignals, currentStateOutgoingControllableSignals)), controllableType));
 			
+			Set<FormulaNode> currentDeadlocks	= new HashSet<FormulaNode>();
+			deadlockStates.put(key, currentDeadlocks);
 			//add keep transition for deadlocks
 			for(Long state : lts.getStates()){
 				if(lts.getTransitions(state).isEmpty()){
 					currentNode	= fb.initializeNumericSignal(key , state, statesCount);
+					currentDeadlocks.add(currentNode);
 					specification.addSystemSafetyFormula(new Formula( key + " " + String.valueOf(state) + " deadlock keep trans"
 							, fb.deadlockKeepFormula(currentNode), controllableType));
 
@@ -536,7 +542,11 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		boolean hasAssumptions				= false;
 		boolean hasGoals					= false;
 		
-		if(useOnlyEnvironment){
+		Set<FormulaNode> currentDeadlocks	= deadlockStates.get(WHOLE_ENVIRONMENT_NAME);
+		
+		FormulaNode deadlocksDisjunct		= fb.disjunct(currentDeadlocks);
+		
+		if(useOnlyEnvironment && expandFluents){
 
 			Set<Long> fluentStates;
 			Set<FormulaNode> fluentFormulaNodes;
@@ -550,6 +560,10 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 						fluentFormulaNodes.add(fb.initializeNumericSignal(WHOLE_ENVIRONMENT_NAME
 								, s, wholeEnvironmentStateCount));
 					}
+					
+					//add deadlocks as satisfying assumptions so that a controller can't win by entering deadlock and falsifying an assumption
+					fluentFormulaNodes.addAll(currentDeadlocks);
+					
 					if(fluentStates.size() > 0){
 						hasAssumptions					= true;
 						specification.addEnvironmentLivenessFormula(new Formula("Assumption " + fluentName
@@ -581,32 +595,28 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					}
 				}			
 			}
-				
-			if(!hasGoals){
-				specification.addSystemLivenessFormula(new Formula("GOAL DUMMY"
-						, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.FALSE_SIGNAL)))
-						, controllableType));
-			}					
-			
 		}else{
 		
 			Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> assumeIterator	= grControllerGoal.getAssumptions().iterator();
 			while(assumeIterator.hasNext()){
 				hasAssumptions					= true;
 				MTSSynthesis.ar.dc.uba.model.condition.Formula assumption	= assumeIterator.next();
+				FormulaNode assumptionFormula;
+				if(currentDeadlocks.size() > 0){
+					assumptionFormula 			= fb.disjunct(formulaAdapter.getRATSYFormula(assumption), deadlocksDisjunct);
+				}else{
+					assumptionFormula 			= formulaAdapter.getRATSYFormula(assumption);
+				}
 				specification.addEnvironmentLivenessFormula(new Formula("Assumption " + assumption.toString()
-						, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(assumption)))
+						, fb.always(fb.eventually(assumptionFormula))
 						, nonControllableType));
 			}
 			
-			if(!hasAssumptions){
-				specification.addEnvironmentLivenessFormula(new Formula("Assumption DUMMY"
-						, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.TRUE_SIGNAL)))
-						, nonControllableType));
-			}
+
 			
 			Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> guaranteesIterator = grControllerGoal.getGuarantees().iterator();
 			while(guaranteesIterator.hasNext()){
+				hasGoals 						= true;
 				MTSSynthesis.ar.dc.uba.model.condition.Formula guarantee	= guaranteesIterator.next();
 				specification.addSystemLivenessFormula(new Formula("Goal " + guarantee.toString()
 				, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(guarantee)))
@@ -614,6 +624,18 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			}
 
 		}
+		
+		if(!hasAssumptions){
+			specification.addEnvironmentLivenessFormula(new Formula("Assumption DUMMY"
+					, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.TRUE_SIGNAL)))
+					, nonControllableType));
+		}	
+		
+		if(!hasGoals){
+			specification.addSystemLivenessFormula(new Formula("GOAL DUMMY"
+					, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.FALSE_SIGNAL)))
+					, controllableType));
+		}		
 	}
 
 	

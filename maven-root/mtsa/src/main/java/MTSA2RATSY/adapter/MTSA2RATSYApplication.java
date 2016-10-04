@@ -36,7 +36,7 @@ public class MTSA2RATSYApplication {
 	protected static void runLightDiagnoses(boolean useProperFragments){
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/counterplay_tea.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-		/*
+
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 		
@@ -66,7 +66,7 @@ public class MTSA2RATSYApplication {
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-		
+		/*
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/2012-Biscotti.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 			*/								
@@ -75,7 +75,7 @@ public class MTSA2RATSYApplication {
 	
 	public static void main(String[] args) {
 		runLightDiagnoses(true);
-		runLightDiagnoses(false);
+		//runLightDiagnoses(false);
 	}
 	
 	protected static void clearConflictsFile(){
@@ -168,9 +168,9 @@ public class MTSA2RATSYApplication {
 		
 		String args;
 		if(lookForFragment)
-			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Duve3F 1";
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dm8F 1";
 		else
-			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum5 1";
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum8 1";
 		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
 		
 		boolean retValue= false;
