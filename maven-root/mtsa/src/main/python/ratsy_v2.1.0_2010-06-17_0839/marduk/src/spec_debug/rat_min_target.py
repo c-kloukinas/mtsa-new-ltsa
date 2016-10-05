@@ -752,8 +752,7 @@ class RatMinTarget(MinTarget):
         msg += " checks could be omitted, because a subset was "
         msg += "already unrealizable\n"
         msg += "  %d" % self._check_covered_by_non_fragments
-        msg += " checks could be omitted, because subset was not "
-        msg += "a proper automaton fragment\n"        
+        msg += " subset was not a proper automaton fragment\n"        
         msg += "-> only "
         done = self._realizability_checks
         done -= self._checks_covered_by_supersets
@@ -780,7 +779,8 @@ class RatMinTarget(MinTarget):
             if req.kind == RatRequirement.ASSUMPTION:
                 continue
             if self._check_for_fragments and (req.name.find("sys enabling") >= 0 or \
-                req.name.find("restrict forbidden states") >= 0) or req.name.find("deadlock keep trans") >= 0:
+                req.name.find("restrict forbidden states") >= 0) or req.name.find("deadlock keep trans") >= 0 or \
+                req.name.find("Goal ") == 0:
                 self._fixed_guarantees.append(req)
                 continue
             # a guarantee is minimized if it contains at least some part that

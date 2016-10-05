@@ -34,6 +34,10 @@ public class MTSA2RATSYApplication {
 	}
 	
 	protected static void runLightDiagnoses(boolean useProperFragments){
+		/*
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/robot_dipi.lts", "C", "Goal"
+				,true, "./src/test/java/RATSY2MTSA/light/robot_dipi.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);		
+		*/
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/counterplay_tea.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 
