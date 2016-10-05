@@ -83,19 +83,12 @@ set AlphabetNew = {ControllableActionsNew, endOfTS, lastBrake, lastEmergencyBrak
 //Fluents declaration
 fluent RequestedOnce = <{requestEnter},{endOfTS}>
 fluent CantEnter = <{enterAllowed[0]},{endOfTS}>
-fluent ResponseRecieve = <{enterAllowed[0..1]},{endOfTS}>
-fluent EndOfTS = <{endOfTS},{enterCrossing, brake}>
-fluent LastBrake = <{lastBrake},{endOfTS}>
 fluent LastEmergencyBrake = <lastEmergencyBrake, endOfTS>
 fluent NoReturn = <noReturn,endOfTS>
-fluent BrakeMade = <{brake},{endOfTS}>
-fluent ResponsePending = <{requestEnter},{enterAllowed[0..1], endOfTS}>
 fluent ApproachingCrossingHappen = <{approachingCrossing},{endOfTS}>
-fluent EnterCrossingMade = <{enterCrossing},{endOfTS}>
 
 fluent AskedWorkingOnce = <{checkCrossingStatus},{endOfTS}>
 fluent NotWorking = <notWorking, endOfTS>
-fluent Working = <working, endOfTS>
 
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
@@ -125,7 +118,7 @@ controller ||OldController = OldEnvironment~{OldSpec}.
 assert NEW_NOT_CRASH = !((CantEnter && NoReturn) || ((!RequestedOnce || !AskedWorkingOnce) && NoReturn) || (NotWorking && NoReturn))
 assert BRAKE_IF_SOMETHING_BAD			= (brake -> (CantEnter || NotWorking))
 assert EBRAKE_IF_SOMETHING_BAD			= (emergencyBrake -> (CantEnter || NotWorking))
-assert CHECK_STATUS_AFTER_APPROACHING_CROSSING = (checkCrossingStatus -> ApproachingCrossingHappen)
+assert CHECK_STATUS_AFTER_APPROACHING_CROSSING = (checkCrossingStatus -> (ApproachingCrossingHappen && !LastEmergencyBrake))
 assert CHECK_STATUS_BEFORE_LAST_EMERGENCY_BRAKE = (LastEmergencyBrake -> (!checkCrossingStatus))
 ltl_property P_BRAKE_IF_SOMETHING_BAD	    = []BRAKE_IF_SOMETHING_BAD
 ltl_property P_EBRAKE_IF_SOMETHING_BAD	    = []EBRAKE_IF_SOMETHING_BAD
@@ -149,23 +142,23 @@ fluent StartNewSpec = <startNewSpec, beginUpdate>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCrossingStatus|| endOfTS || approachingCrossing||
-			lastBrake|| lastEmergencyBrake || noReturn || enterCrossing || enterAllowed[0] || enterAllowed[1] || working || notWorking)
+assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCrossingStatus|| endOfTS || approachingCrossing|| 
+			lastBrake|| lastEmergencyBrake || noReturn || enterCrossing || enterAllowed[1] || enterAllowed[0] || working || notWorking)
 
-ltl_property T_BRAKE = ((StopOldSpec && !StartNewSpec) -> ((noReturn || brake) -> LastEmergencyBrake))
-ltl_property T_NO_TP = (AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+fluent Ebrake = <emergencyBrake, endOfTS>
+
+ltl_property T_BRAKE = ((StopOldSpec && !StartNewSpec) -> ((NoReturn || Ebrake) -> LastEmergencyBrake))
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     mapping = MappingEnvironment,
-    updateFluents = {EndOfTS, LastBrake, LastEmergencyBrake, NoReturn, EnterCrossingMade, BrakeMade, 
-				RequestedOnce, ResponsePending, ResponseRecieve, AskedWorkingOnce, CantEnter, NotWorking,
-				Working, ApproachingCrossingHappen}
+    updateFluents = {LastEmergencyBrake, NoReturn, RequestedOnce, AskedWorkingOnce, CantEnter, NotWorking, ApproachingCrossingHappen}
     oldGoal = OldSpec,
     newGoal = NewSpec,
 // 	T = True is executed if no transition requirement is set
 //	transition = T_NO_TP,
-//	transition = T_BRAKE,
+	transition = T_BRAKE,
 	nonblocking
 
 }
