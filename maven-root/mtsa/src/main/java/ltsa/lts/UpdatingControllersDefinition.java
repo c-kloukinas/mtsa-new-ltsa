@@ -1,9 +1,7 @@
 package ltsa.lts;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
-import ltsa.control.util.ControllerUtils;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
@@ -14,7 +12,6 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	private Symbol oldController;
 	private Symbol mapping;
-	private List<Symbol> updateFluents;
 	private Symbol oldGoal;
 	private Symbol newGoal;
 	private List<Symbol> transitionGoals;
@@ -25,7 +22,6 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		super.setName(current);
 		oldController = new Symbol();
 		mapping = new Symbol();
-		updateFluents = new ArrayList<Symbol>();
 		transitionGoals = new ArrayList<Symbol>();
 		nonblocking = false;
 	}
@@ -52,9 +48,6 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		// MAPPING
 		CompositeState mapping = composeLTS(this.getMapping().toString());
 
-		// FLUENTS
-        Set<Fluent> updateFluents = UpdatingControllersUtils.compileFluents(this.getUpdateFluents());
-
 		// GOAL
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
 		ControllerGoalDefinition newGoalDef = ControllerGoalDefinition.getDefinition(this.getNewGoal());
@@ -67,7 +60,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 
 
-		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, updateFluents, safetyGoal, grGoal, name.getName());
+		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, safetyGoal, grGoal, name.getName());
 		return ucce;
 	}
 
@@ -92,8 +85,6 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	public void setMapping(ArrayList<Symbol> mapping) {this.mapping = mapping.get(0);}
 
-	public void setUpdateFluents(List<Symbol> input) { this.updateFluents = input; }
-
 	public void addTransitionGoal(Symbol safety) {
 		this.transitionGoals.add(safety);
 	}
@@ -110,8 +101,6 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		return mapping;
 	}
 
-	public List<Symbol> getUpdateFluents() {return updateFluents;}
-	
 	public List<Symbol> getTransitionGoals() { return transitionGoals; }
 
 	public Symbol getNewGoal() {

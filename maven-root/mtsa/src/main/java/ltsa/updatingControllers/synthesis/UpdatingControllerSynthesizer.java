@@ -27,8 +27,6 @@ public class UpdatingControllerSynthesizer {
 
 	public static void generateController(UpdatingControllerCompositeState uccs, LTSOutput output) {
 
-        Set<String> controllableActions = uccs.getControllableActions();
-
 		// set environment
 		MTS<Long, String> oldC = uccs.getOldController();
         MTS<Long, String> mapping = uccs.getMapping();
@@ -50,10 +48,7 @@ public class UpdatingControllerSynthesizer {
 
         fillTerminatingActions(E_u.getActions(), goalFluents); // set the action events fluents terminating with any action
 
-        Set<Fluent> fluentsAndActionFluents = new HashSet<Fluent>(uccs.getUpdateFluents());
-        fluentsAndActionFluents.addAll(UpdatingControllersUtils.UPDATE_FLUENTS); // beginUpdate, StopOld, StartNew y Reconf
-        fluentsAndActionFluents.addAll(UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE); // fluents from events (fluents not defined in .lts)
-		MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, fluentsAndActionFluents);
+        MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, goalFluents);
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");

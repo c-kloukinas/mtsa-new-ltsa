@@ -232,8 +232,6 @@ public class Symbol {
 			return "old controller";
 		case MAPPING:
 			return "mapping";
-		case UPDATE_FLUENTS:
-			return "update fluents";
 		case OLD_GOAL:
 			return "old goal";
 		case NEW_GOAL:
@@ -545,7 +543,6 @@ public class Symbol {
 	public static final int UPDATING_CONTROLLER = 3200; // 3200 series are for updating controller problem
 	public static final int OLD_CONTROLLER = 3201;
 	public static final int MAPPING = 3202;
-	public static final int UPDATE_FLUENTS = 3203;
 	public static final int OLD_GOAL = 3205;
 	public static final int NEW_GOAL = 3206;
 	public static final int TRANSITION = 3207; //transition T
@@ -675,8 +672,6 @@ public class Symbol {
 		blueSymbols.add(REACHABILITY);
 		blueSymbols.add(TEST_LATENCY);
 		blueSymbols.add(OLD_CONTROLLER);
-		blueSymbols.add(UPDATE_FLUENTS);
-		blueSymbols.add(UPDATE_FLUENTS);
 		blueSymbols.add(OLD_GOAL);
 		blueSymbols.add(NEW_GOAL);
 		blueSymbols.add(TRANSITION);

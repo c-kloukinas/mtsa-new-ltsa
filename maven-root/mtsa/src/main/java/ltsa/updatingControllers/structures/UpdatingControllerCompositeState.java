@@ -1,36 +1,31 @@
 package ltsa.updatingControllers.structures;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
-
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.Symbol;
 import ltsa.lts.util.MTSUtils;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+
+import java.util.Set;
+import java.util.Vector;
 
 public class UpdatingControllerCompositeState extends CompositeState {
 
 	private CompositeState oldController;
 	private CompositeState mapping;
-    private Set<Fluent> updateFluents;
 	private ControllerGoalDefinition updateSafetyGoals;
 	private GRControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
 	private MTS<Long, String> updateEnvironment;
 
 
-	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState mapping, Set<Fluent> updateFluents,
-                                            ControllerGoalDefinition safetyGoals, GRControllerGoal<String> updateGRGoal, String name) {
+	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState mapping,
+						ControllerGoalDefinition safetyGoals, GRControllerGoal<String> updateGRGoal, String name) {
 		super.setMachines(new Vector<CompactState>());
 		this.oldController = oldController;
 		this.mapping = mapping;
-        this.updateFluents = updateFluents;
         this.updateSafetyGoals = safetyGoals;
 		this.updateGRGoal = updateGRGoal;
 		this.controllableActions = this.updateGRGoal.getControllableActions();
@@ -51,10 +46,6 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return MTSUtils.getMTSComposition(mapping);
 	}
 
-    public Set<Fluent> getUpdateFluents() {
-        return updateFluents;
-    }
-
 	public Set<String> getControllableActions() {
 		return controllableActions;
 	}
@@ -67,17 +58,13 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return updateGRGoal;
 	}
 
-	public MTS<Long, String> getUpdateEnvironment() {
-		return updateEnvironment;
-	}
-
 	public void setUpdateEnvironment(MTS<Long, String> updateEnvironment) {
 		this.updateEnvironment = updateEnvironment;
 	}
 
 	@Override
 	public UpdatingControllerCompositeState clone() {
-		UpdatingControllerCompositeState clone = new UpdatingControllerCompositeState(oldController, mapping, updateFluents, updateSafetyGoals, updateGRGoal, name);
+		UpdatingControllerCompositeState clone = new UpdatingControllerCompositeState(oldController, mapping, updateSafetyGoals, updateGRGoal, name);
 		clone.setCompositionType(getCompositionType());
 		clone.makeAbstract = makeAbstract;
 		clone.makeClousure = makeClousure;

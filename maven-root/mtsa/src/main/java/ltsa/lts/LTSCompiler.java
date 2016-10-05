@@ -2234,9 +2234,6 @@ public class LTSCompiler {
 			current_is(Symbol.COMMA, ", expected");
 			next_symbol();
 		}
-		if (current.kind == Symbol.UPDATE_FLUENTS) {
-			ucDefinition.setUpdateFluents(this.controllerSubGoal());
-		}
 
 		if (current.kind == Symbol.OLD_GOAL) {
 			this.expectBecomes();
