@@ -14,7 +14,7 @@ import java.io.IOException;
 /**
  * Created by lnahabedian on 08/08/16.
  */
-public class ProductionCellEnvironmentUI extends JFrame{
+public class PainterEnvironmentUI extends JFrame{
 
     protected JPanel animation;
     protected JSplitPane split;
@@ -33,7 +33,7 @@ public class ProductionCellEnvironmentUI extends JFrame{
     private JButton pauseButton;
 
 
-    public ProductionCellEnvironmentUI(String name) {
+    public PainterEnvironmentUI(String name) {
         super(name);
 
         // time input
@@ -188,7 +188,7 @@ public class ProductionCellEnvironmentUI extends JFrame{
     private BufferedImage loadImage(String filename) {
         BufferedImage image = null;
         try {
-            image = ImageIO.read(new File(ProductionCellEnvironmentSimulation.IMAGE_PATH + filename));
+            image = ImageIO.read(new File(PainterEnvironmentSimulation.IMAGE_PATH + filename));
         } catch (IOException ex) {
             System.out.println("Image " + filename + " not found");
         }

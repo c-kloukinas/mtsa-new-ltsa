@@ -147,7 +147,6 @@ ltl_property T_REMOVE_POLISHED = ((StopOldSpec && !StartNewSpec) -> (S_NEW || (o
 updatingController UpdCont = {
     oldController = DrillPolishClean,
     mapping = MAPPING_ENV,
-    updateFluents = {Drilled, Polished, Cleaned, Faulty, Processing, DrillPending, PolishPending, CleanPending, FaultyPending, OutDone}
     oldGoal = DRILL_POLISH_CLEAN,
     newGoal = CLEAN_PAINT_DRILL,
 //    transition = T_REMOVE_POLISHED,
