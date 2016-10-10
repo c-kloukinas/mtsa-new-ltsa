@@ -105,21 +105,23 @@ public class PainterEnvironmentSimulation<State, Action> extends
             statusLine2 = dryImageAt(2, statusLine2);
         } else if (transitionEvent.getAction().equals(mPaintOk1)) {
             downArm(1);
-            statusLine1 = mPaintImageAt(1, statusLine1);
+            mPaintImageAt(1);
+            statusLine1 = 4;
         } else if (transitionEvent.getAction().equals(mPaintOk2)) {
             downArm(2);
-            statusLine2 = mPaintImageAt(2, statusLine2);
+            mPaintImageAt(2);
+            statusLine2 = 4;
         } else if (transitionEvent.getAction().equals(varnishOk1)) {
             downArm(1);
-            statusLine1 = varnishImageAt(1, statusLine1);
+            varnishImageAt(1);
+            statusLine1 = 3;
         } else if (transitionEvent.getAction().equals(varnishOk2)) {
             downArm(2);
-            statusLine2 = varnishImageAt(2, statusLine2);
+            varnishImageAt(2);
+            statusLine2 = 3;
         } else if (transitionEvent.getAction().equals(out1)) {
-            downArm(1);
             outImageAt(1);
         } else if (transitionEvent.getAction().equals(out2)) {
-            downArm(2);
             outImageAt(2);
         } else if (transitionEvent.getAction().equals(reset1)) {
             resetImageAt(1);
@@ -127,10 +129,22 @@ public class PainterEnvironmentSimulation<State, Action> extends
         } else if (transitionEvent.getAction().equals(reset2)) {
             resetImageAt(2);
             statusLine2 = 0;
-        } else if (isAnArm1Action(transitionEvent.getAction())) {
-            upArm(1);
-        } else if (isAnArm2Action(transitionEvent.getAction())) {
-            upArm(2);
+        } else if (transitionEvent.getAction().equals(dry1)){
+            drying(1);
+        } else if (transitionEvent.getAction().equals(dry2)){
+            drying(2);
+        } else if (transitionEvent.getAction().equals(mPaint1)){
+            mPainting(1);
+        } else if (transitionEvent.getAction().equals(mPaint2)){
+            mPainting(2);
+        } else if (transitionEvent.getAction().equals(gPaint1)){
+            gPainting(1);
+        } else if (transitionEvent.getAction().equals(gPaint2)){
+            gPainting(2);
+        } else if (transitionEvent.getAction().equals(varnish1)){
+            varnishing(1);
+        } else if (transitionEvent.getAction().equals(varnish2)){
+            varnishing(2);
         } else if (isNotOkArm1(transitionEvent.getAction())) {
             failArm(1);
         } else if (isNotOkArm2(transitionEvent.getAction())) {
@@ -153,10 +167,53 @@ public class PainterEnvironmentSimulation<State, Action> extends
 
     }
 
-    private void upArm(int line) {
+    private void drying(int line) {
 
-        simulationWindow.upArm(line);
+        BufferedImage image = null;
+        if (line == 1){
+            image = loadImage("drying1.png");
+            simulationWindow.upArm1(image);
+        } else {
+            image = loadImage("drying2.png");
+            simulationWindow.upArm2(image);
+        }
 
+    }
+
+    private void mPainting(int line) {
+
+        BufferedImage image = null;
+        if (line == 1){
+            image = loadImage("mPainting1.png");
+            simulationWindow.upArm1(image);
+        } else {
+            image = loadImage("mPainting2.png");
+            simulationWindow.upArm2(image);
+        }
+    }
+
+    private void gPainting(int line) {
+
+        BufferedImage image = null;
+        if (line == 1){
+            image = loadImage("gPainting1.png");
+            simulationWindow.upArm1(image);
+        } else {
+            image = loadImage("gPainting2.png");
+            simulationWindow.upArm2(image);
+        }
+    }
+
+    private void varnishing(int line) {
+
+        BufferedImage image = null;
+        if (line == 1){
+            image = loadImage("varnishing1.png");
+            simulationWindow.upArm1(image);
+        } else {
+            image = loadImage("varnishing2.png");
+            simulationWindow.upArm2(image);
+        }
     }
 
     private boolean isNotOkArm1(Action action) {
@@ -171,20 +228,6 @@ public class PainterEnvironmentSimulation<State, Action> extends
                 action.equals(gPaintNOk2) || action.equals(varnishNOk2);
     }
 
-    private boolean isAnArm1Action(Action action) {
-
-        return action.equals(dry1) || action.equals(mPaint1) ||
-                action.equals(gPaint1) || action.equals(varnish1);
-
-    }
-
-    private boolean isAnArm2Action(Action action) {
-
-        return action.equals(dry2) || action.equals(mPaint2) ||
-                action.equals(gPaint2) || action.equals(varnish2);
-
-    }
-
     private void inImageAt(int line) {
 
         BufferedImage image = loadImage("carRaw.png");
@@ -197,20 +240,10 @@ public class PainterEnvironmentSimulation<State, Action> extends
         setProductImage(line, image);
     }
 
-    private int mPaintImageAt(int line, int status) {
+    private void mPaintImageAt(int line) {
 
-        BufferedImage image = null;
-        int newStatus = 99999;
-
-        if (status == 1) { // car is raw
-            image = loadImage("mattedCar.png");
-            newStatus = 4;
-        } else {
-            return status;
-        }
-
+        BufferedImage image = loadImage("mattedCar.png");
         setProductImage(line, image);
-        return newStatus;
     }
 
     private int dryImageAt(int line, int status) {
@@ -232,20 +265,10 @@ public class PainterEnvironmentSimulation<State, Action> extends
         return newStatus;
     }
 
-    private int varnishImageAt(int line, int status) {
+    private void varnishImageAt(int line) {
 
-        BufferedImage image = null;
-        int newStatus = 99999;
-
-        if (status == 5) { // driedMattedCar
-            image = loadImage("DrilledGlossyCar.png");
-            newStatus = 3;
-        } else {
-            return status;
-        }
-
+        BufferedImage image = loadImage("finishedCar.png");
         setProductImage(line, image);
-        return newStatus;
     }
 
     private void outImageAt(int line) {

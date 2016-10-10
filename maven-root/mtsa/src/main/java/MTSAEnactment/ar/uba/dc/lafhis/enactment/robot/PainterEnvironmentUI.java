@@ -81,8 +81,8 @@ public class PainterEnvironmentUI extends JFrame{
 
         arm1 = new JLabel(new ImageIcon(imageArm1.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
         arm2 = new JLabel(new ImageIcon(imageArm2.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
-        arm1.setBounds( 20,40,250,150);
-        arm2.setBounds( 270,40,250,150);
+        arm1.setBounds( 20,30,250,200);
+        arm2.setBounds( 270,30,250,200);
 
         product1 = new JLabel();
         product2 = new JLabel();
@@ -163,12 +163,21 @@ public class PainterEnvironmentUI extends JFrame{
         repaint();
     }
 
-    public void upArm(int line) {
-        if (line == 1){
-            arm1.setIcon(new ImageIcon(usedArm1.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
-        } else {
-            arm2.setIcon(new ImageIcon(usedArm2.getScaledInstance(250, 200, Image.SCALE_SMOOTH)));
-        }
+    public void upArm1(BufferedImage image) {
+        ImageIcon arm = new ImageIcon(image.getScaledInstance(250, 200, Image.SCALE_SMOOTH));
+
+        arm1.setIcon(arm);
+        arm1.setVisible(true);
+
+        revalidate();
+        repaint();
+    }
+
+    public void upArm2(BufferedImage image) {
+        ImageIcon arm = new ImageIcon(image.getScaledInstance(250, 200, Image.SCALE_SMOOTH));
+
+        arm2.setIcon(arm);
+        arm2.setVisible(true);
 
         revalidate();
         repaint();
