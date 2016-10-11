@@ -23,13 +23,15 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
         stopRun();
     }
 
-    void consume() {
+    void consume()
+    {
         StrategyState<S, M> state;
         state = pendingQueue.poll();
         if (state == null) {
             return;
         }
-        rankBasedGameSolver.processed += 1;
+        rankBasedGameSolver.incrementProcessed();
+        RankBasedGameSolver.escribirLogArchivo(String.valueOf(state)+ ",");
 
         //CSPM: >stable(v)
         // The current rank of the state s

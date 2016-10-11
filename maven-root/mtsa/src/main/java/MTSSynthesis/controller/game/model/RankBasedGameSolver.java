@@ -1,6 +1,7 @@
 package MTSSynthesis.controller.game.model;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.ui.ComputerOptions;
 
 import java.io.*;
@@ -8,8 +9,10 @@ import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
+import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.logging.SimpleFormatter;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
@@ -33,7 +36,12 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return gameSolved;
     }
 
-    public long processed = 0;
+    long processed = 0;
+
+    public synchronized void incrementProcessed() {
+        processed += 1;
+    }
+
 
     @Override
     public void solveGame() {
@@ -42,31 +50,28 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         int gameSize = this.getGameStates().size();
 
+
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
-        int iterate = 0;
-        long averageVar = 3;
+
+        escribirLogArchivo(Integer.valueOf(nThreads) + ";" + Integer.valueOf(gameSize) + ";" + getMaxAvgSuccessors() + ";"); //"; {**" + getGame() + "**};"
+
         long initialTime = System.currentTimeMillis();
-        log(processed,initialTime);
-       // while (iterate < averageVar) {
-            //System.gc();
-           // iterate++;
-            // for  nthreads 0.. 3 promedio
-            if (nThreads > 1) {
-                parallelRankingSolving(nThreads);
-            } else {
-                sequentialRankingSolving();
-            }
-       // }
+        log(processed, initialTime);
+
+        if (nThreads > 1) {
+            parallelRankingSolving(nThreads);
+        } else {
+            sequentialRankingSolving();
+        }
+
         long finalTime = System.currentTimeMillis();
 
         long totalTime = finalTime - initialTime;
-       // long average = (totalTime / averageVar);
-      //  log(processed, average);
-        log(processed,finalTime);
-        //threads, gameSize, duration
-        String textOut = Integer.valueOf(nThreads) + "," + Integer.valueOf(gameSize) + "," + Long.valueOf(finalTime) + "\n";
-        escribirLogArchivo(textOut);
-       // log(gameSize, average);
+
+        log(processed, finalTime);
+
+        escribirLogArchivo(processed + ";" + Long.valueOf(totalTime));
+
 
         this.gameSolved = true;
     }
@@ -79,6 +84,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<StrategyState<S, M>>();
         this.initialise(pending);
+       escribirLogArchivo(pending.toString() + "; [");
 
         ExecutorService threadPool = newFixedThreadPool(nThreads);
 
@@ -90,6 +96,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (!threadPool.isTerminated()) {
 
         }
+         escribirLogArchivo("]; ");
 
 
     }
@@ -100,6 +107,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
 
         this.initialise(pending);
+        escribirLogArchivo( pending.toString() + "; [");
 
         Thread seq = new Thread(new RankBasedGameSolverWorker<S, M>(pending, this));
         seq.start();
@@ -108,13 +116,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (seq.isAlive()) {
 
         }
+        escribirLogArchivo("]; ");
 
     }
 
 
     private long log(long processed, long time) {
         if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
-            Logger.getAnonymousLogger().log(Level.INFO, "[" + processed + "]");
+            Logger.getAnonymousLogger().log(Level.SEVERE, "procesados: [" + processed + "]");
             time = System.currentTimeMillis();
         }
         return time;
@@ -137,8 +146,46 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     }
 
+    public Pair<Integer, Integer> getMaxAvgSuccessors() {
 
-    void escribirLogArchivo(String texto) {
+        Integer max = 0;
+
+        Enumeration e = new Vector(this.getGameStates()).elements();
+        List<Integer> allStates = new ArrayList<Integer>();
+
+        while (e.hasMoreElements()) {
+            int m = this.getGame().getSuccessors((S) e.nextElement()).size();
+            allStates.add(m);
+            if (m > max)
+                max = m;
+        }
+
+        Integer avg = getPopularElement(allStates);
+
+        return new Pair(max, avg);
+    }
+
+    public int getPopularElement(List<Integer> analyze) {
+        int count = 1, tempCount;
+        int popular = analyze.get(0);
+        int temp;
+        for (int i = 0; i < (analyze.size() - 1); i++) {
+            temp = analyze.get(i);
+            tempCount = 0;
+            for (int j = 1; j < analyze.size(); j++) {
+                if (temp == analyze.get(j))
+                    tempCount++;
+            }
+            if (tempCount > count) {
+                popular = temp;
+                count = tempCount;
+            }
+        }
+        return popular;
+    }
+
+
+    public static void escribirLogArchivo(String texto) {
 
         Date date = new Date();
         String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
@@ -156,7 +203,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 FileWriter w = new FileWriter(f);
                 BufferedWriter bw = new BufferedWriter(w);
                 PrintWriter wr = new PrintWriter(bw);
-                String heading = "#Threads, #estadosJuego, tiempo (Milisegundos)\n";
+                String heading = "#Threads; #estadosJuego; Sucesores(max, avg); initialPending; EstadosEnOrdenProcesados; #estadosProcesados; tiempo (Milisegundos)\n";
                 wr.write(heading);
                 wr.append(texto);
                 wr.close();
@@ -164,5 +211,23 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
             }
         } catch (IOException e) {
         }
+    }
+
+    public static void writeLogToFile(String text) throws IOException {
+        Logger log = Logger.getLogger("WriteToFile");
+
+        Date date = new Date();
+        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
+        String path = "/target/tests-output";
+        String origin = new File(".").getCanonicalPath();
+        FileHandler fileHandler = new FileHandler(origin + path + formattedDate + ".log");
+
+        log.addHandler(fileHandler);
+
+        SimpleFormatter formatter = new SimpleFormatter();
+        fileHandler.setFormatter(formatter);
+
+        log.info(text);
+
     }
 }
