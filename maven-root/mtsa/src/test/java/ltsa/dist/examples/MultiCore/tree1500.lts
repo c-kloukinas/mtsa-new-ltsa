@@ -1,0 +1,16 @@
+const N = 1500
+BUFF = (in[i:0..N]-> BUFF[i]),
+BUFF[i:0..N] = (hola->chau ->BUFF[i]).
+
+fluent Apagar = <in[i:0..N],hola>
+assert NoController = Apagar
+
+set Control = {in[i:0..N]}
+
+controllerSpec Goal = {
+	controllable ={Control}
+	liveness = {NoController}
+}
+
+
+controller ||C = BUFF ~{Goal}.
