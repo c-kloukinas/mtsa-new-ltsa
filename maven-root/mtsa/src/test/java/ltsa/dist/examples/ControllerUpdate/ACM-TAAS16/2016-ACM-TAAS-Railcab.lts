@@ -153,12 +153,11 @@ ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     mapping = MappingEnvironment,
-    updateFluents = {LastEmergencyBrake, NoReturn, RequestedOnce, AskedWorkingOnce, CantEnter, NotWorking, ApproachingCrossingHappen}
     oldGoal = OldSpec,
     newGoal = NewSpec,
 // 	T = True is executed if no transition requirement is set
 //	transition = T_NO_TP,
-	transition = T_BRAKE,
+//	transition = T_BRAKE,
 	nonblocking
 
 }

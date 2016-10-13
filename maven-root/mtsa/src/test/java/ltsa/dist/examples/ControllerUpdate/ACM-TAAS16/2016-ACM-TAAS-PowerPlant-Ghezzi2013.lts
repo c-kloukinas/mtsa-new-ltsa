@@ -92,7 +92,6 @@ ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !Event)
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
     mapping = MappingEnvironment,
-    updateFluents = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
     oldGoal = OldSpec, 
     newGoal = NewSpec,
 //	T = True is executed if no transition requirement is set
@@ -109,7 +108,7 @@ assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUES
 
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
-assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec))
+assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
 assert LeavesPumpOn = []((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)

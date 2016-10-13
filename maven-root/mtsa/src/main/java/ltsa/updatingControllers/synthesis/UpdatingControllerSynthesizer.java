@@ -31,10 +31,16 @@ public class UpdatingControllerSynthesizer {
 		MTS<Long, String> oldC = uccs.getOldController();
         MTS<Long, String> mapping = uccs.getMapping();
 
+        long tStart = System.currentTimeMillis();
+
 		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping);
 		updEnvGenerator.generateEnvironment();
 
-		solveControlProblem(uccs, updEnvGenerator.getUpdEnv(), output);
+        solveControlProblem(uccs, updEnvGenerator.getUpdEnv(), output);
+
+        long tEnd = System.currentTimeMillis();
+        long tDelta = tEnd - tStart;
+        output.outln("DCU built in: " + tDelta +"ms");
 
 	}
 
