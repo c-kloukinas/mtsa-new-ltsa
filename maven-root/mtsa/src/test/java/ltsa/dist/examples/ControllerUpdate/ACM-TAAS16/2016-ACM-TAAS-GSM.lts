@@ -97,20 +97,21 @@ controller ||NewController = NewEnvironment~{NewSpec}.
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 fluent Sending = <send,output>
+fluent Receiving = <receive, output>
 
 assert AnyAction = (shiftX || shiftY || shiftZ || shiftT || encode || send || receive ||
 					decode[2]|| decode[3] || output)
 
-ltl_property T_NO_UPDATE_WHILE_SEND = (Sending -> (!StartNewSpec && !StopOldSpec))
-
+ltl_property T_NO_UPDATE_WHILE_SEND = ((startNewSpec || reconfigure || stopOldSpec) -> (!Sending && !Receiving))
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = { 
     oldController = OldEnvironmentController,
 	mapping = MapEnvironment,
     oldGoal = OldSpec,
     newGoal = NewSpec,
-    //transition = T_NO_TP,
-	transition = T_NO_UPDATE_WHILE_SEND,
+//    transition = T_NO_TP,
+//	transition = T_NO_UPDATE_WHILE_SEND,
     nonblocking
     
 }
