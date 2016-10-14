@@ -34,10 +34,12 @@ public class MTSA2RATSYApplication {
 	}
 	
 	protected static void runLightDiagnoses(boolean useProperFragments){
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/philosophers_dani_ciolek.lts", "Controller", "Goal"
+				,true, "./src/test/java/RATSY2MTSA/light/philosophers_dani_ciolek.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 		/*
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/robot_dipi.lts", "C", "Goal"
 				,true, "./src/test/java/RATSY2MTSA/light/robot_dipi.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);		
-		*/
+		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/counterplay_tea.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
 
@@ -70,10 +72,7 @@ public class MTSA2RATSYApplication {
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-		/*
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/2012-Biscotti.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments);
-			*/								
+				*/						
 	}
 	
 	
