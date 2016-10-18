@@ -4,16 +4,11 @@ Created on Oct 14, 2016
 @author: mariano
 '''
 
-class Action:
-    '''
-    classdocs
-    '''
 
+
+class Action:
 
     def __init__(self, name, is_controllable):
-        '''
-        Constructor
-        '''
         self.name = name
         self.is_controllable = is_controllable
         
@@ -29,7 +24,7 @@ class Transition:
         
 class Automaton:
     
-    def __init__(self, actions, initial_state):
+    def __init__(self, name, actions, initial_state):
         self.actions = {}
         for a in actions:
             self.actions[a.name] = a.is_controllable
@@ -37,6 +32,7 @@ class Automaton:
         self.states = []
         self.states.append(initial_state)
         
+        self.name = name
         self.initial_state = initial_state
 
         self.outgoing_edges = {}
@@ -58,12 +54,12 @@ class Automaton:
         return self.initial_state        
         
     def add_state(self, state):
-        if self.states.index(state) < 0:
+        if not state in self.states:
             self.states.append(state)
             self.dirty = True
             
     def remove_state(self, state):
-        if self.states.index(state) >= 0:
+        if state in self.states:
             self.states.remove(state)
             
             transitions_to_remove = []
@@ -72,7 +68,7 @@ class Automaton:
                 for a in self.outgoing_edges[u].keys():
                     for v in self.outgoing_edges[u][a]:
                         if u == state or v == state:
-                            transitions_to_remove.append(Transition(u, a, v))
+                            transitions_to_remove.append(Transition(u, Action(a, self.actions[a]), v))
             
             for t in transitions_to_remove:
                 self.remove_transition(t.from_state, t.action, t.to_state)
@@ -80,7 +76,7 @@ class Automaton:
             self.dirty  = True
             
     def has_state(self, state):
-        return self.states.index(state) >= 0
+        return state in self.states
     
     def get_states_count(self):
         return len(self.states)
@@ -90,6 +86,9 @@ class Automaton:
     
     def has_action(self, action):
         return self.actions.has_key(action.name)
+
+    def has_action_by_name(self, action):
+        return self.actions.has_key(action)
         
     def has_transition(self, from_state, action, to_state):
         if not self.outgoing_edges.has_key(from_state):
@@ -97,21 +96,21 @@ class Automaton:
         if not self.outgoing_edges[from_state].has_key(action.name):
             return False
             
-        return self.outgoing_edges[from_state][action.name].index(to_state) >= 0
+        return to_state in self.outgoing_edges[from_state][action.name]
     
     def add_transition(self, from_state, action, to_state):
         if not self.has_action(action):
             print 'automaton does not have action ' + action.name
             return        
-        self.add_transition_by_action_name(self, from_state, action.name, to_state)
+        self.add_transition_by_action_name(from_state, action.name, action.is_controllable, to_state)
         
-    def add_transition_by_action_name(self, from_state, action, to_state):
+    def add_transition_by_action_name(self, from_state, action, is_controllable, to_state):
         
-        if not self.ougoing_edges.has_key(from_state):
-            self.ougoing_edges[from_state] = {}
+        if not self.outgoing_edges.has_key(from_state):
+            self.outgoing_edges[from_state] = {}
         
-        if not self.ougoing_edges[from_state].has_key(action):
-            self.ougoing_edges[from_state][action] = []
+        if not self.outgoing_edges[from_state].has_key(action):
+            self.outgoing_edges[from_state][action] = []
             
         if not self.incoming_edges.has_key(to_state):
             self.incoming_edges[to_state] = {}
@@ -119,15 +118,15 @@ class Automaton:
         if not self.incoming_edges[to_state].has_key(action):
             self.incoming_edges[to_state][action] = []
         
-        self.ougoing_edges[from_state][action].append(to_state)
+        self.outgoing_edges[from_state][action].append(to_state)
         self.incoming_edges[to_state][action].append(from_state)        
         
-        if action.is_controllable:
-            if not self.ougoing_controllable_edges.has_key(from_state):
-                self.ougoing_controllable_edges[from_state] = {}
+        if is_controllable:
+            if not self.outgoing_controllable_edges.has_key(from_state):
+                self.outgoing_controllable_edges[from_state] = {}
             
-            if not self.ougoing_controllable_edges[from_state].has_key(action):
-                self.ougoing_controllable_edges[from_state][action] = []
+            if not self.outgoing_controllable_edges[from_state].has_key(action):
+                self.outgoing_controllable_edges[from_state][action] = []
                 
             if not self.incoming_controllable_edges.has_key(to_state):
                 self.incoming_controllable_edges[to_state] = {}
@@ -135,45 +134,46 @@ class Automaton:
             if not self.incoming_controllable_edges[to_state].has_key(action):
                 self.incoming_controllable_edges[to_state][action] = []
             
-            self.ougoing_controllable_edges[from_state][action].append(to_state)
+            self.outgoing_controllable_edges[from_state][action].append(to_state)
             self.incoming_controllable_edges[to_state][action].append(from_state)
         else:
-            if not self.ougoing_uncontrollable_edges.has_key(from_state):
-                self.ougoing_uncontrollable_edges[from_state] = {}
+            if not self.outgoing_noncontrollable_edges.has_key(from_state):
+                self.outgoing_noncontrollable_edges[from_state] = {}
             
-            if not self.ougoing_uncontrollable_edges[from_state].has_key(action):
-                self.ougoing_uncontrollable_edges[from_state][action] = []
+            if not self.outgoing_noncontrollable_edges[from_state].has_key(action):
+                self.outgoing_noncontrollable_edges[from_state][action] = []
                 
-            if not self.incoming_uncontrollable_edges.has_key(to_state):
-                self.incoming_uncontrollable_edges[to_state] = {}
+            if not self.incoming_noncontrollable_edges.has_key(to_state):
+                self.incoming_noncontrollable_edges[to_state] = {}
     
-            if not self.incoming_uncontrollable_edges[to_state].has_key(action):
-                self.incoming_uncontrollable_edges[to_state][action] = []
+            if not self.incoming_noncontrollable_edges[to_state].has_key(action):
+                self.incoming_noncontrollable_edges[to_state][action] = []
             
-            self.ougoing_uncontrollable_edges[from_state][action].append(to_state)
-            self.incoming_uncontrollable_edges[to_state][action].append(from_state)            
+            self.outgoing_noncontrollable_edges[from_state][action].append(to_state)
+            self.incoming_noncontrollable_edges[to_state][action].append(from_state)            
         
         self.transition_size += 1
         self.dirty = True
     
     def remove_transition(self, from_state, action, to_state):
-        self.remove_transition_by_action_name(from_state, action.name, to_state)
-        
-    def remove_transition_by_action_name(self, from_state, action, to_state):
         if not self.has_transition(from_state, action, to_state):
             print 'automaton does not have transition ' + str(from_state) + " " + action \
             + " " + str(to_state)
             return
+        self.remove_transition_by_action_name(from_state, action.name, action.is_controllable, to_state)
+        
+    def remove_transition_by_action_name(self, from_state, action, is_controllable, to_state):
+
         
         self.outgoing_edges[from_state][action].remove(to_state)
         self.incoming_edges[to_state][action].remove(from_state)        
         
-        if action.is_controllable:        
+        if is_controllable:        
             self.outgoing_controllable_edges[from_state][action].remove(to_state)
             self.incoming_controllable_edges[to_state][action].remove(from_state)
         else:
-            self.outgoing_uncontrollable_edges[from_state][action].remove(to_state)
-            self.incoming_uncontrollable_edges[to_state][action].remove(from_state)
+            self.outgoing_noncontrollable_edges[from_state][action].remove(to_state)
+            self.incoming_noncontrollable_edges[to_state][action].remove(from_state)
         
         self.transition_size -= 1
         self.dirty = True
@@ -263,16 +263,18 @@ class Automaton:
         for s in self.states:
             self.distances[s] = -1
         
-        self.distance[self.initial_state] = 0 
+        self.distances[self.initial_state] = 0 
         
         for i in xrange(1, len(self.states) -1):
             for u in self.outgoing_edges.keys():
-                for a in self.outgoing_edges[u].keys():
-                    v = self.outgoing_edges[u][a]
-                    if self.distances[u] + 1 < self.distances[v]:
-                        self.distances[v] = self.distances[u] + 1
-                        if self.max_distance < self.distances[v]:
-                            self.max_distance = self.distances[v]
+                if not self.distances[u] == -1:
+                    for a in self.outgoing_edges[u].keys():
+                        l = self.outgoing_edges[u][a]
+                        for v in l:
+                            if (self.distances[u] + 1) < self.distances[v] or self.distances[v] == -1:
+                                self.distances[v] = self.distances[u] + 1
+                                if self.max_distance < self.distances[v]:
+                                    self.max_distance = self.distances[v]
         
         self.dirty = False
         
@@ -300,13 +302,31 @@ class Automaton:
             for s in self.states:
                 if self.get_out_degree(s) == 0 and not original_automaton.get_out_degree(s) == 0 or \
                 self.get_noncontrollable_out_degree(s) == 0 and \
-                not self.get_noncontrollable_out_degree(s) == original_automaton.get_noncontrollable_out_degree(s):
+                not self.get_controllable_out_degree(s) == original_automaton.get_controllable_out_degree(s):
                     fixpoint_reached = False
                     self.remove_state(s) 
         
+    def remove_unreachable_states(self):
+        if self.dirty:
+            self.update()
+            
+        states_to_remove = []
+            
+        for s in self.states:
+            if self.distances[s] == -1:
+                states_to_remove.append(s)
+        
+        for s in states_to_remove:
+            self.remove_state(s)
+        
+        self.dirty = True
         
     def clone(self):
-        new_instance = Automaton(self.actions, self.initial_state)
+        actions_copy = []
+        for name in self.actions.keys():
+            actions_copy.append(Action(name, self.actions[name]))
+            
+        new_instance = Automaton(self.name, actions_copy, self.initial_state)
         
         for s in self.states:
             new_instance.add_state(s)
@@ -314,7 +334,126 @@ class Automaton:
         for u in self.outgoing_edges.keys():
             for a in self.outgoing_edges[u].keys():
                 for v in self.outgoing_edges[u][a]:
-                    new_instance.add_transition(u, a, v)
+                    new_instance.add_transition(u, Action(a, self.actions[a]), v)
                     
         return new_instance
     
+    
+    def to_fsp(self):
+        if self.dirty:
+            self.update()
+        
+        controllable_alphabet = ""
+        alphabet = ""
+        for a in self.actions:
+            if len(alphabet) > 0:
+                alphabet += ", "
+            alphabet += a
+            if self.actions[a]:
+                if len(controllable_alphabet) > 0:
+                    controllable_alphabet += ", "
+                controllable_alphabet += a
+                
+        automaton_fsp = "/***\n\tAutomatically generated Automaton for: " + self.name +"  \n*/\n\n"
+        automaton_fsp += "set Alphabet = {" + alphabet + "}\n"
+        automaton_fsp += "set Controllable = {" + controllable_alphabet + "}\n\n" 
+        automaton_fsp += self.name + " = " + self.name + "_" +  str(self.initial_state)
+        
+        for u in self.outgoing_edges.keys():
+            
+            state_trans_string = ""
+            
+            for a in self.outgoing_edges[u].keys():
+                for v in self.outgoing_edges[u][a]:
+                    if len(state_trans_string) > 0:
+                        state_trans_string += " | "
+                    state_trans_string += a + " -> " + self.name + "_" + str(v)
+                    
+            if len(state_trans_string) > 0:
+                automaton_fsp += ",\n" + self.name + "_" + str(u) + "= (" + state_trans_string + ")"
+            
+        automaton_fsp += ".\n\n"
+        
+        return automaton_fsp
+    
+def main():
+    c1 = Action("c1", True)
+    c2 = Action("c2", True)
+    g = Action("g", True)
+    u1 = Action("u1", False)
+    u2 = Action("u2", False)
+    
+    actions_1 = [c1, c2, g, u1, u2] 
+    
+    automaton_1 = Automaton("Automaton_1", actions_1, 0)
+    
+    automaton_1.add_state(1)
+    automaton_1.add_state(2)
+    
+    automaton_1.add_transition(0, c1, 1)
+    automaton_1.add_transition(1, u1, 1)
+    automaton_1.add_transition(0, c2, 2)
+    automaton_1.add_transition(2, g, 2)
+    
+    print automaton_1.to_fsp()
+
+    automaton_2 = automaton_1.clone()
+    
+    automaton_2.name = "Automaton_2"
+    
+    print automaton_2.to_fsp()
+    
+    print "max dist: " + str(automaton_2.get_maximum_distance())
+
+    automaton_3 = automaton_1.clone()
+    
+    automaton_3.name = "Extended_Automaton"
+
+    automaton_3.add_state(3)
+    automaton_3.add_state(4)
+
+    automaton_3.add_transition(1, u2, 3)
+    automaton_3.add_transition(3, g, 3)
+    automaton_3.add_transition(2, u1, 4)
+    automaton_3.add_transition(4, u1, 4)
+    
+    print automaton_3.to_fsp()
+    
+    print "max dist: " + str(automaton_3.get_maximum_distance())
+    
+    automaton_4 = automaton_3.clone()
+    
+    automaton_4.prune_at(1)
+    
+    automaton_4.name = "Extended_Automaton_Pruned"
+    
+    print automaton_4.to_fsp()
+    
+    print "max dist: " + str(automaton_4.get_maximum_distance())
+    
+    automaton_5 = automaton_3.clone()
+    
+    automaton_5.name = "Extended_Automaton_Legal"
+    
+    automaton_5.add_state(5)
+    automaton_5.add_state(6)
+    automaton_5.add_state(7)
+    
+    automaton_5.add_transition(4, u2, 5)
+    automaton_5.add_transition(5, c1, 6)
+    automaton_5.add_transition(5, c2, 7)
+    automaton_5.add_transition(7, u1, 7)
+    automaton_5.add_transition(6, g, 6)
+    
+    print automaton_5.to_fsp()
+    
+    original_automaton = automaton_5.clone()
+    
+    automaton_5.remove_state(6)
+    automaton_5.legal_nonrealizable_reduction(original_automaton)
+    automaton_5.remove_unreachable_states()
+    
+    print automaton_5.to_fsp()    
+
+if __name__ == "__main__": main()
+              
