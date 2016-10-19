@@ -73,6 +73,19 @@ class Automaton:
             for t in transitions_to_remove:
                 self.remove_transition(t.from_state, t.action, t.to_state)
                 
+            if self.outgoing_edges.has_key(state):
+                self.outgoing_edges.pop(state)
+            if self.outgoing_controllable_edges.has_key(state):
+                self.outgoing_controllable_edges.pop(state)
+            if self.outgoing_noncontrollable_edges.has_key(state):
+                self.outgoing_noncontrollable_edges.pop(state)
+            if self.incoming_edges.has_key(state):
+                self.incoming_edges.pop(state)
+            if self.incoming_controllable_edges.has_key(state):
+                self.incoming_controllable_edges.pop(state)
+            if self.incoming_noncontrollable_edges.has_key(state):
+                self.incoming_noncontrollable_edges.pop(state)
+                
             self.dirty  = True
             
     def has_state(self, state):
@@ -228,7 +241,7 @@ class Automaton:
         for from_state in self.outgoing_controllable_edges.keys():
             for action in self.outgoing_controllable_edges[from_state].keys():
                 for to_state in self.outgoing_controllable_edges[from_state][action]:
-                    controllable_transitions.append(Transition(from_state, action, to_state))
+                    controllable_transitions.append(Transition(from_state, Action(action, self.actions[action]), to_state))
                     
         return controllable_transitions        
         
@@ -238,7 +251,7 @@ class Automaton:
         for from_state in self.outgoing_noncontrollable_edges.keys():
             for action in self.outgoing_noncontrollable_edges[from_state].keys():
                 for to_state in self.outgoing_noncontrollable_edges[from_state][action]:
-                    noncontrollable_transitions.append(Transition(from_state, action, to_state))
+                    noncontrollable_transitions.append(Transition(from_state, Action(action, self.actions[action]), to_state))
                     
         return noncontrollable_transitions
         
@@ -265,7 +278,7 @@ class Automaton:
         
         self.distances[self.initial_state] = 0 
         
-        for i in xrange(1, len(self.states) -1):
+        for i in xrange(1, len(self.states)):
             for u in self.outgoing_edges.keys():
                 if not self.distances[u] == -1:
                     for a in self.outgoing_edges[u].keys():
