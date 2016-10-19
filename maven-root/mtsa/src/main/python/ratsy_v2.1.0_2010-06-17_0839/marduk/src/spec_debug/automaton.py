@@ -111,6 +111,14 @@ class Automaton:
             
         return to_state in self.outgoing_edges[from_state][action.name]
     
+    def has_transition_by_action_name(self, from_state, action, to_state):
+        if not self.outgoing_edges.has_key(from_state):
+            return False
+        if not self.outgoing_edges[from_state].has_key(action):
+            return False
+            
+        return to_state in self.outgoing_edges[from_state][action]    
+    
     def add_transition(self, from_state, action, to_state):
         if not self.has_action(action):
             print 'automaton does not have action ' + action.name
@@ -234,6 +242,9 @@ class Automaton:
         
     def get_noncontrollable_states(self):
         return [s for s in self.states if self.get_noncontrollable_out_degree(s) > 0]
+    
+    def get_transitions(self):
+        return self.get_controllable_transitions() + self.get_noncontrollable_transitions()
         
     def get_controllable_transitions(self):
         controllable_transitions = []

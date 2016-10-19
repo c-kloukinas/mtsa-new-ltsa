@@ -47,16 +47,9 @@ class AutomatonBinaryExplorationCriteria(AutomatonExplorationCriteria):
         
         transitions_to_remove = []
         
-        next_key = "next_key:"
-        
         for i in xrange(len(self.binary_key) - 1, -1, -1):
             if self.binary_key[i] == False:
-                next_key += "0"
                 transitions_to_remove.append(self.transitions_to_check[i])
-            else:
-                next_key += "1"
-        
-        print next_key + "\n"      
           
         for t in transitions_to_remove:
             new_automaton.remove_transition(t.from_state, t.action, t.to_state)
@@ -70,17 +63,47 @@ class AutomatonExplorer:
     
     def __init__(self, original_automaton):
         self.original_automaton = original_automaton
+        self.original_transitions = original_automaton.get_transitions()
         
         self.exploration_criteria = None
+        self.explored_automata = {}
     
     def run(self):
+        candidate_automata = []
+        
+        checks = 0
+        
         if self.exploration_criteria == None:
             print 'Exploration criteria was not initialized'
             return
         while self.exploration_criteria.has_next():
             candidate_automaton = self.exploration_criteria.get_next_automaton()
-            print 'check---\n'
-            print candidate_automaton.to_fsp()    
+            checks += 1
+            key = self.get_automaton_key(candidate_automaton)
+            
+            if not self.explored_automata.has_key(key):
+                self.explored_automata[key] = True
+                print key + " added"
+                candidate_automata.append(candidate_automaton)
+            else: 
+                print key + " already checked"
+            
+        print "\n---\ndone checking, printing " + str(len(candidate_automata)) +  \
+        " candidates after " + str(checks) + " checks\n---\n"
+            
+        for automaton in candidate_automata:
+            print automaton.to_fsp()
+            
+    def get_automaton_key(self, automaton):
+        key = ""
+        
+        for t in self.original_transitions:
+            if automaton.has_transition(t.from_state, t.action, t.to_state):
+                key += "1"
+            else:
+                key += "0"
+        
+        return key
         
 class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
     
