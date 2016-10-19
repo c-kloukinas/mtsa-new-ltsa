@@ -7,6 +7,7 @@ import ltsa.ui.ComputerOptions;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
 import java.util.logging.FileHandler;
@@ -37,11 +38,35 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     }
 
     long processed = 0;
+    long valorDesactualizado = 0;
 
     public synchronized void incrementProcessed() {
-        processed += 1;
+        processed++;
     }
 
+    public synchronized void incrementValorDesactualizado() {
+        valorDesactualizado++;
+    }
+
+    ConcurrentHashMap<S, Rank> syncStateInEvaluation = new ConcurrentHashMap<>();
+
+    public synchronized boolean addInUseState(S s, Rank r) {
+        if ((syncStateInEvaluation.get(s) == null)) {
+            //la key no existe o bien el nuevo thread tiene un ranking menor a otro thread que esta ejecutando
+            syncStateInEvaluation.put(s, r);
+            return true;
+        } else if (((syncStateInEvaluation.get(s)).compareTo(r)) == -1) {
+            syncStateInEvaluation.put(s, r);
+            incrementValorDesactualizado();
+            return true;
+        }
+
+        return false;
+    }
+
+    public synchronized void removeState(S s) {
+        syncStateInEvaluation.remove(s);
+    }
 
     @Override
     public void solveGame() {
@@ -53,7 +78,8 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
 
-        escribirLogArchivo(Integer.valueOf(nThreads) + ";" + Integer.valueOf(gameSize) + ";" + getMaxAvgSuccessors() + ";"); //"; {**" + getGame() + "**};"
+        escribirLogArchivo(Integer.valueOf(nThreads) + ";" + Integer.valueOf(gameSize) + ";" + getMaxAvgSuccessors() + ";" /*+ "{**" + getGame() + "**};"*/);
+
 
         long initialTime = System.currentTimeMillis();
         log(processed, initialTime);
@@ -70,7 +96,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         log(processed, finalTime);
 
-        escribirLogArchivo(processed + ";" + Long.valueOf(totalTime));
+        escribirLogArchivo(processed + ";" + Long.valueOf(totalTime) + "; valorDesactualizado:" + valorDesactualizado);
 
 
         this.gameSolved = true;
@@ -84,7 +110,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<StrategyState<S, M>>();
         this.initialise(pending);
-       escribirLogArchivo(pending.toString() + "; [");
+        escribirLogArchivo(pending.size() + "; [");
 
         ExecutorService threadPool = newFixedThreadPool(nThreads);
 
@@ -96,7 +122,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (!threadPool.isTerminated()) {
 
         }
-         escribirLogArchivo("]; ");
+        escribirLogArchivo("]; ");
 
 
     }
@@ -107,7 +133,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
 
         this.initialise(pending);
-        escribirLogArchivo( pending.toString() + "; [");
+        escribirLogArchivo(pending.size() + "; [");
 
         Thread seq = new Thread(new RankBasedGameSolverWorker<S, M>(pending, this));
         seq.start();
