@@ -872,6 +872,7 @@ def parse_options():
                         "G .... compute graph that summarizes all plays        " + \
                         "P .... play the interactive game                      " + \
                         "F .... check for proper automaton fragment            " + \
+                        "Fu .... use automaton debugger                        " + \
                         "If you don't know what to choose, choose 'MuvSTuGP'")
 
     # Options related to DAC'04 mode

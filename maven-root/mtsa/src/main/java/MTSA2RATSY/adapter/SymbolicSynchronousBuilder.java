@@ -24,6 +24,7 @@ import javax.xml.transform.stream.StreamSource;
 import com.google.common.collect.Sets;
 
 import MTSA2RATSY.model.ControllableType;
+import MTSA2RATSY.model.MTSAAction;
 import MTSA2RATSY.model.SymbolicSpecification;
 import MTSA2RATSY.model.formula.BinaryNode;
 import MTSA2RATSY.model.formula.Formula;
@@ -228,6 +229,12 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 				automataOutoingNonControllableActions.get(key).put(fromState, nonControllableOutgoingActions);
 			}
 		}		
+		
+		for(String key : automataAlphabet.keySet()){
+			for(String action : automataAlphabet.get(key)){
+				specification.addAction(new MTSAAction(action, automataControllableAlphabet.get(key).contains(action)));
+			}
+		}
 
 		Set<String> fluentActions;
 		
@@ -483,6 +490,11 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 										
 				}
 			}
+			
+			String transitionListEntry = key + ":";
+			int transitionIndex = 2;
+			boolean firstTransitionEntry = true;
+			
 			for(Long fromState : lts.getTransitions().keySet()){
 				
 				//add next transitions
@@ -507,6 +519,16 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 							+ "," + String.valueOf(toState) + "]" + key + " " + String.valueOf(fromState) + " " + currentAction + " sys trans to " + 
 							String.valueOf(toState), fb.transitionFormula(currentNode
 							, actionSignals.get(currentAction), nextNode), key, fromState, currentAction, toState));
+					
+					if(firstTransitionEntry){
+						firstTransitionEntry = false;
+					}else{
+						transitionListEntry += ",";
+					}
+					
+					transitionListEntry += String.valueOf(transitionIndex) + ";" + String.valueOf(fromState) + "|" + currentAction + "|" + String.valueOf(toState);
+					
+					transitionIndex++;
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
 					//if(currentAutomatonNonControllableSignals.size() > 0){
@@ -533,6 +555,8 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " external event supressing trans",fb.selfLoopFormula(currentNode
 							, externalSignals), controllableType));
 			}
+			
+			specification.addTransitionList(transitionListEntry);
 		}
 		
 		//add assumptions

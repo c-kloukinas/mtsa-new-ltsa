@@ -22,6 +22,8 @@
 ##  Please report bugs to <ratsy@list.fbk.eu>.
 ##
 ##  ===========================================================================
+from automaton import Transition, Action
+from argparse import Action
 
 """
 Contains classes that define a minimization target for RATSY specs.
@@ -2658,6 +2660,11 @@ class SpecSplitter(object):
         
         self.__state_to_reqs = {}
         self.__req_to_state = {}
+        
+        self.__actions = {}
+        self.__states = {}
+        self.__transitions = {}
+        self.__transitions_to_indexes = {}
 
         
         #: The name of the temporary file used.
@@ -2742,6 +2749,18 @@ class SpecSplitter(object):
         if not self.__non_deadlock_nodes:
             return []
         return self.__non_deadlock_nodes.keys()
+    
+    def get_actions(self):
+        return self.__actions
+    
+    def get_states(self, automaton_name):
+        return self.__state_to_reqs[automaton_name].keys()
+    
+    def get_transitions_list(self, automaton_name):
+        return self.__transitions[automaton_name]
+    
+    def get_transitions_indexes(self, automaton_name):
+        return self.__transitions_to_indexes[automaton_name]
     
     def get_non_deadlock_nodes(self, automaton_name):
         return self.__non_deadlock_nodes[automaton_name]
@@ -2872,6 +2891,30 @@ class SpecSplitter(object):
         # self.__controllable_blocks = []
         # self.__states_to_transitions = {}
         # self.__transitions_to_states = {}
+        
+        for actions_str in dom.getElementsByTagName("actions"):
+            actions = actions_str.strip().rstrip().split(";")
+            for action_value in actions:
+                action = action_value.split(":")
+                self.__actions[action[0]] = (action[1] == "C")
+                
+        for transition_str in dom.getElementsByTagName("transition_list"):
+            transition_list_key_and_value = transition_str.strip().rstrip().split(":")
+            transition_list_key = transition_list_key_and_value[0]
+            transition_list_values = transition_list_key_and_value[1].split(",")
+            transition_to_indexes = []        
+            transitions = []
+            index = 0 
+            for e in transition_list_values:
+                transition_values = e.split("|")
+                transition_to_indexes.append(index)
+                transitions.append(Transition(int(transition_values[0]), Action(transition_values[1]\
+                                                                                , self.__actions[transition_values[1]], int(transition_values[2]))))
+                index += 1
+            
+            self.__transitions[transition_list_key] = transitions
+            self.__transitions_to_indexes[transition_list_key] = transition_to_indexes
+                
 
         for non_deadlock_str in dom.getElementsByTagName("non_deadlock_state"):
             non_deadlock_key_and_value = non_deadlock_str.firstChild.data.strip().rstrip().split(":")

@@ -37,6 +37,7 @@ from rat_min_target import RatMinTarget, RatMinTargetOverApprox
 from rat_min_target import GR1Sect, RatMinTargetQuantifyProduct
 from minimizer import DeltaDebugger, SimpleMinimizer, ApproxMinimizer
 from diagnoses_finder import DiagnosesFinder
+from automaton_minimizer import AutomatonMinimizer
 import time
 import os
 import re
@@ -210,6 +211,13 @@ class SpecDebugger(object):
         #: @type: bool
         self.__check_for_fragments = True
 
+        #: Flag for using the automaton debugger.
+        #:
+        #: True if the automaton debugger should be used, False
+        #: otherwise.
+        #: @type: bool
+        self.__use_automaton_debugger = True
+
         #: A module containing a lot of utility-functions.
         #: @type: L{SpecDebugUtils}
         self.__utils = SpecDebugUtils(marduk)
@@ -239,6 +247,7 @@ class SpecDebugger(object):
          - G:    compute graph that summarizes all plays
          - P:    play the interactive game
          - F:    check for valid automaton fragment
+         - Fu:   use automaton debugger
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should
@@ -274,6 +283,9 @@ class SpecDebugger(object):
         # unrealizable core:
         if self.__apply_minimization and not self.__use_diagnoses_conflict:
             self._apply_min()
+            
+        if self.__use_automaton_debugger:
+            self._apply_automaton_debugger()
   
   
         # ------------------------ Counterstrategy --------------------------
@@ -380,6 +392,8 @@ class SpecDebugger(object):
             self.__compute_graph = False
         if debug_mode.find("P") < 0:
             self.__play_game = False
+        if debug_mode.find("Fu") < 0:
+            self.__use_automaton_debugger = False            
         if debug_mode.find("F") < 0:
             self.__check_for_fragments = False
         print "debug mode is: %s" % debug_mode
@@ -398,6 +412,7 @@ class SpecDebugger(object):
         print "   computeGraph = %d" % self.__compute_graph
         print "   playGame = %d" % self.__play_game
         print "   check for fragment = %d" % self.__check_for_fragments
+        print "   use automaton debugger = %d" % self.__use_automaton_debugger
 
 
     def _compute_diagnoses(self):
@@ -450,6 +465,37 @@ class SpecDebugger(object):
         print "conflict to you in an interactive game."
         print " The conflict has been written in form of a specification",
         print "to ./spec_debug_results/conflict.xml."        
+
+    def _apply_automaton_debugger(self):
+        """
+        Debug specification using the automaton debugger.
+
+        This method uses the module L{AutomatonDebugger} to minimize the
+        unrealizable specification.
+        """
+
+        print "------------------ Minimization -----------------"
+
+        # We create a dictionary that tells the Minimizer which parts of the
+        # specification it should minimize:
+        minimize = {}
+        minimize[GR1Sect.OUT_VARS] = self.__minimize_vars
+        minimize[GR1Sect.SYS_TRANS] = True
+        minimize[GR1Sect.SYS_FAIR] = True
+
+
+        print "Minimizing the spec with the automaton debugging algorithm ..."
+        target = RatMinTarget(self.__utils, minimize, False, self.__check_for_fragments,
+                              "spec_debug_results/delta.xml")
+        minimizer = AutomatonMinimizer(target, "spec_debug_results/automaton.log")
+        minimizer.start()
+        print " The minimal spec that is still unrealizable was written",
+        print "to ./spec_debug_results/automata.lts."
+        print " A log of what the simple minimizer did was written to",
+        print "./spec_debug_results/automaton.log.\n"
+
+        print " FOR ALL FURTHER ANALYSIS, I WILL USE THE ORIGINAL",
+        print "(not the minimized) SPECIFICATION!!!"
 
     def _apply_min(self):
         """

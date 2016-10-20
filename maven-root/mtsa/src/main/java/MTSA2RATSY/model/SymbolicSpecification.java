@@ -10,6 +10,7 @@ import java.util.Set;
 import MTSA2RATSY.model.formula.Formula;
 import MTSA2RATSY.model.formula.TransitionFormula;
 import MTSA2RATSY.model.signal.Signal;
+import ltsa.lts.Transition;
 
 public class SymbolicSpecification implements IRATSYSpecification {
 
@@ -34,6 +35,10 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	protected List<String> controllableBlocks;
 	protected List<String> nonDeadlockStates;
 	protected List<String> statesToTransMap;
+	
+	protected List<MTSAAction> actions;
+	
+	protected List<String> transitionLists;
 	
 	protected <A> List<A> copyList(List<A> originalSet){
 		List<A> newList	= new LinkedList<A>();
@@ -133,6 +138,16 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	public boolean addStatesToTransMap(String maps){ return listAdd(statesToTransMap, maps);}
 	public boolean removeStatesToTransMap(String maps){ return listRemove(statesToTransMap, maps);}
 	
+	public List<MTSAAction> getActionsCopy(){ return copyList(actions);}
+	public boolean containsAction(MTSAAction action){ return actions.contains(action);}
+	public boolean addAction(MTSAAction action){ return listAdd(actions, action);}
+	public boolean removeAction(MTSAAction action){ return listRemove(actions, action);}	
+	
+	public List<String> getTransitionsListCopy(){ return copyList(transitionLists);}
+	public boolean containsTransitionList(String transitionList){ return transitionLists.contains(transitionList);}
+	public boolean addTransitionList(String transitionList){ return listAdd(transitionLists, transitionList);}
+	public boolean removeTransitionList(String transitionList){ return listRemove(transitionLists, transitionList);}	
+	
 	public SymbolicSpecification() {
 		environmentSignals		= new LinkedList<Signal>();
 		systemSignals			= new LinkedList<Signal>();
@@ -152,6 +167,9 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		controllableBlocks			= new LinkedList<String>();
 		nonDeadlockStates			= new LinkedList<String>();
 		statesToTransMap			= new LinkedList<String>();
+		
+		actions						= new LinkedList<MTSAAction>();
+		transitionLists				= new LinkedList<String>();
 	}
 	
 	@Override
@@ -199,6 +217,26 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		for(Formula formula : systemLivenessFormulas){
 			content += formula.getDescription() + "\n";
 		}	
+		
+		content +="[actions]\n";
+		boolean firstAction = true;
+		for(MTSAAction action : actions){
+			if(firstAction){
+				firstAction = false;
+			}else{
+				content += ";";
+			}
+				
+			content += action.getName() + ":" + (action.isControllable() ? "C" : "U");
+		}		
+		content += "\n";
+
+		content +="[transitions]\n";		
+		for(String transitionList : transitionLists){
+			content += transitionList + "\n";
+		}
+		
+		
 		
 		content +="[controllable blocks]\n";		
 		for(String block : controllableBlocks){
@@ -278,6 +316,25 @@ public class SymbolicSpecification implements IRATSYSpecification {
 				+ "Contains the traces that have been deleted</notes></category></categories><automata/>"
 				+ "<active_view>ga</active_view>\n\t<notes>\n";		
 
+
+		content +="\t\t<actions>\n";
+		boolean firstAction = true;
+		for(MTSAAction action : actions){
+			if(firstAction){
+				firstAction = false;
+			}else{
+				content += ";";
+			}
+				
+			content += action.getName() + ":" + (action.isControllable() ? "C" : "U");
+		}
+		content +="\t\t</actions>\n";			
+		
+		content +="\t\t<transition_lists>\n";		
+		for(String transitionList : transitionLists){
+			content += "\t\t\t<transition_list>" + transitionList + "</transition_list>\n";
+		}		
+		content +="\t\t</transition_lists>\n";
 		
 		content +="\t\t<controllable_blocks>\n";		
 		for(String block : controllableBlocks){
