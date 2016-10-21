@@ -64,7 +64,7 @@ class AutomatonMinimizer:
             checks += 1
             key = self._automaton_explorer.get_automaton_key(candidate_automaton)
             
-            if not self._explored_automata.has_key(key):
+            if not self._explored_automata.has_key(key) and len(candidate_automaton.get_transitions()) > 0:
                 self._explored_automata[key] = True
 
                 original_elems_to_minimize = self._target.get_elements_to_minimize()
@@ -77,7 +77,7 @@ class AutomatonMinimizer:
                 for i in xrange(0, len(self._original_automaton_transitions)):
                     t = self._original_automaton_transitions[i]
                     if not t in candidate_automaton_transitions:
-                        indexes_to_remove.append(self._transitions_to_indexes[i])
+                        indexes_to_remove.append(self._transitions_to_indexes[t])
                         
                 elems_to_minimize = []
 
@@ -86,7 +86,8 @@ class AutomatonMinimizer:
                 for e in indexes_to_remove:
                     to_remove_str += str(e) + ","
                 
-                
+                #print candidate_automaton.to_fsp()
+                print "remove" + str(indexes_to_remove)                
                         
                 for e in original_elems_to_minimize:
                     if not e in indexes_to_remove:
@@ -94,24 +95,38 @@ class AutomatonMinimizer:
                 
                 if not self._target.test(elems_to_minimize, 2):
                     non_realizable_automata.append(candidate_automaton)
-                    print to_remove_str
-                    print candidate_automaton.to_fsp()
+                    print "keep" + str(elems_to_minimize)
+
+                    #print candidate_automaton.to_fsp()
                     #print "UNREALIZABLE"
                 #else:
                     #print "REALIZABLE"
                     
                 candidate_automata.append(candidate_automaton)
 
+        candidates_to_remove = []
+        
+        for i in xrange(0, len(non_realizable_automata)):
+            for j in xrange(0, len(non_realizable_automata)):
+                if not i == j:
+                    if self._automaton_explorer.is_less_than(non_realizable_automata[i], non_realizable_automata[j]):
+                        candidates_to_remove.append(non_realizable_automata[i])
+                        break
+                        
+        for candidate_to_remove in candidates_to_remove:
+            non_realizable_automata.remove(candidate_to_remove)
+                    
             
         print "\n---\ndone checking, printing " + str(len(candidate_automata)) +  \
         " candidates after " + str(checks) + " checks\n---\n"
+            
             
         #for automaton in candidate_automata:
         #    print automaton.to_fsp()        
         
         #print "\n---\n non realizable automata\n---\n"
             
-        #for automaton in non_realizable_automata:
-        #    print automaton.to_fsp()       
+        for automaton in non_realizable_automata:
+            print automaton.to_fsp()       
         
         

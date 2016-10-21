@@ -37,7 +37,7 @@ class Transition(object):
 
     def __hash__(self):
         """Override the default hash behavior (that returns the id or the object)"""
-        return str(self.from_state) + self.action.name + str(self.to_state)        
+        return hash(str(self.from_state) + self.action.name + str(self.to_state))        
         
 class Automaton:
     

@@ -2916,17 +2916,19 @@ class SpecSplitter(object):
             transition_list_key_and_value = transition_str.firstChild.data.strip().rstrip().split(":")
             transition_list_key = transition_list_key_and_value[0]
             transition_list_values = transition_list_key_and_value[1].split(",")
-            transition_to_indexes = []        
+            transition_to_indexes = {}        
             transitions = []
             index = 0 
             for e in transition_list_values:
                 transition_index_and_values = e.split(";")
                 transition_index = transition_index_and_values[0]
-                transition_to_indexes.append(transition_index)
+                
                 transition_values = transition_index_and_values[1].split("|")
-                transition_to_indexes.append(index)
-                transitions.append(Transition(int(transition_values[0]), Action(transition_values[1]\
-                                                                                , self.__actions[transition_values[1]]), int(transition_values[2])))
+                t = Transition(int(transition_values[0]), Action(transition_values[1]\
+                                                                 , self.__actions[transition_values[1]]), int(transition_values[2]))
+                transition_to_indexes[t] = int(transition_index)
+                #transition_to_indexes.append(index)
+                transitions.append(t)
                 index += 1
             
             self.__transitions[transition_list_key] = transitions

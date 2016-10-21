@@ -84,6 +84,70 @@ class AutomatonExplorer:
                 key += "0"
         
         return key
+    
+    def get_automaton_bit_string(self, automaton):
+        bit_string = []
+        
+        for t in self.original_transitions:
+            if automaton.has_transition(t.from_state, t.action, t.to_state):
+                bit_string.append(True)
+            else:
+                bit_string.append(False)
+        
+        return bit_string
+    
+    def is_less_than(self, automaton_1, automaton_2):
+        bit_string_1 = self.get_automaton_bit_string(automaton_1)
+        bit_string_2 = self.get_automaton_bit_string(automaton_2)
+        
+        not_bit_1 = self.__logic_neg(bit_string_1)
+        and_bits = self.__logic_and(bit_string_1, bit_string_2)
+        
+        left_side = self.__logic_is_zero(self.__logic_and(not_bit_1, bit_string_2))
+        right_side = not self.__logic_eq(and_bits, bit_string_1)
+        
+        return left_side and right_side
+        
+    def __logic_neg(self, bit_string):
+        new_bit_string = []
+        
+        for bit in bit_string:
+            if bit == True:
+                new_bit_string.append(False)
+            else:
+                new_bit_string.append(True)
+                
+        return new_bit_string
+    
+    def __logic_is_zero(self, bit_string):
+        for bit in bit_string:
+            if bit == True:
+                return False
+            
+        return True
+    
+    def __logic_and(self, bit_string_1, bit_string_2):
+        if not len(bit_string_1) == len(bit_string_2):
+            print 'ERROR: bit_strings of different size'
+            return bit_string_1
+        
+        new_bit_string = []
+        
+        for i in xrange(0, len(bit_string_1)):
+            new_bit_string.append(bit_string_1[i] and bit_string_2[i])
+            
+        return new_bit_string
+    
+    def __logic_eq(self, bit_string_1, bit_string_2):
+        if not len(bit_string_1) == len(bit_string_2):
+            print 'ERROR: bit_strings of different size'
+            return False
+        
+        for i in xrange(0, len(bit_string_1)):
+            if not bit_string_1[i] == bit_string_2[i]:
+                return False
+            
+        return True
         
 class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
     
