@@ -23,7 +23,6 @@
 ##
 ##  ===========================================================================
 from automaton import Transition, Action
-from argparse import Action
 
 """
 Contains classes that define a minimization target for RATSY specs.
@@ -386,7 +385,7 @@ class RatMinTarget(MinTarget):
     @author: Robert Koenighofer <robert.koenighofer@student.tugraz.at>
     @version: 1.0.0
     """
-    def __init__(self, utils, minimize, use_result, check_for_fragments, target_file_name):
+    def __init__(self, utils, minimize, use_result, check_for_fragments, use_automaton_debugger, target_file_name):
         """
         Constructor
 
@@ -442,6 +441,8 @@ class RatMinTarget(MinTarget):
         self._use_result = use_result
         
         self._check_for_fragments = check_for_fragments
+        
+        self._use_automaton_debugger = use_automaton_debugger
 
         #: The name of the file for the minimized specification.
         #: @type: string
@@ -581,7 +582,7 @@ class RatMinTarget(MinTarget):
 
         check_msg = "checking for " + ','.join(str(e) for e in subset)  
         
-        if self._check_for_fragments and len(subset) > 0: 
+        if not self._use_automaton_debugger and self._check_for_fragments and len(subset) > 0: 
             if  not self._splitter.is_valid_fragment_single_automaton(subset):
                 self._check_covered_by_non_fragments += 1
                 print check_msg + " [not fragment]"
@@ -839,7 +840,7 @@ class RatMinTarget(MinTarget):
 
         check_msg = "checking for " + ','.join(str(e) for e in subset) 
         
-        if self._check_for_fragments and len(subset) > 0: 
+        if not self._use_automaton_debugger and self._check_for_fragments and len(subset) > 0: 
             if  not self._splitter.is_valid_fragment_single_automaton(subset):
                 self._check_covered_by_non_fragments += 1
                 print check_msg + " [not fragment]"
@@ -1700,7 +1701,7 @@ class RatMinTargetOverApprox(RatMinTarget):
        # quantification of outputs as done in RatMinTarget is more intuitive:
        #RatMinTargetQuantifyProduct.__init__(self, utils, minimize, use_result,
        #                                     target_file_name)
-        RatMinTarget.__init__(self, utils, minimize, use_result, check_for_fragments,
+        RatMinTarget.__init__(self, utils, minimize, use_result, check_for_fragments, False,
                               target_file_name)
 
         #: A counter, counting the overapproximated realizability checks.
@@ -2751,10 +2752,13 @@ class SpecSplitter(object):
         return self.__non_deadlock_nodes.keys()
     
     def get_actions(self):
-        return self.__actions
+        actions = []
+        for a in self.__actions.keys():
+            actions.append(Action(a, self.__actions[a]))
+        return actions
     
-    def get_states(self, automaton_name):
-        return self.__state_to_reqs[automaton_name].keys()
+    def get_all_states(self, automaton_name):
+        return self.__states[automaton_name]
     
     def get_transitions_list(self, automaton_name):
         return self.__transitions[automaton_name]
@@ -2893,23 +2897,36 @@ class SpecSplitter(object):
         # self.__transitions_to_states = {}
         
         for actions_str in dom.getElementsByTagName("actions"):
-            actions = actions_str.strip().rstrip().split(";")
+            actions = actions_str.firstChild.data.strip().rstrip().split(";")
             for action_value in actions:
                 action = action_value.split(":")
                 self.__actions[action[0]] = (action[1] == "C")
                 
+        for state_str in dom.getElementsByTagName("state_list"):
+            state_list_key_and_value = state_str.firstChild.data.strip().rstrip().split(":")
+            state_list_key = state_list_key_and_value[0]
+            state_list_values = state_list_key_and_value[1].split(",")
+            states_values = []        
+            for e in state_list_values:
+                states_values.append(int(e))
+            
+            self.__states[state_list_key] = states_values                
+                
         for transition_str in dom.getElementsByTagName("transition_list"):
-            transition_list_key_and_value = transition_str.strip().rstrip().split(":")
+            transition_list_key_and_value = transition_str.firstChild.data.strip().rstrip().split(":")
             transition_list_key = transition_list_key_and_value[0]
             transition_list_values = transition_list_key_and_value[1].split(",")
             transition_to_indexes = []        
             transitions = []
             index = 0 
             for e in transition_list_values:
-                transition_values = e.split("|")
+                transition_index_and_values = e.split(";")
+                transition_index = transition_index_and_values[0]
+                transition_to_indexes.append(transition_index)
+                transition_values = transition_index_and_values[1].split("|")
                 transition_to_indexes.append(index)
                 transitions.append(Transition(int(transition_values[0]), Action(transition_values[1]\
-                                                                                , self.__actions[transition_values[1]], int(transition_values[2]))))
+                                                                                , self.__actions[transition_values[1]]), int(transition_values[2])))
                 index += 1
             
             self.__transitions[transition_list_key] = transitions

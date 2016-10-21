@@ -39,6 +39,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	protected List<MTSAAction> actions;
 	
 	protected List<String> transitionLists;
+	protected List<String> stateLists;
 	
 	protected <A> List<A> copyList(List<A> originalSet){
 		List<A> newList	= new LinkedList<A>();
@@ -147,6 +148,11 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	public boolean containsTransitionList(String transitionList){ return transitionLists.contains(transitionList);}
 	public boolean addTransitionList(String transitionList){ return listAdd(transitionLists, transitionList);}
 	public boolean removeTransitionList(String transitionList){ return listRemove(transitionLists, transitionList);}	
+
+	public List<String> getStatesListCopy(){ return copyList(stateLists);}
+	public boolean containsStatesList(String statesList){ return stateLists.contains(statesList);}
+	public boolean addStatesList(String statesList){ return listAdd(stateLists, statesList);}
+	public boolean removeStatesList(String statesList){ return listRemove(stateLists, statesList);}		
 	
 	public SymbolicSpecification() {
 		environmentSignals		= new LinkedList<Signal>();
@@ -170,6 +176,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		
 		actions						= new LinkedList<MTSAAction>();
 		transitionLists				= new LinkedList<String>();
+		stateLists					= new LinkedList<String>();
 	}
 	
 	@Override
@@ -231,6 +238,11 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		}		
 		content += "\n";
 
+		content +="[states]\n";		
+		for(String stateList : stateLists){
+			content += stateList + "\n";
+		}
+		
 		content +="[transitions]\n";		
 		for(String transitionList : transitionLists){
 			content += transitionList + "\n";
@@ -329,6 +341,12 @@ public class SymbolicSpecification implements IRATSYSpecification {
 			content += action.getName() + ":" + (action.isControllable() ? "C" : "U");
 		}
 		content +="\t\t</actions>\n";			
+		
+		content +="\t\t<state_lists>\n";		
+		for(String stateList : stateLists){
+			content += "\t\t\t<state_list>" + stateList + "</state_list>\n";
+		}		
+		content +="\t\t</state_lists>\n";		
 		
 		content +="\t\t<transition_lists>\n";		
 		for(String transitionList : transitionLists){

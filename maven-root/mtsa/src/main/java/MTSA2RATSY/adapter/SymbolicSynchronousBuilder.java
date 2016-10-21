@@ -232,7 +232,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		
 		for(String key : automataAlphabet.keySet()){
 			for(String action : automataAlphabet.get(key)){
-				specification.addAction(new MTSAAction(action, automataControllableAlphabet.get(key).contains(action)));
+				specification.addAction(new MTSAAction(action, controllableActions.contains(action)));
 			}
 		}
 
@@ -473,6 +473,8 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			Set<FormulaNode> currentDeadlocks	= new HashSet<FormulaNode>();
 			deadlockStates.put(key, currentDeadlocks);
 			//add keep transition for deadlocks
+			String stateListEntry = key + ":";
+			boolean firstStateEntry = true;
 			for(Long state : lts.getStates()){
 				if(lts.getTransitions(state).isEmpty()){
 					currentNode	= fb.initializeNumericSignal(key , state, statesCount);
@@ -489,7 +491,16 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 							, fb.disablingFormula(currentNode, currentAutomatonControllableSignals), controllableType));
 										
 				}
+				
+				if(firstStateEntry){
+					firstStateEntry = false;
+				}else{
+					stateListEntry+= ",";
+				}
+				stateListEntry += String.valueOf(state);
 			}
+			
+			specification.addStatesList(stateListEntry);
 			
 			String transitionListEntry = key + ":";
 			int transitionIndex = 2;

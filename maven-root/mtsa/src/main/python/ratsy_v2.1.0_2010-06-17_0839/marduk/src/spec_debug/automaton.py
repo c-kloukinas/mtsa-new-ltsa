@@ -15,12 +15,29 @@ class Action:
     def clone(self):
         return Action(self.name, self.is_controllable)
     
-class Transition:
+class Transition(object):
     
     def __init__(self, from_state, action, to_state):
         self.from_state = from_state
         self.action = action
         self.to_state = to_state
+        
+    def __eq__(self, other):
+        """Override the default Equals behavior"""
+        if isinstance(other, self.__class__):
+            return self.from_state == other.from_state and self.action.name == other.action.name \
+                and self.to_state == other.to_state
+        return NotImplementedError
+
+    def __ne__(self, other):
+        """Define a non-equality test"""
+        if isinstance(other, self.__class__):
+            return not self.__eq__(other)
+        return NotImplementedError
+
+    def __hash__(self):
+        """Override the default hash behavior (that returns the id or the object)"""
+        return str(self.from_state) + self.action.name + str(self.to_state)        
         
 class Automaton:
     
@@ -363,7 +380,7 @@ class Automaton:
         return new_instance
     
     
-    def to_fsp(self):
+    def to_fsp(self, print_alphabet = False):
         if self.dirty:
             self.update()
         
@@ -379,8 +396,10 @@ class Automaton:
                 controllable_alphabet += a
                 
         automaton_fsp = "/***\n\tAutomatically generated Automaton for: " + self.name +"  \n*/\n\n"
-        automaton_fsp += "set Alphabet = {" + alphabet + "}\n"
-        automaton_fsp += "set Controllable = {" + controllable_alphabet + "}\n\n" 
+        if print_alphabet:
+            automaton_fsp += "set Alphabet = {" + alphabet + "}\n"
+            automaton_fsp += "set Controllable = {" + controllable_alphabet + "}\n\n"
+             
         automaton_fsp += self.name + " = " + self.name + "_" +  str(self.initial_state)
         
         for u in self.outgoing_edges.keys():

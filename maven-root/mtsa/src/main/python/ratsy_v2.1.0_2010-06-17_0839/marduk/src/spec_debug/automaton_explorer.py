@@ -12,10 +12,10 @@ class AutomatonExplorationCriteria:
     def get_next_automaton(self):
         return None
         
-        
 class AutomatonBinaryExplorationCriteria(AutomatonExplorationCriteria):
     def __init__(self, transitions_to_check, original_automaton):
         AutomatonExplorationCriteria.__init__(self, transitions_to_check, original_automaton)
+        
         
         self.binary_key = []
         
@@ -52,8 +52,8 @@ class AutomatonBinaryExplorationCriteria(AutomatonExplorationCriteria):
                 transitions_to_remove.append(self.transitions_to_check[i])
           
         for t in transitions_to_remove:
-            new_automaton.remove_transition(t.from_state, t.action, t.to_state)
-            
+            new_automaton.remove_transition(t.from_state, t.action, t.to_state)    
+        
         new_automaton.legal_nonrealizable_reduction(self.original_automaton)
         new_automaton.remove_unreachable_states()
         
@@ -66,33 +66,13 @@ class AutomatonExplorer:
         self.original_transitions = original_automaton.get_transitions()
         
         self.exploration_criteria = None
-        self.explored_automata = {}
+
+            
+    def has_next(self):
+        return self.exploration_criteria.has_next()
     
-    def run(self):
-        candidate_automata = []
-        
-        checks = 0
-        
-        if self.exploration_criteria == None:
-            print 'Exploration criteria was not initialized'
-            return
-        while self.exploration_criteria.has_next():
-            candidate_automaton = self.exploration_criteria.get_next_automaton()
-            checks += 1
-            key = self.get_automaton_key(candidate_automaton)
-            
-            if not self.explored_automata.has_key(key):
-                self.explored_automata[key] = True
-                print key + " added"
-                candidate_automata.append(candidate_automaton)
-            else: 
-                print key + " already checked"
-            
-        print "\n---\ndone checking, printing " + str(len(candidate_automata)) +  \
-        " candidates after " + str(checks) + " checks\n---\n"
-            
-        for automaton in candidate_automata:
-            print automaton.to_fsp()
+    def get_next_automaton(self):
+        return self.exploration_criteria.get_next_automaton()
             
     def get_automaton_key(self, automaton):
         key = ""
