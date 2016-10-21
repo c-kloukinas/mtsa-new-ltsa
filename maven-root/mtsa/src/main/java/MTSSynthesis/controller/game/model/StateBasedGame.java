@@ -31,7 +31,7 @@ public abstract class StateBasedGame<State> implements Game<State> {
 		this.basicInitialisation();
 	}
 
-	public final Set<State> getInitialStates(){
+	public Set<State> getInitialStates(){
 		return initialStates;
 	}
 	
@@ -49,22 +49,22 @@ public abstract class StateBasedGame<State> implements Game<State> {
 	}
 
 	@Override
-	public final Set<State> getUncontrollableSuccessors(State state) {
+	public Set<State> getUncontrollableSuccessors(State state) {
 		return this.uncontrollableSuccessors.get(state);
 	}
 
 	@Override
-	public final Set<State> getControllableSuccessors(State state) {
+	public Set<State> getControllableSuccessors(State state) {
 		return this.controllableSuccessors.get(state);
 	}
 
 	@Override
-	public final  Set<State> getPredecessors(State state) {
+	public  Set<State> getPredecessors(State state) {
 		return this.predecessors.get(state);
 	}
 
 	@Override
-	public final Set<State> getStates() {
+	public Set<State> getStates() {
 		return this.states;
 	}
 
@@ -119,7 +119,7 @@ public abstract class StateBasedGame<State> implements Game<State> {
 	}
 	
 	@Override
-	public final Set<State> getSuccessors(State state) {
+	public Set<State> getSuccessors(State state) {
 		Set<State> result = new HashSet<State>();
 		result.addAll(this.getUncontrollableSuccessors(state));
 		result.addAll(this.getControllableSuccessors(state));

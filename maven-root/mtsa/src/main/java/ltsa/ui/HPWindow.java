@@ -2031,6 +2031,8 @@ private JTextField newThreadCount() {
     // ------------------------------------------------------------------------
 
     private void liveness() {
+        //TODO copiar codigo en LTSAHelper y parametrizar
+        //assertion que sea el goal
         clearOutput();
         compileIfChange();
         CompositeState ltl_property = AssertDefinition.compile(this, asserted);

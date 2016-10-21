@@ -19,7 +19,7 @@ public class GRRankSystem<State> extends AbstractGRRankSystem<State, Integer> {
     // Equally, it could be an array of RankFunction where the location in the
     // array
     // matches the location of the guarantee in guarantees
-    private volatile ConcurrentHashMap<Integer, GRRankFunction<State>> system;
+    private ConcurrentHashMap<Integer, GRRankFunction<State>> system;
 
     public GRRankSystem(Set<State> allStates, Guarantees<State> guarantees,
                         Assumptions<State> assumptions, Set<State> failures) {
@@ -70,29 +70,29 @@ public class GRRankSystem<State> extends AbstractGRRankSystem<State, Integer> {
     }
 
     @Override
-    public final GRRank getRank(StrategyState<State, Integer> strategyState) {
+    public GRRank getRank(StrategyState<State, Integer> strategyState) {
 
             return (GRRank) super.getRank(strategyState);
 
     }
 
     @Override
-    public  GRRankContext getContext(StrategyState<State, Integer> strategyState) {
+    public GRRankContext getContext(StrategyState<State, Integer> strategyState) {
         return (GRRankContext) super.getContext(strategyState);
     }
 
     @Override
-    public  GRRank getMax(Set<StrategyState<State, Integer>> strategyStates) {
+    public GRRank getMax(Set<StrategyState<State, Integer>> strategyStates) {
         return (GRRank) super.getMax(strategyStates);
     }
 
     @Override
-    public  GRRank getMin(Set<StrategyState<State, Integer>> strategyStates) {
+    public GRRank getMin(Set<StrategyState<State, Integer>> strategyStates) {
         return (GRRank) super.getMin(strategyStates);
     }
 
     @Override
-    protected final GRRankFunction<State> getRankFunction(Integer rankFunction) {
+    protected GRRankFunction<State> getRankFunction(Integer rankFunction) {
 
             return this.system.get(rankFunction);
 

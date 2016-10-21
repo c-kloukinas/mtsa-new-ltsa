@@ -12,8 +12,8 @@ public class GRRank implements Rank {
     public static final int DEFAULT_INITIAL_HEIGHT = 0;
     public static final int DEFAULT_INITIAL_WIDTH = 1;
 
-    private int value;
-    private int assume;
+    private volatile int value;
+    private volatile int assume;
     private GRRankContext context;
 
     public GRRank(GRRankContext context) {

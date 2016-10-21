@@ -37,20 +37,20 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return gameSolved;
     }
 
-    long processed = 0;
-    long valorDesactualizado = 0;
+    volatile long processed = 0;
+    volatile long valorDesactualizado = 0;
 
-    public synchronized void incrementProcessed() {
+    public void incrementProcessed() {
         processed++;
     }
 
-    public synchronized void incrementValorDesactualizado() {
+    public void incrementValorDesactualizado() {
         valorDesactualizado++;
     }
 
     ConcurrentHashMap<S, Rank> syncStateInEvaluation = new ConcurrentHashMap<>();
 
-    public synchronized boolean addInUseState(S s, Rank r) {
+    public boolean addInUseState(S s, Rank r) {
         if ((syncStateInEvaluation.get(s) == null)) {
             //la key no existe o bien el nuevo thread tiene un ranking menor a otro thread que esta ejecutando
             syncStateInEvaluation.put(s, r);
@@ -64,7 +64,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return false;
     }
 
-    public synchronized void removeState(S s) {
+    public void removeState(S s) {
         syncStateInEvaluation.remove(s);
     }
 

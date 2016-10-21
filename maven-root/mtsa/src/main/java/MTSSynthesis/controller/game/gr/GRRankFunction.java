@@ -21,7 +21,7 @@ public class GRRankFunction<State> extends AbstractRankFunction<State> implement
 		return (GRRank) super.getMaximum(states);
 	}
 
-	private volatile ConcurrentHashMap<State,GRRank> function; // This is a ranking function. It maps every state to a Rank
+	private ConcurrentHashMap<State,GRRank> function; // This is a ranking function. It maps every state to a Rank
 	private GRRankContext context;
 	
 	public GRRankFunction(Set<State> allStates,int height,int width) {
@@ -48,12 +48,12 @@ public class GRRankFunction<State> extends AbstractRankFunction<State> implement
 	}
 
 	@Override
-	public final GRRank getRank(State state) {
+	public GRRank getRank(State state) {
 		return  this.function.get(state);
 	}
 
 	@Override
-	public final GRRankContext getContext() {
+	public GRRankContext getContext() {
 		return this.context;
 	}
 
