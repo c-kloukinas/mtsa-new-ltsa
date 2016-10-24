@@ -5,13 +5,13 @@ import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.file.CopyOption;
+import java.nio.file.Files;
+import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
 
 import org.apache.commons.io.FileUtils;
 import org.springframework.core.io.ResourceLoader;
 import org.springframework.instrument.classloading.ResourceOverridingShadowingClassLoader;
-
-import com.google.common.io.Files;
 
 import ltsa.lts.LTSCompiler;
 
@@ -21,58 +21,62 @@ public class MTSA2RATSYApplication {
 	
 	public static String MARDUK_FILE_LOCATION		= "/marduk.py";
 	public static String CONFLICTS_FILE_LOCATION	= "./spec_debug_results/conflicts.txt";
+	public static String AUTOMATON_FILE_LOCATION	= "./spec_debug_results/automaton.lts";
 	
 	protected static void runHeavyDiagnoses(boolean useProperFragments, boolean useAutomatonDebugger){
 		runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC"
-				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs.lts", "CONTROLLER", "SPEC"
-				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller_partial_obs.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller_partial_obs.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/tv_controller_partial_obs_2.lts", "CONTROLLER", "SPEC"
-				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller_partial_obs_2.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/heavy/tv_controller_partial_obs_2.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/philosophers_dani_ciolek.lts", "Controller", "Goal"
+				,true, "./src/test/java/RATSY2MTSA/heavy/philosophers_dani_ciolek.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/robot_dipi.lts", "C", "Goal"
+				,true, "./src/test/java/RATSY2MTSA/heavy/robot_dipi.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);		
+		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/heavy/counterplay_tea.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+		
 	}
 	
 	protected static void runLightDiagnoses(boolean useProperFragments, boolean useAutomatonDebugger){
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/several_conflicts_vic.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
-		/*
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/philosophers_dani_ciolek.lts", "Controller", "Goal"
-				,true, "./src/test/java/RATSY2MTSA/light/philosophers_dani_ciolek.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "./src/test/java/RATSY2MTSA/light/several_conflicts_vic.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts"
+				, useProperFragments, useAutomatonDebugger);		
 		
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/robot_dipi.lts", "C", "Goal"
-				,true, "./src/test/java/RATSY2MTSA/light/robot_dipi.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);		
-		
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/counterplay_tea.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);		
+				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);		
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/no_flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "./src/test/java/RATSY2MTSA/light/no_flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/simple.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/light/simple.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/light/simple.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/more_simple.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/light/more_simple.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/light/more_simple.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/light/t_strong_fairness.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/light/t_strong_fairness.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1"
-				,true, "src/test/java/RATSY2MTSA/light/t_strong_fairness.b.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "src/test/java/RATSY2MTSA/light/t_strong_fairness.b.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.c.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.c.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.c.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + ".lts", useProperFragments, useAutomatonDebugger);
-				*/						
+				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+										
 	}
 	
 	
@@ -120,7 +124,16 @@ public class MTSA2RATSYApplication {
 		boolean retValue	= runMTSA2RATSYExample(inputFileLocation, controllerName, controllerGoal, temporalFileLocation, simplifiedOutputFileLocation
 				, wholeEnvironment, lookForFragment, useAutomatonDebugger);
 		if(retValue){
-			runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION, outputFileLocation);
+			if(useAutomatonDebugger){
+				try {
+					Files.copy(Paths.get(AUTOMATON_FILE_LOCATION), Paths.get(outputFileLocation), StandardCopyOption.REPLACE_EXISTING);
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}else{
+				runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION, outputFileLocation);
+			}
 		}
 		System.out.println("Translation of " + inputFileLocation + " " + (retValue? "OK" : "NOK"));		
 		return retValue;

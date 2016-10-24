@@ -1,0 +1,49 @@
+/*****************************************************************************/
+
+const Philosophers = 3
+range Phil = 0..Philosophers-1
+
+def Left(p) = p
+def Right(p) = (p+1) % Philosophers
+
+/*****************************************************************************/
+
+
+Philosopher(Pid=0) = Idle,
+  Idle = (think[Pid] -> Hungry),
+  Hungry = (
+    take[Pid][Left(Pid)] -> take[Pid][Right(Pid)] ->
+      eat[Pid] ->
+        release[Pid][Left(Pid)] -> release[Pid][Right(Pid)] -> End),
+  End = (end -> End).
+
+
+Fork(Fid=0) = OnTable,
+  OnTable = (
+    take[Phil][Fid] -> OnHand      |
+    release[Phil][Fid] -> OnTable  ),
+  OnHand  = (
+    take[Phil][Fid] -> ERROR       |
+    release[Phil][Fid] -> OnTable  ).
+
+
+/*****************************************************************************/
+
+||Environment = (forall [p:Phil] (Philosopher(p) || Fork(p))).
+
+set Controllable = {take[Phil][Phil]}
+
+set FailSet = {fail[Phil]}
+
+/*****************************************************************************/
+
+fluent F_End = <end, Controllable>
+
+controllerSpec Goal = {
+  liveness = {F_End}
+  controllable = {Controllable}
+}
+
+controller ||Controller = Environment~{Goal}.
+
+/*****************************************************************************/

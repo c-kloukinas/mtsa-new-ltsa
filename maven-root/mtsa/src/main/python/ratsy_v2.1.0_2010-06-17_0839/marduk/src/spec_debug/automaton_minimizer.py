@@ -57,6 +57,9 @@ class AutomatonMinimizer:
         candidate_automata = []
         non_realizable_automata = []
         
+        #append the original automaton just in case there's no possible reduction
+        non_realizable_automata.append(self._original_automaton)
+        
         checks = 0
         
         while self._automaton_explorer.has_next():
@@ -126,7 +129,21 @@ class AutomatonMinimizer:
         
         #print "\n---\n non realizable automata\n---\n"
             
-        for automaton in non_realizable_automata:
-            print automaton.to_fsp()       
+        automata_str = ""
         
+        first_automaton = True
+        i = 1
+            
+        for automaton in non_realizable_automata:
+            automaton.name = "Conflict_" + str(i)
+            i+= 1
+            if first_automaton:
+                automata_str += automaton.to_fsp(True)
+                first_automaton = False
+            else:
+                automata_str += automaton.to_fsp(False)
+                   
+        diagnoses_file = open(self._fsp_destination , 'w')
+        diagnoses_file.write(automata_str)
+        diagnoses_file.close()
         
