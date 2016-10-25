@@ -7,17 +7,17 @@ import ltsa.ui.ComputerOptions;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
-import java.util.logging.FileHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-import java.util.logging.SimpleFormatter;
 
 import static java.util.concurrent.Executors.newFixedThreadPool;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
+    //TODO: remove once MultiCore is ready
+    public static String localLogDirectory = "/src/test/java/ltsa/dist/examples/MultiCore/log/";
+
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
 
@@ -37,13 +37,17 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return gameSolved;
     }
 
+    //TODO: remove once MultiCore is ready
+    // Testing quantity of processed states in MultiCore implementation
     volatile long processed = 0;
-    volatile long valorDesactualizado = 0;
 
     public void incrementProcessed() {
         processed++;
     }
 
+    /*
+    //TODO: remove once MultiCore is ready
+    volatile long valorDesactualizado = 0;
     public void incrementValorDesactualizado() {
         valorDesactualizado++;
     }
@@ -66,7 +70,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     public void removeState(S s) {
         syncStateInEvaluation.remove(s);
-    }
+    }*/
 
     @Override
     public void solveGame() {
@@ -78,7 +82,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
 
-        escribirLogArchivo(Integer.valueOf(nThreads) + ";" + Integer.valueOf(gameSize) + ";" + getMaxAvgSuccessors() + ";" /*+ "{**" + getGame() + "**};"*/);
+        writeLogToFile(Integer.valueOf(nThreads) + ";" + Integer.valueOf(gameSize) + ";" + getMaxAvgSuccessors() + ";" /*+ "{**" + getGame() + "**};"*/);
 
 
         long initialTime = System.currentTimeMillis();
@@ -96,7 +100,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         log(processed, finalTime);
 
-        escribirLogArchivo(processed + ";" + Long.valueOf(totalTime) + "; valorDesactualizado:" + valorDesactualizado);
+        writeLogToFile(processed + ";" + Long.valueOf(totalTime) + ";"); //+ "; valorDesactualizado:" + valorDesactualizado);
 
 
         this.gameSolved = true;
@@ -110,7 +114,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<StrategyState<S, M>>();
         this.initialise(pending);
-        escribirLogArchivo(pending.size() + "; [");
+        writeLogToFile(pending.size() + "; [");
 
         ExecutorService threadPool = newFixedThreadPool(nThreads);
 
@@ -122,7 +126,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (!threadPool.isTerminated()) {
 
         }
-        escribirLogArchivo("]; ");
+        writeLogToFile("]; ");
 
 
     }
@@ -133,7 +137,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
 
         this.initialise(pending);
-        escribirLogArchivo(pending.size() + "; [");
+        writeLogToFile(pending.size() + "; [");
 
         Thread seq = new Thread(new RankBasedGameSolverWorker<S, M>(pending, this));
         seq.start();
@@ -142,14 +146,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (seq.isAlive()) {
 
         }
-        escribirLogArchivo("]; ");
+        writeLogToFile("]; ");
 
     }
 
 
     private long log(long processed, long time) {
         if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
-            Logger.getAnonymousLogger().log(Level.SEVERE, "procesados: [" + processed + "]");
+            Logger.getAnonymousLogger().log(Level.SEVERE, "processed: [" + processed + "]");
             time = System.currentTimeMillis();
         }
         return time;
@@ -210,13 +214,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return popular;
     }
 
+    //TODO: remove once MultiCore is ready
+    public static void writeLogToFile(String texto) {
 
-    public static void escribirLogArchivo(String texto) {
-
-        Date date = new Date();
-        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/" + formattedDate + "_resultados_pruebas.csv");
         try {
+            String mainPath = new File(".").getCanonicalPath();
+            Date date = new Date();
+            String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
+            File f = new File(mainPath + localLogDirectory + formattedDate + "_tests_results.csv");
             if (f.isFile()) {
                 FileWriter w = new FileWriter(f, true);
                 BufferedWriter bw = new BufferedWriter(w);
@@ -229,7 +234,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 FileWriter w = new FileWriter(f);
                 BufferedWriter bw = new BufferedWriter(w);
                 PrintWriter wr = new PrintWriter(bw);
-                String heading = "#Threads; #estadosJuego; Sucesores(max, avg); initialPending; EstadosEnOrdenProcesados; #estadosProcesados; tiempo (Milisegundos)\n";
+                String heading = "FileName; #Workers; #GameStates; Succesors(max, avg); #initialPending; States Processed; #ProcessedStates; Time (Milliseconds)\n";
                 wr.write(heading);
                 wr.append(texto);
                 wr.close();
@@ -237,23 +242,5 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
             }
         } catch (IOException e) {
         }
-    }
-
-    public static void writeLogToFile(String text) throws IOException {
-        Logger log = Logger.getLogger("WriteToFile");
-
-        Date date = new Date();
-        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-        String path = "/target/tests-output";
-        String origin = new File(".").getCanonicalPath();
-        FileHandler fileHandler = new FileHandler(origin + path + formattedDate + ".log");
-
-        log.addHandler(fileHandler);
-
-        SimpleFormatter formatter = new SimpleFormatter();
-        fileHandler.setFormatter(formatter);
-
-        log.info(text);
-
     }
 }

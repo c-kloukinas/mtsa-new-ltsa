@@ -29,8 +29,8 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
             return;
         }
 
-
-        //RankBasedGameSolver.escribirLogArchivo(String.valueOf(state)+ ",");
+        rankBasedGameSolver.incrementProcessed();
+        //RankBasedGameSolver.writeLogToFile(String.valueOf(state)+ ",");
 
         //CSPM: >stable(v)
         // The current rank of the state s
@@ -43,16 +43,6 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
             return;
         }
 
-        synchronized (rankBasedGameSolver.syncStateInEvaluation) {
-
-            if (rankBasedGameSolver.addInUseState(state.getState(), rank)) {
-                rankBasedGameSolver.incrementProcessed();
-            } else {
-                pendingQueue.add(state);
-                return;
-            }
-
-        }
         // If current rank is already infinity, it obviously should
         // not be increased.
 
@@ -67,14 +57,8 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
 
             if (bestRank.compareTo(rankBasedGameSolver.getRank(state)) <= 0) {
-                synchronized (rankBasedGameSolver.syncStateInEvaluation) {
-
-                    rankBasedGameSolver.removeState(state.getState());
-
-
                 return;
             }
-        }
         //CSPM: <stable(v)
         // set the new ranking of the state to the computed best value
         // If the new value is infinity it can be set for all rankings.
@@ -83,11 +67,6 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
         rankBasedGameSolver.addPredecessorsTo(pendingQueue, state, bestRank);
 
-        synchronized (rankBasedGameSolver.syncStateInEvaluation) {
-
-            rankBasedGameSolver.removeState(state.getState());
-
-        }
     }
 
     private void stopRun() {
