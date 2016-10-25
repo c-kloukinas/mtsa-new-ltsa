@@ -12,6 +12,78 @@ class AutomatonExplorationCriteria:
     def get_next_automaton(self):
         return None
         
+class DeltaDebuggingExplorationCriteria(AutomatonExplorationCriteria):
+    def __init__(self, transitions_to_check, original_automaton):
+        AutomatonExplorationCriteria.__init__(self, transitions_to_check, original_automaton)
+        
+        self._conflict_found = False
+    
+    
+    def has_next(self):
+        return not self._conflict_found
+    
+    def get_next_automaton(self):        
+        return self._ddmin2(self.transitions_to_check, [], 2)
+    
+    def _ddmin2(self, transitions_to_check, transitions_to_remove, n):
+        for i in xrange(0, len(transitions_to_check)):
+            new_set = self._transitions_complement(transitions_to_check, i)
+            if not self._test_subset(new_set):
+                transitions_to_remove.append(transitions_to_check[i])
+                return self._ddmin2(new_set, transitions_to_remove,2)
+        
+        for i in xrange(0, len(transitions_to_check)):
+            new_set = self._transitions_at(transitions_to_check, i)
+            if not self._test_subset(new_set):
+                for j in xrange(0, len(transitions_to_check)):
+                    if not i == j:
+                        transitions_to_remove.append(transitions_to_check[j])
+                return self._ddmin2(new_set, transitions_to_remove, max(n - 1, 2))
+            
+        if n < len(transitions_to_check):
+            return self._ddmin2(transitions_to_check, transitions_to_remove, min(len(transitions_to_check), 2 * n)) 
+        
+        new_automaton = self.original_automaton.clone()
+          
+        for t in transitions_to_remove:
+            new_automaton.remove_transition(t.from_state, t.action, t.to_state)    
+        
+        new_automaton.legal_nonrealizable_reduction(self.original_automaton)
+        new_automaton.remove_unreachable_states()                 
+        
+        self._conflict_found = True
+        
+        return new_automaton
+
+    def _transitions_at(self, transitions_set, single_transition_index):
+        new_transitions_set = []
+
+        new_transitions_set.append(transitions_set[single_transition_index])
+
+        return new_transitions_set
+    
+    def _transitions_complement(self, transitions_set, single_transition_index):
+        new_transitions_set = []
+        
+        for i in xrange(0, len(transitions_set)):
+            if not i == single_transition_index:
+                new_transitions_set.append(transitions_set[i])
+
+        return new_transitions_set
+        
+    def _test_subset(self, transitions_to_remove):
+        new_automaton = self.original_automaton.clone()
+          
+        for t in transitions_to_remove:
+            new_automaton.remove_transition(t.from_state, t.action, t.to_state)    
+        
+        new_automaton.legal_nonrealizable_reduction(self.original_automaton)
+        new_automaton.remove_unreachable_states()        
+        
+        return new_automaton
+        
+            
+        
 class AutomatonBinaryExplorationCriteria(AutomatonExplorationCriteria):
     def __init__(self, transitions_to_check, original_automaton):
         AutomatonExplorationCriteria.__init__(self, transitions_to_check, original_automaton)
@@ -156,6 +228,14 @@ class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
         
         transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
         self.exploration_criteria = AutomatonBinaryExplorationCriteria(transitions_to_check, original_automaton)
+        
+class DeltaDebuggingExplorer(AutomatonExplorer):
+    
+    def __init__(self, original_automaton):
+        AutomatonExplorer.__init__(self, original_automaton)
+        
+        transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
+        self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton)        
         
 def main():
     c1 = Action("c1", True)

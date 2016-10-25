@@ -81,6 +81,7 @@ public class MTSA2RATSYApplication {
 	
 	
 	public static void main(String[] args) {
+		runLightDiagnoses(true, false);
 		runLightDiagnoses(true, true);
 		//runLightDiagnoses(false, false);
 	}

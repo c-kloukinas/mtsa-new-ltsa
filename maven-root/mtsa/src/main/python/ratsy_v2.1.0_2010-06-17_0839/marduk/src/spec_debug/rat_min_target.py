@@ -2840,7 +2840,8 @@ class SpecSplitter(object):
         transitions_reqs = self.get_set_intersection(reqs, self.__transitions_to_states[automaton_name].keys())
         if len(transitions_reqs) == 0:
             return False
-        return self.contains_no_partial_blocks(automaton_name, transitions_reqs) and self.contains_no_new_deadlocks(automaton_name, transitions_reqs) and self._get_automaton_connected(automaton_name, transitions_reqs)
+        return self.contains_no_partial_blocks(automaton_name, transitions_reqs) and self.contains_no_new_deadlocks(automaton_name, transitions_reqs)
+        #return self.contains_no_partial_blocks(automaton_name, transitions_reqs) and self.contains_no_new_deadlocks(automaton_name, transitions_reqs) and self._get_automaton_connected(automaton_name, transitions_reqs)
 
     def get_set_intersection(self, c1, c2):
         return list(set(c1) & set(c2))
