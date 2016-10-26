@@ -12,7 +12,7 @@ class AutomatonMinimizer:
         self._original_automaton = self.create_automaton_from_splitter(target._splitter)
         self._original_automaton_transitions = self._original_automaton.get_transitions()
         self._automaton_explorer = SimpleAutomatonBinaryExplorer(self._original_automaton)
-        self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton)
+        self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton, target)
         self._explored_automata = {}
 
     
@@ -110,52 +110,7 @@ class AutomatonMinimizer:
                     
                 candidate_automata.append(candidate_automaton)
 
-        #TODO: check this
 
-        while self._secondary_explorer.has_next():
-            candidate_automaton = self._secondary_explorer.get_next_automaton()
-            checks += 1
-            key = self._secondary_explorer.get_automaton_key(candidate_automaton)
-            
-            if not self._explored_automata.has_key(key) and len(candidate_automaton.get_transitions()) > 0:
-                self._explored_automata[key] = True
-
-                original_elems_to_minimize = self._target.get_elements_to_minimize()
-                
-                candidate_automaton_transitions = candidate_automaton.get_transitions()
-                
-                indexes_to_remove = []
-                
-                
-                for i in xrange(0, len(self._original_automaton_transitions)):
-                    t = self._original_automaton_transitions[i]
-                    if not t in candidate_automaton_transitions:
-                        indexes_to_remove.append(self._transitions_to_indexes[t])
-                        
-                elems_to_minimize = []
-
-                                  
-                to_remove_str = "Indexes to remove : "
-                for e in indexes_to_remove:
-                    to_remove_str += str(e) + ","
-                
-                #print candidate_automaton.to_fsp()
-                print "remove" + str(indexes_to_remove)                
-                        
-                for e in original_elems_to_minimize:
-                    if not e in indexes_to_remove:
-                        elems_to_minimize.append(e) 
-                
-                if not self._target.test(elems_to_minimize, 2):
-                    non_realizable_automata.append(candidate_automaton)
-                    print "keep" + str(elems_to_minimize)
-
-                    #print candidate_automaton.to_fsp()
-                    #print "UNREALIZABLE"
-                #else:
-                    #print "REALIZABLE"
-                    
-                candidate_automata.append(candidate_automaton)
 
         candidates_to_remove = []
         
@@ -184,6 +139,7 @@ class AutomatonMinimizer:
         first_automaton = True
         i = 1
             
+
         for automaton in non_realizable_automata:
             automaton.name = "Conflict_" + str(i)
             i+= 1
@@ -192,6 +148,14 @@ class AutomatonMinimizer:
                 first_automaton = False
             else:
                 automata_str += automaton.to_fsp(False)
+                
+                
+        #Delta Debugging single check
+
+        while self._secondary_explorer.has_next():
+            candidate_automaton = self._secondary_explorer.get_next_automaton()
+            candidate_automaton.name = "DD_result"
+            automata_str += candidate_automaton.to_fsp(False)            
                    
         diagnoses_file = open(self._fsp_destination , 'w')
         diagnoses_file.write(automata_str)

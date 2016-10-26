@@ -15,6 +15,9 @@ class Action:
     def clone(self):
         return Action(self.name, self.is_controllable)
     
+    def __str__(self):
+        return self.name + ", " + ("C" if self.is_controllable else "U" )
+    
 class Transition(object):
     
     def __init__(self, from_state, action, to_state):
@@ -37,7 +40,10 @@ class Transition(object):
 
     def __hash__(self):
         """Override the default hash behavior (that returns the id or the object)"""
-        return hash(str(self.from_state) + self.action.name + str(self.to_state))        
+        return hash(str(self.from_state) + self.action.name + str(self.to_state))
+    
+    def __str__(self):
+        return "(" + str(self.from_state) + ">" + str(self.action.name) + ">" + str(self.to_state) + ")"        
         
 class Automaton:
     
@@ -335,6 +341,14 @@ class Automaton:
             self.remove_state(s)
         
         self.dirty = True
+   
+    def is_legal_nonrealizable(self, original_automaton):
+        for s in self.states:
+            if self.get_out_degree(s) == 0 and not original_automaton.get_out_degree(s) == 0 or \
+            self.get_noncontrollable_out_degree(s) == 0 and \
+            not self.get_controllable_out_degree(s) == original_automaton.get_controllable_out_degree(s):
+                return False
+        return True
         
     def legal_nonrealizable_reduction(self, original_automaton):
         fixpoint_reached = False

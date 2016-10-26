@@ -1,10 +1,13 @@
 from automaton import Action, Automaton, Transition
+import math
 
 class AutomatonExplorationCriteria:
 
     def __init__(self, transitions_to_check, original_automaton):
         self.original_automaton = original_automaton
+        self.original_automaton_transitions = self.original_automaton.get_transitions()
         self.transitions_to_check = transitions_to_check
+
         
     def has_next(self):
         return False
@@ -13,9 +16,11 @@ class AutomatonExplorationCriteria:
         return None
         
 class DeltaDebuggingExplorationCriteria(AutomatonExplorationCriteria):
-    def __init__(self, transitions_to_check, original_automaton):
+    def __init__(self, transitions_to_check, original_automaton, target):
         AutomatonExplorationCriteria.__init__(self, transitions_to_check, original_automaton)
         
+        self._target = target
+        self._transitions_to_indexes = target._splitter.get_transitions_indexes(target._splitter.get_first_automaton_name())
         self._conflict_found = False
     
     
@@ -25,23 +30,72 @@ class DeltaDebuggingExplorationCriteria(AutomatonExplorationCriteria):
     def get_next_automaton(self):        
         return self._ddmin2(self.transitions_to_check, [], 2)
     
-    def _ddmin2(self, transitions_to_check, transitions_to_remove, n):
-        for i in xrange(0, len(transitions_to_check)):
-            new_set = self._transitions_complement(transitions_to_check, i)
-            if not self._test_subset(new_set):
-                transitions_to_remove.append(transitions_to_check[i])
-                return self._ddmin2(new_set, transitions_to_remove,2)
-        
-        for i in xrange(0, len(transitions_to_check)):
-            new_set = self._transitions_at(transitions_to_check, i)
-            if not self._test_subset(new_set):
-                for j in xrange(0, len(transitions_to_check)):
-                    if not i == j:
-                        transitions_to_remove.append(transitions_to_check[j])
-                return self._ddmin2(new_set, transitions_to_remove, max(n - 1, 2))
+    def _try_subsets(self, transitions_to_check, transitions_to_remove, n):
+        step_size = int(math.floor(len(transitions_to_check) / n))
+        reminder = len(transitions_to_check) % n
+        first = 0
+        last = -1
+        # for all subsets:
+        for i in range(0, n):
+            # calculate the elements of the subset. The first remainder
+            # subsets have step_size+1 elements, all other subsets have
+            # step_size elements:
+            first = last + 1
+            last = first + step_size - 1
+            if reminder > 0:
+                last += 1
+                reminder -= 1
             
-        if n < len(transitions_to_check):
-            return self._ddmin2(transitions_to_check, transitions_to_remove, min(len(transitions_to_check), 2 * n)) 
+            set_to_keep = transitions_to_check[first:last+1]       
+            set_to_remove = transitions_to_remove + self._transitions_complement(transitions_to_check, set_to_keep)
+            if not self._test_subset(set_to_remove):
+                transitions_to_remove = set_to_remove
+                return self._ddmin2(set_to_keep, transitions_to_remove,2)            
+            
+        return None
+    
+    def _try_complements(self, transitions_to_check, transitions_to_remove, n):
+        step_size = int(math.floor(len(transitions_to_check) / n))
+        reminder = len(transitions_to_check) % n
+        first = 0
+        last = -1
+        # for all subsets:
+        for i in range(0, n):
+            # calculate the elements of the subset. The first remainder
+            # subsets have step_size+1 elements, all other subsets have
+            # step_size elements:
+            first = last + 1
+            last = first + step_size - 1
+            if reminder > 0:
+                last += 1
+                reminder -= 1
+            
+            set_to_keep = transitions_to_check[:first]
+            set_to_keep.extend(transitions_to_check[last+1:])
+                   
+            set_to_remove = transitions_to_remove + self._transitions_complement(transitions_to_check, set_to_keep)
+            if not self._test_subset(set_to_remove):
+                transitions_to_remove = set_to_remove
+                new_n = max(2, n-1)
+                return self._ddmin2(set_to_keep, transitions_to_remove,new_n)            
+            
+        return None      
+    
+    def _ddmin2(self, transitions_to_check, transitions_to_remove, n):
+        if n <= len(transitions_to_check):
+            #reduce to subset
+            result = self._try_subsets(transitions_to_check, transitions_to_remove, n)
+            if result:
+                return result
+
+            #reduce to complement
+            if n > 2:
+                result = self._try_complements(transitions_to_check, transitions_to_remove, n)
+                if result:
+                    return result
+
+            if n < len(transitions_to_check):    
+                return self._ddmin2(transitions_to_check, transitions_to_remove, min(len(transitions_to_check), 2 * n)) 
         
         new_automaton = self.original_automaton.clone()
           
@@ -62,12 +116,12 @@ class DeltaDebuggingExplorationCriteria(AutomatonExplorationCriteria):
 
         return new_transitions_set
     
-    def _transitions_complement(self, transitions_set, single_transition_index):
+    def _transitions_complement(self, transitions_set, transitions_to_complement):
         new_transitions_set = []
         
-        for i in xrange(0, len(transitions_set)):
-            if not i == single_transition_index:
-                new_transitions_set.append(transitions_set[i])
+        for t in transitions_set:
+            if not t in transitions_to_complement:
+                new_transitions_set.append(t)
 
         return new_transitions_set
         
@@ -77,10 +131,35 @@ class DeltaDebuggingExplorationCriteria(AutomatonExplorationCriteria):
         for t in transitions_to_remove:
             new_automaton.remove_transition(t.from_state, t.action, t.to_state)    
         
-        new_automaton.legal_nonrealizable_reduction(self.original_automaton)
+        
         new_automaton.remove_unreachable_states()        
         
-        return new_automaton
+        if not new_automaton.is_legal_nonrealizable(self.original_automaton):
+            return True
+
+        if len(new_automaton.get_transitions()) > 0:
+            original_elems_to_minimize = self._target.get_elements_to_minimize()
+            
+            candidate_automaton_transitions = new_automaton.get_transitions()
+            
+            indexes_to_remove = []
+            
+            
+            for i in xrange(0, len(self.original_automaton_transitions)):
+                t = self.original_automaton_transitions[i]
+                if not t in candidate_automaton_transitions:
+                    indexes_to_remove.append(self._transitions_to_indexes[t])
+                    
+            elems_to_minimize = []
+                    
+            for e in original_elems_to_minimize:
+                if not e in indexes_to_remove:
+                    elems_to_minimize.append(e) 
+            
+            return self._target.test(elems_to_minimize, 2)
+                        
+        
+        return True
         
             
         
@@ -231,11 +310,11 @@ class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
         
 class DeltaDebuggingExplorer(AutomatonExplorer):
     
-    def __init__(self, original_automaton):
+    def __init__(self, original_automaton, target):
         AutomatonExplorer.__init__(self, original_automaton)
         
         transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
-        self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton)        
+        self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)        
         
 def main():
     c1 = Action("c1", True)
