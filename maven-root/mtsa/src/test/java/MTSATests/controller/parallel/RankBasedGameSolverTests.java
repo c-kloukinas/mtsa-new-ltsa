@@ -21,11 +21,14 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
-import java.io.*;
-import java.text.SimpleDateFormat;
-import java.util.*;
+import java.io.File;
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Vector;
 
 import static MTSATests.controller.LTSTestHelper.getFile;
+import static MTSSynthesis.controller.game.model.RankBasedGameSolver.writeLogToFile;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
@@ -63,33 +66,33 @@ public class RankBasedGameSolverTests {
     @Test(timeout = 1200000)
     public void testOutputTimes1Thread() throws IOException {
         this.computerOptions.setAllowedThreads(1);
-        escribirLogArchivo(inputFile.getName() + "; ");
+        writeLogToFile(inputFile.getName() + "; ");
         MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
-        escribirLogArchivo("\n");
+        writeLogToFile("\n");
     }
 
     @Test(timeout = 1200000)
     public void outputTimes2Threads() throws IOException {
         this.computerOptions.setAllowedThreads(2);
-        escribirLogArchivo(inputFile.getName() + "; ");
+        writeLogToFile(inputFile.getName() + "; ");
         MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
-        escribirLogArchivo("\n");
+        writeLogToFile("\n");
     }
 
     @Test(timeout = 1200000)
     public void outputTimes4Threads() throws IOException {
         this.computerOptions.setAllowedThreads(4);
-        escribirLogArchivo(inputFile.getName() + "; ");
+        writeLogToFile(inputFile.getName() + "; ");
         MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
-        escribirLogArchivo("\n");
+        writeLogToFile("\n");
     }
 
     @Test(timeout = 1200000)
     public void outputTimes50Threads() throws IOException {
-        this.computerOptions.setAllowedThreads(50);
-        escribirLogArchivo(inputFile.getName() + "; ");
+        this.computerOptions.setAllowedThreads(8);
+        writeLogToFile(inputFile.getName() + "; ");
         MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
-        escribirLogArchivo("\n");
+        writeLogToFile("\n");
     }
 
 
@@ -162,33 +165,6 @@ public class RankBasedGameSolverTests {
         }
     }
 
-   void escribirLogArchivo(String texto) {
-
-        Date date = new Date();
-        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-        File f = new File("/home/princesamee/Documents/Facultad/MTSA_Pruebas/" + formattedDate + "_resultados_pruebas.csv");
-        try {
-            if (f.isFile()) {
-                FileWriter w = new FileWriter(f, true);
-                BufferedWriter bw = new BufferedWriter(w);
-                PrintWriter wr = new PrintWriter(bw);
-                wr.append(texto);
-                wr.close();
-                bw.close();
-            } else {
-                f.createNewFile();
-                FileWriter w = new FileWriter(f);
-                BufferedWriter bw = new BufferedWriter(w);
-                PrintWriter wr = new PrintWriter(bw);
-                String heading = "NombreArchivo; #Threads; #estadosJuego; Sucesores(max, avg); initialPending; EstadosEnOrdenProcesados; #estadosProcesados; tiempo (Milisegundos)\n";
-                wr.write(heading);
-                wr.append(texto);
-                wr.close();
-                bw.close();
-            }
-        } catch (IOException e) {
-        }
-    }
 }
 
 

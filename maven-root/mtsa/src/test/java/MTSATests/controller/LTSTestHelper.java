@@ -40,28 +40,6 @@ public class LTSTestHelper {
         return instance;
     }
 
-
-    /**
-     * @param text   One line of text to be written in the log
-     */
-    public static void writeLogToFile(String text) throws IOException {
-        Logger log = Logger.getLogger("WriteToFile");
-
-        Date date = new Date();
-        String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-        String path = "/target/tests-output";
-        String origin = new File(".").getCanonicalPath();
-        FileHandler fileHandler = new FileHandler(origin + path + formattedDate + ".log");
-
-        log.addHandler(fileHandler);
-
-        SimpleFormatter formatter = new SimpleFormatter();
-        fileHandler.setFormatter(formatter);
-
-        log.info(text);
-
-    }
-
     public static File getFile(String testFileName) throws IOException {
         String ltsaPath = new File(".").getCanonicalPath();
         File testFile = new File(ltsaPath + testFileName);

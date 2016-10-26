@@ -63,11 +63,9 @@ public class GRRank implements Rank {
         boolean instance = rank instanceof GRRank;
         Validate.isTrue(instance, "Ranks are incompatible. [" + this + ", " + rank + "]");
         GRRank grRank = (GRRank) rank;
-        synchronized (grRank) {
             Validate.isTrue(this.getContext().equals(grRank.getContext()), "Rank contexts are incompatible. [" + this + ", " + rank + "]");
             Validate.isTrue(this.getContext().inRange(grRank.getValue(), grRank.getAssume()), "The rank is out of range.");
             this.set(grRank.getValue(), grRank.getAssume());
-        }
     }
 
     /* (non-Javadoc)
