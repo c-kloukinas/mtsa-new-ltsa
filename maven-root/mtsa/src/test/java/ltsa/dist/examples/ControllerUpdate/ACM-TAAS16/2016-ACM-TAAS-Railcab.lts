@@ -48,7 +48,7 @@ set AlphabetNew = {ControllableActionsNew, endOfTS, lastBrake, lastEmergencyBrak
 	// MAPPING ENVIRONMENT
 	MILESTONES_MAP = MILESTONES_OLD,
 	MILESTONES_OLD = (endOfTS -> ENDOFTS_OLD | reconfigure -> MILESTONES_NEW),
-	ENDOFTS_OLD = (lastBrake -> LB_OLD | {brake,emergencyBrake} -> MILESTONES_OLD | reconfigure -> ENDOFTS_NEW | reconfigure -> approachingCrossing -> AC_NEW),
+	ENDOFTS_OLD = (lastBrake -> LB_OLD | {brake,emergencyBrake} -> MILESTONES_OLD | reconfigure -> ENDOFTS_NEW),
 	LB_OLD = (lastEmergencyBrake -> LEB_OLD | {brake, emergencyBrake} -> MILESTONES_OLD | reconfigure -> approachingCrossing -> LB_NEW),
 	LEB_OLD = (noReturn -> NR_OLD | {brake, emergencyBrake} -> MILESTONES_OLD | reconfigure -> approachingCrossing -> LEB_NEW),
 	NR_OLD = (enterCrossing -> MILESTONES_OLD | reconfigure -> approachingCrossing -> NR_NEW),
@@ -156,7 +156,7 @@ updatingController UpdCont = {
     oldGoal = OldSpec,
     newGoal = NewSpec,
 // 	T = True is executed if no transition requirement is set
-//	transition = T_NO_TP,
+	transition = T_NO_TP,
 //	transition = T_BRAKE,
 	nonblocking
 

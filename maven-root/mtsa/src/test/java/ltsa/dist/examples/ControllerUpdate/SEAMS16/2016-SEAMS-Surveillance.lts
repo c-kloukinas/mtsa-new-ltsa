@@ -144,6 +144,7 @@ ltl_property T_NO_TP_AND_NOT_UPDATE_AT_BASE = ((AnyAction -> (!((StopOldSpec && 
  && (StartNewSpec -> (MissionStarted && HeightSet))  )
 ltl_property T_NO_MOVE_WHILE_UPDATE = (Move_action -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
 ltl_property T_NO_PICTURE_WHILE_UPDATE = (Picture_action -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 // Updating Controller Fluents
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
@@ -159,7 +160,7 @@ updatingController UpdCont = {
     newGoal = NewSpec,
 //    T = True is executed if no transition requirement is set
 //    transition = T_LOW,
-//    transition = T_NO_TP_AND_NOT_UPDATE_AT_BASE,
+//    transition = T_NO_TP,
 //    transition = T_NO_MOVE_WHILE_UPDATE,
     transition = T_NO_PICTURE_WHILE_UPDATE,
 	nonblocking,

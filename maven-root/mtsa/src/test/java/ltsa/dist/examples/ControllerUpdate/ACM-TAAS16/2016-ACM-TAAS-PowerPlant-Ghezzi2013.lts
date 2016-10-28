@@ -84,10 +84,10 @@ fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-assert Event = !(stopPump || startPump || procedure || endProcedure || request)
+assert AnyAction = (stopPump || startPump || procedure || endProcedure || request)
 
 ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
-ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !Event)
+ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,

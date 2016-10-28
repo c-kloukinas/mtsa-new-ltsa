@@ -150,15 +150,15 @@ ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 
 fluent ToolApplied = <{drillOk,polishOk, cleanOk}, {reset}>
-ltl_property T_FINISH_WITH_OLD_REQ = (ToolApplied -> ((StopOldSpec && !StartNewSpec) -> OLD_TOOL_ORDER))
-ltl_property T_SWITCH_TO_NEW_ASAP = (ToolApplied -> ((StopOldSpec && !StartNewSpec) -> NEW_TOOL_ORDER))
+ltl_property T_FINISH_WITH_OLD_REQ = ((ToolApplied && StopOldSpec && !StartNewSpec) -> OLD_TOOL_ORDER))
+ltl_property T_SWITCH_TO_NEW_ASAP = ((ToolApplied && StopOldSpec && !StartNewSpec) -> NEW_TOOL_ORDER))
 
 updatingController UpdCont = {
     oldController = DrillPolishClean,
     mapping = MAPPING_ENV,
     oldGoal = DRILL_POLISH_CLEAN,
     newGoal = CLEAN_PAINT_DRILL,
-
+//    transition = T_NO_TP,
 //    transition = T_REMOVE_POLISHED_OR_NEW_REQ,
 //	  transition = T_UPDATE_WHILE_EMPTY,
 //    transition = T_NO_POLISH_ON_UPDATE,

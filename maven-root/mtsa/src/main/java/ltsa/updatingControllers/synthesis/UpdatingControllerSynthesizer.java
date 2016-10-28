@@ -31,10 +31,10 @@ public class UpdatingControllerSynthesizer {
 		MTS<Long, String> oldC = uccs.getOldController();
         MTS<Long, String> mapping = uccs.getMapping();
 
-        long tStart = System.currentTimeMillis();
-
-		UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping);
+        UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping);
 		updEnvGenerator.generateEnvironment();
+
+        long tStart = System.currentTimeMillis();
 
         solveControlProblem(uccs, updEnvGenerator.getUpdEnv(), output);
 
@@ -67,7 +67,7 @@ public class UpdatingControllerSynthesizer {
 
         CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
 //		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
-		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(E_u, "E_u", false);
+//		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(E_u, "E_u", false);
 
         Vector<CompactState> machines = new Vector<CompactState>();
         machines.add(compactSafetyEnv);
@@ -78,13 +78,13 @@ public class UpdatingControllerSynthesizer {
 
         UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
 
-        if (uccs.getComposition() == null){
-            output.outln("Running in debug mode");
-            machines.clear();
-            machines.add(compactEnv); // 0
-            uccs.setComposition(machines.get(0));
-
-        }
+//        if (uccs.getComposition() == null){
+//            output.outln("Running in debug mode");
+//            machines.clear();
+//            machines.add(compactEnv); // 0
+//            uccs.setComposition(machines.get(0));
+//
+//        }
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 

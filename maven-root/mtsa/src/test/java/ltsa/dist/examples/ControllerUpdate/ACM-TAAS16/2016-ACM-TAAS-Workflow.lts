@@ -98,14 +98,13 @@ assert AnyAction = (initInventory || initCredit || endInventory || endCredit || 
 							|| initShipping || initBilling || archive || rollback || orderEntry || approve || reject)
 
 ltl_property NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property T_PAY_THE_COST = ((beginUpdate) -> (S_NEW || rollback) )
+
 
 updatingController UpdCont = { 
     oldController = Concurrent,
 	mapping = MappingEnvironment,
     oldGoal = ConcurrentSpec,
     newGoal = SequentialSpec,
-//    transition = T_PAY_THE_COST,
 //	transition = NO_TP,
     nonblocking
 }

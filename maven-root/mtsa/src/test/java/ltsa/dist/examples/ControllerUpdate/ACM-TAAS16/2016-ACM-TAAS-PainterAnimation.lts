@@ -192,16 +192,15 @@ controller ||C_VARNISH = (NEW_ENV)~{VARNISH}.
 
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
-fluent In1 = <in[1], reset>
-fluent In2 = <in[2], reset>
-ltl_property ResetDried = ( ((Dried1 && StopOldSpec && In1) -> !StartNewSpec) && ((Dried2 && StopOldSpec && In2) -> !StartNewSpec))
+
+ltl_property T_FORCE_NEW_SPEC = ((StopOldSpec && !StartNewSpec) -> (NEW_OUT_IF_FINISHED1 && NEW_OUT_IF_FINISHED2)) 
 
 updatingController UpdCont = {
-    oldController = PaintDry,
-    mapping = MAPPING_ENV,
-    oldGoal = PAINT_DRY,
-    newGoal = VARNISH,
-//	transition = ResetDried,
+    oldController = PaintDry,   //  E || C
+    mapping = MAPPING_ENV,		// E, E' and its mapping Q
+    oldGoal = PAINT_DRY,		// G
+    newGoal = VARNISH,			// G'
+	transition = T_FORCE_NEW_SPEC,
     nonblocking
 
 }

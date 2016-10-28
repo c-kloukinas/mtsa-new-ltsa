@@ -10,18 +10,21 @@
 // In the top menu go to Check >> LTL property >> TEST_FORMULA1/2/3
 
 // ---------------------------ENVIRONMENTS-----------------------------
-
-set ControllableActions = {initInventory, initCredit, endInventory, endCredit, eval, endShipping, endBilling, 
-							initShipping, initBilling, archive, rollback}
-set All = {ControllableActions, orderEntry, approve, reject}
+set ControllableActions = {initInventory, initCredit, eval, initShipping, initBilling, archive, rollback}
+set FirstStep = {initInventory,endInventory,initCredit,endCredit}
+set SecondStep = {initShipping, endShipping, initBilling, endBilling}
+set All = {ControllableActions, orderEntry, approve, reject, endInventory, endCredit, endShipping, endBilling}
 
 ENTRY = (orderEntry -> PROCESSING1),
-PROCESSING1 = ({initInventory,endInventory,initCredit,endCredit} -> PROCESSING1 | eval -> EVAL_RESPONSE | rollback -> ENTRY),
+PROCESSING1 = (FirstStep -> PROCESSING1 | eval -> EVAL_RESPONSE | rollback -> ENTRY),
 EVAL_RESPONSE = (approve -> PROCESSING2 | reject -> ENTRY),
-PROCESSING2 = ({initShipping, endShipping, initBilling, endBilling} -> PROCESSING2 | {archive,rollback} -> ENTRY).
+PROCESSING2 = (SecondStep -> PROCESSING2 | {archive,rollback} -> ENTRY).
+INVENTORY = (initInventory -> endInventory -> INVENTORY).
+CREDIT = (initCredit-> endCredit-> CREDIT).
+SHIPPING = (initShipping -> endShipping -> SHIPPING).
+BILLING = (initBilling -> endBilling -> BILLING).
 
-
-||Environment = (ENTRY).
+||Environment = (ENTRY || INVENTORY || CREDIT || SHIPPING || BILLING).
 
 //Fluents declaration
 fluent InventoryFinished = <endInventory,{orderEntry}>
@@ -54,6 +57,9 @@ fluent EndCredit_action = <endCredit, All\{endCredit}>
 fluent EndShipping_action = <endShipping, All\{endShipping}>
 fluent EndBilling_action = <endBilling, All\{endBilling}>
 fluent Rollback_action = <rollback, All\{rollback}>
+fluent OrderEntry_action = <orderEntry, All\{orderEntry}>
+fluent Approve_action = <approve, All\{approve}> 
+fluent Reject_action = <reject, All\{reject}> 
 
 assert ARCHIVE_POLICY = (Archive_action -> (ShippingFinished && BillingFinished))
 assert EVAL_POLICY = (Eval_action -> (InventoryFinished && CreditFinished))
@@ -61,8 +67,6 @@ assert INITS_POLICY = ((InitInventory_action -> OrderArrived) && (InitCredit_act
 					 (InitShipping_action -> OrderApproved) && (InitBilling_action -> OrderApproved))
 assert DONT_INIT_TWICE = ((InventoryFinished -> !InitInventory_action) && (CreditFinished -> !InitCredit_action) &&
 					(ShippingFinished -> !InitShipping_action) && (BillingFinished -> !InitBilling_action) )
-assert ENDS_AFTER_INIT = ((EndInventory_action -> InventoryInitiated) && (EndCredit_action -> CreditInitiated) &&
-						  (EndShipping_action -> ShippingInitiated) && (EndBilling_action -> BillingInitiated))
 
 assert AVOID_ROLLBACK = (!Rollback_action)
 
@@ -71,10 +75,9 @@ ltl_property P_EVAL_POLICY = []EVAL_POLICY
 ltl_property P_INITS_POLICY = []INITS_POLICY
 ltl_property P_DONT_INIT_TWICE = []DONT_INIT_TWICE
 ltl_property P_AVOID_ROLLBACK = []AVOID_ROLLBACK
-ltl_property P_ENDS_AFTER_INIT = []ENDS_AFTER_INIT
 
 controllerSpec ConcurrentSpec = {
-    safety = {P_AVOID_ROLLBACK, P_EVAL_POLICY, P_ARCHIVE_POLICY, P_ENDS_AFTER_INIT, P_INITS_POLICY, P_DONT_INIT_TWICE}
+    safety = {P_AVOID_ROLLBACK, P_EVAL_POLICY, P_ARCHIVE_POLICY, P_INITS_POLICY, P_DONT_INIT_TWICE}
     controllable = {ControllableActions}
 }
 
@@ -88,7 +91,7 @@ assert SEQUENTIAL = (((ShippingInitiated || ShippingFinished) -> BillingFinished
 ltl_property P_SEQUENTIAL = []SEQUENTIAL
 
 controllerSpec SequentialSpec = {
-    safety = {P_SEQUENTIAL,P_AVOID_ROLLBACK,P_EVAL_POLICY, P_ARCHIVE_POLICY, P_ENDS_AFTER_INIT, P_INITS_POLICY, P_DONT_INIT_TWICE}
+    safety = {P_SEQUENTIAL,P_AVOID_ROLLBACK,P_EVAL_POLICY, P_ARCHIVE_POLICY, P_INITS_POLICY, P_DONT_INIT_TWICE}
     controllable = {ControllableActions}
 }
 
@@ -97,13 +100,16 @@ controller ||SequentialController = Environment~{SequentialSpec}.
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 
+assert AnyAction = (InitInventory_action || InitCredit_action || EndInventory_action || EndCredit_action || Eval_action || EndShipping_action || EndBilling_action 
+							|| InitShipping_action || InitBilling_action || Archive_action || Rollback_action || OrderEntry_action || Approve_action || Reject_action)
+
 //Fluents for updates
 fluent EvalPending = <eval,{approve,reject}>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec = <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-//ltl_property T_PAY_THE_COST = [](Rollback_action -> (StopOldSpec && !StartNewSpec && (ShippingInitiated && !BillingInitiated)))
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 ltl_property T_PAY_THE_COST = ((StopOldSpec && !StartNewSpec) -> (Archive_action -> Rollback_action) ) 
 
 updatingController UpdCont = { 
@@ -113,14 +119,14 @@ updatingController UpdCont = {
     newEnvironment = Environment,
     oldGoal = ConcurrentSpec,
     newGoal = SequentialSpec,
-//    transition = T_PAY_THE_COST,
+    transition = T_NO_TP,
     nonblocking,
     updateFluents = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
         InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
         OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone,
 		Archive_action, Eval_action, InitInventory_action, InitCredit_action, InitShipping_action,
 		InitBilling_action, EndInventory_action, EndCredit_action, EndShipping_action, EndBilling_action,
-		Rollback_action
+		Rollback_action, OrderEntry_action, Approve_action, Reject_action
     }
 
 }
@@ -128,8 +134,8 @@ updatingController UpdCont = {
 ||UPDATE_CONTROLLER = UpdCont.
 // ---------------------------TEST AND RESULTS-----------------------------
 
-assert S_OLD = (ARCHIVE_POLICY && EVAL_POLICY && ENDS_AFTER_INIT && INITS_POLICY && DONT_INIT_TWICE)
-assert S_NEW = (SEQUENTIAL && ARCHIVE_POLICY && EVAL_POLICY && ENDS_AFTER_INIT && INITS_POLICY && DONT_INIT_TWICE)
+assert S_OLD = (ARCHIVE_POLICY && EVAL_POLICY && INITS_POLICY && DONT_INIT_TWICE)
+assert S_NEW = (SEQUENTIAL && ARCHIVE_POLICY && EVAL_POLICY && INITS_POLICY && DONT_INIT_TWICE)
 
 
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)

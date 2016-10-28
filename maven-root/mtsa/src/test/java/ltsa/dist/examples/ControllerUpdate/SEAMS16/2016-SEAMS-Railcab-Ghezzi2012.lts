@@ -12,62 +12,50 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 set ControllableActionsOld = {requestEnter, brake, emergencyBrake, idle_c}
 set ControllableActionsNew = {requestEnter, brake, emergencyBrake, idle_c, checkCrossingStatus}
-set AlphabetOld = {ControllableActionsOld, endOfTS, lastBrake, lastEmergencyBrake, noReturn,enterCrossing, enterAllowed[0..1]}
+set AlphabetOld = {ControllableActionsOld, endOfTS, lastBrake, lastEmergencyBrake, noReturn,enterCrossing, enterAllowed[0..1], no_obs}
 set AlphabetNew = {ControllableActionsNew, endOfTS, lastBrake, lastEmergencyBrake, noReturn,enterCrossing, enterAllowed[0..1], working, notWorking, approachingCrossing}
 
     //oldEnvironment
-    E         = (idle_c -> E[0]),
-	E[0]      = (endOfTS -> TRAIN[1]),
-    E[1]      = (lastBrake -> TRAIN[2]), 
-    E[2]      = (lastEmergencyBrake -> TRAIN[3] ),
-    E[3]      = (noReturn -> TRAIN[4] ),
-    E[4]      = (enterCrossing -> E),
+	MILESTONES_OLD = (endOfTS -> ENDOFTS),
+	ENDOFTS = (lastBrake -> LB | {brake,emergencyBrake} -> MILESTONES_OLD),
+	LB = (lastEmergencyBrake -> LEB | {brake, emergencyBrake} -> MILESTONES_OLD),
+	LEB = (noReturn -> NR | {brake, emergencyBrake} -> MILESTONES_OLD),
+	NR = (enterCrossing -> MILESTONES_OLD).
 
-    TRAIN[i:1..4] = (brake -> E |
-                    emergencyBrake -> E |
-					requestEnter -> E[i] |
-                    idle_c -> E[i]).
+	REQUEST_ATOMIC_OLD = (requestEnter -> RESPONSE | {AlphabetOld\ControllableActionsOld}\{enterAllowed[0..1]} -> REQUEST_ATOMIC_OLD),
+	RESPONSE = (enterAllowed[0..1] -> REQUEST_ATOMIC_OLD).
+
+	TURNS_OLD = ({AlphabetOld\ControllableActionsOld}\{enterAllowed[0..1],enterCrossing} -> TURNS2 | enterCrossing -> TURNS_OLD),
+	TURNS2 = (ControllableActionsOld -> TURNS_OLD).
 	
-    REQUEST_RESPONSE = (endOfTS -> requestEnter ->  ANSWER | {lastBrake, brake, emergencyBrake, enterCrossing} -> REQUEST_RESPONSE),
-	ANSWER			 = ({enterAllowed[0..1], brake, emergencyBrake, enterCrossing} -> REQUEST_RESPONSE).
-
 	//hatEnvironment
-    E_HAT     = (idle_c -> E[0]),
-	E[0]      = (endOfTS -> TRAIN[1]),
-    E[1]	  = (noObservable -> TRAIN[2]),
-	E[2]      = (lastBrake -> TRAIN[3]), 
-    E[3]      = (lastEmergencyBrake -> TRAIN[4] ),
-    E[4]      = (noReturn -> TRAIN[5] ),
-    E[5]      = (enterCrossing -> E_HAT),
-
-	TRAIN[i:1..5] = (brake -> E_HAT |
-                    emergencyBrake -> E_HAT |
-					requestEnter -> E[i] |
-                    idle_c -> E[i]).
-
+	MILESTONES_HAT = (endOfTS -> ENDOFTS),
+	ENDOFTS = (no_obs -> NO | {brake,emergencyBrake} -> MILESTONES_HAT),
+	NO = (lastBrake -> LB | {brake,emergencyBrake} -> MILESTONES_HAT),
+	LB = (lastEmergencyBrake -> LEB | {brake, emergencyBrake} -> MILESTONES_HAT),
+	LEB = (noReturn -> NR | {brake, emergencyBrake} -> MILESTONES_HAT),
+	NR = (enterCrossing -> MILESTONES_HAT).
 
     //NewEnvironment
-    E_N       = (idle_c -> E_N[0]),
-    E_N[0]    = (endOfTS -> NEW_TRAIN[1]),
-    E_N[1]    = (approachingCrossing -> NEW_TRAIN[2]),
-    E_N[2]    = (lastBrake -> NEW_TRAIN[3]),
-    E_N[3]    = (lastEmergencyBrake -> NEW_TRAIN[4]),
-    E_N[4]    = (noReturn -> NEW_TRAIN[5]),
-    E_N[5]    = (enterCrossing -> E_N),
+	MILESTONES_NEW = (endOfTS -> ENDOFTS),
+	ENDOFTS = (approachingCrossing -> AC | {brake,emergencyBrake} -> MILESTONES_NEW),
+	AC = (lastBrake -> LB| {brake,emergencyBrake} -> MILESTONES_NEW),
+	LB = (lastEmergencyBrake -> LEB | {brake, enterCrossing} -> MILESTONES_NEW),
+	LEB = (noReturn -> NR | {brake, enterCrossing} -> MILESTONES_NEW),
+	NR = (enterCrossing -> MILESTONES_NEW).
 
-    NEW_TRAIN[i:1..5] = (brake -> E_N |
-                    emergencyBrake -> E_N |
-					requestEnter -> E_N[i] |
-					checkCrossingStatus -> E_N[i] |
-                    idle_c -> E_N[i]).
+	REQUEST_ATOMIC_NEW = (requestEnter -> RESPONSE | {AlphabetNew\ControllableActionsNew}\{enterAllowed[0..1]} -> REQUEST_ATOMIC_NEW),
+	RESPONSE = (enterAllowed[0..1] -> REQUEST_ATOMIC_NEW).
 
-	REQUEST_STATUS = (checkCrossingStatus -> ANSWER | {lastBrake, brake, emergencyBrake, enterCrossing} -> REQUEST_STATUS),
-	ANSWER 		   = ({working,notWorking, brake, emergencyBrake, enterCrossing} -> REQUEST_STATUS).
+	TURNS_NEW = ({AlphabetNew\ControllableActionsNew}\{working, notWorking, enterAllowed[0..1],enterCrossing} -> TURNS2 | enterCrossing -> TURNS_NEW),
+	TURNS2 = (ControllableActionsNew -> TURNS_NEW).
 
+	ANOTHER_REQUEST = (checkCrossingStatus -> ANSWER | {AlphabetNew\ControllableActionsNew}\{working,notWorking}-> ANOTHER_REQUEST),
+	ANSWER 		   = ({working,notWorking} -> ANOTHER_REQUEST).
 
-||OldEnvironment = (E || REQUEST_RESPONSE).
-||HatEnvironment = (E_HAT || REQUEST_RESPONSE).
-||NewEnvironment = (E_N || REQUEST_RESPONSE || REQUEST_STATUS).
+||OldEnvironment = (MILESTONES_OLD || REQUEST_ATOMIC_OLD || TURNS_OLD).
+||HatEnvironment = (MILESTONES_HAT || REQUEST_ATOMIC_OLD || TURNS_OLD).
+||NewEnvironment = (MILESTONES_NEW || REQUEST_ATOMIC_NEW || TURNS_NEW || ANOTHER_REQUEST).
 
 //Fluents declaration
 fluent RequestedOnce = <{requestEnter},{endOfTS}>
@@ -81,7 +69,7 @@ fluent EndOfTS = <{endOfTS},{enterCrossing, brake, emergencyBrake}>
 fluent LastBrake = <{lastBrake},{endOfTS}>
 fluent BrakeMade = <{brake, emergencyBrake},{endOfTS}>
 fluent ResponsePending = <{requestEnter},{enterAllowed[0..1], endOfTS}>
-fluent ApproachingCrossingHappen = <{approachingCrossing},{endOfTS}>
+fluent ApproachingCrossingHappen = <{approachingCrossing, no_obs},{endOfTS}>
 fluent WhoShouldPlay = <{brake,emergencyBrake,requestEnter,idle_c},{endOfTS,approachingCrossing,lastBrake,lastEmergencyBrake,noReturn,enterCrossing}>
 fluent EnterCrossingMade = <{enterCrossing},{endOfTS}>
 fluent LastEmergencyBrakeSection = <{lastEmergencyBrake},{endOfTS}>
@@ -93,7 +81,7 @@ fluent CheckCrossingStatus_action = <checkCrossingStatus,AlphabetOld\{checkCross
 fluent RequestEnter_action = <requestEnter, AlphabetOld\{requestEnter}>
 fluent Idle_c_action = <idle_c, AlphabetOld\{idle_c}>
 fluent EndOfTS_action = <endOfTS, AlphabetOld\{endOfTS}>
-fluent ApproachingCrossing_action = <approachingCrossing, AlphabetOld\{approachingCrossing}>
+fluent ApproachingCrossing_action = <{approachingCrossing, no_obs}, AlphabetOld\{no_obs,approachingCrossing}>
 fluent LastBrake_action = <lastBrake, AlphabetOld\{lastBrake}>
 fluent LastEmergencyBrake_action = <lastEmergencyBrake, AlphabetOld\{lastEmergencyBrake}>
 fluent NoReturn_action = <noReturn, AlphabetOld\{noReturn}>
@@ -131,10 +119,10 @@ controller ||HatController = HatEnvironment~{OldSpec}.
 // ---------------------------NEW CONTROLLER SPEC-----------------------------
 
 assert NEW_NOT_CRASH = !((CantEnter && TooLateToEmergencyBrake) || ((!RequestedOnce || !AskedWorkingOnce) && TooLateToEmergencyBrake) || (NotWorking && TooLateToEmergencyBrake))
-assert BRAKE_IF_SOMETHING_BAD			= (Brake_action -> (CantEnter || NotWorking || !AskedWorkingOnce))
-assert EBRAKE_IF_SOMETHING_BAD			= (EmergencyBrake_action -> (CantEnter || NotWorking || AskedWorkingOnce))
-assert CHECK_STATUS_AFTER_APPROACHING_CROSSING = (CheckCrossingStatus_action -> ApproachingCrossingHappen)
-assert CHECK_STATUS_BEFORE_LAST_EMERGENCY_BRAKE = (TooLateToBrake -> (!CheckCrossingStatus_action))
+assert BRAKE_IF_SOMETHING_BAD			= (Brake_action -> (CantEnter || NotWorking))
+assert EBRAKE_IF_SOMETHING_BAD			= (EmergencyBrake_action -> (CantEnter || NotWorking))
+assert CHECK_STATUS_AFTER_APPROACHING_CROSSING = (CheckCrossingStatus_action -> (ApproachingCrossingHappen && !LastEmergencyBrakeSection))
+assert CHECK_STATUS_BEFORE_LAST_EMERGENCY_BRAKE = (LastEmergencyBrakeSection -> (!CheckCrossingStatus_action))
 ltl_property P_BRAKE_IF_SOMETHING_BAD	    = []BRAKE_IF_SOMETHING_BAD
 ltl_property P_EBRAKE_IF_SOMETHING_BAD	    = []EBRAKE_IF_SOMETHING_BAD
 ltl_property P_NEW_NOT_CRASH 				= []NEW_NOT_CRASH
@@ -162,7 +150,7 @@ assert AnyAction = (RequestEnter_action || Brake_action || EmergencyBrake_action
 
 
 ltl_property T_BRAKE = ((StopOldSpec && !StartNewSpec) -> ((NoReturn_action || Brake_action) -> LastEmergencyBrakeSection))
-ltl_property T_NO_TP = (AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = {
     oldController = HatEnvironmentAndController,
@@ -172,13 +160,13 @@ updatingController UpdCont = {
     oldGoal = OldSpec,
     newGoal = NewSpec,
 	// T = True is executed if no transition requirement is set
-	//transition = T_NO_TP,
-	//transition = T_BRAKE,
+	transition = T_NO_TP,
+//	transition = T_BRAKE,
 	nonblocking,
     updateFluents = { EndOfTS, LastBrake, TooLateToBrake, TooLateToEmergencyBrake, EnterCrossingMade, BrakeMade, 
-				RequestedOnce, ResponsePending, ResponseRecieve, AskedWorkingOnce, WhoShouldPlay,
-				CantEnter, NotWorking, ApproachingCrossingHappen, Brake_action, EmergencyBrake_action, CheckCrossingStatus_action,
-				NoReturn_action}
+				RequestedOnce, ResponsePending, ResponseRecieve, AskedWorkingOnce, CantEnter, NotWorking, ApproachingCrossingHappen, Brake_action,
+		EmergencyBrake_action, CheckCrossingStatus_action, RequestEnter_action, Idle_c_action, EndOfTS_action, ApproachingCrossing_action, LastBrake_action,
+		LastEmergencyBrake_action,  NoReturn_action, EnterCrossing_action, EnterAllowed1_action, EnterAllowed0_action, Working_action, NotWorking_action}
 }
 
 ||UPDATE_CONTROLLER = UpdCont.

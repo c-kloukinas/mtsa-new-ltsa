@@ -87,6 +87,7 @@ assert AnyAction = (ShiftX_action || ShiftY_action || ShiftZ_action || ShiftT_ac
 					 Send_action || Receive_action || Decode2_action || Decode3_action || Output_action)
 
 ltl_property T_NO_UPDATE_WHILE_SEND = (Sending -> (!StartNewSpec && !StopOldSpec))
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 
 updatingController UpdCont = { 
@@ -96,7 +97,7 @@ updatingController UpdCont = {
     newEnvironment = NewEnvironment,
     oldGoal = OldSpec,
     newGoal = NewSpec,
-    //transition = T_NO_TP,
+//    transition = T_NO_TP,
 	transition = T_NO_UPDATE_WHILE_SEND,
     nonblocking,
     updateFluents = {EncodeDone, Sending, ReceiveDone, ReadX, ReadY, Decoded2, Decoded3,
