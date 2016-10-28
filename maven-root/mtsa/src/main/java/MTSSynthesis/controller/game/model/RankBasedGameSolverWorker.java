@@ -23,7 +23,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     }
 
     void consume() {
-        final StrategyState<S, M> state;
+        StrategyState<S, M> state;
         state = pendingQueue.poll();
         if (state == null) {
             return;
@@ -35,7 +35,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
         //CSPM: >stable(v)
         // The current rank of the state s
 
-        final Rank rank = rankBasedGameSolver.getRank(state);
+        Rank rank = rankBasedGameSolver.getRank(state);
 
         //no me hace falta sincronizar de nuevo aca porque
         // si es infinito, va a seguir siendo inf
@@ -50,7 +50,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
         // What is the best possible ranking that s could have according to
         // it's successors?
-        final Rank bestRank = rankBasedGameSolver.best(state);
+        Rank bestRank = rankBasedGameSolver.best(state);
 
         // The existing ranking is already higher or equal then nothing needs to be
         // done. Go to the next state in the set of pending

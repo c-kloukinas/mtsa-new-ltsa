@@ -88,15 +88,15 @@ public class RankBasedGameSolverTests {
     }
 
     @Test(timeout = 1200000)
-    public void outputTimes50Threads() throws IOException {
-        this.computerOptions.setAllowedThreads(8);
+    public void outputTimes8Threads() throws IOException {
+        this.computerOptions.setAllowedThreads(64);
         writeLogToFile(inputFile.getName() + "; ");
         MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
         writeLogToFile("\n");
     }
 
 
-    //@Test(timeout = 1200000)
+    @Test(timeout = 1200000)
     public void tenThreadsControllerRealisable() throws Exception {
         this.computerOptions.setAllowedThreads(10);
         CompositeState parallelC = MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
@@ -104,7 +104,7 @@ public class RankBasedGameSolverTests {
         assertTrue(!parallelC.name.contains("#"));
     }
 
-    //@Test(timeout = 1200000)
+    @Test(timeout = 1200000)
     public void sequentialControllerRealisable() throws Exception {
         this.computerOptions.setAllowedThreads(1);
         CompositeState parallelC = MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
@@ -112,12 +112,12 @@ public class RankBasedGameSolverTests {
         assertTrue(!parallelC.name.contains("#"));
     }
 
-    //@Test(timeout = 1200000)
+    @Test(timeout = 1200000)
     public void bisimilarSeq4Threads() throws Exception {
         this.computerOptions.setAllowedThreads(1);
         MTS seqC = MTSCompiler.getInstance().compileMTS("C", inputFile);
-        if (seqC.getStates().size() < 1000) {
-            this.computerOptions.setAllowedThreads(4);
+        if (seqC.getStates().size() < 1050) {
+            this.computerOptions.setAllowedThreads(2);
             MTS parallelC = MTSCompiler.getInstance().compileMTS("C", inputFile);
             boolean seqseq = TransitionSystemDispatcher.isRefinement(seqC, "SeqC", seqC, "SeqC", new LTSSimulationSemantics(), new StandardOutput());
             boolean parpar = TransitionSystemDispatcher.isRefinement(parallelC, "ParallelC", parallelC, "ParallelC", new LTSSimulationSemantics(), new StandardOutput());
@@ -134,7 +134,7 @@ public class RankBasedGameSolverTests {
     //TODO: ExpectedC... que me dejen este Goal y que sea bisimilar con lo que ya obtengo
 
 
-    //@Test(timeout = 1200000)
+    @Test(timeout = 1200000)
     public void parallelAssertTestGoals() throws Exception {
         this.computerOptions.setAllowedThreads(4);
         CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("C", inputFile);
