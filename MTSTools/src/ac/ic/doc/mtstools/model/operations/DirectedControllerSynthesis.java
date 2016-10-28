@@ -4,7 +4,6 @@ import java.util.AbstractSet;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.BitSet;
-import java.util.Collections;
 import java.util.Deque;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -16,6 +15,7 @@ import java.util.Map.Entry;
 import java.util.PriorityQueue;
 import java.util.Queue;
 import java.util.Set;
+import static java.util.Collections.*;
 
 import ac.ic.doc.commons.relations.BinaryRelation;
 import ac.ic.doc.commons.relations.BinaryRelationImpl;
@@ -50,6 +50,9 @@ public class DirectedControllerSynthesis<State, Action> {
 	/** Set of controllable actions. */
 	private Set<Action> controllable;
 	
+	/** Indicates whether the estimate caching optimization is disabled. */
+	private boolean noCachedEstimates = true; // false turns the optimization on
+	
 	/** Environment alphabet (implements perfect hashing for actions). */
 	private Alphabet alphabet;
 	
@@ -59,11 +62,14 @@ public class DirectedControllerSynthesis<State, Action> {
 	/** Auxiliary transitions allowed by a given compostate. */
 	private TransitionSet allowed;
 	
-	/** Last states used to updated the allowed transitions. */
+	/** Last states used to update the allowed transitions. */
 	private List<State> facilitators;
 	
 	/** Heuristic evaluator used to rank the transitions from a state. */
 	private HeuristicEvaluator heuristicEvaluator;
+	
+	
+	private PartialOrderAbstraction poa; ///
 	
 	/** Queue of open states, the most promising state should be expanded first. */
 	private Queue<Compostate> open;
@@ -84,7 +90,7 @@ public class DirectedControllerSynthesis<State, Action> {
 	private Deque<BinaryRelation<HAction,Compostate>> ancestors;
 	
 	/** Set of states to be closed after goal propagation. */
-	private List<Compostate> closed;
+	private Set<Compostate> visited;
 	
 	/** List of descendants of an state (used to close unnecessary descendants). */
 	private Deque<Compostate> descendants;
@@ -129,14 +135,15 @@ public class DirectedControllerSynthesis<State, Action> {
 		expanded = new ArrayDeque<>();
 		transitions = new ArrayDeque<>(ltss.size());
 		ancestors = new ArrayDeque<>();
-		closed = new ArrayList<>();
+		visited = new HashSet<>();
 		descendants = new ArrayDeque<>();
 
 		alphabet = new Alphabet();
 		base = new TransitionSet(alphabet);
 		allowed = base.clone();
 		heuristicEvaluator = new HeuristicEvaluator();
-
+		poa = new PartialOrderAbstraction(); ///
+		
 		initial = buildInitialState();
 		initial.open();
 		
@@ -182,6 +189,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		for (LTS<State,Action> lts : ltss)
 			states.add(lts.getInitialState());
 		Compostate result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
+		result.setDepth(0);
 		return result;
 	}
 	
@@ -244,7 +252,7 @@ public class DirectedControllerSynthesis<State, Action> {
 					System.err.println("Invalid action: " + action);
 					return; // do not expand an state through an invalid action
 				}
-				image = Collections.singleton(parentStates.get(i));
+				image = singleton(parentStates.get(i));
 			}
 			transitions.add(image);
 		}
@@ -255,10 +263,10 @@ public class DirectedControllerSynthesis<State, Action> {
 		Compostate child = buildCompostate(childStates);
 		compostate.addChild(action, child);
 		child.addParent(action, compostate);
-		if (recommendation.getEstimate() == 1)
+		if (recommendation.getEstimate().isOneStep())
 			compostate.setDistance(1);
-		if (!isGoal(child))
-			child.setEstimate(recommendation.getEstimate()-1);
+		if ((!isGoal(child) && !child.isEvaluated()) || recommendation.getEstimate().isOneStep())
+			child.setEstimate(recommendation.getEstimate(), -1);
 		expanded.add(child);
 	}
 	
@@ -297,15 +305,17 @@ public class DirectedControllerSynthesis<State, Action> {
 	private void openChildren(Compostate compostate, Recommendation recommendation) {
 		while (!expanded.isEmpty()) {
 			Compostate child = expanded.pop();
-			//System.out.print(recommendation + " --> ");
+			//System.out.println(recommendation);
 			if (isGoal(child))
 				propagateGoal(child, recommendation.getAction(), compostate);
 			else if (isError(child)) 
 				propagateError(child, recommendation.getAction(), compostate);
 			else if (child.isLive() && isAncestor(child, compostate))
 				propagateError(child, recommendation.getAction(), compostate);
-			else
+			else {
+				heuristicEvaluator.eval(child); // TODO: check this evaluation is correct here
 				child.open();
+			}
 		}
 		// Note: if one of the non-deterministic child is an error cut everything
 	}
@@ -315,17 +325,19 @@ public class DirectedControllerSynthesis<State, Action> {
 	 *  state by iteratively going backwards through the parent relation. */
 	private boolean isAncestor(Compostate precursor, Compostate successor) {
 		boolean result = false;
+		visited.add(precursor);
 		addAncestors(successor);
 		while (!ancestors.isEmpty()) {
 			for (Pair<HAction,Compostate> predecesor : ancestors.pop()) {
 				Compostate predState = predecesor.getSecond();
-				if (result = predState.equals(precursor)) {
+				if (!visited.add(predState)) {
 					ancestors.clear();
 					break;
 				}
 				addAncestors(predState);
 			}
 		}
+		visited.clear();
 		return result;
 	}
 	
@@ -420,7 +432,7 @@ public class DirectedControllerSynthesis<State, Action> {
 					// if (isGoalParent(predState, predAction)) { // all non-deterministic children lead to a goal
 						addAncestors(predState);
 						setGoal(predState, predAction);
-						closed.add(predState);
+						visited.add(predState);
 					// }
 				} else { // uncontrollable
 					// if (isGoalParent(predState, predAction)) { // all non-deterministic children lead to a goal
@@ -434,9 +446,9 @@ public class DirectedControllerSynthesis<State, Action> {
 				}
 			}
 		}
-		for (Compostate state : closed) // after a sequence of goal states has been marked close the other children
+		for (Compostate state : visited) // after a sequence of goal states has been marked close the other children
 			closeDescendants(null, true, state);
-		closed.clear();
+		visited.clear();
 	}
 	
 	
@@ -499,7 +511,7 @@ public class DirectedControllerSynthesis<State, Action> {
 	
 	/** Returns whether a given state is an error or not. */
 	private boolean isError(Compostate compostate) {
-		return compostate.getEstimate() == INF;
+		return compostate.getEstimate().isInfinite();
 	}
 	
 	
@@ -511,7 +523,7 @@ public class DirectedControllerSynthesis<State, Action> {
 	
 	/** Returns whether a given state is a goal or not. */
 	private boolean isGoal(Compostate compostate) {
-		return compostate.getEstimate() == 0;
+		return compostate.getEstimate().isZeroStep();
 	}
 	
 	
@@ -526,7 +538,7 @@ public class DirectedControllerSynthesis<State, Action> {
 	/** Marks a given state as final, closing it and releasing some resources. */
 	private void setFinal(Compostate compostate, boolean goal) {
 		compostate.close();
-		compostate.setEstimate(goal ? 0 : INF);
+		compostate.getEstimate().set(goal ? 0 : INF);
 		compostate.clearRecommendations();
 		compostate.releaseParents();
 	}
@@ -582,6 +594,266 @@ public class DirectedControllerSynthesis<State, Action> {
 	}
 	
 	
+//	private int[] rateActions(Compostate compostate) {
+//		int[] result = new int[alphabet.size()];
+//		Set<Action> helpful = new HashSet<>();
+//		Set<Action> actions = new HashSet<>(reach);
+//		Set<Action> subgoals = new HashSet<>(reach);
+//		Set<State>[] landmarks = new HashSet[ltss.size()];
+//		for (int i = 0; i < ltss.size(); ++i) {
+//			landmarks[i] = new HashSet<>();
+//			landmarks[i].add(compostate.getStates().get(i)); // should be any list of "initial"/current states
+//		}
+//		int grade = 1;
+//		while (!actions.isEmpty()) {
+//			int i = 0;
+//			for (LTS<State, Action> lts : ltss)
+//				helpful.addAll(getHelpfulActions(lts, actions, subgoals, landmarks[i++]));
+//			actions.clear();
+//			for (Action action : helpful) {
+//				int hash = alphabet.getHAction(action).hashCode();
+//				if (result[hash] == 0) { // keep the minimum grade
+//					result[hash] = grade;
+//					actions.add(action);
+//					subgoals.add(action);
+//				}
+//			}
+//			helpful.clear();
+//			grade++;
+//		}
+//		for (int i = 0; i < result.length; ++i)
+//			if (result[i] == 0)
+//				result[i] = grade;
+//		for (Action action : reach)
+//			result[alphabet.getHAction(action).hashCode()] = 0;
+//		return result;
+//	}
+//	
+//	
+//	private Set<Action> getHelpfulActions(LTS<State,Action> lts, Set<Action> actions, Set<Action> subgoals, Set<State> landmark) {
+//		Set<Action> result = new HashSet<>();
+//		Set<State> targetStates = new HashSet<>();
+//		for (Entry<State, BinaryRelation<Action, State>> transition : lts.getTransitions().entrySet()) {
+//			State source = transition.getKey();
+//			for (Pair<Action,State> pair : transition.getValue()) {
+//				Action action = pair.getFirst();
+//				State target = pair.getSecond();
+//				if (!source.equals(target) && // avoid self-loops?
+//					actions.contains(action)) {
+//					targetStates.add(source);
+////					landmark.add(source);
+//					break;
+//				}
+//			}
+//		}
+//		Set<State> reached = new HashSet<>();
+//		for (Entry<State, BinaryRelation<Action, State>> transition : lts.getTransitions().entrySet()) {
+//			State source = transition.getKey();
+//			for (Pair<Action,State> pair : transition.getValue()) {
+//				Action action = pair.getFirst();
+//				State target = pair.getSecond();
+//				if (targetStates.contains(target) && !result.contains(action) && !landmark.contains(target)) {
+//					boolean add = true;
+//					for (Pair<Action,State> p : lts.getTransitions(source)) { // add only not already winning states
+//						if (subgoals.contains(p.getFirst())) { // subgoals
+//							add = false;
+//							break;
+//						}
+//					}
+//					if (add) {
+//						result.add(action);
+//						reached.add(target);
+//					}
+//				}
+//			}
+//		}
+//		landmark.addAll(reached);
+//		return result;
+//	}
+	
+	
+	private class PartialOrderAbstraction { // XXX
+		
+		private class HLTS {
+			
+			private final Map<State, Set<HAction>> outgoing;
+			private final Map<State, Set<HAction>> incoming;
+			private final Map<HAction, Set<State>> sources;
+			private final Map<HAction, Set<State>> self;
+			private final Map<State, Set<HAction>> loops;
+			private final Set<State> marked;
+			
+			public HLTS(LTS<State,Action> lts) {
+				outgoing = new HashMap<>();
+				incoming = new HashMap<>();
+				sources = new HashMap<>();
+				self = new HashMap<>();
+				loops = new HashMap<>();
+				marked = new HashSet<>();
+				init(lts);
+			}
+			
+			private void init(LTS<State,Action> lts) {
+				for (Entry<State, BinaryRelation<Action, State>> transition : lts.getTransitions().entrySet()) {
+					State source = transition.getKey();
+					for (Pair<Action,State> pair : transition.getValue()) {
+						HAction action = alphabet.getHAction(pair.getFirst());
+						State target = pair.getSecond();
+						if (source.equals(target)) {
+							putadd(self, action, source);
+							putadd(loops, source, action);
+//							putadd(sources, action, source);
+//							putadd(outgoing, source, action);
+						} else {
+							putadd(sources, action, source);
+							putadd(outgoing, source, action);
+							putadd(incoming, target, action);
+						}
+					}
+				}
+			}
+			
+		}
+		
+		private Map<HAction, Integer> levels;
+		private Map<HAction, Set<HAction>> leads;
+		private int maxlvl;
+		
+		
+		public PartialOrderAbstraction() {
+			levels = new HashMap<>();
+			leads = new HashMap<>();
+			init();
+		}
+		
+		private void init() {
+			List<HLTS> hltss = new ArrayList<>(ltss.size());
+			for (LTS<State,Action> lts : ltss)
+				hltss.add(new HLTS(lts));
+			Set<HAction> goals = new HashSet<>();
+			Set<HAction> subgoals = new HashSet<>();
+			Set<HAction> fresh = new HashSet<>();
+			Set<State>  recent = new HashSet<>();
+			for (Action action : reach) {
+				HAction haction = alphabet.getHAction(action);
+				levels.put(haction, 0);
+				subgoals.add(haction);
+			}
+			goals.addAll(subgoals);
+			int status = 0; // unfinished(0), non-self-loops-considered(1), self-loops-considered(2)
+			for (maxlvl = 1; status < 2; ++maxlvl) {
+				for (HLTS hlts : hltss) {
+					if (status == 0) {
+						markStates(hlts, subgoals, recent);
+						collectActions(hlts, goals, recent, fresh);
+					} else {
+						markSelfloopStates(hlts, goals, recent);
+						collectSelfActions(hlts, goals, recent, fresh);
+					}
+					recent.clear();
+				}
+				Set<HAction> swap = fresh;
+				fresh = subgoals;
+				subgoals = swap;
+				fresh.clear();
+				if (goals.addAll(subgoals))
+					status = 0;
+				else
+					status++;
+			}
+		}
+		
+		void markSelfloopStates(HLTS hlts, Set<HAction> goals, Set<State> recent) {
+			for (HAction action : goals) {
+				Set<State> sources = hlts.self.get(action);
+				if (sources != null)
+					for (State target : sources)
+						if (!hlts.marked.contains(target))
+							recent.add(target);
+			}
+		}
+		
+		void markStates(HLTS hlts, Set<HAction> subgoals, Set<State> recent) {
+			for (HAction action : subgoals) {
+				Set<State> sources = hlts.sources.get(action);
+				if (sources != null)
+					recent.addAll(sources);
+			}
+			hlts.marked.addAll(recent);
+		}
+		
+		void collectActions(HLTS hlts, Set<HAction> goals, Set<State> recent, Set<HAction> fresh) {
+			for (State state : recent) {
+				Set<HAction> incoming = hlts.incoming.get(state);
+				Set<HAction> outgoing = hlts.outgoing.get(state);
+				for (HAction action : incoming) {
+					connect(action, outgoing);
+					if (!goals.contains(action)) { // avoid error actions!!! They cannot really lead anywhere...
+						fresh.add(action);
+					}
+				}
+			}
+		}
+		
+		void collectSelfActions(HLTS hlts, Set<HAction> goals, Set<State> recent, Set<HAction> fresh) {
+			for (State state : recent) {
+				Set<HAction> incoming = hlts.incoming.get(state);
+				Set<HAction> outgoing = hlts.loops.get(state);
+				for (HAction action : incoming) {
+					connect(action, outgoing);
+					if (!goals.contains(action)) { // avoid error actions!!! They cannot really lead anywhere...
+						fresh.add(action);
+					}
+				}
+			}
+		}
+		
+		void connect(HAction action, Set<HAction> targets) {
+			Integer level = levels.get(action);
+			if (level == null)
+				levels.put(action, level = maxlvl);
+			for (HAction target : targets) {
+				if (!action.equals(target))
+					putadd(leads, action, target);
+			}
+		}
+
+		
+		public int rate(HAction action) {
+			Integer level = levels.get(action);
+			if (level == null)
+				level = maxlvl;
+			return level;
+		}
+		
+		public int rate(HAction followup, HAction action) {
+			Set<HAction> reachable = leads.get(followup);
+			int rating = maxlvl;
+			if (reachable != null && reachable.contains(action))
+				rating = rate(action);
+			return rating;
+		}
+		
+		public int rate(Compostate compostate, HAction action) {
+			int result = rate(action);
+//			if (result != 0 && result != maxlvl) {
+//				result = maxlvl;
+//				for (Pair<HAction, Compostate> parent : compostate.getParents()) {
+//					int prate = rate(parent.getFirst(), action);
+//					if (prate < result)
+//						result = prate;
+//				}
+//			}
+			return result;
+		}
+		
+		@Override
+		public String toString() {
+			return leads.toString() + "\n" + levels.toString();
+		}
+		
+	}
+	
 	
 	/** This class holds the logic to make an heuristic evaluation of a given
 	 *  state. This works by building an abstraction and computing an estimate
@@ -622,6 +894,9 @@ public class DirectedControllerSynthesis<State, Action> {
 		/** Number of generations in the abstraction (incremental while building). */
 		private int generations;
 		
+		/** Last computed estimate (used to avoid unnecessary dynamic allocations). */
+		private HEstimate last;
+		
 		/** Maps for each state known to be a goal the actions and parents that led to them. */
 		private Map<HState, BinaryRelation<HAction,HState>> goals;
 		
@@ -644,12 +919,13 @@ public class DirectedControllerSynthesis<State, Action> {
 		private HTransitionMap gen0Suggestions;
 		
 		/** Keeps previously action ranking advice for each state. */
-		private Map<HState, Map<HAction, Integer>> advice;
+		private Map<HState, Map<HAction, HEstimate>> advice;
 		
 		
 		/** Constructor for an heuristic evaluator. */
 		public HeuristicEvaluator() {
 			index = 0;
+			last = new HEstimate(UNDEF);
 			states = new HSet();
 			deadlocks = new HSet();
 			errors = new HSet();
@@ -672,16 +948,18 @@ public class DirectedControllerSynthesis<State, Action> {
 		
 		/** Evaluates the heuristic for a given state and sets the ranking of recommendations. */
 		private void eval(Compostate compostate) {
-			populateFresh(compostate);
-			if (!compostate.isEvaluated() && !checkVapidRanking(compostate)) {
-				init(compostate);
-				buildMonotonic(compostate);
-				if (!goals.isEmpty()) {
-					backPropagateEstimates(compostate);
-				} else { // goal unreachable (iff the heuristic proves to be admissible)
-					compostate.setEstimate(INF);
+			if (!compostate.isEvaluated()) {
+				populateFresh(compostate);
+				if (noCachedEstimates /*|| !checkVapidRanking(compostate)*/) {
+					init(compostate);
+					buildMonotonic(compostate);
+					if (!goals.isEmpty()) {
+						backPropagateEstimates(compostate);
+					} else { // goal unreachable (iff the heuristic proves to be admissible)
+						compostate.getEstimate().set(INF);
+					}
+					statistics.incEvaluated(); // do not consider vapid states as evaluated
 				}
-				statistics.incEvaluated(); // do not consider vapid states as evaluated
 			}
 		}
 		
@@ -692,7 +970,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		 *  If there is at least one available action that we cannot estimate
 		 *  or if an error was propagated recently returns false. */
 		private boolean checkVapidRanking(Compostate compostate) { // I should think of other conditions to force the recomputation of the heuristic
-			return !allSuggestions.isEmpty() && extractRecommendations(compostate, allSuggestions); 
+			return !allSuggestions.isEmpty() && extractRecommendations(compostate, allSuggestions);
 		}
 		
 		
@@ -760,7 +1038,6 @@ public class DirectedControllerSynthesis<State, Action> {
 					pending.remove(action);
 				}
 			}
-			//System.out.println("States: " + states.size() + " - Generations: " + generations);
 		}
 		
 		
@@ -789,17 +1066,18 @@ public class DirectedControllerSynthesis<State, Action> {
 		 *  assigned a generation in this step. */
 		private void updateFresh(HState parent, HAction action, HState child, int generation) {
 			deadlocks.remove(parent);
+			boolean novel = states.add(child);
+			if (novel)
+				child.setGeneration(generation);
 			if (action.isGoal()) {
 				addGoal(child, action, parent, generation);
 			} else {
-				boolean novel = states.add(child); // states does not necessarily contains goals
 				child.addParent(action, parent);
 				if (action.isError()) {
 					errors.add(child); // I could end with the same state in goals and errors...
 				} else if (novel) {
 					deadlocks.add(child);
 					fresh.add(child); // I could detect other unavoidable error states and skip the add...
-					child.setGeneration(generation);
 				}
 			}
 		}
@@ -837,7 +1115,8 @@ public class DirectedControllerSynthesis<State, Action> {
 						for (Pair<HAction,HState> transition : current.getParents()) {
 							HAction action = transition.getFirst();
 							HState parent = transition.getSecond();
-							int estimate = computeEstimate(parent, current.estimate, current.generation);
+							HEstimate estimate = computeEstimate(parent, action, current, current.generation);
+							//System.out.println(parent + "{" + parent.generation + "}--" + action + "(" + estimate + ")-->" + current + "{" + current.generation + "}");
 							int changes = parent.updateDirection(action, current, estimate);
 							if (changes != 0) // if the update may propagate changes
 								deferPropagation(parent);
@@ -871,11 +1150,11 @@ public class DirectedControllerSynthesis<State, Action> {
 		 *  construction of the abstraction. */
 		private void populateErrors() {
 			for (HState state : deadlocks) {
-				state.estimate = generations+1; // set biggest non-infinite estimate
+				state.estimate.set(generations+1); // set biggest non-infinite estimate
 				update.add(state);
 			}
 			for (HState	state : errors) {
-				state.estimate = INF;
+				state.estimate.set(INF);
 				update.add(state);
 			}
 		}
@@ -890,10 +1169,11 @@ public class DirectedControllerSynthesis<State, Action> {
 			} else { // delay states with pending children propagations
 				int postponed = state.unpropagated.size();
 				missing.set(postponed);
-				Set<HState> set = unpromoted.get(postponed);
-				if (set == null)
-					unpromoted.put(postponed, set = new HashSet<HState>());
-				set.add(state);
+				putadd(unpromoted, postponed, state);
+//				Set<HState> set = unpromoted.get(postponed);
+//				if (set == null)
+//					unpromoted.put(postponed, set = new HashSet<HState>());
+//				set.add(state);
 			} // Should I send to INF a loop? No, loops in the abstraction may not be real...
 		}
 		
@@ -922,13 +1202,13 @@ public class DirectedControllerSynthesis<State, Action> {
 		 *  age of the guide for retrieved advice. Returns the set of states
 		 *  for which advice was not retrieved. */
 		private Set<HState> extractAdvice(
-				Map<HState, Map<HAction, Integer>> guidance,
+				Map<HState, Map<HAction, HEstimate>> guidance,
 				Map<HAction, Integer> ages)
 		{
 			Set<HState> tips = fresh;
 			if (!advice.isEmpty()) {
 				tips = new HashSet<>();
-				Map<HAction, Integer> guide;
+				Map<HAction, HEstimate> guide;
 				for (HState state : fresh) {
 					guide = advice.get(state);
 					if (guide == null) {
@@ -948,21 +1228,21 @@ public class DirectedControllerSynthesis<State, Action> {
 		 *  Also setting the age of the guide for computed advice. */
 		private void extractGuidance(
 				Iterator<HTransition> tit,
-				Map<HState, Map<HAction, Integer>> guidance,
+				Map<HState, Map<HAction, HEstimate>> guidance,
 				Map<HAction, Integer> ages)
 		{
 			while (tit.hasNext()) {
 				HTransition transition = tit.next();
-				Map<HAction, Integer> guide = guidance.get(transition.parent);
-				Integer estimate = transition.estimate;
-				Integer current = guide == null ? null : guide.get(transition.action);
+				Map<HAction, HEstimate> guide = guidance.get(transition.parent);
+				HEstimate estimate = transition.estimate;
+				HEstimate current = guide == null ? null : guide.get(transition.action);
 				Integer age = ages.get(transition.action);
-				if (current == null || estimate == INF || (current != INF && current > estimate) ||
-						(current == estimate && age > transition.parent.generation)) {
+				if (current == null || estimate.isInfinite() || (!current.isInfinite() && estimate.lt(current)) ||
+						(current.equals(estimate) && age > transition.parent.generation)) {
 					if (guide == null)
 						guidance.put(transition.parent, guide = new HashMap<>());
-					guide.put(transition.action, estimate);
-					ages.put(transition.action, transition.parent.generation); /// store the generation of each guiding action (for equal estimate min generation)
+					guide.put(transition.action, estimate.clone()); // avoid aliasing 
+					ages.put(transition.action, transition.parent.generation); // store the generation of each guiding action (for equal estimate min generation)
 				}
 			}
 		}
@@ -970,19 +1250,19 @@ public class DirectedControllerSynthesis<State, Action> {
 		
 		/** Converts guidance information into an action ranking proposal. Only
 		 *  considering actions actually available from a given compostate. */
-		private Map<HAction, Integer> extractProposals(
+		private Map<HAction, HEstimate> extractProposals(
 				Compostate compostate,
-				Map<HState, Map<HAction, Integer>> guidance)
+				Map<HState, Map<HAction, HEstimate>> guidance)
 		{
-			Map<HAction, Integer> proposals = new HashMap<>();
-			for (Map<HAction, Integer> guides : guidance.values()) {
-				for (Entry<HAction, Integer> entry : guides.entrySet()) {
+			Map<HAction, HEstimate> proposals = new HashMap<>();
+			for (Map<HAction, HEstimate> guides : guidance.values()) {
+				for (Entry<HAction, HEstimate> entry : guides.entrySet()) {
 					HAction action = entry.getKey();
 					if (compostate.contains(action)) {
-						Integer estimate = entry.getValue();
-						Integer current = proposals.get(action);
-						if (current == null || current > estimate)
-							proposals.put(action, estimate);
+						HEstimate estimate = entry.getValue();
+						HEstimate current = proposals.get(action);
+						if (current == null || estimate.lt(current))
+							proposals.put(action, estimate); /// avoid aliasing, no
 					}
 				}
 			}
@@ -995,8 +1275,8 @@ public class DirectedControllerSynthesis<State, Action> {
 		private boolean checkAdvice(
 				Compostate compostate,
 				Set<HState> tips,
-				Map<HState, Map<HAction, Integer>> guidance,
-				Map<HAction, Integer> proposals)
+				Map<HState, Map<HAction, HEstimate>> guidance,
+				Map<HAction, HEstimate> proposals)
 		{
 			boolean result = true;
 			for (HAction action : compostate.getTransitions())
@@ -1018,25 +1298,28 @@ public class DirectedControllerSynthesis<State, Action> {
 		private boolean checkAge(Compostate compostate, Map<HAction, Integer> ages) {
 			int age = 0;
 			for (Recommendation recommendation : compostate.recommendations)
-				age += ages.get(recommendation.getAction()) == 0 ? 0 : 1;  // counts the number of actions past generation 0
+				age += ages.get(recommendation.getAction()) == 0 ? 0 : 1; // counts the number of actions past generation 0
 			return age <= 1;
 		}
 		
-		
+
 		/** Extracts from the suggestions map actual recommendations for the composed state.
 		 *  Returns true if the recommendations for all the outgoing actions were gathered. */
 		private boolean extractRecommendations(Compostate compostate, HTransitionMap suggestions) {
-			Map<HState, Map<HAction, Integer>> guidance = new HashMap<>();
+			Map<HState, Map<HAction, HEstimate>> guidance = new HashMap<>();
 			Map<HAction, Integer> ages = new HashMap<>();
 			Set<HState> tips = extractAdvice(guidance, ages);
 			extractGuidance(suggestions.new Mapit(tips), guidance, ages);
-			Map<HAction, Integer> proposals = extractProposals(compostate, guidance);
+			Map<HAction, HEstimate> proposals = extractProposals(compostate, guidance);
 			boolean result = suggestions == gen0Suggestions ||
 				checkAdvice(compostate, tips, guidance, proposals);
 			if (result) {
-				for (Entry<HAction, Integer> proposal : proposals.entrySet())
-					if (compostate.addRecommendation(proposal.getKey(), proposal.getValue()))
+				for (Entry<HAction, HEstimate> proposal : proposals.entrySet()) {
+					HEstimate estimate = proposal.getValue();
+					HAction action = proposal.getKey();
+					if (compostate.addRecommendation(action, estimate))
 						break;
+				}
 				if (suggestions == gen0Suggestions || checkAge(compostate, ages)) {
 					compostate.sortRecommendations();
 				} else {
@@ -1050,7 +1333,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		
 		
 		/** Updates an heuristic state suggestion with a new transition if better. */
-		private void updateSugestions(Compostate compostate, HState parent, HAction action, HState child, int estimate) {
+		private void updateSugestions(Compostate compostate, HState parent, HAction action, HState child, HEstimate estimate) {
 			allSuggestions.put(parent, action, child, estimate);
 			if (parent.generation == 0 && child.generation <= 1 && compostate.contains(action))
 				gen0Suggestions.put(parent, action, child, estimate);
@@ -1063,20 +1346,29 @@ public class DirectedControllerSynthesis<State, Action> {
 			if (relation == null)
 				goals.put(child, relation = new BinaryRelationImpl<>());
 			relation.addPair(action, parent);
-			parent.estimate = computeEstimate(parent, 0, generation); // can I be setting the estimate twice?
+			HEstimate estimate = computeEstimate(parent, action, null, generation);
+			parent.estimate.copy(estimate); // can I be setting the estimate twice?
 		}
 		
 		
 		/** Computes the estimate for the parent state, considering the child estimate and generation. */
-		private int computeEstimate(HState parent, int child, int generation) {
-			int estimate = INF;
-			if (child != INF) {
-				estimate = child + (generation <= parent.generation ? 0 :
-						   generation - parent.generation);
-				if (estimate > generations)
-					estimate = generations + 1;
+		private HEstimate computeEstimate(HState parent, HAction action, HState child, int generation) {
+			int genmod = generation <= parent.generation ? 0 : generation - parent.generation;
+			int nontmod = genmod == 1 ? 0 : 1;
+			int crossmod = 0;
+			if (child == null) {
+				last.set(genmod, nontmod, crossmod);
+			} else {
+				crossmod = parent.lts == child.lts ? 0 : 1;
+				HEstimate estimate = child.estimate;
+				if (estimate.isInfinite()) {
+					last.set(INF);
+				} else {
+					last.set(estimate, genmod, nontmod, crossmod);
+					last.bound(generations);
+				}
 			}
-			return estimate;
+			return last;
 		}
 		
 		
@@ -1114,7 +1406,7 @@ public class DirectedControllerSynthesis<State, Action> {
 			private int generation;
 			
 			/** Estimated distance to the goal. */
-			private int estimate;
+			private HEstimate estimate;
 			
 			/** Most promising direction to reach the goal. */
 			private HAction direction;
@@ -1130,6 +1422,7 @@ public class DirectedControllerSynthesis<State, Action> {
 			public HState(int lts, State state) {
 				this.lts = lts;
 				this.state = state;
+				this.estimate = new HEstimate(UNDEF);
 				this.parents = new BinaryRelationImpl<>();
 				this.unpropagated = new HashSet<>();
 				this.hash = stash.size();
@@ -1150,11 +1443,11 @@ public class DirectedControllerSynthesis<State, Action> {
 			 *  mixed and uncontrollable states we also choose the minimum
 			 *  in order to preserve admissibility despite that it may be
 			 *  too optimistic. */
-			public int updateDirection(HAction action, HState child, int estimate) {
+			public int updateDirection(HAction action, HState child, HEstimate estimate) {
 				int changes = 0;
 				boolean equalActions = action.equals(direction);
-				if (this.estimate == UNDEF || this.estimate > estimate) { // optimistic
-					this.estimate = estimate;
+				if (this.estimate.isUndefined() || estimate.lt(this.estimate)) { // optimistic
+					this.estimate.copy(estimate);
 					direction = action;
 					changes = equalActions ? 1 : 2;
 					unpropagated.remove(child);
@@ -1187,7 +1480,7 @@ public class DirectedControllerSynthesis<State, Action> {
 			/** Clears the information on this state to allow reusing it. */
 			public void clear() {
 				generation = UNDEF;
-				estimate = UNDEF;
+				estimate.set(UNDEF);
 				direction = null;
 				unpropagated.clear();
 				parents.clear();
@@ -1350,7 +1643,7 @@ public class DirectedControllerSynthesis<State, Action> {
 			private HState child;
 			
 			/** Estimated distance to a goal for this transition. */
-			private int estimate;
+			private HEstimate estimate;
 			
 			/** Copies to this transitions the values of another. */
 			public void copy(HTransition other) {
@@ -1362,7 +1655,7 @@ public class DirectedControllerSynthesis<State, Action> {
 			
 			/** Returns the String representation of this Transition. */
 			@Override
-			public String toString() { return parent + "---" + action + "(" + estimate + ")-->" + child; }		
+			public String toString() { return parent + "---" + action + estimate + "-->" + child; }		
 			
 		}
 		
@@ -1371,7 +1664,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		private class HTransitionMap implements Iterable<HTransition> {
 			
 			/** Internal representation as maps of maps. */
-			private Map<HState, Map<HAction, Map<HState, Integer>>> transitions;
+			private Map<HState, Map<HAction, Map<HState, HEstimate>>> transitions;
 			
 			/** Constructor for a HTransitionMap. */
 			public HTransitionMap() {
@@ -1391,16 +1684,16 @@ public class DirectedControllerSynthesis<State, Action> {
 			/** Assigns the mapping of transition (parent,action,child) with a
 			 *  given estimate. If the transition already has an estimate the
 			 *  map keeps the lesser. */
-			public void put(HState parent, HAction action, HState child, Integer estimate) {
-				Map<HAction, Map<HState, Integer>> actions = transitions.get(parent);
+			public void put(HState parent, HAction action, HState child, HEstimate estimate) {
+				Map<HAction, Map<HState, HEstimate>> actions = transitions.get(parent);
 				if (actions == null)
 					transitions.put(parent, actions = new HashMap<>());
-				Map<HState, Integer> children = actions.get(action);
+				Map<HState, HEstimate> children = actions.get(action);
 				if (children == null)
 					actions.put(action, children = new HashMap<>());
-				Integer current = children.get(child);
-				if (current == null || current > estimate)
-					children.put(child, estimate);
+				HEstimate current = children.get(child);
+				if (current == null || estimate.lt(current))
+					children.put(child, estimate.clone()); // avoid aliasing
 			}
 			
 			/** Returns the string representation of this map */
@@ -1428,10 +1721,10 @@ public class DirectedControllerSynthesis<State, Action> {
 				Iterator<HState> pit;
 				
 				/** Iterator to transitions from a given state and action. */
-				Iterator<Entry<HAction, Map<HState, Integer>>> ait;
+				Iterator<Entry<HAction, Map<HState, HEstimate>>> ait;
 				
 				/** Iterator to transitions from a given state, action and child. */
-				Iterator<Entry<HState, Integer>> cit;
+				Iterator<Entry<HState, HEstimate>> cit;
 				
 				/** Current transitions (next transition to be returned by the next method). */
 				HTransition current;
@@ -1445,8 +1738,8 @@ public class DirectedControllerSynthesis<State, Action> {
 				/** Constructor for Mapit. */
 				public Mapit(Set<HState> ps) {
 					pit = ps.iterator();
-					ait = Collections.emptyIterator();
-					cit = Collections.emptyIterator();
+					ait = emptyIterator();
+					cit = emptyIterator();
 					current = new HTransition();
 					last = new HTransition();
 					next();
@@ -1476,7 +1769,7 @@ public class DirectedControllerSynthesis<State, Action> {
 					switch (nextCase()) {
 						case 1:
 							HState parent = null;
-							Map<HAction, Map<HState, Integer>> parentTransitions = null;
+							Map<HAction, Map<HState, HEstimate>> parentTransitions = null;
 							do {
 								parent = pit.next();
 								parentTransitions = transitions.get(parent);
@@ -1486,11 +1779,11 @@ public class DirectedControllerSynthesis<State, Action> {
 							ait = parentTransitions.entrySet().iterator();
 							current.parent = parent;
 						case 2:
-							Entry<HAction, Map<HState, Integer>> actions = ait.next();
+							Entry<HAction, Map<HState, HEstimate>> actions = ait.next();
 							cit = actions.getValue().entrySet().iterator();
 							current.action = actions.getKey();
 						case 3:
-							Entry<HState, Integer> children = cit.next();
+							Entry<HState, HEstimate> children = cit.next();
 							current.child = children.getKey();
 							current.estimate = children.getValue();
 							valid = true;
@@ -1524,13 +1817,14 @@ public class DirectedControllerSynthesis<State, Action> {
 		private HAction action;
 		
 		/** The estimated distance to the goal. */
-		private int estimate;
+		private HEstimate estimate = new HEstimate(UNDEF);
 		
 		
 		/** Constructor for a recommendation. */
-		public Recommendation(HAction action, int estimate) {
+		public Recommendation(Compostate compostate, HAction action, HEstimate estimate) {
 			this.action = action;
-			this.estimate = estimate;
+			this.estimate.copy(estimate);
+			this.estimate.setForRecommendation(compostate, action);
 		}
 		
 		
@@ -1539,18 +1833,179 @@ public class DirectedControllerSynthesis<State, Action> {
 		
 		
 		/** Returns the estimate distance to the goal for this recommendation. */
-		public int getEstimate() { return estimate; }
+		public HEstimate getEstimate() { return estimate; }
 		
 		
 		/** Compares two recommendations by (<=). */
 		@Override
-		public int compareTo(Recommendation o) { return estimate - o.estimate; }
+		public int compareTo(Recommendation o) { return estimate.compareTo(o.estimate); }
 		
 		
 		/** Returns the string representation of this recommendation. */
 		@Override
 		public String toString() {
-			return action.toString() + "(" + estimate + ")";
+			return action.toString() + estimate;
+		}
+		
+	}
+	
+	
+	
+	/** This class represents an heuristic estimate of the distance from a state to a goal. */
+	private class HEstimate implements Comparable<HEstimate>, Cloneable {
+		
+		/** Number of significative generation steps. */
+		private int generations = UNDEF;
+		
+		/** Number of non-one-generation-steps. */
+		private int nontrivial = UNDEF;
+		
+		private int crosslts = UNDEF;
+		
+		private int score = UNDEF; // I should subclass the HEstimate for recommendations'
+		
+		private int depth = UNDEF;
+		
+		private boolean recommend = false;
+		
+		
+		/** Constructor for an heuristic estimate. */
+		public HEstimate(int path) {
+			set(path);
+		}
+		
+		
+		/** Constructor for an heuristic estimate. */
+		public HEstimate() {}
+		
+		
+		/** Indicates whether the estimate has zero significative steps. */
+		public boolean isZeroStep() {
+			return generations == 0;
+		}
+		
+		
+		/** Indicates whether the estimate has one significative step. */
+		public boolean isOneStep() {
+			return generations == 1;
+		}
+		
+		
+		/** Indicates whether the estimate is infinite. */
+		public boolean isInfinite() {
+			return generations == INF;
+		}
+		
+		
+		/** Indicates whether the estimate is undefined. */
+		public boolean isUndefined() {
+			return generations == UNDEF;
+		}
+		
+		
+		/** Sets this estimate with the given value. */
+		public void set(int gen) {
+			set(gen,0,0);
+		}
+		
+		
+		/** Sets this estimate with the given values. */
+		public void set(int generations, int nontrivial, int crosslts) {
+			this.generations = generations;
+			this.nontrivial = nontrivial;
+			this.crosslts = crosslts;
+		}
+		
+		
+		/** Sets this estimate with the values of other plus modifiers. */
+		public void set(HEstimate other, int genmod, int nontmod, int crossmod) {
+			set(other.generations + genmod,
+				other.nontrivial + nontmod,
+				other.crosslts + crossmod);
+		}
+		
+		
+		public void setForRecommendation(Compostate compostate, HAction action) {
+			recommend = true;
+			depth = compostate.getDepth();
+			score = poa.rate(compostate, action);
+		}
+		
+		
+//		/** Sets the depth of the state considered for the estimation. */
+//		public void setDepth(Compostate compostate) {
+//			this.depth = compostate.getDepth();
+//		}
+		
+		
+		/** Bounds this estimate with a given maximum. */
+		public void bound(int maximum) {
+			if (generations > maximum)
+				generations = maximum + 1;
+		}
+		
+		
+		/** Copies in this estimate the value of another. */
+		public void copy(HEstimate other) {
+			set(other.generations, other.nontrivial, other.crosslts);
+			this.score = other.score;
+			this.depth = other.depth;
+		}
+		
+		
+		/** Indicates whether two estimates are equal or not. */
+		@Override
+		public boolean equals(Object obj) {
+			boolean result = false;
+			if (obj != null && obj instanceof DirectedControllerSynthesis.HEstimate) {
+				@SuppressWarnings("unchecked")
+				HEstimate other = (HEstimate)obj;
+				result = this.compareTo(other) == 0; 
+			}
+			return result;
+		}
+
+		
+		/** Compares two estimates returning:
+		 *  - less than zero if this estimate is less than the other,
+		 *  - zero if the estimates are equal,
+		 *  - greater than zero if this estimate is greater than the other. */
+		@Override
+		public int compareTo(HEstimate other) {
+			int result = this.generations - other.generations;
+			if (result == 0)
+				result = this.nontrivial - other.nontrivial;
+			if (result == 0)
+				result = this.crosslts - other.crosslts;
+			if (recommend) {
+				if (result == 0)
+					result = this.score - other.score;
+				if (result == 0)
+					result = this.depth - other.depth;
+			}
+			return result;
+		}
+		
+		
+		/** Indicates whether this estimate is less than another. */
+		public boolean lt(HEstimate other) {
+			return compareTo(other) < 0;
+		}
+
+		
+		/** Clones this estimate. */
+		@Override
+		public HEstimate clone() {
+			HEstimate result = new HEstimate();
+			result.copy(this);
+			return result;
+		}
+		
+		
+		/** Returns a String representation of this estimate. */
+		@Override
+		public String toString() {
+			return "(" + generations + "," + nontrivial + "," + crosslts + "," + score + "," + depth + ")";
 		}
 		
 	}
@@ -1568,10 +2023,13 @@ public class DirectedControllerSynthesis<State, Action> {
 		private List<State> states; // Note: should be a set of lists for non-deterministic LTSs
 		
 		/** The estimated distance to the goal from this state. */
-		private int estimate;
+		private HEstimate estimate;
 		
 		/** The real distance to the goal state from this state. */
 		private int distance;
+		
+		/** Depth at which this state has been expanded. */
+		private int depth;
 		
 		/** A ranking of the outgoing transitions from this state. */
 		private List<Recommendation> recommendations;
@@ -1611,7 +2069,8 @@ public class DirectedControllerSynthesis<State, Action> {
 		public Compostate(List<State> states) {
 			this.states = states;
 			this.distance = INF;
-			this.estimate = UNDEF;
+			this.estimate = new HEstimate(UNDEF);
+			this.depth = INF;
 			this.live = false;
 			this.inOpen = false;
 			this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is made
@@ -1657,14 +2116,27 @@ public class DirectedControllerSynthesis<State, Action> {
 		
 		
 		/** Returns the estimated distance from this state to a goal state. */
-		public int getEstimate() {
+		public HEstimate getEstimate() {
 			return estimate;
 		}
 		
 		
 		/** Sets the estimated distance from this state to a goal state. */
-		public void setEstimate(int estimate) {
-			this.estimate = estimate;
+		public void setEstimate(HEstimate estimate, int genmod) {
+			this.estimate.set(estimate, genmod, 0, 0);
+		}
+		
+		
+		/** Returns the depth of this state in the exploration tree. */
+		public int getDepth() {
+			return depth;
+		}
+		
+		
+		/** Sets the depth for this state. */
+		public void setDepth(int depth) {
+			if (this.depth > depth) // check why is this counter productive
+				this.depth = depth;
 		}
 		
 		
@@ -1677,10 +2149,11 @@ public class DirectedControllerSynthesis<State, Action> {
 		
 		/** Sorts this state's recommendations in order to be iterated properly. */
 		public void sortRecommendations() {
-			Collections.sort(recommendations);
+			sort(recommendations);
 			if (!isControlled())
-				Collections.reverse(recommendations);
+				reverse(recommendations);
 			initRecommendations();
+			//System.out.println(recommendations);
 		}
 		
 		
@@ -1689,7 +2162,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		 *  be added after an error is detected).
 		 *  Recommendations should not be added after they have been sorted and
 		 *  with an iterator in use. */
-		public boolean addRecommendation(HAction action, int estimate) {
+		public boolean addRecommendation(HAction action, HEstimate estimate) {
 			if (recommendations == null)
 				recommendations = new ArrayList<>();
 			boolean uncontrollableAction = !action.isControllable();
@@ -1699,9 +2172,9 @@ public class DirectedControllerSynthesis<State, Action> {
 					recommendations.clear(); // alternatively I could detect if the state is controllable or not and add only the corresponding recommendations
 				}
 			}
-			if ((controlled || uncontrollableAction) && estimate != INF) // update recommendation
-				recommendations.add(new Recommendation(action, estimate));
-			boolean error = !controlled && uncontrollableAction && estimate == INF;
+			if ((controlled || uncontrollableAction) && !estimate.isInfinite()) // update recommendation
+				recommendations.add(new Recommendation(this, action, estimate));
+			boolean error = !controlled && uncontrollableAction && estimate.isInfinite();
 			if (error) // an uncontrollable state with at least one INF estimate is an automatic error
 				recommendations.clear();
 			return error;
@@ -1733,7 +2206,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		private void updateRecommendation() {
 			if (recommendit.hasNext()) {
 				this.recommendation = recommendit.next();
-				setEstimate(this.recommendation.getEstimate()); // update this state estimate in case the state is reopened
+				estimate.copy(this.recommendation.getEstimate()); // update this state estimate in case the state is reopened
 			} else {
 				this.recommendation = null;
 			}
@@ -1869,6 +2342,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		/** Adds an expanded parent to this state. */
 		public void addParent(HAction action, Compostate parent) {
 			parents.addPair(action, parent);
+			setDepth(parent.getDepth() + 1);
 		}
 		
 		
@@ -1907,7 +2381,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		/** Compares two composed states by their estimated distance to a goal by (<=). */
 		@Override
 		public int compareTo(Compostate o) {
-			return estimate - o.estimate;
+			return estimate.compareTo(o.estimate);
 		}
 		
 		
@@ -2001,7 +2475,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		public HAction(Action action) {
 			hash = alphabet.actions.size();
 			alphabet.actions.add(action);
-			if (controllable.contains(action))
+			if (controllable.isEmpty() || controllable.contains(action))
 				alphabet.controlbits.set(hash);
 			if (reach.contains(action))
 				alphabet.goalbits.set(hash);
@@ -2219,11 +2693,11 @@ public class DirectedControllerSynthesis<State, Action> {
 		/** System wall clock in milliseconds at the end of the procedure. */
 		private long ended;
 		
-		///** Memory consumption before HCS started. */
+		//** Memory consumption before HCS started. */
 		//private long base;
 		
 		/** Best estimated distance to the goal achieved so far. */
-		private int estimate = INF;
+		private HEstimate estimate = new HEstimate(INF);
 		
 		
 		/** Increments the number of expended states. */
@@ -2266,9 +2740,9 @@ public class DirectedControllerSynthesis<State, Action> {
 		}
 		
 		/** Sets the current estimated distance to the goal (if better). */
-		public void setEstimate(int estimate) {
-			if (this.estimate > estimate)
-				this.estimate = estimate;
+		public void setEstimate(HEstimate estimate) {
+			if (estimate.lt(this.estimate))
+				this.estimate.copy(estimate);
 		}
 		
 		/** Returns the number of expanded states (so far). */
@@ -2277,7 +2751,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		}
 		
 		/** Returns the current estimate distance to the goal. */
-		public int getEstimate() {
+		public HEstimate getEstimate() {
 			return estimate;
 		}
 		
@@ -2357,6 +2831,15 @@ public class DirectedControllerSynthesis<State, Action> {
 			return result;
 		}
 		
+	}
+	
+	
+	/** Auxiliary function to add a value to a set contained as value of a map. */
+	private static <K,V> void putadd(Map<K, Set<V>> map, K key, V value) {
+		Set<V> set = map.get(key);
+		if (set == null)
+			map.put(key, set = new HashSet<>());
+		set.add(value);
 	}
 	
 	

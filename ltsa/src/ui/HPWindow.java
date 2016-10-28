@@ -65,6 +65,8 @@ import javax.swing.text.JTextComponent;
 import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.UndoManager;
 
+import lts.AbstractTranslator;
+import lts.AldebaranTranslator;
 import lts.Analyser;
 import lts.Animator;
 import lts.CompactState;
@@ -84,6 +86,7 @@ import lts.LTSOutput;
 import lts.LabelSet;
 import lts.MaxStatesDialog;
 import lts.MenuDefinition;
+import lts.NPDDLTranslator;
 import lts.Options;
 import lts.PDDLTranslator;
 import lts.ProgressCheck;
@@ -91,6 +94,7 @@ import lts.RandomSeedDialog;
 import lts.Relation;
 import lts.RunMenu;
 import lts.SuperTrace;
+import lts.XMLTranslator;
 import lts.ltl.AssertDefinition;
 import lts.ltl.FormulaFactory;
 import lts.util.MTSUtils;
@@ -1076,7 +1080,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			return;
 		}
 		String fname = current.composition == null ? current.name : current.composition.name;
-		String extension = current.isHeuristic ? ".pddl" : ".aut";
+		String extension = current.isHeuristic ? ".xml" : ".aut";
 		fd.setFile(fname + extension);
 		fd.setDirectory(currentDirectory);
 		fd.setVisible(true);
@@ -1084,17 +1088,24 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		if ((sn = fd.getFile()) != null)
 			try {
 				int i = sn.indexOf('.', 0);
-				sn = sn.substring(0, i) + extension;
+				if (i == -1)
+					sn += extension;
+				else
+					extension = sn.substring(i,sn.length());
 				File file = new File(fd.getDirectory(), sn);
 				FileOutputStream fout = new FileOutputStream(file);
 				// now convert the FileOutputStream into a PrintStream
 				PrintStream myOutput = new PrintStream(fout);
-				if (extension.equals(".aut")) {
-					current.composition.printAUT(myOutput);
-				} else {
-					PDDLTranslator pddl = new PDDLTranslator();
-					pddl.translate(current, myOutput);
+				AbstractTranslator translator = null;
+				switch (extension) {
+					case ".xml":   translator = new XMLTranslator(); break;
+					case ".pddl":  translator = new PDDLTranslator(); break;
+					case ".npddl": translator = new NPDDLTranslator(); break;
 				}
+				if (translator != null)
+					translator.translate(current, myOutput);
+				else
+					current.composition.printAUT(myOutput);
 				myOutput.close();
 				fout.close();
 				outln("Exported to: " + fd.getDirectory() + file);

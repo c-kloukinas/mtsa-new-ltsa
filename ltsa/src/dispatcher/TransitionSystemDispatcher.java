@@ -1635,6 +1635,7 @@ public class TransitionSystemDispatcher {
 		if (composition != null) {
 			if (compositeState.goal!=null) {
 				CompactState synthesiseController = synthesiseGR(compositeState, compositeState.goal, output);
+				composition = compositeState.getComposition();
 				if (synthesiseController!=null) {
 					synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController);
 					compositeState.setComposition(synthesiseController);

@@ -1,97 +1,30 @@
 package lts;
 
-import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
 import java.util.Map.Entry;
-import java.util.Set;
-import java.util.Vector;
 
 import ac.ic.doc.commons.relations.BinaryRelation;
 import ac.ic.doc.commons.relations.Pair;
 import ac.ic.doc.mtstools.model.LTS;
-import ac.ic.doc.mtstools.model.MTS.TransitionType;
-import ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import control.ControllerGoalDefinition;
 
 
-/** This class includes the logic to export an directed control problem to a PDDL mode. */
-public class PDDLTranslator {
+/** This class includes the logic to export an directed control problem to a
+  * PDDL model as supported by PRP. */
+public class PDDLTranslator extends AbstractTranslator {
 
-	
-	/* LTSs that conform the composed environment. */
-	private Map<String, LTS<Long, String>> ltss = new HashMap<>();
-	
-	/* Control problem alphabet. */
-	private Set<String> alphabet = new HashSet<>();
-	
-	/* Uncontrollable actions. */
-	private Set<String> uncontrollable = new HashSet<>();
-	
-	/* Co-safety goal actions. */
-	private Set<String> reach = new HashSet<>();
-	
-	/* Safety goal actions. */
-	private Set<String> avoid = new HashSet<>();
-	
-	/* Internal StringBuilder with the pddl output. */
-	private StringBuilder pddl = new StringBuilder();
-	
-	/* Name of the environment, used as domain name for the pddl model. */
-	private String name;
-	
-	/* Name of the control problem, used as problem name for the pddl model. */
-	private String goalName;
-	
-	/* Internal indentation string for pretty printing. */
-	private String indent = "";
-	
 
-	/** Sends the PDDL representation of the given CompositeState to an output stream. */
-	public void translate(CompositeState composite, PrintStream output) {
-		name = composite.getName();
-		CompositionExpression ce = LTSCompiler.getComposite(name);
-		List<CompactState> machines = new ArrayList<>(ce.compiledProcesses.values());
-		ControllerGoalDefinition goal = ControllerGoalDefinition.getDefinition(ce.goal);
-		Vector<String> controllableActions = goal.getControllableActionSet();
-		addAll(reach, goal.getReachDefinitions());
-		addAll(avoid, goal.getAvoidDefinitions());
-		for (CompactState machine : machines) {
-			ltss.put(machine.getName(), new LTSAdapter<Long, String>(
-				AutomataToMTSConverter.getInstance().convert(machine), TransitionType.REQUIRED));
-			for (String label : machine.getAlphabet())
-				if (validAction(label))
-					alphabet.add(label);
-		}
-		if (controllableActions != null) { // when no controllable actions are declared assume everything controllable
-			Set<String> controllable = new HashSet<>(controllableActions);
-			for (String action : alphabet)
-				if (!controllable.contains(action))
-					uncontrollable.add(action);
-		}
-		goalName = goal.getNameString();
-		
+	/** Performs the PDDL translation storing the representation in an
+	  * internal buffer. This completes the template method
+	  * <code>translate</code> of the <code>AbstractTranslator</code>,
+	  * which flushes the internal buffer into an output stream. */
+	@Override
+	public void doTranslate() {
 		genDomainDefinition();
 		genProblemDefinition();
-		
-		output.print(pddl.toString());
-	}
-	
-	
-	/** Adds all elements from the data collection into the set (or nothing if data is null). */
-	private void addAll(Set<String> set, Collection<String> data) {
-		if (data != null)
-			set.addAll(data);
 	}
 	
 	
 	/** Generates the PDDL domain definition. */
-	private void genDomainDefinition() {
+	protected void genDomainDefinition() {
 		open("(define");
 		add("(domain " + name + ")");
 		genRequirements();
@@ -111,11 +44,11 @@ public class PDDLTranslator {
 	
 	
 	/** Generates the PDDL problem definition. */
-	private void genProblemDefinition() {
+	protected void genProblemDefinition() {
 		newLine();
 		open("(define");
 		
-		add("(problem " + goalName + ")");
+		add("(problem " + goal + ")");
 		
 		add("(:domain " + name + ")");
 		
@@ -124,7 +57,7 @@ public class PDDLTranslator {
 			add("(at " + state(lts.getValue().getInitialState()) + " " + machine(lts) + ")");
 		close(")");
 		
-		open("(:goal");
+		open("(:" + goal());
 		open("(and");
 		add("(status complete)");
 		add("(not (status error))");
@@ -135,8 +68,14 @@ public class PDDLTranslator {
 	}
 	
 	
+	/** Returns the goal keyword. */
+	protected String goal() {
+		return "goal";
+	}
+	
+	
 	/** Generates the PDDL requirements. */
-	private void genRequirements() {
+	protected void genRequirements() {
 		newLine();
 		open("(:requirements");
 		add(":typing");
@@ -173,8 +112,8 @@ public class PDDLTranslator {
 	/** Generates the LTS constants. */
 	private void genLTSs() {
 		for (Entry<String, LTS<Long, String>> lts : ltss.entrySet()) {
-			pddl.append(machine(lts));
-			pddl.append(" ");
+			buffer.append(machine(lts));
+			buffer.append(" ");
 		}
 		add("- LTS");
 	}
@@ -193,8 +132,8 @@ public class PDDLTranslator {
 			maxstates = Math.max(maxstates, numstates);
 		}
 		for (; i < maxstates; ++i) {
-			pddl.append(state(i));
-			pddl.append(" ");
+			buffer.append(state(i));
+			buffer.append(" ");
 		}
 		add("- State");
 	}
@@ -203,8 +142,8 @@ public class PDDLTranslator {
 	/** Generates the Labels constants. */
 	private void genLabels() {
 		for (String label : alphabet) {
-			pddl.append(action(label));
-			pddl.append(" ");
+			buffer.append(action(label));
+			buffer.append(" ");
 		}
 		add("- Label");
 	}
@@ -239,7 +178,7 @@ public class PDDLTranslator {
 		add("(not (status setup))");
 		add("(not (status idle))");
 		add("(not (status busy))");
-		// add("(not (status error))"); // avoid unnecesary deadlocks
+		// add("(not (status error))"); // avoid unnecessary deadlocks
 		close(")");
 		close("");
 		
@@ -446,74 +385,25 @@ public class PDDLTranslator {
 	}
 	
 	
-	/** Opens an indented PDDL block. */
-	private void open(String block) {
-		incIndent();
-		pddl.append(block);
-		newLine();
-	}
-	
-	
-	/** Closes an indented PDDL block. */
-	private void close(String p) {
-		decIndent();
-		pddl.delete(pddl.length()-2, pddl.length());
-		if (!p.isEmpty())
-			add(p);
-	}
-	
-	
-	/** Adds a PDDL line to an indented block. */
-	private void add(String line) {
-		pddl.append(line);
-		newLine();
-	}
-	
-	
-	/** Increases the indentation depth for the next lines. */
-	private void incIndent() {
-		indent += "  ";
-	}
-	
-	
-	/** Decreases the indentation depth for the next lines. */
-	private void decIndent() {
-		indent = indent.substring(2);
-	}
-	
-	
-	/** Flushes a new line into the PDDL. */
-	private void newLine() {
-		pddl.append("\n");
-		pddl.append(indent);
-	}
-	
-	
-	/** Returns the PDDL textual representation of an state. */
-	private String state(long i) {
+	/** Returns the textual representation of an state. */
+	protected String state(long i) {
 		return "$" + i;
 	}
 	
 	
-	/** Returns the PDDL textual representation of an action. */
-	private String action(String label) {
+	/** Returns the textual representation of an action. */
+	protected String action(String label) {
 		return "$" + label.replaceAll("[.]", "-");
 	}
 	
 	
-	/** Returns the PDDL textual representation of an LTS. */
-	private String machine(Entry<String, LTS<Long, String>> lts) {
+	/** Returns the textual representation of an LTS. */
+	protected String machine(Entry<String, LTS<Long, String>> lts) {
 		return "$" + lts.getKey().replaceAll("[(]", "-").replaceAll("[)]", "");
 	}
 	
 	
-	/** Indicates whether an action is valid for translation purposes. */
-	private boolean validAction(String label) {
-		return !label.equals("tau") && !label.endsWith("?");
-	}
-	
 }
-
 
 
 //private List<CompactState> collectMachines(CompositeState composite) {
