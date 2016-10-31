@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import MTSA2RATSY.model.formula.EnablingFormula;
 import MTSA2RATSY.model.formula.Formula;
 import MTSA2RATSY.model.formula.TransitionFormula;
 import MTSA2RATSY.model.signal.Signal;
@@ -24,8 +25,8 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	protected List<Formula> environmentSafetyFormulas;
 	protected List<Formula> systemSafetyFormulas;
 	
-	protected List<Formula> environmentEnablingFormulas;
-	protected List<Formula> systemEnablingFormulas;
+	protected List<EnablingFormula> environmentEnablingFormulas;
+	protected List<EnablingFormula> systemEnablingFormulas;
 	
 	protected List<TransitionFormula> systemTransitionFormulas;
 	
@@ -68,6 +69,14 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	protected int getTransitionsOffset(){
 		return environmentInitialFormulas.size() + systemInitialFormulas.size();
 	}
+
+	protected int getSystemEnablingOffset(){
+		return getTransitionsOffset() + systemTransitionFormulas.size();
+	}
+	
+	protected int getEnvironmentEnablingOffset(){
+		return getSystemEnablingOffset() + systemEnablingFormulas.size();
+	}		
 	
 	public List<Signal> getEnvironmentSignalsCopy(){ return copyList(environmentSignals);}
 	public boolean containsEnvironmentSignal(Signal signal){ if(signal.getType().isControllable())return false; return environmentSignals.contains(signal);}
@@ -84,10 +93,10 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	public boolean addEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return listAdd(environmentSafetyFormulas, formula);}
 	public boolean removeEnvironmentSafetyFormula(Formula formula){ if(formula.getType().isControllable())return false; return listRemove(environmentSafetyFormulas, formula);}
 
-	public List<Formula> getEnvironmentEnablingFormulasCopy(){ return copyList(environmentEnablingFormulas);}
-	public boolean containsEnvironmentEnablingFormula(Formula formula){ if(formula.getType().isControllable())return false; return environmentEnablingFormulas.contains(formula);}
-	public boolean addEnvironmentEnablingFormula(Formula formula){ if(formula.getType().isControllable())return false; return listAdd(environmentEnablingFormulas, formula);}
-	public boolean removeEnvironmentEnablingFormula(Formula formula){ if(formula.getType().isControllable())return false; return listRemove(environmentEnablingFormulas, formula);}	
+	public List<EnablingFormula> getEnvironmentEnablingFormulasCopy(){ return copyList(environmentEnablingFormulas);}
+	public boolean containsEnvironmentEnablingFormula(EnablingFormula formula){ if(formula.getType().isControllable())return false; return environmentEnablingFormulas.contains(formula);}
+	public boolean addEnvironmentEnablingFormula(EnablingFormula formula){ if(formula.getType().isControllable())return false; return listAdd(environmentEnablingFormulas, formula);}
+	public boolean removeEnvironmentEnablingFormula(EnablingFormula formula){ if(formula.getType().isControllable())return false; return listRemove(environmentEnablingFormulas, formula);}	
 	
 	public List<Formula> getEnvironmentLivenessFormulasCopy(){ return copyList(environmentLivenessFormulas);}
 	public boolean containsEnvironmentLivenessFormula(Formula formula){ if(formula.getType().isControllable())return false; return environmentLivenessFormulas.contains(formula);}
@@ -109,10 +118,10 @@ public class SymbolicSpecification implements IRATSYSpecification {
 	public boolean addSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemSafetyFormulas, formula);}
 	public boolean removeSystemSafetyFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemSafetyFormulas, formula);}
 
-	public List<Formula> getSystemEnablingFormulasCopy(){ return copyList(systemEnablingFormulas);}
-	public boolean containsSystemEnablingFormula(Formula formula){ if(!formula.getType().isControllable())return false; return systemEnablingFormulas.contains(formula);}
-	public boolean addSystemEnablingFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemEnablingFormulas, formula);}
-	public boolean removeSystemEnablingFormula(Formula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemEnablingFormulas, formula);}	
+	public List<EnablingFormula> getSystemEnablingFormulasCopy(){ return copyList(systemEnablingFormulas);}
+	public boolean containsSystemEnablingFormula(EnablingFormula formula){ if(!formula.getType().isControllable())return false; return systemEnablingFormulas.contains(formula);}
+	public boolean addSystemEnablingFormula(EnablingFormula formula){ if(!formula.getType().isControllable())return false; return listAdd(systemEnablingFormulas, formula);}
+	public boolean removeSystemEnablingFormula(EnablingFormula formula){ if(!formula.getType().isControllable())return false; return listRemove(systemEnablingFormulas, formula);}	
 	
 	public List<TransitionFormula> getSystemTransitionFormulasCopy(){ return copyList(systemTransitionFormulas);}
 	public boolean containsSystemTransitionFormula(TransitionFormula formula){ if(!formula.getType().isControllable())return false; return systemTransitionFormulas.contains(formula);}
@@ -163,8 +172,8 @@ public class SymbolicSpecification implements IRATSYSpecification {
 		environmentSafetyFormulas	= new LinkedList<Formula>();
 		systemSafetyFormulas		= new LinkedList<Formula>();
 		
-		environmentEnablingFormulas	= new LinkedList<Formula>();
-		systemEnablingFormulas		= new LinkedList<Formula>();
+		environmentEnablingFormulas	= new LinkedList<EnablingFormula>();
+		systemEnablingFormulas		= new LinkedList<EnablingFormula>();
 		systemTransitionFormulas	= new LinkedList<TransitionFormula>();
 		
 		environmentLivenessFormulas	= new LinkedList<Formula>();
@@ -398,6 +407,50 @@ public class SymbolicSpecification implements IRATSYSpecification {
 					transitionsByAutomaton.get(automatonKey) + "</trans_to_states_map>\n";
 		}		
 		content +="\t\t</trans_to_states_maps>\n";
+		
+		Map<String, String> requirementsByAutomaton	= new HashMap<String, String>();		
+		for(int i = 0; i < systemEnablingFormulas.size(); i++){
+			EnablingFormula enabling= systemEnablingFormulas.get(i);
+			String automatonKey		= enabling.getAutomatonName();
+			
+			if(!requirementsByAutomaton.containsKey(automatonKey)){
+				requirementsByAutomaton.put(automatonKey, "");
+			}
+			String currentAutomatonValue	= requirementsByAutomaton.get(automatonKey);
+			
+			if(currentAutomatonValue.length() > 0){
+				currentAutomatonValue 		+= ";";
+			}
+			
+			currentAutomatonValue			+= "" + (i + getSystemEnablingOffset()) + "=" 
+					+ String.valueOf(enabling.getFromState());
+			
+			requirementsByAutomaton.put(automatonKey, currentAutomatonValue);
+		}		
+		for(int i = 0; i < environmentEnablingFormulas.size(); i++){
+			EnablingFormula enabling= environmentEnablingFormulas.get(i);
+			String automatonKey		= enabling.getAutomatonName();
+			
+			if(!requirementsByAutomaton.containsKey(automatonKey)){
+				requirementsByAutomaton.put(automatonKey, "");
+			}
+			String currentAutomatonValue	= requirementsByAutomaton.get(automatonKey);
+			
+			if(currentAutomatonValue.length() > 0){
+				currentAutomatonValue 		+= ";";
+			}
+			
+			currentAutomatonValue			+= "" + (i + getEnvironmentEnablingOffset()) + "=" 
+					+ String.valueOf(enabling.getFromState());
+			
+			requirementsByAutomaton.put(automatonKey, currentAutomatonValue);
+		}		
+		content +="\t\t<reqs_to_states_maps>\n";
+		for(String automatonKey : requirementsByAutomaton.keySet()){
+			content += "\t\t\t<reqs_to_states_map>" + automatonKey + ":" + 
+					requirementsByAutomaton.get(automatonKey) + "</reqs_to_states_map>\n";
+		}		
+		content +="\t\t</reqs_to_states_maps>\n";
 		
 
 		content += "\t</notes>\n</project>";	

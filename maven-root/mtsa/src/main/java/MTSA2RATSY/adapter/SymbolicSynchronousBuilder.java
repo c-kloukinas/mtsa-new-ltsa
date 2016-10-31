@@ -27,6 +27,7 @@ import MTSA2RATSY.model.ControllableType;
 import MTSA2RATSY.model.MTSAAction;
 import MTSA2RATSY.model.SymbolicSpecification;
 import MTSA2RATSY.model.formula.BinaryNode;
+import MTSA2RATSY.model.formula.EnablingFormula;
 import MTSA2RATSY.model.formula.Formula;
 import MTSA2RATSY.model.formula.FormulaNode;
 import MTSA2RATSY.model.formula.Operator;
@@ -485,10 +486,12 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					nextStateOutgoingNonControllableSignals = new HashSet<SignalNode>();
 					nextStateOutgoingControllableSignals = new HashSet<SignalNode>();
 					
-					specification.addEnvironmentEnablingFormula(new Formula(key + " " + String.valueOf(state) + " deadlock env disabling "
-							, fb.disablingFormula(currentNode, currentAutomatonNonControllableSignals), nonControllableType));
-					specification.addSystemEnablingFormula(new Formula(key + " " + String.valueOf(state) + " deadlock sys disabling "
-							, fb.disablingFormula(currentNode, currentAutomatonControllableSignals), controllableType));
+					specification.addEnvironmentEnablingFormula(new EnablingFormula(key + " " + String.valueOf(state) + " deadlock env disabling "
+							, fb.disablingFormula(currentNode, currentAutomatonNonControllableSignals)
+							, nonControllableType, key, state, ""));
+					specification.addSystemEnablingFormula(new EnablingFormula(key + " " + String.valueOf(state) + " deadlock sys disabling "
+							, fb.disablingFormula(currentNode, currentAutomatonControllableSignals)
+							, controllableType, key, state, ""));
 										
 				}
 				
@@ -543,20 +546,22 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
 					//if(currentAutomatonNonControllableSignals.size() > 0){
-						specification.addEnvironmentEnablingFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+						specification.addEnvironmentEnablingFormula(new EnablingFormula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " env enabling"
 								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals
 										,currentAutomataExternalNonControllableSignals
-										, signalNodesDifference(currentAutomatonNonControllableSignals, nextStateOutgoingNonControllableSignals)), nonControllableType));
+										, signalNodesDifference(currentAutomatonNonControllableSignals, nextStateOutgoingNonControllableSignals))
+								, nonControllableType, key, fromState, currentAction));
 					//}
 					//fb.enablingSystemFormula(currentState, outgoingActions, nextStateEnvironmentActions, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions)
 					//if(nextStateOutgoingControllableSignals.size() > 0){
-						specification.addSystemEnablingFormula(new Formula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+						specification.addSystemEnablingFormula(new EnablingFormula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
 								String.valueOf(toState) + " sys enabling" 
 								, fb.enablingSystemFormula(currentNode, actionSignals.get(currentAction)
 										, nextStateOutgoingNonControllableSignals, nextStateOutgoingControllableSignals
 										, signalNodesUnion(currentAutomataExternalControllableSignals, nextStateOutgoingControllableSignals)
-										, signalNodesDifference(currentAutomatonControllableSignals, nextStateOutgoingControllableSignals)), controllableType));
+										, signalNodesDifference(currentAutomatonControllableSignals, nextStateOutgoingControllableSignals))
+								, controllableType, key, fromState, currentAction));
 					//}					
 
 												

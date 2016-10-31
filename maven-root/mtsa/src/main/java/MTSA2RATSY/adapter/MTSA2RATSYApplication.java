@@ -47,14 +47,19 @@ public class MTSA2RATSYApplication {
 	protected static void runLightDiagnoses(boolean useProperFragments, boolean useAutomatonDebugger){
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/several_conflicts_vic.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts"
-				, useProperFragments, useAutomatonDebugger);		
+				, useProperFragments, useAutomatonDebugger);
 		
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);		
+		/*
+		runCompleteTranslation("./src/test/java/RATSY2MTSA/motivating_example.lts", "C", "G1"
+				,true, "./src/test/java/RATSY2MTSA/light/motivating_example.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts"
+				, useProperFragments, useAutomatonDebugger);		
 
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
 		
-		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1"
-				,true, "./src/test/java/RATSY2MTSA/light/flood.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);		
+		
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/no_flood_no_g.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
@@ -76,6 +81,7 @@ public class MTSA2RATSYApplication {
 		
 		runCompleteTranslation("./src/test/java/RATSY2MTSA/flood_no_g.d.lts", "C", "G1"
 				,true, "./src/test/java/RATSY2MTSA/light/flood_no_g.d.conflicts" + (useProperFragments? ".fragment" : "") + (useAutomatonDebugger? ".automaton" : "") + ".lts", useProperFragments, useAutomatonDebugger);
+				*/
 										
 	}
 	

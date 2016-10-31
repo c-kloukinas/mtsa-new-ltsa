@@ -507,6 +507,7 @@ class RatMinTarget(MinTarget):
         #: them to be minimized.
         #: @type: list<RatRequirement>
         self._fixed_guarantees = []
+        self._fixed_guarantees_indexes = []
 
         # A list of indices of guarantees or outputs that should be minimized.
         #: @type: list<int>
@@ -775,6 +776,7 @@ class RatMinTarget(MinTarget):
         """
         indices = []
         self._fixed_guarantees = []
+        self._fixed_guarantees_indexes = []
 
         # examine all guarantees if they should be minimized:
         for req_nr in range(0, len(self._all_reqs)):
@@ -785,6 +787,7 @@ class RatMinTarget(MinTarget):
                 req.name.find("restrict forbidden states") >= 0) or req.name.find("deadlock keep trans") >= 0 or \
                 req.name.find("Goal ") == 0:
                 self._fixed_guarantees.append(req)
+                self._fixed_guarantees_indexes.append(req_nr)
                 continue
             # a guarantee is minimized if it contains at least some part that
             # should be minimized:
@@ -794,6 +797,7 @@ class RatMinTarget(MinTarget):
                 indices.append(req_nr)
             else:
                 self._fixed_guarantees.append(req)
+                self._fixed_guarantees_indexes.append(req_nr)
 
         # if the outputs should be minimized:
         if self._minimize[GR1Sect.OUT_VARS]:
@@ -913,26 +917,28 @@ class RatMinTarget(MinTarget):
         all_assumptions.kind = RatRequirement.ASSUMPTION
         
 
-        for fixed in self._fixed_guarantees:
+        for index in xrange(0, len(self._fixed_guarantees)):
+            fixed = self._fixed_guarantees[index]
             if not self._check_for_fragments:
                 all_guarantees *= fixed.copy().remove_vars(vars_to_remove)
             else:
-                all_guarantees *= self._update_req(fixed.copy(), disabled_actions)
+                all_guarantees *= self._update_req(fixed.copy(), disabled_actions, self._fixed_guarantees_indexes[index])
 
         for index in subset:
             if index < len(self._all_reqs):
                 if not self._check_for_fragments:
                     req = self._all_reqs[index].copy().remove_vars(vars_to_remove)
                 else:
-                    req = self._update_req(self._all_reqs[index].copy(), disabled_actions)
+                    req = self._update_req(self._all_reqs[index].copy(), disabled_actions, index)
                 all_guarantees *= req
                 req = None
          
         #we are also updating assumptions in order to keep fragment as a proper subplant       
         if self._check_for_fragments:
-            for req in self._all_reqs:
+            for index in xrange(0, len(self._all_reqs)):
+                req = self._all_reqs[index]
                 if req.kind == RatRequirement.ASSUMPTION:
-                    all_assumptions *= self._update_req(req.copy(), disabled_actions)
+                    all_assumptions *= self._update_req(req.copy(), disabled_actions, index)
 
         self._current[GR1Sect.ENV_INIT] = all_assumptions.init_bdd
         self._current[GR1Sect.ENV_FAIR] = all_assumptions.fair_bdds
@@ -950,7 +956,7 @@ class RatMinTarget(MinTarget):
         if len(self._current[GR1Sect.ENV_FAIR]) == 0:
             self._current[GR1Sect.ENV_FAIR].append(BDD.ONE(mgr))
 
-    def _update_req(self, req, disabled_actions):
+    def _update_req(self, req, disabled_actions, req_index):
 
         '''
         state_size = len(disabled_actions.keys())-1
@@ -976,9 +982,9 @@ class RatMinTarget(MinTarget):
                 #else:
                     #print "NH [s_" + str(i) + "]" + req.name
         '''
-        current_state = self._splitter.get_req_state(req)
+        current_state = self._splitter.get_req_state(self._get_single_automaton_name(), req_index)
 
-        if current_state == -1 or len(disabled_actions[current_state]) == 0:
+        if current_state == -1 or not disabled_actions.has_key(current_state) or len(disabled_actions[current_state]) == 0:
             return req
         if current_state == -1:
             return req 
@@ -1014,7 +1020,7 @@ class RatMinTarget(MinTarget):
         return req.name.find("init") >= 0
 
     def _is_transition_req(self, req):
-        return req.name.find("trans") >= 0
+        return req.name.find("trans") >= 0 or req.name.find("enabling") >= 0
 
     def _disable_initial_actions(self, req, disabled_actions, current_state):
         #TODO: hay que liberar los bdd que se piden
@@ -2655,6 +2661,7 @@ class SpecSplitter(object):
 
         self.__states_to_transitions = {}
         self.__transitions_to_states = {}
+        self.__reqs_to_states = {}
         
         self.__automata_nodes = {}
         self.__automata_dist = {}
@@ -2805,10 +2812,13 @@ class SpecSplitter(object):
     def get_states(self, automaton_name, transition):
         return self.__transitions_to_states[automaton_name][transition]
     
-    def get_req_state(self, req):
-        if not self.__req_to_state.has_key(req):
-            return -1
-        return self.__req_to_state[req]
+    def get_req_state(self, automaton_name, req):
+        if self.__reqs_to_states[automaton_name].has_key(req):
+            return self.__reqs_to_states[automaton_name][req]
+        if self.__req_to_state.has_key(req):
+            return self.__req_to_state[req]
+        return -1
+
     
     def contains_no_partial_blocks(self, automaton_name, reqs):
         states = self.get_states_from_set(automaton_name, reqs)
@@ -3009,6 +3019,17 @@ class SpecSplitter(object):
                 trans_parsed_values = [int(i) for i in trans_values]
                 trans_dict[int(trans_keys_and_values[0])] = trans_parsed_values
             self.__transitions_to_states[trans_to_state_key] = trans_dict    
+            
+        for reqs_to_state_str in dom.getElementsByTagName("reqs_to_states_map"):
+            reqs_to_state_key_and_value = reqs_to_state_str.firstChild.data.strip().rstrip().split(":")
+            reqs_to_state_key = reqs_to_state_key_and_value[0]
+            reqs_to_state_values = reqs_to_state_key_and_value[1].split(";")
+            reqs_dict = {}            
+            for e in reqs_to_state_values:
+                reqs_keys_and_values = e.split("=")
+                reqs_value = int(reqs_keys_and_values[1])
+                reqs_dict[int(reqs_keys_and_values[0])] = reqs_value
+            self.__reqs_to_states[reqs_to_state_key] = reqs_dict               
             
         #get state to req information
         for i in xrange(0, len(self.__requirements)):
