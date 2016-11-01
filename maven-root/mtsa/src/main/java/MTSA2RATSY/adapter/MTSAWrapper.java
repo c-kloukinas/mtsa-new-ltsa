@@ -11,6 +11,7 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSInput;
+import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.ui.FileInput;
@@ -33,152 +34,52 @@ import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
-public class MTSAWrapper {
+public abstract class MTSAWrapper {
 	public static String FORCE_W_0_FI_EVENT			= "FORCE_win_0_fi_FORCE";	
 	
-	protected String ltsFileLocation;
-	protected String controllerName;
-	protected String controllerGoalName;
+	protected LTSOutput output;
 	
 	protected File ltsFile;
 	
 	protected LTS<Long, String> environment;
 	protected CompositeState compositeState;
-	protected Map<String, LTS<Long, String>> ltss;
-	protected Map<String,LTS<Long, String>> safetyReqs;
+
 	protected Set<String> actions;
-	protected GRGoal<Long> grGoal;
+	protected GRGoal<Long> grGoal;	
 	
-	public String getLtsFileLocation(){ 
-		return ltsFileLocation; 
-	}
 	
 	public LTS<Long, String> getEnvironment(){
 		return environment;
 	}
 	
-	public String getControllerName(){ 
-		return controllerName; 
-	}
-	
-	public String getcontrollerGoalName(){ 
-		return controllerGoalName; 
-	}
-	
-	public MTSAWrapper(String ltsFileLocation, String controllerName, String controllerGoalName){
-		this.ltsFileLocation	= ltsFileLocation;
-		this.controllerName		= controllerName;
-		this.controllerGoalName	= controllerGoalName;
+	public MTSAWrapper(LTSOutput output){
+		actions	= new HashSet<String>();
 		
-		ltsFile = new File(ltsFileLocation);
+		this.output	= output;
+	}
+	
+	protected void start(){
+		compositeState = buildCompositeState();
 		
-		initialize();
+		getEnvironment(output);		
 	}
 	
-	protected void initialize(){
-		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
-					currentDirectory);
-			compiler.compile();
-
-
-			ltss	= new HashMap<String, LTS<Long,String>>();
-			
-			Enumeration<String> keys = compiler.getProcesses().keys();
-			while(keys.hasMoreElements()){
-				String key	= keys.nextElement();
-				CompactState c = compiler.getProcessCompactStateByName(key);
-				if (c == null) {
-					CompositeState compo = compiler.continueCompilation(key);
-					compo.compose(output);
-					if (compo != null)
-						c = compo.composition;
-				}
-				// get model lts				
-				ltss.put(key, new LTSAdapter<Long, String>(
-						AutomataToMTSConverter.getInstance().convert(c),
-						TransitionType.POSSIBLE));
-			}			
-			
-			// get model name
-			compositeState = compiler.continueCompilation(controllerName);
-			
-			
-			// CompositeState c = compiler.continueCompilation(controllerName);
-			// TransitionSystemDispatcher.applyComposition(c, output);
-			// get model name
-			Symbol controllerSymbol = new Symbol();
-			controllerSymbol.setString(controllerGoalName);
-			ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
-					.getDefinition(controllerSymbol);
-
-			safetyReqs	= new HashMap<String, LTS<Long,String>>();
-			
-			for (Symbol safetyDef : goalDefinition.getSafetyDefinitions()) {
-				CompactState c = compiler
-						.getProcessCompactStateByName(safetyDef.getName());
-				// TODO:what happens with assertions? they are not automata
-				if (c == null)
-					c = AssertDefinition.compileConstraint(output,
-							safetyDef.getName());
-				
-				if(c == null)
-					continue;
-				LTSAdapter<Long, String> safe = new LTSAdapter<Long, String>(
-						AutomataToMTSConverter.getInstance().convert(c),
-						TransitionType.POSSIBLE);
-				safetyReqs.put(safetyDef.getName(), safe);
-			}			
-			
-			TransitionSystemDispatcher.applyComposition(compositeState, output);
-			
-			actions	= new HashSet<String>();
-			
-			String[] elements	= compositeState.composition.getAlphabet();
-			for(int i = 0; i < elements.length; i++){
-				if(!(elements[i].equals(MTSConstants.TAU)))
-					actions.add(elements[i]);
-			}			
-			
-			/*
-			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
-			GRGame<Long> grGame = grGameBuilder
-					.buildGRGameFrom(AutomataToMTSConverter.getInstance()
-							.convert(compositeState.composition), compositeState.goal);
-			grGoal	= grGame.getGoal();			
-			*/
-
-			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());			
-			env = ControllerUtils.embedFluents(env, compositeState.goal, output);			
-			
-
-			
-			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
-			GRGame<Long> grGame = grGameBuilder
-					.buildGRGameFrom(env, compositeState.goal);
-			grGoal	= grGame.getGoal();				
-			
-			environment	=  new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
-		} catch (Exception e) {
-			e.printStackTrace();
-		}
-	}
+	protected abstract CompositeState buildCompositeState();
 	
-	
-	public Map<String, LTS<Long, String>> getAllLTSs() {
-		return ltss;
-	}	
-	
-	public LTS<Long, String> getLTS(String modelName) {
-		return ltss.get(modelName);
+	protected void getEnvironment(LTSOutput output){
+		MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());			
+		env = ControllerUtils.embedFluents(env, compositeState.goal, output);			
+		
+
+		
+		GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
+		GRGame<Long> grGame = grGameBuilder
+				.buildGRGameFrom(env, compositeState.goal);
+		grGoal	= grGame.getGoal();				
+		
+		environment	=  new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
 	}
 
-	public Map<String, LTS<Long, String>> getSafetyProcesses() {
-		return safetyReqs;
-	}
 
 	public Set<String> getActions() {
 		return actions;
@@ -188,9 +89,6 @@ public class MTSAWrapper {
 		return compositeState.goal.getControllableActions();
 	}
 
-	public GRGoal<Long> getGRGoal() {
-		return grGoal;
-	}
 
 	public GRControllerGoal<String> getGRControllerGoal() {
 		return compositeState.goal;
@@ -199,6 +97,10 @@ public class MTSAWrapper {
 	public Set<Fluent> getFluents() {
 		return compositeState.goal.getFluents();
 	}
+	
+	public GRGoal<Long> getGRGoal() {
+		return grGoal;
+	}	
 
 	public void removeUnusedActionsFromLTS(LTS<Long, String> machine) {
 		Set<String> actionsToRemove = new HashSet<String>();

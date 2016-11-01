@@ -102,6 +102,8 @@ import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.control.ControllerDefinition;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -132,6 +134,8 @@ import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.LTSLayoutWindow;
 import org.springframework.core.io.DefaultResourceLoader;
 
+import MTSA2RATSY.adapter.MTSA2RATSYAdapter;
+
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.*;
@@ -157,6 +161,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	PrintWindow prints;
 	LTSDrawWindow draws;
 	LTSLayoutWindow layouts;
+	LTSLayoutWindow conflictsLayout;	
 	JTabbedPane textIO;
 	JToolBar tools;
 	JTextField stepscount;
@@ -172,6 +177,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	EventManager eman = new EventManager();
 	Frame animator = null;
 	CompositeState current = null;
+	CompositeState currentConflicts = null;
 	Explorer explorer = null;
     Hashtable<String, ExplorerDefinition> explorerDefinitions = null;
 	String run_menu = DEFAULT;
@@ -215,6 +221,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	JMenuItem build_compile;
 	JMenuItem build_compose;
 	JMenuItem build_minimise;
+	JMenuItem build_conflicts;
 	JMenuItem help_about;
 	JMenuItem supertrace_options;
 	JMenuItem mtsRefinement;
@@ -224,6 +231,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	JMenuItem menu_enactment_run;
 	JMenuItem menu_enactment_options;
 	JMenuItem layout_options;
+	JMenuItem conflict_layout_options;
 
 	// >>> AMES: Deadlock Insensitive Analysis
 	JMenuItem check_safe_no_deadlock;
@@ -260,6 +268,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	JCheckBoxMenuItem window_print;
 	JCheckBoxMenuItem window_draw;
 	JCheckBoxMenuItem window_layout;
+	JCheckBoxMenuItem window_conflicts_layout;
 	JRadioButtonMenuItem strategyDFS, strategyBFS, strategyRandom;
 	ButtonGroup strategyGroup;
 	JMenuItem maxStateGeneration;
@@ -271,7 +280,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			safetyTool, progressTool, cutTool, pasteTool,
 			newFileTool,
 			openFileTool, saveFileTool, compileTool, composeTool,
-			minimizeTool,
+			minimizeTool, conflictsTool,
 			undoTool, redoTool;
 	// used to implement muCSPInput
 	int fPos = -1;
@@ -487,6 +496,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		build_minimise = new JMenuItem("Minimise");
 		build_minimise.addActionListener(new DoAction(DO_minimiseComposition));
 		build.add(build_minimise);
+		build_conflicts = new JMenuItem("Conflicts");
+		build_conflicts.addActionListener(new DoAction(DO_build_conflicts));
+		build.add(build_conflicts);		
 
 		// MTS Menu
 		mts = new JMenu("MTS");
@@ -520,6 +532,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		window_layout.setSelected(true);
 		window_layout.addActionListener(new WinLayoutAction());
 		window.add(window_layout);
+
+		window_conflicts_layout = new JCheckBoxMenuItem("Conflicts Layout");
+		window_conflicts_layout.setSelected(true);
+		window_conflicts_layout.addActionListener(new WinConflictsLayoutAction());
+		window.add(window_conflicts_layout);		
 		// help menu
 		help = new JMenu("Help");
 		mb.add(help);
@@ -623,8 +640,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		setAutoRun.setSelected(false);
 
 		layout_options = new JMenuItem("Layout parameters");
-		layout_options.addActionListener(new LayoutOptionListener());
+		layout_options.addActionListener(new JungLayoutActionListener(layouts));
 		option.add(layout_options);
+		
+		conflict_layout_options = new JMenuItem("Conflicts Layout parameters");
+		conflict_layout_options.addActionListener(new JungLayoutActionListener(conflictsLayout));
+		option.add(conflict_layout_options);		
 
 		menu_enactment = new JMenu("Enactment");
 		mb.add(menu_enactment);
@@ -753,6 +774,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				new DoAction(DO_doComposition)));
 		tools.add(minimizeTool = createTool("src/main/java/ltsa/ui/icon/minimize.gif", "Minimize",
 				new DoAction(DO_minimiseComposition)));
+		tools.add(conflictsTool = createTool("src/main/java/ltsa/ui/icon/conflicts.gif", "Build conflicts",
+				new DoAction(DO_build_conflicts)));		
 		// status field used to name the composition we are wrking on
 		targetChoice = new JComboBox();
 		targetChoice.setEditable(false);
@@ -812,6 +835,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		//create layout tab
 		LTSLayoutWindow.singleMode = !setMultipleLTS.isSelected();
 		newLayoutWindow(window_layout.isSelected());
+		newConflictsLayoutWindow(window_conflicts_layout.isSelected());
 		// switch to edit tab
 		swapto(0);
 		// close window action
@@ -903,6 +927,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	private final static int DO_compile = 5;
 	private final static int DO_doComposition = 6;
 	private final static int DO_minimiseComposition = 7;
+	private final static int DO_build_conflicts = 37;
 	private final static int DO_progress = 8;
 	private final static int DO_liveness = 9;
 	private final static int DO_parse = 10;
@@ -1006,6 +1031,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				showOutput();
 				minimiseComposition();
 				break;
+			case DO_build_conflicts:
+				showOutput();
+				buildConflicts();
+				break;				
 			case DO_progress:
 				showOutput();
 				progress();
@@ -1366,6 +1395,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				draws.saveFile();
 			else if (pp.equals("Layout"))
 				layouts.saveFile();
+			else if (pp.equals("Conflicts"))
+				conflictsLayout.saveFile();			
 		}
 	}
 
@@ -1448,6 +1479,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 					draws.setMode(LTSDrawWindow.singleMode);
 				LTSLayoutWindow.singleMode = !setMultipleLTS.isSelected();
 				if (layouts!=null) layouts.setMode(LTSLayoutWindow.singleMode);
+				if (conflictsLayout!=null) conflictsLayout.setMode(LTSLayoutWindow.singleMode);
 			} else if (source == setNewLabelFormat) {
 				if (draws != null)
 					draws.setNewLabelFormat(setNewLabelFormat.isSelected());
@@ -1478,188 +1510,6 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		}
 	}
 
-	class LayoutOptionListener implements ActionListener {
-		public void actionPerformed(ActionEvent e) {
-			final JFrame f = new JFrame("Layout parameters");
-			f.setResizable(false);
-			f.setSize(300, 600);
-			f.setLocationRelativeTo(null);
-			Container container = f.getContentPane();
-			container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
-			JPanel content = new JPanel();
-			content.setLayout(new GridLayout(0,1));
-
-			JPanel kkpanel = new JPanel();
-			kkpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.KamadaKawai.toString()));
-			kkpanel.setLayout(new GridLayout(0,2));
-
-			kkpanel.add(new JLabel("Length factor"));
-			final JSpinner KK_length_factor_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_length_factor,0.1,10.0,0.1));
-			kkpanel.add(KK_length_factor_spinner);
-
-// Not useful for connected graphs
-//		  kkpanel.add(new JLabel("Distance"));
-//		  final JSpinner KK_distance_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_distance,0.1,10.0,0.1));
-//		  kkpanel.add(KK_distance_spinner);
-
-			kkpanel.add(new JLabel("Max iterations"));
-			final JSpinner kk_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_max_iterations,1,10000,1));
-			kkpanel.add(kk_it_spinner);
-
-			container.add(kkpanel);
-
-			JPanel frpanel = new JPanel();
-			frpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.FruchtermanReingold.toString()));
-			frpanel.setLayout(new GridLayout(0,2));
-
-			frpanel.add(new JLabel("Attraction"));
-			final JSpinner fr_attraction_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_attraction,0.1,10.0,0.05));
-			frpanel.add(fr_attraction_spinner);
-
-			frpanel.add(new JLabel("Repulsion"));
-			final JSpinner fr_repulsion_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_repulsion,0.1,10.0,0.05));
-			frpanel.add(fr_repulsion_spinner);
-
-			frpanel.add(new JLabel("Max iterations"));
-			final JSpinner fr_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_max_iterations,1,10000,1));
-			frpanel.add(fr_it_spinner);
-
-			container.add(frpanel);
-
-// No useful parameters for TreeLikeLTS, RadialLTS
-//		  JPanel treepanel = new JPanel();
-//		  treepanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.TreeLikeLTS.toString()));
-//		  treepanel.setLayout(new GridLayout(0,2));
-//
-//		  treepanel.add(new JLabel("Horizontal distance"));
-//		  final JSpinner tree_distx_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.Tree_distX,0,1000,1));
-//		  treepanel.add(tree_distx_spinner);
-//
-//		  treepanel.add(new JLabel("Vertical distance"));
-//		  final JSpinner tree_disty_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.Tree_distY,0,1000,1));
-//		  treepanel.add(tree_disty_spinner);
-//
-//		  content.add(treepanel);
-//
-//		  JPanel radialpanel = new JPanel();
-//		  radialpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.RadialLTS.toString()));
-//		  radialpanel.setLayout(new GridLayout(0,2));
-//
-//		  radialpanel.add(new JLabel("Horizontal distance"));
-//		  final JSpinner radial_distx_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.Radial_distX,0,1000,1));
-//		  radialpanel.add(radial_distx_spinner);
-//
-//		  radialpanel.add(new JLabel("Vertical distance"));
-//		  final JSpinner radial_disty_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.Radial_distY,0,1000,1));
-//		  radialpanel.add(radial_disty_spinner);
-//
-//		  content.add(radialpanel);
-
-//		  container.add(content);
-
-			final JButton okbutton = new JButton("Ok");
-			final JButton cancelbutton = new JButton("Cancel");
-			final JButton applybutton = new JButton("Apply");
-
-			class ButtonOptionListener implements ActionListener {
-				public void actionPerformed(ActionEvent e) {
-					if (e.getSource() == applybutton) {
-						updateValues();
-						if (layouts != null) {
-							layouts.refresh();
-						}
-					} else if (e.getSource() == okbutton) {
-						updateValues();
-						f.dispose();
-					} else if (e.getSource() == cancelbutton) {
-						f.dispose();
-					}
-				}
-
-				private void updateValues() {
-					try {
-						Object o = KK_length_factor_spinner.getValue();
-						if (o==null) return;
-						LTSJUNGCanvas.KK_length_factor = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
-						//if (layouts!=null) layouts.getCanvas().setOptions(LTSJUNGCanvas.LayoutOptions.KK_length_factor,LTSJUNGCanvas.KK_length_factor);
-					} catch(NumberFormatException ignored) {}
-//		    	  try {
-//		  	    	  Object o = KK_distance_spinner.getValue();
-//		  	    	  if (o==null) return;
-//		  	    	  LTSJUNGCanvas.KK_distance = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
-//		  	    	  //if (layouts!=null) layouts.setKK_distance(LTSLayoutWindow.KK_distance);
-//		    	  } catch(NumberFormatException nfe) {}
-					try {
-						Object o = kk_it_spinner.getValue();
-						if (o==null) return;
-						LTSJUNGCanvas.KK_max_iterations = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 10000 ? 10000 : Integer.parseInt(o.toString()));
-						//if (layouts!=null) layouts.setKK_max_iterations(LTSLayoutWindow.KK_max_iterations);
-					} catch(NumberFormatException ignored) {}
-					try {
-						Object o = fr_attraction_spinner.getValue();
-						if (o==null) return;
-						LTSJUNGCanvas.FR_attraction = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
-						//if (layouts!=null) layouts.setFR_attraction(LTSLayoutWindow.FR_attraction);
-					} catch(NumberFormatException ignored) {}
-					try {
-						Object o = fr_repulsion_spinner.getValue();
-						if (o==null) return;
-						LTSJUNGCanvas.FR_repulsion = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
-						//if (layouts!=null) layouts.setFR_repulsion(LTSLayoutWindow.FR_repulsion);
-					} catch(NumberFormatException ignored) {}
-					try {
-						Object o = fr_it_spinner.getValue();
-						if (o==null) return;
-						LTSJUNGCanvas.FR_max_iterations = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 10000 ? 10000 : Integer.parseInt(o.toString()));
-						//if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-					} catch(NumberFormatException ignored) {}
-//		    	  try {
-//		  	    	  Object o = tree_distx_spinner.getValue();
-//		  	    	  if (o==null) return;
-//		  	    	  LTSJUNGCanvas.Tree_distX = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 1000 ? 1000 : Integer.parseInt(o.toString()));
-//		  	    	  //if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-//		    	  } catch(NumberFormatException nfe) {}
-//		    	  try {
-//		  	    	  Object o = tree_disty_spinner.getValue();
-//		  	    	  if (o==null) return;
-//		  	    	  LTSJUNGCanvas.Tree_distY = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 1000 ? 1000 : Integer.parseInt(o.toString()));
-//		  	    	  //if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-//		    	  } catch(NumberFormatException nfe) {}
-//		    	  try {
-//		  	    	  Object o = radial_distx_spinner.getValue();
-//		  	    	  if (o==null) return;
-//		  	    	  LTSJUNGCanvas.Radial_distX = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 1000 ? 1000 : Integer.parseInt(o.toString()));
-//		  	    	  //if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-//		    	  } catch(NumberFormatException nfe) {}
-//		    	  try {
-//		  	    	  Object o = radial_disty_spinner.getValue();
-//		  	    	  if (o==null) return;
-//		  	    	  LTSJUNGCanvas.Radial_distY = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 1000 ? 1000 : Integer.parseInt(o.toString()));
-//		  	    	  //if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-//		    	  } catch(NumberFormatException nfe) {}
-				}
-			}
-
-			JPanel buttonpanel = new JPanel();
-			buttonpanel.setLayout(new GridLayout(0,3));
-
-			applybutton.addActionListener(new ButtonOptionListener());
-			okbutton.addActionListener(new ButtonOptionListener());
-			cancelbutton.addActionListener(new ButtonOptionListener());
-			buttonpanel.add(applybutton);
-			buttonpanel.add(okbutton);
-			buttonpanel.add(cancelbutton);
-
-			container.add(buttonpanel);
-
-			f.pack();
-			f.setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-			f.setVisible(true);
-
-
-		}
-	}
-
 	class WinAlphabetAction implements ActionListener {
 		public void actionPerformed(ActionEvent e) {
 			newAlphabetWindow(window_alpha.isSelected());
@@ -1683,6 +1533,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			newDrawWindow(window_layout.isSelected());
 		}
 	}
+	
+	class WinConflictsLayoutAction implements ActionListener {
+		public void actionPerformed(ActionEvent e) {
+			newDrawWindow(window_conflicts_layout.isSelected());
+		}
+	}	
 
 	class HelpAboutAction implements ActionListener {
 		public void actionPerformed(ActionEvent e) {
@@ -2129,6 +1985,23 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 	// ------------------------------------------------------------------------
 
+
+	private void buildConflicts() {
+		clearOutput();
+		compileIfChange();		
+		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();
+		TransitionSystemDispatcher.applyComposition(current, this);
+		
+		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory, current, current.goal);
+		CompositeStateWrapper compositeWrapper	= 
+				new CompositeStateWrapper(MTSA2RATSYAdapter.AUTOMATON_FILE_LOCATION);
+		currentConflicts						= compositeWrapper.getCompositeState();
+
+		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
+	}	
+	
+	// ------------------------------------------------------------------------	
+	
 	private void doComposition() {
 		clearOutput();
 		compileIfChange();
@@ -2232,6 +2105,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		postState(current);
 		draws.setCurrentState(this.explorer.getCurrentStateNumbers());
 		layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
+		conflictsLayout.setCurrentState(this.explorer.getCurrentStateNumbers());
 	}
 
 	private void exploration_manual()
@@ -2331,6 +2205,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         postState(current);
 		draws.setCurrentState(this.explorer.getCurrentStateNumbers());
 		layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
+		conflictsLayout.setCurrentState(this.explorer.getCurrentStateNumbers());
 	}
 
 	private Integer getStepsCount()
@@ -2452,6 +2327,20 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		}
 	}
 
+	private void newConflictsLayoutWindow(boolean disp) {
+		if (disp && textIO.indexOfTab("Conflicts Layout")<0) {
+			// create Text window
+			conflictsLayout = new LTSLayoutWindow(currentConflicts,eman);
+			textIO.addTab("Conflicts Layout",conflictsLayout);
+			swapto(textIO.indexOfTab("Conflicts Layout"));
+		} else if (!disp && textIO.indexOfTab("Conflicts Layout")>0) {
+			swapto(0);
+			textIO.removeTabAt(textIO.indexOfTab("Conflicts Layout"));
+			layouts.removeClient();
+			layouts = null;
+		}
+	}	
+	
 	private void newPrintWindow(boolean disp) {
 		if (disp && textIO.indexOfTab("Transitions") < 0) {
 			// create Text window

@@ -1,0 +1,209 @@
+package MTSA2RATSY.adapter;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Paths;
+import java.nio.file.StandardCopyOption;
+
+import org.apache.commons.io.FileUtils;
+
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.lts.CompositeState;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.LTSInput;
+import ltsa.lts.LTSOutput;
+import ltsa.lts.Symbol;
+
+public class MTSA2RATSYAdapter {
+
+	public static String APP_DIRECTORY				= "./src/main/python/ratsy_v2.1.0_2010-06-17_0839/marduk/src";
+	
+	public static String MARDUK_FILE_LOCATION		= "/marduk.py";
+	public static String CONFLICTS_FILE_LOCATION	= "./spec_debug_results/conflicts.txt";
+	public static String AUTOMATON_FILE_LOCATION	= "./spec_debug_results/automaton.lts";
+	
+	public MTSA2RATSYAdapter(){}
+	
+	protected void clearConflictsFile(){
+		File conflictsFile					= new File(CONFLICTS_FILE_LOCATION);
+		FileOutputStream conflictsStream;
+		try {
+			conflictsStream = new FileOutputStream(conflictsFile, false);
+			byte[] myBytes = "".getBytes(); 
+			conflictsStream.write(myBytes);
+			conflictsStream.close();				
+		} catch (FileNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	
+	}
+
+	
+	
+	public String getConflictForUI(LTSInput ltsInput, LTSOutput ltsOutput, String currentDirectory, CompositeState target
+			, GRControllerGoal<String> grControllerGoal){
+		String conflictsString = "";
+
+		MTSAWrapperCompositeState wrapper = new MTSAWrapperCompositeState(target, grControllerGoal, ltsOutput);
+		runMTSA2RATSYExample(wrapper, "__mtsa_to_ratsy_tmp_spec__.xml"
+				, "__mtsa_to_ratsy_tmp_spec__.xml.simpl", true, true, true);
+		
+		try {
+			  byte[] encoded = Files.readAllBytes(Paths.get(AUTOMATON_FILE_LOCATION));
+			  conflictsString = new String(encoded);
+
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
+		return conflictsString;		
+	}
+
+	
+	
+	
+	public boolean runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
+			, boolean wholeEnvironment, String outputFileLocation){
+		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal, wholeEnvironment, outputFileLocation, false, false);
+		return result;		
+	}
+	
+	public boolean runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
+			, boolean wholeEnvironment, String outputFileLocation, boolean lookForFragment, boolean useAutomatonDebugger){
+
+		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal
+				, inputFileLocation + ".tmp.xml", inputFileLocation + ".simpl", wholeEnvironment, outputFileLocation, lookForFragment, useAutomatonDebugger);
+		return result;
+	}
+	
+	public boolean  runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
+			, String temporalFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment
+			, String outputFileLocation, boolean lookForFragment, boolean useAutomatonDebugger){
+		clearConflictsFile();
+		boolean retValue	= runMTSA2RATSYExample(inputFileLocation, controllerName, controllerGoal, temporalFileLocation, simplifiedOutputFileLocation
+				, wholeEnvironment, lookForFragment, useAutomatonDebugger);
+		if(retValue){
+			if(useAutomatonDebugger){
+				try {
+					Files.copy(Paths.get(AUTOMATON_FILE_LOCATION), Paths.get(outputFileLocation), StandardCopyOption.REPLACE_EXISTING);
+				} catch (IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}else{
+				runRATSY2MTSAExample(CONFLICTS_FILE_LOCATION, outputFileLocation);
+			}
+		}		
+		return retValue;
+	}
+	
+
+	
+	protected boolean runMTSA2RATSYExample(String inputFileLocation, String controllerName, String controllerGoal
+			, String outputFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment, boolean lookForFragment, boolean useAutomatonDebugger){
+		MTSAWrapper wrapper		= new MTSAWrapperFS(inputFileLocation, controllerName, controllerGoal);
+		
+
+		return runMTSA2RATSYExample(wrapper, outputFileLocation, simplifiedOutputFileLocation
+				, wholeEnvironment, lookForFragment, useAutomatonDebugger);
+	}
+	
+	
+	protected boolean runMTSA2RATSYExample(MTSAWrapper wrapper, String outputFileLocation, String simplifiedOutputFileLocation
+			, boolean wholeEnvironment, boolean lookForFragment, boolean useAutomatonDebugger){
+		boolean result;
+		LTSCompiler.resetGlobalState();
+		
+		String currentDirectory = "";
+		
+		try{
+			currentDirectory	= (new File(".")).getCanonicalPath();		
+		}catch(Exception e){
+			currentDirectory 	= "";
+		}
+		
+		SymbolicBuilder builder	= new SymbolicSynchronousFragmentBuilder(wrapper);// new SymbolicSynchronousBuilder(wrapper);
+		result					= builder.buildSpecification(outputFileLocation, simplifiedOutputFileLocation);
+		
+		if(!result)
+			return false;
+		
+		return runMarduk(outputFileLocation, lookForFragment, useAutomatonDebugger);
+
+	}		
+	
+	protected boolean runMarduk(String temporalFileLocation, boolean lookForFragment, boolean useAutomatonDebugger){
+		//DuvtSTuGP
+		//Duve3
+		//Duvm3
+		
+		/*
+		 *         This method parses the debug_mode string passed to the debug()-
+        method. debug_mode can contain certain substrings, each activating a
+        certain feature. The substrings and their effects are:
+         - D:    compute diagnoses (experimental)
+         - Du:   compute diagnoses (experimental), use a conflict in the game
+         - m<i>: compute at most <i> diagnoses (e.g. m42)
+         - e<i>: compute only diagnoses with at most <i> elements (e.g. e42)
+         - M:    minimize the specification, i.e, compute an unrealizable core
+         - Mu:   minimize the specification, use result
+         - v:    also minimize output variables when minimizing
+         - t:    compare minimization to trivial minimization
+         - d:    compare minimization to simple delta debugging
+         - S:    check for satisfiability
+         - T:    search for countertrace
+         - Tu:   search for countertrace and use it
+         - G:    compute graph that summarizes all plays
+         - P:    play the interactive game
+         - F:    in order to search for a proper fragment
+         - The default debug mode is 'MuvSTuGP'
+		 * */
+		
+		String args;
+		if(useAutomatonDebugger)
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Fu 1";
+		else if(lookForFragment)
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dm8F 1";
+		else
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum8 1";
+		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
+		
+		boolean retValue= false;
+		try {
+			Process p = Runtime.getRuntime().exec(cmd);
+			p.waitFor();
+			
+			int exitValue	= p.exitValue();
+			
+			retValue = exitValue == 0 || exitValue == 1;
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (InterruptedException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		
+		try {
+			FileUtils.copyFile(new File(CONFLICTS_FILE_LOCATION), new File(temporalFileLocation + ".source"));
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}		
+				
+		
+		return retValue;
+	}
+
+	protected void runRATSY2MTSAExample(String inputFileLocation, String outputFileLocation){
+		AutomataWriter writer	= new AutomataWriter(inputFileLocation);
+		writer.writeAutomata(outputFileLocation);
+	}	
+	
+}

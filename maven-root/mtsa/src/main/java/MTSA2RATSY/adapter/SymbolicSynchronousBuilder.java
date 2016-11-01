@@ -76,8 +76,16 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		nonControllableActions		= new HashSet<String>();
 		actions						= wrapper.getActions();
 		grGoal						= wrapper.getGRGoal();
-		grControllerGoal	= wrapper.getGRControllerGoal();
+		grControllerGoal			= wrapper.getGRControllerGoal();
 		
+		//could be removed for compositional approach
+		
+		ltss						= new HashMap<String, LTS<Long, String>>();
+		ltss.put(WHOLE_ENVIRONMENT_NAME, wrapper.getEnvironment());
+		safety						= new HashMap<String, LTS<Long, String>>();
+		fluentValues				= new HashSet<Fluent>();
+		
+		/*
 		if(useOnlyEnvironment){
 			ltss		= new HashMap<String, LTS<Long, String>>();
 			ltss.put(WHOLE_ENVIRONMENT_NAME, wrapper.getEnvironment());
@@ -87,7 +95,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			ltss		= wrapper.getAllLTSs();
 			safety		= wrapper.getSafetyProcesses();
 			fluentValues= wrapper.getFluents();		
-		}	
+		}	*/
 		
 	}
 		

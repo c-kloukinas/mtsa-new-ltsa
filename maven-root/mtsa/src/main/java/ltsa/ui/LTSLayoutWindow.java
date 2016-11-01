@@ -273,10 +273,14 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
 				LTSGraph graph = makeGraph(machine);
 
 				Set<StateVertex> currentVertex = new HashSet<StateVertex>(1);
-				for (StateVertex aVertex : graph.getVertices())
-					if (aVertex.getStateName() == lastEvent[machine])
-						currentVertex.add(aVertex);
-				output.setSelectedStates(currentVertex);
+				for (StateVertex aVertex : graph.getVertices()){
+					if(lastEvent != null && machine <= (lastEvent.length -1)){
+						if (aVertex.getStateName() == lastEvent[machine]){
+							currentVertex.add(aVertex);
+							output.setSelectedStates(currentVertex);
+						}
+					}
+				}
 
         		output.draw(graph, layout);
         		machineLayout.clear();
