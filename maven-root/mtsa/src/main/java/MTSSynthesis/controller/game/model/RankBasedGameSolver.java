@@ -3,6 +3,7 @@ package MTSSynthesis.controller.game.model;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.ui.ComputerOptions;
+import org.apache.commons.io.FileUtils;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -16,7 +17,7 @@ import static java.util.concurrent.Executors.newFixedThreadPool;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     //TODO: remove once MultiCore is ready
-    public static String localLogDirectory = "/src/test/java/ltsa/dist/examples/MultiCore/log/";
+    public static String localLogDirectory = "/log/";
 
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
@@ -139,13 +140,8 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         this.initialise(pending);
         writeLogToFile(pending.size() + "; [");
 
-        Thread seq = new Thread(new RankBasedGameSolverWorker<S, M>(pending, this));
-        seq.start();
-
-
-        while (seq.isAlive()) {
-
-        }
+        RankBasedGameSolverWorker<S, M> sequentialWorker = new RankBasedGameSolverWorker<S, M>(pending, this);
+        sequentialWorker.run();
         writeLogToFile("]; ");
 
     }
@@ -219,9 +215,10 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         try {
             String mainPath = new File(".").getCanonicalPath();
+            String directory = (mainPath + localLogDirectory);
             Date date = new Date();
             String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-            File f = new File(mainPath + localLogDirectory + formattedDate + "_tests_results.csv");
+            File f = new File(directory + formattedDate + "_tests_results.csv");
             if (f.isFile()) {
                 FileWriter w = new FileWriter(f, true);
                 BufferedWriter bw = new BufferedWriter(w);
@@ -230,6 +227,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 wr.close();
                 bw.close();
             } else {
+                FileUtils.forceMkdir(new File(directory));
                 f.createNewFile();
                 FileWriter w = new FileWriter(f);
                 BufferedWriter bw = new BufferedWriter(w);
