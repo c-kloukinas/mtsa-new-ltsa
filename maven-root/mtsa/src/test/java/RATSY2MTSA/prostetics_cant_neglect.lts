@@ -1,0 +1,37 @@
+//Prostetics example 5
+//
+//The industrial plant can no longer neglect QA due to arbitrary agency inspections
+//It's interesting that the technique is not helpful in showing that the interaction of the third subplant is forcing the flooding
+set Alphabet 		= {orderPart, partRcvd, deliver, construct, moveToQA, qaApproved, qaRejected, rework, neglectQA, agencyInspection, agencyLeft}
+set Controllable 	= {orderPart, construct, rework, deliver, moveToQA, neglectQA}
+
+COMERCIAL_DEPT 		= (orderPart -> partRcvd -> deliver -> COMERCIAL_DEPT).
+
+ASSEMBLY 			= (orderRcvd -> ASSEMBLY_PENDING),
+ASSEMBLY_PENDING 	= (construct -> ASSEMBLY_CONSTRUCTED),
+ASSEMBLY_CONSTRUCTED= (neglectQA -> ASSEMBLY_READY_TO_DELIVER | moveToQA -> ASSEMBLY_AT_QA),
+ASSEMBLY_AT_QA		= (qaApproved -> ASSEMBLY_READY_TO_DELIVER | qaRejected -> rework -> ASSEMBLY_CONSTRUCTED),
+ASSEMBLY_READY_TO_DELIVER	= (deliverPart -> ASSEMBLY).
+
+AGENCY_WATCH		= (construct -> AGENCY_WATCH_CONSTRUCTED | agencyInspection -> AGENCY_PRESENT),
+AGENCY_WATCH_CONSTRUCTED	= (construct -> AGENCY_WATCH_CONSTRUCTED | moveToQA -> AGENCY_WATCH | agencyInspection -> AGENCY_PRESENT_CONSTRUCTED),
+AGENCY_PRESENT		= (construct -> AGENCY_PRESENT_CONSTRUCTED | agencyLeft -> AGENCY_WATCH),
+AGENCY_PRESENT_CONSTRUCTED	= (moveToQA -> AGENCY_PRESENT | agencyLeft -> AGENCY_WATCH_CONSTRUCTED).
+
+||ENV 				= (COMERCIAL_DEPT || ASSEMBLY/{orderPart/orderRcvd, partRcvd/deliverPart} || AGENCY_WATCH).
+
+
+fluent F_GOAL = <deliver, Alphabet\{deliver}>
+
+assert GOAL = F_GOAL
+assert TRUE = (GOAL || !GOAL)
+
+//controllers
+controller ||C = (ENV)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {TRUE}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}

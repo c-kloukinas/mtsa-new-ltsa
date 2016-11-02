@@ -1,0 +1,38 @@
+//Prostetics example 6 (REALIZABLE
+//
+//The industrial plant can no longer neglect QA due to arbitrary agency inspections
+//Flooding has been fixed
+set Alphabet 		= {orderPart, partRcvd, deliver, construct, moveToQA, qaApproved, qaRejected, rework, neglectQA, agencyInspection, agencyLeft}
+set Controllable 	= {orderPart, construct, rework, deliver, moveToQA, neglectQA}
+
+COMERCIAL_DEPT 		= (orderPart -> partRcvd -> deliver -> COMERCIAL_DEPT).
+
+ASSEMBLY 			= (orderRcvd -> ASSEMBLY_PENDING),
+ASSEMBLY_PENDING 	= (construct -> ASSEMBLY_CONSTRUCTED),
+ASSEMBLY_CONSTRUCTED= (neglectQA -> ASSEMBLY_READY_TO_DELIVER | moveToQA -> ASSEMBLY_AT_QA),
+ASSEMBLY_AT_QA		= (qaApproved -> ASSEMBLY_READY_TO_DELIVER | qaRejected -> rework -> ASSEMBLY_CONSTRUCTED),
+ASSEMBLY_READY_TO_DELIVER	= (deliverPart -> ASSEMBLY).
+
+AGENCY_WATCH		= (construct -> AGENCY_WATCH_CONSTRUCTED | agencyInspection -> AGENCY_PRESENT),
+AGENCY_WATCH_CONSTRUCTED	= (construct -> AGENCY_WATCH_CONSTRUCTED | moveToQA -> AGENCY_WATCH | agencyInspection -> AGENCY_PRESENT_CONSTRUCTED),
+AGENCY_PRESENT		= (construct -> AGENCY_PRESENT_CONSTRUCTED | agencyLeft -> AGENCY_WATCH),
+AGENCY_PRESENT_CONSTRUCTED	= (moveToQA -> AGENCY_PRESENT | agencyLeft -> AGENCY_WATCH_CONSTRUCTED).
+
+||ENV 				= (COMERCIAL_DEPT || AGENCY_WATCH || ASSEMBLY/{orderPart/orderRcvd, partRcvd/deliverPart}).
+
+fluent F_ASS		= <qaApproved, Alphabet\{qaApproved}>
+fluent F_GOAL 		= <deliver, Alphabet\{deliver}>
+
+assert ASS			= F_ASS
+assert GOAL			= F_GOAL
+assert TRUE			= (GOAL || !GOAL)
+
+//controllers
+controller ||C = (ENV)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}
