@@ -9,6 +9,7 @@ import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.concurrent.*;
 
 import static MTSSynthesis.controller.game.model.RankBasedGameSolver.writeLogToFile;
 
@@ -16,6 +17,8 @@ import static MTSSynthesis.controller.game.model.RankBasedGameSolver.writeLogToF
  * Created by Virginia Brassesco on 11/2/16.
  */
 public class TestMultiCore {
+    static final long minutesTimeOut = 30;
+
     public static void main(String[] args) throws Exception {
 
         CmdLineParser cmdParser = new CmdLineParser();
@@ -48,15 +51,30 @@ public class TestMultiCore {
         }
     }
 
-    private static void buildControllerWithNWorkers(File inputFile, int worker) throws IOException {
+    private static void buildControllerWithNWorkers(File inputFile, int worker)  {
         ComputerOptions.getInstance().setAllowedThreads(worker);
-        FileInput inputLTS = new FileInput(inputFile);
+        FileInput inputLTS = null;
+        try {
+            inputLTS = new FileInput(inputFile);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
         writeLogToFile(inputFile.getName() + "; ");
-        MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
+        ExecutorService executor = Executors.newSingleThreadExecutor();
+        try {
+            executor.submit(new Sintetizar(inputLTS)).get(minutesTimeOut, TimeUnit.MINUTES);
+        } catch (InterruptedException e) {
+            e.printStackTrace();
+        } catch (ExecutionException e) {
+            e.printStackTrace();
+        } catch (TimeoutException e) {
+            e.printStackTrace();
+        }
         writeLogToFile("\n");
     }
 
-    private static void iterateDirectory(File inputDirectory, int worker) throws IOException {
+
+    private static void iterateDirectory(File inputDirectory, int worker)  {
         for (File fileEntry : inputDirectory.listFiles()) {
             String filename = fileEntry.getName();
             if (fileEntry.isFile() && fileEntry.exists() && FilenameUtils.isExtension(filename, "lts")) {
@@ -77,4 +95,25 @@ public class TestMultiCore {
         System.out.print(usage);
     }
 
+    static class Sintetizar implements Runnable {
+        private FileInput inputLTS;
+
+
+        public Sintetizar(FileInput f) {
+            inputLTS = f;
+        }
+
+        public void run() {
+            try {
+                MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
+        }
+    }
+
+
 }
+
+
+
