@@ -1,6 +1,8 @@
 package ltsa.lts;
 
 import java.util.BitSet;
+import java.util.HashMap;
+import java.util.Map;
 
 public class ModelExplorerContext {
 	public int Nmach;											// number of machines to be composed
@@ -17,4 +19,12 @@ public class ModelExplorerContext {
 	public MyList compTrans;									// list of transitions
 	public boolean[] violated;									// true if this property already violated
 	public String[] actionName;
+	public Map<Integer, int[]> stateDecomposition;
+	
+	public ModelExplorerContext(){
+		asteriskEvent	= -1;
+		acceptEvent		= -1;
+		
+		stateDecomposition	=	new HashMap<Integer, int[]>();
+	}
 }

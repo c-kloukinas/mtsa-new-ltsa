@@ -3,11 +3,13 @@ package ltsa.lts;
 import java.util.ArrayList;
 import java.util.BitSet;
 import java.util.Enumeration;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Hashtable;
 import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Map;
 import java.util.Random;
 import java.util.Set;
 import java.util.Vector;
@@ -40,6 +42,7 @@ public class Analyser implements Animator, Automata {
 	private int[] Mbase; // array of [Nmach] coding bases
 
 	private CompositionEngine compositionEngine; // composition strategy
+
 
 	private int stateNo = 0; // new number
 
@@ -80,6 +83,7 @@ public class Analyser implements Animator, Automata {
 	public Analyser(CompositeState cs, LTSOutput output, EventManager eman,
 			boolean ia) {
 		explorerContext = new ModelExplorerContext();
+
 		this.cs = cs;
 		this.output = output;
 		this.eman = eman;
@@ -243,6 +247,11 @@ public class Analyser implements Animator, Automata {
 
 	private MyList compTrans; // list of transitions
 
+	
+	public Long[] getStateDecomposition(Long currentState){
+		return null;
+	}	
+	
 	public CompactState compose() {
 		return private_compose(true);
 	}
@@ -257,8 +266,7 @@ public class Analyser implements Animator, Automata {
 		//TODO (for epavese) why this is not being used? 
 		int ret = newState_compose();
 		CompactState c = new CompactState(explorerContext.stateCount, cs.name,
-				compositionEngine.getExploredStates(), compTrans, actionName,
-				explorerContext.endSequence);
+				compositionEngine.getExploredStates(), compTrans, actionName, explorerContext.endSequence);
 		if (dohiding) {
 			if (cs.hidden != null) {
 				if (!cs.exposeNotHide)
@@ -273,6 +281,7 @@ public class Analyser implements Animator, Automata {
 		compositionEngine.teardown();
 		compTrans = null;
 		explorerContext.compTrans = null;
+		c.stateDecomposition	= explorerContext.stateDecomposition;
 		return c;
 	}
 

@@ -1,5 +1,7 @@
 package ltsa.lts;
 
+import java.util.Map;
+
 /**
 * Compresses integer vector of a a composite machine state into
 * a bit packed byte vector
@@ -16,7 +18,8 @@ public class StateCodec {
 		                  0xFFFF,0x1FFFF,0x3FFFF,0x7FFFF,0xFFFFF,0x1FFFFF,0x3FFFFF,0x7FFFFF, 
 	                    0xFFFFFF,0x1FFFFFF,0x3FFFFFF,0x7FFFFFF,0xFFFFFFF,0x1FFFFFFF,0x3FFFFFFF,0x7FFFFFFF};
   int boundaries[];
-	                    	
+	   
+
 public StateCodec(int[] sm) {	
 		bitSize = new int[sm.length];
 	  NBIT =0;

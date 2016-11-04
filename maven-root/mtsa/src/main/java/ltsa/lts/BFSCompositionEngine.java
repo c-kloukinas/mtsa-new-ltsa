@@ -81,6 +81,7 @@ public class BFSCompositionEngine implements CompositionEngine {
 	// @Override
 	public void processNextState() {
 		int[] state = coder.decode(getNextState());
+		ctx.stateDecomposition.put(ctx.stateCount, state);
 		analysed.markNextState(ctx.stateCount++);
 
 		// determine eligible transitions

@@ -25,18 +25,22 @@ public class CompactState implements Automata {
     public String[] alphabet;
     public EventState []states; // each state is to a vector of <event, nextstate>
     private String mtsControlProblemAnswer;
+    public Map<Integer, int[]> stateDecomposition;
 
     /* AMES: Promoted visibility to public. */
     public int endseq = -9999; //number of end of sequence state if any
 
     public  CompactState() {} // null constructor
 
-    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence) {
+    
+    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet
+    		, int endSequence) {
         this.mtsControlProblemAnswer = "";
         this.alphabet = alphabet;
         this.name = name;
         maxStates = size;
         states = new EventState[maxStates];
+        stateDecomposition = new HashMap<Integer, int[]>();        
         while(!transitions.empty()) {
             int fromState = (int)transitions.getFrom();
             int toState   = transitions.getTo()==null?-1:statemap.get(transitions.getTo());

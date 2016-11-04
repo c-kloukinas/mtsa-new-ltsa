@@ -1,6 +1,7 @@
 package ltsa.lts;
 
 import java.util.List;
+import java.util.Map;
 
 import ltsa.lts.util.LTSUtils;
 
@@ -83,6 +84,7 @@ public class DFSCompositionEngine implements CompositionEngine {
 	
 	public void processNextState() {
 		int[] state = coder.decode(getNextState());
+		ctx.stateDecomposition.put(ctx.stateCount, state);		
 		analysed.markNextState(ctx.stateCount++);
 
 		// determine eligible transitions

@@ -1,5 +1,7 @@
 package ltsa.lts;
 
+import java.util.Map;
+
 public interface CompositionEngine {
 	public void initialize();
 	public void teardown();
@@ -8,6 +10,7 @@ public interface CompositionEngine {
 	public StackCheck getStackChecker();
 	public void add(byte[] state);
 	public void add(byte[] state, int depth);
+	
 	
 	public byte[] getNextState();
 	public void removeNextState();
