@@ -51,7 +51,7 @@ public class TestMultiCore {
         }
     }
 
-    private static void buildControllerWithNWorkers(File inputFile, int worker)  {
+    private static void buildControllerWithNWorkers(File inputFile, int worker) {
         ComputerOptions.getInstance().setAllowedThreads(worker);
         FileInput inputLTS = null;
         try {
@@ -69,12 +69,19 @@ public class TestMultiCore {
             e.printStackTrace();
         } catch (TimeoutException e) {
             e.printStackTrace();
+        } finally {
+            executor.shutdown();
+
+            while (!executor.isTerminated()) {
+
+            }
+            writeLogToFile("\n");
         }
-        writeLogToFile("\n");
+
     }
 
 
-    private static void iterateDirectory(File inputDirectory, int worker)  {
+    private static void iterateDirectory(File inputDirectory, int worker) {
         for (File fileEntry : inputDirectory.listFiles()) {
             String filename = fileEntry.getName();
             if (fileEntry.isFile() && fileEntry.exists() && FilenameUtils.isExtension(filename, "lts")) {
