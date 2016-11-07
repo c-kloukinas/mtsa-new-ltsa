@@ -83,7 +83,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
 
-        writeLogToFile(Integer.valueOf(nThreads) + ";" + Integer.valueOf(gameSize) + ";" + getMaxAvgSuccessors() + ";" /*+ "{**" + getGame() + "**};"*/);
+        writeLogToFile(Integer.valueOf(nThreads) + "; " + Integer.valueOf(gameSize) + "; " + getMaxSuccessors() + "; ");
 
 
         long initialTime = System.currentTimeMillis();
@@ -101,7 +101,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         log(processed, finalTime);
 
-        writeLogToFile(processed + ";" + Long.valueOf(totalTime) + ";"); //+ "; valorDesactualizado:" + valorDesactualizado);
+        writeLogToFile(processed + "; " + Long.valueOf(totalTime) + "; ");
 
 
         this.gameSolved = true;
@@ -115,7 +115,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<StrategyState<S, M>>();
         this.initialise(pending);
-        writeLogToFile(pending.size() + "; [");
+        writeLogToFile(pending.size() + "; ");
 
         ExecutorService threadPool = newFixedThreadPool(nThreads);
 
@@ -127,7 +127,6 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (!threadPool.isTerminated()) {
 
         }
-        writeLogToFile("]; ");
 
 
     }
@@ -138,11 +137,10 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
 
         this.initialise(pending);
-        writeLogToFile(pending.size() + "; [");
+        writeLogToFile(pending.size() + "; ");
 
         RankBasedGameSolverWorker<S, M> sequentialWorker = new RankBasedGameSolverWorker<S, M>(pending, this);
         sequentialWorker.run();
-        writeLogToFile("]; ");
 
     }
 
@@ -172,7 +170,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     }
 
-    public Pair<Integer, Integer> getMaxAvgSuccessors() {
+    public Integer getMaxSuccessors() {
 
         Integer max = 0;
 
@@ -186,9 +184,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 max = m;
         }
 
-        Integer avg = getPopularElement(allStates);
-
-        return new Pair(max, avg);
+        return max;
     }
 
     public int getPopularElement(List<Integer> analyze) {
@@ -232,7 +228,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 FileWriter w = new FileWriter(f);
                 BufferedWriter bw = new BufferedWriter(w);
                 PrintWriter wr = new PrintWriter(bw);
-                String heading = "FileName; #Workers; #GameStates; Succesors(max, avg); #initialPending; States Processed; #ProcessedStates; Time (Milliseconds)\n";
+                String heading = "FileName; #Workers; #GameStates; Max Successors; #initialPending; #ProcessedStates; Time (Milliseconds)\n";
                 wr.write(heading);
                 wr.append(texto);
                 wr.close();
