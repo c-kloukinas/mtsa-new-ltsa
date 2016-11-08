@@ -12,10 +12,15 @@ import org.springframework.asm.commons.AnalyzerAdapter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 import ltsa.lts.Analyser;
+import ltsa.lts.LTSOutput;
 import ltsa.lts.StateCodec;
 
 public class CausesFinder {
+	protected String conflictName;
+	
+	protected LTSOutput output;
 	protected LTS<Long, String> conflictAutomaton;
 	protected LTS<Long, String> originalAutomaton;
 	protected Map<String, Integer> componentAutomataIndexes;
@@ -35,7 +40,7 @@ public class CausesFinder {
 	protected List<Long> newDeadlocks;
 	
 	protected Set<LTS<Long, String>> lockingOrBlockingComponents;
-	protected Set<LTS<Long, String>> silentComponents;
+	protected Map<String, LTS<Long, String>> silentComponents;
 	
 	public Set<String> getControllableActions(){ return controllableActions; }
 	public LTS<Long, String> getConflictAutomaton(){ return conflictAutomaton; }
@@ -43,9 +48,17 @@ public class CausesFinder {
 	public Map<String, Integer> getComponentAutomataIndexes(){ return componentAutomataIndexes; }
 	public Map<String, LTS<Long, String>> getComponentAutomata(){ return componentAutomata; }
 	
-	public CausesFinder(LTS<Long, String> conflictAutomaton, LTS<Long,String> originalAutomaton
+	public String getConflictName(){
+		return conflictName;
+	}
+	
+	public CausesFinder(String conflictName, LTSOutput output, LTS<Long, String> conflictAutomaton, LTS<Long,String> originalAutomaton
 			, Map<String, LTS<Long, String>> componentAutomata, Map<String, Integer> componentAutomataIndexes
 			, Set<String> controllableActions, Map<Integer, int[]> stateDecomposition){
+		
+		this.conflictName		= conflictName;
+		this.output				= output;
+		
 		this.conflictAutomaton	= conflictAutomaton;
 		this.originalAutomaton	= originalAutomaton;
 		this.stateDecomposition	= stateDecomposition;
@@ -79,6 +92,8 @@ public class CausesFinder {
 		getBlockers(newDeadlocks);
 		
 		this.silentComponents		= getSilentComponents();
+		
+		output.out(this.toString());
 	}
 	
 	protected Set<Long> getOriginalControllableStates(){
@@ -122,7 +137,7 @@ public class CausesFinder {
 						Set<Long> toLocalStates	= component.getTransitions(fromLocalState).getImage(disabledAction);						
 						if(!causalityParticipations.containsKey(projectionIndex)){
 							ConflictCauseParticipation currentParticipation	= new ConflictCauseParticipation(
-									projectionIndex, fromLocalState);
+									projectionIndex, key, fromLocalState);
 							causalityParticipations.put(projectionIndex, currentParticipation);
 						}							
 						for(Long toLocalState : toLocalStates){
@@ -145,6 +160,8 @@ public class CausesFinder {
 		List<Long> newDeadlocks 	= new ArrayList<Long>();
 		
 		for(Long state : conflictAutomaton.getStates()){
+			if(state < 0)
+				continue;
 			if(conflictAutomaton.getTransitions(state).size() <= 0){
 				for(String key : componentAutomata.keySet()){
 					LTS<Long, String> component = componentAutomata.get(key);
@@ -186,11 +203,16 @@ public class CausesFinder {
 		Map<Long, Set<String>> disabledActions		= new HashMap<Long, Set<String>>();
 		
 		for(Long state : conflictAutomaton.getStates()){
+			if(state < 0)
+				continue;
 			disabledActions.put(state, new HashSet<String>());
 			Set<String> enabled		= this.enabledActions.get(state);
 			for(String key : componentAutomata.keySet()){
 				LTS<Long, String> component = componentAutomata.get(key);
 				int projectionIndex			= componentAutomataIndexes.get(key);
+				//TODO:review this, why are we getting nulls?
+				if(stateDecomposition.get(state.intValue()) == null)
+					continue;
 				Long fromLocalState	= (long)(stateDecomposition.get(state.intValue())[projectionIndex]);
 				for(Pair<String, Long> pair : component.getTransitions(fromLocalState)){
 					if(!enabled.contains(pair.getFirst())){
@@ -215,7 +237,8 @@ public class CausesFinder {
 		for(Long block : controllableStates){
 			if(newDeadlocks.contains(block))
 				continue;
-			
+			if(block < 0)
+				continue;
 			Map<Integer, ConflictCauseParticipation> causalityParticipations	= new HashMap<Integer, ConflictCauseParticipation>();
 			boolean gotAtLeastOneParticipation	= false;
 			for(String disabledAction: disabledActions.get(block)){
@@ -232,7 +255,7 @@ public class CausesFinder {
 						Set<Long> toLocalStates	= component.getTransitions(fromLocalState).getImage(disabledAction);						
 						if(!causalityParticipations.containsKey(projectionIndex)){
 							ConflictCauseParticipation currentParticipation	= new ConflictCauseParticipation(
-									projectionIndex, fromLocalState);
+									projectionIndex, key, fromLocalState);
 							causalityParticipations.put(projectionIndex, currentParticipation);
 						}							
 						for(Long toLocalState : toLocalStates){
@@ -269,16 +292,25 @@ public class CausesFinder {
 		return false;
 	}
 	
-	protected Set<LTS<Long, String>> getSilentComponents(){
-		Set<LTS<Long, String>> silentComponents		= new HashSet<LTS<Long, String>>();
+	protected Map<String, LTS<Long, String>> getSilentComponents(){
+		Map<String, LTS<Long, String>> silentComponents		= new HashMap<String, LTS<Long, String>>();
 		
 		for(String key : componentAutomata.keySet()){
+			LTS<Long, String> component = componentAutomata.get(key);
+			Set<String> intersection	= new HashSet<String>(component.getActions());
+			intersection.retainAll(conflictAutomaton.getActions());
+			intersection.remove(MTSConstants.TAU);
+			if(intersection.size() == 0)
+				silentComponents.put(key, component);
+			/*
 			LTS<Long, String> component = componentAutomata.get(key);
 			int projectionIndex			= componentAutomataIndexes.get(key);
 			if(lockingOrBlockingComponents.contains(component))
 				continue;
 			boolean isSilent = true;
 			for(Long state : conflictAutomaton.getStates()){
+				if(stateDecomposition.get(state.intValue()) == null)
+					continue;
 				Long fromLocalState	= (long)(stateDecomposition.get(state.intValue())[projectionIndex]);
 				if(fromLocalState != component.getInitialState()){
 					isSilent	= false;
@@ -286,9 +318,63 @@ public class CausesFinder {
 				}
 			}
 			if(isSilent)
-				silentComponents.add(component);
+				silentComponents.put(key, component);
+				*/
 		}
 		
 		return silentComponents;
+	}
+	
+	@Override
+	public String toString() {
+		String causeFinderString	= "******************\nFound the following causes for conflict " + conflictName +":\n";
+		boolean firstLocker			= true;
+		boolean firstBlocker		= true;
+		boolean firstSilent			= true;
+		
+		causeFinderString			+= "\nDeadlock inducing causes\n==================\n";
+		
+		if(deadlockers.size() == 0){
+			causeFinderString			+= "NO DEADLOCKS\n";
+		}
+		for(ConflictCausality causality : deadlockers){
+			if(firstLocker){
+				firstLocker			= false;
+			}else{
+				causeFinderString	+= "\n";
+			}
+			causeFinderString		+= causality.toString();
+		}
+		
+		causeFinderString			+= "\nControllable transition blocking causes\n==================\n";
+		
+		if(controllableBlockers.size() == 0){
+			causeFinderString			+= "NO BLOCKERS\n";
+		}		
+		for(ConflictCausality causality : controllableBlockers){
+			if(firstBlocker){
+				firstBlocker			= false;
+			}else{
+				causeFinderString	+= "\n";
+			}
+			causeFinderString		+= causality.toString();
+		}		
+		
+		causeFinderString			+= "\nThese automata have no incidence in the conflict\n==================\n";
+		
+		if(silentComponents.size() == 0){
+			causeFinderString		+= "ALL THE COMPONENTS ARE RELEVANT TO THIS CONFLICT\n";
+		}
+		for(String key : silentComponents.keySet()){
+			if(firstSilent){
+				firstSilent 		= false;
+			}else{
+				causeFinderString	+= ",";
+			}
+			causeFinderString		+= key;
+		}
+		causeFinderString			+= "\n******************\n\n\n";
+		
+		return causeFinderString;
 	}
 }

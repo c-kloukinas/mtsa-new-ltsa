@@ -2037,7 +2037,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 						AutomataToMTSConverter.getInstance().convert(conflict),
 						TransitionType.POSSIBLE);				
 	
-				CausesFinder finder	= new CausesFinder(conflictsAutomaton, originalAutomaton, components
+				CausesFinder finder	= new CausesFinder(conflict.name, this, conflictsAutomaton, originalAutomaton, components
 						, componentIndexes, controllableActions, stateDecomposition);
 			}
 		}

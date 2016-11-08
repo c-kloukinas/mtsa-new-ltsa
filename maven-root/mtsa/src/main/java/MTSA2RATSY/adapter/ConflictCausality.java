@@ -49,4 +49,19 @@ public class ConflictCausality {
 		
 		this.participations				= copyList(participations);
 	}
+	
+	@Override
+	public String toString() {
+		String causalityString			= "";//cause.toString() + "\n";
+		boolean firstParticipation		= true;
+		for(ConflictCauseParticipation participation : participations){
+			if(firstParticipation){
+				firstParticipation		= false;
+			}else{
+				causalityString			+= "\n";
+			}
+			causalityString				+= participation.toString();
+		}
+		return causalityString;
+	}
 }
