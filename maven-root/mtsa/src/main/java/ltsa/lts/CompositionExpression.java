@@ -159,6 +159,7 @@ public class CompositionExpression {
 	Vector<String> parameters = new Vector<String>(); // position of names in
 														// constants
 	Hashtable<String, ProcessSpec> processes; // table of process definitions
+	Hashtable<String, Integer> processesOrder; // table of process definitions
 	Hashtable<String, CompactState> compiledProcesses; // table of compiled
 														// definitions
 	private Hashtable composites; // table of composite definitions

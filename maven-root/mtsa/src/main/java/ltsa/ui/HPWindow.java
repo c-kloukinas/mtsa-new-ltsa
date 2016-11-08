@@ -26,12 +26,7 @@ import java.io.InputStreamReader;
 import java.io.PrintStream;
 import java.net.MalformedURLException;
 import java.net.URL;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Hashtable;
-import java.util.Iterator;
 import java.util.List;
-import java.util.Vector;
 
 import javax.swing.ButtonGroup;
 import javax.swing.ImageIcon;
@@ -101,7 +96,11 @@ import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.custom.CustomAnimator;
@@ -134,6 +133,7 @@ import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.LTSLayoutWindow;
 import org.springframework.core.io.DefaultResourceLoader;
 
+import MTSA2RATSY.adapter.CausesFinder;
 import MTSA2RATSY.adapter.MTSA2RATSYAdapter;
 
 import javax.swing.*;
@@ -1876,7 +1876,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
 		try {
 			comp.compile();
-			if (!parse(comp.getComposites(), comp.getProcesses(), comp.getExplorers())) {
+			if (!parse(comp.getComposites(), comp.getProcesses(), comp.getProcessesOrder(), comp.getExplorers())) {
 				return null;
 			}
 
@@ -1888,11 +1888,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		return cs;
 	}
 
-	private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
+	private void doparse(Hashtable cs, Hashtable ps, Hashtable pso, Hashtable ex) {
 		resetInput();
 		LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
 		try {
-			comp.parse(cs, ps, ex);
+			comp.parse(cs, ps, pso, ex);
 
 		} catch (LTSException x) {
 			displayError(x);
@@ -1988,16 +1988,60 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 	private void buildConflicts() {
 		clearOutput();
+		resetInput();
+		LTSCompiler compiler					= new LTSCompiler(this, this, currentDirectory);
+		compiler.compile();
+		Enumeration<String> keys 				= compiler.getProcesses().keys();		
+		Map<String, LTS<Long, String>> components	= new HashMap<String, LTS<Long, String>>();
+		Map<String, Integer> componentIndexes		= new HashMap<String, Integer>();
+		
+		//TODO: check that the order in keys is the same as in projection
+		while(keys.hasMoreElements()){
+			String key	= keys.nextElement();
+			CompactState c = compiler.getProcessCompactStateByName(key);
+			components.put(key, new LTSAdapter<Long, String>(
+					AutomataToMTSConverter.getInstance().convert(c),
+					TransitionType.POSSIBLE));
+			componentIndexes.put(key, compiler.getProcessesOrder().get(key));
+		}			
+		
+		
 		compileIfChange();		
-		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();
+		
+		Map<Integer, int[]> stateDecomposition	= current.env.stateDecomposition;
+		
 		TransitionSystemDispatcher.applyComposition(current, this);
+
+		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();
+		
+		
+		LTS<Long, String> originalAutomaton		= new LTSAdapter<Long, String>(
+				AutomataToMTSConverter.getInstance().convert(current.getComposition()),
+				TransitionType.POSSIBLE);		
 		
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory, current, current.goal);
 		CompositeStateWrapper compositeWrapper	= 
 				new CompositeStateWrapper(MTSA2RATSYAdapter.AUTOMATON_FILE_LOCATION);
+	
+
+		
 		currentConflicts						= compositeWrapper.getCompositeState();
 
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
+
+		Set<String> controllableActions			= current.goal.getControllableActions();		
+		
+		if(currentConflicts.machines.size() > 0){
+			for(CompactState conflict : currentConflicts.machines){
+				LTS<Long, String> conflictsAutomaton	= new LTSAdapter<Long, String>(
+						AutomataToMTSConverter.getInstance().convert(conflict),
+						TransitionType.POSSIBLE);				
+	
+				CausesFinder finder	= new CausesFinder(conflictsAutomaton, originalAutomaton, components
+						, componentIndexes, controllableActions, stateDecomposition);
+			}
+		}
+				
 	}	
 	
 	// ------------------------------------------------------------------------	
@@ -2602,11 +2646,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	// ------------------------------------------------------------------------
 
 	private boolean parse() {
-		return parse(null, null, null);
+		return parse(null, null, null, null);
 	}
 
 	/* AMES: promoted visibility from private to implement lts.LTSManager */
-	public boolean parse(Hashtable cs, Hashtable ps, Hashtable ex) {
+	public boolean parse(Hashtable cs, Hashtable ps, Hashtable pso, Hashtable ex) {
 
 
 		String oldChoice = (String) targetChoice.getSelectedItem();
@@ -2614,8 +2658,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		if (cs == null && ps == null) {
 			cs = new Hashtable();
 			ps = new Hashtable();
+			pso = new Hashtable();
 			ex = new Hashtable();
-			doparse(cs, ps, ex);
+			doparse(cs, ps, pso, ex);
 		}
 
 		if (cs == null)

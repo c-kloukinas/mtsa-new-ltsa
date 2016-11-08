@@ -36,6 +36,7 @@ public class LTSCompiler {
 	private Symbol current;
 
 	static Hashtable<String, ProcessSpec> processes;
+	static Hashtable<String, Integer> processesOrder;
 	static Hashtable<String, CompactState> compiled;
 	static Hashtable<String, CompositionExpression> composites;
 	static Hashtable<String, ExplorerDefinition> explorers;
@@ -43,6 +44,7 @@ public class LTSCompiler {
 	
 	public static void resetGlobalState(){
 		processes		= null;
+		processesOrder	= null;
 		compiled		= null;
 		composites		= null;
 		explorers		= null;
@@ -94,6 +96,10 @@ public class LTSCompiler {
 		return processes;
 	}
 
+	public Hashtable<String, Integer> getProcessesOrder() {
+		return processesOrder;
+	}	
+	
 	public static CompositionExpression getComposite(String name) {
 		return name != null ? allComposites.get(name) : null;
 	}
@@ -129,12 +135,13 @@ public class LTSCompiler {
 	 */
 	public void compile() {
 		processes = new Hashtable<>(); // processes
+		processesOrder = new Hashtable<>();
 		composites = new Hashtable<>(); // composites
 		explorers = new Hashtable<>();
 		compiled = new Hashtable<>(); // compiled
 		allComposites = new Hashtable<>(); // All composites
 
-		doparse(composites, processes, compiled);
+		doparse(composites, processes, processesOrder, compiled);
 	}
 
 	public CompositeState continueCompilation(String name) {
@@ -153,6 +160,7 @@ public class LTSCompiler {
 				ce = new CompositionExpression();
 				ce.name = new Symbol(123, name);
 				ce.processes = fce.processes;
+				ce.processesOrder = fce.processesOrder;
 				ce.setComposites(fce.getComposites());
 				ce.output = fce.output;
 				ce.priorityIsLow = true;
@@ -193,6 +201,7 @@ public class LTSCompiler {
 				ce = new CompositionExpression();
 				ce.name = new Symbol(123, name);
 				ce.processes = processes;
+				ce.processesOrder = processesOrder;
 				ce.output = output;
 				ce.priorityIsLow = true;
 				ce.compositionType = 45;
@@ -354,11 +363,12 @@ public class LTSCompiler {
 		return compiled;
 	}
 
-	public void parse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, ExplorerDefinition> explorations) {
-		doparse(composites, processes, null);
+	public void parse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, Integer> processesOrder, Hashtable<String, ExplorerDefinition> explorations) {
+		doparse(composites, processes, processesOrder, null);
 	}
 
-	private void doparse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, CompactState> compiled) {
+	private void doparse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, Integer> processesOrder, Hashtable<String, CompactState> compiled) {
+		int currentProcessOrder = 0;
 		ProbabilisticTransition.setLastProbBundle(ProbabilisticTransition.NO_BUNDLE);
 		next_symbol();
 		try {
@@ -453,6 +463,7 @@ public class LTSCompiler {
 					c.name = def.getName();
 					c.setComposites(composites);
 					c.processes = processes;
+					c.processesOrder = processesOrder;
 					c.compiledProcesses = compiled;
 					c.controlStackEnvironments = new Vector<Symbol>();
 					for (ControlTierDefinition tier : def) {
@@ -474,6 +485,8 @@ public class LTSCompiler {
 						Diagnostics.fatal(
 								"duplicate process definition: " + p.name, p.name);
 					}
+					processesOrder.put(p.name.toString(), currentProcessOrder);
+					currentProcessOrder++;
 				} else if (current.kind == Symbol.E_TRIGGERED_SCENARIO) {
 					next_symbol();
 					// Check the syntax
@@ -623,6 +636,8 @@ public class LTSCompiler {
 						if (processes.put(p.name.toString(), p) != null) {
 							Diagnostics.fatal("duplicate process definition: " + p.name, p.name);
 						}
+						processesOrder.put(p.name.toString(), currentProcessOrder);
+						currentProcessOrder++;						
 						p.isProperty = makeProp;
 						p.isMinimal = makeMin;
 						p.isDeterministic = makeDet;
@@ -654,6 +669,7 @@ public class LTSCompiler {
 						CompositionExpression c = composition();
 						c.setComposites(composites);
 						c.processes = processes;
+						c.processesOrder = processesOrder;
 						c.compiledProcesses = compiled;
 						c.output = output;
 						c.makeDeterministic = makeDet;
@@ -689,6 +705,8 @@ public class LTSCompiler {
 						Diagnostics.fatal(
 								"duplicate process definition: " + p.name, p.name);
 					}
+					processesOrder.put(p.name.toString(), currentProcessOrder);
+					currentProcessOrder++;					
 				}
 
 				next_symbol();
@@ -779,7 +797,13 @@ public class LTSCompiler {
 			}
 			if (current.kind == Symbol.LROUND) {
 				b.procRefs = processRefs();
+				
+				for(int i = 0; i < b.procRefs.size(); i++){
+					this.processesOrder.put(b.procRefs.get(i).singleton.name.toString(), i);
+				}
+				
 				b.relabelDefns = relabelDefns();
+				
 			} else {
 				b.singleton = processRef();
 				b.relabelDefns = relabelDefns();

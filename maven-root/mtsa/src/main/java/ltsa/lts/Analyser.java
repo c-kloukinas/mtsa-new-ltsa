@@ -247,9 +247,18 @@ public class Analyser implements Animator, Automata {
 
 	private MyList compTrans; // list of transitions
 
+	public Map<Integer, int[]> getWholeStateDecomposition(){
+		return explorerContext.stateDecomposition;
+	}	
+
+	
 	
 	public Long[] getStateDecomposition(Long currentState){
-		return null;
+		int[] intValues 	= explorerContext.stateDecomposition.get(currentState.intValue());
+		Long[] longValues	= new Long[intValues.length];
+		for(int i = 0 ; i < intValues.length; i++)
+			longValues[i]	= (long)intValues[i];
+		return longValues;
 	}	
 	
 	public CompactState compose() {

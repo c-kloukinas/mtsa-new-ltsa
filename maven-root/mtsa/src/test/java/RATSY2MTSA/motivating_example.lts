@@ -1,0 +1,20 @@
+set Alphabet 		= {sensorEnable, sensorDisable, getGPSLocation, timeout, dataRcvd, getSLAMLocation, updateDirection}
+set Controllable 	= {getGPSLocation, getSLAMLocation, updateDirection}
+
+ROBOT		= (sensorEnable -> ROBOT_SLAM | sensorDisable -> ROBOT_GPS),
+ROBOT_SLAM 	= (getSLAMLocation -> updateDirection -> ROBOT),
+ROBOT_GPS	= (getGPSLocation -> (timeout -> ROBOT_GPS | dataRcvd -> updateDirection -> ROBOT)).
+
+
+fluent F_GOAL = <updateDirection, Alphabet\{updateDirection}>
+
+assert GOAL = F_GOAL
+
+//controllers
+controller ||C = (ROBOT)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       liveness = {GOAL}
+       controllable = {Controllable}
+}

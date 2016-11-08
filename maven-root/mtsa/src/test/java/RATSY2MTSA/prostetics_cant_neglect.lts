@@ -18,7 +18,7 @@ AGENCY_WATCH_CONSTRUCTED	= (construct -> AGENCY_WATCH_CONSTRUCTED | moveToQA -> 
 AGENCY_PRESENT		= (construct -> AGENCY_PRESENT_CONSTRUCTED | agencyLeft -> AGENCY_WATCH),
 AGENCY_PRESENT_CONSTRUCTED	= (moveToQA -> AGENCY_PRESENT | agencyLeft -> AGENCY_WATCH_CONSTRUCTED).
 
-||ENV 				= (COMERCIAL_DEPT || ASSEMBLY/{orderPart/orderRcvd, partRcvd/deliverPart} || AGENCY_WATCH).
+||ENV 				= (COMERCIAL_DEPT  || AGENCY_WATCH || ASSEMBLY/{orderPart/orderRcvd, partRcvd/deliverPart}).
 
 
 fluent F_GOAL = <deliver, Alphabet\{deliver}>

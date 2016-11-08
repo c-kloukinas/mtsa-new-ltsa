@@ -52,6 +52,8 @@ public class CompositeState{
 									// composition
 	protected Vector<String> errorTrace = null;
 	public GRControllerGoal<String> goal;
+	
+	public Analyser lastAnalyser;
 
 	/**
 	 * If the isComponent flag is true, then this ProcessSpec represents a
@@ -121,6 +123,7 @@ public class CompositeState{
 				}
 			}
 			Analyser a = new Analyser(this, output, null, ignoreAsterisk);
+			lastAnalyser	= a;
 			composition = a.composeNoHide();
 			this.applyLTSOperations(output);
 		}
@@ -328,6 +331,7 @@ public class CompositeState{
 			errorTrace = ce.getErrorTrace();
 		} else {
 			Analyser a = new Analyser(this, output, null);
+			lastAnalyser	= a;
 			a.analyse(checkDeadlocks);
 			this.setErrorTrace(a.getErrorTrace());
 		}
@@ -343,7 +347,9 @@ public class CompositeState{
 			cc = new ProgressCheck(composition, output);
 			cc.doProgressCheck();
 		} else {
-			Automata a = new Analyser(this, output, null);
+			
+			lastAnalyser	= new Analyser(this, output, null);
+			Automata a = lastAnalyser;
 			cc = new ProgressCheck(a, output);
 			cc.doProgressCheck();
 		}
@@ -367,6 +373,7 @@ public class CompositeState{
 			exposeNotHide = true;
 			machines.add(saved = ltl_property);
 			Analyser a = new Analyser(this, output, null);
+			lastAnalyser	= a;
 			if (!cs.composition.hasERROR()) {
 				// do full liveness check
 				ProgressCheck cc = new ProgressCheck(a, output, cs.tracer);
