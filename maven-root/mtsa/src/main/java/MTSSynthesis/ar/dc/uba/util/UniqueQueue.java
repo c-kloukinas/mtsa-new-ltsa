@@ -10,7 +10,7 @@ public class UniqueQueue<T> implements Queue<T> {
     private Set<T> queue;
 
     public UniqueQueue(){
-        queue = new LinkedHashSet<T>();
+        queue = Collections.synchronizedSet(new LinkedHashSet<T>());
     }
 
     @Override
@@ -93,6 +93,8 @@ public class UniqueQueue<T> implements Queue<T> {
 
     @Override
     public T poll() {
+        if(queue.isEmpty())
+            return null;
         Iterator<T> i = queue.iterator();
         T next = i.next();
         i.remove();
@@ -109,6 +111,8 @@ public class UniqueQueue<T> implements Queue<T> {
 
     @Override
     public T peek() {
+        if(queue.isEmpty())
+            return null;
         Iterator<T> i = queue.iterator();
         T next = i.next();
         return next;
