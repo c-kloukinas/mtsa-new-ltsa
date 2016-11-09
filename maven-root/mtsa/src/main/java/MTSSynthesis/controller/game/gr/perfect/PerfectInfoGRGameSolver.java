@@ -41,14 +41,18 @@ public class PerfectInfoGRGameSolver<State> extends GRGameSolver<State> {
                         // Essentially, pred does not need to be updated we'll
                         // skip it in the main loop.
                         StrategyState<State, Integer> predecessor = new StrategyState<State, Integer>(pred, i);
-
-                        pending.add(predecessor);
-
+                        if (this.needsToBeUpdated(predecessor)) {
+                            //Pending implementation of queue without repeated elements
+                            pending.add(predecessor);
+                        }
                     }
                 }
             } else {
                 StrategyState<State, Integer> predecessor = new StrategyState<State, Integer>(pred, guaranteeId);
-                pending.add(predecessor);
+                if (this.needsToBeUpdated(predecessor)) {
+                    //Pending implementation of queue without repeated elements
+                    pending.add(predecessor);
+                }
             }
         }
     }
