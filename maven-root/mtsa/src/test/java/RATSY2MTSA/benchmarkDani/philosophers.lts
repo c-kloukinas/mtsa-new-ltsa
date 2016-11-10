@@ -1,0 +1,64 @@
+
+const Philosophers = 2
+range Phil = 0..Philosophers-1
+
+const Steps = 1
+
+def LeftP(p) = p
+def RightP(p) = (p+1) % Philosophers
+
+def LeftF(f) = f == 0 ? Philosophers-1 : f-1
+def RightF(f) = f
+
+/*****************************************************************************/
+
+
+Philosopher(Pid=0) = Idle,
+  Idle = (think[Pid] -> Hungry),
+  Hungry = (take[Pid][LeftP(Pid)] -> Etiquete[Steps]),
+  Etiquete[s:0..Steps] =
+    if (s==0) then Ready
+    else (step[Pid] -> Etiquete[s-1]),
+  Ready = (
+    take[Pid][RightP(Pid)] -> eat[Pid] ->
+      release[Pid][LeftP(Pid)] -> release[Pid][RightP(Pid)] -> End),
+  End = (end -> End).
+
+
+Fork(Fid=0) = OnTable,
+  OnTable = (
+    take[LeftF(Fid)][Fid] -> OnHand      |
+    take[RightF(Fid)][Fid] -> OnHand     |
+    release[LeftF(Fid)][Fid] -> OnTable  |
+    release[RightF(Fid)][Fid] -> OnTable ),
+  OnHand  = (
+    take[LeftF(Fid)][Fid] -> Failure     |
+    take[RightF(Fid)][Fid] -> Failure    |
+    release[LeftF(Fid)][Fid] -> OnTable  |
+    release[RightF(Fid)][Fid] -> OnTable ),
+  Failure = (fail[Fid] -> ERROR).
+
+
+/*****************************************************************************/
+
+||Environment = (forall [p:Phil] (Philosopher(p) || Fork(p))).
+
+set Controllable = {take[Phil][Phil]}
+
+set FailSet = {fail[Phil]}
+
+/*****************************************************************************/
+
+fluent F_End = <end, Controllable>
+
+controllerSpec Goal = {
+  liveness = {F_End}
+  reach = {end}
+  avoid = {FailSet}
+  controllable = {Controllable}
+}
+
+controller ||Controller = Environment~{Goal}.
+
+minimal ||MinController = Controller.
+

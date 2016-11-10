@@ -1039,7 +1039,8 @@ class RatMinTarget(MinTarget):
         update_bdd = req.trans_bdd.copy()
         action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
         for act in action_signals:
-            update_bdd //= ~act.ns
+            if not act == None:
+                update_bdd //= ~act.ns
         req.trans_bdd = update_bdd  
 
     def _get_state_signal(self, automaton_name, index):
@@ -2962,7 +2963,13 @@ class SpecSplitter(object):
             block_parsed_values = []
             for e in block_values:
                 block_value = e.split(",")
-                block_parsed_values.append([int(i) for i in block_value])
+                if len(block_value) <= 0:
+                    continue
+                parsed_values = []
+                for s in block_value:
+                    if len(s) > 0:
+                        parsed_values.append(int(s))
+                block_parsed_values.append(parsed_values)
             self.__controllable_blocks[block_key] = block_parsed_values
             
         for state_to_trans_str in dom.getElementsByTagName("states_to_trans_map"):

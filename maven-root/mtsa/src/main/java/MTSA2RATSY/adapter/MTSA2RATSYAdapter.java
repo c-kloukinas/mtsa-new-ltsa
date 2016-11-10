@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.lang.ProcessBuilder.Redirect;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
@@ -105,7 +106,7 @@ public class MTSA2RATSYAdapter {
 	
 
 	
-	protected boolean runMTSA2RATSYExample(String inputFileLocation, String controllerName, String controllerGoal
+	public boolean runMTSA2RATSYExample(String inputFileLocation, String controllerName, String controllerGoal
 			, String outputFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment, boolean lookForFragment, boolean useAutomatonDebugger){
 		MTSAWrapper wrapper		= new MTSAWrapperFS(inputFileLocation, controllerName, controllerGoal);
 		
@@ -115,9 +116,12 @@ public class MTSA2RATSYAdapter {
 	}
 	
 	
-	protected boolean runMTSA2RATSYExample(MTSAWrapper wrapper, String outputFileLocation, String simplifiedOutputFileLocation
+	public boolean runMTSA2RATSYExample(MTSAWrapper wrapper, String outputFileLocation, String simplifiedOutputFileLocation
 			, boolean wholeEnvironment, boolean lookForFragment, boolean useAutomatonDebugger){
 		boolean result;
+		
+		long initialTime 	= System.currentTimeMillis();
+		
 		LTSCompiler.resetGlobalState();
 		
 		String currentDirectory = "";
@@ -130,6 +134,10 @@ public class MTSA2RATSYAdapter {
 		
 		SymbolicBuilder builder	= new SymbolicSynchronousFragmentBuilder(wrapper);// new SymbolicSynchronousBuilder(wrapper);
 		result					= builder.buildSpecification(outputFileLocation, simplifiedOutputFileLocation);
+		
+		long	totalTime		= System.currentTimeMillis() - initialTime;
+		
+		System.out.println("Composition + translation took " + String.valueOf(totalTime) + "ms");
 		
 		if(!result)
 			return false;
@@ -174,14 +182,24 @@ public class MTSA2RATSYAdapter {
 			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum8 1";
 		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
 		
+		
+		System.out.println("Calling marduk with the following arguments: " + cmd + "\n");
+		
 		boolean retValue= false;
 		try {
+			long initialTime		= System.currentTimeMillis();
+			
 			Process p = Runtime.getRuntime().exec(cmd);
+			
 			p.waitFor();
 			
 			int exitValue	= p.exitValue();
 			
 			retValue = exitValue == 0 || exitValue == 1;
+			
+			long	totalTime		= System.currentTimeMillis() - initialTime;
+			
+			System.out.println("Marduk took " + String.valueOf(totalTime) + "ms");			
 		} catch (IOException e) {
 			// TODO Auto-generated catch block
 			e.printStackTrace();

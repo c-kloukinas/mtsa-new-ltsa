@@ -1,0 +1,69 @@
+/******************************** Definitions ********************************/
+
+const Clear = -1
+const Stay  = 0
+const East  = 1
+const West  = 2
+const North = 3
+const South = 4
+
+range Dir  = Stay..South
+range Hint = Clear..South
+
+const Rows  = 2
+const Cols  = 2
+const Areas = Rows*Cols
+range Area  = 0..Areas-1
+
+def Row(c) = c \ Cols
+def Col(c) = c % Cols
+def InLine(s,i) = Row(s) == Row(i) ? Col(s) < Col(i) ? East  :
+                                     Col(s) > Col(i) ? West  : Stay :
+                  Col(s) == Col(i) ? Row(s) < Row(i) ? North :
+                                                       South : Clear
+def Adjacent(s,i) = InLine(s,i) == East  ? Col(s)+1 == Col(i) :
+                    InLine(s,i) == West  ? Col(s)-1 == Col(i) :
+                    InLine(s,i) == North ? Row(s)+1 == Row(i) :
+                    InLine(s,i) == South ? Row(s)-1 == Row(i) :
+                    s == i
+
+/********************************* Processes *********************************/
+
+Intruder = (foreach [i:Area] enter -> alarm -> Evade[i]),
+  Evade[i:Area] = (
+    sense[s0:Area][InLine(s0,i)] -> Evade[i] |
+    capture[i] -> Intruder |
+    guard -> (
+      foreach [d:Area] when (Adjacent(i,d)&&i!=d) move -> guard -> Evade[d]))
+  +{sense[Area][Hint]}\{enter,move}.
+
+Sentries = (alarm -> Active[0]),
+  Active[s0:Area] = (
+    foreach [c0:Area]
+      when (Adjacent(s0,c0)) patrol[c0] ->
+        sense[c0][Hint] -> (
+          guard -> guard -> Active[c0] |
+          capture[c0] -> Sentries))
+  +{sense[Area][Hint]}.
+
+/********************************** Fluents **********************************/
+
+fluent Secured = <capture[Area],alarm> initially 1
+
+/************************* Controller Specification **************************/
+
+||Environment = (Intruder || Sentries).
+
+minimal ||MinEnv = Environment.
+
+set Controllable = {patrol[Area],capture[Area],guard}
+
+controllerSpec Goal = {
+  liveness = {Secured}
+  controllable = {Controllable}
+}
+
+controller ||Controller = Environment~{Goal}.
+//controller ||Controller = MinEnv~{Goal}.
+minimal ||MinControler = Controller.
+

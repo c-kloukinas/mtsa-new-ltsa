@@ -1989,8 +1989,19 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	private void buildConflicts() {
 		clearOutput();
 		resetInput();
+		
+		String efficencyReport					= "Efficency Report\n=\n\n";
+		
+		long initialTime						= System.currentTimeMillis();
+		
+		
 		LTSCompiler compiler					= new LTSCompiler(this, this, currentDirectory);
 		compiler.compile();
+		
+		long deltaTime							= System.currentTimeMillis() - initialTime;
+		
+		efficencyReport							+= "Spent " + deltaTime + "ms compiling spec\n";
+		
 		Enumeration<String> keys 				= compiler.getProcesses().keys();		
 		Map<String, LTS<Long, String>> components	= new HashMap<String, LTS<Long, String>>();
 		Map<String, Integer> componentIndexes		= new HashMap<String, Integer>();
@@ -2010,8 +2021,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		
 		Map<Integer, int[]> stateDecomposition	= current.env.stateDecomposition;
 		
+		initialTime								= System.currentTimeMillis();
+		
 		TransitionSystemDispatcher.applyComposition(current, this);
 
+		deltaTime								= System.currentTimeMillis() - initialTime;
+		efficencyReport							+= "Spent " + deltaTime + "ms composing\n";
+		
 		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();
 		
 		
@@ -2019,29 +2035,41 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				AutomataToMTSConverter.getInstance().convert(current.getComposition()),
 				TransitionType.POSSIBLE);		
 		
+		initialTime								= System.currentTimeMillis();
+		
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory, current, current.goal);
 		CompositeStateWrapper compositeWrapper	= 
 				new CompositeStateWrapper(MTSA2RATSYAdapter.AUTOMATON_FILE_LOCATION);
 	
-
+		deltaTime								= System.currentTimeMillis() - initialTime;
+		efficencyReport							+= "Spent " + deltaTime + "ms calculating conflicts\n";
 		
 		currentConflicts						= compositeWrapper.getCompositeState();
 
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
 
 		Set<String> controllableActions			= current.goal.getControllableActions();		
-		
+
+		out(efficencyReport);
+		/*
 		if(currentConflicts.machines.size() > 0){
 			for(CompactState conflict : currentConflicts.machines){
+				initialTime								= System.currentTimeMillis();
+				
 				LTS<Long, String> conflictsAutomaton	= new LTSAdapter<Long, String>(
 						AutomataToMTSConverter.getInstance().convert(conflict),
 						TransitionType.POSSIBLE);				
 	
 				CausesFinder finder	= new CausesFinder(conflict.name, this, conflictsAutomaton, originalAutomaton, components
 						, componentIndexes, controllableActions, stateDecomposition);
+				
+				deltaTime								= System.currentTimeMillis() - initialTime;
+				efficencyReport							+= "Spent " + deltaTime + "ms finding causes for conflict "
+						+ conflict.name +"\n";				
 			}
 		}
-				
+		out(efficencyReport);
+			*/	
 	}	
 	
 	// ------------------------------------------------------------------------	

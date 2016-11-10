@@ -363,6 +363,10 @@ public class LTSCompiler {
 		return compiled;
 	}
 
+	public void parse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, ExplorerDefinition> explorations) {
+		doparse(composites, processes, null, null);
+	}	
+	
 	public void parse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, Integer> processesOrder, Hashtable<String, ExplorerDefinition> explorations) {
 		doparse(composites, processes, processesOrder, null);
 	}
@@ -799,7 +803,8 @@ public class LTSCompiler {
 				b.procRefs = processRefs();
 				
 				for(int i = 0; i < b.procRefs.size(); i++){
-					this.processesOrder.put(b.procRefs.get(i).singleton.name.toString(), i);
+					if(b.procRefs.get(i).singleton != null)
+						this.processesOrder.put(b.procRefs.get(i).singleton.name.toString(), i);
 				}
 				
 				b.relabelDefns = relabelDefns();

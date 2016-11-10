@@ -1,0 +1,93 @@
+/******************************************************************************
+
+An engineering company evaluates projects in order to decide which ones to
+bid for. For this a document describing the project needs to be accepted by
+one or more engineering teams with different specializations. A request for
+evaluating a document indicates which teams need to evaluate it. If all the
+interveining teams accept it, the document is aproved. It is rejected
+otherwise.
+
+There is a need for a workflow that can cope with the varying kinds of
+project requests. We synthesize a controller that acts as an enforcer for an
+emerging workflow that guarantees:
+  a- Only the teams that need to evaluate a document do so (i.e no other teams
+     evaluate the document)
+  b- No team evaluate a document that has already been rejected by other team
+  c- A busy team does not get multiple documents assigned simultaneously
+
+The case study can be scale in two directions:
+1- Docs: The number of documents
+2- Teams: The number of engineering teams
+
+******************************************************************************/
+
+const Teams  = 1
+range Team   = 0..(Teams-1)
+
+const Stats  = (1<<Teams)
+range Status = 0..(Stats-1)
+
+const Docs   = 1
+range Doc    = 0..(Docs-1)
+
+def Ust(s,f) = s & ~(1 << f)
+def Set(s,f) = s | (1 << f)
+def Get(s,f) = s & (1 << f)
+
+const False  = 0
+const True   = 1
+range Bool   = False..True
+
+/*****************************************************************************/
+
+
+Document(Did=0) = (request[Did][s:1..(Stats-1)] -> Pending[s][True]),
+  Pending[s:Status][b:Bool] = (
+    foreach [t:Team]
+      when (!b) refuse[Did] -> Document |
+      when (s==0 && b) approve[Did] -> Document |
+      when (!Get(s,t)) assign[t][Did] -> fail[Did] -> ERROR | // optional
+      when (Get(s,t)) assign[t][Did] -> Assigned[s][b] ),
+  Assigned[s:Status][b:Bool] = (
+    accept[t:Team][Did] -> Pending[Ust(s,t)][b] |
+    reject[t:Team][Did] -> Pending[Ust(s,t)][False] ).
+
+
+Crew(Tid=0) = (assign[Tid][d:Doc] -> Analyzing[d]),
+  Analyzing[d:Doc] = ({accept[Tid][d],reject[Tid][d]} -> Crew ).
+
+
+Monitor(Did=0) = Pending,
+  Pending = (
+    request[Did][1..(Stats-1)] -> Pending |
+    {approve[Did],refuse[Did]} -> Finish ),
+  Finish = (
+    end -> Finish |
+    {approve[Did],refuse[Did]} -> Finish ).
+
+
+/*****************************************************************************/
+
+||Environment = (
+  forall [d:Doc] (Document(d) || Monitor(d)) ||
+  forall [t:Team] Crew(t)).
+
+set Controllable = {assign[Team][Doc], refuse[Doc], approve[Doc]}
+
+set FailSet = {fail[Doc]}
+
+/*****************************************************************************/
+
+fluent F_End = <end, Controllable>
+
+controllerSpec Goal = {
+  liveness = {F_End}
+  reach = {end}
+  avoid = {FailSet}
+  controllable = {Controllable}
+}
+
+controller ||Controller = Environment~{Goal}.
+
+minimal ||MinController = Controller.
+

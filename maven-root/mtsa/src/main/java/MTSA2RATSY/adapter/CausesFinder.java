@@ -211,10 +211,16 @@ public class CausesFinder {
 				LTS<Long, String> component = componentAutomata.get(key);
 				int projectionIndex			= componentAutomataIndexes.get(key);
 				//TODO:review this, why are we getting nulls?
+				if(stateDecomposition == null)
+					continue;
 				if(stateDecomposition.get(state.intValue()) == null)
 					continue;
+				
 				Long fromLocalState	= (long)(stateDecomposition.get(state.intValue())[projectionIndex]);
-				for(Pair<String, Long> pair : component.getTransitions(fromLocalState)){
+				BinaryRelation<String, Long> transitions = component.getTransitions(fromLocalState);
+				if(transitions == null)
+					continue;
+				for(Pair<String, Long> pair : transitions){
 					if(!enabled.contains(pair.getFirst())){
 						disabledActions.get(state).add(pair.getFirst());
 					}
