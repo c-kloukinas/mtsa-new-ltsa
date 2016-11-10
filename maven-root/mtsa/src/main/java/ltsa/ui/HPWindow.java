@@ -4,6 +4,7 @@ package ltsa.ui;
 
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -30,10 +31,8 @@ import ltsa.lts.util.MTSUtils;
 import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import org.junit.runner.Computer;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
-import org.springframework.context.support.FileSystemXmlApplicationContext;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;

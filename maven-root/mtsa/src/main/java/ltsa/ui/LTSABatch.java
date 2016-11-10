@@ -2,6 +2,7 @@ package ltsa.ui;
 
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
+import ltsa.MultiCore.ComputerOptions;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.Options.CompositionStrategy;

@@ -1,4 +1,4 @@
-package ltsa.ui;
+package ltsa.MultiCore;
 
 /**
  * ONLY to share configuration settings across MTSA.
