@@ -2,7 +2,6 @@ package ltsa.MultiCore;
 
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import jargs.gnu.CmdLineParser;
-import ltsa.ui.ComputerOptions;
 import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import org.apache.commons.io.FilenameUtils;
@@ -61,14 +60,16 @@ public class TestMultiCore {
         }
         writeLogToFile(inputFile.getName() + "; ");
         ExecutorService executor = Executors.newSingleThreadExecutor();
+        Sintetizar oneTask = new Sintetizar(inputLTS);
         try {
-            executor.submit(new Sintetizar(inputLTS)).get(minutesTimeOut, TimeUnit.MINUTES);
+            executor.submit(oneTask).get(minutesTimeOut, TimeUnit.MINUTES);
         } catch (InterruptedException e) {
             e.printStackTrace();
         } catch (ExecutionException e) {
             e.printStackTrace();
         } catch (TimeoutException e) {
             e.printStackTrace();
+            oneTask.stop();
         } finally {
             executor.shutdown();
 
@@ -116,6 +117,10 @@ public class TestMultiCore {
             } catch (IOException e) {
                 e.printStackTrace();
             }
+        }
+
+        public void stop(){
+            Thread.currentThread().interrupt();
         }
     }
 
