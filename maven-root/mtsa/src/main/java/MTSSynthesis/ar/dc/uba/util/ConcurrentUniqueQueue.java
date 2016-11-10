@@ -6,12 +6,12 @@ import java.util.concurrent.locks.ReentrantLock;
 /**
  * Created by Ezequiel Castellano on 11/8/16.
  */
-public class UniqueQueue<T> implements Queue<T> {
+public class ConcurrentUniqueQueue<T> implements Queue<T> {
 
     private Set<T> queue;
     final ReentrantLock lock;
 
-    public UniqueQueue() {
+    public ConcurrentUniqueQueue() {
         queue = Collections.synchronizedSet(new LinkedHashSet<T>());
         lock = new ReentrantLock();
     }
@@ -83,13 +83,7 @@ public class UniqueQueue<T> implements Queue<T> {
 
     @Override
     public boolean offer(T t) {
-        final ReentrantLock lock = this.lock;
-        lock.lock();
-        try {
-            return queue.add(t);
-        } finally {
-            lock.unlock();
-        }
+        return queue.add(t);
     }
 
     @Override
