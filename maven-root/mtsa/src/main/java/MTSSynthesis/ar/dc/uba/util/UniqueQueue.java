@@ -1,6 +1,7 @@
 package MTSSynthesis.ar.dc.uba.util;
 
 import java.util.*;
+import java.util.concurrent.locks.ReentrantLock;
 
 /**
  * Created by Ezequiel Castellano on 11/8/16.
@@ -8,9 +9,11 @@ import java.util.*;
 public class UniqueQueue<T> implements Queue<T> {
 
     private Set<T> queue;
+    final ReentrantLock lock;
 
-    public UniqueQueue(){
+    public UniqueQueue() {
         queue = Collections.synchronizedSet(new LinkedHashSet<T>());
+        lock = new ReentrantLock();
     }
 
     @Override
@@ -80,41 +83,59 @@ public class UniqueQueue<T> implements Queue<T> {
 
     @Override
     public boolean offer(T t) {
-        return queue.add(t);
+        final ReentrantLock lock = this.lock;
+        lock.lock();
+        try {
+            return queue.add(t);
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     public T remove() {
         T next = this.poll();
-        if(next == null)
+        if (next == null)
             throw new NoSuchElementException();
         return next;
     }
 
     @Override
     public T poll() {
-        if(queue.isEmpty())
-            return null;
-        Iterator<T> i = queue.iterator();
-        T next = i.next();
-        i.remove();
-        return next;
+        final ReentrantLock lock = this.lock;
+        lock.lock();
+        try {
+            if (queue.isEmpty())
+                return null;
+            Iterator<T> i = queue.iterator();
+            T next = i.next();
+            i.remove();
+            return next;
+        } finally {
+            lock.unlock();
+        }
     }
 
     @Override
     public T element() {
         T next = this.peek();
-        if(next == null)
+        if (next == null)
             throw new NoSuchElementException();
         return next;
     }
 
     @Override
     public T peek() {
-        if(queue.isEmpty())
-            return null;
-        Iterator<T> i = queue.iterator();
-        T next = i.next();
-        return next;
+        final ReentrantLock lock = this.lock;
+        lock.lock();
+        try {
+            if (queue.isEmpty())
+                return null;
+            Iterator<T> i = queue.iterator();
+            T next = i.next();
+            return next;
+        } finally {
+            lock.unlock();
+        }
     }
 }
