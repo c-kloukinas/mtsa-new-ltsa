@@ -217,6 +217,13 @@ class SpecDebugger(object):
         #: otherwise.
         #: @type: bool
         self.__use_automaton_debugger = True
+        
+        #: Flag for using the automaton debugger with DD only.
+        #:
+        #: True if the automaton debugger should be used with DD only, False
+        #: otherwise.
+        #: @type: bool
+        self.__use_automaton_debugger_DD_only = True        
 
         #: A module containing a lot of utility-functions.
         #: @type: L{SpecDebugUtils}
@@ -248,6 +255,7 @@ class SpecDebugger(object):
          - P:    play the interactive game
          - F:    check for valid automaton fragment
          - Fu:   use automaton debugger
+         - FO:   use automaton debugger, DD only
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should
@@ -285,7 +293,7 @@ class SpecDebugger(object):
             self._apply_min()
             
         if self.__use_automaton_debugger:
-            self._apply_automaton_debugger()
+            self._apply_automaton_debugger(self.__use_automaton_debugger_DD_only)
   
   
         # ------------------------ Counterstrategy --------------------------
@@ -353,6 +361,9 @@ class SpecDebugger(object):
          - Tu:   search for countertrace and use it
          - G:    compute graph that summarizes all plays
          - P:    play the interactive game
+         - F:    check for proper automaton fragment            
+         - Fu:   use automaton debugger                        
+         - FO:   use automaton debugger, DD only                        
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should
@@ -392,7 +403,9 @@ class SpecDebugger(object):
             self.__compute_graph = False
         if debug_mode.find("P") < 0:
             self.__play_game = False
-        if debug_mode.find("Fu") < 0:
+        if debug_mode.find("FO") < 0:
+            self.__use_automaton_debugger_DD_only = False              
+        if debug_mode.find("Fu") and debug_mode.find("FO") < 0:
             self.__use_automaton_debugger = False            
         if debug_mode.find("F") < 0:
             self.__check_for_fragments = False
@@ -466,7 +479,7 @@ class SpecDebugger(object):
         print " The conflict has been written in form of a specification",
         print "to ./spec_debug_results/conflict.xml."        
 
-    def _apply_automaton_debugger(self):
+    def _apply_automaton_debugger(self, use_DD_only):
         """
         Debug specification using the automaton debugger.
 
@@ -487,7 +500,7 @@ class SpecDebugger(object):
         print "Minimizing the spec with the automaton debugging algorithm ..."
         target = RatMinTarget(self.__utils, minimize, False, self.__check_for_fragments, self.__use_automaton_debugger, 
                               "spec_debug_results/delta.xml")
-        minimizer = AutomatonMinimizer(target, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log")
+        minimizer = AutomatonMinimizer(target, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
         minimizer.start()
         print " The minimal spec that is still unrealizable was written",
         print "to ./spec_debug_results/automata.lts."

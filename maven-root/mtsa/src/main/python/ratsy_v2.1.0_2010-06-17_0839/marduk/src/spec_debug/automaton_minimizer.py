@@ -3,10 +3,11 @@ from automaton import Automaton
 
 class AutomatonMinimizer:
 
-    def __init__(self, target, fsp_destination, log_destination):
+    def __init__(self, target, fsp_destination, log_destination, use_DD_only):
         self._target = target
         self._fsp_destination = fsp_destination
         self._log_destination = log_destination
+        self._use_DD_only = use_DD_only
         self._transitions_to_indexes = target._splitter.get_transitions_indexes(target._splitter.get_first_automaton_name())
         
         self._original_automaton = self.create_automaton_from_splitter(target._splitter)
@@ -64,90 +65,90 @@ class AutomatonMinimizer:
         
         checks = 0
         
-
-        while self._automaton_explorer.has_next():
-            candidate_automaton = self._automaton_explorer.get_next_automaton()
-            checks += 1
-            key = self._automaton_explorer.get_automaton_key(candidate_automaton)
-            
-            if not self._explored_automata.has_key(key) and len(candidate_automaton.get_transitions()) > 0:
-                self._explored_automata[key] = True
-
-                original_elems_to_minimize = self._target.get_elements_to_minimize()
+        automata_str = ""        
+        
+        if not self._use_DD_only:
+            while self._automaton_explorer.has_next():
+                candidate_automaton = self._automaton_explorer.get_next_automaton()
+                checks += 1
+                key = self._automaton_explorer.get_automaton_key(candidate_automaton)
                 
-                candidate_automaton_transitions = candidate_automaton.get_transitions()
-                
-                indexes_to_remove = []
-                
-                
-                for i in xrange(0, len(self._original_automaton_transitions)):
-                    t = self._original_automaton_transitions[i]
-                    if not t in candidate_automaton_transitions:
-                        indexes_to_remove.append(self._transitions_to_indexes[t])
-                        
-                elems_to_minimize = []
-
-                                  
-                to_remove_str = "Indexes to remove : "
-                for e in indexes_to_remove:
-                    to_remove_str += str(e) + ","
-                
-                #print candidate_automaton.to_fsp()
-                print "remove" + str(indexes_to_remove)                
-                        
-                for e in original_elems_to_minimize:
-                    if not e in indexes_to_remove:
-                        elems_to_minimize.append(e) 
-                
-                if not self._target.test(elems_to_minimize, 2):
-                    non_realizable_automata.append(candidate_automaton)
-                    print "keep" + str(elems_to_minimize)
-
+                if not self._explored_automata.has_key(key) and len(candidate_automaton.get_transitions()) > 0:
+                    self._explored_automata[key] = True
+    
+                    original_elems_to_minimize = self._target.get_elements_to_minimize()
+                    
+                    candidate_automaton_transitions = candidate_automaton.get_transitions()
+                    
+                    indexes_to_remove = []
+                    
+                    
+                    for i in xrange(0, len(self._original_automaton_transitions)):
+                        t = self._original_automaton_transitions[i]
+                        if not t in candidate_automaton_transitions:
+                            indexes_to_remove.append(self._transitions_to_indexes[t])
+                            
+                    elems_to_minimize = []
+    
+                                      
+                    to_remove_str = "Indexes to remove : "
+                    for e in indexes_to_remove:
+                        to_remove_str += str(e) + ","
+                    
                     #print candidate_automaton.to_fsp()
-                    #print "UNREALIZABLE"
-                #else:
-                    #print "REALIZABLE"
+                    print "remove" + str(indexes_to_remove)                
+                            
+                    for e in original_elems_to_minimize:
+                        if not e in indexes_to_remove:
+                            elems_to_minimize.append(e) 
                     
-                candidate_automata.append(candidate_automaton)
-
-
-
-        candidates_to_remove = []
-        
-        for i in xrange(0, len(non_realizable_automata)):
-            for j in xrange(0, len(non_realizable_automata)):
-                if not i == j:
-                    if self._automaton_explorer.is_less_than(non_realizable_automata[i], non_realizable_automata[j]):
-                        candidates_to_remove.append(non_realizable_automata[i])
-                        break
+                    if not self._target.test(elems_to_minimize, 2):
+                        non_realizable_automata.append(candidate_automaton)
+                        print "keep" + str(elems_to_minimize)
+    
+                        #print candidate_automaton.to_fsp()
+                        #print "UNREALIZABLE"
+                    #else:
+                        #print "REALIZABLE"
                         
-        for candidate_to_remove in candidates_to_remove:
-            non_realizable_automata.remove(candidate_to_remove)
-                    
+                    candidate_automata.append(candidate_automaton)
+    
+    
+    
+            candidates_to_remove = []
             
-        print "\n---\ndone checking, printing " + str(len(candidate_automata)) +  \
-        " candidates after " + str(checks) + " checks\n---\n"
+            for i in xrange(0, len(non_realizable_automata)):
+                for j in xrange(0, len(non_realizable_automata)):
+                    if not i == j:
+                        if self._automaton_explorer.is_less_than(non_realizable_automata[i], non_realizable_automata[j]):
+                            candidates_to_remove.append(non_realizable_automata[i])
+                            break
+                            
+            for candidate_to_remove in candidates_to_remove:
+                non_realizable_automata.remove(candidate_to_remove)
+                        
+                
+            print "\n---\ndone checking, printing " + str(len(candidate_automata)) +  \
+            " candidates after " + str(checks) + " checks\n---\n"
+                
+                
+            #for automaton in candidate_automata:
+            #    print automaton.to_fsp()        
             
+            #print "\n---\n non realizable automata\n---\n"
             
-        #for automaton in candidate_automata:
-        #    print automaton.to_fsp()        
-        
-        #print "\n---\n non realizable automata\n---\n"
-            
-        automata_str = ""
-        
-        first_automaton = True
-        i = 1
-            
-
-        for automaton in non_realizable_automata:
-            automaton.name = "Conflict_" + str(i)
-            i+= 1
-            if first_automaton:
-                automata_str += automaton.to_fsp(True)
-                first_automaton = False
-            else:
-                automata_str += automaton.to_fsp(False)
+            first_automaton = True
+            i = 1
+                
+    
+            for automaton in non_realizable_automata:
+                automaton.name = "Conflict_" + str(i)
+                i+= 1
+                if first_automaton:
+                    automata_str += automaton.to_fsp(True)
+                    first_automaton = False
+                else:
+                    automata_str += automaton.to_fsp(False)
                 
                 
         #Delta Debugging single check

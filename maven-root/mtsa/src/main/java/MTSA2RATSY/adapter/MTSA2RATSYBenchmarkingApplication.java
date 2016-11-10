@@ -22,7 +22,7 @@ public class MTSA2RATSYBenchmarkingApplication {
 		String outputFileName	= args[1];
 		
 		adapter.runMTSA2RATSYExample(inputFileName, CONTROLLER_NAME, GOAL_NAME
-				, outputFileName, outputFileName + ".simpl", true, true, true);
+				, outputFileName, outputFileName + ".simpl", true, true, true, true);
 
 	
 	}

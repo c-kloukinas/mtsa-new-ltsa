@@ -873,6 +873,7 @@ def parse_options():
                         "P .... play the interactive game                      " + \
                         "F .... check for proper automaton fragment            " + \
                         "Fu .... use automaton debugger                        " + \
+                        "FO .... use automaton debugger, DD only               " + \
                         "If you don't know what to choose, choose 'MuvSTuGP'")
 
     # Options related to DAC'04 mode

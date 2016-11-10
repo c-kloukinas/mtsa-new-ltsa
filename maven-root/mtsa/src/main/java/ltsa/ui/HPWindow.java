@@ -2037,7 +2037,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		
 		initialTime								= System.currentTimeMillis();
 		
-		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory, current, current.goal);
+		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory
+				, current, current.goal, true);
 		CompositeStateWrapper compositeWrapper	= 
 				new CompositeStateWrapper(MTSA2RATSYAdapter.AUTOMATON_FILE_LOCATION);
 	

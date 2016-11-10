@@ -1028,7 +1028,8 @@ class RatMinTarget(MinTarget):
         update_bdd = req.init_bdd.copy()
         action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
         for act in action_signals:
-            update_bdd *= ~act.ps
+            if not act == None:
+                update_bdd *= ~act.ps
         req.init_bdd = update_bdd
   
 
