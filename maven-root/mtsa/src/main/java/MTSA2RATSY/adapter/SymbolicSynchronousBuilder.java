@@ -135,6 +135,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		//add action signals
 		Signal currentSignal	= null;
 		SignalNode	currentSignalNode	= null;
+		
 		for(String action : actions){
 			controllable	= controllableActions.contains(action);
 			currentSignal	= new Signal(action, controllable);
@@ -227,10 +228,15 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					Pair<String,Long> currentPair	= currentRelationIterator.next();
 					String currentAction			= currentPair.getFirst();
 					
+					SignalNode actionSignal			= actionSignals.get(currentAction);
+					
+					if(actionSignal == null)
+						continue;
+					
 					if(controllableActions.contains(currentAction)){
-						controllableOutgoingActions.add(actionSignals.get(currentAction));
+						controllableOutgoingActions.add(actionSignal);
 					}else{
-						nonControllableOutgoingActions.add(actionSignals.get(currentAction));
+						nonControllableOutgoingActions.add(actionSignal);
 					}
 				}
 
@@ -380,13 +386,13 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					, initiatingSignals, nextNode), controllableType));
 			specification.addSystemSafetyFormula(new Formula(fluent.getName() + " initiating self loop trans",fb.transitionFormula(currentNode
 					, terminatingSignals, currentNode), controllableType));
-			*/
+
 			
 			if(externalSignals.size() > 0)
 				specification.addSystemSafetyFormula(new Formula(fluent.getName() + " external event supressing trans",fb.selfLoopFormula(currentNode
 						, externalSignals), controllableType));
 
-			/*
+
 			fluentEnabledAndExternalSystemSignals		= new HashSet<SignalNode>();			
 			fluentEnabledAndExternalSystemSignals.addAll(terminatingControllableSignals);
 			fluentEnabledAndExternalSystemSignals.addAll(initiatingControllableSignals);
@@ -501,10 +507,10 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					if(state != -1l){
 						specification.addEnvironmentEnablingFormula(new EnablingFormula(key + " " + String.valueOf(state) + " deadlock env disabling "
 								, fb.disablingFormula(currentNode, currentAutomatonNonControllableSignals)
-								, nonControllableType, key, state, ""));
+								, nonControllableType, key, state, state, ""));
 						specification.addSystemEnablingFormula(new EnablingFormula(key + " " + String.valueOf(state) + " deadlock sys disabling "
 								, fb.disablingFormula(currentNode, currentAutomatonControllableSignals)
-								, controllableType, key, state, ""));
+								, controllableType, key, state, state, ""));
 					}
 										
 				}
@@ -565,7 +571,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals
 										,currentAutomataExternalNonControllableSignals
 										, signalNodesDifference(currentAutomatonNonControllableSignals, nextStateOutgoingNonControllableSignals))
-								, nonControllableType, key, fromState, currentAction));
+								, nonControllableType, key, fromState, toState, currentAction));
 					//}
 					//fb.enablingSystemFormula(currentState, outgoingActions, nextStateEnvironmentActions, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions)
 					//if(nextStateOutgoingControllableSignals.size() > 0){
@@ -575,15 +581,17 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 										, nextStateOutgoingNonControllableSignals, nextStateOutgoingControllableSignals
 										, signalNodesUnion(currentAutomataExternalControllableSignals, nextStateOutgoingControllableSignals)
 										, signalNodesDifference(currentAutomatonControllableSignals, nextStateOutgoingControllableSignals))
-								, controllableType, key, fromState, currentAction));
+								, controllableType, key, fromState, toState, currentAction));
 					//}					
 
 												
 				}
 				//add self loop transition
+				/*
 				if(externalSignals.size() > 0)
 					specification.addSystemSafetyFormula(new Formula(key + " " + String.valueOf(fromState) + " external event supressing trans",fb.selfLoopFormula(currentNode
 							, externalSignals), controllableType));
+							*/
 			}
 			
 			specification.addTransitionList(transitionListEntry);

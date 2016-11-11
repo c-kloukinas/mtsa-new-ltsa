@@ -586,7 +586,7 @@ class RatMinTarget(MinTarget):
         if not self._use_automaton_debugger and self._check_for_fragments and len(subset) > 0: 
             if  not self._splitter.is_valid_fragment_single_automaton(subset):
                 self._check_covered_by_non_fragments += 1
-                print check_msg + " [not fragment]"
+                #print check_msg + " [not fragment]"
                 return True
                 #TODO: this should be None
         
@@ -594,7 +594,9 @@ class RatMinTarget(MinTarget):
         appendix = "U"
         if realizable:
             appendix = "R"
-        print check_msg + " [fragment]" + appendix                
+        else:
+            check_msg = "checking for " + ','.join((self._all_reqs[e].name + "\n") for e in subset)
+        #print check_msg + " [fragment]" + appendix                
         return realizable
         
         
@@ -779,11 +781,18 @@ class RatMinTarget(MinTarget):
         self._fixed_guarantees_indexes = []
 
         # examine all guarantees if they should be minimized:
+        i = 0
+        req_str = ""
+        for req in self._all_reqs:
+            req_str += str(i) + req.name + "\n"
+            i += 1
+        print req_str
+        
         for req_nr in range(0, len(self._all_reqs)):
             req = self._all_reqs[req_nr]
             if req.kind == RatRequirement.ASSUMPTION:
                 continue
-            if self._check_for_fragments and (req.name.find("sys enabling") >= 0 or \
+            if self._check_for_fragments and (req.name.find("sys enabling") >= 0 or req.name.find("sys disabling") >= 0 or \
                 req.name.find("restrict forbidden states") >= 0) or req.name.find("deadlock keep trans") >= 0 or \
                 req.name.find("Goal ") == 0:
                 self._fixed_guarantees.append(req)
@@ -847,7 +856,7 @@ class RatMinTarget(MinTarget):
         if not self._use_automaton_debugger and self._check_for_fragments and len(subset) > 0: 
             if  not self._splitter.is_valid_fragment_single_automaton(subset):
                 self._check_covered_by_non_fragments += 1
-                print check_msg + " [not fragment]"
+                #print check_msg + " [not fragment]"
                 return True
                 #TODO: this should be None
         
@@ -860,7 +869,7 @@ class RatMinTarget(MinTarget):
             msg += " (%10.3f sec)" % (time.clock() - starttime)
             msg += " -> unrealizable"
             self._log(msg, spaces)
-            print check_msg + " [fragment]U"
+            #print check_msg + " [fragment]U"
             return False
 
         # Writing all formulas that are listed in subset into self._current:
@@ -879,13 +888,13 @@ class RatMinTarget(MinTarget):
             self._realizable_sets.append(set(subset))
             msg += "(%10.3f sec) -> realizable" % (time.clock() - starttime)
             self._log(msg, spaces)
-            print check_msg + " [fragment]R"
+            #print check_msg + " [fragment]R"
             return True
 
         self._unrealizable_sets.append(set(subset))
         msg +="(%10.3f sec) -> unrealizable" % (time.clock() - starttime)
         self._log(msg, spaces)
-        print check_msg + " [fragment]U"
+        #print check_msg + " [fragment]U"
         return False
 
     def _prepare_configuration(self, subset):
@@ -905,6 +914,7 @@ class RatMinTarget(MinTarget):
         @type subset: list<int>
         """
 
+        # if we debugging an automaton get the set of disabled actions per state
         if not self._check_for_fragments:
             vars_to_remove = self._get_vars_to_remove(subset)
         else:
@@ -922,14 +932,22 @@ class RatMinTarget(MinTarget):
             if not self._check_for_fragments:
                 all_guarantees *= fixed.copy().remove_vars(vars_to_remove)
             else:
-                all_guarantees *= self._update_req(fixed.copy(), disabled_actions, self._fixed_guarantees_indexes[index])
+                #if we are keeping an initial or transition requirement the disabled actions should be set to 0
+                if self._is_initial_req(fixed) or self._is_transition_req(fixed):
+                    all_guarantees *= self._update_req(fixed.copy(), disabled_actions, self._fixed_guarantees_indexes[index])
+                else:
+                    all_guarantees *= fixed.copy()
 
         for index in subset:
             if index < len(self._all_reqs):
+                tmp_req = self._all_reqs[index]
+                #if we are keeping an initial or transition requirement the disabled actions should be set to 0
                 if not self._check_for_fragments:
-                    req = self._all_reqs[index].copy().remove_vars(vars_to_remove)
+                    req = tmp_req.copy().remove_vars(vars_to_remove)
+                elif self._is_initial_req(tmp_req) or self._is_transition_req(tmp_req):
+                    req = self._update_req(tmp_req.copy(), disabled_actions, index)
                 else:
-                    req = self._update_req(self._all_reqs[index].copy(), disabled_actions, index)
+                    req = tmp_req.copy()
                 all_guarantees *= req
                 req = None
          
@@ -938,7 +956,11 @@ class RatMinTarget(MinTarget):
             for index in xrange(0, len(self._all_reqs)):
                 req = self._all_reqs[index]
                 if req.kind == RatRequirement.ASSUMPTION:
-                    all_assumptions *= self._update_req(req.copy(), disabled_actions, index)
+                    #if we are keeping an initial or transition requirement the disabled actions should be set to 0
+                    if self._is_initial_req(req) or self._is_transition_req(req):
+                        all_assumptions *= self._update_req(req.copy(), disabled_actions, index)
+                    else:
+                        all_assumptions *= req.copy()
 
         self._current[GR1Sect.ENV_INIT] = all_assumptions.init_bdd
         self._current[GR1Sect.ENV_FAIR] = all_assumptions.fair_bdds
@@ -982,16 +1004,18 @@ class RatMinTarget(MinTarget):
                 #else:
                     #print "NH [s_" + str(i) + "]" + req.name
         '''
-        current_state = self._splitter.get_req_state(self._get_single_automaton_name(), req_index)
-
-        if current_state == -1 or not disabled_actions.has_key(current_state) or len(disabled_actions[current_state]) == 0:
+        req_state = self._splitter.get_req_state(self._get_single_automaton_name(), req_index)
+        
+        if req_state == -1 or not disabled_actions.has_key(req_state) or len(disabled_actions[req_state]) == 0:
             return req
-        if current_state == -1:
+        if req_state == -1:
             return req 
         if self._is_initial_req(req):
-            self._disable_initial_actions(req, disabled_actions, current_state)
+            self._disable_initial_actions(req, disabled_actions, req_state)
         if self._is_transition_req(req):
-            self._disable_transition_actions(req, disabled_actions, current_state)
+            self._disable_transition_actions(req, disabled_actions, req_state)
+        if self._is_enabling_req(req):
+            self._disable_enabling_actions(req, disabled_actions, req_state)            
         return req
 
     def _get_single_automaton_name(self):
@@ -1020,29 +1044,45 @@ class RatMinTarget(MinTarget):
         return req.name.find("init") >= 0
 
     def _is_transition_req(self, req):
-        return req.name.find("trans") >= 0 or req.name.find("enabling") >= 0
+        return req.name.find("trans") >= 0
+    
+    def _is_enabling_req(self, req):
+        return req.name.find("enabling") >= 0    
 
     def _disable_initial_actions(self, req, disabled_actions, current_state):
-        #TODO: hay que liberar los bdd que se piden
         automaton_name = self._get_single_automaton_name()
         update_bdd = req.init_bdd.copy()
         action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
         for act in action_signals:
             if not act == None:
                 update_bdd *= ~act.ps
+            else:
+                print "Could not disable initial action for " + req.name + "\n"
         req.init_bdd = update_bdd
   
 
     
     def _disable_transition_actions(self, req, disabled_actions, current_state):
-        #TODO: hay que liberar los bdd que se piden
         automaton_name = self._get_single_automaton_name()
         update_bdd = req.trans_bdd.copy()
         action_signals = self._get_action_signals(automaton_name, disabled_actions[current_state])
         for act in action_signals:
             if not act == None:
                 update_bdd //= ~act.ns
-        req.trans_bdd = update_bdd  
+            else:
+                print "Could not disable transition action for " + req.name + "\n"                
+        req.trans_bdd = update_bdd
+        
+    def _disable_enabling_actions(self, req, disabled_actions, next_state):
+        automaton_name = self._get_single_automaton_name()
+        update_bdd = req.trans_bdd.copy()
+        action_signals = self._get_action_signals(automaton_name, disabled_actions[next_state])
+        for act in action_signals:
+            if not act == None:
+                update_bdd //= ~act.ns
+            else:
+                print "Could not disable transition action for " + req.name + "\n"                
+        req.trans_bdd = update_bdd            
 
     def _get_state_signal(self, automaton_name, index):
         state_signal_name = automaton_name + "_s_" + str(index)
@@ -1054,7 +1094,10 @@ class RatMinTarget(MinTarget):
     def _get_action_signals(self, automaton_name, action_names):
         action_signals = []
         for action_name in action_names:
-            action_signals.append(self._get_action_signal(automaton_name, action_name))
+            act = self._get_action_signal(automaton_name, action_name)
+            if act == None:
+                print action_name + " could not be found for " + automaton_name
+            action_signals.append(act)
         return action_signals
     
     def _get_action_signal(self, automaton_name, action_name):

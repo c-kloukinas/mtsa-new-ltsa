@@ -3,7 +3,9 @@ package MTSA2RATSY.adapter;
 import java.io.File;
 import java.util.Enumeration;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
@@ -149,5 +151,18 @@ public class MTSAWrapperFS extends MTSAWrapper {
 			e.printStackTrace();
 			return null;
 		}
+	}
+	
+	@Override
+	protected Set<String> buildActions() {
+		Set<String> actions	= new HashSet<String>();
+		
+		for(LTS<Long, String> lts : ltss.values()){
+			for(String action : lts.getActions()){
+				actions.add(action);
+			}
+		}
+		
+		return actions;
 	}
 }

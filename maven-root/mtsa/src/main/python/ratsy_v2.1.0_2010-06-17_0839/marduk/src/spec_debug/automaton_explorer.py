@@ -183,15 +183,25 @@ class AutomatonBinaryExplorationCriteria(AutomatonExplorationCriteria):
                 return True
         return False
     
+    def print_binary_key(self):
+        binary_str = ""
+        for i in self.binary_key:
+            if i:
+                binary_str += "1"
+            else:
+                binary_str += "0"
+        print binary_str + "\n"
+    
     def has_next(self):
         for i in xrange(len(self.binary_key) -1, -1, -1):
             if self.binary_key[i] == True:
+                self.print_binary_key()
                 return True
         return False
     
     def get_next_automaton(self):
         if not self.decrement():
-            print 'No other automaton could be produced'
+            #print 'No other automaton could be produced'
             return self.original_automaton
         
         new_automaton = self.original_automaton.clone()

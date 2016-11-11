@@ -1,6 +1,9 @@
 package MTSA2RATSY.adapter;
 
 
+import java.util.HashSet;
+import java.util.Set;
+
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
@@ -31,12 +34,17 @@ public class MTSAWrapperCompositeState extends MTSAWrapper {
 	
 	@Override
 	protected CompositeState buildCompositeState() {
-		String[] elements	= this.target.composition.getAlphabet();
-		for(int i = 0; i < elements.length; i++){
-			if(!(elements[i].equals(MTSConstants.TAU)))
-				actions.add(elements[i]);
-		}	
-		
 		return this.target;
+	}
+	
+	@Override
+	protected Set<String> buildActions() {
+		Set<String> actions	= new HashSet<String>();
+		
+		for(String action : environment.getActions()){
+			actions.add(action);
+		}
+		
+		return actions;
 	}
 }

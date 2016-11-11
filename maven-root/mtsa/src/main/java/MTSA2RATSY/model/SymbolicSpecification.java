@@ -423,7 +423,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 			}
 			
 			currentAutomatonValue			+= "" + (i + getSystemEnablingOffset()) + "=" 
-					+ String.valueOf(enabling.getFromState());
+					+ String.valueOf(enabling.getToState());
 			
 			requirementsByAutomaton.put(automatonKey, currentAutomatonValue);
 		}		
@@ -441,7 +441,7 @@ public class SymbolicSpecification implements IRATSYSpecification {
 			}
 			
 			currentAutomatonValue			+= "" + (i + getEnvironmentEnablingOffset()) + "=" 
-					+ String.valueOf(enabling.getFromState());
+					+ String.valueOf(enabling.getToState());
 			
 			requirementsByAutomaton.put(automatonKey, currentAutomatonValue);
 		}		

@@ -44,16 +44,16 @@ public abstract class MTSAWrapper {
 	protected LTS<Long, String> environment;
 	protected CompositeState compositeState;
 
-	protected Set<String> actions;
 	protected GRGoal<Long> grGoal;	
 	
+	
+	protected Set<String> actions;
 	
 	public LTS<Long, String> getEnvironment(){
 		return environment;
 	}
 	
 	public MTSAWrapper(LTSOutput output){
-		actions	= new HashSet<String>();
 		
 		this.output	= output;
 	}
@@ -62,9 +62,15 @@ public abstract class MTSAWrapper {
 		compositeState = buildCompositeState();
 		
 		getEnvironment(output);		
+		
+		actions			= buildActions();
+		
+		actions.remove(MTSConstants.TAU);
 	}
 	
 	protected abstract CompositeState buildCompositeState();
+	
+	protected abstract Set<String> buildActions();
 	
 	protected void getEnvironment(LTSOutput output){
 		MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());			
@@ -81,9 +87,9 @@ public abstract class MTSAWrapper {
 	}
 
 
-	public Set<String> getActions() {
+	public Set<String> getActions(){
 		return actions;
-	}	
+	}
 	
 	public Set<String> getControllableActions() {
 		return compositeState.goal.getControllableActions();

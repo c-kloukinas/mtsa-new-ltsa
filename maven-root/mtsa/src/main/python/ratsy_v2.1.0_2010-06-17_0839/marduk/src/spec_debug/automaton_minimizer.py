@@ -13,7 +13,7 @@ class AutomatonMinimizer:
         self._original_automaton = self.create_automaton_from_splitter(target._splitter)
         self._original_automaton_transitions = self._original_automaton.get_transitions()
         self._automaton_explorer = SimpleAutomatonBinaryExplorer(self._original_automaton)
-        self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton, target)
+        self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton.clone(), target)
         self._explored_automata = {}
 
     
@@ -96,7 +96,7 @@ class AutomatonMinimizer:
                         to_remove_str += str(e) + ","
                     
                     #print candidate_automaton.to_fsp()
-                    print "remove" + str(indexes_to_remove)                
+                    #print "remove" + str(indexes_to_remove)                
                             
                     for e in original_elems_to_minimize:
                         if not e in indexes_to_remove:
@@ -104,7 +104,7 @@ class AutomatonMinimizer:
                     
                     if not self._target.test(elems_to_minimize, 2):
                         non_realizable_automata.append(candidate_automaton)
-                        print "keep" + str(elems_to_minimize)
+                        #print "keep" + str(elems_to_minimize)
     
                         #print candidate_automaton.to_fsp()
                         #print "UNREALIZABLE"

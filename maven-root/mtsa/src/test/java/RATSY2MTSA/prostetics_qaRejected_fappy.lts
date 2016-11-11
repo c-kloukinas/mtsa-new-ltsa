@@ -1,8 +1,8 @@
 //Prostetics example 1
 //
 //The industrial plant can postpone production indefinitely
-set Alphabet 		= {orderPart, partRcvd, deliver, construct, moveToQA, qaApproved, qaRejected, rework, fap, refap}
-set Controllable 	= {orderPart, construct, rework, deliver, moveToQA}
+set Alphabet 		= {orderPart, partRcvd, deliver, construct, moveToQA, qaApproved, qaRejected, rework}
+set Controllable 	= {orderPart, construct, rework, deliver, moveToQA, fap, refap}
 
 COMERCIAL_DEPT 		= (orderPart -> partRcvd -> deliver -> COMERCIAL_DEPT).
 
