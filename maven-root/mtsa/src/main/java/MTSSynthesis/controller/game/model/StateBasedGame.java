@@ -4,7 +4,6 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
-import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
 import org.apache.commons.lang.Validate;
@@ -12,9 +11,9 @@ import org.apache.commons.lang.Validate;
 
 public abstract class StateBasedGame<State> implements Game<State> {
 
-	protected ConcurrentHashMap<State, Set<State>> predecessors;
-	protected ConcurrentHashMap<State, Set<State>> uncontrollableSuccessors;
-	protected ConcurrentHashMap<State, Set<State>> controllableSuccessors;
+	protected Map<State, Set<State>> predecessors;
+	protected Map<State, Set<State>> uncontrollableSuccessors;
+	protected Map<State, Set<State>> controllableSuccessors;
 	protected Set<State> uncontrollable;
 	protected Set<State> states;
 	protected Set<State> initialStates;
@@ -24,17 +23,17 @@ public abstract class StateBasedGame<State> implements Game<State> {
 			Logger.getAnonymousLogger().warning("StateBasedGame.constructor:: initialStates should be contained within provided states");
 		this.states = states;
 		this.initialStates = initialStates;
-		this.predecessors = new ConcurrentHashMap<State, Set<State>>();
+		this.predecessors = new HashMap<State, Set<State>>();
 		this.uncontrollable = new HashSet<State>();
-		this.uncontrollableSuccessors = new ConcurrentHashMap<State, Set<State>>();
-		this.controllableSuccessors = new ConcurrentHashMap<State, Set<State>>();
+		this.uncontrollableSuccessors = new HashMap<State, Set<State>>();
+		this.controllableSuccessors = new HashMap<State, Set<State>>();
 		this.basicInitialisation();
 	}
 
 	public Set<State> getInitialStates(){
 		return initialStates;
 	}
-	
+
 	protected void basicInitialisation() {
 		for (State state : this.states) {
 			this.predecessors.put(state, new HashSet<State>());
@@ -59,7 +58,7 @@ public abstract class StateBasedGame<State> implements Game<State> {
 	}
 
 	@Override
-	public  Set<State> getPredecessors(State state) {
+	public Set<State> getPredecessors(State state) {
 		return this.predecessors.get(state);
 	}
 
