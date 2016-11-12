@@ -16,12 +16,12 @@ public class ConcurrentUniqueQueue<T> implements Queue<T> {
     /**
      * Main lock guarding all access
      */
-    final ReentrantLock lock;
+    final ReentrantLock addLock;
 
     public ConcurrentUniqueQueue() {
         internalSet = new HashSet<T>();
         internalQueue = new ConcurrentLinkedQueue<T>();
-        lock = new ReentrantLock(true); //fair condition for producer consumer scheme
+        addLock = new ReentrantLock(true);
     }
 
     @Override
@@ -56,24 +56,20 @@ public class ConcurrentUniqueQueue<T> implements Queue<T> {
 
     @Override
     public boolean add(T t) {
-        final ReentrantLock lock = this.lock;
-        lock.lock();
+        final ReentrantLock add = this.addLock;
+        add.lock();
         try {
-            return internalSet.add(t) ? internalQueue.add(t) : false;
+            //try to add in the set, if it returns true it adds in the queue. Otherwise return false.
+            return internalSet.add(t) && internalQueue.add(t);
         } finally {
-            lock.unlock();
+            add.unlock();
         }
     }
 
+
     @Override
     public boolean remove(Object o) {
-        final ReentrantLock lock = this.lock;
-        lock.lock();
-        try {
-            return internalSet.remove(o) ? internalQueue.remove(o) : false;
-        } finally {
-            lock.unlock();
-        }
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
@@ -98,7 +94,7 @@ public class ConcurrentUniqueQueue<T> implements Queue<T> {
 
     @Override
     public void clear() {
-        final ReentrantLock lock = this.lock;
+        final ReentrantLock lock = this.addLock;
         lock.lock();
         try {
             internalQueue.clear();
@@ -115,22 +111,16 @@ public class ConcurrentUniqueQueue<T> implements Queue<T> {
 
     @Override
     public T remove() {
-        final ReentrantLock lock = this.lock;
-        lock.lock();
-        try {
-            T next = this.poll();
-            if (next == null)
-                throw new NoSuchElementException();
-            return next;
-        } finally {
-            lock.unlock();
-        }
+        T next = this.poll();
+        if (next == null)
+            throw new NoSuchElementException();
+        return next;
     }
 
 
     @Override
     public T poll() {
-        final ReentrantLock lock = this.lock;
+        final ReentrantLock lock = this.addLock;
         lock.lock();
         try {
             T o = internalQueue.poll();
@@ -144,16 +134,10 @@ public class ConcurrentUniqueQueue<T> implements Queue<T> {
 
     @Override
     public T element() {
-        final ReentrantLock lock = this.lock;
-        lock.lock();
-        try {
-            T next = this.peek();
-            if (next == null)
-                throw new NoSuchElementException();
-            return next;
-        } finally {
-            lock.unlock();
-        }
+        T next = this.peek();
+        if (next == null)
+            throw new NoSuchElementException();
+        return next;
     }
 
     @Override
