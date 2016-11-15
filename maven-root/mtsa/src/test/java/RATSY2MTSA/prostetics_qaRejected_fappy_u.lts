@@ -1,0 +1,33 @@
+//Prostetics example 1
+//
+//The industrial plant can postpone production indefinitely
+set Alphabet 		= {orderPart, partRcvd, deliver, construct, moveToQA, qaApproved, qaRejected, rework, fap, refap}
+set Controllable 	= {orderPart, construct, rework, deliver, moveToQA}
+
+COMERCIAL_DEPT 		= (orderPart -> partRcvd -> deliver -> COMERCIAL_DEPT).
+
+ASSEMBLY 			= (orderRcvd -> ASSEMBLY_PENDING),
+ASSEMBLY_PENDING 	= (construct -> ASSEMBLY_CONSTRUCTED),
+ASSEMBLY_CONSTRUCTED= (moveToQA -> ASSEMBLY_AT_QA),
+ASSEMBLY_AT_QA		= (qaApproved -> deliverPart -> ASSEMBLY | qaRejected -> rework -> ASSEMBLY_CONSTRUCTED).
+
+FAPPY				= (fap -> refap -> FAPPY).
+
+||ENV 				= (COMERCIAL_DEPT || FAPPY || ASSEMBLY/{orderPart/orderRcvd, partRcvd/deliverPart}).
+
+
+fluent F_GOAL = <deliver, Alphabet\{deliver}>
+
+assert GOAL = F_GOAL
+assert TRUE = (GOAL || !GOAL)
+
+//controllers
+controller ||C = (ENV)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {TRUE}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}
+

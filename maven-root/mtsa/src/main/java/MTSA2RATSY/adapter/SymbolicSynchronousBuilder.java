@@ -566,7 +566,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					
 					//fb.enablingEnvironmentFormula(currentState, outgoingActions, nextStateEnabledEnvironmentActions, nextStateExternalEnvironmentActions, nextStateDisabledEnvironmentActions)
 					//if(currentAutomatonNonControllableSignals.size() > 0){
-						specification.addEnvironmentEnablingFormula(new EnablingFormula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+						specification.addEnvironmentEnablingFormula(new EnablingFormula(key + " " + String.valueOf(fromState) + " " + currentAction + " to " + 
 								String.valueOf(toState) + " env enabling"
 								, fb.enablingEnvironmentFormula(currentNode, actionSignals.get(currentAction), nextStateOutgoingNonControllableSignals
 										,currentAutomataExternalNonControllableSignals
@@ -575,7 +575,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					//}
 					//fb.enablingSystemFormula(currentState, outgoingActions, nextStateEnvironmentActions, nextStateEnabledSystemActions, nextStateEnabledAndExternalActions, nextStateDisabledSystemActions)
 					//if(nextStateOutgoingControllableSignals.size() > 0){
-						specification.addSystemEnablingFormula(new EnablingFormula(key + " " + String.valueOf(fromState) + " " + currentAction + " trans to " + 
+						specification.addSystemEnablingFormula(new EnablingFormula(key + " " + String.valueOf(fromState) + " " + currentAction + "  to " + 
 								String.valueOf(toState) + " sys enabling" 
 								, fb.enablingSystemFormula(currentNode, actionSignals.get(currentAction)
 										, nextStateOutgoingNonControllableSignals, nextStateOutgoingControllableSignals

@@ -1,4 +1,4 @@
-from automaton_explorer import AutomatonExplorer, SimpleAutomatonBinaryExplorer, DeltaDebuggingExplorer
+from automaton_explorer import AutomatonExplorer, AutomatonDFSExplorer, SimpleAutomatonBinaryExplorer, DeltaDebuggingExplorer
 from automaton import Automaton
 
 class AutomatonMinimizer:
@@ -13,7 +13,8 @@ class AutomatonMinimizer:
         self._original_automaton = self.create_automaton_from_splitter(target._splitter)
         self._original_automaton_transitions = self._original_automaton.get_transitions()
         self._automaton_explorer = SimpleAutomatonBinaryExplorer(self._original_automaton)
-        self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton.clone(), target)
+        #self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton.clone(), target)
+        self._secondary_explorer = AutomatonDFSExplorer(self._original_automaton.clone(), target)
         self._explored_automata = {}
 
     

@@ -52,6 +52,12 @@ public class MTSA2RATSYAdapter {
 			, GRControllerGoal<String> grControllerGoal, boolean useDDOnly){
 		String conflictsString = "";
 
+		try {
+			  Files.delete(Paths.get(AUTOMATON_FILE_LOCATION));
+		} catch (Exception e) {
+			e.printStackTrace();
+		}		
+		
 		MTSAWrapperCompositeState wrapper = new MTSAWrapperCompositeState(target, grControllerGoal, ltsOutput);
 		runMTSA2RATSYExample(wrapper, "__mtsa_to_ratsy_tmp_spec__.xml"
 				, "__mtsa_to_ratsy_tmp_spec__.xml.simpl", true, true, true, useDDOnly);

@@ -8,6 +8,7 @@ import java.util.Map;
 import java.util.Set;
 
 import MTSA2RATSY.model.formula.TransitionFormula;
+import MTSA2RATSY.util.RATSYSanitizer;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
@@ -181,7 +182,7 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 					}
 					firstIncoming			= false;
 					
-					nodesToReqsMap 	+= String.valueOf(index) + "|" + incomingTransitions.get(i).getAction().replaceAll("\\.","_");
+					nodesToReqsMap 	+= String.valueOf(index) + "|" + RATSYSanitizer.getInstance().sanitize(incomingTransitions.get(i).getAction());
 				}
 				
 				nodesToReqsMap 	+= ".";
@@ -200,7 +201,7 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 					}
 					firstOutgoing			= false;
 					
-					nodesToReqsMap 	+= String.valueOf(index) + "|" + outgoingTransitions.get(i).getAction().replaceAll("\\.", "_");
+					nodesToReqsMap 	+= String.valueOf(index) + "|" + RATSYSanitizer.getInstance().sanitize(outgoingTransitions.get(i).getAction());
 				}
 				
 				nodesToReqsMap 	+= "";

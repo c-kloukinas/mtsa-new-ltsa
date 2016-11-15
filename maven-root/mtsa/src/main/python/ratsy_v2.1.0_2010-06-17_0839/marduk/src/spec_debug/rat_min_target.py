@@ -781,12 +781,12 @@ class RatMinTarget(MinTarget):
         self._fixed_guarantees_indexes = []
 
         # examine all guarantees if they should be minimized:
-        i = 0
-        req_str = ""
-        for req in self._all_reqs:
-            req_str += str(i) + req.name + "\n"
-            i += 1
-        print req_str
+        #i = 0
+        #req_str = ""
+        #for req in self._all_reqs:
+        #    req_str += str(i) + req.name + "\n"
+        #    i += 1
+        #print req_str
         
         for req_nr in range(0, len(self._all_reqs)):
             req = self._all_reqs[req_nr]
@@ -1008,14 +1008,13 @@ class RatMinTarget(MinTarget):
         
         if req_state == -1 or not disabled_actions.has_key(req_state) or len(disabled_actions[req_state]) == 0:
             return req
-        if req_state == -1:
-            return req 
-        if self._is_initial_req(req):
+        elif self._is_initial_req(req):
             self._disable_initial_actions(req, disabled_actions, req_state)
-        if self._is_transition_req(req):
-            self._disable_transition_actions(req, disabled_actions, req_state)
-        if self._is_enabling_req(req):
+        elif self._is_enabling_req(req):
             self._disable_enabling_actions(req, disabled_actions, req_state)            
+        elif self._is_transition_req(req):
+            self._disable_transition_actions(req, disabled_actions, req_state)
+                    
         return req
 
     def _get_single_automaton_name(self):

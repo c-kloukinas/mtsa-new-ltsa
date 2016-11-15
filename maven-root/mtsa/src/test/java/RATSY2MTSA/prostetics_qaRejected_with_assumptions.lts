@@ -1,0 +1,28 @@
+//Prostetics example 1
+//
+//The industrial plant can postpone production indefinitely
+set Alphabet 		= {construct, moveToQA, qaRejected, qaApproved}
+set Controllable 	= {construct, moveToQA}
+
+
+ASSEMBLY 			= (construct -> ASSEMBLY_CONSTRUCTED),
+ASSEMBLY_CONSTRUCTED= (moveToQA -> ASSEMBLY_AT_QA),
+ASSEMBLY_AT_QA		= (qaRejected -> ASSEMBLY_CONSTRUCTED)+{qaApproved}.
+
+
+fluent F_ASS = <qaApproved, Alphabet\{qaApproved}>
+fluent F_GOAL = <construct, Alphabet\{construct}>
+
+assert GOAL = F_GOAL
+assert ASS = F_ASS
+assert TRUE = (GOAL || !GOAL)
+
+//controllers
+controller ||C = (ASSEMBLY)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}
