@@ -37,6 +37,7 @@ import MTSA2RATSY.model.formula.UnaryNode;
 import MTSA2RATSY.model.signal.Signal;
 import MTSA2RATSY.util.MTSAFormulaAdapter;
 import MTSA2RATSY.util.RATSYFormulaConstants;
+import MTSA2RATSY.util.RATSYSanitizer;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.game.model.Assume;
@@ -185,11 +186,13 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		//initialize automata-alphabet dictionaries
 		for(String key:ltss.keySet()){
 			LTS<Long, String> lts									= ltss.get(key);
-			lts.removeAction(MTSConstants.TAU);
-			automataAlphabet.put(key, lts.getActions());
-			automataControllableAlphabet.put(key,  fb.createSignalsFromActions(Sets.intersection(controllableActions, lts.getActions()), actionSignals));
-			automataNonControllableAlphabet.put(key, fb.createSignalsFromActions(Sets.difference(lts.getActions(), controllableActions), actionSignals));
-			Set<String> automatonExternalAlphabet					= Sets.difference(actions, lts.getActions());
+
+			Set<String> actions										= lts.getActions();
+			
+			automataAlphabet.put(key, actions);
+			automataControllableAlphabet.put(key,  fb.createSignalsFromActions(Sets.intersection(controllableActions, actions), actionSignals));
+			automataNonControllableAlphabet.put(key, fb.createSignalsFromActions(Sets.difference(actions, controllableActions), actionSignals));
+			Set<String> automatonExternalAlphabet					= Sets.difference(actions, actions);
 			automataExternalAlphabet.put(key, automatonExternalAlphabet);
 			Set<String> automatonControllableExternalAlphabet		= Sets.intersection(controllableActions, automatonExternalAlphabet);
 			automataExternalControllableAlphabet.put(key, automatonControllableExternalAlphabet);
@@ -247,7 +250,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		
 		for(String key : automataAlphabet.keySet()){
 			for(String action : automataAlphabet.get(key)){
-				specification.addAction(new MTSAAction(action, controllableActions.contains(action)));
+				specification.addAction(new MTSAAction(RATSYSanitizer.getInstance().sanitizeSignal(action), controllableActions.contains(action)));
 			}
 		}
 
@@ -560,7 +563,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 						transitionListEntry += ",";
 					}
 					
-					transitionListEntry += String.valueOf(transitionIndex) + ";" + String.valueOf(fromState) + "|" + currentAction + "|" + String.valueOf(toState);
+					transitionListEntry += String.valueOf(transitionIndex) + ";" + String.valueOf(fromState) + "|" + RATSYSanitizer.getInstance().sanitizeSignal(currentAction) + "|" + String.valueOf(toState);
 					
 					transitionIndex++;
 					

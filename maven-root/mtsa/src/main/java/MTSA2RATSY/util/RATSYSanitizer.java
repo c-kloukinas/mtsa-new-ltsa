@@ -1,5 +1,7 @@
 package MTSA2RATSY.util;
 
+import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
+
 public class RATSYSanitizer {
 	private static RATSYSanitizer instance;
 	
@@ -9,5 +11,6 @@ public class RATSYSanitizer {
 		return instance;
 	}
 	
-	public String sanitize(String value){ return value.replace("@", "AT_").replaceAll("\\.", "__");}
+	public String sanitize(String value){ return value.replaceAll("@", "AT_").replaceAll("\\.", "__").replaceAll(MTSConstants.TAU, "t_a_u");}
+	public String sanitizeSignal(String value){ return sanitize(value).replaceAll("-", "neg_");}
 }

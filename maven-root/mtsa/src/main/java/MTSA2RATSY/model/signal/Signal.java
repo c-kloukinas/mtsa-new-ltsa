@@ -42,7 +42,7 @@ public class Signal implements IRATSYSpecification {
 	}
 	
 	public Signal(String id, boolean isControllable, int lowerBound, int upperBound, boolean stateSignal){
-		this.id			= RATSYSanitizer.getInstance().sanitize(id);
+		this.id			= RATSYSanitizer.getInstance().sanitizeSignal(id);
 		this.type		= new ControllableType(isControllable);
 		this.dataType	= new SignalDataType(lowerBound, upperBound);
 		this.stateSignal	= stateSignal;

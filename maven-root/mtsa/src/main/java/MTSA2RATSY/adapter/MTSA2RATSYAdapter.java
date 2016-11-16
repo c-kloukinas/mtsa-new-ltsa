@@ -53,7 +53,8 @@ public class MTSA2RATSYAdapter {
 		String conflictsString = "";
 
 		try {
-			  Files.delete(Paths.get(AUTOMATON_FILE_LOCATION));
+			if(Files.exists(Paths.get(AUTOMATON_FILE_LOCATION)))
+				Files.delete(Paths.get(AUTOMATON_FILE_LOCATION));
 		} catch (Exception e) {
 			e.printStackTrace();
 		}		

@@ -6,7 +6,7 @@ class AutomatonExplorationCriteria:
     def __init__(self, transitions_to_check, original_automaton):
         self.original_automaton = original_automaton
         self.original_automaton_transitions = self.original_automaton.get_transitions()
-        self.original_automaton_non_controllable_transitions = self.original_automaton.get_noncontrollable_transitions()
+        self.original_automaton_non_controllable_state_transitions = self.original_automaton.get_noncontrollable_state_transitions()
         self.transitions_to_check = transitions_to_check
 
         
@@ -162,38 +162,7 @@ class DeltaDebuggingExplorationCriteria(AutomatonExplorationCriteria):
                         
         
         return True
-        
-class AutomatonBFSExplorationCriteria(AutomatonExplorationCriteria):
-    def __init__(self, transitions_to_check, original_automaton, target):
-        AutomatonExplorationCriteria.__init__(self, transitions_to_check, original_automaton)
-        
-        self.binary_key         = []
-        self.explored_automata  = {}
-        
-        self._target = target
-        self._transitions_to_indexes = target._splitter.get_transitions_indexes(target._splitter.get_first_automaton_name())
-        self._conflict_found = False
-        
-    def get_binary_key(self, effective_subset):
-        binary_str = ""
-        for t in self.original_automaton_non_controllable_transitions:
-            if t in effective_subset:
-                binary_str += "1"
-            else:
-                binary_str += "0"
-        return binary_str
-    
-    def has_next(self):
-        return not self._conflict_found
-    
-    def get_next_automaton(self):
-        return self._ddY(self.original_automaton_non_controllable_transitions, self.original_automaton_non_controllable_transitions, self.original_automaton)
-   
-    def _ddY(self, subset, original_subset, last_automaton):
-        #this should perform a bfs adding transitions and performing legal closure (opposite to reduction)
-        #could work better for bigger specifications with small explanations
-        
-        return last_automaton     
+  
     
    
    
@@ -210,7 +179,7 @@ class AutomatonDFSExplorationCriteria(AutomatonExplorationCriteria):
         
     def get_binary_key(self, effective_subset):
         binary_str = ""
-        for t in self.original_automaton_non_controllable_transitions:
+        for t in self.original_automaton_non_controllable_state_transitions:
             if t in effective_subset:
                 binary_str += "1"
             else:
@@ -221,7 +190,7 @@ class AutomatonDFSExplorationCriteria(AutomatonExplorationCriteria):
         return not self._conflict_found
     
     def get_next_automaton(self):
-        return self._ddX(self.original_automaton_non_controllable_transitions, self.original_automaton_non_controllable_transitions, self.original_automaton)   
+        return self._ddX(self.original_automaton_non_controllable_state_transitions, self.original_automaton_non_controllable_state_transitions, self.original_automaton)   
        
     def _ddX(self, subset, original_subset, last_automaton):
         for t in subset:
@@ -231,7 +200,7 @@ class AutomatonDFSExplorationCriteria(AutomatonExplorationCriteria):
             new_automaton.legal_nonrealizable_reduction(self.original_automaton)
             new_automaton.remove_unreachable_states()
             
-            effective_subset    = new_automaton.get_noncontrollable_transitions()
+            effective_subset    = new_automaton.get_noncontrollable_state_transitions()
             
             current_key         = self.get_binary_key(effective_subset)
             
@@ -423,20 +392,13 @@ class AutomatonExplorer:
             
         return True
 
-class AutomatonBFSExplorer(AutomatonExplorer):
-    
-    def __init__(self, original_automaton, target):
-        AutomatonExplorer.__init__(self, original_automaton)
-        
-        transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
-        self.exploration_criteria = AutomatonBFSExplorationCriteria(transitions_to_check, original_automaton, target)
 
 class AutomatonDFSExplorer(AutomatonExplorer):
     
     def __init__(self, original_automaton, target):
         AutomatonExplorer.__init__(self, original_automaton)
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
+        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
         self.exploration_criteria = AutomatonDFSExplorationCriteria(transitions_to_check, original_automaton, target)
         
 class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
@@ -444,7 +406,7 @@ class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
     def __init__(self, original_automaton):
         AutomatonExplorer.__init__(self, original_automaton)
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
+        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
         self.exploration_criteria = AutomatonBinaryExplorationCriteria(transitions_to_check, original_automaton)
         
 class DeltaDebuggingExplorer(AutomatonExplorer):
@@ -452,7 +414,7 @@ class DeltaDebuggingExplorer(AutomatonExplorer):
     def __init__(self, original_automaton, target):
         AutomatonExplorer.__init__(self, original_automaton)
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_transitions()
+        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
         self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)        
         
 def main():

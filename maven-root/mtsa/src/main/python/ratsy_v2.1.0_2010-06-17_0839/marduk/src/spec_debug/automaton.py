@@ -288,6 +288,16 @@ class Automaton:
                     noncontrollable_transitions.append(Transition(from_state, Action(action, self.actions[action]), to_state))
                     
         return noncontrollable_transitions
+    
+    def get_noncontrollable_state_transitions(self):
+        noncontrollable_state_transitions = []
+        
+        for from_state in self.get_noncontrollable_states():
+            for action in self.outgoing_edges[from_state].keys():
+                for to_state in self.outgoing_edges[from_state][action]:
+                    noncontrollable_state_transitions.append(Transition(from_state, Action(action, self.actions[action]), to_state))
+                    
+        return noncontrollable_state_transitions        
         
     def get_maximum_distance(self):
         if self.dirty == True:

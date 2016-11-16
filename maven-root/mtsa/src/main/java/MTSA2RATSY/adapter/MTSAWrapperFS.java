@@ -128,15 +128,7 @@ public class MTSAWrapperFS extends MTSAWrapper {
 				safetyReqs.put(safetyDef.getName(), safe);
 			}			
 			
-			TransitionSystemDispatcher.applyComposition(compositeState, output);
-			
-
-			
-			String[] elements	= compositeState.composition.getAlphabet();
-			for(int i = 0; i < elements.length; i++){
-				if(!(elements[i].equals(MTSConstants.TAU)))
-					actions.add(elements[i]);
-			}			
+			TransitionSystemDispatcher.applyComposition(compositeState, output);		
 			
 			/*
 			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
@@ -161,6 +153,10 @@ public class MTSAWrapperFS extends MTSAWrapper {
 			for(String action : lts.getActions()){
 				actions.add(action);
 			}
+		}
+		
+		for(String action: compositeState.composition.getAlphabet()){
+			actions.add(action);
 		}
 		
 		return actions;

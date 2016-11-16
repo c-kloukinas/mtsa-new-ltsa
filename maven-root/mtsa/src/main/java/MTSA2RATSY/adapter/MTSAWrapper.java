@@ -65,7 +65,7 @@ public abstract class MTSAWrapper {
 		
 		actions			= buildActions();
 		
-		actions.remove(MTSConstants.TAU);
+		//actions.remove(MTSConstants.TAU);
 	}
 	
 	protected abstract CompositeState buildCompositeState();

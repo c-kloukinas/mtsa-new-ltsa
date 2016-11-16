@@ -13,8 +13,8 @@ class AutomatonMinimizer:
         self._original_automaton = self.create_automaton_from_splitter(target._splitter)
         self._original_automaton_transitions = self._original_automaton.get_transitions()
         self._automaton_explorer = SimpleAutomatonBinaryExplorer(self._original_automaton)
-        #self._secondary_explorer = DeltaDebuggingExplorer(self._original_automaton.clone(), target)
-        self._secondary_explorer = AutomatonDFSExplorer(self._original_automaton.clone(), target)
+        self._dd_explorer = DeltaDebuggingExplorer(self._original_automaton.clone(), target)
+        
         self._explored_automata = {}
 
     
@@ -154,11 +154,16 @@ class AutomatonMinimizer:
                 
         #Delta Debugging single check
 
-        while self._secondary_explorer.has_next():
-            candidate_automaton = self._secondary_explorer.get_next_automaton()
-            candidate_automaton.name = "DD_result"
-            automata_str += candidate_automaton.to_fsp(False)            
+        candidate_automaton = self._dd_explorer.get_next_automaton()
+        candidate_automaton.name = "DD_result"
+        automata_str += candidate_automaton.to_fsp(False)            
                    
+        self._dfs_explorer = AutomatonDFSExplorer(candidate_automaton.clone(), self._target)                   
+        candidate_automaton = self._dfs_explorer.get_next_automaton()
+        candidate_automaton.name = "DD_DFS_result"
+        automata_str += candidate_automaton.to_fsp(False)            
+
+
         diagnoses_file = open(self._fsp_destination , 'w')
         diagnoses_file.write(automata_str)
         diagnoses_file.close()

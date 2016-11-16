@@ -2019,21 +2019,20 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		
 		compileIfChange();		
 		
-		Map<Integer, int[]> stateDecomposition	= current.env.stateDecomposition;
-		
 		initialTime								= System.currentTimeMillis();
+		
+		boolean oldMakeController				= current.makeController;
+		
+		current.makeController					= false;
 		
 		TransitionSystemDispatcher.applyComposition(current, this);
 
+		current.makeController					= oldMakeController;
+		
 		deltaTime								= System.currentTimeMillis() - initialTime;
 		efficencyReport							+= "Spent " + deltaTime + "ms composing\n";
 		
-		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();
-		
-		
-		LTS<Long, String> originalAutomaton		= new LTSAdapter<Long, String>(
-				AutomataToMTSConverter.getInstance().convert(current.getComposition()),
-				TransitionType.POSSIBLE);		
+		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();	
 		
 		initialTime								= System.currentTimeMillis();
 		

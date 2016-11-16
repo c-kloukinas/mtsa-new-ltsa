@@ -1,0 +1,182 @@
+<project>
+  <signals>
+    <signal>
+      <name>s0</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>s1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>c1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>c2</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>u1</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>u2</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+  </signals>
+  <requirements>
+    <requirement>
+      <name>init sys </name>
+      <property>s0 = 0 &amp;&amp; s1 = 0 &amp;&amp; c1 = 1 &amp;&amp; c2 = 0</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>init env</name>
+      <property>u1 = 0 &amp;&amp; u2 = 0</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>0 c1 2 trans</name>
+      <property>G((s0 = 0 &amp;&amp; s1 = 0 &amp;&amp; c1 = 1) -&gt; X(s0 = 1 &amp;&amp; s1 = 0))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>1 u2 trans</name>
+      <property>G((s0 = 1 &amp;&amp; s1 = 0 &amp;&amp; u2 = 1) -&gt; X(s0 = 0 &amp;&amp; s1 = 1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>2 c2 1 trans</name>
+      <property>G((s0 = 0 &amp;&amp; s1 = 1 &amp;&amp; c2 = 1) -&gt; X(s0 = 1 &amp;&amp; s1 = 0))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>0 c1 sys enabling</name>
+      <property>G((s0 = 0 &amp;&amp; s1 = 0 &amp;&amp; c1 = 1) -&gt; X(c1 = 0 &amp;&amp; c2 = 0))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>0 c1 env enabling</name>
+      <property>G((s0 = 0 &amp;&amp; s1 = 0 &amp;&amp; c1 = 1) -&gt; X(u1 = 0 &amp;&amp; u2 = 1))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>1 u2 sys enabling</name>
+      <property>G((s0 = 1 &amp;&amp; s1 = 0 &amp;&amp; u2 = 1) -&gt; X(c1 = 0 &amp;&amp; c2 = 1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>1 u2 env enabling</name>
+      <property>G((s0 = 1 &amp;&amp; s1 = 0 &amp;&amp; u2 = 1) -&gt; X(u1 = 0 &amp;&amp; u2 = 0))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>2 c2 sys enabling</name>
+      <property>G((s0 = 0 &amp;&amp; s1 = 1 &amp;&amp; c2 = 1) -&gt; X(c1 = 0 &amp;&amp; c2 = 0))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>2 c2 env enabling</name>
+      <property>G((s0 = 0 &amp;&amp; s1 = 1 &amp;&amp; c2 = 1) -&gt; X(u1 = 0 &amp;&amp; u2 = 1))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>ASS</name>
+      <property>G(F(u1 = 1))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>GOAL</name>
+      <property>G(F(c1 = 1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+  </requirements>
+  <property_assurance>
+    <possibilities/>
+    <assertions/>
+  </property_assurance>
+  <property_simulation/>
+  <categories>
+    <category>
+      <name>New</name>
+      <editable>no</editable>
+      <notes>This is the category of those traces that have been just created</notes>
+    </category>
+    <category>
+      <name>Default</name>
+      <editable>no</editable>
+      <notes>This is the default category for traces</notes>
+    </category>
+    <category>
+      <name>Out of Date</name>
+      <editable>no</editable>
+      <notes>Contains the traces whose dependencies might be no longer consistent</notes>
+    </category>
+    <category>
+      <name>Trash</name>
+      <editable>no</editable>
+      <notes>Contains the traces that have been deleted</notes>
+    </category>
+  </categories>
+  <automata/>
+  <active_view>ga</active_view>
+  <notes></notes>
+</project>
