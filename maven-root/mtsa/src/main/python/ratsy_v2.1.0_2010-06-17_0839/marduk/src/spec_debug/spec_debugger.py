@@ -500,7 +500,7 @@ class SpecDebugger(object):
         print "Minimizing the spec with the automaton debugging algorithm ..."
         target = RatMinTarget(self.__utils, minimize, False, self.__check_for_fragments, self.__use_automaton_debugger, 
                               "spec_debug_results/delta.xml")
-        minimizer = AutomatonMinimizer(target, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
+        minimizer = AutomatonMinimizer(target, self.__utils, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
         minimizer.start()
         print " The minimal spec that is still unrealizable was written",
         print "to ./spec_debug_results/automata.lts."

@@ -1,10 +1,21 @@
 from automaton_explorer import AutomatonExplorer, AutomatonDFSExplorer, SimpleAutomatonBinaryExplorer, DeltaDebuggingExplorer
 from automaton import Automaton
+from counterstrategy_computer import CounterstrategyComputer
+from bddwrap import BDD
+from nusmv import game
+from nusmv import cmd
+from nusmv import prop
+from nusmv.game import bddfsm
+from nusmv import dd
+from nusmv.enc import bdd
+from nusmv import node
+from nusmv import enc
 
 class AutomatonMinimizer:
 
-    def __init__(self, target, fsp_destination, log_destination, use_DD_only):
+    def __init__(self, target, utils, fsp_destination, log_destination, use_DD_only):
         self._target = target
+        self._utils = utils
         self._fsp_destination = fsp_destination
         self._log_destination = log_destination
         self._use_DD_only = use_DD_only
@@ -16,7 +27,85 @@ class AutomatonMinimizer:
         self._dd_explorer = DeltaDebuggingExplorer(self._original_automaton.clone(), target)
         
         self._explored_automata = {}
+    
+    def _get_action_signal(self, action_name):
+        for state_signal in self._utils.output_vars:
+            if state_signal.name == action_name:
+                return state_signal
+        for state_signal in self._utils.input_vars:
+            if state_signal.name == action_name:
+                return state_signal            
+        return None    
 
+    def _get_state_bdd(self, bdd):
+        #shhould return the values of the s_x .ps as an obdd
+        return None
+
+    def _get_next_state_bdd(self, bdd):
+        #shhould return the values of the s_x .ns as an obdd
+        return None
+
+    def _get_jx_bdd(self, bdd):
+        #shhould return the values of the jx.ps as an obdd
+        return None
+
+    def _get_next_jx_int(self, bdd):
+        #shhould return the values of the jx.ns as an int
+        return -1
+
+    def _compute_composed_state(self, a, b, b_max_size):
+        return (a << b_max_size.bit_length() + b)
+    
+    def _get_counterstrategy_automaton(self):
+            print "----------------- Counterstrategy ---------------"
+            print "Calculating the winning region for the environment ..."
+            counter = CounterstrategyComputer(self._utils)
+            (Z, z_array, y_array, x_array) = counter.winm_env(True)
+    
+    
+            print "Calculating the counterstrategy ..."
+            counterstrategy = counter.strategy_env_fast(z_array, y_array, x_array)
+    
+            if not (self._utils.init <= Z):
+                self._utils.env_init *= Z
+                self._utils.sys_init *= Z
+                print "  The system is realizable from some of the initial states "
+                print "   but not from all. I will start the countergame in one of "
+                print "   the states from which the specification cannot be "
+                print "   implemented."
+
+            counterstrategy_automaton   = Automaton("CounterStrategy", self._original_automaton.get_actions(), 0)
+            
+            n = len(z_array)
+            
+            for i in xrange(0, n):
+                for t in self._original_automaton_transitions:
+                    s_i_obdd = self._get_state_obdd(t.from_state)
+                    s_j_obdd = self._get_state_obdd(t.to_state)
+                    jx_obdd = self._get_jx_obdd(i)
+                    action_signal = self._get_action_signal(t.action.name)
+                    check_bdd =  BDD.ONE(self._utils.dd_mgr)
+                    check_bdd *= action_signal.ps
+                    check_bdd *= s_i_obdd
+                    check_bdd *= jx_obdd
+                    
+                    base_bdd = counterstrategy.copy()
+                    base_bdd //= check_bdd
+                    
+                    next_state = self._get_next_state_bdd(base_bdd)
+                    
+                    if next_state == t.to_state:
+                        next_jx = self._get_next_jx_int(base_bdd)
+                        counter_from_state = self._compute_composed_state(t.from_state, i, n)
+                        counter_to_state = self._compute_composed_state(t.to_state, next_jx, n)
+                        if not counterstrategy_automaton.contains_state(counter_from_state):
+                            counterstrategy_automaton.add_state(counter_from_state)
+                        if not counterstrategy_automaton.contains_state(counter_to_state):
+                            counterstrategy_automaton.add_state(counter_to_state)
+                        counterstrategy_automaton.add_transition(counter_from_state, t.action, counter_to_state)                            
+    
+            return counterstrategy_automaton    
+  
     
     def get_next_automaton(self):
         if not self.decrement():
@@ -164,7 +253,12 @@ class AutomatonMinimizer:
         automata_str += candidate_automaton.to_fsp(False)            
 
 
+        #TODO: implement this
+        #candidate_automaton = self._get_counterstrategy_automaton()
+        #candidate_automaton.name = "CounterStrategy"
+        #automata_str += candidate_automaton.to_fsp(False)                
+
         diagnoses_file = open(self._fsp_destination , 'w')
         diagnoses_file.write(automata_str)
-        diagnoses_file.close()
+        diagnoses_file.close()    
         

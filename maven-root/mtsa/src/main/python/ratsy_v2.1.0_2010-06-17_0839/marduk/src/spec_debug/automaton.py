@@ -222,6 +222,9 @@ class Automaton:
         self.transition_size -= 1
         self.dirty = True
         
+    def get_actions(self):
+        return self.actions
+        
     def get_transition_relation_size(self):
         return self.transition_size
     
