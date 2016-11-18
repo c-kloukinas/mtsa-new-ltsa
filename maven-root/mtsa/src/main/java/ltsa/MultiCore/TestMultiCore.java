@@ -59,17 +59,21 @@ public class TestMultiCore {
             e.printStackTrace();
         }
         writeLogToFile(inputFile.getName() + "; ");
+
         ExecutorService executor = Executors.newSingleThreadExecutor();
         Sintetizar oneTask = new Sintetizar(inputLTS);
+        Future<?> future = executor.submit(oneTask);
         try {
-            executor.submit(oneTask).get(minutesTimeOut, TimeUnit.MINUTES);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
+            future.get(minutesTimeOut, TimeUnit.MINUTES);
         } catch (ExecutionException e) {
             e.printStackTrace();
+            future.cancel(true);
         } catch (TimeoutException e) {
+            System.out.print("The time limit was reached (minutes):" + minutesTimeOut +"\n");
+            future.cancel(true);
+        } catch (InterruptedException e) {
             e.printStackTrace();
-            oneTask.stop();
+            future.cancel(true);
         } finally {
             executor.shutdown();
 
@@ -119,9 +123,6 @@ public class TestMultiCore {
             }
         }
 
-        public void stop(){
-            Thread.currentThread().interrupt();
-        }
     }
 
 
