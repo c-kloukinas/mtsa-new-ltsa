@@ -170,7 +170,13 @@ class AutomatonMinimizer:
         candidate_automaton.name = "DD_DFS_result"
         automata_str += candidate_automaton.to_fsp(False)            
 
+        '''
         candidate_automaton = CounterStrategyAutomaton(self._original_automaton, self._utils).get_counterstrategy_automaton()
+        candidate_automaton.name = "CounterStrategy"
+        automata_str += candidate_automaton.to_fsp(False)        
+        '''
+
+        candidate_automaton = CounterStrategyAutomaton(self._original_automaton, self._utils).compute_automaton()
         candidate_automaton.name = "CounterStrategy"
         automata_str += candidate_automaton.to_fsp(False)
                

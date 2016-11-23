@@ -274,6 +274,8 @@ class SpecDebugger(object):
         PLog.set_log_file("./performance.log")
 
 
+
+
         # -------------------------- Satisfiability -------------------------
         # checking if specification is satisfiable:
         if self.__check_sat:
@@ -295,11 +297,11 @@ class SpecDebugger(object):
         if self.__use_automaton_debugger:
             self._apply_automaton_debugger(self.__use_automaton_debugger_DD_only)
   
-  
         # ------------------------ Counterstrategy --------------------------
         # computing a counterstrategy which is able to find inputs, so that 
         # the system is always forced to violate the  specification:
         (counterstrategy, z_array) = self._compute_counterstrategy()
+
   
         # Just a fix: The grammar allows things like:
         #  G((var=1) -> FALSE);
@@ -502,6 +504,7 @@ class SpecDebugger(object):
                               "spec_debug_results/delta.xml")
         minimizer = AutomatonMinimizer(target, self.__utils, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
         minimizer.start()
+        self.__automaton_minimizer = minimizer
         print " The minimal spec that is still unrealizable was written",
         print "to ./spec_debug_results/automata.lts."
         print " A log of what the simple minimizer did was written to",
@@ -509,6 +512,9 @@ class SpecDebugger(object):
 
         print " FOR ALL FURTHER ANALYSIS, I WILL USE THE ORIGINAL",
         print "(not the minimized) SPECIFICATION!!!"
+
+    def get_automaton_minimizer(self):
+        return self.__automaton_minimizer
 
     def _apply_min(self):
         """
