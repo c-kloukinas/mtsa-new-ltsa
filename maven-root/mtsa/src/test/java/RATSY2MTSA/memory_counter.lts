@@ -1,0 +1,25 @@
+//Prostetics example 1
+//
+//The industrial plant can postpone production indefinitely
+set Alphabet 		= {u1, u2, u3, back, g}
+set Controllable 	= {g}
+
+MEMORY_COUNTER 		= (u1 -> back -> MEMORY_COUNTER | u2 -> back -> MEMORY_COUNTER | u3 -> g -> MEMORY_COUNTER).
+
+fluent F_ASS	= <u1, Alphabet\{u1}>
+fluent F_ASS2	= <u2, Alphabet\{u2}>
+fluent F_GOAL	= <g, Alphabet\{g}>
+
+assert ASS_1	= F_ASS
+assert ASS_2	= F_ASS2
+assert GOAL 	= F_GOAL
+
+//controllers
+controller ||C = (MEMORY_COUNTER)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS_1, ASS_2}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}

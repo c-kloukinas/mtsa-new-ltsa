@@ -189,13 +189,13 @@ public class MTSA2RATSYAdapter {
 		String args;
 		if(useAutomatonDebugger)
 			if(useDDOnly)
-				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm FO 1";
+				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFOG 1";
 			else
-				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Fu 1";
+				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFuG 1";
 		else if(lookForFragment)
-			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dm8F 1";
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuDm8FG 1";
 		else
-			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm Dum8 1";
+			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuDum8G 1";
 		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
 		
 		

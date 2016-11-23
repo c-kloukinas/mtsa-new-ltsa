@@ -223,7 +223,7 @@ class Automaton:
         self.dirty = True
         
     def get_actions(self):
-        return self.actions
+        return [Action(key, self.actions[key]) for key in self.actions.keys()]
         
     def get_transition_relation_size(self):
         return self.transition_size
