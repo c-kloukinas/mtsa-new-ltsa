@@ -1,25 +1,28 @@
 package MTSSynthesis.controller.game.model;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
+import ltsa.MultiCore.ComputerOptions;
 
 import java.util.Queue;
-import java.util.concurrent.Phaser;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 
 
 public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
     private Queue<StrategyState<S, M>> pendingQueue;
     private RankBasedGameSolver<S, M> rankBasedGameSolver;
-    private Boolean waitingElement;
-    private Phaser running;
+    private AtomicBoolean waitingElement;
+    private AtomicInteger running;
+    private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
+    private long startTime;
 
-    public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S, M> rb, Phaser r, Boolean we) {
+    public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S, M> rb, AtomicInteger r, AtomicBoolean we) {
         pendingQueue = q;
         rankBasedGameSolver = rb;
         running = r;
         waitingElement = we;
-        running.register();
-
+        startTime = System.currentTimeMillis();
     }
 
     public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> pending, RankBasedGameSolver<S, M> smRankBasedGameSolver) {
@@ -29,10 +32,18 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
     public void run() {
 
-        while (waitingElement) {
+        while (waitingElement.get()) {
+
+            if ((System.currentTimeMillis() - startTime) > allowedTimeToRun) {
+                endWorker();
+                break;
+            }
 
             if (pendingQueue.isEmpty()) {
-                running.arriveAndDeregister();
+                if (running.getAndDecrement() < 2) {
+                    endWorker();
+                    break;
+                }
                 try {
                     synchronized (waitingElement) {
                         waitingElement.wait();
@@ -40,18 +51,28 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
                 } catch (InterruptedException e) {
                     throw new RuntimeException("One of the threads was interrupted during the MultiCore ranking calculation.");
-                    //I don't want to print anything, I'm doing this on purpose ...
                 }
-                running.register();
+
+                running.getAndIncrement();
             } else {
                 consume();
                 synchronized (waitingElement) {
                     waitingElement.notifyAll();
                 }
             }
-        }
-        running.arriveAndDeregister();
 
+        }
+        running.getAndDecrement();
+    }
+
+    private void endWorker() {
+        waitingElement.set(false);
+        synchronized (waitingElement) {
+            waitingElement.notifyAll();
+        }
+        synchronized (running) {
+            running.notifyAll();
+        }
     }
 
 

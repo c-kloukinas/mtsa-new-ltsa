@@ -129,7 +129,6 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         while (!taskPool.isTerminated()) {
 
         }
-        System.out.print("Que lindo controlador! Termine de calcular el ranking!");
 
     }
 
