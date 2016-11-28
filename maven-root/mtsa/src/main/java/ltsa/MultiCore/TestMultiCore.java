@@ -8,7 +8,6 @@ import org.apache.commons.io.FilenameUtils;
 
 import java.io.File;
 import java.io.IOException;
-import java.util.concurrent.*;
 
 import static MTSSynthesis.controller.game.model.RankBasedGameSolver.writeLogToFile;
 
@@ -16,9 +15,9 @@ import static MTSSynthesis.controller.game.model.RankBasedGameSolver.writeLogToF
  * Created by Virginia Brassesco on 11/2/16.
  */
 public class TestMultiCore {
-    static final long minutesTimeOut = 30;
 
-    public static void main(String[] args) throws Exception {
+
+    public static void main(String[] args) {
 
         CmdLineParser cmdParser = new CmdLineParser();
         CmdLineParser.Option fileInput = cmdParser.addStringOption('f', "file");
@@ -52,35 +51,20 @@ public class TestMultiCore {
 
     private static void buildControllerWithNWorkers(File inputFile, int worker) {
         ComputerOptions.getInstance().setAllowedThreads(worker);
-        FileInput inputLTS = null;
+
+
+        FileInput inputLTS;
         try {
             inputLTS = new FileInput(inputFile);
         } catch (IOException e) {
             e.printStackTrace();
+            return;
         }
         writeLogToFile(inputFile.getName() + "; ");
-
-        ExecutorService executor = Executors.newSingleThreadExecutor();
-        Sintetizar oneTask = new Sintetizar(inputLTS);
-        Future<?> future = executor.submit(oneTask);
         try {
-            future.get(minutesTimeOut, TimeUnit.MINUTES);
-        } catch (ExecutionException e) {
+            MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
+        } catch (IOException e) {
             e.printStackTrace();
-            future.cancel(true);
-        } catch (TimeoutException e) {
-            System.out.print("The time limit was reached (minutes):" + minutesTimeOut +"\n");
-            future.cancel(true);
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-            future.cancel(true);
-        } finally {
-            executor.shutdown();
-
-            while (!executor.isTerminated()) {
-
-            }
-            writeLogToFile("\n");
         }
 
     }
@@ -105,24 +89,6 @@ public class TestMultiCore {
                 "\t(--directory | -d) Specify a directory with some .lts files\n" +
                 "\t(--worker | -w) <NUMBER_OF_WORKERS> : Specify number of Workers to calculate game rank, default 1.\n";
         System.out.print(usage);
-    }
-
-    static class Sintetizar implements Runnable {
-        private FileInput inputLTS;
-
-
-        public Sintetizar(FileInput f) {
-            inputLTS = f;
-        }
-
-        public void run() {
-            try {
-                MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
-            } catch (IOException e) {
-                e.printStackTrace();
-            }
-        }
-
     }
 
 
