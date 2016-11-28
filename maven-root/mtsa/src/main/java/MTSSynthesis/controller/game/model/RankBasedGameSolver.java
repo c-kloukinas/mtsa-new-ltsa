@@ -1,23 +1,25 @@
 package MTSSynthesis.controller.game.model;
 
+import MTSSynthesis.ar.dc.uba.util.ConcurrentUniqueQueue;
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import ltsa.ui.ComputerOptions;
+import MTSSynthesis.controller.model.gr.GRGame;
+import ltsa.MultiCore.ComputerOptions;
 import org.apache.commons.io.FileUtils;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
-import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import static java.util.concurrent.Executors.newFixedThreadPool;
-
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     //TODO: remove once MultiCore is ready
-    public static String localLogDirectory = "/log/";
+    public static String localLogDirectory = "/log/B1/";
 
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
@@ -40,59 +42,44 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     //TODO: remove once MultiCore is ready
     // Testing quantity of processed states in MultiCore implementation
-    volatile long processed = 0;
+    Integer processed = 0;
 
     public void incrementProcessed() {
         processed++;
     }
 
-    /*
+
     //TODO: remove once MultiCore is ready
-    volatile long valorDesactualizado = 0;
-    public void incrementValorDesactualizado() {
-        valorDesactualizado++;
-    }
 
-    ConcurrentHashMap<S, Rank> syncStateInEvaluation = new ConcurrentHashMap<>();
-
-    public boolean addInUseState(S s, Rank r) {
-        if ((syncStateInEvaluation.get(s) == null)) {
-            //la key no existe o bien el nuevo thread tiene un ranking menor a otro thread que esta ejecutando
-            syncStateInEvaluation.put(s, r);
-            return true;
-        } else if (((syncStateInEvaluation.get(s)).compareTo(r)) == -1) {
-            syncStateInEvaluation.put(s, r);
-            incrementValorDesactualizado();
-            return true;
-        }
-
-        return false;
-    }
-
-    public void removeState(S s) {
-        syncStateInEvaluation.remove(s);
-    }*/
 
     @Override
     public void solveGame() {
-        if (this.isGameSolved()) return;
-        Game<S> game = this.getGame();
 
-        int gameSize = this.getGameStates().size();
+        if (this.isGameSolved()) return;
 
 
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
 
-        writeLogToFile(Integer.valueOf(nThreads) + "; " + Integer.valueOf(gameSize) + "; " + getMaxSuccessors() + "; ");
+
+        //TODO: remove once MultiCore is ready
+        writeLogToFile(Integer.valueOf(nThreads) + "; ");
+        addGameInfoToLog(this.getGame());
 
 
         long initialTime = System.currentTimeMillis();
         log(processed, initialTime);
 
+
+        Queue<StrategyState<S, M>> pending = new ConcurrentUniqueQueue<>();
+
+
+        this.initialise(pending);
+        writeLogToFile(pending.size() + "; ");
+
         if (nThreads > 1) {
-            parallelRankingSolving(nThreads);
+            parallelRankingSolving(nThreads, pending);
         } else {
-            sequentialRankingSolving();
+            sequentialRankingSolving(pending);
         }
 
         long finalTime = System.currentTimeMillis();
@@ -103,45 +90,55 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         writeLogToFile(processed + "; " + Long.valueOf(totalTime) + "; ");
 
-
-        this.gameSolved = true;
     }
 
 
-    private void parallelRankingSolving(Integer nThreads) {
-
+    private void parallelRankingSolving(Integer nThreads, Queue<StrategyState<S, M>> pending) {
         // If you would like to use a Future for the sake of cancellability but not provide a usable result,
         // you can declare types of the form Future<?> and return null as a result of the underlying task.
+        AtomicInteger running = new AtomicInteger(nThreads);
+        AtomicBoolean waitingElement = new AtomicBoolean(true);
 
-        ConcurrentLinkedQueue<StrategyState<S, M>> pending = new ConcurrentLinkedQueue<StrategyState<S, M>>();
-        this.initialise(pending);
-        writeLogToFile(pending.size() + "; ");
+        ExecutorService taskPool = Executors.newFixedThreadPool(nThreads);
+        Future[] futureArray = new Future[nThreads];
 
-        ExecutorService threadPool = newFixedThreadPool(nThreads);
 
-        for (int i = 1; i <= nThreads; i++) {
-            threadPool.execute(new Thread(new RankBasedGameSolverWorker<S, M>(pending, this)));
-        }
-        threadPool.shutdown();
-
-        while (!threadPool.isTerminated()) {
-
+        for (int i = 0; i < nThreads; i++) {
+//TODO: add something to enhance this. If queue is already empty and the game is solved... there is no need to create new threads. Set a limit or something...
+            futureArray[i] = taskPool.submit(new RankBasedGameSolverWorker<S, M>(pending, this, running, waitingElement));
         }
 
+
+        taskPool.shutdown();
+
+        synchronized (running) {
+            try {
+                running.wait();
+            } catch (InterruptedException e) {
+                e.printStackTrace();
+            }
+        }
+
+        gameSolved = true;
+//TODO: change when it timeout or not.
+
+        for (int i = 0; i < nThreads; i++) {
+            futureArray[i].cancel(true);
+        }
+
+        while (!taskPool.isTerminated()) {
+
+        }
+        System.out.print("Que lindo controlador! Termine de calcular el ranking!");
 
     }
 
-    private void sequentialRankingSolving() {
-
-
-        Queue<StrategyState<S, M>> pending = new LinkedList<StrategyState<S, M>>();
-
-        this.initialise(pending);
-        writeLogToFile(pending.size() + "; ");
-
+    private void sequentialRankingSolving(Queue<StrategyState<S, M>> pending) {
         RankBasedGameSolverWorker<S, M> sequentialWorker = new RankBasedGameSolverWorker<S, M>(pending, this);
-        sequentialWorker.run();
-
+        while (!pending.isEmpty()) {
+            sequentialWorker.consume();
+        }
+        gameSolved = true;
     }
 
 
@@ -170,7 +167,10 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     }
 
-    public Integer getMaxSuccessors() {
+    //TODO: remove once MultiCore is ready
+
+    //only works with GR deterministic games ... not working with Knowledge Games
+    public String getMaxSuccessors() {
 
         Integer max = 0;
 
@@ -183,10 +183,37 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
             if (m > max)
                 max = m;
         }
+        Integer popular = getPopularElement(allStates);
 
-        return max;
+        return "(" + max + ", " + popular + ")";
     }
 
+    //TODO: remove once MultiCore is ready
+    public void addGameInfoToLog(Game game) {
+
+        int gameSize = this.getGameStates().size();
+
+        //assumptions
+        int assumptionSize = 0;
+        Assumptions allAssumptions = (((GRGame) game).goal).assumptions;
+        int iterateA = allAssumptions.getSize();
+        for (int i = 1; i <= iterateA; i++) {
+            assumptionSize += allAssumptions.getAssume(i).getStateSet().size();
+        }
+
+        //guarantees
+        int guaranteeSize = 0;
+        Guarantees allGuarantees = (((GRGame) game).goal).guarantees;
+        int iterateG = allGuarantees.size();
+        for (int i = 1; i <= iterateG; i++) {
+            guaranteeSize += allGuarantees.getGuarantee(i).getStateSet().size();
+        }
+
+        writeLogToFile(gameSize + "; " + getMaxSuccessors() + "; " + assumptionSize + "; " + guaranteeSize + "; ");
+
+    }
+
+    //TODO: remove once MultiCore is ready
     public int getPopularElement(List<Integer> analyze) {
         int count = 1, tempCount;
         int popular = analyze.get(0);
@@ -228,7 +255,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 FileWriter w = new FileWriter(f);
                 BufferedWriter bw = new BufferedWriter(w);
                 PrintWriter wr = new PrintWriter(bw);
-                String heading = "FileName; #Workers; #GameStates; Max Successors; #initialPending; #ProcessedStates; Time (Milliseconds)\n";
+                String heading = "FileName; #Workers; #GameStates; Max Avg Successors; #Assumptions; #Guarantees; #initialPending; #ProcessedStates; Time (Milliseconds)\n";
                 wr.write(heading);
                 wr.append(texto);
                 wr.close();
@@ -237,4 +264,5 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         } catch (IOException e) {
         }
     }
+
 }
