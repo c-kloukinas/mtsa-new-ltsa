@@ -1,0 +1,275 @@
+package MTSSynthesis.controller.gr.time;
+
+import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.game.model.Game;
+import MTSSynthesis.controller.game.model.Strategy;
+import MTSSynthesis.controller.gr.time.reachability.ReachabilityGame;
+import MTSSynthesis.controller.gr.time.reachability.ReachabilityGoal;
+import MTSSynthesis.controller.gr.time.reachability.UpdatableStateBasedGame;
+import MTSSynthesis.controller.gr.time.utils.StronglyConnectedComponentsFinder;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+
+import java.util.*;
+
+/**
+ * Created by ezecastellano on 11/2/16.
+ */
+public class UniversalControllerBuilder<S> {
+    Game<Pair<S, List<S>>> res;
+
+    public List<S> topologicalSort(Game<Pair<S, List<S>>> game){
+        //TODO: Implement this method...
+        Map<Pair<S, List<S>>,Integer> inDegree = new HashMap<Pair<S, List<S>>, Integer>();
+        for (Pair<S, List<S>> state : game.getStates()) {
+            game.getPredecessors(state).size();
+        }
+        return null;
+    }
+
+    public Strategy<S, Integer> buildStrategy() {
+        Map<S, Integer> currentMemory = new HashMap<>();
+        Map<Pair<S, List<S>>, StrategyState<S,Integer>> strategyStates = new HashMap<>();
+        if(res!=null) {
+            for(Pair<S, List<S>> state : res.getStates()){
+                Integer id;
+                if(currentMemory.containsKey(state.getFirst())){
+                    id = currentMemory.get(state.getFirst()) + 1;
+
+                }else{
+                    id = 1;
+                }
+                strategyStates.put(state,new StrategyState<S, Integer>(state.getFirst(),id));
+                currentMemory.put(state.getFirst(),id);
+            }
+            Strategy<S,Integer> strategy = new Strategy<>();
+            for(Pair<S, List<S>> state : res.getStates()){
+                Set<StrategyState<S,Integer>> successors = new HashSet<>();
+                //TODO: Fix controllability.
+                for(Pair<S, List<S>> successor: res.getControllableSuccessors(state)){
+                    successors.add(strategyStates.get(successor));
+                }
+                for(Pair<S, List<S>> successor: res.getUncontrollableSuccessors(state)){
+                    successors.add(strategyStates.get(successor));
+                }
+                strategy.addSuccessors(strategyStates.get(state),successors);
+            }
+            return strategy;
+        }
+        return null;
+    }
+
+
+    public Game<Pair<S, List<S>>> unrollIntoDAG(ReachabilityGame<S> game) {
+        ReachabilityGame <Pair<S,List<S>>> initialGame = getGameWithId(game);
+        res = recursiveUnroll(initialGame,game).getFirst();
+        return res;
+    }
+
+    private ReachabilityGame<Pair<S,List<S>>> getGameWithId(ReachabilityGame<S> game){
+        Set<Pair<S,List<S>>> states = new HashSet<>();
+        Set<Pair<S,List<S>>> initialStates = new HashSet<>();
+        Set<Pair<S,List<S>>> finalStates = new HashSet<>();
+        Map<S, Pair<S,List<S>>> copies = new HashMap<>();
+
+        for(S state : game.getStates()){
+            Pair<S, List<S>> copy = new Pair<S, List<S>>(state, new ArrayList<S>());
+            states.add(copy);
+            copies.put(state,copy);
+        }
+        for(S state : game.getInitialStates()){
+            initialStates.add(copies.get(state));
+        }
+        for(S state : game.getGoal().getFinalStates()){
+            finalStates.add(copies.get(state));
+        }
+        ReachabilityGoal<Pair<S, List<S>>> goal = new ReachabilityGoal<>(finalStates);
+        ReachabilityGame<Pair<S,List<S>>> result = new ReachabilityGame<Pair<S,List<S>>>(initialStates,states,goal);
+        for(Pair<S,List<S>> state: result.getStates()){
+            for(S successor: game.getControllableSuccessors(state.getFirst())){
+                result.addControllableSuccessor(state,copies.get(successor));
+            }
+            for(S successor: game.getUncontrollableSuccessors(state.getFirst())){
+                result.addUncontrollableSuccessor(state,copies.get(successor));
+            }
+        }
+        return result;
+    }
+
+    private Pair<Game<Pair<S, List<S>>>,  Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>> recursiveUnroll(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original){
+        StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccf = new StronglyConnectedComponentsFinder<>(game);
+        List<Set<Pair<S, List<S>>>> sccs = sccf.getStronglyConnectedComponents();
+        UpdatableStateBasedGame<Pair<S, List<S>>> result = new UpdatableStateBasedGame<Pair<S, List<S>>>();
+        Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies = new HashMap<Pair<S, List<S>>,Set<Pair<S, List<S>>>>();
+        for (Set<Pair<S, List<S>>> scc : sccs){
+            if (!isSimple(scc)){
+                Pair<Set<Pair<S, List<S>>>,Set<Pair<S, List<S>>>> inOutNodes = findInOutStates(scc, game);
+                for (Pair<S, List<S>> initial : inOutNodes.getFirst()){
+                    Map<Pair<S, List<S>>,Pair<S, List<S>>> subGraphCopies = new HashMap<>();
+                    //TODO: Add final states to the subGame.
+                    ReachabilityGame<Pair<S, List<S>>> subGame = subGame(scc,game, initial,subGraphCopies);
+                    StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccfSubGame = new StronglyConnectedComponentsFinder<>(subGame);
+                    //change to --> topologicalSort(subGame) == null
+                    if (!(sccfSubGame.getStronglyConnectedComponents().size() == subGame.getStates().size())){
+                        Pair<Game<Pair<S, List<S>>>, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>> subResult = recursiveUnroll(subGame, original);
+                        Game<Pair<S, List<S>>> unrolledSubDAG = subResult.getFirst();
+                        Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> recursiveCopies = subResult.getSecond();
+                        updateGame(result, unrolledSubDAG);
+                        for(Pair<S, List<S>> node : subGraphCopies.keySet()){
+                            addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
+                        }
+                        for (Pair<S, List<S>> finalNode : inOutNodes.getSecond()){
+                            //TODO: Warning! You're not using subcopies. Parece que lo estoy usando, pero validar..
+                            for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,initial))){
+                                Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
+                                addOutsiders(original, result, subCopy, outsiders);
+                            }
+                        }
+                    }else{
+                        updateGame(result,subGame);
+                        for(Pair<S, List<S>> node: subGraphCopies.keySet()){
+                            addCopy(copies,node,subGraphCopies.get(node));
+                        }
+                        for(Pair<S, List<S>>  finalNode : inOutNodes.getSecond()){
+                            Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
+                            addOutsiders(original, result, getCopy(finalNode,initial), outsiders);
+                        }
+                    }
+                }
+            }else{
+                if(scc.size() != 1){
+                    throw new RuntimeException("What's going on??");
+                }
+                for (Pair<S, List<S>> node: scc){
+                    addCopy(copies, node, node);
+                    Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(node, game, copies, scc);
+                    addOutsiders(original,result,node,outsiders);
+                }
+            }
+        }
+        return new Pair<Game<Pair<S, List<S>>>,  Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>>(result,copies);
+    }
+
+    private void addOutsiders(ReachabilityGame<S> original, Game<Pair<S, List<S>>> result,  Pair<S, List<S>> subCopy, Set<Pair<S, List<S>>> outsiders) {
+        for (Pair<S, List<S>> outsider : outsiders){
+            if(original.getControllableSuccessors(subCopy.getFirst()).contains(outsider.getFirst())){
+                result.addControllableSuccessor(subCopy,outsider);
+            }
+            if(original.getUncontrollableSuccessors(subCopy.getFirst()).contains(outsider.getFirst())){
+                result.addUncontrollableSuccessor(subCopy,outsider);
+            }
+        }
+    }
+
+    private ReachabilityGame<Pair<S, List<S>>> subGame(Set<Pair<S, List<S>>> scc, ReachabilityGame<Pair<S, List<S>>> game, Pair<S, List<S>> initial, Map<Pair<S, List<S>>, Pair<S, List<S>>> localCopies){
+        //TODO: Tal vez podria crear una vista del juego basandome en esos datos... aparentemente al subgraph/graph no lo modifico.
+        Set<Pair<S, List<S>>> states = new HashSet<>();
+        for(Pair<S, List<S>> state : scc){
+            Pair<S, List<S>> stateCopy = getCopy(state,initial);
+            states.add(stateCopy);
+            localCopies.put(state,stateCopy);
+        }
+        Set<Pair<S, List<S>>> finalStates = new HashSet<>();
+        for(Pair<S, List<S>> state: game.getGoal().getFinalStates()){
+            finalStates.add(localCopies.get(state));
+        }
+        Set<Pair<S,List<S>>>  initialCopy = new HashSet<Pair<S,List<S>>>();
+        initialCopy.add(localCopies.get(initial));
+
+        ReachabilityGame<Pair<S,List<S>>> copy = new ReachabilityGame<Pair<S,List<S>>>(initialCopy, states, new ReachabilityGoal<>(finalStates));
+        for(Pair<S, List<S>> state: scc){
+            for(Pair<S, List<S>> successor: game.getControllableSuccessors(state)){
+                if(scc.contains(successor) && !successor.equals(initial)){
+                    copy.addControllableSuccessor(localCopies.get(state),localCopies.get(successor));
+                }
+            }
+            for(Pair<S, List<S>> successor: game.getUncontrollableSuccessors(state)){
+                if(scc.contains(successor) && !successor.equals(initial)){
+                    copy.addUncontrollableSuccessor(localCopies.get(state),localCopies.get(successor));
+                }
+            }
+        }
+        return copy;
+    }
+
+    private void  updateGame(UpdatableStateBasedGame<Pair<S, List<S>>> game, Game<Pair<S, List<S>>> subGame){
+        //TODO: Ver que pasa con el estado inicial de esto...
+        game.addStates(subGame.getStates());
+        for(Pair<S, List<S>> state: subGame.getStates()){
+            for(Pair<S, List<S>> successor : subGame.getControllableSuccessors(state)){
+                game.addControllableSuccessor(state, successor);
+            }
+            for(Pair<S, List<S>> successor : subGame.getUncontrollableSuccessors(state)){
+                game.addUncontrollableSuccessor(state, successor);
+            }
+        }
+    }
+
+    private Pair<S, List<S>> getCopy(Pair<S, List<S>> node, Pair<S, List<S>> inState){
+        List<S> id = new ArrayList<>();
+        id.addAll(node.getSecond());
+        id.add(inState.getFirst());
+        return new Pair<S, List<S>>(node.getFirst(),id);
+    }
+
+    private void addCopy(Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies, Pair<S, List<S>> node, Pair<S, List<S>>  copy){
+        if(copies.containsKey(node)){
+            copies.get(node).add(copy);
+        }else{
+            Set<Pair<S, List<S>>> newCopies = new HashSet<Pair<S, List<S>>>();
+            newCopies.add(copy);
+            copies.put(node,newCopies);
+        }
+    }
+
+    public Pair<Set<Pair<S, List<S>>>,Set<Pair<S, List<S>>>> findInOutStates(Set<Pair<S, List<S>>> scc, Game<Pair<S, List<S>>> game){
+        Set<Pair<S, List<S>>> inStates = new HashSet<Pair<S, List<S>>>();
+        Set<Pair<S, List<S>>> outStates = new HashSet<Pair<S, List<S>>>();
+        for (Pair<S, List<S>> node : scc){
+            //TODO: Change to an implementation where predecessors are the real predecessors.
+            if (!scc.containsAll(game.getPredecessors(node))){
+                inStates.add(node);
+            }
+            if (!scc.containsAll(game.getSuccessors(node))){
+                outStates.add(node);
+            }
+        }
+        return new Pair<Set<Pair<S, List<S>>>,Set<Pair<S, List<S>>>>(inStates,outStates);
+    }
+
+    public boolean isSimple(Set<?> scc){
+        return scc.size()==1;
+    }
+
+    public Set<Pair<S, List<S>>> getOutsidersCopies(Pair<S, List<S>> node, Game<Pair<S, List<S>>> game, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies, Set<Pair<S, List<S>>> scc){
+        Set<Pair<S, List<S>>> result = new HashSet<Pair<S, List<S>>>();
+        for (Pair<S, List<S>> succ : game.getSuccessors(node)){
+            if (!scc.contains(succ)){
+                result.add(mostSpecific(succ, copies));
+            }
+        }
+        return result;
+    }
+
+    public Pair<S, List<S>> mostSpecific(Pair<S, List<S>> node, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies ){
+        //TODO: Revisar este código... se tiene que poder hacer más prolijo el tema de ver cuál es el más específico.
+       Pair<S, List<S>> result = null;
+        int count = -1;
+        for(Pair<S, List<S>> copy: copies.get(node)){
+            if (count == -1 || copy.getSecond().size()<count){
+                result =copy;
+                count  = copy.getSecond().size() - node.getSecond().size();
+            }else if (copy.getSecond().size() == count){
+                if(copy.getSecond().contains(copy.getFirst())){
+                    result = copy;
+                }
+            }
+        }
+        return result;
+    }
+
+    public void addCopies(Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies, Pair<S, List<S>> node, Set<Pair<S, List<S>>> newCopies ){
+        for(Pair<S, List<S>> copy: newCopies){
+            addCopy(copies,node, copy);
+        }
+    }
+}

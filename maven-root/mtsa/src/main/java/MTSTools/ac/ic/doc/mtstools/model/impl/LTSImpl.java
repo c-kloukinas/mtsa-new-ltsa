@@ -70,4 +70,20 @@ public class LTSImpl<State, Action>  extends AbstractTransitionSystem<State, Act
 	protected void removeTransitions(Collection<State> unreachableStates) {
 		this.removeTransitions(this.transitions, unreachableStates);
 	}
+
+	@Override
+	public int hashCode() {
+		return super.hashCode() + (transitions != null ? transitions.hashCode() : 0) ;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if(!(o instanceof LTSImpl<?,?>))
+			return false;
+		if (this == o)
+			return true;
+
+		LTSImpl<?, ?> other = (LTSImpl<?,?>) o;
+		return transitions.equals(other.transitions) && super.equals(o);
+	}
 }

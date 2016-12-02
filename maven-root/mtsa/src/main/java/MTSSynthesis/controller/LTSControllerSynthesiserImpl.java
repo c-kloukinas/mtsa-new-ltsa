@@ -5,6 +5,7 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameSolver;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
@@ -37,19 +38,26 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		int maxLazyness = goal.getLazyness();
 		GameSolver<S, Integer> solver;
 		GRGameSolver<S> gSolver;
-		
-		if(maxLazyness > 0 ){
-			game = new GRGameBuilder<S, A>().buildGRGameFrom(plant, goal);
+
+		game = new GRGameBuilder<S, A>().buildGRGameFrom(plant, goal);
+		if(goal.isReachability()){
+			//TODO: Laziness is ignored when is reachability. If it is Reachability... should be inside synthesisGR? Refactor it!
 			GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
-			gSolver = new LazyGRGameSolver<S>(game, system, maxLazyness);
+			gSolver = new ReachabilityGameSolver<S>(game, system);
 			solver = gSolver;
 		}else{
-			game = new GRGameBuilder<S, A>().buildGRGameFrom(plant, goal);
-			GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
-			gSolver = new PerfectInfoGRGameSolver<S>(game, system);
-			solver = gSolver;
+			if(maxLazyness > 0 ){
+				GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
+				gSolver = new LazyGRGameSolver<S>(game, system, maxLazyness);
+				solver = gSolver;
+			}else{
+				GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
+				gSolver = new PerfectInfoGRGameSolver<S>(game, system);
+				solver = gSolver;
+			}
 		}
-		
+
+
 		solver.solveGame();
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();

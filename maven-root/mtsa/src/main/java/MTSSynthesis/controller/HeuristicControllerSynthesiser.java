@@ -1,8 +1,13 @@
 package MTSSynthesis.controller;
 
+import MTSSynthesis.controller.gr.time.GamaComparator;
 import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.HeuristicSolutionsSchedulerIterator;
 import MTSSynthesis.controller.gr.time.LatencyTester;
+import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.BetterLatencyControlProblem;
+import MTSSynthesis.controller.gr.time.model.Chooser;
+import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.gr.ConcurrencyControlProblem;
@@ -13,6 +18,9 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+
+import java.util.HashSet;
+import java.util.Set;
 
 public class HeuristicControllerSynthesiser<S,A>{
 
@@ -38,7 +46,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 			cp = new ConcurrencyControlProblem<S, A, Integer>(perfectSolution, goal);
 			heuristicSolution =  cp.solve();
 		}
-		
+
 		if(goal.isTestLatency()){
 			LatencyTester<S,A> test = new LatencyTester<S,A>(goal, realEnvironment, heuristicSolution, perfectSolution);
 			test.run();

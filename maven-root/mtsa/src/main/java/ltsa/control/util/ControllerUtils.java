@@ -120,7 +120,7 @@ public class ControllerUtils {
 //		CompositionRuleApplier compositionRuleApplier = new CompositionRuleApplier();
 //		MTS<Long, String> result = new MTSMultipleComposer<Long, String>(compositionRuleApplier).compose(toCompose);
 		
-//		return result;
+//		return result
 		
 	}
 

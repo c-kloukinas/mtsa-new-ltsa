@@ -11,6 +11,10 @@ import org.apache.commons.lang.Validate;
 
 public abstract class StateBasedGame<State> implements Game<State> {
 
+	//@ezecastellano: Predecessors is not used as we expected. In fact it's used to add only the relevant predecessors for
+	//the ranking calculation. Note that addControllableSuccessors and addUncontrollableSuccessors are different.
+	//However, in GRGameBuilder.initialiseSuccessors this is fixed by adding all the predecessors when is a fully controllable state.
+	//This is an optimisation, since in mixed states the only relevant transitions are the uncontrollable.
 	protected Map<State, Set<State>> predecessors;
 	protected Map<State, Set<State>> uncontrollableSuccessors;
 	protected Map<State, Set<State>> controllableSuccessors;
@@ -36,10 +40,14 @@ public abstract class StateBasedGame<State> implements Game<State> {
 	
 	protected void basicInitialisation() {
 		for (State state : this.states) {
-			this.predecessors.put(state, new HashSet<State>());
-			this.uncontrollableSuccessors.put(state, new HashSet<State>());
-			this.controllableSuccessors.put(state, new HashSet<State>());
+			basicInitialisation(state);
 		}
+	}
+
+	protected void basicInitialisation(State state) {
+		this.predecessors.put(state, new HashSet<State>());
+		this.uncontrollableSuccessors.put(state, new HashSet<State>());
+		this.controllableSuccessors.put(state, new HashSet<State>());
 	}
 
 	@Override
