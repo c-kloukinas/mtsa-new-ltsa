@@ -16,6 +16,7 @@ import java.util.*;
  */
 public class UniversalControllerBuilder<S> {
     Game<Pair<S, List<S>>> res;
+    Set<Pair<S,List<S>>> badStates;
 
     public List<S> topologicalSort(Game<Pair<S, List<S>>> game){
         //TODO: Implement this method...
@@ -46,7 +47,9 @@ public class UniversalControllerBuilder<S> {
                 Set<StrategyState<S,Integer>> successors = new HashSet<>();
                 //TODO: Fix controllability.
                 for(Pair<S, List<S>> successor: res.getControllableSuccessors(state)){
-                    successors.add(strategyStates.get(successor));
+                    if(!badStates.contains(successor)){
+                        successors.add(strategyStates.get(successor));
+                    }
                 }
                 for(Pair<S, List<S>> successor: res.getUncontrollableSuccessors(state)){
                     successors.add(strategyStates.get(successor));
@@ -61,8 +64,45 @@ public class UniversalControllerBuilder<S> {
 
     public Game<Pair<S, List<S>>> unrollIntoDAG(ReachabilityGame<S> game) {
         ReachabilityGame <Pair<S,List<S>>> initialGame = getGameWithId(game);
+        badStates = new HashSet<>();
         res = recursiveUnroll(initialGame,game).getFirst();
+        propagateBadState();
+
         return res;
+    }
+
+    private void propagateBadState() {
+        Queue<Pair<S,List<S>>> pending = new LinkedList<>();
+
+        for(Pair<S,List<S>> badState: badStates){
+            pending.addAll(res.getPredecessors(badState));
+        }
+        while(!pending.isEmpty()){
+            Pair<S,List<S>> state =  pending.poll();
+            boolean isBad = false;
+            for(Pair<S,List<S>> successor : res.getUncontrollableSuccessors(state)){
+                if(badStates.contains(successor)){
+                    isBad = true;
+                    break;
+                }
+            }
+            if(!isBad){
+                int badSuccessors = 0;
+                for(Pair<S,List<S>> successor : res.getControllableSuccessors(state)){
+                    if(!badStates.contains(successor)){
+                        break;
+                    }
+                    badSuccessors++;
+                }
+                if(badSuccessors == res.getControllableSuccessors(state).size()){
+                    isBad = true;
+                }
+            }
+            if(isBad){
+                badStates.add(state);
+                pending.addAll(res.getPredecessors(state));
+            }
+        }
     }
 
     private ReachabilityGame<Pair<S,List<S>>> getGameWithId(ReachabilityGame<S> game){
@@ -106,7 +146,7 @@ public class UniversalControllerBuilder<S> {
                 for (Pair<S, List<S>> initial : inOutNodes.getFirst()){
                     Map<Pair<S, List<S>>,Pair<S, List<S>>> subGraphCopies = new HashMap<>();
                     //TODO: Add final states to the subGame.
-                    ReachabilityGame<Pair<S, List<S>>> subGame = subGame(scc,game, initial,subGraphCopies);
+                    ReachabilityGame<Pair<S, List<S>>> subGame = subGame(scc,game, initial,subGraphCopies,inOutNodes.getSecond());
                     StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccfSubGame = new StronglyConnectedComponentsFinder<>(subGame);
                     //change to --> topologicalSort(subGame) == null
                     if (!(sccfSubGame.getStronglyConnectedComponents().size() == subGame.getStates().size())){
@@ -118,7 +158,6 @@ public class UniversalControllerBuilder<S> {
                             addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
                         }
                         for (Pair<S, List<S>> finalNode : inOutNodes.getSecond()){
-                            //TODO: Warning! You're not using subcopies. Parece que lo estoy usando, pero validar..
                             for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,initial))){
                                 Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
                                 addOutsiders(original, result, subCopy, outsiders);
@@ -160,7 +199,7 @@ public class UniversalControllerBuilder<S> {
         }
     }
 
-    private ReachabilityGame<Pair<S, List<S>>> subGame(Set<Pair<S, List<S>>> scc, ReachabilityGame<Pair<S, List<S>>> game, Pair<S, List<S>> initial, Map<Pair<S, List<S>>, Pair<S, List<S>>> localCopies){
+    private ReachabilityGame<Pair<S, List<S>>> subGame(Set<Pair<S, List<S>>> scc, ReachabilityGame<Pair<S, List<S>>> game, Pair<S, List<S>> initial, Map<Pair<S, List<S>>, Pair<S, List<S>>> localCopies, Set<Pair<S, List<S>>> outStates){
         //TODO: Tal vez podria crear una vista del juego basandome en esos datos... aparentemente al subgraph/graph no lo modifico.
         Set<Pair<S, List<S>>> states = new HashSet<>();
         for(Pair<S, List<S>> state : scc){
@@ -169,7 +208,7 @@ public class UniversalControllerBuilder<S> {
             localCopies.put(state,stateCopy);
         }
         Set<Pair<S, List<S>>> finalStates = new HashSet<>();
-        for(Pair<S, List<S>> state: game.getGoal().getFinalStates()){
+        for(Pair<S, List<S>> state: outStates){
             finalStates.add(localCopies.get(state));
         }
         Set<Pair<S,List<S>>>  initialCopy = new HashSet<Pair<S,List<S>>>();
@@ -177,16 +216,41 @@ public class UniversalControllerBuilder<S> {
 
         ReachabilityGame<Pair<S,List<S>>> copy = new ReachabilityGame<Pair<S,List<S>>>(initialCopy, states, new ReachabilityGoal<>(finalStates));
         for(Pair<S, List<S>> state: scc){
-            for(Pair<S, List<S>> successor: game.getControllableSuccessors(state)){
-                if(scc.contains(successor) && !successor.equals(initial)){
-                    copy.addControllableSuccessor(localCopies.get(state),localCopies.get(successor));
-                }
-            }
+            Set<Pair<S,List<S>>> uncontrollableSuccessors = new HashSet<>();
+            boolean badState = false;
             for(Pair<S, List<S>> successor: game.getUncontrollableSuccessors(state)){
-                if(scc.contains(successor) && !successor.equals(initial)){
-                    copy.addUncontrollableSuccessor(localCopies.get(state),localCopies.get(successor));
+                if(scc.contains(successor)){
+                    if(successor.equals(initial)){
+                        badState = true;
+                        break;
+                    }else{
+                        uncontrollableSuccessors.add(localCopies.get(successor));
+                    }
                 }
             }
+            Pair<S,List<S>> localCopy = localCopies.get(state);
+            if(badState){
+                //TODO: Should I add the local copy or the real state?
+                badStates.add(localCopy);
+            }else{
+                Set<Pair<S,List<S>>> controllableSuccessors = new HashSet<>();
+                for(Pair<S, List<S>> successor: game.getControllableSuccessors(state)){
+                    if(scc.contains(successor) && !successor.equals(initial)){
+                        controllableSuccessors.add(localCopies.get(successor));
+                    }
+                }
+                if((controllableSuccessors.isEmpty() && uncontrollableSuccessors.isEmpty()) && !finalStates.contains(localCopy)){
+                    badStates.add(localCopy);
+                }else{
+                    for(Pair<S, List<S>> controllableSuccessor: controllableSuccessors){
+                        copy.addControllableSuccessor(localCopy, controllableSuccessor);
+                    }
+                    for(Pair<S, List<S>> uncontrollableSuccessor: uncontrollableSuccessors){
+                        copy.addUncontrollableSuccessor(localCopy, uncontrollableSuccessor);
+                    }
+                }
+            }
+
         }
         return copy;
     }
