@@ -1,5 +1,8 @@
 package ltsa.MultiCore;
 
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.locks.ReentrantLock;
+
 /**
  * ONLY to share configuration settings across MTSA.
  * Singleton, do not manually instantiate, use "getInstance()".
@@ -16,6 +19,8 @@ public class ComputerOptions {
     static final long minutesTimeOut = 30;
 
     private int allowedThreads;
+
+    public ConcurrentHashMap<Object, ReentrantLock> rankStatesLock = new ConcurrentHashMap<Object, ReentrantLock>();
 
     /**
      * Initialize default values for new variables.
