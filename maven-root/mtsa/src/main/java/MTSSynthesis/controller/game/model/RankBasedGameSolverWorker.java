@@ -19,7 +19,8 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     private AtomicBoolean waitingElement;
     private AtomicInteger running;
     private Phaser allFinish;
-    private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
+    private final long allowedTimeToRun = 10;
+//    private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
     private long startTime;
 
     public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S, M> rb, AtomicInteger r, AtomicBoolean we, Phaser af) {
@@ -45,7 +46,8 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
             synchronized (pendingQueue) {
                 long time = (System.currentTimeMillis() - startTime);
                 if (time > allowedTimeToRun) {
-                    endWorker();
+                    System.out.println("Me dio timeout");
+//                    endWorker();
                     break;
                 }
             }

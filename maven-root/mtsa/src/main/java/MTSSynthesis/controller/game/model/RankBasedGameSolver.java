@@ -137,9 +137,9 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         }
 
 
-        if (running.get() != 0) {
+//        if (running.get() != 0) {
             gameSolved = true;
-        }
+//        }
 
         //TODO: change when it timeout or not.
 
