@@ -1,10 +1,11 @@
 package MTSSynthesis.controller.game.model;
 
-import MTSSynthesis.ar.dc.uba.util.ConcurrentUniqueQueue;
+import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.model.gr.GRGame;
 import ltsa.MultiCore.ComputerOptions;
 import org.apache.commons.io.FileUtils;
+import org.freehep.graphicsbase.util.Assert;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -12,17 +13,23 @@ import java.util.*;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
+import java.util.concurrent.Phaser;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     //TODO: remove once MultiCore is ready
-    public static String localLogDirectory = "/log/B1/";
+    public static String localLogDirectory = "/log/SetAll/";
 
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
+
+    protected boolean belongsToInitialStates(StrategyState<S, M> state) {
+        return this.getGame().getInitialStates().contains(state);
+    }
 
     protected abstract void addPredecessorsTo(Queue<StrategyState<S, M>> pending, StrategyState<S, M> strategyState, Rank bestRank);
 
@@ -65,22 +72,28 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         writeLogToFile(Integer.valueOf(nThreads) + "; ");
         addGameInfoToLog(this.getGame());
 
+        for (S state :
+                this.getGame().getStates()) {
+            ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
+        }
+
 
         long initialTime = System.currentTimeMillis();
         log(processed, initialTime);
 
 
-        Queue<StrategyState<S, M>> pending = new ConcurrentUniqueQueue<>();
+        Queue<StrategyState<S, M>> pending = new ConcurrentSetQueue<>();
 
 
         this.initialise(pending);
         writeLogToFile(pending.size() + "; ");
-
+//        System.out.println("empiezo a calcular el ranking");
         if (nThreads > 1) {
             parallelRankingSolving(nThreads, pending);
         } else {
             sequentialRankingSolving(pending);
         }
+//        System.out.println("termine de calcular el ranking");
 
         long finalTime = System.currentTimeMillis();
 
@@ -88,7 +101,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         log(processed, finalTime);
 
-        writeLogToFile(processed + "; " + Long.valueOf(totalTime) + "; ");
+        writeLogToFile(processed + "; " + Long.valueOf(totalTime) + "\n");
 
     }
 
@@ -97,33 +110,43 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         // If you would like to use a Future for the sake of cancellability but not provide a usable result,
         // you can declare types of the form Future<?> and return null as a result of the underlying task.
         AtomicInteger running = new AtomicInteger(nThreads);
+        Phaser allFinish = new Phaser();
+        allFinish.register();
         AtomicBoolean waitingElement = new AtomicBoolean(true);
 
         ExecutorService taskPool = Executors.newFixedThreadPool(nThreads);
         Future[] futureArray = new Future[nThreads];
 
-
+        System.out.println("Inicio threads");
         for (int i = 0; i < nThreads; i++) {
-//TODO: add something to enhance this. If queue is already empty and the game is solved... there is no need to create new threads. Set a limit or something...
-            futureArray[i] = taskPool.submit(new RankBasedGameSolverWorker<S, M>(pending, this, running, waitingElement));
+            futureArray[i] = taskPool.submit(new RankBasedGameSolverWorker<S, M>(pending, this, running, waitingElement, allFinish));
         }
 
 
         taskPool.shutdown();
-
-        synchronized (running) {
-            try {
+        System.out.println("No mas threads");
+        try {
+            synchronized (running) {
+                System.out.println("Espero");
                 running.wait();
-            } catch (InterruptedException e) {
-                e.printStackTrace();
+                allFinish.awaitAdvance(allFinish.arriveAndDeregister());
+                System.out.println("No espero mas");
             }
+        } catch (InterruptedException e) {
+            e.printStackTrace();
         }
 
-        gameSolved = true;
-//TODO: change when it timeout or not.
+
+        if (running.get() != 0) {
+            gameSolved = true;
+        }
+
+        //TODO: change when it timeout or not.
 
         for (int i = 0; i < nThreads; i++) {
-            futureArray[i].cancel(true);
+            if (!futureArray[i].isDone()) {
+                Assert.assertTrue("Something occur. Cannot cancel thread: " + futureArray[i] + "\n", futureArray[i].cancel(true));
+            }
         }
 
         while (!taskPool.isTerminated()) {
