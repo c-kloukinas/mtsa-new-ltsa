@@ -22,7 +22,7 @@ import java.util.logging.Logger;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     //TODO: remove once MultiCore is ready
-    public static String localLogDirectory = "/log/SetAll/";
+    public static String localLogDirectory = "/log/SetAddAll/";
 
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
@@ -110,8 +110,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         // If you would like to use a Future for the sake of cancellability but not provide a usable result,
         // you can declare types of the form Future<?> and return null as a result of the underlying task.
         AtomicInteger running = new AtomicInteger(nThreads);
-        Phaser allFinish = new Phaser();
-        allFinish.register();
+        Phaser allFinish = new Phaser(1);
         AtomicBoolean waitingElement = new AtomicBoolean(true);
 
         ExecutorService taskPool = Executors.newFixedThreadPool(nThreads);
@@ -125,31 +124,39 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         taskPool.shutdown();
         System.out.println("No mas threads");
-        try {
-            synchronized (running) {
-                System.out.println("Espero");
-                running.wait();
-                allFinish.awaitAdvance(allFinish.arriveAndDeregister());
-                System.out.println("No espero mas");
-            }
-        } catch (InterruptedException e) {
-            e.printStackTrace();
-        }
+
+        allFinish.arriveAndAwaitAdvance();
+        allFinish.forceTermination();
+        System.out.println("Continuo ...");
+//
+//        try {
+//            synchronized (running) {
+//                System.out.println("Espero");
+//                running.wait();
+//                allFinish.awaitAdvance(allFinish.arriveAndDeregister());
+//                System.out.println("No espero mas");
+//            }
+//        } catch (InterruptedException e) {
+//            e.printStackTrace();
+//        }
 
 
 //        if (running.get() != 0) {
-            gameSolved = true;
+        gameSolved = true;
 //        }
 
         //TODO: change when it timeout or not.
 
         for (int i = 0; i < nThreads; i++) {
             if (!futureArray[i].isDone()) {
-                Assert.assertTrue("Something occur. Cannot cancel thread: " + futureArray[i] + "\n", futureArray[i].cancel(true));
+                boolean state = futureArray[i].cancel(true);
+                System.out.println(state + " " + i);
+//                Assert.assertTrue("Something occur. Cannot cancel thread: " + futureArray[i] + "\n", futureArray[i].cancel(true));
             }
         }
 
         while (!taskPool.isTerminated()) {
+//            System.out.println("Aun no termino ... ");
 
         }
 

@@ -19,8 +19,8 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     private AtomicBoolean waitingElement;
     private AtomicInteger running;
     private Phaser allFinish;
-    private final long allowedTimeToRun = 10;
-//    private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
+//        private final long allowedTimeToRun = 10;
+    private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
     private long startTime;
 
     public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S, M> rb, AtomicInteger r, AtomicBoolean we, Phaser af) {
@@ -39,71 +39,39 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     }
 
     public void run() {
-        System.out.println("Inicio consumidor");
 
         while (waitingElement.get()) {
-//            System.out.println(waitingElement.get());
             synchronized (pendingQueue) {
                 long time = (System.currentTimeMillis() - startTime);
                 if (time > allowedTimeToRun) {
                     System.out.println("Me dio timeout");
-//                    endWorker();
                     break;
                 }
             }
 
             if (pendingQueue.isEmpty()) {
-//                System.out.println("La cola esta vacia");
-                synchronized (pendingQueue) {
-                    if (running.decrementAndGet() < 1) {
-//                    System.out.println("Mando a terminar a todos cola vacia y ultimo en correr");
-//                        running.incrementAndGet();
-                        endWorker();
-                        break;
-                    }
-                }
-//                System.out.println(running.get());
-                try {
+                running.decrementAndGet();
+                allFinish.arriveAndDeregister();
+              try {
                     synchronized (waitingElement) {
-                        System.out.println("me duermo a esperar cola");
-                        waitingElement.wait();
-                        System.out.println("me despertaron de esperar cola");
-                    }
+                      waitingElement.wait();
+                  }
 
                 } catch (InterruptedException e) {
-                    throw new RuntimeException("One of the threads was interrupted during the MultiCore ranking calculation.");
+                    return;
                 }
                 running.getAndIncrement();
-//                System.out.println("Running: "+ running.get());
-//                System.out.println("All finish: "+ allFinish.get());
+                allFinish.register();
             } else {
-                System.out.println("Consumo siguiente elemento");
                 consume();
-                System.out.println("Termine de consumir");
                 synchronized (waitingElement) {
                     waitingElement.notifyAll();
                 }
-//                System.out.println("Running: "+ running.get());
-//                System.out.println("All finish: "+ allFinish.get());
             }
 
         }
+        allFinish.arriveAndDeregister();
 
-        int a = allFinish.arriveAndDeregister();
-        if (running.decrementAndGet() < 1) {
-            System.out.println("Pase por cerrar a mis hermanos");
-            System.out.println("Running: " + running.get());
-            System.out.println("All finish: " + allFinish.getRegisteredParties());
-            synchronized (waitingElement) {
-                waitingElement.notifyAll();
-            }
-            if ( allFinish.getUnarrivedParties() == 1) {
-                System.out.println("Pase por cerrar al padre : "+a);
-                synchronized (running) {
-                    running.notifyAll();
-                }
-            }
-        }
     }
 
     private void endWorker() {
