@@ -8,8 +8,7 @@ import MTSSynthesis.controller.gr.time.UniversalControllerBuilder;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Created by ezecastellano on 11/22/16.
@@ -28,17 +27,21 @@ public class ReachabilityGameSolver<State> extends PerfectInfoGRGameSolver<State
         Set<State> finalStates   = getGRGoal().getGuarantee(game.getGoal().getGuaranteesQuantity()).getStateSet();
         Set<State> winningStates = this.getWinningStates();
         Set<State> initialStates = game.getInitialStates();
+
+
         ReachabilityGoal<State> reachabilityGoal = new ReachabilityGoal<State>(finalStates);
         ReachabilityGame<State> reachabilityGame = new ReachabilityGame<State>(initialStates,winningStates,reachabilityGoal);
         for(State state : winningStates){
-            for(State successor: game.getControllableSuccessors(state)){
-                if(winningStates.contains(successor)){
-                    reachabilityGame.addControllableSuccessor(state,successor);
+            if(!finalStates.contains(state)){
+                for(State successor: game.getControllableSuccessors(state)){
+                    if(winningStates.contains(successor)){
+                        reachabilityGame.addControllableSuccessor(state,successor);
+                    }
                 }
-            }
-            //In the case of uncontrollable successor I am sure it is winning. Otherwise, this won't be a winning state.
-            for(State successor: game.getUncontrollableSuccessors(state)){
-                reachabilityGame.addUncontrollableSuccessor(state,successor);
+                //In the case of uncontrollable successor I am sure it is winning. Otherwise, this won't be a winning state.
+                for(State successor: game.getUncontrollableSuccessors(state)){
+                    reachabilityGame.addUncontrollableSuccessor(state,successor);
+                }
             }
         }
         // Me está devolviendo algo vacío... ver que pasó...

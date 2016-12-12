@@ -45,6 +45,13 @@ public class UpdatableStateBasedGame<State> extends StateBasedGame<State> {
         super.addControllableSuccessor(state1, state2);
     }
 
+    @Override
+    public void addUncontrollableSuccessor(State predecessor, State successor) {
+        initialiseIfNecessary(predecessor);
+        initialiseIfNecessary(successor);
+        super.addUncontrollableSuccessor(predecessor, successor);
+    }
+
     private void initialiseIfNecessary(State state) {
         if(!states.contains(state)){
             this.states.add(state);

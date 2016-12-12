@@ -17,6 +17,8 @@ import java.util.*;
 public class UniversalControllerBuilder<S> {
     Game<Pair<S, List<S>>> res;
     Set<Pair<S,List<S>>> badStates;
+//    Set<Pair<S,List<S>>> deadEnd;
+//    Set<Pair<S,List<S>>> uncontrollablyRevisiting;
 
     public List<S> topologicalSort(Game<Pair<S, List<S>>> game){
         //TODO: Implement this method...
@@ -48,7 +50,7 @@ public class UniversalControllerBuilder<S> {
                 //TODO: Fix controllability.
                 for(Pair<S, List<S>> successor: res.getControllableSuccessors(state)){
                     if(!badStates.contains(successor)){
-                        successors.add(strategyStates.get(successor));
+                         successors.add(strategyStates.get(successor));
                     }
                 }
                 for(Pair<S, List<S>> successor: res.getUncontrollableSuccessors(state)){
@@ -66,6 +68,16 @@ public class UniversalControllerBuilder<S> {
         ReachabilityGame <Pair<S,List<S>>> initialGame = getGameWithId(game);
         badStates = new HashSet<>();
         res = recursiveUnroll(initialGame,game).getFirst();
+
+        //TODO: I think that the problem is not the condition. The problem is that finalStates is empty when it shouldn't be empty.
+        //However, I really do not understand how these states are lately connected to an outsider if they're not a finalState.
+        for(Pair<S, List<S>> state : res.getStates()){
+            if(res.getControllableSuccessors(state).isEmpty() && res.getUncontrollableSuccessors(state).isEmpty() && !game.getGoal().getFinalStates().contains(state.getFirst())){
+                badStates.add(state);
+            }
+        }
+
+ //     badStates = new HashSet<>();
         propagateBadState();
 
         return res;
@@ -146,6 +158,9 @@ public class UniversalControllerBuilder<S> {
                 for (Pair<S, List<S>> initial : inOutNodes.getFirst()){
                     Map<Pair<S, List<S>>,Pair<S, List<S>>> subGraphCopies = new HashMap<>();
                     //TODO: Add final states to the subGame.
+                    if(inOutNodes.getSecond().isEmpty()){
+                        System.out.println("Why?");
+                    }
                     ReachabilityGame<Pair<S, List<S>>> subGame = subGame(scc,game, initial,subGraphCopies,inOutNodes.getSecond());
                     StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccfSubGame = new StronglyConnectedComponentsFinder<>(subGame);
                     //change to --> topologicalSort(subGame) == null
@@ -155,12 +170,20 @@ public class UniversalControllerBuilder<S> {
                         Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> recursiveCopies = subResult.getSecond();
                         updateGame(result, unrolledSubDAG);
                         for(Pair<S, List<S>> node : subGraphCopies.keySet()){
-                            addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
+                            if(recursiveCopies.get(subGraphCopies.get(node)) != null){
+                                addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
+                                //System.out.println("Oh nooooo!");
+                            }
                         }
+                        //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
                         for (Pair<S, List<S>> finalNode : inOutNodes.getSecond()){
-                            for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,initial))){
-                                Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
-                                addOutsiders(original, result, subCopy, outsiders);
+                            if(recursiveCopies.get(getCopy(finalNode,initial)) != null){
+                                for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,initial))){
+                                    Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
+                                    addOutsiders(original, result, subCopy, outsiders);
+                                }
+                            }else{
+                                System.out.println("Is it ok not to have a copy?");
                             }
                         }
                     }else{
@@ -239,16 +262,14 @@ public class UniversalControllerBuilder<S> {
                         controllableSuccessors.add(localCopies.get(successor));
                     }
                 }
-                if((controllableSuccessors.isEmpty() && uncontrollableSuccessors.isEmpty()) && !finalStates.contains(localCopy)){
-                    badStates.add(localCopy);
-                }else{
-                    for(Pair<S, List<S>> controllableSuccessor: controllableSuccessors){
-                        copy.addControllableSuccessor(localCopy, controllableSuccessor);
-                    }
-                    for(Pair<S, List<S>> uncontrollableSuccessor: uncontrollableSuccessors){
-                        copy.addUncontrollableSuccessor(localCopy, uncontrollableSuccessor);
-                    }
+
+                for(Pair<S, List<S>> controllableSuccessor: controllableSuccessors){
+                    copy.addControllableSuccessor(localCopy, controllableSuccessor);
                 }
+                for(Pair<S, List<S>> uncontrollableSuccessor: uncontrollableSuccessors){
+                    copy.addUncontrollableSuccessor(localCopy, uncontrollableSuccessor);
+                }
+
             }
 
         }
@@ -307,6 +328,9 @@ public class UniversalControllerBuilder<S> {
     public Set<Pair<S, List<S>>> getOutsidersCopies(Pair<S, List<S>> node, Game<Pair<S, List<S>>> game, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies, Set<Pair<S, List<S>>> scc){
         Set<Pair<S, List<S>>> result = new HashSet<Pair<S, List<S>>>();
         for (Pair<S, List<S>> succ : game.getSuccessors(node)){
+            if(succ.getFirst().equals(4)){
+                int a = 0;
+            }
             if (!scc.contains(succ)){
                 result.add(mostSpecific(succ, copies));
             }
