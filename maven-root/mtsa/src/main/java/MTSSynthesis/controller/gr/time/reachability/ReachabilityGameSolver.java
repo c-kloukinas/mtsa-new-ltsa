@@ -24,17 +24,29 @@ public class ReachabilityGameSolver<State> extends PerfectInfoGRGameSolver<State
         this.solveGame();
         //TODO: Fix this to support consecutive reachability goals. I should make every transition of a state that
         // satisfy the guarantee to jump to the following guarantee as when building the strategy.
-        Set<State> finalStates   = getGRGoal().getGuarantee(game.getGoal().getGuaranteesQuantity()).getStateSet();
-        Set<State> winningStates = this.getWinningStates();
+        ReachabilityGame<State> reachabilityGame = buildReachabilityGame();
+
+        // Me está devolviendo algo vacío... ver que pasó...
+        UniversalControllerBuilder<State> universalControllerBuilder = new UniversalControllerBuilder<>();
+        Game<Pair<State, List<State>>> res = universalControllerBuilder.unrollIntoDAG(reachabilityGame);
+
+        return universalControllerBuilder.buildStrategy();
+
+        //return super.buildStrategy();
+    }
+
+    private ReachabilityGame<State> buildReachabilityGame() {
         Set<State> initialStates = game.getInitialStates();
+        Set<State> finalStates   = getGRGoal().getGuarantee(game.getGoal().getGuaranteesQuantity()).getStateSet();
+        Set<State> reachableStates = getReachableStates(initialStates, finalStates);
+        Set<State> reachableFinalStates = getReachableFinalStates(finalStates, reachableStates);
 
-
-        ReachabilityGoal<State> reachabilityGoal = new ReachabilityGoal<State>(finalStates);
-        ReachabilityGame<State> reachabilityGame = new ReachabilityGame<State>(initialStates,winningStates,reachabilityGoal);
-        for(State state : winningStates){
+        ReachabilityGoal<State> reachabilityGoal = new ReachabilityGoal<State>(reachableFinalStates);
+        ReachabilityGame<State> reachabilityGame = new ReachabilityGame<State>(initialStates,reachableStates,reachabilityGoal);
+        for(State state : reachableStates){
             if(!finalStates.contains(state)){
                 for(State successor: game.getControllableSuccessors(state)){
-                    if(winningStates.contains(successor)){
+                    if(reachableStates.contains(successor)){
                         reachabilityGame.addControllableSuccessor(state,successor);
                     }
                 }
@@ -44,12 +56,42 @@ public class ReachabilityGameSolver<State> extends PerfectInfoGRGameSolver<State
                 }
             }
         }
-        // Me está devolviendo algo vacío... ver que pasó...
-        UniversalControllerBuilder<State> universalControllerBuilder = new UniversalControllerBuilder<>();
-        Game<Pair<State, List<State>>> res = universalControllerBuilder.unrollIntoDAG(reachabilityGame);
+        return reachabilityGame;
+    }
 
-        return universalControllerBuilder.buildStrategy();
+    private Set<State> getReachableFinalStates(Set<State> finalStates, Set<State> reachableStates) {
+        Set<State> reachableFinalStates = new HashSet<>();
+        for (State finalState: finalStates) {
+            if(reachableStates.contains(finalState)){
+                reachableFinalStates.add(finalState);
+            }
+        }
+        return reachableFinalStates;
+    }
 
-        //return super.buildStrategy();
+    private Set<State> getReachableStates(Set<State> initialStates, Set<State> finalStates) {
+        Set<State> reachableStates = new HashSet<>();
+        Queue<State> pending = new LinkedList<>();
+        Set<State> winningStates = this.getWinningStates();
+        pending.addAll(initialStates);
+        reachableStates.addAll(initialStates);
+        while(!pending.isEmpty()){
+            State state = pending.poll();
+            if(!finalStates.contains(state)){
+                for(State successor: game.getUncontrollableSuccessors(state)){
+                    if(!reachableStates.contains(successor)){
+                        reachableStates.add(successor);
+                        pending.add(successor);
+                    }
+                }
+                for(State successor: game.getControllableSuccessors(state)){
+                    if(winningStates.contains(successor) && !reachableStates.contains(successor) ){
+                        reachableStates.add(successor);
+                        pending.add(successor);
+                    }
+                }
+            }
+        }
+        return reachableStates;
     }
 }
