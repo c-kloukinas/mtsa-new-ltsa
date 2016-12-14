@@ -874,6 +874,7 @@ def parse_options():
                         "F .... check for proper automaton fragment            " + \
                         "Fu .... use automaton debugger                        " + \
                         "FO .... use automaton debugger, DD only               " + \
+                        "L .... translates spec to LTS, overrides the rest     " + \
                         "If you don't know what to choose, choose 'MuvSTuGP'")
 
     # Options related to DAC'04 mode

@@ -38,6 +38,7 @@ from rat_min_target import GR1Sect, RatMinTargetQuantifyProduct
 from minimizer import DeltaDebugger, SimpleMinimizer, ApproxMinimizer
 from diagnoses_finder import DiagnosesFinder
 from automaton_minimizer import AutomatonMinimizer
+from Spec2KripkeTranslator import Spec2KripkeTranslator, KripkeStructure, KripkeValuation
 import time
 import os
 import re
@@ -224,6 +225,11 @@ class SpecDebugger(object):
         #: otherwise.
         #: @type: bool
         self.__use_automaton_debugger_DD_only = True        
+        
+        #: Flag for translating the spec to an LTS
+        #:
+        #: @type: bool
+        self.__translate_to_LTS = True
 
         #: A module containing a lot of utility-functions.
         #: @type: L{SpecDebugUtils}
@@ -256,6 +262,7 @@ class SpecDebugger(object):
          - F:    check for valid automaton fragment
          - Fu:   use automaton debugger
          - FO:   use automaton debugger, DD only
+         - L:    translates spec to LTS, overrides the rest         
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should
@@ -273,7 +280,9 @@ class SpecDebugger(object):
         # initialize the performance logger:
         PLog.set_log_file("./performance.log")
 
-
+        if self.__translate_to_LTS:
+            self._translate_to_LTS()
+            return
 
 
         # -------------------------- Satisfiability -------------------------
@@ -365,7 +374,8 @@ class SpecDebugger(object):
          - P:    play the interactive game
          - F:    check for proper automaton fragment            
          - Fu:   use automaton debugger                        
-         - FO:   use automaton debugger, DD only                        
+         - FO:   use automaton debugger, DD only   
+         - L:    translates spec to LTS, overrides the rest
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should
@@ -411,6 +421,8 @@ class SpecDebugger(object):
             self.__use_automaton_debugger = False            
         if debug_mode.find("F") < 0:
             self.__check_for_fragments = False
+        if debug_mode.find("L") < 0:
+            self.__translate_to_LTS = False
         print "debug mode is: %s" % debug_mode
         print "   computeDiagnoses = %d" % self.__compute_diagnoses
         print "   useDiagnosisConflict = %d" % self.__use_diagnoses_conflict
@@ -428,6 +440,7 @@ class SpecDebugger(object):
         print "   playGame = %d" % self.__play_game
         print "   check for fragment = %d" % self.__check_for_fragments
         print "   use automaton debugger = %d" % self.__use_automaton_debugger
+        print "   translate spec to LTS = %d" % self.__translate_to_LTS        
 
 
     def _compute_diagnoses(self):
@@ -580,6 +593,20 @@ class SpecDebugger(object):
             return
         print " FOR ALL FURTHER ANALYSIS, I WILL USE THE ORIGINAL",
         print "(not the minimized) SPECIFICATION!!!"
+        
+    def _translate_to_LTS(self):
+        """
+        Translates a specification to LTS
+
+        """
+        print "----------------- Translating to LTS ----------------"
+        starttime = time.clock()
+        
+        translator = Spec2KripkeTranslator(self.__utils, "Automatically Generated Kripke Structure")
+        kripke = translator.get_kripke()
+        
+        print kripke
+           
         
 
     def _check_sat(self):
