@@ -189,7 +189,7 @@ public class MTSA2RATSYAdapter {
 		String args;
 		if(useAutomatonDebugger)
 			if(useDDOnly)
-				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFOG 1";
+				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFO 1";
 			else
 				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFuG 1";
 		else if(lookForFragment)

@@ -2045,6 +2045,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		efficencyReport							+= "Spent " + deltaTime + "ms calculating conflicts\n";
 		
 		currentConflicts						= compositeWrapper.getCompositeState();
+		/*
+		for(CompactState currentConflict : currentConflicts.getMachines())
+			*/
 
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
 

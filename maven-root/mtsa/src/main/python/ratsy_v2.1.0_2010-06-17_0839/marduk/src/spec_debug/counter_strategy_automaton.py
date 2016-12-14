@@ -85,6 +85,7 @@ class CounterStrategyAutomaton(object):
 
 
     def _process_states(self, automaton):
+
         for i in xrange(0, len(self._tmp_nodes)):
             state = self._tmp_nodes[i]
             for action in self._original_automaton.get_actions():
@@ -97,7 +98,6 @@ class CounterStrategyAutomaton(object):
                         if not automaton.has_state(j):
                             automaton.add_state(j)
                         automaton.add_transition(i, action, j)
-                
 
 
     def _add_nodes_recursivly(self, current_state, parent_node, step_count, counterstrategy, countertrace, automaton):

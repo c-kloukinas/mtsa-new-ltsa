@@ -387,7 +387,7 @@ class SpecDebugger(object):
             occ = re.compile('e[0-9]+').findall(debug_mode)
             if occ:
                 self.__max_diagnosis_elements = int(occ[0][1:])
-        if debug_mode.find("Mu") < 0:
+        if debug_mode.find("Mu") < 0 and debug_mode.find("F") < 0:
             self.__use_min_result = False
         if debug_mode.find("M") < 0:
             self.__apply_minimization = False
