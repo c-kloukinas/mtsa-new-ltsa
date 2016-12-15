@@ -69,6 +69,18 @@ public class UniversalControllerBuilder<S> {
         badStates = new HashSet<>();
         res = recursiveUnroll(initialGame,game).getFirst();
 
+//        for(Pair<S, List<S>> state : initialGame.getStates()){
+//            if(game.getInitialStates().contains(state.getFirst())){
+//                System.out.println("State: " + state);
+//                System.out.println("Successors: " + initialGame.getSuccessors(state));
+//                System.out.println("Predators: " + initialGame.getPredecessors(state));
+//                for( Pair<S, List<S>> pred: initialGame.getPredecessors(state)){
+//                    System.out.println("....Successor " + pred.toString() +" :" + initialGame.getSuccessors(state));
+//                }
+//                System.out.print(".................");
+//            }
+//        }
+
         //TODO: I think that the problem is not the condition. The problem is that finalStates is empty when it shouldn't be empty.
         //However, I really do not understand how these states are lately connected to an outsider if they're not a finalState.
         for(Pair<S, List<S>> state : res.getStates()){
@@ -77,7 +89,6 @@ public class UniversalControllerBuilder<S> {
             }
         }
 
- //     badStates = new HashSet<>();
         propagateBadState();
 
         return res;
@@ -98,7 +109,7 @@ public class UniversalControllerBuilder<S> {
                     break;
                 }
             }
-            if(!isBad){
+            if(!isBad && res.getUncontrollableSuccessors(state).isEmpty()){
                 int badSuccessors = 0;
                 for(Pair<S,List<S>> successor : res.getControllableSuccessors(state)){
                     if(!badStates.contains(successor)){
