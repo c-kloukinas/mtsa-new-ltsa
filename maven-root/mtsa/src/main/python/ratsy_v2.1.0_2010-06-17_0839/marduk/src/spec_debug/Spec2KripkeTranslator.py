@@ -6,7 +6,8 @@ Created on Dec 14, 2016
 class KripkeStructure:
     def __init__(self, name, variables):
         self._name = name
-        self._valuations = []
+        self._valuations = {}
+        self._is_initial_valuation = {}
         self._variables = variables
         self._transitions = {}
         self._valuations_values = {}
@@ -20,9 +21,16 @@ class KripkeStructure:
     def has_valuation_values(self, valuation):
         return self._valuations_values.has_key(valuation.get_values_string())
     
-    def add_valuation(self, valuation):
-        self._valuations.append(valuation)
-        self._valuations_values[valuation.get_values_string()] = True
+    def get_valuation_by_values(self, valuation):
+        if not self.has_valuation_values(valuation):
+            return None
+        return self._valuations_values[valuation.get_values_string()]
+    
+    def add_valuation(self, valuation, is_initial):
+        if not self._valuations_values.has_key(valuation.get_values_string()):
+            self._valuations[valuation.get_name()] = valuation
+            self._is_initial_valuation[valuation.get_name()] = is_initial
+            self._valuations_values[valuation.get_values_string()] = valuation
     
     def get_next_valuation_name(self):
         return str(len(self._valuations) + 1)
@@ -36,7 +44,8 @@ class KripkeStructure:
     def add_transition(self, from_valuation, to_valuation):
         if not self._transitions.has_key(from_valuation.get_name()):
             self._transitions[from_valuation.get_name()] = []
-        self._transitions[from_valuation.get_name()].append(to_valuation.get_name())
+        if not to_valuation.get_name() in self._transitions[from_valuation.get_name()]:
+            self._transitions[from_valuation.get_name()].append(to_valuation.get_name())
     
     def get_transitions_for_valuation(self, valuation):
         return self._transitions[valuation.get_name()]
@@ -46,11 +55,38 @@ class KripkeStructure:
             if v.get_name() == valuation.get_name():
                 return True
         return False
+    
+    def __str__(self):
+        kripke_str = "***" + self._name + "***\nvariables:\n"
+        for var in self._variables:
+            if var.type == 1:
+                kripke_str += var.name + "(E)\n"
+            else:
+                kripke_str += var.name + "(S)\n"
+            
+        kripke_str += "\ntransitions:\n"
+        for from_key in self._transitions.keys():
+            if self._is_initial_valuation[from_key]:
+                kripke_str += "(i)"            
+            kripke_str  += self._valuations[from_key].get_values_string() + "->("
+            first_target = True
+            for to_key in self._transitions[from_key]:
+                if first_target:
+                    first_target = False
+                else:
+                    kripke_str += ","
+                kripke_str += self._valuations[to_key].get_values_string()
+            kripke_str += ")\n"
+        return kripke_str
+            
+            
+        
 
 class KripkeValuation:
     def __init__(self, structure):
         self._name = structure.get_next_valuation_name()
         self._values = {}
+        self._variables = structure.get_variables()
         for v in structure.get_variables():
             self._values[v.name] = None
             
@@ -73,10 +109,17 @@ class KripkeValuation:
         if not self._values_str == None:
             return self._values_str
         values_str = ""
-        for k in self._values.keys():
-            values_str = values_str + str(self._values[k])
+        for v in self._variables:
+            k = v.name
+            if self._values[k]:
+                values_str = values_str + "1"
+            else:
+                values_str = values_str + "0"
             
         return values_str
+    
+    def __str__(self):
+        return self.get_values_string()
         
     
 class KripkeVariable:
@@ -90,6 +133,12 @@ class KripkeVariable:
     
     def get_is_environmental(self):
         return self._isEnvironmental
+    
+    def __str__(self):
+        if self._isEnvironmental:
+            return self._name + "(E)"
+        else:
+            return self._name + "(S)"
 
 class KripkeObddState:
     def __init__(self, kripke_valuation, obdd):
@@ -110,7 +159,7 @@ class Spec2KripkeTranslator:
         valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state, self._kripke)
         for pair in valuation_obdd_pairs:
             valuation = pair.get_kripke_valuation()
-            self._kripke.add_valuation(valuation)
+            self._kripke.add_valuation(valuation, True)
             self._add_state_recursively(pair, self._kripke)
      
         
@@ -135,6 +184,8 @@ class Spec2KripkeTranslator:
             else:
                 kripke_valuation.set_value(var, False)
             
+     
+            
         return [KripkeObddState(kripke_valuation, bdd)]
     
     def get_kripke(self):
@@ -143,12 +194,20 @@ class Spec2KripkeTranslator:
     #TODO: doesnt seem to be checking properly the already added states it cuts prematurely add_state_recursively calls
     def _add_state_recursively(self, mixed_state, kripke):
         new_state = mixed_state.get_obdd() * self._utils.get_trans()
+        new_state = self._utils.swap_present_next(new_state)
+        new_state = self._utils.keep_only_present(new_state)
+        if (new_state * self._utils.sys_trans).isZero():
+            return                
+        
         valuation_obdd_pairs = self._get_valuation_obdd_pairs(new_state, kripke)
         for pair in valuation_obdd_pairs:
             valuation = pair.get_kripke_valuation()
+            
             had_valuation = kripke.has_valuation_values(valuation) 
             if not had_valuation:
-                kripke.add_valuation(valuation)
+                kripke.add_valuation(valuation, False)
+            else:
+                valuation = kripke.get_valuation_by_values(valuation)
             kripke.add_transition(mixed_state.get_kripke_valuation(), valuation)
             if not had_valuation:
                 self._add_state_recursively(pair, kripke)    

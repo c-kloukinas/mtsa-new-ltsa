@@ -36,7 +36,7 @@
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
-      <toggled>0</toggled>
+      <toggled>1</toggled>
     </requirement>
     <requirement>
       <name>consistent levels</name>
@@ -44,7 +44,7 @@
       <kind>A</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
-      <toggled>0</toggled>
+      <toggled>1</toggled>
     </requirement>
     <requirement>
       <name>start if necessary</name>
@@ -52,7 +52,7 @@
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
-      <toggled>0</toggled>
+      <toggled>1</toggled>
     </requirement>
     <requirement>
       <name>stop if necessary</name>
@@ -60,7 +60,7 @@
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
-      <toggled>0</toggled>
+      <toggled>1</toggled>
     </requirement>
     <requirement>
       <name>should drain</name>
@@ -68,7 +68,7 @@
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
-      <toggled>0</toggled>
+      <toggled>1</toggled>
     </requirement>
     <requirement>
       <name>will drain</name>
@@ -76,7 +76,7 @@
       <kind>A</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
-      <toggled>0</toggled>
+      <toggled>1</toggled>
     </requirement>
   </requirements>
   <property_assurance>
