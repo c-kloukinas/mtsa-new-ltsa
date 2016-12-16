@@ -3,6 +3,7 @@ Created on Dec 14, 2016
 
 @author: mariano
 '''
+from __builtin__ import True
 class KripkeStructure:
     def __init__(self, name, variables):
         self._name = name
@@ -161,7 +162,77 @@ class Spec2KripkeTranslator:
             valuation = pair.get_kripke_valuation()
             self._kripke.add_valuation(valuation, True)
             self._add_state_recursively(pair, self._kripke)
+            
+        self._assumptions = self._utils.get_assumptions()
+        self._guarantees = self._utils.get_guarantees()
+        
+        
+        
+        self._lts_content = "//Automatic GS->LTS Translation for " + kripke_name + "\n"
+        
+        self._ass_strings = []
+        self._guarantees_strings = []
+        
+        self._process_assumptions()
+        self._process_guarantees()
+        
+        self._lts_content += "//Automatic GS->LTS Translation for " + kripke_name + "\n"
+        
      
+    def _process_assumptions(self):
+        processed_valuations = {}
+        for ass in self._assumptions:
+            valuation_obdd_pairs = self._get_valuation_obdd_pairs(ass, self._kripke)
+            current_assumption = []
+            for pair in valuation_obdd_pairs:
+                valuation = pair.get_kripke_valuation()
+                if not processed_valuations.has_key(valuation.get_values_string()):
+                    processed_valuations[valuation.get_values_string()] = valuation
+                    current_assumption.append(self._fluent_parse_valuation(valuation))
+            current_assumption_string = ""
+            first_element = True
+            for element in current_assumption:
+                if first_element:
+                    first_element = False
+                else:
+                    current_assumption_string += " || "
+                current_assumption_string += "(" + element + ")"
+            self._ass_strings.append(current_assumption_string)
+                
+    def _process_guarantees(self):
+        processed_valuations = {}
+        for guarantee in self._guarantees:
+            valuation_obdd_pairs = self._get_valuation_obdd_pairs(guarantee, self._kripke)
+            current_guarantee = []
+            for pair in valuation_obdd_pairs:
+                valuation = pair.get_kripke_valuation()
+                if not processed_valuations.has_key(valuation.get_values_string()):
+                    processed_valuations[valuation.get_values_string()] = valuation
+                    current_guarantee.append(self._fluent_parse_valuation(valuation))
+            current_guarantee_string = ""
+            first_element = True
+            for element in current_guarantee:
+                if first_element:
+                    first_element = False
+                else:
+                    current_guarantee_string += " || "
+                current_guarantee_string += "(" + element + ")"
+            self._guarantees_strings.append(current_guarantee_string)        
+        
+    def _fluent_parse_valuation(self, valuation):
+        first_value = True
+        fluent_string = ""
+        for var in self._kripke.get_variables():
+            value = valuation.get_value(var)
+            if first_value:
+                first_value = False
+            else:
+                fluent_string += " && "
+                
+            if not value:
+                fluent_string += "!"
+            fluent_string += "f_" + var.name
+        return fluent_string
         
     def _get_valuation_obdd_pairs(self, bdd, kripke):
         if bdd.isZero():
