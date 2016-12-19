@@ -5,7 +5,6 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.model.gr.GRGame;
 import ltsa.MultiCore.ComputerOptions;
 import org.apache.commons.io.FileUtils;
-import org.freehep.graphicsbase.util.Assert;
 
 import java.io.*;
 import java.text.SimpleDateFormat;
@@ -69,6 +68,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
         //TODO: remove once MultiCore is ready
+
         writeLogToFile(Integer.valueOf(nThreads) + "; ");
         addGameInfoToLog(this.getGame());
 
@@ -86,7 +86,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
         this.initialise(pending);
-        writeLogToFile(pending.size() + "; ");
+        String size = pending.size() + "; ";
 //        System.out.println("empiezo a calcular el ranking");
         if (nThreads > 1) {
             parallelRankingSolving(nThreads, pending);
@@ -101,7 +101,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         log(processed, finalTime);
 
-        writeLogToFile(processed + "; " + Long.valueOf(totalTime) + "\n");
+        writeLogToFile(size + processed + "; " + Long.valueOf(totalTime) + "\n");
 
     }
 
@@ -116,18 +116,18 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         ExecutorService taskPool = Executors.newFixedThreadPool(nThreads);
         Future[] futureArray = new Future[nThreads];
 
-        System.out.println("Inicio threads");
+//        System.out.println("Inicio threads");
         for (int i = 0; i < nThreads; i++) {
             futureArray[i] = taskPool.submit(new RankBasedGameSolverWorker<S, M>(pending, this, running, waitingElement, allFinish));
         }
 
 
         taskPool.shutdown();
-        System.out.println("No mas threads");
+//        System.out.println("No mas threads");
 
         allFinish.arriveAndAwaitAdvance();
         allFinish.forceTermination();
-        System.out.println("Continuo ...");
+//        System.out.println("Continuo ...");
 //
 //        try {
 //            synchronized (running) {
@@ -150,7 +150,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         for (int i = 0; i < nThreads; i++) {
             if (!futureArray[i].isDone()) {
                 boolean state = futureArray[i].cancel(true);
-                System.out.println(state + " " + i);
+//                System.out.println(state + " " + i);
 //                Assert.assertTrue("Something occur. Cannot cancel thread: " + futureArray[i] + "\n", futureArray[i].cancel(true));
             }
         }
