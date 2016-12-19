@@ -1,11 +1,8 @@
 package MTSSynthesis.controller.game.model;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.gr.basics.Test;
 import ltsa.MultiCore.ComputerOptions;
-import org.junit.Assert;
 
-import java.nio.channels.InterruptedByTimeoutException;
 import java.util.Queue;
 import java.util.concurrent.Phaser;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -85,7 +82,9 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     public void consume() {
         StrategyState<S, M> state;
 //        System.out.println("Voy a consumir");
-        state = pendingQueue.poll();
+        synchronized (pendingQueue) {
+            state = pendingQueue.poll();
+        }
 //        System.out.println("Voy a consumir:"+ state);
 
         if (state == null) {
