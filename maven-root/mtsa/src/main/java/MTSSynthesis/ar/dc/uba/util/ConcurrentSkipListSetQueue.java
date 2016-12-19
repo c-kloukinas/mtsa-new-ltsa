@@ -22,47 +22,47 @@ public class ConcurrentSkipListSetQueue<T> implements Queue<T> {
 
     @Override
     public boolean remove(Object o) {
-        return false;
+        return internalSet.remove(o);
     }
 
     @Override
     public boolean containsAll(Collection<?> c) {
-        return false;
+        return internalSet.containsAll(c);
     }
 
     @Override
     public boolean addAll(Collection<? extends T> c) {
-        return false;
+        return internalSet.addAll(c);
     }
 
     @Override
     public boolean removeAll(Collection<?> c) {
-        return false;
+        return internalSet.removeAll(c);
     }
 
     @Override
     public boolean retainAll(Collection<?> c) {
-        return false;
+        return internalSet.retainAll(c);
     }
 
     @Override
     public void clear() {
-
+        internalSet.clear();
     }
 
     @Override
     public boolean offer(T t) {
-        return false;
+        return internalSet.add(t);
     }
 
     @Override
     public T remove() {
-        return null;
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
     public int size() {
-        return 0;
+        return internalSet.size();
     }
 
     @Override
@@ -72,36 +72,37 @@ public class ConcurrentSkipListSetQueue<T> implements Queue<T> {
 
     @Override
     public boolean contains(Object o) {
-        return false;
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
     public Iterator<T> iterator() {
-        return null;
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
     public Object[] toArray() {
-        return new Object[0];
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
     public <T1> T1[] toArray(T1[] a) {
-        return null;
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
     public T poll() {
-        return internalSet.pollFirst();
+        return internalSet.pollLast();
+        //returns null if set is empty
     }
 
     @Override
     public T element() {
-        return null;
+        throw new NoSuchMethodError("This method is not implemented");
     }
 
     @Override
     public T peek() {
-        return null;
+        throw new NoSuchMethodError("This method is not implemented");
     }
 }
