@@ -663,6 +663,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		}else{
 		
 			Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> assumeIterator	= grControllerGoal.getAssumptions().iterator();
+			int index = 0;
 			while(assumeIterator.hasNext()){
 				hasAssumptions					= true;
 				MTSSynthesis.ar.dc.uba.model.condition.Formula assumption	= assumeIterator.next();
@@ -672,7 +673,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 				}else{
 					assumptionFormula 			= formulaAdapter.getRATSYFormula(assumption);
 				}
-				specification.addEnvironmentLivenessFormula(new Formula("Assumption " + assumption.toString()
+				specification.addEnvironmentLivenessFormula(new Formula("Assumption " + (String.valueOf(index++))
 						, fb.always(fb.eventually(assumptionFormula))
 						, nonControllableType));
 			}
@@ -680,10 +681,11 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 
 			
 			Iterator<MTSSynthesis.ar.dc.uba.model.condition.Formula> guaranteesIterator = grControllerGoal.getGuarantees().iterator();
+			index = 0;
 			while(guaranteesIterator.hasNext()){
 				hasGoals 						= true;
 				MTSSynthesis.ar.dc.uba.model.condition.Formula guarantee	= guaranteesIterator.next();
-				specification.addSystemLivenessFormula(new Formula("Goal " + guarantee.toString()
+				specification.addSystemLivenessFormula(new Formula("Goal " + (String.valueOf(index++))
 				, fb.always(fb.eventually(formulaAdapter.getRATSYFormula(guarantee)))
 				, controllableType));
 			}

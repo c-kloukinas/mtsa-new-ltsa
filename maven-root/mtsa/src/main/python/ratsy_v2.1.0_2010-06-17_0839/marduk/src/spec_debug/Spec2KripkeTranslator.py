@@ -8,10 +8,10 @@ class KripkeStructure:
     def __init__(self, name, variables):
         self._name = name
         self._valuations = {}
-        self._is_initial_valuation = {}
         self._variables = variables
         self._transitions = {}
         self._valuations_values = {}
+        self._initial_valuations = []
         
     def get_name(self):
         return self._name
@@ -27,14 +27,16 @@ class KripkeStructure:
             return None
         return self._valuations_values[valuation.get_values_string()]
     
-    def add_valuation(self, valuation, is_initial):
-        if not self._valuations_values.has_key(valuation.get_values_string()):
-            self._valuations[valuation.get_name()] = valuation
-            self._is_initial_valuation[valuation.get_name()] = is_initial
-            self._valuations_values[valuation.get_values_string()] = valuation
+    def get_initial_valuations(self):
+        return self._initial_valuations
     
-    def get_next_valuation_name(self):
-        return str(len(self._valuations) + 1)
+    def add_initial_valuation(self, valuation):
+        self._initial_valuations.append(valuation)
+    
+    def add_valuation(self, valuation):
+        if not self._valuations_values.has_key(valuation.get_values_string()):
+            self._valuations[valuation.get_values_string()] = valuation
+            self._valuations_values[valuation.get_values_string()] = valuation
     
     def get_variables(self):
         return self._variables
@@ -43,17 +45,17 @@ class KripkeStructure:
         return self._transitions
     
     def add_transition(self, from_valuation, to_valuation):
-        if not self._transitions.has_key(from_valuation.get_name()):
-            self._transitions[from_valuation.get_name()] = []
-        if not to_valuation.get_name() in self._transitions[from_valuation.get_name()]:
-            self._transitions[from_valuation.get_name()].append(to_valuation.get_name())
+        if not self._transitions.has_key(from_valuation.get_values_string()):
+            self._transitions[from_valuation.get_values_string()] = []
+        if not to_valuation.get_values_string() in self._transitions[from_valuation.get_values_string()]:
+            self._transitions[from_valuation.get_values_string()].append(to_valuation.get_values_string())
     
     def get_transitions_for_valuation(self, valuation):
-        return self._transitions[valuation.get_name()]
+        return self._transitions[valuation.get_values_string()]
     
     def contains_valuation(self, valuation):
         for v in self._valuations:
-            if v.get_name() == valuation.get_name():
+            if v.get_values_string() == valuation.get_values_string():
                 return True
         return False
     
@@ -66,9 +68,7 @@ class KripkeStructure:
                 kripke_str += var.name + "(S)\n"
             
         kripke_str += "\ntransitions:\n"
-        for from_key in self._transitions.keys():
-            if self._is_initial_valuation[from_key]:
-                kripke_str += "(i)"            
+        for from_key in self._transitions.keys():          
             kripke_str  += self._valuations[from_key].get_values_string() + "->("
             first_target = True
             for to_key in self._transitions[from_key]:
@@ -85,16 +85,12 @@ class KripkeStructure:
 
 class KripkeValuation:
     def __init__(self, structure):
-        self._name = structure.get_next_valuation_name()
         self._values = {}
         self._variables = structure.get_variables()
         for v in structure.get_variables():
             self._values[v.name] = None
             
         self._values_str = None
-            
-    def get_name(self):
-        return self._name
     
     def get_values(self):
         return self._values
@@ -160,7 +156,8 @@ class Spec2KripkeTranslator:
         valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state, self._kripke)
         for pair in valuation_obdd_pairs:
             valuation = pair.get_kripke_valuation()
-            self._kripke.add_valuation(valuation, True)
+            self._kripke.add_valuation(valuation)
+            self._kripke.add_initial_valuation(valuation)
             self._add_state_recursively(pair, self._kripke)
             
         self._assumptions = self._utils.get_assumptions()
@@ -168,19 +165,57 @@ class Spec2KripkeTranslator:
         
         
         
-        self._lts_content = "//Automatic GS->LTS Translation for " + kripke_name + "\n"
+        
         
         self._ass_strings = []
         self._guarantees_strings = []
         
+        self._alphabet = []
+        self._controllable_alphabet = []
+        self._fluents = []
+        self._asserts = []
+        
+        self._automaton_content = ""
+        
+        self._process_alphabet()
+        self._process_fluents()
+        
         self._process_assumptions()
         self._process_guarantees()
         
-        self._lts_content += "//Automatic GS->LTS Translation for " + kripke_name + "\n"
+        self._process_automaton()
         
-     
+        self._process_content(kripke_name)
+        
+
+    def _process_alphabet(self):
+        self._alphabet.append("__clk__")
+        self._alphabet.append("__pick_initial__")
+        for var in self._utils.get_output_vars():
+            var_up_name = var.name + "_up"
+            var_down_name = var.name + "_down"
+            self._alphabet.append(var_up_name)
+            self._alphabet.append(var_down_name)
+            self._controllable_alphabet.append(var_up_name)
+            self._controllable_alphabet.append(var_down_name)
+        
+        for var in self._utils.get_input_vars():
+            var_up_name = var.name + "_up"
+            var_down_name = var.name + "_down"
+            self._alphabet.append(var_up_name)
+            self._alphabet.append(var_down_name)            
+            
+            
+    def _process_fluents(self):
+        for var in self._utils.get_in_out_vars():
+            fluent_name = "F_" + var.name
+            assert_name = "A_F_" + var.name
+            self._fluents.append("fluent " + fluent_name + " =<" + var.name + "_up, " + var.name + "_down>")
+            self._asserts.append("assert " + assert_name + " =" + fluent_name)
+
     def _process_assumptions(self):
         processed_valuations = {}
+        index = 0
         for ass in self._assumptions:
             valuation_obdd_pairs = self._get_valuation_obdd_pairs(ass, self._kripke)
             current_assumption = []
@@ -195,12 +230,15 @@ class Spec2KripkeTranslator:
                 if first_element:
                     first_element = False
                 else:
-                    current_assumption_string += " || "
+                    current_assumption_string += "||"
                 current_assumption_string += "(" + element + ")"
-            self._ass_strings.append(current_assumption_string)
+            self._asserts.append("assert ASS_" + str(index) + "= (" + current_assumption_string + ")")
+            self._ass_strings.append("ASS_" + str(index))
+            index += 1
                 
     def _process_guarantees(self):
         processed_valuations = {}
+        index = 0
         for guarantee in self._guarantees:
             valuation_obdd_pairs = self._get_valuation_obdd_pairs(guarantee, self._kripke)
             current_guarantee = []
@@ -215,9 +253,12 @@ class Spec2KripkeTranslator:
                 if first_element:
                     first_element = False
                 else:
-                    current_guarantee_string += " || "
+                    current_guarantee_string += "||"
                 current_guarantee_string += "(" + element + ")"
-            self._guarantees_strings.append(current_guarantee_string)        
+            
+            self._asserts.append("assert GOAL_" + str(index) + "= (" + current_guarantee_string + ")")
+            self._guarantees_strings.append("GOAL_" + str(index))
+            index += 1
         
     def _fluent_parse_valuation(self, valuation):
         first_value = True
@@ -231,8 +272,145 @@ class Spec2KripkeTranslator:
                 
             if not value:
                 fluent_string += "!"
-            fluent_string += "f_" + var.name
+            fluent_string += "F_" + var.name
         return fluent_string
+
+    def _process_automaton(self):
+        first_element = True
+        
+        kripke = self._kripke
+        
+        automaton_string = "Automaton="
+        if len(self._kripke.get_initial_valuations()) == 1:
+            automaton_string += "S_" + kripke.get_initial_valuations()[0].get_values_string()
+        else:
+            automaton_string += "("
+            for elem in kripke.get_initial_valuations():
+                if first_element:
+                    first_element = False
+                else:
+                    automaton_string += "|"
+                automaton_string += "__pick_initial__->S_" + elem.get_values_string()
+            automaton_string += ")"
+            
+        transitions = kripke.get_transitions()
+            
+        if len(transitions.keys()) <= 0:
+            automaton_string +=".\n"
+            self._automaton_content = automaton_string
+            return
+        else:
+            automaton_string += ",\n"
+        
+        first_transition = True
+        for k in transitions.keys():
+            if first_transition:
+                first_transition = False
+            else:
+                automaton_string += ",\n"
+            automaton_string += "S_" + k +"="
+            
+            if len(transitions.get(k))<=0:
+                automaton_string += "ERROR"
+            else:
+                first_element = True
+                automaton_string += "("
+                for l in transitions.get(k):
+                    if first_element:
+                        first_element = False
+                    else:
+                        automaton_string += "|"
+                    automaton_string += self._decompose_state_delta(kripke.get_valuations()[k], kripke.get_valuations()[l])
+                automaton_string += ")"
+        automaton_string += ".\n"
+        self._automaton_content = automaton_string
+        return
+    
+    def _decompose_state_delta(self, s_i, s_j):
+        delta_string = ""
+        first_variable = True
+        for v in self._kripke.get_variables():
+            if s_i.get_value(v) == s_j.get_value(v):
+                continue
+            if first_variable:
+                first_variable = False
+            else:
+                delta_string += "->"            
+            if s_i.get_value(v):
+                delta_string += v.name + "_down"
+            else:
+                delta_string += v.name + "_up"
+        if first_variable:
+            first_variable = False
+        else:
+            delta_string += "->"            
+        delta_string += "__tick__->S_" + s_j.get_values_string()
+        return delta_string
+            
+        
+    def _process_content(self, kripke_name):
+        self._lts_content = "//Automatic GS->LTS Translation for " + kripke_name + "\n"
+        
+        self._lts_content += "//Alphabets\n"
+        alphabet = ""
+        first_element = True
+        
+        for elem in self._alphabet: 
+            if first_element:
+                first_element = False
+            else:
+                alphabet += ","
+            alphabet += elem
+            
+        self._lts_content += "set Alphabet = {" + alphabet + "}\n"
+        
+        controllable_alphabet = ""
+        first_element = True
+        
+        for elem in self._controllable_alphabet: 
+            if first_element:
+                first_element = False
+            else:
+                controllable_alphabet += ","
+            controllable_alphabet += elem
+            
+        self._lts_content += "set Controllable_Alphabet = {" + controllable_alphabet + "}\n"
+        
+        self._lts_content += "//Fluents\n"
+        
+        for elem in self._fluents:
+            self._lts_content += elem + "\n"
+            
+        self._lts_content += "//Asserts\n"
+        
+        for elem in self._asserts:
+            self._lts_content += elem + "\n"                     
+        
+        self._lts_content += "//Automaton\n" + self._automaton_content + "\n"
+        
+        self._lts_content += "//Controller\ncontroller ||C = (Automaton)~{G1}.\n"
+        
+        assumptions = ""
+        first_element = True
+        for elem in self._ass_strings: 
+            if first_element:
+                first_element = False
+            else:
+                assumptions += ","
+            assumptions += elem
+            
+        guarantees = ""
+        first_element = True
+        for elem in self._guarantees_strings: 
+            if first_element:
+                first_element = False
+            else:
+                guarantees += ","
+            guarantees += elem            
+        
+        self._lts_content += "//Goal\ncontrollerSpec G1 = {\n\tassumption = {" + assumptions + "}\n\tliveness = {" + guarantees + "}\n\tcontrollable={Controllable_Alphabet}\n}\n"
+        
+        self._lts_content += "//Automatic GS->LTS Translation for " + kripke_name + "\n"        
         
     def _get_valuation_obdd_pairs(self, bdd, kripke):
         if bdd.isZero():
@@ -262,7 +440,9 @@ class Spec2KripkeTranslator:
     def get_kripke(self):
         return self._kripke
     
-    #TODO: doesnt seem to be checking properly the already added states it cuts prematurely add_state_recursively calls
+    def get_content(self):
+        return self._lts_content
+    
     def _add_state_recursively(self, mixed_state, kripke):
         new_state = mixed_state.get_obdd() * self._utils.get_trans()
         new_state = self._utils.swap_present_next(new_state)
@@ -276,7 +456,7 @@ class Spec2KripkeTranslator:
             
             had_valuation = kripke.has_valuation_values(valuation) 
             if not had_valuation:
-                kripke.add_valuation(valuation, False)
+                kripke.add_valuation(valuation)
             else:
                 valuation = kripke.get_valuation_by_values(valuation)
             kripke.add_transition(mixed_state.get_kripke_valuation(), valuation)
