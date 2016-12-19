@@ -1,7 +1,5 @@
 package MTSSynthesis.ar.dc.uba.util;
 
-import MTSSynthesis.controller.game.gr.StrategyState;
-
 import java.util.Collection;
 import java.util.Iterator;
 import java.util.Queue;
