@@ -1,6 +1,6 @@
 package MTSSynthesis.controller.game.model;
 
-import org.junit.Assert;
+import ltsa.MultiCore.ComputerOptions;
 
 import java.util.Set;
 
@@ -27,10 +27,14 @@ public abstract class AbstractRankFunction<State> implements RankFunction<State>
 
     @Override
     public void setRank(State state, Rank rank) {
-        synchronized (state) {
-            if (rank.compareTo(this.getRank(state)) >= 0) {
+        try{
+            //TODO: while (not compareAndSet(...) && my_value > current_value) {}
+            ComputerOptions.getInstance().rankStatesLock.get(state).lock();
+            if (rank.compareTo(this.getRank(state)) > 0) {
                 this.getRank(state).set(rank);
             }
+        } finally {
+            ComputerOptions.getInstance().rankStatesLock.get(state).unlock();
         }
     }
 
