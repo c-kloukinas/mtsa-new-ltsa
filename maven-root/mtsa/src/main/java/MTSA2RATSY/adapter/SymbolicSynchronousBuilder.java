@@ -65,7 +65,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 	protected GRControllerGoal<String> grControllerGoal;	
 	
 	public SymbolicSynchronousBuilder(MTSAWrapper wrapper){
-		this(wrapper, true, false);
+		this(wrapper, true, true);
 	}
 	
 	public SymbolicSynchronousBuilder(MTSAWrapper wrapper, boolean useOnlyEnvironment, boolean expandFluents){
@@ -618,7 +618,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			
 			if(grControllerGoal.getAssumptions().size() > 0){
 				for(int i = 0; i < grGoal.getAssumptionsQuantity(); i++){
-					fluentName						= grControllerGoal.getAssumptions().get(i).toString();
+					fluentName						= String.valueOf(i);
 					fluentStates					= grGoal.getAssumption(i + 1).getStateSet();
 					fluentFormulaNodes				= new HashSet<FormulaNode>();
 					for(Long s: fluentStates){
@@ -645,7 +645,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 			
 			if(grControllerGoal.getGuarantees().size() > 0){
 				for(int i = 0; i < grGoal.getGuaranteesQuantity(); i++){
-					fluentName						= grControllerGoal.getGuarantees().get(i).toString();
+					fluentName						= String.valueOf(i);
 					fluentStates					= grGoal.getGuarantee(i + 1).getStateSet();
 					fluentFormulaNodes				= new HashSet<FormulaNode>();
 					for(Long s: fluentStates){

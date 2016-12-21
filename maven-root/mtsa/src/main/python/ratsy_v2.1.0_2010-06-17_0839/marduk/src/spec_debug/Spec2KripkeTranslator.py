@@ -356,16 +356,42 @@ class Spec2KripkeTranslator:
                         first_element = False
                     else:
                         automaton_string += "|"
-                    automaton_string += self._decompose_state_delta(kripke.get_valuations()[k], kripke.get_valuations()[l])
+                    s_i_valuation = kripke.get_valuations()[k]
+                    s_j_valuation = kripke.get_valuations()[l]
+                    name_j = s_j_valuation.get_values_string()
+                    if isinstance(s_j_valuation, KripkeEnvironmentValuation):
+                        s_j_valuation = self._compress_environment_valuation(s_j_valuation)
+                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, True, name_j)
+                    elif isinstance(s_i_valuation, KripkeEnvironmentValuation):
+                        s_i_valuation = self._compress_environment_valuation(s_i_valuation)
+                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, False, name_j)
+                    else:
+                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, True, name_j)
+                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, False, name_j)
                 automaton_string += ")"
         automaton_string += ".\n"
         self._automaton_content = automaton_string
         return
     
-    def _decompose_state_delta(self, s_i, s_j):
+    def _compress_environment_valuation(self, valuation):
+        new_valuation = KripkeValuation(self._kripke)
+        
+        for var in self._kripke.get_variables():
+            if var.type == 1:
+                new_valuation.set_value(var, valuation.get_next_input_value(var))
+            else:
+                new_valuation.set_value(var, valuation.get_value(var))
+                
+        return new_valuation
+
+    def _decompose_state_delta(self, s_i, s_j, is_input, name_j):
         delta_string = ""
         first_variable = True
         for v in self._kripke.get_variables():
+            if is_input and not v.type == 1:
+                continue
+            if not is_input and v.type == 1:
+                continue            
             if s_i.get_value(v) == s_j.get_value(v):
                 continue
             if first_variable:
@@ -380,7 +406,7 @@ class Spec2KripkeTranslator:
             first_variable = False
         else:
             delta_string += "->"            
-        delta_string += "__tick__->S_" + s_j.get_values_string()
+        delta_string += "__tick__->S_" + name_j
         return delta_string
 
     def _decompose_single_state(self, s_i):
