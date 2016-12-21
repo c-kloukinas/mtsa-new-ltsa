@@ -604,7 +604,7 @@ class SpecDebugger(object):
         
         translator = Spec2KripkeTranslator(self.__utils, "Automatically Generated Kripke Structure")
         kripke = translator.get_kripke()
-        
+        print str(kripke)
         print str(translator.get_content())
            
         

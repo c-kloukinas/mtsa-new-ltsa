@@ -79,9 +79,6 @@ class KripkeStructure:
                 kripke_str += self._valuations[to_key].get_values_string()
             kripke_str += ")\n"
         return kripke_str
-            
-            
-        
 
 class KripkeValuation:
     def __init__(self, structure):
@@ -89,6 +86,7 @@ class KripkeValuation:
         self._variables = structure.get_variables()
         for v in structure.get_variables():
             self._values[v.name] = None
+
             
         self._values_str = None
     
@@ -101,6 +99,7 @@ class KripkeValuation:
     def set_value(self, variable, value):
         self._values[variable.name] = value
         self._values_str = None
+    
         
     def get_values_string(self):
         if not self._values_str == None:
@@ -117,7 +116,45 @@ class KripkeValuation:
     
     def __str__(self):
         return self.get_values_string()
+
+            
+            
+class KripkeEnvironmentValuation(KripkeValuation):
+    def __init__(self, structure):
+        #call super constructor
+        KripkeValuation.__init__(self, structure)
+        self._input_vars = []
+        for v in structure.get_variables():
+            if v.type == 1:
+                self._input_vars.append(v)
+                self._values[v.name + "'"] = None        
+
+    def get_next_input_value(self, variable):
+        return self._values[variable.name + "'"]
+
+    def set_next_input_value(self, variable, value):
+        self._values[variable.name + "'"] = value
+        self._values_str = None    
         
+    def get_values_string(self):
+        if not self._values_str == None:
+            return self._values_str
+        values_str = ""
+        for v in self._variables:
+            k = v.name
+            if self._values[k]:
+                values_str = values_str + "1"
+            else:
+                values_str = values_str + "0"
+        
+        for v in self._input_vars:
+            k = v.name + "'"
+            if self._values[k]:
+                values_str = values_str + "1"
+            else:
+                values_str = values_str + "0"
+            
+        return values_str         
     
 class KripkeVariable:
     
@@ -152,13 +189,13 @@ class Spec2KripkeTranslator:
     def __init__(self, utils, kripke_name):
         self._utils = utils
         self._kripke = KripkeStructure(kripke_name, self._utils.get_in_out_vars())
-        init_state = self._utils.get_init()
-        valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state, self._kripke)
+        init_state_bdd = self._utils.get_init()
+        valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state_bdd, self._kripke)
         for pair in valuation_obdd_pairs:
             valuation = pair.get_kripke_valuation()
             self._kripke.add_valuation(valuation)
             self._kripke.add_initial_valuation(valuation)
-            self._add_state_recursively(pair, self._kripke)
+            self._add_state_recursively(pair, self._kripke, True)
             
         self._assumptions = self._utils.get_assumptions()
         self._guarantees = self._utils.get_guarantees()
@@ -189,8 +226,7 @@ class Spec2KripkeTranslator:
         
 
     def _process_alphabet(self):
-        self._alphabet.append("__clk__")
-        self._alphabet.append("__pick_initial__")
+        self._alphabet.append("__tick__")
         for var in self._utils.get_output_vars():
             var_up_name = var.name + "_up"
             var_down_name = var.name + "_down"
@@ -290,7 +326,7 @@ class Spec2KripkeTranslator:
                     first_element = False
                 else:
                     automaton_string += "|"
-                automaton_string += "__pick_initial__->S_" + elem.get_values_string()
+                automaton_string += self._decompose_single_state(elem)
             automaton_string += ")"
             
         transitions = kripke.get_transitions()
@@ -345,6 +381,25 @@ class Spec2KripkeTranslator:
         else:
             delta_string += "->"            
         delta_string += "__tick__->S_" + s_j.get_values_string()
+        return delta_string
+
+    def _decompose_single_state(self, s_i):
+        delta_string = ""
+        first_variable = True
+        for v in self._kripke.get_variables():
+            if first_variable:
+                first_variable = False
+            else:
+                delta_string += "->"            
+            if s_i.get_value(v):
+                delta_string += v.name + "_up"
+            else:
+                delta_string += v.name + "_down"
+        if first_variable:
+            first_variable = False
+        else:
+            delta_string += "->"            
+        delta_string += "__tick__->S_" + s_i.get_values_string()
         return delta_string
             
         
@@ -411,7 +466,66 @@ class Spec2KripkeTranslator:
         self._lts_content += "//Goal\ncontrollerSpec G1 = {\n\tassumption = {" + assumptions + "}\n\tliveness = {" + guarantees + "}\n\tcontrollable={Controllable_Alphabet}\n}\n"
         
         self._lts_content += "//Automatic GS->LTS Translation for " + kripke_name + "\n"        
+
+    def _get_input_valuation_obdd_pairs(self, bdd, current_valuation, kripke):
+        if bdd.isZero():
+            return []
         
+        kripke_valuation = KripkeEnvironmentValuation(kripke)
+        
+        for var in self._utils.get_in_out_vars():
+            kripke_valuation.set_value(var, current_valuation.get_value(var))
+        
+        for var in self._utils.get_input_vars():
+            (can_be_1, can_be_0) = self._utils.get_val(bdd, var, True)
+            if can_be_1 and can_be_0:
+                list_f = self._get_input_valuation_obdd_pairs(bdd * (~var.ns), current_valuation, kripke)
+                
+                list_t = self._get_input_valuation_obdd_pairs(bdd * (var.ns), current_valuation, kripke)
+                
+                list_f.extend(list_t)
+                return list_f
+            
+            if can_be_1:
+                kripke_valuation.set_next_input_value(var, True)
+            else:
+                kripke_valuation.set_next_input_value(var, False)
+            
+        return [KripkeObddState(kripke_valuation, bdd)]
+        
+    def _get_output_valuation_obdd_pairs(self, bdd, current_valuation, kripke):
+        if bdd.isZero():
+            return []
+        
+        kripke_valuation = KripkeValuation(kripke)
+        
+        for var in self._utils.get_input_vars():
+            if current_valuation.get_next_input_value(var):
+                bdd = bdd * var.ps
+                kripke_valuation.set_value(var, True)
+            else:
+                bdd = bdd * ~var.ps
+                kripke_valuation.set_value(var, False)                
+                
+        for var in self._utils.get_output_vars():
+            (can_be_1, can_be_0) = self._utils.get_val(bdd, var, False)
+            if can_be_1 and can_be_0:
+                list_f = self._get_output_valuation_obdd_pairs(bdd * (~var.ps), kripke)
+                
+                list_t = self._get_output_valuation_obdd_pairs(bdd * (var.ps), kripke)
+                
+                list_f.extend(list_t)
+                return list_f
+            
+            if can_be_1:
+                kripke_valuation.set_value(var, True)
+            else:
+                kripke_valuation.set_value(var, False)
+            
+     
+            
+        return [KripkeObddState(kripke_valuation, bdd)]
+    
     def _get_valuation_obdd_pairs(self, bdd, kripke):
         if bdd.isZero():
             return []
@@ -435,7 +549,7 @@ class Spec2KripkeTranslator:
             
      
             
-        return [KripkeObddState(kripke_valuation, bdd)]
+        return [KripkeObddState(kripke_valuation, bdd)]    
     
     def get_kripke(self):
         return self._kripke
@@ -443,14 +557,22 @@ class Spec2KripkeTranslator:
     def get_content(self):
         return self._lts_content
     
-    def _add_state_recursively(self, mixed_state, kripke):
-        new_state = mixed_state.get_obdd() * self._utils.get_trans()
-        new_state = self._utils.swap_present_next(new_state)
-        new_state = self._utils.keep_only_present(new_state)
+    def _add_state_recursively(self, mixed_state, kripke, is_environmental):
+        previous_valuation = mixed_state.get_kripke_valuation()
+        if is_environmental:
+            new_state = mixed_state.get_obdd() * self._utils.get_env_trans()
+        else:
+            new_state = mixed_state.get_obdd() * self._utils.get_sys_trans()
+            new_state = self._utils.swap_present_next(new_state)
+            new_state = self._utils.keep_only_present(new_state)
         if (new_state * self._utils.sys_trans).isZero():
             return                
         
-        valuation_obdd_pairs = self._get_valuation_obdd_pairs(new_state, kripke)
+        if is_environmental:
+            valuation_obdd_pairs = self._get_input_valuation_obdd_pairs(new_state, previous_valuation, kripke)
+        else:
+            valuation_obdd_pairs = self._get_output_valuation_obdd_pairs(new_state, previous_valuation, kripke)
+            
         for pair in valuation_obdd_pairs:
             valuation = pair.get_kripke_valuation()
             
@@ -459,7 +581,7 @@ class Spec2KripkeTranslator:
                 kripke.add_valuation(valuation)
             else:
                 valuation = kripke.get_valuation_by_values(valuation)
-            kripke.add_transition(mixed_state.get_kripke_valuation(), valuation)
+            kripke.add_transition(previous_valuation, valuation)
             if not had_valuation:
-                self._add_state_recursively(pair, kripke)    
+                self._add_state_recursively(pair, kripke, not is_environmental)    
         
