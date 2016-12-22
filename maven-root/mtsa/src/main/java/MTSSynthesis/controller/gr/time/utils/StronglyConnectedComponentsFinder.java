@@ -12,29 +12,27 @@ import java.util.concurrent.atomic.AtomicInteger;
  * Created by ezecastellano on 11/21/16.
  */
 public class StronglyConnectedComponentsFinder<T> {
-    private final List<Set<T>> stronglyConnectedComponents = new ArrayList<>();
-    private final AtomicInteger indexCounter = new AtomicInteger(0);
-    private final Stack<T> stack = new Stack<>();
-    private Map<T, Integer> lowlinks = new HashMap<>();
-    private Map<T, Integer> index = new HashMap<>();
+    private List<Set<T>> stronglyConnectedComponents;
+    private AtomicInteger indexCounter;
+    private Stack<T> stack;
+    private Map<T, Integer> lowlinks;
+    private Map<T, Integer> index;
 
-    private final ReachabilityGame<T> game;
-
-    public StronglyConnectedComponentsFinder(ReachabilityGame<T> game){
-        this.game = game;
-    }
-
-
-    public List<Set<T>> getStronglyConnectedComponents() {
+    public List<Set<T>> getStronglyConnectedComponents(ReachabilityGame<T> game) {
+        stronglyConnectedComponents = new ArrayList<>();
+        indexCounter = new AtomicInteger(0);
+        stack = new Stack<>();
+        lowlinks = new HashMap<>();
+        index = new HashMap<>();
         for(T node: game.getStates()){
             if(!lowlinks.containsKey(node)){
-                strongconnect(node);
+                strongconnect(node,game);
             }
         }
         return stronglyConnectedComponents;
     }
 
-    private void strongconnect(T node) {
+    private void strongconnect(T node, ReachabilityGame<T> game) {
         int indexValue = indexCounter.getAndIncrement();
         lowlinks.put(node, indexValue);
         index.put(node,indexValue);
@@ -43,7 +41,7 @@ public class StronglyConnectedComponentsFinder<T> {
         for (T successor : successors) {
             if (!lowlinks.containsKey(successor)) {
                 //Successor has not yet been visited; recurse on it
-                strongconnect(successor);
+                strongconnect(successor,game);
                 lowlinks.put(node, Math.min(lowlinks.get(node), lowlinks.get(successor)));
             } else if (stack.contains(successor)) {
                 // the successor is in the stack and hence in the current strongly connected component (SCC)

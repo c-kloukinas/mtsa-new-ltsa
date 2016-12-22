@@ -8,6 +8,7 @@ import MTSSynthesis.controller.gr.time.reachability.ReachabilityGoal;
 import MTSSynthesis.controller.gr.time.reachability.UpdatableStateBasedGame;
 import MTSSynthesis.controller.gr.time.utils.StronglyConnectedComponentsFinder;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import org.apache.commons.collections.map.HashedMap;
 
 import java.util.*;
 
@@ -17,8 +18,13 @@ import java.util.*;
 public class UniversalControllerBuilder<S> {
     Game<Pair<S, List<S>>> res;
     Set<Pair<S,List<S>>> badStates;
+    StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccf;
 //    Set<Pair<S,List<S>>> deadEnd;
 //    Set<Pair<S,List<S>>> uncontrollablyRevisiting;
+
+    public UniversalControllerBuilder(){
+        sccf = new StronglyConnectedComponentsFinder<>();
+    }
 
     public List<S> topologicalSort(Game<Pair<S, List<S>>> game){
         //TODO: Implement this method...
@@ -67,6 +73,7 @@ public class UniversalControllerBuilder<S> {
     public Game<Pair<S, List<S>>> unrollIntoDAG(ReachabilityGame<S> game) {
         ReachabilityGame <Pair<S,List<S>>> initialGame = getGameWithId(game);
         badStates = new HashSet<>();
+        iterativeUnroll(initialGame,game);
         res = recursiveUnroll(initialGame,game).getFirst();
 
 //        for(Pair<S, List<S>> state : initialGame.getStates()){
@@ -158,32 +165,174 @@ public class UniversalControllerBuilder<S> {
         return result;
     }
 
+
+
+    private class ElementSubSCC<S>{
+        private Set<Pair<S, List<S>>> inStates;
+        private Set<Pair<S, List<S>>> outStates;
+        private Set<Pair<S, List<S>>> scc;
+        private ReachabilityGame<Pair<S, List<S>>> game;
+        private boolean visited;
+        private Set<ElementSubSCC<S>> successors;
+        Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies;
+
+
+        private ElementSubSCC(ReachabilityGame<Pair<S, List<S>>> game, Set<Pair<S, List<S>>> inStates, Set<Pair<S, List<S>>> outStates, Set<Pair<S, List<S>>> scc){
+            this.inStates = inStates;
+            this.outStates = outStates;
+            this.scc = scc;
+            this.game = game;
+            this.visited = false;
+            this.successors = new HashSet<>();
+            copies = new HashMap<Pair<S, List<S>>,Set<Pair<S, List<S>>>>();
+        }
+
+        public void addSuccesor(ElementSubSCC<S> element){
+            successors.add(element);
+        }
+
+        public void addCopies(Pair<S, List<S>> node, Set<Pair<S, List<S>>> copies){
+            if(!this.copies.containsKey(node)){
+                this.copies.put(node, new HashSet<Pair<S,List<S>>>());
+            }
+            this.copies.get(node).addAll(copies);
+        }
+
+        public Map<Pair<S, List<S>>, Set<Pair<S, List<S>>>> getCopies() {
+            return copies;
+        }
+
+        public boolean isVisited() {
+            return visited;
+        }
+
+        public void setVisited(){
+            this.visited = true;
+        }
+
+        public Set<Pair<S, List<S>>> getOutStates() {
+            return outStates;
+        }
+
+        public Set<Pair<S, List<S>>> getInStates() {
+            return inStates;
+        }
+
+        public Set<Pair<S, List<S>>> getScc() {
+            return scc;
+        }
+
+        public ReachabilityGame<Pair<S, List<S>>> getGame() {
+            return game;
+        }
+
+        @Override
+        public String toString() {
+            return new StringBuilder().append("In States: ").append(inStates).append(", Out States: ").append(outStates).append(", SCC: ").append(scc.toString()).toString();
+        }
+    }
+
+
+    public Pair<Game<Pair<S, List<S>>>,  Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>> iterativeUnroll(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original) {
+        UpdatableStateBasedGame<Pair<S, List<S>>> result = new UpdatableStateBasedGame<Pair<S, List<S>>>();
+
+        Stack<ElementSubSCC<S>> pending = new Stack<>();
+        List<Set<Pair<S, List<S>>>> mainSCCS = sccf.getStronglyConnectedComponents(game);
+        if(mainSCCS.size() != game.getStates().size()){
+            addToPending(game, pending, mainSCCS);
+        }
+        while(!pending.isEmpty()){
+            ElementSubSCC<S> element = pending.pop();
+            System.out.println(element.toString());
+            if(element.isVisited()){
+                System.out.println("Connect with copies??");
+            }else{
+                element.setVisited();
+                if (!isSimple(element.getScc())){
+                    pending.push(element);
+                    for(Pair<S, List<S>> initial: element.getInStates()){
+                        Map<Pair<S, List<S>>,Pair<S, List<S>>> subGraphCopies = new HashMap<>();
+                        ReachabilityGame<Pair<S, List<S>>> subGame = subGame(element.getScc(),element.getGame(),initial,subGraphCopies,element.getOutStates());
+                        List<Set<Pair<S, List<S>>>> sccs = sccf.getStronglyConnectedComponents(subGame);
+                        if(sccs.size()!=subGame.getStates().size()){
+                            addToPending(subGame,pending, sccs);
+                        }else{
+                            System.out.println("There is a topological sort.");
+                            updateGame(result,subGame);
+                            for(Pair<S, List<S>> node: subGraphCopies.keySet()){
+                                addCopy(element.getCopies(),node,subGraphCopies.get(node));
+                            }
+                            for(Pair<S, List<S>>  finalNode : element.getOutStates()){
+                                Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, element.getCopies(), element.getScc());
+                                addOutsiders(original, result, getCopy(finalNode,initial), outsiders);
+                            }
+                        }
+                    }
+                }else{
+                    System.out.println("Is simple");
+                    for (Pair<S, List<S>> node: element.getScc()){
+                        addCopy(element.getCopies(), node, node);
+                        Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(node, game, element.getCopies(), element.getScc());
+                        addOutsiders(original,result,node,outsiders);
+                    }
+                }
+            }
+        }
+        return null;
+    }
+
+
+    private void addToPending(ReachabilityGame<Pair<S, List<S>>> game, Stack<ElementSubSCC<S>> pending, List<Set<Pair<S, List<S>>>>  sccs,  ElementSubSCC<S> parent) {
+        for(int i = sccs.size()-1; i>=0; i--) {
+            Set<Pair<S, List<S>>> scc = sccs.get(i);
+            Pair<Set<Pair<S, List<S>>>, Set<Pair<S, List<S>>>> inOutNodes = findInOutStates(scc, game);
+            ElementSubSCC<S> element = new ElementSubSCC<S>(game, inOutNodes.getFirst(), inOutNodes.getSecond(), scc);
+            pending.push(element);
+            parent.addSuccesor(element);
+        }
+
+
+    }
+
+    private void addToPending(ReachabilityGame<Pair<S, List<S>>> game, Stack<ElementSubSCC<S>> pending, List<Set<Pair<S, List<S>>>>  sccs) {
+        for(int i = sccs.size()-1; i>=0; i--){
+            Set<Pair<S, List<S>>> scc = sccs.get(i);
+            Pair<Set<Pair<S, List<S>>>,Set<Pair<S, List<S>>>> inOutNodes = findInOutStates(scc, game);
+            ElementSubSCC<S> element = new ElementSubSCC<S>(game,inOutNodes.getFirst(),inOutNodes.getSecond(),scc);
+            pending.push(element);
+        }
+
+    }
+
     private Pair<Game<Pair<S, List<S>>>,  Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>> recursiveUnroll(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original){
-        StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccf = new StronglyConnectedComponentsFinder<>(game);
-        List<Set<Pair<S, List<S>>>> sccs = sccf.getStronglyConnectedComponents();
+        StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccf = new StronglyConnectedComponentsFinder<>();
+        List<Set<Pair<S, List<S>>>> sccs = sccf.getStronglyConnectedComponents(game);
         UpdatableStateBasedGame<Pair<S, List<S>>> result = new UpdatableStateBasedGame<Pair<S, List<S>>>();
         Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies = new HashMap<Pair<S, List<S>>,Set<Pair<S, List<S>>>>();
         for (Set<Pair<S, List<S>>> scc : sccs){
             if (!isSimple(scc)){
                 Pair<Set<Pair<S, List<S>>>,Set<Pair<S, List<S>>>> inOutNodes = findInOutStates(scc, game);
                 for (Pair<S, List<S>> initial : inOutNodes.getFirst()){
-                    Map<Pair<S, List<S>>,Pair<S, List<S>>> subGraphCopies = new HashMap<>();
                     //TODO: Add final states to the subGame.
                     if(inOutNodes.getSecond().isEmpty()){
                         System.out.println("Why?");
                     }
+                    Map<Pair<S, List<S>>,Pair<S, List<S>>> subGraphCopies = new HashMap<>();
                     ReachabilityGame<Pair<S, List<S>>> subGame = subGame(scc,game, initial,subGraphCopies,inOutNodes.getSecond());
-                    StronglyConnectedComponentsFinder<Pair<S, List<S>>> sccfSubGame = new StronglyConnectedComponentsFinder<>(subGame);
+                    List<Set<Pair<S, List<S>>>> sccsSubGame = sccf.getStronglyConnectedComponents(subGame);
                     //change to --> topologicalSort(subGame) == null
-                    if (!(sccfSubGame.getStronglyConnectedComponents().size() == subGame.getStates().size())){
+                    if (!(sccsSubGame.size() == subGame.getStates().size())){
                         Pair<Game<Pair<S, List<S>>>, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>> subResult = recursiveUnroll(subGame, original);
                         Game<Pair<S, List<S>>> unrolledSubDAG = subResult.getFirst();
                         Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> recursiveCopies = subResult.getSecond();
+
+                        //ACÁ es donde vuelvo de la recursión.
+
                         updateGame(result, unrolledSubDAG);
                         for(Pair<S, List<S>> node : subGraphCopies.keySet()){
+                            //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
                             if(recursiveCopies.get(subGraphCopies.get(node)) != null){
                                 addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
-                                //System.out.println("Oh nooooo!");
                             }
                         }
                         //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
@@ -339,9 +488,6 @@ public class UniversalControllerBuilder<S> {
     public Set<Pair<S, List<S>>> getOutsidersCopies(Pair<S, List<S>> node, Game<Pair<S, List<S>>> game, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> copies, Set<Pair<S, List<S>>> scc){
         Set<Pair<S, List<S>>> result = new HashSet<Pair<S, List<S>>>();
         for (Pair<S, List<S>> succ : game.getSuccessors(node)){
-            if(succ.getFirst().equals(4)){
-                int a = 0;
-            }
             if (!scc.contains(succ)){
                 result.add(mostSpecific(succ, copies));
             }
