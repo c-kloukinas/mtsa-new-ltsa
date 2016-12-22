@@ -609,5 +609,17 @@ class Spec2KripkeTranslator:
                 valuation = kripke.get_valuation_by_values(valuation)
             kripke.add_transition(previous_valuation, valuation)
             if not had_valuation:
-                self._add_state_recursively(pair, kripke, not is_environmental)    
+                self._add_state_recursively(pair, kripke, not is_environmental)   
+                
+    def print_kripke(self):
+        info_file = open(self._kripke.get_name() + ".kripke", 'w')
+        info_file.write(str(self._kripke))
+        info_file.close()        
+        
+    
+    def print_lts(self):
+        info_file = open(self._kripke.get_name() + ".lts", 'w')
+        info_file.write(str(self._lts_content))
+        info_file.close()        
+         
         

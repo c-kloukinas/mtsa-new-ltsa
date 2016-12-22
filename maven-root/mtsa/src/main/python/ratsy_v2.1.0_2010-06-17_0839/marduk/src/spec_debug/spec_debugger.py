@@ -602,10 +602,13 @@ class SpecDebugger(object):
         print "----------------- Translating to LTS ----------------"
         starttime = time.clock()
         
-        translator = Spec2KripkeTranslator(self.__utils, "Automatically Generated Kripke Structure")
+        translator = Spec2KripkeTranslator(self.__utils, self.__utils.input_file)
         kripke = translator.get_kripke()
-        print str(kripke)
-        print str(translator.get_content())
+        print"writing kripke output\n" + str(kripke)
+        translator.print_kripke()
+        print"writing lts output\n" + str(translator.get_content())
+        translator.print_lts()
+
            
         
 

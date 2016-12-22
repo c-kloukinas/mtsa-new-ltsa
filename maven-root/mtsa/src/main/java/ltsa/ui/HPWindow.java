@@ -2036,6 +2036,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		
 		initialTime								= System.currentTimeMillis();
 		
+		int initialStates						= current.getComposition().states.length;
+		
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory
 				, current, current.goal, true);
 		CompositeStateWrapper compositeWrapper	= 
@@ -2051,7 +2053,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
 
-		Set<String> controllableActions			= current.goal.getControllableActions();		
+		Set<String> controllableActions			= current.goal.getControllableActions();	
+		
+		efficencyReport							+= "Initial states:" + String.valueOf(initialStates) + "\n";
+		
+		for(CompactState machine : currentConflicts.machines){
+			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";
+		}
 
 		out(efficencyReport);
 		/*
