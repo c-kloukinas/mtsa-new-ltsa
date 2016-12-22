@@ -17,6 +17,8 @@ import MTSA2RATSY.model.signal.Signal;
 import MTSA2RATSY.util.RATSYFormulaConstants;
 
 public class FormulaBuilder {
+	public static boolean USE_INT_VALUED_STATE = true;
+	
 	public FormulaBuilder(){}
 	
 	public FormulaNode getSystemTurn(boolean value){
@@ -72,6 +74,9 @@ public class FormulaBuilder {
 	}	
 	
 	public FormulaNode initializeNumericSignal(String automatonStateName, Long value, int stateCount){
+		if(USE_INT_VALUED_STATE)
+			return initializeNumericSignal(new SignalNode(new Signal(automatonStateName + "_s", true)), value);
+		
 		int signalCount	= (int)log2(stateCount);
 	    int binary[]= new int[signalCount];
 	    int index 	= 0;

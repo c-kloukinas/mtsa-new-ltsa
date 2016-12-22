@@ -275,19 +275,26 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 		//add states signals
 		for(String key:ltss.keySet()){
 			LTS<Long, String> lts	= ltss.get(key);
-			int stateCount	= lts.getStates().size();
-			currentSignal	= new Signal(RATSYFormulaConstants.STATE_PREFIX + key, true, 0, stateCount-1, true);
-			stateSignals.put(RATSYFormulaConstants.STATE_PREFIX + key, new SignalNode(currentSignal));
-			Set<Signal> automatonStateSignals	= formulaBuilder.initializeStateSignals(key, stateCount);
-			
-			for(Signal signal: automatonStateSignals){
-				specification.addSystemSignal(signal);
-			}
-			
-			if(formulaBuilder.impossibleStatesCount(stateCount) > 0){
-				specification.addSystemSafetyFormula(new Formula("restrict forbidden states"
-						, formulaBuilder.avoidImpossibleStates(key, stateCount)
-						, controllableType));
+			if(FormulaBuilder.USE_INT_VALUED_STATE){
+				int stateCount	= lts.getStates().size();
+				currentSignal	= new Signal(key + "_s", true, 0, stateCount-1, true);
+				stateSignals.put(key + "_s", new SignalNode(currentSignal));
+				specification.addSystemSignal(currentSignal);
+			}else{
+				int stateCount	= lts.getStates().size();
+				currentSignal	= new Signal(RATSYFormulaConstants.STATE_PREFIX + key, true, 0, stateCount-1, true);
+				stateSignals.put(RATSYFormulaConstants.STATE_PREFIX + key, new SignalNode(currentSignal));
+				Set<Signal> automatonStateSignals	= formulaBuilder.initializeStateSignals(key, stateCount);
+				
+				for(Signal signal: automatonStateSignals){
+					specification.addSystemSignal(signal);
+				}
+				
+				if(formulaBuilder.impossibleStatesCount(stateCount) > 0){
+					specification.addSystemSafetyFormula(new Formula("restrict forbidden states"
+							, formulaBuilder.avoidImpossibleStates(key, stateCount)
+							, controllableType));
+				}
 			}
 		}
 		

@@ -536,9 +536,9 @@ class Spec2KripkeTranslator:
         for var in self._utils.get_output_vars():
             (can_be_1, can_be_0) = self._utils.get_val(bdd, var, False)
             if can_be_1 and can_be_0:
-                list_f = self._get_output_valuation_obdd_pairs(bdd * (~var.ps), kripke)
+                list_f = self._get_output_valuation_obdd_pairs(bdd * (~var.ps), current_valuation, kripke)
                 
-                list_t = self._get_output_valuation_obdd_pairs(bdd * (var.ps), kripke)
+                list_t = self._get_output_valuation_obdd_pairs(bdd * (var.ps), current_valuation, kripke)
                 
                 list_f.extend(list_t)
                 return list_f
