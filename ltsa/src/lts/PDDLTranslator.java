@@ -188,6 +188,8 @@ public class PDDLTranslator extends AbstractTranslator {
 		add("(not (status event))");
 		for (String label : alphabet)
 			add("(not (enabled " + action(label) + "))");
+		for (String label : uncontrollable) // XXX
+			add("(not (inprogress " + action(label) + "))");
 		for (Entry<String, LTS<Long, String>> lts : ltss.entrySet()) {
 			for (String label : lts.getValue().getActions())
 				if (validAction(label))
@@ -216,7 +218,7 @@ public class PDDLTranslator extends AbstractTranslator {
 		open("(and");
 		add("(status busy)");
 		for (Entry<String, LTS<Long, String>> lts : ltss.entrySet()) {
-			for (Long s :lts.getValue().getStates()) {
+			for (Long s : lts.getValue().getStates()) {
 				if (!lts.getValue().getTransitions(s).isEmpty()) { // for each transition s -l-> t available from the source state s set the label l as ready
 					BinaryRelation<String, Long> transitions = lts.getValue().getTransitions(s);
 					open("(when (at " + state(s) + " " + machine(lts) + ")");
@@ -225,7 +227,7 @@ public class PDDLTranslator extends AbstractTranslator {
 					for (Pair<String, Long> t : transitions)
 						add("(ready " + action(t.getFirst()) + " " + machine(lts) + ")");
 					if (transitions.size() != 1)
-					close(")");
+						close(")");
 					close(")");
 				}
 			}
@@ -339,13 +341,14 @@ public class PDDLTranslator extends AbstractTranslator {
 	private void genActions() {
 		for (String label : alphabet) {
 			newLine();
-			open("(:action do" + action(label));
+			open("(:action " + getActionPrefix() + action(label));
 			
 			open(":precondition");
 			open("(and");
 			if (uncontrollable.contains(label)) {
 				add("(status busy)");
 				add("(inprogress " + action(label) + ")");
+				add("(enabled " + action(label) + ")"); // XXX
 			} else {
 				add("(status idle)");
 				add("(not (status event))");
@@ -356,6 +359,7 @@ public class PDDLTranslator extends AbstractTranslator {
 			
 			open(":effect");
 			open("(and");
+			
 			if (uncontrollable.contains(label)) {
 				add("(not (status busy))");
 				//add("(not (inprogress " + action(label) + "))"); // ?
@@ -384,6 +388,11 @@ public class PDDLTranslator extends AbstractTranslator {
 		}
 	}
 	
+	
+	/** Returns the planner action prefix. */
+	protected String getActionPrefix() {
+		return "do";
+	}
 	
 	/** Returns the textual representation of an state. */
 	protected String state(long i) {

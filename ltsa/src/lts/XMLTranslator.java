@@ -70,7 +70,7 @@ public class XMLTranslator extends AbstractTranslator {
 		for (Long state : lts.getValue().getStates()) {
 			boolean isInitial = state.equals(lts.getValue().getInitialState());
 			add("<State id=" + state(state) + " name=" + quote(machine(lts) + "[" + state + "]") + // names should be optional
-				(isInitial ? "initial=\"true\"" : "") + "/>");
+				(isInitial ? " initial=\"true\"" : "") + "/>");
 		}
 		close("</States>");
 	}
@@ -84,7 +84,7 @@ public class XMLTranslator extends AbstractTranslator {
 			for (Pair<String, Long> pair : transition.getValue()) {
 				String label = pair.getFirst();
 				Long dest = pair.getSecond();
-				add("<Tranisition source=" + state(source) + " dest=" + state(dest) + " event=" + id(label) + "/>");
+				add("<Transition source=" + state(source) + " dest=" + state(dest) + " event=" + id(label) + "/>");
 			}
 		}
 		close("</Transitions>");

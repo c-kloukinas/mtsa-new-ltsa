@@ -119,6 +119,7 @@ public class DirectedControllerSynthesis<State, Action> {
 			Set<Action> reach,
 			Set<Action> avoid)
 	{
+//		return (LTS<Long,Action>)ltss.get(0);
 		this.names = names;
 		this.ltss = ltss;
 		this.reach = reach;
@@ -142,22 +143,61 @@ public class DirectedControllerSynthesis<State, Action> {
 		base = new TransitionSet(alphabet);
 		allowed = base.clone();
 		heuristicEvaluator = new HeuristicEvaluator();
-		poa = new PartialOrderAbstraction(); ///
+		//poa = new PartialOrderAbstraction(); ///
 		
 		initial = buildInitialState();
 		initial.open();
 		
-		LTS<Long,Action> result = null;
-
-		while (!isGoal(initial) && !isError(initial)) {
-			doEval();
-			doOpen();
-		}
+		//System.out.println(countCompositionStates()+1);
 		
-		statistics.end();
-		result = buildController();
-			
-		return result;
+		return (LTS<Long,Action>)ltss.get(0);
+		
+//		LTS<Long,Action> result = null;
+//
+//		while (!isGoal(initial) && !isError(initial)) {
+//			doEval();
+//			doOpen();
+//		}
+//		
+//		statistics.end();
+//		result = buildController();
+//			
+//		return result;
+	}
+	
+	
+	private int countCompositionStates() {
+		List<List<State>> pending = new ArrayList<>();
+		Set<List<State>> states = new HashSet<>();
+		states.add(initial.getStates());
+		pending.add(initial.getStates());
+		Long invalid = new Long(-1);
+		while (!pending.isEmpty()) {
+			List<State> state = pending.remove(pending.size()-1);
+			allowed = base.clone();
+			for (int i = 0; i < ltss.size(); ++i) {
+				LTS<State, Action> ltsi = ltss.get(i);
+				State si = state.get(i);
+				for (Pair<Action,State> transition : ltsi.getTransitions(si))
+					allowed.add(i, alphabet.getHAction(transition.getFirst()));	
+			}
+			for (HAction action : allowed.getEnabled()) {
+				List<State> target = new ArrayList<>(ltss.size());
+				boolean error = false;
+				for (int i = 0; i < ltss.size(); ++i) {
+					LTS<State, Action> ltsi = ltss.get(i);
+					State si = state.get(i);
+					State ti = ltsi.getActions().contains(action.getAction()) ?
+						ltsi.getTransitions(si).getImage(action.getAction()).iterator().next() : si;
+					if (error = ti.equals(invalid))
+						break;
+					target.add(ti);
+				}
+				if (!error && states.add(target))
+					pending.add(target);
+			}
+		}
+		return states.size();
 	}
 	
 	

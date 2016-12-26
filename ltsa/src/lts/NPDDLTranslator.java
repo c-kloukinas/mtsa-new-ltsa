@@ -13,6 +13,16 @@ public class NPDDLTranslator extends PDDLTranslator {
 		return "strongcyclicgoal";
 	}
 	
+	/** Returns the planner action prefix. */
+	@Override
+	protected String getActionPrefix() {
+		return "do_";
+	}
+	
+	/** Generates the PDDL requirements. */
+	@Override
+	protected void genRequirements() {}
+	
 	/** Returns the textual representation of an state. */
 	@Override
 	protected String state(long i) {

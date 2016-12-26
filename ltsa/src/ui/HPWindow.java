@@ -93,6 +93,7 @@ import lts.ProgressCheck;
 import lts.RandomSeedDialog;
 import lts.Relation;
 import lts.RunMenu;
+import lts.SMVTranslator;
 import lts.SuperTrace;
 import lts.XMLTranslator;
 import lts.ltl.AssertDefinition;
@@ -1101,6 +1102,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 					case ".xml":   translator = new XMLTranslator(); break;
 					case ".pddl":  translator = new PDDLTranslator(); break;
 					case ".npddl": translator = new NPDDLTranslator(); break;
+					case ".smv":   translator = new SMVTranslator(); break;
 				}
 				if (translator != null)
 					translator.translate(current, myOutput);
