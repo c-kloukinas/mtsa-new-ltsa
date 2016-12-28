@@ -186,7 +186,7 @@ class KripkeObddState:
         return self._obdd
 
 class Spec2KripkeTranslator:
-    def __init__(self, utils, kripke_name):
+    def __init__(self, utils, kripke_name,):
         self._utils = utils
         self._kripke = KripkeStructure(kripke_name, self._utils.get_in_out_vars())
         init_state_bdd = self._utils.get_init()
@@ -268,9 +268,10 @@ class Spec2KripkeTranslator:
                 else:
                     current_assumption_string += "||"
                 current_assumption_string += "(" + element + ")"
-            self._asserts.append("assert ASS_" + str(index) + "= (" + current_assumption_string + ")")
-            self._ass_strings.append("ASS_" + str(index))
-            index += 1
+            if len(current_assumption_string) > 0:
+                self._asserts.append("assert ASS_" + str(index) + "= (" + current_assumption_string + ")")
+                self._ass_strings.append("ASS_" + str(index))
+                index += 1
                 
     def _process_guarantees(self):
         processed_valuations = {}
@@ -292,9 +293,10 @@ class Spec2KripkeTranslator:
                     current_guarantee_string += "||"
                 current_guarantee_string += "(" + element + ")"
             
-            self._asserts.append("assert GOAL_" + str(index) + "= (" + current_guarantee_string + ")")
-            self._guarantees_strings.append("GOAL_" + str(index))
-            index += 1
+            if len(current_guarantee_string) > 0:
+                self._asserts.append("assert GOAL_" + str(index) + "= (" + current_guarantee_string + ")")
+                self._guarantees_strings.append("GOAL_" + str(index))
+                index += 1
         
     def _fluent_parse_valuation(self, valuation):
         first_value = True
@@ -404,9 +406,9 @@ class Spec2KripkeTranslator:
                 delta_string += v.name + "_up"
         if first_variable:
             first_variable = False
+            delta_string += "__tick__->S_" + name_j
         else:
-            delta_string += "->"            
-        delta_string += "__tick__->S_" + name_j
+            delta_string += "->__tick__->S_" + name_j
         return delta_string
 
     def _decompose_single_state(self, s_i):
@@ -423,9 +425,9 @@ class Spec2KripkeTranslator:
                 delta_string += v.name + "_down"
         if first_variable:
             first_variable = False
+            delta_string += "__tick__->S_" + s_i.get_values_string()
         else:
-            delta_string += "->"            
-        delta_string += "__tick__->S_" + s_i.get_values_string()
+            delta_string += "->__tick__->S_" + s_i.get_values_string()
         return delta_string
             
         

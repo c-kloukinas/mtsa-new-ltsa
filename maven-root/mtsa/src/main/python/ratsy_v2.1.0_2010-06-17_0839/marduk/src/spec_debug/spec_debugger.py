@@ -262,7 +262,7 @@ class SpecDebugger(object):
          - F:    check for valid automaton fragment
          - Fu:   use automaton debugger
          - FO:   use automaton debugger, DD only
-         - L:    translates spec to LTS, overrides the rest         
+         - L:    translates spec to LTS, overrides the rest
          - The default debug mode is 'MuvSTuGP'
 
         @param debug_mode: a string that says which debugging features should

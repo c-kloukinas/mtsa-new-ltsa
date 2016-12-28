@@ -414,7 +414,8 @@ class DeltaDebuggingExplorer(AutomatonExplorer):
     def __init__(self, original_automaton, target):
         AutomatonExplorer.__init__(self, original_automaton)
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
+        non_controllable_transitions = self.original_automaton.get_noncontrollable_state_transitions()
+        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
         self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)        
         
 def main():

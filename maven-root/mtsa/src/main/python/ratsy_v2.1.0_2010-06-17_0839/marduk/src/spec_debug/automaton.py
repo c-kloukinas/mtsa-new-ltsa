@@ -301,6 +301,56 @@ class Automaton:
                     noncontrollable_state_transitions.append(Transition(from_state, Action(action, self.actions[action]), to_state))
                     
         return noncontrollable_state_transitions        
+    
+    def get_noncontrollable_state_transitions_strip_representatives(self):
+        processed = []
+        
+        initial_strips_set = [[]]
+        
+        pending = [self.initial_state]
+        strip_indexes = [0]
+        
+        
+        while not len(pending) == 0:
+            current_state = pending.pop()
+            current_index = strip_indexes.pop()
+            
+            processed.append(current_state)
+            
+            out_degree = self.get_out_degree(current_state)
+            
+            if out_degree == 1:
+                current_transitions = self.outgoing_edges[current_state]
+                action_name = current_transitions.keys()[0]
+                action = Action(action_name, self.actions[action_name])
+                for to_state in current_transitions[action_name]:
+                    current_transition = Transition(current_state, action, to_state)
+                    initial_strips_set[current_index].append(current_transition)
+                    if not to_state in processed:
+                        pending.append(to_state)
+                        strip_indexes.append(current_index)
+            elif out_degree > 1:
+                current_transitions = self.outgoing_edges[current_state]
+                for action_name in current_transitions.keys():
+                    for to_state in current_transitions[action_name]:                    
+                        current_transition = Transition(current_state, Action(action_name, self.actions[action_name]), to_state)
+                        new_strip = [current_transition]
+                        initial_strips_set.append(new_strip)
+                        if not to_state in processed:                        
+                            pending.append(to_state)
+                            strip_indexes.append(len(initial_strips_set) - 1)
+        
+        representatives = []
+        
+        for strip in initial_strips_set:
+            for trans in strip:
+                if not self.actions[trans.action.name]:
+                    representatives.append(trans)
+                    break
+                
+        return representatives
+        
+            
         
     def get_maximum_distance(self):
         if self.dirty == True:
