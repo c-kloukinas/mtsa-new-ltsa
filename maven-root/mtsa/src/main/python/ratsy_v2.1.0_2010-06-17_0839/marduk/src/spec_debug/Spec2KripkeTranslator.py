@@ -83,6 +83,7 @@ class KripkeStructure:
 class KripkeValuation:
     def __init__(self, structure):
         self._values = {}
+        self._structure = structure
         self._variables = structure.get_variables()
         for v in structure.get_variables():
             self._values[v.name] = None
@@ -113,6 +114,12 @@ class KripkeValuation:
                 values_str = values_str + "0"
             
         return values_str
+    
+    def clone(self):
+        new_valuation = KripkeValuation(self._structure)
+        for v in self._variables:
+            new_valuation.set_value(v, self.get_value(v))
+        return new_valuation
     
     def __str__(self):
         return self.get_values_string()
@@ -154,7 +161,15 @@ class KripkeEnvironmentValuation(KripkeValuation):
             else:
                 values_str = values_str + "0"
             
-        return values_str         
+        return values_str  
+    
+    def clone(self):      
+        new_valuation = KripkeEnvironmentValuation(self._structure)
+        for v in self._variables:
+            new_valuation.set_value(v, self.get_value(v))
+        for v in self._input_vars:
+            new_valuation.set_next_input_value(v, self.get_nex_input_value(v))
+        return new_valuation         
     
 class KripkeVariable:
     
@@ -200,8 +215,8 @@ class Spec2KripkeTranslator:
         self._assumptions = self._utils.get_assumptions()
         self._guarantees = self._utils.get_guarantees()
         
-        
-        
+        self._lts_initial_transitions = {}
+        self._lts_transitions = {}
         
         
         self._ass_strings = []
@@ -318,18 +333,46 @@ class Spec2KripkeTranslator:
         
         kripke = self._kripke
         
-        automaton_string = "Automaton="
-        if len(self._kripke.get_initial_valuations()) == 1:
-            automaton_string += "S_" + kripke.get_initial_valuations()[0].get_values_string()
-        else:
-            automaton_string += "("
-            for elem in kripke.get_initial_valuations():
-                if first_element:
-                    first_element = False
-                else:
-                    automaton_string += "|"
-                automaton_string += self._decompose_single_state(elem)
-            automaton_string += ")"
+
+        for elem in kripke.get_initial_valuations():
+            single_valuation = KripkeValuation(self._kripke)
+            for v in self._kripke.get_variables():
+                single_valuation.set_value(v, elem.get_value(v))
+            self._decompose_single_state(single_valuation)
+
+
+        first_transition = True
+        automaton_string = "Automaton=("
+        for l in self._lts_initial_transitions["Automaton"]:
+            if first_element:
+                first_element = False
+            else:
+                automaton_string += "|"
+            automaton_string += l
+        automaton_string += "),\n"    
+        
+        first_transition = True        
+        for k in self._lts_initial_transitions.keys():
+            if k == "Automaton":
+                continue
+            if first_transition:
+                first_transition = False
+            else:
+                automaton_string += ",\n"
+            automaton_string += "S_0_" + k +"="
+            
+            if len(self._lts_initial_transitions.get(k))<=0:
+                automaton_string += "ERROR"
+            else:
+                first_element = True
+                automaton_string += "("
+                for l in self._lts_initial_transitions.get(k):
+                    if first_element:
+                        first_element = False
+                    else:
+                        automaton_string += "|"
+                    automaton_string += l
+                automaton_string += ")"
             
         transitions = kripke.get_transitions()
             
@@ -340,36 +383,41 @@ class Spec2KripkeTranslator:
         else:
             automaton_string += ",\n"
         
-        first_transition = True
         for k in transitions.keys():
+            if len(transitions.get(k))>0:
+                for l in transitions.get(k):
+                    s_i_valuation = kripke.get_valuations()[k]
+                    s_j_valuation = kripke.get_valuations()[l]
+                    name_j = s_j_valuation.get_values_string()
+                    if isinstance(s_j_valuation, KripkeEnvironmentValuation):
+                        s_j_valuation = self._compress_environment_valuation(s_j_valuation)
+                        self._decompose_state_delta(s_i_valuation, s_j_valuation, True, name_j)
+                    elif isinstance(s_i_valuation, KripkeEnvironmentValuation):
+                        s_i_valuation = self._compress_environment_valuation(s_i_valuation)
+                        self._decompose_state_delta(s_i_valuation, s_j_valuation, False, name_j)
+                    else:
+                        self._decompose_state_delta(s_i_valuation, s_j_valuation, True, name_j)
+                        self._decompose_state_delta(s_i_valuation, s_j_valuation, False, name_j)
+        
+        first_transition = True
+        for k in self._lts_transitions.keys():
             if first_transition:
                 first_transition = False
             else:
                 automaton_string += ",\n"
             automaton_string += "S_" + k +"="
             
-            if len(transitions.get(k))<=0:
+            if len(self._lts_transitions.get(k))<=0:
                 automaton_string += "ERROR"
             else:
                 first_element = True
                 automaton_string += "("
-                for l in transitions.get(k):
+                for l in self._lts_transitions.get(k):
                     if first_element:
                         first_element = False
                     else:
                         automaton_string += "|"
-                    s_i_valuation = kripke.get_valuations()[k]
-                    s_j_valuation = kripke.get_valuations()[l]
-                    name_j = s_j_valuation.get_values_string()
-                    if isinstance(s_j_valuation, KripkeEnvironmentValuation):
-                        s_j_valuation = self._compress_environment_valuation(s_j_valuation)
-                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, True, name_j)
-                    elif isinstance(s_i_valuation, KripkeEnvironmentValuation):
-                        s_i_valuation = self._compress_environment_valuation(s_i_valuation)
-                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, False, name_j)
-                    else:
-                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, True, name_j)
-                        automaton_string += self._decompose_state_delta(s_i_valuation, s_j_valuation, False, name_j)
+                    automaton_string += l
                 automaton_string += ")"
         automaton_string += ".\n"
         self._automaton_content = automaton_string
@@ -386,49 +434,72 @@ class Spec2KripkeTranslator:
                 
         return new_valuation
 
+
+    #tengo que poner nombre de valuacion a los estados intermedios!!!!
     def _decompose_state_delta(self, s_i, s_j, is_input, name_j):
         delta_string = ""
-        first_variable = True
+        if is_input:
+            new_valuation = KripkeEnvironmentValuation(self._kripke)
+            for v in self._kripke.get_variables():
+                new_valuation.set_value(v, s_i.get_value(v))
+                if v.type == 1:
+                    new_valuation.set_next_input_value(v, s_i.get_value(v))
+            
+        else:
+            new_valuation = s_i.clone()
+        
+        current_key = new_valuation.get_values_string()
+        
+
         for v in self._kripke.get_variables():
+            if not self._lts_transitions.has_key(current_key):
+                self._lts_transitions[current_key] = []
             if is_input and not v.type == 1:
                 continue
             if not is_input and v.type == 1:
                 continue            
             if s_i.get_value(v) == s_j.get_value(v):
                 continue
-            if first_variable:
-                first_variable = False
-            else:
-                delta_string += "->"            
+            if is_input:
+                new_valuation.set_next_input_value(v, s_j.get_value(v))
+            else:            
+                new_valuation.set_value(v, s_j.get_value(v))
             if s_i.get_value(v):
                 delta_string += v.name + "_down"
             else:
                 delta_string += v.name + "_up"
-        if first_variable:
-            first_variable = False
-            delta_string += "__tick__->S_" + name_j
-        else:
-            delta_string += "->__tick__->S_" + name_j
-        return delta_string
+            delta_string += "->S_" + new_valuation.get_values_string()
+            if not delta_string in self._lts_transitions[current_key]:
+                self._lts_transitions[current_key].append(delta_string)
+            delta_string = ""
+            current_key = new_valuation.get_values_string()
+            
+        
 
     def _decompose_single_state(self, s_i):
         delta_string = ""
-        first_variable = True
+        new_valuation = KripkeValuation(self._kripke)
+        current_key = "Automaton"
+        count_vars = 0
         for v in self._kripke.get_variables():
-            if first_variable:
-                first_variable = False
-            else:
-                delta_string += "->"            
+            count_vars += 1
+            if not self._lts_initial_transitions.has_key(current_key):
+                self._lts_initial_transitions[current_key] = []
+            new_valuation.set_value(v, s_i.get_value(v))         
             if s_i.get_value(v):
                 delta_string += v.name + "_up"
             else:
                 delta_string += v.name + "_down"
-        if first_variable:
-            first_variable = False
-            delta_string += "__tick__->S_" + s_i.get_values_string()
-        else:
-            delta_string += "->__tick__->S_" + s_i.get_values_string()
-        return delta_string
+            if count_vars < len(self._kripke.get_variables()):
+                delta_string += "->S_0_" + new_valuation.get_values_string()
+            else:
+                delta_string += "->S_" + new_valuation.get_values_string()
+            if not delta_string in self._lts_initial_transitions[current_key]:
+                self._lts_initial_transitions[current_key].append(delta_string)
+            delta_string = ""
+            current_key = new_valuation.get_values_string()                
+                
+
             
         
     def _process_content(self, kripke_name):
