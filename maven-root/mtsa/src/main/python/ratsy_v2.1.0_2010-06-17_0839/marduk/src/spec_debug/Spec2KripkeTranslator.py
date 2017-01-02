@@ -3,6 +3,7 @@ Created on Dec 14, 2016
 
 @author: mariano
 '''
+import time
 from __builtin__ import True
 class KripkeStructure:
     def __init__(self, name, variables):
@@ -110,6 +111,8 @@ class KripkeValuation:
             k = v.name
             if self._values[k]:
                 values_str = values_str + "1"
+            elif self._values[k] is None:
+                values_str = values_str + "X"
             else:
                 values_str = values_str + "0"
             
@@ -206,11 +209,27 @@ class Spec2KripkeTranslator:
         self._kripke = KripkeStructure(kripke_name, self._utils.get_in_out_vars())
         init_state_bdd = self._utils.get_init()
         valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state_bdd, self._kripke)
+        
+        self._processing_counter = 0
+        self._starttime = time.clock()
+        self._deltatime = time.clock()
+        self._pending = []
+        self._pending_is_environmental = []
+                
+        
+        print "getting explicit representation of the specification"
+        print "there will be at most " + str(2**len(self._kripke.get_variables())) + " states"
+        
         for pair in valuation_obdd_pairs:
             valuation = pair.get_kripke_valuation()
             self._kripke.add_valuation(valuation)
             self._kripke.add_initial_valuation(valuation)
-            self._add_state_recursively(pair, self._kripke, True)
+            self._pending.append(pair)
+            self._pending_is_environmental.append(True)
+            
+        self._add_states()
+            
+        
             
         self._assumptions = self._utils.get_assumptions()
         self._guarantees = self._utils.get_guarantees()
@@ -566,11 +585,11 @@ class Spec2KripkeTranslator:
         
         self._lts_content += "//Automatic GS->LTS Translation for " + kripke_name + "\n"        
 
-    def _get_input_valuation_obdd_pairs(self, bdd, current_valuation, kripke):
+    def _get_input_valuation_obdd_pairs(self, bdd, current_valuation):
         if bdd.isZero():
             return []
         
-        kripke_valuation = KripkeEnvironmentValuation(kripke)
+        kripke_valuation = KripkeEnvironmentValuation(self._kripke)
         
         for var in self._utils.get_in_out_vars():
             kripke_valuation.set_value(var, current_valuation.get_value(var))
@@ -578,9 +597,16 @@ class Spec2KripkeTranslator:
         for var in self._utils.get_input_vars():
             (can_be_1, can_be_0) = self._utils.get_val(bdd, var, True)
             if can_be_1 and can_be_0:
-                list_f = self._get_input_valuation_obdd_pairs(bdd * (~var.ns), current_valuation, kripke)
                 
-                list_t = self._get_input_valuation_obdd_pairs(bdd * (var.ns), current_valuation, kripke)
+                false_bdd = bdd * (~var.ns)
+                true_bdd = bdd * (var.ns)
+
+                kripke_valuation = None
+                bdd = None
+                
+                list_f = self._get_input_valuation_obdd_pairs(false_bdd, current_valuation)
+                
+                list_t = self._get_input_valuation_obdd_pairs(true_bdd, current_valuation)
                 
                 list_f.extend(list_t)
                 return list_f
@@ -592,11 +618,11 @@ class Spec2KripkeTranslator:
             
         return [KripkeObddState(kripke_valuation, bdd)]
         
-    def _get_output_valuation_obdd_pairs(self, bdd, current_valuation, kripke):
+    def _get_output_valuation_obdd_pairs(self, bdd, current_valuation):
         if bdd.isZero():
             return []
         
-        kripke_valuation = KripkeValuation(kripke)
+        kripke_valuation = KripkeValuation(self._kripke)
         
         for var in self._utils.get_input_vars():
             if current_valuation.get_next_input_value(var):
@@ -609,9 +635,9 @@ class Spec2KripkeTranslator:
         for var in self._utils.get_output_vars():
             (can_be_1, can_be_0) = self._utils.get_val(bdd, var, False)
             if can_be_1 and can_be_0:
-                list_f = self._get_output_valuation_obdd_pairs(bdd * (~var.ps), current_valuation, kripke)
+                list_f = self._get_output_valuation_obdd_pairs(bdd * (~var.ps), current_valuation)
                 
-                list_t = self._get_output_valuation_obdd_pairs(bdd * (var.ps), current_valuation, kripke)
+                list_t = self._get_output_valuation_obdd_pairs(bdd * (var.ps), current_valuation)
                 
                 list_f.extend(list_t)
                 return list_f
@@ -656,33 +682,55 @@ class Spec2KripkeTranslator:
     def get_content(self):
         return self._lts_content
     
-    def _add_state_recursively(self, mixed_state, kripke, is_environmental):
-        previous_valuation = mixed_state.get_kripke_valuation()
-        if is_environmental:
-            new_state = mixed_state.get_obdd() * self._utils.get_env_trans()
-        else:
-            new_state = mixed_state.get_obdd() * self._utils.get_sys_trans()
-            new_state = self._utils.swap_present_next(new_state)
-            new_state = self._utils.keep_only_present(new_state)
-        if (new_state * self._utils.sys_trans).isZero():
-            return                
+    def _add_states(self):
         
-        if is_environmental:
-            valuation_obdd_pairs = self._get_input_valuation_obdd_pairs(new_state, previous_valuation, kripke)
-        else:
-            valuation_obdd_pairs = self._get_output_valuation_obdd_pairs(new_state, previous_valuation, kripke)
+        while len(self._pending) > 0:
+            mixed_state = self._pending.pop()
+            is_environmental = self._pending_is_environmental.pop()
+            self._processing_counter += 1
+                    
             
-        for pair in valuation_obdd_pairs:
-            valuation = pair.get_kripke_valuation()
+            if self._processing_counter % 1000 == 0:
+                total_time = time.clock() - self._starttime
+                partial_time = time.clock() - self._deltatime
+                self._deltatime = time.clock()
+                print "processed " + str(self._processing_counter) + " states"
+                print "%.4f s since process started %.4f since last block" % (total_time, partial_time)
             
-            had_valuation = kripke.has_valuation_values(valuation) 
-            if not had_valuation:
-                kripke.add_valuation(valuation)
+            previous_valuation = mixed_state.get_kripke_valuation()
+            if is_environmental:
+                new_state = mixed_state.get_obdd() * self._utils.get_env_trans()
             else:
-                valuation = kripke.get_valuation_by_values(valuation)
-            kripke.add_transition(previous_valuation, valuation)
-            if not had_valuation:
-                self._add_state_recursively(pair, kripke, not is_environmental)   
+                new_state = mixed_state.get_obdd() * self._utils.get_sys_trans()
+                new_state = self._utils.swap_present_next(new_state)
+                new_state = self._utils.keep_only_present(new_state)
+                
+            mixed_state = None
+            
+            if (new_state * self._utils.sys_trans).isZero():
+                return                
+            
+            if is_environmental:
+                valuation_obdd_pairs = self._get_input_valuation_obdd_pairs(new_state, previous_valuation)
+            else:
+                valuation_obdd_pairs = self._get_output_valuation_obdd_pairs(new_state, previous_valuation)
+    
+            new_state = None
+                
+            for pair in valuation_obdd_pairs:
+                valuation = pair.get_kripke_valuation()
+                
+                had_valuation = self._kripke.has_valuation_values(valuation) 
+                if not had_valuation:
+                    self._kripke.add_valuation(valuation)
+                else:
+                    valuation = self._kripke.get_valuation_by_values(valuation)
+                self._kripke.add_transition(previous_valuation, valuation)
+                
+                
+                if not had_valuation:
+                    self._pending.append(pair)
+                    self._pending_is_environmental.append(not is_environmental)
                 
     def print_kripke(self):
         info_file = open(self._kripke.get_name() + ".kripke", 'w')
