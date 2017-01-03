@@ -12,16 +12,21 @@ assert A_F_methaneHi =F_methaneHi
 assert A_F_waterLo =F_waterLo
 assert A_F_waterHi =F_waterHi
 assert A_F_running =F_running
-assert ASS_0= ((!F_methaneHi && !F_waterLo && !F_waterHi && !F_running)||(!F_methaneHi && !F_waterLo && !F_waterHi && F_running)||(!F_methaneHi && !F_waterLo && F_waterHi && !F_running)||(!F_methaneHi && !F_waterLo && F_waterHi && F_running)||(!F_methaneHi && F_waterLo && !F_waterHi && !F_running)||(!F_methaneHi && F_waterLo && !F_waterHi && F_running)||(!F_methaneHi && F_waterLo && F_waterHi && !F_running)||(!F_methaneHi && F_waterLo && F_waterHi && F_running)||(F_methaneHi && !F_waterLo && !F_waterHi && !F_running)||(F_methaneHi && !F_waterLo && !F_waterHi && F_running)||(F_methaneHi && !F_waterLo && F_waterHi && !F_running)||(F_methaneHi && !F_waterLo && F_waterHi && F_running)||(F_methaneHi && F_waterLo && !F_waterHi && !F_running)||(F_methaneHi && F_waterLo && !F_waterHi && F_running)||(F_methaneHi && F_waterLo && F_waterHi && !F_running)||(F_methaneHi && F_waterLo && F_waterHi && F_running))
-assert GOAL_0= ((!F_methaneHi && !F_waterLo && !F_waterHi && !F_running)||(!F_methaneHi && !F_waterLo && !F_waterHi && F_running)||(!F_methaneHi && F_waterLo && !F_waterHi && !F_running)||(!F_methaneHi && F_waterLo && !F_waterHi && F_running)||(F_methaneHi && !F_waterLo && !F_waterHi && !F_running)||(F_methaneHi && !F_waterLo && !F_waterHi && F_running)||(F_methaneHi && F_waterLo && !F_waterHi && !F_running)||(F_methaneHi && F_waterLo && !F_waterHi && F_running))
+assert GOAL_0= (((!A_F_waterHi)))
 //Automaton
-Automaton=(methaneHi_down->S_0_0000|methaneHi_up->S_0_1000),
-S_0_0110=(running_down->S_0110),
-S_0_0000=(waterLo_down->S_0_0000|waterHi_down->S_0_0000|running_down->S_0000|waterLo_up->S_0_0100),
-S_0_0100=(waterHi_down->S_0_0100|running_down->S_0100|waterHi_up->S_0_0110),
-S_0_1110=(running_down->S_1110),
-S_0_1100=(waterHi_down->S_0_1100|running_down->S_1100|waterHi_up->S_0_1110),
-S_0_1000=(waterLo_down->S_0_1000|waterHi_down->S_0_1000|running_down->S_1000|waterLo_up->S_0_1100),
+Automaton=(methaneHi_down->S_0_0XXX|methaneHi_up->S_0_1XXX),
+S_0_010X=(running_down->S_0100),
+S_0_11XX=(waterHi_down->S_0_110X|waterHi_up->S_0_111X),
+S_0_011X=(running_down->S_0110),
+S_0_100X=(running_down->S_1000),
+S_0_000X=(running_down->S_0000),
+S_0_01XX=(waterHi_down->S_0_010X|waterHi_up->S_0_011X),
+S_0_10XX=(waterHi_down->S_0_100X),
+S_0_00XX=(waterHi_down->S_0_000X),
+S_0_1XXX=(waterLo_down->S_0_10XX|waterLo_up->S_0_11XX),
+S_0_111X=(running_down->S_1110),
+S_0_0XXX=(waterLo_down->S_0_00XX|waterLo_up->S_0_01XX),
+S_0_110X=(running_down->S_1100),
 S_0001011=ERROR,
 S_0001010=(waterHi_up->S_0001011),
 S_1000100=(methaneHi_down->S_1000000|waterLo_up->S_1000110),
@@ -119,8 +124,10 @@ S_1100110=(methaneHi_down->S_1100010|waterLo_down->S_1100100|waterHi_up->S_11001
 controller ||C = (Automaton)~{G1}.
 //Goal
 controllerSpec G1 = {
-	assumption = {ASS_0}
+	assumption = {}
 	liveness = {GOAL_0}
 	controllable={Controllable_Alphabet}
 }
 //Automatic GS->LTS Translation for /home/mariano/gitProjects/bitBucket/mtsa/maven-root/mtsa/target/test-classes/RATSYExamples/minePumpNoMethaneAssumption.rat
+
+

@@ -5,6 +5,9 @@ Created on Dec 14, 2016
 '''
 import time
 from __builtin__ import True
+from xml.dom.minidom import parse, parseString
+import re
+
 class KripkeStructure:
     def __init__(self, name, variables):
         self._name = name
@@ -208,7 +211,7 @@ class Spec2KripkeTranslator:
         self._utils = utils
         self._kripke = KripkeStructure(kripke_name, self._utils.get_in_out_vars())
         init_state_bdd = self._utils.get_init()
-        valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state_bdd, self._kripke)
+        valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state_bdd)
         
         self._processing_counter = 0
         self._starttime = time.clock()
@@ -251,8 +254,26 @@ class Spec2KripkeTranslator:
         self._process_alphabet()
         self._process_fluents()
         
-        self._process_assumptions()
-        self._process_guarantees()
+        dom = parse(self._utils.input_file)
+
+        # self.__non_deadlock_nodes = []
+        # self.__controllable_blocks = []
+        # self.__states_to_transitions = {}
+        # self.__transitions_to_states = {}
+        
+        
+        print "Processing assumptions"
+        
+        self._processing_counter = 0
+        self._starttime = time.clock()
+        self._deltatime = time.clock()        
+        self._process_assumptions(dom)
+        
+        print "Processing guarantees"
+        self._processing_counter = 0
+        self._starttime = time.clock()
+        self._deltatime = time.clock()        
+        self._process_guarantees(dom)
         
         self._process_automaton()
         
@@ -283,11 +304,51 @@ class Spec2KripkeTranslator:
             self._fluents.append("fluent " + fluent_name + " =<" + var.name + "_up, " + var.name + "_down>")
             self._asserts.append("assert " + assert_name + " =" + fluent_name)
 
-    def _process_assumptions(self):
+    def _replace_signals_with_fluents(self, property_string):
+        p_zeroed_name = re.compile('(\\w*)=0')
+        p_oneed_name = re.compile('(\\w*)=1')
+        p_implied_names = re.compile('(\\w*)->(\\w*)')
+        property_string = p_zeroed_name.sub('!A_F_\\1', property_string)
+        property_string = p_oneed_name.sub('A_F_\\1', property_string)
+        property_string = p_implied_names.sub('A_F_\\1->A_F_\\2', property_string)
+        return property_string
+
+    def _process_assumptions(self, dom):
+        
+        
         processed_valuations = {}
         index = 0
+        
+        for req in dom.getElementsByTagName("requirement"):
+            toggled = req.getElementsByTagName("toggled")[0].firstChild
+            if toggled.nodeValue.count("0") > 0:
+                # The requirement is not enabled.
+                continue
+            kind = req.getElementsByTagName("kind")[0].firstChild
+            if kind.nodeValue.count("G") > 0:
+                continue
+
+            property = req.getElementsByTagName("property")[0].firstChild
+            property_string = property.nodeValue.lstrip().rstrip().replace(" ", "")
+            
+            if property_string.find("G(F(") < 0:
+                continue
+            
+            if property_string.find("TRUE") > 0:
+                continue            
+            
+            property_string = property_string.replace("G(F(", "((")
+            current_assumption_string = self._replace_signals_with_fluents(property_string)
+            if len(current_assumption_string) > 0:
+                self._asserts.append("assert ASS_" + str(index) + "= (" + current_assumption_string + ")")
+                self._ass_strings.append("ASS_" + str(index))
+                index += 1
+
+        '''
         for ass in self._assumptions:
-            valuation_obdd_pairs = self._get_valuation_obdd_pairs(ass, self._kripke)
+
+           
+            valuation_obdd_pairs = self._get_valuation_obdd_pairs(ass)
             current_assumption = []
             for pair in valuation_obdd_pairs:
                 valuation = pair.get_kripke_valuation()
@@ -302,15 +363,50 @@ class Spec2KripkeTranslator:
                 else:
                     current_assumption_string += "||"
                 current_assumption_string += "(" + element + ")"
+        '''
+        '''
+        for ass in self._assumptions:            
+            current_assumption_string = self._get_shannon_expression(ass, True)
             if len(current_assumption_string) > 0:
                 self._asserts.append("assert ASS_" + str(index) + "= (" + current_assumption_string + ")")
                 self._ass_strings.append("ASS_" + str(index))
                 index += 1
+        '''
                 
-    def _process_guarantees(self):
+    def _process_guarantees(self, dom):
         processed_valuations = {}
         index = 0
-        for guarantee in self._guarantees:
+        
+        processed_valuations = {}
+        index = 0
+        
+        for req in dom.getElementsByTagName("requirement"):
+            toggled = req.getElementsByTagName("toggled")[0].firstChild
+            if toggled.nodeValue.count("0") > 0:
+                # The requirement is not enabled.
+                continue
+            kind = req.getElementsByTagName("kind")[0].firstChild
+            if kind.nodeValue.count("A") > 0:
+                continue
+
+            property = req.getElementsByTagName("property")[0].firstChild
+            property_string = property.nodeValue.lstrip().rstrip().replace(" ", "")
+            
+            if property_string.find("G(F(") < 0:
+                continue
+            
+            if property_string.find("FALSE") > 0:
+                continue
+            
+            property_string = property_string.replace("G(F(", "((")
+            current_guarantee_string = self._replace_signals_with_fluents(property_string)
+            if len(current_guarantee_string) > 0:
+                self._asserts.append("assert GOAL_" + str(index) + "= (" + current_guarantee_string + ")")
+                self._guarantees_strings.append("GOAL_" + str(index))
+                index += 1  
+                        
+        #for guarantee in self._guarantees:
+            '''
             valuation_obdd_pairs = self._get_valuation_obdd_pairs(guarantee, self._kripke)
             current_guarantee = []
             for pair in valuation_obdd_pairs:
@@ -326,11 +422,102 @@ class Spec2KripkeTranslator:
                 else:
                     current_guarantee_string += "||"
                 current_guarantee_string += "(" + element + ")"
-            
+            '''
+            '''
+            current_guarantee_string = self._get_shannon_expression(guarantee, True)
             if len(current_guarantee_string) > 0:
                 self._asserts.append("assert GOAL_" + str(index) + "= (" + current_guarantee_string + ")")
                 self._guarantees_strings.append("GOAL_" + str(index))
-                index += 1
+                index += 1  
+            '''              
+                
+    def _get_shannon_expression(self, bdd, current_valuation):
+        return self._get_shannon_expression_recursively(self._utils.get_in_out_vars(), bdd, current_valuation)
+                    
+    def _get_shannon_expression_recursively(self, vars_to_check, bdd, current_valuation):
+        if bdd.isZero():
+            return ""
+        
+        self._processing_counter += 1
+                
+        
+        if self._processing_counter % 100000 == 0:
+            total_time = time.clock() - self._starttime
+            partial_time = time.clock() - self._deltatime
+            self._deltatime = time.clock()
+            print "processed " + str(self._processing_counter) + " steps of shannon valuation"
+            print "%.4f s since process started %.4f since last block" % (total_time, partial_time)        
+        
+        
+        vars_to_check_copy = [v for v in vars_to_check]
+        
+        shannon_expression = ""
+        
+        for var in vars_to_check_copy:
+            (can_be_1, can_be_0) = self._utils.get_val(bdd, var, True)
+            if can_be_1 and can_be_0:
+                
+                false_bdd = bdd * (~var.ns)
+                true_bdd = bdd * (var.ns)
+
+                bdd = None
+                
+                vars_to_check_copy.remove(var)
+                
+                if len(vars_to_check_copy) > 0:
+                    true_side = self._get_shannon_expression_recursively(vars_to_check_copy, true_bdd, current_valuation)
+                    false_side = self._get_shannon_expression_recursively(vars_to_check_copy, false_bdd, current_valuation)
+                else:
+                    true_side = ""
+                    false_side = ""
+                
+                if len(true_side) == 0 and len(false_side) == 0:
+                    return shannon_expression
+                
+                if len(true_side) > 0:
+                    shannon_expression += "(" + self._get_fluent_value(var, True) +"&&"+ true_side + ")"
+                else:
+                    shannon_expression += self._get_fluent_value(var, True)
+                shannon_expression += "||"
+                if len(false_side) > 0:
+                    shannon_expression += "(" + self._get_fluent_value(var, False) +"&&" +  + ")"
+                else:
+                    shannon_expression += self._get_fluent_value(var, False)
+                return shannon_expression
+            
+            if can_be_1:
+                vars_to_check_copy.remove(var)
+                if len(vars_to_check_copy) > 0:
+                    inner_expression = self._get_shannon_expression_recursively(vars_to_check_copy, bdd, current_valuation)
+                else:
+                    inner_expression = ""
+                    print "1"
+                if len(inner_expression) > 0: 
+                    shannon_expression += "(" + self._get_fluent_value(var, True) +"&&"+ inner_expression + ")"
+                else:
+                    shannon_expression += self._get_fluent_value(var, True)
+                return shannon_expression
+            else:
+                vars_to_check_copy.remove(var)
+                if len(vars_to_check_copy) > 0:
+                    inner_expression = self._get_shannon_expression(vars_to_check_copy, bdd, current_valuation)
+                else:
+                    inner_expression = ""   
+                    print "0"             
+                if len(inner_expression) > 0:
+                    shannon_expression += "(" + self._get_fluent_value(var, False) +"&&"+ inner_expression + ")"
+                else:
+                    shannon_expression += self._get_fluent_value(var, False)
+                return shannon_expression
+        return shannon_expression
+        
+    def _get_fluent_value(self, var, value):
+        fluent_value = ""
+        if not value:
+            fluent_value += "!"
+        return fluent_value + "F_" + var.name
+                    
+
         
     def _fluent_parse_valuation(self, valuation):
         first_value = True
@@ -342,9 +529,7 @@ class Spec2KripkeTranslator:
             else:
                 fluent_string += " && "
                 
-            if not value:
-                fluent_string += "!"
-            fluent_string += "F_" + var.name
+            fluent_string += self._get_fluent_value(var, value)
         return fluent_string
 
     def _process_automaton(self):
@@ -651,18 +836,18 @@ class Spec2KripkeTranslator:
             
         return [KripkeObddState(kripke_valuation, bdd)]
     
-    def _get_valuation_obdd_pairs(self, bdd, kripke):
+    def _get_valuation_obdd_pairs(self, bdd):
         if bdd.isZero():
             return []
         
-        kripke_valuation = KripkeValuation(kripke)
+        kripke_valuation = KripkeValuation(self._kripke)
         
         for var in self._utils.get_in_out_vars():
             (can_be_1, can_be_0) = self._utils.get_val(bdd, var, False)
             if can_be_1 and can_be_0:
-                list_f = self._get_valuation_obdd_pairs(bdd * (~var.ps), kripke)
+                list_f = self._get_valuation_obdd_pairs(bdd * (~var.ps))
                 
-                list_t = self._get_valuation_obdd_pairs(bdd * (var.ps), kripke)
+                list_t = self._get_valuation_obdd_pairs(bdd * (var.ps))
                 
                 list_f.extend(list_t)
                 return list_f
