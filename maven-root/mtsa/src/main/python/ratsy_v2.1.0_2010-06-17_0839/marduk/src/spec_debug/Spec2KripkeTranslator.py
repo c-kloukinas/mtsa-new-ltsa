@@ -217,7 +217,7 @@ class Spec2KripkeTranslator:
         self._starttime = time.clock()
         self._deltatime = time.clock()
         self._pending = []
-        self._pending_is_environmental = []
+        self._pending_is_system_state = []
                 
         
         print "getting explicit representation of the specification"
@@ -228,7 +228,7 @@ class Spec2KripkeTranslator:
             self._kripke.add_valuation(valuation)
             self._kripke.add_initial_valuation(valuation)
             self._pending.append(pair)
-            self._pending_is_environmental.append(True)
+            self._pending_is_system_state.append(True)
             
         self._add_states()
             
@@ -260,19 +260,9 @@ class Spec2KripkeTranslator:
         # self.__controllable_blocks = []
         # self.__states_to_transitions = {}
         # self.__transitions_to_states = {}
-        
-        
-        print "Processing assumptions"
-        
-        self._processing_counter = 0
-        self._starttime = time.clock()
-        self._deltatime = time.clock()        
+       
         self._process_assumptions(dom)
         
-        print "Processing guarantees"
-        self._processing_counter = 0
-        self._starttime = time.clock()
-        self._deltatime = time.clock()        
         self._process_guarantees(dom)
         
         self._process_automaton()
@@ -314,9 +304,6 @@ class Spec2KripkeTranslator:
         return property_string
 
     def _process_assumptions(self, dom):
-        
-        
-        processed_valuations = {}
         index = 0
         
         for req in dom.getElementsByTagName("requirement"):
@@ -345,6 +332,8 @@ class Spec2KripkeTranslator:
                 index += 1
 
         '''
+        processed_valuations = {}
+                
         for ass in self._assumptions:
 
            
@@ -374,10 +363,6 @@ class Spec2KripkeTranslator:
         '''
                 
     def _process_guarantees(self, dom):
-        processed_valuations = {}
-        index = 0
-        
-        processed_valuations = {}
         index = 0
         
         for req in dom.getElementsByTagName("requirement"):
@@ -404,6 +389,8 @@ class Spec2KripkeTranslator:
                 self._asserts.append("assert GOAL_" + str(index) + "= (" + current_guarantee_string + ")")
                 self._guarantees_strings.append("GOAL_" + str(index))
                 index += 1  
+
+        #processed_valuations = {}
                         
         #for guarantee in self._guarantees:
             '''
@@ -430,86 +417,7 @@ class Spec2KripkeTranslator:
                 self._guarantees_strings.append("GOAL_" + str(index))
                 index += 1  
             '''              
-                
-    def _get_shannon_expression(self, bdd, current_valuation):
-        return self._get_shannon_expression_recursively(self._utils.get_in_out_vars(), bdd, current_valuation)
-                    
-    def _get_shannon_expression_recursively(self, vars_to_check, bdd, current_valuation):
-        if bdd.isZero():
-            return ""
-        
-        self._processing_counter += 1
-                
-        
-        if self._processing_counter % 100000 == 0:
-            total_time = time.clock() - self._starttime
-            partial_time = time.clock() - self._deltatime
-            self._deltatime = time.clock()
-            print "processed " + str(self._processing_counter) + " steps of shannon valuation"
-            print "%.4f s since process started %.4f since last block" % (total_time, partial_time)        
-        
-        
-        vars_to_check_copy = [v for v in vars_to_check]
-        
-        shannon_expression = ""
-        
-        for var in vars_to_check_copy:
-            (can_be_1, can_be_0) = self._utils.get_val(bdd, var, True)
-            if can_be_1 and can_be_0:
-                
-                false_bdd = bdd * (~var.ns)
-                true_bdd = bdd * (var.ns)
-
-                bdd = None
-                
-                vars_to_check_copy.remove(var)
-                
-                if len(vars_to_check_copy) > 0:
-                    true_side = self._get_shannon_expression_recursively(vars_to_check_copy, true_bdd, current_valuation)
-                    false_side = self._get_shannon_expression_recursively(vars_to_check_copy, false_bdd, current_valuation)
-                else:
-                    true_side = ""
-                    false_side = ""
-                
-                if len(true_side) == 0 and len(false_side) == 0:
-                    return shannon_expression
-                
-                if len(true_side) > 0:
-                    shannon_expression += "(" + self._get_fluent_value(var, True) +"&&"+ true_side + ")"
-                else:
-                    shannon_expression += self._get_fluent_value(var, True)
-                shannon_expression += "||"
-                if len(false_side) > 0:
-                    shannon_expression += "(" + self._get_fluent_value(var, False) +"&&" +  + ")"
-                else:
-                    shannon_expression += self._get_fluent_value(var, False)
-                return shannon_expression
-            
-            if can_be_1:
-                vars_to_check_copy.remove(var)
-                if len(vars_to_check_copy) > 0:
-                    inner_expression = self._get_shannon_expression_recursively(vars_to_check_copy, bdd, current_valuation)
-                else:
-                    inner_expression = ""
-                    print "1"
-                if len(inner_expression) > 0: 
-                    shannon_expression += "(" + self._get_fluent_value(var, True) +"&&"+ inner_expression + ")"
-                else:
-                    shannon_expression += self._get_fluent_value(var, True)
-                return shannon_expression
-            else:
-                vars_to_check_copy.remove(var)
-                if len(vars_to_check_copy) > 0:
-                    inner_expression = self._get_shannon_expression(vars_to_check_copy, bdd, current_valuation)
-                else:
-                    inner_expression = ""   
-                    print "0"             
-                if len(inner_expression) > 0:
-                    shannon_expression += "(" + self._get_fluent_value(var, False) +"&&"+ inner_expression + ")"
-                else:
-                    shannon_expression += self._get_fluent_value(var, False)
-                return shannon_expression
-        return shannon_expression
+              
         
     def _get_fluent_value(self, var, value):
         fluent_value = ""
@@ -623,7 +531,7 @@ class Spec2KripkeTranslator:
                         automaton_string += "|"
                     automaton_string += l
                 automaton_string += ")"
-        automaton_string += ".\n"
+        automaton_string += "+Alphabet.\n"
         self._automaton_content = automaton_string
         return
     
@@ -652,7 +560,8 @@ class Spec2KripkeTranslator:
         else:
             new_valuation = s_i.clone()
         
-        current_key = new_valuation.get_values_string()
+        #current_key = new_valuation.get_values_string()
+        current_key = s_i.get_values_string()
         
 
         for v in self._kripke.get_variables():
@@ -871,7 +780,7 @@ class Spec2KripkeTranslator:
         
         while len(self._pending) > 0:
             mixed_state = self._pending.pop()
-            is_environmental = self._pending_is_environmental.pop()
+            is_system_state = self._pending_is_system_state.pop()
             self._processing_counter += 1
                     
             
@@ -883,7 +792,7 @@ class Spec2KripkeTranslator:
                 print "%.4f s since process started %.4f since last block" % (total_time, partial_time)
             
             previous_valuation = mixed_state.get_kripke_valuation()
-            if is_environmental:
+            if is_system_state:
                 new_state = mixed_state.get_obdd() * self._utils.get_env_trans()
             else:
                 new_state = mixed_state.get_obdd() * self._utils.get_sys_trans()
@@ -895,7 +804,7 @@ class Spec2KripkeTranslator:
             if (new_state * self._utils.sys_trans).isZero():
                 return                
             
-            if is_environmental:
+            if is_system_state:
                 valuation_obdd_pairs = self._get_input_valuation_obdd_pairs(new_state, previous_valuation)
             else:
                 valuation_obdd_pairs = self._get_output_valuation_obdd_pairs(new_state, previous_valuation)
@@ -912,10 +821,9 @@ class Spec2KripkeTranslator:
                     valuation = self._kripke.get_valuation_by_values(valuation)
                 self._kripke.add_transition(previous_valuation, valuation)
                 
-                
                 if not had_valuation:
                     self._pending.append(pair)
-                    self._pending_is_environmental.append(not is_environmental)
+                    self._pending_is_system_state.append(is_system_state)
                 
     def print_kripke(self):
         info_file = open(self._kripke.get_name() + ".kripke", 'w')
