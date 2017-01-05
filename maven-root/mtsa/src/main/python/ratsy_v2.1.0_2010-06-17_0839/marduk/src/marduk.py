@@ -660,6 +660,10 @@ class Marduk(object):
             self.__spec_debugger = SpecDebugger(self)
             self.__spec_debugger.debug(self.debug_mode)
             return
+        if self.debug_mode and self.debug_mode.find("L") >= 0:
+            self.__spec_debugger = SpecDebugger(self)
+            self.__spec_debugger.debug(self.debug_mode)
+            return            
         self.__winning_region_size = self.__winning_region.winRegion.size    
 
         
