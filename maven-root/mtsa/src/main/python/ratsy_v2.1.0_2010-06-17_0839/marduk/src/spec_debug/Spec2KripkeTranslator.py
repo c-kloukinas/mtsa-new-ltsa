@@ -157,6 +157,8 @@ class KripkeEnvironmentValuation(KripkeValuation):
             k = v.name
             if self._values[k]:
                 values_str = values_str + "1"
+            elif self._values[k] is None:
+                values_str = values_str + "X"                
             else:
                 values_str = values_str + "0"
         
@@ -164,6 +166,8 @@ class KripkeEnvironmentValuation(KripkeValuation):
             k = v.name + "'"
             if self._values[k]:
                 values_str = values_str + "1"
+            elif self._values[k] is None:
+                values_str = values_str + "X"                
             else:
                 values_str = values_str + "0"
             
@@ -271,7 +275,9 @@ class Spec2KripkeTranslator:
         
 
     def _process_alphabet(self):
-        self._alphabet.append("__tick__")
+        self._alphabet.append("__tick_s__")
+        self._alphabet.append("__tick_e__")
+        self._controllable_alphabet.append("__tick_s__")
         for var in self._utils.get_output_vars():
             var_up_name = var.name + "_up"
             var_down_name = var.name + "_down"
@@ -438,15 +444,17 @@ class Spec2KripkeTranslator:
         else:
             automaton_string += ",\n"
         
+        k_index = 0
         for k in transitions.keys():
+            k_index += 1
             if len(transitions.get(k))>0:
                 for l in transitions.get(k):
                     s_i_valuation = kripke.get_valuations()[k]
                     s_j_valuation = kripke.get_valuations()[l]
                     if isinstance(s_j_valuation, KripkeEnvironmentValuation):
-                        self._decompose_state_delta(s_i_valuation, s_j_valuation, True)
+                        self._decompose_state_delta(s_i_valuation, s_j_valuation, True, str(k_index))
                     elif isinstance(s_i_valuation, KripkeEnvironmentValuation):
-                        self._decompose_state_delta(s_i_valuation, s_j_valuation, False)
+                        self._decompose_state_delta(s_i_valuation, s_j_valuation, False, str(k_index))
                     else:
                         print "ERROR within transition structure"
                         return
@@ -488,12 +496,12 @@ class Spec2KripkeTranslator:
 
 
     #tengo que poner nombre de valuacion a los estados intermedios!!!!
-    def _decompose_state_delta(self, s_i, s_j, is_input):
+    def _decompose_state_delta(self, s_i, s_j, is_input, s_i_name):
         delta_string = ""
         new_valuation = KripkeEnvironmentValuation(self._kripke)
         for v in self._kripke.get_variables():
             new_valuation.set_value(v, s_i.get_value(v))
-            if v.type == 1:
+            if not is_input and v.type == 1:
                 new_valuation.set_next_input_value(v, s_i.get_value(v))
             
         current_key = s_i.get_values_string()
@@ -516,6 +524,7 @@ class Spec2KripkeTranslator:
             last_variable = v
 
         for v in variables:
+            delta_string = ""
             if is_input and not v.type == 1:
                 continue
             if not is_input and v.type == 1:
@@ -528,33 +537,65 @@ class Spec2KripkeTranslator:
                 new_valuation.set_next_input_value(v, s_j.get_value(v))
             else:            
                 new_valuation.set_value(v, s_j.get_value(v))
-                
+            
+            set_variable = True
            
                 
             if s_i.get_value(v):
                 delta_string += v.name + "_down"
             else:
                 delta_string += v.name + "_up"
+            
+            delta_string += "->S_" + s_i_name + "_" + new_valuation.get_values_string()
+                
+            if not self._lts_transitions.has_key(current_key):
+                self._lts_transitions[current_key] = []
+    
+            if not delta_string in self._lts_transitions[current_key]:
+                self._lts_transitions[current_key].append(delta_string)     
+
+            current_key = s_i_name + "_" + new_valuation.get_values_string()
+                
             if v == last_variable:
-                if delta_string == "":
-                    delta_string += "__tick__"
+                delta_string = ""
+                if is_input:
+                    delta_string += "__tick_e__"
+                else:
+                    delta_string += "__tick_s__"
                 if not is_input:
                     new_valuation = self._compress_environment_valuation(new_valuation)
-                delta_string += "->S_" + new_valuation.get_values_string()                    
-            else:
-                delta_string += "->"
+                else:
+                    for v in variables:
+                        if v.type == 1 and new_valuation.get_next_input_value(v) is None:
+                            new_valuation.set_next_input_value(v, new_valuation.get_value(v))
+                delta_string += "->S_" + new_valuation.get_values_string()
+                
+                if not self._lts_transitions.has_key(current_key):
+                    self._lts_transitions[current_key] = []
+        
+                if not delta_string in self._lts_transitions[current_key]:
+                    self._lts_transitions[current_key].append(delta_string)     
 
-        if delta_string == "":
-            delta_string += "__tick__"
+
+
+        if not set_variable:
+            if is_input:
+                delta_string += "__tick_e__"
+            else:
+                delta_string += "__tick_s__"
             if not is_input:
                 new_valuation = self._compress_environment_valuation(new_valuation)
+            else:
+                for v in variables:
+                    if v.type == 1 and new_valuation.get_next_input_value(v) is None:
+                        new_valuation.set_next_input_value(v, new_valuation.get_value(v))                
             delta_string += "->S_" + new_valuation.get_values_string() 
 
-        if not self._lts_transitions.has_key(current_key):
-            self._lts_transitions[current_key] = []
-
-        if not delta_string in self._lts_transitions[current_key]:
-            self._lts_transitions[current_key].append(delta_string)
+            if not self._lts_transitions.has_key(current_key):
+                self._lts_transitions[current_key] = []
+    
+            if not delta_string in self._lts_transitions[current_key]:
+                self._lts_transitions[current_key].append(delta_string)
           
 
     def _decompose_single_state(self, s_i):
@@ -667,8 +708,9 @@ class Spec2KripkeTranslator:
                 bdd = None
                 
                 list_f = self._get_input_valuation_obdd_pairs(false_bdd, current_valuation)
-                
+                false_bdd = None
                 list_t = self._get_input_valuation_obdd_pairs(true_bdd, current_valuation)
+                true_bdd = None
                 
                 list_f.extend(list_t)
                 return list_f
@@ -697,9 +739,16 @@ class Spec2KripkeTranslator:
         for var in self._utils.get_output_vars():
             (can_be_1, can_be_0) = self._utils.get_val(bdd, var, False)
             if can_be_1 and can_be_0:
-                list_f = self._get_output_valuation_obdd_pairs(bdd * (~var.ps), current_valuation)
+                false_bdd = bdd * (~var.ps)
+                true_bdd = bdd * (var.ps)
                 
-                list_t = self._get_output_valuation_obdd_pairs(bdd * (var.ps), current_valuation)
+                kripke_valuation = None
+                bdd = None                
+                
+                list_f = self._get_output_valuation_obdd_pairs(false_bdd, current_valuation)
+                false_bdd = None
+                list_t = self._get_output_valuation_obdd_pairs(true_bdd, current_valuation)
+                true_bdd = None
                 
                 list_f.extend(list_t)
                 return list_f
@@ -722,10 +771,16 @@ class Spec2KripkeTranslator:
         for var in self._utils.get_in_out_vars():
             (can_be_1, can_be_0) = self._utils.get_val(bdd, var, False)
             if can_be_1 and can_be_0:
-                list_f = self._get_valuation_obdd_pairs(bdd * (~var.ps))
-                
-                list_t = self._get_valuation_obdd_pairs(bdd * (var.ps))
-                
+                false_bdd = bdd * (~var.ps)
+                true_bdd = bdd * (var.ps)
+                         
+                kripke_valuation = None
+                bdd = None                              
+                                
+                list_f = self._get_valuation_obdd_pairs(false_bdd)
+                false_bdd = None
+                list_t = self._get_valuation_obdd_pairs(true_bdd)
+                true_bdd = None
                 list_f.extend(list_t)
                 return list_f
             
