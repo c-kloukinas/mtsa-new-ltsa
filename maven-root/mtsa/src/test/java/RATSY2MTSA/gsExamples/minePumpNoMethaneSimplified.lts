@@ -1,0 +1,37 @@
+//Automatic GS->LTS Translation for /home/mariano/gitProjects/bitBucket/mtsa/maven-root/mtsa/target/test-classes/RATSYExamples/minePumpNoMethaneSimplified.rat
+//Alphabets
+set Alphabet = {__tick_s__,__tick_e__,running_up,running_down,waterHi_up,waterHi_down}
+set Controllable_Alphabet = {__tick_s__,running_up,running_down}
+//Fluents
+fluent F_waterHi =<waterHi_up, waterHi_down>
+fluent F_running =<running_up, running_down>
+//Asserts
+assert A_F_waterHi =F_waterHi
+assert A_F_running =F_running
+assert GOAL_0= (((!A_F_waterHi)))
+//Automaton
+Automaton=(waterHi_down->S_0_0X|waterHi_up->S_0_1X),
+S_0_1X=(running_down->S_10),
+S_0_0X=(running_down->S_00),
+S_11=(waterHi_down->S_111|__tick_e__->S_111),
+S_10=(waterHi_down->S_101|__tick_e__->S_101),
+S_00=(__tick_e__->S_000|waterHi_up->S_000),
+S_01=(__tick_e__->S_010|waterHi_up->S_010),
+S_010=(running_down->S_00),
+S_011=(running_down->S_00),
+S_001=(__tick_s__->S_00),
+S_000=(__tick_s__->S_00),
+S_111=(__tick_s__->S_11),
+S_110=(__tick_s__->S_11),
+S_100=(running_up->S_11),
+S_101=(running_up->S_11)+Alphabet.
+
+//Controller
+controller ||C = (Automaton)~{G1}.
+//Goal
+controllerSpec G1 = {
+	assumption = {}
+	liveness = {GOAL_0}
+	controllable={Controllable_Alphabet}
+}
+//Automatic GS->LTS Translation for /home/mariano/gitProjects/bitBucket/mtsa/maven-root/mtsa/target/test-classes/RATSYExamples/minePumpNoMethaneSimplified.rat

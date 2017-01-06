@@ -413,10 +413,57 @@ class DeltaDebuggingExplorer(AutomatonExplorer):
     
     def __init__(self, original_automaton, target):
         AutomatonExplorer.__init__(self, original_automaton)
-        
-        non_controllable_transitions = self.original_automaton.get_noncontrollable_state_transitions()
+
         transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
         self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)        
+
+class PruningDeltaDebuggingExplorer(AutomatonExplorer):
+    
+    def __init__(self, original_automaton, target):
+        AutomatonExplorer.__init__(self, original_automaton)
+
+        self._target = target
+
+        new_automaton = self._binary_smallest_non_realizable_approximation(original_automaton)
+        
+        self.original_automaton = new_automaton
+        self.original_transitions = new_automaton.get_transitions()
+        
+        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
+        self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)
+        
+    def _binary_smallest_non_realizable_approximation(self, automaton):
+        max_dist = automaton.get_maximum_distance()
+        lower_bound = 0
+        upper_bound = max_dist
+        k = math.floor(upper_bound / 2)        
+        current_automaton = automaton
+        last_non_realizable_automaton = current_automaton
+        
+        transitions_indexes = self._target._splitter.get_transitions_indexes(self._target._splitter.get_first_automaton_name())
+        
+        while not k == -1:
+            if (upper_bound - lower_bound) <= 1:
+                print 'we got an approximation of ' +  str(k) + ' from max dist ' + str(max_dist)
+                return last_non_realizable_automaton
+            
+            current_automaton = automaton.clone()
+            current_automaton.prune_at(k)
+            transitions_to_check = current_automaton.get_noncontrollable_state_transitions_strip_representatives()
+            
+            subset = [transitions_indexes[t] for t in transitions_to_check]
+            realizable = self._target.test(subset, 2)
+            if realizable:
+                lower_bound = k
+            else:
+                upper_bound = k
+                last_non_realizable_automaton = current_automaton
+                
+            k = lower_bound + math.floor((upper_bound - lower_bound) / 2)
+            print 'trying to approximate automaton with bound ' +  str(k) + ' from max dist ' + str(max_dist)    
+            
+        
+        return automaton
         
 def main():
     c1 = Action("c1", True)
