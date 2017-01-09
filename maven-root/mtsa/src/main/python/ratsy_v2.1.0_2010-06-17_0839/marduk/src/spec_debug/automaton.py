@@ -144,7 +144,7 @@ class Automaton:
     
     def add_transition(self, from_state, action, to_state):
         if not self.has_action(action):
-            print 'automaton does not have action ' + action.name
+            #print 'automaton does not have action ' + action.name
             return        
         self.add_transition_by_action_name(from_state, action.name, action.is_controllable, to_state)
         
@@ -201,8 +201,8 @@ class Automaton:
     
     def remove_transition(self, from_state, action, to_state):
         if not self.has_transition(from_state, action, to_state):
-            print 'automaton does not have transition ' + str(from_state) + " " + action.name \
-            + " " + str(to_state)
+            #print 'automaton does not have transition ' + str(from_state) + " " + action.name \
+            #+ " " + str(to_state)
             return
         self.remove_transition_by_action_name(from_state, action.name, action.is_controllable, to_state)
         

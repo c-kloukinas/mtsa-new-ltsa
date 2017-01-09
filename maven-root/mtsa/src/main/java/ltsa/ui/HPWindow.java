@@ -2032,7 +2032,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		deltaTime								= System.currentTimeMillis() - initialTime;
 		efficencyReport							+= "Spent " + deltaTime + "ms composing\n";
 		
-		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();	
+		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter(this);	
 		
 		initialTime								= System.currentTimeMillis();
 		

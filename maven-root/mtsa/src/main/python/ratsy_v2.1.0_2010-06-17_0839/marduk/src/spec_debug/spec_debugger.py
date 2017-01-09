@@ -513,10 +513,19 @@ class SpecDebugger(object):
 
 
         print "Minimizing the spec with the automaton debugging algorithm ..."
+        target_starttime = time.clock()
         target = RatMinTarget(self.__utils, minimize, False, self.__check_for_fragments, self.__use_automaton_debugger, 
                               "spec_debug_results/delta.xml")
+        target_creation_time = time.clock() - target_starttime
+        print "Spent " + str(target_creation_time) + "ms creating the target"
+        minimizer_starttime = time.clock()
         minimizer = AutomatonMinimizer(target, self.__utils, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
+        minimizer_creationtime = time.clock() - minimizer_starttime
+        print "Spent " + str(minimizer_creationtime) + "ms creating the minimizer"
+        minimizer_startruntime = time.clock()
         minimizer.start()
+        minimizer_runtime = time.clock() - minimizer_startruntime
+        print "Spent " + str(minimizer_runtime) + "ms running the minimizer"        
         self.__automaton_minimizer = minimizer
         print " The minimal spec that is still unrealizable was written",
         print "to ./spec_debug_results/automata.lts."

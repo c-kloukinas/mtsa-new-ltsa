@@ -2754,7 +2754,11 @@ class SpecSplitter(object):
 
         # Looking for requirements that are enabled:
         enabled_reqs = []
+        computed_reqs = 0        
         for req in dom.getElementsByTagName("requirement"):
+            computed_reqs += 1
+            if computed_reqs % 100 == 0:
+                print "Computed " + str(computed_reqs) + " reqs"            
             toggled = req.getElementsByTagName("toggled")[0].firstChild
             if toggled.nodeValue.count("1") > 0:
                 enabled_reqs.append(req)
@@ -2767,7 +2771,13 @@ class SpecSplitter(object):
         dummy = self._create_dummy_assumption(enabled_reqs[0])
         dom.getElementsByTagName("requirements")[0].appendChild(dummy)
 
+        computed_reqs = 0
+
         for enabled_req in enabled_reqs:
+            computed_reqs += 1
+            if computed_reqs % 100 == 0:
+                print "Computed " + str(computed_reqs) + " enabled reqs"
+            
             # find out the kind and the name of the requirement:
             kind = enabled_req.getElementsByTagName("kind")[0].firstChild
             if kind.nodeValue.find("G") < 0:

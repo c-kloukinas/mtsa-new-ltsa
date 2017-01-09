@@ -644,11 +644,7 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 					}
 				}
 			}
-			if(!hasAssumptions){
-				specification.addEnvironmentLivenessFormula(new Formula("Assumption DUMMY"
-						, fb.always(fb.eventually(new SignalNode(RATSYFormulaConstants.TRUE_SIGNAL)))
-						, nonControllableType));
-			}			
+		
 			
 			if(grControllerGoal.getGuarantees().size() > 0){
 				for(int i = 0; i < grGoal.getGuaranteesQuantity(); i++){

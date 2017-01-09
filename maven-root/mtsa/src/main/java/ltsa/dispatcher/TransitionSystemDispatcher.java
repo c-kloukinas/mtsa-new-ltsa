@@ -1478,6 +1478,7 @@ public class TransitionSystemDispatcher {
 				
 				MTS<Long, String> plant = ControllerUtils.embedFluents(env, compositeState.goal, output);
 				
+				
 				compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(plant, compositeState.getName()));
 			} else {
 				Diagnostics.fatal("The plant must have a goal.");

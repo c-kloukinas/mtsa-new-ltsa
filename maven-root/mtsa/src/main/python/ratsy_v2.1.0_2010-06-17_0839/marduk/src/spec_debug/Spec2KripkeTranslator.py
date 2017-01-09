@@ -524,7 +524,6 @@ class Spec2KripkeTranslator:
             last_variable = v
 
         for v in variables:
-            delta_string = ""
             if is_input and not v.type == 1:
                 continue
             if not is_input and v.type == 1:
@@ -540,13 +539,11 @@ class Spec2KripkeTranslator:
             
             set_variable = True
            
-                
-            if s_i.get_value(v):
-                delta_string += v.name + "_down"
-            else:
-                delta_string += v.name + "_up"
             
-            delta_string += "->S_" + s_i_name + "_" + new_valuation.get_values_string()
+            if s_i.get_value(v):
+                delta_string = ("%s_down->S_%s_%s") % (v.name, s_i_name, new_valuation.get_values_string())
+            else:
+                delta_string = ("%s_up->S_%s_%s") % (v.name, s_i_name, new_valuation.get_values_string())
                 
             if not self._lts_transitions.has_key(current_key):
                 self._lts_transitions[current_key] = []
@@ -558,17 +555,17 @@ class Spec2KripkeTranslator:
                 
             if v == last_variable:
                 delta_string = ""
-                if is_input:
-                    delta_string += "__tick_e__"
-                else:
-                    delta_string += "__tick_s__"
+
                 if not is_input:
                     new_valuation = self._compress_environment_valuation(new_valuation)
                 else:
                     for v in variables:
                         if v.type == 1 and new_valuation.get_next_input_value(v) is None:
                             new_valuation.set_next_input_value(v, new_valuation.get_value(v))
-                delta_string += "->S_" + new_valuation.get_values_string()
+                if is_input:
+                    delta_string += ("__tick_e__->S_%s") % (new_valuation.get_values_string())
+                else:
+                    delta_string += ("__tick_s__->S_%s") % (new_valuation.get_values_string())
                 
                 if not self._lts_transitions.has_key(current_key):
                     self._lts_transitions[current_key] = []

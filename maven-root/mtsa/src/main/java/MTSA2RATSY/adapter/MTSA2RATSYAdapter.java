@@ -29,7 +29,11 @@ public class MTSA2RATSYAdapter {
 	public static String CONFLICTS_FILE_LOCATION	= "./spec_debug_results/conflicts.txt";
 	public static String AUTOMATON_FILE_LOCATION	= "./spec_debug_results/automaton.lts";
 	
-	public MTSA2RATSYAdapter(){}
+	protected LTSOutput ltsOutput;
+	
+	public MTSA2RATSYAdapter(LTSOutput ltsOutput){
+		this.ltsOutput = ltsOutput;
+	}
 	
 	protected void clearConflictsFile(){
 		File conflictsFile					= new File(CONFLICTS_FILE_LOCATION);
@@ -152,7 +156,7 @@ public class MTSA2RATSYAdapter {
 		
 		long	totalTime		= System.currentTimeMillis() - initialTime;
 		
-		System.out.println("Composition + translation took " + String.valueOf(totalTime) + "ms");
+		ltsOutput.outln("Composition + translation took " + String.valueOf(totalTime) + "ms");
 		
 		if(!result)
 			return false;
@@ -215,9 +219,11 @@ public class MTSA2RATSYAdapter {
 		    BufferedReader br = new BufferedReader(isr);
 		    String line;
 
+		    
 			while ((line = br.readLine()) != null) {
-				   System.out.println(line);
-			}			
+				   ltsOutput.outln(line);
+			}
+						
 			
 			p.waitFor();
 			
