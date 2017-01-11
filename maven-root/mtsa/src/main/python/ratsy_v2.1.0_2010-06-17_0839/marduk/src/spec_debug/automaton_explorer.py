@@ -304,11 +304,16 @@ class AutomatonBinaryExplorationCriteria(AutomatonExplorationCriteria):
     
 class AutomatonExplorer:
     
-    def __init__(self, original_automaton):
+    def __init__(self, original_automaton, use_strips):
         self.original_automaton = original_automaton
         self.original_transitions = original_automaton.get_transitions()
         
         self.exploration_criteria = None
+        
+        if use_strips:
+            self.transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
+        else:
+            self.transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
 
             
     def has_next(self):
@@ -395,32 +400,31 @@ class AutomatonExplorer:
 
 class AutomatonDFSExplorer(AutomatonExplorer):
     
-    def __init__(self, original_automaton, target):
-        AutomatonExplorer.__init__(self, original_automaton)
+    def __init__(self, original_automaton, target, use_strips):
+        AutomatonExplorer.__init__(self, original_automaton, use_strips)
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
-        self.exploration_criteria = AutomatonDFSExplorationCriteria(transitions_to_check, original_automaton, target)
+        
+        self.exploration_criteria = AutomatonDFSExplorationCriteria(self.transitions_to_check, original_automaton, target)
         
 class SimpleAutomatonBinaryExplorer(AutomatonExplorer):
     
-    def __init__(self, original_automaton):
-        AutomatonExplorer.__init__(self, original_automaton)
+    def __init__(self, original_automaton,use_strips):
+        AutomatonExplorer.__init__(self, original_automaton, use_strips)
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
-        self.exploration_criteria = AutomatonBinaryExplorationCriteria(transitions_to_check, original_automaton)
+        self.exploration_criteria = AutomatonBinaryExplorationCriteria(self.transitions_to_check, original_automaton)
         
 class DeltaDebuggingExplorer(AutomatonExplorer):
     
-    def __init__(self, original_automaton, target):
-        AutomatonExplorer.__init__(self, original_automaton)
+    def __init__(self, original_automaton, target, use_strips):
+        AutomatonExplorer.__init__(self, original_automaton, use_strips)
 
-        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
-        self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)        
+        
+        self.exploration_criteria = DeltaDebuggingExplorationCriteria(self.transitions_to_check, original_automaton, target)        
 
 class PruningDeltaDebuggingExplorer(AutomatonExplorer):
     
-    def __init__(self, original_automaton, target):
-        AutomatonExplorer.__init__(self, original_automaton)
+    def __init__(self, original_automaton, target, use_strips):
+        AutomatonExplorer.__init__(self, original_automaton, use_strips)
 
         self._target = target
 
@@ -429,8 +433,11 @@ class PruningDeltaDebuggingExplorer(AutomatonExplorer):
         self.original_automaton = new_automaton
         self.original_transitions = new_automaton.get_transitions()
         
-        transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
-        self.exploration_criteria = DeltaDebuggingExplorationCriteria(transitions_to_check, original_automaton, target)
+        if use_strips:
+            self.transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
+        else:
+            self.transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
+        self.exploration_criteria = DeltaDebuggingExplorationCriteria(self.transitions_to_check, original_automaton, target)
         
     def _binary_smallest_non_realizable_approximation(self, automaton):
         max_dist = automaton.get_maximum_distance()

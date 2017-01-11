@@ -29,12 +29,11 @@ public class MTSA2RATSYAdapter {
 	public static String CONFLICTS_FILE_LOCATION	= "./spec_debug_results/conflicts.txt";
 	public static String AUTOMATON_FILE_LOCATION	= "./spec_debug_results/automaton.lts";
 	
-	protected LTSOutput ltsOutput;
-	
-	public MTSA2RATSYAdapter(LTSOutput ltsOutput){
-		this.ltsOutput = ltsOutput;
-	}
-	
+
+	public MTSA2RATSYAdapter(){
+		
+	}	
+
 	protected void clearConflictsFile(){
 		File conflictsFile					= new File(CONFLICTS_FILE_LOCATION);
 		FileOutputStream conflictsStream;
@@ -56,7 +55,7 @@ public class MTSA2RATSYAdapter {
 	
 	
 	public String getConflictForUI(LTSInput ltsInput, LTSOutput ltsOutput, String currentDirectory, CompositeState target
-			, GRControllerGoal<String> grControllerGoal, boolean useDDOnly){
+			, GRControllerGoal<String> grControllerGoal, MTSAAdapterConfiguration configuration){
 		String conflictsString = "";
 
 		try {
@@ -66,9 +65,19 @@ public class MTSA2RATSYAdapter {
 			e.printStackTrace();
 		}		
 		
+		long initialTime 	= System.currentTimeMillis();
+		
+		
 		MTSAWrapperCompositeState wrapper = new MTSAWrapperCompositeState(target, grControllerGoal, ltsOutput);
+		
+		long	totalTime		= System.currentTimeMillis() - initialTime;
+		ltsOutput.outln("Composition + translation took " + String.valueOf(totalTime) + "ms");
+		initialTime 	= System.currentTimeMillis();
 		runMTSA2RATSYExample(wrapper, "__mtsa_to_ratsy_tmp_spec__.xml"
-				, "__mtsa_to_ratsy_tmp_spec__.xml.simpl", true, true, true, useDDOnly);
+				, "__mtsa_to_ratsy_tmp_spec__.xml.simpl", configuration);
+		totalTime		= System.currentTimeMillis() - initialTime;
+		ltsOutput.outln("Minimization took " + String.valueOf(totalTime) + "ms");
+		
 		
 		try {
 			  byte[] encoded = Files.readAllBytes(Paths.get(AUTOMATON_FILE_LOCATION));
@@ -79,36 +88,24 @@ public class MTSA2RATSYAdapter {
 		}
 		return conflictsString;		
 	}
-
-	
-	
 	
 	public boolean runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
-			, boolean wholeEnvironment, String outputFileLocation){
-		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal, wholeEnvironment, outputFileLocation
-				, false, false, false);
-		return result;		
-	}
-	
-	public boolean runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
-			, boolean wholeEnvironment, String outputFileLocation, boolean lookForFragment, boolean useAutomatonDebugger
-			, boolean useDDOnly){
+			, String outputFileLocation, MTSAAdapterConfiguration configuration){
 
 		boolean result = runCompleteTranslation(inputFileLocation, controllerName, controllerGoal
-				, inputFileLocation + ".tmp.xml", inputFileLocation + ".simpl", wholeEnvironment, outputFileLocation
-				, lookForFragment, useAutomatonDebugger, useDDOnly);
+				, inputFileLocation + ".tmp.xml", inputFileLocation + ".simpl", outputFileLocation
+				, configuration);
 		return result;
 	}
 	
 	public boolean  runCompleteTranslation(String inputFileLocation, String controllerName, String controllerGoal
-			, String temporalFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment
-			, String outputFileLocation, boolean lookForFragment, boolean useAutomatonDebugger
-			, boolean useDDOnly){
+			, String temporalFileLocation, String simplifiedOutputFileLocation, String outputFileLocation, 
+			MTSAAdapterConfiguration configuration){
 		clearConflictsFile();
 		boolean retValue	= runMTSA2RATSYExample(inputFileLocation, controllerName, controllerGoal, temporalFileLocation, simplifiedOutputFileLocation
-				, wholeEnvironment, lookForFragment, useAutomatonDebugger, useDDOnly);
+				, configuration);
 		if(retValue){
-			if(useAutomatonDebugger){
+			if(configuration.useAutomatonDebugger){
 				try {
 					Files.copy(Paths.get(AUTOMATON_FILE_LOCATION), Paths.get(outputFileLocation), StandardCopyOption.REPLACE_EXISTING);
 				} catch (IOException e) {
@@ -125,21 +122,18 @@ public class MTSA2RATSYAdapter {
 
 	
 	public boolean runMTSA2RATSYExample(String inputFileLocation, String controllerName, String controllerGoal
-			, String outputFileLocation, String simplifiedOutputFileLocation, boolean wholeEnvironment, boolean lookForFragment, boolean useAutomatonDebugger
-			, boolean useDDOnly){
+			, String outputFileLocation, String simplifiedOutputFileLocation, MTSAAdapterConfiguration configuration){
 		MTSAWrapper wrapper		= new MTSAWrapperFS(inputFileLocation, controllerName, controllerGoal);
 		
 
-		return runMTSA2RATSYExample(wrapper, outputFileLocation, simplifiedOutputFileLocation
-				, wholeEnvironment, lookForFragment, useAutomatonDebugger, useDDOnly);
+		return runMTSA2RATSYExample(wrapper, outputFileLocation, simplifiedOutputFileLocation, configuration);
 	}
 	
 	
 	public boolean runMTSA2RATSYExample(MTSAWrapper wrapper, String outputFileLocation, String simplifiedOutputFileLocation
-			, boolean wholeEnvironment, boolean lookForFragment, boolean useAutomatonDebugger, boolean useDDOnly){
+			, MTSAAdapterConfiguration configuration){
 		boolean result;
-		
-		long initialTime 	= System.currentTimeMillis();
+				
 		
 		LTSCompiler.resetGlobalState();
 		
@@ -153,20 +147,16 @@ public class MTSA2RATSYAdapter {
 		
 		SymbolicBuilder builder	= new SymbolicSynchronousFragmentBuilder(wrapper);// new SymbolicSynchronousBuilder(wrapper);
 		result					= builder.buildSpecification(outputFileLocation, simplifiedOutputFileLocation);
-		
-		long	totalTime		= System.currentTimeMillis() - initialTime;
-		
-		ltsOutput.outln("Composition + translation took " + String.valueOf(totalTime) + "ms");
+
 		
 		if(!result)
 			return false;
 		
-		return runMarduk(outputFileLocation, lookForFragment, useAutomatonDebugger, useDDOnly);
+		return runMarduk(outputFileLocation, configuration);
 
 	}		
 	
-	protected boolean runMarduk(String temporalFileLocation, boolean lookForFragment, boolean useAutomatonDebugger
-			, boolean useDDOnly){
+	protected boolean runMarduk(String temporalFileLocation, MTSAAdapterConfiguration configuration){
 		//DuvtSTuGP
 		//Duve3
 		//Duvm3
@@ -193,17 +183,29 @@ public class MTSA2RATSYAdapter {
          - The default debug mode is 'MuvSTuGP'
 		 * */
 		
-		String args;
-		if(useAutomatonDebugger)
-			if(useDDOnly)
-				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFO 1";
-			else
-				args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuFuG 1";
-		else if(lookForFragment)
-			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuDm8FG 1";
-		else
-			args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm MuDum8G 1";
-		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args;
+		String args = "-d --r1 --r2 -i " + temporalFileLocation +" -o ./out0.v --dm ";
+		
+		if(configuration.useAutomatonDebugger){
+			if(configuration.useDDOnly){
+				args += "FO";
+			}else{
+				args += "Fu";
+			}
+			if(configuration.useStripsOptimization){
+				args += "x";
+			} 
+			if(configuration.useKApproximation){
+				args += "k";
+			}
+			if(configuration.runCount > 1){
+				args += String.valueOf(configuration.runCount);
+			}
+		}else if(configuration.lookForFragment){
+			args += "MuDm8FG";
+		}else{
+			args += "MuDum8G";
+		}
+		String cmd		= "python " + APP_DIRECTORY + MARDUK_FILE_LOCATION + " " + args + " 1";
 		
 		
 		System.out.println("Calling marduk with the following arguments: " + cmd + "\n");
@@ -221,7 +223,7 @@ public class MTSA2RATSYAdapter {
 
 		    
 			while ((line = br.readLine()) != null) {
-				   ltsOutput.outln(line);
+				   System.out.println(line);
 			}
 						
 			

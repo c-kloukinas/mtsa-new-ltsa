@@ -875,9 +875,12 @@ def parse_options():
                         "Tu ... search for countertrace and use it             " + \
                         "G .... compute graph that summarizes all plays        " + \
                         "P .... play the interactive game                      " + \
-                        "F .... check for proper automaton fragment            " + \
-                        "Fu .... use automaton debugger                        " + \
-                        "FO .... use automaton debugger, DD only               " + \
+                        "F....  check for proper automaton fragment            " + \
+                        "Fu<i>.... use automaton debugger, run <i> times       " + \
+                        "Fux<i>.... use automaton debugger, use strips optimization run <i> times      " + \
+                        "Fuk<i>.... use automaton debugger, use k approx optimization run <i> times      " + \
+                        "Fuxk<i>.... use automaton debugger, use strip and k approx optimization run <i> times" + \
+                        "FO<i> .... use automaton debugger, DD only, run <i> times " + \
                         "L .... translates spec to LTS, overrides the rest     " + \
                         "If you don't know what to choose, choose 'MuvSTuGP'")
 

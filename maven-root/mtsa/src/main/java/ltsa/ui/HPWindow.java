@@ -135,6 +135,7 @@ import org.springframework.core.io.DefaultResourceLoader;
 
 import MTSA2RATSY.adapter.CausesFinder;
 import MTSA2RATSY.adapter.MTSA2RATSYAdapter;
+import MTSA2RATSY.adapter.MTSAAdapterConfiguration;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -2032,14 +2033,16 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		deltaTime								= System.currentTimeMillis() - initialTime;
 		efficencyReport							+= "Spent " + deltaTime + "ms composing\n";
 		
-		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter(this);	
+		MTSA2RATSYAdapter adapter				= new MTSA2RATSYAdapter();	
 		
 		initialTime								= System.currentTimeMillis();
 		
 		int initialStates						= current.getComposition().states.length;
 		
+		MTSAAdapterConfiguration configuration	= new MTSAAdapterConfiguration();
+		
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory
-				, current, current.goal, true);
+				, current, current.goal, configuration);
 		CompositeStateWrapper compositeWrapper	= 
 				new CompositeStateWrapper(MTSA2RATSYAdapter.AUTOMATON_FILE_LOCATION);
 	

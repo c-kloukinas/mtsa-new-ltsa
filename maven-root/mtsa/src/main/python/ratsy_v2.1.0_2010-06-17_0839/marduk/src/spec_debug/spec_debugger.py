@@ -225,6 +225,15 @@ class SpecDebugger(object):
         #: otherwise.
         #: @type: bool
         self.__use_automaton_debugger_DD_only = True        
+
+        #: Flag for using the automaton debugger strip optimization.
+        self.__use_automaton_debugger_strips = True        
+
+        #: Flag for using the automaton debugger k-approx optimization.
+        self.__use_automaton_debugger_k_approximation = True        
+
+        #: Number of times to run the automaton debugger.
+        self.__use_automaton_debugger_runs = 1    
         
         #: Flag for translating the spec to an LTS
         #:
@@ -372,9 +381,11 @@ class SpecDebugger(object):
          - Tu:   search for countertrace and use it
          - G:    compute graph that summarizes all plays
          - P:    play the interactive game
-         - F:    check for proper automaton fragment            
-         - Fu:   use automaton debugger                        
-         - FO:   use automaton debugger, DD only   
+         - Fu<i>:use automaton debugger, run <i> times
+         - Fux<i>:use automaton debugger, use strips optimization run <i> times
+         - Fuk<i>:use automaton debugger, use k approx optimization run <i> times
+         - Fuxk<i>:use automaton debugger, use strip and k approx optimization run <i> times
+         - FO<i>:use automaton debugger, DD only, run <i> times         
          - L:    translates spec to LTS, overrides the rest
          - The default debug mode is 'MuvSTuGP'
 
@@ -423,6 +434,47 @@ class SpecDebugger(object):
             self.__check_for_fragments = False
         if debug_mode.find("L") < 0:
             self.__translate_to_LTS = False
+            
+        if debug_mode.find("Fu") >= 0:
+            occ = re.compile('Fu[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][2:])            
+        if debug_mode.find("Fux") >= 0:
+            occ = re.compile('Fux[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][3:])
+        if debug_mode.find("Fuk") >= 0:
+            occ = re.compile('Fuk[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][3:])                    
+        if debug_mode.find("Fuxk") >= 0:
+            occ = re.compile('Fuxk[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][4:])
+        if debug_mode.find("FO") >= 0:
+            occ = re.compile('FO[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][2:])  
+        if debug_mode.find("FOx") >= 0:
+            occ = re.compile('FOx[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][3:])
+        if debug_mode.find("FOk") >= 0:
+            occ = re.compile('FOk[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][3:])                    
+        if debug_mode.find("FOxk") >= 0:
+            occ = re.compile('FOxk[0-9]+').findall(debug_mode)
+            if occ:
+                self.__use_automaton_debugger_runs = int(occ[0][4:])                                      
+            
+        if debug_mode.find("Fux") < 0 and debug_mode.find("FOx") < 0:
+            self.__use_automaton_debugger_strips = False        
+
+        if debug_mode.find("Fuk") < 0 and debug_mode.find("FOk") < 0 and debug_mode.find("Fuxk") < 0 and debug_mode.find("FOxk") < 0:
+            self.__use_automaton_debugger_k_approximation = False        
+
+            
         print "debug mode is: %s" % debug_mode
         print "   computeDiagnoses = %d" % self.__compute_diagnoses
         print "   useDiagnosisConflict = %d" % self.__use_diagnoses_conflict
@@ -519,13 +571,15 @@ class SpecDebugger(object):
         target_creation_time = time.clock() - target_starttime
         print "Spent " + str(target_creation_time) + "ms creating the target"
         minimizer_starttime = time.clock()
-        minimizer = AutomatonMinimizer(target, self.__utils, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
+        minimizer = AutomatonMinimizer(target, self.__utils, self.__use_automaton_debugger_strips, self.__use_automaton_debugger_k_approximation, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
         minimizer_creationtime = time.clock() - minimizer_starttime
         print "Spent " + str(minimizer_creationtime) + "ms creating the minimizer"
-        minimizer_startruntime = time.clock()
-        minimizer.start()
-        minimizer_runtime = time.clock() - minimizer_startruntime
-        print "Spent " + str(minimizer_runtime) + "ms running the minimizer"        
+        for i in xrange(0, self.__use_automaton_debugger_runs):
+            minimizer_startruntime = time.clock()
+            minimizer.start()
+            minimizer_runtime = time.clock() - minimizer_startruntime
+            print "Spent " + str(minimizer_runtime) + "ms running the minimizer " + str(i) + "th run"        
+        
         self.__automaton_minimizer = minimizer
         print " The minimal spec that is still unrealizable was written",
         print "to ./spec_debug_results/automata.lts."
