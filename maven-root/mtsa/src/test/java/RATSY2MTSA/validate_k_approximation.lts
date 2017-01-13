@@ -1,0 +1,33 @@
+const Max = 10
+range Int = 0..Max
+const Max2 = 20
+range Int2 = 0..Max2
+
+
+set Alphabet 		= {u, c, u2, g, a}
+set Controllable	= {c}
+
+M(Init=0)	= M[Init],
+M[v:Int] 	= (when (v<Max) u2   -> M[v+1]
+	        |when (v>0)   u -> M[v-1]
+            |when (v==Max) u2 -> M_Goal),
+M_Goal		= (a -> M_Goal | g -> M_Goal | u2 -> M2[0]),
+M2[v2:Int2]	= (when (v2<Max2) u2   -> M2[v2+1]
+	        |when (v2>0)   u -> M2[v2-1])+{c}.
+
+fluent F_GOAL = <g, Alphabet\{g}>
+fluent F_ASS = <a, Alphabet\{a}>
+
+//assert MoveToBelt = F_MoveToBelt
+assert GOAL = F_GOAL
+assert ASS = F_ASS
+
+//controllers
+controller ||C = (M)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}

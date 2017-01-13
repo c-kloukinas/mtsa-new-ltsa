@@ -214,6 +214,7 @@ class Spec2KripkeTranslator:
     def __init__(self, utils, kripke_name,):
         self._utils = utils
         self._kripke = KripkeStructure(kripke_name, self._utils.get_in_out_vars())
+        
         init_state_bdd = self._utils.get_init()
         valuation_obdd_pairs = self._get_valuation_obdd_pairs(init_state_bdd)
         
@@ -279,16 +280,16 @@ class Spec2KripkeTranslator:
         self._alphabet.append("__tick_e__")
         self._controllable_alphabet.append("__tick_s__")
         for var in self._utils.get_output_vars():
-            var_up_name = var.name + "_up"
-            var_down_name = var.name + "_down"
+            var_up_name = self._sanitize_var(var.name) + "_up"
+            var_down_name = self._sanitize_var(var.name) + "_down"
             self._alphabet.append(var_up_name)
             self._alphabet.append(var_down_name)
             self._controllable_alphabet.append(var_up_name)
             self._controllable_alphabet.append(var_down_name)
         
         for var in self._utils.get_input_vars():
-            var_up_name = var.name + "_up"
-            var_down_name = var.name + "_down"
+            var_up_name = self._sanitize_var(var.name) + "_up"
+            var_down_name = self._sanitize_var(var.name) + "_down"
             self._alphabet.append(var_up_name)
             self._alphabet.append(var_down_name)            
             
@@ -297,15 +298,17 @@ class Spec2KripkeTranslator:
         for var in self._utils.get_in_out_vars():
             fluent_name = "F_" + var.name
             assert_name = "A_F_" + var.name
-            self._fluents.append("fluent " + fluent_name + " =<" + var.name + "_up, " + var.name + "_down>")
+            self._fluents.append("fluent " + fluent_name + " =<" + self._sanitize_var(var.name) + "_up, " + self._sanitize_var(var.name) + "_down>")
             self._asserts.append("assert " + assert_name + " =" + fluent_name)
 
     def _replace_signals_with_fluents(self, property_string):
         p_zeroed_name = re.compile('(\\w*)=0')
         p_oneed_name = re.compile('(\\w*)=1')
+        p_pre_implied_names = re.compile('A_F_(\\w*)->A_F_(\\w*)')
         p_implied_names = re.compile('(\\w*)->(\\w*)')
         property_string = p_zeroed_name.sub('!A_F_\\1', property_string)
         property_string = p_oneed_name.sub('A_F_\\1', property_string)
+        property_string = p_pre_implied_names.sub('\\1->\\2', property_string)
         property_string = p_implied_names.sub('A_F_\\1->A_F_\\2', property_string)
         return property_string
 
@@ -372,9 +375,11 @@ class Spec2KripkeTranslator:
         fluent_value = ""
         if not value:
             fluent_value += "!"
-        return fluent_value + "F_" + var.name
+        return fluent_value + "F_" + self._sanitize_var(var.name)
                     
 
+    def _sanitize_var(self, var_name):
+        return var_name[:1].lower() + var_name[1:] if var_name else ''
         
     def _fluent_parse_valuation(self, valuation):
         first_value = True
@@ -541,9 +546,9 @@ class Spec2KripkeTranslator:
            
             
             if s_i.get_value(v):
-                delta_string = ("%s_down->S_%s_%s") % (v.name, s_i_name, new_valuation.get_values_string())
+                delta_string = ("%s_down->S_%s_%s") % (self._sanitize_var(v.name), s_i_name, new_valuation.get_values_string())
             else:
-                delta_string = ("%s_up->S_%s_%s") % (v.name, s_i_name, new_valuation.get_values_string())
+                delta_string = ("%s_up->S_%s_%s") % (self._sanitize_var(v.name), s_i_name, new_valuation.get_values_string())
                 
             if not self._lts_transitions.has_key(current_key):
                 self._lts_transitions[current_key] = []
@@ -606,9 +611,9 @@ class Spec2KripkeTranslator:
                 self._lts_initial_transitions[current_key] = []
             new_valuation.set_value(v, s_i.get_value(v))         
             if s_i.get_value(v):
-                delta_string += v.name + "_up"
+                delta_string += self._sanitize_var(v.name) + "_up"
             else:
-                delta_string += v.name + "_down"
+                delta_string += self._sanitize_var(v.name) + "_down"
             if count_vars < len(self._kripke.get_variables()):
                 delta_string += "->S_0_" + new_valuation.get_values_string()
             else:
@@ -716,7 +721,7 @@ class Spec2KripkeTranslator:
                 kripke_valuation.set_next_input_value(var, True)
             else:
                 kripke_valuation.set_next_input_value(var, False)
-            
+          
         return [KripkeObddState(kripke_valuation, bdd)]
         
     def _get_output_valuation_obdd_pairs(self, bdd, current_valuation):
@@ -816,6 +821,8 @@ class Spec2KripkeTranslator:
                 new_state = mixed_state.get_obdd() * self._utils.get_env_trans()
             else:
                 new_state = mixed_state.get_obdd() * self._utils.get_sys_trans()
+                if new_state.isZero():
+                    new_state = mixed_state.get_obdd()
                 new_state = self._utils.swap_present_next(new_state)
                 new_state = self._utils.keep_only_present(new_state)
                 
