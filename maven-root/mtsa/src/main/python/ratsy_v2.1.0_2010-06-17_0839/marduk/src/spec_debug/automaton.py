@@ -263,6 +263,29 @@ class Automaton:
         return d_out
 
 
+    def get_mean_degree(self):
+        n = self.get_states_count()
+        d_out_count = 0
+        for state in self.states:
+            if not self.outgoing_edges.has_key(state):
+                continue
+            for key in self.outgoing_edges[state].keys():
+                d_out_count += len(self.outgoing_edges[state][key])
+            
+        return (d_out_count / n)
+    
+    def get_mean_non_controllable_degree(self):
+        n = 0
+        d_out_count = 0
+        for state in self.states:
+            if not self.outgoing_noncontrollable_edges.has_key(state):
+                continue
+            n += 1
+            for key in self.outgoing_noncontrollable_edges[state].keys():
+                d_out_count += len(self.outgoing_noncontrollable_edges[state][key])
+            
+        return (d_out_count / n)        
+
     def get_controllable_states(self):
         return [s for s in self.states if self.get_noncontrollable_out_degree(s) == 0]
         

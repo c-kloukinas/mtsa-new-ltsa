@@ -53,9 +53,9 @@ public abstract class MTSAWrapper {
 		return environment;
 	}
 	
+
 	public MTSAWrapper(LTSOutput output){
-		
-		this.output	= output;
+		this.output						= output;
 	}
 	
 	protected void start(){

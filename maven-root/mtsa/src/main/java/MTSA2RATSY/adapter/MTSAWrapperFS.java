@@ -1,11 +1,15 @@
 package MTSA2RATSY.adapter;
 
 import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.PrintWriter;
 import java.util.Enumeration;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+
+import javax.xml.transform.TransformerFactoryConfigurationError;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
@@ -30,9 +34,20 @@ public class MTSAWrapperFS extends MTSAWrapper {
 	protected Map<String, LTS<Long, String>> ltss;
 	protected Map<String,LTS<Long, String>> safetyReqs;	
 	
+	
+	protected long composingElapsedTime;
+	protected long synthesizingElapsedTime;	
+	
 	protected File ltsFile;
 	
-
+	public long getComposingElapsedTime(){
+		return this.composingElapsedTime;
+	}
+	
+	public long getSynthesizingElapsedTime(){
+		return this.synthesizingElapsedTime;
+	}
+	
 	
 	public String getLtsFileLocation(){ 
 		return ltsFileLocation; 
@@ -70,16 +85,21 @@ public class MTSAWrapperFS extends MTSAWrapper {
 		
 		ltsFile = new File(ltsFileLocation);
 		
+		this.composingElapsedTime 		= -1l;
+		this.synthesizingElapsedTime	= -1l;		
+		
 		start();
 	}
 	
 	@Override
 	protected CompositeState buildCompositeState() {
 		try {
-			LTSInput input = new FileInput(ltsFile);
-			StandardOutput output = new StandardOutput();
-			String currentDirectory = (new File(".")).getCanonicalPath();
-			LTSCompiler compiler = new LTSCompiler(input, output,
+			long initialTime 		= System.nanoTime();
+			
+			LTSInput input 			= new FileInput(ltsFile);
+			StandardOutput output 	= new StandardOutput();
+			String currentDirectory	= (new File(".")).getCanonicalPath();
+			LTSCompiler compiler 	= new LTSCompiler(input, output,
 					currentDirectory);
 			compiler.compile();
 			
@@ -128,8 +148,13 @@ public class MTSAWrapperFS extends MTSAWrapper {
 				safetyReqs.put(safetyDef.getName(), safe);
 			}			
 			
-			TransitionSystemDispatcher.applyComposition(compositeState, output);		
+			this.composingElapsedTime 	= System.nanoTime() - initialTime;
 			
+			initialTime 				= System.nanoTime();
+			
+			TransitionSystemDispatcher.applyComposition(compositeState, output);
+			
+			this.synthesizingElapsedTime= System.nanoTime() - initialTime;
 			/*
 			GRGameBuilder<Long, String> grGameBuilder = new GRGameBuilder<Long, String>();
 			GRGame<Long> grGame = grGameBuilder
@@ -144,6 +169,27 @@ public class MTSAWrapperFS extends MTSAWrapper {
 			return null;
 		}
 	}
+	
+	
+	public boolean saveTimesTo(String outputFileLocation){
+		PrintWriter out;
+		
+		
+		
+		try {
+			out = new PrintWriter(outputFileLocation);
+			out.print(this.composingElapsedTime + "," + this.synthesizingElapsedTime +"\n");
+			out.close();
+			return true;
+		} catch (FileNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (TransformerFactoryConfigurationError e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+		return false;
+	}		
 	
 	@Override
 	protected Set<String> buildActions() {

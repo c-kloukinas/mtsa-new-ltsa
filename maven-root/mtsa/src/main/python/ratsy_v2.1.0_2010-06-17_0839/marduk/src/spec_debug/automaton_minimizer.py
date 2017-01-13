@@ -185,11 +185,15 @@ class AutomatonMinimizer:
         automata_report = ""
         
         original_size = self._original_automaton.get_states_count()
+        original_d_mean_out = self._original_automaton.get_mean_degree()
+        original_d_nonctrl_mean_out = self._original_automaton.get_mean_non_controllable_degree()
         
         dd_time = time.clock()
         candidate_automaton = self._dd_explorer.get_next_automaton()
         dd_time = time.clock() - dd_time
         dd_size = candidate_automaton.get_states_count()
+        dd_d_mean_out = candidate_automaton.get_mean_degree()
+        dd_d_nonctrl_mean_out = candidate_automaton.get_mean_non_controllable_degree()
 
         candidate_automaton.name = "DD_result"
         automata_str += candidate_automaton.to_fsp(False)            
@@ -199,6 +203,8 @@ class AutomatonMinimizer:
         candidate_automaton = self._dfs_explorer.get_next_automaton()
         dfs_time = time.clock() - dfs_time
         dfs_size = candidate_automaton.get_states_count()
+        dfs_d_mean_out = candidate_automaton.get_mean_degree()
+        dfs_d_nonctrl_mean_out = candidate_automaton.get_mean_non_controllable_degree()        
         
         candidate_automaton.name = "DD_DFS_result"
         automata_str += candidate_automaton.to_fsp(False)            
@@ -225,8 +231,12 @@ class AutomatonMinimizer:
         diagnoses_file.write(automata_str)
         diagnoses_file.close()     
         
-        #name, initial size, dd size, dfs size, dd time, dfs time
-        automata_report += ("%s,%s,%s,%s,%s,%s\n") % (report_name, str(original_size), str(dd_size), str(dfs_size), str(dd_time), str(dfs_time))
+        #name, initial size, d_out_mean, d_nonctrl_out_mean, dd size, dfs size, dd time, dfs time, dd_d_out_mean, dd_d_nonctrl_out_mean, dfs_d_out_mean, dfs_d_nonctrl_out_mean
+        
+        automata_report += ("%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s,%s\n") % (report_name, str(original_size), str(original_d_mean_out),\
+                                                                        str(original_d_nonctrl_mean_out), str(dd_size), str(dfs_size), str(dd_time), \
+                                                                        str(dfs_time), str(dd_d_mean_out), str(dd_d_nonctrl_mean_out),\
+                                                                        str(dfs_d_mean_out), str(dfs_d_nonctrl_mean_out))
         
         #write to specific report
         diagnoses_file = open(specific_report , 'a+')

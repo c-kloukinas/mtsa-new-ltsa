@@ -7,10 +7,13 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.io.PrintWriter;
 import java.lang.ProcessBuilder.Redirect;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+
+import javax.xml.transform.TransformerFactoryConfigurationError;
 
 import org.apache.commons.io.FileUtils;
 
@@ -123,10 +126,11 @@ public class MTSA2RATSYAdapter {
 	
 	public boolean runMTSA2RATSYExample(String inputFileLocation, String controllerName, String controllerGoal
 			, String outputFileLocation, String simplifiedOutputFileLocation, MTSAAdapterConfiguration configuration){
-		MTSAWrapper wrapper		= new MTSAWrapperFS(inputFileLocation, controllerName, controllerGoal);
+		MTSAWrapperFS wrapper		= new MTSAWrapperFS(inputFileLocation, controllerName, controllerGoal);
+		wrapper.saveTimesTo(outputFileLocation + "times.log");
+		boolean result 			= runMTSA2RATSYExample(wrapper, outputFileLocation, simplifiedOutputFileLocation, configuration);
 		
-
-		return runMTSA2RATSYExample(wrapper, outputFileLocation, simplifiedOutputFileLocation, configuration);
+		return result;
 	}
 	
 	
@@ -155,6 +159,7 @@ public class MTSA2RATSYAdapter {
 		return runMarduk(outputFileLocation, configuration);
 
 	}		
+
 	
 	protected boolean runMarduk(String temporalFileLocation, MTSAAdapterConfiguration configuration){
 		//DuvtSTuGP
