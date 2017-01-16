@@ -45,48 +45,48 @@
   </signals>
   <requirements>
     <requirement>
-      <name>env sys</name>
-      <property>f1 = 1 &amp;&amp; f2 = 0 &amp;&amp; f3 = 0</property>
+      <name>init env</name>
+      <property>b1 = 0 &amp;&amp; b2 = 0 &amp;&amp; b3 = 0</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>init sys</name>
+      <property>(f1 = 1 ||  (f2 = 0 &amp;&amp; f3 = 0)) &amp;&amp; (f2 = 1 ||  (f1 = 0 &amp;&amp; f3 = 0)) &amp;&amp; (f3 = 1 ||  (f1 = 0 &amp;&amp; f2 = 0))</property>
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
       <toggled>1</toggled>
     </requirement>
     <requirement>
-      <name>one floor at a time</name>
-      <property>G(!(f1 = 1 &amp;&amp; f2 = 1) &amp;&amp; !(f2 = 1 &amp;&amp; f3 = 1) &amp;&amp; !(f1 = 1 &amp;&amp; f3 = 1))</property>
+      <name>button will be released next</name>
+      <property>G(((b1 = 1 &amp;&amp; f1=1) -&gt; X(b1 = 0))&amp;&amp;((b2 = 1 &amp;&amp; f2=1) -&gt; X(b2 = 0))&amp;&amp;((b3 = 1 &amp;&amp; f3=1) -&gt; X(b3 = 0)))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>moving up only if a button pressed</name>
+      <property>G(((f1 = 1 &amp;&amp; X(f2=1) || (f2 = 1 &amp;&amp; X(f3 = 1)))-&gt;(b2=1 || b3=1)))</property>
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
       <toggled>1</toggled>
     </requirement>
     <requirement>
-      <name>continuous floors</name>
-      <property>G(f1 = 1 -&gt; X(f1 = 1 || f2 = 1 )) &amp;&amp; G(f2 = 1 -&gt; X(f1 = 1 || f2 = 1 || f3 = 1)) &amp;&amp; G (f3 = 1 -&gt; X(f2 = 1 || f3 = 1))</property>
+      <name>not at two floors at the time</name>
+      <property>G(!(f1 =1 &amp;&amp; f2 =1) &amp;&amp; !(f1=1 &amp;&amp; f3=1) &amp;&amp; !(f2=1 &amp;&amp; f3=1))</property>
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
       <toggled>1</toggled>
     </requirement>
     <requirement>
-      <name>move up only if called for</name>
-      <property>G((f1 = 1 &amp;&amp; X(f2 = 1)) || (f2 = 1 &amp;&amp; X(f3 = 1)) -&gt; (b1 = 1 || b2 = 1 || b3 = 1))</property>
-      <kind>G</kind>
-      <base_automaton_name></base_automaton_name>
-      <notes></notes>
-      <toggled>1</toggled>
-    </requirement>
-    <requirement>
-      <name>serve requests</name>
-      <property>G(F(b1 -&gt; f1))&amp;&amp; G(F(b2 -&gt; f2)) &amp;&amp; G(F(b3 -&gt; f3))</property>
-      <kind>G</kind>
-      <base_automaton_name></base_automaton_name>
-      <notes></notes>
-      <toggled>1</toggled>
-    </requirement>
-    <requirement>
-      <name>visit all floors</name>
-      <property>G(F(f1 = 1)) &amp;&amp;G(F(f2 = 1)) &amp;&amp;G(F(f3 = 1))</property>
+      <name>at least one floor at a time</name>
+      <property>G((f1=1 -&gt; X(f1 =1 || f2 = 1))&amp;&amp;(f2=1 -&gt; X(f1 =1 || f2 = 1 || f3 = 1))&amp;&amp;(f3=1 -&gt; X(f3 =1 || f2 = 1)))</property>
       <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
@@ -96,6 +96,22 @@
       <name>dummy ass</name>
       <property>G(F(TRUE))</property>
       <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>always eventually serve floor</name>
+      <property>G(F((b1=1-&gt; f1=1)))&amp;&amp;G(F((b2=1-&gt; f2=1)))&amp;&amp;G(F(b3=1-&gt;f3=1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>back to ground</name>
+      <property>G(F(f1=1 || b2=1 || b3=1))</property>
+      <kind>G</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
       <toggled>1</toggled>

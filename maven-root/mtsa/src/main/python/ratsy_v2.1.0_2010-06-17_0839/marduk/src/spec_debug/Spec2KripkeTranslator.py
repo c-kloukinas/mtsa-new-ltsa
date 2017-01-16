@@ -331,7 +331,11 @@ class Spec2KripkeTranslator:
                 continue
             
             if property_string.find("TRUE") > 0:
-                continue            
+                continue   
+            
+            if property_string.count("G(F(") > 1:
+                print "[ERROR] Please split assumption definition:" + property_string
+                continue                     
             
             property_string = property_string.replace("G(F(", "((")
             current_assumption_string = self._replace_signals_with_fluents(property_string)
@@ -361,6 +365,10 @@ class Spec2KripkeTranslator:
                 continue
             
             if property_string.find("FALSE") > 0:
+                continue
+            
+            if property_string.count("G(F(") > 1:
+                print "[ERROR] Please split guarantee definition:" + property_string
                 continue
             
             property_string = property_string.replace("G(F(", "((")
@@ -417,8 +425,9 @@ class Spec2KripkeTranslator:
             automaton_string += l
         automaton_string += "),\n"    
         
-        first_transition = True        
-        for k in self._lts_initial_transitions.keys():
+        first_transition = True
+        initial_sorted_keys = sorted(self._lts_initial_transitions.keys())        
+        for k in initial_sorted_keys:
             if k == "Automaton":
                 continue
             if first_transition:
@@ -465,7 +474,8 @@ class Spec2KripkeTranslator:
                         return
         
         first_transition = True
-        for k in self._lts_transitions.keys():
+        sorted_transition_keys = sorted(self._lts_transitions.keys())
+        for k in sorted_transition_keys:
             if first_transition:
                 first_transition = False
             else:
@@ -507,7 +517,7 @@ class Spec2KripkeTranslator:
         for v in self._kripke.get_variables():
             new_valuation.set_value(v, s_i.get_value(v))
             if not is_input and v.type == 1:
-                new_valuation.set_next_input_value(v, s_i.get_value(v))
+                new_valuation.set_next_input_value(v, s_j.get_value(v))
             
         current_key = s_i.get_values_string()
         
@@ -538,7 +548,7 @@ class Spec2KripkeTranslator:
             if not is_input and s_i.get_value(v) == s_j.get_value(v):
                 continue
             if is_input:
-                new_valuation.set_next_input_value(v, s_j.get_value(v))
+                new_valuation.set_next_input_value(v, s_j.get_next_input_value(v))
             else:            
                 new_valuation.set_value(v, s_j.get_value(v))
             
@@ -566,7 +576,7 @@ class Spec2KripkeTranslator:
                 else:
                     for v in variables:
                         if v.type == 1 and new_valuation.get_next_input_value(v) is None:
-                            new_valuation.set_next_input_value(v, new_valuation.get_value(v))
+                            new_valuation.set_next_input_value(v, s_j.get_value(v))
                 if is_input:
                     delta_string += ("__tick_e__->S_%s") % (new_valuation.get_values_string())
                 else:
@@ -716,11 +726,11 @@ class Spec2KripkeTranslator:
                 
                 list_f.extend(list_t)
                 return list_f
-            
-            if can_be_1:
-                kripke_valuation.set_next_input_value(var, True)
             else:
-                kripke_valuation.set_next_input_value(var, False)
+                if can_be_1:
+                    kripke_valuation.set_next_input_value(var, True)
+                else:
+                    kripke_valuation.set_next_input_value(var, False)
           
         return [KripkeObddState(kripke_valuation, bdd)]
         
@@ -754,11 +764,11 @@ class Spec2KripkeTranslator:
                 
                 list_f.extend(list_t)
                 return list_f
-            
-            if can_be_1:
-                kripke_valuation.set_value(var, True)
             else:
-                kripke_valuation.set_value(var, False)
+                if can_be_1:
+                    kripke_valuation.set_value(var, True)
+                else:
+                    kripke_valuation.set_value(var, False)
             
      
             
@@ -785,11 +795,11 @@ class Spec2KripkeTranslator:
                 true_bdd = None
                 list_f.extend(list_t)
                 return list_f
-            
-            if can_be_1:
-                kripke_valuation.set_value(var, True)
             else:
-                kripke_valuation.set_value(var, False)
+                if can_be_1:
+                    kripke_valuation.set_value(var, True)
+                else:
+                    kripke_valuation.set_value(var, False)
             
      
             
@@ -821,8 +831,8 @@ class Spec2KripkeTranslator:
                 new_state = mixed_state.get_obdd() * self._utils.get_env_trans()
             else:
                 new_state = mixed_state.get_obdd() * self._utils.get_sys_trans()
-                if new_state.isZero():
-                    new_state = mixed_state.get_obdd()
+                #if new_state.isZero():
+                #    new_state = mixed_state.get_obdd()
                 new_state = self._utils.swap_present_next(new_state)
                 new_state = self._utils.keep_only_present(new_state)
                 

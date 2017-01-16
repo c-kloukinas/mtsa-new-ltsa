@@ -1,0 +1,158 @@
+<project>
+  <signals>
+    <signal>
+      <name>f1</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>f2</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>f3</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>b1</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>b2</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>b3</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+  </signals>
+  <requirements>
+    <requirement>
+      <name>init env</name>
+      <property>b1 = 0 &amp;&amp; b2 = 0 &amp;&amp; b3 = 0</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>init sys</name>
+      <property>f1 = 1 &amp;&amp; f2= 0 &amp;&amp; f3 = 0</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>button will be released next</name>
+      <property>G(((b1 = 1 &amp;&amp; f1=1) -&gt; X(b1 = 0))&amp;&amp;((b2 = 1 &amp;&amp; f2=1) -&gt; X(b2 = 0))&amp;&amp;((b3 = 1 &amp;&amp; f3=1) -&gt; X(b3 = 0)))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>button will be kept up</name>
+      <property>G(((b1 = 1 &amp;&amp; f1=0) -&gt; X(b1 = 1))&amp;&amp;((b2 = 1 &amp;&amp; f2=0) -&gt; X(b2 = 1))&amp;&amp;((b3 = 1 &amp;&amp; f3=0) -&gt; X(b3 = 1)))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>moving up only if a button pressed</name>
+      <property>G(((f1 = 1 &amp;&amp; X(f2=1) || (f2 = 1 &amp;&amp; X(f3 = 1)))-&gt;(b2=1 || b3=1)))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>not at two floors at the time</name>
+      <property>G(!(f1 =1 &amp;&amp; f2 =1) &amp;&amp; !(f1=1 &amp;&amp; f3=1) &amp;&amp; !(f2=1 &amp;&amp; f3=1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>at least one floor at a time</name>
+      <property>G((f1=1 -&gt; X(f1 =1 || f2 = 1))&amp;&amp;(f2=1 -&gt; X(f1 =1 || f2 = 1 || f3 = 1))&amp;&amp;(f3=1 -&gt; X(f3 =1 || f2 = 1)))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>dummy ass</name>
+      <property>G(F(TRUE))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>always eventually serve floor</name>
+      <property>G(F((b1=1-&gt; f1=1)))&amp;&amp;G(F((b2=1-&gt; f2=1)))&amp;&amp;G(F(b3=1-&gt;f3=1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>back to ground</name>
+      <property>G(F(f1=1 || b2=1 || b3=1))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+  </requirements>
+  <property_assurance>
+    <possibilities/>
+    <assertions/>
+  </property_assurance>
+  <property_simulation/>
+  <categories>
+    <category>
+      <name>New</name>
+      <editable>no</editable>
+      <notes>This is the category of those traces that have been just created</notes>
+    </category>
+    <category>
+      <name>Default</name>
+      <editable>no</editable>
+      <notes>This is the default category for traces</notes>
+    </category>
+    <category>
+      <name>Out of Date</name>
+      <editable>no</editable>
+      <notes>Contains the traces whose dependencies might be no longer consistent</notes>
+    </category>
+    <category>
+      <name>Trash</name>
+      <editable>no</editable>
+      <notes>Contains the traces that have been deleted</notes>
+    </category>
+  </categories>
+  <automata/>
+  <active_view>ga</active_view>
+  <notes></notes>
+</project>

@@ -229,6 +229,7 @@ public class MTSA2RATSYAdapter {
 		    
 			while ((line = br.readLine()) != null) {
 				   System.out.println(line);
+				   System.out.flush();
 			}
 						
 			
