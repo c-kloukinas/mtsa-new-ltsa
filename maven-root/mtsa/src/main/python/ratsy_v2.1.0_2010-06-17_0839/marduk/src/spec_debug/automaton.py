@@ -510,10 +510,10 @@ class Automaton:
                 for v in self.outgoing_edges[u][a]:
                     if len(state_trans_string) > 0:
                         state_trans_string += " | "
-                    state_trans_string += a + " -> " + self.name + "_" + str(v)
+                    state_trans_string += a + " -> " + self.name + "_" + str(v).replace("-","M")
                     
             if len(state_trans_string) > 0:
-                automaton_fsp += ",\n" + self.name + "_" + str(u) + "= (" + state_trans_string + ")"
+                automaton_fsp += ",\n" + self.name + "_" + str(u).replace("-","M") + "= (" + state_trans_string + ")"
             
         automaton_fsp += ".\n\n"
         

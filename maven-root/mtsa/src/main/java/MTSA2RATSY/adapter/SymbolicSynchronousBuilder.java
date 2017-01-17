@@ -27,6 +27,7 @@ import MTSA2RATSY.model.ControllableType;
 import MTSA2RATSY.model.MTSAAction;
 import MTSA2RATSY.model.SymbolicSpecification;
 import MTSA2RATSY.model.formula.BinaryNode;
+import MTSA2RATSY.model.formula.BooleanNode;
 import MTSA2RATSY.model.formula.EnablingFormula;
 import MTSA2RATSY.model.formula.Formula;
 import MTSA2RATSY.model.formula.FormulaNode;
@@ -659,6 +660,11 @@ public class SymbolicSynchronousBuilder extends SymbolicBuilder{
 						hasGoals					= true;				
 						specification.addSystemLivenessFormula(new Formula("Goal " + fluentName
 						, fb.always(fb.eventually(fb.disjunct(fluentFormulaNodes)))
+						, controllableType));
+					}else{
+						hasGoals					= true;				
+						specification.addSystemLivenessFormula(new Formula("Goal " + fluentName
+						, fb.always(fb.eventually(new BooleanNode(false)))
 						, controllableType));
 					}
 				}			

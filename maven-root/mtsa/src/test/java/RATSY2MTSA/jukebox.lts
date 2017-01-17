@@ -1,0 +1,28 @@
+set Alphabet 		= {selected, rotate, rotated, put, parked, lift, play, playback_complete}
+set Controllable 	= {rotate, put, lift, play}
+
+JUKEBOX		= J_ax_idle,
+J_ax_idle	= (selected -> J_as_idle),
+J_as_idle	= (put -> J_as_put | rotate -> J_as_spin),
+J_as_spin	= (rotated -> J_as_idle),
+J_as_put	= (parked -> J_xs_idle),
+J_xs_idle	= (lift -> J_xs_lift | play -> J_xs_play),
+J_xs_lift	= (parked -> J_as_idle),
+J_xs_play	= (playback_complete -> J_xx_idle),
+J_xx_idle	= (lift -> J_xx_lift),
+J_xx_lift	= (parked -> J_ax_idle).
+
+fluent F_PLAY	= <play, Alphabet\{play}>
+fluent F_POS = <rotated, Alphabet\{rotated}>
+
+assert PLAY = F_PLAY
+assert POS	= F_POS
+
+//controllers
+controller ||C = (JUKEBOX)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       liveness = {POS, PLAY}
+       controllable = {Controllable}
+}
