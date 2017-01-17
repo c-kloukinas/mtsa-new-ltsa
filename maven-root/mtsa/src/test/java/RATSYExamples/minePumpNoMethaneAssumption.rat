@@ -72,7 +72,7 @@
     </requirement>
     <requirement>
       <name>will drain</name>
-      <property>G(F(TRUE))</property>
+      <property>G(F(running = 1 -&gt; waterHi = 0))</property>
       <kind>A</kind>
       <base_automaton_name></base_automaton_name>
       <notes></notes>
