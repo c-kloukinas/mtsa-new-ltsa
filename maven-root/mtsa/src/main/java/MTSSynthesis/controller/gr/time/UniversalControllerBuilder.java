@@ -267,8 +267,8 @@ public class UniversalControllerBuilder<S> {
         Stack<ElementSubSCC<S>> pending = new Stack<>();
         List<Set<Pair<S, List<S>>>> mainSCCS = sccf.getStronglyConnectedComponents(game);
         UpdatableStateBasedGame<Pair<S, List<S>>> result = null;
-        if(mainSCCS.size() != game.getStates().size()){
-            addToPending(game, pending, mainSCCS);
+        addToPending(game, pending, mainSCCS);
+        if(pending.size()>0){
             result = pending.peek().getResult();
         }
         while(!pending.isEmpty()){
