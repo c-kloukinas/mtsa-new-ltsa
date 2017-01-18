@@ -54,7 +54,7 @@ public class UniversalControllerBuilder<S> {
                 Set<StrategyState<S,Integer>> successors = new HashSet<>();
                 //TODO: Fix controllability.
                 for(Pair<S, List<S>> successor: res.getControllableSuccessors(state)){
-                    if(!badStates.contains(successor)){
+                    if(!badStates.contains(successor) && !successor.equals(state)){
                          successors.add(strategyStates.get(successor));
                     }
                 }
@@ -72,8 +72,8 @@ public class UniversalControllerBuilder<S> {
     public Game<Pair<S, List<S>>> unrollIntoDAG(ReachabilityGame<S> game) {
         ReachabilityGame <Pair<S,List<S>>> initialGame = getGameWithId(game);
         badStates = new HashSet<>();
-        res = iterativeUnroll(initialGame,game);
-//        res = recursiveUnroll(initialGame,game).getFirst();
+//        res = iterativeUnroll(initialGame,game);
+        res = recursiveUnroll(initialGame,game).getFirst();
 
 //        for(Pair<S, List<S>> state : initialGame.getStates()){
 //            if(game.getInitialStates().contains(state.getFirst())){
