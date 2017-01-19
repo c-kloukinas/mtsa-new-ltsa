@@ -72,8 +72,8 @@ public class UniversalControllerBuilder<S> {
     public Game<Pair<S, List<S>>> unrollIntoDAG(ReachabilityGame<S> game) {
         ReachabilityGame <Pair<S,List<S>>> initialGame = getGameWithId(game);
         badStates = new HashSet<>();
-//        res = iterativeUnroll(initialGame,game);
-        res = recursiveUnroll(initialGame,game).getFirst();
+        res = iterativeUnroll(initialGame,game);
+//        res = recursiveUnroll(initialGame,game).getFirst();
 
 //        for(Pair<S, List<S>> state : initialGame.getStates()){
 //            if(game.getInitialStates().contains(state.getFirst())){
@@ -266,10 +266,10 @@ public class UniversalControllerBuilder<S> {
     public Game<Pair<S, List<S>>> iterativeUnroll(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original) {
         Stack<ElementSubSCC<S>> pending = new Stack<>();
         List<Set<Pair<S, List<S>>>> mainSCCS = sccf.getStronglyConnectedComponents(game);
-        UpdatableStateBasedGame<Pair<S, List<S>>> result = null;
+        UpdatableStateBasedGame<Pair<S, List<S>>> finalResult = null;
         addToPending(game, pending, mainSCCS);
         if(pending.size()>0){
-            result = pending.peek().getResult();
+            finalResult = pending.peek().getResult();
         }
         while(!pending.isEmpty()){
             ElementSubSCC<S> element = pending.pop();
@@ -280,26 +280,7 @@ public class UniversalControllerBuilder<S> {
                     System.out.println("Connect with copies??");
                     Game<Pair<S, List<S>>> unrolledSubDAG = subElement.getResult();
                     Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> recursiveCopies = subElement.getCopies();
-                    Map<Pair<S, List<S>>, Pair<S, List<S>>> subGraphCopies = element.getSubGraphCopies();
-
-                    updateGame(element.getResult(), unrolledSubDAG);
-                    for(Pair<S, List<S>> node : subGraphCopies.keySet()){
-                        //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
-                        if(recursiveCopies.get(subGraphCopies.get(node)) != null){
-                            addCopies(element.getCopies(), node, recursiveCopies.get(subGraphCopies.get(node)));
-                        }
-                    }
-                    //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
-                    for (Pair<S, List<S>> finalNode : element.getOutStates()){
-                        if(recursiveCopies.get(getCopy(finalNode,element.getInitial())) != null){
-                            for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,element.getInitial()))){
-                                Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, element.getGame(), element.getCopies(), element.getScc());
-                                addOutsiders(original, element.getResult(), subCopy, outsiders);
-                            }
-                        }else{
-                            System.out.println("Is it ok not to have a copy?");
-                        }
-                    }
+                    addRecursiveSubGraphToResult(game, original, element.getResult(), element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), element.getSubGraphCopies(), unrolledSubDAG, recursiveCopies);
                 }
             }else{
                 element.setVisited();
@@ -311,30 +292,17 @@ public class UniversalControllerBuilder<S> {
                         Set<ElementSubSCC<S>> subElements = addToPending(subGame,pending, sccs);
                         //TODO: Está bien que los subelementos sean por initial, me parece que solo me interesa iterar en un nivel más arriba...
                         element.addSubElements(subElements);
-                        //Recursive call.... bitch!
                     }else{
                         System.out.println("There is a topological sort.");
-                        updateGame(element.getResult(),subGame);
-                        for(Pair<S, List<S>> node: element.getSubGraphCopies().keySet()){
-                            addCopy(element.getCopies(),node,element.getSubGraphCopies().get(node));
-                        }
-                        //I am getting a null pointer exception because the copies are local copies in line 266 when I do element.getCopies().
-                        for(Pair<S, List<S>>  finalNode : element.getOutStates()){
-                            Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, element.getGame(), element.getCopies(), element.getScc());
-                            addOutsiders(original, element.getResult(), getCopy(finalNode,element.getInitial()), outsiders);
-                        }
+                        addTopologicalSortedToResult(game, original, element.getResult(), element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), element.getSubGraphCopies(), subGame);
                     }
                 }else{
                     System.out.println("Is simple");
-                    for (Pair<S, List<S>> node: element.getScc()){
-                        addCopy(element.getCopies(), node, node);
-                        Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(node, element.getGame(), element.getCopies(), element.getScc());
-                        addOutsiders(original,element.getResult(),node,outsiders);
-                    }
+                    addSimpleSCCtoResult(game, original, element.getResult(), element.getCopies(), element.getScc());
                 }
             }
         }
-        return result;
+        return finalResult;
     }
 
     private Set<ElementSubSCC<S>> addToPending(ReachabilityGame<Pair<S, List<S>>> game, Stack<ElementSubSCC<S>> pending, List<Set<Pair<S, List<S>>>>  sccs) {
@@ -374,50 +342,60 @@ public class UniversalControllerBuilder<S> {
                         Pair<Game<Pair<S, List<S>>>, Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>> subResult = recursiveUnroll(subGame, original);
                         Game<Pair<S, List<S>>> unrolledSubDAG = subResult.getFirst();
                         Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>> recursiveCopies = subResult.getSecond();
-
                         //ACÁ es donde vuelvo de la recursión.
-
-                        updateGame(result, unrolledSubDAG);
-                        for(Pair<S, List<S>> node : subGraphCopies.keySet()){
-                            //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
-                            if(recursiveCopies.get(subGraphCopies.get(node)) != null){
-                                addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
-                            }
-                        }
-                        //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
-                        for (Pair<S, List<S>> finalNode : inOutNodes.getSecond()){
-                            if(recursiveCopies.get(getCopy(finalNode,initial)) != null){
-                                for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,initial))){
-                                    Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
-                                    addOutsiders(original, result, subCopy, outsiders);
-                                }
-                            }else{
-                                System.out.println("Is it ok not to have a copy?");
-                            }
-                        }
+                        addRecursiveSubGraphToResult(game, original, result, copies, scc, inOutNodes.getSecond(), initial, subGraphCopies, unrolledSubDAG, recursiveCopies);
                     }else{
-                        updateGame(result,subGame);
-                        for(Pair<S, List<S>> node: subGraphCopies.keySet()){
-                            addCopy(copies,node,subGraphCopies.get(node));
-                        }
-                        for(Pair<S, List<S>>  finalNode : inOutNodes.getSecond()){
-                            Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
-                            addOutsiders(original, result, getCopy(finalNode,initial), outsiders);
-                        }
+                        addTopologicalSortedToResult(game, original, result, copies, scc, inOutNodes.getSecond(), initial, subGraphCopies, subGame);
                     }
                 }
             }else{
-                if(scc.size() != 1){
-                    throw new RuntimeException("What's going on??");
-                }
-                for (Pair<S, List<S>> node: scc){
-                    addCopy(copies, node, node);
-                    Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(node, game, copies, scc);
-                    addOutsiders(original,result,node,outsiders);
-                }
+                addSimpleSCCtoResult(game, original, result, copies, scc);
             }
         }
         return new Pair<Game<Pair<S, List<S>>>,  Map<Pair<S, List<S>>,Set<Pair<S, List<S>>>>>(result,copies);
+    }
+
+    private void addRecursiveSubGraphToResult(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original, UpdatableStateBasedGame<Pair<S, List<S>>> result, Map<Pair<S, List<S>>, Set<Pair<S, List<S>>>> copies, Set<Pair<S, List<S>>> scc, Set<Pair<S, List<S>>> finalStates, Pair<S, List<S>> initial, Map<Pair<S, List<S>>, Pair<S, List<S>>> subGraphCopies, Game<Pair<S, List<S>>> unrolledSubDAG, Map<Pair<S, List<S>>, Set<Pair<S, List<S>>>> recursiveCopies) {
+        updateGame(result, unrolledSubDAG);
+        for(Pair<S, List<S>> node : subGraphCopies.keySet()){
+            //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
+            if(recursiveCopies.get(subGraphCopies.get(node)) != null){
+                addCopies(copies, node, recursiveCopies.get(subGraphCopies.get(node)));
+            }
+        }
+        //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
+        for (Pair<S, List<S>> finalNode : finalStates){
+            if(recursiveCopies.get(getCopy(finalNode,initial)) != null){
+                for(Pair<S, List<S>> subCopy : recursiveCopies.get(getCopy(finalNode,initial))){
+                    Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
+                    addOutsiders(original, result, subCopy, outsiders);
+                }
+            }else{
+                System.out.println("Is it ok not to have a copy?");
+            }
+        }
+    }
+
+    private void addTopologicalSortedToResult(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original, UpdatableStateBasedGame<Pair<S, List<S>>> result, Map<Pair<S, List<S>>, Set<Pair<S, List<S>>>> copies, Set<Pair<S, List<S>>> scc, Set<Pair<S, List<S>>> finalNodes, Pair<S, List<S>> initial, Map<Pair<S, List<S>>, Pair<S, List<S>>> subGraphCopies, ReachabilityGame<Pair<S, List<S>>> subGame) {
+        updateGame(result,subGame);
+        for(Pair<S, List<S>> node: subGraphCopies.keySet()){
+            addCopy(copies,node,subGraphCopies.get(node));
+        }
+        for(Pair<S, List<S>>  finalNode : finalNodes){
+            Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(finalNode, game, copies, scc);
+            addOutsiders(original, result, getCopy(finalNode,initial), outsiders);
+        }
+    }
+
+    private void addSimpleSCCtoResult(ReachabilityGame<Pair<S, List<S>>> game, ReachabilityGame<S> original, UpdatableStateBasedGame<Pair<S, List<S>>> result, Map<Pair<S, List<S>>, Set<Pair<S, List<S>>>> copies, Set<Pair<S, List<S>>> scc) {
+        if(scc.size() != 1){
+            throw new RuntimeException("What's going on??");
+        }
+        for (Pair<S, List<S>> node: scc){
+            addCopy(copies, node, node);
+            Set<Pair<S, List<S>>> outsiders = getOutsidersCopies(node, game, copies, scc);
+            addOutsiders(original,result,node,outsiders);
+        }
     }
 
     private void addOutsiders(ReachabilityGame<S> original, Game<Pair<S, List<S>>> result,  Pair<S, List<S>> subCopy, Set<Pair<S, List<S>>> outsiders) {
