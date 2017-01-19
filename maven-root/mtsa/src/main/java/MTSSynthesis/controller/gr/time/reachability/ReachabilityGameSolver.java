@@ -28,7 +28,7 @@ public class ReachabilityGameSolver<State> extends PerfectInfoGRGameSolver<State
 
         // Me está devolviendo algo vacío... ver que pasó...
         UniversalControllerBuilder<State> universalControllerBuilder = new UniversalControllerBuilder<>();
-        Game<Pair<State, List<State>>> res = universalControllerBuilder.unrollIntoDAG(reachabilityGame);
+        universalControllerBuilder.unrollIntoDAG(reachabilityGame);
 
         return universalControllerBuilder.buildStrategy();
 
