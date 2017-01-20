@@ -322,6 +322,7 @@ public class UniversalControllerBuilder<S> {
         Stack<ElementSubSCC<S>> pending = new Stack<>();
         List<Set<HistoryNode<S>>> mainSCCS = sccf.getStronglyConnectedComponents(game);
         UpdatableStateBasedGame<HistoryNode<S>> finalResult = null;
+
         addToPending(game, pending, mainSCCS);
         if(pending.size()>0){
             finalResult = pending.peek().getResult();
