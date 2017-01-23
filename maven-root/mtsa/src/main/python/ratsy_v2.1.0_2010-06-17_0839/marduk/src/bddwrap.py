@@ -147,7 +147,7 @@ class BDD(object):
 
 
     def __str__(self):
-        return(str(self.__ptr))
+        return(self.get_minterm_string() + " " + str(self.__ptr))
         
     def get_ptr(self):
         """

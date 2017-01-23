@@ -4,6 +4,15 @@ package MTSA2RATSY.adapter;
 public class MTSA2RATSYApplication {
 	
 	protected static MTSA2RATSYAdapter adapter;
+
+	protected static void runHeavyDiagnoses(){
+		singleDiagnosis("./src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC");
+		
+		/*
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1");
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/fec_simplified_defective.lts", "C", "G1");
+		*/
+	}
 	
 	protected static void runHeavyDiagnoses(boolean useProperFragments, boolean useAutomatonDebugger, boolean useDDOnly){
 	/*
@@ -97,6 +106,16 @@ public class MTSA2RATSYApplication {
 										
 	}
 	
+	protected static void singleDiagnosis(String filename, String controllerName, String goalName){
+		MTSAAdapterConfiguration plainConfiguration = new MTSAAdapterConfiguration();
+		plainConfiguration.runCount = 1;
+		plainConfiguration.useKApproximation = true;
+		plainConfiguration.useStripsOptimization = true;		
+		
+		adapter.runCompleteTranslation(filename, controllerName, goalName
+				,filename + ".conflicts.lts", plainConfiguration);
+	}	
+	
 	protected static void fullDiagnosis(String filename, String controllerName, String goalName){
 		MTSAAdapterConfiguration plainConfiguration = new MTSAAdapterConfiguration();
 		plainConfiguration.runCount = 10;
@@ -132,8 +151,8 @@ public class MTSA2RATSYApplication {
 	
 	public static void main(String[] args) {
 		adapter = new MTSA2RATSYAdapter();
-		
-		runLightDiagnoses();
+		runHeavyDiagnoses();
+		//runLightDiagnoses();
 		//runLightDiagnoses(true, false, false);
 		//runLightDiagnoses(true, true, true);
 		//runLightDiagnoses(false, false);

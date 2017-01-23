@@ -69,33 +69,39 @@ public class SymbolicSynchronousFragmentBuilder extends SymbolicSynchronousBuild
 			boolean shouldMergeBlocks	= true;
 			
 			//keep merging blocks if any two states are related through a transition
-			while(shouldMergeBlocks){
+			for(int i = controllableBlocks.size() - 1; i >= 0; i--){
 				shouldMergeBlocks	= false;
-				for(int i = 0; i < controllableBlocks.size() && !shouldMergeBlocks; i++){
-					for(int j = 0; j < controllableBlocks.size() && !shouldMergeBlocks; j++){
-						if(i != j){
+				Set<Long> set_i = controllableBlocks.get(i);
+				for(int j = i-1; j >= 0; j--){
+					Set<Long> set_j = controllableBlocks.get(j);
+					for(Long s_i : set_i){
+						for(Long s_j : set_j){
+							for(Pair<String,Long> trans : lts.getTransitions(s_i)){
+								if(trans.getSecond() == s_j)
+									shouldMergeBlocks	= true;
+							}
+							for(Pair<String,Long> trans : lts.getTransitions(s_j)){
+								if(trans.getSecond() == s_i)
+									shouldMergeBlocks	= true;
+							}								
 							
-							for(Long s_i : controllableBlocks.get(i)){
-								for(Long s_j : controllableBlocks.get(j)){
-									for(Pair<String,Long> trans : lts.getTransitions(s_i)){
-										if(trans.getSecond() == s_j)
-											shouldMergeBlocks	= true;
-									}
-									for(Pair<String,Long> trans : lts.getTransitions(s_j)){
-										if(trans.getSecond() == s_i)
-											shouldMergeBlocks	= true;
-									}								
-									
-									if(shouldMergeBlocks){
-										controllableBlocks.get(i).addAll(controllableBlocks.get(j));
-										controllableBlocks.remove(j);
-										break;
-									}
-								}
-								if(shouldMergeBlocks)
-									break;
+							if(shouldMergeBlocks){
+								break;
 							}
 						}
+						if(shouldMergeBlocks)
+							break;
+					}
+					if(shouldMergeBlocks){
+						if(set_i.size() > set_j.size()){
+							set_i.addAll(set_j);
+							controllableBlocks.set(j, set_i);
+							controllableBlocks.remove(i);
+						}else{
+							set_j.addAll(set_i);
+							controllableBlocks.remove(i);	
+						}
+						break;
 					}
 				}
 			}

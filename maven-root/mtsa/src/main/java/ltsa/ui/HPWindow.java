@@ -175,6 +175,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 	// <<< AMES
 
 	JComboBox targetChoice;
+	JComboBox conflictChoice;
+	JCheckBox conflictKApproximation;
+	JCheckBox conflictCounterStrategy; 
 	EventManager eman = new EventManager();
 	Frame animator = null;
 	CompositeState current = null;
@@ -775,8 +778,6 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 				new DoAction(DO_doComposition)));
 		tools.add(minimizeTool = createTool("src/main/java/ltsa/ui/icon/minimize.gif", "Minimize",
 				new DoAction(DO_minimiseComposition)));
-		tools.add(conflictsTool = createTool("src/main/java/ltsa/ui/icon/conflicts.gif", "Build conflicts",
-				new DoAction(DO_build_conflicts)));		
 		// status field used to name the composition we are wrking on
 		targetChoice = new JComboBox();
 		targetChoice.setEditable(false);
@@ -785,6 +786,24 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		targetChoice.setRequestFocusEnabled(false);
 		targetChoice.addActionListener(new TargetAction());
 		tools.add(targetChoice);
+		tools.addSeparator();
+		tools.add(conflictsTool = createTool("src/main/java/ltsa/ui/icon/conflicts.gif", "Build conflicts",
+				new DoAction(DO_build_conflicts)));
+		conflictChoice = new JComboBox();
+		conflictChoice.setEditable(false);
+		conflictChoice.addItem("DD Single");
+		conflictChoice.addItem("DD+DFS Single");
+		conflictChoice.addItem("DFS all conflicts");
+		conflictChoice.setToolTipText("Conflict build type");
+		conflictChoice.setRequestFocusEnabled(false);
+		//conflictChoice.addActionListener(new ConflictTypeAction());
+		tools.add(conflictChoice);
+		conflictKApproximation = new JCheckBox("K-Approximation");
+		conflictKApproximation.setSelected(false);
+		tools.add(conflictKApproximation);
+		conflictCounterStrategy = new JCheckBox("Build counterstrategy");
+		conflictCounterStrategy.setSelected(false);
+		tools.add(conflictCounterStrategy);
 		tools.addSeparator();
 		tools.add(safetyTool = createTool("src/main/java/ltsa/ui/icon/safety.gif", "Check safety",
 				new DoAction(DO_safety)));
@@ -1659,6 +1678,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		}
 	}
 
+	
+	
 	// --------------------------------------------------------------------
 	// undo editor stuff
 
@@ -2040,6 +2061,25 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		int initialStates						= current.getComposition().states.length;
 		
 		MTSAAdapterConfiguration configuration	= new MTSAAdapterConfiguration();
+		
+		configuration.useKApproximation			= conflictKApproximation.isSelected();
+		configuration.buildCounterStrategy		= conflictCounterStrategy.isSelected();
+		
+		switch(conflictChoice.getSelectedIndex()){
+		case 0: 
+			configuration.useDDOnly = true;
+			configuration.useDFS = false;
+			break;
+		case 1:
+			configuration.useDDOnly = true;
+			configuration.useDFS = true;
+		case 2:
+		default:
+			configuration.useDDOnly = false;
+			configuration.useDFS = true;
+			break;
+			
+		}
 		
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory
 				, current, current.goal, configuration);

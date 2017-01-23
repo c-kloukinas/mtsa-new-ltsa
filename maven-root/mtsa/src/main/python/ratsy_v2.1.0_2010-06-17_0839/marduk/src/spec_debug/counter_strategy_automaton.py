@@ -95,9 +95,10 @@ class CounterStrategyAutomaton(object):
                         j = self._tmp_nodes.index(succ)
                         if not automaton.has_state(i):
                             automaton.add_state(i)
-                        if not automaton.has_state(j):
-                            automaton.add_state(j)
-                        automaton.add_transition(i, action, j)
+                        if not automaton.has_outgoing_label(i, action):
+                            if not automaton.has_state(j):
+                                automaton.add_state(j)
+                            automaton.add_transition(i, action, j)
 
 
     def _add_nodes_recursivly(self, current_state, parent_node, step_count, counterstrategy, countertrace, automaton):

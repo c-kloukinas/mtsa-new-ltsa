@@ -1,0 +1,27 @@
+set Alphabet 		= {defusing, exploring, mapping, no_result, mine_found, map_info_updated}
+set Controllable 	= {defusing}
+
+MINE_SWEEPER	= IDLE,
+IDLE			= (mapping -> MAP | exploring -> EXPLORE),
+MAP				= (map_info_updated -> IDLE),
+EXPLORE			= (mine_found -> FOUND | no_result -> IDLE),
+FOUND			= (defusing -> IDLE).
+
+
+fluent F_MAP		= <mapping, Alphabet\{mapping}>
+fluent F_EXPLORE 	= <exploring, Alphabet\{exploring}>
+fluent F_DEFUSE 	= <defusing, Alphabet\{defusing}>
+
+assert A_F_MAP		= F_MAP
+assert A_F_EXPLORE	= F_EXPLORE
+assert A_F_DEFUSE	= F_DEFUSE
+
+//controllers
+controller ||C = (MINE_SWEEPER)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+		assumption=  {A_F_MAP, A_F_EXPLORE}
+       liveness = {A_F_DEFUSE}
+       controllable = {Controllable}
+}

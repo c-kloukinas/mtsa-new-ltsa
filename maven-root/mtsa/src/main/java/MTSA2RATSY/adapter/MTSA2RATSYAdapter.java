@@ -205,6 +205,9 @@ public class MTSA2RATSYAdapter {
 			if(configuration.runCount > 1){
 				args += String.valueOf(configuration.runCount);
 			}
+			if(configuration.buildCounterStrategy){
+				args += "CMG";
+			}
 		}else if(configuration.lookForFragment){
 			args += "MuDm8FG";
 		}else{
@@ -229,7 +232,7 @@ public class MTSA2RATSYAdapter {
 		    
 			while ((line = br.readLine()) != null) {
 				   System.out.println(line);
-				   System.out.flush();
+				   //System.out.flush();
 			}
 						
 			

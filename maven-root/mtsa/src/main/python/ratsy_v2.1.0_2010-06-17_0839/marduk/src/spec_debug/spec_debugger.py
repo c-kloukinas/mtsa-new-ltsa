@@ -235,6 +235,8 @@ class SpecDebugger(object):
         #: Number of times to run the automaton debugger.
         self.__use_automaton_debugger_runs = 1    
         
+        self.__compute_counter_strategy = True
+        
         #: Flag for translating the spec to an LTS
         #:
         #: @type: bool
@@ -271,6 +273,7 @@ class SpecDebugger(object):
          - F:    check for valid automaton fragment
          - Fu:   use automaton debugger
          - FO:   use automaton debugger, DD only
+         - C:    compute counterstrategy
          - L:    translates spec to LTS, overrides the rest
          - The default debug mode is 'MuvSTuGP'
 
@@ -345,8 +348,8 @@ class SpecDebugger(object):
         # computing a graph in DOT-format that summarizes all plays that are
         # possible if the environment adheres to the counterstrategy or the
         # countertrace calculate above:
-        if self.__compute_graph:
-            self._compute_graph(counterstrategy, z_array, countertrace)
+        #if self.__compute_graph:
+        self._compute_graph(counterstrategy, z_array, countertrace)
   
         # ---------------------- Interactive Game ---------------------------
         # playing the interactive game between the user in the role of the 
@@ -385,7 +388,8 @@ class SpecDebugger(object):
          - Fux<i>:use automaton debugger, use strips optimization run <i> times
          - Fuk<i>:use automaton debugger, use k approx optimization run <i> times
          - Fuxk<i>:use automaton debugger, use strip and k approx optimization run <i> times
-         - FO<i>:use automaton debugger, DD only, run <i> times         
+         - FO<i>:use automaton debugger, DD only, run <i> times
+         - C:    compute counterstrategy
          - L:    translates spec to LTS, overrides the rest
          - The default debug mode is 'MuvSTuGP'
 
@@ -434,6 +438,8 @@ class SpecDebugger(object):
             self.__check_for_fragments = False
         if debug_mode.find("L") < 0:
             self.__translate_to_LTS = False
+        if debug_mode.find("C") < 0:
+            self.__compute_counter_strategy = False
             
         if debug_mode.find("Fu") >= 0:
             occ = re.compile('Fu[0-9]+').findall(debug_mode)
@@ -571,7 +577,7 @@ class SpecDebugger(object):
         target_creation_time = time.clock() - target_starttime
         print "Spent " + str(target_creation_time) + "ms creating the target"
         minimizer_starttime = time.clock()
-        minimizer = AutomatonMinimizer(target, self.__utils, self.__use_automaton_debugger_strips, self.__use_automaton_debugger_k_approximation, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
+        minimizer = AutomatonMinimizer(target, self.__utils, self.__use_automaton_debugger_strips, self.__use_automaton_debugger_k_approximation, self.__compute_counter_strategy, "spec_debug_results/automaton.lts", "spec_debug_results/automaton.log", use_DD_only)
         minimizer_creationtime = time.clock() - minimizer_starttime
         print "Spent " + str(minimizer_creationtime) + "ms creating the minimizer"
         for i in xrange(0, self.__use_automaton_debugger_runs):

@@ -7,11 +7,12 @@ import time
 
 class AutomatonMinimizer:
 
-    def __init__(self, target, utils, use_strips, use_k_approximation, fsp_destination, log_destination, use_DD_only):
+    def __init__(self, target, utils, use_strips, use_k_approximation, compute_counterstrategy, fsp_destination, log_destination, use_DD_only):
         self._target = target
         self._utils = utils
         self._use_strips = use_strips
         self._use_k_approximation = use_k_approximation
+        self._compute_counter_strategy = compute_counterstrategy
         self._fsp_destination = fsp_destination
         self._log_destination = log_destination
         self._use_DD_only = use_DD_only
@@ -210,15 +211,16 @@ class AutomatonMinimizer:
         automata_str += candidate_automaton.to_fsp(False)            
         
         '''
-        candidate_automaton = CounterStrategyAutomaton(self._original_automaton, self._utils).get_counterstrategy_automaton2()
-        candidate_automaton.name = "CounterStrategy"
-        counterstrategy_size = candidate_automaton.get_states_count()
-        automata_str += candidate_automaton.to_fsp(False)        
+        if self._compute_counter_strategy:
+            candidate_automaton = CounterStrategyAutomaton(self._original_automaton, self._utils).get_counterstrategy_automaton2()
+            candidate_automaton.name = "CounterStrategy"
+            automata_str += candidate_automaton.to_fsp(False)        
         '''
-
-        #candidate_automaton = CounterStrategyAutomaton(self._original_automaton, self._utils).compute_automaton()
-        #candidate_automaton.name = "CounterStrategy"
-        #automata_str += candidate_automaton.to_fsp(False)
+        
+        if self._compute_counter_strategy:
+            candidate_automaton = CounterStrategyAutomaton(self._original_automaton, self._utils).compute_automaton()
+            candidate_automaton.name = "CounterStrategy"
+            automata_str += candidate_automaton.to_fsp(False)
 
                
         #write to automaton.lts

@@ -1,14 +1,22 @@
-const Max = 10
-range Int = 0..Max
-
+const Max_S = 10
+range Int_S = 0..Max_S
+const Max_T = 4
+range Int_T = 0..Max_T
+range Bool	= 0..2
+const False = 0
+const True	= 1
+const None	= 2
 
 set Alphabet 		= {u, c, u2, g, a}
 set Controllable	= {c}
 
-M(Init=0)	= M[Init],
-M[v:Int] 	= (when (v<Max) u2 -> u2 -> u2 -> u2 -> u2 -> M[v+1]
-	        |when (v>0)   u -> u -> u -> u -> u -> M[v-1]
-            |when (v==Max) u2 -> M_Goal),
+M(Init=0)	= M[Init][Init][None],
+M[t:Int_T][s:Int_S][forth:Bool] 	= (when (t < (Max_T - 1) && s < Max_S && !(forth == False) ) u2 -> M[t+1][s][True]
+			|when (t == (Max_T-1) && s < Max_S && !(forth == False)) u2 -> M[0][s+1][None]
+	        |when (t == 0 && s > 0 && s < Max_S && !(forth == True))   u -> M[Max_T-1][s-1][False]
+			|when (t > 1 && s >= 0 && !(forth == True)) u -> M[t-1][s][False]
+			|when (t == 1 && s >= 0 && !(forth == True)) u -> M[t-1][s][None]
+            |when (t == 0 && s == Max_S && forth == None) u -> M_Goal),
 M_Goal		= (a -> M_Goal | g -> M_Goal)+{c}.
 
 fluent F_GOAL = <g, Alphabet\{g}>

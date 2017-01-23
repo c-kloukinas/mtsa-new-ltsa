@@ -125,6 +125,14 @@ class Automaton:
 
     def has_action_by_name(self, action):
         return self.actions.has_key(action)
+     
+    def has_outgoing_label(self, from_state, action):
+        if not self.outgoing_edges.has_key(from_state):
+            return False
+        if not self.outgoing_edges[from_state].has_key(action.name):
+            return False
+            
+        return True     
         
     def has_transition(self, from_state, action, to_state):
         if not self.outgoing_edges.has_key(from_state):

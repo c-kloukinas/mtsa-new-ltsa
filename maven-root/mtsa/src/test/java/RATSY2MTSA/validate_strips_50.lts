@@ -1,0 +1,37 @@
+const Max_S = 10
+range Int_S = 0..Max_S
+const Max_T = 50
+range Int_T = 0..Max_T
+range Bool	= 0..2
+const False = 0
+const True	= 1
+const None	= 2
+
+set Alphabet 		= {u, c, u2, g, a}
+set Controllable	= {c}
+
+M(Init=0)	= M[Init][Init][None],
+M[t:Int_T][s:Int_S][forth:Bool] 	= (when (t < (Max_T - 1) && s < Max_S && !(forth == False) ) u2 -> M[t+1][s][True]
+			|when (t == (Max_T-1) && s < Max_S && !(forth == False)) u2 -> M[0][s+1][None]
+	        |when (t == 0 && s > 0 && s < Max_S && !(forth == True))   u -> M[Max_T-1][s-1][False]
+			|when (t > 1 && s >= 0 && !(forth == True)) u -> M[t-1][s][False]
+			|when (t == 1 && s >= 0 && !(forth == True)) u -> M[t-1][s][None]
+            |when (t == 0 && s == Max_S && forth == None) u -> M_Goal),
+M_Goal		= (a -> M_Goal | g -> M_Goal)+{c}.
+
+fluent F_GOAL = <g, Alphabet\{g}>
+fluent F_ASS = <a, Alphabet\{a}>
+
+//assert MoveToBelt = F_MoveToBelt
+assert GOAL = F_GOAL
+assert ASS = F_ASS
+
+//controllers
+controller ||C = (M)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}
