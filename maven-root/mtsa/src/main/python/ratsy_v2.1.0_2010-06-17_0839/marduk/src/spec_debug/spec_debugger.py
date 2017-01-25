@@ -294,8 +294,14 @@ class SpecDebugger(object):
 
         if self.__translate_to_LTS:
             self._translate_to_LTS()
+            PLog.close()
             return
 
+        if self.__use_automaton_debugger and not self.__compute_counter_strategy:
+            self._apply_automaton_debugger(self.__use_automaton_debugger_DD_only)
+            PLog.close()
+            return
+            
 
         # -------------------------- Satisfiability -------------------------
         # checking if specification is satisfiable:
@@ -309,13 +315,14 @@ class SpecDebugger(object):
             self._compute_diagnoses()
 
 
+            
         # --------------------------- Minimization --------------------------
         # we try to reduce the unrealizable specification by computing an
         # unrealizable core:
         if self.__apply_minimization and not self.__use_diagnoses_conflict:
             self._apply_min()
             
-        if self.__use_automaton_debugger:
+        if self.__use_automaton_debugger and self.__compute_counter_strategy:
             self._apply_automaton_debugger(self.__use_automaton_debugger_DD_only)
   
         # ------------------------ Counterstrategy --------------------------

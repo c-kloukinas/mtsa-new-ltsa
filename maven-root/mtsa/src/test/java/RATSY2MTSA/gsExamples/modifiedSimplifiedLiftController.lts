@@ -1,0 +1,124 @@
+//Automatic GS->LTS Translation for /home/mariano/gitProjects/bitBucket/mtsa/maven-root/mtsa/target/test-classes/RATSYExamples/modifiedSimplifiedLiftController.rat
+//Alphabets
+set Alphabet = {__tick_s__,__tick_e__,f1_up,f1_down,f2_up,f2_down,b1_up,b1_down,b2_up,b2_down}
+set Controllable_Alphabet = {__tick_s__,f1_up,f1_down,f2_up,f2_down}
+//Fluents
+fluent F_b1 =<b1_up, b1_down>
+fluent F_b2 =<b2_up, b2_down>
+fluent F_f1 =<f1_up, f1_down>
+fluent F_f2 =<f2_up, f2_down>
+//Asserts
+assert A_F_b1 =F_b1
+assert A_F_b2 =F_b2
+assert A_F_f1 =F_f1
+assert A_F_f2 =F_f2
+
+assert GOAL_0= (((A_F_f1||A_F_b2)))
+assert GOAL_1= (A_F_b1 -> A_F_f1)
+assert GOAL_2= (A_F_f2)
+//Automaton
+Automaton=(b1_down->S_0_0XXX),
+S_0_000X=(f2_up->S_0001),
+S_0_001X=(f2_down->S_0010),
+S_0_00XX=(f1_down->S_0_000X|f1_up->S_0_001X),
+S_0_0XXX=(b2_down->S_0_00XX),
+S_0001=(__tick_e__->S_000100|b2_up->S_17_0001X1|b1_up->S_17_00011X),
+S_000100=(__tick_s__->S_0001|f1_up->S_28_001100),
+S_000101=(__tick_s__->S_0101|f1_up->S_27_001101),
+S_000110=(__tick_s__->S_1001|f1_up->S_9_001110),
+S_000111=(__tick_s__->S_1101|f1_up->S_10_001111),
+S_0010=(__tick_e__->S_001000|b2_up->S_2_0010X1|b1_up->S_2_00101X),
+S_001000=(__tick_s__->S_0010),
+S_001001=(__tick_s__->S_0110),
+S_001010=(__tick_s__->S_1010),
+S_001011=(__tick_s__->S_1110),
+S_0101=(b2_down->S_18_0101X0|b1_up->S_18_01011X),
+S_010100=(__tick_s__->S_0001|f1_up->S_4_011100),
+S_010110=(__tick_s__->S_1001|f1_up->S_19_011110),
+S_0110=(b2_down->S_1_0110X0|__tick_e__->S_011001|b1_up->S_1_01101X),
+S_011000=(f1_down->S_21_010000|__tick_s__->S_0010),
+S_011001=(f1_down->S_22_010001|__tick_s__->S_0110),
+S_011010=(f1_down->S_8_010010|__tick_s__->S_1010),
+S_011011=(f1_down->S_7_010011|__tick_s__->S_1110),
+S_1001=(b1_down->S_31_10010X|__tick_e__->S_100110|b2_up->S_31_1001X1),
+S_100100=(__tick_s__->S_0001|f1_up->S_11_101100),
+S_100101=(__tick_s__->S_0101|f1_up->S_12_101101),
+S_100110=(__tick_s__->S_1001|f1_up->S_26_101110),
+S_100111=(__tick_s__->S_1101|f1_up->S_25_101111),
+S_1010=(b1_down->S_16_10100X),
+S_101000=(__tick_s__->S_0010),
+S_101001=(__tick_s__->S_0110),
+S_10_001011=(__tick_s__->S_1110),
+S_10_001111=(f2_down->S_10_001011),
+S_1101=(b1_down->S_30_11010X|b2_down->S_30_1101X0),
+S_110100=(__tick_s__->S_0001|f1_up->S_3_111100),
+S_110110=(__tick_s__->S_1001|f1_up->S_20_111110),
+S_1110=(b1_down->S_13_11100X),
+S_111000=(f1_down->S_15_110000|__tick_s__->S_0010),
+S_111001=(f1_down->S_14_110001|__tick_s__->S_0110),
+S_11_101000=(__tick_s__->S_0010),
+S_11_101100=(f2_down->S_11_101000),
+S_12_101001=(__tick_s__->S_0110),
+S_12_101101=(f2_down->S_12_101001),
+S_13_111000=(__tick_e__->S_111000),
+S_13_11100X=(b2_down->S_13_111000|__tick_e__->S_111001),
+S_14_110001=(f2_up->S_14_110101),
+S_14_110101=(__tick_s__->S_0101),
+S_15_110000=(f2_up->S_15_110100),
+S_15_110100=(__tick_s__->S_0001),
+S_16_101001=(__tick_e__->S_101001),
+S_16_10100X=(__tick_e__->S_101000|b2_up->S_16_101001),
+S_17_000111=(__tick_e__->S_000111),
+S_17_00011X=(__tick_e__->S_000110|b2_up->S_17_000111),
+S_17_0001X1=(__tick_e__->S_000101),
+S_18_010110=(__tick_e__->S_010110),
+S_18_01011X=(b2_down->S_18_010110),
+S_18_0101X0=(__tick_e__->S_010100),
+S_19_011010=(__tick_s__->S_1010),
+S_19_011110=(f2_down->S_19_011010),
+S_1_011010=(__tick_e__->S_011010),
+S_1_01101X=(b2_down->S_1_011010|__tick_e__->S_011011),
+S_1_0110X0=(__tick_e__->S_011000),
+S_20_111010=(__tick_s__->S_1010),
+S_20_111110=(f2_down->S_20_111010),
+S_21_010000=(f2_up->S_21_010100),
+S_21_010100=(__tick_s__->S_0001),
+S_22_010001=(f2_up->S_22_010101),
+S_22_010101=(__tick_s__->S_0101),
+S_25_101011=(__tick_s__->S_1110),
+S_25_101111=(f2_down->S_25_101011),
+S_26_101010=(__tick_s__->S_1010),
+S_26_101110=(f2_down->S_26_101010),
+S_27_001001=(__tick_s__->S_0110),
+S_27_001101=(f2_down->S_27_001001),
+S_28_001000=(__tick_s__->S_0010),
+S_28_001100=(f2_down->S_28_001000),
+S_2_001011=(__tick_e__->S_001011),
+S_2_00101X=(__tick_e__->S_001010|b2_up->S_2_001011),
+S_2_0010X1=(__tick_e__->S_001001),
+S_30_110100=(__tick_e__->S_110100),
+S_30_11010X=(b2_down->S_30_110100),
+S_30_1101X0=(__tick_e__->S_110110),
+S_31_100101=(__tick_e__->S_100101),
+S_31_10010X=(__tick_e__->S_100100|b2_up->S_31_100101),
+S_31_1001X1=(__tick_e__->S_100111),
+S_3_111000=(__tick_s__->S_0010),
+S_3_111100=(f2_down->S_3_111000),
+S_4_011000=(__tick_s__->S_0010),
+S_4_011100=(f2_down->S_4_011000),
+S_7_010011=(f2_up->S_7_010111),
+S_7_010111=(__tick_s__->S_1101),
+S_8_010010=(f2_up->S_8_010110),
+S_8_010110=(__tick_s__->S_1001),
+S_9_001010=(__tick_s__->S_1010),
+S_9_001110=(f2_down->S_9_001010)+Alphabet.
+
+//Controller
+controller ||C = (Automaton)~{G1}.
+//Goal
+controllerSpec G1 = {
+	assumption = {}
+	liveness = {GOAL_0, GOAL_1, GOAL_2}
+	controllable={Controllable_Alphabet}
+}
+//Automatic GS->LTS Translation for /home/mariano/gitProjects/bitBucket/mtsa/maven-root/mtsa/target/test-classes/RATSYExamples/modifiedSimplifiedLiftController.rat

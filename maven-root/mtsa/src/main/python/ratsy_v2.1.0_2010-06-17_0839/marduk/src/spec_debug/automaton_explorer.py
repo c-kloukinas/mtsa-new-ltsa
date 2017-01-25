@@ -428,7 +428,10 @@ class PruningDeltaDebuggingExplorer(AutomatonExplorer):
 
         self._target = target
 
-        new_automaton = self._binary_smallest_non_realizable_approximation(original_automaton)
+        if original_automaton.get_maximum_distance() > 4:
+            new_automaton = self._binary_smallest_non_realizable_approximation(original_automaton)
+        else:
+            new_automaton = original_automaton
         
         self.original_automaton = new_automaton
         self.original_transitions = new_automaton.get_transitions()
@@ -437,7 +440,7 @@ class PruningDeltaDebuggingExplorer(AutomatonExplorer):
             self.transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions_strip_representatives()
         else:
             self.transitions_to_check = self.original_automaton.get_noncontrollable_state_transitions()
-        self.exploration_criteria = DeltaDebuggingExplorationCriteria(self.transitions_to_check, original_automaton, target)
+        self.exploration_criteria = DeltaDebuggingExplorationCriteria(self.transitions_to_check, self.original_automaton, target)
         
     def _binary_smallest_non_realizable_approximation(self, automaton):
         max_dist = automaton.get_maximum_distance()
@@ -445,7 +448,7 @@ class PruningDeltaDebuggingExplorer(AutomatonExplorer):
         upper_bound = max_dist
         k = math.floor(upper_bound / 2)        
         current_automaton = automaton
-        last_non_realizable_automaton = current_automaton
+        last_non_realizable_automaton = automaton
         
         transitions_indexes = self._target._splitter.get_transitions_indexes(self._target._splitter.get_first_automaton_name())
         
@@ -456,6 +459,7 @@ class PruningDeltaDebuggingExplorer(AutomatonExplorer):
             
             current_automaton = automaton.clone()
             current_automaton.prune_at(k)
+            current_automaton.legal_nonrealizable_reduction(automaton)
             transitions_to_check = current_automaton.get_noncontrollable_state_transitions_strip_representatives()
             
             subset = [transitions_indexes[t] for t in transitions_to_check]
@@ -467,10 +471,12 @@ class PruningDeltaDebuggingExplorer(AutomatonExplorer):
                 last_non_realizable_automaton = current_automaton
                 
             k = lower_bound + math.floor((upper_bound - lower_bound) / 2)
+            if k <= 1:
+                return last_non_realizable_automaton
             print 'trying to approximate automaton with bound ' +  str(k) + ' from max dist ' + str(max_dist)    
             
         
-        return automaton
+        return last_non_realizable_automaton
         
 def main():
     c1 = Action("c1", True)
