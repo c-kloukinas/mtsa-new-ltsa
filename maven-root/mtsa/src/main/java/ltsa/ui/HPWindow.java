@@ -1917,7 +1917,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         int[] current_states = new int[current.machines.size()];
         for (int i = 0; i < current.machines.size(); i++)
             current_states[i] = 0;
-        layouts.setCurrentState(current_states);
+        //layouts.setCurrentState(current_states);
         return true;
     }
 

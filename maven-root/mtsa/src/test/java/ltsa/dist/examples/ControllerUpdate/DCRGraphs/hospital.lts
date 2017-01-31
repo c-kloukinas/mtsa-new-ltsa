@@ -1,28 +1,28 @@
 // ---------------------------ENVIRONMENTS-----------------------------
-set ControllableActions = {pm,s,gm,dt}
+set ControllableActions = {prescribe_medicine,sign,give_medicine,dont_trust}
 set OldA = {ControllableActions}
 
 
 //Environments
 
 //FSP
-ENV = ({pm,s,gm,dt} -> ENV).
+ENV = ({prescribe_medicine,sign,give_medicine,dont_trust} -> ENV).
 
 ||OldEnvironment = (ENV).
 
 
 //Fluents declaration
-fluent PM = <pm,gm>
-fluent DT = <dt,s>
-fluent GM = <gm,s>
+fluent PM = <prescribe_medicine,give_medicine>
+fluent DT = <dont_trust,sign>
+fluent GM = <give_medicine,sign>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 
-assert PRESCRIBE_BEFORE_SIGN = (!s W pm)
-assert GIVE_AFTER_SIGN = (!gm W s)
-assert DONT_TRUST = (!dt W s)
-assert SIGN_AGAIN = (DT -> !gm)
-assert GIVING_MEDICINE = (GM -> !dt)
+assert PRESCRIBE_BEFORE_SIGN = (!sign W prescribe_medicine)
+assert GIVE_AFTER_SIGN = (!give_medicine W sign)
+assert DONT_TRUST = (!dont_trust W sign)
+assert SIGN_AGAIN = (DT -> !give_medicine)
+assert GIVING_MEDICINE = (GM -> !dont_trust)
 
 
 
