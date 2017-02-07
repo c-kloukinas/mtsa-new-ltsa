@@ -1,0 +1,116 @@
+// ---------------------------ENVIRONMENTS-----------------------------
+set ControllableActions = {a,b}
+set NewControllableActions = {a,b}
+set OldA = {OldControllableActions, c}
+set NewA = {NewControllableActions, c}
+
+//Environments
+
+PM_NOT_EXECUTED = (pm_NEX -> PM_NOT_EXECUTED | pm -> PM_EXECUTED),
+PM_EXECUTED = (pm_EX -> PM_EXECUTED).
+
+PM_OUT = (pm_OUT -> PM_OUT | pm_add -> PM_IN),
+PM_IN = (pm_remove -> PM_OUT | pm_IN -> PM_IN).
+
+PM_NOT_REQ = (pm_NOT_REQ -> PM_NOT_REQ | pm_add_req -> PM_REQ),
+PM_REQ = (pm_remove_req -> PM_NOT_REQ | pm_REQ -> PM_REQ).
+
+S_NOT_EXECUTED = (s_NEX -> S_NOT_EXECUTED | s -> S_EXECUTED),
+S_EXECUTED = (s_EX -> S_EXECUTED).
+
+S_OUT = (s_OUT -> S_OUT | s_add -> S_IN),
+S_IN = (s_remove -> S_OUT | s_IN -> S_IN).
+
+S_NOT_REQ = (s_NOT_REQ -> S_NOT_REQ | s_add_req -> S_REQ),
+S_REQ = (s_remove_req -> S_NOT_REQ | s_REQ -> S_REQ).
+
+GM_NOT_EXECUTED = (gm_NEX -> GM_NOT_EXECUTED | gm -> GM_EXECUTED),
+GM_EXECUTED = (gm_EX -> GM_EXECUTED).
+
+GM_OUT = (gm_OUT -> GM_OUT | gm_add -> GM_IN),
+GM_IN = (gm_remove -> GM_OUT | gm_IN -> GM_IN).
+
+GM_NOT_REQ = (gm_NOT_REQ -> GM_NOT_REQ | gm_add_req -> GM_REQ),
+GM_REQ = (gm_remove_req -> GM_NOT_REQ | gm_REQ -> GM_REQ).
+
+DT_NOT_EXECUTED = (dt_NEX -> DT_NOT_EXECUTED | dt -> DT_EXECUTED),
+DT_EXECUTED = (dt_EX -> DT_EXECUTED).
+
+DT_OUT = (dt_OUT -> DT_OUT | dt_add -> DT_IN),
+DT_IN = (dt_remove -> DT_OUT | dt_IN -> DT_IN).
+
+DT_NOT_REQ = (dt_NOT_REQ -> DT_NOT_REQ | dt_add_req -> DT_REQ),
+DT_REQ = (dt_remove_req -> DT_NOT_REQ | dt_REQ -> DT_REQ).
+
+
+
+//||OldEnvironment = ().
+//||NewEnvironment = ().
+
+//Fluents declaration
+fluent f = <a,b>
+
+// ---------------------------OLD CONTROLLER SPEC-----------------------------
+
+assert PHI= ()
+
+ltl_property P_PHI = []PHI
+
+
+controller ||OldController = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (OldEnvironment || OldController).
+
+controllerSpec OldSpec = {
+    safety = {P_PHI}
+    controllable = {ControllableActions}
+}
+
+/*
+// ---------------------------NEW CONTROLLER SPEC-----------------------------
+
+assert PHI_ = ()
+
+ltl_property P_PHI_ = []PHI_
+
+
+
+controller ||NewController = NewEnvironment~{NewSpec}.
+
+controllerSpec NewSpec= {
+    safety = {P_PHI_}
+    controllable = {NewControllableActions}
+}
+
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+
+ltl_property T = ()
+
+updatingController UpdCont = {
+    oldController = EnvironmentAndController,
+    oldEnvironment = OldEnvironment,
+    hatEnvironment = OldEnvironment,
+    newEnvironment = NewEnvironment,
+    oldGoal = OldSpec, 
+    newGoal = NewSpec,
+    // T = True is executed if no transition requirement is set
+	//transition = T,
+	nonblocking,
+    updateFluents = {}
+}
+
+||UPDATE_CONTROLLER = UpdCont.
+
+// ---------------------------TEST AND RESULTS-----------------------------
+assert S_OLD = ()
+assert S_NEW = ()
+
+assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+*/
