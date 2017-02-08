@@ -1,25 +1,79 @@
 // ---------------------------ENVIRONMENTS-----------------------------
-set ControllableActions = {a,b}
-set NewControllableActions = {a,b}
-set OldA = {OldControllableActions, c}
-set NewA = {NewControllableActions, c}
+set ControllableActions = {pm_check,gm_check,s_check,dt_check}
+set OldA = {
+pm_NEX,
+pm,
+pm_EX,
+pm_remove,
+pm_IN,
+pm_OUT,
+pm_add,
+pm_NOT_REQ,
+pm_add_req,
+pm_remove_req,
+pm_REQ,
+pm_check,
+pm_DENIED,
+
+s_NEX,
+s,
+s_EX,
+s_remove,
+s_IN,
+s_OUT,
+s_add,
+s_NOT_REQ,
+s_add_req,
+s_remove_req,
+s_REQ,
+s_check,
+s_DENIED,
+
+gm_NEX,
+gm,
+gm_EX,
+gm_remove,
+gm_IN,
+gm_OUT,
+gm_add,
+gm_NOT_REQ,
+gm_add_req,
+gm_remove_req,
+gm_REQ,
+gm_check,
+gm_DENIED,
+
+dt_NEX,
+dt,
+dt_EX,
+dt_remove,
+dt_IN,
+dt_OUT,
+dt_add,
+dt_NOT_REQ,
+dt_add_req,
+dt_remove_req,
+dt_REQ,
+dt_check,
+dt_DENIED
+}
 
 //Environments
 
 PM_NOT_EXECUTED = (pm_NEX -> PM_NOT_EXECUTED | pm -> PM_EXECUTED),
 PM_EXECUTED = (pm_EX -> PM_EXECUTED).
 
-PM_OUT = (pm_OUT -> PM_OUT | pm_add -> PM_IN),
-PM_IN = (pm_remove -> PM_OUT | pm_IN -> PM_IN).
+PM_IN = (pm_remove -> PM_OUT | pm_IN -> PM_IN),
+PM_OUT = (pm_OUT -> PM_OUT | pm_add -> PM_IN).
 
-PM_NOT_REQ = (pm_NOT_REQ -> PM_NOT_REQ | pm_add_req -> PM_REQ),
-PM_REQ = (pm_remove_req -> PM_NOT_REQ | pm_REQ -> PM_REQ).
+PM_NOT_REQ = ({pm_NOT_REQ,pm_remove_req} -> PM_NOT_REQ | pm_add_req -> PM_REQ),
+PM_REQ = (pm_remove_req -> PM_NOT_REQ | {pm_add_req,pm_REQ} -> PM_REQ).
 
 S_NOT_EXECUTED = (s_NEX -> S_NOT_EXECUTED | s -> S_EXECUTED),
 S_EXECUTED = (s_EX -> S_EXECUTED).
 
-S_OUT = (s_OUT -> S_OUT | s_add -> S_IN),
-S_IN = (s_remove -> S_OUT | s_IN -> S_IN).
+S_IN = (s_remove -> S_OUT | s_IN -> S_IN),
+S_OUT = (s_OUT -> S_OUT | s_add -> S_IN).
 
 S_NOT_REQ = (s_NOT_REQ -> S_NOT_REQ | s_add_req -> S_REQ),
 S_REQ = (s_remove_req -> S_NOT_REQ | s_REQ -> S_REQ).
@@ -27,8 +81,8 @@ S_REQ = (s_remove_req -> S_NOT_REQ | s_REQ -> S_REQ).
 GM_NOT_EXECUTED = (gm_NEX -> GM_NOT_EXECUTED | gm -> GM_EXECUTED),
 GM_EXECUTED = (gm_EX -> GM_EXECUTED).
 
-GM_OUT = (gm_OUT -> GM_OUT | gm_add -> GM_IN),
-GM_IN = (gm_remove -> GM_OUT | gm_IN -> GM_IN).
+GM_IN = (gm_remove -> GM_OUT | gm_IN -> GM_IN),
+GM_OUT = (gm_OUT -> GM_OUT | gm_add -> GM_IN).
 
 GM_NOT_REQ = (gm_NOT_REQ -> GM_NOT_REQ | gm_add_req -> GM_REQ),
 GM_REQ = (gm_remove_req -> GM_NOT_REQ | gm_REQ -> GM_REQ).
@@ -36,22 +90,61 @@ GM_REQ = (gm_remove_req -> GM_NOT_REQ | gm_REQ -> GM_REQ).
 DT_NOT_EXECUTED = (dt_NEX -> DT_NOT_EXECUTED | dt -> DT_EXECUTED),
 DT_EXECUTED = (dt_EX -> DT_EXECUTED).
 
-DT_OUT = (dt_OUT -> DT_OUT | dt_add -> DT_IN),
-DT_IN = (dt_remove -> DT_OUT | dt_IN -> DT_IN).
+DT_IN = (dt_remove -> DT_OUT | dt_IN -> DT_IN),
+DT_OUT = (dt_OUT -> DT_OUT | dt_add -> DT_IN).
 
 DT_NOT_REQ = (dt_NOT_REQ -> DT_NOT_REQ | dt_add_req -> DT_REQ),
 DT_REQ = (dt_remove_req -> DT_NOT_REQ | dt_REQ -> DT_REQ).
 
 
+PM_PROP = (pm_check -> CHECKING_PM1),
+CHECKING_PM1 = (pm_OUT -> pm_DENIED -> PM_PROP | pm_IN -> PM_EXECUTE),
+PM_EXECUTE = (pm -> pm_remove_req -> s_add_req -> gm_add_req -> PM_PROP)+{pm_remove,pm_add_req}.
 
-//||OldEnvironment = ().
+S_PROP = (s_check -> CHECKING_S1),
+CHECKING_S1 = (s_OUT -> s_DENIED -> S_PROP | s_IN -> CHECKING_S2),
+CHECKING_S2 = (pm_NEX -> s_DENIED -> S_PROP | pm_OUT -> s_DENIED -> S_PROP | /*pm_IN ->*/ pm_EX -> S_EXECUTE),
+S_EXECUTE = (s -> s_remove_req -> gm_add -> dt_add -> S_PROP)+{s_remove}.
+
+GM_PROP = (gm_check -> CHECKING_GM1),
+CHECKING_GM1 = (gm_OUT -> gm_DENIED -> GM_PROP | gm_IN -> CHECKING_GM2),
+CHECKING_GM2 = (s_OUT -> gm_DENIED -> GM_PROP | s_NEX -> gm_DENIED -> GM_PROP | /*s_IN ->*/ s_EX -> GM_EXECUTE),
+GM_EXECUTE = (gm -> gm_remove_req -> dt_remove -> GM_PROP).
+
+DT_PROP = (dt_check -> CHECKING_DT1),
+CHECKING_DT1 = (dt_OUT -> dt_DENIED -> DT_PROP | dt_IN -> CHECKING_DT2),
+CHECKING_DT2 = (s_OUT -> dt_DENIED -> DT_PROP | s_NEX -> dt_DENIED -> DT_PROP | /*s_IN ->*/ s_EX -> DT_EXECUTE),
+DT_EXECUTE = (dt -> dt_remove_req -> s_add_req -> gm_remove -> DT_PROP)+{dt_add_req}.
+
+
+
+||OldEnvironment = (
+	PM_NOT_EXECUTED ||
+	PM_IN ||
+	PM_NOT_REQ ||
+	S_NOT_EXECUTED ||
+	S_IN ||
+	S_NOT_REQ ||
+	GM_NOT_EXECUTED ||
+	GM_IN ||
+	GM_NOT_REQ ||
+	DT_NOT_EXECUTED ||
+	DT_IN ||
+	DT_NOT_REQ ||
+
+	PM_PROP ||
+	S_PROP ||
+	GM_PROP ||
+	DT_PROP
+).
+
+
 //||NewEnvironment = ().
 
-//Fluents declaration
-fluent f = <a,b>
+//fluent f = <a,b>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
-
+/*
 assert PHI= ()
 
 ltl_property P_PHI = []PHI
@@ -65,7 +158,7 @@ controllerSpec OldSpec = {
     controllable = {ControllableActions}
 }
 
-/*
+
 // ---------------------------NEW CONTROLLER SPEC-----------------------------
 
 assert PHI_ = ()
