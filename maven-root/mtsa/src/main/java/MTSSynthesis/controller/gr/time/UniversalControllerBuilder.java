@@ -287,10 +287,6 @@ public class UniversalControllerBuilder<S> {
             return level.parent.game;
         }
 
-        public UpdatableStateBasedGame<HistoryNode<S>> getResult(){
-            return level.parent.result;
-        }
-
         public Set<S> getOutStates() {
             return level.outStates;
         }
@@ -309,21 +305,15 @@ public class UniversalControllerBuilder<S> {
     private class SCCParent<S>{
         private Arena<S> game;
         private Map<S,Set<HistoryNode<S>>> copies;
-        private UpdatableStateBasedGame<HistoryNode<S>> result;
         private List<Set<S>> sccs;
 
         private SCCParent(Arena<S> game, List<Set<S>> sccs){
             this.sccs = sccs;
             this.game = game;
-            this.result  = new UpdatableStateBasedGame<HistoryNode<S>>();
             this.copies = new HashMap<S,Set<HistoryNode<S>>>();
             parentNumber++;
             System.out.println("Sub-games created " + parentNumber);
             System.out.println("Subscc created " + subSCCNumber);
-        }
-
-        public UpdatableStateBasedGame<HistoryNode<S>> getResult() {
-            return result;
         }
 
         public Map<S, Set<HistoryNode<S>>> getCopies() {
@@ -339,22 +329,19 @@ public class UniversalControllerBuilder<S> {
         subSCCNumber = 0L;
         Stack<ElementSubSCC<S>> pending = new Stack<>();
         List<Set<S>> mainSCCS = sccf.getStronglyConnectedComponents(original);
-        UpdatableStateBasedGame<HistoryNode<S>> finalResult = null;
+        UpdatableStateBasedGame<HistoryNode<S>> finalResult =  new UpdatableStateBasedGame<HistoryNode<S>>();
 
         addToPending(original, pending, mainSCCS, new ArrayList<S>());
-        if(pending.size()>0){
-            finalResult = pending.peek().getResult();
-        }
+
         while(!pending.isEmpty()){
             System.out.println("Stack size: " + pending.size());
             ElementSubSCC<S> element = pending.pop();
             if(element.isVisited()){
                 Set<SCCParent<S>>  subElements = element.getSubElements();
                 for(SCCParent<S> subElement: subElements){
-                    Game<HistoryNode<S>> unrolledSubDAG = subElement.getResult();
                     Map<S,Set<HistoryNode<S>>> recursiveCopies = subElement.getCopies();
                     //TODO: Ojo que estoy dejando de usar subgraphCopies, esto me afecta como venía laburando
-                    addRecursiveSubGraphToResult(original, element.getResult(), element.getCopies(), element.getScc(), element.getOutStates(), unrolledSubDAG, recursiveCopies);
+                    addRecursiveSubGraphToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), recursiveCopies);
                 }
             }else{
                 element.setVisited();
@@ -370,11 +357,11 @@ public class UniversalControllerBuilder<S> {
                         element.addSubElements(recursiveElement);
                     }else{
                         //TODO: Podría pasarle el juego en vez de la SCC.
-                        addTopologicalSortedToResult(original, element.getResult(), element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), subGame, element.getHistory());
+                        addTopologicalSortedToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), subGame, element.getHistory());
                     }
                 }else{
 //                    System.out.println("Is simple");
-                    addSimpleSCCtoResult(original, element.getResult(), element.getCopies(), element.getScc(), element.getHistory(), element.getInitial());
+                    addSimpleSCCtoResult(original, finalResult, element.getCopies(), element.getScc(), element.getHistory(), element.getInitial());
                 }
             }
         }
@@ -414,8 +401,8 @@ public class UniversalControllerBuilder<S> {
     }
 
     //TODO: Poruqué sigo teninendo dos results? Debería poder trabajar con uno sólo me parece.
-    private void addRecursiveSubGraphToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalStates, Game<HistoryNode<S>> unrolledSubDAG, Map<S, Set<HistoryNode<S>>> recursiveCopies) {
-        updateGame(result, unrolledSubDAG);
+    private void addRecursiveSubGraphToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalStates, Map<S, Set<HistoryNode<S>>> recursiveCopies) {
+//        updateGame(result, unrolledSubDAG);
         for(S node : scc){
             //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
             if(recursiveCopies.get(node) != null){
@@ -466,18 +453,18 @@ public class UniversalControllerBuilder<S> {
         }
     }
 
-    private void  updateGame(UpdatableStateBasedGame<HistoryNode<S>> game, Arena<HistoryNode<S>> subGame){
-        //TODO: Ver que pasa con el estado inicial de esto...
-        game.addStates(subGame.getStates());
-        for(HistoryNode<S> state: subGame.getStates()){
-            for(HistoryNode<S> successor : subGame.getControllableSuccessors(state)){
-                game.addControllableSuccessor(state, successor);
-            }
-            for(HistoryNode<S> successor : subGame.getUncontrollableSuccessors(state)){
-                game.addUncontrollableSuccessor(state, successor);
-            }
-        }
-    }
+//    private void  updateGame(UpdatableStateBasedGame<HistoryNode<S>> game, Arena<HistoryNode<S>> subGame){
+//        //TODO: Ver que pasa con el estado inicial de esto...
+//        game.addStates(subGame.getStates());
+//        for(HistoryNode<S> state: subGame.getStates()){
+//            for(HistoryNode<S> successor : subGame.getControllableSuccessors(state)){
+//                game.addControllableSuccessor(state, successor);
+//            }
+//            for(HistoryNode<S> successor : subGame.getUncontrollableSuccessors(state)){
+//                game.addUncontrollableSuccessor(state, successor);
+//            }
+//        }
+//    }
 
     private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history, S node ) {
 
