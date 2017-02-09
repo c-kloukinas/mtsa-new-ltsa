@@ -19,8 +19,6 @@ public class UniversalControllerBuilder<S> {
     Game<HistoryNode<S>> res;
     Set<HistoryNode<S>> badStates;
     StronglyConnectedComponentsFinder<S> sccf;
-//    Set<HistoryNode<S>> deadEnd;
-//    Set<HistoryNode<S>> uncontrollablyRevisiting;
 
     public UniversalControllerBuilder(){
         sccf = new StronglyConnectedComponentsFinder<>();
@@ -182,37 +180,6 @@ public class UniversalControllerBuilder<S> {
             }
         }
     }
-//
-//    private ReachabilityGame<HistoryNode<S>> getGameWithId(ReachabilityGame<S> game){
-//        Set<HistoryNode<S>> states = new HashSet<>();
-//        Set<HistoryNode<S>> initialStates = new HashSet<>();
-//        Set<HistoryNode<S>> finalStates = new HashSet<>();
-//        Map<S, HistoryNode<S>> copies = new HashMap<>();
-//
-//        for(S state : game.getStates()){
-//            HistoryNode<S> copy = new HistoryNode<S>(state, new ArrayList<S>());
-//            states.add(copy);
-//            copies.put(state,copy);
-//        }
-//        for(S state : game.getInitialStates()){
-//            initialStates.add(copies.get(state));
-//        }
-//        for(S state : game.getGoal().getFinalStates()){
-//            finalStates.add(copies.get(state));
-//        }
-//        ReachabilityGoal<HistoryNode<S>> goal = new ReachabilityGoal<>(finalStates);
-//        ReachabilityGame<HistoryNode<S>> result = new ReachabilityGame<HistoryNode<S>>(initialStates,states,goal);
-//        for(HistoryNode<S> state: result.getStates()){
-//            for(S successor: game.getControllableSuccessors(state.getFirst())){
-//                result.addControllableSuccessor(state,copies.get(successor));
-//            }
-//            for(S successor: game.getUncontrollableSuccessors(state.getFirst())){
-//                result.addUncontrollableSuccessor(state,copies.get(successor));
-//            }
-//        }
-//        return result;
-//    }
-
 
 
     private class SCCLevel<S>{
@@ -402,7 +369,6 @@ public class UniversalControllerBuilder<S> {
 
     //TODO: Poruqué sigo teninendo dos results? Debería poder trabajar con uno sólo me parece.
     private void addRecursiveSubGraphToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalStates, Map<S, Set<HistoryNode<S>>> recursiveCopies) {
-//        updateGame(result, unrolledSubDAG);
         for(S node : scc){
             //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
             if(recursiveCopies.get(node) != null){
@@ -452,19 +418,6 @@ public class UniversalControllerBuilder<S> {
             addOutsiders(original, result, localCopies.get(finalNode), outsiders);
         }
     }
-
-//    private void  updateGame(UpdatableStateBasedGame<HistoryNode<S>> game, Arena<HistoryNode<S>> subGame){
-//        //TODO: Ver que pasa con el estado inicial de esto...
-//        game.addStates(subGame.getStates());
-//        for(HistoryNode<S> state: subGame.getStates()){
-//            for(HistoryNode<S> successor : subGame.getControllableSuccessors(state)){
-//                game.addControllableSuccessor(state, successor);
-//            }
-//            for(HistoryNode<S> successor : subGame.getUncontrollableSuccessors(state)){
-//                game.addUncontrollableSuccessor(state, successor);
-//            }
-//        }
-//    }
 
     private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history, S node ) {
 
