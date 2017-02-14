@@ -100,6 +100,7 @@ public final class GameSCCView<S> implements Arena<S>{
         return initialStates;
     }
 
-
-
+    public Set<S> getFinalStates() {
+        return finalStates;
+    }
 }

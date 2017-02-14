@@ -5,7 +5,6 @@ import MTSSynthesis.controller.game.model.Arena;
 import MTSSynthesis.controller.game.model.Game;
 import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGame;
-import MTSSynthesis.controller.gr.time.reachability.ReachabilityGoal;
 import MTSSynthesis.controller.gr.time.reachability.UpdatableStateBasedGame;
 import MTSSynthesis.controller.gr.time.utils.StronglyConnectedComponentsFinder;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -188,12 +187,15 @@ public class UniversalControllerBuilder<S> {
         private SCCParent<S> parent;
         private Map<S, Set<SCCLevel<S>>> successors;
         private List<S> history;
+        private List<ElementSubSCC<S>> elements;
 
 
         public SCCLevel(Set<S> outStates, Set<S> scc,  SCCParent<S> parent, List<S> history){
             this.outStates = outStates;
             this.scc = scc;
             this.parent = parent;
+            this.elements = new ArrayList<>();
+            this.parent.addSCCLevel(this);
             this.successors = new HashMap<S, Set<SCCLevel<S>>>();
             this.history = history;
         }
@@ -203,6 +205,10 @@ public class UniversalControllerBuilder<S> {
                     this.successors.put(node, new HashSet<SCCLevel<S>>());
                 }
                 this.successors.get(node).add(successor);
+        }
+
+        public void addElement(ElementSubSCC<S> elementSubSCC) {
+            this.elements.add(elementSubSCC);
         }
     }
 
@@ -217,6 +223,7 @@ public class UniversalControllerBuilder<S> {
             this.initial = initial;
             this.visited = false;
             this.level = level;
+            this.level.addElement(this);
             this.subElements = new HashSet<>();
             subSCCNumber++;
         }
@@ -272,12 +279,12 @@ public class UniversalControllerBuilder<S> {
     private class SCCParent<S>{
         private Arena<S> game;
         private Map<S,Set<HistoryNode<S>>> copies;
-        private List<Set<S>> sccs;
+        private List<SCCLevel<S>> sccLevels;
 
-        private SCCParent(Arena<S> game, List<Set<S>> sccs){
-            this.sccs = sccs;
+        private SCCParent(Arena<S> game){
             this.game = game;
             this.copies = new HashMap<S,Set<HistoryNode<S>>>();
+            this.sccLevels = new ArrayList<SCCLevel<S>>();
             parentNumber++;
             System.out.println("Sub-games created " + parentNumber);
             System.out.println("Subscc created " + subSCCNumber);
@@ -285,6 +292,14 @@ public class UniversalControllerBuilder<S> {
 
         public Map<S, Set<HistoryNode<S>>> getCopies() {
             return copies;
+        }
+
+        public void addSCCLevel(SCCLevel<S> sccLevel) {
+            this.sccLevels.add(sccLevel);
+        }
+
+        public List<SCCLevel<S>> getSccLevels() {
+            return sccLevels;
         }
     }
 
@@ -298,7 +313,7 @@ public class UniversalControllerBuilder<S> {
         List<Set<S>> mainSCCS = sccf.getStronglyConnectedComponents(original);
         UpdatableStateBasedGame<HistoryNode<S>> finalResult =  new UpdatableStateBasedGame<HistoryNode<S>>();
 
-        addToPending(original, pending, mainSCCS, new ArrayList<S>());
+        addToPending(original, pending, mainSCCS, new ArrayList<S>(), new HashSet<S>());
 
         while(!pending.isEmpty()){
             System.out.println("Stack size: " + pending.size());
@@ -313,14 +328,14 @@ public class UniversalControllerBuilder<S> {
             }else{
                 element.setVisited();
                 if (!isSimple(element)){
-                    Arena<S> subGame = getSubGameView(element.getScc(),original, element.getInitial(),element.getHistory(), element.getOutStates());
+                    GameSCCView<S> subGame = getSubGameView(element.getScc(),original, element.getInitial(),element.getHistory(), element.getOutStates());
                     List<Set<S>> sccs = sccf.getStronglyConnectedComponents(subGame);
                     if(sccs.size()!=subGame.getStates().size()){
                         pending.push(element);
                         List<S> history = new ArrayList<S>();
                         history.addAll(element.getHistory());
                         history.add(element.getInitial());
-                        SCCParent<S> recursiveElement = addToPending(subGame, pending, sccs, history);
+                        SCCParent<S> recursiveElement = addToPending(subGame, pending, sccs, history, subGame.getFinalStates());
                         element.addSubElements(recursiveElement);
                     }else{
                         //TODO: Podría pasarle el juego en vez de la SCC.
@@ -335,12 +350,12 @@ public class UniversalControllerBuilder<S> {
         return finalResult;
     }
 
-    private SCCParent<S> addToPending(Arena<S> game, Stack<ElementSubSCC<S>> pending, List<Set<S>>  sccs, List<S> history) {
-        SCCParent<S> parent = new SCCParent<S>(game,sccs);
+    private SCCParent<S> addToPending(Arena<S> game, Stack<ElementSubSCC<S>> pending, List<Set<S>>  sccs, List<S> history, Set<S> finalStates) {
+        SCCParent<S> parent = new SCCParent<S>(game);
         Map<S, Set<SCCLevel<S>>> predecessors = new HashMap<>();
         for(int i = sccs.size()-1; i>=0; i--){
             Set<S> scc = sccs.get(i);
-            Pair<Set<S>,Set<S>> inOutNodes = findInOutStates(scc, game);
+            Pair<Set<S>,Set<S>> inOutNodes = findInOutStates(scc, game, finalStates);
             SCCLevel<S> level = new SCCLevel<S>(inOutNodes.getSecond(),scc,parent, history);
 
             for(S initial:  inOutNodes.getFirst()){
@@ -398,7 +413,7 @@ public class UniversalControllerBuilder<S> {
         //Add the nodes to the result.
         Map<S,HistoryNode<S>> localCopies =  new HashMap<>();
         for(S state: subGame.getStates()){
-            HistoryNode<S> copy = getCopy(history,initial,state) ;
+            HistoryNode<S> copy = getCopy(history,initial,state, finalNodes) ;
             addCopy(copies,copy);
             result.addState(copy);
             localCopies.put(state, copy);
@@ -421,13 +436,14 @@ public class UniversalControllerBuilder<S> {
 
     private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history, S node ) {
 
-        HistoryNode<S> copy = getCopy(history,node,node);
+        HistoryNode<S> copy = getCopy(history,node,node,scc);
         addCopy(copies, copy);
-        if(history.contains(history.contains(node))){
-            System.out.println(result.toString());
-            throw new RuntimeException("No men!");
-        }
-        //TODO: Está bien donde estoy buscando los outsiders?? NO debería ser en la copia del parent?
+//        I don't know why I've thought that this was wrong.
+//        if(history.contains(node)){
+//            System.out.println(result.toString());
+//            throw new RuntimeException("No men!");
+//        }
+        //TODO: Está bien donde estoy buscando los outsiders?? NO debería ser en la copia del parent? Yo creo que está bien, y después se van a agregar las relaciones cuando busque las copias del estad final (ya que agrega la relación a todas).
         Set<HistoryNode<S>> outsiders = getOutsidersCopies(node, original, copies, scc, history);
         addOutsiders(original,result,copy,outsiders);
     }
@@ -449,15 +465,14 @@ public class UniversalControllerBuilder<S> {
     }
 
     //TODO: Check si al momemnto the hacer el getCopy ya le metí al inState al history.
-    private HistoryNode<S> getCopy(List<S> history, S inState, S node){
+    private HistoryNode<S> getCopy(List<S> history, S inState, S node, Set<S> finalStates){
         List<S> id = new ArrayList<>();
-        if(!history.isEmpty() && history.get(history.size()-1).equals(inState)){
-            if(inState.equals(node)){
-                return new HistoryNode<S>(node,history);
-            }else{
-                throw new RuntimeException("OMG");
-            }
-
+        if(!history.isEmpty() && history.get(history.size()-1).equals(inState) || (finalStates.size()==1 && finalStates.contains(node))){
+            return new HistoryNode<S>(node,history);
+//            if(inState.equals(node)){
+//            }else{
+//                throw new RuntimeException("OMG");
+//            }
         }
         id.addAll(history);
         id.add(inState);
@@ -472,7 +487,7 @@ public class UniversalControllerBuilder<S> {
         copies.get(node.getFirst()).add(node);
     }
 
-    public Pair<Set<S>,Set<S>> findInOutStates(Set<S> scc, Arena<S> game){
+    public Pair<Set<S>,Set<S>> findInOutStates(Set<S> scc, Arena<S> game, Set<S> finalStates){
         Set<S> inStates = new HashSet<S>();
         Set<S> outStates = new HashSet<S>();
         for (S node : scc){
@@ -483,11 +498,18 @@ public class UniversalControllerBuilder<S> {
                 outStates.add(node);
             }
         }
+
+        for(S node: finalStates){
+            if(scc.contains(node)){
+                outStates.add(node);
+            }
+        }
+
         return new Pair<Set<S>,Set<S>>(inStates,outStates);
     }
 
     public boolean isSimple(ElementSubSCC<S> element){
-        return element.getScc().size()==1 ;//|| (element.getOutStates().size()==1 && element.getOutStates().contains(element.getInitial()));
+        return element.getScc().size()==1 || (element.getOutStates().size()==1 && element.getOutStates().contains(element.getInitial()));
     }
 
 
