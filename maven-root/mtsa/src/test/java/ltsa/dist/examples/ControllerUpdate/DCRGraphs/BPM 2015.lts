@@ -1,142 +1,68 @@
 // ---------------------------ENVIRONMENTS-----------------------------
-set ControllableActions = {pm_check,gm_check,s_check,dt_check}
-set OldA = {
-pm_NEX,
-pm,
-pm_EX,
-pm_remove,
-pm_IN,
-pm_OUT,
-pm_add,
-pm_NOT_REQ,
-pm_add_req,
-pm_remove_req,
-pm_REQ,
-pm_check,
-pm_DENIED,
+//set ControllableActions = {}
+set ACheck = {pm.executed[0], pm.executed[1], pm.in, pm.out,  pm.required[0], pm.required[1], 
+	gm.executed[0], gm.executed[1],  gm.in, gm.out,  gm.required[0], gm.required[1], 
+	s.executed[0], s.executed[1], s.in, s.out,  s.required[0], s.required[1], 
+	dt.executed[0], dt.executed[1], dt.in, dt.out, dt.required[0], dt.required[1]}
+set ASet = {pm.remove, pm.add, pm.remove_req, pm.add_req, 
+	gm.remove, gm.add, gm.remove_req, gm.add_req,
+	s.remove, s.add, s.remove_req, s.add_req,
+	dt.remove, dt.add, dt.remove_req, dt.add_req}
+set AExec = {pm.exec, gm.exec, s.exec, dt.exec}
 
-s_NEX,
-s,
-s_EX,
-s_remove,
-s_IN,
-s_OUT,
-s_add,
-s_NOT_REQ,
-s_add_req,
-s_remove_req,
-s_REQ,
-s_check,
-s_DENIED,
+set Events = {pm,s,gm,dt}
 
-gm_NEX,
-gm,
-gm_EX,
-gm_remove,
-gm_IN,
-gm_OUT,
-gm_add,
-gm_NOT_REQ,
-gm_add_req,
-gm_remove_req,
-gm_REQ,
-gm_check,
-gm_DENIED,
 
-dt_NEX,
-dt,
-dt_EX,
-dt_remove,
-dt_IN,
-dt_OUT,
-dt_add,
-dt_NOT_REQ,
-dt_add_req,
-dt_remove_req,
-dt_REQ,
-dt_check,
-dt_DENIED
-}
+
 
 //Environments
 
-PM_NOT_EXECUTED = (pm_NEX -> PM_NOT_EXECUTED | pm -> PM_EXECUTED),
-PM_EXECUTED = (pm_EX -> PM_EXECUTED).
+NOT_EXECUTED = (executed[0] -> NOT_EXECUTED | exec -> EXECUTED),
+EXECUTED = (executed[1] -> EXECUTED).
 
-PM_IN = (pm_remove -> PM_OUT | pm_IN -> PM_IN),
-PM_OUT = (pm_OUT -> PM_OUT | pm_add -> PM_IN).
+IN = (remove -> OUT | in -> IN),
+OUT = (out -> OUT | add -> IN).
 
-PM_NOT_REQ = ({pm_NOT_REQ,pm_remove_req} -> PM_NOT_REQ | pm_add_req -> PM_REQ),
-PM_REQ = (pm_remove_req -> PM_NOT_REQ | {pm_add_req,pm_REQ} -> PM_REQ).
+NOT_REQ = ({required[0],remove_req} -> NOT_REQ | add_req-> REQ),
+REQ = (remove_req -> NOT_REQ | {add_req,required[1]} -> REQ).
 
-S_NOT_EXECUTED = (s_NEX -> S_NOT_EXECUTED | s -> S_EXECUTED),
-S_EXECUTED = (s_EX -> S_EXECUTED).
+PM_PROP = (pm.check -> CHECKING_PM1),
+CHECKING_PM1 = (pm.out -> pm.end -> PM_PROP | pm.in -> PM_EXECUTE),
+PM_EXECUTE = (pm.exec -> pm.remove_req -> s.add_req -> gm.add_req -> pm.end -> PM_PROP).
 
-S_IN = (s_remove -> S_OUT | s_IN -> S_IN),
-S_OUT = (s_OUT -> S_OUT | s_add -> S_IN).
+S_PROP = (s.check -> CHECKING_S1),
+CHECKING_S1 = (s.out -> s.end -> S_PROP | s.in -> CHECKING_S2),
+CHECKING_S2 = (pm.executed[0] -> s.end -> S_PROP | pm.out -> s.end -> S_PROP | pm.in -> pm.executed[1] -> S_EXECUTE),
+S_EXECUTE = (s.exec -> s.remove_req -> gm.add -> dt.add -> s.end -> S_PROP).
 
-S_NOT_REQ = (s_NOT_REQ -> S_NOT_REQ | s_add_req -> S_REQ),
-S_REQ = (s_remove_req -> S_NOT_REQ | s_REQ -> S_REQ).
+GM_PROP = (gm.end -> CHECKING_GM1),
+CHECKING_GM1 = (gm.out -> gm.end -> GM_PROP | gm.in -> CHECKING_GM2),
+CHECKING_GM2 = (s.out -> gm.end -> GM_PROP | s.executed[0] -> gm.end -> GM_PROP | s.in -> s.executed[1] -> GM_EXECUTE),
+GM_EXECUTE = (gm.exec -> gm.remove_req -> dt.remove -> gm.end -> GM_PROP).
 
-GM_NOT_EXECUTED = (gm_NEX -> GM_NOT_EXECUTED | gm -> GM_EXECUTED),
-GM_EXECUTED = (gm_EX -> GM_EXECUTED).
+DT_PROP = (dt.check -> CHECKING_DT1),
+CHECKING_DT1 = (dt.out -> dt.end-> DT_PROP | dt.in -> CHECKING_DT2),
+CHECKING_DT2 = (s.out -> dt.end -> DT_PROP | s.executed[0] -> dt.end -> DT_PROP | s.in -> s.executed[1] -> DT_EXECUTE),
+DT_EXECUTE = (dt.exec -> dt.remove_req -> s.add_req -> gm.remove -> dt.end -> DT_PROP).
 
-GM_IN = (gm_remove -> GM_OUT | gm_IN -> GM_IN),
-GM_OUT = (gm_OUT -> GM_OUT | gm_add -> GM_IN).
-
-GM_NOT_REQ = (gm_NOT_REQ -> GM_NOT_REQ | gm_add_req -> GM_REQ),
-GM_REQ = (gm_remove_req -> GM_NOT_REQ | gm_REQ -> GM_REQ).
-
-DT_NOT_EXECUTED = (dt_NEX -> DT_NOT_EXECUTED | dt -> DT_EXECUTED),
-DT_EXECUTED = (dt_EX -> DT_EXECUTED).
-
-DT_IN = (dt_remove -> DT_OUT | dt_IN -> DT_IN),
-DT_OUT = (dt_OUT -> DT_OUT | dt_add -> DT_IN).
-
-DT_NOT_REQ = (dt_NOT_REQ -> DT_NOT_REQ | dt_add_req -> DT_REQ),
-DT_REQ = (dt_remove_req -> DT_NOT_REQ | dt_REQ -> DT_REQ).
-
-
-PM_PROP = (pm_check -> CHECKING_PM1),
-CHECKING_PM1 = (pm_OUT -> pm_DENIED -> PM_PROP | pm_IN -> PM_EXECUTE),
-PM_EXECUTE = (pm -> pm_remove_req -> s_add_req -> gm_add_req -> PM_PROP)+{pm_remove,pm_add_req}.
-
-S_PROP = (s_check -> CHECKING_S1),
-CHECKING_S1 = (s_OUT -> s_DENIED -> S_PROP | s_IN -> CHECKING_S2),
-CHECKING_S2 = (pm_NEX -> s_DENIED -> S_PROP | pm_OUT -> s_DENIED -> S_PROP | /*pm_IN ->*/ pm_EX -> S_EXECUTE),
-S_EXECUTE = (s -> s_remove_req -> gm_add -> dt_add -> S_PROP)+{s_remove}.
-
-GM_PROP = (gm_check -> CHECKING_GM1),
-CHECKING_GM1 = (gm_OUT -> gm_DENIED -> GM_PROP | gm_IN -> CHECKING_GM2),
-CHECKING_GM2 = (s_OUT -> gm_DENIED -> GM_PROP | s_NEX -> gm_DENIED -> GM_PROP | /*s_IN ->*/ s_EX -> GM_EXECUTE),
-GM_EXECUTE = (gm -> gm_remove_req -> dt_remove -> GM_PROP).
-
-DT_PROP = (dt_check -> CHECKING_DT1),
-CHECKING_DT1 = (dt_OUT -> dt_DENIED -> DT_PROP | dt_IN -> CHECKING_DT2),
-CHECKING_DT2 = (s_OUT -> dt_DENIED -> DT_PROP | s_NEX -> dt_DENIED -> DT_PROP | /*s_IN ->*/ s_EX -> DT_EXECUTE),
-DT_EXECUTE = (dt -> dt_remove_req -> s_add_req -> gm_remove -> DT_PROP)+{dt_add_req}.
+CHECK = (pm.check -> CHECKING_PM | s.check -> CHECKING_S | gm.check -> CHECKING_GM | dt.check -> CHECKING_DT),
+CHECKING_PM = (pm.exec -> SET_PM | ACheck -> CHECKING_PM | pm.end -> CHECK),
+CHECKING_S = (s.exec -> SET_S | ACheck -> CHECKING_S | s.end -> CHECK),
+CHECKING_GM = (gm.exec -> SET_GM | ACheck -> CHECKING_GM | gm.end -> CHECK),
+CHECKING_DT = (dt.exec -> SET_DT | ACheck -> CHECKING_DT | dt.end -> CHECK),
+SET_PM = (pm.end -> CHECK | ASet -> SET_PM),
+SET_S = (s.end -> CHECK | ASet -> SET_S),
+SET_GM = (gm.end -> CHECK | ASet -> SET_GM),
+SET_DT = (dt.end -> CHECK | ASet -> SET_DT).
 
 
+||PM_VALUES = (pm:NOT_EXECUTED ||pm:IN || pm:NOT_REQ).
+||S_VALUES = (s:NOT_EXECUTED || s:IN || s:NOT_REQ).
+||GM_VALUES = (	gm:NOT_EXECUTED || gm:IN || gm:NOT_REQ).
+||DT_VALUES = (	dt:NOT_EXECUTED || dt:IN || dt:NOT_REQ).
 
-||OldEnvironment = (
-	PM_NOT_EXECUTED ||
-	PM_IN ||
-	PM_NOT_REQ ||
-	S_NOT_EXECUTED ||
-	S_IN ||
-	S_NOT_REQ ||
-	GM_NOT_EXECUTED ||
-	GM_IN ||
-	GM_NOT_REQ ||
-	DT_NOT_EXECUTED ||
-	DT_IN ||
-	DT_NOT_REQ ||
+||OldEnvironment = (PM_VALUES || S_VALUES || GM_VALUES || DT_VALUES || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
 
-	PM_PROP ||
-	S_PROP ||
-	GM_PROP ||
-	DT_PROP
-).
 
 
 //||NewEnvironment = ().
