@@ -1,6 +1,7 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 set ControllableActions = {appendTOR, appendDSD1, appendGF1, validateTOR, validateDSD1, validateQA, validateGF1, reviewTOR, reviewDSD1, readyTOR,  readyDSD1}
 set A = {ControllableActions, torOk[0..1], dsd1Ok[0..1], qaOk[0..1], adjustGF1, approveGF1, cancelGF1}
+set NewControllableActions = {ControllableActions, appendFF, validateFF, reviewFF, readyFF}
 set Anew = {A, appendFF, validateFF, ffOk[0..1], reviewFF, readyFF}
 
 //Environments
@@ -24,6 +25,8 @@ FINANCE = (appendFF -> RECEIVED),
 RECEIVED = (validateFF -> FFRESPONSE),
 FFRESPONSE = (ffOk[0] -> reviewFF -> RECEIVED | ffOk[1] -> readyFF -> FINANCE).
 
+||NewEnvironment = (TOR || DSD1 || GATEFORM1 || FINANCE).
+
     //Mapping Environment
   BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
   AFTER_RECONF = (Anew -> AFTER_RECONF).
@@ -40,7 +43,6 @@ fluent ReviewingTOR = <reviewTOR,validateTOR>
 fluent TorAccepted = <torOk[1],validateTOR>
 fluent TORDone = <readyTOR,{approveGF1,cancelGF1}>
 fluent NewTORDone = <readyTOR,{approveGF1,adjustGF1,cancelGF1}>
-fluent NewTORDone_ = <readyTOR,{adjustGF1}>
 
 //DSD1 FLUENTS
 fluent Dsd1Received = <appendDSD1, {reviewDSD1,readyDSD1}>
@@ -51,7 +53,6 @@ fluent Dsd1Accepted = <dsd1Ok[1],{reviewDSD1,readyDSD1}>
 fluent ValidatingQA = <validateQA,{reviewDSD1,readyDSD1}>
 fluent QADenied = <qaOk[0],{reviewDSD1,readyDSD1}>
 fluent QAAccepted = <qaOk[1],{reviewDSD1,readyDSD1}>
-fluent DSD1Done_ = <readyDSD1,dsd1Ok[0..1]>
 fluent DSD1Done = <readyDSD1,{approveGF1,adjustGF1,cancelGF1}>
 
 // GF1 FLUENTS
@@ -59,6 +60,15 @@ fluent Gf1Received = <appendGF1, {adjustGF1,approveGF1,cancelGF1}>
 fluent ValidatingGF1 = <validateGF1,{adjustGF1,approveGF1,cancelGF1}>
 fluent Finished = <{approveGF1,cancelGF1},{validateTOR,validateDSD1,validateGF1}>
 fluent Adjusting = <adjustGF1,validateGF1>
+
+// FF FLUENTS
+fluent FfReceived = <appendFF, {reviewFF,readyFF}>
+fluent ValidatingFF = <validateFF,ffOk[0..1]>
+fluent FfDenied = <ffOk[0],validateFF>
+fluent ReviewingFF = <reviewFF,validateFF>
+fluent FfAccepted = <ffOk[1],validateFF>
+fluent FFDone = <readyFF,{approveGF1,cancelGF1}>
+fluent NewFFDone = <readyFF,{approveGF1,adjustGF1,cancelGF1}>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 
@@ -81,21 +91,23 @@ controllerSpec OldSpec = {
 
 // ---------------------------NEW CONTROLLER SPEC-----------------------------
 
-assert NEW_TOR_POLICY = (appendGF1 -> NewTORDone)
-assert NEW_DSD1_POLICY = ((appendTOR || appendGF1 ) -> DSD1Done)
-assert NEW_DO_NOT_SEND_TWICE = ((NewTORDone -> !appendTOR) && 
+assert NEW_TOR_POLICY = ((appendDSD1 || appendGF1 || appendFF) -> TORDone)
+assert FINANCE_POLICY = (((appendDSD1) -> FFDone) && (FFDone -> !appendTOR))
+assert NEW_DSD1_POLICY = ((appendGF1 -> (DSD1Done)) && (DSD1Done -> (!appendTOR)))
+assert NEW_DO_NOT_SEND_TWICE = ((NewTORDone -> !appendTOR) && (FFDone -> !appendFF) &&
               (DSD1Done -> !appendDSD1) && (Finished -> !appendGF1))
 
 ltl_property P_NEW_TOR_POLICY = []NEW_TOR_POLICY
+ltl_property P_FINANCE_POLICY = []FINANCE_POLICY
 ltl_property P_NEW_DSD1_POLICY = []NEW_DSD1_POLICY
 ltl_property P_NEW_DO_NOT_SEND_TWICE = []NEW_DO_NOT_SEND_TWICE
 
-controller ||NewController = Environment~{NewSpec}.
-||NewEnvironmentAndController = (Environment || NewController).
+controller ||NewController = NewEnvironment~{NewSpec}.
+||NewEnvironmentAndController = (NewEnvironment || NewController).
 
 controllerSpec NewSpec= {
-    safety = {P_NEW_TOR_POLICY, P_NEW_DSD1_POLICY, P_NEW_DO_NOT_SEND_TWICE}
-    controllable = {ControllableActions}
+    safety = {P_NEW_TOR_POLICY, P_FINANCE_POLICY, P_NEW_DSD1_POLICY, P_NEW_DO_NOT_SEND_TWICE}
+    controllable = {NewControllableActions}
 }
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
@@ -107,10 +119,11 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 
 fluent StartN = <startNewSpec, adjustGF1>
 
-ltl_property T_Empty = ((StopOldSpec && !StartNewSpec) -> (!AnyAction))
+assert T_Empty = ((StopOldSpec && !StartNewSpec) -> (!AnyAction))
 assert AnyAction = (appendTOR || appendGF1 || appendDSD1 || validateTOR || validateDSD1 || validateQA || validateGF1 || reviewTOR || reviewDSD1 || readyTOR || readyDSD1)
 
 ltl_property T = ((StopOldSpec && TORDone) -> (!cancelGF1 && !approveGF1 && !startNewSpec))
+ltl_property T_FF = ((startNewSpec -> !TORDone))
 
 
 updatingController UpdCont = {
@@ -120,7 +133,7 @@ updatingController UpdCont = {
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
 //  transition = T_Empty,
-//  transition = T,
+  transition = T_FF,
   nonblocking
 
 }
