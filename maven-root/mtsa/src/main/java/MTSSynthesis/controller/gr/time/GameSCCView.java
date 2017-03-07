@@ -4,34 +4,35 @@ import MTSSynthesis.controller.game.model.Arena;
 import MTSSynthesis.controller.game.model.Game;
 import MTSSynthesis.controller.model.Goal;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Created by ezecastellano on 11/7/16.
+ * Warning! You need to setup before using the object.
  */
 public final class GameSCCView<S> implements Arena<S>{
     private Arena<S> game;
     private Set<S> scc;
-    private List<S> keypath;
     private Set<S> finalStates;
     private Set<S> initialStates;
     private Set<S> badStates;
 
 
 
-    public GameSCCView(Arena<S> game, Set<S> scc, List<S> keypath, S initial, Set<S> finalStates){
+    public GameSCCView(Arena<S> game){
         this.game = game;
-        this.scc = scc;
-        this.keypath = keypath;
         this.initialStates = new HashSet<>(1);
+    }
+
+    public void setup(Set<S> scc, S initial, Set<S> finalStates){
+        this.badStates = new HashSet<>();
+        this.initialStates.clear();
         this.initialStates.add(initial);
         this.finalStates = finalStates;
-        this.badStates = new HashSet<>();
+        keepReachableStates(scc, initial, finalStates);
 
         //TODO: Iterate only over the uncontrollable predecessors... it does not make sense to check this for every state.
-        for(S state: scc) {
+        for(S state: this.getPredecessors(initial)) {
             for (S successor : game.getUncontrollableSuccessors(state)) {
                 if (scc.contains(successor)) {
                     if (successor.equals(initial)) {
@@ -40,6 +41,37 @@ public final class GameSCCView<S> implements Arena<S>{
                     }
                 }
             }
+        }
+    }
+
+    private void keepReachableStates(Set<S> scc, S initial, Set<S> finalStates) {
+        this.scc = new HashSet<S>();
+        Queue<S> pending;
+        Set<S> explored;
+        for(S finalState: finalStates){
+            explored = new HashSet<S>();
+            pending = new LinkedList<S>();
+            pending.add(initial);
+            while(!pending.isEmpty()){
+                S state = pending.poll();
+                explored.add(state);
+                if(!state.equals(finalState)){
+                    for(S succ: game.getSuccessors(state)){
+                        if(scc.contains(succ)){
+                            if(!explored.contains(succ)){
+                                pending.add(succ);
+                                explored.add(succ);
+                            }
+                        }
+                    }
+                }
+            }
+            if(explored.contains(finalState)){
+                this.scc.addAll(explored);
+            }
+        }
+        if(!this.scc.equals(scc)){
+            System.out.println(":)");
         }
     }
 

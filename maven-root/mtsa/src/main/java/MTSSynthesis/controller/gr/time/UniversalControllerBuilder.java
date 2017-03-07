@@ -114,8 +114,14 @@ public class UniversalControllerBuilder<S> {
         //ReachabilityGame <HistoryNode<S>> initialGame = getGameWithId(game);
         badStates = new HashSet<>();
         res = iterativeUnroll(game);
+
+        System.out.println("Original: ");
+        System.out.println(game.toString());
+
         System.out.println("Nodes created: " + idh);
         System.out.println("Nodes detail: " + log.toString());
+        System.out.println("Result: ");
+        System.out.println(res.toString());
 
 
 //        res = recursiveUnroll(initialGame,game).getFirst();
@@ -186,18 +192,17 @@ public class UniversalControllerBuilder<S> {
         private Set<S> scc;
         private SCCParent<S> parent;
         private Map<S, Set<SCCLevel<S>>> successors;
-        private List<S> history;
-        private List<ElementSubSCC<S>> elements;
+        private Map<S,ElementSubSCC<S>> elements;
+        private Integer id;
 
 
-        public SCCLevel(Set<S> outStates, Set<S> scc,  SCCParent<S> parent, List<S> history){
+        public SCCLevel(Set<S> outStates, Set<S> scc,  SCCParent<S> parent){
             this.outStates = outStates;
             this.scc = scc;
             this.parent = parent;
-            this.elements = new ArrayList<>();
+            this.elements = new HashMap<>();
             this.parent.addSCCLevel(this);
             this.successors = new HashMap<S, Set<SCCLevel<S>>>();
-            this.history = history;
         }
 
         public void addSuccessor(S node, SCCLevel<S> successor){
@@ -208,7 +213,7 @@ public class UniversalControllerBuilder<S> {
         }
 
         public void addElement(ElementSubSCC<S> elementSubSCC) {
-            this.elements.add(elementSubSCC);
+            this.elements.put(elementSubSCC.getInitial(),elementSubSCC);
         }
     }
 
@@ -217,27 +222,74 @@ public class UniversalControllerBuilder<S> {
         private S initial;
         private boolean visited;
         private SCCLevel<S> level;
-        private Set<SCCParent<S>> subElements;
+        private SCCParent<S> subElements;
 
         private ElementSubSCC(S initial, SCCLevel<S> level) {
             this.initial = initial;
             this.visited = false;
             this.level = level;
             this.level.addElement(this);
-            this.subElements = new HashSet<>();
+            this.subElements = null;
             subSCCNumber++;
         }
 
         public List<S> getHistory(){
-            return this.level.history;
+            return this.level.parent.history;
+        }
+
+        public Set<HistoryNode<S>> getLevelSuccesors(S node, Game<S> original){
+            Set<HistoryNode<S>> result =  new HashSet<>();
+            if(this.level.successors.get(node) != null){
+                for(SCCLevel<S> level: this.level.successors.get(node)){
+                    for (S succ : original.getSuccessors(node)){
+                        if (!this.level.scc.contains(succ)){
+                            ElementSubSCC<S> succesorElement = level.elements.get(succ);
+                            if(succesorElement != null){
+                                Map<S, Set<HistoryNode<S>>> succesorCopies = succesorElement.getCopies();
+                                if(succesorCopies.get(succ)!= null){
+                                    if(succesorCopies.get(succ).size()==1){
+                                        result.addAll(succesorElement.getCopies().get(succ));
+                                    }else if(succesorCopies.get(succ).size()>1){
+                                        result.add(mostSpecific(succ,succesorCopies,this.getHistory()));
+                                    }
+                                    else{
+                                        System.out.println("I am bit lost");
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            return result;
+        }
+
+
+        private HistoryNode<S> mostSpecific(S node, Map<S,Set<HistoryNode<S>>> copies, List<S> history){
+            //TODO: Revisar este código... se tiene que poder hacer más prolijo el tema de ver cuál es el más específico.
+            HistoryNode<S> result = null;
+            int count = -1;
+            if(copies.get(node)!= null){
+                for(HistoryNode<S> copy: copies.get(node)){
+                    if (count == -1 || copy.getSecond().size()<count){
+                        result =copy;
+                        count  = copy.getSecond().size() - history.size();
+                    }else if ((copy.getSecond().size() - history.size()) == count){
+                        if(copy.getSecond().contains(copy.getFirst())){
+                            result = copy;
+                        }
+                    }
+                }
+            }
+            return result;
         }
 
         public S getInitial() {
             return initial;
         }
 
-        public void addSubElements(SCCParent<S> subElement){
-            this.subElements.add(subElement);
+        public void setSubElement(SCCParent<S> subElement){
+            this.subElements = subElement;
         }
 
         public boolean isVisited() {
@@ -249,17 +301,12 @@ public class UniversalControllerBuilder<S> {
         }
 
 
-        public Set<SCCParent<S>> getSubElements() {
-            return subElements;
+        public SCCParent<S> getSubElements() {return subElements;
         }
         public Map<S,Set<HistoryNode<S>>> getCopies(){
             return level.parent.copies;
         }
 
-
-        public Arena<S> getGame(){
-            return level.parent.game;
-        }
 
         public Set<S> getOutStates() {
             return level.outStates;
@@ -277,17 +324,17 @@ public class UniversalControllerBuilder<S> {
     }
 
     private class SCCParent<S>{
-        private Arena<S> game;
         private Map<S,Set<HistoryNode<S>>> copies;
         private List<SCCLevel<S>> sccLevels;
-
-        private SCCParent(Arena<S> game){
-            this.game = game;
+        private List<S> history;
+        private SCCParent(List<S> history){
             this.copies = new HashMap<S,Set<HistoryNode<S>>>();
             this.sccLevels = new ArrayList<SCCLevel<S>>();
             parentNumber++;
+            this.history = history;
             System.out.println("Sub-games created " + parentNumber);
             System.out.println("Subscc created " + subSCCNumber);
+
         }
 
         public Map<S, Set<HistoryNode<S>>> getCopies() {
@@ -295,6 +342,7 @@ public class UniversalControllerBuilder<S> {
         }
 
         public void addSCCLevel(SCCLevel<S> sccLevel) {
+            sccLevel.id = sccLevels.size();
             this.sccLevels.add(sccLevel);
         }
 
@@ -312,23 +360,31 @@ public class UniversalControllerBuilder<S> {
         Stack<ElementSubSCC<S>> pending = new Stack<>();
         List<Set<S>> mainSCCS = sccf.getStronglyConnectedComponents(original);
         UpdatableStateBasedGame<HistoryNode<S>> finalResult =  new UpdatableStateBasedGame<HistoryNode<S>>();
-
+        GameSCCView<S> subGame = new GameSCCView<S>(original);
         addToPending(original, pending, mainSCCS, new ArrayList<S>(), new HashSet<S>());
 
         while(!pending.isEmpty()){
             System.out.println("Stack size: " + pending.size());
             ElementSubSCC<S> element = pending.pop();
             if(element.isVisited()){
-                Set<SCCParent<S>>  subElements = element.getSubElements();
-                for(SCCParent<S> subElement: subElements){
-                    Map<S,Set<HistoryNode<S>>> recursiveCopies = subElement.getCopies();
-                    //TODO: Ojo que estoy dejando de usar subgraphCopies, esto me afecta como venía laburando
-                    addRecursiveSubGraphToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), recursiveCopies);
-                }
+                Map<S,Set<HistoryNode<S>>> recursiveCopies = element.getSubElements().getCopies();
+//                    //TODO: Ojo que estoy dejando de usar subgraphCopies, esto me afecta como venía laburando
+//                    for(S node : element.getOutStates()){
+//                        if(recursiveCopies.get(node) != null){
+//                            for(HistoryNode<S>  successor: element.getLevelSuccesors(node,original)){
+//                                 for(HistoryNode<S> copies: recursiveCopies.get(node)){
+//                                    System.out.println(successor.toString());
+//                                }
+//                            }
+//                        }
+//                    }
+
+                addRecursiveSubGraphToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), recursiveCopies, element);
+
             }else{
                 element.setVisited();
                 if (!isSimple(element)){
-                    GameSCCView<S> subGame = getSubGameView(element.getScc(),original, element.getInitial(),element.getHistory(), element.getOutStates());
+                   subGame.setup(element.getScc(), element.getInitial(), element.getOutStates());
                     List<Set<S>> sccs = sccf.getStronglyConnectedComponents(subGame);
                     if(sccs.size()!=subGame.getStates().size()){
                         pending.push(element);
@@ -336,14 +392,14 @@ public class UniversalControllerBuilder<S> {
                         history.addAll(element.getHistory());
                         history.add(element.getInitial());
                         SCCParent<S> recursiveElement = addToPending(subGame, pending, sccs, history, subGame.getFinalStates());
-                        element.addSubElements(recursiveElement);
+                        element.setSubElement(recursiveElement);
                     }else{
                         //TODO: Podría pasarle el juego en vez de la SCC.
-                        addTopologicalSortedToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), subGame, element.getHistory());
+                        addTopologicalSortedToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), subGame, element.getHistory(), element);
                     }
                 }else{
 //                    System.out.println("Is simple");
-                    addSimpleSCCtoResult(original, finalResult, element.getCopies(), element.getScc(), element.getHistory(), element.getInitial());
+                    addSimpleSCCtoResult(original, finalResult, element.getCopies(), element.getScc(), element.getHistory(), element.getInitial(), element);
                 }
             }
         }
@@ -351,12 +407,12 @@ public class UniversalControllerBuilder<S> {
     }
 
     private SCCParent<S> addToPending(Arena<S> game, Stack<ElementSubSCC<S>> pending, List<Set<S>>  sccs, List<S> history, Set<S> finalStates) {
-        SCCParent<S> parent = new SCCParent<S>(game);
+        SCCParent<S> parent = new SCCParent<S>(history);
         Map<S, Set<SCCLevel<S>>> predecessors = new HashMap<>();
         for(int i = sccs.size()-1; i>=0; i--){
             Set<S> scc = sccs.get(i);
             Pair<Set<S>,Set<S>> inOutNodes = findInOutStates(scc, game, finalStates);
-            SCCLevel<S> level = new SCCLevel<S>(inOutNodes.getSecond(),scc,parent, history);
+            SCCLevel<S> level = new SCCLevel<S>(inOutNodes.getSecond(),scc,parent);
 
             for(S initial:  inOutNodes.getFirst()){
                 for(S predecessor: game.getPredecessors(initial)){
@@ -382,8 +438,7 @@ public class UniversalControllerBuilder<S> {
         return parent;
     }
 
-    //TODO: Poruqué sigo teninendo dos results? Debería poder trabajar con uno sólo me parece.
-    private void addRecursiveSubGraphToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalStates, Map<S, Set<HistoryNode<S>>> recursiveCopies) {
+    private void addRecursiveSubGraphToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalStates, Map<S, Set<HistoryNode<S>>> recursiveCopies, ElementSubSCC<S> element) {
         for(S node : scc){
             //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
             if(recursiveCopies.get(node) != null){
@@ -394,7 +449,7 @@ public class UniversalControllerBuilder<S> {
         for (S finalNode : finalStates){
             if(recursiveCopies.get(finalNode) != null){
                 for(HistoryNode<S> subCopy : recursiveCopies.get(finalNode)){
-                    Set<HistoryNode<S>> outsiders = getOutsidersCopies(finalNode, original, copies, scc, subCopy.getSecond());
+                    Set<HistoryNode<S>> outsiders = getOutsiders(original, copies, scc, element, finalNode, subCopy.getSecond());
                     addOutsiders(original, result, subCopy, outsiders);
                 }
             }else{
@@ -403,7 +458,30 @@ public class UniversalControllerBuilder<S> {
         }
     }
 
-    private void addTopologicalSortedToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalNodes, S initial, Arena<S> subGame, List<S> history) {
+    private Set<HistoryNode<S>> getOutsiders(ReachabilityGame<S> original, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, ElementSubSCC<S> element, S finalNode, List<S> history) {
+        Set<HistoryNode<S>> outsiders = getOutsidersCopies(finalNode, original, copies, scc, history);
+        Set<HistoryNode<S>> newOutsiders = element.getLevelSuccesors(finalNode,original);
+
+//        if(!history.equals(element.getHistory())){
+//            System.out.println("I want to understand why.");
+//        }
+
+//        if(!outsiders.equals(newOutsiders)){
+//            for(HistoryNode<S> outNode :outsiders){
+//                for(int i = 0; i < Math.min(outNode.getSecond().size(),history.size());i++){
+//                    if(outNode.getSecond().get(i) != history.get(i)){
+//                        System.out.println("This is cualquiera.");
+//                    }
+//                }
+//            }
+//
+//            System.out.println("My mother hates me!");
+//        }
+
+        return outsiders;
+    }
+
+    private void addTopologicalSortedToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalNodes, S initial, Arena<S> subGame, List<S> history, ElementSubSCC<S> element) {
 
         //TODO:
         // Viernes: Estoy un poco confundido con este caso, la verdad que yo pensaba que en el caso en el que tuviera un orden topológico podía copiar lo que tenía en el grafo original agregando la history
@@ -429,12 +507,12 @@ public class UniversalControllerBuilder<S> {
         }
         //Add the outsid nodes of this.
         for(S  finalNode : finalNodes){
-            Set<HistoryNode<S>> outsiders = getOutsidersCopies(finalNode, original, copies, scc, history);
+            Set<HistoryNode<S>> outsiders = getOutsiders(original, copies, scc, element, finalNode, history);//getOutsidersCopies(finalNode, original, copies, scc, history);
             addOutsiders(original, result, localCopies.get(finalNode), outsiders);
         }
     }
 
-    private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history, S node ) {
+    private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history, S node, ElementSubSCC<S> element ) {
 
         HistoryNode<S> copy = getCopy(history,node,node,scc);
         addCopy(copies, copy);
@@ -444,7 +522,7 @@ public class UniversalControllerBuilder<S> {
 //            throw new RuntimeException("No men!");
 //        }
         //TODO: Está bien donde estoy buscando los outsiders?? NO debería ser en la copia del parent? Yo creo que está bien, y después se van a agregar las relaciones cuando busque las copias del estad final (ya que agrega la relación a todas).
-        Set<HistoryNode<S>> outsiders = getOutsidersCopies(node, original, copies, scc, history);
+        Set<HistoryNode<S>> outsiders =  getOutsiders(original, copies, scc, element, node, history);//getOutsidersCopies(node, original, copies, scc, history);
         addOutsiders(original,result,copy,outsiders);
     }
 
@@ -457,11 +535,6 @@ public class UniversalControllerBuilder<S> {
                 result.addUncontrollableSuccessor(subCopy,outsider);
             }
         }
-    }
-
-
-    private GameSCCView<S> getSubGameView(Set<S> scc, Arena<S> game, S initial, List<S> history, Set<S> outStates) {
-        return new GameSCCView<S>(game,scc,history,initial,outStates);
     }
 
     //TODO: Check si al momemnto the hacer el getCopy ya le metí al inState al history.
