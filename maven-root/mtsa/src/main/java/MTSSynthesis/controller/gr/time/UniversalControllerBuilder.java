@@ -42,7 +42,6 @@ public class UniversalControllerBuilder<S> {
             Strategy<S,Integer> strategy = new Strategy<>();
             for(HistoryNode<S> state : res.getStates()){
                 Set<StrategyState<S,Integer>> successors = new HashSet<>();
-                //TODO: Fix controllability.
                 for(HistoryNode<S> successor: res.getControllableSuccessors(state)){
                     if(!badStates.contains(successor) && !successor.equals(state)){
                          successors.add(strategyStates.get(successor));
@@ -111,7 +110,6 @@ public class UniversalControllerBuilder<S> {
     public Game<HistoryNode<S>> unrollIntoDAG(ReachabilityGame<S> game) {
         idh = 0;
         log = new ArrayList<>();
-        //ReachabilityGame <HistoryNode<S>> initialGame = getGameWithId(game);
         badStates = new HashSet<>();
         res = iterativeUnroll(game);
 
@@ -122,24 +120,6 @@ public class UniversalControllerBuilder<S> {
         System.out.println("Nodes detail: " + log.toString());
         System.out.println("Result: ");
         System.out.println(res.toString());
-
-
-//        res = recursiveUnroll(initialGame,game).getFirst();
-
-//        for(HistoryNode<S> state : initialGame.getStates()){
-//            if(game.getInitialStates().contains(state.getFirst())){
-//                System.out.println("State: " + state);
-//                System.out.println("Successors: " + initialGame.getSuccessors(state));
-//                System.out.println("Predators: " + initialGame.getPredecessors(state));
-//                for( HistoryNode<S> pred: initialGame.getPredecessors(state)){
-//                    System.out.println("....Successor " + pred.toString() +" :" + initialGame.getSuccessors(state));
-//                }
-//                System.out.print(".................");
-//            }
-//        }
-
-        //TODO: I think that the problem is not the condition. The problem is that finalStates is empty when it shouldn't be empty.
-        //However, I really do not understand how these states are lately connected to an outsider if they're not a finalState.
         for(HistoryNode<S> state : res.getStates()){
             if(res.getControllableSuccessors(state).isEmpty() && res.getUncontrollableSuccessors(state).isEmpty() && !game.getGoal().getFinalStates().contains(state.getFirst())){
                 badStates.add(state);
@@ -223,8 +203,10 @@ public class UniversalControllerBuilder<S> {
         private boolean visited;
         private SCCLevel<S> level;
         private SCCParent<S> subElements;
+        private Map<S, HistoryNode<S>> localCopies;
 
         private ElementSubSCC(S initial, SCCLevel<S> level) {
+            this.localCopies = new HashMap<>();
             this.initial = initial;
             this.visited = false;
             this.level = level;
@@ -237,6 +219,10 @@ public class UniversalControllerBuilder<S> {
             return this.level.parent.history;
         }
 
+        public Map<S, HistoryNode<S>> getLocalCopies() {
+            return localCopies;
+        }
+
         public Set<HistoryNode<S>> getLevelSuccesors(S node, Game<S> original){
             Set<HistoryNode<S>> result =  new HashSet<>();
             if(this.level.successors.get(node) != null){
@@ -245,38 +231,23 @@ public class UniversalControllerBuilder<S> {
                         if (!this.level.scc.contains(succ)){
                             ElementSubSCC<S> succesorElement = level.elements.get(succ);
                             if(succesorElement != null){
-                                Map<S, Set<HistoryNode<S>>> succesorCopies = succesorElement.getCopies();
-                                if(succesorCopies.get(succ)!= null){
-                                    if(succesorCopies.get(succ).size()==1){
-                                        result.addAll(succesorElement.getCopies().get(succ));
-                                    }else if(succesorCopies.get(succ).size()>1){
-                                        result.add(mostSpecific(succ,succesorCopies,this.getHistory()));
-                                    }
-                                    else{
-                                        System.out.println("I am bit lost");
+                                boolean stop = false;
+                                while(succesorElement.localCopies.get(succ)== null && !stop){
+                                    stop = true;
+                                    if(succesorElement.subElements !=null){
+                                        for(SCCLevel<S> sccLevels: succesorElement.getSubElements().getSccLevels()){
+                                            if(sccLevels.scc.contains(succ)){
+                                                succesorElement = sccLevels.elements.get(succ);
+                                                stop = false;
+                                                break;
+                                            }
+                                        }
                                     }
                                 }
+                                if(!stop){
+                                    result.add(succesorElement.localCopies.get(succ));
+                                }
                             }
-                        }
-                    }
-                }
-            }
-            return result;
-        }
-
-
-        private HistoryNode<S> mostSpecific(S node, Map<S,Set<HistoryNode<S>>> copies, List<S> history){
-            //TODO: Revisar este código... se tiene que poder hacer más prolijo el tema de ver cuál es el más específico.
-            HistoryNode<S> result = null;
-            int count = -1;
-            if(copies.get(node)!= null){
-                for(HistoryNode<S> copy: copies.get(node)){
-                    if (count == -1 || copy.getSecond().size()<count){
-                        result =copy;
-                        count  = copy.getSecond().size() - history.size();
-                    }else if ((copy.getSecond().size() - history.size()) == count){
-                        if(copy.getSecond().contains(copy.getFirst())){
-                            result = copy;
                         }
                     }
                 }
@@ -368,17 +339,6 @@ public class UniversalControllerBuilder<S> {
             ElementSubSCC<S> element = pending.pop();
             if(element.isVisited()){
                 Map<S,Set<HistoryNode<S>>> recursiveCopies = element.getSubElements().getCopies();
-//                    //TODO: Ojo que estoy dejando de usar subgraphCopies, esto me afecta como venía laburando
-//                    for(S node : element.getOutStates()){
-//                        if(recursiveCopies.get(node) != null){
-//                            for(HistoryNode<S>  successor: element.getLevelSuccesors(node,original)){
-//                                 for(HistoryNode<S> copies: recursiveCopies.get(node)){
-//                                    System.out.println(successor.toString());
-//                                }
-//                            }
-//                        }
-//                    }
-
                 addRecursiveSubGraphToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), recursiveCopies, element);
 
             }else{
@@ -398,7 +358,6 @@ public class UniversalControllerBuilder<S> {
                         addTopologicalSortedToResult(original, finalResult, element.getCopies(), element.getScc(), element.getOutStates(), element.getInitial(), subGame, element.getHistory(), element);
                     }
                 }else{
-//                    System.out.println("Is simple");
                     addSimpleSCCtoResult(original, finalResult, element.getCopies(), element.getScc(), element.getHistory(), element.getInitial(), element);
                 }
             }
@@ -442,14 +401,14 @@ public class UniversalControllerBuilder<S> {
         for(S node : scc){
             //@ezecastellano: If the node is not reachable in the recursive call it is not going to have copies.
             if(recursiveCopies.get(node) != null){
-                    addCopies(copies, node, recursiveCopies.get(node));
+                addCopies(copies, recursiveCopies.get(node));
             }
         }
         //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
         for (S finalNode : finalStates){
             if(recursiveCopies.get(finalNode) != null){
                 for(HistoryNode<S> subCopy : recursiveCopies.get(finalNode)){
-                    Set<HistoryNode<S>> outsiders = getOutsiders(original, copies, scc, element, finalNode, subCopy.getSecond());
+                    Set<HistoryNode<S>> outsiders = getOutsiders(original, element, finalNode);
                     addOutsiders(original, result, subCopy, outsiders);
                 }
             }else{
@@ -458,71 +417,40 @@ public class UniversalControllerBuilder<S> {
         }
     }
 
-    private Set<HistoryNode<S>> getOutsiders(ReachabilityGame<S> original, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, ElementSubSCC<S> element, S finalNode, List<S> history) {
-        Set<HistoryNode<S>> outsiders = getOutsidersCopies(finalNode, original, copies, scc, history);
+    private Set<HistoryNode<S>> getOutsiders(ReachabilityGame<S> original, ElementSubSCC<S> element, S finalNode) {
         Set<HistoryNode<S>> newOutsiders = element.getLevelSuccesors(finalNode,original);
-
-//        if(!history.equals(element.getHistory())){
-//            System.out.println("I want to understand why.");
-//        }
-
-//        if(!outsiders.equals(newOutsiders)){
-//            for(HistoryNode<S> outNode :outsiders){
-//                for(int i = 0; i < Math.min(outNode.getSecond().size(),history.size());i++){
-//                    if(outNode.getSecond().get(i) != history.get(i)){
-//                        System.out.println("This is cualquiera.");
-//                    }
-//                }
-//            }
-//
-//            System.out.println("My mother hates me!");
-//        }
-
-        return outsiders;
+        return newOutsiders;
     }
 
     private void addTopologicalSortedToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, Set<S> finalNodes, S initial, Arena<S> subGame, List<S> history, ElementSubSCC<S> element) {
-
-        //TODO:
-        // Viernes: Estoy un poco confundido con este caso, la verdad que yo pensaba que en el caso en el que tuviera un orden topológico podía copiar lo que tenía en el grafo original agregando la history
-        // pero que pasa si ya estoy en un nivel en el que tengo las copias.
-        // Lunes: No me queda claro si esto es un problema... si tengo un orden topológico no es que no tengo ninguna subcopia abajo?
-
         //Add the nodes to the result.
-        Map<S,HistoryNode<S>> localCopies =  new HashMap<>();
         for(S state: subGame.getStates()){
             HistoryNode<S> copy = getCopy(history,initial,state, finalNodes) ;
             addCopy(copies,copy);
             result.addState(copy);
-            localCopies.put(state, copy);
+            element.getLocalCopies().put(state, copy);
         }
         //Add the transitions.
         for(S state: subGame.getStates()){
             for(S successor : subGame.getControllableSuccessors(state)){
-                result.addControllableSuccessor(localCopies.get(state), localCopies.get(successor));
+                result.addControllableSuccessor(element.getLocalCopies().get(state), element.getLocalCopies().get(successor));
             }
             for(S successor : subGame.getUncontrollableSuccessors(state)){
-                result.addUncontrollableSuccessor(localCopies.get(state), localCopies.get(successor));
+                result.addUncontrollableSuccessor(element.getLocalCopies().get(state), element.getLocalCopies().get(successor));
             }
         }
         //Add the outsid nodes of this.
         for(S  finalNode : finalNodes){
-            Set<HistoryNode<S>> outsiders = getOutsiders(original, copies, scc, element, finalNode, history);//getOutsidersCopies(finalNode, original, copies, scc, history);
-            addOutsiders(original, result, localCopies.get(finalNode), outsiders);
+            Set<HistoryNode<S>> outsiders = getOutsiders(original, element, finalNode);
+            addOutsiders(original, result, element.getLocalCopies().get(finalNode), outsiders);
         }
     }
 
     private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Map<S, Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history, S node, ElementSubSCC<S> element ) {
-
         HistoryNode<S> copy = getCopy(history,node,node,scc);
         addCopy(copies, copy);
-//        I don't know why I've thought that this was wrong.
-//        if(history.contains(node)){
-//            System.out.println(result.toString());
-//            throw new RuntimeException("No men!");
-//        }
-        //TODO: Está bien donde estoy buscando los outsiders?? NO debería ser en la copia del parent? Yo creo que está bien, y después se van a agregar las relaciones cuando busque las copias del estad final (ya que agrega la relación a todas).
-        Set<HistoryNode<S>> outsiders =  getOutsiders(original, copies, scc, element, node, history);//getOutsidersCopies(node, original, copies, scc, history);
+        element.getLocalCopies().put(node,copy);
+        Set<HistoryNode<S>> outsiders =  getOutsiders(original, element, node);
         addOutsiders(original,result,copy,outsiders);
     }
 
@@ -537,22 +465,16 @@ public class UniversalControllerBuilder<S> {
         }
     }
 
-    //TODO: Check si al momemnto the hacer el getCopy ya le metí al inState al history.
     private HistoryNode<S> getCopy(List<S> history, S inState, S node, Set<S> finalStates){
         List<S> id = new ArrayList<>();
         if(!history.isEmpty() && history.get(history.size()-1).equals(inState) || (finalStates.size()==1 && finalStates.contains(node))){
             return new HistoryNode<S>(node,history);
-//            if(inState.equals(node)){
-//            }else{
-//                throw new RuntimeException("OMG");
-//            }
         }
         id.addAll(history);
         id.add(inState);
         return new HistoryNode<S>(node,id);
     }
 
-    //TODO: Para mi solo deberían quedarme new the HistoryNode en este método, en el resto de los lugares debería poder arreglarmelas sin crear nuevos nodos.
     private void addCopy(Map<S,Set<HistoryNode<S>>> copies, HistoryNode<S> node){
         if(!copies.containsKey(node.getFirst())){
             copies.put(node.getFirst(),new HashSet<HistoryNode<S>>());
@@ -577,7 +499,6 @@ public class UniversalControllerBuilder<S> {
                 outStates.add(node);
             }
         }
-
         return new Pair<Set<S>,Set<S>>(inStates,outStates);
     }
 
@@ -585,46 +506,7 @@ public class UniversalControllerBuilder<S> {
         return element.getScc().size()==1 || (element.getOutStates().size()==1 && element.getOutStates().contains(element.getInitial()));
     }
 
-
-
-    //TODO: Acá me parece que de alguna manera debería poder usar la información que me estoy guardando de como se conectan las distintas SCC.
-    public Set<HistoryNode<S>> getOutsidersCopies(S node, Game<S> original, Map<S,Set<HistoryNode<S>>> copies, Set<S> scc, List<S> history){
-        Set<HistoryNode<S>> result = new HashSet<HistoryNode<S>>();
-        for (S succ : original.getSuccessors(node)){
-            if (!scc.contains(succ)){
-                HistoryNode<S> mostSpecificCopy = mostSpecific(succ, copies, history);
-                if(mostSpecificCopy != null){
-                    result.add(mostSpecificCopy);
-                }
-            }
-        }
-        if(result.size()>1){
-            System.out.println("I am interested!");
-        }
-        return result;
-    }
-
-    public HistoryNode<S> mostSpecific(S node, Map<S,Set<HistoryNode<S>>> copies, List<S> history){
-        //TODO: Revisar este código... se tiene que poder hacer más prolijo el tema de ver cuál es el más específico.
-       HistoryNode<S> result = null;
-        int count = -1;
-        if(copies.get(node)!= null){
-            for(HistoryNode<S> copy: copies.get(node)){
-                if (count == -1 || copy.getSecond().size()<count){
-                    result =copy;
-                    count  = copy.getSecond().size() - history.size();
-                }else if ((copy.getSecond().size() - history.size()) == count){
-                    if(copy.getSecond().contains(copy.getFirst())){
-                        result = copy;
-                    }
-                }
-            }
-        }
-
-        return result;
-    }
-
-    public void addCopies(Map<S,Set<HistoryNode<S>>> copies, S node, Set<HistoryNode<S>> newCopies ){
+    public void addCopies(Map<S,Set<HistoryNode<S>>> copies, Set<HistoryNode<S>> newCopies ){
         for(HistoryNode<S> copy: newCopies){
             addCopy(copies,copy);
         }
