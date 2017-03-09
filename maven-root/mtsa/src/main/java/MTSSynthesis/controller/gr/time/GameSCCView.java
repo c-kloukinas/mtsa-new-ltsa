@@ -70,9 +70,6 @@ public final class GameSCCView<S> implements Arena<S>{
                 this.scc.addAll(explored);
             }
         }
-        if(!this.scc.equals(scc)){
-            System.out.println(":)");
-        }
     }
 
     public boolean isUncontrollable(S state){
