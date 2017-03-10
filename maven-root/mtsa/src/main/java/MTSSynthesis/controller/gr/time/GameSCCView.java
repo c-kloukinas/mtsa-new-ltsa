@@ -22,6 +22,8 @@ public final class GameSCCView<S> implements Arena<S>{
     public GameSCCView(Arena<S> game){
         this.game = game;
         this.initialStates = new HashSet<>(1);
+        this.scc = new HashSet<S>();
+
     }
 
     public void setup(Set<S> scc, S initial, Set<S> finalStates){
@@ -31,7 +33,6 @@ public final class GameSCCView<S> implements Arena<S>{
         this.finalStates = finalStates;
         keepReachableStates(scc, initial, finalStates);
 
-        //TODO: Iterate only over the uncontrollable predecessors... it does not make sense to check this for every state.
         for(S state: this.getPredecessors(initial)) {
             for (S successor : game.getUncontrollableSuccessors(state)) {
                 if (scc.contains(successor)) {
@@ -45,7 +46,7 @@ public final class GameSCCView<S> implements Arena<S>{
     }
 
     private void keepReachableStates(Set<S> scc, S initial, Set<S> finalStates) {
-        this.scc = new HashSet<S>();
+        this.scc.clear();
         Queue<S> pending;
         Set<S> explored;
         for(S finalState: finalStates){

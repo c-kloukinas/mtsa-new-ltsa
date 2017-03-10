@@ -109,15 +109,28 @@ public class UniversalControllerBuilder<S> {
         }
     }
 
-
     public Game<HistoryNode<S>> unrollIntoDAG(ReachabilityGame<S> game) {
         idh = 0;
         log = new ArrayList<>();
-        badStates = new HashSet<>();
-        res = iterativeUnroll(game);
 
         System.out.println("Original: ");
         System.out.println(game.toString());
+        Double uncontrollable = 0.0;
+        Double controllable = 0.0;
+        Integer uStates = 0;
+        for(S state: game.getStates()){
+            uncontrollable+=game.getUncontrollableSuccessors(state).size();
+            controllable+=game.getControllableSuccessors(state).size();
+            uStates+=game.getUncontrollableSuccessors(state).isEmpty()?0:1;
+        }
+        System.out.println("Winning Region: " + game.getStates().size());
+        System.out.println("Avg. Successors: " + (uncontrollable+controllable)/game.getStates().size());
+        System.out.println("Avg. Ctrl. Successors: " + (controllable)/game.getStates().size());
+        System.out.println("Avg. Unc. Successors: " + (uncontrollable)/game.getStates().size());
+        System.out.println("Uncontrollable States: "  + uStates);
+
+        badStates = new HashSet<>();
+        res = iterativeUnroll(game);
 
         System.out.println("Nodes created: " + idh);
         System.out.println("Nodes detail: " + log.toString());
@@ -413,13 +426,12 @@ public class UniversalControllerBuilder<S> {
         }
         //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
         for (S finalNode : element.getSCCOutStates()){
+            //A final node might not have a copy if it has an uncontrollable loop back to the initial state.
             if(recursiveCopies.get(finalNode) != null){
                 for(HistoryNode<S> subCopy : recursiveCopies.get(finalNode)){
                     Set<HistoryNode<S>> outsiders = getOutsiders(original, element, finalNode);
                     addOutsiders(original, result, subCopy, outsiders);
                 }
-            }else{
-                System.out.println("Is it ok not to have a copy?");
             }
         }
     }
