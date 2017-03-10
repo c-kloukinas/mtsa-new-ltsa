@@ -1738,12 +1738,8 @@ public class TransitionSystemDispatcher {
 			}
 		}
 		
-		MTS<Long, String> retValue = getLegalReduction(newMTS, original, inverseTransitions);
-		if(retValue == null){
-			return original;
-		}else{
-			return retValue;
-		}
+		return getLegalReduction(newMTS, original, inverseTransitions);
+		
 	}	
 	
 	public static MTS<Long, String> getLegalReduction(MTS<Long, String> mts, MTS<Long, String> original,Map<Long, BinaryRelation<String, Long>> inverseTransitions){
@@ -1769,6 +1765,7 @@ public class TransitionSystemDispatcher {
 				}
 				
 			}
+			mts.removeUnreachableStates();
 			if(newDeadlocks.contains(mts.getInitialState())){
 				return null;
 			}
@@ -1885,18 +1882,20 @@ public class TransitionSystemDispatcher {
 			toRemove.add(t);
 			
 			MTS<Long, String> newPlant	= removeAndGetReduction((MTSImpl<Long, String>)plant, inverseTransitions, toRemove);
-
+			if(newPlant == null){
+				realizable = true;
+			}else{
 			
-			if(newPlant.getTransitions(newPlant.getInitialState(), TransitionType.REQUIRED).size() == 0){
-				toRemove.remove(t);
-				continue;
-			}
+				if(newPlant.getTransitions(newPlant.getInitialState(), TransitionType.REQUIRED).size() == 0){
+					toRemove.remove(t);
+					continue;
+				}
+					
 				
-			
-			synthesised = facade.synthesiseController(newPlant, goal);
-			
-			realizable	= synthesised != null;
-			
+				synthesised = facade.synthesiseController(newPlant, goal);
+				
+				realizable	= synthesised != null;
+			}
 			if (!realizable) {
 				oldPlant = newPlant;
 			} else {

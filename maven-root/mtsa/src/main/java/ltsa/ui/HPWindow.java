@@ -100,8 +100,10 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.custom.CustomAnimator;
@@ -2098,18 +2100,26 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		
 		MTS<Long, String> mtsaConflict			= TransitionSystemDispatcher.getConflict(current, current.goal, this);
 		
+		CompositeState temporaryComposite = new CompositeState(new Vector<CompactState>());
+		
+		temporaryComposite.machines.add(MTSToAutomataConverter.getInstance().convert(mtsaConflict, "Conflict 1"));
+		eman.post(new LTSEvent(LTSEvent.INVALID, temporaryComposite));
 		
 		
 		Set<String> controllableActions			= current.goal.getControllableActions();	
 		
 		efficencyReport							+= "Initial states:" + String.valueOf(initialStates) + "\n";
 		
+		for(CompactState machine : temporaryComposite.machines){
+			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";
+		}		
+		/*
 		for(CompactState machine : currentConflicts.machines){
 			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";
 		}
 
 		out(efficencyReport);
-		/*
+		
 		if(currentConflicts.machines.size() > 0){
 			for(CompactState conflict : currentConflicts.machines){
 				initialTime								= System.currentTimeMillis();
