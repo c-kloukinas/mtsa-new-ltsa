@@ -97,6 +97,7 @@ import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -2081,21 +2082,24 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			
 		}
 		
+		/*
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory
 				, current, current.goal, configuration);
 		CompositeStateWrapper compositeWrapper	= 
 				new CompositeStateWrapper(MTSA2RATSYAdapter.AUTOMATON_FILE_LOCATION);
-	
+		
 		deltaTime								= System.currentTimeMillis() - initialTime;
 		efficencyReport							+= "Spent " + deltaTime + "ms calculating conflicts\n";
 		
 		currentConflicts						= compositeWrapper.getCompositeState();
-		/*
-		for(CompactState currentConflict : currentConflicts.getMachines())
-			*/
 
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
-
+		*/
+		
+		MTS<Long, String> mtsaConflict			= TransitionSystemDispatcher.getConflict(current, current.goal, this);
+		
+		
+		
 		Set<String> controllableActions			= current.goal.getControllableActions();	
 		
 		efficencyReport							+= "Initial states:" + String.valueOf(initialStates) + "\n";

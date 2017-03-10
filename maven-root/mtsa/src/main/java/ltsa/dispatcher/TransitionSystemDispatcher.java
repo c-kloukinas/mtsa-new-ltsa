@@ -15,11 +15,13 @@ import java.util.Vector;
 import ltsa.lts.Analyser;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
+import ltsa.lts.ConflictTransition;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.Minimiser;
 import ltsa.lts.Symbol;
+import ltsa.lts.Transition;
 import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.distribution.DistributionTransformationException;
 import ltsa.lts.util.MTSUtils;
@@ -33,6 +35,7 @@ import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
@@ -50,6 +53,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MDP;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSDeterminiser;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSMinimiser;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSMultipleComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.PlusCARulesApplier;
@@ -1634,7 +1638,274 @@ public class TransitionSystemDispatcher {
 		}
 		return synthesiseController;
 	}
+	
+	private static Map<Long, Integer> getDistances(MTS<Long, String> mts){
+		Map<Long, Integer> distances	= new HashMap<Long, Integer>();
+		
+		for(Long state: mts.getStates()){
+			distances.put(state, -1);
+		}
+		distances.put(mts.getInitialState(), 0);
+		
+		Set<Long> states = mts.getStates();
+		
+		
+		for(int i = 0; i < states.size(); i++){
+			for(Long state:states){
+				if(distances.get(state) != -1){
+					for(Pair<String, Long> outTrans : mts.getTransitions(state, TransitionType.REQUIRED)){
+						String action 	= outTrans.getFirst();
+						Long to			= outTrans.getSecond();
+						if(((distances.get(state) + 1) < distances.get(to)) || distances.get(to) == -1){
+							distances.put(to, distances.get(state) + 1);
+						} 
+					}
+				}
+			}
+		}
+		
+		return distances;
+	}
 
+	private static MTS<Long, String> pruneAtK(MTS<Long, String> mts, Map<Long, BinaryRelation<String, Long>> inverseTransitions
+			,Map<Long, Integer> distances, int k){
+		
+		MTSImpl<Long, String> newMTS	= new MTSImpl<Long, String>(mts.getInitialState());
+		
+		newMTS.addActions(mts.getActions());
+		
+		Map<Long, BinaryRelation<String, Long>> transitions = mts.getTransitions(TransitionType.POSSIBLE);
+		
+
+		
+		//clone retained
+		for(Long from: mts.getStates()){
+			for(Pair<String, Long> outTrans : transitions.get(from)){
+				String action 	= outTrans.getFirst();
+				Long to			= outTrans.getSecond();
+				newMTS.addState(from); newMTS.addState(to);
+				newMTS.addTransition(from, action, to, TransitionType.REQUIRED);
+			}
+		}		
+		
+		for(Long state: newMTS.getStates()){
+			if(distances.get(state) > k){
+				for(Pair<String, Long> inTrans : inverseTransitions.get(state)){
+					Long from		= inTrans.getSecond();
+					String action	= inTrans.getFirst();
+					
+					if(newMTS.getTransitions(from, TransitionType.REQUIRED) != null)
+						if(newMTS.getTransitions(from, TransitionType.REQUIRED).getImage(action).contains(state))
+							newMTS.removeTransition(from, action, state, TransitionType.REQUIRED);
+				}				
+			}
+		}
+		return newMTS;
+	}
+	
+	
+	private static MTS<Long, String> removeAndGetReduction(MTSImpl<Long, String> original
+			,Map<Long, BinaryRelation<String, Long>> inverseTransitions, List<ConflictTransition> toRemove){
+		
+		MTSImpl<Long, String> newMTS	= new MTSImpl<Long, String>(original.getInitialState());
+		
+		newMTS.addActions(original.getActions());
+		
+		Map<Long, BinaryRelation<String, Long>> transitions = original.getTransitions(TransitionType.POSSIBLE);
+		
+
+		
+		//clone retained
+		for(Long from: original.getStates()){
+			for(Pair<String, Long> outTrans : transitions.get(from)){
+				String action 	= outTrans.getFirst();
+				Long to			= outTrans.getSecond();
+				
+				boolean shouldRemain = true;
+				
+				for(ConflictTransition t : toRemove){
+					if(t.from == from && t.action.equals(action) && t.to == to){
+						shouldRemain = false;
+						break;
+					}
+				}
+				
+				if(!shouldRemain)
+					continue;
+				
+				newMTS.addState(from); newMTS.addState(to);
+				newMTS.addTransition(from, action, to, TransitionType.REQUIRED);
+			}
+		}
+		
+		MTS<Long, String> retValue = getLegalReduction(newMTS, original, inverseTransitions);
+		if(retValue == null){
+			return original;
+		}else{
+			return retValue;
+		}
+	}	
+	
+	public static MTS<Long, String> getLegalReduction(MTS<Long, String> mts, MTS<Long, String> original,Map<Long, BinaryRelation<String, Long>> inverseTransitions){
+		//fixpoint removal of new deadlocks
+		List<Long> newDeadlocks;
+		do{
+			newDeadlocks 	= new ArrayList<Long>();
+			for(Long state: mts.getStates()){
+				if(mts.getTransitions(state, TransitionType.REQUIRED).size() == 0 
+						&& original.getTransitions(state, TransitionType.POSSIBLE).size() != 0){
+					
+					newDeadlocks.add(state);
+					if(!inverseTransitions.containsKey(state))
+						continue;
+					for(Pair<String, Long> inTrans : inverseTransitions.get(state)){
+						Long from		= inTrans.getSecond();
+						String action	= inTrans.getFirst();
+						
+						if(mts.getTransitions(from, TransitionType.REQUIRED) != null)
+							if(mts.getTransitions(from, TransitionType.REQUIRED).getImage(action).contains(state))
+								mts.removeTransition(from, action, state, TransitionType.REQUIRED);
+					}
+				}
+				
+			}
+			if(newDeadlocks.contains(mts.getInitialState())){
+				return null;
+			}
+		}while(newDeadlocks.size() > 1 || (newDeadlocks.size() == 1 && newDeadlocks.get(0) != 
+				mts.getInitialState()));
+		
+		mts.removeUnreachableStates();
+
+		return mts;		
+	}
+	
+	public static MTS<Long, String> getConflict(CompositeState compositeState, GRControllerGoal<String> goal
+			, LTSOutput output){
+		CompactState c =  compositeState.composition;
+		
+		MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+		MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
+		MTS<Long, String> oldPlant	= plant;
+
+		/*
+		//get distances
+		Map<Long, Integer> distances	= getDistances(plant);
+		int maxDistance					= -1;
+		
+		for(Long state : distances.keySet()){
+			if(distances.get(state) > maxDistance){
+				maxDistance	= distances.get(state);
+			}
+		}
+		*/		
+		
+		Map<Long, BinaryRelation<String, Long>> transitions			= plant.getTransitions(TransitionType.REQUIRED);
+		Map<Long, BinaryRelation<String, Long>> inverseTransitions	= new HashMap<Long, BinaryRelation<String, Long>>();		
+		
+		//get inverse trans
+		for(Long from: plant.getStates()){
+			for(Pair<String, Long> outTrans : transitions.get(from)){
+				String action 	= outTrans.getFirst();
+				Long to			= outTrans.getSecond();
+				
+				if(!(inverseTransitions.containsKey(to))){
+					inverseTransitions.put(to, new MapSetBinaryRelation<String, Long>());
+				}
+				inverseTransitions.get(to).add(new Pair<String, Long>(action, from));
+			}
+		}			
+		
+	
+		//start minimization		
+		MTS<StrategyState<Long, Integer>, String> synthesised;
+		ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
+		boolean realizable;
+		/*
+		//get step approximation
+		int initialSize = 5;
+		
+		int low			= 0;
+		int hi			= maxDistance;
+
+		int currentStep	= (int)Math.floor(hi / 2.0f);
+		MTS<Long, String> k_oldPlant = plant;
+		MTS<Long, String> k_newPlant = plant;
+		
+		if(maxDistance > currentStep){
+			while(currentStep != -1){
+				if((hi - low) < 1)
+					break;
+				k_newPlant	= pruneAtK(plant, inverseTransitions, distances, currentStep);
+				k_newPlant = getLegalReduction(k_newPlant, plant, inverseTransitions);
+				
+				if(k_newPlant != null){
+					synthesised = facade.synthesiseController(k_newPlant, goal);
+					
+					realizable	= synthesised != null;	
+				}else{
+					realizable = true;
+				}
+				if(realizable){
+					low = currentStep;
+				}else{
+					hi = currentStep;
+					k_oldPlant = k_newPlant;
+				}
+				currentStep	= low + (int)Math.floor((hi - low) / 2.0f);
+				if(currentStep <= 1){
+					plant = k_oldPlant;
+					break;
+				}
+			}
+		}
+	
+		transitions			= plant.getTransitions(TransitionType.REQUIRED);
+		*/
+		
+		//get monitored trans
+		List<ConflictTransition> monitored	
+			= new ArrayList<ConflictTransition>();
+		
+		for(Long from: transitions.keySet()){
+			for(Pair<String, Long> outTrans : transitions.get(from)){
+				if(!(goal.getControllableActions().contains(outTrans.getFirst()))){
+					monitored.add(new ConflictTransition(from, outTrans.getFirst(), outTrans.getSecond()));
+				}
+			}
+		}		
+		
+		List<ConflictTransition> toRemove 	= new ArrayList<ConflictTransition>();
+		
+		while(monitored.size() > 0){
+			ConflictTransition t	= monitored.remove(0);
+			
+			System.out.println(monitored.size());
+			
+			toRemove.add(t);
+			
+			MTS<Long, String> newPlant	= removeAndGetReduction((MTSImpl<Long, String>)plant, inverseTransitions, toRemove);
+
+			
+			if(newPlant.getTransitions(newPlant.getInitialState(), TransitionType.REQUIRED).size() == 0){
+				toRemove.remove(t);
+				continue;
+			}
+				
+			
+			synthesised = facade.synthesiseController(newPlant, goal);
+			
+			realizable	= synthesised != null;
+			
+			if (!realizable) {
+				oldPlant = newPlant;
+			} else {
+				toRemove.remove(t);
+			}		
+		}
+		return oldPlant;
+	}
+	
 	//ToDani: este metodo deberia ser synthesise y resolver que control problem hay que aplicar.
 	public static CompactState synthesiseGR(CompositeState compositeState,	GRControllerGoal<String> goal, LTSOutput output) {
 		

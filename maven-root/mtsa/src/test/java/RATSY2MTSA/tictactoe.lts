@@ -1,0 +1,77 @@
+
+// TICTACTOE or noughts and crosses
+/* Board squares are numbered:
+        0,0 1,0 2,0
+        0,1 1,1 2,1
+        0,2 1,2 2,2
+*/
+// 0 for nought 1 for cross
+
+range R = 0..2
+
+
+CELL(X=0,Y=0) = (clear[X][Y]-> cleared -> ({placeO[X][Y],placeX[X][Y]}->STOP)).
+
+||CELLS = (forall [i:R]  forall [j:R] CELL(i,j)).
+
+PLAY = XMOVE,
+XMOVE = (placeX[R][R]-> OMOVE),
+OMOVE = (placeO[R][R]-> XMOVE).
+
+WINOROW(Y=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[R][Y] -> COUNT[i+1]),
+COUNT[3]         = (winO.row[Y] -> COUNT[3] ).
+
+WINXROW(Y=0)      = COUNT[0],
+COUNT[i:R]    = (placeX[R][Y] -> COUNT[i+1]),
+COUNT[3]         = (winX.row[Y] -> COUNT[3] ).
+
+WINOCOL(X=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[X][R] -> COUNT[i+1]),
+COUNT[3]         = (winO.col[X] -> COUNT[3]).
+
+WINXCOL(X=0)      = COUNT[0],
+COUNT[i:R]    = (placeX[X][R] -> COUNT[i+1]),
+COUNT[3]         = (winX.col[X] -> COUNT[3]).
+
+WINODIAG(X1=0,X2=0) = COUNT[0],
+COUNT[i:R]    = ({placeO[X1][0],placeO[1][1],placeO[X2][2]} -> COUNT[i+1]),
+COUNT[3]         = (winO.diag[X1][X2] -> COUNT[3]).
+
+WINXDIAG(X1=0,X2=0) = COUNT[0],
+COUNT[i:R]    = ({placeX[X1][0],placeX[1][1],placeX[X2][2]} -> COUNT[i+1]),
+COUNT[3]         = (winX.diag[X1][X2] -> COUNT[3]).
+
+
+||WINNER = ( forall [i:R](
+//                     WINOROW(i)
+//                  ||
+ WINXROW(i)
+//                  || WINOCOL(i)
+                    || WINXCOL(i)
+                )
+//            || WINODIAG(0,2)
+              || WINXDIAG(0,2)
+//            || WINODIAG(2,0)
+              || WINXDIAG(2,0)
+         ).
+
+menu RUN = {placeX[0..2][0..2]}
+
+||GAME = (CELLS || PLAY || WINNER).
+
+fluent Lost = <{winX.col[R],winX.row[R],winX.diag[0][2],winX.diag[2][0]}, nothing>
+assert G2 = (!Lost)
+
+set ControlledActions = {placeO[0..2][0..2]}
+
+controllerSpec SPEC = {
+       safety = {G2}
+       liveness = {}
+                nonblocking
+
+       controllable = {ControlledActions}
+}
+
+
+controller ||Control = (GAME)~{SPEC}.

@@ -1,0 +1,110 @@
+// TICTACTOE or noughts and crosses
+/* Board squares are numbered:
+   	0,0 1,0 2,0
+	0,1 1,1 2,1
+	0,2 1,2 2,2
+*/
+// 0 for nought 1 for cross
+
+range R = 0..2
+
+
+CELL(X=0,Y=0) = (clear[X][Y]-> cleared -> ({placeO[X][Y],placeX[X][Y]}->STOP)).
+
+||CELLS = (forall [i:R]  forall [j:R] CELL(i,j)).
+
+PLAY = XMOVE,
+XMOVE = (placeX[R][R]-> OMOVE),
+OMOVE = (placeO[R][R]-> XMOVE).
+
+WINROW(Y=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[R][Y] -> COUNT[i+1]),
+COUNT[3]         = (winO.row[Y] -> COUNT[3]).
+
+WINCOL(X=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[X][R] -> COUNT[i+1]),
+COUNT[3]         = (winO.col[X] -> COUNT[3]).
+
+WINDIAG(X1=0,X2=0) = COUNT[0],
+COUNT[i:R]    = ({placeO[X1][0],placeO[1][1],placeO[X2][2]} -> COUNT[i+1]),
+COUNT[3]         = (winO.diag[X1][X2] -> COUNT[3]).
+
+
+FINISHED = COUNT[0],
+COUNT[i:0..8]    = ({placeO[0..2][0..2],placeX[0..2][0..2]} -> COUNT[i+1]),
+COUNT[9]         = (finished -> COUNT[9]).
+
+
+||WINNER = ( forall [i:R](
+//		       WINROW(i)
+//		    || 
+			WINROW(i)/{placeX/placeO, winX/winO}
+//		    || WINCOL(i)
+		    || WINCOL(i)/{placeX/placeO, winX/winO}
+	        )
+//	      || WINDIAG(0,2)
+	      || WINDIAG(0,2)/{placeX/placeO, winX/winO}
+//	      || WINDIAG(2,0)
+	      || WINDIAG(2,0)/{placeX/placeO, winX/winO}
+         ).
+
+
+menu RUN = {placeX[0..2][0..2]}
+
+||GAME = (CELLS || PLAY || FINISHED || WINNER).
+
+fluent Lost = <{
+
+	  winX.col[0],
+	  winX.col[1],
+	  winX.col[2],
+	  winX.diag[0][2],
+	  winX.diag[2][0],
+	  winX.row[0],
+	  winX.row[1],
+	  winX.row[2]}, cleared> initially 0
+
+ltl_property G2 = [](!Lost)
+
+
+set ControlledActions = {
+	  placeO[0][0],
+	  placeO[0][1],
+	  placeO[0][2],
+	  placeO[1][0],
+	  placeO[1][1],
+	  placeO[1][2],
+	  placeO[2][0],
+	  placeO[2][1],
+	  placeO[2][2]
+}
+
+controllerSpec SPEC = {
+       safety = {G2}
+       liveness = {}
+		nonblocking 
+
+       controllable = {ControlledActions}
+}
+
+controller ||Control = (GAME)~{SPEC}.
+
+minimal ||System = (Control || GAME)\{cleared}.
+
+
+
+/*
+
+
+
+animation GAME = "xml/tictactoe.xml" target GAME
+      actions {
+          forall[i:{{clear,placeO,placeX}[R][R]}] {[i]/[i]},
+          forall[i:R] { {winO,winX}.col[i]/wincol[i], {winO,winX}.row[i]/winrow[i]},
+          {winO,winX}.diag[0][2]/windiag1,
+          {winO,winX}.diag[2][0]/windiag2
+      }
+      controls {
+          forall[i:{[R][R]}] { {clear[i],placeO[i],placeX[i]}/pressed[i]}
+      }
+*/

@@ -1,0 +1,243 @@
+<project>
+  <signals>
+    <signal>
+      <name>data__rcvd</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>sensor__enabled</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>t_a_u</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>sensor__disabled</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>timeout</name>
+      <kind>E</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>update__direction</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>get__slam__location</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>get__gps__location</name>
+      <kind>S</kind>
+      <type>boolean</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+    <signal>
+      <name>env_s</name>
+      <kind>S</kind>
+      <type>0..5</type>
+      <auto_signal value="False"/>
+      <notes></notes>
+    </signal>
+  </signals>
+  <requirements>
+    <requirement>
+      <name>init env env formula</name>
+      <property>( ( (sensor__disabled = 1 &amp;&amp; sensor__enabled = 0) ||  (sensor__enabled = 1 &amp;&amp; sensor__disabled = 0)) &amp;&amp;  (t_a_u = 0 &amp;&amp; timeout = 0 &amp;&amp; data__rcvd = 0))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>init sys env formula</name>
+      <property>(env_s = 0 &amp;&amp;  (update__direction = 0 &amp;&amp; get__slam__location = 0 &amp;&amp; get__gps__location = 0))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>*[env,0,sensor__disabled,1]env 0 sensor__disabled sys trans to 1</name>
+      <property>G(( ( (sensor__disabled = 1 &amp;&amp; env_s = 0)) -&gt;  (X(env_s = 1))))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>*[env,1,get__gps__location,2]env 1 get__gps__location sys trans to 2</name>
+      <property>G(( ( (get__gps__location = 1 &amp;&amp; env_s = 1)) -&gt;  (X(env_s = 2))))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>*[env,2,timeout,1]env 2 timeout sys trans to 1</name>
+      <property>G(( ( (timeout = 1 &amp;&amp; env_s = 2)) -&gt;  (X(env_s = 1))))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 0 sensor__disabled  to 1 sys enabling</name>
+      <property>G(( ( (env_s = 0 &amp;&amp; sensor__disabled = 1)) -&gt;  (X((get__gps__location = 1 &amp;&amp;  (update__direction = 0 &amp;&amp; get__slam__location = 0))))))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 2 timeout  to 1 sys enabling</name>
+      <property>G(( ( (timeout = 1 &amp;&amp; env_s = 2)) -&gt;  (X((get__gps__location = 1 &amp;&amp;  (get__slam__location = 0 &amp;&amp; update__direction = 0))))))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 0 sensor__enabled to 5 env enabling</name>
+      <property>G(( ( (sensor__enabled = 1 &amp;&amp; env_s = 0)) -&gt;  (X( (sensor__enabled = 0 &amp;&amp; timeout = 0 &amp;&amp; sensor__disabled = 0 &amp;&amp; t_a_u = 0 &amp;&amp; data__rcvd = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 0 sensor__disabled to 1 env enabling</name>
+      <property>G(( ( (env_s = 0 &amp;&amp; sensor__disabled = 1)) -&gt;  (X( (sensor__disabled = 0 &amp;&amp; timeout = 0 &amp;&amp; t_a_u = 0 &amp;&amp; data__rcvd = 0 &amp;&amp; sensor__enabled = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 1 get__gps__location to 2 env enabling</name>
+      <property>G(( ( (get__gps__location = 1 &amp;&amp; env_s = 1)) -&gt;  (X(( ( (data__rcvd = 1 &amp;&amp; timeout = 0) ||  (data__rcvd = 0 &amp;&amp; timeout = 1)) &amp;&amp;  (t_a_u = 0 &amp;&amp; sensor__enabled = 0 &amp;&amp; sensor__disabled = 0))))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 2 data__rcvd to 3 env enabling</name>
+      <property>G(( ( (data__rcvd = 1 &amp;&amp; env_s = 2)) -&gt;  (X( (t_a_u = 0 &amp;&amp; timeout = 0 &amp;&amp; sensor__enabled = 0 &amp;&amp; sensor__disabled = 0 &amp;&amp; data__rcvd = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 2 timeout to 1 env enabling</name>
+      <property>G(( ( (env_s = 2 &amp;&amp; timeout = 1)) -&gt;  (X( (t_a_u = 0 &amp;&amp; timeout = 0 &amp;&amp; data__rcvd = 0 &amp;&amp; sensor__disabled = 0 &amp;&amp; sensor__enabled = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 3 update__direction to 4 env enabling</name>
+      <property>G(( ( (env_s = 3 &amp;&amp; update__direction = 1)) -&gt;  (X(( ( (sensor__enabled = 0 &amp;&amp; sensor__disabled = 1) ||  (sensor__enabled = 1 &amp;&amp; sensor__disabled = 0)) &amp;&amp;  (data__rcvd = 0 &amp;&amp; timeout = 0 &amp;&amp; t_a_u = 0))))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 4 sensor__enabled to 5 env enabling</name>
+      <property>G(( ( (sensor__enabled = 1 &amp;&amp; env_s = 4)) -&gt;  (X( (t_a_u = 0 &amp;&amp; data__rcvd = 0 &amp;&amp; timeout = 0 &amp;&amp; sensor__disabled = 0 &amp;&amp; sensor__enabled = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 4 sensor__disabled to 1 env enabling</name>
+      <property>G(( ( (sensor__disabled = 1 &amp;&amp; env_s = 4)) -&gt;  (X( (timeout = 0 &amp;&amp; data__rcvd = 0 &amp;&amp; sensor__disabled = 0 &amp;&amp; t_a_u = 0 &amp;&amp; sensor__enabled = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>env 5 get__slam__location to 3 env enabling</name>
+      <property>G(( ( (env_s = 5 &amp;&amp; get__slam__location = 1)) -&gt;  (X( (data__rcvd = 0 &amp;&amp; t_a_u = 0 &amp;&amp; timeout = 0 &amp;&amp; sensor__disabled = 0 &amp;&amp; sensor__enabled = 0)))))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>Assumption DUMMY</name>
+      <property>G(F(TRUE))</property>
+      <kind>A</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+    <requirement>
+      <name>Goal 0</name>
+      <property>G(F(env_s = 4))</property>
+      <kind>G</kind>
+      <base_automaton_name></base_automaton_name>
+      <notes></notes>
+      <toggled>1</toggled>
+    </requirement>
+  </requirements>
+  <property_assurance>
+    <possibilities/>
+    <assertions/>
+  </property_assurance>
+  <property_simulation/>
+  <categories>
+    <category>
+      <name>New</name>
+      <editable>no</editable>
+      <notes>This is the category of those traces that have been just created</notes>
+    </category>
+    <category>
+      <name>Default</name>
+      <editable>no</editable>
+      <notes>This is the default category for traces</notes>
+    </category>
+    <category>
+      <name>Out of Date</name>
+      <editable>no</editable>
+      <notes>Contains the traces whose dependencies might be no longer consistent</notes>
+    </category>
+    <category>
+      <name>Trash</name>
+      <editable>no</editable>
+      <notes>Contains the traces that have been deleted</notes>
+    </category>
+  </categories>
+  <automata/>
+  <active_view>ga</active_view>
+  <notes></notes>
+</project>

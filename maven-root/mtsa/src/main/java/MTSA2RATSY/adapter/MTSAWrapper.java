@@ -73,8 +73,10 @@ public abstract class MTSAWrapper {
 	protected abstract Set<String> buildActions();
 	
 	protected void getEnvironment(LTSOutput output){
-		MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());			
-		env = ControllerUtils.embedFluents(env, compositeState.goal, output);			
+		MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());
+		if(compositeState.goal.getFluents() != null)
+			if(compositeState.goal.getFluents().size() > 0)
+				env = ControllerUtils.embedFluents(env, compositeState.goal, output);			
 		
 
 		

@@ -1,0 +1,21 @@
+set Alphabet 		= {sensor.disabled, sensor.enabled, get.gps.location, timeout, data.rcvd, update.direction, get.slam.location}
+set Controllable 	= {get.gps.location, get.slam.location, update.direction}
+
+ROBOT			= (sensor.disabled -> ROBOT_GPS | sensor.enabled -> ROBOT_LASER),
+ROBOT_GPS		= (get.gps.location -> ROBOT_DATA),
+ROBOT_DATA		= (timeout -> ROBOT_GPS | data.rcvd -> ROBOT_READY),
+ROBOT_LASER		= (get.slam.location -> ROBOT_READY),
+ROBOT_READY		= (update_direction -> ROBOT).
+
+fluent F_EXPLORE 	= <update.direction, Alphabet\{update.direction}>
+
+assert A_F_EXPLORE	= F_EXPLORE
+
+//controllers
+controller ||C = (ROBOT)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       liveness = {A_F_EXPLORE}
+       controllable = {Controllable}
+}
