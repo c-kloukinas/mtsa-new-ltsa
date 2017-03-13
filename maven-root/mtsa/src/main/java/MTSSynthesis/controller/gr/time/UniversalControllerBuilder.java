@@ -365,7 +365,7 @@ public class UniversalControllerBuilder<S> {
             ElementSubSCC<S> element = pending.pop();
             if(element.isVisited()){
                 Map<S,Set<HistoryNode<S>>> recursiveCopies = element.getSubElements().getCopies();
-//                addRecursiveSubGraphToResult(original, finalResult, recursiveCopies, element);
+                addRecursiveSubGraphToResult(original, finalResult, recursiveCopies, element);
             }else{
                 element.setVisited();
                 if (!isSimple(element)){
@@ -376,10 +376,10 @@ public class UniversalControllerBuilder<S> {
                         SCCParent<S> recursiveElement = addToPending(subGame, pending, sccs, subGame.getFinalStates());
                         element.setSubElement(recursiveElement);
                     }else{
-//                        addTopologicalSortedToResult(original, finalResult, subGame, element);
+                        addTopologicalSortedToResult(original, finalResult, subGame, element);
                     }
                 }else{
-//                    addSimpleSCCtoResult(original, finalResult, element.getInitial(),  element);
+                    addSimpleSCCtoResult(original, finalResult, element.getInitial(),  element);
                 }
             }
         }
