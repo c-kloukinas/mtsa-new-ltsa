@@ -19,7 +19,7 @@ public class UniversalControllerBuilder<S> {
     Game<HistoryNode<S>> res;
     Set<HistoryNode<S>> badStates;
     StronglyConnectedComponentsFinder<S> sccf;
-
+    private static boolean logging = false;
     public UniversalControllerBuilder(){
         sccf = new StronglyConnectedComponentsFinder<>();
     }
@@ -112,38 +112,45 @@ public class UniversalControllerBuilder<S> {
     public Game<HistoryNode<S>> unrollIntoDAG(ReachabilityGame<S> game) {
         idh = 0;
         log = new ArrayList<>();
+        if(logging) {
+            System.out.println("Original: ");
+            System.out.println(game.toString());
 
-        System.out.println("Original: ");
-        System.out.println(game.toString());
-        Double uncontrollable = 0.0;
-        Double controllable = 0.0;
-        Integer uStates = 0;
-        for(S state: game.getStates()){
-            uncontrollable+=game.getUncontrollableSuccessors(state).size();
-            controllable+=game.getControllableSuccessors(state).size();
-            uStates+=game.getUncontrollableSuccessors(state).isEmpty()?0:1;
+            Double uncontrollable = 0.0;
+            Double controllable = 0.0;
+            Integer uStates = 0;
+            for(S state: game.getStates()){
+                uncontrollable+=game.getUncontrollableSuccessors(state).size();
+                controllable+=game.getControllableSuccessors(state).size();
+                uStates+=game.getUncontrollableSuccessors(state).isEmpty()?0:1;
+            }
+
+            System.out.println("Winning Region: " + game.getStates().size());
+            System.out.println("Avg. Successors: " + (uncontrollable+controllable)/game.getStates().size());
+            System.out.println("Avg. Ctrl. Successors: " + (controllable)/game.getStates().size());
+            System.out.println("Avg. Unc. Successors: " + (uncontrollable)/game.getStates().size());
+            System.out.println("Uncontrollable States: "  + uStates);
         }
-        System.out.println("Winning Region: " + game.getStates().size());
-        System.out.println("Avg. Successors: " + (uncontrollable+controllable)/game.getStates().size());
-        System.out.println("Avg. Ctrl. Successors: " + (controllable)/game.getStates().size());
-        System.out.println("Avg. Unc. Successors: " + (uncontrollable)/game.getStates().size());
-        System.out.println("Uncontrollable States: "  + uStates);
-
         badStates = new HashSet<>();
         res = iterativeUnroll(game);
-
-        System.out.println("Nodes created: " + idh);
-        System.out.println("Nodes detail: " + log.toString());
-        System.out.println("Result: ");
-        System.out.println(res.toString());
+        if(logging){
+            System.out.println("Nodes created: " + idh);
+            System.out.println("Nodes detail: " + log.toString());
+            System.out.println("Result: ");
+            System.out.println(res.toString());
+        }
         for(HistoryNode<S> state : res.getStates()){
             if(res.getControllableSuccessors(state).isEmpty() && res.getUncontrollableSuccessors(state).isEmpty() && !game.getGoal().getFinalStates().contains(state.getFirst())){
                 badStates.add(state);
             }
         }
-        System.out.println("Bad before: " + badStates.size());
+        if(logging){
+            System.out.println("Bad before: " + badStates.size());
+        }
         propagateBadState();
-        System.out.println("Bad after: " + badStates.size());
+        if(logging){
+            System.out.println("Bad after: " + badStates.size());
+        }
 
         return res;
     }
@@ -226,11 +233,9 @@ public class UniversalControllerBuilder<S> {
         private boolean visited;
         private SCCLevel<S> level;
         private SCCParent<S> subElements;
-//        private Map<S, HistoryNode<S>> localCopies;
         private HistoryNode<S> localCopy;
 
         private ElementSubSCC(S initial, SCCLevel<S> level) {
-//            this.localCopies = new HashMap<>();
             this.localCopy = null;
             this.initial = initial;
             this.visited = false;
@@ -333,8 +338,10 @@ public class UniversalControllerBuilder<S> {
             this.copies = new HashMap<S,Set<HistoryNode<S>>>();
             this.sccLevels = new ArrayList<SCCLevel<S>>();
             this.id = parentNumber++;
-            System.out.println("Sub-games created " + parentNumber);
-            System.out.println("Subscc created " + subSCCNumber);
+            if(logging) {
+                System.out.println("Sub-games created " + parentNumber);
+                System.out.println("Subscc created " + subSCCNumber);
+            }
         }
 
         public Map<S, Set<HistoryNode<S>>> getCopies() {
@@ -363,7 +370,9 @@ public class UniversalControllerBuilder<S> {
         addToPending(original, pending, mainSCCS, new HashSet<S>());
 
         while(!pending.isEmpty()){
-            System.out.println("Stack size: " + pending.size());
+            if(logging){
+                System.out.println("Stack size: " + pending.size());
+            }
             ElementSubSCC<S> element = pending.pop();
             if(element.isVisited()){
                 Map<S,Set<HistoryNode<S>>> recursiveCopies = element.getSubElements().getCopies();
@@ -426,7 +435,6 @@ public class UniversalControllerBuilder<S> {
                 addCopies(node, element.getCopies(), recursiveCopies.get(node));
             }
         }
-        //TODO: Acá puede que a alguno que marqué como malo lo debería revivir? Qué debería hacer?
         for (S finalNode : element.getSCCOutStates()){
             //A final node might not have a copy if it has an uncontrollable loop back to the initial state.
             if(recursiveCopies.get(finalNode) != null){
@@ -466,6 +474,7 @@ public class UniversalControllerBuilder<S> {
             Set<HistoryNode<S>> outsiders = getOutsiders(original, element, finalNode);
             addOutsiders(original, result,localCopies.get(finalNode), outsiders);
         }
+        //Add
         for(S globalFinalNode: element.getGlobalOutStates()){
             addCopy(globalFinalNode,element.getCopies(),localCopies.get(globalFinalNode));
         }
