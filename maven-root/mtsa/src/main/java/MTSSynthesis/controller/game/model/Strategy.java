@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
+import org.apache.commons.lang.builder.EqualsBuilder;
 
 public class Strategy<S, M> {
 	
@@ -34,5 +35,30 @@ public class Strategy<S, M> {
 	
 	public boolean isSuccessor(StrategyState<S, M> successor,StrategyState<S, M> predecessor) {
 		return this.getSuccessors(predecessor)!= null && this.getSuccessors(predecessor).contains(successor);
+	}
+
+	@Override
+	public String toString() {
+		return map.toString();
+	}
+
+	@Override
+	public int hashCode() {
+		return map.hashCode();
+	}
+
+	@Override
+	public boolean equals(Object arg0) {
+		if (this == arg0) {
+			return true;
+		}
+		if (arg0 instanceof Strategy) {
+			@SuppressWarnings("unchecked")
+			Strategy<S,M> other = (Strategy<S, M>) arg0;
+			return new EqualsBuilder()
+					.append(this.map, other.map)
+					.isEquals();
+		}
+		return false;
 	}
 }
