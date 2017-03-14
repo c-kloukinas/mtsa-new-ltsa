@@ -226,10 +226,12 @@ public class UniversalControllerBuilder<S> {
         private boolean visited;
         private SCCLevel<S> level;
         private SCCParent<S> subElements;
-        private Map<S, HistoryNode<S>> localCopies;
+//        private Map<S, HistoryNode<S>> localCopies;
+        private HistoryNode<S> localCopy;
 
         private ElementSubSCC(S initial, SCCLevel<S> level) {
-            this.localCopies = new HashMap<>();
+//            this.localCopies = new HashMap<>();
+            this.localCopy = null;
             this.initial = initial;
             this.visited = false;
             this.level = level;
@@ -242,8 +244,8 @@ public class UniversalControllerBuilder<S> {
             return level.parent.id;
         }
 
-        public Map<S, HistoryNode<S>> getLocalCopies() {
-            return localCopies;
+        public void setLocalCopy(HistoryNode<S> copy) {
+            this.localCopy = copy;
         }
 
         public Set<HistoryNode<S>> getLevelSuccesors(S node, Game<S> original){
@@ -255,7 +257,7 @@ public class UniversalControllerBuilder<S> {
                             ElementSubSCC<S> succesorElement = level.elements.get(succ);
                             if(succesorElement != null){
                                 boolean stop = false;
-                                while(succesorElement.localCopies.get(succ)== null && !stop){
+                                while(succesorElement.localCopy == null && !stop){
                                     stop = true;
                                     if(succesorElement.subElements !=null){
                                         for(SCCLevel<S> sccLevels: succesorElement.getSubElements().getSccLevels()){
@@ -268,7 +270,7 @@ public class UniversalControllerBuilder<S> {
                                     }
                                 }
                                 if(!stop){
-                                    result.add(succesorElement.localCopies.get(succ));
+                                    result.add(succesorElement.localCopy);
                                 }
                             }
                         }
@@ -442,26 +444,30 @@ public class UniversalControllerBuilder<S> {
     }
 
     private void addTopologicalSortedToResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, Arena<S> subGame, ElementSubSCC<S> element) {
+        Map<S, HistoryNode<S>> localCopies = new HashMap<>();
         //Add the nodes to the result.
         for(S state: subGame.getStates()){
             HistoryNode<S> copy = getCopy(element.getOutStates(), state, element.getSCCId(),element.getInitial(), element.getSCCOutStates());
-            addCopy(state,element.getCopies(),copy);
             result.addState(copy);
-            element.getLocalCopies().put(state, copy);
+            localCopies.put(state, copy);
         }
+        element.setLocalCopy(localCopies.get(element.getInitial()));
         //Add the transitions.
         for(S state: subGame.getStates()){
             for(S successor : subGame.getControllableSuccessors(state)){
-                result.addControllableSuccessor(element.getLocalCopies().get(state), element.getLocalCopies().get(successor));
+                result.addControllableSuccessor(localCopies.get(state), localCopies.get(successor));
             }
             for(S successor : subGame.getUncontrollableSuccessors(state)){
-                result.addUncontrollableSuccessor(element.getLocalCopies().get(state), element.getLocalCopies().get(successor));
+                result.addUncontrollableSuccessor(localCopies.get(state), localCopies.get(successor));
             }
         }
         //Add the outsid nodes of this.
         for(S  finalNode : element.getSCCOutStates()){
             Set<HistoryNode<S>> outsiders = getOutsiders(original, element, finalNode);
-            addOutsiders(original, result, element.getLocalCopies().get(finalNode), outsiders);
+            addOutsiders(original, result,localCopies.get(finalNode), outsiders);
+        }
+        for(S globalFinalNode: element.getGlobalOutStates()){
+            addCopy(globalFinalNode,element.getCopies(),localCopies.get(globalFinalNode));
         }
     }
 
@@ -476,7 +482,7 @@ public class UniversalControllerBuilder<S> {
     private void  addSimpleSCCtoResult(ReachabilityGame<S> original, UpdatableStateBasedGame<HistoryNode<S>> result, S node, ElementSubSCC<S> element ) {
         HistoryNode<S> copy = getCopy(element.getOutStates(), node, element.getSCCId(), element.getInitial(), element.getSCCOutStates());
         addCopy(node, element.getCopies(), copy);
-        element.getLocalCopies().put(node,copy);
+        element.setLocalCopy(copy);
         Set<HistoryNode<S>> outsiders =  getOutsiders(original, element, node);
         addOutsiders(original,result,copy,outsiders);
     }
