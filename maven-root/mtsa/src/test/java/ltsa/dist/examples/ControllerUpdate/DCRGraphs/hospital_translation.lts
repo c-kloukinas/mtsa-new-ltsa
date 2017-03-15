@@ -1,33 +1,40 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 //set ControllableActions = {}
-set ACheck = {pm.executed[0], pm.executed[1], pm.in, pm.out,  pm.required[0], pm.required[1], 
-	gm.executed[0], gm.executed[1],  gm.in, gm.out,  gm.required[0], gm.required[1], 
-	s.executed[0], s.executed[1], s.in, s.out,  s.required[0], s.required[1], 
-	dt.executed[0], dt.executed[1], dt.in, dt.out, dt.required[0], dt.required[1]}
+set From = {pm,s,gm,dt}
+set To = {pm,s,gm,dt}
+
+// ['to].action['from]
+
+
+set ACheck = {pm.executed[0..1][From], pm.in[From], pm.out[From], pm.required[0..1][From], 
+	gm.executed[0..1][From],  gm.in[From], gm.out[From],  gm.required[0..1][From], 
+	s.executed[0..1][From], s.in[From], s.out[From],  s.required[0..1][From], 
+	dt.executed[0..1][From], dt.in[From], dt.out[From], dt.required[0..1][From]}
 set ASet = {pm.remove, pm.add, pm.remove_req, pm.add_req, 
 	gm.remove, gm.add, gm.remove_req, gm.add_req,
 	s.remove, s.add, s.remove_req, s.add_req,
 	dt.remove, dt.add, dt.remove_req, dt.add_req}
 set AExec = {pm.exec, gm.exec, s.exec, dt.exec}
+set AEnds = {pm.end, gm.end, s.end, dt.end}
 
-set Events = {pm,s,gm,dt}
+
 
 
 
 
 //Environments
 
-NOT_EXECUTED = (executed[0] -> NOT_EXECUTED | exec -> EXECUTED),
-EXECUTED = (executed[1] -> EXECUTED).
+NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED | exec -> EXECUTED),
+EXECUTED = (executed[1][From] -> EXECUTED).
 
-IN = (remove -> OUT | in -> IN),
-OUT = (out -> OUT | add -> IN).
+IN = (remove -> OUT | in[From] -> IN),
+OUT = (out[From] -> OUT | add -> IN).
 
-NOT_REQ = ({required[0],remove_req} -> NOT_REQ | add_req-> REQ),
-REQ = (remove_req -> NOT_REQ | {add_req,required[1]} -> REQ).
+NOT_REQ = ({required[0][From],remove_req} -> NOT_REQ | add_req-> REQ),
+REQ = (remove_req -> NOT_REQ | {add_req,required[1][From]} -> REQ).
 
 PM_PROP = (pm.check -> CHECKING_PM1),
-CHECKING_PM1 = (pm.out -> pm.end -> PM_PROP | pm.in -> PM_EXECUTE),
+CHECKING_PM1 = (pm.out['pm] -> pm.end -> PM_PROP | pm.in['pm] -> PM_EXECUTE),
 PM_EXECUTE = (pm.exec -> pm.remove_req -> s.add_req -> gm.add_req -> pm.end -> PM_PROP).
 
 S_PROP = (s.check -> CHECKING_S1),
@@ -57,7 +64,7 @@ SET_DT = (dt.end -> CHECK | ASet -> SET_DT).
 
 ||MARKING = ({pm,s,gm,dt}:NOT_EXECUTED || {pm,s,gm,dt}:IN || {pm,s,gm,dt}:NOT_REQ).
 
-||OldEnvironment = (MARKING ).//|| PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
+||OldEnvironment = (MARKING || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
 
 
 
