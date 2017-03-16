@@ -1,5 +1,6 @@
 package MTSSynthesis.controller.gr.time.reachability;
 
+import MTSSynthesis.controller.game.model.StateBasedGame;
 import MTSSynthesis.controller.model.Goal;
 
 import java.util.Set;
@@ -17,5 +18,18 @@ public class ReachabilityGoal<State> implements Goal {
 
     public Set<State> getFinalStates() {
         return finalStates;
+    }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof ReachabilityGoal) ) {
+            return false;
+        }
+
+        ReachabilityGoal<State> other = (ReachabilityGoal<State>) obj;
+        return finalStates.equals(other.finalStates);
     }
 }

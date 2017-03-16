@@ -374,6 +374,7 @@ public class UniversalControllerBuilder<S> {
                 System.out.println("Stack size: " + pending.size());
             }
             ElementSubSCC<S> element = pending.pop();
+
             if(element.isVisited()){
                 Map<S,Set<HistoryNode<S>>> recursiveCopies = element.getSubElements().getCopies();
                 addRecursiveSubGraphToResult(original, finalResult, recursiveCopies, element);

@@ -14,12 +14,12 @@ import java.util.Set;
  */
 public class ReachabilityGameBuilder<State> {
 
-    public ReachabilityGame<State> buildReachabilityGame(final GRGame<State> game, final Set<State> finalStates, final Set<State> winningStates) {
+    public ReachabilityGame<State> buildReachabilityGame(final Game<State> game, final Set<State> finalStates, final Set<State> winningStates) {
         Set<State> initialStates = game.getInitialStates();
         Set<State> reachableStates = getReachableStates(game, initialStates, finalStates, winningStates);
 
         //I am assuming that there is only one initial state here.
-        removeStatesWithUncontrollableLoop(game, initialStates.iterator().next(),finalStates, reachableStates);
+        removeStatesWithUncontrollableTransitionToTheInitialState(game, initialStates.iterator().next(),finalStates, reachableStates);
 
         Set<State> reachableFinalStates = getReachableFinalStates(finalStates, reachableStates);
 
@@ -48,11 +48,11 @@ public class ReachabilityGameBuilder<State> {
         return reachabilityGame;
     }
 
-    private void removeStatesWithUncontrollableLoop(Game<State> game, State initialState, Set<State> finalStates, Set<State> reachableStates) {
+    private void removeStatesWithUncontrollableTransitionToTheInitialState(Game<State> game, State initialState, Set<State> finalStates, Set<State> reachableStates) {
         Set<State> badStates = new HashSet<>();
 
         for(State state : reachableStates){
-            if((game.getUncontrollableSuccessors(state).contains(state) ||  game.getUncontrollableSuccessors(state).contains(initialState)) && !finalStates.contains(state)){
+            if((game.getUncontrollableSuccessors(state).contains(initialState) || (game.getControllableSuccessors(state).contains(initialState) && game.getSuccessors(state).size()==1))  && !finalStates.contains(state)){
                 badStates.add(state);
             }
         }

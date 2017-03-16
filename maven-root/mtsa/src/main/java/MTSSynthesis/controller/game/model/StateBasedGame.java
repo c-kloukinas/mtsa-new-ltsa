@@ -6,6 +6,7 @@ import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
 
+import MTSSynthesis.controller.gr.time.UniversalControllerBuilder;
 import org.apache.commons.lang.Validate;
 
 
@@ -131,5 +132,25 @@ public abstract class StateBasedGame<State> implements Game<State> {
 		result.addAll(this.getUncontrollableSuccessors(state));
 		result.addAll(this.getControllableSuccessors(state));
 		return result;
+	}
+
+
+	@Override
+	public boolean equals(Object obj) {
+		if (this == obj) {
+			return true;
+		}
+		if (!(obj instanceof StateBasedGame) ) {
+			return false;
+		}
+
+		StateBasedGame<State> other = (StateBasedGame<State>) obj;
+
+		return this.initialStates.equals(other.initialStates) &&
+				this.states.equals(other.states) &&
+				this.uncontrollable.equals(other.uncontrollable) &&
+				this.predecessors.equals(other.predecessors) &&
+				this.uncontrollableSuccessors.equals(other.uncontrollableSuccessors) &&
+				this.controllableSuccessors.equals(other.controllableSuccessors);
 	}
 }

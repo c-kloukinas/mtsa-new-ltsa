@@ -28,4 +28,22 @@ public class ReachabilityGame<State> extends StateBasedGame<State> {
         super.addControllableSuccessor(state1, state2);
         this.addPredecessor(state1,state2);
     }
+
+    @Override
+    public boolean equals(Object obj) {
+        if (this == obj) {
+            return true;
+        }
+        if (!(obj instanceof ReachabilityGame) ) {
+            return false;
+        }
+
+        ReachabilityGame<State> other = (ReachabilityGame<State>) obj;
+        return super.equals(obj) && goal.equals(other.goal);
+    }
+
+    @Override
+    public String toString() {
+        return super.toString();
+    }
 }
