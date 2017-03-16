@@ -4,6 +4,7 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.gr.time.UniversalControllerBuilder;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGame;
+import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameBuilder;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGoal;
 import com.google.common.collect.Sets;
 import org.junit.Test;
@@ -88,6 +89,59 @@ public class TestUniversalReachabilityController {
         String initialStates = "[0]";
         String expectedStrategy ="{<2, 2, 0>=[<1, 1, 0>, <3, 1, 0>], <1, 1, 0>=[<3, 1, 0>], <0, 1, 0>=[<2, 2, 0>, <1, 2, 0>], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[], <1, 2, 0>=[<3, 1, 0>, <2, 1, 0>], <2, 1, 0>=[<3, 1, 0>]}";
         genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+    }
+
+    private static ReachabilityGameBuilder<Integer> reachabilityGameBuilder = new ReachabilityGameBuilder<>();
+
+
+    @Test
+    public void removingUncontrollableLoopsToTheInitialState(){
+        String controllable = "{0:[1, 2], 1:[3], 3:[3]}";
+        String uncontrollable = "{2:[0]}";
+        String finalStates = "[3]";
+        String initialStates = "[0]";
+
+        String expectedUncontrollable = "{}";
+        String expectedControllable = "{0:[1], 1:[3], 3:[]}";
+        ReachabilityGame<Integer> expected = parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
+
+        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
+        assertTrue(expected.equals(game2));
+    }
+
+    @Test
+    public void removingControllableLoopsToTheInitialState(){
+        String controllable = "{0:[1, 2], 1:[3], 2:[0], 3:[3]}";
+        String uncontrollable = "{}";
+        String finalStates = "[3]";
+        String initialStates = "[0]";
+
+        String expectedControllable = "{0:[1], 1:[3], 3:[]}";
+        ReachabilityGame<Integer> expected = parseGame(expectedControllable,uncontrollable,finalStates,initialStates);
+
+        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
+        assertTrue(expected.equals(game2));
+    }
+
+
+    //It's not propagating correctly.
+    //Also in the case in which they are all controllable I am not considering it as bad, should I?
+    @Test
+    public void removingControllablUnusedSCCToTheInitialState(){
+        String controllable = "{0:[1, 2], 1:[3], 2:[4, 5], 3:[3], 4:[5, 2], 5:[4, 2]}";
+        String uncontrollable = "{2:[0]}";
+        String finalStates = "[3]";
+        String initialStates = "[0]";
+
+        String expectedControllable = "{0:[1], 1:[3], 3:[]}";
+        String expectedUncontrollable = "{}";
+        ReachabilityGame<Integer> expected = parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
+
+        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
+        assertTrue(expected.equals(game2));
     }
 
     private void genericTest(String controllable1, String uncontrollable, String finalStates, String initialStates, String expectedStrategy) {
@@ -182,9 +236,11 @@ public class TestUniversalReachabilityController {
 
     private static void parseCollection(String list, Collection<Integer> result) {
         String s = list.substring(1,list.length()-1);
-        String[] successors = s.split(", ");
-        for (int i=0;i<successors.length;i++) {
-            result.add(Integer.parseInt(successors[i]));
+        if(!s.isEmpty()){
+            String[] successors = s.split(", ");
+            for (int i=0;i<successors.length;i++) {
+                result.add(Integer.parseInt(successors[i]));
+            }
         }
     }
 }
