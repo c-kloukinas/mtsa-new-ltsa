@@ -22,6 +22,22 @@ public class TestUniversalReachabilityController {
     private static UniversalControllerBuilder<Integer> universalControllerBuilder = new UniversalControllerBuilder<>();
 
     @Test
+    public void runall(){
+        testGraph1();
+        testGraph2();
+        testGraph3();
+        testGraph4();
+        testGraph5();
+        testGraph6();
+        testGraph7();
+        removingControllableLoopsToTheInitialState();
+        removingControllablUnusedSCCToTheInitialState();
+        removingUncontrollableLoopsToTheInitialState();
+        removingUncontrollablUnusedSCCToTheInitialState();
+    }
+
+
+    @Test
     public void  testGraph1(){
         String controllable = "{0:[1, 3], 1:[2], 2:[1, 5], 3:[4], 4:[5, 3], 5:[6], 6:[7, 8], 7:[6], 8:[8]}";
         String uncontrollable = "{}";
@@ -126,12 +142,28 @@ public class TestUniversalReachabilityController {
     }
 
 
+    @Test
+    public void removingUncontrollablUnusedSCCToTheInitialState(){
+        String controllable = "{0:[1, 2], 1:[3], 2:[4, 5], 3:[3], 4:[5, 2], 5:[4, 2]}";
+        String uncontrollable = "{2:[0]}";
+        String finalStates = "[3]";
+        String initialStates = "[0]";
+
+        String expectedControllable = "{0:[1], 1:[3], 3:[]}";
+        String expectedUncontrollable = "{}";
+        ReachabilityGame<Integer> expected = parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
+
+        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
+        assertTrue(expected.equals(game2));
+    }
+
     //It's not propagating correctly.
     //Also in the case in which they are all controllable I am not considering it as bad, should I?
     @Test
     public void removingControllablUnusedSCCToTheInitialState(){
-        String controllable = "{0:[1, 2], 1:[3], 2:[4, 5], 3:[3], 4:[5, 2], 5:[4, 2]}";
-        String uncontrollable = "{2:[0]}";
+        String controllable = "{0:[1, 2], 1:[3], 2:[0, 4, 5], 3:[3], 4:[5, 2], 5:[4, 2]}";
+        String uncontrollable = "{}";
         String finalStates = "[3]";
         String initialStates = "[0]";
 
