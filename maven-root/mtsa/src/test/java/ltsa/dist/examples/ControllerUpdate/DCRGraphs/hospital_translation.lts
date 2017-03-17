@@ -1,25 +1,24 @@
 // ---------------------------ENVIRONMENTS-----------------------------
-//set ControllableActions = {}
 set From = {pm,s,gm,dt}
 set To = {pm,s,gm,dt}
 
 // ['to].action['from]
 
 
-set ACheck = {pm.executed[0..1][From], pm.in[From], pm.out[From], pm.required[0..1][From], 
-	gm.executed[0..1][From],  gm.in[From], gm.out[From],  gm.required[0..1][From], 
-	s.executed[0..1][From], s.in[From], s.out[From],  s.required[0..1][From], 
-	dt.executed[0..1][From], dt.in[From], dt.out[From], dt.required[0..1][From]}
-set ASet = {pm.remove, pm.add, pm.remove_req, pm.add_req, 
-	gm.remove, gm.add, gm.remove_req, gm.add_req,
-	s.remove, s.add, s.remove_req, s.add_req,
-	dt.remove, dt.add, dt.remove_req, dt.add_req}
-set AExec = {pm.exec, gm.exec, s.exec, dt.exec}
-set AEnds = {pm.end, gm.end, s.end, dt.end}
+set Values = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
+set Setters = {{To}.remove[From], {To}.add[From], {To}.remove_req[From], {To}.add_req[From]}
+set AExec = {{To}.exec}
+set AEnds = {{To}.end}
+set AChecks = {{To}.check}
 
-
-
-
+set FromPMValues = {{To}.executed[0..1]['pm], {To}.in['pm], {To}.out['pm], {To}.required[0..1]['pm]}
+set FromSValues = {{To}.executed[0..1]['s], {To}.in['s], {To}.out['s], {To}.required[0..1]['s]}
+set FromGMValues = {{To}.executed[0..1]['gm], {To}.in['gm], {To}.out['gm], {To}.required[0..1]['gm]}
+set FromDTValues = {{To}.executed[0..1]['dt], {To}.in['dt], {To}.out['dt], {To}.required[0..1]['dt]}
+set FromPMSetters = {{To}.remove['pm], {To}.add['pm], {To}.remove_req['pm], {To}.add_req['pm]}
+set FromSSetters = {{To}.remove['s], {To}.add['s], {To}.remove_req['s], {To}.add_req['s]}
+set FromGMSetters = {{To}.remove['gm], {To}.add['gm], {To}.remove_req['gm], {To}.add_req['gm]}
+set FromDTSetters = {{To}.remove['dt], {To}.add['dt], {To}.remove_req['dt], {To}.add_req['dt]}
 
 
 //Environments
@@ -27,44 +26,52 @@ set AEnds = {pm.end, gm.end, s.end, dt.end}
 NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED | exec -> EXECUTED),
 EXECUTED = (executed[1][From] -> EXECUTED).
 
-IN = (remove -> OUT | in[From] -> IN),
-OUT = (out[From] -> OUT | add -> IN).
+IN = (remove[From] -> OUT | {in[From],add[From]} -> IN),
+OUT = ({out[From],remove[From]} -> OUT | add[From] -> IN).
 
-NOT_REQ = ({required[0][From],remove_req} -> NOT_REQ | add_req-> REQ),
-REQ = (remove_req -> NOT_REQ | {add_req,required[1][From]} -> REQ).
+NOT_REQ = ({required[0][From],remove_req[From]} -> NOT_REQ | add_req[From] -> REQ),
+REQ = (remove_req[From] -> NOT_REQ | {add_req[From],required[1][From]} -> REQ).
 
-PM_PROP = (pm.check -> CHECKING_PM1),
-CHECKING_PM1 = (pm.out['pm] -> pm.end -> PM_PROP | pm.in['pm] -> PM_EXECUTE),
-PM_EXECUTE = (pm.exec -> pm.remove_req -> s.add_req -> gm.add_req -> pm.end -> PM_PROP).
+PM_PROP = (pm.check -> CHECKING),
+CHECKING = (pm.out['pm] -> pm.end -> PM_PROP | pm.exec -> PM_EXECUTE),
+PM_EXECUTE = (pm.remove_req['pm] -> s.add_req['pm] -> gm.add_req['pm] -> pm.end -> PM_PROP).
 
-S_PROP = (s.check -> CHECKING_S1),
-CHECKING_S1 = (s.out['s] -> s.end -> S_PROP | s.in['s] -> CHECKING_S2),
-CHECKING_S2 = (pm.executed[0]['s] -> s.end -> S_PROP | pm.out['s] -> s.end -> S_PROP | pm.in['s] -> pm.executed[1]['s] -> S_EXECUTE),
-S_EXECUTE = (s.exec -> s.remove_req -> gm.add -> dt.add -> s.end -> S_PROP).
+S_PROP = (s.check -> CHECKING),
+CHECKING = ({s.out['s],pm.out['s],pm.executed[0]['s]} -> s.end -> S_PROP | s.exec -> S_EXECUTE),
+S_EXECUTE = (s.remove_req['s] -> gm.add['s] -> dt.add['s] -> s.end -> S_PROP).
 
-GM_PROP = (gm.end -> CHECKING_GM1),
-CHECKING_GM1 = (gm.out['gm] -> gm.end -> GM_PROP | gm.in['gm] -> CHECKING_GM2),
-CHECKING_GM2 = (s.out['gm] -> gm.end -> GM_PROP | s.executed[0]['gm] -> gm.end -> GM_PROP | s.in['gm] -> s.executed[1]['gm] -> GM_EXECUTE),
-GM_EXECUTE = (gm.exec -> gm.remove_req -> dt.remove -> gm.end -> GM_PROP).
+GM_PROP = (gm.end -> CHECKING),
+CHECKING = ({gm.out['gm],s.out['gm],s.executed[0]['gm]} -> gm.end -> GM_PROP | gm.exec -> GM_EXECUTE),
+GM_EXECUTE = (gm.remove_req['gm] -> dt.remove['gm] -> gm.end -> GM_PROP).
 
-DT_PROP = (dt.check -> CHECKING_DT1),
-CHECKING_DT1 = (dt.out['dt] -> dt.end-> DT_PROP | dt.in['dt] -> CHECKING_DT2),
-CHECKING_DT2 = (s.out['dt] -> dt.end -> DT_PROP | s.executed[0]['dt] -> dt.end -> DT_PROP | s.in['dt] -> s.executed[1]['dt] -> DT_EXECUTE),
-DT_EXECUTE = (dt.exec -> dt.remove_req -> s.add_req -> gm.remove -> dt.end -> DT_PROP).
+DT_PROP = (dt.check -> CHECKING),
+CHECKING = ({dt.out['dt],s.out['dt],s.executed[0]['dt]} -> dt.end-> DT_PROP | dt.exec -> DT_EXECUTE),
+DT_EXECUTE = (dt.remove_req['dt] -> s.add_req['dt] -> gm.remove['dt] -> dt.end -> DT_PROP).
 
-CHECK = (pm.check -> CHECKING_PM | s.check -> CHECKING_S | gm.check -> CHECKING_GM | dt.check -> CHECKING_DT),
-CHECKING_PM = (pm.exec -> SET_PM | ACheck -> CHECKING_PM | pm.end -> CHECK),
-CHECKING_S = (s.exec -> SET_S | ACheck -> CHECKING_S | s.end -> CHECK),
-CHECKING_GM = (gm.exec -> SET_GM | ACheck -> CHECKING_GM | gm.end -> CHECK),
-CHECKING_DT = (dt.exec -> SET_DT | ACheck -> CHECKING_DT | dt.end -> CHECK),
-SET_PM = (pm.end -> CHECK | ASet -> SET_PM),
-SET_S = (s.end -> CHECK | ASet -> SET_S),
-SET_GM = (gm.end -> CHECK | ASet -> SET_GM),
-SET_DT = (dt.end -> CHECK | ASet -> SET_DT).
+// CHECK Process has every action so as to reduce unsynchronized actions
 
-||MARKING = ({pm,s,gm,dt}:NOT_EXECUTED || {pm,s,gm,dt}:IN || {pm,s,gm,dt}:NOT_REQ).
+CHECK = (pm.check -> PM_CHECK | s.check -> S_CHECK | gm.check -> GM_CHECK | dt.check -> DT_CHECK),
+PM_CHECK = (FromPMValues -> PM_CHECK | pm.end -> CHECK | pm.exec -> PM_EXEC),
+S_CHECK = (FromSValues -> S_CHECK | s.end -> CHECK | s.exec -> S_EXEC),
+GM_CHECK = (FromGMValues -> GM_CHECK | gm.end -> CHECK | gm.exec -> GM_EXEC),
+DT_CHECK = (FromDTValues -> DT_CHECK | dt.end -> CHECK | dt.exec -> DT_EXEC),
+PM_EXEC = (FromPMSetters -> PM_EXEC | pm.end -> CHECK),
+S_EXEC = (FromSSetters -> S_EXEC | s.end -> CHECK),
+GM_EXEC = (FromGMSetters -> GM_EXEC | gm.end -> CHECK),
+DT_EXEC = (FromDTSetters -> DT_EXEC | dt.end -> CHECK).
 
-||OldEnvironment = (MARKING || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
+
+
+||Marking = ({pm,s,gm,dt}:NOT_EXECUTED || 
+					{pm,s,gm,dt}:IN || 
+					{pm,s,gm,dt}:NOT_REQ).
+
+||Hospital = ( Marking ||
+					PM_PROP || 
+					S_PROP || 
+					GM_PROP || 
+					DT_PROP || 
+					CHECK)\{Setters,Values}.
 
 
 
