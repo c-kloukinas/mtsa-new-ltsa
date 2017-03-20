@@ -1899,9 +1899,17 @@ public class TransitionSystemDispatcher {
 		List<ConflictTransition> toRemove 	= new ArrayList<ConflictTransition>();
 		
 		List<ConflictTransition> monitoredDiff;
+		ConflictTransition t;
+		boolean hasTransition;
+		BinaryRelation<String, Long> outgoingTrans;
 		
 		while(monitored.size() > 0){
-			ConflictTransition t	= monitored.remove(0);
+			do{
+				t				= monitored.remove(0);
+				outgoingTrans	= oldPlant.getTransitions(t.from, TransitionType.REQUIRED);
+				hasTransition 	=  outgoingTrans != null && outgoingTrans.getImage(t.action) != null
+						&& outgoingTrans.getImage(t.action).contains(t.to);
+			}while(!hasTransition || oldPlant.getTransitions(t.from, TransitionType.REQUIRED).size() == 1);
 			
 			System.out.println(monitored.size());
 			
