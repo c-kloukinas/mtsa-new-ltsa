@@ -814,8 +814,8 @@ class Spec2KripkeTranslator:
     def _add_states(self):
         
         while len(self._pending) > 0:
-            mixed_state = self._pending.pop()
-            is_system_state = self._pending_is_system_state.pop()
+            mixed_state = self._pending.pop(0)
+            is_system_state = self._pending_is_system_state.pop(0)
             self._processing_counter += 1
                     
             
@@ -825,6 +825,7 @@ class Spec2KripkeTranslator:
                 self._deltatime = time.clock()
                 print "processed " + str(self._processing_counter) + " states"
                 print "%.4f s since process started %.4f since last block" % (total_time, partial_time)
+                print str(len(self._pending)) + " pending states"
             
             previous_valuation = mixed_state.get_kripke_valuation()
             if is_system_state:
@@ -844,10 +845,11 @@ class Spec2KripkeTranslator:
                 valuation_obdd_pairs = self._get_output_valuation_obdd_pairs(new_state, previous_valuation)
     
             new_state = None
-                
+            
+            
             for pair in valuation_obdd_pairs:
                 valuation = pair.get_kripke_valuation()
-                
+                          
                 had_valuation = self._kripke.has_valuation_values(valuation) 
                 if not had_valuation:
                     self._kripke.add_valuation(valuation)

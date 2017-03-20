@@ -15,4 +15,21 @@ public class ConflictTransition{
 	public String toString() {
 		return from.toString() + ">" + action + ">" + to.toString();
 	}
+
+	@Override
+	public boolean equals(Object o) {
+	    if (o == this) {
+	        return true;
+	    }
+
+	    if (!(o instanceof ConflictTransition)) {
+	        return false;
+	    }
+	     
+	    // typecast o to Complex so that we can compare data members 
+	    ConflictTransition t = (ConflictTransition) o;
+	     
+	    return t.toString().equals(this.toString());
+	}
+	
 }

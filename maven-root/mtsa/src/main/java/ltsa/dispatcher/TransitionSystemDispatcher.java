@@ -3,12 +3,14 @@ package ltsa.dispatcher;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Map.Entry;
+import java.util.Random;
 import java.util.Set;
 import java.util.Vector;
 
@@ -1666,6 +1668,19 @@ public class TransitionSystemDispatcher {
 		
 		return distances;
 	}
+	
+	private static Map<Integer, List<Long>> getInverseDistances(Map<Long, Integer> distances){
+		Map<Integer, List<Long>> inverseDistances	= new HashMap<Integer, List<Long>>();
+		
+		for(Long s: distances.keySet()){
+			int d = distances.get(s);
+			if(!inverseDistances.containsKey(d))
+				inverseDistances.put(d, new ArrayList<Long>());
+			inverseDistances.get(d).add(s);
+		}
+		
+		return inverseDistances;
+	}	
 
 	private static MTS<Long, String> pruneAtK(MTS<Long, String> mts, Map<Long, BinaryRelation<String, Long>> inverseTransitions
 			,Map<Long, Integer> distances, int k){
@@ -1785,9 +1800,10 @@ public class TransitionSystemDispatcher {
 		MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 		MTS<Long, String> oldPlant	= plant;
 
-		/*
+		
 		//get distances
-		Map<Long, Integer> distances	= getDistances(plant);
+		final Map<Long, Integer> distances	= getDistances(plant);
+		//Map<Integer, List<Long>> inverseDistances	= getInverseDistances(distances);
 		int maxDistance					= -1;
 		
 		for(Long state : distances.keySet()){
@@ -1795,7 +1811,7 @@ public class TransitionSystemDispatcher {
 				maxDistance	= distances.get(state);
 			}
 		}
-		*/		
+				
 		
 		Map<Long, BinaryRelation<String, Long>> transitions			= plant.getTransitions(TransitionType.REQUIRED);
 		Map<Long, BinaryRelation<String, Long>> inverseTransitions	= new HashMap<Long, BinaryRelation<String, Long>>();		
@@ -1863,16 +1879,26 @@ public class TransitionSystemDispatcher {
 		//get monitored trans
 		List<ConflictTransition> monitored	
 			= new ArrayList<ConflictTransition>();
-		
+
 		for(Long from: transitions.keySet()){
 			for(Pair<String, Long> outTrans : transitions.get(from)){
 				if(!(goal.getControllableActions().contains(outTrans.getFirst()))){
-					monitored.add(new ConflictTransition(from, outTrans.getFirst(), outTrans.getSecond()));
+					if(plant.getTransitions(outTrans.getSecond(), TransitionType.REQUIRED).size() > 0) 
+						monitored.add(new ConflictTransition(from, outTrans.getFirst(), outTrans.getSecond()));
 				}
 			}
 		}		
 		
+		//order monitored according to from node distance
+		Collections.sort(monitored, new Comparator<ConflictTransition>() {
+		    public int compare(ConflictTransition left, ConflictTransition right) {
+		        return Integer.compare(distances.get(left.from), distances.get(right.from));
+		    }
+		});	
+		
 		List<ConflictTransition> toRemove 	= new ArrayList<ConflictTransition>();
+		
+		List<ConflictTransition> monitoredDiff;
 		
 		while(monitored.size() > 0){
 			ConflictTransition t	= monitored.remove(0);
@@ -1897,6 +1923,17 @@ public class TransitionSystemDispatcher {
 				realizable	= synthesised != null;
 			}
 			if (!realizable) {
+				monitoredDiff		= new ArrayList<ConflictTransition>();
+				transitions			= newPlant.getTransitions(TransitionType.REQUIRED);
+				
+				for(ConflictTransition t2: monitored){
+					if(!transitions.containsKey(t2.from) || (transitions.get(t2.from).getImage(t2.action) == null)
+						|| (transitions.get(t2.from).getImage(t2.action).size() == 0)){
+						monitoredDiff.add(t2);
+					}
+				}
+				
+				monitored.removeAll(monitoredDiff);
 				oldPlant = newPlant;
 			} else {
 				toRemove.remove(t);

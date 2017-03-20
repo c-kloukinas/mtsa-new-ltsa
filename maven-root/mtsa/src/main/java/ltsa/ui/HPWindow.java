@@ -2097,7 +2097,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
 		*/
-		
+		out("Computing conflicts...");
 		MTS<Long, String> mtsaConflict			= TransitionSystemDispatcher.getConflict(current, current.goal, this);
 		
 		CompositeState temporaryComposite = new CompositeState(new Vector<CompactState>());
@@ -2112,7 +2112,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		
 		for(CompactState machine : temporaryComposite.machines){
 			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";
-		}		
+		}
+		out(efficencyReport);
 		/*
 		for(CompactState machine : currentConflicts.machines){
 			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";

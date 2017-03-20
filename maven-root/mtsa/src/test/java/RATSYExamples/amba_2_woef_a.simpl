@@ -1,0 +1,150 @@
+-hready (E)		-hbusreq0 (E)		-hlock0 (E)		-hbusreq1 (E)
+-hlock1 (E)		-hburst0 (E)		-hburst1 (E)	-hmaster0 (S)
+-hmastlock (S)	-start (S)			-decide (S)		-hlocked (S)
+-hgrant0 (S)	-hgrant1 (S)		-stateA1_0 (S)	-stateA1_1 (S)
+-stateG2_0 (S)	-stateG2_1 (S)		-stateG3_0 (S)	-stateG3_1 (S)
+-stateG3_2 (S)	-stateG10_1 (S)
++env init 0		hready=0  (A)		+env init 1		hbusreq0=0  (A)
++env init 2		hlock0=0  (A)		+env init 3		hbusreq1=0  (A)
++env init 4		hlock1=0  (A)		+env init 5		hburst0=0  (A)
++env init 6		hburst1=0  (A		+sys init 0		hmaster0=0  (G)
++sys init 1		hmastlock=0  (G)	+sys init 2		start=1  (G)
++sys init 3		decide=1  (G)		+sys init 4		hlocked=0  (G)
++sys init 5		hgrant0=1  (G)		+sys init 6		hgrant1=0  (G)
++sys init 7 	StateA1_0=0  (G)	+sys init 8 	StateA1_1=0  (G)
++sys init 9 	StateG2_0=0  (G)	+sys init 10 	StateG2_1=0  (G)
++sys init 11 	StateG3_0=0  (G)	+sys init 12 	StateG3_1=0  (G)
++sys init 13 	StateG3_2=0  (G)	+sys init 14 	StateG10_1=0  (G)
+
++env tran 0
+	[](hlock0=1->hbusreq0=1)  (A)
++env tran 1
+	[](hlock1=1->hbusreq1=1)  (A)
++sys tran 0
+	[](((stateA1_0=0)&&(stateA1_1=0)&&((hmastlock=0)||((hburst0=1)||(hburst1=1))))->(O((stateA1_0=0))&&(stateA1_1=0)))  (G)
++sys tran 1
+	[](((stateA1_0=0)&&(stateA1_1=0)&&((hmastlock=1)&&((hmaster0=0))&&((hburst0=0)&&(hburst1=0))))->(O((stateA1_0=1))&&(stateA1_1=0)))  (G)
++sys tran 2
+	[](((stateA1_0=1)&&(stateA1_1=0)&&(hbusreq0=1))->(O((stateA1_0=1))&&(stateA1_1=0)))  (G)
++sys tran 3
+	[](((stateA1_0=1)&&(stateA1_1=0)&&(hbusreq0=0))->(O((stateA1_0=0))&&(stateA1_1=0)))  (G)
++sys tran 4
+	[](((stateA1_0=0)&&(stateA1_1=0)&&((hmastlock=1)&&((hmaster0=1))&&((hburst0=0)&&(hburst1=0))))->(O((stateA1_0=0))&&(stateA1_1=1)))  (G)
++sys tran 5
+	[](((stateA1_0=0)&&(stateA1_1=1)&&(hbusreq1=1))->(O((stateA1_0=0))&&(stateA1_1=1)))  (G)
++sys tran 6
+	[](((stateA1_0=0)&&(stateA1_1=1)&&(hbusreq1=0))->(O((stateA1_0=0))&&(stateA1_1=0)))  (G)
++sys tran 7
+	[]((hready=0)->(O(start=0)))  (G)
++sys tran 8
+	[](((stateG2_0=0)&&(hmastlock=0))->(O(stateG2_0=0)))  (G)
++sys tran 9
+	[](((stateG2_0=0)&&(start=0))->(O(stateG2_0=0)))  (G)
++sys tran 10
+	[](((stateG2_0=0)&&(hburst0=1))->(O(stateG2_0=0)))  (G)
++sys tran 11
+	[](((stateG2_0=0)&&(hburst1=1))->(O(stateG2_0=0)))  (G)
++sys tran 12
+	[](((stateG2_0=0)&&(!((hmaster0=0))))->(O(stateG2_0=0)))  (G)
++sys tran 13
+	[](((stateG2_0=0)&&(hmastlock=1)&&(start=1)&&(hburst0=0)&&(hburst1=0)&&((hmaster0=0)))->(O(stateG2_0=1)))  (G)
++sys tran 14
+	[](((stateG2_0=1)&&(start=0)&&(hbusreq0=1))->(O(stateG2_0=1)))  (G)
++sys tran 15
+	[](((stateG2_0=1)&&(start=1))->FALSE)  (G)
++sys tran 16
+	[](((stateG2_0=1)&&(start=0)&&(hbusreq0=0))->(O(stateG2_0=0)))  (G)
++sys tran 17
+	[](((stateG2_1=0)&&(hmastlock=0))->(O(stateG2_1=0)))  (G)
++sys tran 18
+	[](((stateG2_1=0)&&(start=0))->(O(stateG2_1=0)))  (G)
++sys tran 19
+	[](((stateG2_1=0)&&(hburst0=1))->(O(stateG2_1=0)))  (G)
++sys tran 20
+	[](((stateG2_1=0)&&(hburst1=1))->(O(stateG2_1=0)))  (G)
++sys tran 21
+	[](((stateG2_1=0)&&(!((hmaster0=1))))->(O(stateG2_1=0)))  (G)
++sys tran 22
+	[](((stateG2_1=0)&&(hmastlock=1)&&(start=1)&&(hburst0=0)&&(hburst1=0)&&((hmaster0=1)))->(O(stateG2_1=1)))  (G)
++sys tran 23
+	[](((stateG2_1=1)&&(start=0)&&(hbusreq1=1))->(O(stateG2_1=1)))  (G)
++sys tran 24
+	[](((stateG2_1=1)&&(start=1))->FALSE)  (G)
++sys tran 25
+	[](((stateG2_1=1)&&(start=0)&&(hbusreq1=0))->(O(stateG2_1=0)))  (G)
++sys tran 26
+	[](((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=0)&&((hmastlock=0)||(start=0)||((hburst0=1)||(hburst1=0))))->(O((stateG3_0=0))&&(stateG3_1=0)&&(stateG3_2=0)))  (G)
++sys tran 27
+	[](((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=0)&&((hmastlock=1)&&(start=1)&&((hburst0=0)&&(hburst1=1))&&(hready=0)))->(O((stateG3_0=1))&&(stateG3_1=0)&&(stateG3_2=0)))  (G)
++sys tran 28
+	[](((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=0)&&((hmastlock=1)&&(start=1)&&((hburst0=0)&&(hburst1=1))&&(hready=1)))->(O((stateG3_0=0))&&(stateG3_1=1)&&(stateG3_2=0)))  (G)
++sys tran 29
+	[](((stateG3_0=1)&&(stateG3_1=0)&&(stateG3_2=0)&&((start=0)&&(hready=0)))->(O((stateG3_0=1))&&(stateG3_1=0)&&(stateG3_2=0)))  (G)
++sys tran 30
+	[](((stateG3_0=1)&&(stateG3_1=0)&&(stateG3_2=0)&&((start=0)&&(hready=1)))->(O((stateG3_0=0))&&(stateG3_1=1)&&(stateG3_2=0)))  (G)
++sys tran 31
+	[](((stateG3_0=1)&&(stateG3_1=0)&&(stateG3_2=0)&&((start=1)))->FALSE)  (G)
++sys tran 32
+	[](((stateG3_0=0)&&(stateG3_1=1)&&(stateG3_2=0)&&((start=0)&&(hready=0)))->(O((stateG3_0=0))&&(stateG3_1=1)&&(stateG3_2=0)))  (G)
++sys tran 33
+	[](((stateG3_0=0)&&(stateG3_1=1)&&(stateG3_2=0)&&((start=0)&&(hready=1)))->(O((stateG3_0=1))&&(stateG3_1=1)&&(stateG3_2=0)))  (G)
++sys tran 34
+	[](((stateG3_0=0)&&(stateG3_1=1)&&(stateG3_2=0)&&((start=1)))->FALSE)  (G)
++sys tran 35
+	[](((stateG3_0=1)&&(stateG3_1=1)&&(stateG3_2=0)&&((start=0)&&(hready=0)))->(O((stateG3_0=1))&&(stateG3_1=1)&&(stateG3_2=0)))  (G)
++sys tran 36
+	[](((stateG3_0=1)&&(stateG3_1=1)&&(stateG3_2=0)&&((start=0)&&(hready=1)))->(O((stateG3_0=0))&&(stateG3_1=0)&&(stateG3_2=1)))  (G)
++sys tran 37
+	[](((stateG3_0=1)&&(stateG3_1=1)&&(stateG3_2=0)&&((start=1)))->FALSE)  (G)
++sys tran 38
+	[](((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=1)&&((start=0)&&(hready=0)))->(O((stateG3_0=0))&&(stateG3_1=0)&&(stateG3_2=1)))  (G)
++sys tran 39
+	[](((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=1)&&((start=0)&&(hready=1)))->(O((stateG3_0=0))&&(stateG3_1=0)&&(stateG3_2=0)))  (G)
++sys tran 40
+	[](((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=1)&&((start=1)))->FALSE)  (G)
++sys tran 41
+	[]((hready=1)->((hgrant0=1)<->(O((hmaster0=0)))))  (G)
++sys tran 42
+	[]((hready=1)->((hgrant1=1)<->(O((hmaster0=1)))))  (G)
++sys tran 43
+	[]((hready=1)->(hlocked=0<->(O(hmastlock=0))))  (G)
++sys tran 44
+	[]((O(start=0))->(((hmaster0=0))<->((O((hmaster0=0))))))  (G)
++sys tran 45
+	[]((O(start=0))->(((hmaster0=1))<->((O((hmaster0=1))))))  (G)
++sys tran 46
+	[]((((O(start=0))))->((hmastlock=1)<->(O(hmastlock=1))))  (G)
++sys tran 47
+	[]((decide=1&&hlock0=1&&(O(hgrant0=1)))->(O(hlocked=1)))  (G)
++sys tran 48
+	[]((decide=1&&hlock0=0&&(O(hgrant0=1)))->(O(hlocked=0)))  (G)
++sys tran 49
+	[]((decide=1&&hlock1=1&&(O(hgrant1=1)))->(O(hlocked=1)))  (G)
++sys tran 50
+	[]((decide=1&&hlock1=0&&(O(hgrant1=1)))->(O(hlocked=0)))  (G)
++sys tran 51
+	[]((decide=1&&hbusreq0=0&&hbusreq1=0)->(O(hgrant0=1)))  (G)
++sys tran 52
+	[]((decide=0)->(((hgrant0=0)<->(O(hgrant0=0)))))  (G)
++sys tran 53
+	[]((decide=0)->(((hgrant1=0)<->(O(hgrant1=0)))))  (G)
++sys tran 54
+	[]((decide=0)->(hlocked=0<->(O(hlocked=0))))  (G)
++sys tran 55
+	[](((stateG10_1=0)&&(((hgrant1=1)||(hbusreq1=1))))->(O(stateG10_1=0)))  (G)
++sys tran 56
+	[](((stateG10_1=0)&&((hgrant1=0)&&(hbusreq1=0)))->(O(stateG10_1=1)))  (G)
++sys tran 57
+	[](((stateG10_1=1)&&((hgrant1=0)&&(hbusreq1=0)))->(O(stateG10_1=1)))  (G)
++sys tran 58
+	[](((stateG10_1=1)&&(((hgrant1=1))&&(hbusreq1=0)))->FALSE)  (G)
++sys tran 59
+	[](((stateG10_1=1)&&(hbusreq1=1))->(O(stateG10_1=0)))  (G)
++env fair 0 	[](<>((stateA1_0=0)&&(stateA1_1=0)))  (A)
++sys fair 0		[](<>(stateG2_0=0))  (G)
++sys fair 1		[](<>(stateG2_1=0))  (G)
++sys fair 2		[](<>((stateG3_0=0)&&(stateG3_1=0)&&(stateG3_2=0)))  (G)
++sys fair 3		[](<>(((hmaster0=0))||hbusreq0=0))  (G)
++sys fair 4		[](<>(((hmaster0=1))||hbusreq1=0))  (G)
+
+	
