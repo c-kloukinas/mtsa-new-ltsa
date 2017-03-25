@@ -2,6 +2,7 @@ package MTSSynthesis.controller.game.reachability;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Strategy;
+import MTSSynthesis.controller.gr.time.GameSCCView;
 import MTSSynthesis.controller.gr.time.UniversalControllerBuilder;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGame;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameBuilder;
@@ -23,17 +24,27 @@ public class TestUniversalReachabilityController {
 
     @Test
     public void runall(){
+        System.out.println("Test 1");
         testGraph1();
+        System.out.println("Test 2");
         testGraph2();
+        System.out.println("Test 3");
         testGraph3();
+        System.out.println("Test 4");
         testGraph4();
+        System.out.println("Test 5");
         testGraph5();
+        System.out.println("Test 6");
         testGraph6();
+        System.out.println("Test 7");
         testGraph7();
+        System.out.println("Test Removing Controllable Loops To The Initial State");
         removingControllableLoopsToTheInitialState();
+        System.out.println("Test Controllable Unused SCC To The Initial State");
         removingControllablUnusedSCCToTheInitialState();
         removingUncontrollableLoopsToTheInitialState();
         removingUncontrollablUnusedSCCToTheInitialState();
+        removingLoopToTheInitialStateAndNotReachingFinalState();
     }
 
 
@@ -44,7 +55,7 @@ public class TestUniversalReachabilityController {
         String finalStates = "[8]";
         String initialStates = "[0]";
         String expectedStrategy = "{<1, 1, 0>=[<2, 1, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<1, 1, 0>, <3, 1, 0>], <8, 1, 0>=[], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[<5, 1, 0>], <6, 1, 0>=[<8, 1, 0>], <2, 1, 0>=[<5, 1, 0>]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
     }
 
     @Test
@@ -54,7 +65,7 @@ public class TestUniversalReachabilityController {
         String finalStates = "[6]";
         String initialStates = "[0]";
         String expectedStrategy ="{<4, 2, 0>=[<5, 1, 0>, <3, 1, 0>], <3, 2, 0>=[<4, 1, 0>, <6, 1, 0>], <1, 1, 0>=[<3, 2, 0>, <2, 1, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<1, 1, 0>], <3, 1, 0>=[<6, 1, 0>], <4, 1, 0>=[<5, 1, 0>], <6, 1, 0>=[], <2, 1, 0>=[<4, 2, 0>]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
     }
 
     @Test
@@ -64,7 +75,7 @@ public class TestUniversalReachabilityController {
         String finalStates = "[6]";
         String initialStates = "[0]";
         String expectedStrategy ="{<1, 1, 0>=[<5, 1, 0>, <3, 1, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<1, 1, 0>], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[<5, 1, 0>], <6, 1, 0>=[]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
 
     }
     @Test
@@ -73,8 +84,9 @@ public class TestUniversalReachabilityController {
         String uncontrollable = "{}";
         String finalStates = "[6]";
         String initialStates = "[0]";
-        String expectedStrategy ="{<1, 1, 0>=[<5, 1, 0>, <3, 1, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<1, 1, 0>], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[<5, 1, 0>], <6, 1, 0>=[]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        String expectedStrategy = "{<1, 1, 0>=[<5, 1, 0>, <3, 1, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<1, 1, 0>], <4, 1, 0>=[<5, 2, 0>], <3, 1, 0>=[<4, 1, 0>], <6, 1, 0>=[], <5, 2, 0>=[<6, 1, 0>]}";
+//        String expectedStrategy ="{<1, 1, 0>=[<5, 1, 0>, <3, 1, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<1, 1, 0>], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[<5, 1, 0>], <6, 1, 0>=[]}";
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
     }
 
     @Test
@@ -84,7 +96,7 @@ public class TestUniversalReachabilityController {
         String finalStates = "[6]";
         String initialStates = "[0]";
         String expectedStrategy ="{<2, 2, 0>=[<5, 2, 0>], <4, 2, 0>=[<5, 1, 0>, <2, 1, 0>], <1, 1, 0>=[<5, 1, 0>], <3, 2, 0>=[<4, 2, 0>], <5, 1, 0>=[<6, 1, 0>], <0, 1, 0>=[<3, 2, 0>, <1, 2, 0>], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[<2, 2, 0>, <5, 2, 0>], <1, 2, 0>=[<3, 1, 0>, <5, 2, 0>], <6, 1, 0>=[], <5, 2, 0>=[<6, 1, 0>], <2, 1, 0>=[<5, 1, 0>, <1, 1, 0>]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
     }
 
     @Test
@@ -94,7 +106,7 @@ public class TestUniversalReachabilityController {
         String finalStates = "[4]";
         String initialStates = "[0]";
         String expectedStrategy ="{<1, 1, 0>=[<4, 1, 0>], <0, 1, 0>=[<1, 1, 0>, <3, 1, 0>], <3, 1, 0>=[<2, 1, 0>], <4, 1, 0>=[], <2, 1, 0>=[<1, 1, 0>]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
     }
 
     @Test
@@ -104,10 +116,52 @@ public class TestUniversalReachabilityController {
         String finalStates = "[4]";
         String initialStates = "[0]";
         String expectedStrategy ="{<2, 2, 0>=[<1, 1, 0>, <3, 1, 0>], <1, 1, 0>=[<3, 1, 0>], <0, 1, 0>=[<2, 2, 0>, <1, 2, 0>], <3, 1, 0>=[<4, 1, 0>], <4, 1, 0>=[], <1, 2, 0>=[<3, 1, 0>, <2, 1, 0>], <2, 1, 0>=[<3, 1, 0>]}";
-        genericTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
     }
 
-    private static ReachabilityGameBuilder<Integer> reachabilityGameBuilder = new ReachabilityGameBuilder<>();
+    @Test
+    public void removingBadStateAndNotReachingFinalState(){
+        String controllable = "{0:[1], 1:[2, 5,6], 2:[3,4], 3:[1], 4:[8], 5:[7], 6:[7, 4], 7:[8], 8:[8]}";
+        String uncontrollable = "{4:[0]}";
+        String finalStates = "[8]";
+        String initialStates = "[0]";
+        String scc = "[1,2,3,4,5,6,7]";
+        String sccFinalStates = "[4,7]";
+        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        GameSCCView<Integer> view = new GameSCCView<>(game);
+        view.setup(parseSet(scc), 1,parseSet(sccFinalStates));
+        System.out.println(view.getStates().toString());
+
+        ReachabilityGame<Integer> rGame = reachabilityGameBuilder.buildReachabilityGame(game, parseSet(finalStates),game.getStates());
+        universalControllerBuilder.unrollIntoDAG(rGame);
+        Strategy<Integer,Integer> strategy = universalControllerBuilder.buildStrategy();
+
+        System.out.println(strategy);
+    }
+
+
+    @Test
+    public void removingLoopToTheInitialStateOfAnSCCAndNotReachingFinalState(){
+        String controllable = "{0:[1], 1:[2, 5,6], 2:[3,4], 3:[1], 4:[8], 5:[7], 6:[7, 4], 7:[8], 8:[8]}";
+        String uncontrollable = "{4:[1]}";
+        String finalStates = "[8]";
+        String initialStates = "[0]";
+        String expectedStrategy = "{<1, 1, 0>=[<5, 1, 0>, <6, 1, 0>], <5, 1, 0>=[<7, 1, 0>], <8, 1, 0>=[], <0, 1, 0>=[<1, 1, 0>], <6, 1, 0>=[<7, 1, 0>], <7, 1, 0>=[<8, 1, 0>]}";
+        genericFullTest(controllable,uncontrollable,finalStates,initialStates,expectedStrategy);
+    }
+
+
+    @Test
+    public void removingLoopToTheInitialStateAndNotReachingFinalState(){
+        String controllable = "{0:[1], 1:[2, 5,6], 2:[3,4], 3:[1], 4:[8], 5:[7], 6:[7, 4], 7:[8], 8:[8]}";
+        String uncontrollable = "{4:[0]}";
+        String finalStates = "[8]";
+        String initialStates = "[0]";
+        String expectedStrategy = "{<1, 1, 0>=[<5, 1, 0>, <6, 1, 0>], <5, 1, 0>=[<7, 1, 0>], <8, 1, 0>=[], <0, 1, 0>=[<1, 1, 0>], <6, 1, 0>=[<7, 1, 0>], <7, 1, 0>=[<8, 1, 0>]}";
+        genericFullTest(controllable,uncontrollable,finalStates,initialStates,expectedStrategy);
+    }
+
+    private static ReachabilityGameBuilder<Integer> reachabilityGameBuilder = new ReachabilityGameBuilder<>(true);
 
 
     @Test
@@ -176,19 +230,28 @@ public class TestUniversalReachabilityController {
         assertTrue(expected.equals(game2));
     }
 
-    private void genericTest(String controllable1, String uncontrollable, String finalStates, String initialStates, String expectedStrategy) {
+
+    private void genericFullTest(String controllable1, String uncontrollable, String finalStates, String initialStates, String expectedStrategy){
+        ReachabilityGame<Integer> game = parseGame(controllable1, uncontrollable, finalStates, initialStates);
+        ReachabilityGame<Integer> rGame = reachabilityGameBuilder.buildReachabilityGame(game, parseSet(finalStates),game.getStates());
+        universalControllerBuilder.unrollIntoDAG(rGame);
+        Strategy<Integer,Integer> strategy = universalControllerBuilder.buildStrategy();
+        Strategy<Integer,Integer> expected = parseStrategy(expectedStrategy);
+        assertTrue(expected.equals(strategy));
+    }
+
+    private void genericUnrollingTest(String controllable1, String uncontrollable, String finalStates, String initialStates, String expectedStrategy) {
         ReachabilityGame<Integer> game = parseGame(controllable1, uncontrollable, finalStates, initialStates);
         universalControllerBuilder.unrollIntoDAG(game);
         Strategy<Integer,Integer> strategy = universalControllerBuilder.buildStrategy();
         Strategy<Integer,Integer> expected = parseStrategy(expectedStrategy);
-        System.out.println(strategy.toString());
         assertTrue(expected.equals(strategy));
     }
 
     private static Strategy<Integer,Integer> parseStrategy(String strategy){
         Strategy<Integer,Integer> result = new Strategy<>();
         if(!strategy.equals("{}")){
-            String[] pairs = strategy.substring(1, strategy.length()-1).replace("], <","]+<").split("\\+");
+            String[] pairs = strategy.substring(1, strategy.length()-1).replaceAll("\\s+","").replace("],<","]+<").split("\\+");
             for(int i = 0; i < pairs.length; i++){
                 String[] pair = pairs[i].split("=");
                 StrategyState<Integer,Integer> state = parseStrategyState(pair[0]);
@@ -202,7 +265,7 @@ public class TestUniversalReachabilityController {
     private static Set<StrategyState<Integer,Integer>> parseStrategyStateSet(String successors) {
         Set<StrategyState<Integer,Integer>> result = new HashSet<>();
         if(!successors.equals("[]")){
-            String[] parts = successors.substring(1,successors.length()-1).replace(">, <",">+<").split("\\+");
+            String[] parts = successors.substring(1,successors.length()-1).replaceAll("\\s+","").replace(">,<",">+<").split("\\+");
             for(int i = 0; i< parts.length;i++){
                 result.add(parseStrategyState(parts[i]));
             }
@@ -211,7 +274,7 @@ public class TestUniversalReachabilityController {
     }
 
     private static StrategyState<Integer,Integer> parseStrategyState(String state) {
-        String[] parts = state.substring(1,state.length()-1).split(", ");
+        String[] parts = state.substring(1,state.length()-1).split(",");
         return new StrategyState<Integer, Integer>(Integer.parseInt(parts[0]),Integer.parseInt(parts[1]),Integer.parseInt(parts[2]));
     }
 
@@ -267,9 +330,9 @@ public class TestUniversalReachabilityController {
     }
 
     private static void parseCollection(String list, Collection<Integer> result) {
-        String s = list.substring(1,list.length()-1);
+        String s = list.substring(1,list.length()-1).replaceAll("\\s+","");
         if(!s.isEmpty()){
-            String[] successors = s.split(", ");
+            String[] successors = s.split(",");
             for (int i=0;i<successors.length;i++) {
                 result.add(Integer.parseInt(successors[i]));
             }
