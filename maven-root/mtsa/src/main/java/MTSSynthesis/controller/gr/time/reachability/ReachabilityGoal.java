@@ -32,4 +32,9 @@ public class ReachabilityGoal<State> implements Goal {
         ReachabilityGoal<State> other = (ReachabilityGoal<State>) obj;
         return finalStates.equals(other.finalStates);
     }
+
+    @Override
+    public int hashCode() {
+        return finalStates.hashCode();
+    }
 }

@@ -25,7 +25,7 @@ public class ReachabilityGameSolver<State> extends PerfectInfoGRGameSolver<State
         //TODO: Fix this to support more than one reachability goal. I should make every transition of a state that
         // satisfy the guarantee to jump to the following guarantee as when building the strategy.
 
-        ReachabilityGameBuilder<State> builder = new ReachabilityGameBuilder<State>();
+        ReachabilityGameBuilder<State> builder = new ReachabilityGameBuilder<State>(true);
         ReachabilityGame<State> reachabilityGame = builder.buildReachabilityGame(game, getGRGoal().getGuarantee(game.getGoal().getGuaranteesQuantity()).getStateSet(), getWinningStates());
 
         UniversalControllerBuilder<State> universalControllerBuilder = new UniversalControllerBuilder<>();

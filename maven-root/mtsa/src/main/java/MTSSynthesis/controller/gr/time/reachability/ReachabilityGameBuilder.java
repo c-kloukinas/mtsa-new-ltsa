@@ -14,8 +14,14 @@ import java.util.Set;
  */
 public class ReachabilityGameBuilder<State> {
 
-    public ReachabilityGame<State> buildReachabilityGame(final Game<State> game, final Set<State> finalStates, final Set<State> winningStates) {
-        Set<State> initialStates = game.getInitialStates();
+
+    private boolean removeAfterFinal;
+
+    public ReachabilityGameBuilder(boolean removeAfterFinal){
+        this.removeAfterFinal = removeAfterFinal;
+    }
+
+    public ReachabilityGame<State> buildReachabilityGame(final Game<State> game, final Set<State> finalStates, final Set<State> winningStates,  final Set<State> initialStates) {
         Set<State> reachableStates = getReachableStates(game, game.getStates(),initialStates, finalStates, winningStates);
         Set<State> oldReachableStates = null;
         while(!reachableStates.equals(oldReachableStates)){
@@ -41,6 +47,12 @@ public class ReachabilityGameBuilder<State> {
         return reachabilityGameB;
     }
 
+    public ReachabilityGame<State> buildReachabilityGame(final Game<State> game, final Set<State> finalStates, final Set<State> winningStates) {
+        Set<State> initialStates = game.getInitialStates();
+        return buildReachabilityGame(game,finalStates,winningStates,initialStates);
+
+    }
+
     private Set<State> getStatesThatReachAFinalState(Set<State> reachableStates, Set<State> reachableFinalStates, ReachabilityGame<State> reachabilityGame) {
         //TODO:  Review all this on Tuesday, it seems to be a bit messy for what I wanted to do.
         Set<State> backWards = new HashSet<>();
@@ -56,7 +68,6 @@ public class ReachabilityGameBuilder<State> {
                 }
             }
         }
-
         return Sets.intersection(backWards,reachableStates);
     }
 
@@ -64,7 +75,7 @@ public class ReachabilityGameBuilder<State> {
         ReachabilityGame<State> reachabilityGameB = new ReachabilityGame<State>(initialStates,reducedReachableStates,reachabilityGoal);
         for(State state : reducedReachableStates){
             //TODO: I am currently removing all the successors from the final state. It would be nice to connect the final state to another copy of the Winning Region.
-            if(!finalStates.contains(state)){
+            if(!removeAfterFinal || !finalStates.contains(state)){
                 for(State successor: game.getControllableSuccessors(state)){
                     if(reducedReachableStates.contains(successor) && !initialStates.contains(successor)){
                         reachabilityGameB.addControllableSuccessor(state,successor);
@@ -72,7 +83,9 @@ public class ReachabilityGameBuilder<State> {
                 }
                 //In the case of uncontrollable successor I am sure it is winning. Otherwise, this won't be a winning state.
                 for(State successor: game.getUncontrollableSuccessors(state)){
-                    reachabilityGameB.addUncontrollableSuccessor(state,successor);
+                    if(reducedReachableStates.contains(successor)){
+                        reachabilityGameB.addUncontrollableSuccessor(state,successor);
+                    }
                 }
             }
         }
@@ -83,13 +96,13 @@ public class ReachabilityGameBuilder<State> {
         Set<State> badStates = new HashSet<>();
 
         for(State state : reachableStates){
-            if((game.getUncontrollableSuccessors(state).contains(initialState) || (game.getControllableSuccessors(state).contains(initialState) && game.getSuccessors(state).size()==1))  && !finalStates.contains(state)){
+            if((game.getUncontrollableSuccessors(state).contains(initialState) || (game.getControllableSuccessors(state).contains(initialState) && game.getSuccessors(state).size()==1))  && (!removeAfterFinal || !finalStates.contains(state))){
                 badStates.add(state);
             }
         }
 
         Queue<State> pending = new LinkedList<>();
-
+        //TODO: I am adding repeated states to pending.
         for(State badState: badStates){
             for(State predecessor: game.getPredecessors(badState)){
                 if(reachableStates.contains(predecessor)){
@@ -100,29 +113,31 @@ public class ReachabilityGameBuilder<State> {
         while(!pending.isEmpty()){
             State state =  pending.poll();
             boolean isBad = false;
-            for(State successor : game.getUncontrollableSuccessors(state)){
-                if(badStates.contains(successor)){
-                    isBad = true;
-                    break;
-                }
-            }
-            if(!isBad && game.getUncontrollableSuccessors(state).isEmpty()){
-                int badSuccessors = 0;
-                for(State successor : game.getControllableSuccessors(state)){
-                    if(!badStates.contains(successor)){
+            if(!finalStates.contains(state) && !badStates.contains(state)){
+                for(State successor : game.getUncontrollableSuccessors(state)){
+                    if(badStates.contains(successor)){
+                        isBad = true;
                         break;
                     }
-                    badSuccessors++;
                 }
-                if(badSuccessors == game.getControllableSuccessors(state).size()){
-                    isBad = true;
+                if(!isBad && game.getUncontrollableSuccessors(state).isEmpty()){
+                    int badSuccessors = 0;
+                    for(State successor : game.getControllableSuccessors(state)){
+                        if(!badStates.contains(successor)){
+                            break;
+                        }
+                        badSuccessors++;
+                    }
+                    if(badSuccessors == game.getControllableSuccessors(state).size()){
+                        isBad = true;
+                    }
                 }
-            }
-            if(isBad){
-                badStates.add(state);
-                for(State predecessor: game.getPredecessors(state)){
-                    if(reachableStates.contains(predecessor)){
-                        pending.add(predecessor);
+                if(isBad){
+                    badStates.add(state);
+                    for(State predecessor: game.getPredecessors(state)){
+                        if(reachableStates.contains(predecessor)){
+                            pending.add(predecessor);
+                        }
                     }
                 }
             }
@@ -150,7 +165,7 @@ public class ReachabilityGameBuilder<State> {
         reachableStates.addAll(initialStates);
         while(!pending.isEmpty()){
             State state = pending.poll();
-            if(!finalStates.contains(state)){
+            if(!removeAfterFinal || !finalStates.contains(state) ){
                 for(State successor: game.getUncontrollableSuccessors(state)){
                     if(!reachableStates.contains(successor) && states.contains(successor)){
                         reachableStates.add(successor);
