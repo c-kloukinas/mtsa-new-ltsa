@@ -391,7 +391,6 @@ public class UniversalControllerBuilder<S> {
                     Set<S> initialStates = new HashSet<>();
                     initialStates.add(element.getInitial());
                     subGame = gameBuilder.buildReachabilityGame(original,element.getOutStates(),element.getScc(),initialStates);
-                   //subGame.setup(element.getScc(), element.getInitial(), element.getOutStates());
                     if(!Sets.intersection(subGame.getStates(), element.getOutStates()).isEmpty()){
                         List<Set<S>> sccs = sccf.getStronglyConnectedComponents(subGame);
                         if(sccs.size()!=subGame.getStates().size()){
@@ -541,7 +540,7 @@ public class UniversalControllerBuilder<S> {
     }
 
     public boolean isSimple(ElementSubSCC<S> element){
-        return element.getScc().size()==1 || (element.getSCCOutStates().size()==1 && element.getSCCOutStates().contains(element.getInitial()));
+        return element.getScc().size()==1 || (element.getOutStates().size()==1 && element.getOutStates().contains(element.getInitial()));
     }
 
     public void addCopies(S node, Map<S,Set<HistoryNode<S>>> copies, Set<HistoryNode<S>> newCopies){
