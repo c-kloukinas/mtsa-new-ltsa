@@ -160,26 +160,54 @@ public class ReachabilityGameBuilder<State> {
 
     private Set<State> getReachableStates(Game<State> game, Set<State> states, Set<State> initialStates, Set<State> finalStates,  Set<State> winningStates ) {
         Set<State> reachableStates = new HashSet<>();
-        Queue<State> pending = new LinkedList<>();
-        pending.addAll(initialStates);
-        reachableStates.addAll(initialStates);
-        while(!pending.isEmpty()){
-            State state = pending.poll();
-            if(!removeAfterFinal || !finalStates.contains(state) ){
-                for(State successor: game.getUncontrollableSuccessors(state)){
-                    if(!reachableStates.contains(successor) && states.contains(successor)){
-                        reachableStates.add(successor);
-                        pending.add(successor);
+        if(removeAfterFinal){
+            Queue<State> pending = new LinkedList<>();
+            pending.addAll(initialStates);
+            reachableStates.addAll(initialStates);
+            while(!pending.isEmpty()){
+                State state = pending.poll();
+                if(!removeAfterFinal || !finalStates.contains(state) ){
+                    for(State successor: game.getUncontrollableSuccessors(state)){
+                        if(!reachableStates.contains(successor) && states.contains(successor)){
+                            reachableStates.add(successor);
+                            pending.add(successor);
+                        }
+                    }
+                    for(State successor: game.getControllableSuccessors(state)){
+                        if(winningStates.contains(successor) && !reachableStates.contains(successor) && states.contains(successor)){
+                            reachableStates.add(successor);
+                            pending.add(successor);
+                        }
                     }
                 }
-                for(State successor: game.getControllableSuccessors(state)){
-                    if(winningStates.contains(successor) && !reachableStates.contains(successor) && states.contains(successor)){
-                        reachableStates.add(successor);
-                        pending.add(successor);
+            }
+        }else{
+            Queue<State> pending;
+            Set<State> explored;
+            for(State finalState: finalStates){
+                explored = new HashSet<State>();
+                pending = new LinkedList<State>();
+                pending.addAll(initialStates);
+                while(!pending.isEmpty()){
+                    State state = pending.poll();
+                    explored.add(state);
+                    if(!state.equals(finalState)){
+                        for(State succ: game.getSuccessors(state)){
+                            if(winningStates.contains(succ) && states.contains(succ) && !reachableStates.contains(succ)){
+                                if(!explored.contains(succ)){
+                                    pending.add(succ);
+                                    explored.add(succ);
+                                }
+                            }
+                        }
                     }
+                }
+                if(explored.contains(finalState)){
+                    reachableStates.addAll(explored);
                 }
             }
         }
         return reachableStates;
     }
+
 }
