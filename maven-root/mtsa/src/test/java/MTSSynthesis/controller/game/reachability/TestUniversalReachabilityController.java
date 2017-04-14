@@ -6,6 +6,7 @@ import MTSSynthesis.controller.gr.time.UniversalControllerBuilder;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGame;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameBuilder;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import com.google.common.collect.Sets;
 import org.junit.Test;
 
@@ -18,7 +19,6 @@ import static junit.framework.TestCase.assertTrue;
  *
  * Mockup Tests for the unrolling reachability algorithm.
  *
- * TODO: Assert true should be changed to some properties or bisimilarity comparison instead of equals.
  */
 public class TestUniversalReachabilityController {
     private static UniversalControllerBuilder<Integer> universalControllerBuilder = new UniversalControllerBuilder<>();
@@ -326,9 +326,46 @@ public class TestUniversalReachabilityController {
         ReachabilityGame<Integer> rGame = reachabilityGameBuilder.buildReachabilityGame(game,finalStates,winningStates);
         universalControllerBuilder.unrollIntoDAG(rGame);
         Strategy<Integer,Integer> strategy = universalControllerBuilder.buildStrategy();
-        assertTrue(expected.equals(strategy));
+        assertTrue(equivalent(strategy,expected, game));
+    }
+    private boolean equivalent(Strategy<Integer, Integer> strategy, Strategy<Integer, Integer> expected, ReachabilityGame<Integer> game){
+        StrategyState<Integer, Integer> initialSt = findState(strategy.getStates(),game.getInitialStates().iterator().next(), 1 );
+        StrategyState<Integer, Integer> initialEx = findState(expected.getStates(),game.getInitialStates().iterator().next(), 1);
+
+        Pair<StrategyState<Integer, Integer>,StrategyState<Integer, Integer>> equiv = new Pair<>(initialSt,initialEx);
+        Queue<Pair<StrategyState<Integer, Integer>,StrategyState<Integer, Integer>>> pending = new LinkedList<>();
+        pending.add(equiv);
+
+        while(!pending.isEmpty()){
+            Pair<StrategyState<Integer, Integer>,StrategyState<Integer, Integer>> element = pending.poll();
+            Set<StrategyState<Integer, Integer>> successorsEx = strategy.getSuccessors(element.getSecond());
+            Set<StrategyState<Integer, Integer>> successorsSt = strategy.getSuccessors(element.getFirst());
+            if(successorsEx.size() != successorsSt.size()){
+                return false;
+            }
+            for(StrategyState<Integer,Integer> succ : successorsSt){
+                StrategyState<Integer,Integer> succEx = findState(successorsEx, succ.getState(), succ.getMemory());
+                if(succEx == null){
+                    return false;
+                }
+                pending.add(new Pair<StrategyState<Integer, Integer>, StrategyState<Integer, Integer>>(succ,succEx));
+            }
+        }
+        return true;
     }
 
+    StrategyState<Integer, Integer>  findState(Set<StrategyState<Integer, Integer>> strategyStates, Integer state, Integer memory){
+        Set< StrategyState<Integer, Integer>> result = new HashSet<>();
+        for(StrategyState<Integer, Integer> strategyState: strategyStates){
+            if(strategyState.getState().equals(state)){
+                if (strategyState.getMemory().equals(memory)){
+                    return strategyState;
+                }
+                result.add(strategyState);
+            }
+        }
+        return result.iterator().next();
+    }
 
     private static Strategy<Integer,Integer> parseStrategy(String strategy){
         Strategy<Integer,Integer> result = new Strategy<>();
