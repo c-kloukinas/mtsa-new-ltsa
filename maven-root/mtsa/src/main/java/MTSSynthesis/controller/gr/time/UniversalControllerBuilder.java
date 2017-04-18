@@ -512,7 +512,9 @@ public class UniversalControllerBuilder<S> {
     }
 
     private HistoryNode<S> getCopy(Set<S> finalStates, S node, S initial, List<S> memory) {
-        if ((!memory.isEmpty() && memory.get(memory.size()-1).equals(initial)) && ((finalStates.size()== 1 && finalStates.contains(node)) || node.equals(initial))){
+        boolean initialCondition =  node.equals(initial);
+        boolean finalCondition = finalStates.contains(node) && !finalStates.contains(initial);
+        if ((!memory.isEmpty() && memory.get(memory.size()-1).equals(initial)) && (initialCondition || finalCondition )){
             return new HistoryNode<S>(node,getMemoryId(memory.subList(0, memory.size()-1)));
         }else{
           return new HistoryNode<S>(node,getMemoryId(memory));
