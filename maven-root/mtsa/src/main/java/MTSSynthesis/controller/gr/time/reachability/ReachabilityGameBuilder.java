@@ -193,11 +193,9 @@ public class ReachabilityGameBuilder<State> {
                     explored.add(state);
                     if(!state.equals(finalState)){
                         for(State succ: game.getSuccessors(state)){
-                            if(winningStates.contains(succ) && states.contains(succ) && !reachableStates.contains(succ)){
-                                if(!explored.contains(succ)){
-                                    pending.add(succ);
-                                    explored.add(succ);
-                                }
+                            if(winningStates.contains(succ) && states.contains(succ) && !explored.contains(succ)){
+                                pending.add(succ);
+                                explored.add(succ);
                             }
                         }
                     }
