@@ -1,0 +1,106 @@
+// ---------------------------ENVIRONMENTS-----------------------------
+set A = {pm,s,gm,dt,a_pm,a_s,a_gm,d_dt,d_s,d_gm,d_dt}
+set ControllableActions = {a_pm,a_s,a_gm,d_dt,d_s,d_gm,d_dt}
+
+
+//ENVIRONMET
+// controller behaviour
+PM = (a_pm -> PM_ALLOWED),
+PM_ALLOWED = (pm -> PM_ALLOWED | d_pm -> PM).
+S = (a_s -> S_ALLOWED),
+S_ALLOWED = (s -> S_ALLOWED | d_s -> S).
+GM = (a_gm -> GM_ALLOWED),
+GM_ALLOWED = (gm -> GM_ALLOWED | d_gm -> GM).
+DT = (a_dt -> DT_ALLOWED),
+DT_ALLOWED = (dt -> DT_ALLOWED | d_dt -> DT).
+
+// roles behaviour
+DOCTOR= ({pm,s} -> DOCTOR).
+NURSE = ({gm,dt} -> NURSE).
+
+||OldEnvironment = (DOCTOR || NURSE || PM || S || GM || DT).
+
+
+//Fluents declaration
+fluent GM_Executed = <gm,s>
+fluent GM_Allowed = <a_gm,d_gm>
+fluent DT_Executed = <dt,s>
+fluent DT_Allowed = <a_dt,d_dt>
+fluent S_Executed = <s,pm>
+fluent PM_Executed = <pm,gm>
+
+
+// ---------------------------OLD CONTROLLER SPEC-----------------------------
+
+// Condition relations
+assert PRESCRIBE_BEFORE_SIGNING = (s -> PM_Executed) 
+assert GIVE_AFTER_SIGN = (gm -> S_Executed)
+assert DONT_TRUST_AFTER_SIGN = (dt -> S_Executed)
+
+// Exclusion relations
+assert SIGN_AGAIN = (DT_Executed -> !GM_Allowed)
+assert GIVING_MEDICINE = (GM_Executed -> !DT_Allowed)
+
+ltl_property P_PRESCRIBE_BEFORE_SIGNING = []PRESCRIBE_BEFORE_SIGNING
+ltl_property P_GIVE_AFTER_SIGN = []GIVE_AFTER_SIGN
+ltl_property P_DONT_TRUST_AFTER_SIGN = []DONT_TRUST_AFTER_SIGN
+ltl_property P_SIGN_AGAIN = []SIGN_AGAIN
+ltl_property P_GIVING_MEDICINE = []GIVING_MEDICINE
+
+controller ||OldController = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (OldEnvironment || OldController).
+
+controllerSpec OldSpec = {
+//	liveness = {GM}
+    safety = {P_PRESCRIBE_BEFORE_SIGNING, P_GIVE_AFTER_SIGN, P_DONT_TRUST_AFTER_SIGN, P_SIGN_AGAIN, P_GIVING_MEDICINE}
+    controllable = {ControllableActions}
+}
+
+// ---------------------------NEW CONTROLLER SPEC-----------------------------
+/*
+assert PHI_ = ()
+
+ltl_property P_PHI_ = []PHI_
+
+
+
+controller ||NewController = NewEnvironment~{NewSpec}.
+
+controllerSpec NewSpec= {
+    safety = {P_PHI_}
+    controllable = {NewControllableActions}
+}
+
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+
+ltl_property T = ()
+
+updatingController UpdCont = {
+    oldController = EnvironmentAndController,
+    oldEnvironment = OldEnvironment,
+    hatEnvironment = OldEnvironment,
+    newEnvironment = NewEnvironment,
+    oldGoal = OldSpec, 
+    newGoal = NewSpec,
+    // T = True is executed if no transition requirement is set
+	//transition = T,
+	nonblocking,
+    updateFluents = {}
+}
+
+||UPDATE_CONTROLLER = UpdCont.
+
+// ---------------------------TEST AND RESULTS-----------------------------
+assert S_OLD = ()
+assert S_NEW = ()
+
+assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+*/
