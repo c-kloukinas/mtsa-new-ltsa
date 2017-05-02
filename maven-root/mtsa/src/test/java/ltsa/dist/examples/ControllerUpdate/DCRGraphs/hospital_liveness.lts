@@ -48,7 +48,8 @@ PM_EXECUTE = (pm.exec -> pm.remove_req['pm] -> s.add_req['pm] -> gm.add_req['pm]
 S_PROP = (s.enable -> CHECKING),
 CHECKING = 	( s.in['s] -> CHECK1 
 	| s.disable -> S_PROP),
-CHECK1 = (pm.in['s] -> CHECK2 
+CHECK1 = (pm.in['s] -> CHECK2
+	| pm.out['s] -> S_EXECUTE
 	| s.disable -> S_PROP),
 CHECK2 = (pm.executed[1]['s] -> S_EXECUTE 
 	| s.disable -> S_PROP),
@@ -59,6 +60,7 @@ GM_PROP = (gm.enable -> CHECKING),
 CHECKING = (gm.in['gm] -> CHECK1 
 	| gm.disable -> GM_PROP),
 CHECK1 = (s.in['gm] -> CHECK2 
+	| s.out['gm] -> S_EXECUTE
 	| gm.disable -> GM_PROP),
 CHECK2 = (s.executed[1]['gm] -> GM_EXECUTE
 	| gm.disable -> GM_PROP),
@@ -68,7 +70,8 @@ GM_EXECUTE = (gm.exec -> gm.remove_req['gm] -> dt.remove['gm] -> gm.disable -> G
 DT_PROP = (dt.enable -> CHECKING),
 CHECKING = (dt.in['dt] -> CHECK1
 	| dt.disable -> DT_PROP),
-CHECK1 = (s.in['dt] -> CHECK2 
+CHECK1 = (s.in['dt] -> CHECK2
+	| s.out['dt] -> S_EXECUTE
 	| dt.disable -> DT_PROP),
 CHECK2 = (s.executed[1]['dt] -> DT_EXECUTE
 	| dt.disable -> DT_PROP),
@@ -112,3 +115,24 @@ controller ||LiveController = MinimalHospital~{LiveSpec}.
 
 
 // EnvironmentAndController == 6.3
+
+// ------------------------------------  TEST  -----------------------------------//
+
+
+NEW_DESIRED = S0,
+S0 = (pm.exec -> S1),
+S1 = (s.exec -> S2),
+S2 = (s.exec -> S2 | gm.exec -> S3 | dt.exec -> S4),
+S3 = (gm.exec -> S3 | s.exec -> S5),
+S4 = (dt.exec -> S4 | s.exec -> S6),
+S5 = (s.exec -> S5 | dt.exec -> S7 | gm.exec -> S3),
+S6 = (s.exec -> S6 | dt.exec -> S4 | gm.exec -> S8),
+S7 = (dt.exec -> S7 | s.exec -> S9),
+S8 = (gm.exec -> S8 | s.exec -> S9),
+S9 = (s.exec -> S9 | dt.exec -> S7 | gm.exec -> S8).
+
+property ||LIVE_CONTROLLER = NEW_DESIRED.
+
+||HasDeadlock = (LIVE_CONTROLLER || MinimalHospital).
+||DoesNotHaveDeadlock = (LIVE_CONTROLLER || LiveController).
+
