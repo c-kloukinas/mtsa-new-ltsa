@@ -1,106 +1,114 @@
 // ---------------------------ENVIRONMENTS-----------------------------
-set A = {pm,s,gm,dt,e_pm,e_s,e_gm,e_dt,d_pm,d_s,d_gm,d_dt}
-set ControllableActions = {e_pm,e_s,e_gm,e_dt, d_pm,d_s,d_gm,d_dt}
+set From = {pm,s,gm,dt}
+set To = {pm,s,gm,dt}
+set Nurse = {gm,dt}
+set Doctor = {pm,s}
+set ControllableActions = {{To}.enable,{To}.disable}
 
-//ENVIRONMET
-// controller behaviour
-PM = (e_pm -> PM_ALLOWED),
-PM_ALLOWED = (pm -> PM_ALLOWED | d_pm -> PM).
-S = (e_s -> S_ALLOWED),
-S_ALLOWED = (s -> S_ALLOWED | d_s -> S).
-GM = (e_gm -> GM_ALLOWED),
-GM_ALLOWED = (gm -> GM_ALLOWED | d_gm -> GM).
-DT = (e_dt -> DT_ALLOWED),
-DT_ALLOWED = (dt -> DT_ALLOWED | d_dt -> DT).
-
-// roles behaviour
-DOCTOR= ({pm,s} -> DOCTOR).
-NURSE = ({gm,dt} -> NURSE).
-
-||OldEnvironment = (DOCTOR || NURSE || PM || S || GM || DT).
+// ['to].action['from]
 
 
-//Fluents declaration
-fluent GM_Executed = <gm,s>
-fluent GM_Allowed = <e_gm,d_gm>
-fluent DT_Executed = <dt,s>
-fluent DT_Allowed = <e_dt,d_dt>
-fluent S_Executed = <s,pm>
-fluent PM_Executed = <pm,gm>
+set Values = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
+set Setters = {{To}.remove[From], {To}.add[From], {To}.remove_req[From], {To}.add_req[From]}
+set AExec = {{To}.exec}
+set AEnds = {{To}.disable}
+set AChecks = {{To}.enable}
+
+set FromPMValues = {{To}.executed[0..1]['pm], {To}.in['pm], {To}.out['pm], {To}.required[0..1]['pm]}
+set FromSValues = {{To}.executed[0..1]['s], {To}.in['s], {To}.out['s], {To}.required[0..1]['s]}
+set FromGMValues = {{To}.executed[0..1]['gm], {To}.in['gm], {To}.out['gm], {To}.required[0..1]['gm]}
+set FromDTValues = {{To}.executed[0..1]['dt], {To}.in['dt], {To}.out['dt], {To}.required[0..1]['dt]}
+set FromPMSetters = {{To}.remove['pm], {To}.add['pm], {To}.remove_req['pm], {To}.add_req['pm]}
+set FromSSetters = {{To}.remove['s], {To}.add['s], {To}.remove_req['s], {To}.add_req['s]}
+set FromGMSetters = {{To}.remove['gm], {To}.add['gm], {To}.remove_req['gm], {To}.add_req['gm]}
+set FromDTSetters = {{To}.remove['dt], {To}.add['dt], {To}.remove_req['dt], {To}.add_req['dt]}
 
 
-// ---------------------------OLD CONTROLLER SPEC-----------------------------
+//Environments
 
-// Condition relations
-assert PRESCRIBE_BEFORE_SIGNING = (s -> PM_Executed) 
-assert GIVE_AFTER_SIGN = (gm -> S_Executed)
-assert DONT_TRUST_AFTER_SIGN = (dt -> S_Executed)
+NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED 
+	| exec -> EXECUTED),
+EXECUTED = ({executed[1][From],exec} -> EXECUTED).
 
-// Exclusion relations
-assert GM_OR_DT = (!DT_Executed && !GM_Executed)
-//assert GIVING_MEDICINE = (GM_Executed -> !DT_Allowed)
+IN = (remove[From] -> OUT 
+	| {in[From],add[From]} -> IN),
+OUT = ({out[From],remove[From]} -> OUT 
+	| add[From] -> IN).
 
-ltl_property P_PRESCRIBE_BEFORE_SIGNING = []PRESCRIBE_BEFORE_SIGNING
-ltl_property P_GIVE_AFTER_SIGN = []GIVE_AFTER_SIGN
-ltl_property P_DONT_TRUST_AFTER_SIGN = []DONT_TRUST_AFTER_SIGN
-//ltl_property P_SIGN_AGAIN = []SIGN_AGAIN
-//ltl_property P_GIVING_MEDICINE = []GIVING_MEDICINE
+NOT_REQ = ({required[0][From],remove_req[From]} -> NOT_REQ 
+	| add_req[From] -> REQ),
+REQ = (remove_req[From] -> NOT_REQ 
+	| {add_req[From],required[1][From]} -> REQ).
 
-controller ||OldController = OldEnvironment~{OldSpec}.
-||EnvironmentAndController = (OldEnvironment || OldController).
+PM_PROP = (pm.enable -> CHECKING),
+CHECKING = (pm.in['pm] -> PM_EXECUTE
+	| pm.disable -> PM_PROP),
+PM_EXECUTE = (pm.exec -> pm.remove_req['pm] -> s.add_req['pm] -> gm.add_req['pm] -> pm.disable -> PM_PROP)+
+														{FromPMValues,FromPMSetters}.
+S_PROP = (s.enable -> CHECKING),
+CHECKING = 	( s.in['s] -> CHECK1 
+	| s.disable -> S_PROP),
+CHECK1 = (pm.in['s] -> CHECK2 
+	| s.disable -> S_PROP),
+CHECK2 = (pm.executed[1]['s] -> S_EXECUTE 
+	| s.disable -> S_PROP),
+S_EXECUTE = (s.exec -> s.remove_req['s] -> gm.add['s] -> dt.add['s] -> s.disable -> S_PROP)+
+														{FromSValues,FromSSetters}.
 
-controllerSpec OldSpec = {
-//	assumption = {GM_OR_DT}
-//	liveness = {GM_Executed}
-    safety = {P_PRESCRIBE_BEFORE_SIGNING, P_GIVE_AFTER_SIGN, P_DONT_TRUST_AFTER_SIGN}
+GM_PROP = (gm.enable -> CHECKING),
+CHECKING = (gm.in['gm] -> CHECK1 
+	| gm.disable -> GM_PROP),
+CHECK1 = (s.in['gm] -> CHECK2 
+	| gm.disable -> GM_PROP),
+CHECK2 = (s.executed[1]['gm] -> GM_EXECUTE
+	| gm.disable -> GM_PROP),
+GM_EXECUTE = (gm.exec -> gm.remove_req['gm] -> dt.remove['gm] -> gm.disable -> GM_PROP)+
+														{FromGMValues,FromGMSetters}.
+
+DT_PROP = (dt.enable -> CHECKING),
+CHECKING = (dt.in['dt] -> CHECK1
+	| dt.disable -> DT_PROP),
+CHECK1 = (s.in['dt] -> CHECK2 
+	| dt.disable -> DT_PROP),
+CHECK2 = (s.executed[1]['dt] -> DT_EXECUTE
+	| dt.disable -> DT_PROP),
+DT_EXECUTE = (dt.exec -> dt.remove_req['dt] -> s.add_req['dt] -> gm.remove['dt] -> dt.disable -> DT_PROP)+
+														{FromDTValues,FromDTSetters}.
+
+CHECK = (pm.enable -> PM_CHECK | s.enable -> S_CHECK | gm.enable -> GM_CHECK | dt.enable -> DT_CHECK),
+PM_CHECK = (pm.disable -> CHECK | pm.exec -> pm.disable -> CHECK),
+S_CHECK = (s.disable -> CHECK | s.exec -> s.disable -> CHECK),
+GM_CHECK = (gm.disable -> CHECK | gm.exec -> gm.disable -> CHECK),
+DT_CHECK = (dt.disable -> CHECK | dt.exec -> dt.disable -> CHECK).
+
+
+||Marking = ({pm,s,gm,dt}:NOT_EXECUTED || 
+					{pm,s,gm,dt}:IN || 
+					{pm,s,gm,dt}:NOT_REQ).
+
+//||Hospital = ( Marking || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK)\{Setters,Values}.
+||Hospital = ( Marking || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
+minimal ||HidedHospital = Hospital.
+
+||MinimalHospital = HidedHospital.
+
+
+//MinimalHospital == 3.8
+
+
+PM_ONLY_ONCE = (pm.exec -> STOP).
+
+fluent GM_Executed = <gm.exec,pm.exec>
+
+controllerSpec LiveSpec = {
+	liveness = {GM_Executed}
+	safety = {PM_ONLY_ONCE}
     controllable = {ControllableActions}
 }
 
-// ---------------------------NEW CONTROLLER SPEC-----------------------------
-/*
-assert PHI_ = ()
-
-ltl_property P_PHI_ = []PHI_
+controller ||LiveController = MinimalHospital~{LiveSpec}.
+//controller ||LiveController = MinimalHospital~{LiveSpec}.
+||EnvironmentAndController = (MinimalHospital || LiveController).
 
 
-
-controller ||NewController = NewEnvironment~{NewSpec}.
-
-controllerSpec NewSpec= {
-    safety = {P_PHI_}
-    controllable = {NewControllableActions}
-}
-
-
-// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
-//Updating controller fluents
-fluent InTransition = <stopOldSpec, startNewSpec> 
-fluent StopOldSpec = <stopOldSpec, beginUpdate>
-fluent StartNewSpec= <startNewSpec, beginUpdate>
-fluent Reconfigure = <reconfigure, beginUpdate>
-
-ltl_property T = ()
-
-updatingController UpdCont = {
-    oldController = EnvironmentAndController,
-    oldEnvironment = OldEnvironment,
-    hatEnvironment = OldEnvironment,
-    newEnvironment = NewEnvironment,
-    oldGoal = OldSpec, 
-    newGoal = NewSpec,
-    // T = True is executed if no transition requirement is set
-	//transition = T,
-	nonblocking,
-    updateFluents = {}
-}
-
-||UPDATE_CONTROLLER = UpdCont.
-
-// ---------------------------TEST AND RESULTS-----------------------------
-assert S_OLD = ()
-assert S_NEW = ()
-
-assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
-assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
-assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
-*/
+// EnvironmentAndController == 6.3
