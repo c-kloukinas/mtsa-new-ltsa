@@ -158,22 +158,24 @@ minimal ||NewHidedHospital = NewHospital.
 ||NewMinimalHospital = NewHidedHospital.
 
 
-// ------------------------------------  TEST  -----------------------------------//
+// ------------------------------------  UPDATE PROBLEM  -----------------------------------//
 
 
-NEW_DESIRED = S0,
-S0 = (pm.exec -> S1),
-S1 = (s.exec -> S2),
-S2 = (s.exec -> S2 | gm.exec -> S3 | dt.exec -> S4),
-S3 = (gm.exec -> S3 | s.exec -> S5),
-S4 = (dt.exec -> S4 | s.exec -> S6),
-S5 = (s.exec -> S5 | dt.exec -> S7 | gm.exec -> S3),
-S6 = (s.exec -> S6 | dt.exec -> S4 | gm.exec -> S8),
-S7 = (dt.exec -> S7 | s.exec -> S9),
-S8 = (gm.exec -> S8 | s.exec -> S9),
-S9 = (s.exec -> S9 | dt.exec -> S7 | gm.exec -> S8).
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
 
-property ||NEW_DESIRED_CONTROLLER = NEW_DESIRED.
+||MappingEnvironment = (BEFORE_RECONF || ENVIRONMENT)
 
-||HasDeadlock = (NEW_DESIRED_CONTROLLER || MinimalHospital).
-||DoesNotHaveDeadlock = (NEW_DESIRED_CONTROLLER || NewMinimalHospital). 
+updatingController UpdCont = {
+    oldController = MinimalHospital,
+    mapping = MappingEnvironment,
+    oldGoal = OldSpec, 
+    newGoal = NewSpec,
+//	T = True is executed if no transition requirement is set
+//	transition = LeavesPumpOn,
+	transition = NoTransition,
+	nonblocking
+}
+
+

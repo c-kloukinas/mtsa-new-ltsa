@@ -1,0 +1,188 @@
+// ---------------------------ENVIRONMENTS-----------------------------
+set From = {sb,cd,aa,ab,up,ma,oa,aap,sa}
+set To = {sb,cd,aa,ab,up,ma,oa,aap,sa}
+set ControllableActions = {{To}.enable,{To}.disable}
+
+// ['to].action['from]
+
+
+set Values = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
+set Setters = {{To}.remove[From], {To}.add[From], {To}.remove_req[From], {To}.add_req[From]}
+set AExec = {{To}.exec}
+set ADisable = {{To}.disable}
+set AEnable = {{To}.enable}
+
+set FromSBValues = {{To}.executed[0..1]['sb], {To}.in['sb], {To}.out['sb], {To}.required[0..1]['sb]}
+set FromCDalues = {{To}.executed[0..1]['cd], {To}.in['cd], {To}.out['cd], {To}.required[0..1]['cd]}
+set FromAAValues = {{To}.executed[0..1]['aa], {To}.in['aa], {To}.out['aa], {To}.required[0..1]['aa]}
+set FromABValues = {{To}.executed[0..1]['ab], {To}.in['ab], {To}.out['ab], {To}.required[0..1]['ab]}
+set FromUPValues = {{To}.executed[0..1]['up], {To}.in['up], {To}.out['up], {To}.required[0..1]['up]}
+set FromMAValues = {{To}.executed[0..1]['ma], {To}.in['ma], {To}.out['ma], {To}.required[0..1]['ma]}
+set FromOAValues = {{To}.executed[0..1]['oa], {To}.in['oa], {To}.out['oa], {To}.required[0..1]['oa]}
+set FromAAPValues = {{To}.executed[0..1]['aap], {To}.in['aap], {To}.out['aap], {To}.required[0..1]['aap]}
+set FromSAValues = {{To}.executed[0..1]['sa], {To}.in['sa], {To}.out['sa], {To}.required[0..1]['sa]}
+
+set FromSBSetters = {{To}.remove['sb], {To}.add['sb], {To}.remove_req['sb], {To}.add_req['sb]}
+set FromCDetters = {{To}.remove['cd], {To}.add['cd], {To}.remove_req['cd], {To}.add_req['cd]}
+set FromAASetters = {{To}.remove['aa], {To}.add['aa], {To}.remove_req['aa], {To}.add_req['aa]}
+set FromABSetters = {{To}.remove['ab], {To}.add['ab], {To}.remove_req['ab], {To}.add_req['ab]}
+set FromUPSetters = {{To}.remove['up], {To}.add['up], {To}.remove_req['up], {To}.add_req['up]}
+set FromMASetters = {{To}.remove['ma], {To}.add['ma], {To}.remove_req['ma], {To}.add_req['ma]}
+set FromOASetters = {{To}.remove['oa], {To}.add['oa], {To}.remove_req['oa], {To}.add_req['oa]}
+set FromAAPSetters = {{To}.remove['aap], {To}.add['aap], {To}.remove_req['aap], {To}.add_req['aap]}
+set FromSASetters = {{To}.remove['sa], {To}.add['sa], {To}.remove_req['sa], {To}.add_req['sa]}
+
+
+//Environments
+
+NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED 
+	| exec -> EXECUTED),
+EXECUTED = ({executed[1][From],exec} -> EXECUTED).
+
+IN = (remove[From] -> OUT 
+	| {in[From],add[From]} -> IN),
+OUT = ({out[From],remove[From]} -> OUT 
+	| add[From] -> IN).
+
+OUT = ({out[From],remove[From]} -> OUT 
+	| add[From] -> IN),
+IN = (remove[From] -> OUT 
+	| {in[From],add[From]} -> IN).
+
+NOT_REQ = ({required[0][From],remove_req[From]} -> NOT_REQ 
+	| add_req[From] -> REQ),
+REQ = (remove_req[From] -> NOT_REQ 
+	| {add_req[From],required[1][From]} -> REQ).
+
+
+
+
+set From = {sb,cd,aa,ab,up,ma,oa,aap,sa}
+
+/*
+SB_PROP = (sb.enable -> CHECKING),
+CHECKING = (sb.in['sb] -> SB_EXECUTE
+	| pm.disable -> PM_PROP),
+SB_EXECUTE = (sb.exec -> sb.remove_req['sb] -> ab.add_req['sb] -> sb.disable -> SB_PROP)+
+														{FromSBValues,FromSBSetters}.
+
+
+CB_PROP = (cd.enable -> CHECKING),
+CHECKING = (cd.in['cd] -> CD_EXECUTE
+	| cd.disable -> CD_PROP),
+CD_EXECUTE = (cd.exec -> cd.remove_req['cd] -> aap.add_req['cd] -> up.add_req['cd] -> cd.disable -> CB_PROP)+
+														{FromCDValues,FromCDSetters}.
+
+AA_PROP = (aa.enable -> CHECKING),
+CHECKING = (aa.in['aa] -> AA_EXECUTE
+	| aa.disable -> AA_PROP),
+AA_EXECUTE = (aa.exec -> aa.remove_req['aa] -> oa.add['aa] -> aa.disable -> AA_PROP)+
+														{FromAAValues,FromAASetters}.
+
+
+AB_PROP = (ab.enable -> CHECKING),
+CHECKING = (ab.in['ab] -> CHECK1
+	| ab.disable -> AB_PROP),
+CHECK1 = (sb.in['ab] -> CHECK2
+	| sb.out['ab] -> AB_EXECUTE
+	|)
+
+
+S_PROP = (s.enable -> CHECKING),
+CHECKING = 	( s.in['s] -> CHECK1 
+	| s.disable -> S_PROP),
+CHECK1 = (pm.in['s] -> CHECK2
+	| pm.out['s] -> S_EXECUTE
+	| s.disable -> S_PROP),
+CHECK2 = (pm.executed[1]['s] -> S_EXECUTE 
+	| s.disable -> S_PROP),
+S_EXECUTE = (s.exec -> s.remove_req['s] -> gm.add['s] -> dt.add['s] -> s.disable -> S_PROP)+
+														{FromSValues,FromSSetters}.
+
+GM_PROP = (gm.enable -> CHECKING),
+CHECKING = (gm.in['gm] -> CHECK1 
+	| gm.disable -> GM_PROP),
+CHECK1 = (s.in['gm] -> CHECK2 
+	| s.out['gm] -> S_EXECUTE
+	| gm.disable -> GM_PROP),
+CHECK2 = (s.executed[1]['gm] -> GM_EXECUTE
+	| gm.disable -> GM_PROP),
+GM_EXECUTE = (gm.exec -> gm.remove_req['gm] -> dt.remove['gm] -> gm.disable -> GM_PROP)+
+														{FromGMValues,FromGMSetters}.
+
+DT_PROP = (dt.enable -> CHECKING),
+CHECKING = (dt.in['dt] -> CHECK1
+	| dt.disable -> DT_PROP),
+CHECK1 = (s.in['dt] -> CHECK2
+	| s.out['dt] -> S_EXECUTE
+	| dt.disable -> DT_PROP),
+CHECK2 = (s.executed[1]['dt] -> DT_EXECUTE
+	| dt.disable -> DT_PROP),
+DT_EXECUTE = (dt.exec -> dt.remove_req['dt] -> s.add_req['dt] -> gm.remove['dt] -> dt.disable -> DT_PROP)+
+														{FromDTValues,FromDTSetters}.
+
+*/
+CHECK = (sb.enable -> SB_CHECK | cd.enable -> CD_CHECK | aa.enable -> AA_CHECK | ab.enable -> AB_CHECK |
+		 up.enable -> UP_CHECK | ma.enable -> MA_CHECK | oa.enable -> OA_CHECK | aap.enable -> AAP_CHECK | sa.enable -> SA_CHECK),
+SB_CHECK = (sb.disable -> CHECK | sb.exec -> sb.disable -> CHECK),
+CD_CHECK = (cd.disable -> CHECK | cd.exec -> cd.disable -> CHECK),
+AA_CHECK = (aa.disable -> CHECK | aa.exec -> aa.disable -> CHECK),
+AB_CHECK = (ab.disable -> CHECK | ab.exec -> ab.disable -> CHECK),
+UP_CHECK = (up.disable -> CHECK | up.exec -> up.disable -> CHECK),
+MA_CHECK = (ma.disable -> CHECK | ma.exec -> ma.disable -> CHECK),
+OA_CHECK = (oa.disable -> CHECK | oa.exec -> oa.disable -> CHECK),
+AAP_CHECK = (aap.disable -> CHECK | aap.exec -> aap.disable -> CHECK),
+SA_CHECK = (sa.disable -> CHECK | sa.exec -> sa.disable -> CHECK).
+
+
+||Marking = (From:NOT_EXECUTED || 
+					{sb,cd,aa,ab,up,oa,aap,sa}:IN || {ma}:OUT 
+					From:NOT_REQ).
+
+//||Hospital = ( Marking || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK)\{Setters,Values}.
+||Hospital = ( Marking || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
+minimal ||HidedHospital = Hospital.
+
+||MinimalHospital = HidedHospital.
+
+
+//MinimalHospital == 3.8
+
+
+PM_ONLY_ONCE = (pm.exec -> STOP).
+
+fluent GM_Executed = <gm.exec,pm.exec>
+
+controllerSpec LiveSpec = {
+	liveness = {GM_Executed}
+	safety = {PM_ONLY_ONCE}
+    controllable = {ControllableActions}
+}
+
+controller ||LiveController = MinimalHospital~{LiveSpec}.
+//controller ||LiveController = MinimalHospital~{LiveSpec}.
+||EnvironmentAndController = (MinimalHospital || LiveController).
+
+
+// EnvironmentAndController == 6.3
+
+// ------------------------------------  TEST  -----------------------------------//
+
+
+NEW_DESIRED = S0,
+S0 = (pm.exec -> S1),
+S1 = (s.exec -> S2),
+S2 = (s.exec -> S2 | gm.exec -> S3 | dt.exec -> S4),
+S3 = (gm.exec -> S3 | s.exec -> S5),
+S4 = (dt.exec -> S4 | s.exec -> S6),
+S5 = (s.exec -> S5 | dt.exec -> S7 | gm.exec -> S3),
+S6 = (s.exec -> S6 | dt.exec -> S4 | gm.exec -> S8),
+S7 = (dt.exec -> S7 | s.exec -> S9),
+S8 = (gm.exec -> S8 | s.exec -> S9),
+S9 = (s.exec -> S9 | dt.exec -> S7 | gm.exec -> S8).
+
+property ||LIVE_CONTROLLER = NEW_DESIRED.
+
+||HasDeadlock = (LIVE_CONTROLLER || MinimalHospital).
+||DoesNotHaveDeadlock = (LIVE_CONTROLLER || LiveController).
+
