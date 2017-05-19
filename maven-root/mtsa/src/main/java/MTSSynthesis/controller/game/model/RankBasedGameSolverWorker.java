@@ -3,6 +3,7 @@ package MTSSynthesis.controller.game.model;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import ltsa.MultiCore.ComputerOptions;
 
+import java.nio.file.FileSystemNotFoundException;
 import java.util.Queue;
 import java.util.concurrent.Phaser;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -16,14 +17,15 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     private AtomicBoolean waitingElement;
     private AtomicInteger running;
     private Phaser allFinish;
-//        private final long allowedTimeToRun = 10;
+    //        private final long allowedTimeToRun = 10;
     private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
     private long startTime;
+
 
     public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S, M> rb, AtomicInteger r, AtomicBoolean we, Phaser af) {
         pendingQueue = q;
         rankBasedGameSolver = rb;
-        running = r;
+//        running = r;
         allFinish = af;
         allFinish.register();
         waitingElement = we;
@@ -47,17 +49,17 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
             }
 
             if (pendingQueue.isEmpty()) {
-                running.decrementAndGet();
+//                running.decrementAndGet();
                 allFinish.arriveAndDeregister();
-              try {
+                try {
                     synchronized (waitingElement) {
-                      waitingElement.wait();
-                  }
+                        waitingElement.wait();
+                    }
 
                 } catch (InterruptedException e) {
                     return;
                 }
-                running.getAndIncrement();
+//                running.getAndIncrement();
                 allFinish.register();
             } else {
                 consume();
@@ -71,6 +73,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
     }
 
+    //use to force thread finalization, cut run
     private void endWorker() {
         synchronized (waitingElement) {
             waitingElement.set(false);
@@ -82,9 +85,9 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     public void consume() {
         StrategyState<S, M> state;
 //        System.out.println("Voy a consumir");
-        synchronized (pendingQueue) {
-            state = pendingQueue.poll();
-        }
+
+        state = pendingQueue.poll();
+
 //        System.out.println("Voy a consumir:"+ state);
 
         if (state == null) {
@@ -92,18 +95,20 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
             return;
         }
 
-        rankBasedGameSolver.incrementProcessed();
 
+        //rankBasedGameSolver.pollElements.add(state.getState()); //se hace con una cola concurrente, asi que no hay drama agregar todos a la vez
+
+        rankBasedGameSolver.processed.getAndIncrement();
         //CSPM: >stable(v)
         // The current rank of the state s
 
         Rank rank = rankBasedGameSolver.getRank(state);
 
         if (rank.isInfinity()) {
-            if (rankBasedGameSolver.belongsToInitialStates(state)) {
+//            if (rankBasedGameSolver.belongsToInitialStates(state)) {
 //                System.out.println("Incial es infinito");
-                this.endWorker();
-            }
+//                this.endWorker();
+//            }
 //            System.out.println("El estado es infinito");
             return;
         }

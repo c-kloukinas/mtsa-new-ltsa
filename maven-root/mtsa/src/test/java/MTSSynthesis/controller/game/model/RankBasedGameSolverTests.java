@@ -122,28 +122,29 @@ public class RankBasedGameSolverTests {
         CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("C", inputFile);
         if (compiled.name.contains("#")) {
             fail("There is no controller");
-        }
-
-        LTSOutput output = new TestLTSOuput();
-
-        CompositeState ltlProperty = AssertDefinition.compile(output, "TESTGOAL");
-        if (ltlProperty != null) {
-            compiled.setErrorTrace(new ArrayList<String>());
-
-            Vector<CompactState> machines = new Vector<CompactState>();
-            machines.add(compiled.getComposition());
-            CompositeState cs = new CompositeState(compiled.name, machines);
-            cs.checkLTL(output, ltlProperty);
-
-            if (output.toString().contains("check safety")) {
-                TransitionSystemDispatcher.checkSafety(cs, output);
-                fail(output.toString());
-            } else {
-                assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
-            }
-
         } else {
-            Assert.fail("TESTGOAL not present in lts.");
+
+            LTSOutput output = new TestLTSOuput();
+
+            CompositeState ltlProperty = AssertDefinition.compile(output, "TESTGOAL");
+            if (ltlProperty != null) {
+                compiled.setErrorTrace(new ArrayList<String>());
+
+                Vector<CompactState> machines = new Vector<CompactState>();
+                machines.add(compiled.getComposition());
+                CompositeState cs = new CompositeState(compiled.name, machines);
+                cs.checkLTL(output, ltlProperty);
+
+                if (output.toString().contains("check safety")) {
+                    TransitionSystemDispatcher.checkSafety(cs, output);
+                    fail(output.toString());
+                } else {
+                    assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
+                }
+
+            } else {
+                Assert.fail("TESTGOAL not present in lts.");
+            }
         }
     }
 
