@@ -11,8 +11,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class ConcurrentSetQueue<T> implements Queue<T> {
     private ConcurrentHashMap.KeySetView<T, Boolean> internalSet;
 
-    public ConcurrentSetQueue() {
-        internalSet = new ConcurrentHashMap<T, Boolean>().newKeySet();
+    public ConcurrentSetQueue(int initialSize, int workers) {
+        internalSet = new ConcurrentHashMap<T, Boolean>(initialSize, (float) 0.75,workers).newKeySet();
     }
 
     @Override
@@ -37,7 +37,7 @@ public class ConcurrentSetQueue<T> implements Queue<T> {
 
     @Override
     public Object[] toArray() {
-        throw new NoSuchMethodError("This method is not implemented");
+        return internalSet.toArray();
     }
 
     @Override
