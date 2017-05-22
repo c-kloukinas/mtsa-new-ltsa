@@ -98,7 +98,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
         //rankBasedGameSolver.pollElements.add(state.getState()); //se hace con una cola concurrente, asi que no hay drama agregar todos a la vez
 
-        rankBasedGameSolver.processed.getAndIncrement();
+//        rankBasedGameSolver.processed.getAndIncrement();
         //CSPM: >stable(v)
         // The current rank of the state s
 

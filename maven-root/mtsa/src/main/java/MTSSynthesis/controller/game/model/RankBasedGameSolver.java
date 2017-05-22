@@ -2,7 +2,6 @@ package MTSSynthesis.controller.game.model;
 
 import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.model.gr.GRGame;
 import ltsa.MultiCore.ComputerOptions;
 import org.apache.commons.io.FileUtils;
 
@@ -21,14 +20,11 @@ import java.util.logging.Logger;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     //TODO: remove once MultiCore is ready
-    public static String localLogDirectory = "/log/SetAddAll/";
+    public static String localLogDirectory = "/ConcurrentSetLog/"+ComputerOptions.getInstance().getAllowedThreads()+"/AddAll/";
 
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
 
-    protected boolean belongsToInitialStates(StrategyState<S, M> state) {
-        return this.getGame().getInitialStates().contains(state);
-    }
 
     protected abstract void addPredecessorsTo(Queue<StrategyState<S, M>> pending, StrategyState<S, M> strategyState, Rank bestRank);
 
@@ -48,15 +44,13 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     //TODO: remove once MultiCore is ready
     // Testing quantity of processed states in MultiCore implementation
-    Integer processed = 0;
-
-    public void incrementProcessed() {
-        processed++;
-    }
-
+    AtomicInteger processed = new AtomicInteger(0);
 
     //TODO: remove once MultiCore is ready
-
+    void buildLockSystem(){for (S state :
+            this.getGame().getStates()) {
+        ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
+    }}
 
     @Override
     public void solveGame() {
@@ -72,36 +66,36 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         writeLogToFile(Integer.valueOf(nThreads) + "; ");
         addGameInfoToLog(this.getGame());
 
-        for (S state :
-                this.getGame().getStates()) {
-            ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
-        }
+        //Use in AbstractRankFunction to lock when writing new rank
+        buildLockSystem();
 
 
         long initialTime = System.currentTimeMillis();
-        log(processed, initialTime);
+        log(processed.get(), initialTime);
 
 
-        Queue<StrategyState<S, M>> pending = new ConcurrentSetQueue<>();
+        Queue<StrategyState<S, M>> pending = new ConcurrentSetQueue<>(getGameStates().size(), nThreads);
 
 
         this.initialise(pending);
-        String size = pending.size() + "; ";
-//        System.out.println("empiezo a calcular el ranking");
+        String size = pending.size() + ";";
+
         if (nThreads > 1) {
             parallelRankingSolving(nThreads, pending);
         } else {
             sequentialRankingSolving(pending);
         }
-//        System.out.println("termine de calcular el ranking");
+
 
         long finalTime = System.currentTimeMillis();
 
         long totalTime = finalTime - initialTime;
 
-        log(processed, finalTime);
+        log(processed.get(), finalTime);
 
-        writeLogToFile(size + processed + "; " + Long.valueOf(totalTime) + "\n");
+        String procesados = processed.get() + ";";
+
+        writeLogToFile(size + procesados + Long.valueOf(totalTime) + "; " + (Long.valueOf(totalTime) / 1000) + "; "  + "\n");
 
     }
 
@@ -116,48 +110,29 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         ExecutorService taskPool = Executors.newFixedThreadPool(nThreads);
         Future[] futureArray = new Future[nThreads];
 
-//        System.out.println("Inicio threads");
+
         for (int i = 0; i < nThreads; i++) {
             futureArray[i] = taskPool.submit(new RankBasedGameSolverWorker<S, M>(pending, this, running, waitingElement, allFinish));
         }
 
 
         taskPool.shutdown();
-//        System.out.println("No mas threads");
+
 
         allFinish.arriveAndAwaitAdvance();
         allFinish.forceTermination();
-//        System.out.println("Continuo ...");
-//
-//        try {
-//            synchronized (running) {
-//                System.out.println("Espero");
-//                running.wait();
-//                allFinish.awaitAdvance(allFinish.arriveAndDeregister());
-//                System.out.println("No espero mas");
-//            }
-//        } catch (InterruptedException e) {
-//            e.printStackTrace();
-//        }
-
-
-//        if (running.get() != 0) {
         gameSolved = true;
-//        }
 
         //TODO: change when it timeout or not.
 
         for (int i = 0; i < nThreads; i++) {
             if (!futureArray[i].isDone()) {
-                boolean state = futureArray[i].cancel(true);
-//                System.out.println(state + " " + i);
-//                Assert.assertTrue("Something occur. Cannot cancel thread: " + futureArray[i] + "\n", futureArray[i].cancel(true));
+             futureArray[i].cancel(true);
             }
         }
 
         while (!taskPool.isTerminated()) {
 //            System.out.println("Aun no termino ... ");
-
         }
 
     }
@@ -224,19 +199,19 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         //assumptions
         int assumptionSize = 0;
-        Assumptions allAssumptions = (((GRGame) game).goal).assumptions;
-        int iterateA = allAssumptions.getSize();
-        for (int i = 1; i <= iterateA; i++) {
-            assumptionSize += allAssumptions.getAssume(i).getStateSet().size();
-        }
+        //Assumptions allAssumptions = (((GRGame) game).goal).assumptions;
+       // int iterateA = allAssumptions.getSize();
+      //  for (int i = 1; i <= iterateA; i++) {
+      //      assumptionSize += allAssumptions.getAssume(i).getStateSet().size();
+      //  }
 
         //guarantees
         int guaranteeSize = 0;
-        Guarantees allGuarantees = (((GRGame) game).goal).guarantees;
-        int iterateG = allGuarantees.size();
-        for (int i = 1; i <= iterateG; i++) {
-            guaranteeSize += allGuarantees.getGuarantee(i).getStateSet().size();
-        }
+        //Guarantees allGuarantees = (((GRGame) game).goal).guarantees;
+       // int iterateG = allGuarantees.size();
+       // for (int i = 1; i <= iterateG; i++) {
+       //     guaranteeSize += allGuarantees.getGuarantee(i).getStateSet().size();
+       // }
 
         writeLogToFile(gameSize + "; " + getMaxSuccessors() + "; " + assumptionSize + "; " + guaranteeSize + "; ");
 
@@ -284,7 +259,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
                 FileWriter w = new FileWriter(f);
                 BufferedWriter bw = new BufferedWriter(w);
                 PrintWriter wr = new PrintWriter(bw);
-                String heading = "FileName; #Workers; #GameStates; Max Avg Successors; #Assumptions; #Guarantees; #initialPending; #ProcessedStates; Time (Milliseconds)\n";
+                String heading = "FileName; #Workers; #GameStates; Max Avg Successors; #Assumptions; #Guarantees; #initialPending; #ProcessedStates; Time (Milliseconds); Time (seconds); \n";
                 wr.write(heading);
                 wr.append(texto);
                 wr.close();
