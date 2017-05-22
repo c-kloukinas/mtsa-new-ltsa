@@ -1,41 +1,29 @@
 package ltsa.lts;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
-
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+
+import java.util.*;
 
 public class UpdatingControllersDefinition extends CompositionExpression {
 
 	private Symbol oldController;
-	private Symbol oldEnvironment;
-	private Symbol newEnvironment;
+	private Symbol mapping;
 	private Symbol oldGoal;
 	private Symbol newGoal;
-	private List<Symbol> safety;
+	private List<Symbol> transitionGoals;
 	private Boolean nonblocking;
-	private List<Symbol> oldPropositions;
-	private List<Symbol> newPropositions;
 
 	public UpdatingControllersDefinition(Symbol current) {
 		super();
 		super.setName(current);
 		oldController = new Symbol();
-		oldEnvironment = new Symbol();
-		newEnvironment = new Symbol();
-		safety = new ArrayList<Symbol>();
+		mapping = new Symbol();
+		transitionGoals = new ArrayList<Symbol>();
 		nonblocking = false;
-		oldPropositions = new ArrayList<Symbol>();
-		newPropositions = new ArrayList<Symbol>();
 	}
 
 	public Set<String> generateUpdatingControllableActions(ControllerGoalDefinition oldGoalDef,
@@ -53,14 +41,12 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	@Override
 	protected CompositeState compose(Vector<Value> actuals) {
-		CompositionExpression oldController = LTSCompiler.getComposite(this.getOldController().toString());
-		CompositeState oldC = oldController.compose(null);
 
-		CompositionExpression oldEnvironment = LTSCompiler.getComposite(this.getOldEnvironment().toString());
-		CompositeState oldE = oldEnvironment.compose(null);
-		
-		CompositionExpression newEnvironment = LTSCompiler.getComposite(this.getNewEnvironment().toString());
-		CompositeState newE = newEnvironment.compose(null);
+		// OLD CONTROLLER
+        CompositeState oldC = composeLTS(this.getOldController().toString());
+
+		// MAPPING
+		CompositeState mapping = composeLTS(this.getMapping().toString());
 
 		// GOAL
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
@@ -69,18 +55,19 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		Symbol controllableSetSymbol = LTSCompiler.saveControllableSet(controllableSet, this.getName().getName());
 		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(this, oldGoalDef, newGoalDef,
 			controllableSet);
-		ControllerGoalDefinition newGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
+		ControllerGoalDefinition safetyGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
 			newGoalDef, controllableSetSymbol, output);
 
-		// MAPPING PROPOSITIONS
-		List<Fluent> oldPropositions = UpdatingControllersUtils.compileFluents(this.getOldPropositions());
-		List<Fluent> newPropositions = UpdatingControllersUtils.compileFluents(this.getNewPropositions());
 
-		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, oldE, newE, newGoal,
-				grGoal, oldPropositions, newPropositions, name.getName());
+
+		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, safetyGoal, grGoal, name.getName());
 		return ucce;
 	}
 
+    private CompositeState composeLTS(String target) {
+        CompositionExpression lts = LTSCompiler.getComposite(target);
+        return lts.compose(null);
+    }
 
 	private HashSet<String> compileSet(Symbol setSymbol) {
 		Hashtable<?, ?> constants = LabelSet.getConstants();
@@ -96,74 +83,34 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.oldController = oldController.get(0);
 	}
 
-	public void setOldEnvironment(ArrayList<Symbol> oldEnvironment) {
-		this.oldEnvironment = oldEnvironment.get(0);
-	}
-	
-	public void setNewEnvironment(ArrayList<Symbol> newEnvironment) {
-		this.newEnvironment = newEnvironment.get(0);
+	public void setMapping(ArrayList<Symbol> mapping) {this.mapping = mapping.get(0);}
+
+	public void addTransitionGoal(Symbol safety) {
+		this.transitionGoals.add(safety);
 	}
 
-	public void addSafety(Symbol safety) {
-		this.safety.add(safety);
+	public void setNewGoal(Symbol newGoal) {this.newGoal = newGoal; }
+
+	public void setOldGoal(Symbol oldGoal) { this.oldGoal = oldGoal; }
+
+	public void setNonblocking() {this.nonblocking = true; }
+
+	public Symbol getOldController() {return oldController; }
+
+	public Symbol getMapping() {
+		return mapping;
 	}
 
-	public void setNonblocking() {
-		this.nonblocking = true;
-	}
+	public List<Symbol> getTransitionGoals() { return transitionGoals; }
 
-	public void setOldPropositions(List<Symbol> input) {
-		this.oldPropositions = input;
-		
-	}
-	
-	public void setNewPropositions(List<Symbol> input) {
-		this.newPropositions = input;
-		
-	}
-
-	public Symbol getOldController() {
-		return oldController;
-	}
-
-	public Symbol getOldEnvironment() {
-		return oldEnvironment;
-	}
-	
-	public Symbol getNewEnvironment() {
-		return newEnvironment;
-	}
-
-	public List<Symbol> getSafety() {
-		return safety;
-	}
-
-	public Boolean isNonblocking() {
-		return nonblocking;
-	}
-
-	public List<Symbol> getOldPropositions() {
-		return oldPropositions;
-	}
-		
-	public List<Symbol> getNewPropositions() {
-		return newPropositions;
-	}
-	
 	public Symbol getNewGoal() {
 		return newGoal;
-	}
-
-	public void setNewGoal(Symbol newGoal) {
-		this.newGoal = newGoal;
 	}
 
 	public Symbol getOldGoal() {
 		return oldGoal;
 	}
 
-	public void setOldGoal(Symbol oldGoal) {
-		this.oldGoal = oldGoal;
-	}
+	public Boolean isNonblocking() {return nonblocking; }
 
 }

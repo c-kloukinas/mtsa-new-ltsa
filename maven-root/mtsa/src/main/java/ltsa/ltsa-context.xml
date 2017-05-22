@@ -124,7 +124,7 @@
   		<constructor-arg index="12" value="charge"/>
 	</bean>
 
-	<bean id="ProductionCellEnvironment" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.RecoverEnactor">
+	<bean id="PainterEnvironment" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.RecoverEnactor">
 		<constructor-arg index="0" value="ProductionCell Environment"/>
 		<!-- Transitions that triggers the enactor -->
 		<property name="triggerActions">	<!-- Available options to replay -->
@@ -135,10 +135,6 @@
 			<list>
 				<value>in.1</value>
 				<value>in.2</value>
-				<value>drillOk.1</value>
-				<value>drillOk.2</value>
-				<value>drillNOk.1</value>
-				<value>drillNOk.2</value>
 				<value>glossy.paintOk.1</value>
 				<value>glossy.paintNOk.1</value>
 				<value>glossy.paintOk.2</value>
@@ -165,49 +161,43 @@
 
 
 
-	<bean id="ProductionCellEnvironmentSimulation" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ProductionCellEnvironmentSimulation">
-		<constructor-arg index="0" value="ProductionCell Environment Simulation"/>
+	<bean id="PainterEnvironmentSimulation" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.PainterEnvironmentSimulation">
+		<constructor-arg index="0" value="Painter Environment Simulation"/>
 		<constructor-arg index="1" value="success"/>
 		<constructor-arg index="2" value="fail"/>
 		<constructor-arg index="3" value="lost"/>
 
 		<constructor-arg index="4" value="glossy.paint.1"/>
 		<constructor-arg index="5" value="glossy.paint.2"/>
-		<constructor-arg index="6" value="drill.1"/>
-		<constructor-arg index="7" value="drill.2"/>
-		<constructor-arg index="8" value="dry.1"/>
-		<constructor-arg index="9" value="dry.2"/>
-		<constructor-arg index="10" value="out.1"/>
-		<constructor-arg index="11" value="out.2"/>
-		<constructor-arg index="12" value="in.1"/>
-		<constructor-arg index="13" value="in.2"/>
-		<constructor-arg index="14" value="drillOk.1"/>
-		<constructor-arg index="15" value="drillOk.2"/>
-		<constructor-arg index="16" value="drillNOk.1"/>
-		<constructor-arg index="17" value="drillNOk.2"/>
-		<constructor-arg index="18" value="glossy.paintOk.1"/>
-		<constructor-arg index="19" value="glossy.paintOk.2"/>
-		<constructor-arg index="20" value="glossy.paintNOk.1"/>
-		<constructor-arg index="21" value="glossy.paintNOk.2"/>
-		<constructor-arg index="22" value="dryOk.1"/>
-		<constructor-arg index="23" value="dryOk.2"/>
-		<constructor-arg index="24" value="dryNOk.1"/>
-		<constructor-arg index="25" value="dryNOk.2"/>
-		<constructor-arg index="26" value="reset.1"/>
-		<constructor-arg index="27" value="reset.2"/>
+		<constructor-arg index="6" value="dry.1"/>
+		<constructor-arg index="7" value="dry.2"/>
+		<constructor-arg index="8" value="out.1"/>
+		<constructor-arg index="9" value="out.2"/>
+		<constructor-arg index="10" value="in.1"/>
+		<constructor-arg index="11" value="in.2"/>
+		<constructor-arg index="12" value="glossy.paintOk.1"/>
+		<constructor-arg index="13" value="glossy.paintOk.2"/>
+		<constructor-arg index="14" value="glossy.paintNOk.1"/>
+		<constructor-arg index="15" value="glossy.paintNOk.2"/>
+		<constructor-arg index="16" value="dryOk.1"/>
+		<constructor-arg index="17" value="dryOk.2"/>
+		<constructor-arg index="18" value="dryNOk.1"/>
+		<constructor-arg index="19" value="dryNOk.2"/>
+		<constructor-arg index="20" value="reset.1"/>
+		<constructor-arg index="21" value="reset.2"/>
 
-		<constructor-arg index="28" value="matt.paint.1"/>
-		<constructor-arg index="29" value="matt.paint.2"/>
-		<constructor-arg index="30" value="varnish.1"/>
-		<constructor-arg index="31" value="varnish.2"/>
-		<constructor-arg index="32" value="matt.paintOk.1"/>
-		<constructor-arg index="33" value="matt.paintOk.2"/>
-		<constructor-arg index="34" value="matt.paintNOk.1"/>
-		<constructor-arg index="35" value="matt.paintNOk.2"/>
-		<constructor-arg index="36" value="varnishOk.1"/>
-		<constructor-arg index="37" value="varnishOk.2"/>
-		<constructor-arg index="38" value="varnishNOk.1"/>
-		<constructor-arg index="39" value="varnishNOk.2"/>
+		<constructor-arg index="22" value="matt.paint.1"/>
+		<constructor-arg index="23" value="matt.paint.2"/>
+		<constructor-arg index="24" value="varnish.1"/>
+		<constructor-arg index="25" value="varnish.2"/>
+		<constructor-arg index="26" value="matt.paintOk.1"/>
+		<constructor-arg index="27" value="matt.paintOk.2"/>
+		<constructor-arg index="28" value="matt.paintNOk.1"/>
+		<constructor-arg index="29" value="matt.paintNOk.2"/>
+		<constructor-arg index="30" value="varnishOk.1"/>
+		<constructor-arg index="31" value="varnishOk.2"/>
+		<constructor-arg index="32" value="varnishNOk.1"/>
+		<constructor-arg index="33" value="varnishNOk.2"/>
 
 	</bean>
 	

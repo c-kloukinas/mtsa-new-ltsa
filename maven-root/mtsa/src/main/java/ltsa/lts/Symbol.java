@@ -7,6 +7,7 @@ import java.util.Set;
 
 public class Symbol {
 
+
 	public int kind;
 	public int startPos; // start offset of token in input
 	public int endPos = -1; // end offset of token in input
@@ -229,24 +230,14 @@ public class Symbol {
 			return "safety";
 		case OLD_CONTROLLER:
 			return "old controller";
-		case OLD_ENVIRONMENT:
-			return "old environment";
-		case HAT_ENVIRONMENT:
-			return "hat environment";
-		case NEW_ENVIRONMENT:
-			return "new environment";
+		case MAPPING:
+			return "mapping";
 		case OLD_GOAL:
 			return "old goal";
 		case NEW_GOAL:
 			return "new goal";
 		case TRANSITION:
 			return "transition";
-//		case UPDATE_FLUENTS:
-//			return "update fluents";
-		case OLD_PROPOSITIONS:
-			return "old propositions";
-		case NEW_PROPOSITIONS:
-			return "new propositions";
 		case GRAPH_UPDATE:
 			return "graph update";
 		case GRAPH_INITIAL_STATE:
@@ -551,18 +542,16 @@ public class Symbol {
 	
 	public static final int UPDATING_CONTROLLER = 3200; // 3200 series are for updating controller problem
 	public static final int OLD_CONTROLLER = 3201;
-	public static final int OLD_ENVIRONMENT = 3202;
-	public static final int HAT_ENVIRONMENT = 3203;
-	public static final int NEW_ENVIRONMENT = 3204;
+	public static final int MAPPING = 3202;
 	public static final int OLD_GOAL = 3205;
 	public static final int NEW_GOAL = 3206;
 	public static final int TRANSITION = 3207; //transition T
+
 	//public static final int UPDATE_FLUENTS = 3208;
 	public static final int GRAPH_UPDATE = 3211;
 	public static final int GRAPH_INITIAL_STATE = 3212;
 	public static final int GRAPH_TRANSITIONS = 3213;
-	public static final int OLD_PROPOSITIONS = 3214;
-	public static final int NEW_PROPOSITIONS = 3215;
+
 	// _______________________________________________________________________________________
 	// Expression symbols
 
@@ -683,15 +672,10 @@ public class Symbol {
 		blueSymbols.add(REACHABILITY);
 		blueSymbols.add(TEST_LATENCY);
 		blueSymbols.add(OLD_CONTROLLER);
-		blueSymbols.add(OLD_ENVIRONMENT);
-		blueSymbols.add(HAT_ENVIRONMENT);
-		blueSymbols.add(NEW_ENVIRONMENT);
 		blueSymbols.add(OLD_GOAL);
 		blueSymbols.add(NEW_GOAL);
 		blueSymbols.add(TRANSITION);
-		//blueSymbols.add(UPDATE_FLUENTS);
-		blueSymbols.add(OLD_PROPOSITIONS);
-		blueSymbols.add(NEW_PROPOSITIONS);
+		blueSymbols.add(MAPPING);
 		blueSymbols.add(GRAPH_UPDATE);
 		blueSymbols.add(GRAPH_INITIAL_STATE);
 		blueSymbols.add(GRAPH_TRANSITIONS);

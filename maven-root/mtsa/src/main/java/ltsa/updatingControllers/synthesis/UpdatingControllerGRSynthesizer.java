@@ -36,22 +36,22 @@ import java.util.logging.Logger;
  */
 public class UpdatingControllerGRSynthesizer {
 
-    public static void synthesizeGR(CompactState compactSafetyEnv, UpdatingControllerCompositeState uccs, GRControllerGoal<String> newGoalGR, MTS<Long, String> safetyEnv, LTSOutput output) {
+    public static void synthesizeGR(CompactState compactSafetyEnv, UpdatingControllerCompositeState uccs, MTS<Long, String> safetyEnv, LTSOutput output) {
 
         output.outln("Synthezising GR");
         if (compactSafetyEnv.isNonDeterministic()){
             output.outln("Environment after safety is non-deterministic");
             output.outln("Solving a non-deterministic controller synthesis");
-            nonBlockingGR(uccs, newGoalGR, output, safetyEnv);
+            nonBlockingGR(uccs, output, safetyEnv);
         } else {
             output.outln("Environment after safety is deterministic");
             output.outln("Solving a deterministic controller synthesis");
-            synthesizeGRDeterministic(uccs, newGoalGR, output, safetyEnv);
+            synthesizeGRDeterministic(uccs, output, safetyEnv);
         }
 
     }
 
-    private static void nonBlockingGR(UpdatingControllerCompositeState uccs, GRControllerGoal<String> newGoalGR, LTSOutput output, MTS<Long, String> safetyEnv) {
+    private static void nonBlockingGR(UpdatingControllerCompositeState uccs, LTSOutput output, MTS<Long, String> safetyEnv) {
 
         KnowledgeGRGame<Long, String> game;
         GRGoal<Set<Long>> grGoal;
@@ -64,18 +64,18 @@ public class UpdatingControllerGRSynthesizer {
 
         perfectInfoGame = subsetConstructionBuilder.build();
 
-        FluentStateValuation<Set<Long>> valuation = fluentUtils.buildValuation(perfectInfoGame, newGoalGR.getFluents());
-        Assumptions<Set<Long>> assumptions = formulasToAssumptions(perfectInfoGame.getStates(), newGoalGR.getAssumptions(), valuation);
-        Guarantees<Set<Long>> guarantees = formulasToGuarantees(perfectInfoGame.getStates(), newGoalGR.getGuarantees(), valuation);
+        FluentStateValuation<Set<Long>> valuation = fluentUtils.buildValuation(perfectInfoGame, uccs.getUpdateGRGoal().getFluents());
+        Assumptions<Set<Long>> assumptions = formulasToAssumptions(perfectInfoGame.getStates(), uccs.getUpdateGRGoal().getAssumptions(), valuation);
+        Guarantees<Set<Long>> guarantees = formulasToGuarantees(perfectInfoGame.getStates(), uccs.getUpdateGRGoal().getGuarantees(), valuation);
         Set<Set<Long>> faults = new HashSet<Set<Long>>();
 
-        grGoal = new GRGoal<Set<Long>>(guarantees, assumptions, faults, newGoalGR.isPermissive());
+        grGoal = new GRGoal<Set<Long>>(guarantees, assumptions, faults, uccs.getUpdateGRGoal().isPermissive());
         Set<Set<Long>> initialStates = new HashSet<Set<Long>>();
         Set<Long> initialState = new HashSet<Long>();
         initialState.add(safetyEnv.getInitialState());
         initialStates.add(initialState);
 
-        game = new KnowledgeGRGame<Long, String>(initialStates, safetyEnv, perfectInfoGame, newGoalGR.getControllableActions(), grGoal);
+        game = new KnowledgeGRGame<Long, String>(initialStates, safetyEnv, perfectInfoGame, uccs.getUpdateGRGoal().getControllableActions(), grGoal);
 
         GRRankSystem<Set<Long>> system = new GRRankSystem<Set<Long>>(game.getStates(), grGoal.getGuarantees(), grGoal.getAssumptions(), grGoal.getFailures());
 
@@ -154,10 +154,10 @@ public class UpdatingControllerGRSynthesizer {
         return guarantees;
     }
 
-    private static void synthesizeGRDeterministic(UpdatingControllerCompositeState uccs, GRControllerGoal<String> newGoalGR, LTSOutput output, MTS<Long, String> safetyEnv) {
+    private static void synthesizeGRDeterministic(UpdatingControllerCompositeState uccs, LTSOutput output, MTS<Long, String> safetyEnv) {
         GRGame<Long> game;
 
-        game = new GRGameBuilder<Long, String>().buildGRGameFrom(safetyEnv,newGoalGR);
+        game = new GRGameBuilder<Long, String>().buildGRGameFrom(safetyEnv,uccs.getUpdateGRGoal());
         GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(),game.getGoal().getGuarantees(),
                 game.getGoal().getAssumptions(), game.getGoal().getFailures());
         PerfectInfoGRGameSolver<Long> solver = new PerfectInfoGRGameSolver<Long>(game, system);
@@ -167,7 +167,7 @@ public class UpdatingControllerGRSynthesizer {
             Strategy<Long, Integer> strategy = solver.buildStrategy();
             GRGameSolver<Long> grSolver = (GRGameSolver<Long>) solver;
             Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = grSolver.getWorseRank();
-            MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(safetyEnv, strategy, worseRank, newGoalGR.getLazyness());
+            MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(safetyEnv, strategy, worseRank, uccs.getUpdateGRGoal().getLazyness());
 
             if (result == null) {
                 output.outln("There is no controller for model " + uccs.name + " for the given setting.");
