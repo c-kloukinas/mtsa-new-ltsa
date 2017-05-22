@@ -6,29 +6,24 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSemantics;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.ComputerOptions;
 import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.*;
-import java.util.logging.FileHandler;
-import java.util.logging.Logger;
-import java.util.logging.SimpleFormatter;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
-import static org.junit.Assert.assertTrue;
+//import ltsa.MultiCore.ComputerOptions;
 
 public class LTSTestHelper {
 
@@ -251,11 +246,6 @@ public class LTSTestHelper {
 
     }
 
-    //added by vir
-    public static <State, Action> void areLTSEquivalent(MTS<State, Action> originalMTS, MTS<State, Action> finalMTS, Set<Action> invisibleActions) {
-        WeakSemantics strong = new WeakSemantics(Collections.EMPTY_SET);
-        assertTrue("StrongSemantics: The LTSs are NOT equivalent.Threads used: " + ComputerOptions.getInstance().getAllowedThreads(), strong.isARefinement(finalMTS, originalMTS));
-    }
 
 // Todo: agregar el test de assert un goal aca.
 
