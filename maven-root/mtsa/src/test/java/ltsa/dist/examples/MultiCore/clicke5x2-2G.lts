@@ -29,3 +29,5 @@ controllerSpec Goal = {
 ||ENV = (forall [j:J] a[j]:BUFF).
 
 controller ||C = ENV ~{Goal}.
+
+assert TESTGOAL = ([]<>NoController1&& []<>NoController2)

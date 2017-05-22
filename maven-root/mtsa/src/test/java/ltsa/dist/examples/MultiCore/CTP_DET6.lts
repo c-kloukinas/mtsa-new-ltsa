@@ -1,6 +1,6 @@
 const N = 3
-const I = 0
-const F = 4
+const I = 2
+const F = 2
 const Cant = 2
 range CantRoads = 0..Cant
 
@@ -80,10 +80,6 @@ controllerSpec Goal = {
 assert TESTGOAL = []<>Win
 
 controller ||C = Game~{Goal}.
-
-minimal ||M = C.
-
-||CC  = C.
 
 
 

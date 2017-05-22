@@ -11,13 +11,13 @@ BUFF[i:I] = (
 
 
 fluent Initial[j:J] = <a[1].b[1],{a[j].b[N]}>
-assert NoController1 = Initial[J]
+assert NoController1 = Initial[1]
 
-fluent Mid[j:J] = <a[M/2].b[N/2],{a[j].b[N]}>
-assert NoController3 = Mid[J]
+fluent Mid[j:J] = <a[j].b[N],{a[1].b[1]}>
+assert NoController3 = Mid[M/2]
 
 fluent Final[j:J] = <a[M].b[N],{a[1].b[1]}>
-assert NoController2 = Final[J]
+assert NoController2 = Final[M]
 
 //(e+1)%10
 set Control = {a[J].b[I]}
@@ -31,3 +31,5 @@ controllerSpec Goal = {
 ||ENV = (forall [j:J] a[j]:BUFF).
 
 controller ||C = ENV ~{Goal}.
+
+assert TESTGOAL = ([]<>NoController1&& []<>NoController2 && []<>NoController3)

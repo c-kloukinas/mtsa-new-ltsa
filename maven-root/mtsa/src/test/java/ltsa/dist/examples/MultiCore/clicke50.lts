@@ -6,10 +6,10 @@ BUFF[i:0..N] = (
 	hola[j:0..N] -> BUFF[j]).
 
 
-fluent Apagar = <in[i:0..N],hola>
+fluent Apagar = <hola[i:1..N],hola[0]>
 assert NoController = Apagar
 
-set Control = {in[i:0..N]}
+set Control = {hola[i:0..N]}
 
 controllerSpec Goal = {
 	controllable ={Control}
@@ -18,3 +18,4 @@ controllerSpec Goal = {
 
 
 controller ||C = BUFF ~{Goal}.
+assert TESTGOAL = []<>NoController

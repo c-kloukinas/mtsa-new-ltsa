@@ -11,7 +11,7 @@ BUFF[i:I] = (
 
 
 fluent Initial[j:J] = <a[1].b[1],{a[j].b[N]}>
-assert NoController1 = Initial[J]
+assert NoController1 = Initial[M]
 
 
 //(e+1)%10
@@ -26,3 +26,5 @@ controllerSpec Goal = {
 ||ENV = (forall [j:J] a[j]:BUFF).
 
 controller ||C = ENV ~{Goal}.
+
+assert TESTGOAL = []<>NoController1
