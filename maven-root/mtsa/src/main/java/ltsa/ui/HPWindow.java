@@ -2,51 +2,51 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
-import ltsa.MultiCore.ComputerOptions;
-import ltsa.custom.CustomAnimator;
-import ltsa.custom.SceneAnimator;
-import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.editor.ColoredEditorKit;
-import ltsa.enactment.EnactmentOptions;
-import ltsa.enactment.EnactorFactory;
-import ltsa.enactment.MTSAEnactmentSimulation;
-import ltsa.enactment.SchedulerFactory;
-import ltsa.exploration.Explorer;
-import ltsa.exploration.ExplorerDefinition;
-import ltsa.exploration.knowledge.Knowledge;
-import ltsa.exploration.model.Model;
-import ltsa.exploration.strategy.*;
-import ltsa.exploration.view.View;
-import ltsa.exploration.view.ViewNextConfiguration;
-import ltsa.exploration.view.ViewNextConfigurationRandom;
-import ltsa.exploration.view.ViewNextConfigurationTrace;
-import ltsa.jung.LTSJUNGCanvas;
-import ltsa.jung.LTSJUNGCanvas.EnumLayout;
-import ltsa.lts.*;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.lts.ltl.FormulaFactory;
-import ltsa.lts.util.MTSUtils;
-import ltsa.ui.enactment.EnactorOptionsWindows;
-import ltsa.ui.update.UpdateGraphSimulation;
-import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import org.springframework.context.ApplicationContext;
-import org.springframework.context.support.ClassPathXmlApplicationContext;
+        import MTSSynthesis.controller.model.gr.GRControllerGoal;
+        import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+        import ltsa.MultiCore.ComputerOptions;
+        import ltsa.custom.CustomAnimator;
+        import ltsa.custom.SceneAnimator;
+        import ltsa.dispatcher.TransitionSystemDispatcher;
+        import ltsa.editor.ColoredEditorKit;
+        import ltsa.enactment.EnactmentOptions;
+        import ltsa.enactment.EnactorFactory;
+        import ltsa.enactment.MTSAEnactmentSimulation;
+        import ltsa.enactment.SchedulerFactory;
+        import ltsa.exploration.Explorer;
+        import ltsa.exploration.ExplorerDefinition;
+        import ltsa.exploration.knowledge.Knowledge;
+        import ltsa.exploration.model.Model;
+        import ltsa.exploration.strategy.*;
+        import ltsa.exploration.view.View;
+        import ltsa.exploration.view.ViewNextConfiguration;
+        import ltsa.exploration.view.ViewNextConfigurationRandom;
+        import ltsa.exploration.view.ViewNextConfigurationTrace;
+        import ltsa.jung.LTSJUNGCanvas;
+        import ltsa.jung.LTSJUNGCanvas.EnumLayout;
+        import ltsa.lts.*;
+        import ltsa.lts.ltl.AssertDefinition;
+        import ltsa.lts.ltl.FormulaFactory;
+        import ltsa.lts.util.MTSUtils;
+        import ltsa.ui.enactment.EnactorOptionsWindows;
+        import ltsa.ui.update.UpdateGraphSimulation;
+        import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+        import org.springframework.context.ApplicationContext;
+        import org.springframework.context.support.ClassPathXmlApplicationContext;
 
-import javax.swing.*;
-import javax.swing.border.EmptyBorder;
-import javax.swing.event.*;
-import javax.swing.text.JTextComponent;
-import javax.swing.undo.CannotUndoException;
-import javax.swing.undo.UndoManager;
-import java.awt.*;
-import java.awt.event.*;
-import java.io.*;
-import java.net.MalformedURLException;
-import java.net.URL;
-import java.util.*;
-import java.util.List;
+        import javax.swing.*;
+        import javax.swing.border.EmptyBorder;
+        import javax.swing.event.*;
+        import javax.swing.text.JTextComponent;
+        import javax.swing.undo.CannotUndoException;
+        import javax.swing.undo.UndoManager;
+        import java.awt.*;
+        import java.awt.event.*;
+        import java.io.*;
+        import java.net.MalformedURLException;
+        import java.net.URL;
+        import java.util.*;
+        import java.util.List;
 
 public class HPWindow extends JFrame implements LTSManager, LTSInput,
         LTSOutput, LTSError, Runnable {
@@ -125,11 +125,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     JMenuItem build_compose;
     JMenuItem build_minimise;
     JMenuItem help_about;
+    JMenuItem help_version;
     JMenuItem supertrace_options;
     JMenuItem mtsRefinement;
     JMenuItem mtsConsistency;
     JMenuItem checkDeadlock;
-    JMenuItem controllerSynthesis;
     JMenuItem menu_enactment_run;
     JMenuItem menu_enactment_options;
     JMenuItem layout_options;
@@ -200,8 +200,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         //Try to load Spring ltsa-context.xml file
         try {
             applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             //applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
         }
 
@@ -215,8 +214,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         // input = new JTextArea("",24,80);
         input = new JEditorPane();
 
-        input.addKeyListener(new KeyListener()
-        {
+        input.addKeyListener(new KeyListener() {
 
             @Override
             public void keyTyped(KeyEvent e) {
@@ -418,16 +416,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         window_layout.setSelected(true);
         window_layout.addActionListener(new WinLayoutAction());
         window.add(window_layout);
-        // help menu
-        help = new JMenu("Help");
-        mb.add(help);
-        help_about = new JMenuItem("About");
-        help_about.addActionListener(new HelpAboutAction());
-        help.add(help_about);
-        help_manual = new JCheckBoxMenuItem("Manual");
-        help_manual.setSelected(false);
-        help_manual.addActionListener(new HelpManualAction());
-        help.add(help_manual);
+
         // option menu
         OptionAction opt = new OptionAction();
         option = new JMenu("Options");
@@ -549,6 +538,19 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 this.enactmentOptions.scheduler = schedulerNames.get(0);
         }
 
+
+        // help menu
+        help = new JMenu("Help");
+        mb.add(help);
+        help_about = new JMenuItem("About");
+        help_about.addActionListener(new HelpAboutAction());
+        help.add(help_about);
+        help_manual = new JCheckBoxMenuItem("Manual");
+        help_manual.setSelected(false);
+        help_manual.addActionListener(new HelpManualAction());
+        help.add(help_manual);
+        help_version = new JMenuItem(VERSION);
+        help.add(help_version);
         // >>> AMES: SET Compositional Learning, Interface Learning
         // Set<JMenu> menus = new HashSet<JMenu>();
         // menus.add(file); menus.add(edit); menus.add(check);
@@ -718,7 +720,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         addWindowListener(new CloseWindow());
         instance = this;
     }
-private JTextField newThreadCount() {
+
+    private JTextField newThreadCount() {
         String defaultValue = String.valueOf(Runtime.getRuntime().availableProcessors());
         JTextField threadCount = createTextBox(defaultValue);
 
@@ -751,7 +754,7 @@ private JTextField newThreadCount() {
     protected JButton createTool(String icon, String tip, ActionListener act) {
         URL url = null;
         try {
-            url = 	new File(icon).toURI().toURL();
+            url = new File(icon).toURI().toURL();
         } catch (MalformedURLException e) {
             e.printStackTrace();
         }
@@ -785,7 +788,7 @@ private JTextField newThreadCount() {
         return b;
     }
 
-     protected JTextField createTextBox(String text) {
+    protected JTextField createTextBox(String text) {
         JTextField t = new JTextField(text, 2);
         t.setMaximumSize(new Dimension(300, 300));
         return t;
@@ -989,9 +992,9 @@ private JTextField newThreadCount() {
         if (current == null) {
             outln("*** Compile an LTS before checking determinism");
 
-        }else{
+        } else {
             CompactState currentCS = current.getComposition();
-            if (currentCS.isNonDeterministic()){
+            if (currentCS.isNonDeterministic()) {
                 outln("This is a non deterministic LTS");
             } else {
                 outln("This is a deterministic LTS");
@@ -1372,7 +1375,7 @@ private JTextField newThreadCount() {
                 if (draws != null)
                     draws.setMode(LTSDrawWindow.singleMode);
                 LTSLayoutWindow.singleMode = !setMultipleLTS.isSelected();
-                if (layouts!=null) layouts.setMode(LTSLayoutWindow.singleMode);
+                if (layouts != null) layouts.setMode(LTSLayoutWindow.singleMode);
             } else if (source == setNewLabelFormat) {
                 if (draws != null)
                     draws.setNewLabelFormat(setNewLabelFormat.isSelected());
@@ -1412,14 +1415,14 @@ private JTextField newThreadCount() {
             Container container = f.getContentPane();
             container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
             JPanel content = new JPanel();
-            content.setLayout(new GridLayout(0,1));
+            content.setLayout(new GridLayout(0, 1));
 
             JPanel kkpanel = new JPanel();
             kkpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.KamadaKawai.toString()));
-            kkpanel.setLayout(new GridLayout(0,2));
+            kkpanel.setLayout(new GridLayout(0, 2));
 
             kkpanel.add(new JLabel("Length factor"));
-            final JSpinner KK_length_factor_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_length_factor,0.1,10.0,0.1));
+            final JSpinner KK_length_factor_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_length_factor, 0.1, 10.0, 0.1));
             kkpanel.add(KK_length_factor_spinner);
 
 // Not useful for connected graphs
@@ -1428,25 +1431,25 @@ private JTextField newThreadCount() {
 //		  kkpanel.add(KK_distance_spinner);
 
             kkpanel.add(new JLabel("Max iterations"));
-            final JSpinner kk_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_max_iterations,1,10000,1));
+            final JSpinner kk_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_max_iterations, 1, 10000, 1));
             kkpanel.add(kk_it_spinner);
 
             container.add(kkpanel);
 
             JPanel frpanel = new JPanel();
             frpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.FruchtermanReingold.toString()));
-            frpanel.setLayout(new GridLayout(0,2));
+            frpanel.setLayout(new GridLayout(0, 2));
 
             frpanel.add(new JLabel("Attraction"));
-            final JSpinner fr_attraction_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_attraction,0.1,10.0,0.05));
+            final JSpinner fr_attraction_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_attraction, 0.1, 10.0, 0.05));
             frpanel.add(fr_attraction_spinner);
 
             frpanel.add(new JLabel("Repulsion"));
-            final JSpinner fr_repulsion_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_repulsion,0.1,10.0,0.05));
+            final JSpinner fr_repulsion_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_repulsion, 0.1, 10.0, 0.05));
             frpanel.add(fr_repulsion_spinner);
 
             frpanel.add(new JLabel("Max iterations"));
-            final JSpinner fr_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_max_iterations,1,10000,1));
+            final JSpinner fr_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_max_iterations, 1, 10000, 1));
             frpanel.add(fr_it_spinner);
 
             container.add(frpanel);
@@ -1504,10 +1507,11 @@ private JTextField newThreadCount() {
                 private void updateValues() {
                     try {
                         Object o = KK_length_factor_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.KK_length_factor = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
                         //if (layouts!=null) layouts.getCanvas().setOptions(LTSJUNGCanvas.LayoutOptions.KK_length_factor,LTSJUNGCanvas.KK_length_factor);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
 //		    	  try {
 //		  	    	  Object o = KK_distance_spinner.getValue();
 //		  	    	  if (o==null) return;
@@ -1516,28 +1520,32 @@ private JTextField newThreadCount() {
 //		    	  } catch(NumberFormatException nfe) {}
                     try {
                         Object o = kk_it_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.KK_max_iterations = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 10000 ? 10000 : Integer.parseInt(o.toString()));
                         //if (layouts!=null) layouts.setKK_max_iterations(LTSLayoutWindow.KK_max_iterations);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                     try {
                         Object o = fr_attraction_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.FR_attraction = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
                         //if (layouts!=null) layouts.setFR_attraction(LTSLayoutWindow.FR_attraction);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                     try {
                         Object o = fr_repulsion_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.FR_repulsion = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
                         //if (layouts!=null) layouts.setFR_repulsion(LTSLayoutWindow.FR_repulsion);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                     try {
                         Object o = fr_it_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.FR_max_iterations = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 10000 ? 10000 : Integer.parseInt(o.toString()));
                         //if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
 //		    	  try {
 //		  	    	  Object o = tree_distx_spinner.getValue();
 //		  	    	  if (o==null) return;
@@ -1566,7 +1574,7 @@ private JTextField newThreadCount() {
             }
 
             JPanel buttonpanel = new JPanel();
-            buttonpanel.setLayout(new GridLayout(0,3));
+            buttonpanel.setLayout(new GridLayout(0, 3));
 
             applybutton.addActionListener(new ButtonOptionListener());
             okbutton.addActionListener(new ButtonOptionListener());
@@ -2094,12 +2102,10 @@ private JTextField newThreadCount() {
         return false;
     }
 
-    private void exploration_new()
-    {
+    private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();
-        if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice))
-        {
+        if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice)) {
             this.outln(choice + " is not a valid explorer");
             return;
         }
@@ -2114,10 +2120,8 @@ private JTextField newThreadCount() {
 
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
-        for (int i = 1; i < components.length; i++)
-        {
-            if (environmentActions != null && environmentActions.size() > i - 1)
-            {
+        for (int i = 1; i < components.length; i++) {
+            if (environmentActions != null && environmentActions.size() > i - 1) {
                 String[] trace = new String[environmentActions.get(i - 1).size()];
                 for (int j = 0; j < trace.length; j++)
                     trace[j] = environmentActions.get(i - 1).get(j).toString();
@@ -2214,8 +2218,7 @@ private JTextField newThreadCount() {
                 break;
             }
 
-            if (mtsControlProblemAnswer.equals("NONE"))
-            {
+            if (mtsControlProblemAnswer.equals("NONE")) {
                 this.outln("There is no controller for model for the given setting");
                 break;
             }
@@ -2232,20 +2235,17 @@ private JTextField newThreadCount() {
         return mtsControlProblemAnswer;
     }
 
-    private void exploration_resume()
-    {
+    private void exploration_resume() {
         String mtsControlProblemAnswer = exploration_stepover();
         while (mtsControlProblemAnswer.equals("SOME") || mtsControlProblemAnswer.equals("RESET"))
             mtsControlProblemAnswer = exploration_stepover();
     }
 
-    private void exploration_output()
-    {
+    private void exploration_output() {
         ArrayList<String> traceStates = this.explorer.getTraceLastStates();
         ArrayList<String> traceActions = this.explorer.getTraceLastActions();
 
-        for (int j = 0; j < traceStates.size(); j++)
-        {
+        for (int j = 0; j < traceStates.size(); j++) {
             String action = traceActions.get(j);
 
             while (action.length() < 6)
@@ -2266,16 +2266,12 @@ private JTextField newThreadCount() {
         layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
     }
 
-    private Integer getStepsCount()
-    {
+    private Integer getStepsCount() {
         Integer count_integer = 1;
-        try
-        {
+        try {
             String count_string = this.stepscount.getText();
             count_integer = Integer.parseInt(count_string);
-        }
-        catch (NumberFormatException ignored)
-        {
+        } catch (NumberFormatException ignored) {
 
         }
         if (count_integer < 1)
@@ -2283,7 +2279,7 @@ private JTextField newThreadCount() {
         return count_integer;
     }
 
-private int getThreadCount() {
+    private int getThreadCount() {
 
         int count_integer = 1;
 
@@ -2390,12 +2386,12 @@ private int getThreadCount() {
     // ------------------------------------------------------------------------
 
     private void newLayoutWindow(boolean disp) {
-        if (disp && textIO.indexOfTab("Layout")<0) {
+        if (disp && textIO.indexOfTab("Layout") < 0) {
             // create Text window
-            layouts = new LTSLayoutWindow(current,eman);
-            textIO.addTab("Layout",layouts);
+            layouts = new LTSLayoutWindow(current, eman);
+            textIO.addTab("Layout", layouts);
             swapto(textIO.indexOfTab("Layout"));
-        } else if (!disp && textIO.indexOfTab("Layout")>0) {
+        } else if (!disp && textIO.indexOfTab("Layout") > 0) {
             swapto(0);
             textIO.removeTabAt(textIO.indexOfTab("Layout"));
             layouts.removeClient();
@@ -2684,14 +2680,10 @@ private int getThreadCount() {
             return false;
         targetChoice.removeAllItems();
 
-        if (ex.size() == 0)
-        {
-            if (cs.size() == 0)
-            {
+        if (ex.size() == 0) {
+            if (cs.size() == 0) {
                 targetChoice.addItem(DEFAULT);
-            }
-            else
-            {
+            } else {
                 Enumeration e = cs.keys();
                 java.util.List forSort = new ArrayList();
                 while (e.hasMoreElements()) {
@@ -2702,9 +2694,7 @@ private int getThreadCount() {
                     targetChoice.addItem(aForSort);
                 }
             }
-        }
-        else
-        {
+        } else {
             Enumeration e = ex.keys();
             java.util.List forSort = new ArrayList();
             while (e.hasMoreElements()) {
@@ -2716,8 +2706,7 @@ private int getThreadCount() {
             }
         }
 
-        if (oldChoice != null)
-        {
+        if (oldChoice != null) {
             if (!oldChoice.equals(DEFAULT) && (ex.containsKey(oldChoice) || (ex.size() == 0 && cs.containsKey(oldChoice))))
                 targetChoice.setSelectedItem(oldChoice);
         }
@@ -2908,10 +2897,8 @@ private int getThreadCount() {
      * showOutputPane is set, then the output console is immediately made
      * visible.
      *
-     * @param r
-     *            The runnable action
-     * @param showOutputPane
-     *            Whether the output console is made visible
+     * @param r              The runnable action
+     * @param showOutputPane Whether the output console is made visible
      */
     public void performAction(final Runnable r, final boolean showOutputPane) {
         // XXX: There is a race here, as there is in the method do_action.
@@ -2970,6 +2957,7 @@ private int getThreadCount() {
     //TODO move this class to a file. refactor needed to organize the menu related code.
     class GraphUpdateMenu extends JMenu {
         JMenuItem startMenu = new JMenuItem("Begin Simulation");
+
         public GraphUpdateMenu() {
             super("Update");
             startMenu.addActionListener(new DoAction(DO_GRAPH_UPDATE));

@@ -19,7 +19,7 @@ public class LTSASplash extends Window {
   public LTSASplash(Window owner){
   	  super(owner);
     thisWindow = this;
-    ImageIcon splashPicture = new ImageIcon(this.getClass().getResource("icon/splash.gif"));
+    ImageIcon splashPicture = new ImageIcon(this.getClass().getResource("/icon/splash.gif"));
     // Create a JPanel so we can use a BevelBorder
     JPanel PanelForBorder=new JPanel(new BorderLayout());
     PanelForBorder.setLayout(new BorderLayout());

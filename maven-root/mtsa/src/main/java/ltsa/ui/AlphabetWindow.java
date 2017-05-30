@@ -84,10 +84,10 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
       JToolBar tools = new JToolBar();
       tools.setOrientation(JToolBar.VERTICAL);
       fortools.add("West",tools);
-      tools.add(createTool("icon/expanded.gif","Expand Most",new ExpandMostAction()));
-      tools.add(createTool("icon/expand.gif","Expand",new ExpandMoreAction()));
-      tools.add(createTool("icon/collapse.gif","Collapse",new ExpandLessAction()));
-      tools.add(createTool("icon/collapsed.gif","Most Concise",new ExpandLeastAction()));
+      tools.add(createTool("/icon/expanded.gif","Expand Most",new ExpandMostAction()));
+      tools.add(createTool("/icon/expand.gif","Expand",new ExpandMoreAction()));
+      tools.add(createTool("/icon/collapse.gif","Collapse",new ExpandLessAction()));
+      tools.add(createTool("/icon/collapsed.gif","Most Concise",new ExpandLeastAction()));
 	    if (eman!=null) eman.addClient(this);
 	    new_machines(cs);
       setLeftComponent(left);
