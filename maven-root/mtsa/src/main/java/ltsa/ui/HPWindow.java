@@ -119,11 +119,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     JMenuItem build_compose;
     JMenuItem build_minimise;
     JMenuItem help_about;
+    JMenuItem help_version;
     JMenuItem supertrace_options;
     JMenuItem mtsRefinement;
     JMenuItem mtsConsistency;
     JMenuItem checkDeadlock;
-    JMenuItem controllerSynthesis;
     JMenuItem menu_enactment_run;
     JMenuItem menu_enactment_options;
     JMenuItem layout_options;
@@ -423,16 +423,6 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         window_layout.setSelected(true);
         window_layout.addActionListener(new WinLayoutAction());
         window.add(window_layout);
-        // help menu
-        help = new JMenu("Help");
-        mb.add(help);
-        help_about = new JMenuItem("About");
-        help_about.addActionListener(new HelpAboutAction());
-        help.add(help_about);
-        help_manual = new JCheckBoxMenuItem("Manual");
-        help_manual.setSelected(false);
-        help_manual.addActionListener(new HelpManualAction());
-        help.add(help_manual);
         // option menu
         OptionAction opt = new OptionAction();
         option = new JMenu("Options");
@@ -554,6 +544,19 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 this.enactmentOptions.scheduler = schedulerNames.get(0);
         }
 
+
+        // help menu
+        help = new JMenu("Help");
+        mb.add(help);
+        help_about = new JMenuItem("About");
+        help_about.addActionListener(new HelpAboutAction());
+        help.add(help_about);
+        help_manual = new JCheckBoxMenuItem("Manual");
+        help_manual.setSelected(false);
+        help_manual.addActionListener(new HelpManualAction());
+        help.add(help_manual);
+        help_version = new JMenuItem(VERSION);
+        help.add(help_version);
         // >>> AMES: SET Compositional Learning, Interface Learning
         // Set<JMenu> menus = new HashSet<JMenu>();
         // menus.add(file); menus.add(edit); menus.add(check);
