@@ -27,7 +27,7 @@ public class ConcurrentSetQueue<T> implements Queue<T> {
 
     @Override
     public boolean contains(Object o) {
-        throw new NoSuchMethodError("This method is not implemented");
+        return internalSet.contains(o);
     }
 
     @Override
