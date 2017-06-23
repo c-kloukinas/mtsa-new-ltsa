@@ -37,6 +37,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.*;
 import javax.swing.text.JTextComponent;
+import javax.swing.undo.CannotRedoException;
 import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.UndoManager;
 import java.awt.*;
@@ -140,7 +141,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     JMenuItem edit_find;
     // <<< AMES
 
-    JMenu check_run, file_example, check_liveness, compositionStrategy;
+    JMenu check_run;
+    JMenuItem file_example;
+    JMenu check_liveness;
+    JMenu compositionStrategy;
     JMenuItem default_run;
     JMenuItem[] run_items, assert_items;
     String[] run_names, assert_names;
@@ -194,8 +198,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         //Try to load Spring ltsa-context.xml file
         try {
             applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
-        } catch (Exception e)
-        {
+        } catch (Exception e) {
             //applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
         }
 
@@ -209,48 +212,44 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         // input = new JTextArea("",24,80);
         input = new JEditorPane();
 
-        input.addKeyListener(new KeyListener()
-        {
+        input.addKeyListener(new KeyListener() {
 
             @Override
-            public void keyTyped(KeyEvent e)
-            {
+            public void keyTyped(KeyEvent e) {
 
             }
 
+
             @Override
-            public void keyPressed(KeyEvent e)
-            {
-                if ((e.getKeyCode() == KeyEvent.VK_Z) && e.isControlDown())
-                {
-                    try
-                    {
+            public void keyPressed(KeyEvent e) {
+                if ((e.getKeyCode() == KeyEvent.VK_Z) && e.isControlDown()) {
+                    try {
                         undo.undo();
-                    }
-                    catch (CannotUndoException ignored)
-                    {
+                    } catch (CannotUndoException ignored) {
 
                     }
                     updateDoState();
                 }
 
-                if ((e.getKeyCode() == KeyEvent.VK_Y) && e.isControlDown())
-                {
-                    try
-                    {
+                if ((e.getKeyCode() == KeyEvent.VK_Y) && e.isControlDown()) {
+                    try {
                         undo.redo();
-                    }
-                    catch (CannotUndoException ignored)
-                    {
+                    } catch (CannotRedoException ignored) {
 
                     }
                     updateDoState();
+                }
+
+                if ((e.getKeyCode() == KeyEvent.VK_PLUS) && e.isControlDown()) {
+                    int inc = input.getFont().getSize() + 1;
+                    Font bigger = new Font("Monospaced", Font.PLAIN, inc);
+                    input.setFont(bigger);
+                    repaint();
                 }
             }
 
             @Override
-            public void keyReleased(KeyEvent e)
-            {
+            public void keyReleased(KeyEvent e) {
 
             }
         });
@@ -263,7 +262,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         //input.setFont(BIG);
         input.setBackground(Color.white);
         input.getDocument().addUndoableEditListener(undoHandler);
-        undo.setLimit(10); // set maximum undo edits
+        undo.setLimit(100); // set maximum undo edits
         // input.setLineWrap(true);
         // input.setWrapStyleWord(true);
         input.setBorder(new EmptyBorder(0, 5, 0, 0));
@@ -301,6 +300,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         file_open.addActionListener(new OpenFileAction());
         file.add(file_open);
         file_save = new JMenuItem("Save");
+        file_save.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
         file_save.addActionListener(new SaveFileAction());
         file.add(file_save);
         file_saveAs = new JMenuItem("Save as...");
@@ -309,22 +309,26 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         file_export = new JMenuItem("Export...");
         file_export.addActionListener(new ExportFileAction());
         file.add(file_export);
-        file_example = new JMenu("Examples");
-        new Examples(file_example, this).getExamples();
+        file_example = new JMenuItem("Examples");
+        file_example.addActionListener(new ExampleFileAction());
         file.add(file_example);
         file_exit = new JMenuItem("Quit");
+        file_exit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK));
         file_exit.addActionListener(new ExitFileAction());
         file.add(file_exit);
         // edit menu
         edit = new JMenu("Edit");
         mb.add(edit);
         edit_cut = new JMenuItem("Cut");
+        edit_cut.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, ActionEvent.CTRL_MASK));
         edit_cut.addActionListener(new EditCutAction());
         edit.add(edit_cut);
         edit_copy = new JMenuItem("Copy");
+        edit_copy.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.CTRL_MASK));
         edit_copy.addActionListener(new EditCopyAction());
         edit.add(edit_copy);
         edit_paste = new JMenuItem("Paste");
+        edit_paste.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK));
         edit_paste.addActionListener(new EditPasteAction());
         edit.add(edit_paste);
         edit.addSeparator();
@@ -337,6 +341,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         // >>> AMES: Text Search
         edit_find = new JMenuItem("Find");
+        edit_paste.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK));
         edit_find.addActionListener(new EditFindAction());
         edit.add(edit_find);
         // <<< AMES
@@ -747,7 +752,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     protected JButton createTool(String icon, String tip, ActionListener act) {
         URL url = null;
         try {
-            url = 	new File(icon).toURI().toURL();
+            url = new File(icon).toURI().toURL();
         } catch (MalformedURLException e) {
             e.printStackTrace();
         }
@@ -781,8 +786,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return b;
     }
 
-    protected JTextField createTextBox()
-    {
+    protected JTextField createTextBox() {
         JTextField t = new JTextField("1", 1);
         t.setMaximumSize(new Dimension(300, 300));
         return t;
@@ -986,9 +990,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         if (current == null) {
             outln("*** Compile an LTS before checking determinism");
 
-        }else{
+        } else {
             CompactState currentCS = current.getComposition();
-            if (currentCS.isNonDeterministic()){
+            if (currentCS.isNonDeterministic()) {
                 outln("This is a non deterministic LTS");
             } else {
                 outln("This is a deterministic LTS");
@@ -1004,6 +1008,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     class CloseWindow extends WindowAdapter {
+
+
         public void windowClosing(WindowEvent e) {
             quitAll();
         }
@@ -1275,6 +1281,18 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
     }
 
+    class ExampleFileAction implements ActionListener {
+        public void actionPerformed(ActionEvent e) {
+            undo.discardAllEdits();
+            currentDirectory = (getClass().getClassLoader().getResource("examples")).getFile();
+            input.getDocument().removeUndoableEditListener(undoHandler);
+            openAFile();
+            input.getDocument().addUndoableEditListener(undoHandler);
+            updateDoState();
+        }
+    }
+
+
     class SaveFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String pp = textIO.getTitleAt(textIO.getSelectedIndex());
@@ -1369,7 +1387,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 if (draws != null)
                     draws.setMode(LTSDrawWindow.singleMode);
                 LTSLayoutWindow.singleMode = !setMultipleLTS.isSelected();
-                if (layouts!=null) layouts.setMode(LTSLayoutWindow.singleMode);
+                if (layouts != null) layouts.setMode(LTSLayoutWindow.singleMode);
             } else if (source == setNewLabelFormat) {
                 if (draws != null)
                     draws.setNewLabelFormat(setNewLabelFormat.isSelected());
@@ -1409,14 +1427,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             Container container = f.getContentPane();
             container.setLayout(new BoxLayout(container, BoxLayout.Y_AXIS));
             JPanel content = new JPanel();
-            content.setLayout(new GridLayout(0,1));
+            content.setLayout(new GridLayout(0, 1));
 
             JPanel kkpanel = new JPanel();
             kkpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.KamadaKawai.toString()));
-            kkpanel.setLayout(new GridLayout(0,2));
+            kkpanel.setLayout(new GridLayout(0, 2));
 
             kkpanel.add(new JLabel("Length factor"));
-            final JSpinner KK_length_factor_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_length_factor,0.1,10.0,0.1));
+            final JSpinner KK_length_factor_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_length_factor, 0.1, 10.0, 0.1));
             kkpanel.add(KK_length_factor_spinner);
 
 // Not useful for connected graphs
@@ -1425,25 +1443,25 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 //		  kkpanel.add(KK_distance_spinner);
 
             kkpanel.add(new JLabel("Max iterations"));
-            final JSpinner kk_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_max_iterations,1,10000,1));
+            final JSpinner kk_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.KK_max_iterations, 1, 10000, 1));
             kkpanel.add(kk_it_spinner);
 
             container.add(kkpanel);
 
             JPanel frpanel = new JPanel();
             frpanel.setBorder(BorderFactory.createTitledBorder(EnumLayout.FruchtermanReingold.toString()));
-            frpanel.setLayout(new GridLayout(0,2));
+            frpanel.setLayout(new GridLayout(0, 2));
 
             frpanel.add(new JLabel("Attraction"));
-            final JSpinner fr_attraction_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_attraction,0.1,10.0,0.05));
+            final JSpinner fr_attraction_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_attraction, 0.1, 10.0, 0.05));
             frpanel.add(fr_attraction_spinner);
 
             frpanel.add(new JLabel("Repulsion"));
-            final JSpinner fr_repulsion_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_repulsion,0.1,10.0,0.05));
+            final JSpinner fr_repulsion_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_repulsion, 0.1, 10.0, 0.05));
             frpanel.add(fr_repulsion_spinner);
 
             frpanel.add(new JLabel("Max iterations"));
-            final JSpinner fr_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_max_iterations,1,10000,1));
+            final JSpinner fr_it_spinner = new JSpinner(new SpinnerNumberModel(LTSJUNGCanvas.FR_max_iterations, 1, 10000, 1));
             frpanel.add(fr_it_spinner);
 
             container.add(frpanel);
@@ -1501,10 +1519,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 private void updateValues() {
                     try {
                         Object o = KK_length_factor_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.KK_length_factor = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
                         //if (layouts!=null) layouts.getCanvas().setOptions(LTSJUNGCanvas.LayoutOptions.KK_length_factor,LTSJUNGCanvas.KK_length_factor);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
 //		    	  try {
 //		  	    	  Object o = KK_distance_spinner.getValue();
 //		  	    	  if (o==null) return;
@@ -1513,28 +1532,32 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 //		    	  } catch(NumberFormatException nfe) {}
                     try {
                         Object o = kk_it_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.KK_max_iterations = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 10000 ? 10000 : Integer.parseInt(o.toString()));
                         //if (layouts!=null) layouts.setKK_max_iterations(LTSLayoutWindow.KK_max_iterations);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                     try {
                         Object o = fr_attraction_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.FR_attraction = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
                         //if (layouts!=null) layouts.setFR_attraction(LTSLayoutWindow.FR_attraction);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                     try {
                         Object o = fr_repulsion_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.FR_repulsion = Double.parseDouble(o.toString()) < 0 ? 0 : (Double.parseDouble(o.toString()) > 10 ? 10 : Double.parseDouble(o.toString()));
                         //if (layouts!=null) layouts.setFR_repulsion(LTSLayoutWindow.FR_repulsion);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
                     try {
                         Object o = fr_it_spinner.getValue();
-                        if (o==null) return;
+                        if (o == null) return;
                         LTSJUNGCanvas.FR_max_iterations = Integer.parseInt(o.toString()) < 0 ? 0 : (Integer.parseInt(o.toString()) > 10000 ? 10000 : Integer.parseInt(o.toString()));
                         //if (layouts!=null) layouts.setFR_max_iterations(LTSLayoutWindow.FR_max_iterations);
-                    } catch(NumberFormatException ignored) {}
+                    } catch (NumberFormatException ignored) {
+                    }
 //		    	  try {
 //		  	    	  Object o = tree_distx_spinner.getValue();
 //		  	    	  if (o==null) return;
@@ -1563,7 +1586,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             }
 
             JPanel buttonpanel = new JPanel();
-            buttonpanel.setLayout(new GridLayout(0,3));
+            buttonpanel.setLayout(new GridLayout(0, 3));
 
             applybutton.addActionListener(new ButtonOptionListener());
             okbutton.addActionListener(new ButtonOptionListener());
@@ -2058,8 +2081,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     private void doComposition() {
         clearOutput();
         compileIfChange();
-        if (current != null)
-        {
+        if (current != null) {
             TransitionSystemDispatcher.applyComposition(current, this);
             postState(current);
             int[] current_states = new int[current.machines.size() + 1];
@@ -2084,12 +2106,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return false;
     }
 
-    private void exploration_new()
-    {
+    private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();
-        if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice))
-        {
+        if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice)) {
             this.outln(choice + " is not a valid explorer");
             return;
         }
@@ -2104,16 +2124,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
-        for (int i = 1; i < components.length; i++)
-        {
-            if (environmentActions != null && environmentActions.size() > i - 1)
-            {
+        for (int i = 1; i < components.length; i++) {
+            if (environmentActions != null && environmentActions.size() > i - 1) {
                 String[] trace = new String[environmentActions.get(i - 1).size()];
                 for (int j = 0; j < trace.length; j++)
                     trace[j] = environmentActions.get(i - 1).get(j).toString();
                 view_configurations[i] = new ViewNextConfigurationTrace(trace);
-            }
-            else
+            } else
                 view_configurations[i] = new ViewNextConfigurationRandom();
         }
 
@@ -2137,7 +2154,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         // Goal
         GRControllerGoal<String> goal = current.goal;
-        HashSet<String> controlableActions  = new HashSet<>(0);
+        HashSet<String> controlableActions = new HashSet<>(0);
         for (String anAction : goal.getControllableActions())
             if (!anAction.contains("["))
                 controlableActions.add(anAction);
@@ -2164,21 +2181,18 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
     }
 
-    private void exploration_manual()
-    {
+    private void exploration_manual() {
         if (this.explorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
         String mtsControlProblemAnswer = this.explorer.getMTSControlProblemAnswer();
 
-        if (mtsControlProblemAnswer.equals("ALL"))
-        {
+        if (mtsControlProblemAnswer.equals("ALL")) {
             this.outln("All implementations can be controlled");
             return;
         }
 
-        if (mtsControlProblemAnswer.equals("NONE"))
-        {
+        if (mtsControlProblemAnswer.equals("NONE")) {
             this.outln("There is no controller for model for the given setting");
             return;
         }
@@ -2194,25 +2208,21 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         exploration_output();
     }
 
-    private String exploration_stepover()
-    {
+    private String exploration_stepover() {
         if (this.explorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
         String mtsControlProblemAnswer = "";
         Integer steps_count = getStepsCount();
-        for (int i = 0; i < steps_count; i++)
-        {
+        for (int i = 0; i < steps_count; i++) {
             mtsControlProblemAnswer = this.explorer.getMTSControlProblemAnswer();
 
-            if (mtsControlProblemAnswer.equals("ALL"))
-            {
+            if (mtsControlProblemAnswer.equals("ALL")) {
                 this.outln("All implementations can be controlled");
                 break;
             }
 
-            if (mtsControlProblemAnswer.equals("NONE"))
-            {
+            if (mtsControlProblemAnswer.equals("NONE")) {
                 this.outln("There is no controller for model for the given setting");
                 break;
             }
@@ -2229,20 +2239,17 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return mtsControlProblemAnswer;
     }
 
-    private void exploration_resume()
-    {
+    private void exploration_resume() {
         String mtsControlProblemAnswer = exploration_stepover();
         while (mtsControlProblemAnswer.equals("SOME") || mtsControlProblemAnswer.equals("RESET"))
             mtsControlProblemAnswer = exploration_stepover();
     }
 
-    private void exploration_output()
-    {
+    private void exploration_output() {
         ArrayList<String> traceStates = this.explorer.getTraceLastStates();
         ArrayList<String> traceActions = this.explorer.getTraceLastActions();
 
-        for (int j = 0; j < traceStates.size(); j++)
-        {
+        for (int j = 0; j < traceStates.size(); j++) {
             String action = traceActions.get(j);
 
             while (action.length() < 6)
@@ -2263,16 +2270,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
     }
 
-    private Integer getStepsCount()
-    {
+    private Integer getStepsCount() {
         Integer count_integer = 1;
-        try
-        {
+        try {
             String count_string = this.stepscount.getText();
             count_integer = Integer.parseInt(count_string);
-        }
-        catch (NumberFormatException ignored)
-        {
+        } catch (NumberFormatException ignored) {
 
         }
         if (count_integer < 1)
@@ -2369,12 +2372,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     private void newLayoutWindow(boolean disp) {
-        if (disp && textIO.indexOfTab("Layout")<0) {
+        if (disp && textIO.indexOfTab("Layout") < 0) {
             // create Text window
-            layouts = new LTSLayoutWindow(current,eman);
-            textIO.addTab("Layout",layouts);
+            layouts = new LTSLayoutWindow(current, eman);
+            textIO.addTab("Layout", layouts);
             swapto(textIO.indexOfTab("Layout"));
-        } else if (!disp && textIO.indexOfTab("Layout")>0) {
+        } else if (!disp && textIO.indexOfTab("Layout") > 0) {
             swapto(0);
             textIO.removeTabAt(textIO.indexOfTab("Layout"));
             layouts.removeClient();
@@ -2663,14 +2666,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             return false;
         targetChoice.removeAllItems();
 
-        if (ex.size() == 0)
-        {
-            if (cs.size() == 0)
-            {
+        if (ex.size() == 0) {
+            if (cs.size() == 0) {
                 targetChoice.addItem(DEFAULT);
-            }
-            else
-            {
+            } else {
                 Enumeration e = cs.keys();
                 java.util.List forSort = new ArrayList();
                 while (e.hasMoreElements()) {
@@ -2681,9 +2680,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     targetChoice.addItem(aForSort);
                 }
             }
-        }
-        else
-        {
+        } else {
             Enumeration e = ex.keys();
             java.util.List forSort = new ArrayList();
             while (e.hasMoreElements()) {
@@ -2695,8 +2692,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             }
         }
 
-        if (oldChoice != null)
-        {
+        if (oldChoice != null) {
             if (!oldChoice.equals(DEFAULT) && (ex.containsKey(oldChoice) || (ex.size() == 0 && cs.containsKey(oldChoice))))
                 targetChoice.setSelectedItem(oldChoice);
         }
@@ -2887,10 +2883,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
      * showOutputPane is set, then the output console is immediately made
      * visible.
      *
-     * @param r
-     *            The runnable action
-     * @param showOutputPane
-     *            Whether the output console is made visible
+     * @param r              The runnable action
+     * @param showOutputPane Whether the output console is made visible
      */
     public void performAction(final Runnable r, final boolean showOutputPane) {
         // XXX: There is a race here, as there is in the method do_action.
@@ -2949,6 +2943,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     //TODO move this class to a file. refactor needed to organize the menu related code.
     class GraphUpdateMenu extends JMenu {
         JMenuItem startMenu = new JMenuItem("Begin Simulation");
+
         public GraphUpdateMenu() {
             super("Update");
             startMenu.addActionListener(new DoAction(DO_GRAPH_UPDATE));
