@@ -7,10 +7,16 @@ import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.HeuristicControllerSynthesiser;
 import MTSSynthesis.controller.NondetControlProblem;
+import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.game.model.Strategy;
+import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.LatencyTester;
+import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameSolver;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
@@ -1552,7 +1558,7 @@ public class TransitionSystemDispatcher {
 			if (compositeState.goal!=null) {
 				CompactState synthesiseController = synthesiseGR(compositeState, compositeState.goal, output);
 				if (synthesiseController!=null) {
-					synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController);
+					synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController, output);
 					compositeState.setComposition(synthesiseController);
 				} else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
 					composition.name = composition.name + ControlConstants.NO_CONTROLLER;
@@ -1580,25 +1586,67 @@ public class TransitionSystemDispatcher {
 	}
 
 	private static CompactState applyLatencyHeuristic(
-			CompositeState compositeState, CompactState synthesiseController) {
+			CompositeState compositeState, CompactState synthesiseController, LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
 		if(!goal.getHeuristicType().equals(Heuristic.NONE) || goal.isReachability()){
 			MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
 			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
-			MTS<Long,String> plainController; 
+			boolean EVALUATE_UNIVERSAL = true;
+			//TODO: Is it ok to use the env instead of using compositeState.composition??
+			CompactState e =  compositeState.env;
+			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
+			MTS<Long,String> plainController;
 			if(!goal.getHeuristicType().equals(Heuristic.NONE)){
-				CompactState e =  compositeState.env;
-				MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
 				System.out.println("Applying Heuristics!");
 				plainController = synthesiser.applyHeuristics(temp, env, goal);
 			}else {
 				System.out.println("Applying Reachability Prunning!");
 				plainController = synthesiser.applyReachabilityPruning(temp, goal);
 			}
+
+			if(goal.isTestLatency()){
+				LTS<Long, String> realEnvironment = new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
+				LTS<Long, String> solution = new LTSAdapter<Long, String>(plainController, TransitionType.REQUIRED);
+				LatencyTester<Long,String> test;
+				if(EVALUATE_UNIVERSAL) {
+					CompactState c = compositeState.composition;
+					MTS<Long, String> composition = AutomataToMTSConverter.getInstance().convert(c);
+					LTS<Long, String> universalController = new LTSAdapter<Long, String>(getUniversalController(composition, goal, output), TransitionType.REQUIRED);
+					test = new LatencyTester<Long,String>(goal, realEnvironment, solution, universalController);
+				}else{
+					test = new LatencyTester<Long,String>(goal, realEnvironment, solution, new LTSAdapter<>(temp, TransitionType.REQUIRED));
+				}
+				test.run();
+			}
+
 			synthesiseController = MTSToAutomataConverter.getInstance().convert(plainController, compositeState.getName());
 		}
 		return synthesiseController;
 	}
+
+
+	private static MTS<Long,String> getUniversalController(MTS<Long, String> env, GRControllerGoal<String> goal, LTSOutput output){
+		MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
+		GRGame<Long> game = new GRGameBuilder<Long, String>().buildGRGameFrom(plant , goal);
+
+		GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
+
+		ReachabilityGameSolver<Long> solver = new ReachabilityGameSolver<Long>(game, system);
+		solver.solveGame();
+		if(solver.isWinning(plant.getInitialState())){
+			Strategy<Long, Integer> strategy = solver.buildStrategy();
+			Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = solver.getWorseRank();
+			MTS<StrategyState<Long, Integer>, String> synthesised = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant , strategy, worseRank, goal.getLazyness());
+			MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>,String>().transform(synthesised);
+			plainController.removeUnreachableStates();
+			return plainController;
+		}else{
+			throw new RuntimeException("It is not possible to get the universal controller to a problem with no solution.");
+		}
+	}
+
+
+
 
 	//ToDani: este metodo deberia ser synthesise y resolver que control problem hay que aplicar.
 	public static CompactState synthesiseGR(CompositeState compositeState,	GRControllerGoal<String> goal, LTSOutput output) {
@@ -1892,7 +1940,6 @@ public class TransitionSystemDispatcher {
     Map<Long,Long> actualMapping = new HashMap<Long,Long>(); //from controller state to original environment state
     for (StrategyState<Long,Integer> ss : mapping.keySet())
     {
-      System.out.println("Environment's "+ss.getState()+" is controller's "+mapping.get(ss));
       actualMapping.put(mapping.get(ss), ss.getState());
     }
     Map<Long,List<String>> stateLabels = new HashMap<Long,List<String>>();
