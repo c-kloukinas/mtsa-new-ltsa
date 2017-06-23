@@ -1,5 +1,6 @@
 package ltsa.control;
 
+import MTSSynthesis.controller.game.model.SynthesisType;
 import MTSSynthesis.controller.gr.time.Heuristic;
 import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import ltsa.lts.Diagnostics;
@@ -29,6 +30,7 @@ public class ControllerGoalDefinition {
 	private Integer maxSchedulers;
 	private boolean reachability;
 	private List<Symbol> activityDefinitions;
+	private SynthesisType synthesisType;
 
 	public boolean isNonBlocking() {
 		return isNonBlocking;
@@ -54,6 +56,7 @@ public class ControllerGoalDefinition {
 		this.activityDefinitions = new ArrayList<Symbol>();
 		this.activityRelations = new LinkedList<LogicExpression>();
 		this.heuristicType = Heuristic.NONE;
+		this.synthesisType = SynthesisType.GR1;
 		this.lazyness = 0;
 		this.testLatency = false;
 		this.maxControllers = 0;
@@ -76,6 +79,12 @@ public class ControllerGoalDefinition {
 
 	public void setHeuristicType(Heuristic heuristicType) {
 		this.heuristicType = heuristicType;
+	}
+
+	public void setSynthesisType(SynthesisType synthesisType) {this.synthesisType = synthesisType;}
+
+	public SynthesisType getSynthesisType() {
+		return synthesisType;
 	}
 
 	public ControllerGoalDefinition(String name) {

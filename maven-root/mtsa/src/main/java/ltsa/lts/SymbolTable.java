@@ -1,5 +1,6 @@
 package ltsa.lts;
 
+import MTSSynthesis.controller.game.model.SynthesisType;
 import MTSSynthesis.controller.gr.time.Heuristic;
 
 import java.util.Hashtable;
@@ -88,6 +89,9 @@ public class SymbolTable {
 		keyword.put(Heuristic.MIN_NT.toString(), Symbol.MIN_NON_TRANSIENT);
 		keyword.put(Heuristic.MAX_ACT.toString(), Symbol.MAX_CONCURRENCY);
 		keyword.put(Heuristic.BEST.toString(), Symbol.BEST_LATENCY);
+		keyword.put("synthesis", Symbol.SYNTHESIS_TYPE);
+		keyword.put(SynthesisType.UNIVERSAL_REACHABILITY.toString(), Symbol.UNIVERSAL_REACHABILITY);
+		keyword.put(SynthesisType.GR1.toString(), Symbol.GR1);
 		keyword.put("activityRelations",Symbol.ACTIVITY_RELATIONS);
 		keyword.put("controlstack", Symbol.CONTROL_STACK);
 		keyword.put("tier", Symbol.CONTROL_TIER);

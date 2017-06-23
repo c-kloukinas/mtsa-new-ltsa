@@ -2,6 +2,7 @@ package MTSSynthesis.controller.model.gr;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.controller.game.model.SynthesisType;
 import MTSSynthesis.controller.gr.time.Heuristic;
 import MTSSynthesis.controller.gr.time.model.ActivityRelations;
 import MTSSynthesis.controller.model.ControllerGoal;
@@ -26,6 +27,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private Integer maxSchedulers;
 	private boolean reachability;
 	private Heuristic heuristicType;
+	private SynthesisType synthesisType;
 	
 	
 	public GRControllerGoal() {
@@ -41,6 +43,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
+		this.synthesisType = SynthesisType.GR1;
 
 	}
 	
@@ -60,6 +63,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
 		clone.heuristicType = this.heuristicType;
+		clone.synthesisType = this.synthesisType;
 		return clone;
 	}
 	
@@ -288,6 +292,14 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 
 	public Heuristic getHeuristicType() {
 		return heuristicType;
+	}
+
+	public SynthesisType getSynthesisType(){
+		return synthesisType;
+	}
+
+	public void setSynthesisType(SynthesisType synthesisType) {
+		this.synthesisType = synthesisType;
 	}
 
 	public void setHeuristicType(Heuristic heuristicType) {

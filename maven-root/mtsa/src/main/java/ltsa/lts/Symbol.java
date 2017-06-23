@@ -551,6 +551,10 @@ public class Symbol {
 	public static final int BEST_LATENCY = 3023;
 	public static final int MAX_CONCURRENCY = 3024;
 	public static final int ACTIVITY_RELATIONS = 3025;
+	public static final int SYNTHESIS_TYPE = 3026;
+	public static final int UNIVERSAL_REACHABILITY = 3027;
+	public static final int GR1 = 3028;
+
 
 	//Controller Stack
 	public static final int CONTROL_STACK = 3101;
@@ -691,6 +695,9 @@ public class Symbol {
 		blueSymbols.add(MAX_CONCURRENCY);
 		blueSymbols.add(MIN_NON_TRANSIENT);
 		blueSymbols.add(HEURISTIC_TYPE);
+		blueSymbols.add(SYNTHESIS_TYPE);
+		blueSymbols.add(GR1);
+		blueSymbols.add(UNIVERSAL_REACHABILITY);
 		blueSymbols.add(BEST_LATENCY);
 		blueSymbols.add(UPDATING_CONTROLLER);
 		blueSymbols.add(CONTROLLER_LAZINESS);

@@ -3,6 +3,7 @@ package ltsa.lts;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.controller.game.model.SynthesisType;
 import MTSSynthesis.controller.game.util.GeneralConstants;
 import MTSSynthesis.controller.gr.time.Heuristic;
 import MTSSynthesis.controller.gr.time.model.LogicExpression;
@@ -13,6 +14,7 @@ import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.exploration.ExplorerDefinition;
+import ltsa.exploration.Synthesis;
 import ltsa.lts.chart.*;
 import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
 import ltsa.lts.distribution.DistributionDefinition;
@@ -2165,7 +2167,12 @@ public class LTSCompiler {
 			next_symbol();
 			goal.setHeuristicType(this.getHeuristicType());
 		}
-		
+
+		if(current.kind == Symbol.SYNTHESIS_TYPE){
+			next_symbol();
+			goal.setSynthesisType(this.getSynthesisType());
+		}
+
 		if (current.kind == Symbol.ACTIVITY_DEFINITIONS) {
 			goal.setActivityDefinitions(this.controllerSubGoal());
 		}
@@ -2197,7 +2204,7 @@ public class LTSCompiler {
 
 
 	private Heuristic getHeuristicType(){
-		current_is(Symbol.BECOMES, "= " + Heuristic.BEST.toString() +"/"+ Heuristic.MAX_ACT.toString() + "/"  + Heuristic.MIN_NT.toString() + "expected after heuristic type definition");
+		current_is(Symbol.BECOMES, "= " + Heuristic.values().toString().replace("[|]","").replace(",","/")+ "expected after heuristic type definition");
 		next_symbol();
 		Heuristic type;
 		if(current.kind == Symbol.BEST_LATENCY)
@@ -2207,7 +2214,24 @@ public class LTSCompiler {
 		else if(current.kind == Symbol.MAX_CONCURRENCY)
 			type = Heuristic.MAX_ACT;
 		else{
-			error(Heuristic.BEST.toString() +"/"+ Heuristic.MAX_ACT.toString() + "/"  + Heuristic.MIN_NT.toString() + "expected after heuristic type definition");
+			error(			Heuristic.values().toString().replace("[|]","").replace(",","/") + " expected after heuristic type definition");
+			type = null;
+		}
+		next_symbol();
+		return type;
+	}
+
+
+	private SynthesisType getSynthesisType(){
+		current_is(Symbol.BECOMES, "= " + SynthesisType.values().toString().replace("[|]","").replace(",","/")+ "expected after heuristic type definition");
+		next_symbol();
+		SynthesisType type;
+		if(current.kind == Symbol.UNIVERSAL_REACHABILITY)
+			type =  SynthesisType.UNIVERSAL_REACHABILITY;
+		else if(current.kind == Symbol.GR1)
+			type = SynthesisType.GR1;
+		else{
+			error(			SynthesisType.values().toString().replace("[|]","").replace(",","/") + " expected after heuristic type definition");
 			type = null;
 		}
 		next_symbol();

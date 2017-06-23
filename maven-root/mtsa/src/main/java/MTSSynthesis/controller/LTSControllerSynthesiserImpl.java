@@ -5,6 +5,8 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import MTSSynthesis.controller.game.model.SynthesisType;
+import MTSSynthesis.controller.gr.time.Heuristic;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameSolver;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -39,8 +41,9 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 		GameSolver<S, Integer> solver;
 		GRGameSolver<S> gSolver;
 
+		Long start = System.nanoTime();
 		game = new GRGameBuilder<S, A>().buildGRGameFrom(plant, goal);
-		if(goal.isReachability()){
+		if(goal.getSynthesisType().equals(SynthesisType.UNIVERSAL_REACHABILITY)){
 			//TODO: Laziness is ignored when is reachability. If it is Reachability... should be inside synthesisGR? Refactor it!
 			GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
 			gSolver = new ReachabilityGameSolver<S>(game, system);
@@ -65,8 +68,12 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			GRGameSolver<S> grSolver = gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
 			MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
-			
+
 			result.removeUnreachableStates();
+
+			Long end = System.nanoTime();
+
+ 			System.out.println("Time : " + (end - start) + " nanoseconds");
 			return result;
 		} else {
 			return null;

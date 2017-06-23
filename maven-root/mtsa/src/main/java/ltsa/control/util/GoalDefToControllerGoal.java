@@ -29,6 +29,7 @@ public class GoalDefToControllerGoal {
 		this.buildControllableActionSet(result, goalDef);
 		result.setLazyness(goalDef.getLazyness());
 		result.setHeuristicType(goalDef.getHeuristicType());
+		result.setSynthesisType(goalDef.getSynthesisType());
         result.setReachability(goalDef.isReachability());
         if(goalDef.isTestLatency()){
             result.setTestLatency(goalDef.getMaxSchedulers(), goalDef.getMaxControllers());
@@ -53,7 +54,7 @@ public class GoalDefToControllerGoal {
 		Set<Fluent> involvedFluents = new HashSet<Fluent>();
 		
 		Set<Fluent> fluentsInFaults = new HashSet<Fluent>();
-		//Convert faults to Set<Formula> 
+		//Convert faults to Set<Formula>
 		for (Symbol faultDefinition : goalDef.getFaultsDefinitions()) {
 			AssertDefinition def = AssertDefinition.getDefinition(faultDefinition.getName());
 			if (def!=null){
