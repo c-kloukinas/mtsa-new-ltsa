@@ -22,15 +22,15 @@ set FromOAValues = {{To}.executed[0..1]['oa], {To}.in['oa], {To}.out['oa], oa.re
 set FromAAPValues = {{To}.executed[0..1]['aap], {To}.in['aap], {To}.out['aap], aap.required[0..1]}
 set FromSAValues = {{To}.executed[0..1]['sa], {To}.in['sa], {To}.out['sa], sa.required[0..1]}
 
-set FromSBSetters = {{To}.remove['sb], {To}.add['sb]}//, sb.remove_req, sb.add_req}
-set FromCDSetters = {{To}.remove['cd], {To}.add['cd]}//, cd.remove_req, cd.add_req}
-set FromAASetters = {{To}.remove['aa], {To}.add['aa]}//, aa.remove_req, aa.add_req}
-set FromABSetters = {{To}.remove['ab], {To}.add['ab]}//, ab.remove_req, ab.add_req}
-set FromUPSetters = {{To}.remove['up], {To}.add['up]}//, up.remove_req, up.add_req}
-set FromMASetters = {{To}.remove['ma], {To}.add['ma]}//, ma.remove_req, ma.add_req}
-set FromOASetters = {{To}.remove['oa], {To}.add['oa]}//, oa.remove_req, oa.add_req}
-set FromAAPSetters = {{To}.remove['aap], {To}.add['aap]}//, aap.remove_req, aap.add_req}
-set FromSASetters = {{To}.remove['sa], {To}.add['sa]}//, sa.remove_req, sa.add_req}
+set FromSBSetters = {{To}.remove['sb], {To}.add['sb]}
+set FromCDSetters = {{To}.remove['cd], {To}.add['cd]}
+set FromAASetters = {{To}.remove['aa], {To}.add['aa]}
+set FromABSetters = {{To}.remove['ab], {To}.add['ab]}
+set FromUPSetters = {{To}.remove['up], {To}.add['up]}
+set FromMASetters = {{To}.remove['ma], {To}.add['ma]}
+set FromOASetters = {{To}.remove['oa], {To}.add['oa]}
+set FromAAPSetters = {{To}.remove['aap], {To}.add['aap]}
+set FromSASetters = {{To}.remove['sa], {To}.add['sa]}
 
 
 //Environments
