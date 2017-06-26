@@ -1109,7 +1109,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 if (!resource)
                     fin = new FileInputStream(dir + openFile);
                 else
-                    fin = this.getClass().getResourceAsStream(dir + openFile);
+                    fin = getClass().getClassLoader().getResourceAsStream(dir + "/" + openFile);
                 // now turn the FileInputStream into a DataInputStream
                 try {
                     BufferedReader myInput = new BufferedReader(
@@ -1284,11 +1284,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     class ExampleFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             undo.discardAllEdits();
-            currentDirectory = (getClass().getClassLoader().getResource("examples")).getFile();
-            input.getDocument().removeUndoableEditListener(undoHandler);
-            openAFile();
-            input.getDocument().addUndoableEditListener(undoHandler);
-            updateDoState();
+            String examplesDir = (getClass().getClassLoader().getResource("examples/")).getPath();
+            String selection = "";
+            SwingUtilities.invokeLater(new FileBrowser(examplesDir, selection));
         }
     }
 
