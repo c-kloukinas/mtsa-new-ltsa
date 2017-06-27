@@ -1,5 +1,6 @@
 package MTSSynthesis.controller.gr.time.reachability;
 
+import MTSAClient.ac.ic.doc.mtsa.MTSA;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.model.Game;
@@ -27,11 +28,19 @@ public class ReachabilityGameSolver<State> extends PerfectInfoGRGameSolver<State
 
         ReachabilityGameBuilder<State> builder = new ReachabilityGameBuilder<State>(true);
         ReachabilityGame<State> reachabilityGame = builder.buildReachabilityGame(game, getGRGoal().getGuarantee(game.getGoal().getGuaranteesQuantity()).getStateSet(), getWinningStates());
-
         UniversalControllerBuilder<State> universalControllerBuilder = new UniversalControllerBuilder<>();
         universalControllerBuilder.unrollIntoDAG(reachabilityGame);
 
-        return universalControllerBuilder.buildStrategy();
+        Strategy<State, Integer> strategy = universalControllerBuilder.buildStrategy();
+
+        return strategy;
+    }
+
+    private void printTestMockup(Strategy<State, Integer> strategy){
+        game.printTestMockup();
+        System.out.println("String finalStates = \"" + getGRGoal().getGuarantee(game.getGoal().getGuaranteesQuantity()).getStateSet() + "\";");
+        System.out.println("String winningStates = \"" + getWinningStates()+ "\";");
+        System.out.println("String expectedStrategy = \"" + strategy.toString()+ "\";" );
     }
 
 }

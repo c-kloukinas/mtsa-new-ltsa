@@ -66,6 +66,12 @@ public abstract class StateBasedGame<State> implements Game<State> {
 		return this.controllableSuccessors.get(state);
 	}
 
+	public void printTestMockup(){
+		System.out.println("String controllable = \"" + controllableSuccessors.toString() + "\";");
+		System.out.println("String uncontrollable = \"" + uncontrollableSuccessors.toString() + "\";");
+		System.out.println("String initialStates = \"" + initialStates.toString() + "\";");
+	}
+
 	@Override
 	public Set<State> getPredecessors(State state) {
 		return this.predecessors.get(state);
