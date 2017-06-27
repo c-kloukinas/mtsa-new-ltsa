@@ -21,7 +21,7 @@ public class PredicateDefinition {
     boolean initial;
     ActionLabels range;    //range of fluents
 
-    static Hashtable definitions;
+    static Hashtable<String, PredicateDefinition> definitions;
     
     private PredicateDefinition(Symbol n, ActionLabels rng, ActionLabels ts, ActionLabels fs, Stack es){
     	  name = n;
@@ -76,7 +76,7 @@ public class PredicateDefinition {
 	
 	public static PredicateDefinition get(String n)  {
 		if (definitions==null) return null;
-		PredicateDefinition p = (PredicateDefinition)definitions.get(n);
+		PredicateDefinition p = definitions.get(n);
 		if (p==null) return null;
 		if (p.range!=null) return null;
 		return p;
