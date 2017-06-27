@@ -44,7 +44,8 @@ public final class GameSCCView<S> implements Arena<S>{
             }
         }
     }
-
+    //@ezecastellano:
+    // This method explore the parts of the graph that reach at least one of the final states.
     private void keepReachableStates(Set<S> scc, S initial, Set<S> finalStates) {
         this.scc.clear();
         Queue<S> pending;
