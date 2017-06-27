@@ -332,7 +332,7 @@ public class CompositionExpression {
 
 		ControllerGoalDefinition pendingGoal = ControllerGoalDefinition
 				.getDefinition(goal);
-        c.env = c.machines.get(0);
+        c.environment = c.machines.get(0);
 		c.machines.addAll(CompositionExpression.preProcessSafetyReqs(
 				pendingGoal, output));
 		c.goal = GoalDefToControllerGoal.getInstance().buildControllerGoal(
