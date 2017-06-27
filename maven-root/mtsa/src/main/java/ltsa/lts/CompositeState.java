@@ -14,7 +14,7 @@ public class CompositeState{
 	public static boolean reduceFlag = true;
 
 	public String name;
-	public CompactState env; //CompactState 
+	public CompactState environment; // environment defined as input in the control problem
 	public Vector<CompactState> machines; // set of CompactState from which this
 										// can be composed
 	public CompactState composition; // the result of a composition;

@@ -1592,8 +1592,8 @@ public class TransitionSystemDispatcher {
 			MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
 			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
 			boolean EVALUATE_UNIVERSAL = true;
-			//TODO: Is it ok to use the env instead of using compositeState.composition??
-			CompactState e =  compositeState.env;
+			//TODO: Is it ok to use the environment instead of using compositeState.composition??
+			CompactState e =  compositeState.environment;
 			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
 			MTS<Long,String> plainController;
 			if(!goal.getHeuristicType().equals(Heuristic.NONE)){
