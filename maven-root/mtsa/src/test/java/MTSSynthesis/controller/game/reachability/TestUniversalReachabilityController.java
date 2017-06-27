@@ -227,6 +227,17 @@ public class TestUniversalReachabilityController {
     }
 
     @Test
+    public void  testGraph11(){
+        String controllable = "{0:[1, 2], 1:[2, 3, 4], 2:[3, 1, 4], 3:[1,4], 4:[4]}";
+        String uncontrollable = "{}";
+        String finalStates = "[4]";
+        String initialStates = "[0]";
+        String expectedStrategy ="{<0, 1, 0>=[<2, 1, 0>, <1, 1, 0>], <2, 1, 0>=[<3, 1, 0>, <1, 2, 0>, <4, 1, 0>], <3, 1, 0>=[<1, 3, 0>, <4, 1, 0>],  <1, 3, 0>=[<4, 1, 0>], <1, 2, 0>=[<3, 2, 0>, <4, 1, 0>], <3, 2, 0>=[<4, 1, 0>],  <3, 3, 0>=[<4, 1, 0>], <1, 1, 0>=[<2, 2, 0>, <3, 3, 0>, <4, 1, 0>], <2, 2, 0>=[<3, 3, 0>, <4, 1, 0>], <4, 1, 0>=[]}";
+        genericFullTest(controllable, uncontrollable, finalStates, initialStates, expectedStrategy);
+
+    }
+
+    @Test
     public void removingLoopToTheInitialStateOfAnSCCAndNotReachingFinalState(){
         String controllable = "{0:[1], 1:[2, 5,6], 2:[3,4], 3:[1], 4:[8], 5:[7], 6:[7, 4], 7:[8], 8:[8]}";
         String uncontrollable = "{4:[1]}";
