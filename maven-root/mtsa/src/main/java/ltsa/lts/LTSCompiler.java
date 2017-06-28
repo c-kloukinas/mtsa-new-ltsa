@@ -2468,11 +2468,6 @@ Symbol.NOT_EQUAL // !=
 	private Stack<Symbol> getSimpleExpression(ControllerGoalDefinition goal) {
 		Stack<Symbol> left = new Stack<Symbol>();
 		simpleExpression(left);
-		for(Symbol symbol: left){
-            if(symbol.kind == Symbol.UPPERIDENT && !goal.getActivityDefinitions().contains(symbol)){
-                error(symbol.toString() + " is not defined as an activity.");
-            }
-        }
 		return left;
 	}
 

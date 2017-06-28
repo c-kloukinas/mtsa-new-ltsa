@@ -2,6 +2,7 @@ package ltsa.control.util;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.controller.gr.time.model.ActivityRelations;
+import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
@@ -95,7 +96,7 @@ public class GoalDefToControllerGoal {
 		Set<Fluent> activityFluents = new HashSet<Fluent>();
 		//Convert faults to Set<Formula>
 		int previousSize = 0;
-		Map<Symbol,Fluent> assertionActivities = new HashMap<Symbol,Fluent>();
+		Map<String,Fluent> fluentNames = new HashMap<String,Fluent>();
 		for (Symbol activityDefinition : goalDef.getActivityDefinitions()) {
 			AssertDefinition def = AssertDefinition.getDefinition(activityDefinition.getName());
 			//Defining the activity fluents as an assertion might be useful for cases that are parametric.
@@ -105,26 +106,52 @@ public class GoalDefToControllerGoal {
 				FormulaUtils.adaptFormulaAndCreateFluents(formula, associatedFluents);
 				//TODO: Mentira, debería permitir usar un assert para definir varias actividades y que sea más flexible en los ejemplos paramétricos.
 				//Creo que me la estoy complicando por no arreglar que en el parser de las activityRelations se pueda definir un fluent con parámetros.
-				if(associatedFluents.size()!=1){
-					throw new RuntimeException("Assertion can be used as a way to refer to parametric fluents. It must be associated to only one fluent.");
-				}
-				for(Fluent associatFluent: associatedFluents){
-					activityFluents.add(associatFluent);
-					assertionActivities.put(activityDefinition,associatFluent);
+				for (Fluent fluent : associatedFluents) {
+					String name = fluent.getName().replace(".", "_");
+					activityFluents.add(fluent);
+					fluentNames.put(name, fluent);
 				}
 				previousSize = activityFluents.size();
 			}else{
-				FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), activityFluents);
+				Set<Fluent> newFluents = new HashSet<>();
+				FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make(activityDefinition), newFluents);
+				Fluent newFluent = newFluents.iterator().next();
+				fluentNames.put(activityDefinition.getName(), newFluent);
+				activityFluents.add(newFluent);
 				if(activityFluents.size()!= (++previousSize)){
 					Diagnostics.fatal("Fluent not defined [" + activityDefinition.getName() + "].");
 				}
 			}
 		}
+
 		result.addAllActivityFluents(activityFluents);
 		involvedFluents.addAll(activityFluents);
 
+		for(LogicExpression exp : goalDef.getActivityRelations()){
+			validateActivityNames(exp, fluentNames);
+		}
+
 		result.addAllFluents(involvedFluents);
 
-		result.addActivityRelations(new ActivityRelations(goalDef.getActivityRelations(),assertionActivities));
+		result.addActivityRelations(new ActivityRelations(goalDef.getActivityRelations(),fluentNames));
 	}
+
+	private void validateActivityNames(LogicExpression exp, Map<String, Fluent> assertionActivities){
+		validateCollectionOfActivityNames(assertionActivities, exp.getLeft());
+		validateCollectionOfActivityNames(assertionActivities, exp.getRight());
+	}
+
+	private void validateCollectionOfActivityNames(Map<String, Fluent> assertionActivities, Collection<Symbol> collection) {
+		Iterator<Symbol> it = collection.iterator();
+		while(it.hasNext()){
+			Symbol symbol = it.next();
+			if(symbol.kind == Symbol.UPPERIDENT && !assertionActivities.containsKey(symbol.getName())){
+				Diagnostics.fatal("Activity not defined [" + symbol.getName() + "] in the activity fluents set. " +
+						"If you are trying to refer to an activity that was defined using a parametric fluent use the name of the fluent adding '_' between the name of the fluent and the variables." +
+						"For instance: assert ASSSERT = FLUENT[5][4] should be named FLUENT_5_4 in the activity relations definition.");
+			}
+		}
+	}
+
 }
+

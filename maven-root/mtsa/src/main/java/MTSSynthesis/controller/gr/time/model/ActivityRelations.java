@@ -1,7 +1,6 @@
 package MTSSynthesis.controller.gr.time.model;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.lts.Symbol;
 
 import java.util.HashMap;
 import java.util.LinkedList;
@@ -14,14 +13,14 @@ import java.util.Map;
 public class ActivityRelations {
 
     List<LogicExpression> expressions;
-    Map<Symbol,Fluent> assertionActivities;
+    Map<String,Fluent> assertionActivities;
 
     public ActivityRelations(){
         expressions = new LinkedList<LogicExpression>();
-        assertionActivities = new HashMap<Symbol,Fluent>();
+        assertionActivities = new HashMap<String,Fluent>();
     }
 
-    public ActivityRelations(List<LogicExpression> expressions, Map<Symbol,Fluent> assertionActivities){
+    public ActivityRelations(List<LogicExpression> expressions, Map<String,Fluent> assertionActivities){
         this.expressions = expressions;
         this.assertionActivities =assertionActivities;
     }
@@ -30,11 +29,11 @@ public class ActivityRelations {
         return expressions;
     }
 
-    public String getAssociatedFluent(Symbol symbol){
+    public String getAssociatedFluent(String symbol){
         if(assertionActivities.containsKey(symbol)){
             return assertionActivities.get(symbol).getName();
         }else {
-            return symbol.getName();
+            return symbol;
         }
     }
 

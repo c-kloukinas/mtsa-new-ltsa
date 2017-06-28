@@ -174,7 +174,7 @@ public class GamaComparator<A, S> {
 	ArithExpr convertToZ3(Context z3, ListIterator<Symbol> symbols, ActivityRelations activityRelations) {
 		Symbol symbol = symbols.previous();
 		if (symbol.kind == Symbol.UPPERIDENT) {
-			String timer = TimeUtils.getTimer(activityRelations.getAssociatedFluent(symbol));
+			String timer = TimeUtils.getTimer(activityRelations.getAssociatedFluent(symbol.toString()));
 			String time = TimeUtils.getTimeFromTimer(timer);
 			return getConst(time);
 		} else if (symbol.kind == Symbol.INT_VALUE || symbol.kind == Symbol.DOUBLE_VALUE) {
