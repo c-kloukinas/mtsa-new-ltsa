@@ -1,0 +1,97 @@
+package IntegrationTests;
+
+import ltsa.lts.CompositeState;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.LTSException;
+import ltsa.ui.FileInput;
+import org.apache.commons.io.FileUtils;
+import org.apache.commons.io.FilenameUtils;
+
+import java.io.File;
+import java.io.IOException;
+import java.net.URL;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
+
+import static org.junit.Assert.fail;
+
+/**
+ * Created by mbrassesco on 6/28/17.
+ */
+public class LTSTestsUtils {
+
+
+    private static File ltsFile;
+
+
+    public LTSTestsUtils(File input) {
+        ltsFile = input;
+    }
+
+    public LTSCompiler compileWithLtsCompiler(FileInput lts) throws IOException {
+        LTSCompiler compiled = LTSCompiler.getCompiler(lts);
+        compiled.compile();
+        return compiled;
+    }
+
+    public boolean existsExpectedController(boolean expectController, LTSCompiler compiled, List<String> allComposites) {
+        for (int i = 0; i < allComposites.size(); i++) {
+            CompositeState compositeState = compiled.continueCompilation(allComposites.get(i));
+            expectController = expectController || !compositeState.name.contains("#");
+        }
+        return expectController;
+    }
+
+    public List<String> getComposites(LTSCompiler compiled) {
+        List<String> allComposites = compiled.getCompositesNames();
+        if (allComposites.isEmpty())
+            allComposites.add("DEFAULT");
+        return allComposites;
+    }
+
+    public void catchLTSException(LTSException e) {
+        String message = e.getMessage() + ", file: " + ltsFile.getName();
+        if (e.getLocalizedMessage().contains("process identifier expected"))
+            fail("Doesn't have Expected Machine(s): " + message);
+        else if (e.getMessage().contains("definition not found"))
+            fail("Cannot compile: " + message);
+        else
+            fail("Other error: " + message);
+    }
+
+    public static boolean isLTSExtension(File fileEntry) {
+        return Objects.equals(FilenameUtils.getExtension(String.valueOf(fileEntry)), "lts");
+    }
+
+    public void moveFilesToFailedTests() {
+        File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
+        try {
+            FileUtils.copyFileToDirectory(ltsFile, failedTest, true);
+        } catch (IOException e) {
+            System.out.println("Cannot move failed files.");
+        }
+        ltsFile.delete();
+
+    }
+
+    public static void recursiveFileListing(File origin, List allFiles) {
+        for (File fileEntry : origin.listFiles()
+                ) {
+            if (fileEntry.isFile() && isLTSExtension(fileEntry)) {
+                allFiles.add(fileEntry);
+            } else if (fileEntry.isDirectory()) {
+                recursiveFileListing(fileEntry, allFiles);
+            }
+        }
+    }
+
+    public static List<File> getFiles(String resourceFolder) {
+        URL a = TestLTSCompose.class.getClassLoader().getResource(resourceFolder);
+        File origin = new File(a.getFile());
+        List allFiles = new ArrayList();
+        recursiveFileListing(origin, allFiles);
+
+        return allFiles;
+    }
+}
