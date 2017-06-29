@@ -18,6 +18,11 @@ import javax.xml.transform.TransformerFactoryConfigurationError;
 import org.apache.commons.io.FileUtils;
 
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import gov.nasa.ltl.graph.Pair;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSInput;
@@ -37,12 +42,52 @@ public class MTSA2RATSYAdapter {
 		
 	}	
 
+	public String runConflictSearch(String inputFileLocation, String controllerName,
+			String controllerGoal, String caseName, LTSOutput output, int runs){
+		
+		MTSAWrapperFS wrapper		= new MTSAWrapperFS(inputFileLocation, controllerName, controllerGoal);				
+		
+		String content				= "";
+		
+		for(int i = 0; i < runs; i++){
+		
+			LTSCompiler.resetGlobalState();
+			
+			long initialTime 		= System.currentTimeMillis();
+			int initialStateCount	= wrapper.getEnvironment().getStates().size();
+			int initialEdgeCount	= 0;
+			for(Long s : wrapper.getEnvironment().getStates()){
+				initialEdgeCount 	+= wrapper.getEnvironment().getTransitions(s).size();
+			}
+			
+			
+			MTS<Long, String> conflict	= TransitionSystemDispatcher.getConflict(wrapper.getCompositeState()
+					, wrapper.getGRControllerGoal(), output);
+			
+			long	totalTime		= System.currentTimeMillis() - initialTime;		
+			int finalStateCount		= conflict.getStates().size();
+			int finalEdgeCount	= 0;
+			for(Long s : conflict.getStates()){
+				finalEdgeCount 	+= conflict.getTransitions(s, TransitionType.POSSIBLE).size();
+			}
+			
+			content				+= (caseName + "\t" +  String.valueOf(totalTime) + "\t" + String.valueOf(initialStateCount) + "\t"
+					+ String.valueOf(finalStateCount) + "\t" + String.valueOf(initialEdgeCount) + "\t" 
+					+ String.valueOf(finalEdgeCount) + "\t" + String.valueOf(TransitionSystemDispatcher.lastConflictSearchSteps) + "\n");
+		}
+		return content;
+	}		
+	
 	protected void clearConflictsFile(){
+		writeConflictsFile("");
+	}
+	
+	protected void writeConflictsFile(String content){
 		File conflictsFile					= new File(CONFLICTS_FILE_LOCATION);
 		FileOutputStream conflictsStream;
 		try {
 			conflictsStream = new FileOutputStream(conflictsFile, false);
-			byte[] myBytes = "".getBytes(); 
+			byte[] myBytes = content.getBytes(); 
 			conflictsStream.write(myBytes);
 			conflictsStream.close();				
 		} catch (FileNotFoundException e) {
@@ -55,7 +100,27 @@ public class MTSA2RATSYAdapter {
 	
 	}
 
-	
+	public void saveAtConflictsFile(String content){
+		saveAtFile(content, CONFLICTS_FILE_LOCATION);
+	}
+
+	public void saveAtFile(String content, String fileLocation){	
+		File conflictsFile					= new File(fileLocation);
+		FileOutputStream conflictsStream;
+		try {
+			conflictsStream = new FileOutputStream(conflictsFile, false);
+			byte[] myBytes = content.getBytes(); 
+			conflictsStream.write(myBytes);
+			conflictsStream.close();				
+		} catch (FileNotFoundException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		} catch (IOException e) {
+			// TODO Auto-generated catch block
+			e.printStackTrace();
+		}
+	}
+
 	
 	public String getConflictForUI(LTSInput ltsInput, LTSOutput ltsOutput, String currentDirectory, CompositeState target
 			, GRControllerGoal<String> grControllerGoal, MTSAAdapterConfiguration configuration){

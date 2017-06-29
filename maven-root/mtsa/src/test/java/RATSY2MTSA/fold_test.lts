@@ -1,0 +1,31 @@
+//Prostetics example 1
+//
+//The industrial plant can postpone production indefinitely
+set Alphabet 		= {noG, noG2, noG3}
+set Controllable 	= {fap, refap}
+
+BLOCKY				= ({noG3,noG2} -> noG -> noG2 -> noG3 -> BLOCKY).
+FAPPY				= (fap -> refap -> FAPPY).
+
+||ENV 				= (FAPPY || BLOCKY).
+
+
+fluent F_GOAL = <deliver, Alphabet\{deliver}>
+fluent F_ASS = <noG2, Alphabet\{noG2}>
+fluent F_ASS2 = <noG3, Alphabet\{noG3}>
+
+assert GOAL = F_GOAL
+assert ASS = F_ASS
+assert ASS2 = F_ASS2
+assert TRUE = (GOAL || !GOAL)
+
+//controllers
+controller ||C = (ENV)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       assumption = {ASS, ASS2}
+       liveness = {GOAL}
+       controllable = {Controllable}
+}
+

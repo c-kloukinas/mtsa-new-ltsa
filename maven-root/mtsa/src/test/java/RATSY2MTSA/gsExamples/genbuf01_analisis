@@ -1,0 +1,30 @@
+del genbuf hay un par de cosas para decir
+
+1 - reduce a un 20% 
+2 - parece (comprobar) volar todo lo relacionado al segundo receiver tiene sentido
+porque quitamos la assumption de que todo request al primer rcv btor_req0 viene seguido
+de un ack (rtob_ack0) 
+[]<> (BtoR_REQ0 <-> RtoB_ACK0) que es parte de A2
+esto debería bloquear [](DEQ <-> (fell(RtoB_ACK0) or fell(RtoB_ACK1)))
+saca en la minimización lo no controlable relacionado al rcv1
+(ACK1)
+
+encontré una traza a un ciclo que viola goals
+
+(inicializaición)
+ stoB_REQ0_down, rtoB_ACK0_down, rtoB_ACK1_down, fULL_down,
+ eMPTY_up, btoS_ACK0_down, btoR_REQ0_down, btoR_REQ1_down,
+ stateG7_0_down, stateG7_1_up, eNQ_down, dEQ_down, stateG12_down,
+ sLC0_down
+(al ciclo)
+ stateG7_0_up, stoB_REQ0_up, btoR_REQ0_up, btoS_ACK0_up, stateG7_0_down,
+ stateG7_1_down, eNQ_up, stoB_REQ0_down, eMPTY_down, eNQ_down, btoS_ACK0_down,
+ stateG12_up, stoB_REQ0_up, sLC0_up, rtoB_ACK0_up, btoR_REQ0_down, btoR_REQ1_up
+ sLC0_down, rtoB_ACK0_down, stateG7_1_up, dEQ_up, eMPTY_up, dEQ_down, stateG12_down
+ sLC0_up, sLC0_down, btoS_ACK0_up, eNQ_up, stoB_REQ0_down, eMPTY_down
+ eNQ_down, stateG12_up, btoS_ACK0_down,
+(ciclo)
+(sLC0_up, sLC0_down)*
+
+
+

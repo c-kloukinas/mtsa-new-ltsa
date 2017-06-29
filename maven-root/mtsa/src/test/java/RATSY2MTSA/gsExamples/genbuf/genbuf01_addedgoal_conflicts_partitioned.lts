@@ -1,0 +1,735 @@
+set Controllable_Alphabet = {__tick_s__,btoS_ACK0_up,btoS_ACK0_down,btoR_REQ0_up,btoR_REQ0_down,btoR_REQ1_up,btoR_REQ1_down,stateG7_0_up,stateG7_0_down,stateG7_1_up,stateG7_1_down,eNQ_up,eNQ_down,dEQ_up,dEQ_down,stateG12_up,stateG12_down,sLC0_up,sLC0_down}
+//set Hidden_Set = {__tick_e__, __tick_s__, Controllable_Alphabet} 
+set Hidden_Set = {btoS_ACK0_up,btoS_ACK0_down,btoR_REQ0_up,btoR_REQ0_down,btoR_REQ1_up,btoR_REQ1_down,stateG7_0_up,stateG7_0_down,stateG7_1_up,stateG7_1_down,eNQ_up,eNQ_down,dEQ_up,dEQ_down,stateG12_up,stateG12_down}
+set TickSignals = {__tick_s__,__tick_e__}
+//GENERAL
+set GeneralSignals = {sLC0_up,sLC0_down}
+//STATES
+set StatesSignals = {stateG7_0_up,stateG7_0_down,stateG7_1_up,stateG7_1_down,stateG12_up,stateG12_down}
+//S0
+set S_Signals = {btoS_ACK0_up,btoS_ACK0_down,stoB_REQ0_up,stoB_REQ0_down}
+//R0
+set R0_Signals = {rtoB_ACK0_up,rtoB_ACK0_down,btoR_REQ0_up,btoR_REQ0_down}
+//R1
+set R1_Signals = {rtoB_ACK1_up,rtoB_ACK1_down,btoR_REQ1_up,btoR_REQ1_down}
+//Q
+set Q_Signals = {eNQ_up,eNQ_down,dEQ_up,dEQ_down,fULL_up,fULL_down,eMPTY_up,eMPTY_down}
+//B
+set B_Signals = {S_Signals, R0_Signals, R1_Signals, Q_Signals}
+
+minimal ||Conflict_2 = (Conflict_1).
+
+minimal ||Conflict_3 = Conflict_2.
+
+
+Conflict_1 = Q0,
+	Q0	= (stoB_REQ0_down -> Q1),
+	Q1	= (rtoB_ACK0_down -> Q2),
+	Q2	= (rtoB_ACK1_down -> Q3),
+	Q3	= (fULL_down -> Q4),
+	Q4	= (eMPTY_up -> Q5),
+	Q5	= (btoS_ACK0_down -> Q6),
+	Q6	= (btoR_REQ0_down -> Q7),
+	Q7	= (btoR_REQ1_down -> Q8),
+	Q8	= (stateG7_0_down -> Q9),
+	Q9	= (stateG7_1_up -> Q10),
+	Q10	= (eNQ_down -> Q11),
+	Q11	= (dEQ_down -> Q12),
+	Q12	= (stateG12_down -> Q13),
+	Q13	= (sLC0_down -> Q14),
+	Q14	= (__tick_e__ -> Q15),
+	Q15	= (btoR_REQ0_up -> Q16
+		  |stateG7_0_up -> Q529),
+	Q16	= (stateG7_0_up -> Q17),
+	Q17	= (sLC0_up -> Q18
+		  |__tick_s__ -> Q524),
+	Q18	= (__tick_s__ -> Q19),
+	Q19	= (__tick_e__ -> Q28),
+	Q20	= (rtoB_ACK0_down -> Q21),
+	Q21	= (__tick_e__ -> ERROR),
+	Q22	= (rtoB_ACK0_down -> Q23),
+	Q23	= (__tick_e__ -> ERROR),
+	Q24	= (rtoB_ACK0_down -> Q25),
+	Q25	= (__tick_e__ -> ERROR),
+	Q26	= (rtoB_ACK0_down -> Q27),
+	Q27	= (__tick_e__ -> ERROR),
+	Q28	= (stateG7_0_down -> Q29),
+	Q29	= (stateG7_1_down -> Q30),
+	Q30	= (sLC0_down -> Q31
+		  |__tick_s__ -> Q520),
+	Q31	= (__tick_s__ -> Q32),
+	Q32	= (stoB_REQ0_up -> Q33),
+	Q33	= (__tick_e__ -> Q518),
+	Q34	= (__tick_e__ -> Q35),
+	Q35	= (btoR_REQ0_down -> Q36
+		  |btoS_ACK0_up -> Q40),
+	Q36	= (__tick_s__ -> Q24
+		  |btoR_REQ1_up -> Q37
+		  |sLC0_down -> Q39),
+	Q37	= (__tick_s__ -> Q20
+		  |sLC0_down -> Q38),
+	Q38	= (__tick_s__ -> Q22),
+	Q39	= (__tick_s__ -> Q26),
+	Q40	= (btoR_REQ0_down -> Q41),
+	Q41	= (btoR_REQ1_up -> Q42
+		  |eNQ_up -> Q505),
+	Q42	= (eNQ_up -> Q43),
+	Q43	= (sLC0_down -> Q44),
+	Q44	= (__tick_s__ -> Q45),
+	Q45	= (stoB_REQ0_down -> Q46),
+	Q46	= (rtoB_ACK0_down -> Q47),
+	Q47	= (eMPTY_down -> Q483),
+	Q48	= (rtoB_ACK1_up -> Q476),
+	Q49	= (stoB_REQ0_down -> Q50),
+	Q50	= (eMPTY_down -> Q468),
+	Q51	= (rtoB_ACK1_up -> Q52),
+	Q52	= (__tick_e__ -> Q53),
+	Q53	= (btoS_ACK0_down -> Q54
+		  |sLC0_down -> Q82
+		  |__tick_s__ -> Q104),
+	Q54	= (sLC0_down -> Q55
+		  |__tick_s__ -> Q75),
+	Q55	= (__tick_s__ -> Q56),
+	Q56	= (__tick_e__ -> Q57),
+	Q57	= (btoR_REQ0_up -> Q58
+		  |btoR_REQ1_down -> Q67),
+	Q58	= (btoR_REQ1_down -> Q59),
+	Q59	= (sLC0_up -> Q60
+		  |__tick_s__ -> Q64),
+	Q60	= (__tick_s__ -> Q61),
+	Q61	= (stoB_REQ0_up -> Q62),
+	Q62	= (rtoB_ACK1_down -> Q63),
+	Q63	= (__tick_e__ -> ERROR),
+	Q64	= (stoB_REQ0_up -> Q65),
+	Q65	= (rtoB_ACK1_down -> Q66),
+	Q66	= (__tick_e__ -> ERROR),
+	Q67	= (sLC0_up -> Q68
+		  |__tick_s__ -> Q72),
+	Q68	= (__tick_s__ -> Q69),
+	Q69	= (stoB_REQ0_up -> Q70),
+	Q70	= (rtoB_ACK1_down -> Q71),
+	Q71	= (__tick_e__ -> ERROR),
+	Q72	= (stoB_REQ0_up -> Q73),
+	Q73	= (rtoB_ACK1_down -> Q74),
+	Q74	= (__tick_e__ -> ERROR),
+	Q75	= (__tick_e__ -> Q76),
+	Q76	= (btoR_REQ0_up -> Q77
+		  |btoR_REQ1_down -> Q80),
+	Q77	= (btoR_REQ1_down -> Q78),
+	Q78	= (__tick_s__ -> Q61
+		  |sLC0_down -> Q79),
+	Q79	= (__tick_s__ -> Q64),
+	Q80	= (__tick_s__ -> Q69
+		  |sLC0_down -> Q81),
+	Q81	= (__tick_s__ -> Q72),
+	Q82	= (__tick_s__ -> Q83),
+	Q83	= (__tick_e__ -> Q84),
+	Q84	= (btoR_REQ0_up -> Q85
+		  |btoS_ACK0_down -> Q92
+		  |btoR_REQ1_down -> Q98),
+	Q85	= (btoR_REQ1_down -> Q86),
+	Q86	= (sLC0_up -> Q87
+		  |__tick_s__ -> Q90),
+	Q87	= (__tick_s__ -> Q88),
+	Q88	= (rtoB_ACK1_down -> Q89),
+	Q89	= (__tick_e__ -> ERROR),
+	Q90	= (rtoB_ACK1_down -> Q91),
+	Q91	= (__tick_e__ -> ERROR),
+	Q92	= (btoR_REQ0_up -> Q93
+		  |btoR_REQ1_down -> Q96),
+	Q93	= (btoR_REQ1_down -> Q94),
+	Q94	= (__tick_s__ -> Q64
+		  |sLC0_up -> Q95),
+	Q95	= (__tick_s__ -> Q61),
+	Q96	= (__tick_s__ -> Q72
+		  |sLC0_up -> Q97),
+	Q97	= (__tick_s__ -> Q69),
+	Q98	= (sLC0_up -> Q99
+		  |__tick_s__ -> Q102),
+	Q99	= (__tick_s__ -> Q100),
+	Q100	= (rtoB_ACK1_down -> Q101),
+	Q101	= (__tick_e__ -> ERROR),
+	Q102	= (rtoB_ACK1_down -> Q103),
+	Q103	= (__tick_e__ -> ERROR),
+	Q104	= (__tick_e__ -> Q105),
+	Q105	= (btoR_REQ0_up -> Q106
+		  |btoS_ACK0_down -> Q109
+		  |btoR_REQ1_down -> Q115),
+	Q106	= (btoR_REQ1_down -> Q107),
+	Q107	= (__tick_s__ -> Q88
+		  |sLC0_down -> Q108),
+	Q108	= (__tick_s__ -> Q90),
+	Q109	= (btoR_REQ0_up -> Q110
+		  |btoR_REQ1_down -> Q113),
+	Q110	= (btoR_REQ1_down -> Q111),
+	Q111	= (__tick_s__ -> Q61
+		  |sLC0_down -> Q112),
+	Q112	= (__tick_s__ -> Q64),
+	Q113	= (__tick_s__ -> Q69
+		  |sLC0_down -> Q114),
+	Q114	= (__tick_s__ -> Q72),
+	Q115	= (__tick_s__ -> Q100
+		  |sLC0_down -> Q116),
+	Q116	= (__tick_s__ -> Q102),
+	Q117	= (rtoB_ACK1_up -> Q118),
+	Q118	= (__tick_e__ -> Q119),
+	Q119	= (__tick_s__ -> Q83
+		  |btoS_ACK0_down -> Q120
+		  |sLC0_up -> Q122),
+	Q120	= (__tick_s__ -> Q56
+		  |sLC0_up -> Q121),
+	Q121	= (__tick_s__ -> Q75),
+	Q122	= (__tick_s__ -> Q104),
+	Q123	= (eMPTY_up -> Q124),
+	Q124	= (__tick_e__ -> Q125),
+	Q125	= (btoS_ACK0_down -> Q126
+		  |dEQ_down -> Q130),
+	Q126	= (dEQ_down -> Q127),
+	Q127	= (stateG12_down -> Q128),
+	Q128	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q129),
+	Q129	= (__tick_s__ -> Q479),
+	Q130	= (stateG12_down -> Q131),
+	Q131	= (__tick_s__ -> Q117
+		  |sLC0_up -> Q132),
+	Q132	= (__tick_s__ -> Q51),
+	Q133	= (eMPTY_up -> Q134),
+	Q134	= (__tick_e__ -> Q135),
+	Q135	= (stateG7_0_down -> Q136
+		  |btoS_ACK0_down -> Q141),
+	Q136	= (stateG7_1_up -> Q137),
+	Q137	= (dEQ_down -> Q138),
+	Q138	= (stateG12_down -> Q139),
+	Q139	= (__tick_s__ -> Q117
+		  |sLC0_up -> Q140),
+	Q140	= (__tick_s__ -> Q51),
+	Q141	= (stateG7_0_down -> Q142),
+	Q142	= (stateG7_1_up -> Q143),
+	Q143	= (dEQ_down -> Q144),
+	Q144	= (stateG12_down -> Q145),
+	Q145	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q146),
+	Q146	= (__tick_s__ -> Q479),
+	Q147	= (rtoB_ACK0_up -> Q148),
+	Q148	= (__tick_e__ -> Q149),
+	Q149	= (btoS_ACK0_up -> Q150
+		  |sLC0_up -> Q152
+		  |__tick_s__ -> Q507),
+	Q150	= (eNQ_up -> Q151),
+	Q151	= (__tick_s__ -> Q49),
+	Q152	= (__tick_s__ -> Q34),
+	Q153	= (rtoB_ACK0_down -> Q154),
+	Q154	= (__tick_e__ -> Q155),
+	Q155	= (stateG7_1_up -> Q156
+		  |btoS_ACK0_down -> Q160),
+	Q156	= (dEQ_up -> Q157),
+	Q157	= (stateG12_up -> Q158),
+	Q158	= (__tick_s__ -> Q123
+		  |sLC0_up -> Q159),
+	Q159	= (__tick_s__ -> Q458),
+	Q160	= (stateG7_1_up -> Q161),
+	Q161	= (dEQ_up -> Q162),
+	Q162	= (stateG12_up -> Q163),
+	Q163	= (sLC0_up -> Q164
+		  |__tick_s__ -> Q419),
+	Q164	= (__tick_s__ -> Q165),
+	Q165	= (eMPTY_up -> Q166),
+	Q166	= (__tick_e__ -> Q167),
+	Q167	= (dEQ_down -> Q168),
+	Q168	= (stateG12_down -> Q169),
+	Q169	= (sLC0_down -> Q170
+		  |__tick_s__ -> Q479),
+	Q170	= (__tick_s__ -> Q48),
+	Q171	= (rtoB_ACK0_down -> Q172),
+	Q172	= (__tick_e__ -> Q173),
+	Q173	= (btoR_REQ1_up -> Q174
+		  |btoS_ACK0_down -> Q179
+		  |stateG7_0_up -> Q393),
+	Q174	= (stateG7_0_up -> Q175),
+	Q175	= (dEQ_up -> Q176),
+	Q176	= (stateG12_up -> Q177),
+	Q177	= (__tick_s__ -> Q133
+		  |sLC0_up -> Q178),
+	Q178	= (__tick_s__ -> Q444),
+	Q179	= (btoR_REQ1_up -> Q180
+		  |stateG7_0_up -> Q389),
+	Q180	= (stateG7_0_up -> Q181),
+	Q181	= (dEQ_up -> Q182),
+	Q182	= (stateG12_up -> Q183),
+	Q183	= (sLC0_up -> Q184
+		  |__tick_s__ -> Q381),
+	Q184	= (__tick_s__ -> Q185),
+	Q185	= (eMPTY_up -> Q186),
+	Q186	= (__tick_e__ -> Q187),
+	Q187	= (stateG7_0_down -> Q188),
+	Q188	= (stateG7_1_up -> Q189),
+	Q189	= (dEQ_down -> Q190),
+	Q190	= (stateG12_down -> Q191),
+	Q191	= (sLC0_down -> Q192
+		  |__tick_s__ -> Q479),
+	Q192	= (__tick_s__ -> Q48),
+	Q193	= (__tick_e__ -> Q194),
+	Q194	= (__tick_s__ -> Q193
+		  |btoR_REQ0_up -> Q195
+		  |sLC0_up -> Q197),
+	Q195	= (sLC0_up -> Q196
+		  |__tick_s__ -> Q524),
+	Q196	= (__tick_s__ -> Q19),
+	Q197	= (__tick_s__ -> Q376),
+	Q198	= (stoB_REQ0_down -> Q199),
+	Q199	= (rtoB_ACK0_down -> Q200),
+	Q200	= (eMPTY_down -> Q257),
+	Q201	= (__tick_e__ -> Q202),
+	Q202	= (stateG7_0_down -> Q203
+		  |btoS_ACK0_down -> Q206),
+	Q203	= (stateG7_1_up -> Q204),
+	Q204	= (__tick_s__ -> Q117
+		  |sLC0_up -> Q205),
+	Q205	= (__tick_s__ -> Q51),
+	Q206	= (stateG7_0_down -> Q207),
+	Q207	= (stateG7_1_up -> Q208),
+	Q208	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q209),
+	Q209	= (__tick_s__ -> Q479),
+	Q210	= (__tick_e__ -> Q211),
+	Q211	= (stateG7_0_down -> Q212
+		  |btoS_ACK0_down -> Q215),
+	Q212	= (stateG7_1_up -> Q213),
+	Q213	= (__tick_s__ -> Q51
+		  |sLC0_down -> Q214),
+	Q214	= (__tick_s__ -> Q117),
+	Q215	= (stateG7_0_down -> Q216),
+	Q216	= (stateG7_1_up -> Q217),
+	Q217	= (sLC0_down -> Q218
+		  |__tick_s__ -> Q479),
+	Q218	= (__tick_s__ -> Q48),
+	Q219	= (__tick_e__ -> Q220),
+	Q220	= (stateG7_0_down -> Q221),
+	Q221	= (stateG7_1_up -> Q222),
+	Q222	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q223),
+	Q223	= (__tick_s__ -> Q479),
+	Q224	= (__tick_e__ -> Q225),
+	Q225	= (stateG7_0_down -> Q226),
+	Q226	= (stateG7_1_up -> Q227),
+	Q227	= (sLC0_down -> Q228
+		  |__tick_s__ -> Q479),
+	Q228	= (__tick_s__ -> Q48),
+	Q229	= (__tick_e__ -> Q230),
+	Q230	= (__tick_s__ -> Q229
+		  |btoR_REQ1_up -> Q231
+		  |sLC0_up -> Q233),
+	Q231	= (__tick_s__ -> Q219
+		  |sLC0_up -> Q232),
+	Q232	= (__tick_s__ -> Q224),
+	Q233	= (__tick_s__ -> Q234),
+	Q234	= (__tick_e__ -> Q235),
+	Q235	= (__tick_s__ -> Q234
+		  |btoR_REQ1_up -> Q236
+		  |sLC0_down -> Q238),
+	Q236	= (__tick_s__ -> Q224
+		  |sLC0_down -> Q237),
+	Q237	= (__tick_s__ -> Q219),
+	Q238	= (__tick_s__ -> Q229),
+	Q239	= (__tick_e__ -> Q240),
+	Q240	= (__tick_s__ -> Q239
+		  |btoR_REQ1_up -> Q241
+		  |btoS_ACK0_down -> Q243
+		  |sLC0_up -> Q247),
+	Q241	= (__tick_s__ -> Q201
+		  |sLC0_up -> Q242),
+	Q242	= (__tick_s__ -> Q210),
+	Q243	= (__tick_s__ -> Q229
+		  |btoR_REQ1_up -> Q244
+		  |sLC0_up -> Q246),
+	Q244	= (__tick_s__ -> Q219
+		  |sLC0_up -> Q245),
+	Q245	= (__tick_s__ -> Q224),
+	Q246	= (__tick_s__ -> Q234),
+	Q247	= (__tick_s__ -> Q248),
+	Q248	= (__tick_e__ -> Q249),
+	Q249	= (__tick_s__ -> Q248
+		  |btoR_REQ1_up -> Q250
+		  |btoS_ACK0_down -> Q252
+		  |sLC0_down -> Q256),
+	Q250	= (__tick_s__ -> Q210
+		  |sLC0_down -> Q251),
+	Q251	= (__tick_s__ -> Q201),
+	Q252	= (__tick_s__ -> Q234
+		  |btoR_REQ1_up -> Q253
+		  |sLC0_down -> Q255),
+	Q253	= (__tick_s__ -> Q224
+		  |sLC0_down -> Q254),
+	Q254	= (__tick_s__ -> Q219),
+	Q255	= (__tick_s__ -> Q229),
+	Q256	= (__tick_s__ -> Q239),
+	Q257	= (__tick_e__ -> Q258),
+	Q258	= (btoR_REQ1_up -> Q259
+		  |stateG7_0_up -> Q288),
+	Q259	= (stateG7_0_up -> Q260),
+	Q260	= (eNQ_down -> Q261),
+	Q261	= (dEQ_up -> Q262),
+	Q262	= (sLC0_up -> Q263
+		  |__tick_s__ -> Q276),
+	Q263	= (__tick_s__ -> Q264),
+	Q264	= (eMPTY_up -> Q265),
+	Q265	= (__tick_e__ -> Q266),
+	Q266	= (stateG7_0_down -> Q267
+		  |btoS_ACK0_down -> Q271),
+	Q267	= (stateG7_1_up -> Q268),
+	Q268	= (dEQ_down -> Q269),
+	Q269	= (__tick_s__ -> Q51
+		  |sLC0_down -> Q270),
+	Q270	= (__tick_s__ -> Q117),
+	Q271	= (stateG7_0_down -> Q272),
+	Q272	= (stateG7_1_up -> Q273),
+	Q273	= (dEQ_down -> Q274),
+	Q274	= (sLC0_down -> Q275
+		  |__tick_s__ -> Q479),
+	Q275	= (__tick_s__ -> Q48),
+	Q276	= (eMPTY_up -> Q277),
+	Q277	= (__tick_e__ -> Q278),
+	Q278	= (stateG7_0_down -> Q279
+		  |btoS_ACK0_down -> Q283),
+	Q279	= (stateG7_1_up -> Q280),
+	Q280	= (dEQ_down -> Q281),
+	Q281	= (__tick_s__ -> Q117
+		  |sLC0_up -> Q282),
+	Q282	= (__tick_s__ -> Q51),
+	Q283	= (stateG7_0_down -> Q284),
+	Q284	= (stateG7_1_up -> Q285),
+	Q285	= (dEQ_down -> Q286),
+	Q286	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q287),
+	Q287	= (__tick_s__ -> Q479),
+	Q288	= (eNQ_down -> Q289),
+	Q289	= (dEQ_up -> Q290),
+	Q290	= (sLC0_up -> Q291
+		  |__tick_s__ -> Q306),
+	Q291	= (__tick_s__ -> Q292),
+	Q292	= (eMPTY_up -> Q293),
+	Q293	= (__tick_e__ -> Q294),
+	Q294	= (btoR_REQ1_up -> Q295
+		  |btoS_ACK0_down -> Q298
+		  |dEQ_down -> Q304),
+	Q295	= (dEQ_down -> Q296),
+	Q296	= (__tick_s__ -> Q210
+		  |sLC0_down -> Q297),
+	Q297	= (__tick_s__ -> Q201),
+	Q298	= (btoR_REQ1_up -> Q299
+		  |dEQ_down -> Q302),
+	Q299	= (dEQ_down -> Q300),
+	Q300	= (__tick_s__ -> Q224
+		  |sLC0_down -> Q301),
+	Q301	= (__tick_s__ -> Q219),
+	Q302	= (__tick_s__ -> Q234
+		  |sLC0_down -> Q303),
+	Q303	= (__tick_s__ -> Q229),
+	Q304	= (__tick_s__ -> Q248
+		  |sLC0_down -> Q305),
+	Q305	= (__tick_s__ -> Q239),
+	Q306	= (eMPTY_up -> Q307),
+	Q307	= (__tick_e__ -> Q308),
+	Q308	= (btoR_REQ1_up -> Q309
+		  |btoS_ACK0_down -> Q312
+		  |dEQ_down -> Q318),
+	Q309	= (dEQ_down -> Q310),
+	Q310	= (__tick_s__ -> Q201
+		  |sLC0_up -> Q311),
+	Q311	= (__tick_s__ -> Q210),
+	Q312	= (btoR_REQ1_up -> Q313
+		  |dEQ_down -> Q316),
+	Q313	= (dEQ_down -> Q314),
+	Q314	= (__tick_s__ -> Q219
+		  |sLC0_up -> Q315),
+	Q315	= (__tick_s__ -> Q224),
+	Q316	= (__tick_s__ -> Q229
+		  |sLC0_up -> Q317),
+	Q317	= (__tick_s__ -> Q234),
+	Q318	= (__tick_s__ -> Q239
+		  |sLC0_up -> Q319),
+	Q319	= (__tick_s__ -> Q248),
+	Q320	= (eMPTY_up -> Q321),
+	Q321	= (__tick_e__ -> Q322),
+	Q322	= (btoR_REQ1_up -> Q323
+		  |dEQ_down -> Q327),
+	Q323	= (dEQ_down -> Q324),
+	Q324	= (stateG12_down -> Q325),
+	Q325	= (__tick_s__ -> Q224
+		  |sLC0_down -> Q326),
+	Q326	= (__tick_s__ -> Q219),
+	Q327	= (stateG12_down -> Q328),
+	Q328	= (__tick_s__ -> Q234
+		  |sLC0_down -> Q329),
+	Q329	= (__tick_s__ -> Q229),
+	Q330	= (eMPTY_up -> Q331),
+	Q331	= (__tick_e__ -> Q332),
+	Q332	= (btoR_REQ1_up -> Q333
+		  |dEQ_down -> Q337),
+	Q333	= (dEQ_down -> Q334),
+	Q334	= (stateG12_down -> Q335),
+	Q335	= (__tick_s__ -> Q219
+		  |sLC0_up -> Q336),
+	Q336	= (__tick_s__ -> Q224),
+	Q337	= (stateG12_down -> Q338),
+	Q338	= (__tick_s__ -> Q229
+		  |sLC0_up -> Q339),
+	Q339	= (__tick_s__ -> Q234),
+	Q340	= (eMPTY_up -> Q341),
+	Q341	= (__tick_e__ -> Q342),
+	Q342	= (btoR_REQ1_up -> Q343
+		  |btoS_ACK0_down -> Q347
+		  |dEQ_down -> Q355),
+	Q343	= (dEQ_down -> Q344),
+	Q344	= (stateG12_down -> Q345),
+	Q345	= (__tick_s__ -> Q210
+		  |sLC0_down -> Q346),
+	Q346	= (__tick_s__ -> Q201),
+	Q347	= (btoR_REQ1_up -> Q348
+		  |dEQ_down -> Q352),
+	Q348	= (dEQ_down -> Q349),
+	Q349	= (stateG12_down -> Q350),
+	Q350	= (__tick_s__ -> Q224
+		  |sLC0_down -> Q351),
+	Q351	= (__tick_s__ -> Q219),
+	Q352	= (stateG12_down -> Q353),
+	Q353	= (__tick_s__ -> Q234
+		  |sLC0_down -> Q354),
+	Q354	= (__tick_s__ -> Q229),
+	Q355	= (stateG12_down -> Q356),
+	Q356	= (__tick_s__ -> Q248
+		  |sLC0_down -> Q357),
+	Q357	= (__tick_s__ -> Q239),
+	Q358	= (eMPTY_up -> Q359),
+	Q359	= (__tick_e__ -> Q360),
+	Q360	= (btoR_REQ1_up -> Q361
+		  |btoS_ACK0_down -> Q365
+		  |dEQ_down -> Q373),
+	Q361	= (dEQ_down -> Q362),
+	Q362	= (stateG12_down -> Q363),
+	Q363	= (__tick_s__ -> Q201
+		  |sLC0_up -> Q364),
+	Q364	= (__tick_s__ -> Q210),
+	Q365	= (btoR_REQ1_up -> Q366
+		  |dEQ_down -> Q370),
+	Q366	= (dEQ_down -> Q367),
+	Q367	= (stateG12_down -> Q368),
+	Q368	= (__tick_s__ -> Q219
+		  |sLC0_up -> Q369),
+	Q369	= (__tick_s__ -> Q224),
+	Q370	= (stateG12_down -> Q371),
+	Q371	= (__tick_s__ -> Q229
+		  |sLC0_up -> Q372),
+	Q372	= (__tick_s__ -> Q234),
+	Q373	= (stateG12_down -> Q374),
+	Q374	= (__tick_s__ -> Q239
+		  |sLC0_up -> Q375),
+	Q375	= (__tick_s__ -> Q248),
+	Q376	= (__tick_e__ -> Q377),
+	Q377	= (__tick_s__ -> Q376
+		  |btoR_REQ0_up -> Q378
+		  |sLC0_down -> Q380),
+	Q378	= (__tick_s__ -> Q19
+		  |sLC0_down -> Q379),
+	Q379	= (__tick_s__ -> Q524),
+	Q380	= (__tick_s__ -> Q193),
+	Q381	= (eMPTY_up -> Q382),
+	Q382	= (__tick_e__ -> Q383),
+	Q383	= (stateG7_0_down -> Q384),
+	Q384	= (stateG7_1_up -> Q385),
+	Q385	= (dEQ_down -> Q386),
+	Q386	= (stateG12_down -> Q387),
+	Q387	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q388),
+	Q388	= (__tick_s__ -> Q479),
+	Q389	= (dEQ_up -> Q390),
+	Q390	= (stateG12_up -> Q391),
+	Q391	= (__tick_s__ -> Q330
+		  |sLC0_up -> Q392),
+	Q392	= (__tick_s__ -> Q320),
+	Q393	= (dEQ_up -> Q394),
+	Q394	= (stateG12_up -> Q395),
+	Q395	= (__tick_s__ -> Q358
+		  |sLC0_up -> Q396),
+	Q396	= (__tick_s__ -> Q340),
+	Q397	= (rtoB_ACK0_down -> Q398),
+	Q398	= (__tick_e__ -> Q399),
+	Q399	= (btoR_REQ1_up -> Q400
+		  |btoS_ACK0_down -> Q405
+		  |stateG7_0_up -> Q415),
+	Q400	= (stateG7_0_up -> Q401),
+	Q401	= (dEQ_up -> Q402),
+	Q402	= (stateG12_up -> Q403),
+	Q403	= (sLC0_down -> Q404
+		  |__tick_s__ -> Q444),
+	Q404	= (__tick_s__ -> Q133),
+	Q405	= (btoR_REQ1_up -> Q406
+		  |stateG7_0_up -> Q411),
+	Q406	= (stateG7_0_up -> Q407),
+	Q407	= (dEQ_up -> Q408),
+	Q408	= (stateG12_up -> Q409),
+	Q409	= (__tick_s__ -> Q185
+		  |sLC0_down -> Q410),
+	Q410	= (__tick_s__ -> Q381),
+	Q411	= (dEQ_up -> Q412),
+	Q412	= (stateG12_up -> Q413),
+	Q413	= (__tick_s__ -> Q320
+		  |sLC0_down -> Q414),
+	Q414	= (__tick_s__ -> Q330),
+	Q415	= (dEQ_up -> Q416),
+	Q416	= (stateG12_up -> Q417),
+	Q417	= (__tick_s__ -> Q340
+		  |sLC0_down -> Q418),
+	Q418	= (__tick_s__ -> Q358),
+	Q419	= (eMPTY_up -> Q420),
+	Q420	= (__tick_e__ -> Q421),
+	Q421	= (dEQ_down -> Q422),
+	Q422	= (stateG12_down -> Q423),
+	Q423	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q424),
+	Q424	= (__tick_s__ -> Q479),
+	Q425	= (rtoB_ACK0_down -> Q426),
+	Q426	= (__tick_e__ -> Q427),
+	Q427	= (stateG7_1_up -> Q428
+		  |btoS_ACK0_down -> Q432),
+	Q428	= (dEQ_up -> Q429),
+	Q429	= (stateG12_up -> Q430),
+	Q430	= (sLC0_down -> Q431
+		  |__tick_s__ -> Q458),
+	Q431	= (__tick_s__ -> Q123),
+	Q432	= (stateG7_1_up -> Q433),
+	Q433	= (dEQ_up -> Q434),
+	Q434	= (stateG12_up -> Q435),
+	Q435	= (__tick_s__ -> Q165
+		  |sLC0_down -> Q436),
+	Q436	= (__tick_s__ -> Q419),
+	Q437	= (rtoB_ACK0_up -> Q438),
+	Q438	= (__tick_e__ -> Q439),
+	Q439	= (__tick_s__ -> Q34
+		  |btoS_ACK0_up -> Q440
+		  |sLC0_down -> Q443),
+	Q440	= (eNQ_up -> Q441),
+	Q441	= (sLC0_down -> Q442),
+	Q442	= (__tick_s__ -> Q49),
+	Q443	= (__tick_s__ -> Q507),
+	Q444	= (eMPTY_up -> Q445),
+	Q445	= (__tick_e__ -> Q446),
+	Q446	= (stateG7_0_down -> Q447
+		  |btoS_ACK0_down -> Q452),
+	Q447	= (stateG7_1_up -> Q448),
+	Q448	= (dEQ_down -> Q449),
+	Q449	= (stateG12_down -> Q450),
+	Q450	= (__tick_s__ -> Q51
+		  |sLC0_down -> Q451),
+	Q451	= (__tick_s__ -> Q117),
+	Q452	= (stateG7_0_down -> Q453),
+	Q453	= (stateG7_1_up -> Q454),
+	Q454	= (dEQ_down -> Q455),
+	Q455	= (stateG12_down -> Q456),
+	Q456	= (sLC0_down -> Q457
+		  |__tick_s__ -> Q479),
+	Q457	= (__tick_s__ -> Q48),
+	Q458	= (eMPTY_up -> Q459),
+	Q459	= (__tick_e__ -> Q460),
+	Q460	= (btoS_ACK0_down -> Q461
+		  |dEQ_down -> Q465),
+	Q461	= (dEQ_down -> Q462),
+	Q462	= (stateG12_down -> Q463),
+	Q463	= (sLC0_down -> Q464
+		  |__tick_s__ -> Q479),
+	Q464	= (__tick_s__ -> Q48),
+	Q465	= (stateG12_down -> Q466),
+	Q466	= (__tick_s__ -> Q51
+		  |sLC0_down -> Q467),
+	Q467	= (__tick_s__ -> Q117),
+	Q468	= (__tick_e__ -> Q469),
+	Q469	= (btoR_REQ0_down -> Q470),
+	Q470	= (btoR_REQ1_up -> Q471
+		  |eNQ_down -> Q474),
+	Q471	= (eNQ_down -> Q472),
+	Q472	= (__tick_s__ -> Q153
+		  |sLC0_up -> Q473),
+	Q473	= (__tick_s__ -> Q425),
+	Q474	= (__tick_s__ -> Q171
+		  |sLC0_up -> Q475),
+	Q475	= (__tick_s__ -> Q397),
+	Q476	= (__tick_e__ -> Q477),
+	Q477	= (__tick_s__ -> Q56
+		  |sLC0_up -> Q478),
+	Q478	= (__tick_s__ -> Q75),
+	Q479	= (rtoB_ACK1_up -> Q480),
+	Q480	= (__tick_e__ -> Q481),
+	Q481	= (__tick_s__ -> Q75
+		  |sLC0_down -> Q482),
+	Q482	= (__tick_s__ -> Q56),
+	Q483	= (__tick_e__ -> Q484),
+	Q484	= (stateG7_1_up -> Q485),
+	Q485	= (eNQ_down -> Q486),
+	Q486	= (dEQ_up -> Q487),
+	Q487	= (sLC0_up -> Q488
+		  |__tick_s__ -> Q497),
+	Q488	= (__tick_s__ -> Q489),
+	Q489	= (eMPTY_up -> Q490),
+	Q490	= (__tick_e__ -> Q491),
+	Q491	= (btoS_ACK0_down -> Q492
+		  |dEQ_down -> Q495),
+	Q492	= (dEQ_down -> Q493),
+	Q493	= (__tick_s__ -> Q479
+		  |sLC0_down -> Q494),
+	Q494	= (__tick_s__ -> Q48),
+	Q495	= (__tick_s__ -> Q51
+		  |sLC0_down -> Q496),
+	Q496	= (__tick_s__ -> Q117),
+	Q497	= (eMPTY_up -> Q498),
+	Q498	= (__tick_e__ -> Q499),
+	Q499	= (btoS_ACK0_down -> Q500
+		  |dEQ_down -> Q503),
+	Q500	= (dEQ_down -> Q501),
+	Q501	= (__tick_s__ -> Q48
+		  |sLC0_up -> Q502),
+	Q502	= (__tick_s__ -> Q479),
+	Q503	= (__tick_s__ -> Q117
+		  |sLC0_up -> Q504),
+	Q504	= (__tick_s__ -> Q51),
+	Q505	= (sLC0_down -> Q506),
+	Q506	= (__tick_s__ -> Q198),
+	Q507	= (__tick_e__ -> Q508),
+	Q508	= (btoR_REQ0_down -> Q509
+		  |btoS_ACK0_up -> Q513),
+	Q509	= (__tick_s__ -> Q26
+		  |btoR_REQ1_up -> Q510
+		  |sLC0_up -> Q512),
+	Q510	= (__tick_s__ -> Q22
+		  |sLC0_up -> Q511),
+	Q511	= (__tick_s__ -> Q20),
+	Q512	= (__tick_s__ -> Q24),
+	Q513	= (btoR_REQ0_down -> Q514),
+	Q514	= (btoR_REQ1_up -> Q515
+		  |eNQ_up -> Q517),
+	Q515	= (eNQ_up -> Q516),
+	Q516	= (__tick_s__ -> Q45),
+	Q517	= (__tick_s__ -> Q198),
+	Q518	= (__tick_s__ -> Q147
+		  |sLC0_up -> Q519),
+	Q519	= (__tick_s__ -> Q437),
+	Q520	= (stoB_REQ0_up -> Q521),
+	Q521	= (__tick_e__ -> Q522),
+	Q522	= (__tick_s__ -> Q437
+		  |sLC0_down -> Q523),
+	Q523	= (__tick_s__ -> Q147),
+	Q524	= (__tick_e__ -> Q525),
+	Q525	= (stateG7_0_down -> Q526),
+	Q526	= (stateG7_1_down -> Q527),
+	Q527	= (__tick_s__ -> Q32
+		  |sLC0_up -> Q528),
+	Q528	= (__tick_s__ -> Q520),
+	Q529	= (__tick_s__ -> Q193
+		  |sLC0_up -> Q530),
+	Q530	= (__tick_s__ -> Q376).
+
+minimal ||Conflict_1_S_R0_R1_G = (Conflict_1)@{S_Signals, R0_Signals, R1_Signals, GeneralSignals}.
+minimal ||Conflict_1_B_G = (Conflict_1)@{B_Signals, GeneralSignals}.
+minimal ||Conflict_1_Q_G = (Conflict_1)@{Q_Signals, GeneralSignals}.
+minimal ||Conflict_1_S_R0_R1_G_T = (Conflict_1)@{S_Signals, R0_Signals, R1_Signals, GeneralSignals, TickSignals}.
+minimal ||Conflict_1_B_G_T = (Conflict_1)@{B_Signals, GeneralSignals, TickSignals}.
+minimal ||Conflict_1_Q_G_T = (Conflict_1)@{Q_Signals, GeneralSignals, TickSignals}.

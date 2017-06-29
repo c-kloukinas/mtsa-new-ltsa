@@ -1,0 +1,378 @@
+	Conflict 1 = Q0,
+	Q0	= (clear[1][0] -> Q1),
+	Q1	= (clear[0][1] -> Q2),
+	Q2	= (clear[2][0] -> Q3),
+	Q3	= (clear[1][1] -> Q4),
+	Q4	= (clear[0][2] -> Q5),
+	Q5	= (clear[0][0] -> Q6),
+	Q6	= (clear[2][1] -> Q7),
+	Q7	= (clear[1][2] -> Q8),
+	Q8	= (clear[2][2] -> Q9),
+	Q9	= (cleared -> Q10),
+	Q10	= (placeX[2][2] -> Q11),
+	Q11	= (placeO[0][0] -> Q12
+		  |placeO[1][0] -> Q89
+		  |placeO[0][1] -> Q135
+		  |placeO[2][0] -> Q167
+		  |placeO[1][1] -> Q183
+		  |placeO[0][2] -> Q193
+		  |placeO[2][1] -> Q199
+		  |placeO[1][2] -> Q201),
+	Q12	= (placeX[2][1] -> Q13),
+	Q13	= (placeO[1][0] -> Q14
+		  |placeO[0][1] -> Q36
+		  |placeO[2][0] -> Q47
+		  |placeO[1][1] -> Q59
+		  |placeO[0][2] -> Q68
+		  |placeO[1][2] -> Q70),
+	Q14	= (placeX[1][2] -> Q15),
+	Q15	= (placeO[0][1] -> Q16
+		  |placeO[2][0] -> Q22
+		  |placeO[1][1] -> Q23
+		  |placeO[0][2] -> Q26),
+	Q16	= (placeX[2][0] -> Q17),
+	Q17	= (winX.col[2] -> ERROR
+		  |placeO[1][1] -> Q18
+		  |placeO[0][2] -> Q19),
+	Q18	= (winX.col[2] -> ERROR),
+	Q19	= (winX.col[2] -> ERROR),
+	Q20	= (winX.row[2] -> ERROR),
+	Q21	= (winX.row[2] -> ERROR),
+	Q22	= (placeX[0][2] -> Q20),
+	Q23	= (placeX[2][0] -> Q24),
+	Q24	= (winX.col[2] -> ERROR
+		  |placeO[0][1..2] -> Q18),
+	Q25	= (draw -> ERROR),
+	Q26	= (placeX[2][0] -> Q27),
+	Q27	= (winX.col[2] -> ERROR
+		  |placeO[1][1] -> Q18
+		  |placeO[0][1] -> Q19),
+	Q28	= (placeX[0][1] -> Q29),
+	Q29	= (winX.row[1] -> ERROR),
+	Q30	= (winX.row[1] -> ERROR),
+	Q31	= (placeX[1][2] -> Q20),
+	Q32	= (winX.col[2] -> ERROR
+		  |placeO[0][1] -> Q18
+		  |placeO[1][2] -> Q33),
+	Q33	= (winX.col[2] -> ERROR),
+	Q34	= (winX.col[2] -> ERROR
+		  |placeO[0][1] -> Q18
+		  |placeO[1][1] -> Q33),
+	Q35	= (winX.col[2] -> ERROR
+		  |placeO[0][2] -> Q18
+		  |placeO[1][1] -> Q33),
+	Q36	= (placeX[1][2] -> Q37),
+	Q37	= (placeO[1][0] -> Q16
+		  |placeO[2][0] -> Q38
+		  |placeO[1][1] -> Q40
+		  |placeO[0][2] -> Q42),
+	Q38	= (placeX[0][2] -> Q39),
+	Q39	= (winX.row[2] -> ERROR
+		  |placeO[1][0] -> Q20
+		  |placeO[1][1] -> Q21),
+	Q40	= (placeX[2][0] -> Q41),
+	Q41	= (winX.col[2] -> ERROR
+		  |placeO[1][0] -> Q18
+		  |placeO[0][2] -> Q19),
+	Q42	= (placeX[2][0] -> Q19),
+	Q43	= (placeX[1][2] -> Q39),
+	Q44	= (winX.col[2] -> ERROR
+		  |placeO[1].{[0], [2]} -> Q18),
+	Q45	= (winX.col[2] -> ERROR
+		  |placeO[1][0..1] -> Q18),
+	Q46	= (placeO.{[1][1], [2][0]} -> Q25),
+	Q47	= (placeX[0][2] -> Q54),
+	Q48	= (placeX[0][2] -> Q49),
+	Q49	= (winX.row[2] -> ERROR
+		  |placeO[1][0] -> Q20
+		  |placeO[0][1] -> Q21),
+	Q50	= (placeX[0][1] -> Q51),
+	Q51	= (winX.row[1] -> ERROR
+		  |placeO[1][0] -> Q29
+		  |placeO[1][2] -> Q30),
+	Q52	= (placeX[1][0] -> Q53),
+	Q53	= (placeO[0][1..2] -> Q25),
+	Q54	= (placeO[1][0] -> Q31
+		  |placeO[0][1] -> Q43
+		  |placeO[1][1] -> Q55
+		  |placeO[1][2] -> Q56),
+	Q55	= (placeX[1][2] -> Q49),
+	Q56	= (placeX[1][0] -> Q57),
+	Q57	= (placeO[0..1][1] -> Q25),
+	Q58	= (placeO.{[0][2], [1][1]} -> Q25),
+	Q59	= (placeX[1][2] -> Q60),
+	Q60	= (placeO[1][0] -> Q23
+		  |placeO[0][1] -> Q40
+		  |placeO[2][0] -> Q48
+		  |placeO[0][2] -> Q61),
+	Q61	= (placeX[2][0] -> Q62),
+	Q62	= (winX.col[2] -> ERROR
+		  |placeO[1][0] -> Q18
+		  |placeO[0][1] -> Q19),
+	Q63	= (winX.col[2] -> ERROR
+		  |placeO[0][1] -> Q18
+		  |placeO[1][0] -> Q33),
+	Q64	= (placeO.{[0][2], [2][0]} -> Q25),
+	Q65	= (placeX[2][0] -> Q44),
+	Q66	= (placeX[2][0] -> Q67),
+	Q67	= (winX.col[2] -> ERROR
+		  |placeO[0][2] -> Q18
+		  |placeO[1][0] -> Q33),
+	Q68	= (placeX[2][0] -> Q69),
+	Q69	= (winX.col[2] -> ERROR
+		  |placeO[1][0..2] -> Q18
+		  |placeO[0][1] -> Q19),
+	Q70	= (placeX[2][0] -> Q71),
+	Q71	= (winX.col[2] -> ERROR
+		  |placeO.{[0][1..2], [1][0..1]} -> Q18),
+	Q72	= (placeX[1][1] -> Q53),
+	Q73	= (winX.row[2] -> ERROR),
+	Q74	= (placeX[0][2] -> Q75),
+	Q75	= (winX.row[2] -> ERROR
+		  |placeO[1][0] -> Q21
+		  |placeO[1][1] -> Q73),
+	Q76	= (winX.col[1] -> ERROR),
+	Q77	= (winX.col[1] -> ERROR),
+	Q78	= (placeX[0][2] -> Q79),
+	Q79	= (winX.row[2] -> ERROR
+		  |placeO[1][0] -> Q21
+		  |placeO[0][1] -> Q73),
+	Q80	= (placeX[0][2] -> Q81),
+	Q81	= (winX.row[2] -> ERROR
+		  |placeO[2][0] -> Q21
+		  |placeO[0][1] -> Q73),
+	Q82	= (placeX[0][1] -> Q83),
+	Q83	= (placeO[1][0..1] -> Q25),
+	Q84	= (placeX[1][0] -> Q85),
+	Q85	= (winX.col[1] -> ERROR
+		  |placeO[0][1] -> Q76
+		  |placeO[2][0] -> Q77),
+	Q86	= (placeX[2][0] -> Q87),
+	Q87	= (placeO[1][0] -> Q72
+		  |placeO[0][1] -> Q74
+		  |placeO[1][1] -> Q78
+		  |placeO[0][2] -> Q82),
+	Q88	= (placeO[1].{[0], [2]} -> Q25),
+	Q89	= (placeX[2][1] -> Q90),
+	Q90	= (placeO[0][0] -> Q14
+		  |placeO[0][1] -> Q91
+		  |placeO[2][0] -> Q103
+		  |placeO[1][1] -> Q114
+		  |placeO[0][2] -> Q120
+		  |placeO[1][2] -> Q124),
+	Q91	= (placeX[1][2] -> Q92),
+	Q92	= (placeO[0][0] -> Q16
+		  |placeO[2][0] -> Q93
+		  |placeO[1][1] -> Q94
+		  |placeO[0][2] -> Q95),
+	Q93	= (placeX[0][0] -> Q58),
+	Q94	= (placeX[0][0] -> Q64),
+	Q95	= (placeX[0][0] -> Q46),
+	Q96	= (placeX[1][2] -> Q58),
+	Q97	= (winX.diag[0][2] -> ERROR
+		  |placeO[0..1][2] -> Q98),
+	Q98	= (winX.diag[0][2] -> ERROR),
+	Q99	= (placeX[1][2] -> Q46),
+	Q100	= (placeX[2][0] -> Q35),
+	Q101	= (winX.diag[0][2] -> ERROR
+		  |placeO.{[0][2], [2][0]} -> Q98),
+	Q102	= (placeX[0][0] -> Q97),
+	Q103	= (placeX[1][1] -> Q110),
+	Q104	= (placeX[0][2] -> Q105),
+	Q105	= (winX.row[2] -> ERROR
+		  |placeO[0][0] -> Q20
+		  |placeO[0][1] -> Q21),
+	Q106	= (placeX[1][1] -> Q107),
+	Q107	= (winX.diag[0][2] -> ERROR
+		  |placeO.{[0][1], [1][2]} -> Q98),
+	Q108	= (placeX[1][1] -> Q109),
+	Q109	= (winX.diag[0][2] -> ERROR
+		  |placeO[0][1..2] -> Q98),
+	Q110	= (placeO[0][0] -> Q28
+		  |placeO[0][1] -> Q102
+		  |placeO[0][2] -> Q111
+		  |placeO[1][2] -> Q112),
+	Q111	= (placeX[0][0] -> Q107),
+	Q112	= (placeX[0][0] -> Q109),
+	Q113	= (placeX[1][2] -> Q105),
+	Q114	= (placeX[1][2] -> Q115),
+	Q115	= (placeO[0][0] -> Q23
+		  |placeO[0][1] -> Q94
+		  |placeO[2][0] -> Q104
+		  |placeO[0][2] -> Q116),
+	Q116	= (placeX[2][0] -> Q117),
+	Q117	= (winX.col[2] -> ERROR
+		  |placeO[0][0..1] -> Q18),
+	Q118	= (placeX[2][0] -> Q32),
+	Q119	= (placeX[2][0] -> Q33),
+	Q120	= (placeX[0][0] -> Q121),
+	Q121	= (placeO[0][1] -> Q99
+		  |placeO[2][0] -> Q106
+		  |placeO[1][1] -> Q118
+		  |placeO[1][2] -> Q122),
+	Q122	= (placeX[2][0] -> Q34),
+	Q123	= (winX.diag[0][2] -> ERROR
+		  |placeO.{[0][1], [2][0]} -> Q98),
+	Q124	= (placeX[0][0] -> Q125),
+	Q125	= (placeO[0][1] -> Q100
+		  |placeO[2][0] -> Q108
+		  |placeO[1][1] -> Q119
+		  |placeO[0][2] -> Q122),
+	Q126	= (placeX[1][1] -> Q101),
+	Q127	= (placeX[1][1] -> Q109),
+	Q128	= (placeX[0][2] -> Q129),
+	Q129	= (winX.row[2] -> ERROR
+		  |placeO[0][0] -> Q21
+		  |placeO[0][1] -> Q73),
+	Q130	= (placeX[2][0] -> Q57),
+	Q131	= (placeO[0][0..1] -> Q25),
+	Q132	= (placeX[0][0] -> Q123),
+	Q133	= (placeX[0][0] -> Q134),
+	Q134	= (placeO[1][1] -> Q80
+		  |placeO[0][1] -> Q126
+		  |placeO[2][0] -> Q127
+		  |placeO[0][2] -> Q130),
+	Q135	= (placeX[2][1] -> Q136),
+	Q136	= (placeO[0][0] -> Q36
+		  |placeO[1][0] -> Q91
+		  |placeO[2][0] -> Q137
+		  |placeO[1][1] -> Q150
+		  |placeO[0][2] -> Q154
+		  |placeO[1][2] -> Q158),
+	Q137	= (placeX[0][0] -> Q140),
+	Q138	= (placeX[0][2] -> Q139),
+	Q139	= (winX.row[2] -> ERROR
+		  |placeO[0..1][0] -> Q21),
+	Q140	= (placeO[1][0] -> Q96
+		  |placeO[1][1] -> Q141
+		  |placeO[0][2] -> Q142
+		  |placeO[1][2] -> Q144),
+	Q141	= (placeX[0][2] -> Q88),
+	Q142	= (placeX[1][1] -> Q143),
+	Q143	= (winX.diag[0][2] -> ERROR
+		  |placeO[1].{[0], [2]} -> Q98),
+	Q144	= (placeX[1][1] -> Q145),
+	Q145	= (winX.diag[0][2] -> ERROR
+		  |placeO.{[0][2], [1][0]} -> Q98),
+	Q146	= (placeX[0][0] -> Q143),
+	Q147	= (placeX[0][0] -> Q145),
+	Q148	= (placeO[0..1][0] -> Q25),
+	Q149	= (placeX[1][2] -> Q139),
+	Q150	= (placeX[1][2] -> Q151),
+	Q151	= (placeO[0][0] -> Q40
+		  |placeO[1][0] -> Q94
+		  |placeO[2][0] -> Q138
+		  |placeO[0][2] -> Q152),
+	Q152	= (placeX[2][0] -> Q153),
+	Q153	= (winX.col[2] -> ERROR
+		  |placeO[1][0] -> Q18
+		  |placeO[0][0] -> Q19),
+	Q154	= (placeX[0][0] -> Q155),
+	Q155	= (placeO[1][1] -> Q65
+		  |placeO[1][0] -> Q99
+		  |placeO[2][0] -> Q142
+		  |placeO[1][2] -> Q156),
+	Q156	= (placeX[2][0] -> Q45),
+	Q157	= (winX.diag[0][2] -> ERROR
+		  |placeO[1..2][0] -> Q98),
+	Q158	= (placeX[0][0] -> Q159),
+	Q159	= (placeO[1][1] -> Q66
+		  |placeO[1][0] -> Q100
+		  |placeO[2][0] -> Q144
+		  |placeO[0][2] -> Q156),
+	Q160	= (placeX[1][1] -> Q145),
+	Q161	= (placeX[0][2] -> Q73),
+	Q162	= (placeX[0][2] -> Q73),
+	Q163	= (placeX[1][1] -> Q157),
+	Q164	= (placeX[0][0] -> Q157),
+	Q165	= (placeX[0][0] -> Q166),
+	Q166	= (placeO[1][0] -> Q126
+		  |placeO[2][0] -> Q160
+		  |placeO[1][1] -> Q161
+		  |placeO[0][2] -> Q163),
+	Q167	= (placeX[2][1] -> Q168),
+	Q168	= (placeO[0][0] -> Q47
+		  |placeO[1][0] -> Q103
+		  |placeO[0][1] -> Q137
+		  |placeO[1][1] -> Q169
+		  |placeO[0][2] -> Q172
+		  |placeO[1][2] -> Q177),
+	Q169	= (placeX[0][2] -> Q170),
+	Q170	= (placeO[0][0] -> Q55
+		  |placeO[1][0] -> Q113
+		  |placeO[0][1] -> Q149
+		  |placeO[1][2] -> Q171),
+	Q171	= (placeX[1][0] -> Q131),
+	Q172	= (placeX[1][1] -> Q175),
+	Q173	= (placeX[1][1] -> Q174),
+	Q174	= (winX.diag[0][2] -> ERROR
+		  |placeO.{[0][1], [1][0]} -> Q98),
+	Q175	= (placeO[0][0] -> Q50
+		  |placeO[1][0] -> Q111
+		  |placeO[0][1] -> Q146
+		  |placeO[1][2] -> Q176),
+	Q176	= (placeX[0][0] -> Q174),
+	Q177	= (placeX[1][1] -> Q178),
+	Q178	= (placeO[0][0] -> Q52
+		  |placeO[1][0] -> Q112
+		  |placeO[0][1] -> Q147
+		  |placeO[0][2] -> Q176),
+	Q179	= (placeX[0][2] -> Q79),
+	Q180	= (placeX[0][0] -> Q174),
+	Q181	= (placeX[0][0] -> Q182),
+	Q182	= (placeO[1][0] -> Q127
+		  |placeO[0][1] -> Q160
+		  |placeO[0][2] -> Q173
+		  |placeO[1][1] -> Q179),
+	Q183	= (placeX[2][1] -> Q184),
+	Q184	= (placeO[0][0] -> Q59
+		  |placeO[1][0] -> Q114
+		  |placeO[0][1] -> Q150
+		  |placeO[2][0] -> Q169
+		  |placeO[0][2] -> Q185
+		  |placeO[1][2] -> Q188),
+	Q185	= (placeX[2][0] -> Q187),
+	Q186	= (placeX[2][0] -> Q63),
+	Q187	= (winX.col[2] -> ERROR
+		  |placeO.{[0][0..1], [1].{[0], [2]}} -> Q18),
+	Q188	= (placeX[2][0] -> Q189),
+	Q189	= (winX.col[2] -> ERROR
+		  |placeO[0][0..2] -> Q18
+		  |placeO[1][0] -> Q33),
+	Q190	= (placeX[0][1] -> Q148),
+	Q191	= (placeX[2][0] -> Q192),
+	Q192	= (placeO[0][0] -> Q78
+		  |placeO[1][0] -> Q128
+		  |placeO[0][1] -> Q162
+		  |placeO[0][2] -> Q190),
+	Q193	= (placeX[2][1] -> Q194),
+	Q194	= (placeO[0][0] -> Q68
+		  |placeO[1][0] -> Q120
+		  |placeO[0][1] -> Q154
+		  |placeO[2][0] -> Q172
+		  |placeO[1][1] -> Q185
+		  |placeO[1][2] -> Q195),
+	Q195	= (placeX[0][0] -> Q196),
+	Q196	= (placeO[1][0] -> Q122
+		  |placeO[0][1] -> Q156
+		  |placeO[2][0] -> Q173
+		  |placeO[1][1] -> Q186),
+	Q197	= (placeX[1][1] -> Q198),
+	Q198	= (placeO[0][0] -> Q84
+		  |placeO[1][0] -> Q132
+		  |placeO[0][1] -> Q164
+		  |placeO[2][0] -> Q180),
+	Q199	= (placeX[1][2] -> Q200),
+	Q200	= (placeO[0][0] -> Q86
+		  |placeO[1][0] -> Q133
+		  |placeO[0][1] -> Q165
+		  |placeO[2][0] -> Q181
+		  |placeO[1][1] -> Q191
+		  |placeO[0][2] -> Q197),
+	Q201	= (placeX[2][1] -> Q202),
+	Q202	= (placeO[0][0] -> Q70
+		  |placeO[1][0] -> Q124
+		  |placeO[0][1] -> Q158
+		  |placeO[2][0] -> Q177
+		  |placeO[1][1] -> Q188
+		  |placeO[0][2] -> Q195).

@@ -87,6 +87,10 @@ controllerSpec SPEC = {
        controllable = {ControlledActions}
 }
 
+minimal ||PreRestricted = (GAME || G2).
+
+||Restricted = PreRestricted.
+
 controller ||Control = (GAME)~{SPEC}.
 
 minimal ||System = (Control || GAME)\{cleared}.

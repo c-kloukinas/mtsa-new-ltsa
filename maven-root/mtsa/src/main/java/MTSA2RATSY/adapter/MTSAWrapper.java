@@ -53,6 +53,10 @@ public abstract class MTSAWrapper {
 		return environment;
 	}
 	
+	public CompositeState getCompositeState(){
+		return compositeState;
+	} 
+	
 
 	public MTSAWrapper(LTSOutput output){
 		this.output						= output;

@@ -1718,9 +1718,8 @@ public class TransitionSystemDispatcher {
 		return newMTS;
 	}
 	
-	
-	private static MTS<Long, String> removeAndGetReduction(MTSImpl<Long, String> original
-			,Map<Long, BinaryRelation<String, Long>> inverseTransitions, List<ConflictTransition> toRemove){
+	private static MTS<Long, String> removeTransitions(MTSImpl<Long, String> original
+			, List<ConflictTransition> toRemove){
 		
 		MTSImpl<Long, String> newMTS	= new MTSImpl<Long, String>(original.getInitialState());
 		
@@ -1753,7 +1752,15 @@ public class TransitionSystemDispatcher {
 			}
 		}
 		
-		return getLegalReduction(newMTS, original, inverseTransitions);
+		return newMTS;
+		
+	}	
+	
+	
+	private static MTS<Long, String> removeAndGetReduction(MTSImpl<Long, String> original
+			,Map<Long, BinaryRelation<String, Long>> inverseTransitions, List<ConflictTransition> toRemove){
+	
+		return getLegalReduction(removeTransitions(original, toRemove), original, inverseTransitions);
 		
 	}	
 	
@@ -1792,13 +1799,196 @@ public class TransitionSystemDispatcher {
 		return mts;		
 	}
 	
+	protected static boolean hasEqualActions(List<String> a, List<String> b, Set<String> controllableActions){
+		for(String e1 : a){
+			if (!controllableActions.contains(e1) && !b.contains(e1))
+				return false;
+		}
+		for(String e2 : b){
+			if (!controllableActions.contains(e2) && !a.contains(e2))
+				return false;
+		}		
+		return true;
+	}
+	
+	public static MTS<Long, String> foldConflict(CompositeState plant, GRControllerGoal<String> goal, LTSOutput output){
+		CompactState c =  plant.composition;
+		
+		MTS<Long, String> env 		= AutomataToMTSConverter.getInstance().convert(c);
+		MTS<Long, String> conflict	= ControllerUtils.embedFluents(env, goal, output);
+		
+		Set<String> controllableActions	= goal.getControllableActions();
+		return foldConflict(conflict, controllableActions);
+	}
+	public static MTS<Long, String> foldConflict(MTS<Long, String> conflict, Set<String> controllableActions){
+		
+		
+		List<Long> candidateSet	= new ArrayList<Long>();
+		Map<Long, List<Long>> controllableNeighbors	= new HashMap<Long, List<Long>>();
+		Map<Long, List<String>> stateActions		= new HashMap<Long, List<String>>();
+		Map<Long, List<String>> stateUActions		= new HashMap<Long, List<String>>();
+		Map<Long, Boolean> controllableStates		= new HashMap<Long, Boolean>();
+		boolean	isControllable;
+		
+		// get non controllable states
+		// and populate helper structs.
+		for(Long s : conflict.getStates()){
+			List<Long> currentControllableNeighbors	= new ArrayList<Long>();
+			controllableNeighbors.put(s, currentControllableNeighbors);
+			List<String> currentStateActions		= new ArrayList<String>();
+			stateActions.put(s, currentStateActions);
+			List<String> currentStateUActions		= new ArrayList<String>();
+			stateUActions.put(s, currentStateUActions);			
+			isControllable							= true;
+			controllableStates.put(s, true);
+			
+			BinaryRelation<String, Long> outgoingTransitions	= conflict.getTransitions(s, TransitionType.REQUIRED);
+			for(Pair<String, Long> p : outgoingTransitions){
+				if(isControllable && !(controllableActions.contains(p.getFirst()))){
+					isControllable	= false;
+					candidateSet.add(s);
+					controllableStates.put(s, false);
+				}
+				if(controllableActions.contains((p.getFirst())))
+						currentControllableNeighbors.add(p.getSecond());
+				currentStateActions.add(p.getFirst());
+				if(!controllableActions.contains(p.getFirst()))
+					currentStateUActions.add(p.getFirst());
+			}
+		}
+		/*
+		// filter non controllable neighbors
+		for(Long s: conflict.getStates()){
+			List<Long> currentControllableNeighbors	= controllableNeighbors.get(s);
+			for(int i = currentControllableNeighbors.size() - 1; i >= 0; i--){
+				Long t = currentControllableNeighbors.get(i);
+				if(!controllableStates.get(t)){
+					currentControllableNeighbors.remove(i);
+				}
+			}
+		}
+		*/
+		
+		
+		List<List<Long>> mayFold		= new ArrayList<List<Long>>();
+		
+		List<Long> pendingSet;
+		List<Long> newSet;
+		
+		// get collapsed states candidates
+		while(candidateSet.size() > 0){
+			Long currentState	= candidateSet.remove(0);
+			pendingSet			= new ArrayList<Long>();
+			newSet				= new ArrayList<Long>();
+			
+			pendingSet.add(currentState);
+			newSet.add(currentState);
+			
+			while(pendingSet.size() > 0){
+				currentState	= pendingSet.remove(0);
+				for(Long nextState : controllableNeighbors.get(currentState)){
+					if(!candidateSet.contains(nextState)){
+						continue;
+					}
+					if(hasEqualActions(stateActions.get(currentState), stateActions.get(nextState), controllableActions)){
+						candidateSet.remove(nextState);
+						pendingSet.add(nextState);
+						newSet.add(nextState);
+					}
+				}
+			}
+			
+			if(newSet.size() > 1){
+				mayFold.add(newSet);
+			}
+		}
+		
+		Map<Long, Long> collapsed	= new HashMap<Long, Long>();
+		
+		//build map between states and collapsedstates
+		for(Long s: conflict.getStates()){
+			collapsed.put(s, s);
+		}		
+		for(int i = 0; i < mayFold.size(); i++){
+			List<Long> f 	= mayFold.get(i);
+			for(Long s : f){
+				collapsed.put(s, i * -2l);
+			}
+		}
+		
+		for(int i = mayFold.size() - 1; i >= 0; i--){
+			boolean isDet	= true;
+			List<Long> f	= mayFold.get(i);
+			//check all actions lead to same state or the same collapsed state
+			//remove those collapsed 
+			List<String> uActions	= stateUActions.get(f.get(0));
+			for(String u : uActions){
+				if(!isDet)
+					break;
+				boolean firstCheck	= true;
+				Set<Long> reaches	= null;
+				Long reach			= -1l;
+				for(Long s : f){
+					if(firstCheck){
+						firstCheck	= false;
+						reaches		= conflict.getTransitions(s, TransitionType.REQUIRED).getImage(u);
+						if(reaches.size() > 1){
+							isDet	= false;
+							break;
+						}
+						reach		= (new ArrayList<Long>(reaches)).get(0);
+					}else{
+						reaches		= conflict.getTransitions(s, TransitionType.REQUIRED).getImage(u);
+						if(reaches.size() > 1){
+							isDet	= false;
+							break;
+						}else if(collapsed.get(reach) != collapsed.get((new ArrayList<Long>(reaches)).get(0))){
+							isDet	= false;
+							break;
+						}
+					}
+				}
+			}
+			if(!isDet){
+				mayFold.remove(f);
+			}
+		}		
+
+		List<ConflictTransition> toRemove	= new ArrayList<ConflictTransition>();
+		
+		int removed = 0;
+		for(int i = mayFold.size() - 1; i >= 0; i--){
+			boolean isDet	= true;
+			List<Long> f	= mayFold.get(i);
+			for(int j = f.size() - 1; j > 0; j--){
+				Long s		= f.get(j);
+				BinaryRelation<String, Long> trans		= conflict.getTransitions(s, TransitionType.REQUIRED);
+				for(Pair<String, Long> p : trans){
+					toRemove.add(new ConflictTransition(s, p.getFirst(), p.getSecond()));
+					removed++;
+				}
+			}
+		}		
+		conflict 	= removeTransitions((MTSImpl<Long,String>)conflict, toRemove);
+		conflict.removeUnreachableStates();
+		
+		return conflict;
+		
+	}	
+	
+	public static int lastConflictSearchSteps;
+	
 	public static MTS<Long, String> getConflict(CompositeState compositeState, GRControllerGoal<String> goal
 			, LTSOutput output){
+		
+		lastConflictSearchSteps	= 0;
+		
 		CompactState c =  compositeState.composition;
 		
 		MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
 		MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 		MTS<Long, String> oldPlant	= plant;
+		
 
 		
 		//get distances
@@ -1888,14 +2078,18 @@ public class TransitionSystemDispatcher {
 				}
 			}
 		}		
-		
+		/*
 		//order monitored according to from node distance
 		Collections.sort(monitored, new Comparator<ConflictTransition>() {
 		    public int compare(ConflictTransition left, ConflictTransition right) {
+		    	if(!left.action.equals( "__tick_e__") || !right.action.equals("__tick_e__")){
+		    		if(left.action.equals("__tick_e__")) return 1;
+		    		if(right.action.equals("__tick_e__")) return -1;
+		    	}
 		        return Integer.compare(distances.get(left.from), distances.get(right.from));
 		    }
 		});	
-		
+		*/
 		List<ConflictTransition> toRemove 	= new ArrayList<ConflictTransition>();
 		
 		List<ConflictTransition> monitoredDiff;
@@ -1905,7 +2099,10 @@ public class TransitionSystemDispatcher {
 		
 		while(monitored.size() > 0){
 			do{
+				if(monitored.size() == 0)
+					return oldPlant;
 				t				= monitored.remove(0);
+				lastConflictSearchSteps++;
 				outgoingTrans	= oldPlant.getTransitions(t.from, TransitionType.REQUIRED);
 				hasTransition 	=  outgoingTrans != null && outgoingTrans.getImage(t.action) != null
 						&& outgoingTrans.getImage(t.action).contains(t.to);
@@ -1949,6 +2146,7 @@ public class TransitionSystemDispatcher {
 		}
 		return oldPlant;
 	}
+	
 	
 	//ToDani: este metodo deberia ser synthesise y resolver que control problem hay que aplicar.
 	public static CompactState synthesiseGR(CompositeState compositeState,	GRControllerGoal<String> goal, LTSOutput output) {

@@ -11005,7 +11005,7 @@ S_99_1010011101101000110=(btoR_REQ1_down->S_99_1010011001101000110)+Alphabet.
 controller ||C = (Automaton)~{G1}.
 //Goal
 controllerSpec G1 = {
-	assumption = {ASS_0,ASS_1}
+	assumption = {ASS_0}//,ASS_1}
 	liveness = {GOAL_0,GOAL_1}
 	controllable={Controllable_Alphabet}
 }

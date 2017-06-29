@@ -1,0 +1,121 @@
+// TICTACTOE or noughts and crosses
+/* Board squares are numbered:
+   	0,0 1,0 2,0
+	0,1 1,1 2,1
+	0,2 1,2 2,2
+*/
+// 0 for nought 1 for cross
+  
+range R = 0..2
+set PlacesO = {placeO[R][R]}
+set PlacesX = {placeX[R][R]}
+set Places = {PlacesX,PlacesO}
+set WinsX = {winX.col[R],winX.diag[0][2],winX.diag[2][0],winX.row[R]}
+set WinsO = {winO.col[R],winO.diag[0][2],winO.diag[2][0],winO.row[R]}
+set Wins = {WinsO,WinsX}
+
+CELL(X=0,Y=0) = (clear[X][Y]-> cleared -> ({placeO[X][Y],placeX[X][Y],Wins}->FINISHED)),
+FINISHED = (Wins->FINISHED).
+
+PLAY = XMOVE,
+XMOVE = (placeX[R][R]-> OMOVE),
+OMOVE = (placeO[R][R]-> XMOVE).
+
+WINROW(Y=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[R][y:R] -> if (y == Y) then COUNT[i+1] else COUNT[i] | placeX[R][R] -> COUNT[i]),
+COUNT[3]         = (winO.row[Y] -> COUNT[3]).
+
+WINCOL(X=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[x:R][R] -> if (x == X) then COUNT[i+1] else COUNT[i] | placeX[R][R] -> COUNT[i]),
+COUNT[3]         = (winO.col[X] -> COUNT[3]).
+
+WINDIAG(X1=0,X2=0) = COUNT[0],
+COUNT[i:R]    = (placeO[x:R][0] -> if (x == X1) then COUNT[i+1] else COUNT[i] |
+				 placeO[x:R][2] -> if (x == X2) then COUNT[i+1] else COUNT[i] |
+				 placeO[x:R][1] -> if (x == 1) then COUNT[i+1] else COUNT[i] |
+				 placeX[R][R] -> COUNT[i]),
+COUNT[3]         = (winO.diag[X1][X2] -> COUNT[3]).
+
+
+DRAW = COUNT[0],
+COUNT[i:0..4]    = (placeX[R][R] -> COUNT[i+1] | placeO[R][R] -> COUNT[i]),
+COUNT[5]         = (draw -> COUNT[5]).
+
+
+/*
+||CELLS = (forall [i:R]  forall [j:R] CELL(i,j)).
+||WINNER = ( forall [i:R](
+		       WINROW(i)
+		    || WINROW(i)/{placeX/placeO, winX/winO,  placeO/placeX}
+		    || WINCOL(i)
+		    || WINCOL(i)/{placeX/placeO, winX/winO,  placeO/placeX}
+	        )
+	      || WINDIAG(0,2)
+	      || WINDIAG(0,2)/{placeX/placeO, winX/winO,  placeO/placeX}
+	      || WINDIAG(2,0)
+	      || WINDIAG(2,0)/{placeX/placeO, winX/winO,  placeO/placeX}
+         ).
+
+minimal ||GAME_AUX1 = (CELLS || PLAY || WINNER || DRAW).
+*/
+
+minimal ||GAME = (
+			forall [i:R]  forall [j:R] CELL(i,j) 
+		 || PLAY 
+		 || forall [i:R](
+		 	      WINROW(i)
+		 	   || WINROW(i)/{placeX/placeO, winX/winO, placeO/placeX}
+		 	   || WINCOL(i)
+			   || WINCOL(i)/{placeX/placeO, winX/winO, placeO/placeX}
+	  	    )
+	        || WINDIAG(0,2)
+	        || WINDIAG(0,2)/{placeX/placeO, winX/winO, placeO/placeX}
+	        || WINDIAG(2,0)
+	        || WINDIAG(2,0)/{placeX/placeO, winX/winO, placeO/placeX}
+		 || DRAW).
+
+
+fluent FluentXWins = <WinsX,cleared> initially 0
+ltl_property ODoesNotLose = [](!FluentXWins)
+
+controllerSpec SPEC_SAFE = {
+       safety = {ODoesNotLose}
+       liveness = {}
+		nonblocking 
+       controllable = {PlacesO}
+}
+
+controller ||Control_SAFE = (GAME)~{SPEC_SAFE}.
+minimal ||System_SAFE = (Control_SAFE || GAME)\{cleared}.
+
+fluent FluentOWinsOrDraws = <{WinsO,draw}, cleared> initially 0
+assert OWinsOrDraws = FluentOWinsOrDraws
+
+controllerSpec SPEC_LIVE = {
+       safety = {}
+       liveness = {OWinsOrDraws}
+		nonblocking 
+       controllable = {PlacesO}
+}
+
+controller ||Control_LIVE = (GAME)~{SPEC_LIVE}.
+minimal ||System_LIVE = (Control_LIVE || GAME)\{cleared}.
+
+
+/*
+
+
+
+animation GAME = "xml/tictactoe.xml" target GAME
+      actions {
+          forall[i:{{clear,placeO,placeX}[R][R]}] {[i]/[i]},
+          forall[i:R] { {winO,winX}.col[i]/wincol[i], {winO,winX}.row[i]/winrow[i]},
+          {winO,winX}.diag[0][2]/windiag1,
+          {winO,winX}.diag[2][0]/windiag2
+      }
+      controls {
+          forall[i:{[R][R]}] { {clear[i],placeO[i],placeX[i]}/pressed[i]}
+      }
+*/
+
+

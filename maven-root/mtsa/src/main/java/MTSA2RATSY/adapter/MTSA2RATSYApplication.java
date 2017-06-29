@@ -1,12 +1,86 @@
 package MTSA2RATSY.adapter;
 
+import ltsa.lts.LTSOutput;
+import ltsa.ui.StandardOutput;
 
 public class MTSA2RATSYApplication {
 	
 	protected static MTSA2RATSYAdapter adapter;
 
+	protected static void runGenBufAddedRestriction(){
+		LTSOutput output	= new StandardOutput();
+		int runs			= 1;
+		String content		= "Case \t Time \t |S_e| \t |S_e_kappa| \t |Delta_e| \t |Delta_e_kappa| \t steps \n";
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/genbuf01_addedrestriction.lts", "C", "G1","gen buf added restriction", output, runs);
+		//content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/genbuf01.lts", "C", "G1","gen buf", output, runs);
+		adapter.saveAtFile(content,"./src/test/genBufAddedRestriction.csv");		
+		
+		/*
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1");
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/fec_simplified_defective.lts", "C", "G1");
+		*/
+	}	
+	
+	protected static void runHardwareDiagnoses(){
+		LTSOutput output	= new StandardOutput();
+		int runs			= 1;
+		String content		= "Case \t Time \t |S_e| \t |S_e_kappa| \t |Delta_e| \t |Delta_e_kappa| \t steps \n";
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/genbuf01_missass.lts", "C", "G1","gen buf missing assumption", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/genbuf01_addedgoal.lts", "C", "G1","gen buf added goal", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/genbuf01_addedrestriction.lts", "C", "G1","gen buf added restriction", output, runs);		
+		//content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/genbuf01.lts", "C", "G1","gen buf", output, runs);
+		adapter.saveAtFile(content,"./src/test/hardwareDiagnoses.csv");		
+		
+		/*
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1");
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/fec_simplified_defective.lts", "C", "G1");
+		*/
+	}	
+	
+	protected static void runMiscDiagnoses(){
+		LTSOutput output	= new StandardOutput();
+		int runs			= 20;
+		String content		= "Case \t Time \t |S_e| \t |S_e_kappa| \t |Delta_e| \t |Delta_e_kappa| \t steps \n";
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/modifiedSimplifiedLiftController.lts", "C", "G1","lift controller", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/minePumpNoMethaneSimplified.lts", "C", "G1","mine pump", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/jukebox_defective.lts", "C", "G1","jukebox", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/memory_counter.lts", "C", "G1","memory counter", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/minesweeper.lts", "C", "G1","mine sweeper", output, runs);		
+		adapter.saveAtFile(content,"./src/test/miscDiagnoses.csv");		
+		
+		/*
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1");
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/fec_simplified_defective.lts", "C", "G1");
+		*/
+	}	
+	
+	protected static void runTicTacToeDiagnoses(){
+		LTSOutput output	= new StandardOutput();
+		int runs			= 3;
+		String content		= "Case \t Time \t |S_e| \t |S_e_kappa| \t |Delta_e| \t |Delta_e_kappa| \t steps \n";
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/tictactoe_unrealizable_2.lts", "ControlO", "SPECO","tictactoe2", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/tictactoe_unrealizable_3.lts", "ControlO", "SPECO","tictactoe3", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/tictactoe_unrealizable_4.lts", "ControlO", "SPECO","tictactoe4", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/tictactoe_unrealizable_5.lts", "ControlO", "SPECO","tictactoe5", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/tictactoe_unrealizable_6.lts", "ControlO", "SPECO","tictactoe6", output, runs);		
+		adapter.saveAtFile(content,"./src/test/tictactoeDiagnoses.csv");		
+		
+		/*
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1");
+		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/fec_simplified_defective.lts", "C", "G1");
+		*/
+	}	
+	
 	protected static void runHeavyDiagnoses(){
-		singleDiagnosis("./src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC");
+		LTSOutput output	= new StandardOutput();
+		int runs			= 5;
+		String content		= "Case \t Time \t |S_e| \t |S_e_kappa| \t |Delta_e| \t |Delta_e_kappa| \t steps \n";
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1","mutex", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/gsExamples/fec_simplified_defective.lts", "C", "G1","fec", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/counterplay_tea.lts", "C", "G1","counter tea", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/tv_controller.lts", "CONTROLLER", "SPEC",
+				"tv_controller", output, runs);		
+		adapter.saveAtFile(content,"./src/test/heavyDiagnoses.csv");		
 		
 		/*
 		singleDiagnosis("./src/test/java/RATSY2MTSA/gsExamples/mutex_unrealizable.lts", "C", "G1");
@@ -43,16 +117,21 @@ public class MTSA2RATSYApplication {
 	}
 	
 	protected static void runLightDiagnoses(){
-		fullDiagnosis("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/motivating_example.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/simple.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/more_simple.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1");
-		fullDiagnosis("./src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1");
-		
+		LTSOutput output	= new StandardOutput();
+		int runs			= 20;
+		String content		= "Case \t Time \t |S_e| \t |S_e_kappa| \t |Delta_e| \t |Delta_e_kappa| \t steps \n";
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/several_conflicts_vic.lts", "C", "G1"
+				,"several conflicts vic", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/2012-Biscotti.lts", "C", "G1","Biscotti", output, runs);		
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/flood.lts", "C", "G1","flood", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/motivating_example.lts", "C", "G1","motivating example", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/flood_no_g.lts", "C", "G1","flood no g", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/no_flood_no_g.lts", "C", "G1","no flood no g", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/simple.lts", "C", "G1","simple", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/more_simple.lts", "C", "G1","more simple", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/t_strong_fairness.lts", "C", "G1","t strong fairness", output, runs);
+		content 			+= adapter.runConflictSearch("./src/test/java/RATSY2MTSA/t_strong_fairness.b.lts", "C", "G1","t strong fairness b", output, runs);
+		adapter.saveAtFile(content,"./src/test/lightDiagnoses.csv");
 	}
 	
 	protected static void runLightDiagnoses(boolean useProperFragments, boolean useAutomatonDebugger, boolean useDDOnly){
@@ -151,11 +230,16 @@ public class MTSA2RATSYApplication {
 	
 	public static void main(String[] args) {
 		adapter = new MTSA2RATSYAdapter();
+
+		runGenBufAddedRestriction();
+		/*
+		runLightDiagnoses();
+		runMiscDiagnoses();
+		runTicTacToeDiagnoses();
+		runLightDiagnoses();
 		runHeavyDiagnoses();
-		//runLightDiagnoses();
-		//runLightDiagnoses(true, false, false);
-		//runLightDiagnoses(true, true, true);
-		//runLightDiagnoses(false, false);
+		runHardwareDiagnoses();		
+*/
 	}
 	
 }

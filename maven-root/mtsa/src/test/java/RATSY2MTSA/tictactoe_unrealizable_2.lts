@@ -1,0 +1,176 @@
+// TICTACTOE or noughts and crosses
+/* Board squares are numbered:
+   	0,0 1,0 2,0
+	0,1 1,1 2,1
+	0,2 1,2 2,2
+*/
+// 0 for nought 1 for cross
+
+range R = 0..2
+
+
+CELL(X=0,Y=0) = (clear[X][Y]-> cleared -> ({placeO[X][Y],placeX[X][Y]}->STOP)).
+
+||CELLS = (forall [i:R]  forall [j:R] CELL(i,j)).
+
+PLAY = XMOVE,
+XMOVE = (placeX[R][R]-> OMOVE),
+OMOVE = (placeO[R][R]-> XMOVE).
+
+WINROW(Y=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[R][y:R] -> if (y == Y) then COUNT[i+1] else COUNT[i]),
+COUNT[3]         = (winO.row[Y] -> COUNT[3]).
+
+WINCOL(X=0)      = COUNT[0],
+COUNT[i:R]    = (placeO[x:R][R] -> if (x == X) then COUNT[i+1] else COUNT[i]),
+COUNT[3]         = (winO.col[X] -> COUNT[3]).
+
+
+//Can be improved. Still has a few place moves that are not in it's alphabet.
+WINDIAG(X1=0,X2=0) = COUNT[0],
+COUNT[i:R]    = (placeO[x:R][0] -> if (x == X1 || x == X2) then COUNT[i+1] else COUNT[i] |
+				 placeO[x:R][2] -> if (x == X1 || x == X2) then COUNT[i+1] else COUNT[i] |
+				 placeO[1][1] -> COUNT[i+1]),
+COUNT[3]         = (winO.diag[X1][X2] -> COUNT[3]).
+
+
+
+
+//DRAW = (draw -> DRAW).
+
+DRAW = COUNT[0],
+COUNT[i:0..3]    = (placeO[0..2][0..2] -> COUNT[i+1] | placeX[0..2][0..2] -> COUNT[i]),
+COUNT[4]         = (draw -> COUNT[5]).
+
+
+
+//WIN_OR_NOT = ({winX.col[0],winX.col[1],winX.col[2],winX.diag[0][2],winX.diag[2][0],winX.row[0],winX.row[1],winX.row[2]} -> WON), //| finished -> NOT),
+//WON = ({winX.col[0],winX.col[1],winX.col[2],winX.diag[0][2],winX.diag[2][0],winX.row[0],winX.row[1],winX.row[2]} -> WON). //, 
+//NOT = (finished -> NOT).
+
+
+//WIN_OR_DRAW_ENDS_GAME = ({{winX,winO}.{col[0..2], diag.{[0][2], [2][0]}, row[0..2]}} -> ENDGAME | placeX[0..2][0..2] -> WIN_OR_DRAW_ENDS_GAME),
+//ENDGAME =  ({{winX,winO}.{col[0..2], diag.{[0][2], [2][0]}, row[0..2]}}->ENDGAME).
+
+
+||WINNER = ( forall [i:R](
+		       WINROW(i)
+		    || WINROW(i)/{placeX/placeO, winX/winO}
+		    || WINCOL(i)
+		    || WINCOL(i)/{placeX/placeO, winX/winO}
+	        )
+	      || WINDIAG(0,2)
+	      || WINDIAG(0,2)/{placeX/placeO, winX/winO}
+	      || WINDIAG(2,0)
+	      || WINDIAG(2,0)/{placeX/placeO, winX/winO}
+         ).
+
+menu RUN = {placeX[0..2][0..2]}
+
+minimal ||GAME = (CELLS || PLAY || WINNER || DRAW)>>{draw}.
+
+
+fluent WX = <{
+	  winX.col[0],
+	  winX.col[1],
+	  winX.col[2],
+	  winX.diag[0][2],
+	  winX.diag[2][0],
+	  winX.row[0],
+	  winX.row[1],
+	  winX.row[2]}, cleared> initially 0
+
+fluent NLO = <{winO.{col[0..2], diag.{[0][2], [2][0]}, row[0..2]},draw}, cleared> initially 0
+assert NotLostO = NLO
+
+ltl_property SNotLostO = [](!WX)
+//||NotLoseO = NLO. 
+
+//assert WinX = WX
+//assert Draw = DW
+
+ltl_property TRUE = (WX || !WX)
+
+set ControlledOActions = {
+	  placeO[0][0],
+	  placeO[0][1],
+	  placeO[0][2],
+	  placeO[1][0],
+	  placeO[1][1],
+	  placeO[1][2],
+	  placeO[2][0],
+	  placeO[2][1],
+	  placeO[2][2],
+	  draw
+}
+
+
+
+/*set ControlledXActions = { 
+	  clear[0][0],
+	  clear[0][1],
+	  clear[0][2],
+	  clear[1][0],
+	  clear[1][1],
+	  clear[1][2],
+	  clear[2][0],
+	  clear[2][1],
+	  clear[2][2],
+	  cleared,
+	  winX.col[0],
+	  winX.col[1],
+	  winX.col[2],
+	  winX.diag[0][2],
+	  winX.diag[2][0],
+	  winX.row[0],
+	  winX.row[1],
+	  winX.row[2]
+	}
+*/
+
+
+//SNotLostO
+
+controllerSpec SPECO = {
+       safety = {SNotLostO}
+       liveness = {}
+		nonblocking 
+       controllable = {ControlledOActions}
+}
+controller ||ControlO = (GAME)~{SPECO}.
+
+
+/*
+controllerSpec SPECX = {
+       safety = {}
+       liveness = {WinX}
+		nonblocking 
+
+       controllable = {ControlledXActions}
+}
+
+controller ||ControlX = (GAME)~{SPECX}.
+*/
+
+
+minimal ||System = (ControlO || GAME)\{cleared}.
+
+
+
+/*
+
+
+
+animation GAME = "xml/tictactoe.xml" target GAME
+      actions {
+          forall[i:{{clear,placeO,placeX}[R][R]}] {[i]/[i]},
+          forall[i:R] { {winO,winX}.col[i]/wincol[i], {winO,winX}.row[i]/winrow[i]},
+          {winO,winX}.diag[0][2]/windiag1,
+          {winO,winX}.diag[2][0]/windiag2
+      }
+      controls {
+          forall[i:{[R][R]}] { {clear[i],placeO[i],placeX[i]}/pressed[i]}
+      }
+*/
+
+
