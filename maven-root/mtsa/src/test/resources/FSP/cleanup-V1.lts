@@ -30,4 +30,4 @@ Q14	= (_loadedAtTarget -> Q8
 Q15	= (_arrivedAtX -> Q5
 	  |startGotoTarget -> Q7),
 Q16	= (startGotoX -> Q2
-	  |_arrivedAtTarget -> Q17),
+	  |_arrivedAtTarget -> Q17).
