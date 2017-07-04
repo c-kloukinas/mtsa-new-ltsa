@@ -16,7 +16,7 @@ assert NorS = (F_S || F_N)
 
 controlled_det ||DET = ENV~{G}.
 
-||SOL = (C || ENV).
+||SOL = (E_C || ENV).
 
 controllerSpec G = {
     liveness = {NorS}
