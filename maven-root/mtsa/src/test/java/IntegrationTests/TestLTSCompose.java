@@ -26,7 +26,7 @@ public class TestLTSCompose {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        return LTSTestsUtils.getFiles(resourceFolder);
+        return LTSTestsUtils.getFiles(resourceFolder).subList(0, 10);
     }
 
 
