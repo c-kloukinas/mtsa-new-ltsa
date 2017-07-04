@@ -94,4 +94,11 @@ public class LTSTestsUtils {
 
         return allFiles;
     }
+
+    public static File getFile(String resourceFolder, String filename) {
+        URL a = TestLTSCompose.class.getClassLoader().getResource(resourceFolder + "/" + filename);
+        File result = new File(a.getFile());
+
+        return result;
+    }
 }
