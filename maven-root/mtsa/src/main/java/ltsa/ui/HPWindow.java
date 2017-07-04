@@ -173,7 +173,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     JMenuItem randomSeed;
 
     // tool bar buttons - that need to be enabled and disabled
-    JButton // stopTool,
+    JButton //stopTool,
             parseTool,
             safetyTool, progressTool, cutTool, pasteTool,
             newFileTool,
@@ -196,21 +196,22 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         isApplet = isap;
         instance = this;
 
-        // close window action
         setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         addWindowListener(new CloseWindow());
+        getContentPane().setLayout(new BorderLayout());
 
         // >>> AMES: Text Search
         findDialog = setFindDialog();
         // <<< AMES
 
         //SymbolTable.init();
-        getContentPane().setLayout(new BorderLayout());
-
         buildEditResultPane();
-
-        // Build the menu bar.
         buildMenuBar();
+        buildToolbar();
+        menuEnable(true);
+        updateDoState();
+        buildDrawAndLayout();
+        swapto(0);
 
 
         // >>> AMES: SET Compositional Learning, Interface Learning
@@ -288,19 +289,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         // <<< AMES
 
         // toolbar
-        buildToolbar();
 
-
-        // enable menus
-        menuEnable(true);
-
-        updateDoState();
-
-
-        // switch to edit tab
-        buildDrawAndLayout();
-
-        swapto(0);
     }
 
     private void buildDrawAndLayout() {
@@ -396,9 +385,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         tools.addSeparator();
         tools.add(safetyTool = createTool(getClass().getClassLoader().getResource("icon/safety.gif"), "Check safety", new DoAction(DO_safety)));
         tools.add(progressTool = createTool(getClass().getClassLoader().getResource("icon/progress.gif"), "Check Progress", new DoAction(DO_progress)));
-        // tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop",
-        // new StopAction()));
-        // stopTool.setEnabled(false);
+//        tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop", new StopAction()));
+//        stopTool.setEnabled(false);
         tools.addSeparator();
         tools.add(createTool(getClass().getClassLoader().getResource("icon/alphabet.gif"), "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
         tools.addSeparator();
@@ -408,36 +396,23 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         tools.add(createTool(getClass().getClassLoader().getResource("icon/stepover.png"), "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
         tools.add(createTool(getClass().getClassLoader().getResource("icon/resume.png"), "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
-        getContentPane().add("North", tools);
         tools.addSeparator();
         tools.add(createTool(getClass().getClassLoader().getResource("icon/blanker.gif"), "Blank Screen", new BlankAction()));
+
+        getContentPane().add("North", tools);
     }
 
     private void buildMenuBar() {
         JMenuBar mb = new JMenuBar();
         setJMenuBar(mb);
-        // file menu
         fileMenu(mb);
-        // edit menu
         editMenu(mb);
-
-        // check menu
         checkMenu(mb);
-        // build menu
         buildMenu(mb);
-
-        // MTS Menu
         MTSMenu(mb);
-
-        // window menu
         windowMenu(mb);
-        // option menu
         optionMenu(mb);
-
         enactmentMenu(mb);
-
-
-        // help menu
         helpMenu(mb);
     }
 
@@ -820,6 +795,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         build_compile.setEnabled(flag);
         build_compose.setEnabled(flag);
         build_minimise.setEnabled(flag);
+//        stopTool.setEnabled(true);
         parseTool.setEnabled(flag);
         safetyTool.setEnabled(flag);
         progressTool.setEnabled(flag);
@@ -995,8 +971,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             current = null;
             explorer = null;
             explorerDefinitions = null;
+
+        } finally {
+            menuEnable(true);
         }
-        menuEnable(true);
         // check_stop.setEnabled(false);
         // stopTool.setEnabled(false);
     }
@@ -1665,7 +1643,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         public void actionPerformed(ActionEvent e) {
             if (executer != null) {
                 // executer.interrupt();
-                executer.stop();
+                executer.interrupt();
                 outln("\n\t-- stop requested");
                 int attempts = 0;
                 while (attempts++ < 20 && executer.isAlive()) {
@@ -2666,7 +2644,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     /* AMES: promoted visibility from private to implement lts.LTSManager */
     public boolean parse(Hashtable cs, Hashtable ps, Hashtable ex) {
 
-
+//TODO: separate methods when parsing empty or non valid file
         String oldChoice = (String) targetChoice.getSelectedItem();
 
         if (cs == null && ps == null) {
