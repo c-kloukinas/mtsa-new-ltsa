@@ -14,6 +14,7 @@ import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.exploration.ExplorerDefinition;
+import ltsa.exploration.Synthesis;
 import ltsa.lts.chart.*;
 import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
 import ltsa.lts.distribution.DistributionDefinition;
@@ -2166,7 +2167,7 @@ public class LTSCompiler {
 
 
 	private Heuristic getHeuristicType(){
-		current_is(Symbol.BECOMES, "= " + Heuristic.values().toString().replace("[|]","").replace(",","/")+ "expected after heuristic type definition");
+		current_is(Symbol.BECOMES, "= " + getArrayValuesAsString(Heuristic.values())+ "expected after heuristic type definition");
 		next_symbol();
 		Heuristic type;
 		if(current.kind == Symbol.BEST_LATENCY)
@@ -2176,7 +2177,7 @@ public class LTSCompiler {
 		else if(current.kind == Symbol.MAX_CONCURRENCY)
 			type = Heuristic.MAX_ACT;
 		else{
-			error(			Heuristic.values().toString().replace("[|]","").replace(",","/") + " expected after heuristic type definition");
+			error(			getArrayValuesAsString(Heuristic.values()) + " expected after heuristic type definition");
 			type = null;
 		}
 		next_symbol();
@@ -2185,7 +2186,7 @@ public class LTSCompiler {
 
 
 	private SynthesisType getSynthesisType(){
-		current_is(Symbol.BECOMES, "= " + SynthesisType.values().toString().replace("[|]","").replace(",","/")+ "expected after heuristic type definition");
+		current_is(Symbol.BECOMES, "= " + getArrayValuesAsString(SynthesisType.values())+ "expected after heuristic type definition");
 		next_symbol();
 		SynthesisType type;
 		if(current.kind == Symbol.UNIVERSAL_REACHABILITY)
@@ -2193,14 +2194,16 @@ public class LTSCompiler {
 		else if(current.kind == Symbol.GR1)
 			type = SynthesisType.GR1;
 		else{
-			error(			SynthesisType.values().toString().replace("[|]","").replace(",","/") + " expected after heuristic type definition");
+			error(			getArrayValuesAsString(SynthesisType.values()) + " expected after heuristic type definition");
 			type = null;
 		}
 		next_symbol();
 		return type;
 	}
 
-
+	private String getArrayValuesAsString(Object[] values){
+		return Arrays.asList(values).toString().replaceAll("\\[|\\]","").replace(","," /");
+	}
 
 	private void explorerDefinition(ExplorerDefinition explorerDefinition) {
 		current_is(Symbol.BECOMES, "= expected after explorer identifier");
