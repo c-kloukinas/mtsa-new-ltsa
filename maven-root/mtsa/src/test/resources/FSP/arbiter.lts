@@ -28,4 +28,27 @@ controllerSpec PETERSON = {
 controller ||C = (PROCS)~{PETERSON}.
 checkCompatibility ||Comp = (PROCS)~{PETERSON}.
 
-
+EXP = Q0,
+	Q0	= (p[2].request -> Q4
+		  |p[1].request -> Q8),
+	Q1	= (p[2].grant -> Q12),
+	Q2	= (p[2].release -> Q8),
+	Q3	= (p[1].grant -> Q10),
+	Q4	= (p[1].request -> Q3
+		  |p[2].grant -> Q14),
+	Q5	= (p[2].request -> Q1),
+	Q6	= (p[1].release -> Q7
+		  |p[2].request -> Q9),
+	Q7	= (p[1].request -> Q5
+		  |p[2].request -> Q13),
+	Q8	= (p[2].request -> Q3
+		  |p[1].grant -> Q6),
+	Q9	= (p[1].release -> Q13),
+	Q10	= (p[1].release -> Q13),
+	Q11	= (p[2].release -> Q0
+		  |p[1].request -> Q2),
+	Q12	= (p[2].release -> Q8),
+	Q13	= (p[1].request -> Q1
+		  |p[2].grant -> Q11),
+	Q14	= (p[2].release -> Q0
+		  |p[1].request -> Q2).

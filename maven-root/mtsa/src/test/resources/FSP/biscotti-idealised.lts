@@ -14,16 +14,10 @@ assert SuccessfullyCookedTwice = MoveToBelt
 
 assert FinishCooking = !F_Cooking
 
-
 property SUCCESSFULLY_COOKED_TWICE = (cook->cook->SUCCESSFULLY_COOKED_TWICE).
-
-
-||TT = (SUCCESSFULLY_COOKED_TWICE || BISCOTTI).
-||ENV = BISCOTTI. 
 
 //controllers
 controller ||C = (BISCOTTI)~{G1}.
-checkCompatibility ||Comp = (BISCOTTI)~{G1}.
 
 //Goals
 controllerSpec G1 = {
