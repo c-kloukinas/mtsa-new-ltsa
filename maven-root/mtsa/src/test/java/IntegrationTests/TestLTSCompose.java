@@ -26,13 +26,18 @@ public class TestLTSCompose {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        return LTSTestsUtils.getFiles(resourceFolder).subList(0, 10);
+        List<File> allFiles = LTSTestsUtils.getFiles(resourceFolder);
+        return allFiles;
+//        Random gen = new Random();
+//        int max = gen.nextInt(allFiles.size());
+//        int min = (max - 10 >= 0) ? max - 10 : 0;
+//        return allFiles.subList(min, max);
     }
 
 
     public TestLTSCompose(File getFile) {
-        myUtils = new LTSTestsUtils(ltsFile);
         ltsFile = getFile;
+        myUtils = new LTSTestsUtils(ltsFile);
     }
 
 
@@ -50,14 +55,21 @@ public class TestLTSCompose {
             expectController = myUtils.existsExpectedController(expectController, compiled, allComposites);
 
             assertTrue(expectController);
+
         } catch (LTSException e) {
             myUtils.moveFilesToFailedTests();
             myUtils.catchLTSException(e);
         } catch (IOException e) {
             myUtils.moveFilesToFailedTests();
+        } catch (Throwable t) {
+            // take screenshot, output results
+            if (t instanceof InterruptedException) {
+                System.out.println("Timeout: " + ltsFile.getName());
+                myUtils.moveFilesToFailedTests();
+            }
         }
+
+
     }
 
-
 }
-

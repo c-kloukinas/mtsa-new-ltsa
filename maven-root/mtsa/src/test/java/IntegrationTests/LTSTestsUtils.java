@@ -65,15 +65,39 @@ public class LTSTestsUtils {
     }
 
     public void moveFilesToFailedTests() {
-        File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
+        //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
+//        if (!failedTest.exists()) {
+//            failedTest.mkdir();
+
         try {
-            FileUtils.copyFileToDirectory(ltsFile, failedTest, true);
+            String failedTest = new File(".").getCanonicalPath() + "/src/test/resources/failedTest/";
+            File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" + ltsFile.getName());
+            if (ltsFile.exists()) {
+                FileUtils.copyFileToDirectory(ltsFile, new File(failedTest), true);
+                failedFile.delete();
+            }
         } catch (IOException e) {
-            System.out.println("Cannot move failed files.");
+            System.out.println("Cannot move failed files." + ltsFile.getName());
+        } catch (NullPointerException a) {
+            System.out.println("Cannot move failed files." + ltsFile.getName());
         }
-        ltsFile.delete();
 
     }
+
+
+//    public void moveSuccessfullTest() {
+//        //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
+//        try {
+//            String ltsaPath = new File(".").getCanonicalPath() + "/src/test/resources/FSP/";
+//            FileUtils.copyFileToDirectory(ltsFile, new File(ltsaPath), true);
+//            //  ltsFile.delete();
+//        } catch (IOException e) {
+//            System.out.println("Cannot move failed files." + ltsFile.getName());
+//        } catch (NullPointerException a) {
+//            System.out.println("Cannot move failed files." + ltsFile.getName());
+//        }
+//
+//    }
 
     public static void recursiveFileListing(File origin, List allFiles) {
         for (File fileEntry : origin.listFiles()
