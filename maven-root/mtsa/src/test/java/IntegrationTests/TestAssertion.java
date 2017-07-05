@@ -19,7 +19,7 @@ import static org.junit.Assert.fail;
 /**
  * Created by mbrassesco on 6/28/17.
  */
-public class TestAssertion implements IntegrationTests {
+public class TestAssertion {
 
     private static final String ext = "lts";
     private static final String resourceFolder = "./AssertionTests";

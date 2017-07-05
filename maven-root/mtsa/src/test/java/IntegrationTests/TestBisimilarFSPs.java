@@ -18,7 +18,7 @@ import static org.junit.Assert.fail;
 /**
  * Created by mbrassesco on 6/28/17.
  */
-public class TestBisimilarFSPs implements IntegrationTests {
+public class TestBisimilarFSPs {
 
     private static final String ext = "lts";
     private static final String resourceFolder = "./BisimilarFSP";
