@@ -8,10 +8,15 @@ import MTSSynthesis.controller.game.util.GeneralConstants;
 
 public class UpdatingControllersGoalsMaker {
 
+	/**
+	 * Saves each old safety goals as (!StopOldSpec -> OLD)
+	 *
+	 * @param formulaName
+	 * @param cgd
+	 */
 	public static void addOldGoals(Symbol formulaName, ControllerGoalDefinition cgd) {
 		// getting elements that I need to build the formula
 		Symbol arrow = new Symbol(Symbol.ARROW);
-		Symbol always = new Symbol(Symbol.ALWAYS);
 		Symbol not = new Symbol(Symbol.PLING);
 		ActionName stopOldSpecActionName = new ActionName(new Symbol(123, "StopOldSpec"));
 		FormulaSyntax stopOldSpecFormula = FormulaSyntax.make(stopOldSpecActionName);
@@ -19,42 +24,27 @@ public class UpdatingControllersGoalsMaker {
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
 		// building formula
 		FormulaSyntax finalFormula = FormulaSyntax.make(dontDo, arrow, originalFormula);
-//		FormulaSyntax finalFormula = FormulaSyntax.make(null, always, implicationFormula);
 		// saving formula
 		addFormula(cgd, formulaName.toString(), finalFormula, UpdateConstants.OLD_SUFFIX);
 		
 	}
 
+	/**
+	 * Saves each new safety goals as (StartNewSpec -> NEW)
+	 *
+	 * @param formulaName
+	 * @param cgd
+	 */
 	public static void addImplyUpdatingGoal(Symbol formulaName, ControllerGoalDefinition cgd) {
 		// getting elements that I need to build the formula
 		Symbol arrow = new Symbol(Symbol.ARROW);
-		Symbol always = new Symbol(Symbol.ALWAYS);
 		ActionName startNewSpecActionName = new ActionName(new Symbol(123, "StartNewSpec"));
 		FormulaSyntax startNewSpecFormula = FormulaSyntax.make(startNewSpecActionName);
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
 		// building formula
 		FormulaSyntax finalFormula = FormulaSyntax.make(startNewSpecFormula, arrow, originalFormula);
-//		FormulaSyntax finalFormula = FormulaSyntax.make(null, always, implicationFormula);
 		// saving formula
 		addFormula(cgd, formulaName.toString(), finalFormula, UpdateConstants.NEW_SUFFIX);
-	}
-
-	public static void addDontDoTwiceGoal(ControllerGoalDefinition cgd, String action, String formulaName) {
-
-		Symbol arrow = new Symbol(Symbol.ARROW);
-		Symbol always = new Symbol(Symbol.ALWAYS);
-		Symbol next = new Symbol(Symbol.NEXTTIME);
-		Symbol not = new Symbol(Symbol.PLING);
-		ActionName actionName = new ActionName(new Symbol(123, action));
-		FormulaSyntax formula = FormulaSyntax.make(actionName);
-
-		FormulaSyntax dontDo = FormulaSyntax.make(null, not, formula);
-		FormulaSyntax nextDontDo = FormulaSyntax.make(null, next, dontDo);
-		FormulaSyntax implicationFormula = FormulaSyntax.make(formula, arrow, nextDontDo);
-		FormulaSyntax finalFormula = FormulaSyntax.make(null, always, implicationFormula);
-
-		// saving formula
-		addFormula(cgd, formulaName, finalFormula, GeneralConstants.EMPTY_STRING);
 	}
 
 	/**

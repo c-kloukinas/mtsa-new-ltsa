@@ -13,10 +13,6 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 set ControllableActions = {stopPump, startPump, procedure, endProcedure}
 set A = {ControllableActions, request}
-// Action Fluentes
-fluent StopPump_action = <{stopPump},A\{stopPump}>
-fluent Procedure_action = <{procedure},A\{procedure}>
-fluent EndProcedure_action = <{endProcedure},A\{endProcedure}>
 
     //OldEnvironment and NewEnvironment
     MAINTENANCE = (request -> endProcedure -> MAINTENANCE).
@@ -29,8 +25,14 @@ fluent EndProcedure_action = <{endProcedure},A\{endProcedure}>
 				procedure -> STOPPED |
 				endProcedure -> STOPPED).
 
+    //Mapping Environment
+	BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+	AFTER_RECONF = (A -> AFTER_RECONF).
+
+
 ||OldEnvironment = (MAINTENANCE || ENV).
 ||NewEnvironment = (MAINTENANCE || ENV).
+||MappingEnvironment = (MAINTENANCE || ENV || BEFORE_RECONF).
 
 //Fluents declaration
 fluent PumpOff = <{stopPump},{startPump}>
@@ -41,10 +43,10 @@ fluent PendingOk = <procedure, endProcedure>
 
 // ---------------------------OLD CONTROLLER SPEC-----------------------------
 
-assert PROCEDURE_WHILE_STOPPED = (Procedure_action -> PumpOff)
-assert MAINTEINANCE_GUARANTEED = (EndProcedure_action -> (MainteinanceFinished && !PumpOff))
-assert PROCEDURE_IF_REQUEST = (Procedure_action -> RequestPending)
-assert PUMP_OFF_ONLY_OK_NOT_PENDING = (StopPump_action->!PendingOk)
+assert PROCEDURE_WHILE_STOPPED = (procedure -> PumpOff)
+assert MAINTEINANCE_GUARANTEED = (endProcedure -> (MainteinanceFinished && !PumpOff))
+assert PROCEDURE_IF_REQUEST = (procedure -> RequestPending)
+assert PUMP_OFF_ONLY_OK_NOT_PENDING = (stopPump -> !PendingOk)
 
 ltl_property P_PROCEDURE_WHILE_STOPPED = []PROCEDURE_WHILE_STOPPED
 ltl_property P_MAINTEINANCE_GUARANTEED = []MAINTEINANCE_GUARANTEED
@@ -52,7 +54,7 @@ ltl_property P_PROCEDURE_IF_REQUEST = []PROCEDURE_IF_REQUEST
 ltl_property P_PUMP_OFF_ONLY_OK_NOT_PENDING = []PUMP_OFF_ONLY_OK_NOT_PENDING
 
 controller ||OldController = OldEnvironment~{OldSpec}.
-||EnvironmentAndController = (OldEnvironment || OldController).
+minimal ||EnvironmentAndController = (OldEnvironment || OldController).
 
 controllerSpec OldSpec = {
     safety = {P_PROCEDURE_WHILE_STOPPED, P_MAINTEINANCE_GUARANTEED,
@@ -62,8 +64,8 @@ controllerSpec OldSpec = {
 
 // ---------------------------NEW CONTROLLER SPEC-----------------------------
 
-assert MAINTEINANCE_GUARANTEED_NEW = (EndProcedure_action -> MainteinanceFinished)
-assert NEVER_STOP = (!StopPump_action)
+assert MAINTEINANCE_GUARANTEED_NEW = (endProcedure -> MainteinanceFinished)
+assert NEVER_STOP = (!stopPump)
 ltl_property P_MAINTEINANCE_GUARANTEED_NEW = []MAINTEINANCE_GUARANTEED_NEW 
 ltl_property P_NEVER_STOP = []NEVER_STOP
 
@@ -82,22 +84,20 @@ fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-ltl_property LeavesPumpOn = ((StopOldSpec && !StartNewSpec) -> (EndProcedure_action -> !PumpOff))
+ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
-    oldEnvironment = OldEnvironment,
-    hatEnvironment = OldEnvironment,
-    newEnvironment = NewEnvironment,
+    mapping = MappingEnvironment,
+    updateFluents = {RequestPending, PumpOff, MainteinanceFinished, PendingOk}
     oldGoal = OldSpec, 
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
-	//transition = LeavesPumpOn,
-	nonblocking,
-    updateFluents = {RequestPending, PumpOff, MainteinanceFinished, PendingOk, StopPump_action, EndProcedure_action, Procedure_action}
+	transition = LeavesPumpOn,
+	nonblocking
 }
 
-||UPDATE_CONTROLLER = UpdCont.
+||UPDATE_CONTROLLER = (UpdCont).
 
 // ---------------------------TEST AND RESULTS-----------------------------
 assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
@@ -106,6 +106,6 @@ assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUES
 assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec))
-assert LeavesPumpOn = []((StopOldSpec && !StartNewSpec) -> (EndProcedure_action -> !PumpOff))
+assert LeavesPumpOn = []((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
-assert DESIRABLE_BEHAVIOUR = !<>[]PumpOff
+assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)

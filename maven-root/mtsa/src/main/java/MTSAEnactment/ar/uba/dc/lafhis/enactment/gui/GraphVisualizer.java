@@ -78,7 +78,6 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 	}
 	
 	private BaseController<State, Action> scheduler;
-	private LTS<State, Action> lts;
 	
 	private State initialState;
 	private State currentState = null;
@@ -105,7 +104,7 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 		this.setPreviousState(this.getCurrentState());
 		this.setCurrentState(this.getScheduler().getCurrentState());
 
-		this.setStateIterator(lts.getTransitions(currentState).iterator());
+		this.setStateIterator(this.getScheduler().getLts().getTransitions(currentState).iterator());
 		this.setLastAction(transitionEvent.getAction());
 		
 		
@@ -125,7 +124,6 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 	public void initialize(LTS<State, Action> lts, State initialState, BaseController<State, Action> scheduler)
 	{
 		this.scheduler = scheduler;
-		this.lts = lts;
 		this.initialState = lts.getInitialState();
 		this.currentState = this.initialState;
 		this.previousState = null;
@@ -247,7 +245,7 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 	{
 		Object lastInserted = null;
 		
-		if(lts == null)
+		if(getScheduler().getLts() == null)
 			return;
 		//this.removeAll();
 		//this.setGraphComponent(null);
@@ -382,9 +380,9 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 	}			
 	private void drawGraph()
 	{
-		if(lts == null)
+		if(getScheduler().getLts() == null)
 			return;
-		Set<State> states	= lts.getStates();
+		Set<State> states	= getScheduler().getLts().getStates();
 		
 
 		this.removeAll();
@@ -445,7 +443,7 @@ public class GraphVisualizer<State, Action> extends JPanel implements
 				x += 60;
 			}
 			for(State state : states){
-				Iterator<Pair<Action, State>> actionIterator	= lts.getTransitions(state).iterator();
+				Iterator<Pair<Action, State>> actionIterator	= getScheduler().getLts().getTransitions(state).iterator();
 				String stateName = "";
 				Map<State, String> transitionLabels = new HashMap<State, String>();
 				

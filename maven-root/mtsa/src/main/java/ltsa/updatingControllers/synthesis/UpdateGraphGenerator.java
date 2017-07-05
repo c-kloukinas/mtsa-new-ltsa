@@ -1,5 +1,6 @@
 package ltsa.updatingControllers.synthesis;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import ltsa.control.util.ControlConstants;
@@ -18,10 +19,7 @@ import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 
 import java.text.ParseException;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Created by Victor Wjugow on 10/06/15.
@@ -99,26 +97,28 @@ public class UpdateGraphGenerator {
 
 	private static UpdateTransition buildTransition(UpdatingControllerCompositeState updtControllerCS) {
 		UpdateTransition transition = new UpdateTransition();
-		transition.setFluents(updtControllerCS.getAllPropositions());
+		//transition.setFluents((List<Fluent>) updtControllerCS.getUpdateFluents());
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
 		MarkedMTS<Long, String> marked = UpdatingControllersUtils.markCuTerminalSet(updateController);
 		transition.setUpdateController(marked);
-		transition.setControllableActions(updtControllerCS.getNewGoalGR().getControllableActions());
+		transition.setControllableActions(updtControllerCS.getUpdateGRGoal().getControllableActions());
 		return transition;
 	}
 
 	private static UpdateNode buildFromNode(UpdatingControllersDefinition spe, UpdatingControllerCompositeState uccs) {
 		String goalName = spe.getOldGoal().toString();
-		return buildNode(uccs.getOldEnvironment(), uccs.getOldController(), uccs.getControllableActions(), goalName);
+//		return buildNode(uccs.getOldEnvironment(), uccs.getOldController(), uccs.getControllableActions(), goalName);
+		return null;
 	}
 
 	private static UpdateNode buildToNode(UpdatingControllersDefinition spec, UpdatingControllerCompositeState uccs) {
 		//If there's a transition FROM this node, eventually this controller will be assigned.
 		//If this node is a final one, then we don't need to generate the controller since it will run the marked Cu.
 		//However, we do need at least the new environment to map the states when cutting down the Cu to C'.
-		MTS<Long, String> newController = uccs.getNewEnvironment();
+//		MTS<Long, String> newController = uccs.getNewEnvironment();
 		String goalName = spec.getNewGoal().toString();
-		return buildNode(uccs.getNewEnvironment(), newController, uccs.getControllableActions(), goalName);
+//		return buildNode(uccs.getNewEnvironment(), newController, uccs.getControllableActions(), goalName);
+		return null;
 	}
 
 	private static UpdateNode buildNode(MTS<Long, String> environment, MTS<Long, String> controller, Set<String>

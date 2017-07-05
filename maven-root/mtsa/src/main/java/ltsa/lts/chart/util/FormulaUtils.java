@@ -3,6 +3,7 @@ package ltsa.lts.chart.util;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import ltsa.lts.ltl.FormulaTransformerVisitor;
+import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 
 import java.util.Set;
 
@@ -26,6 +27,7 @@ public class FormulaUtils {
 
 		// After visiting the formula, the visitor has the transformed formula and the involved fluents
 		involvedFluents.addAll(formulaTransformerVisitor.getInvolvedFluents());
+		UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.addAll(formulaTransformerVisitor.getActionFluentsForUpdate());
 		return formulaTransformerVisitor.getTransformedFormula();
 	}
 }

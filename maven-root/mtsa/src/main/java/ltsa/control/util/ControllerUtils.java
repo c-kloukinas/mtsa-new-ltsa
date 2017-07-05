@@ -1,41 +1,30 @@
 package ltsa.control.util;
 
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.MAYBE;
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.POSSIBLE;
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.REQUIRED;
-
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Queue;
-import java.util.Set;
-import java.util.Vector;
-import java.util.logging.Logger;
-
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSOutput;
-import ltsa.ui.StandardOutput;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.collections.PowerSet;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationUtils;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import com.google.common.collect.Sets;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
+import ltsa.lts.LTSOutput;
+import ltsa.ui.StandardOutput;
 
-import com.google.common.collect.Sets;
+import java.util.*;
+import java.util.logging.Logger;
 
-import MTSSynthesis.controller.model.ControllerGoal;
+import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.*;
 
 //TODO Move to MTSSynthesis and make it generic
 public class ControllerUtils {
@@ -103,10 +92,10 @@ public class ControllerUtils {
 		for (Fluent fluent : fluents) {
 			MTS<Long, String> modelFrom = getModelFrom(fluent);
 			Set<String> fluentActions = modelFrom.getActions();
-			if (!mtsActions.containsAll(fluentActions)){
+			if (!mtsActions.containsAll(fluentActions)) {
 				for (String actionInFluent : fluentActions) {
-					if (!mtsActions.contains(actionInFluent)){
-						Logger.getAnonymousLogger().warning("While doing 'removeTopStates'. Action: " + actionInFluent + " is not in MTS alphabet" );
+					if (!mtsActions.contains(actionInFluent)) {
+						Logger.getAnonymousLogger().warning("While doing 'removeTopStates'. Action: " + actionInFluent + " is not in MTS alphabet");
 					}
 				}
 			}
@@ -177,19 +166,19 @@ public class ControllerUtils {
 	
 	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control. 
 	public static MTS<Pair<Long, Set<String>>, String> getSubSetConstructionFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
-		MTS<Pair<Long, Set<String>>, String> result = new MTSImpl<Pair<Long, Set<String>>, String>(Pair.create(mts.getInitialState(), (Set<String>)null));
+		MTS<Pair<Long, Set<String>>, String> result = new MTSImpl<Pair<Long, Set<String>>, String>(Pair.create(mts.getInitialState(), (Set<String>) null));
 		result.addActions(mts.getActions());
 		
 		Set<String> uncontrollable = new HashSet<String>(Sets.difference(mts.getActions(), controllable));
 		
 		for (Long state : mts.getStates()) {
-			result.addState(Pair.create(state, (Set<String>)null));
+			result.addState(Pair.create(state, (Set<String>) null));
 		}
 		
 //		Adds transitions
 		for (Long next : mts.getStates()) {
-			if(!mts.getTransitions(next, POSSIBLE).isEmpty()){
-				Pair<Long, Set<String>> state = Pair.create(next, (Set<String>)null);
+			if (!mts.getTransitions(next, POSSIBLE).isEmpty()) {
+				Pair<Long, Set<String>> state = Pair.create(next, (Set<String>) null);
 				
 				PowerSet<String> ps = new PowerSet<String>(controllable);
 				for (Set<String> enabled : ps) {
@@ -201,7 +190,7 @@ public class ControllerUtils {
 
 					for (Pair<String, Long> tr : mts.getTransitions(next, POSSIBLE)) {
 						if (enabled.contains(tr.getFirst()) || uncontrollable.contains(tr.getFirst())) {
-							result.addRequired(to, tr.getFirst(), Pair.create(tr.getSecond(), (Set<String>)null));
+							result.addRequired(to, tr.getFirst(), Pair.create(tr.getSecond(), (Set<String>) null));
 						}
 					}
 				}
@@ -215,17 +204,17 @@ public class ControllerUtils {
 	
 	public static MTS<Pair<Long, Set<String>>, String> generateStarredEnvModel(MTS<Long, String> mts) {
 		
-		MTS<Pair<Long, Set<String>>, String> result = new MTSImpl<Pair<Long, Set<String>>, String>(Pair.create(mts.getInitialState(), (Set<String>)null));
+		MTS<Pair<Long, Set<String>>, String> result = new MTSImpl<Pair<Long, Set<String>>, String>(Pair.create(mts.getInitialState(), (Set<String>) null));
 		result.addActions(mts.getActions());
 		
 		for (Long next : mts.getStates()) {
-			result.addState(Pair.create(next, (Set<String>)null));
+			result.addState(Pair.create(next, (Set<String>) null));
 		}
 		
 //		Adds transitions
 		for (Long next : mts.getStates()) {
-			if(!mts.getTransitions(next, POSSIBLE).isEmpty()){
-				Pair<Long, Set<String>> state = Pair.create(next, (Set<String>)null);
+			if (!mts.getTransitions(next, POSSIBLE).isEmpty()) {
+				Pair<Long, Set<String>> state = Pair.create(next, (Set<String>) null);
 				
 				BinaryRelation<String, Long> maybes = mts.getTransitions(next, MAYBE);
 				BinaryRelation<String, Long> reqs = mts.getTransitions(next, REQUIRED);
@@ -247,11 +236,11 @@ public class ControllerUtils {
 					result.addRequired(state, action, to);
 
 					for (Pair<String, Long> tr : reqs) {
-						result.addRequired(to, tr.getFirst(), Pair.create(tr.getSecond(), (Set<String>)null));
+						result.addRequired(to, tr.getFirst(), Pair.create(tr.getSecond(), (Set<String>) null));
 					}
 					for (Pair<String, Long> tr : maybes) {
 						if (set.contains(tr.getFirst())) {
-							result.addRequired(to, tr.getFirst(), Pair.create(tr.getSecond(), (Set<String>)null));
+							result.addRequired(to, tr.getFirst(), Pair.create(tr.getSecond(), (Set<String>) null));
 						}
 					}
 				}
@@ -263,7 +252,7 @@ public class ControllerUtils {
 	
 	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control. 
 		public static MTS<Pair<Set<Long>, String>, String> getControllableDeterminisationFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
-			Pair<Set<Long>, String> initialSet = Pair.create(Collections.singleton(mts.getInitialState()), (String)null);
+		Pair<Set<Long>, String> initialSet = Pair.create(Collections.singleton(mts.getInitialState()), (String) null);
 			MTS<Pair<Set<Long>, String>, String> result = new MTSImpl<Pair<Set<Long>, String>, String>(initialSet);
 			
 			result.addActions(mts.getActions());
@@ -302,7 +291,7 @@ public class ControllerUtils {
 						successors.addAll(image);
 					}
 					if (enabled) {
-						Pair<Set<Long>, String> successor = Pair.create(successors, (String)null);
+					Pair<Set<Long>, String> successor = Pair.create(successors, (String) null);
 						result.addState(successor);
 						result.addRequired(current, action, successor);
 						if (!visited.contains(successor)) {
@@ -312,7 +301,7 @@ public class ControllerUtils {
 				}
 				
 				Pair<Set<Long>, String> newActual = current;
-				if (current.getFirst().size()!=mixedStates.size()) {
+			if (current.getFirst().size() != mixedStates.size()) {
 					//is either pure controllable or deadlock
 					Pair<Set<Long>, String> actualBis = Pair.create(current.getFirst(), "-1");
 					result.addState(actualBis);
@@ -353,7 +342,7 @@ public class ControllerUtils {
 			uncontrolledActions.removeAll(goal.getControllableActions());
 			
 			initUncontrolledStates(c, uncontrolledStates, uncontrolledActions);
-			Long EXCEPTION_STATE = new Long(c.getStates().size()+2);
+		Long EXCEPTION_STATE = new Long(c.getStates().size() + 2);
 			c.addAction("exception");
 			c.addState(EXCEPTION_STATE);
 			c.addRequired(EXCEPTION_STATE, "exception", EXCEPTION_STATE);
@@ -384,4 +373,20 @@ public class ControllerUtils {
 		}
 
 		
+	public static MTS<Long, String> UpdateEnvironment2MTS(UpdatingEnvironment ltks) {
+		MTS<Long, String> mts = new MTSImpl<Long, String>(ltks.getInitialState());
+		mts.addStates(ltks.getStates());
+		mts.addActions(ltks.getActions());
+
+		for (Long from : ltks.getStates()) {
+			for (Pair<String, Long> action_to : ltks.getTransitionsFrom(from)) {
+				String action = action_to.getFirst();
+				Long to = action_to.getSecond();
+
+				mts.addRequired(from, action, to);
+			}
+		}
+		return mts;
+	}
+
 }

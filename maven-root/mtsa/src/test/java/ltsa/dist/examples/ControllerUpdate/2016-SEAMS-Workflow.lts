@@ -42,29 +42,16 @@ fluent OrderApproved = <{approve},{archive,rollback}>
 fluent RollbackDone = <rollback,orderEntry>
 
 // ---------------------------CONCURRENT CONTROLLER SPEC (old system)-----------------------------
-//Action Fluents
-fluent Archive_action = <archive, All\{archive}>
-fluent Eval_action = <eval, All\{eval}>
-fluent InitInventory_action = <initInventory, All\{initInventory}>
-fluent InitCredit_action = <initCredit, All\{initCredit}>
-fluent InitShipping_action = <initShipping, All\{initShipping}>
-fluent InitBilling_action = <initBilling, All\{initBilling}>
-fluent EndInventory_action = <endInventory, All\{endInventory}>
-fluent EndCredit_action = <endCredit, All\{endCredit}>
-fluent EndShipping_action = <endShipping, All\{endShipping}>
-fluent EndBilling_action = <endBilling, All\{endBilling}>
-fluent Rollback_action = <rollback, All\{rollback}>
+assert ARCHIVE_POLICY = (archive -> (ShippingFinished && BillingFinished))
+assert EVAL_POLICY = (eval -> (InventoryFinished && CreditFinished))
+assert INITS_POLICY = ((initInventory -> OrderArrived) && (initCredit -> OrderArrived) &&
+					 (initShipping-> OrderApproved) && (initBilling-> OrderApproved))
+assert DONT_INIT_TWICE = ((InventoryFinished -> !initInventory) && (CreditFinished -> !initCredit) &&
+					(ShippingFinished -> !initShipping) && (BillingFinished -> !initBilling) )
+assert ENDS_AFTER_INIT = ((endInventory -> InventoryInitiated) && (endCredit -> CreditInitiated) &&
+						  (endShipping -> ShippingInitiated) && (endBilling -> BillingInitiated))
 
-assert ARCHIVE_POLICY = (Archive_action -> (ShippingFinished && BillingFinished))
-assert EVAL_POLICY = (Eval_action -> (InventoryFinished && CreditFinished))
-assert INITS_POLICY = ((InitInventory_action -> OrderArrived) && (InitCredit_action -> OrderArrived) &&
-					 (InitShipping_action -> OrderApproved) && (InitBilling_action -> OrderApproved))
-assert DONT_INIT_TWICE = ((InventoryFinished -> !InitInventory_action) && (CreditFinished -> !InitCredit_action) &&
-					(ShippingFinished -> !InitShipping_action) && (BillingFinished -> !InitBilling_action) )
-assert ENDS_AFTER_INIT = ((EndInventory_action -> InventoryInitiated) && (EndCredit_action -> CreditInitiated) &&
-						  (EndShipping_action -> ShippingInitiated) && (EndBilling_action -> BillingInitiated))
-
-assert AVOID_ROLLBACK = (!Rollback_action)
+assert AVOID_ROLLBACK = (!rollback)
 
 ltl_property P_ARCHIVE_POLICY = []ARCHIVE_POLICY
 ltl_property P_EVAL_POLICY = []EVAL_POLICY
@@ -103,25 +90,25 @@ fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec = <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-//ltl_property T_PAY_THE_COST = [](Rollback_action -> (StopOldSpec && !StartNewSpec && (ShippingInitiated && !BillingInitiated)))
-ltl_property T_PAY_THE_COST = ((StopOldSpec && !StartNewSpec) -> (Archive_action -> Rollback_action) ) 
+//ltl_property T_PAY_THE_COST = [](rollback-> (StopOldSpec && !StartNewSpec && (ShippingInitiated && !BillingInitiated)))
+ltl_property T_PAY_THE_COST = ((StopOldSpec && !StartNewSpec) -> (archive -> rollback ) ) 
 
 updatingController UpdCont = { 
     oldController = Concurrent,
     oldEnvironment = Environment,
-    hatEnvironment = Environment,
+    oldPropositions = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
+        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
+        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone}
     newEnvironment = Environment,
+    newPropositions = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
+        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
+        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone}
     oldGoal = ConcurrentSpec,
     newGoal = SequentialSpec,
 //    transition = T_PAY_THE_COST,
     nonblocking,
-    updateFluents = { InventoryFinished, CreditFinished, ShippingFinished, BillingFinished, 
-        InventoryInitiated, CreditInitiated, ShippingInitiated, BillingInitiated,
-        OrderArrived, Archiving, EvalResponseDone, OrderApproved, EvalPending, RollbackDone,
-		Archive_action, Eval_action, InitInventory_action, InitCredit_action, InitShipping_action,
-		InitBilling_action, EndInventory_action, EndCredit_action, EndShipping_action, EndBilling_action,
-		Rollback_action
-    }
+
+
 
 }
 

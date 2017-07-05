@@ -1,22 +1,21 @@
 package MTSSynthesis.ar.dc.uba.lsc;
 
-import static org.junit.Assert.assertEquals;
+import MTSSynthesis.ar.dc.uba.model.lsc.Chart;
+import MTSSynthesis.ar.dc.uba.model.lsc.ChartLanguageGenerationException;
+import MTSSynthesis.ar.dc.uba.model.lsc.Location;
+import MTSSynthesis.ar.dc.uba.model.lsc.LocationNamingStrategyImpl;
+import MTSSynthesis.ar.dc.uba.parser.ConditionLocationParser;
+import MTSSynthesis.ar.dc.uba.parser.InteractionParser;
+import org.junit.Ignore;
+import org.junit.Test;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import org.junit.Ignore;
-import org.junit.Test;
-
-import MTSSynthesis.ar.dc.uba.model.lsc.Chart;
-import MTSSynthesis.ar.dc.uba.model.lsc.ChartLanguageGenerationException;
-import MTSSynthesis.ar.dc.uba.model.lsc.Interaction;
-import MTSSynthesis.ar.dc.uba.model.lsc.Location;
-import MTSSynthesis.ar.dc.uba.model.lsc.LocationNamingStrategyImpl;
-import MTSSynthesis.ar.dc.uba.parser.ConditionLocationParser;
-import MTSSynthesis.ar.dc.uba.parser.InteractionParser;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertSame;
 
 public class ChartTest {
 
@@ -182,29 +181,29 @@ public class ChartTest {
 		assertEquals(4, this.createSeveralConditionsBeginingChartWithInteractionsB().getQtyInteractions());
 	}
 
-	//@Test
+	@Test
 	public void testQtyLinearisations() {
 		assertEquals(1, this.createOneInteractionChart().getLinearisations().size());
-		
+
 		assertEquals(1, this.createSeveralInteractionChart().getLinearisations().size());
-		
+
 		assertEquals(2, this.createSeveralInteractionChartSeveralLinearisations().getLinearisations().size());
-		
+
 		assertEquals(1, this.createOneConditionChart().getLinearisations().size());
-		
-		assertEquals(1, this.createSeveralConditionsChart().getLinearisations().size());
-		
+
+		assertEquals(3, this.createSeveralConditionsChart().getLinearisations().size());
+
 		assertEquals(1, this.createOneLinearisationChartWithInteractionAndConditions().getLinearisations().size());
-		
+
 		assertEquals(2, this.createSeveralLinearisationsChartWithInteractionAndConditions().getLinearisations().size());
-		
+
 		assertEquals(2, this.createSeveralLinearisationsChartWithInteractionAndConditionsA().getLinearisations().size());
-		
+
 		assertEquals(2, this.createSeveralLinearisationsChartWithInteractionAndConditionsB().getLinearisations().size());
-		
-		assertEquals(2, this.createSeveralConditionsBeginingChartWithInteractionsA().getLinearisations().size());
-		
-		assertEquals(2, this.createSeveralConditionsBeginingChartWithInteractionsB().getLinearisations().size());
+
+		assertEquals(12, this.createSeveralConditionsBeginingChartWithInteractionsA().getLinearisations().size());
+
+		assertEquals(4, this.createSeveralConditionsBeginingChartWithInteractionsB().getLinearisations().size());
 	}
 	
 	@Test
@@ -396,7 +395,6 @@ public class ChartTest {
 	}
 
 	@Ignore
-	@Test
 	public void testTwoLinearisationsWithInteractionsAndConditionsA() {
 		// first linearisation
 		Set<List<Location>> linearisations = new HashSet<List<Location>>();
@@ -435,7 +433,6 @@ public class ChartTest {
 	}
 
 	@Ignore
-	@Test
 	public void testTwoLinearisationsWithInteractionsAndConditionsB() {
 		// first linearisation
 		Set<List<Location>> linearisations = new HashSet<List<Location>>();
@@ -467,8 +464,8 @@ public class ChartTest {
 		linearisation.add(this.getInteractionParser().parseLocation("ATM -> ok -> User"));
 
 		linearisations.add(linearisation);
-		
-		assertEquals(linearisations,this.createSeveralLinearisationsChartWithInteractionAndConditionsB().getLinearisations());
+
+		assertSame(linearisations,this.createSeveralLinearisationsChartWithInteractionAndConditionsB().getLinearisations());
 	}
 
 

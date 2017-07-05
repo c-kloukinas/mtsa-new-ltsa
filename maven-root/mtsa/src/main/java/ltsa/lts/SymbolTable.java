@@ -98,21 +98,15 @@ public class SymbolTable {
 		keyword.put("mdp", Symbol.MDP);
 		keyword.put("probabilistic", Symbol.PROBABILISTIC);
 
-
 		//Updating controller problem
-		keyword.put("updatingController", Symbol.UPDATING_CONTROLLER);
-		keyword.put("oldController", Symbol.OLD_CONTROLLER);
-		keyword.put("oldEnvironment", Symbol.OLD_ENVIRONMENT);
-		//keyword.put("hatEnvironment", Symbol.HAT_ENVIRONMENT);
-		keyword.put("newEnvironment", Symbol.NEW_ENVIRONMENT);
-		keyword.put("oldGoal", Symbol.OLD_GOAL);
-		keyword.put("newGoal", Symbol.NEW_GOAL);
-		keyword.put("transition", Symbol.TRANSITION);
-		//keyword.put("updateFluents", Symbol.UPDATE_FLUENTS);
-		keyword.put("oldPropositions", Symbol.OLD_PROPOSITIONS);
-		keyword.put("newPropositions", Symbol.NEW_PROPOSITIONS);
-		keyword.put("debug", Symbol.UPDATE_DEBUG);
-		keyword.put("checkTrace", Symbol.UPDATE_CHECK_TRACE);
+		keyword.put("updatingController", new Integer(Symbol.UPDATING_CONTROLLER));
+		keyword.put("oldController", new Integer(Symbol.OLD_CONTROLLER));
+		keyword.put("mapping", new Integer(Symbol.MAPPING));
+		keyword.put("oldGoal", new Integer(Symbol.OLD_GOAL));
+		keyword.put("newGoal", new Integer(Symbol.NEW_GOAL));
+		keyword.put("transition", new Integer(Symbol.TRANSITION));
+
+
 		keyword.put("graphUpdate", Symbol.GRAPH_UPDATE);
 		keyword.put("initialState", Symbol.GRAPH_INITIAL_STATE);
 		keyword.put("transitions", Symbol.GRAPH_TRANSITIONS);

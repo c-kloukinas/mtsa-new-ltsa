@@ -39,6 +39,10 @@ public abstract class BaseController<State, Action> extends Enactor<State, Actio
 		setControllableActions(controllableActions);
 	}
 
+	public Set<Action> getControllableActions(){
+		return controllableActions;
+	}
+
 	public boolean isControllable(Action action){
 		return controllableActions.contains(action);
 	}	
@@ -58,6 +62,14 @@ public abstract class BaseController<State, Action> extends Enactor<State, Actio
 
 		this.lts		= lts;		
 		currentState	= lts.getInitialState();
+
+	}
+
+	public void setLts(LTS<State, Action> lts, State actualState, Set<Action> controllableActions){
+
+		this.lts = lts;
+		currentState = actualState;
+		this.controllableActions = controllableActions;
 
 	}
 	

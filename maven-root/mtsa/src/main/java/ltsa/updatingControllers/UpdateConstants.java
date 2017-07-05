@@ -11,6 +11,5 @@ public class UpdateConstants {
 	public static final String OLD_LABEL = ".old";
 	public static final String OLD_SUFFIX = "_UPD_OLD";
 	public static final String NEW_SUFFIX = "_UPD_NEW";
-	public static final String DONT_DROP_TWICE = "DONT_DROP_TWICE";
-	public static final String DONT_START_TWICE = "DONT_START_TWICE";
+
 }

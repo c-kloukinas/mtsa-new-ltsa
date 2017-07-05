@@ -35,7 +35,7 @@ fluent ReadT = <shiftT,output>
 
 // ---------------------------OLD CONTROLLER SPEC -----------------------------
 
-assert DECODE = (!Decode3_action)
+assert DECODE = (!decode[3])
 ltl_property P_DECODE = []DECODE
 
 controllerSpec OldSpec = {
@@ -48,7 +48,7 @@ controller ||OldController = OldEnvironment~{OldSpec}.
 
 // ---------------------------NEW CONTROLLER SPEC -----------------------------
 
-assert NEW_DECODE = (!Decode2_action)
+assert NEW_DECODE = (!decode[2])
 
 ltl_property P_NEW_DECODE = []NEW_DECODE
 
@@ -71,20 +71,8 @@ fluent Decoded3 = <decode[3],output>
 fluent OutputDone = <output,shiftX>
 fluent AlreadyDecoded = <decode[2..3],output>
 
-//Action fluents
-fluent Decode3_action = <decode[3],AlphabetOld\{decode[3]}>
-fluent Decode2_action = <decode[2],AlphabetOld\{decode[2]}>
-fluent ShiftX_action = <shiftX,AlphabetOld\{shiftX}>
-fluent ShiftY_action = <shiftY,AlphabetOld\{shiftY}>
-fluent ShiftZ_action = <shiftZ,AlphabetOld\{shiftZ}>
-fluent ShiftT_action = <shiftT,AlphabetNew\{shiftT}>
-fluent Encode_action = <encode,AlphabetOld\{encode}>
-fluent Send_action = <send,AlphabetOld\{send}>
-fluent Receive_action = <receive,AlphabetOld\{receive}>
-fluent Output_action = <output,AlphabetOld\{output}>
-
-assert AnyAction = (ShiftX_action || ShiftY_action || ShiftZ_action || ShiftT_action || Encode_action ||
-					 Send_action || Receive_action || Decode2_action || Decode3_action || Output_action)
+assert AnyAction = (shiftX|| shiftY || shiftZ || shiftT || encode ||
+					 send || receive || decode[2] || decode[3]|| output)
 
 ltl_property T_NO_UPDATE_WHILE_SEND = (Sending -> (!StartNewSpec && !StopOldSpec))
 
@@ -92,15 +80,16 @@ ltl_property T_NO_UPDATE_WHILE_SEND = (Sending -> (!StartNewSpec && !StopOldSpec
 updatingController UpdCont = { 
     oldController = OldEnvironmentController,
     oldEnvironment = OldEnvironment,
-	hatEnvironment = OldEnvironment,
     newEnvironment = NewEnvironment,
     oldGoal = OldSpec,
     newGoal = NewSpec,
     //transition = T_NO_TP,
-	transition = T_NO_UPDATE_WHILE_SEND,
+	//transition = T_NO_UPDATE_WHILE_SEND,
     nonblocking,
-    updateFluents = {EncodeDone, Sending, ReceiveDone, ReadX, ReadY, Decoded2, Decoded3,
-		 OutputDone, AlreadyDecoded, ReadX, ReadY, ReadZ, ReadT, Decode3_action, Decode2_action}
+    oldPropositions = {EncodeDone, Sending, ReceiveDone, ReadX, ReadY, Decoded2, Decoded3,
+		 OutputDone, AlreadyDecoded, ReadX, ReadY, ReadZ, ReadT}
+    newPropositions = {EncodeDone, Sending, ReceiveDone, ReadX, ReadY, Decoded2, Decoded3,
+		 OutputDone, AlreadyDecoded, ReadX, ReadY, ReadZ, ReadT}
     
 }
 

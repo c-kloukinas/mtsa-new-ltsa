@@ -27,11 +27,17 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 
 	private MTSSynthesis.ar.dc.uba.model.condition.Formula transformedFormula;
 	private Set<Fluent> involvedFluents = new HashSet<Fluent>();
-	
+	private Set<Fluent> actionFluentsForUpdate = new HashSet<Fluent>();
+
 	public Set<Fluent> getInvolvedFluents() {
 		return this.involvedFluents;
 	}
-	
+
+	public Set<Fluent> getActionFluentsForUpdate() {
+		return this.actionFluentsForUpdate;
+	}
+
+
 	public MTSSynthesis.ar.dc.uba.model.condition.Formula getTransformedFormula() {
 		return this.transformedFormula;
 	}
@@ -135,7 +141,14 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 	private Fluent createFluent(Proposition proposition) {
 		String name = proposition.toString();
 		PredicateDefinition predicateDefinition = PredicateDefinition.get(name);
-		Validate.notNull(predicateDefinition, "Undefined predicate: " + name);
+
+		// the predicate definition is an event. Create a fluent.
+		if (predicateDefinition == null){
+			Fluent resultantFluent = generateFluentFromEvent(name);
+			this.actionFluentsForUpdate.add(resultantFluent);
+			return resultantFluent;
+		}
+
 		PredicateDefinition.compile(predicateDefinition);
 		
 		// if initial is 1 then is true. If it's -1 it's false.
@@ -146,7 +159,25 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 		
 		return new FluentImpl(name, initiatingActions, terminatingActions, initialValue);
 	}
-	
+
+	private Fluent generateFluentFromEvent(String name) {
+		HashSet<Symbol> initiating = new HashSet<>();
+		String fluentName = name + "_a";
+
+		if (name.contains(new String("[")) || name.contains(new String("["))){
+			String[] splited = name.split(new String("\\["));
+			String value = splited[1].split(new String("\\]"))[0];
+			initiating.add(new SingleSymbol(splited[0] + "." +value));
+			fluentName = splited[0] + "." +value + "_a";
+		} else {
+			initiating.add(new SingleSymbol(name));
+		}
+
+		HashSet<Symbol> terminating = new HashSet<>();
+		terminating.add(new SingleSymbol("*"));
+		return new FluentImpl(fluentName, initiating, terminating, false);
+	}
+
 	private Set<Symbol> transformFluentActions(Vector fluentActions) {
 		Set<Symbol> symbols = new HashSet<Symbol>();
 		for (Object fluentAction : fluentActions) {

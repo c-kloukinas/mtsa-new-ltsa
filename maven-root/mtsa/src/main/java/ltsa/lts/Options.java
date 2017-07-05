@@ -5,15 +5,15 @@ public class Options {
 		BFS_STRATEGY, DFS_STRATEGY, RANDOM_STRATEGY
 	}
 	
-	private static final String dfsClass= "ltsa.lts.DFSCompositionEngine";
-	private static final String bfsClass= "ltsa.lts.BFSCompositionEngine";
-	private static final String randomClass= "ltsa.lts.RandomCompositionEngine";
+    private static final String dfsClass = "ltsa.lts.DFSCompositionEngine";
+    private static final String bfsClass = "ltsa.lts.BFSCompositionEngine";
+    private static final String randomClass = "ltsa.lts.RandomCompositionEngine";
 
-	private static long maxStatesGeneration= LTSConstants.NO_MAX_STATE_GENERATION;
-	private static boolean useGeneratedSeed= false;
-	private static long randomSeed= 0;
+    private static long maxStatesGeneration = LTSConstants.NO_MAX_STATE_GENERATION;
+    private static boolean useGeneratedSeed = false;
+    private static long randomSeed = 0;
 	
-	private static String compositionClass= dfsClass;
+    private static String compositionClass = dfsClass;
 	
 	public static String getCompositionStrategyClass() {
 		return compositionClass;
@@ -22,14 +22,14 @@ public class Options {
 	public static void setCompositionStrategyClass(CompositionStrategy strategy) {
 		switch (strategy) {
 			case BFS_STRATEGY:
-				compositionClass= bfsClass;
+                compositionClass = bfsClass;
 				break;
 			case RANDOM_STRATEGY:
-				compositionClass= randomClass;
+                compositionClass = randomClass;
 				break;
 			case DFS_STRATEGY:
 			default:
-				compositionClass= dfsClass;
+                compositionClass = dfsClass;
 				break;
 		}
 	}
@@ -39,11 +39,12 @@ public class Options {
 	}
 	
 	public static void setMaxStatesGeneration(long maxStates) {
-		maxStatesGeneration= maxStates <= 0 ? LTSConstants.NO_MAX_STATE_GENERATION : maxStates;
+        maxStatesGeneration = maxStates <= 0 ? LTSConstants.NO_MAX_STATE_GENERATION : maxStates;
 	}
 	
+
 	public static void setUseGeneratedSeed(boolean useSeed) {
-		useGeneratedSeed= useSeed;
+        useGeneratedSeed = useSeed;
 	}
 	
 	public static boolean useGeneratedSeed() {
@@ -55,7 +56,7 @@ public class Options {
 	}
 	
 	public static void setRandomSeed(long seed) {
-		randomSeed= seed;
-		useGeneratedSeed= true;
+        randomSeed = seed;
+        useGeneratedSeed = true;
 	}
 }

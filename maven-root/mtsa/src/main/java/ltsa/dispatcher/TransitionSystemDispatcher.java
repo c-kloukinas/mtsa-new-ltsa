@@ -1,5 +1,39 @@
 package ltsa.dispatcher;
 
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashMap;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Map.Entry;
+import java.util.Set;
+import java.util.Vector;
+
+import ltsa.lts.Analyser;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
+import ltsa.lts.Diagnostics;
+import ltsa.lts.EmptyLTSOuput;
+import ltsa.lts.LTSOutput;
+import ltsa.lts.Minimiser;
+import ltsa.lts.Symbol;
+import ltsa.lts.distribution.DistributionDefinition;
+import ltsa.lts.distribution.DistributionTransformationException;
+import ltsa.lts.util.MTSUtils;
+
+import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
+import org.apache.commons.collections15.CollectionUtils;
+import org.apache.commons.collections15.ListUtils;
+import org.apache.commons.lang.Validate;
+
+import ltsa.ui.MTSAnimator;
+import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
@@ -20,8 +54,7 @@ import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameSolver;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
+
 import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
 import MTSTools.ac.ic.doc.mtstools.model.*;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
@@ -38,21 +71,6 @@ import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControlStackSynthesiser;
 import ltsa.control.util.ControlConstants;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.*;
-import ltsa.lts.Minimiser;
-import ltsa.lts.distribution.DistributionDefinition;
-import ltsa.lts.distribution.DistributionTransformationException;
-import ltsa.lts.util.MTSUtils;
-import ltsa.ui.MTSAnimator;
-import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import ltsa.updatingControllers.synthesis.UpdatingControllerHandler;
-import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
-import org.apache.commons.collections15.CollectionUtils;
-import org.apache.commons.collections15.ListUtils;
-import org.apache.commons.lang.Validate;
-
-import java.util.*;
-import java.util.Map.Entry;
 
 /**
  * This class consists exclusively of static methods that operate on or return
@@ -212,7 +230,7 @@ public class TransitionSystemDispatcher {
 		
 		// switch old actions to actions without old after having the winning game
 		if (Symbol.UPDATING_CONTROLLER == toCompose.getCompositionType() && toCompose.composition != null){
-			UpdatingControllerHandler.removeOldTransitions(toCompose);
+			UpdatingControllersUtils.removeOldTransitions(toCompose);
 		}
 	}
 
@@ -1574,6 +1592,7 @@ public class TransitionSystemDispatcher {
 		if (composition != null) {
 			if (compositeState.goal!=null) {
 				CompactState synthesiseController = synthesiseGRNoText(compositeState, compositeState.goal, output);
+				composition = compositeState.getComposition();
 				if (synthesiseController!=null) {
 					compositeState.setComposition(synthesiseController);
 				} else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
