@@ -16,7 +16,7 @@ const MAXBAT = 10
 const MAXWEATHER = 2
 
 set ControllableActions = {return2base, move, low, mid, high, scan, picture, takeoff}
-set NewControllableActions = {ControllableActions, follow, weather}
+set NewControllableActions = {ControllableActions, follow}
 set AlphabetOld = {return2base, move, low, mid, high, scan, picture, takeoff,
 				 scan.val[0..1], pictureOk[0..1], lowBattery}
 set AlphabetNew = {return2base, move, low, mid, high, scan, picture, follow, takeoff,
