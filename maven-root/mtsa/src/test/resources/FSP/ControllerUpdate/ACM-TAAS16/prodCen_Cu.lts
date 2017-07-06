@@ -1,0 +1,153 @@
+OLD_OBS = (beginUpdate -> ERROR).
+
+NEW_OBS = (reconfigure -> ERROR).
+
+||OLD = (PEPE || OLD_OBS).
+
+ ||NEW = (PEPE || NEW_OBS)\{reset}.
+
+deterministic ||PEPE = PEPE\{reset}.
+
+	PEPE = Q0,
+	Q0	= (hotSwap -> Q1
+		  |hotSwap -> Q4
+		  |hotSwap -> Q19
+		  |in -> Q30),
+	Q1	= (in -> Q2
+		  |in -> Q5
+		  |reconfigure -> Q15
+		  |in -> Q16),
+	Q2	= (out -> Q3
+		  |polish -> Q6
+		  |reconfigure -> Q7
+		  |clean -> Q17
+		  |out -> Q20
+		  |polish -> Q21
+		  |drill -> Q22
+		  |clean -> Q24
+		  |stamp -> Q27
+		  |stamp -> Q28),
+	Q3	= (reset -> Q4
+		  |reconfigure -> Q14
+		  |reset -> Q19),
+	Q4	= (in -> Q5
+		  |reconfigure -> Q15
+		  |in -> Q16),
+	Q5	= (polish -> Q6
+		  |reconfigure -> Q7
+		  |clean -> Q17),
+	Q6	= (reconfigure -> Q7
+		  |{polishNOk, polishOk} -> Q16),
+	Q7	= (clean -> Q8),
+	Q8	= (cleanNOk -> Q7
+		  |cleanOk -> Q9),
+	Q9	= (paint -> Q10),
+	Q10	= (paintNOk -> Q9
+		  |paintOk -> Q11),
+	Q11	= (drill -> Q12),
+	Q12	= (drillNOk -> Q11
+		  |drillOk -> Q13),
+	Q13	= (out -> Q14),
+	Q14	= (reset -> Q15),
+	Q15	= (in -> Q7),
+	Q16	= (reconfigure -> Q7),
+	Q17	= (reconfigure -> Q8
+		  |cleanNOk -> Q16
+		  |cleanOk -> Q18),
+	Q18	= (reconfigure -> Q9),
+	Q19	= (reconfigure -> Q15
+		  |in -> Q16),
+	Q20	= (reconfigure -> Q14
+		  |reset -> Q19),
+	Q21	= ({polishNOk, polishOk} -> Q5
+		  |reconfigure -> Q7
+		  |{polishNOk, polishOk} -> Q16),
+	Q22	= (drillNOk -> Q5
+		  |drillOk -> Q23),
+	Q23	= (out -> Q3
+		  |out -> Q20),
+	Q24	= (cleanNOk -> Q5
+		  |reconfigure -> Q8
+		  |cleanNOk -> Q16
+		  |cleanOk -> Q18
+		  |cleanOk -> Q25),
+	Q25	= (reconfigure -> Q9
+		  |polish -> Q26),
+	Q26	= (reconfigure -> Q9
+		  |{polishNOk, polishOk} -> Q18),
+	Q27	= (stampOk -> Q5
+		  |stampOk -> Q16
+		  |reconfigure -> Q29),
+	Q28	= (stampOk -> Q16
+		  |reconfigure -> Q29),
+	Q29	= (stampOk -> Q7),
+	Q30	= (hotSwap -> Q2
+		  |hotSwap -> Q5
+		  |drill -> Q31),
+	Q31	= (drillNOk -> Q30
+		  |hotSwap -> Q32
+		  |hotSwap -> Q38
+		  |drillOk -> Q40),
+	Q32	= (drillNOk -> Q2
+		  |drillNOk -> Q5
+		  |drillOk -> Q23
+		  |drillOk -> Q33
+		  |reconfigure -> Q39),
+	Q33	= (out -> Q3
+		  |reconfigure -> Q13
+		  |out -> Q20
+		  |polish -> Q34
+		  |drill -> Q35
+		  |clean -> Q36
+		  |stamp -> Q37),
+	Q34	= (reconfigure -> Q13
+		  |{polishNOk, polishOk} -> Q23),
+	Q35	= ({drillNOk, drillOk} -> Q23),
+	Q36	= ({cleanNOk, cleanOk} -> Q23),
+	Q37	= (stampOk -> Q23),
+	Q38	= (drillNOk -> Q5
+		  |drillOk -> Q23
+		  |reconfigure -> Q39),
+	Q39	= (drillNOk -> Q7
+		  |drillOk -> Q13),
+	Q40	= (hotSwaphotSwap -> Q33
+		  |polish -> Q41),
+	Q41	= (hotSwap -> Q34
+		  |polishNOk -> Q40
+		  |hotSwap -> Q42
+		  |polishOk -> Q48),
+	Q42	= (reconfigure -> Q13
+		  |{polishNOk, polishOk} -> Q23
+		  |{polishNOk, polishOk} -> Q33
+		  |reconfigure -> Q43),
+	Q43	= (out -> Q14
+		  |drill -> Q44
+		  |clean -> Q45
+		  |paint -> Q46
+		  |stamp -> Q47),
+	Q44	= ({drillNOk, drillOk} -> Q13),
+	Q45	= ({cleanNOk, cleanOk} -> Q13),
+	Q46	= ({paintNOk, paintOk} -> Q13),
+	Q47	= (stampOk -> Q13),
+	Q48	= (hotSwap -> Q33
+		  |clean -> Q49),
+	Q49	= (cleanNOk -> Q48
+		  |hotSwap -> Q50
+		  |hotSwap -> Q51
+		  |cleanOk -> Q52),
+	Q50	= ({cleanNOk, cleanOk} -> Q23
+		  |{cleanNOk, cleanOk} -> Q33
+		  |reconfigure -> Q45),
+	Q51	= ({cleanNOk, cleanOk} -> Q23
+		  |reconfigure -> Q45),
+	Q52	= (hotSwap -> Q33
+		  |out -> Q53),
+	Q53	= (reset -> Q0
+		  |hotSwap -> Q3
+		  |hotSwap -> Q20
+		  |hotSwap -> Q54),
+	Q54	= (reset -> Q1
+		  |reset -> Q4
+		  |reconfigure -> Q14
+		  |reset -> Q19).
+
