@@ -1,0 +1,280 @@
+// ---------------------------ENVIRONMENTS-----------------------------
+set From = {sb,cd,aa,ab,up,ma,oa,aap,sa}
+set To = {sb,cd,aa,ab,up,ma,oa,aap,sa}
+set ControllableActions = {{To}.enable,{To}.disable}
+
+// ['to].action['from]
+
+
+set Values = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1]}
+set Setters = {{To}.remove[From], {To}.add[From], {To}.remove_req, {To}.add_req}
+set AExec = {{To}.exec}
+set ADisable = {{To}.disable}
+set AEnable = {{To}.enable}
+
+set FromSBValues = {{To}.executed[0..1]['sb], {To}.in['sb], {To}.out['sb], sb.required[0..1]}
+set FromCDValues = {{To}.executed[0..1]['cd], {To}.in['cd], {To}.out['cd], cd.required[0..1]}
+set FromAAValues = {{To}.executed[0..1]['aa], {To}.in['aa], {To}.out['aa], aa.required[0..1]}
+set FromABValues = {{To}.executed[0..1]['ab], {To}.in['ab], {To}.out['ab], ab.required[1]}
+set FromUPValues = {{To}.executed[0..1]['up], {To}.in['up], {To}.out['up], up.required[0..1]}
+set FromMAValues = {{To}.executed[0..1]['ma], {To}.in['ma], {To}.out['ma], ma.required[0..1]}
+set FromOAValues = {{To}.executed[0..1]['oa], {To}.in['oa], {To}.out['oa], oa.required[0..1]}
+set FromAAPValues = {{To}.executed[0..1]['aap], {To}.in['aap], {To}.out['aap], aap.required[0..1]}
+set FromSAValues = {{To}.executed[0..1]['sa], {To}.in['sa], {To}.out['sa], sa.required[0..1]}
+
+set FromSBSetters = {{To}.remove['sb], {To}.add['sb]}
+set FromCDSetters = {{To}.remove['cd], {To}.add['cd]}
+set FromAASetters = {{To}.remove['aa], {To}.add['aa]}
+set FromABSetters = {{To}.remove['ab], {To}.add['ab]}
+set FromUPSetters = {{To}.remove['up], {To}.add['up]}
+set FromMASetters = {{To}.remove['ma], {To}.add['ma]}
+set FromOASetters = {{To}.remove['oa], {To}.add['oa]}
+set FromAAPSetters = {{To}.remove['aap], {To}.add['aap]}
+set FromSASetters = {{To}.remove['sa], {To}.add['sa]}
+
+
+//Environments
+
+// Not neccessary
+/*
+AA_NOT_EXECUTED = (aa.executed[0]['aa] -> AA_NOT_EXECUTED 
+	| aa.exec -> AA_EXECUTED),
+AA_EXECUTED = ({aa.executed[1]['aa],aa.exec} -> AA_EXECUTED).
+
+
+AB_NOT_EXECUTED = (ab.executed[0]['ab] -> AB_NOT_EXECUTED 
+	| ab.exec -> AB_EXECUTED),
+AB_EXECUTED = ({ab.executed[1]['ab],ab.exec} -> AB_EXECUTED).
+
+
+UP_NOT_EXECUTED = (up.executed[0]['up] -> UP_NOT_EXECUTED 
+	| up.exec -> UP_EXECUTED),
+UP_EXECUTED = ({up.executed[1]['up],up.exec} -> UP_EXECUTED).
+
+AAP_NOT_EXECUTED = (aap.executed[0]['aap] -> AAP_NOT_EXECUTED 
+	| aap.exec -> AAP_EXECUTED),
+AAP_EXECUTED = ({aap.executed[1]['aap],aap.exec} -> AAP_EXECUTED).
+*/
+
+SB_NOT_EXECUTED = (sb.executed[0]['ab] -> SB_NOT_EXECUTED 
+	| sb.exec -> SB_EXECUTED),
+SB_EXECUTED = ({sb.executed[1]['ab],sb.exec} -> SB_EXECUTED).
+
+set CdSet = {aap,up}
+CD_NOT_EXECUTED = (cd.executed[0][CdSet] -> CD_NOT_EXECUTED
+	| cd.exec -> CD_EXECUTED),
+CD_EXECUTED = ({cd.executed[1][CdSet],cd.exec} -> CD_EXECUTED).
+
+MA_NOT_EXECUTED = (ma.executed[0]['oa] -> MA_NOT_EXECUTED 
+	| ma.exec -> MA_EXECUTED),
+MA_EXECUTED = ({ma.executed[1]['oa],ma.exec} -> MA_EXECUTED).
+
+OA_NOT_EXECUTED = (oa.executed[0]['aap] -> OA_NOT_EXECUTED 
+	| oa.exec -> OA_EXECUTED),
+OA_EXECUTED = ({oa.executed[1]['aap],oa.exec} -> OA_EXECUTED).
+
+SA_NOT_EXECUTED = (sa.executed[0]['aap] -> SA_NOT_EXECUTED 
+	| sa.exec -> SA_EXECUTED),
+SA_EXECUTED = ({sa.executed[1]['aap],sa.exec} -> SA_EXECUTED).
+
+IN = (remove[From] -> OUT 
+	| {in[From],add[From]} -> IN),
+OUT = ({out[From],remove[From]} -> OUT 
+	| add[From] -> IN).
+
+OUT = ({out[From],remove[From]} -> OUT 
+	| add[From] -> IN),
+IN = (remove[From] -> OUT 
+	| {in[From],add[From]} -> IN).
+
+
+// Not neccessary
+/*
+
+SB_NOT_REQ = ({sb.required[0],sb.remove_req} -> NOT_REQ 
+	| sb.add_req -> SB_REQ),
+SB_REQ = (sb.remove_req -> SB_NOT_REQ 
+	| {sb.add_req,sb.required[1]} -> SB_REQ).
+
+CD_NOT_REQ = ({cd.required[0],cd.remove_req} -> CD_NOT_REQ 
+	| cd.add_req -> CD_REQ),
+CD_REQ = (cd.remove_req -> CD_NOT_REQ 
+	| {cd.add_req,cd.required[1]} -> CD_REQ).
+
+AA_NOT_REQ = ({aa.required[0],aa.remove_req} -> AA_NOT_REQ 
+	| aa.add_req -> AA_REQ),
+AA_REQ = (aa.remove_req -> AA_NOT_REQ 
+	| {aa.add_req,aa.required[1]} -> AA_REQ).
+
+UP_NOT_REQ = ({up.required[0],up.remove_req} -> UP_NOT_REQ 
+	| up.add_req -> UP_REQ),
+UP_REQ = (up.remove_req -> UP_NOT_REQ 
+	| {up.add_req,up.required[1]} -> UP_REQ).
+
+MA_NOT_REQ = ({ma.required[0],ma.remove_req} -> MA_NOT_REQ 
+	| ma.add_req -> MA_REQ),
+MA_REQ = (ma.remove_req -> MA_NOT_REQ 
+	| {ma.add_req,ma.required[1]} -> MA_REQ).
+
+OA_NOT_REQ = ({oa.required[0],oa.remove_req} -> OA_NOT_REQ 
+	| oa.add_req -> OA_REQ),
+OA_REQ = (oa.remove_req -> OA_NOT_REQ 
+	| {oa.add_req,oa.required[1]} -> OA_REQ).
+
+SA_NOT_REQ = ({sa.required[0],sa.remove_req} -> SA_NOT_REQ 
+	| sa.add_req -> SA_REQ),
+SA_REQ = (sa.remove_req -> SA_NOT_REQ 
+	| {sa.add_req,sa.required[1]} -> SA_REQ).
+*/
+
+AAP_REQ = (aap.remove_req -> AAP_NOT_REQ 
+	| {aap.add_req,aap.required[1]} -> AAP_REQ),
+AAP_NOT_REQ = ({aap.required[0],aap.remove_req} -> AAP_NOT_REQ 
+	| aap.add_req -> AAP_REQ).
+
+AB_REQ = (ab.remove_req -> AB_NOT_REQ 
+	| {ab.add_req,ab.required[1]} -> AB_REQ),
+AB_NOT_REQ = ({ab.required[0],ab.remove_req} -> AB_NOT_REQ 
+	| ab.add_req -> AB_REQ).
+
+||PP = (AB_REQ || AAP_PROP || AB_PROP).
+
+SB_PROP = (sb.enable -> CHECKING),
+CHECKING = (sb.in['sb] -> SB_EXECUTE
+	| sb.disable -> SB_PROP),
+SB_EXECUTE = (sb.exec -> ab.add_req -> sb.disable -> SB_PROP)+
+											{FromSBValues,FromSBSetters}.
+
+CD_PROP = (cd.enable -> CHECKING),
+CHECKING = (cd.in['cd] -> CD_EXECUTE
+	| cd.disable -> CD_PROP),
+CD_EXECUTE = (cd.exec -> cd.disable -> CD_PROP)+
+											{FromCDValues,FromCDSetters}.
+
+AA_PROP = (aa.enable -> CHECKING),
+CHECKING = (aa.in['aa] -> AA_EXECUTE
+	| aa.disable -> AA_PROP),
+AA_EXECUTE = (aa.exec -> oa.add['aa] -> aa.disable -> AA_PROP)+
+											{FromAAValues,FromAASetters}.
+
+AB_PROP = (ab.enable -> CHECKING),
+CHECKING = (ab.in['ab] -> CHECK1
+	| ab.disable -> AB_PROP),
+CHECK1 = (sb.in['ab] -> CHECK2
+	| sb.out['ab] -> AB_EXECUTE
+	| ab.disable -> AB_PROP),
+CHECK2 = (sb.executed[1]['ab] -> AB_EXECUTE
+	| ab.disable -> AB_PROP),
+AB_EXECUTE = (ab.exec -> ab.remove_req -> aap.add_req -> ab.disable -> AB_PROP)+
+											{FromABValues,FromABSetters}.
+
+UP_PROP = (up.enable -> CHECKING),
+CHECKING = (up.in['up] -> CHECK1
+	|up.disable -> UP_PROP),
+CHECK1 = (cd.in['up] -> CHECK2
+	| cd.out['up] -> UP_EXECUTE
+	| up.disable -> UP_PROP),
+CHECK2 = (cd.executed[1]['up] -> UP_EXECUTE
+	| up.disable -> UP_PROP),
+UP_EXECUTE = (up.exec -> ma.add['up] -> sa.remove['up] -> up.disable -> UP_PROP)+
+											{FromUPValues,FromUPSetters}.
+
+MA_PROP = (ma.enable -> CHECKING),
+CHECKING = (ma.in['ma] -> MA_EXECUTE
+	| ma.disable -> MA_PROP),
+MA_EXECUTE = (ma.exec -> ma.disable -> MA_PROP)+
+											{FromMAValues,FromMASetters}.
+
+OA_PROP = (oa.enable -> CHECKING),
+CHECKING = (oa.in['oa] -> CHECK1
+	| oa.disable -> OA_PROP),
+CHECK1 = (ma.in['oa] -> CHECK2
+	| ma.out['oa] -> OA_EXECUTE
+	| oa.disable -> OA_PROP),
+CHECK2 = (ma.executed[1]['oa] -> OA_EXECUTE
+	| oa.disable -> OA_PROP),
+OA_EXECUTE = (oa.exec ->  sa.remove['oa] -> oa.disable -> OA_PROP)+
+											{FromOAValues,FromOASetters}.
+
+AAP_PROP = (aap.enable -> CHECKING),
+CHECKING = (aap.in['aap] -> CHECK_CD
+	| aap.disable -> AAP_PROP),
+CHECK_CD = (cd.in['aap] -> CHECK_CD_2
+	| cd.out['aap] -> CHECK_OA
+	| aap.disable -> AAP_PROP),
+CHECK_CD_2 = (cd.executed[1]['aap] -> CHECK_OA
+	| aap.disable -> AAP_PROP),
+CHECK_OA = (oa.in['aap] -> CHECK_OA_2
+	| oa.out['aap] -> CHECK_SA
+	| aap.disable -> AAP_PROP),
+CHECK_OA_2 = (oa.executed[1]['aap] -> CHECK_SA
+	| aap.disable -> AAP_PROP),
+CHECK_SA = (sa.in['aap] -> CHECK_SA_2
+	| sa.out['aap] -> CHECK_MILESTONE
+	| aap.disable -> AAP_PROP),
+CHECK_SA_2 = (sa.executed[1]['aap] -> CHECK_MILESTONE
+	| aap.disable -> AAP_PROP),
+CHECK_MILESTONE = (ab.in['aap] -> CHECK_MILESTONE_2
+	| ab.out['aap] -> AAP_EXECUTE
+	| aap.disable -> AAP_PROP),
+CHECK_MILESTONE_2 = (ab.required[0] -> AAP_EXECUTE
+	| aap.disable -> AAP_PROP),
+AAP_EXECUTE = (aap.exec -> aap.remove_req -> aap.disable -> AAP_PROP)+
+											{FromAAPValues,FromAAPSetters}.
+
+SA_PROP = (sa.enable -> CHECKING),
+CHECKING = (sa.in['sa] -> SA_EXECUTE
+	| sa.disable -> SA_PROP),
+SA_EXECUTE = (sa.exec -> oa.remove['sa] -> sa.disable -> SA_PROP)+
+											{FromSAValues,FromSASetters}.
+
+
+CHECK = (sb.enable -> SB_CHECK | cd.enable -> CD_CHECK | aa.enable -> AA_CHECK | ab.enable -> AB_CHECK |
+		 up.enable -> UP_CHECK | ma.enable -> MA_CHECK | oa.enable -> OA_CHECK | aap.enable -> AAP_CHECK | sa.enable -> SA_CHECK),
+SB_CHECK = (sb.disable -> CHECK | sb.exec -> sb.disable -> CHECK),
+CD_CHECK = (cd.disable -> CHECK | cd.exec -> cd.disable -> CHECK),
+AA_CHECK = (aa.disable -> CHECK | aa.exec -> aa.disable -> CHECK),
+AB_CHECK = (ab.disable -> CHECK | ab.exec -> ab.disable -> CHECK),
+UP_CHECK = (up.disable -> CHECK | up.exec -> up.disable -> CHECK),
+MA_CHECK = (ma.disable -> CHECK | ma.exec -> ma.disable -> CHECK),
+OA_CHECK = (oa.disable -> CHECK | oa.exec -> oa.disable -> CHECK),
+AAP_CHECK = (aap.disable -> CHECK | aap.exec -> aap.disable -> CHECK),
+SA_CHECK = (sa.disable -> CHECK | sa.exec -> sa.disable -> CHECK).
+
+
+||Marking = (SB_NOT_EXECUTED || CD_NOT_EXECUTED || MA_NOT_EXECUTED || OA_NOT_EXECUTED || SA_NOT_EXECUTED || 
+					{sb,cd,aa,ab,up,oa,aap,sa}:IN || {ma}:OUT ||
+					AB_REQ || AAP_REQ).
+
+//||Mortgage = ( Marking || SB_PROP || CD_PROP || AA_PROP || AB_PROP || UP_PROP || MA_PROP || OA_PROP || AAP_PROP || SA_PROP || CHECK)\{Setters,Values}.
+||Mortgage = ( Marking || SB_PROP || CD_PROP || AA_PROP || AB_PROP || UP_PROP || MA_PROP || OA_PROP || AAP_PROP || SA_PROP || CHECK).
+minimal ||MinimizedMortgage = Mortgage.
+
+
+//PM_ONLY_ONCE = (pm.exec -> STOP).
+
+fluent AA_Executed = <ab.exec,sb.exec>
+fluent AAP_Executed = <aap.exec,sb.exec>
+assert LIVENESS = (AAP_Executed && AA_Executed)
+
+controllerSpec LiveSpec = {
+	liveness = {LIVENESS}
+    controllable = {ControllableActions}
+}
+
+controller ||LiveController = MinimizedMortgage~{LiveSpec}.
+//controller ||LiveController = MinimalHospital~{LiveSpec}.
+||EnvironmentAndController = (MinimizedMortgage || LiveController).
+
+
+// ------------------------------------  TEST  -----------------------------------//
+
+fluent AB = <ab.exec,sb.exec>
+fluent AAP = <aap.exec,sb.exec>
+
+assert REACH_PENDING = <>(AB && AAP)
+
+//property ||LIVE_CONTROLLER = NEW_DESIRED.
+
+||HasDeadlock = (LIVE_CONTROLLER || MinimalHospital).
+||DoesNotHaveDeadlock = (LIVE_CONTROLLER || LiveController).
