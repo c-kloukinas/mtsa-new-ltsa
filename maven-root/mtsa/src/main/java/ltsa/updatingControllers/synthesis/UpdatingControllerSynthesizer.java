@@ -61,7 +61,7 @@ public class UpdatingControllerSynthesizer {
 
         MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
 
-        output.outln("Environment states after safety: "+ safetyEnv.getStates().size());
+        output.outln("Environment states after safety: "+ (safetyEnv.getStates().size() -1)); // dont know why I should do the substraction but must be there
 
         uccs.setUpdateEnvironment(safetyEnv);
 

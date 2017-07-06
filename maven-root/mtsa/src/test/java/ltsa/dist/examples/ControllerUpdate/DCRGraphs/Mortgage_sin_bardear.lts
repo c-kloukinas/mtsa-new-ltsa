@@ -37,7 +37,7 @@ set FromSASetters = {{To}.remove['sa], {To}.add['sa], {To}.add_req['sa], {To}.re
 //Environments
 
 NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED 
-	| exec -> AA_EXECUTED),
+	| exec -> EXECUTED),
 EXECUTED = ({executed[1][From],exec} -> EXECUTED).
 
 IN = (remove[From] -> OUT 
@@ -164,16 +164,12 @@ OA_CHECK = (oa.disable -> CHECK | oa.exec -> oa.disable -> CHECK),
 AAP_CHECK = (aap.disable -> CHECK | aap.exec -> aap.disable -> CHECK),
 SA_CHECK = (sa.disable -> CHECK | sa.exec -> sa.disable -> CHECK).
 
-
-//||Mortgage = ( Marking || SB_PROP || CD_PROP || AA_PROP || AB_PROP || UP_PROP || MA_PROP || OA_PROP || AAP_PROP || SA_PROP || CHECK)\{Setters,Values}.
 ||Mortgage = ( SB_PROP || CD_PROP || AA_PROP || AB_PROP || UP_PROP || MA_PROP || OA_PROP || AAP_PROP || SA_PROP || CHECK || 
 					{sb,cd,aa,ab,up,oa,aap,sa,ma}:NOT_EXECUTED || 
 					{sb,cd,aa,ab,up,oa,aap,sa}:IN || {ma}:OUT ||
 					{aap,ab}:REQ || {sb,cd,aa,up,oa,sa,ma}:NOT_REQ).
 minimal ||MinimizedMortgage = Mortgage.
 
-
-//PM_ONLY_ONCE = (pm.exec -> STOP).
 
 fluent AA_Executed = <ab.exec,sb.exec>
 fluent AAP_Executed = <aap.exec,sb.exec>
