@@ -1,18 +1,14 @@
 package MTSAClient.ac.ic.doc.mtsa;
 
-import java.io.File;
-import java.io.IOException;
-
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSInput;
-import ltsa.lts.LTSInputString;
-import ltsa.lts.LTSOutput;
-import ltsa.ui.FileInput;
-import ltsa.ui.StandardOutput;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
+import ltsa.ui.FileInput;
+import ltsa.ui.StandardOutput;
+
+import java.io.File;
+import java.io.IOException;
 
 
 
@@ -66,8 +62,5 @@ public class MTSCompiler {
 		return c;
 	}
 
-	public LTSCompiler getCompiler(LTSInput input) throws IOException {
-		LTSCompiler compiler = new LTSCompiler(input, new StandardOutput(), (new File(".")).getCanonicalPath());
-		return compiler;
-	}
+
 }
