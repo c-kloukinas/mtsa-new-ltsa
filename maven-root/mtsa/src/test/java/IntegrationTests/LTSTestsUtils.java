@@ -65,6 +65,7 @@ public class LTSTestsUtils {
         return Objects.equals(FilenameUtils.getExtension(String.valueOf(fileEntry)), "lts");
     }
 
+    //To be used only for refactoring of tests purposes
     public void moveFilesToFailedTests() {
         //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
 //        if (!failedTest.exists()) {
