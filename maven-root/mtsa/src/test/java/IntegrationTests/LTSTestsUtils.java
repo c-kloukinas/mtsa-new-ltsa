@@ -6,6 +6,7 @@ import ltsa.lts.LTSException;
 import ltsa.ui.FileInput;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
+import org.bytedeco.javacpp.presets.opencv_core;
 
 import java.io.File;
 import java.io.IOException;
@@ -73,7 +74,8 @@ public class LTSTestsUtils {
             String failedTest = new File(".").getCanonicalPath() + "/src/test/resources/failedTest/";
             File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" + ltsFile.getName());
             if (ltsFile.exists()) {
-                FileUtils.copyFileToDirectory(ltsFile, new File(failedTest), true);
+                String structure = getDirectoryStructure(ltsFile);
+                FileUtils.copyFileToDirectory(ltsFile, new File(failedTest + structure), true);
                 failedFile.delete();
             }
         } catch (IOException e) {
@@ -84,6 +86,18 @@ public class LTSTestsUtils {
 
     }
 
+    String getDirectoryStructure(File theFile) {
+        File parent = theFile.getParentFile();
+        String beginning = parent.getAbsolutePath();
+
+        if (!beginning.contains("FSP"))
+            new RuntimeException("Not a Test Examples folder");
+
+        while (!beginning.endsWith("FSP")) {
+            beginning = new File(beginning).getParent();
+        }
+        return parent.getAbsolutePath().replace(beginning, "");
+    }
 
 //    public void moveSuccessfullTest() {
 //        //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));

@@ -233,10 +233,10 @@ public class LTSCompiler {
             for (DistributionDefinition aDistributionDefinition : allDistributionDefinitions) {
                 Symbol systemModelId = aDistributionDefinition.getSystemModel();
                 // check if the system model has been compiled
-                CompactState systemModel = compiled.get(systemModelId.getName());
+                CompactState systemModel = (CompactState) compiled.get(systemModelId.getName());
                 if (systemModel == null) {
                     // it needs to be compiled
-                    systemModel = this.compileSingleProcess(processes.get(systemModelId.getName()));
+                    systemModel = this.compileSingleProcess((ProcessSpec) processes.get(systemModelId.getName()));
                 }
                 Collection<CompactState> distributedComponents = new HashSet<CompactState>();
                 boolean isDistributionSuccessful = TransitionSystemDispatcher.tryDistribution(systemModel, aDistributionDefinition, output, distributedComponents);
@@ -2010,8 +2010,12 @@ public class LTSCompiler {
         } else if (actionLabel instanceof ActionSet) {
             ActionSet actionSet = (ActionSet) actionLabel;
             Vector<ActionLabels> maybeSetLabels = new Vector<ActionLabels>();
-            for (ActionLabels setLabel : (Vector<ActionLabels>) actionSet.set.labels)
-                maybeSetLabels.add(getMaybeActionLabels(setLabel));
+            LabelSet setLabel = actionSet.set;
+            if (setLabel.labels != null) {
+                for (Object e : setLabel.labels) {
+                    maybeSetLabels.add(getMaybeActionLabels((ActionLabels) e));
+                }
+            }
             result = new ActionSet(new LabelSet(maybeSetLabels));
         }
         return result;
@@ -2045,7 +2049,7 @@ public class LTSCompiler {
     private void processMTSActions(Vector<ActionName> allLabels) {
         Set<ActionName> addLabels = new HashSet<ActionName>();
         for (Iterator<ActionName> it = allLabels.iterator(); it.hasNext(); ) {
-            ActionLabels action = it.next();
+            ActionLabels action = (ActionLabels) it.next();
             if (action instanceof ActionSet) {
                 this.processActionSet((ActionSet) action, addLabels);
             } else if (action instanceof ActionName) {
