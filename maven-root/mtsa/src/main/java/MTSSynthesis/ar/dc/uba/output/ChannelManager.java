@@ -1,13 +1,10 @@
 package MTSSynthesis.ar.dc.uba.output;
 
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.N6.robotProtocol.Message;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
 import java.io.Closeable;
 import java.io.IOException;
-import java.nio.channels.Channel;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
