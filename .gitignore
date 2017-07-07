@@ -5,6 +5,7 @@ maven-root/mtsa/mtsa.iws
 maven-root/mtsa/log.out
 maven-root/.idea
 .idea
+maven-root/mtsa/dependency-reduced-pom.xml
 
 
 # Created by https://www.gitignore.io/api/eclipse,intellij,java,maven
