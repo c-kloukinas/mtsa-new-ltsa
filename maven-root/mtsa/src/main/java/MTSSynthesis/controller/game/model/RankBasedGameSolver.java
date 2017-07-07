@@ -19,8 +19,6 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
-    //TODO: remove once MultiCore is ready
-    public static String localLogDirectory = "/ConcurrentSetLog/"+ComputerOptions.getInstance().getAllowedThreads()+"/AddAll/";
 
     protected static final long TIME_TO_LOG = 15000;
     private boolean gameSolved;
@@ -42,15 +40,17 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         return gameSolved;
     }
 
-    //TODO: remove once MultiCore is ready
+
     // Testing quantity of processed states in MultiCore implementation
     AtomicInteger processed = new AtomicInteger(0);
 
-    //TODO: remove once MultiCore is ready
-    void buildLockSystem(){for (S state :
-            this.getGame().getStates()) {
-        ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
-    }}
+
+    void buildLockSystem() {
+        for (S state :
+                this.getGame().getStates()) {
+            ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
+        }
+    }
 
     @Override
     public void solveGame() {
@@ -60,11 +60,6 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         int nThreads = ComputerOptions.getInstance().getAllowedThreads();
 
-
-        //TODO: remove once MultiCore is ready
-
-        writeLogToFile(Integer.valueOf(nThreads) + "; ");
-        addGameInfoToLog(this.getGame());
 
         //Use in AbstractRankFunction to lock when writing new rank
         buildLockSystem();
@@ -92,10 +87,6 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
         long totalTime = finalTime - initialTime;
 
         log(processed.get(), finalTime);
-
-        String procesados = processed.get() + ";";
-
-        writeLogToFile(size + procesados + Long.valueOf(totalTime) + "; " + (Long.valueOf(totalTime) / 1000) + "; "  + "\n");
 
     }
 
@@ -127,7 +118,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
         for (int i = 0; i < nThreads; i++) {
             if (!futureArray[i].isDone()) {
-             futureArray[i].cancel(true);
+                futureArray[i].cancel(true);
             }
         }
 
@@ -171,102 +162,5 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     }
 
-    //TODO: remove once MultiCore is ready
-
-    //only works with GR deterministic games ... not working with Knowledge Games
-    public String getMaxSuccessors() {
-
-        Integer max = 0;
-
-        Enumeration e = new Vector(this.getGameStates()).elements();
-        List<Integer> allStates = new ArrayList<Integer>();
-
-        while (e.hasMoreElements()) {
-            int m = this.getGame().getSuccessors((S) e.nextElement()).size();
-            allStates.add(m);
-            if (m > max)
-                max = m;
-        }
-        Integer popular = getPopularElement(allStates);
-
-        return "(" + max + ", " + popular + ")";
-    }
-
-    //TODO: remove once MultiCore is ready
-    public void addGameInfoToLog(Game game) {
-
-        int gameSize = this.getGameStates().size();
-
-        //assumptions
-        int assumptionSize = 0;
-        //Assumptions allAssumptions = (((GRGame) game).goal).assumptions;
-       // int iterateA = allAssumptions.getSize();
-      //  for (int i = 1; i <= iterateA; i++) {
-      //      assumptionSize += allAssumptions.getAssume(i).getStateSet().size();
-      //  }
-
-        //guarantees
-        int guaranteeSize = 0;
-        //Guarantees allGuarantees = (((GRGame) game).goal).guarantees;
-       // int iterateG = allGuarantees.size();
-       // for (int i = 1; i <= iterateG; i++) {
-       //     guaranteeSize += allGuarantees.getGuarantee(i).getStateSet().size();
-       // }
-
-        writeLogToFile(gameSize + "; " + getMaxSuccessors() + "; " + assumptionSize + "; " + guaranteeSize + "; ");
-
-    }
-
-    //TODO: remove once MultiCore is ready
-    public int getPopularElement(List<Integer> analyze) {
-        int count = 1, tempCount;
-        int popular = analyze.get(0);
-        int temp;
-        for (int i = 0; i < (analyze.size() - 1); i++) {
-            temp = analyze.get(i);
-            tempCount = 0;
-            for (int j = 1; j < analyze.size(); j++) {
-                if (temp == analyze.get(j))
-                    tempCount++;
-            }
-            if (tempCount > count) {
-                popular = temp;
-                count = tempCount;
-            }
-        }
-        return popular;
-    }
-
-    //TODO: remove once MultiCore is ready
-    public static void writeLogToFile(String texto) {
-
-        try {
-            String mainPath = new File(".").getCanonicalPath();
-            String directory = (mainPath + localLogDirectory);
-            Date date = new Date();
-            String formattedDate = new SimpleDateFormat("yyyyMMdd", Locale.ENGLISH).format(date);
-            File f = new File(directory + formattedDate + "_tests_results.csv");
-            if (f.isFile()) {
-                FileWriter w = new FileWriter(f, true);
-                BufferedWriter bw = new BufferedWriter(w);
-                PrintWriter wr = new PrintWriter(bw);
-                wr.append(texto);
-                wr.close();
-                bw.close();
-            } else {
-                FileUtils.forceMkdir(new File(directory));
-                f.createNewFile();
-                FileWriter w = new FileWriter(f);
-                BufferedWriter bw = new BufferedWriter(w);
-                PrintWriter wr = new PrintWriter(bw);
-                String heading = "FileName; #Workers; #GameStates; Max Avg Successors; #Assumptions; #Guarantees; #initialPending; #ProcessedStates; Time (Milliseconds); Time (seconds); \n";
-                wr.write(heading);
-                wr.append(texto);
-                wr.close();
-                bw.close();
-            }
-        } catch (IOException e) {
-        }
-    }
 
 }

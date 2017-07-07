@@ -26,7 +26,7 @@ public class ComputerOptions {
      * Initialize default values for new variables.
      */
     private ComputerOptions() {
-        this.setAllowedThreads(1);
+        this.setAllowedThreads(Runtime.getRuntime().availableProcessors());
     }
 
     public static ComputerOptions getInstance() {

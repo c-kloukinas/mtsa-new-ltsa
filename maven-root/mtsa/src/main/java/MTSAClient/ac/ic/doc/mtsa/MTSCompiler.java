@@ -62,8 +62,5 @@ public class MTSCompiler {
 		return c;
 	}
 
-	public LTSCompiler getCompiler(LTSInput input) throws IOException {
-		LTSCompiler compiler = new LTSCompiler(input, new StandardOutput(), (new File(".")).getCanonicalPath());
-		return compiler;
-	}
+
 }

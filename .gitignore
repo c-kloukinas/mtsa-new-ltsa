@@ -3,14 +3,15 @@ maven-root/mtsa/mtsa.iml
 maven-root/mtsa/mtsa.ipr
 maven-root/mtsa/mtsa.iws
 maven-root/mtsa/log.out
-<<<<<<< HEAD
 *.xml
 *.sha1
 *.md5
 *.jar
 maven-root/.idea/
 maven-root/mtsa/target/
-=======
+maven-root/.idea
+.idea
+maven-root/mtsa/dependency-reduced-pom.xml
 
 
 # Created by https://www.gitignore.io/api/eclipse,intellij,java,maven
@@ -149,4 +150,3 @@ buildNumber.properties
 
 # virtual machine crash logs, see http://www.java.com/en/download/help/error_hotspot.xml
 hs_err_pid*
->>>>>>> master

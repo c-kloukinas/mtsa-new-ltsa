@@ -9,8 +9,6 @@ import org.apache.commons.io.FilenameUtils;
 import java.io.File;
 import java.io.IOException;
 
-import static MTSSynthesis.controller.game.model.RankBasedGameSolver.writeLogToFile;
-
 /**
  * Created by Virginia Brassesco on 11/2/16.
  */
@@ -60,7 +58,6 @@ public class TestMultiCore {
             e.printStackTrace();
             return;
         }
-        writeLogToFile(inputFile.getName() + "; ");
         try {
             MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
         } catch (IOException e) {
