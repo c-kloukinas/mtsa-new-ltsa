@@ -1,0 +1,142 @@
+package MTSSynthesis.controller.gr.time;
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.N6.robotProtocol.Message;
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.TextFile;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
+import jargs.gnu.CmdLineParser;
+import ltsa.ui.FileInput;
+
+import java.io.File;
+import java.io.IOException;
+import java.text.SimpleDateFormat;
+import java.util.Calendar;
+
+
+/**
+ * Created by ezecastellano on 7/6/17.
+ * Inspired in TestMultiCore.java by Virginia Brassesco.
+ */
+public class LatencyEvaluationRunner {
+
+    private static String NOT_EXIST = "The file or directory specified does not exist.";
+    private static String OUTPUT_NOT_FOUND = "Warning: The output directory was not found. \n " +
+                                            "The current directory will be used instead. ";
+
+
+    public static void main(String[] args) {
+
+        CmdLineParser cmdParser = new CmdLineParser();
+        CmdLineParser.Option fileInput = cmdParser.addStringOption('i', "input");
+        CmdLineParser.Option outputDirectory = cmdParser.addStringOption('o', "output");
+        CmdLineParser.Option logFile = cmdParser.addBooleanOption('l', "log");
+
+
+        if (args.length > 0) {
+            try {
+                cmdParser.parse(args);
+
+                File output = new File(String.valueOf(cmdParser.getOptionValue(outputDirectory)));
+                File input = new File(String.valueOf(cmdParser.getOptionValue(fileInput)));
+                Boolean log = cmdParser.getOptionValue(logFile) != null;
+                String canonicalPath = "";
+
+                ChannelManager myChanelManager = ChannelManager.getInstance();
+
+                if(input == null)
+                    return;
+                else if(!input.exists()){
+                    myChanelManager.outln(NOT_EXIST);
+                }
+
+                if(output != null){
+                    try {
+                        canonicalPath = output.getCanonicalPath();
+                    } catch (IOException e) {
+                       myChanelManager.outln(OUTPUT_NOT_FOUND);
+                    }
+                }
+
+                try{
+                    String prefixName = canonicalPath + "/" + new SimpleDateFormat("yyyyMMdd_HHmmss").format(Calendar.getInstance().getTime());
+                    TextFile report = new TextFile(prefixName + "_RESULT.TXT");
+                    myChanelManager.setUpOutput(MessageType.REPORT, report);
+                    if(log){
+                        TextFile logs = new TextFile(prefixName + "_LOGS.TXT");
+                        myChanelManager.setUpOutput(MessageType.REPORT, logs);
+                        myChanelManager.setUpOutput(MessageType.LOG, logs);
+                    }
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+
+                if (input.isDirectory()) {
+                    iterateDirectory(input);
+                } else{
+                    buildControllerWithNWorkers(input);
+                }
+
+                try {
+                    myChanelManager.close();
+                }catch(IOException e ){
+                    e.printStackTrace();
+                }
+
+            } catch (CmdLineParser.OptionException e) {
+                showUsage();
+                System.exit(0);
+            }
+        } else {
+            showUsage();
+            System.exit(0);
+        }
+    }
+
+    private static void buildControllerWithNWorkers(File inputFile) {
+        FileInput inputLTS;
+        try {
+            inputLTS = new FileInput(inputFile);
+        } catch (IOException e) {
+            e.printStackTrace();
+            return;
+        }
+         ChannelManager.getInstance().out(MessageType.REPORT, inputFile.getName() + ": ");
+        try {
+            MTSCompiler.getInstance().compileComposite("C", inputLTS, ChannelManager.getInstance());
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+    }
+
+
+    private static void iterateDirectory(File inputDirectory) {
+        for (File fileEntry : inputDirectory.listFiles()) {
+            String filename = fileEntry.getName();
+            if (fileEntry.isFile() && fileEntry.exists() && isExtension(filename, "lts")) {
+                buildControllerWithNWorkers(fileEntry);
+            }
+        }
+    }
+
+
+    private static boolean isExtension(String filename, String extension){
+        String[] parts = filename.split("\\.");
+        return parts.length > 1 && parts[parts.length-1].equals(extension);
+    }
+
+
+    private static void showUsage() {
+        String usage = "Latency Evaluation usage:\n\t" +
+                "Log with results will be written to local Log Directory = \"/log/\"\n" +
+                "TestMultiCore --worker NUMBER_OF_WORKERS --file LTSFile\n\n" +
+                "Available options:\n\n" +
+                "\t(--input | -i) Input file or directory containing .lts files.\n" +
+                "\t(--log | -l) Creates a file with more detailed logs during the execution. \n" +
+                "\t(--output | -o) Output directory of the results and log files. By the default is the current location.\n";
+        System.out.print(usage);
+    }
+
+
+}
+
