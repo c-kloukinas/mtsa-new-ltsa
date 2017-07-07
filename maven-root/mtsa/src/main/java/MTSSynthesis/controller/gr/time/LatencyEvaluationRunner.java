@@ -128,8 +128,8 @@ public class LatencyEvaluationRunner {
 
     private static void showUsage() {
         String usage = "Latency Evaluation usage:\n\t" +
-                "Log with results will be written to local Log Directory = \"/log/\"\n" +
-                "TestMultiCore --worker NUMBER_OF_WORKERS --file LTSFile\n\n" +
+                "Log with results will be written to the current directory or specified output directory.\n" +
+                "LatencyEvaluationRunner --input LTSFile|Directory\n\n" +
                 "Available options:\n\n" +
                 "\t(--input | -i) Input file or directory containing .lts files.\n" +
                 "\t(--log | -l) Creates a file with more detailed logs during the execution. \n" +
