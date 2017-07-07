@@ -59,7 +59,7 @@ public class TestBisimilarFSPs {
                 fail("No bisimilarity Controller Specs to synthesise, file: " + ltsFile.getName());
             }
         } catch (LTSException e) {
-            myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
+//            myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
             myUtils.catchLTSException(e);
         }
     }
