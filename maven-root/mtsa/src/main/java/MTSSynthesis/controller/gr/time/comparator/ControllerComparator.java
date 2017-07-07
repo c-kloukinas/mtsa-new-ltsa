@@ -1,5 +1,7 @@
 package MTSSynthesis.controller.gr.time.comparator;
 
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
 import MTSSynthesis.controller.gr.time.*;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
@@ -60,22 +62,22 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 
 	@Override
     public void run() {
-        System.out.println(Thread.currentThread().getName() + " Start. Command = "+ id.toString());
+        ChannelManager.getInstance().out(MessageType.DEBUG, Thread.currentThread().getName() + " Start. Command = "+ id.toString());
         try {
         	int i = 0;
 
         	for (ControllerChooser<P, A> controllerScheduler : this.controllerChooser) {
         		this.result1 = controllerScheduler.applyTo(maximalController, trivialTranslator);
         		Result ctr_res = compare();
-        		System.out.println("Controller: " + (id + i++) + " " + ctr_res);
+				ChannelManager.getInstance().outln(MessageType.LOG,"Controller: " + (id + i++) + " " + ctr_res);
 //        		comparator.disposeContext();
 			}
 //    		comparator.disposeAll();
 		} catch (Z3Exception e) {
-	        System.out.println(Thread.currentThread().getName()+" had an exception.");
+			ChannelManager.getInstance().outln(MessageType.LOG,Thread.currentThread().getName() + " had an exception.");
 			e.printStackTrace();
 		}
-        System.out.println(Thread.currentThread().getName()+" End.");
+		ChannelManager.getInstance().out(MessageType.DEBUG, Thread.currentThread().getName()+" End.");
     }
 
     protected Result compare() throws Z3Exception {
@@ -113,14 +115,14 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 		comparatorPool.releaseComparator(id);
 		
 		if(!(ctr_stats.contains(Result.INCOMPARABLES))){
-			System.out.println("Start Generation" + Calendar.getInstance().getTime().toString());
+			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Generation of " + Calendar.getInstance().getTime().toString());
 			getSkeletons(1000000);
-			System.out.println("End Generation" + Calendar.getInstance().getTime().toString());
+			ChannelManager.getInstance().outln(MessageType.DEBUG,"End Generation" + Calendar.getInstance().getTime().toString());
 			
 //			ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
 //			int sizeOf = 2000;
 //			while(!getSchedulers(sizeOf).isEmpty() && sused < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
-				System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
+			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Comparison" + Calendar.getInstance().getTime().toString());
 				SchedulerByComparator<S, A, P> schedulerByTask = new SchedulerByComparator<S,A,P>(END_TO_END_NAME_1, 
 						END_TO_END_NAME_2,
 						ctr_stats,
@@ -135,15 +137,15 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 //				executor.execute(schedulerByTask);
 				schedulerByTask.run();
 				schedulers_used+=getLastSkeletons().size();
-				System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
+			ChannelManager.getInstance().outln(MessageType.DEBUG,"End Comparison" + Calendar.getInstance().getTime().toString());
 //			}
 //			executor.shutdown();
 //			while (!executor.isTerminated()) {
 //			}
 //			System.out.println("Finished all threads");
 		}
-		
-		System.out.println("Schedulers: " + schedulers_used /* + "/" + sgen*/);
+
+		ChannelManager.getInstance().outln(MessageType.LOG,"Schedulers: " + schedulers_used /* + "/" + sgen*/);
 		if(ctr_res == null){
 			if(!ctr_stats.contains(Result.INCOMPARABLES) && !ctr_stats.contains(Result.WORSE)){
 				if(ctr_stats.contains(Result.BETTER)){

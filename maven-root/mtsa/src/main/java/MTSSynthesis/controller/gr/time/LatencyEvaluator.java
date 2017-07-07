@@ -1,5 +1,7 @@
 package MTSSynthesis.controller.gr.time;
 
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
 import MTSSynthesis.controller.gr.time.comparator.ControllerComparator;
 import MTSSynthesis.controller.gr.time.model.*;
 import MTSSynthesis.controller.gr.time.model.translator.Translator;
@@ -46,7 +48,7 @@ public abstract class LatencyEvaluator<P,A,S>{
 		//Start Z3 Definitions
 		ResultCounter stats = new ResultCounter();
 		HeuristicSolutionsSchedulerIterator<P,A> heuristicIterator  = new HeuristicSolutionsSchedulerIterator<P,A>(heuristic, controllableActions ,heuristicFinalStates);
-		System.out.println("#Heuristic Solutions:" + heuristicIterator.getSize());
+		ChannelManager.getInstance().outln(MessageType.LOG,"#Heuristic Solutions:" + heuristicIterator.getSize());
 		boolean doo = true;
 		this.comparatorPool = new ComparatorPool<A,P>(maxThreadsByScheduler*numberOfThreadsByControllers
 				,activityDefinitions, maximalControllerUsingGR1.getStates(),"f1","f2", activityRelations);
@@ -71,16 +73,17 @@ public abstract class LatencyEvaluator<P,A,S>{
 //		        executor.shutdown();
 //		        while (!executor.isTerminated()) {
 //		        }
-		        System.out.println("Finished all threads");
-				System.out.println(stats.toString());
-				System.out.println("Warnings: Eq " + warningEq + " - Better" + warningBetter + " - Worse "+ warningWorse);
-				System.out.println("#Controllers: " + controllerGenerator.getGenerated().size());
+
+				ChannelManager.getInstance().outln(MessageType.LOG,"Finished all threads");
+				ChannelManager.getInstance().outlnAllChannels(stats.toString());
+				ChannelManager.getInstance().outln(MessageType.LOG,"Warnings: Eq " + warningEq + " - Better" + warningBetter + " - Worse "+ warningWorse);
+				ChannelManager.getInstance().outln(MessageType.LOG,"#Controllers: " + controllerGenerator.getGenerated().size());
 				System.gc();
 				doo = false;
 			}catch(Exception e){
 				e.printStackTrace();
 				stats.addStat(Result.EXCEPTION);
-				System.out.println(stats.toString());
+				ChannelManager.getInstance().outln(MessageType.REPORT,stats.toString());
 			}
 		}
 		this.comparatorPool.dispose();

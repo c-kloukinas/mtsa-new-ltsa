@@ -1,5 +1,7 @@
 package MTSSynthesis.controller.gr.time;
 
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Arena;
 import MTSSynthesis.controller.game.model.Game;
@@ -120,32 +122,25 @@ public class UniversalControllerBuilder<S> {
                 uStates+=game.getUncontrollableSuccessors(state).isEmpty()?0:1;
             }
 
-            System.out.println("Winning Region: " + game.getStates().size());
-            System.out.println("Avg. Successors: " + (uncontrollable+controllable)/game.getStates().size());
-            System.out.println("Avg. Ctrl. Successors: " + (controllable)/game.getStates().size());
-            System.out.println("Avg. Unc. Successors: " + (uncontrollable)/game.getStates().size());
-            System.out.println("Uncontrollable States: "  + uStates);
+            ChannelManager.getInstance().outln(MessageType.LOG, "Winning Region: " + game.getStates().size() +
+                    " \n Avg. Successors: " + (uncontrollable+controllable)/game.getStates().size() +
+                    " \n Avg. Ctrl. Successors: " + (controllable)/game.getStates().size() +
+                    " \n Avg. Unc. Successors: " + (uncontrollable)/game.getStates().size() +
+                    " \n Uncontrollable States: "  + uStates);
         }
         badStates = new HashSet<>();
         res = iterativeUnroll(game);
-        if(logging){
-            System.out.println("Nodes created: " + idh);
-            System.out.println("Nodes detail: " + log.toString());
-            System.out.println("Result: ");
-            System.out.println(res.toString());
-        }
+        ChannelManager.getInstance().outln(MessageType.DEBUG, "Nodes created: " + idh +
+        "\n Nodes detail: " + log.toString() + "\n Result: " + res.toString());
         for(HistoryNode<S> state : res.getStates()){
             if(res.getControllableSuccessors(state).isEmpty() && res.getUncontrollableSuccessors(state).isEmpty() && !game.getGoal().getFinalStates().contains(state.getFirst())){
                 badStates.add(state);
             }
         }
-        if(logging){
-            System.out.println("Bad before: " + badStates.size());
-        }
+        ChannelManager.getInstance().outln(MessageType.DEBUG, "Number of bad states before propagation: " + badStates.size());
         propagateBadState();
-        if(logging){
-            System.out.println("Bad after: " + badStates.size());
-        }
+        ChannelManager.getInstance().outln(MessageType.DEBUG, "Number of bad states after propagation" + badStates.size());
+
 
         return res;
     }
