@@ -53,19 +53,18 @@ public class TestLTSCompose {
 
             List<String> allComposites = myUtils.getComposites(compiled);
             expectController = myUtils.existsExpectedController(expectController, compiled, allComposites);
-
             assertTrue(expectController);
 
         } catch (LTSException e) {
-//            myUtils.moveFilesToFailedTests();
+            myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
             myUtils.catchLTSException(e);
         } catch (IOException e) {
-//            myUtils.moveFilesToFailedTests();
+            myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
         } catch (Throwable t) {
             // take screenshot, output results
             if (t instanceof InterruptedException) {
                 System.out.println("Timeout: " + ltsFile.getName());
-//                myUtils.moveFilesToFailedTests();
+                myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
             }
         }
 

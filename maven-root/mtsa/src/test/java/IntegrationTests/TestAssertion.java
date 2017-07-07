@@ -72,7 +72,7 @@ public class TestAssertion {
             }
         } catch (LTSException e) {
             myUtils.catchLTSException(e);
-            myUtils.moveFilesToFailedTests();
+            myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
         }
     }
 
