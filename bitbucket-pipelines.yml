@@ -1,14 +1,11 @@
-# This is a sample build configuration for Java – Maven.
-# Check our guides at https://confluence.atlassian.com/x/zd-5Mw for more examples.
-# Only use spaces to indent your .yml configuration.
-# -----
-# You can specify a custom docker image from Docker Hub as your build environment.
 image: maven:3.3.9
 
 pipelines:
   default:
     - step:
+        caches:
+          - maven
         script: # Modify the commands below to build your repository.
           - cd maven-root/mtsa
           - mvn -B clean test # -B batch mode makes Maven less verbose
-          - curl -X POST "https://${BB_AUTH_STRING}@api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads" --form files=@"target/mtsa-1.0-SNAPSHOT.jar"
+          - curl -X POST "https://${BB_AUTH_STRING}@api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads" --form files=@"~/.m2/repository/mtsa/mtsa/1.0-SNAPSHOT/mtsa-1.0-SNAPSHOT.jar"
