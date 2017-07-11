@@ -1,26 +1,11 @@
 package ltsa.ui;
 
-import java.awt.Dimension;
-import java.awt.Frame;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
-import java.awt.GridLayout;
-import java.awt.Insets;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-
-import javax.swing.BorderFactory;
-import javax.swing.BoxLayout;
-import javax.swing.ButtonGroup;
-import javax.swing.JButton;
-import javax.swing.JCheckBox;
-import javax.swing.JDialog;
-import javax.swing.JLabel;
-import javax.swing.JPanel;
-import javax.swing.JRadioButton;
-import javax.swing.JTextField;
+import javax.swing.*;
 import javax.swing.text.Caret;
 import javax.swing.text.JTextComponent;
+import java.awt.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 
 public abstract class FindDialog extends JDialog {
 	JTextField findField, replaceField;
@@ -57,7 +42,9 @@ public abstract class FindDialog extends JDialog {
 			constraints = new GridBagConstraints();
 		
 		findField = new JTextField(10);
+		findField.setBackground(Color.WHITE);
 		replaceField = new JTextField(10);
+		replaceField.setBackground(Color.WHITE);
 		matchCaseCheckBox = new JCheckBox("Match Case");
 		wrapCheckBox = new JCheckBox("Wrap Search");
 		wholeWordCheckBox = new JCheckBox("Whole Word");

@@ -1,9 +1,21 @@
 package MTSATests.controller;
 
-import static org.testng.Assert.assertEquals;
-import static org.testng.Assert.assertNotNull;
-import static org.testng.Assert.assertTrue;
-import static org.testng.Assert.fail;
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.lts.*;
+import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.FileInput;
+import ltsa.ui.StandardOutput;
+import ltsa.updatingControllers.UpdateConstants;
+import ltsa.updatingControllers.structures.graph.UpdateGraph;
+import ltsa.updatingControllers.structures.graph.UpdateNode;
+import ltsa.updatingControllers.structures.graph.UpdateTransition;
+import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
+import org.testng.annotations.DataProvider;
+import org.testng.annotations.Test;
 
 import java.io.File;
 import java.io.IOException;
@@ -13,29 +25,7 @@ import java.util.Collection;
 import java.util.Set;
 import java.util.Vector;
 
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSInput;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.ltl.AssertDefinition;
-
-import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
-
-import ltsa.ui.FileInput;
-import ltsa.ui.StandardOutput;
-import ltsa.updatingControllers.UpdateConstants;
-import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
-import ltsa.updatingControllers.structures.UpdateGraphDefinition;
-import ltsa.updatingControllers.structures.graph.UpdateGraph;
-import ltsa.updatingControllers.structures.graph.UpdateNode;
-import ltsa.updatingControllers.structures.graph.UpdateTransition;
+import static org.testng.Assert.*;
 
 public class UpdatingControllersTests {
 
@@ -57,7 +47,7 @@ public class UpdatingControllersTests {
 	}
 
 	@Test(dataProvider = "environmentTest")
-	private void environmentTest(String filename) throws Exception, IOException {
+	private void environmentTest(String filename) throws Exception {
 		MTS<Long, String> expectedEnv = MTSCompiler.getInstance().compileMTS("UpdEnv", getFile(filename + env + ext));
 		CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("UpdCont", getFile(filename + ext));
 
@@ -133,7 +123,7 @@ public class UpdatingControllersTests {
 	@Test(dataProvider = "graphGenerator")
 	public void graphGenerator_producesCorrectGraph(String fileName) throws IOException, ParseException {
 		LTSInput input = new FileInput(getFile(fileName + ext));
-		LTSCompiler compiler = MTSCompiler.getInstance().getCompiler(input);
+		LTSCompiler compiler = LTSCompiler.getCompiler(input);
 		compiler.compile();
 		UpdateGraph updateGraph = UpdateGraphGenerator.generateGraph("Graph", compiler, new StandardOutput());
 
