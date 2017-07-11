@@ -5,6 +5,10 @@ maven-root/mtsa/mtsa.iws
 maven-root/mtsa/log.out
 
 
+# Created by lnahabedian#
+
+maven-root/mtsa/.idea
+
 # Created by https://www.gitignore.io/api/eclipse,intellij,java,maven
 
 ### Eclipse ###
