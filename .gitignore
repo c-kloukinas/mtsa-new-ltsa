@@ -14,6 +14,10 @@ maven-root/.idea
 maven-root/mtsa/dependency-reduced-pom.xml
 
 
+# Created by lnahabedian#
+
+maven-root/mtsa/.idea
+
 # Created by https://www.gitignore.io/api/eclipse,intellij,java,maven
 
 ### Eclipse ###
