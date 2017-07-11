@@ -12,9 +12,9 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 
 //ACTION SETS
-set ControllableActions = {drill, polish, clean, out, stamp, drillOk, drillNOk, polishOk, polishNOk, cleanOk, cleanNOk, stampOk}
+set ControllableActions = {drill, polish, out, drillOk, drillNOk, polishOk, polishNOk}
 set OldAlphabet = {ControllableActions, in}
-set NewControllableActions = {drill, paint, clean, out, stamp, drillOk, drillNOk, paintOk, paintNOk, cleanOk, cleanNOk, stampOk}
+set NewControllableActions = {drill, paint, out, drillOk, drillNOk, paintOk, paintNOk}
 set NewAlphabet = {NewControllableActions, in}
 
 //Domain Old Model
@@ -127,18 +127,17 @@ controller ||C_CLEAN_PAINT_DRILL = (NEW_ENV)~{CLEAN_PAINT_DRILL}.
 ||CleanPaintDrill = (C_CLEAN_PAINT_DRILL || NEW_ENV).
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
-assert AnyAction = (drill || polish || clean || out || stamp || paint)
+assert AnyAction = (drill || polish || out || paint || in || drillOk || drillNOk || polishOk || polishNOk || paintOk || paintNOk)
 
+ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction) 
 
-fluent ToolApplied = <{drillOk,polishOk, cleanOk}, {reset}>
-ltl_property T_FINISH_WITH_OLD_REQ = ((ToolApplied && StopOldSpec && !StartNewSpec) -> OLD_TOOL_ORDER)
-ltl_property T_SWITCH_TO_NEW_ASAP = ((ToolApplied && StopOldSpec && !StartNewSpec) -> NEW_TOOL_ORDER)
 
 updatingController UpdCont = {
     oldController = DrillPolishClean,
     mapping = MAPPING_ENV,
     oldGoal = DRILL_POLISH_CLEAN,
     newGoal = CLEAN_PAINT_DRILL,
+	transition = T_NO_TP,
     nonblocking
 }
 
@@ -157,22 +156,19 @@ assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
 
 
-||Image = UPDATE_CONTROLLER.
+||Live = UPDATE_CONTROLLER.
 
 	UPDATE_CONTROLLER = Q0,
-	Q0	= (hotSwap -> Q1
-		  |in -> Q24),
-	Q1	= (in -> Q2
-		  |stopOldSpec -> Q22),
+	Q0	= (beginUpdate -> Q1
+		  |in -> Q14),
+	Q1	= (in -> Q2),
 	Q2	= (stopOldSpec -> Q3),
-	Q3	= (polish -> Q4
-		  |out -> Q13
-		  |reconfigure -> Q16
-		  |startNewSpec -> Q17
-		  |drill -> Q19),
-	Q4	= (startNewSpec -> Q5),
-	Q5	= (reconfigure -> Q6
-		  |{polishNOk, polishOk} -> Q12),
+	Q3	= (startNewSpec -> Q4
+		  |reconfigure -> Q13),
+	Q4	= (polish -> Q5
+		  |reconfigure -> Q6
+		  |drill -> Q12),
+	Q5	= (reconfigure -> Q6),
 	Q6	= (drill -> Q7),
 	Q7	= (drillNOk -> Q6
 		  |drillOk -> Q8),
@@ -181,68 +177,36 @@ assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>r
 		  |paintOk -> Q10),
 	Q10	= (out -> Q11),
 	Q11	= (in -> Q6),
-	Q12	= (reconfigure -> Q6),
-	Q13	= (startNewSpec -> Q14
-		  |in -> Q15),
-	Q14	= (reconfigure -> Q11
-		  |in -> Q12),
-	Q15	= (startNewSpec -> Q17),
-	Q16	= (startNewSpec -> Q6),
-	Q17	= (reconfigure -> Q6
-		  |polish -> Q12
-		  |drill -> Q18),
-	Q18	= (reconfigure -> Q7),
-	Q19	= (startNewSpec -> Q20),
-	Q20	= (reconfigure -> Q7
-		  |drillNOk -> Q12
+	Q12	= (reconfigure -> Q7),
+	Q13	= (startNewSpec -> Q6),
+	Q14	= (beginUpdate -> Q2
+		  |drill -> Q15),
+	Q15	= (drillNOk -> Q14
+		  |beginUpdate -> Q16
 		  |drillOk -> Q21),
-	Q21	= (reconfigure -> Q8),
-	Q22	= (startNewSpec -> Q14
-		  |in -> Q15
-		  |reconfigure -> Q23),
-	Q23	= (startNewSpec -> Q11
-		  |in -> Q16),
-	Q24	= (hotSwap -> Q2
-		  |drill -> Q25),
-	Q25	= (drillNOk -> Q24
-		  |drillOk -> Q26
-		  |hotSwap -> Q41),
-	Q26	= (polish -> Q27
-		  |hotSwap -> Q35),
-	Q27	= (polishNOk -> Q26
-		  |hotSwap -> Q28
-		  |polishOk -> Q34),
+	Q16	= (stopOldSpec -> Q17),
+	Q17	= (startNewSpec -> Q18
+		  |reconfigure -> Q20),
+	Q18	= (drillNOk -> Q5
+		  |reconfigure -> Q7
+		  |drillOk -> Q19),
+	Q19	= (reconfigure -> Q8),
+	Q20	= (startNewSpec -> Q7),
+	Q21	= (polish -> Q22
+		  |beginUpdate -> Q28),
+	Q22	= (polishNOk -> Q21
+		  |beginUpdate -> Q23
+		  |polishOk -> Q27),
+	Q23	= (stopOldSpec -> Q24),
+	Q24	= (startNewSpec -> Q25
+		  |reconfigure -> Q26),
+	Q25	= (reconfigure -> Q8
+		  |{polishNOk, polishOk} -> Q19),
+	Q26	= (startNewSpec -> Q8),
+	Q27	= (out -> Q0
+		  |beginUpdate -> Q28),
 	Q28	= (stopOldSpec -> Q29),
-	Q29	= (reconfigure -> Q30
-		  |startNewSpec -> Q31
-		  |{polishNOk, polishOk} -> Q32),
-	Q30	= (startNewSpec -> Q8),
-	Q31	= (reconfigure -> Q8
-		  |{polishNOk, polishOk} -> Q21),
-	Q32	= (startNewSpec -> Q33),
-	Q33	= (reconfigure -> Q8
-		  |polish -> Q21),
-	Q34	= (out -> Q0
-		  |hotSwap -> Q35),
-	Q35	= (stopOldSpec -> Q36),
-	Q36	= (out -> Q13
-		  |reconfigure -> Q30
-		  |startNewSpec -> Q33
-		  |polish -> Q37
-		  |drill -> Q38),
-	Q37	= (startNewSpec -> Q31),
-	Q38	= (startNewSpec -> Q39),
-	Q39	= ({drillNOk, drillOk} -> Q21
-		  |reconfigure -> Q40),
-	Q40	= ({drillNOk, drillOk} -> Q8),
-	Q41	= (stopOldSpec -> Q42),
-	Q42	= (drillNOk -> Q15
-		  |startNewSpec -> Q20
-		  |drillOk -> Q32
-		  |reconfigure -> Q43),
-	Q43	= (startNewSpec -> Q7).
-
-
-
-
-
+	Q29	= (reconfigure -> Q26
+		  |startNewSpec -> Q30),
+	Q30	= (reconfigure -> Q8
+		  |polish -> Q19).
