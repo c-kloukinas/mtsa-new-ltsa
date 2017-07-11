@@ -316,7 +316,7 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 
 			public <E> Component getEdgeLabelRendererComponent(JComponent vv, Object value,
                     Font font, boolean isSelected, E edge) {
-                Component out = super.getEdgeLabelRendererComponent(vv, value, font, isSelected, edge);
+                Component out = super.getEdgeLabelRendererComponent(vv, value, new Font("TimesRoman", Font.PLAIN, 15), isSelected, edge);
                 super.setForeground(canvas.getSelectedTransitions().contains(edge) ? EditColors.Edge.animated.darker().darker() : EditColors.Edge.label);
                 return out;
             }
@@ -373,7 +373,7 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 
 			public <E> Component getVertexLabelRendererComponent(JComponent vv, Object value,
                     Font font, boolean isSelected, E edge) {
-                Component out = super.getVertexLabelRendererComponent(vv, value, font, isSelected, edge);
+                Component out = super.getVertexLabelRendererComponent(vv, value, new Font("TimesRoman", Font.PLAIN, 15), isSelected, edge);
                 super.setForeground(unpickedLabelColor);
                 return out;
 			}
