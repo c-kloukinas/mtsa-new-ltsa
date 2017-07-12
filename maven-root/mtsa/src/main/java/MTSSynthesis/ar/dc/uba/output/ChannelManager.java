@@ -18,12 +18,15 @@ public class ChannelManager implements LTSOutput, Closeable{
 
     private static  HashMap<MessageType, Set<LTSOutput>> channels;
 
+    private static Set<LTSOutput> outputs;
+
     private ChannelManager(){}
 
     public static ChannelManager getInstance() {
         if(instance == null) {
             instance = new ChannelManager();
             channels = new HashMap<>();
+            outputs = new HashSet<>();
             for(MessageType type: MessageType.values()){
                 channels.put(type, new HashSet<LTSOutput>());
             }
@@ -67,26 +70,25 @@ public class ChannelManager implements LTSOutput, Closeable{
     }
 
     public void outlnAllChannels(String str){
-        for(MessageType type: channels.keySet()){
-            for(LTSOutput output: channels.get(type)){
-                output.out(str);
-            }
+        for(LTSOutput output: outputs){
+            output.outln(str);
         }
     }
 
     public void setUpOutput(MessageType type, LTSOutput output){
+        outputs.add(output);
         channels.get(type).add(output);
     }
 
     public void close() throws IOException{
-        for(MessageType type: channels.keySet()){
-            for(LTSOutput output: channels.get(type)){
-                if (output instanceof Closeable){
-                    ((Closeable) output).close();
-                }
+        for(LTSOutput output: outputs){
+            if (output instanceof Closeable){
+                ((Closeable) output).close();
             }
         }
+
         channels.clear();
+        outputs.clear();
         instance = null;
     }
 }
