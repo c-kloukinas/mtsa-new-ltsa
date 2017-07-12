@@ -156,10 +156,10 @@ assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
 
 
-||Live = UPDATE_CONTROLLER.
+||Live = LIVE.
 
-	UPDATE_CONTROLLER = Q0,
-	Q0	= (beginUpdate -> Q1
+	LIVE = Q0,
+	Q0	= (hotSwap -> Q1
 		  |in -> Q14),
 	Q1	= (in -> Q2),
 	Q2	= (stopOldSpec -> Q3),
@@ -179,10 +179,10 @@ assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>r
 	Q11	= (in -> Q6),
 	Q12	= (reconfigure -> Q7),
 	Q13	= (startNewSpec -> Q6),
-	Q14	= (beginUpdate -> Q2
+	Q14	= (hotSwap -> Q2
 		  |drill -> Q15),
 	Q15	= (drillNOk -> Q14
-		  |beginUpdate -> Q16
+		  |hotSwap -> Q16
 		  |drillOk -> Q21),
 	Q16	= (stopOldSpec -> Q17),
 	Q17	= (startNewSpec -> Q18
@@ -193,9 +193,9 @@ assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>r
 	Q19	= (reconfigure -> Q8),
 	Q20	= (startNewSpec -> Q7),
 	Q21	= (polish -> Q22
-		  |beginUpdate -> Q28),
+		  |hotSwap -> Q28),
 	Q22	= (polishNOk -> Q21
-		  |beginUpdate -> Q23
+		  |hotSwap -> Q23
 		  |polishOk -> Q27),
 	Q23	= (stopOldSpec -> Q24),
 	Q24	= (startNewSpec -> Q25
@@ -204,9 +204,200 @@ assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>r
 		  |{polishNOk, polishOk} -> Q19),
 	Q26	= (startNewSpec -> Q8),
 	Q27	= (out -> Q0
-		  |beginUpdate -> Q28),
+		  |hotSwap -> Q28),
 	Q28	= (stopOldSpec -> Q29),
 	Q29	= (reconfigure -> Q26
 		  |startNewSpec -> Q30),
 	Q30	= (reconfigure -> Q8
 		  |polish -> Q19).
+
+
+
+||Safe = SAFE.
+
+	SAFE = Q0,
+	Q0	= (hotSwap -> Q1
+		  |in -> Q72),
+	Q1	= (stopOldSpec -> Q2
+		  |startNewSpec -> Q17
+		  |reconfigure -> Q32
+		  |in -> Q58),
+	Q2	= (startNewSpec -> Q3
+		  |reconfigure -> Q16),
+	Q3	= (reconfigure -> Q4
+		  |in -> Q11),
+	Q4	= (in -> Q5),
+	Q5	= (drill -> Q7),
+	Q7	= (drillNOk -> Q5
+		  |drillOk -> Q8),
+	Q8	= (paint -> Q9),
+	Q9	= (paintNOk -> Q8
+		  |paintOk -> Q10),
+	Q10	= (out -> Q4),
+	Q11	= (reconfigure -> Q5
+		  |polish -> Q12
+		  |drill -> Q13),
+	Q12	= (reconfigure -> Q5
+		  |{polishNOk, polishOk} -> Q11),
+	Q13	= (reconfigure -> Q7
+		  |drillNOk -> Q11
+		  |drillOk -> Q14),
+	Q14	= (reconfigure -> Q8
+		  |polish -> Q15),
+	Q15	= (reconfigure -> Q8
+		  |{polishNOk, polishOk} -> Q14),
+	Q16	= (startNewSpec -> Q4),
+	Q17	= (stopOldSpec -> Q3
+		  |reconfigure -> Q18
+		  |in -> Q24),
+	Q18	= (stopOldSpec -> Q4
+		  |in -> Q19),
+	Q19	= (stopOldSpec -> Q5
+		  |drill -> Q20),
+	Q20	= (stopOldSpec -> Q7
+		  |drillNOk -> Q19
+		  |drillOk -> Q21),
+	Q21	= (stopOldSpec -> Q8
+		  |paint -> Q22),
+	Q22	= (stopOldSpec -> Q9
+		  |paintNOk -> Q21
+		  |paintOk -> Q23),
+	Q23	= (stopOldSpec -> Q10),
+	Q24	= (stopOldSpec -> Q11
+		  |reconfigure -> Q19
+		  |drill -> Q25),
+	Q25	= (stopOldSpec -> Q13
+		  |reconfigure -> Q20
+		  |drillNOk -> Q24
+		  |drillOk -> Q26),
+	Q26	= (stopOldSpec -> Q14
+		  |reconfigure -> Q21
+		  |polish -> Q27),
+	Q27	= (stopOldSpec -> Q15
+		  |reconfigure -> Q21
+		  |polishNOk -> Q26
+		  |polishOk -> Q28),
+	Q28	= (stopOldSpec -> Q14
+		  |reconfigure -> Q29),
+	Q29	= (stopOldSpec -> Q8
+		  |paint -> Q30),
+	Q30	= (stopOldSpec -> Q9
+		  |paintNOk -> Q29
+		  |paintOk -> Q31),
+	Q31	= (stopOldSpec -> Q10
+		  |out -> Q18),
+	Q32	= (stopOldSpec -> Q16
+		  |startNewSpec -> Q18
+		  |in -> Q33),
+	Q33	= (startNewSpec -> Q19
+		  |stopOldSpec -> Q34
+		  |drill -> Q35
+		  |paint -> Q47),
+	Q34	= (startNewSpec -> Q5),
+	Q35	= (startNewSpec -> Q20
+		  |drillNOk -> Q33
+		  |stopOldSpec -> Q36
+		  |drillOk -> Q37),
+	Q36	= (startNewSpec -> Q7),
+	Q37	= (startNewSpec -> Q21
+		  |stopOldSpec -> Q38
+		  |paint -> Q39),
+	Q38	= (startNewSpec -> Q8),
+	Q39	= (startNewSpec -> Q22
+		  |paintNOk -> Q37
+		  |stopOldSpec -> Q40
+		  |paintOk -> Q41),
+	Q40	= (startNewSpec -> Q9),
+	Q41	= (startNewSpec -> Q23
+		  |stopOldSpec -> Q42
+		  |paint -> Q43),
+	Q42	= (startNewSpec -> Q10),
+	Q43	= ({paintNOk, paintOk} -> Q41
+		  |stopOldSpec -> Q44
+		  |startNewSpec -> Q46),
+	Q44	= (startNewSpec -> Q45),
+	Q45	= ({paintNOk, paintOk} -> Q10),
+	Q46	= ({paintNOk, paintOk} -> Q23
+		  |stopOldSpec -> Q45),
+	Q47	= (paintNOk -> Q33
+		  |paintOk -> Q49),
+	Q49	= (stopOldSpec -> Q50
+		  |startNewSpec -> Q53
+		  |drill -> Q55
+		  |paint -> Q57),
+	Q50	= (startNewSpec -> Q51),
+	Q51	= (drill -> Q52),
+	Q52	= (drillOk -> Q10
+		  |drillNOk -> Q51),
+	Q53	= (stopOldSpec -> Q51
+		  |drill -> Q54),
+	Q54	= (drillOk -> Q23
+		  |stopOldSpec -> Q52
+		  |drillNOk -> Q53),
+	Q55	= (drillOk -> Q41
+		  |drillNOk -> Q49
+		  |startNewSpec -> Q54
+		  |stopOldSpec -> Q56),
+	Q56	= (startNewSpec -> Q52),
+	Q57	= ({paintNOk, paintOk} -> Q49),
+	Q58	= (startNewSpec -> Q24
+		  |reconfigure -> Q33
+		  |stopOldSpec -> Q59
+		  |drill -> Q60),
+	Q59	= (startNewSpec -> Q11
+		  |reconfigure -> Q34),
+	Q60	= (startNewSpec -> Q25
+		  |reconfigure -> Q35
+		  |drillNOk -> Q58
+		  |stopOldSpec -> Q61
+		  |drillOk -> Q62),
+	Q61	= (startNewSpec -> Q13
+		  |reconfigure -> Q36),
+	Q62	= (startNewSpec -> Q26
+		  |reconfigure -> Q37
+		  |polish -> Q63
+		  |stopOldSpec -> Q66),
+	Q63	= (startNewSpec -> Q27
+		  |reconfigure -> Q37
+		  |polishNOk -> Q62
+		  |stopOldSpec -> Q64
+		  |polishOk -> Q65),
+	Q64	= (startNewSpec -> Q15
+		  |reconfigure -> Q38),
+	Q65	= (out -> Q1
+		  |startNewSpec -> Q28
+		  |stopOldSpec -> Q66
+		  |reconfigure -> Q67),
+	Q66	= (startNewSpec -> Q14
+		  |reconfigure -> Q38),
+	Q67	= (startNewSpec -> Q29
+		  |out -> Q32
+		  |stopOldSpec -> Q38
+		  |paint -> Q68),
+	Q68	= (startNewSpec -> Q30
+		  |stopOldSpec -> Q40
+		  |paintNOk -> Q67
+		  |paintOk -> Q69),
+	Q69	= (startNewSpec -> Q31
+		  |out -> Q32
+		  |stopOldSpec -> Q42
+		  |paint -> Q70),
+	Q70	= (stopOldSpec -> Q44
+		  |{paintNOk, paintOk} -> Q69
+		  |startNewSpec -> Q71),
+	Q71	= ({paintNOk, paintOk} -> Q31
+		  |stopOldSpec -> Q45),
+	Q72	= (hotSwap -> Q58
+		  |drill -> Q73),
+	Q73	= (hotSwap -> Q60
+		  |drillNOk -> Q72
+		  |drillOk -> Q74),
+	Q74	= (hotSwap -> Q62
+		  |polish -> Q75),
+	Q75	= (hotSwap -> Q63
+		  |polishNOk -> Q74
+		  |polishOk -> Q76),
+	Q76	= (out -> Q0
+		  |hotSwap -> Q65).
+
+

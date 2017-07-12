@@ -181,14 +181,14 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
     private static class EditColors {
     	static class Vertex {
     		static final Color def = Color.cyan;
-        	static final Color picked = Color.yellow;
+        	static final Color picked = Color.green;
         	static final Color animated = Color.red;
         	static final Color error = Color.magenta;
         	static final Color label = Color.black;    	
     	}
     	static class Edge {
     	   	static final Color def = Color.darkGray;
-        	static final Color picked = Vertex.picked;
+        	static final Color picked = Color.red;
         	static final Color animated = Vertex.animated;
         	static final Color label = Vertex.label;    		
     	}
@@ -316,7 +316,7 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 
 			public <E> Component getEdgeLabelRendererComponent(JComponent vv, Object value,
                     Font font, boolean isSelected, E edge) {
-                Component out = super.getEdgeLabelRendererComponent(vv, value, new Font("TimesRoman", Font.PLAIN, 15), isSelected, edge);
+                Component out = super.getEdgeLabelRendererComponent(vv, value, new Font("TimesRoman", Font.PLAIN, 20), isSelected, edge);
                 super.setForeground(canvas.getSelectedTransitions().contains(edge) ? EditColors.Edge.animated.darker().darker() : EditColors.Edge.label);
                 return out;
             }
@@ -373,7 +373,7 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
 
 			public <E> Component getVertexLabelRendererComponent(JComponent vv, Object value,
                     Font font, boolean isSelected, E edge) {
-                Component out = super.getVertexLabelRendererComponent(vv, value, new Font("TimesRoman", Font.PLAIN, 15), isSelected, edge);
+                Component out = super.getVertexLabelRendererComponent(vv, value, new Font("TimesRoman", Font.PLAIN, 20), isSelected, edge);
                 super.setForeground(unpickedLabelColor);
                 return out;
 			}
