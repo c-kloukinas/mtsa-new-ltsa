@@ -74,6 +74,9 @@ public class ParallelComposer<S,A,D> {
 				
 			}
 		}
+
+		result.removeUnreachableStates();
+
 		return result;
 	}
 
