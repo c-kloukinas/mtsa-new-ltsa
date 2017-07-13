@@ -86,9 +86,7 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 
 assert AnyAction = (stopPump || startPump || procedure || endProcedure || request)
 
-//ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
-assert EMPTY_TRANSITION = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property LeavesPumpOn = (EMPTY_TRANSITION && (startNewSpec -> !PumpOff))
+ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = {
@@ -98,7 +96,7 @@ updatingController UpdCont = {
     newGoal = NewSpec,
 //	T = True is executed if no transition requirement is set
 //	transition = LeavesPumpOn,
-	transition = NoTransition,
+//	transition = NoTransition,
 	nonblocking
 }
 
