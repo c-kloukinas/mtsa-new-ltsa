@@ -6,11 +6,12 @@ import ltsa.lts.LTSException;
 import ltsa.ui.FileInput;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
-import org.bytedeco.javacpp.presets.opencv_core;
 
 import java.io.File;
 import java.io.IOException;
+import java.io.UnsupportedEncodingException;
 import java.net.URL;
+import java.net.URLDecoder;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
@@ -65,7 +66,8 @@ public class LTSTestsUtils {
         return Objects.equals(FilenameUtils.getExtension(String.valueOf(fileEntry)), "lts");
     }
 
-    public void moveFilesToFailedTests() {
+    //To be used only for refactoring of tests purposes
+    public void moveFilesToFailedTestsFromFSPtoFailedTests() {
         //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
 //        if (!failedTest.exists()) {
 //            failedTest.mkdir();
@@ -99,19 +101,25 @@ public class LTSTestsUtils {
         return parent.getAbsolutePath().replace(beginning, "");
     }
 
-//    public void moveSuccessfullTest() {
-//        //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
-//        try {
-//            String ltsaPath = new File(".").getCanonicalPath() + "/src/test/resources/FSP/";
-//            FileUtils.copyFileToDirectory(ltsFile, new File(ltsaPath), true);
-//            //  ltsFile.delete();
-//        } catch (IOException e) {
-//            System.out.println("Cannot move failed files." + ltsFile.getName());
-//        } catch (NullPointerException a) {
-//            System.out.println("Cannot move failed files." + ltsFile.getName());
-//        }
-//
-//    }
+    public void moveSuccessfullTest() {
+        //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
+        try {
+            String ltsaPath = new File(".").getCanonicalPath() + "/src/test/resources/Yes/";
+            if (ltsFile.exists()) {
+                String structure = getDirectoryStructure(ltsFile);
+                File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" +structure + ltsFile.getName());
+                FileUtils.copyFileToDirectory(ltsFile, new File(ltsaPath + structure), true);
+                failedFile.delete();
+            }
+
+
+        } catch (IOException e) {
+            System.out.println("Cannot move failed files." + ltsFile.getName());
+        } catch (NullPointerException a) {
+            System.out.println("Cannot move failed files." + ltsFile.getName());
+        }
+
+    }
 
     public static void recursiveFileListing(File origin, List allFiles) {
         for (File fileEntry : origin.listFiles()
@@ -125,10 +133,15 @@ public class LTSTestsUtils {
     }
 
     public static List<File> getFiles(String resourceFolder) {
-        URL a = TestLTSCompose.class.getClassLoader().getResource(resourceFolder);
-        File origin = new File(a.getFile());
+        URL resource = TestLTSCompose.class.getClassLoader().getResource(resourceFolder);
         List allFiles = new ArrayList();
-        recursiveFileListing(origin, allFiles);
+        try {
+            String configPath = URLDecoder.decode(resource.getFile(), "UTF-8");
+            File origin = new File(configPath);
+            recursiveFileListing(origin, allFiles);
+        } catch (UnsupportedEncodingException e) {
+            return allFiles;
+        }
 
         return allFiles;
     }
