@@ -30,6 +30,7 @@ public class LatencyEvaluationRunner {
         CmdLineParser.Option fileInput = cmdParser.addStringOption('i', "input");
         CmdLineParser.Option outputDirectory = cmdParser.addStringOption('o', "output");
         CmdLineParser.Option logFile = cmdParser.addBooleanOption('l', "log");
+        CmdLineParser.Option debugFile = cmdParser.addBooleanOption('d', "debug");
 
 
         if (args.length > 0) {
@@ -39,6 +40,7 @@ public class LatencyEvaluationRunner {
                 File output = new File(String.valueOf(cmdParser.getOptionValue(outputDirectory)));
                 File input = new File(String.valueOf(cmdParser.getOptionValue(fileInput)));
                 Boolean log = cmdParser.getOptionValue(logFile) != null;
+                Boolean debug = cmdParser.getOptionValue(debugFile) != null;
                 String canonicalPath = "";
 
                 ChannelManager myChanelManager = ChannelManager.getInstance();
@@ -63,8 +65,11 @@ public class LatencyEvaluationRunner {
                     myChanelManager.setUpOutput(MessageType.REPORT, report);
                     if(log){
                         TextFile logs = new TextFile(prefixName + "_LOGS.TXT");
-                        myChanelManager.setUpOutput(MessageType.REPORT, logs);
                         myChanelManager.setUpOutput(MessageType.LOG, logs);
+                    }
+                    if(debug){
+                        TextFile logs = new TextFile(prefixName + "_DEBUG.TXT");
+                        myChanelManager.setUpOutput(MessageType.DEBUG, logs);
                     }
                 } catch (IOException e) {
                     e.printStackTrace();
@@ -100,7 +105,7 @@ public class LatencyEvaluationRunner {
             e.printStackTrace();
             return;
         }
-         ChannelManager.getInstance().out(MessageType.REPORT, inputFile.getName() + ": ");
+         ChannelManager.getInstance().outln(MessageType.REPORT, inputFile.getName() + ": ");
         try {
             MTSCompiler.getInstance().compileComposite("C", inputLTS, ChannelManager.getInstance());
         } catch (IOException e) {
