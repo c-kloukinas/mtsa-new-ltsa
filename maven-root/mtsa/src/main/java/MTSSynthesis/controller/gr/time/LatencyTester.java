@@ -6,6 +6,7 @@ import MTSSynthesis.controller.gr.time.model.Result;
 import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSSynthesis.controller.gr.time.model.translator.TranslatorPair;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
+import MTSSynthesis.controller.gr.time.utils.PruningUtils;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -24,6 +25,7 @@ public class LatencyTester<S,A> {
     LTS<S,A> heuristicSolution;
     LTS<S,A> maximalSolution;
     LatencyUtils<S,A> utils;
+    PruningUtils<S,A> pruningUtils;
 
     public LatencyTester(GRControllerGoal<A> goal, LTS<S, A> environment, LTS<S, A> heuristicSolution, LTS<S, A> maximalSolution) {
         this.goal = goal;
@@ -31,7 +33,7 @@ public class LatencyTester<S,A> {
         this.heuristicSolution = heuristicSolution;
         this.maximalSolution = maximalSolution;
         this.utils = new LatencyUtils<S,A>();
-
+        this.pruningUtils = new PruningUtils<S,A>();
     }
 
     public void run(){
@@ -57,7 +59,7 @@ public class LatencyTester<S,A> {
         Set<Pair<S, S>> heuristicComposedFinalStates = utils.compositionFinalStates(heuristicFinalStates, heuristicComposition.getStates());
         Set<Pair<S, S>> perfectComposedFinalStates = utils.compositionFinalStates(perfectFinalStates,perfectComposition.getStates());
 
-        pruneRealEnvironment(perfectComposition,realEnvironment);
+        realEnvironment = pruningUtils.pruneRealEnvironment(perfectComposition,realEnvironment);
 
         if(sameControllers)
             compareWithTheSameSchedulers(goal.getMaxSchedulers()-1, goal.getMaxControllers()-1, realEnvironment, heuristicComposition, perfectComposition, controllableActions, activityDefinitions, translator, heuristicComposedFinalStates, perfectComposedFinalStates, goal.getActivityRelations());
@@ -106,48 +108,4 @@ public class LatencyTester<S,A> {
         return schedulerGenerator.getGenerated();
     }
 
-
-    private void pruneRealEnvironment(LTS<Pair<S, S>, A> perfectComposition, LTS<S, A> realEnvironment) {
-        Map<S,Set<Pair<A,S>>> transitionsToRemove = new HashMap<S,Set<Pair<A,S>>>();
-        Set<S> finalStates = new HashSet<S>();
-        Set<S> notFinalStates = new HashSet<S>();
-        for (S state : realEnvironment.getStates()) {
-            Set<A> enabled = new HashSet<A>();
-            for (Pair<S,S> p : perfectComposition.getStates()) {
-                if(p.getFirst().equals(state)){
-                    if(perfectComposition.getTransitions(p).isEmpty()){
-                        finalStates.add(state);
-                    }else{
-                        notFinalStates.add(state);
-                        for(Pair<A,Pair<S,S>> t :perfectComposition.getTransitions(p)){
-                            enabled.add(t.getFirst());
-                        }
-                    }
-                }
-            }
-            Set<Pair<A,S>> toRemove = new HashSet<Pair<A,S>>();
-            for(Pair<A,S> t : realEnvironment.getTransitions(state)){
-                if(!enabled.contains(t.getFirst())){
-                    toRemove.add(t);
-                }
-            }
-            transitionsToRemove.put(state, toRemove);
-        }
-        for (S s : transitionsToRemove.keySet()) {
-            for (Pair<A,S> t : transitionsToRemove.get(s)) {
-                realEnvironment.removeTransition(s, t.getFirst(), t.getSecond());
-            }
-        }
-        for (S s : finalStates) {
-            if(notFinalStates.contains(s)){
-//				System.out.println("End and something more");
-            }else{
-//				System.out.println("Prunning something..");
-                for(Pair<A,S> transition: realEnvironment.getTransitions(s)){
-                    realEnvironment.removeTransition(s, transition.getFirst(), transition.getSecond());
-                }
-            }
-        }
-        realEnvironment.removeUnreachableStates();
-    }
 }
