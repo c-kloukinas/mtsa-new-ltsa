@@ -39,13 +39,13 @@ public class LatencyTester<S,A> {
     public void run(){
         Set<S> perfectFinalStates = utils.getFinalStates(goal, maximalSolution);
         Set<S> heuristicFinalStates = utils.getFinalStates(goal, heuristicSolution);
-        compareControllers(goal, environment, heuristicSolution, maximalSolution, heuristicFinalStates, perfectFinalStates, false);
+        compareControllers(goal, environment, heuristicSolution, maximalSolution, heuristicFinalStates, perfectFinalStates);
     }
 
     private void compareControllers(GRControllerGoal<A> goal,
                                     LTS<S, A> realEnvironment, LTS<S, A> heuristicSolution,
                                     LTS<S, A> perfectSolution, Set<S> heuristicFinalStates,
-                                    Set<S> perfectFinalStates, boolean sameControllers) {
+                                    Set<S> perfectFinalStates) {
 
         LTS<Pair<S, S>, A> heuristicComposition = utils.transformToReachability1(realEnvironment, heuristicSolution, heuristicFinalStates);
         LTS<Pair<S, S>, A> perfectComposition = utils.transformToReachability1(realEnvironment, perfectSolution, perfectFinalStates);
@@ -61,51 +61,21 @@ public class LatencyTester<S,A> {
 
         realEnvironment = pruningUtils.pruneRealEnvironment(perfectComposition,realEnvironment);
 
-        if(sameControllers)
-            compareWithTheSameSchedulers(goal.getMaxSchedulers()-1, goal.getMaxControllers()-1, realEnvironment, heuristicComposition, perfectComposition, controllableActions, activityDefinitions, translator, heuristicComposedFinalStates, perfectComposedFinalStates, goal.getActivityRelations());
-        else
-            compareWithParticularSchedulers(goal.getMaxSchedulers()-1, goal.getMaxControllers()-1, realEnvironment, heuristicComposition, perfectComposition, controllableActions, activityDefinitions, translator, heuristicComposedFinalStates, perfectComposedFinalStates,goal.getActivityRelations());
+        compareWithParticularSchedulers(goal.getMaxSchedulers()-1, goal.getMaxControllers()-1, realEnvironment, heuristicComposition, perfectComposition, controllableActions, activityDefinitions, translator, heuristicComposedFinalStates, perfectComposedFinalStates,goal.getActivityRelations());
     }
 
 
-    /**@ezecastellano: This method allows to use the same set of schedulers from every pair of controllers.
-    It might be useful when you cannot explore all the schedulers.*/
-    private void compareWithTheSameSchedulers(Integer maxSchedulers, Integer maxControllers, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates, ActivityRelations activityRelations) {
-        Set<GenericChooser<S, A, Pair<S, S>>> schedulers = generateSchedulers(maxSchedulers,realEnvironment,controllableActions,activityDefinitions);
-        LatencyPresetEvaluator<Pair<S,S>,A,S> evaluator = new LatencyPresetEvaluator<Pair<S,S>,A,S>(
-                heuristicComposition,
-                perfectComposition,
-                heuristicComposedFinalStates, perfectComposedFinalStates,
-                activityDefinitions, translator,
-                controllableActions,
-                schedulers, realEnvironment, maxSchedulers, activityRelations);
-        evaluator.evaluateLatency(maxControllers);
-    }
 
-    /**@ezecastellano: This method generates a subset of schedulers for each particular pair of controllers, generating
-    schedulers for the subset of reachable states.*/
     private Result compareWithParticularSchedulers(Integer maxSchedulers, Integer maxControllers, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates, ActivityRelations activityRelations) {
-        LatencyNotPresetEvaluator<S,A> evaluator = new LatencyNotPresetEvaluator<S,A>(
+        LatencyEvaluator<S,A> evaluator = new LatencyEvaluator<S,A>(
                 heuristicComposition,
                 perfectComposition,
                 heuristicComposedFinalStates, perfectComposedFinalStates,
                 activityDefinitions, translator,
                 controllableActions,
-                realEnvironment,maxSchedulers, activityRelations);
+                maxSchedulers,realEnvironment, activityRelations);
         return evaluator.evaluateLatency(maxControllers);
     }
 
-    private Set<GenericChooser<S, A, Pair<S, S>>> generateSchedulers(Integer maxSchedulers, LTS<S, A> realEnvironment, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions) {
-        SchedulerGenerator<S, A> schedulerGenerator = new SchedulerGenerator<S, A>(realEnvironment, controllableActions, activityDefinitions);
-        System.out.println("Estimation: " + schedulerGenerator.getEstimation());
-
-        GenericChooser<S, A, Pair<S, S>> scheduler = schedulerGenerator.next();
-        int i = 0;
-        while (scheduler != null && i < maxSchedulers) {
-            scheduler = schedulerGenerator.next();
-            i++;
-        }
-        return schedulerGenerator.getGenerated();
-    }
 
 }
