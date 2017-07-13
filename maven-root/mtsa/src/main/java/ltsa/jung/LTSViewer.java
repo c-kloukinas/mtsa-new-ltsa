@@ -181,7 +181,7 @@ public class LTSViewer extends VisualizationViewer<StateVertex,TransitionEdge> {
     private static class EditColors {
     	static class Vertex {
     		static final Color def = Color.cyan;
-        	static final Color picked = Color.green;
+        	static final Color picked = Color.yellow;
         	static final Color animated = Color.red;
         	static final Color error = Color.magenta;
         	static final Color label = Color.black;    	
