@@ -85,6 +85,9 @@ fluent PaintPending = <paint,{paintOk,paintNOk}>
 fluent Faulty = <stampOk,reset>
 fluent FaultyPending = <stamp,stampOk>
 
+fluent OldToolApplied = <{drillOk,cleanOk,polishOk},reset>
+fluent NewToolApplied = <{paintOk,drillOk,cleanOk},reset>
+fluent AnyToolApplied = <{paintOk,drillOk,cleanOk,polishOk},reset>
 fluent Processing = <in,reset>
 fluent OutDone = <out,reset>
 
@@ -136,7 +139,8 @@ controller ||C_CLEAN_PAINT_DRILL = (NEW_ENV)~{CLEAN_PAINT_DRILL}.
 ||CleanPaintDrill = (C_CLEAN_PAINT_DRILL || NEW_ENV).
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
-assert AnyAction = (drill || polish || clean || out || stamp || paint)
+assert AnyAction = (drill || polish || clean || out || stamp || paint || in || drillOk || drillNOk || 
+				polishOk || polishNOk || cleanOk || cleanNOk || stampOk || reset || paintOk || paintNOk)
 
 
 ltl_property T_UPDATE_WHILE_EMPTY = (StartNewSpec -> !Processing) // should give no controller because in is uncontrollable
@@ -146,7 +150,8 @@ ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 
 fluent ToolApplied = <{drillOk,polishOk, cleanOk}, {reset}>
-ltl_property T_KEEP_OLD_SPEC = ((ToolApplied && StopOldSpec && !StartNewSpec) -> OLD_TOOL_ORDER)
+ltl_property T_FINISH_WITH_OLD_REQ = ((ToolApplied && StopOldSpec && !StartNewSpec) -> OLD_TOOL_ORDER))
+ltl_property T_SWITCH_TO_NEW_ASAP = ((ToolApplied && StopOldSpec && !StartNewSpec) -> NEW_TOOL_ORDER))
 
 updatingController UpdCont = {
     oldController = DrillPolishClean,
@@ -157,7 +162,8 @@ updatingController UpdCont = {
 //    transition = T_REMOVE_POLISHED_OR_NEW_REQ,
 //	  transition = T_UPDATE_WHILE_EMPTY,
 //    transition = T_NO_POLISH_ON_UPDATE,
-    transition = T_KEEP_OLD_SPEC,
+//    transition = T_FINISH_WITH_OLD_REQ,
+//	  transition = T_SWITCH_TO_NEW_ASAP,
     nonblocking
 }
 
