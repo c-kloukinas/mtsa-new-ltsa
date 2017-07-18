@@ -13,10 +13,10 @@ import com.microsoft.z3.Z3Exception;
 import java.util.Map;
 import java.util.Set;
 
-public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A, Pair<S,S>> {
+public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A> {
 	SchedulerGeneratorLight<S, A> schedulerGenerator;
 	PruningUtils<S,A> utils;
-	public ControllerPairsComparator(final Integer id, ResultCounter stats, Set<ControllerChooser<Pair<S, S>, A>> controllerChooser, final LTS<Pair<S, S>, A> maximalController,
+	public ControllerPairsComparator(final Integer id, ResultCounter stats, Set<ControllerChooser<Pair<S,S>, A>> controllerChooser, final LTS<Pair<S, S>, A> maximalController,
 									 final Set<Pair<S, S>> perfectFinalStates, final LTS<Pair<S, S>, A> result2,
 									 final Set<Pair<S, S>> heuristicFinalStates, final Integer maxSchedulers,
 									 final Set<A> controllableActions,

@@ -5,8 +5,8 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import MTSSynthesis.controller.game.model.SynthesisType;
-import MTSSynthesis.controller.gr.time.Heuristic;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameSolver;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -60,7 +60,6 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			}
 		}
 
-
 		solver.solveGame();
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();
@@ -73,14 +72,14 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 
 			Long end = System.nanoTime();
 
- 			System.out.println("Time : " + (end - start) + " nanoseconds");
+			ChannelManager.getInstance().outlnAllChannels( goal.getSynthesisType().name() + " Synthesis: {Time: " +  (double) (end - start)  / 1000000000.0 + " seconds, States: " +  result.getStates().size() + "}");
 			return result;
 		} else {
 			return null;
 		}
 	}
 
-	
+
 
 	/* (non-Javadoc)
 	 * @see controller.LTSControllerSynthesiser#checkAssumptionsCompatibility(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)

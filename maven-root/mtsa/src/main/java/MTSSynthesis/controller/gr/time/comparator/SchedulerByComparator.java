@@ -1,5 +1,7 @@
 package MTSSynthesis.controller.gr.time.comparator;
 
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
 import MTSSynthesis.controller.gr.time.*;
 import MTSSynthesis.controller.gr.time.model.Activity;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
@@ -106,7 +108,8 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
         	GamaComparator<A, P> comparator = comparatorPool.getComparator(id);
         	if(this.skeletons !=null){
         		for (Map<S,Integer> skeleton : skeletons) {
-        			compare(skeletonBuilder.build(skeleton), comparator);
+					GenericChooser<S,A,P> scheduler = skeletonBuilder.build(skeleton);
+        			compare(scheduler, comparator);
 				}
         	}
     		comparatorPool.releaseComparator(id);
@@ -117,6 +120,7 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
     }
 
 	public Result compare(GenericChooser<S, A, P> scheduler, GamaComparator<A, P> comparator) throws Z3Exception {
+		ChannelManager.getInstance().outln(MessageType.DEBUG, "Scheduler "  + scheduler.toString());
 		BoolExpr gama1 = getGama(scheduler, result1,finalStates1, END_TO_END_NAME_1, comparator);
 		BoolExpr gama2 = getGama(scheduler, result2,finalStates2, END_TO_END_NAME_2, comparator);
 		Result res = comparator.compareControllers(gama1,gama2, END_TO_END_NAME_1, END_TO_END_NAME_2);
@@ -129,7 +133,7 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
 	}
 
 	protected BoolExpr getGama(GenericChooser<S, A, P> scheduler, LTS<P, A> mts, Set<P> finalStates, String stopwatch, GamaComparator<A, P> comparator) throws Z3Exception {
-		LTS<P, A> scheduled = scheduler.applyTo(mts,translator);
+		LTS<P, A> scheduled = scheduler.applyTo(mts);
 		return comparator.calculateGama(scheduled , stopwatch, mts, controllableActions, finalStates, initialActivities);
 	}
 }

@@ -1,7 +1,6 @@
 package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
-import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -10,72 +9,77 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
-public abstract class GenericChooser<S,A,D> {
-	
-	Map<S, Choice<A>> choices;
-	Set<A> uncontrollableChoices;
+/**
+ * @author ezecastellano
+ * @param <EnvironmentState> refers to the type of the states of the LTS that will be used to generate the choices.
+ * @param <Alphabet> is the common alphabet of the two LTSs.
+ * @param <ControllerState> refers to the type of the states of the LTS in which we will apply the choices.
+* */
 
-	public void setUncontrollableChoices(Set<A> uncontrollableChoices) {
-		this.uncontrollableChoices = uncontrollableChoices;
-	}
+public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState> {
+	
+	Map<EnvironmentState, Choice<Alphabet>> choices;
+
 	
 	public GenericChooser(){
-		this.choices = new HashMap<S, Choice<A>>();
+		this.choices = new HashMap<EnvironmentState, Choice<Alphabet>>();
 	}
 	
-	public void setChoice(S s,Choice<A> c){
+	public void setChoice(EnvironmentState environmentState, Choice<Alphabet> c){
 		if(c == null){
 			throw new RuntimeException("Don't set null as a choice!");
 		}
-		this.choices.put(s, c);
+		this.choices.put(environmentState, c);
 	}
 
-	protected abstract Set<A> getControllableActions();
-	
-	public Choice<A> getChoice(S s){
-		return this.choices.get(s);
+	protected abstract Set<Alphabet> getControllableActions();
+
+	public Choice<Alphabet> getChoice(EnvironmentState environmentState){
+		return this.choices.get(environmentState);
 	}
-	
-	public boolean isDefined(S s){
-		return this.choices.keySet().contains(s) && this.getChoice(s)!=null;
+
+	 protected boolean isDefined(EnvironmentState environmentState){
+		return this.choices.keySet().contains(environmentState) && this.choices.get(environmentState)!=null;
 	}
-	
-	public Set<S> getStates(){
+
+	public Set<EnvironmentState> getStates(){
 		return this.choices.keySet();
 	}
 
-	public LTS<D, A> applyTo(LTS<D, A> lts, Translator<S,D> translator){
-		LTS<D,A> result = new LTSImpl<D, A>(lts.getInitialState());
+	public LTS<ControllerState, Alphabet> applyTo(LTS<ControllerState, Alphabet> lts){//, Translator<EnvironmentState,ControllerState> translator){
+		LTS<ControllerState, Alphabet> result = new LTSImpl<ControllerState, Alphabet>(lts.getInitialState());
 		result.addStates(lts.getStates());
 		result.addActions(lts.getActions());
-		for (D s : result.getStates()) {
-			applyToState(s,lts,result,translator);
+		for (ControllerState s : result.getStates()) {
+			applyToState(s,lts,result);//,translator);
 		}
 		result.removeUnreachableStates();
 		return result;
 	}
-	
-	
-	private void applyToState(D s, LTS<D, A> lts,	LTS<D, A> result, Translator<S, D> translator) {
-		BinaryRelation<A, D> transitions = lts.getTransitions(s);
-		//The state may not be defined for this scheduler if it's not reachable for every mts after applying the scheduler.
-		if(this.choices.containsKey(translator.translate(s))){
-			Choice<A> c = this.choices.get(translator.translate(s));
+
+	protected  abstract EnvironmentState getKey(ControllerState controllerState);
+
+	private void applyToState(ControllerState controllerState, LTS<ControllerState, Alphabet> lts, LTS<ControllerState, Alphabet> result){//, Translator<EnvironmentState, ControllerState> translator) {
+		BinaryRelation<Alphabet, ControllerState> transitions = lts.getTransitions(controllerState);
+		EnvironmentState environmentState = getKey(controllerState);
+		//The state may not be defined for this scheduler if it'environmentState not reachable for every mts after applying the scheduler.
+		if(isDefined(environmentState)){
+			Choice<Alphabet> c = this.choices.get(environmentState);
 			//If has alternative implies the choice is controllable. 
 			if(!c.hasAlternative()){
-				for(A label : c.getChoice()){
-					addTransitions(s, result, transitions, label);
+				for(Alphabet label : c.getChoice()){
+					addTransitions(controllerState, result, transitions, label);
 				}
 			}
 			else{
 				//Controllable action may not be in the available actions
-				for(A label : c.getChoice()){
+				for(Alphabet label : c.getChoice()){
 					if(transitions.getImage(label).isEmpty()){
 						boolean choosed = false;
 						//Try to choose another controllable action.
-						for(A k : getControllableActions()){
+						for(Alphabet k : getControllableActions()){
 							if(!transitions.getImage(k).isEmpty()){
-								addTransitions(s, result, transitions, k);
+								addTransitions(controllerState, result, transitions, k);
 								choosed = true;
 								break;
 							}
@@ -83,23 +87,23 @@ public abstract class GenericChooser<S,A,D> {
 						//There is no controllable action available.
 						if(!choosed){
 							if(c.hasAlternative()){
-								for(A alt : c.getAlternative()){
-									addTransitions(s, result, transitions, alt);
+								for(Alphabet alt : c.getAlternative()){
+									addTransitions(controllerState, result, transitions, alt);
 								}
 							}else{
 								throw new RuntimeException("There is no action available after applying the scheduller.");
 							}
 						}
 					}else{//The same controllable transition is available.
-						addTransitions(s, result, transitions, label);
+						addTransitions(controllerState, result, transitions, label);
 					}
 				}
 			}
 		}		
 	}
 
-	private void addTransitions(D s, LTS<D, A> result, BinaryRelation<A, D> transitions, A label) {
-		for(D to: transitions.getImage(label)){
+	private void addTransitions(ControllerState s, LTS<ControllerState, Alphabet> result, BinaryRelation<Alphabet, ControllerState> transitions, Alphabet label) {
+		for(ControllerState to: transitions.getImage(label)){
 			result.addTransition(s, label, to);
 		}
 	}

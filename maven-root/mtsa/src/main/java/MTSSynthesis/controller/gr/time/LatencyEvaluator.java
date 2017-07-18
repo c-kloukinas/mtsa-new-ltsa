@@ -56,13 +56,13 @@ public class LatencyEvaluator<S,A>{
 			Chooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
 			LTS<Pair<S,S>, A> result2 = heuristicScheduler.applyTo(heuristic);
 			try{
-				ControllerGenerator<Pair<S,S>, A> controllerGenerator = new ControllerGenerator<Pair<S,S>, A>(maximalControllerUsingGR1, controllableActions,perfectFinalStates);
+				ControllerGenerator<Pair<S,S>, A> controllerGenerator = new ControllerGenerator<Pair<S,S>, A>(maximalControllerUsingGR1, controllableActions, perfectFinalStates);
 				int warningBetter = 0, warningEq = 0, warningWorse= 0 ;
 				int i = 0;
 				int size = maxControllers/numberOfThreadsByControllers;
 //		        ExecutorService executor = Executors.newFixedThreadPool(numberOfThreadsByControllers);
 				while(!controllerGenerator.next(size).isEmpty() && i < maxControllers){
-					ControllerComparator<S,A,Pair<S,S>> controllerTask = getControllerComparator(i,controllerGenerator.getLasts() ,stats, maximalControllerUsingGR1, perfectFinalStates, result2, heuristicFinalStates,
+					ControllerComparator<S,A> controllerTask = getControllerComparator(i, controllerGenerator.getLasts() ,stats, maximalControllerUsingGR1, perfectFinalStates, result2, heuristicFinalStates,
 							maxSchedulers, controllableActions, activityDefinitions,realEnvironment, translator, comparatorPool, maxThreadsByScheduler);
 //					executor.execute(controllerTask);
 					controllerTask.run();
@@ -105,7 +105,7 @@ public class LatencyEvaluator<S,A>{
 	}
 
 
-	private ControllerComparator<S, A, Pair<S, S>> getControllerComparator(int i, Set<ControllerChooser<Pair<S, S>, A>> controllerChooser, ResultCounter stats,
+	private ControllerComparator<S, A> getControllerComparator(int i, Set<ControllerChooser<Pair<S,S>, A>> controllerChooser, ResultCounter stats,
 																			 LTS<Pair<S, S>, A> maximalController, Set<Pair<S, S>> perfectFinalStates,
 																			 LTS<Pair<S, S>, A> result2, Set<Pair<S, S>> heuristicFinalStates,
 																			 Integer maxSchedulers, Set<A> controllableActions,

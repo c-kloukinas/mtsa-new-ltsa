@@ -6,25 +6,34 @@ import org.apache.commons.lang.math.RandomUtils;
 
 import java.util.*;
 
-public class ControllerGenerator<S,A> extends Generator<S,A>{
-	private Set<GenericChooser<S, A, S>> generated;
-	private ControllerChooser<S, A> result;
-	private Set<ControllerChooser<S,A>> lasts;
-	
-	public ControllerGenerator(LTS<S,A> controller, Set<A> controllableActions, Set<S> finalStates) {
-		super(controller,controllableActions);
-		this.generated = new HashSet<GenericChooser<S, A, S>>();
-		ChoicesBuilder<S,A> choicesBuilder = new ControllerChoicesBuilder<S,A>(controller,controllableActions,finalStates);
+/**
+ * @author ezecastellano
+ * This class is used to generated choices that will be applied on the same type of state as the machine that is used
+ * to create them. For instance, if we want to generate all the possible schedules of a controller.
+ * @see MTSSynthesis.controller.gr.time.Generator for details.
+ * @param <State> refers to the type of the states of the LTS that will be used to generate the choices.
+ * @param <Alphabet> is the common alphabet of the two LTSs.
+ * */
+
+public class ControllerGenerator<State, Alphabet> extends Generator<State, Alphabet, State>{
+	private Set<ControllerChooser<State, Alphabet>> generated;
+	private ControllerChooser<State, Alphabet> result;
+	private Set<ControllerChooser<State, Alphabet>> lasts;
+
+	public ControllerGenerator(LTS<State, Alphabet> controller, Set<Alphabet> controllableActions, Set<State> finalStates) {
+		super(controller, controllableActions);
+		this.generated = new HashSet<ControllerChooser<State, Alphabet>>();
+		ChoicesBuilder<State, Alphabet> choicesBuilder = new ControllerChoicesBuilder<State, Alphabet>(controller,controllableActions,finalStates);
 		this.choices = choicesBuilder.getAllChoices();
 	}
 
-	public Set<ControllerChooser<S,A>> getLasts(){
+	public Set<ControllerChooser<State, Alphabet>> getLasts(){
 		return this.lasts;
 	}
-	
-	public Set<ControllerChooser<S,A>> next(int cant){
+
+	public Set<ControllerChooser<State, Alphabet>> next(int cant){
 		int i = 0;
-		this.lasts  = new HashSet<ControllerChooser<S,A>>();
+		this.lasts  = new HashSet<ControllerChooser<State, Alphabet>>();
 		if(get()!=null){
 			this.lasts.add(get());
 			i++;
@@ -35,13 +44,13 @@ public class ControllerGenerator<S,A> extends Generator<S,A>{
 		}
 		return this.lasts;
 	}
-	
-	public ControllerChooser<S,A> next(){
+
+	public ControllerChooser<State, Alphabet> next(){
 		int i = 0;
-		result = null; 
+		result = null;
 		while(i < limit){
-			result = new ControllerChooser<S,A>(actions.getControllableActions());
-			chooseActions(result,lts.getInitialState(), new HashSet<S>());
+			result = new ControllerChooser<State, Alphabet>(actions.getControllableActions());
+			chooseActions(result,lts.getInitialState(), new HashSet<State>());
 			if(generated.contains(result)){
 				i++;
 				result = null;
@@ -52,32 +61,32 @@ public class ControllerGenerator<S,A> extends Generator<S,A>{
 		}
 		return result;
 	}
-	
-	public ControllerChooser<S, A> get() {
+
+	public ControllerChooser<State, Alphabet> get() {
 		return result;
 	}
 
-	public Set<GenericChooser<S, A, S>> getGenerated() {
+	public Set<ControllerChooser<State, Alphabet>> getGenerated() {
 		return generated;
 	}
-	
-	private void  chooseActions(ControllerChooser<S, A> scheduler, S initial, Set<S> visited) {
-		Set<S> added = new HashSet<S>();
-		Queue<S> pending  = new LinkedList<S>();
+
+	private void  chooseActions(ControllerChooser<State, Alphabet> scheduler, State initial, Set<State> visited) {
+		Set<State> added = new HashSet<State>();
+		Queue<State> pending  = new LinkedList<State>();
 		pending.add(initial);
 		added.add(initial);
 		while(!pending.isEmpty()){
-			S state = pending.poll();
-			List<Choice<A>> choices = getChoices(state);
+			State state = pending.poll();
+			List<Choice<Alphabet>> choices = getChoices(state);
 			if(!choices.isEmpty()){
-				Choice<A> choice = choices.get(RandomUtils.nextInt(choices.size()));
+				Choice<Alphabet> choice = choices.get(RandomUtils.nextInt(choices.size()));
 				scheduler.setChoice(state, choice);
 				this.addSuccessors(state, added, pending, choice);
 			}
 		}
 	}
 
-	private List<Choice<A>> getChoices(S state) {
+	private List<Choice<Alphabet>> getChoices(State state) {
 		return choices.get(state);
 	}
 

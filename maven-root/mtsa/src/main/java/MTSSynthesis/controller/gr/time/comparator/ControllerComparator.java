@@ -8,40 +8,42 @@ import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.model.Result;
 import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSSynthesis.controller.gr.time.model.translator.TrivialTranslator;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.Z3Exception;
 
 import java.util.Calendar;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 
-public abstract class ControllerComparator<S,A,P> implements Runnable {
+public abstract class ControllerComparator<S,A> implements Runnable {
 
     ResultCounter stats; 
-    LTS<P, A> result1;
-    LTS<P, A> maximalController;
-	Set<P> finalStates1; 
-	LTS<P, A> result2;
-	Set<P> finalStates2;
+    LTS<Pair<S,S>, A> result1;
+    LTS<Pair<S,S>, A> maximalController;
+	Set<Pair<S,S>> finalStates1;
+	LTS<Pair<S,S>, A> result2;
+	Set<Pair<S,S>> finalStates2;
 	Integer maxSchedulers;
 	Integer id;
 	Set<A> controllableActions;
-	Translator<S, P> translator;
-	Translator<P,P> trivialTranslator;
-	ComparatorPool<A, P> comparatorPool;
-	Set<ControllerChooser<P, A>> controllerChooser;
+	Translator<S, Pair<S,S>> translator;
+	ComparatorPool<A, Pair<S,S>> comparatorPool;
+	Set<ControllerChooser< Pair<S,S>, A>> controllerChooser;
 	LTS<S,A> realEnvironment;
 	ActivityDefinitions<A> activityDefinitions;
 	Integer maxThreads;
 	
-    public ControllerComparator(Integer id, ResultCounter stats, Set<ControllerChooser<P, A>> controllerChooser, LTS<P, A> maximalController,
-			Set<P> finalStates1, LTS<P, A> result2,
-			Set<P> finalStates2, 
+    public ControllerComparator(Integer id, ResultCounter stats, Set<ControllerChooser< Pair<S,S>, A>> controllerChooser, LTS<Pair<S,S>, A> maximalController,
+			Set<Pair<S,S>> finalStates1, LTS<Pair<S,S>, A> result2,
+			Set<Pair<S,S>> finalStates2,
 			Integer maxSchedulers, 
-			Set<A> controllableActions, 
-			ActivityDefinitions<A> activityDefinitions, 
-			LTS<S,A> realEnvironment, Translator<S, P> translator, 
-			ComparatorPool<A,P> comparator, Integer maxThreads) {
+			Set<A> controllableActions,
+			ActivityDefinitions<A> activityDefinitions,
+			LTS<S,A> realEnvironment, Translator<S, Pair<S,S>> translator,
+			ComparatorPool<A,Pair<S,S>> comparator, Integer maxThreads) {
     	this.maximalController = maximalController;
     	this.result1 = null;
     	this.result2 = result2;
@@ -56,18 +58,17 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
     	this.controllerChooser = controllerChooser;
     	this.realEnvironment = realEnvironment;
     	this.activityDefinitions = activityDefinitions;
-    	this.trivialTranslator = new TrivialTranslator<P>();
     	this.maxThreads = maxThreads;
 	}
 
 	@Override
     public void run() {
-        ChannelManager.getInstance().out(MessageType.DEBUG, Thread.currentThread().getName() + " Start. Command = "+ id.toString());
+        ChannelManager.getInstance().outln(MessageType.DEBUG,Thread.currentThread().getName() + " Start. Command = "+ id.toString());
         try {
         	int i = 0;
 
-        	for (ControllerChooser<P, A> controllerScheduler : this.controllerChooser) {
-        		this.result1 = controllerScheduler.applyTo(maximalController, trivialTranslator);
+        	for (ControllerChooser<Pair<S,S>, A> controllerScheduler : this.controllerChooser) {
+        		this.result1 = controllerScheduler.applyTo(maximalController);
         		Result ctr_res = compare();
 				ChannelManager.getInstance().outln(MessageType.LOG,"Controller: " + (id + i++) + " " + ctr_res);
 //        		comparator.disposeContext();
@@ -77,7 +78,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 			ChannelManager.getInstance().outln(MessageType.LOG,Thread.currentThread().getName() + " had an exception.");
 			e.printStackTrace();
 		}
-		ChannelManager.getInstance().out(MessageType.DEBUG, Thread.currentThread().getName()+" End.");
+		ChannelManager.getInstance().outln(MessageType.DEBUG,Thread.currentThread().getName() + " End.");
     }
 
     protected Result compare() throws Z3Exception {
@@ -86,11 +87,11 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 		ResultCounter ctr_stats = new ResultCounter();
 		Result ctr_res = null;
 		int schedulers_used = 0;
-        GenericChooser<S,A,P> scheduler = getScheduler();
-        
+        GenericChooser<S,A,Pair<S,S>> scheduler = getScheduler();
+		ChannelManager.getInstance().outln(MessageType.DEBUG, "Starts comparison " + Calendar.getInstance().getTimeInMillis());
         //First we are going to try to see if this is a case of Incomparable to avoid exploring all the schedulers.
         int exploringMax = Math.min(25,maxSchedulers);
-        SchedulerByComparator<S, A, P> singleComparator = new SchedulerByComparator<S,A,P>(END_TO_END_NAME_1, 
+        SchedulerByComparator<S, A, Pair<S,S>> singleComparator = new SchedulerByComparator<S,A,Pair<S,S>>(END_TO_END_NAME_1,
         		END_TO_END_NAME_2,
         		ctr_stats,
         		ctr_res, comparatorPool,
@@ -106,7 +107,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
     	while(id==null){
     		id = comparatorPool.getComparatorId();
     	}
-    	GamaComparator<A, P> comparator = comparatorPool.getComparator(id);
+    	GamaComparator<A, Pair<S,S>> comparator = comparatorPool.getComparator(id);
 		while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
 			singleComparator.compare(scheduler, comparator);
 			schedulers_used++;
@@ -115,15 +116,14 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 		comparatorPool.releaseComparator(id);
 		
 		if(!(ctr_stats.contains(Result.INCOMPARABLES))){
-			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Generation of " + Calendar.getInstance().getTime().toString());
-			getSkeletons(1000000);
-			ChannelManager.getInstance().outln(MessageType.DEBUG,"End Generation" + Calendar.getInstance().getTime().toString());
-			
-//			ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
-//			int sizeOf = 2000;
-//			while(!getSchedulers(sizeOf).isEmpty() && sused < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
-			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Comparison" + Calendar.getInstance().getTime().toString());
-				SchedulerByComparator<S, A, P> schedulerByTask = new SchedulerByComparator<S,A,P>(END_TO_END_NAME_1, 
+//			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Generation of schedulers: " + Calendar.getInstance().getTime().toString());
+//			getSkeletons(maxSchedulers);
+//			ChannelManager.getInstance().outln(MessageType.DEBUG, "End Generation of schedulers: " + Calendar.getInstance().getTime().toString());
+
+			ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
+			int sizeOf = 2000;
+			while(!getSkeletons(sizeOf).isEmpty() && schedulers_used < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
+				SchedulerByComparator<S, A, Pair<S,S>> schedulerByTask = new SchedulerByComparator<S,A,Pair<S,S>>(END_TO_END_NAME_1,
 						END_TO_END_NAME_2,
 						ctr_stats,
 						ctr_res, getLastSkeletons(), getSkeletonBuilder(), comparatorPool ,
@@ -134,18 +134,19 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 						id,
 						translator,
 						controllableActions);
-//				executor.execute(schedulerByTask);
-				schedulerByTask.run();
+				executor.execute(schedulerByTask);
+//				schedulerByTask.run();
 				schedulers_used+=getLastSkeletons().size();
-			ChannelManager.getInstance().outln(MessageType.DEBUG,"End Comparison" + Calendar.getInstance().getTime().toString());
-//			}
-//			executor.shutdown();
-//			while (!executor.isTerminated()) {
-//			}
-//			System.out.println("Finished all threads");
+			}
+			executor.shutdown();
+			while (!executor.isTerminated()) {
+			}
+			ChannelManager.getInstance().outln(MessageType.DEBUG,"Finished all threads");
 		}
 
-		ChannelManager.getInstance().outln(MessageType.LOG,"Schedulers: " + schedulers_used /* + "/" + sgen*/);
+		ChannelManager.getInstance().outln(MessageType.DEBUG,"End Comparison " + Calendar.getInstance().getTime().toString());
+
+		ChannelManager.getInstance().outln(MessageType.LOG,"Schedulers used: " + schedulers_used /* + "/" + sgen*/);
 		if(ctr_res == null){
 			if(!ctr_stats.contains(Result.INCOMPARABLES) && !ctr_stats.contains(Result.WORSE)){
 				if(ctr_stats.contains(Result.BETTER)){
@@ -173,11 +174,11 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 		return ctr_res;
 	}
 
-	protected abstract GenericChooser<S, A, P> getScheduler();
+	protected abstract GenericChooser<S, A, Pair<S,S>> getScheduler();
 	
 	protected abstract Set<Map<S,Integer>> getSkeletons(int cant);
 	
 	protected abstract Set<Map<S,Integer>> getLastSkeletons();
 	
-	protected abstract SkeletonBuilder<S, A, P> getSkeletonBuilder();
+	protected abstract SkeletonBuilder<S, A, Pair<S,S>> getSkeletonBuilder();
 }

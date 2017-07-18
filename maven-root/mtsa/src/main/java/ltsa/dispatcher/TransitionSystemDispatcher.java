@@ -12,6 +12,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 import java.util.Vector;
 
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import ltsa.lts.Analyser;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -1646,6 +1647,8 @@ public class TransitionSystemDispatcher {
 
 	private static MTS<Long,String> getUniversalController(MTS<Long, String> env, GRControllerGoal<String> goal, LTSOutput output){
 		MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
+		Long start = System.nanoTime();
+
 		GRGame<Long> game = new GRGameBuilder<Long, String>().buildGRGameFrom(plant , goal);
 
 		GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
@@ -1658,6 +1661,10 @@ public class TransitionSystemDispatcher {
 			MTS<StrategyState<Long, Integer>, String> synthesised = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant , strategy, worseRank, goal.getLazyness());
 			MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>,String>().transform(synthesised);
 			plainController.removeUnreachableStates();
+			Long end  = System.nanoTime();
+
+			ChannelManager.getInstance().outlnAllChannels("Universal Synthesis: {Time: "  +  (double) (end - start)  / 1000000000.0 + " seconds, States: " +  plainController.getStates().size() + "}");
+
 			return plainController;
 		}else{
 			throw new RuntimeException("It is not possible to get the universal controller to a problem with no solution.");

@@ -4,7 +4,7 @@ import java.util.Set;
 
 public class ControllerChooser<S,A> extends GenericChooser<S,A,S> {
 
-	Set<A> controllableActions; 
+	Set<A> controllableActions;
 
 	public ControllerChooser(Set<A> controllableActions) {
 		super();
@@ -15,6 +15,11 @@ public class ControllerChooser<S,A> extends GenericChooser<S,A,S> {
 	@Override
 	protected Set<A> getControllableActions() {
 		return controllableActions;
+	}
+
+	@Override
+	protected S getKey(S s) {
+		return s;
 	}
 
 }

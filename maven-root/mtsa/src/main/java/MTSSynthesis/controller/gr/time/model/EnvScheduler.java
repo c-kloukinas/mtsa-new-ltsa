@@ -13,8 +13,12 @@ public class EnvScheduler<S,A> extends GenericChooser<S,A,Pair<S,S>> {
 		super();
 		this.controllableActions = controllableActions;
 	}
-	
-	
+
+	@Override
+	protected S getKey(Pair<S, S> s) {
+		return s.getFirst();
+	}
+
 	@Override
 	public int hashCode() {
 		return super.hashCode();

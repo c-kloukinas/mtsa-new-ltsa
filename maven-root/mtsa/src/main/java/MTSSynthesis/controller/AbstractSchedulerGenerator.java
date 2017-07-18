@@ -12,7 +12,7 @@ import java.util.Set;
 /**
  * Created by ezecastellano on 11/05/16.
  */
-public class AbstractSchedulerGenerator<S,A> extends Generator<S,A> {
+public abstract class AbstractSchedulerGenerator<S,A> extends Generator<S,A,S> {
     protected ActivityDefinitions<A> activityDefinitions;
 
     public AbstractSchedulerGenerator(LTS<S,A> environment, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions){
