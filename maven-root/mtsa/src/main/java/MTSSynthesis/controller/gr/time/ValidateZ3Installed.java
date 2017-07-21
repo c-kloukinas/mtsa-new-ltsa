@@ -10,10 +10,7 @@ import com.microsoft.z3.RealExpr;
 import com.microsoft.z3.Tactic;
 import com.microsoft.z3.Z3Exception;
 
-public class TestQE {
-
-	
-	
+public class ValidateZ3Installed {
 	public static void main(String[] args) {
 		 /* 
 		  * from z3 import Ints, Tactic, Exists, And

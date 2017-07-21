@@ -2,13 +2,17 @@ package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import MTSSynthesis.ar.dc.uba.output.MessageType;
+import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.gr.time.comparator.ControllerComparator;
 import MTSSynthesis.controller.gr.time.comparator.ControllerPairsComparator;
 import MTSSynthesis.controller.gr.time.model.*;
 import MTSSynthesis.controller.gr.time.model.translator.Translator;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import com.google.common.collect.Sets;
+import org.apache.commons.collections.SetUtils;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class LatencyEvaluator<S,A>{
@@ -26,7 +30,7 @@ public class LatencyEvaluator<S,A>{
 	private int maxThreadsByScheduler;
 	private int numberOfThreadsByControllers;
 	private ActivityRelations activityRelations;
-	
+
 	public LatencyEvaluator(LTS<Pair<S,S>, A> heuristic, LTS<Pair<S,S>, A> maximalControllerUsingGR1,Set<Pair<S,S>> heuristicFinalStates, Set<Pair<S,S>> perfectFinalStates,
 							ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S,S>> translator2, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment, ActivityRelations activityRelations ) {
 		this.heuristic = heuristic;
@@ -46,14 +50,14 @@ public class LatencyEvaluator<S,A>{
 	public Result evaluateLatency(Integer maxControllers) {
 		//Start Z3 Definitions
 		ResultCounter stats = new ResultCounter();
-		HeuristicSolutionsSchedulerIterator<Pair<S,S>,A> heuristicIterator  = new HeuristicSolutionsSchedulerIterator<Pair<S,S>,A>(heuristic, controllableActions ,heuristicFinalStates);
+		StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(heuristic, controllableActions ,heuristicFinalStates);
 		ChannelManager.getInstance().outln(MessageType.LOG,"#Heuristic Solutions:" + heuristicIterator.getSize());
 		boolean doo = true;
 		this.comparatorPool = new ComparatorPool<A, Pair<S,S>>(maxThreadsByScheduler*numberOfThreadsByControllers
 				,activityDefinitions, maximalControllerUsingGR1.getStates(),"f1","f2", activityRelations);
 //		Translator<P,P> trivialTranslator = new TrivialTranslator<P>();
 		while(heuristicIterator.hasNext() && doo){
-			Chooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
+			ControllerChooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
 			LTS<Pair<S,S>, A> result2 = heuristicScheduler.applyTo(heuristic);
 			try{
 				ControllerGenerator<Pair<S,S>, A> controllerGenerator = new ControllerGenerator<Pair<S,S>, A>(maximalControllerUsingGR1, controllableActions, perfectFinalStates);

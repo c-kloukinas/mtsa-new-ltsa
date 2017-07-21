@@ -6,16 +6,6 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import java.util.Set;
 
 public abstract class TimeUtils {
-	
-	public static boolean isEnding(String action) {
-		String actionNoId = removeInicialIds(action);
-		return actionNoId.startsWith("e");
-	}
-	
-	public static boolean isStarting(String action) {
-		String actionNoId = removeInicialIds(action);
-		return actionNoId.startsWith("s");
-	}
 
 	public static String getTimeLabel(String label){
 			return "T" + label;
@@ -37,7 +27,7 @@ public abstract class TimeUtils {
 		}
 		return false;
 	}
-	
+
 	public static <A,S> boolean isFinal(LTS<S, A> result, S s){
 		return result.getTransitions(s).isEmpty();
 	}
@@ -54,7 +44,4 @@ public abstract class TimeUtils {
 		return timer.replaceFirst("T","t");
 	}
 	
-	private static String removeInicialIds(String string) {
-		return string.replaceFirst("\\d+.", "");
-	}
 }

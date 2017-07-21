@@ -46,7 +46,7 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 		return this.choices.keySet();
 	}
 
-	public LTS<ControllerState, Alphabet> applyTo(LTS<ControllerState, Alphabet> lts){//, Translator<EnvironmentState,ControllerState> translator){
+	public LTS<ControllerState, Alphabet> applyTo(LTS<ControllerState, Alphabet> lts){
 		LTS<ControllerState, Alphabet> result = new LTSImpl<ControllerState, Alphabet>(lts.getInitialState());
 		result.addStates(lts.getStates());
 		result.addActions(lts.getActions());

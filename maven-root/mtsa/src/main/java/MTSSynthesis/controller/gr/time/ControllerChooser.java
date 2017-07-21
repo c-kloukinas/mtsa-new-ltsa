@@ -4,9 +4,9 @@ import java.util.Set;
 
 public class ControllerChooser<S,A> extends GenericChooser<S,A,S> {
 
-	Set<A> controllableActions;
+	final Set<A> controllableActions;
 
-	public ControllerChooser(Set<A> controllableActions) {
+	public ControllerChooser(final Set<A> controllableActions) {
 		super();
 		this.controllableActions = controllableActions;
 	}

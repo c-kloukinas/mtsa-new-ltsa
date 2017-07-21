@@ -1,35 +1,17 @@
 package MTSSynthesis.controller;
 
-import MTSSynthesis.controller.game.gr.GRRankSystem;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.model.Strategy;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
-import MTSSynthesis.controller.gr.time.GamaComparator;
 import MTSSynthesis.controller.gr.time.Heuristic;
-import MTSSynthesis.controller.gr.time.HeuristicSolutionsSchedulerIterator;
-import MTSSynthesis.controller.gr.time.LatencyTester;
-import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.BetterLatencyControlProblem;
-import MTSSynthesis.controller.gr.time.model.Chooser;
-import MTSSynthesis.controller.gr.time.model.ComparatorPool;
-import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameSolver;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.gr.ConcurrencyControlProblem;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.TransientControlProblem;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
-
-import java.util.HashSet;
-import java.util.Set;
 
 public class HeuristicControllerSynthesiser<S,A>{
 

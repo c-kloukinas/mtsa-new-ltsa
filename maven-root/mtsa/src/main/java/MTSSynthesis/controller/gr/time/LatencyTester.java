@@ -50,7 +50,6 @@ public class LatencyTester<S,A> {
         LTS<Pair<S, S>, A> heuristicComposition = utils.transformToReachability1(realEnvironment, heuristicSolution, heuristicFinalStates);
         LTS<Pair<S, S>, A> perfectComposition = utils.transformToReachability1(realEnvironment, perfectSolution, perfectFinalStates);
 
-        Set<A> controllableActions = goal.getControllableActions();
 
         ActivityDefinitions<A> activityDefinitions = utils.getActivityDefinition(goal.getActivityFluents());
 
@@ -61,20 +60,15 @@ public class LatencyTester<S,A> {
 
         realEnvironment = pruningUtils.pruneRealEnvironment(perfectComposition,realEnvironment);
 
-        compareWithParticularSchedulers(goal.getMaxSchedulers()-1, goal.getMaxControllers()-1, realEnvironment, heuristicComposition, perfectComposition, controllableActions, activityDefinitions, translator, heuristicComposedFinalStates, perfectComposedFinalStates,goal.getActivityRelations());
-    }
-
-
-
-    private Result compareWithParticularSchedulers(Integer maxSchedulers, Integer maxControllers, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates, ActivityRelations activityRelations) {
         LatencyEvaluator<S,A> evaluator = new LatencyEvaluator<S,A>(
                 heuristicComposition,
                 perfectComposition,
                 heuristicComposedFinalStates, perfectComposedFinalStates,
                 activityDefinitions, translator,
-                controllableActions,
-                maxSchedulers,realEnvironment, activityRelations);
-        return evaluator.evaluateLatency(maxControllers);
+                goal.getControllableActions(),
+                goal.getMaxSchedulers(),realEnvironment, goal.getActivityRelations());
+
+        evaluator.evaluateLatency(goal.getMaxControllers());
     }
 
 

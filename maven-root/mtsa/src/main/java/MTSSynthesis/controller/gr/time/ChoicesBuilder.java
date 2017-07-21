@@ -2,7 +2,6 @@ package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.ChoiceType;
-import MTSSynthesis.controller.gr.time.utils.SchedulerUtils;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -13,40 +12,37 @@ import java.util.*;
  * Created by ezecastellano on 09/05/16.
  */
 public abstract class ChoicesBuilder<S, A> {
-    protected Map<S, Set<A>> controllable;
-    protected Map<S, Set<A>> uncontrollable;
-    protected Map<S, Set<A>> ends;
+    protected Map<S, Map<ChoiceType, Set<A>>> actionsByType;
 
-    public ChoicesBuilder(LTS<S, A> lts, Set<A> controllableActions) {
-        this.controllable = new HashMap<S, Set<A>>();
-        this.uncontrollable = new HashMap<S, Set<A>>();
-        this.ends = new HashMap<S, Set<A>>();
-        for(S state : lts.getStates()){
-            identifyTransitionType(lts.getTransitions(state), controllableActions, state);
-        }
+    public ChoicesBuilder() {
+        this.actionsByType = new HashMap<S,Map<ChoiceType, Set<A>>>();
     }
 
-    private void identifyTransitionType(BinaryRelation<A, S> stateTransitions, Set<A> cActions, S state) {
-        Set<A> controllable = new HashSet<A>();
-        Set<A> uncontrollable = new HashSet<A>();
-        Set<A> ends = new HashSet<A>();
+    protected void identifyTransitionType(BinaryRelation<A, S> stateTransitions, S state){
+        Map<ChoiceType, Set<A>> groupedActions = new HashMap<>();
         for(Pair<A, S> transition : stateTransitions){
             A label = transition.getFirst();
-            SchedulerUtils<A> su = new SchedulerUtils<A>();
-            ChoiceType type = su.getChoiceType(label, cActions);
-            if(type.equals(ChoiceType.CONTROLLABLE))
-                controllable.add(label);
-            else if(type.equals(ChoiceType.UNCONTROLLABLE)){
-                uncontrollable.add(label);
-            }else if(type.equals(ChoiceType.ENDS))
-                ends.add(label);
-            else
-                throw new RuntimeException();
+            ChoiceType type = getChoiceType(label);
+            if(groupedActions.containsKey(type)){
+                groupedActions.get(type).add(label);
+            }else{
+                Set<A> actions = new HashSet<>();
+                actions.add(label);
+                groupedActions.put(type,actions);
+            }
         }
-        this.controllable.put(state,controllable);
-        this.uncontrollable.put(state,uncontrollable);
-        this.ends.put(state,ends);
+        actionsByType.put(state, groupedActions);
     }
+
+    protected Set<A> getActions(S state, ChoiceType type){
+        if(actionsByType.containsKey(state) && actionsByType.get(state) != null && actionsByType.get(state).get(type) != null){
+            return actionsByType.get(state).get(type);
+        }else{
+            return new HashSet<>();
+        }
+    }
+
+    protected  abstract ChoiceType getChoiceType(A label);
 
 
     public abstract List<Choice<A>> generateChoices(S state);
@@ -54,7 +50,7 @@ public abstract class ChoicesBuilder<S, A> {
 
     public Map<S , List<Choice<A>>> getAllChoices(){
         Map<S , List<Choice<A>>>  result = new HashMap<S , List<Choice<A>>>();
-        for (S st : controllable.keySet()) {
+        for (S st : actionsByType.keySet()) {
             List<Choice<A>> choices = this.generateChoices(st);
             result.put(st, choices);
         }

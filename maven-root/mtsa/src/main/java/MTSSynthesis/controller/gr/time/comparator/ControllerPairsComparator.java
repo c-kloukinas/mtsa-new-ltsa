@@ -14,7 +14,7 @@ import java.util.Map;
 import java.util.Set;
 
 public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A> {
-	SchedulerGeneratorLight<S, A> schedulerGenerator;
+	SchedulerGenerator<S, A> schedulerGenerator;
 	PruningUtils<S,A> utils;
 	public ControllerPairsComparator(final Integer id, ResultCounter stats, Set<ControllerChooser<Pair<S,S>, A>> controllerChooser, final LTS<Pair<S, S>, A> maximalController,
 									 final Set<Pair<S, S>> perfectFinalStates, final LTS<Pair<S, S>, A> result2,
@@ -31,7 +31,7 @@ public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A> {
 	@Override
 	protected Result compare() throws Z3Exception {
 		LTS<S,A> prunedEnvironment = utils.pruneRealEnvironment(result1, result2, realEnvironment);
-		this.schedulerGenerator = new SchedulerGeneratorLight<S,A>(prunedEnvironment, controllableActions, activityDefinitions);
+		this.schedulerGenerator = new SchedulerGenerator<S,A>(prunedEnvironment, controllableActions,activityDefinitions);
 		return super.compare();
 	}
 	

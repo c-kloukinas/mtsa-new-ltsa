@@ -1,23 +1,29 @@
 package MTSSynthesis.controller.gr.time;
 
-import MTSSynthesis.controller.AbstractSchedulerGenerator;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.EnvScheduler;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import com.google.common.collect.Sets;
 import org.apache.commons.lang.math.RandomUtils;
 
 import java.util.*;
 
-public class SchedulerGeneratorLight<S,A> extends AbstractSchedulerGenerator<S,A> implements SkeletonBuilder<S,A,Pair<S,S>>{
+public class SchedulerGenerator<S,A> extends Generator<S,A,S> implements SkeletonBuilder<S,A,Pair<S,S>>{
 	Set<Map<S, Integer>> generated;
 	Map<S,Integer> result;
 	Set<Map<S,Integer>> lasts;
+	ActivityDefinitions<A> activityDefinitions;
+	Set<A> uncontrollableActions;
 
-	public SchedulerGeneratorLight(LTS<S,A> environment, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions) {
-		super(environment,controllableActions,activityDefinitions);
+
+	public SchedulerGenerator(LTS<S,A> environment, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions) {
+		super(environment,controllableActions);
 		this.generated = new HashSet<Map<S, Integer>>();
+		this.activityDefinitions = activityDefinitions;
+		this.uncontrollableActions = Sets.difference(environment.getActions(),controllableActions);
+		this.choices = new SchedulerChoicesBuilder<S,A>(environment,controllableActions, activityDefinitions).getAllChoices();
 	}
 
 	public Set<Map<S,Integer>> next(int cant){
@@ -60,7 +66,7 @@ public class SchedulerGeneratorLight<S,A> extends AbstractSchedulerGenerator<S,A
 	}
 	
 	public GenericChooser<S, A, Pair<S, S>> build(Map<S, Integer> skeleton) {
-		EnvScheduler<S,A> result = new EnvScheduler<S,A>(actions.getControllableActions());
+		EnvScheduler<S,A> result = new EnvScheduler<S,A>(controllableActions);
 		for (S s: skeleton.keySet()) {
 			result.setChoice(s, choices.get(s).get(skeleton.get(s)));
 		}
@@ -74,20 +80,20 @@ public class SchedulerGeneratorLight<S,A> extends AbstractSchedulerGenerator<S,A
 	private void chooseActions(Map<S, Integer> skeleton, S initial, Set<S> visited) {
 		Set<S> added = new HashSet<S>();
 		Queue<S> pending  = new LinkedList<S>();
-		Set<A> uncontrollableChoices = new HashSet<A>();
+		Set<A> terminatingActivitiesActions = new HashSet<A>(); // This set is used to keep the schedulers consistent with respect to the final events of the activities.
 		pending.add(initial);
 		added.add(initial);
 		while(!pending.isEmpty()){
 			S state = pending.poll();
-			List<Integer> virtual_ids = getChoices(state, uncontrollableChoices);
+			List<Integer> virtual_ids = getChoices(state, terminatingActivitiesActions);
 			if(!virtual_ids.isEmpty()){
 				int virtual_id = RandomUtils.nextInt(virtual_ids.size());
 				int real_id = virtual_ids.get(virtual_id);
 				Choice<A> choice = this.choices.get(state).get(real_id);
-				//Add uncontrollableChoices to be consistent. 
-				for (A label : actions.getUncontrollableActions()) {
+				//Add terminatingActivitiesActions to be consistent.
+				for (A label : uncontrollableActions) {
 					if(choice.getAlternative().contains(label) || choice.getChoice().contains(label)){
-						uncontrollableChoices.add(label);
+						terminatingActivitiesActions.add(label);
 					}
 				}
 				skeleton.put(state, real_id);
@@ -112,6 +118,24 @@ public class SchedulerGeneratorLight<S,A> extends AbstractSchedulerGenerator<S,A
 		if(tmp != null)
 			return 	this.build(tmp);
 		return null;
+	}
+
+	protected boolean isCompatible(Choice<A> choice, Set<A> uncontrollableChoices) {
+		return compatibleLabel(uncontrollableChoices, choice.getChoice())
+				&& compatibleLabel(uncontrollableChoices, choice.getAlternative());
+	}
+
+	protected boolean compatibleLabel(Set<A> uncontrollableChoices, Set<A> labels) {
+		for(A label: labels){
+			if(activityDefinitions.isTerminatingAction(label) && activityDefinitions.hasRelatedActions(label)){
+				for(A related: activityDefinitions.getRelatedActions(label)){
+					if(!related.equals(label) && uncontrollableChoices.contains(related)){
+						return false;
+					}
+				}
+			}
+		}
+		return true;
 	}
 
 }

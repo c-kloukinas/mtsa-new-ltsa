@@ -49,7 +49,7 @@ public class ControllerGenerator<State, Alphabet> extends Generator<State, Alpha
 		int i = 0;
 		result = null;
 		while(i < limit){
-			result = new ControllerChooser<State, Alphabet>(actions.getControllableActions());
+			result = new ControllerChooser<State, Alphabet>(controllableActions);
 			chooseActions(result,lts.getInitialState(), new HashSet<State>());
 			if(generated.contains(result)){
 				i++;

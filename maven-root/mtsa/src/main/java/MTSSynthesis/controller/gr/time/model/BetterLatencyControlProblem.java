@@ -55,20 +55,21 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         DoubleActivityLTS<Pair<S,S>,A> bestController = buildActivityLTS(composition,valuation,activityDefinitions);
 
         Set<Pair<S, S>> compositionFinalStates = utils.compositionFinalStates(finalStates, composition.getStates());
-        Set<Pair<S,S>> visited = new HashSet<Pair<S,S>>();
         Queue<Pair<S,S>> pruningCandidates = new LinkedList<Pair<S,S>>();
         pruningCandidates.addAll(compositionFinalStates);
         ControllerChoicesBuilder<Pair<S,S>,A> builder = new ControllerChoicesBuilder<Pair<S,S>,A>(bestController,controllableActions, compositionFinalStates);
-        Map<Pair<S,S>,List<Choice<A>>> choices=  builder.getAllChoices();
         Translator<S,Pair<S,S>> translator = new TranslatorPair<S,S>();
 
-        HeuristicSolutionsSchedulerIterator<Pair<S,S>,A> heuristicIterator  = new HeuristicSolutionsSchedulerIterator<Pair<S,S>,A>(bestController, goal.getControllableActions(), compositionFinalStates);
+        StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(bestController, goal.getControllableActions(), compositionFinalStates);
         Set<LTS<Pair<S,S>,A>> nonDominated = new HashSet<>();
         Set<LTS<Pair<S,S>,A>> dominated = new HashSet<>();
 
+
+
+        //This version of the algorithm is just comparing all the controllers to get a subset of non-dominated controllers.
         while(heuristicIterator.hasNext()){
             System.out.println();
-            Chooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
+            ControllerChooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
             LTS<Pair<S,S>, A> current = heuristicScheduler.applyTo(bestController);
             boolean non_dominated = true;
             dominated = new HashSet<>();
@@ -91,7 +92,10 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
             }
         }
 
-        /*
+   /*
+        Set<Pair<S,S>> visited = new HashSet<Pair<S,S>>();
+        Map<Pair<S,S>,List<Choice<A>>> choices=  builder.getAllChoices();
+
         while(!pruningCandidates.isEmpty()){
             Pair<S,S> state = pruningCandidates.poll();
             if(!visited.contains(state)
@@ -260,7 +264,7 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
     private Result compareControllers(Pair<S, S> state, ActivityLTS<Pair<S, S>, A> controller, Set<Pair<S, S>> composedFinalStates, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, LTS<S, A> environment, Translator<S, Pair<S, S>> translator, LTS<Pair<S, S>, A> controller1, LTS<Pair<S, S>, A> controller2) {
         PruningUtils<S,A> utils = new PruningUtils<S,A>();
         LTS<S,A> prunedEnvironment = utils.pruneRealEnvironment(controller1, controller2, environment);
-        SchedulerGeneratorLight<S,A> schedulerGenerator = new SchedulerGeneratorLight<S,A>(prunedEnvironment, controllableActions, activityDefinitions);
+        SchedulerGenerator<S,A> schedulerGenerator = new SchedulerGenerator<S,A>(prunedEnvironment, controllableActions, activityDefinitions);
 
         int cores = Math.max(Runtime.getRuntime().availableProcessors()-1,1);
 

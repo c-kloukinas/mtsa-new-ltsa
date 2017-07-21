@@ -1,13 +1,12 @@
 package MTSSynthesis.controller.game.reachability;
 
+import MTSSynthesis.controller.game.utils.MockupUtils;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.gr.time.UniversalControllerBuilder;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGame;
 import MTSSynthesis.controller.gr.time.reachability.ReachabilityGameBuilder;
-import MTSSynthesis.controller.gr.time.reachability.ReachabilityGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import com.google.common.collect.Sets;
 import org.junit.Test;
 
 import java.util.*;
@@ -270,9 +269,9 @@ public class TestUniversalReachabilityController {
 
         String expectedUncontrollable = "{}";
         String expectedControllable = "{0:[1], 1:[3], 3:[]}";
-        ReachabilityGame<Integer> expected = parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> expected = MockupUtils.parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
 
-        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game = MockupUtils.parseGame(controllable,uncontrollable,finalStates,initialStates);
         ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
         assertTrue(expected.equals(game2));
     }
@@ -285,9 +284,9 @@ public class TestUniversalReachabilityController {
         String initialStates = "[0]";
 
         String expectedControllable = "{0:[1], 1:[3], 3:[]}";
-        ReachabilityGame<Integer> expected = parseGame(expectedControllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> expected = MockupUtils.parseGame(expectedControllable,uncontrollable,finalStates,initialStates);
 
-        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game = MockupUtils.parseGame(controllable,uncontrollable,finalStates,initialStates);
         ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
         assertTrue(expected.equals(game2));
     }
@@ -302,9 +301,9 @@ public class TestUniversalReachabilityController {
 
         String expectedControllable = "{0:[1], 1:[3], 3:[]}";
         String expectedUncontrollable = "{}";
-        ReachabilityGame<Integer> expected = parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> expected = MockupUtils.parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
 
-        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game = MockupUtils.parseGame(controllable,uncontrollable,finalStates,initialStates);
         ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
         assertTrue(expected.equals(game2));
     }
@@ -320,25 +319,25 @@ public class TestUniversalReachabilityController {
 
         String expectedControllable = "{0:[1], 1:[3], 3:[]}";
         String expectedUncontrollable = "{}";
-        ReachabilityGame<Integer> expected = parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> expected = MockupUtils.parseGame(expectedControllable,expectedUncontrollable,finalStates,initialStates);
 
-        ReachabilityGame<Integer> game = parseGame(controllable,uncontrollable,finalStates,initialStates);
+        ReachabilityGame<Integer> game = MockupUtils.parseGame(controllable,uncontrollable,finalStates,initialStates);
         ReachabilityGame<Integer> game2 = reachabilityGameBuilder.buildReachabilityGame(game,game.getGoal().getFinalStates(),game.getStates());
         assertTrue(expected.equals(game2));
     }
 
     private void genericFullTest(String controllable1, String uncontrollable, String finalStates, String initialStates, String expectedStrategy, String winningStates) {
-        ReachabilityGame<Integer> game = parseGame(controllable1, uncontrollable, finalStates, initialStates);
-        Strategy<Integer,Integer> expected = parseStrategy(expectedStrategy);
-        Set<Integer> fStates = parseSet(finalStates);
-        Set<Integer> wStates = parseSet(winningStates);
+        ReachabilityGame<Integer> game = MockupUtils.parseGame(controllable1, uncontrollable, finalStates, initialStates);
+        Strategy<Integer,Integer> expected = MockupUtils.parseStrategy(expectedStrategy);
+        Set<Integer> fStates = MockupUtils.parseIntegerSet(finalStates);
+        Set<Integer> wStates = MockupUtils.parseIntegerSet(winningStates);
         runFullTest(fStates,game,expected,wStates);
     }
 
     private void genericFullTest(String controllable1, String uncontrollable, String finalStates, String initialStates, String expectedStrategy){
-        ReachabilityGame<Integer> game = parseGame(controllable1, uncontrollable, finalStates, initialStates);
-        Strategy<Integer,Integer> expected = parseStrategy(expectedStrategy);
-        Set<Integer> fStates = parseSet(finalStates);
+        ReachabilityGame<Integer> game = MockupUtils.parseGame(controllable1, uncontrollable, finalStates, initialStates);
+        Strategy<Integer,Integer> expected = MockupUtils.parseStrategy(expectedStrategy);
+        Set<Integer> fStates = MockupUtils.parseIntegerSet(finalStates);
         runFullTest(fStates, game, expected, game.getStates());
     }
 
@@ -385,99 +384,10 @@ public class TestUniversalReachabilityController {
             }
         }
         if(result.size()!=1){
-            System.out.println("no way man..");
+            throw new RuntimeException("There should not be more than one copy per state.");
         }
         return result.iterator().next();
     }
 
-    private static Strategy<Integer,Integer> parseStrategy(String strategy){
-        Strategy<Integer,Integer> result = new Strategy<>();
-        if(!strategy.equals("{}")){
-            String[] pairs = strategy.substring(1, strategy.length()-1).replaceAll("\\s+","").replace("],<","]+<").split("\\+");
-            for(int i = 0; i < pairs.length; i++){
-                String[] pair = pairs[i].split("=");
-                StrategyState<Integer,Integer> state = parseStrategyState(pair[0]);
-                Set<StrategyState<Integer,Integer>> successors = parseStrategyStateSet(pair[1]);
-                result.addSuccessors(state,successors);
-            }
-        }
-        return result;
-    }
 
-    private static Set<StrategyState<Integer,Integer>> parseStrategyStateSet(String successors) {
-        Set<StrategyState<Integer,Integer>> result = new HashSet<>();
-        if(!successors.equals("[]")){
-            String[] parts = successors.substring(1,successors.length()-1).replaceAll("\\s+","").replace(">,<",">+<").split("\\+");
-            for(int i = 0; i< parts.length;i++){
-                result.add(parseStrategyState(parts[i]));
-            }
-        }
-        return result;
-    }
-
-    private static StrategyState<Integer,Integer> parseStrategyState(String state) {
-        String[] parts = state.substring(1,state.length()-1).split(",");
-        return new StrategyState<Integer, Integer>(Integer.parseInt(parts[0]),Integer.parseInt(parts[1]),Integer.parseInt(parts[2]));
-    }
-
-    private static ReachabilityGame<Integer> parseGame(String controllable, String uncontrollable, String finalStates, String initialStates){
-        Map<Integer, List<Integer>> controllableSuccessors = parseMap(controllable);
-        Map<Integer, List<Integer>> uncontrollableSuccessors = parseMap(uncontrollable);
-        Set<Integer> initialStatesSet  = parseSet(initialStates);
-        Set<Integer> finalStatesSet = parseSet(finalStates);
-        Sets.SetView<Integer> states = Sets.union(controllableSuccessors.keySet(),uncontrollableSuccessors.keySet());
-
-        ReachabilityGoal<Integer> reachabilityGoal = new ReachabilityGoal<Integer>(finalStatesSet);
-        ReachabilityGame<Integer> reachabilityGame = new ReachabilityGame<Integer>(initialStatesSet,states,reachabilityGoal);
-
-        for(Integer state:  states){
-            if(controllableSuccessors.containsKey(state)){
-                for(Integer succ: controllableSuccessors.get(state)){
-                    reachabilityGame.addControllableSuccessor(state,succ);
-                }
-            }
-            if(uncontrollableSuccessors.containsKey(state)){
-                for(Integer succ: uncontrollableSuccessors.get(state)){
-                    reachabilityGame.addUncontrollableSuccessor(state,succ);
-                }
-            }
-        }
-        return reachabilityGame;
-    }
-
-    private static Set<Integer> parseSet(String set) {
-        Set<Integer> result = new HashSet<>();
-        parseCollection(set, result);
-        return result;
-    }
-
-    private static Map<Integer, List<Integer>> parseMap(String graph) {
-        Map<Integer, List<Integer>> result = new HashMap<Integer, List<Integer>>();
-        if(!graph.equals("{}")){
-            String[] pairs = graph.substring(1,graph.length()-1).replace("], ","]+").split("\\+");
-            for (int i=0;i<pairs.length;i++) {
-                  String[] pair = pairs[i].split("=|:");
-                  Integer state = Integer.parseInt(pair[0]);
-                  List<Integer> successors = parseList(pair[1]);
-                  result.put(state,successors);
-            }
-        }
-        return result;
-    }
-
-    private static List<Integer> parseList(String list) {
-        List<Integer> result = new ArrayList<Integer>();
-        parseCollection(list, result);
-        return result;
-    }
-
-    private static void parseCollection(String list, Collection<Integer> result) {
-        String s = list.substring(1,list.length()-1).replaceAll("\\s+","");
-        if(!s.isEmpty()){
-            String[] successors = s.split(",");
-            for (int i=0;i<successors.length;i++) {
-                result.add(Integer.parseInt(successors[i]));
-            }
-        }
-    }
 }

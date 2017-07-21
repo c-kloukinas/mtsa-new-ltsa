@@ -1,7 +1,6 @@
 package MTSSynthesis.controller.gr.time;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
-import MTSSynthesis.controller.gr.time.model.Chooser;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 import java.util.List;
@@ -19,13 +18,13 @@ public abstract class Generator<EnvState, Alphabet, ContState> {
     protected Map<EnvState , List<Choice<Alphabet>>> choices;
     protected Long maximum;
     protected LTS<ContState, Alphabet> lts;
-    protected GroupedActions<Alphabet> actions;
+    protected Set<Alphabet> controllableActions;
     protected int limit;
 
     public  Generator(LTS<ContState, Alphabet> lts, Set<Alphabet> controllableActions){
         this.maximum = null;
         this.lts = lts;
-        this.actions = new GroupedActions<Alphabet>(lts.getActions(),controllableActions);
+        this.controllableActions = controllableActions;
         this.limit = 2048;
     }
 

@@ -332,7 +332,7 @@ public class GamaComparator<A, S> {
 
 		if(winningStates.size()==0){
 			System.out.println("Scheduled: " + scheduled.toString());
-			System.out.println("Original: "  + scheduled.toString());
+			System.out.println("Original: "  + original.toString());
 			throw new RuntimeException("There is no final state in the scheduled LTS.");
 		}
 

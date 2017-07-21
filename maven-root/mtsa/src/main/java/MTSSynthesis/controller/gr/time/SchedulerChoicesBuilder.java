@@ -1,49 +1,105 @@
 package MTSSynthesis.controller.gr.time;
 
+import MTSSynthesis.controller.gr.time.model.Activity;
+import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.Choice;
+import MTSSynthesis.controller.gr.time.model.ChoiceType;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Created by ezecastellano on 09/05/16.
+ * These class generates Choices (i.e.: the schedule of one state) that can be:
+ * - Any controllable action.
+ * - One end event per activity running activity.
+ * - A particular uncontrollable event.
  */
 public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
-    public SchedulerChoicesBuilder(LTS<S, A> lts, Set<A> controllableActions) {
-        super(lts, controllableActions);
+    private Set<A> controllableActions;
+    private ActivityDefinitions<A> activityDefinitions;
+    public SchedulerChoicesBuilder(LTS<S, A> lts, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions) {
+        this.controllableActions = controllableActions;
+        this.activityDefinitions = activityDefinitions;
+        for(S state : lts.getStates()){
+            identifyTransitionType(lts.getTransitions(state), state);
+        }
     }
+
+    @Override
+    protected ChoiceType getChoiceType(A label) {
+        if(controllableActions.contains(label)){
+            return ChoiceType.CONTROLLABLE;
+        }else if(activityDefinitions.isTerminatingAction(label)) {
+            return ChoiceType.ENDS;
+        }else{
+            return ChoiceType.UNCONTROLLABLE;
+        }
+    }
+
+
+
     @Override
     public List<Choice<A>> generateChoices(S st) {
         List<Choice<A>> choices = new ArrayList<Choice<A>>();
         //We are choosing all the controllable set, since we assume
         //the controllers that we are going to schedule
         //have only one controllable action enabled.
-        Set<A> controllableActions = controllable.get(st);
-        if(uncontrollable.get(st).isEmpty() && ends.get(st).isEmpty()){
+        Set<A> controllableActions = getActions(st, ChoiceType.CONTROLLABLE);
+        Set<A> uncontrollable = getActions(st, ChoiceType.UNCONTROLLABLE);
+        Set<A> ends = getActions(st, ChoiceType.ENDS);
+        if(uncontrollable.isEmpty() && ends.isEmpty()){
             choices.add(new Choice<A>(controllableActions));
         }else{
             if(!controllableActions.isEmpty()){
-                for (A u : uncontrollable.get(st)) {
+                //Uncontrollable actions cannot be disabled by the controller.
+                //Hence, they are always an alternative for the controllers that decide not to take a controllable action.
+                for (A u : uncontrollable) {
                     Set<A> alternative  = new HashSet<A>();
                     alternative.add(u);
                     choices.add(new Choice<A>(controllableActions,alternative));
                     choices.add(new Choice<A>(alternative));
                 }
             }else{
-                for (A u : uncontrollable.get(st)) {
+                for (A u : uncontrollable) {
                     Set<A> choice  = new HashSet<A>();
                     choice.add(u);
                     choices.add(new Choice<A>(choice));
                 }
             }
-            if(!ends.get(st).isEmpty()){
-                choices.add(new Choice<A>(ends.get(st)));
-                if(!controllableActions.isEmpty()){
-                    choices.add(new Choice<A>(controllableActions,ends.get(st)));
+            if(!ends.isEmpty()){
+                Set<A> singleEnds = new HashSet<>();
+                Set<Activity> multipleEndingActivities = new HashSet<>();
+                for(A end: ends){
+                    if(activityDefinitions.hasRelatedActions(end)){
+                        multipleEndingActivities.add(activityDefinitions.getAssociatedActivity(end));
+                    }else{
+                        singleEnds.add(end);
+                    }
                 }
+                Set<Set<A>> needToDecideChoices = new HashSet<>();
+                needToDecideChoices.add(singleEnds);
+                for(Activity<A> activity : multipleEndingActivities){
+                    Set<Set<A>> newNeedToDecideChoices = new HashSet<>();
+                    for(A ending : activity.getTerminatingActions()){
+                        for(Set<A> needToDecideChoice : needToDecideChoices){
+                            Set<A> newNeedToDecideChoice = new HashSet<>(needToDecideChoice);
+                            newNeedToDecideChoice.add(ending);
+                            newNeedToDecideChoices.add(newNeedToDecideChoice);
+                        }
+                    }
+                    needToDecideChoices = newNeedToDecideChoices;
+                }
+
+                for(Set<A> endingChoices: needToDecideChoices){
+                    choices.add(new Choice<A>(endingChoices));
+
+                    if(!controllableActions.isEmpty()){
+                        choices.add(new Choice<A>(controllableActions,endingChoices));
+                    }
+                }
+
             }
         }
         return choices;
