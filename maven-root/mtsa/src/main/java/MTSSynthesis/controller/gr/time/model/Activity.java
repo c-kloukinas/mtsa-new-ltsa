@@ -20,11 +20,11 @@ public class Activity<A> {
 		return initiatingActions.contains(a) || terminatingActions.contains(a);
 	}
 	
-	Set<A> getInitiatingActions(){
+	public Set<A> getInitiatingActions(){
 		return initiatingActions;
 	}
 	
-	Set<A> getTerminatingActions(){
+	public Set<A> getTerminatingActions(){
 		return terminatingActions;
 	}
 	
