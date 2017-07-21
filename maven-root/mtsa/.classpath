@@ -27,5 +27,14 @@
 			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
 	</classpathentry>
+	<classpathentry exported="true" kind="lib" path="/home/maureen/.m2/repository/edu/brown/cs/burlap/java_rosbridge/2.0.1/java_rosbridge-2.0.1.jar" sourcepath="/home/maureen/.m2/repository/edu/brown/cs/burlap/java_rosbridge/2.0.1/java_rosbridge-2.0.1-sources.jar">
+		<attributes>
+			<attribute name="maven.pomderived" value="true"/>
+			<attribute name="maven.groupId" value="edu.brown.cs.burlap"/>
+			<attribute name="maven.artifactId" value="java_rosbridge"/>
+			<attribute name="maven.version" value="2.0.1"/>
+			<attribute name="maven.scope" value="compile"/>
+		</attributes>
+	</classpathentry>
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>

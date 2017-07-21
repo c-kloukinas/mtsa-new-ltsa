@@ -2,9 +2,6 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.RobotAdapter;
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ARDrone.V1.DroneAPI;
-
-
 public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 
 	ARDronePublisher drone;
@@ -12,12 +9,14 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 	
 	protected Action takeoff;
 	protected Action land;
+	protected Action blink;
 	
 	
-    public ARDroneMaureen(String name, Action success, Action failure, Action lost, Action takeoff, Action land) {
+    public ARDroneMaureen(String name, Action success, Action failure, Action lost, Action takeoff, Action land, Action blink) {
         super(name, success, failure, lost);
         this.takeoff		= takeoff;
         this.land			= land;
+        this.blink 			= blink;
     }
 	
 	@Override
@@ -29,7 +28,10 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 		}else if(transitionEvent.getAction().equals(land)){
 			System.out.println("LAND");
 			drone.land();
-			drone.wait(10000);
+		}else if(transitionEvent.getAction().equals(blink))
+		{
+			System.out.println("BLINK");
+			drone.blink();
 		}
 	}
 	
@@ -47,6 +49,3 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 	}
 }
 
-public class ARDroneMaureen {
-
-}
