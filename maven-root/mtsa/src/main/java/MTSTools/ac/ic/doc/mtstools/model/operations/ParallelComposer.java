@@ -23,7 +23,9 @@ public class ParallelComposer<S,A,D> {
 	/** 
 	 * This implementation of parallel composition assumes that 
 	 * controllers is an LTS that has the same alphabet as environment and 
-	 * the environment can always simulate the controller. 
+	 * the environment can always simulate the controller.
+	 * The first element of the pair is the environment state,
+	 * and the second one the controller state.
 	 **/
 	public LTS<Pair<S,D>,A> compose() {
 		if(!environment.getActions().equals(controller.getActions())){
