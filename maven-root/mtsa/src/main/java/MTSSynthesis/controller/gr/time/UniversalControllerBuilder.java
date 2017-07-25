@@ -363,9 +363,9 @@ public class UniversalControllerBuilder<S> {
         addToPending(original, pending, mainSCCS, original.getGoal().getFinalStates(), new HashSet<S>());
 
         while(!pending.isEmpty()){
-            if(logging){
-                System.out.println("Stack size: " + pending.size());
-            }
+
+            ChannelManager.getInstance().out(MessageType.DEBUG, "Stack size: " + pending.size());
+
             ElementSubSCC<S> element = pending.pop();
 
             if(element.isVisited()){
@@ -393,7 +393,7 @@ public class UniversalControllerBuilder<S> {
             }
         }
 
-        System.out.println(finalResult.toString());
+        ChannelManager.getInstance().out(MessageType.DEBUG, finalResult.toString());
 
         return finalResult;
     }
