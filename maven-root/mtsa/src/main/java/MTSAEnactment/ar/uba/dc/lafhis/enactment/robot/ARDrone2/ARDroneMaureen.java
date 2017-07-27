@@ -1,10 +1,10 @@
-package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
+package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ARDrone2;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.RobotAdapter;
 public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 
-	ARDronePublisher drone;
+	ARDroneTransitionHandler drone;
 
 	
 	protected Action takeoff;
@@ -38,7 +38,7 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 	@Override
 	public void setUp() {
 		System.out.println("SET UP");
-		drone = new ARDronePublisher("ws://localhost:9090");
+		drone = new ARDroneTransitionHandler();
 	}
 	
 	@Override

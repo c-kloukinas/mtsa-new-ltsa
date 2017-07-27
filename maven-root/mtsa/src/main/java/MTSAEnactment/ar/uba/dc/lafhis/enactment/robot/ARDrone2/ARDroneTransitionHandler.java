@@ -1,0 +1,64 @@
+package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ARDrone2;
+
+import edu.wpi.rail.jrosbridge.Ros;
+import edu.wpi.rail.jrosbridge.Service;
+import edu.wpi.rail.jrosbridge.Topic;
+import edu.wpi.rail.jrosbridge.messages.Message;
+import edu.wpi.rail.jrosbridge.services.ServiceRequest;
+import edu.wpi.rail.jrosbridge.services.ServiceResponse;
+public class ARDroneTransitionHandler {
+
+	Ros bridge = new Ros("localhost");
+	ARDroneTransitionHandler()
+	{
+		bridge.connect();
+	}
+	
+	public synchronized void takeoff()
+	{
+		Topic takeoff = new Topic(bridge, "/ardrone/takeoff", "std_msgs/Empty");
+		Message empty= new Message("{}");
+		takeoff.publish(empty);
+		try 
+		{
+	        Thread.sleep(2000);
+	    } 
+		catch (InterruptedException e) 
+		{
+	        e.printStackTrace();
+		}
+	}
+	
+	
+	public synchronized void land()
+	{
+		Topic land = new Topic(bridge, "/ardrone/land", "std_msgs/Empty");
+		Message empty = new Message("{}");
+		land.publish(empty);
+		try 
+		{
+	        Thread.sleep(2000);
+	    } 
+		catch (InterruptedException e) 
+		{
+	        e.printStackTrace();
+		}
+	}
+	
+	
+	public synchronized void blink()
+	{
+		//no se cual es el tipo de servicio
+		Service ledAnimation = new Service(bridge, "/ardrone/setledanimation", "");
+
+		ServiceRequest request = new ServiceRequest("{\"type\": 3, \"freq\": 4, \"duration\": 5 }");
+		ServiceResponse response = ledAnimation.callServiceAndWait(request);
+		System.out.println(response.toString());
+	}
+	
+	public synchronized void stop()
+	{
+		bridge.disconnect();
+	}
+	
+}
