@@ -44,7 +44,7 @@ public class ARDroneTransitionHandler {
 	        e.printStackTrace();
 		}
 	}
-	
+
 	
 	public synchronized void blink()
 	{
@@ -52,6 +52,7 @@ public class ARDroneTransitionHandler {
 		Service ledAnimation = new Service(bridge, "/ardrone/setledanimation", "");
 		ServiceRequest request = new ServiceRequest("{\"type\": 3, \"freq\": 4, \"duration\": 5 }");
 		ServiceResponse response = ledAnimation.callServiceAndWait(request);
+		// es un bool
 		System.out.println(response.toString());
 	}
 	
@@ -61,7 +62,14 @@ public class ARDroneTransitionHandler {
 		Service moveToTarget = new Service(bridge, "/ardrone/setgpstarget", "geographic_msgs/WayPoint");
 		ServiceRequest request = new ServiceRequest("{\"latitude\": -34.542472, \"longitude\": -58.441628 , \"altitude\": 5 }");
 		ServiceResponse response = moveToTarget.callServiceAndWait(request);
+
 		System.out.println(response.toString());
+		
+		Service autonomousFlight = new Service(bridge, "/ardrone/setautoflight", "ardrone_autonomy/RecordEnable");
+		ServiceRequest request2 = new ServiceRequest("{\"enable\": true}");
+		ServiceResponse response2 = autonomousFlight.callServiceAndWait(request2);
+		// es un bool
+		System.out.println(response2.toString());
 		
 	}
 	

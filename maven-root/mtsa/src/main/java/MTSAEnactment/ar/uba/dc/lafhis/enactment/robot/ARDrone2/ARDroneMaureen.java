@@ -10,13 +10,15 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 	protected Action takeoff;
 	protected Action land;
 	protected Action blink;
+	protected Action move;
 	
 	
-    public ARDroneMaureen(String name, Action success, Action failure, Action lost, Action takeoff, Action land, Action blink) {
+    public ARDroneMaureen(String name, Action success, Action failure, Action lost, Action takeoff, Action land, Action blink, Action move) {
         super(name, success, failure, lost);
         this.takeoff		= takeoff;
         this.land			= land;
         this.blink 			= blink;
+        this.move 			= move;
     }
 	
 	@Override
@@ -32,6 +34,11 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 		{
 			System.out.println("BLINK");
 			drone.blink();
+		}
+		else if(transitionEvent.getAction().equals(move))
+		{
+			System.out.println("MOVE");
+			drone.moveTo();
 		}
 	}
 	
