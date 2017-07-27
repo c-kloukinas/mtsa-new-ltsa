@@ -50,15 +50,23 @@ public class ARDroneTransitionHandler {
 	{
 		//no se cual es el tipo de servicio
 		Service ledAnimation = new Service(bridge, "/ardrone/setledanimation", "");
-
 		ServiceRequest request = new ServiceRequest("{\"type\": 3, \"freq\": 4, \"duration\": 5 }");
 		ServiceResponse response = ledAnimation.callServiceAndWait(request);
 		System.out.println(response.toString());
+	}
+	
+	
+	public synchronized void moveTo()
+	{
+		Service moveToTarget = new Service(bridge, "/ardrone/setgpstarget", "geographic_msgs/WayPoint");
+		ServiceRequest request = new ServiceRequest("{\"latitude\": -34.542472, \"longitude\": -58.441628 , \"altitude\": 5 }");
+		ServiceResponse response = moveToTarget.callServiceAndWait(request);
+		System.out.println(response.toString());
+		
 	}
 	
 	public synchronized void stop()
 	{
 		bridge.disconnect();
 	}
-	
 }

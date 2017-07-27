@@ -271,7 +271,7 @@
 <!-- 	     </property>       -->
 <!-- 	</bean> -->	
 
-<bean id="ARDroneMaureen" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ARDroneMaureen">
+<bean id="ARDroneMaureen" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.ARDrone2.ARDroneMaureen">
  	<constructor-arg index="0" value="ARDrone Maureen"/>
   	<constructor-arg index="1" value="success"/>
  	<constructor-arg index="2" value="fail"/>
