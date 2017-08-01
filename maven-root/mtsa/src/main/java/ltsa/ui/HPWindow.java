@@ -47,14 +47,17 @@ import java.net.URL;
 import java.util.*;
 import java.util.List;
 
-public class HPWindow extends JFrame implements LTSManager, LTSInput,
-        LTSOutput, LTSError, Runnable {
+public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
     public static HPWindow instance = null;
 
-    JTextArea output;
     JEditorPane input;
+    public LTSInputString ltsInputString;
+
+    JTextArea output;
+    public WindowOutput ltsOutput;
+
     JEditorPane manual;
     AlphabetWindow alphabet;
     PrintWindow prints;
@@ -173,16 +176,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     JMenuItem randomSeed;
 
     // tool bar buttons - that need to be enabled and disabled
-    JButton //stopTool,
+    JButton stopTool,
             parseTool,
             safetyTool, progressTool, cutTool, pasteTool,
             newFileTool,
             openFileTool, saveFileTool, compileTool, composeTool,
             minimizeTool,
             undoTool, redoTool;
-    // used to implement muCSPInput
-    int fPos = -1;
-    String fSrc = "\n";
+
     public static final Font FIXED = new Font("Monospaced", Font.PLAIN, 12);
     public static final Font BIG = new Font("Monospaced", Font.BOLD, 20);
     // Font title = new Font("SansSerif",Font.PLAIN,12);
@@ -321,7 +322,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         // edit window for specification source
         // input = new JTextArea("",24,80);
         input = new JEditorPane();
-
+        ltsInputString = new LTSInputString(input.getText());
 
         input.setEditorKit(new ColoredEditorKit());
 
@@ -339,6 +340,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         // results window
         output = new JTextArea("", 30, 100);
+        ltsOutput = new WindowOutput(output);
         output.setEditable(false);
         // output.setFont(FIXED);
         // Dipi, only for viva
@@ -385,8 +387,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         tools.addSeparator();
         tools.add(safetyTool = createTool(getClass().getClassLoader().getResource("icon/safety.gif"), "Check safety", new DoAction(DO_safety)));
         tools.add(progressTool = createTool(getClass().getClassLoader().getResource("icon/progress.gif"), "Check Progress", new DoAction(DO_progress)));
-//        tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop", new StopAction()));
-//        stopTool.setEnabled(false);
+        tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop", new StopAction()));
+        stopTool.setEnabled(false);
         tools.addSeparator();
         tools.add(createTool(getClass().getClassLoader().getResource("icon/alphabet.gif"), "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
         tools.addSeparator();
@@ -795,7 +797,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         build_compile.setEnabled(flag);
         build_compose.setEnabled(flag);
         build_minimise.setEnabled(flag);
-//        stopTool.setEnabled(true);
+        stopTool.setEnabled(true);
         parseTool.setEnabled(flag);
         safetyTool.setEnabled(flag);
         progressTool.setEnabled(flag);
@@ -853,6 +855,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
     private int theAction = 0;
     private Thread executer;
+
 
     private void do_action(int action) {
         menuEnable(false);
@@ -966,7 +969,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             }
         } catch (Throwable e) {
             showOutput();
-            outln("**** Runtime Exception: " + e);
+            ltsOutput.outln("**** Runtime Exception: " + e);
             e.printStackTrace();
             current = null;
             explorer = null;
@@ -982,14 +985,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     private void checkDeterministic() {
 
         if (current == null) {
-            outln("*** Compile an LTS before checking determinism");
+            ltsOutput.outln("*** Compile an LTS before checking determinism");
 
         } else {
             CompactState currentCS = current.getComposition();
             if (currentCS.isNonDeterministic()) {
-                outln("This is a non deterministic LTS");
+                ltsOutput.outln("This is a non deterministic LTS");
             } else {
-                outln("This is a deterministic LTS");
+                ltsOutput.outln("This is a deterministic LTS");
             }
         }
     }
@@ -1070,7 +1073,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         input.getDocument().removeUndoableEditListener(undoHandler);
         if (checkSave()) {
             invalidateState();
-            clearOutput();
+            ltsOutput.clearOutput();
             doOpenFile(dir, ex, true);
         }
         input.getDocument().addUndoableEditListener(undoHandler);
@@ -1082,7 +1085,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     private void openAFile() {
         if (checkSave()) {
             invalidateState();
-            clearOutput();
+            ltsOutput.clearOutput();
             FileDialog fd = new FileDialog(this, "Select source file:");
             if (currentDirectory != null)
                 fd.setDirectory(currentDirectory);
@@ -1118,15 +1121,15 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                         input.setText(savedText);
                         parse();
                     } catch (Exception e) {
-                        outln("Error reading file: " + e);
+                        ltsOutput.outln("Error reading file: " + e);
                     }
                 } // end try
                 catch (Exception e) {
-                    outln("Error creating InputStream: " + e);
+                    ltsOutput.outln("Error creating InputStream: " + e);
                 }
             } // end try
             catch (Exception e) {
-                outln("Error creating FileInputStream: " + e);
+                ltsOutput.outln("Error creating FileInputStream: " + e);
             }
 
         // >>> AMES: Arbitrary Fixes
@@ -1170,9 +1173,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 myOutput.print(savedText);
                 myOutput.close();
                 fout.close();
-                outln("Saved in: " + tempname);
+                ltsOutput.outln("Saved in: " + tempname);
             } catch (IOException e) {
-                outln("Error saving file: " + e);
+                ltsOutput.outln("Error saving file: " + e);
             }
     }
 
@@ -1202,9 +1205,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 current.composition.printAUT(myOutput);
                 myOutput.close();
                 fout.close();
-                outln("Exported to: " + fd.getDirectory() + file);
+                ltsOutput.outln("Exported to: " + fd.getDirectory() + file);
             } catch (IOException e) {
-                outln("Error exporting file: " + e);
+                ltsOutput.outln("Error exporting file: " + e);
             }
     }
 
@@ -1644,18 +1647,18 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             if (executer != null) {
                 // executer.interrupt();
                 executer.interrupt();
-                outln("\n\t-- stop requested");
+                ltsOutput.outln("\n\t-- stop requested");
                 int attempts = 0;
                 while (attempts++ < 20 && executer.isAlive()) {
                     try {
-                        outln(".");
+                        ltsOutput.outln(".");
                         Thread.sleep(500);
                     } catch (InterruptedException e1) {
                         Thread.currentThread().interrupt();
                         break;
                     }
                 }
-                outln("\n");
+                ltsOutput.outln("\n");
                 // if (executer != null && executer.isAlive()) {
                 // executer.stop();
                 // menuEnable(true);
@@ -1789,6 +1792,16 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
     private int tabindex = 0;
 
+    class OutputShow implements Runnable {
+        public void run() {
+            swapto(1);
+        }
+    }
+
+    public void showOutput() {
+        SwingUtilities.invokeLater(new OutputShow());
+    }
+
     private void swapto(int i) {
         if (i == tabindex)
             return;
@@ -1841,92 +1854,17 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
     }
 
-    // ------------------------------------------------------------------------
-
-    public void out(String str) {
-        SwingUtilities.invokeLater(new OutputAppend(str));
-    }
-
-    public void outln(String str) {
-        SwingUtilities.invokeLater(new OutputAppend(str + "\n"));
-    }
-
-    public void clearOutput() {
-        SwingUtilities.invokeLater(new OutputClear());
-    }
-
-    public void showOutput() {
-        SwingUtilities.invokeLater(new OutputShow());
-    }
-
-    class OutputAppend implements Runnable {
-        String text;
-
-        OutputAppend(String text) {
-            this.text = text;
-        }
-
-        public void run() {
-            output.append(text);
-        }
-    }
-
-    class OutputClear implements Runnable {
-        public void run() {
-            output.setText("");
-        }
-    }
-
-    class OutputShow implements Runnable {
-        public void run() {
-            swapto(1);
-        }
-    }
-
-    // ------------------------------------------------------------------------
-
-    // Implementation of the DarwinEnvironment Interface
-
-    public char nextChar() {
-        fPos = fPos + 1;
-        if (fPos < fSrc.length()) {
-            return fSrc.charAt(fPos);
-        } else {
-            // fPos = fPos - 1;
-            return '\u0000';
-        }
-    }
-
-    public char backChar() {
-        fPos = fPos - 1;
-        if (fPos < 0) {
-            fPos = 0;
-            return '\u0000';
-        } else
-            return fSrc.charAt(fPos);
-    }
-
-    public int getMarker() {
-        return fPos;
-    }
-
-    // >>> AMES: Enhanced Modularity
-    @Override
-    public void resetMarker() {
-        fPos = -1;
-    }
 
     // <<< AMES
 
     public void resetInput() {
-        this.resetMarker();
-        fSrc = input.getText();
+        ltsInputString = new LTSInputString(input.getText());
     }
 
     // ------------------------------------------------------------------------
 
     private boolean compile() {
-        clearOutput();
+        ltsOutput.clearOutput();
         current = docompile();
         if (current == null) {
             return false;
@@ -1940,25 +1878,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     }
 
     /* AMES: promoted visibility from private to implement lts.LTSOutput */
-    @Override
-    public void displayError(LTSException x) {
-        if (x.marker != null) {
-            int i = ((Integer) (x.marker)).intValue();
-            int line = 1;
-            for (int j = 0; j < i; ++j) {
-                if (fSrc.charAt(j) == '\n')
-                    ++line;
-            }
-            outln("ERROR line:" + line + " - " + x.getMessage());
-            input.select(i, i + 1);
-        } else
-            outln("ERROR - " + x.getMessage());
-    }
+
 
     private CompositeState docompile() {
         resetInput();
         CompositeState cs = null;
-        LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
+        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
             comp.compile();
             if (!parse(comp.getComposites(), comp.getProcesses(), comp.getExplorers())) {
@@ -1968,19 +1893,19 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             cs = comp.continueCompilation((String) targetChoice.getSelectedItem());
 
         } catch (LTSException x) {
-            displayError(x);
+//            displayError(x);
         }
         return cs;
     }
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
         resetInput();
-        LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
+        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
             comp.parse(cs, ps, ex);
 
         } catch (LTSException x) {
-            displayError(x);
+//            displayError(x);
             cs = null;
         }
     }
@@ -2008,9 +1933,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     }
 
     private void safety(boolean checkDeadlock, boolean multiCe) {
-        clearOutput();
+        ltsOutput.clearOutput();
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.checkSafety(current, this);
+            TransitionSystemDispatcher.checkSafety(current, ltsOutput);
 
         }
     }
@@ -2020,9 +1945,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     private void progress() {
-        clearOutput();
+        ltsOutput.clearOutput();
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.checkProgress(current, this); // sihay
+            TransitionSystemDispatcher.checkProgress(current, ltsOutput); // sihay
             // MTS
             // deberia
             // dar
@@ -2042,15 +1967,15 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     private void liveness() {
-        clearOutput();
+        ltsOutput.clearOutput();
         compileIfChange();
-        CompositeState ltl_property = AssertDefinition.compile(this, asserted);
+        CompositeState ltl_property = AssertDefinition.compile(ltsOutput, asserted);
         // Silent compilation for negated formula
         CompositeState not_ltl_property = AssertDefinition.compile(
                 new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
         if (current != null && ltl_property != null) {
             TransitionSystemDispatcher.checkFLTL(current, ltl_property,
-                    not_ltl_property, this.setFair.isSelected(), this);
+                    not_ltl_property, this.setFair.isSelected(), ltsOutput);
             postState(current);
         }
     }
@@ -2058,12 +1983,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     private void minimiseComposition() {
-        clearOutput();
+        ltsOutput.clearOutput();
         compileIfChange();
         if (compileIfChange() && current != null) {
             if (current.composition == null)
-                TransitionSystemDispatcher.applyComposition(current, this);
-            TransitionSystemDispatcher.minimise(current, this);
+                TransitionSystemDispatcher.applyComposition(current, ltsOutput);
+            TransitionSystemDispatcher.minimise(current, ltsOutput);
             postState(current);
         }
     }
@@ -2071,10 +1996,10 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     private void doComposition() {
-        clearOutput();
+        ltsOutput.clearOutput();
         compileIfChange();
         if (current != null) {
-            TransitionSystemDispatcher.applyComposition(current, this);
+            TransitionSystemDispatcher.applyComposition(current, ltsOutput);
             postState(current);
             int[] current_states = new int[current.machines.size() + 1];
             for (int i = 0; i < current.machines.size() + 1; i++)
@@ -2102,7 +2027,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         // Definition
         String choice = (String) targetChoice.getSelectedItem();
         if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice)) {
-            this.outln(choice + " is not a valid explorer");
+            ltsOutput.outln(choice + " is not a valid explorer");
             return;
         }
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
@@ -2164,7 +2089,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         String state = String.valueOf(knowledge.getCurrentStates()[0]);
         while (state.length() < 3)
             state = " " + state;
-        this.outln(action + "  ->  " + state);
+        ltsOutput.outln(action + "  ->  " + state);
 
         current.composition = null;
         current.makeController = false;
@@ -2180,12 +2105,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         String mtsControlProblemAnswer = this.explorer.getMTSControlProblemAnswer();
 
         if (mtsControlProblemAnswer.equals("ALL")) {
-            this.outln("All implementations can be controlled");
+            ltsOutput.outln("All implementations can be controlled");
             return;
         }
 
         if (mtsControlProblemAnswer.equals("NONE")) {
-            this.outln("There is no controller for model for the given setting");
+            ltsOutput.outln("There is no controller for model for the given setting");
             return;
         }
 
@@ -2210,12 +2135,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             mtsControlProblemAnswer = this.explorer.getMTSControlProblemAnswer();
 
             if (mtsControlProblemAnswer.equals("ALL")) {
-                this.outln("All implementations can be controlled");
+                ltsOutput.outln("All implementations can be controlled");
                 break;
             }
 
             if (mtsControlProblemAnswer.equals("NONE")) {
-                this.outln("There is no controller for model for the given setting");
+                ltsOutput.outln("There is no controller for model for the given setting");
                 break;
             }
 
@@ -2252,9 +2177,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 state = " " + state;
 
             if (Objects.equals(state.trim(), ""))
-                this.outln(action);
+                ltsOutput.outln(action);
             else
-                this.outln(action + "  ->  " + state);
+                ltsOutput.outln(action + "  ->  " + state);
         }
 
         postState(current);
@@ -2276,7 +2201,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     }
 
     private void animate() {
-        clearOutput();
+        ltsOutput.clearOutput();
         compileIfChange();
         boolean replay = false;
         if (current != null) {
@@ -2289,7 +2214,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
 
             Animator anim = TransitionSystemDispatcher.generateAnimator(
-                    current, this, eman);
+                    current, ltsOutput, eman);
 
             RunMenu r = null;
             if (!(anim instanceof MTSAnimator)) {
@@ -2328,7 +2253,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             window.init(anim, f, actions, controls, replay);
             return window;
         } catch (Exception e) {
-            outln("** Failed to create instance of Scene Animator" + e);
+            ltsOutput.outln("** Failed to create instance of Scene Animator" + e);
             return null;
         }
     }
@@ -2336,11 +2261,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     // ------------------------------------------------------------------------
 
     private void reachable() {
-        clearOutput();
+        ltsOutput.clearOutput();
         compileIfChange();
         if (current != null && current.machines.size() > 0) {
-            Analyser a = new Analyser(current, this, null);
-            SuperTrace s = new SuperTrace(a, this);
+            Analyser a = new Analyser(current, ltsOutput, null);
+            SuperTrace s = new SuperTrace(a, ltsOutput);
             current.setErrorTrace(s.getErrorTrace());
         }
     }
@@ -2447,42 +2372,42 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
     private void doOptimist() {
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.makeOptimisticModel(current, this);
+            TransitionSystemDispatcher.makeOptimisticModel(current, ltsOutput);
             postState(current);
         }
     }
 
     private void doPesimist() {
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.makePessimisticModel(current, this);
+            TransitionSystemDispatcher.makePessimisticModel(current, ltsOutput);
             postState(current);
         }
     }
 
     private void doApplyPlusCROperator() {
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.applyPlusCROperator(current, this);
+            TransitionSystemDispatcher.applyPlusCROperator(current, ltsOutput);
             postState(current);
         }
     }
 
     private void doApplyPlusCAOperator() {
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.applyPlusCAOperator(current, this);
+            TransitionSystemDispatcher.applyPlusCAOperator(current, ltsOutput);
             postState(current);
         }
     }
 
     private void doDeterminise() {
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.determinise(current, this);
+            TransitionSystemDispatcher.determinise(current, ltsOutput);
             postState(current);
         }
     }
 
     private void doDeadlockCheck() {
         if (compileIfChange() && current != null) {
-            TransitionSystemDispatcher.hasCompositionDeadlockFreeImplementations(current, this);
+            TransitionSystemDispatcher.hasCompositionDeadlockFreeImplementations(current, ltsOutput);
         }
     }
 
@@ -2503,15 +2428,15 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                                         .getRefinesModel()),
                                 selectMachine(refinementOptions
                                         .getRefinedModel()), refinementOptions
-                                        .getRefinementSemantic(), this);
+                                        .getRefinementSemantic(), ltsOutput);
                 if (refinementOptions.isBidirectionalCheck()) {
                     areRefinement &= TransitionSystemDispatcher.isRefinement(
                             selectMachine(refinementOptions.getRefinedModel()),
                             selectMachine(refinementOptions.getRefinesModel()),
-                            refinementOptions.getRefinementSemantic(), this);
+                            refinementOptions.getRefinementSemantic(), ltsOutput);
                     if (areRefinement) {
-                        this.outln(" ");
-                        this.outln("Models equivalent by simulation.");
+                        ltsOutput.outln(" ");
+                        ltsOutput.outln("Models equivalent by simulation.");
                     }
                 }
             }
@@ -2532,11 +2457,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             refinementWindow.pack();
             refinementWindow.setVisible(true);
             if (refinementOptions.isValid()) {
-                this.outln("Checking Consistency");
+                ltsOutput.outln("Checking Consistency");
                 TransitionSystemDispatcher.areConsistent(
                         selectMachine(refinementOptions.getRefinesModel()),
                         selectMachine(refinementOptions.getRefinedModel()),
-                        refinementOptions.getRefinementSemantic(), this);
+                        refinementOptions.getRefinementSemantic(), ltsOutput);
             }
 
             postState(current);
@@ -2547,7 +2472,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         if (current == null || current.composition == null
                 || current.goal == null) {
-            this.outln("There is no composite state or goal available");
+            ltsOutput.outln("There is no composite state or goal available");
             return;
         }
 
@@ -2748,7 +2673,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 manual.setPage(man);
                 // outln("URL: "+man);
             } catch (java.io.IOException e) {
-                outln("" + e);
+                ltsOutput.outln("" + e);
             }
         } else if (!dispman && textIO.indexOfTab("Manual") > 0) {
             swapto(0);
@@ -2767,7 +2692,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     // outln("URL: "+u);
                     pane.setPage(u);
                 } catch (Throwable t) {
-                    outln("" + e);
+                    ltsOutput.outln("" + e);
                 }
             }
         }
@@ -2817,16 +2742,16 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     }
 
     // >>> AMES: Enhanced Modularity
-    @Override
+
     public CompositeState compile(String name) {
         resetInput();
         CompositeState cs = null;
-        LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
+        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
             comp.compile();
             cs = comp.continueCompilation(name);
         } catch (LTSException x) {
-            displayError(x);
+//            displayError(x);
         }
         return cs;
     }
@@ -2869,47 +2794,6 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return s;
     }
 
-    /**
-     * Executes the given action in the main execution thread, disabling other
-     * menu actions and enabling the stop functionality while running. If
-     * showOutputPane is set, then the output console is immediately made
-     * visible.
-     *
-     * @param r              The runnable action
-     * @param showOutputPane Whether the output console is made visible
-     */
-    public void performAction(final Runnable r, final boolean showOutputPane) {
-        // XXX: There is a race here, as there is in the method do_action.
-        menuEnable(false);
-        // check_stop.setEnabled(true);
-        // stopTool.setEnabled(true);
-        executer = new Thread(new Runnable() {
-            public void run() {
-                try {
-                    if (showOutputPane)
-                        showOutput();
-                    r.run();
-
-                } catch (Throwable e) {
-                    showOutput();
-                    outln("**** Runtime Exception: " + e);
-                    e.printStackTrace();
-                    current = null;
-                    explorer = null;
-                    explorerDefinitions = null;
-
-                } finally {
-                    menuEnable(true);
-                    // check_stop.setEnabled(false);
-                    // stopTool.setEnabled(false);
-                }
-            }
-        });
-        executer.setPriority(Thread.NORM_PRIORITY - 1);
-        executer.start();
-    }
-
-    // <<< AMES
 
     private void fillEnactorsMenu(JMenuItem parent_menu) {
         EnactorFactory<Long, String> enactorFactory = applicationContext
