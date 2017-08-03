@@ -1319,7 +1319,7 @@ public class TransitionSystemDispatcher {
 
 	/**
 	 * Builds the <b>abstract</b> version of the original model.
-	 * The result it's builded following the following procedure:
+	 * The result is builded following the following procedure:
 	 * <br> 
 	 * Firstly a state (called trap state) with loop transitions on every 
 	 * label in the alphabet
