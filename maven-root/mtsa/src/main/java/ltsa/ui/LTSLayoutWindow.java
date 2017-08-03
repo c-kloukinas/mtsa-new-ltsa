@@ -7,6 +7,7 @@ import ltsa.jung.LTSJUNGCanvas.EnumMode;
 import ltsa.jung.StateVertex;
 import ltsa.jung.TransitionEdge;
 import ltsa.lts.*;
+import org.apache.commons.lang.Validate;
 import org.freehep.graphics2d.VectorGraphics;
 import org.freehep.graphicsio.pdf.PDFGraphics2D;
 import org.freehep.graphicsio.ps.PSGraphics2D;
@@ -226,6 +227,9 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
     public void setCurrentState(int[] currentStateNumbers) {
         this.prevEvent = Arrays.copyOf(currentStateNumbers, currentStateNumbers.length + 2);
         this.lastEvent = Arrays.copyOf(currentStateNumbers, currentStateNumbers.length + 2);
+
+        Validate.notNull(prevEvent,"Cannot set machines in Layout Window");
+        Validate.notNull(lastEvent,"Cannot set machines in Layout Window");
 
         this.prevEvent[prevEvent.length - 2] = currentStateNumbers[0];
         this.lastEvent[lastEvent.length - 2] = currentStateNumbers[0];
