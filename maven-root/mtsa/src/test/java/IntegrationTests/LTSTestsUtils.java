@@ -37,6 +37,13 @@ public class LTSTestsUtils {
         return compiled;
     }
 
+    /**
+     *
+     * @param expectController false: no controller expected. true: controller expected.
+     * @param compiled Compiler with all compositions to be compile
+     * @param allComposites List of names of compositions that need to be verified for compilation
+     * @return expectedController
+     */
     public boolean existsExpectedController(boolean expectController, LTSCompiler compiled, List<String> allComposites) {
         for (int i = 0; i < allComposites.size(); i++) {
             CompositeState compositeState = compiled.continueCompilation(allComposites.get(i));
@@ -45,6 +52,11 @@ public class LTSTestsUtils {
         return expectController;
     }
 
+    /**
+     *
+     * @param compiled LTS Compiler to extract composites
+     * @return List of names (strings) of all composites
+     */
     public List<String> getComposites(LTSCompiler compiled) {
         List<String> allComposites = compiled.getCompositesNames();
         if (allComposites.isEmpty())
@@ -66,7 +78,9 @@ public class LTSTestsUtils {
         return Objects.equals(FilenameUtils.getExtension(String.valueOf(fileEntry)), "lts");
     }
 
-    //To be used only for refactoring of tests purposes
+    /**
+     * Method to move current file under test to "failedTest" folder in test resources
+     */
     public void moveFilesToFailedTestsFromFSPtoFailedTests() {
         //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
 //        if (!failedTest.exists()) {
@@ -88,6 +102,11 @@ public class LTSTestsUtils {
 
     }
 
+    /**
+     *
+     * @param theFile parent folder to analyse its internal Diretory Structure
+     * @return String with all structure
+     */
     String getDirectoryStructure(File theFile) {
         File parent = theFile.getParentFile();
         String beginning = parent.getAbsolutePath();
@@ -100,7 +119,9 @@ public class LTSTestsUtils {
         }
         return parent.getAbsolutePath().replace(beginning, "");
     }
-
+    /**
+     * Method to move current file under test to "failedTest" folder in test resources
+     */
     public void moveSuccessfullTest() {
         //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
         try {

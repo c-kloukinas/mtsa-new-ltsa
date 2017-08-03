@@ -40,7 +40,9 @@ public class TestLTSCompose {
         myUtils = new LTSTestsUtils(ltsFile);
     }
 
-
+    /**
+     * All lts files under FSP folder must compose
+     */
     @org.junit.Test(timeout = 10000)
     public void testLTSCompilesAndComposeAllComposites() {
         FileInput lts;
