@@ -98,7 +98,7 @@ public class UpdateGraphWindow extends JFrame {
 		Set<String> graphNames = UpdateGraphGenerator.getGraphNames();
 		if (graphNames.isEmpty()) {
 			input.resetInput();
-			LTSCompiler compiler = new LTSCompiler(input, input, currentDirectory);
+			LTSCompiler compiler = new LTSCompiler(input.ltsInputString,input.ltsOutput, currentDirectory);
 			compiler.parse(new Hashtable(), new Hashtable(), new Hashtable());
 			graphNames = UpdateGraphGenerator.getGraphNames();
 		}
@@ -141,7 +141,7 @@ public class UpdateGraphWindow extends JFrame {
 				Object selectedItem = graphsCombo.getSelectedItem();
 				if (selectedItem != null) {
 					input.resetInput();
-					LTSCompiler compiler = new LTSCompiler(input, input, currentDirectory);
+					LTSCompiler compiler = new LTSCompiler(input.ltsInputString, input.ltsOutput, currentDirectory);
 					try {
 						compiler.compile();
 						UpdateGraphGenerator.generateGraph((String) selectedItem, compiler, output);
