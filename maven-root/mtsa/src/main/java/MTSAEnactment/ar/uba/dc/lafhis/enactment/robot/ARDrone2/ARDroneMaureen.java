@@ -4,42 +4,53 @@ import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.RobotAdapter;
 public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 
-	ARDroneTransitionHandler drone;
-
-	
+	protected ARDroneTransitionHandler drone;
 	protected Action takeoff;
 	protected Action land;
 	protected Action blink;
-	protected Action move;
+	protected Action move0;
+	protected Action move1;
 	
 	
-    public ARDroneMaureen(String name, Action success, Action failure, Action lost, Action takeoff, Action land, Action blink, Action move) {
+    public ARDroneMaureen(String name, Action success, Action failure, Action lost, Action takeoff, Action land, Action blink,
+                          Action move0, Action move1)
+    {
         super(name, success, failure, lost);
-        this.takeoff		= takeoff;
-        this.land			= land;
-        this.blink 			= blink;
-        this.move 			= move;
+        this.takeoff = takeoff;
+        this.land = land;
+        this.blink = blink;
+        this.move0 = move0;
+        this.move1 = move1;
     }
 	
 	@Override
 	protected void primitiveHandleTransitionEvent(TransitionEvent<Action> transitionEvent)
 			throws Exception {
-		if(transitionEvent.getAction().equals(takeoff)){
+		if(transitionEvent.getAction().equals(takeoff))
+		{
 			System.out.println("TAKE OFF");
 			drone.takeoff();
-		}else if(transitionEvent.getAction().equals(land)){
+		}
+		else if(transitionEvent.getAction().equals(land))
+		{
 			System.out.println("LAND");
 			drone.land();
-		}else if(transitionEvent.getAction().equals(blink))
+		}
+		else if(transitionEvent.getAction().equals(blink))
 		{
 			System.out.println("BLINK");
 			drone.blink();
 		}
-		else if(transitionEvent.getAction().equals(move))
+		else if(transitionEvent.getAction().equals(move0))
 		{
-			System.out.println("MOVE");
-			drone.moveTo();
+			System.out.println("MOVE TO FIRST WAYPOINT");
+			drone.moveTo1();
 		}
+		else if(transitionEvent.getAction().equals(move1))
+		{
+		    System.out.println("MOVE TO SECOND WAYPOINT");
+		    drone.moveTo2();
+        }
 	}
 	
 	@Override

@@ -8,25 +8,25 @@ import edu.wpi.rail.jrosbridge.services.ServiceRequest;
 import edu.wpi.rail.jrosbridge.services.ServiceResponse;
 public class ARDroneTransitionHandler {
 
-	Ros bridge = new Ros("localhost");
+	Ros bridge;
+
 	ARDroneTransitionHandler()
 	{
-		bridge.connect();
-	}
+		bridge = new Ros();
+	    bridge.connect();
+        System.out.println("Hostname:" + bridge.getHostname());
+        System.out.println("Port:" + bridge.getPort());
+        System.out.println("Hostname:" + bridge.getURL());
+
+    }
 	
 	public synchronized void takeoff()
 	{
 		Topic takeoff = new Topic(bridge, "/ardrone/takeoff", "std_msgs/Empty");
 		Message empty= new Message("{}");
 		takeoff.publish(empty);
-		try 
-		{
-	        Thread.sleep(2000);
-	    } 
-		catch (InterruptedException e) 
-		{
-	        e.printStackTrace();
-		}
+		try { Thread.sleep(2000); }
+		catch (InterruptedException e) { e.printStackTrace(); System.out.println("NO FUNCIONO TAKEOFF"); }
 	}
 	
 	
@@ -35,14 +35,8 @@ public class ARDroneTransitionHandler {
 		Topic land = new Topic(bridge, "/ardrone/land", "std_msgs/Empty");
 		Message empty = new Message("{}");
 		land.publish(empty);
-		try 
-		{
-	        Thread.sleep(2000);
-	    } 
-		catch (InterruptedException e) 
-		{
-	        e.printStackTrace();
-		}
+		try { Thread.sleep(2000); }
+		catch (InterruptedException e) { e.printStackTrace(); System.out.println("NO FUNCIONO LAND");}
 	}
 
 	
@@ -57,7 +51,7 @@ public class ARDroneTransitionHandler {
 	}
 	
 	
-	public synchronized void moveTo()
+	public synchronized void moveTo1()
 	{
 		Service moveToTarget = new Service(bridge, "/ardrone/setgpstarget", "geographic_msgs/WayPoint");
 		ServiceRequest request = new ServiceRequest("{\"latitude\": -34.542472, \"longitude\": -58.441628 , \"altitude\": 5 }");
@@ -71,6 +65,21 @@ public class ARDroneTransitionHandler {
 		// es un bool
 		System.out.println(response2.toString());
 		
+	}
+
+	public synchronized void moveTo2()
+	{
+		Service moveToTarget = new Service(bridge, "/ardrone/setgpstarget", "geographic_msgs/WayPoint");
+		ServiceRequest request = new ServiceRequest("{\"latitude\": -34.542001, \"longitude\": -58.441586 , \"altitude\": 5 }");
+		ServiceResponse response = moveToTarget.callServiceAndWait(request);
+
+		System.out.println(response.toString());
+
+		Service autonomousFlight = new Service(bridge, "/ardrone/setautoflight", "ardrone_autonomy/RecordEnable");
+		ServiceRequest request2 = new ServiceRequest("{\"enable\": true}");
+		ServiceResponse response2 = autonomousFlight.callServiceAndWait(request2);
+		// es un bool
+		System.out.println(response2.toString());
 	}
 	
 	public synchronized void stop()
