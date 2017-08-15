@@ -96,13 +96,13 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		JToolBar tools = new JToolBar();
 		tools.setOrientation(JToolBar.VERTICAL);
 		fortools.add("West", tools);
-		tools.add(createTool("icon/stretchHorizontal.gif",
+		tools.add(HPWindow.instance.createTool("icon/stretchHorizontal.gif",
 				"Stretch Horizontal", new HStretchAction(10)));
-		tools.add(createTool("icon/compressHorizontal.gif",
+		tools.add(HPWindow.instance.createTool("icon/compressHorizontal.gif",
 				"Compress Horizontal", new HStretchAction(-10)));
-		tools.add(createTool("icon/stretchVertical.gif", "Stretch Vertical",
+		tools.add(HPWindow.instance.createTool("icon/stretchVertical.gif", "Stretch Vertical",
 				new VStretchAction(10)));
-		tools.add(createTool("icon/compressVertical.gif", "Compress Vertical",
+		tools.add(HPWindow.instance.createTool("icon/compressVertical.gif", "Compress Vertical",
 				new VStretchAction(-10)));
 		if (eman != null)
 			eman.addClient(this);
@@ -110,7 +110,6 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		setLeftComponent(left);
 		setRightComponent(fortools);
 		setDividerLocation(200);
-		setBigFont(fontFlag);
 		validate();
 		output.addKeyListener(new KeyPress());
 		output.addMouseListener(new MyMouse());
@@ -301,28 +300,6 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 	}
 
 	// ------------------------------------------------------------------------
-
-	protected JButton createTool(String icon, String tip, ActionListener act) {
-		JButton b = new JButton();
-		try {
-			Image img = ImageIO.read(getClass().getClassLoader().getResource(icon));
-			b.setIcon(new ImageIcon(img));
-			b.setAlignmentY(0.5f);
-		} catch (Exception ex) {
-			System.out.println(ex);
-		}
-		b.setRequestFocusEnabled(false);
-		b.setMargin(new Insets(0,0,0,0));
-		b.setToolTipText(tip);
-		b.addActionListener(act);
-		return b;
-	}
-
-	// --------------------------------------------------------------------
-	public void setBigFont(boolean b) {
-		fontFlag = b;
-		output.setBigFont(b);
-	}
 
 	public void setDrawName(boolean b) {
 		output.setDrawName(b);

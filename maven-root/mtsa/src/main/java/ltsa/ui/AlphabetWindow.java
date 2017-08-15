@@ -33,8 +33,6 @@ import ltsa.lts.LTSOutput;
 
 public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient {
 
-    public static boolean fontFlag = false;
-
     JTextArea output;
     JList list;
     JScrollPane left,right;
@@ -44,10 +42,6 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
     Alphabet current = null;
     int expandLevel = 0;
 	  CompactState [] sm; //an array of machines
-    Font f1 = new Font("Monospaced",Font.PLAIN,12);
-    Font f2 = new Font("Monospaced",Font.BOLD,20);
-    Font f3 = new Font("SansSerif",Font.PLAIN,12);
-    Font f4 = new Font("SansSerif",Font.BOLD,18);
     AlphabetWindow thisWindow;
     private final static int MAXPRINT = 400;
 
@@ -80,16 +74,15 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
       JToolBar tools = new JToolBar();
       tools.setOrientation(JToolBar.VERTICAL);
       fortools.add("West",tools);
-      tools.add(createTool("icon/expanded.gif","Expand Most",new ExpandMostAction()));
-      tools.add(createTool("icon/expand.gif","Expand",new ExpandMoreAction()));
-      tools.add(createTool("icon/collapse.gif","Collapse",new ExpandLessAction()));
-      tools.add(createTool("icon/collapsed.gif","Most Concise",new ExpandLeastAction()));
+      tools.add(HPWindow.instance.createTool("icon/expanded.gif","Expand Most",new ExpandMostAction()));
+      tools.add(HPWindow.instance.createTool("icon/expand.gif","Expand",new ExpandMoreAction()));
+      tools.add(HPWindow.instance.createTool("icon/collapse.gif","Collapse",new ExpandLessAction()));
+      tools.add(HPWindow.instance.createTool("icon/collapsed.gif","Most Concise",new ExpandLeastAction()));
 	    if (eman!=null) eman.addClient(this);
 	    new_machines(cs);
       setLeftComponent(left);
       setRightComponent(fortools);
       setDividerLocation(150);
-      setBigFont(fontFlag);
       validate();
     }
 
@@ -199,35 +192,6 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
 
 //------------------------------------------------------------------------
 
-  protected JButton createTool(String icon, String tip, ActionListener act) {
-      JButton b = new JButton();
-      try {
-          Image img = ImageIO.read(getClass().getClassLoader().getResource(icon));
-          b.setIcon(new ImageIcon(img));
-          b.setAlignmentY(0.5f);
-      } catch (Exception ex) {
-          System.out.println(ex);
-      }
-      b.setRequestFocusEnabled(false);
-      b.setMargin(new Insets(0,0,0,0));
-      b.setToolTipText(tip);
-      b.addActionListener(act);
-      return b;
-  }
-  
-  //--------------------------------------------------------------------
-  public void setBigFont(boolean b) {
-      fontFlag = b;
-      if (fontFlag) {
-         output.setFont(f2);
-         list.setFont(f4);
-      } else {
-         output.setFont(f1);
-         list.setFont(f3);
-      }
-  }
-
-  //--------------------------------------------------------------------
   public void removeClient() {
    if (eman!=null) eman.removeClient(this);
   }

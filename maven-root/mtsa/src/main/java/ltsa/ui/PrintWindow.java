@@ -39,10 +39,7 @@ public class PrintWindow extends JSplitPane implements LTSOutput, EventClient {
     int Nmach;
     int selectedMachine = 0;
 	  CompactState [] sm; //an array of machines
-    Font f1 = new Font("Monospaced",Font.PLAIN,12);
-    Font f2 = new Font("Monospaced",Font.BOLD,20);
-    Font f3 = new Font("SansSerif",Font.PLAIN,12);
-    Font f4 = new Font("SansSerif",Font.BOLD,18);
+
     PrintWindow thisWindow;
     private final static int MAXPRINT = Integer.MAX_VALUE;
 
@@ -74,7 +71,6 @@ public class PrintWindow extends JSplitPane implements LTSOutput, EventClient {
       setLeftComponent(left);
       setRightComponent(right);
       setDividerLocation(200);
-      setBigFont(fontFlag);
       validate();
     }
 
@@ -145,18 +141,6 @@ public class PrintWindow extends JSplitPane implements LTSOutput, EventClient {
     if (selectedMachine>=Nmach) selectedMachine = 0;
 	  clearOutput();
 	}
-    
-  //--------------------------------------------------------------------
-  public void setBigFont(boolean b) {
-      fontFlag = b;
-      if (fontFlag) {
-         output.setFont(f2);
-         list.setFont(f4);
-      } else {
-         output.setFont(f1);
-         list.setFont(f3);
-      }
-  }
 
   //--------------------------------------------------------------------
   public void removeClient() {

@@ -33,6 +33,7 @@ import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
+import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.*;
@@ -191,6 +192,11 @@ public class HPWindow extends JFrame implements Runnable {
     private AppletButton isApplet = null;
 
     private ApplicationContext applicationContext = null;
+    private boolean fontFlag;
+    Font f1 = new Font("Monospaced", Font.PLAIN, 12);
+    Font f2 = new Font("Monospaced", Font.BOLD, 20);
+    Font f3 = new Font("SansSerif", Font.PLAIN, 12);
+    Font f4 = new Font("SansSerif", Font.BOLD, 18);
 
     public HPWindow(AppletButton isap) {
 
@@ -362,20 +368,20 @@ public class HPWindow extends JFrame implements Runnable {
     private void buildToolbar() {
         tools = new JToolBar();
         tools.setFloatable(false);
-        tools.add(newFileTool = createTool(getClass().getClassLoader().getResource("icon/new.gif"), "New file", new NewFileAction()));
-        tools.add(openFileTool = createTool(getClass().getClassLoader().getResource("icon/open.gif"), "Open file", new OpenFileAction()));
-        tools.add(saveFileTool = createTool(getClass().getClassLoader().getResource("icon/save.gif"), "Save File", new SaveFileAction()));
+        tools.add(newFileTool = createTool("icon/new.gif", "New file", new NewFileAction()));
+        tools.add(openFileTool = createTool("icon/open.gif", "Open file", new OpenFileAction()));
+        tools.add(saveFileTool = createTool("icon/save.gif", "Save File", new SaveFileAction()));
         tools.addSeparator();
-        tools.add(cutTool = createTool(getClass().getClassLoader().getResource("icon/cut.gif"), "Cut", new EditCutAction()));
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/copy.gif"), "Copy", new EditCopyAction()));
-        tools.add(pasteTool = createTool(getClass().getClassLoader().getResource("icon/paste.gif"), "Paste", new EditPasteAction()));
-        tools.add(undoTool = createTool(getClass().getClassLoader().getResource("icon/undo.gif"), "Undo", new UndoAction()));
-        tools.add(redoTool = createTool(getClass().getClassLoader().getResource("icon/redo.gif"), "Redo", new RedoAction()));
+        tools.add(cutTool = createTool("icon/cut.gif", "Cut", new EditCutAction()));
+        tools.add(createTool("icon/copy.gif", "Copy", new EditCopyAction()));
+        tools.add(pasteTool = createTool("icon/paste.gif", "Paste", new EditPasteAction()));
+        tools.add(undoTool = createTool("icon/undo.gif", "Undo", new UndoAction()));
+        tools.add(redoTool = createTool("icon/redo.gif", "Redo", new RedoAction()));
         tools.addSeparator();
-        tools.add(parseTool = createTool(getClass().getClassLoader().getResource("icon/parse.gif"), "Parse", new DoAction(DO_parse)));
-        tools.add(compileTool = createTool(getClass().getClassLoader().getResource("icon/compile.gif"), "Compile", new DoAction(DO_compile)));
-        tools.add(composeTool = createTool(getClass().getClassLoader().getResource("icon/compose.gif"), "Compose", new DoAction(DO_doComposition)));
-        tools.add(minimizeTool = createTool(getClass().getClassLoader().getResource("icon/minimize.gif"), "Minimize", new DoAction(DO_minimiseComposition)));
+        tools.add(parseTool = createTool("icon/parse.gif", "Parse", new DoAction(DO_parse)));
+        tools.add(compileTool = createTool("icon/compile.gif", "Compile", new DoAction(DO_compile)));
+        tools.add(composeTool = createTool("icon/compose.gif", "Compose", new DoAction(DO_doComposition)));
+        tools.add(minimizeTool = createTool("icon/minimize.gif", "Minimize", new DoAction(DO_minimiseComposition)));
         // status field used to name the composition we are working on
         targetChoice = new JComboBox();
         targetChoice.setEditable(false);
@@ -385,21 +391,21 @@ public class HPWindow extends JFrame implements Runnable {
         targetChoice.addActionListener(new TargetAction());
         tools.add(targetChoice);
         tools.addSeparator();
-        tools.add(safetyTool = createTool(getClass().getClassLoader().getResource("icon/safety.gif"), "Check safety", new DoAction(DO_safety)));
-        tools.add(progressTool = createTool(getClass().getClassLoader().getResource("icon/progress.gif"), "Check Progress", new DoAction(DO_progress)));
+        tools.add(safetyTool = createTool("icon/safety.gif", "Check safety", new DoAction(DO_safety)));
+        tools.add(progressTool = createTool("icon/progress.gif", "Check Progress", new DoAction(DO_progress)));
         tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop", new StopAction()));
         stopTool.setEnabled(false);
         tools.addSeparator();
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/alphabet.gif"), "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
+        tools.add(createTool("icon/alphabet.gif", "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
         tools.addSeparator();
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/exploration.gif"), "Do Exploration", new DoAction(DO_EXPLORATION)));
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/manual.png"), "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
+        tools.add(createTool("icon/exploration.gif", "Do Exploration", new DoAction(DO_EXPLORATION)));
+        tools.add(createTool("icon/manual.png", "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
         tools.add(stepscount = createTextBox());
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/stepover.png"), "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/resume.png"), "Resume", new DoAction(DO_EXPLORATION_RESUME)));
+        tools.add(createTool("icon/stepover.png", "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
+        tools.add(createTool("icon/resume.png", "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
         tools.addSeparator();
-        tools.add(createTool(getClass().getClassLoader().getResource("icon/blanker.gif"), "Blank Screen", new BlankAction()));
+        tools.add(createTool("icon/blanker.gif", "Blank Screen", new BlankAction()));
 
         getContentPane().add("North", tools);
     }
@@ -737,42 +743,6 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     // -----------------------------------------------------------------------
-    protected JButton createTool(String icon, String tip, ActionListener act) {
-        URL url = null;
-        try {
-            url = new File(icon).toURI().toURL();
-        } catch (MalformedURLException e) {
-            e.printStackTrace();
-        }
-
-
-        JButton b = new JButton(
-                new ImageIcon(url)) {
-            public float getAlignmentY() {
-                return 0.5f;
-            }
-        };
-        b.setRequestFocusEnabled(false);
-        b.setMargin(new Insets(0, 0, 0, 0));
-        b.setToolTipText(tip);
-        b.addActionListener(act);
-        return b;
-    }
-
-    protected JButton createTool(URL url, String tip, ActionListener act) {
-
-        JButton b = new JButton(
-                new ImageIcon(url)) {
-            public float getAlignmentY() {
-                return 0.5f;
-            }
-        };
-        b.setRequestFocusEnabled(false);
-        b.setMargin(new Insets(0, 0, 0, 0));
-        b.setToolTipText(tip);
-        b.addActionListener(act);
-        return b;
-    }
 
     protected JTextField createTextBox() {
         JTextField t = new JTextField("1", 1);
@@ -921,7 +891,9 @@ public class HPWindow extends JFrame implements Runnable {
                     break;
                 case DO_doComposition:
                     showOutput();
-                    synchronized (this){doComposition();}
+                    synchronized (this) {
+                        doComposition();
+                    }
                     break;
                 case DO_minimiseComposition:
                     showOutput();
@@ -1460,15 +1432,9 @@ public class HPWindow extends JFrame implements Runnable {
                 CompositeState.reduceFlag = setReduction.isSelected();
             else if (source == setBigFont) {
                 AnimArrangedWindow.fontFlag = setBigFont.isSelected();
-                AlphabetWindow.fontFlag = setBigFont.isSelected();
-                if (alphabet != null)
-                    alphabet.setBigFont(setBigFont.isSelected());
+                fontFlag = setBigFont.isSelected();
                 PrintWindow.fontFlag = setBigFont.isSelected();
-                if (prints != null)
-                    prints.setBigFont(setBigFont.isSelected());
                 LTSDrawWindow.fontFlag = setBigFont.isSelected();
-                if (draws != null)
-                    draws.setBigFont(setBigFont.isSelected());
                 LTSCanvas.fontFlag = setBigFont.isSelected();
                 doFont();
             } else if (source == setDisplayName) {
@@ -2928,5 +2894,45 @@ public class HPWindow extends JFrame implements Runnable {
             this.add(startMenu);
         }
     }
+
+
+    protected JButton createTool(String icon, String tip, ActionListener act) {
+        try {
+            new File(icon).toURI().toURL();
+        } catch (MalformedURLException e) {
+            e.printStackTrace();
+        }
+
+        JButton b = new JButton();
+        try {
+            URL url = getClass().getClassLoader().getResource(icon);
+            Image img = ImageIO.read(url);
+            b.setIcon(new ImageIcon(img));
+            b.setAlignmentY(0.5f);
+        } catch (Exception ex) {
+            System.out.println(ex);
+        }
+        b.setRequestFocusEnabled(false);
+        b.setMargin(new Insets(0, 0, 0, 0));
+        b.setToolTipText(tip);
+        b.addActionListener(act);
+        return b;
+    }
+
+    //--------------------------------------------------------------------
+    public void setBigFont(boolean b) {
+        fontFlag = b;
+        if (fontFlag) {
+            output.setFont(f2);
+            prints.list.setFont(f4);
+            alphabet.list.setFont(f4);
+        } else {
+            output.setFont(f1);
+            prints.list.setFont(f3);
+            alphabet.list.setFont(f3);
+        }
+    }
+
+//--------------------------------------------------------------------
 
 }
