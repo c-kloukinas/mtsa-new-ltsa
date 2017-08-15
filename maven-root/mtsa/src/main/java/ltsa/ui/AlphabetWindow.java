@@ -1,11 +1,6 @@
 package ltsa.ui;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.FileDialog;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.Insets;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.io.FileOutputStream;
@@ -13,6 +8,7 @@ import java.io.IOException;
 import java.io.PrintStream;
 import java.util.Enumeration;
 
+import javax.imageio.ImageIO;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -84,10 +80,10 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
       JToolBar tools = new JToolBar();
       tools.setOrientation(JToolBar.VERTICAL);
       fortools.add("West",tools);
-      tools.add(createTool("/icon/expanded.gif","Expand Most",new ExpandMostAction()));
-      tools.add(createTool("/icon/expand.gif","Expand",new ExpandMoreAction()));
-      tools.add(createTool("/icon/collapse.gif","Collapse",new ExpandLessAction()));
-      tools.add(createTool("/icon/collapsed.gif","Most Concise",new ExpandLeastAction()));
+      tools.add(createTool("icon/expanded.gif","Expand Most",new ExpandMostAction()));
+      tools.add(createTool("icon/expand.gif","Expand",new ExpandMoreAction()));
+      tools.add(createTool("icon/collapse.gif","Collapse",new ExpandLessAction()));
+      tools.add(createTool("icon/collapsed.gif","Most Concise",new ExpandLeastAction()));
 	    if (eman!=null) eman.addClient(this);
 	    new_machines(cs);
       setLeftComponent(left);
@@ -204,10 +200,14 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
 //------------------------------------------------------------------------
 
   protected JButton createTool(String icon, String tip, ActionListener act) {
-      JButton b 
-          = new JButton(new ImageIcon(this.getClass().getResource(icon))){
-            public float getAlignmentY() { return 0.5f; }
-      };
+      JButton b = new JButton();
+      try {
+          Image img = ImageIO.read(getClass().getClassLoader().getResource(icon));
+          b.setIcon(new ImageIcon(img));
+          b.setAlignmentY(0.5f);
+      } catch (Exception ex) {
+          System.out.println(ex);
+      }
       b.setRequestFocusEnabled(false);
       b.setMargin(new Insets(0,0,0,0));
       b.setToolTipText(tip);
