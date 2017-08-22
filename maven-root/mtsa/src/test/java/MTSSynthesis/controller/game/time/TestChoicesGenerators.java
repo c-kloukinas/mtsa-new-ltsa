@@ -1,8 +1,8 @@
 package MTSSynthesis.controller.game.time;
 
 import MTSSynthesis.controller.game.utils.MockupUtils;
-import MTSSynthesis.controller.gr.time.ControllerChoicesBuilder;
-import MTSSynthesis.controller.gr.time.SchedulerChoicesBuilder;
+import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChoicesBuilder;
+import MTSSynthesis.controller.gr.time.model.schedulers.SchedulerChoicesBuilder;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;

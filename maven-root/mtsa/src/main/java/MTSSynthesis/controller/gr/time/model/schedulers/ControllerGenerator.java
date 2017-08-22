@@ -1,6 +1,10 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
+import MTSSynthesis.controller.gr.time.model.schedulers.ChoicesBuilder;
+import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChoicesBuilder;
+import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChooser;
+import MTSSynthesis.controller.gr.time.model.schedulers.Generator;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import org.apache.commons.lang.math.RandomUtils;
 
@@ -10,7 +14,7 @@ import java.util.*;
  * @author ezecastellano
  * This class is used to generated choices that will be applied on the same type of state as the machine that is used
  * to create them. For instance, if we want to generate all the possible schedules of a controller.
- * @see MTSSynthesis.controller.gr.time.Generator for details.
+ * @see Generator for details.
  * @param <State> refers to the type of the states of the LTS that will be used to generate the choices.
  * @param <Alphabet> is the common alphabet of the two LTSs.
  * */

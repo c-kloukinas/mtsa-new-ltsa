@@ -1,4 +1,4 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.ChoiceType;

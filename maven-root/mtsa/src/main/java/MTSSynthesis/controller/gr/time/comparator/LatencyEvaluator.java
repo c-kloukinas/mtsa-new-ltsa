@@ -1,18 +1,15 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.comparator;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import MTSSynthesis.ar.dc.uba.output.MessageType;
-import MTSSynthesis.controller.game.model.Strategy;
-import MTSSynthesis.controller.gr.time.comparator.ControllerComparator;
-import MTSSynthesis.controller.gr.time.comparator.ControllerPairsComparator;
 import MTSSynthesis.controller.gr.time.model.*;
-import MTSSynthesis.controller.gr.time.model.translator.Translator;
+import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChooser;
+import MTSSynthesis.controller.gr.time.model.schedulers.ControllerGenerator;
+import MTSSynthesis.controller.gr.time.model.schedulers.StrategyIterator;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import com.google.common.collect.Sets;
-import org.apache.commons.collections.SetUtils;
 
-import java.util.HashSet;
 import java.util.Set;
 
 public class LatencyEvaluator<S,A>{
@@ -21,23 +18,22 @@ public class LatencyEvaluator<S,A>{
 	private LTS<Pair<S,S>, A> maximalControllerUsingGR1;
 	private Set<Pair<S,S>> heuristicFinalStates;
 	private Set<Pair<S,S>> perfectFinalStates;
-	private Translator<S, Pair<S,S>> translator;
 	private ActivityDefinitions<A> activityDefinitions;
 	private Set<A> controllableActions;
 	private Integer maxSchedulers;
 	private LTS<S,A> realEnvironment;
-	private ComparatorPool<A,Pair<S,S>> comparatorPool;
+	private ComparatorPool<A,S> comparatorPool;
 	private int maxThreadsByScheduler;
 	private int numberOfThreadsByControllers;
 	private ActivityRelations activityRelations;
+	private Set<Fluent> activityFluents;
 
 	public LatencyEvaluator(LTS<Pair<S,S>, A> heuristic, LTS<Pair<S,S>, A> maximalControllerUsingGR1,Set<Pair<S,S>> heuristicFinalStates, Set<Pair<S,S>> perfectFinalStates,
-							ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S,S>> translator2, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment, ActivityRelations activityRelations ) {
+							ActivityDefinitions<A> activityDefinitions, Set<A> controllableActions, Integer maxSchedulers, LTS<S,A> realEnvironment, ActivityRelations activityRelations, Set<Fluent> activityFluents ) {
 		this.heuristic = heuristic;
 		this.maximalControllerUsingGR1 = maximalControllerUsingGR1;
 		this.heuristicFinalStates = heuristicFinalStates;
 		this.perfectFinalStates = perfectFinalStates;
-		this.translator = translator2;
 		this.activityDefinitions = activityDefinitions;
 		this.controllableActions = controllableActions;
 		this.maxSchedulers = maxSchedulers;
@@ -45,6 +41,7 @@ public class LatencyEvaluator<S,A>{
 		this.maxThreadsByScheduler = 8;
 		this.numberOfThreadsByControllers =1;
 		this.activityRelations = activityRelations;
+		this.activityFluents = activityFluents;
 	}
 	
 	public Result evaluateLatency(Integer maxControllers) {
@@ -53,12 +50,11 @@ public class LatencyEvaluator<S,A>{
 		StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(heuristic, controllableActions ,heuristicFinalStates);
 		ChannelManager.getInstance().outln(MessageType.LOG,"#Heuristic Solutions:" + heuristicIterator.getSize());
 		boolean doo = true;
-		this.comparatorPool = new ComparatorPool<A, Pair<S,S>>(maxThreadsByScheduler*numberOfThreadsByControllers
-				,activityDefinitions, maximalControllerUsingGR1.getStates(),"f1","f2", activityRelations);
-//		Translator<P,P> trivialTranslator = new TrivialTranslator<P>();
+		this.comparatorPool = new ComparatorPool<A,S>(maxThreadsByScheduler*numberOfThreadsByControllers
+				,activityDefinitions, activityRelations);
 		while(heuristicIterator.hasNext() && doo){
 			ControllerChooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
-			LTS<Pair<S,S>, A> result2 = heuristicScheduler.applyTo(heuristic);
+			LTS<Pair<S,S>, A> heuristicSolution = heuristicScheduler.applyTo(heuristic);
 			try{
 				ControllerGenerator<Pair<S,S>, A> controllerGenerator = new ControllerGenerator<Pair<S,S>, A>(maximalControllerUsingGR1, controllableActions, perfectFinalStates);
 				int warningBetter = 0, warningEq = 0, warningWorse= 0 ;
@@ -66,8 +62,7 @@ public class LatencyEvaluator<S,A>{
 				int size = maxControllers/numberOfThreadsByControllers;
 //		        ExecutorService executor = Executors.newFixedThreadPool(numberOfThreadsByControllers);
 				while(!controllerGenerator.next(size).isEmpty() && i < maxControllers){
-					ControllerComparator<S,A> controllerTask = getControllerComparator(i, controllerGenerator.getLasts() ,stats, maximalControllerUsingGR1, perfectFinalStates, result2, heuristicFinalStates,
-							maxSchedulers, controllableActions, activityDefinitions,realEnvironment, translator, comparatorPool, maxThreadsByScheduler);
+					ControllerComparator<S,A> controllerTask = new ControllerPairsComparator<S,A>(i, stats, controllerGenerator.getLasts(), maximalControllerUsingGR1, perfectFinalStates, heuristicSolution, heuristicFinalStates,maxSchedulers, controllableActions, activityDefinitions,realEnvironment, comparatorPool, maxThreadsByScheduler, activityFluents);
 //					executor.execute(controllerTask);
 					controllerTask.run();
 					i+=controllerGenerator.getLasts().size();
@@ -108,14 +103,5 @@ public class LatencyEvaluator<S,A>{
 		}
 	}
 
-
-	private ControllerComparator<S, A> getControllerComparator(int i, Set<ControllerChooser<Pair<S,S>, A>> controllerChooser, ResultCounter stats,
-																			 LTS<Pair<S, S>, A> maximalController, Set<Pair<S, S>> perfectFinalStates,
-																			 LTS<Pair<S, S>, A> result2, Set<Pair<S, S>> heuristicFinalStates,
-																			 Integer maxSchedulers, Set<A> controllableActions,
-																			 ActivityDefinitions<A> activityDefinitions,
-																			 LTS<S, A> realEnvironment, Translator<S, Pair<S, S>> translator, ComparatorPool<A, Pair<S,S>> comparator, Integer maxThreads) {
-		return  new ControllerPairsComparator<S,A>(i, stats, controllerChooser, maximalController, perfectFinalStates, result2, heuristicFinalStates,maxSchedulers, controllableActions, activityDefinitions,realEnvironment, translator, comparator, maxThreads);
-	}
 	
 }

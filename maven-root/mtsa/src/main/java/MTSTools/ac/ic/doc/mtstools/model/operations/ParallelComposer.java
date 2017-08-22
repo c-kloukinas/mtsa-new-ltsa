@@ -58,14 +58,14 @@ public class ParallelComposer<S,A,D> {
 				if(envSuccessors == null || envSuccessors.isEmpty()){
 					throw new RuntimeException("The environment couldn't imitate the taking the transition " + controllerAction.toString() + " at the state " + controllerState.toString());
 				}else{
-					for (S s : envSuccessors) {
+					for (S envState : envSuccessors) {
 						Pair<S,D> successor;
-						if(!states.contains(s,controllerState)){
-							successor = new Pair<S,D>(s,controllerState);
-							states.put(s, controllerState, successor);
+						if(!states.contains(envState,controllerState)){
+							successor = new Pair<S,D>(envState,controllerState);
+							states.put(envState, controllerState, successor);
 							result.addState(successor);
 						}else{
-							successor = states.get(s, controllerState);
+							successor = states.get(envState, controllerState);
 						}
 						result.addTransition(state, controllerAction, successor);
 						if(!visited.contains(successor)){

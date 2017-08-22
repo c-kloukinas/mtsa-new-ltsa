@@ -1,6 +1,6 @@
 package MTSSynthesis.controller;
 
-import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.Heuristic;
 import MTSSynthesis.controller.gr.time.model.BetterLatencyControlProblem;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import MTSSynthesis.controller.model.ControlProblem;

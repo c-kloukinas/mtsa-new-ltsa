@@ -1,7 +1,7 @@
 package ltsa.control;
 
 import MTSSynthesis.controller.game.model.SynthesisType;
-import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.Heuristic;
 import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.Symbol;

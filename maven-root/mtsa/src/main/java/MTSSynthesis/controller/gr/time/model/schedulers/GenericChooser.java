@@ -1,9 +1,10 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import com.google.common.collect.Sets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -42,11 +43,19 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 		return this.choices.keySet().contains(environmentState) && this.choices.get(environmentState)!=null;
 	}
 
+
+	public boolean isDefined(EnvironmentState environmentState, Alphabet label, Set<Alphabet> enabledLabels){
+	 	Choice<Alphabet> stateChoice = choices.get(environmentState);
+	 	return stateChoice!=null
+				&& (stateChoice.getChoice().contains(label) || (Sets.intersection(enabledLabels, stateChoice.getChoice()).isEmpty()  && stateChoice.getAlternative().contains(label) ));
+
+	}
+
 	public Set<EnvironmentState> getStates(){
 		return this.choices.keySet();
 	}
 
-	public LTS<ControllerState, Alphabet> applyTo(LTS<ControllerState, Alphabet> lts){
+	public LTS<ControllerState, Alphabet> applyTo(final LTS<ControllerState, Alphabet> lts){
 		LTS<ControllerState, Alphabet> result = new LTSImpl<ControllerState, Alphabet>(lts.getInitialState());
 		result.addStates(lts.getStates());
 		result.addActions(lts.getActions());

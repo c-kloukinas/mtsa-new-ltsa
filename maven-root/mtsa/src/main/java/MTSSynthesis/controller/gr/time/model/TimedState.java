@@ -1,69 +1,79 @@
 package MTSSynthesis.controller.gr.time.model;
 
-import com.microsoft.z3.BoolExpr;
-import com.microsoft.z3.RealExpr;
-
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Map;
+import org.apache.commons.lang.Validate;
 import java.util.Set;
 
-public class TimedState {
+public class TimedState<S,A> {
 	
-	BoolExpr condition;
-	Map<TimedState,TimedTrace> successors;
-	Set<TimedState> predecessors;
-	
-	public TimedState(BoolExpr condition) {
-		if (condition == null)
-			throw new RuntimeException();
-		this.condition = condition;
-		successors = new HashMap<TimedState, TimedTrace>();
-		predecessors = new HashSet<TimedState>();
+	Boolean urgent;
+	S id;
+	Set<Activity<A>> runningActivities;
+	TimedAutomata<S,A> automata;
+
+	public TimedState(S id, Boolean urgent, Set<Activity<A>> runningActivities, TimedAutomata<S,A> automata) {
+		Validate.notNull(id, "Id can't be null.");
+		Validate.notNull(urgent,  "Urgent can't be null.");
+		Validate.notNull(runningActivities, "Running Activities can't be null." );
+		Validate.notNull(automata, "The automaton can't be null." );
+		this.id = id;
+		this.urgent = urgent;
+		this.runningActivities = runningActivities;
+		this.automata = automata;
 	}
-	
-	public void addSuccessor(BoolExpr condition, Set<RealExpr> resetClocks, String label, TimedState state){
-		successors.put(state,new TimedTrace(condition,resetClocks, label));
-		state.predecessors.add(this);
+
+	public boolean isUrgent(){
+		return urgent;
 	}
-	
-	public Set<TimedState> getPredecessors() {
-		return predecessors;
+
+	public boolean hasRunningActivities(){
+		return !this.runningActivities.isEmpty();
 	}
-	
-	public Set<TimedState> getSuccessors() {
-		return successors.keySet();
+
+	public final Set<Activity<A>> getRunningActivities(){
+		return this.runningActivities;
 	}
-	
-	public TimedTrace getTransition(TimedState state) {	
-		return successors.get(state);
+
+	public boolean isFinal(){
+		return this.automata.getFinalStates().contains(this);
 	}
-	
-	public BoolExpr getCondition() {
-		return condition;
+
+	public final S getId() {
+		return id;
 	}
-	
-	
-	@Override
-	public boolean equals(Object obj) {
-		TimedState other = (TimedState) obj;
-		return this.condition.equals(other.condition) &&
-		this.successors.equals(other.successors) &&
-		this.predecessors.equals(other.predecessors);
-	}
-	
+
 	@Override
 	public String toString() {
 		StringBuffer sb = new StringBuffer();
-		sb.append("[State Condition:(");
-		sb.append(condition.toString());
+		sb.append("[Id: ");
+		sb.append(this.id);
+		sb.append(", Urgent:(" );
+		sb.append(this.urgent?"Yes" : "No");
 		sb.append("),");
-		sb.append("Transitions:{");
-		for (TimedState succ : successors.keySet()) {
-			sb.append(successors.get(succ).toString() + "->"+succ.getCondition());
+		sb.append("Running Activities:{");
+		for (Activity<A> activity : runningActivities) {
+			sb.append(activity.toString() + ", ");
 		}
 		sb.append("}]");
 		return sb.toString();
 	}
 
+	@Override
+	public int hashCode() {
+		int result = urgent.hashCode();
+		result = 31 * result + id.hashCode();
+		result = 31 * result + runningActivities.hashCode();
+		return result;
+	}
+
+	@Override
+	public boolean equals(Object o) {
+		if (this == o) return true;
+		if (o == null || getClass() != o.getClass()) return false;
+
+		TimedState<?, ?> that = (TimedState<?, ?>) o;
+
+		if (!urgent.equals(that.urgent)) return false;
+		if (!id.equals(that.id)) return false;
+		return runningActivities.equals(that.runningActivities);
+	}
 }

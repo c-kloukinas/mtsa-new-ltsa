@@ -1,46 +1,51 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 import java.util.*;
-
+/**
+ * @author ezecastellano
+ * This class generates a set of ControllerChoosers that will be applied on the controller to get the different
+ * "sub-controllers" of each Controller.
+ * All the alternatives are generated at the moment of creating the object.
+ * @see StrategyIterator#generate(LTS) for the details about how the LTS's states are explored.
+ * @see ControllerChoicesBuilder for details about how choices are made.
+ * */
 public class StrategyIterator<S,A>{
-	protected List<ControllerChooser<S,A>> schedulers;
-	protected Set<S> finalStates;
-	protected Set<A> controllableActions;
-	protected Set<A> uncontrollableActions;
-	protected Map<S , List<Choice<A>>>  choices;
-	int iter;
-	
-	public int getIter() {
-		return iter;
-	}
+	private Set<ControllerChooser<S,A>> schedulers;
+	private Set<S> finalStates;
+	private Set<A> controllableActions;
+	private Set<A> uncontrollableActions;
+	private Map<S , List<Choice<A>>>  choices;
+	private Iterator<ControllerChooser<S,A>> iterator;
+	private ControllerChooser<S,A> current;
 
 	public StrategyIterator(LTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates) {
-		iter = 0;
 		this.controllableActions = controllableActions;
-		this.choices =  new ControllerChoicesBuilder<S,A>(mts, controllableActions, finalStates).getAllChoices();
+		this.choices =  new SolutionsChoicesBuilder<S,A>(mts, controllableActions, finalStates).getAllChoices();
 		this.uncontrollableActions = new HashSet<A>();
 		this.finalStates = finalStates;
 		for(A action : mts.getActions()){
 			if(!this.controllableActions.contains(action))
 				this.uncontrollableActions.add(action);
 		}
-		this.schedulers = this.generate(mts);	}
+		this.schedulers = this.generate(mts);
+		this.iterator = this.schedulers.iterator();
+		this.current = null;
+	}
 
-
-	protected  List<ControllerChooser<S,A>> generate(LTS<S, A> mts){
+	private  Set<ControllerChooser<S,A>> generate(LTS<S, A> mts){
 		return this.generate(mts, mts.getInitialState(), new HashSet<S>());
 	}
-	
-	protected List<ControllerChooser<S,A>> generate(LTS<S, A> mts, S st, Set<S> visited) {
-		List<ControllerChooser<S, A>> res = new ArrayList<ControllerChooser<S,A>>();
+
+	private Set<ControllerChooser<S,A>> generate(LTS<S, A> mts, S st, Set<S> visited) {
+		Set<ControllerChooser<S, A>> res = new HashSet<ControllerChooser<S,A>>();
 		if(!finalStates.contains(st)){
 			BinaryRelation<A, S> transitions = mts.getTransitions(st);
 			for(Choice<A> c: this.getChoices(st)){
-				Map<A, List<ControllerChooser<S,A>>> Ss =  new HashMap<A, List<ControllerChooser<S,A>>>();
+				Map<A, Set<ControllerChooser<S,A>>> Ss =  new HashMap<A, Set<ControllerChooser<S,A>>>();
 				for (A l: c.getAvailableLabels()){
 					Set<S> succs = transitions.getImage(l);
 					for (S succ : succs) {
@@ -48,13 +53,13 @@ public class StrategyIterator<S,A>{
 						if(!st.equals(succ) && !visited.contains(succ)){
 							Set<S> newVisited = new HashSet<S>(visited);
 							newVisited.add(succ);
-							List<ControllerChooser<S,A>> scheds = generate(mts, succ, newVisited);
+							Set<ControllerChooser<S,A>> scheds = generate(mts, succ, newVisited);
 							if(!Ss.containsKey(l))
 								Ss.put(l, scheds);
 							else 
 								Ss.put(l, mergeSchedullers(Ss.get(l),scheds));
 						}else{
-							List<ControllerChooser<S, A>> sub_res = new ArrayList<ControllerChooser<S,A>>();
+							Set<ControllerChooser<S, A>> sub_res = new HashSet<>();
 							ControllerChooser<S, A> s = new ControllerChooser<S, A>(this.controllableActions);
 							s.setChoice(st, new Choice<A>());
 							sub_res.add(s);
@@ -62,7 +67,7 @@ public class StrategyIterator<S,A>{
 						}
 					}
 				}
-				List<ControllerChooser<S,A>> cs = cartesiano(Ss,new HashSet<A>(Ss.keySet()));
+				Set<ControllerChooser<S,A>> cs = cartesiano(Ss,new HashSet<A>(Ss.keySet()));
 				for (ControllerChooser<S, A> scheduler : cs) {
 					scheduler.setChoice(st, c);
 					res.add(scheduler);
@@ -77,23 +82,23 @@ public class StrategyIterator<S,A>{
 		return res;
 	}
 
-	protected List<Choice<A>> getChoices(S st) {
+	private List<Choice<A>> getChoices(S st) {
 		return choices.get(st);
 	}
 
-	private List<ControllerChooser<S, A>> cartesiano(Map<A, List<ControllerChooser<S, A>>> ss, Set<A> ks) {
+	private Set<ControllerChooser<S, A>> cartesiano(Map<A, Set<ControllerChooser<S, A>>> ss, Set<A> ks) {
 		if(ks.isEmpty())
-			return new ArrayList<ControllerChooser<S,A>>();
+			return new HashSet<ControllerChooser<S,A>>();
 		A k =  ks.iterator().next();
 		ks.remove(k);
 		return mergeSchedullers(ss.get(k),cartesiano(ss, new HashSet<A>(ks)));
 	}
 
-	private List<ControllerChooser<S, A>> mergeSchedullers(List<ControllerChooser<S, A>> k_list, List<ControllerChooser<S, A>> c_list) {
+	private Set<ControllerChooser<S, A>> mergeSchedullers(Set<ControllerChooser<S, A>> k_list, Set<ControllerChooser<S, A>> c_list) {
 		if(c_list.isEmpty())
 			return k_list;
 		else{
-			List<ControllerChooser<S, A>> res = new ArrayList<ControllerChooser<S,A>>();
+			Set<ControllerChooser<S, A>> res = new HashSet<>();
 			for (ControllerChooser<S, A> sl: k_list) {
 				for (ControllerChooser<S, A> sc: c_list) {
 					if(compatible(sl,sc))
@@ -125,19 +130,25 @@ public class StrategyIterator<S,A>{
 	}
 
 	public boolean hasNext(){
-		 return  iter < this.schedulers.size(); 
+		 return iterator.hasNext();
 	}
 	
 	public ControllerChooser<S, A> next(){
-		return this.schedulers.get(iter++);
+		if(this.hasNext()){
+			this.current = this.iterator.next();
+		}else{
+			current = null;
+		}
+		return current;
 	}
-	
+
 	public ControllerChooser<S, A> peek(){
-		return this.schedulers.get(iter);
+		return current;
 	}
 
 	public void reset() {
-		this.iter = 0;
+		this.iterator = this.schedulers.iterator();
+		this.current = null;
 	}
 	
 	public Integer getSize(){

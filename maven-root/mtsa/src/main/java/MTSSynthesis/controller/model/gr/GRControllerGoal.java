@@ -3,7 +3,7 @@ package MTSSynthesis.controller.model.gr;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.controller.game.model.SynthesisType;
-import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.Heuristic;
 import MTSSynthesis.controller.gr.time.model.ActivityRelations;
 import MTSSynthesis.controller.model.ControllerGoal;
 

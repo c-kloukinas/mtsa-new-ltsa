@@ -1,6 +1,6 @@
 package MTSSynthesis.controller.gr.time.model;
 
-import MTSSynthesis.controller.gr.time.GamaComparator;
+import MTSSynthesis.controller.gr.time.comparator.GamaComparator;
 
 import java.util.*;
 
@@ -8,29 +8,14 @@ public class ComparatorPool<A,S> {
 
 	Map<Integer,GamaComparator<A,S>> comparators;
 	Stack<Integer> available;
-	private String stopwatchName1;
-	private String stopwatchName2;
-	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2, ActivityRelations activityRelations) {
+	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, ActivityRelations activityRelations) {
 		this.comparators = new HashMap<Integer,GamaComparator<A,S>>();
-		this.stopwatchName1 = END_TO_END_NAME1;
-		this.stopwatchName2 = END_TO_END_NAME2;
+
 		this.available = new Stack<Integer>();
 		while(cant>0){
 			this.available.add(--cant);
-			this.comparators.put(cant, new GamaComparator<A, S>(activityDefinitions, set, END_TO_END_NAME1,END_TO_END_NAME2, activityRelations));
+			this.comparators.put(cant, new GamaComparator<A, S>(activityDefinitions, activityRelations));
 		}
-	}
-
-	public ComparatorPool(int cant, ActivityDefinitions<A> activityDefinitions, Set<S> set, String END_TO_END_NAME1, String END_TO_END_NAME2){
-		this(cant, activityDefinitions, set, END_TO_END_NAME1, END_TO_END_NAME2, new ActivityRelations());
-	}
-	
-	public String getStopwatchName1() {
-		return stopwatchName1;
-	}
-	
-	public String getStopwatchName2() {
-		return stopwatchName2;
 	}
 	
 	public synchronized void releaseComparator(Integer id){

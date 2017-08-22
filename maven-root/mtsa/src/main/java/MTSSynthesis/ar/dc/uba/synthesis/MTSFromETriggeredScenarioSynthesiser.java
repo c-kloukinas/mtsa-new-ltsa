@@ -96,10 +96,10 @@ public class MTSFromETriggeredScenarioSynthesiser extends MTSFromTriggeredScenar
 			SynthesizedState anUnprocessedState) {
 		Set<SynthesizedState> newStates = new HashSet<SynthesizedState>();
 		
-		// Improved version: Add tau transition first
+		// Improved version: add tau transition first
 		// Adds tau transitions (if its the case)
 		if(!anUnprocessedState.getObligations().isEmpty()) { // There are obligations in current unprocessed state
-			// Add a tau transition
+			// add a tau transition
 			newStates.addAll(this.addTransitions(mts, anUnprocessedState, Alphabet.TAU));
 		}
 		
@@ -133,7 +133,7 @@ public class MTSFromETriggeredScenarioSynthesiser extends MTSFromTriggeredScenar
 		} 
 		
 		
-		// Add the new transitions
+		// add the new transitions
 
 		SynthesizedState nextState;
 
@@ -153,7 +153,7 @@ public class MTSFromETriggeredScenarioSynthesiser extends MTSFromTriggeredScenar
 			// The next state's mandatory paths is the union of newMandatoryPaths and oldMandatoryPaths
 			Set<Word> nextStateObligations = new HashSet<Word>(CollectionUtils.union(newRequiredPaths, inheritedRequiredPath));
 			
-			// Add as required transition
+			// add as required transition
 			nextState = new SynthesizedState(nextSignificativeSuffix, new ObligationsFromExistential(nextStateObligations), nextZetaFunction.getCopy());
 			this.addIfNotPresent(nextState, mts, newStates);
 			mts.addTransition(state, t, nextState, TransitionType.REQUIRED);
@@ -163,7 +163,7 @@ public class MTSFromETriggeredScenarioSynthesiser extends MTSFromTriggeredScenar
 			
 			// IMPROVED VERSION:
 			// If tau and then t can be done to an equal state, do not add it as a transition.
-			// Add as maybe transition only if 
+			// add as maybe transition only if
 			nextState = new SynthesizedState(nextSignificativeSuffix,
 					new ObligationsFromExistential(newRequiredPaths), nextZetaFunction.getCopy());
 			BinaryRelation<Symbol, SynthesizedState> transitionsFromState = mts.getTransitions(state, TransitionType.MAYBE);
