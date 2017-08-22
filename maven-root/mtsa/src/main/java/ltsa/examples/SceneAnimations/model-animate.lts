@@ -631,13 +631,13 @@ progress Res = {{jointStabilize, captureApproach}.{failedARD, successARD}}
 
 // ============================================================================
 // RealTimeClock
-// clock that needs to be set every now and again.
+// parameter that needs to be set every now and again.
 //RealTimeClock = (enable -> Callibrate),
 //  Callibrate = (time[POOR]
 //                -> GPS.readAbsoluteTime[timeGPS:Quality]  //DG Can these be reads in order like this?
 //                -> StarPlanetTracker.readAbsoluteTime[timeSPT:Quality]
 //                -> if ((timeGPS == GOOD) || (timeSPT == GOOD)) then Time else Drifted
-//                | setTime -> Time), // can explicitly set clock, eg., from ground
+//                | setTime -> Time), // can explicitly set parameter, eg., from ground
 //  Time = (time[GOOD] -> Time
 //          | drift -> Drifted),  // drift sufficient to need reset is presumably a long time.  How to model?
 //  Drifted = (time[POOR] -> Drifted

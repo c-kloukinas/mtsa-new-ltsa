@@ -68,4 +68,13 @@ public class ActivityDefinitions<A> {
 				.append(", ends: ").append(terminatingActions)
 				.append("]").toString();
 	}
+
+	public Activity<A> getActivityByName(String associatedFluentName) {
+		for(Activity<A> activity: activities){
+			if(String.valueOf(activity.getName()).equals(String.valueOf(associatedFluentName))){
+				return activity;
+			}
+		}
+		return null;
+	}
 }

@@ -1,7 +1,7 @@
 package ltsa.lts;
 
 import MTSSynthesis.controller.game.model.SynthesisType;
-import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.Heuristic;
 
 import java.util.Hashtable;
 

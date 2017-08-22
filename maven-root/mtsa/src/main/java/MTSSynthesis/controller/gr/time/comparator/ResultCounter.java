@@ -1,4 +1,4 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.comparator;
 
 import java.util.HashMap;
 import java.util.Map;

@@ -29,7 +29,7 @@ public class ActivityRelations {
         return expressions;
     }
 
-    public String getAssociatedFluent(String symbol){
+    public String getAssociatedFluentName(String symbol){
         if(assertionActivities.containsKey(symbol)){
             return assertionActivities.get(symbol).getName();
         }else {

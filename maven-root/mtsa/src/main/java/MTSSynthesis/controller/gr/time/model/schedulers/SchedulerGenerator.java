@@ -1,8 +1,7 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.Choice;
-import MTSSynthesis.controller.gr.time.model.EnvScheduler;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.google.common.collect.Sets;
@@ -15,7 +14,7 @@ import java.util.*;
  * state type Pair<S,S>. For instance, if we could generate the schedulers from the environment and then apply them to
  * the composition of the environment and the controller.
  * For the sake of efficiency, we assign integers to each choice
- * @see MTSSynthesis.controller.gr.time.Generator for details.
+ * @see Generator for details.
  * @param <S> refers to the type of the states of the LTS that will be used to generate the choices.
  * @param <A> is the common alphabet of the two LTSs.
  * */

@@ -1,11 +1,11 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
 import MTSSynthesis.controller.gr.time.model.Activity;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.ChoiceType;
+import MTSSynthesis.controller.gr.time.model.schedulers.ChoicesBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 import java.util.*;
 
@@ -37,7 +37,6 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
             return ChoiceType.UNCONTROLLABLE;
         }
     }
-
 
 
     @Override

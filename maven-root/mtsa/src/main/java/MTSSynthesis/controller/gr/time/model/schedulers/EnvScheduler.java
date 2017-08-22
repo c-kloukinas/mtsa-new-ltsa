@@ -1,6 +1,5 @@
-package MTSSynthesis.controller.gr.time.model;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
-import MTSSynthesis.controller.gr.time.GenericChooser;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 
 import java.util.Set;

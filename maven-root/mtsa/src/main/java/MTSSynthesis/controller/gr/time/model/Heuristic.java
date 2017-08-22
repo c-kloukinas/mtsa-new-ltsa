@@ -1,4 +1,4 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model;
 
 /**
  * Created by ezecastellano on 24/05/16.

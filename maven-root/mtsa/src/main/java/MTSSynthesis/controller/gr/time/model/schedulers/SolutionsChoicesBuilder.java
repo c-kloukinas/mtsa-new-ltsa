@@ -1,5 +1,6 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.gr.time.model.schedulers;
 
+import MTSSynthesis.controller.gr.time.model.schedulers.ChoicesBuilder;
 import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.ChoiceType;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -12,17 +13,19 @@ import java.util.Set;
 /**
  * Created by ezecastellano on 09/05/16.
  * These class generates Choices or Schedules for a controller.
+ * We are using it to explore the different alternatives that can be derived from the heuristic solution that can have
+ * more than one controllable transition enabled.
  * Hence, it cannot disable the uncontrollable transitions, and the choices can be:
  * - A controllable action + All the uncontrollable events.
- * - All the uncontrollable events.
+ * - All the uncontrollable events (only when it does not have controllable actions.
  * Since we are focusing on reachability we are not generating choices for the final states.
  */
-public class ControllerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
+public class SolutionsChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
     //TODO: Maybe we should move the final-states check outside.
     private Set<S> finalStates;
     private Set<A> controllableActions;
 
-    public ControllerChoicesBuilder(LTS<S, A> lts, Set<A> controllableActions, Set<S> finalStates) {
+    public SolutionsChoicesBuilder(LTS<S, A> lts, Set<A> controllableActions, Set<S> finalStates) {
         this.controllableActions = controllableActions;
         this.finalStates = finalStates;
         for(S state : lts.getStates()){
@@ -64,7 +67,7 @@ public class ControllerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
             choices.add(new Choice<A>(choice));
         }
 
-        if(!uncontrollableActions.isEmpty()){
+        if(controllableActions.isEmpty()){
             choices.add(new Choice<A>(uncontrollableActions));
         }
 

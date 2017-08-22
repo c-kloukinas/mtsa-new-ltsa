@@ -5,7 +5,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.controller.game.model.SynthesisType;
 import MTSSynthesis.controller.game.util.GeneralConstants;
-import MTSSynthesis.controller.gr.time.Heuristic;
+import MTSSynthesis.controller.gr.time.model.Heuristic;
 import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.control.ControlStackDefinition;
@@ -14,7 +14,6 @@ import ltsa.control.ControllerDefinition;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.exploration.ExplorerDefinition;
-import ltsa.exploration.Synthesis;
 import ltsa.lts.chart.*;
 import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
 import ltsa.lts.distribution.DistributionDefinition;
@@ -238,7 +237,7 @@ public class LTSCompiler {
 				Collection<CompactState> distributedComponents = new HashSet<CompactState>();
 				boolean isDistributionSuccessful = TransitionSystemDispatcher.tryDistribution(systemModel, aDistributionDefinition, output, distributedComponents);
 
-				// Add the distributed components as compiled
+				// add the distributed components as compiled
 				for (CompactState component : distributedComponents) {
 					compiled.put(component.getName(), component); // add to compiled process
 				}
@@ -309,7 +308,7 @@ public class LTSCompiler {
 	}
 
 	/**
-	 * Add all the CompactState in compiledToBeAdded to the compiled table with
+	 * add all the CompactState in compiledToBeAdded to the compiled table with
 	 * the name of the CompactState as key.
 	 *
 	 * @param compiledToBeAdded

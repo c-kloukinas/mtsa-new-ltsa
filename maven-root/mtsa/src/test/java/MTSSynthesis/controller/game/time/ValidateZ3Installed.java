@@ -1,4 +1,4 @@
-package MTSSynthesis.controller.gr.time;
+package MTSSynthesis.controller.game.time;
 
 import com.microsoft.z3.ApplyResult;
 import com.microsoft.z3.ArithExpr;
