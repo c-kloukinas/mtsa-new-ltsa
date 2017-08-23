@@ -112,6 +112,13 @@ public class SchedulerByComparator<S,A> implements Runnable {
 		comparatorPool.releaseComparator(id);
     }
 
+    public Result nonScheduledCompare(GamaComparator<A,S> comparator){
+		Gamma myGamma = comparator.calculateGamma(myController, myTimedAutomaton);
+		Gamma otherGamma = comparator.calculateGamma(otherController, otherTimedAutomaton);
+		Result res = comparator.compareControllers(myGamma,otherGamma);
+		return res;
+	}
+
 	public Result compare(GenericChooser<S, A, Pair<S,S>> scheduler, GamaComparator<A,S> comparator)  {
 		ChannelManager.getInstance().outln(MessageType.DEBUG, "Scheduler "  + scheduler.toString());
 		LTS<Pair<S,S>, A> myControllerScheduled = scheduler.applyTo(myController);
