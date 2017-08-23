@@ -5,6 +5,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.*;
 import ltsa.lts.Symbol;
+import org.apache.commons.lang.Validate;
 
 
 import java.io.BufferedWriter;
@@ -209,7 +210,10 @@ public class GamaComparator<A, S> {
 	}
 
 
-	public Gamma calculateGamma(LTS<Pair<S,S>, A> scheduled, TimedAutomata<Pair<S,S>,A> a) {
+
+	public Gamma calculateGamma(LTS<Pair<S,S>, A> scheduled, TimedAutomata<Pair<S,S>,A> a){
+		Validate.notNull(scheduled);
+		Validate.notNull(a);
 		Pair<RealExpr,RealExpr> clockAndParameter = initializeMainClocksAndParameters();
 		Queue<TimedState<Pair<S,S>,A>> pendings = new LinkedList<>();
 		Map<TimedState<Pair<S,S>,A>,BoolExpr> calculated = new HashMap<>();
@@ -235,25 +239,13 @@ public class GamaComparator<A, S> {
 		}
 
 
-		for (TimedState<Pair<S,S>,A> s : a.getFinalStates()) {
-			if(scheduled.getStates().contains(s.getId())){
-				pendings.addAll(enabledPredecessors(a,s,scheduled));
-				pendingsH.addAll(enabledPredecessors(a,s,scheduled));
-				calculated.put(s, getCondition(s, clock, parameter));
-			}
-		}
+		initializePending(scheduled, a, pendings, calculated, pendingsH, parameter, clock);
 
 		while(!pendings.isEmpty()){
 			TimedState<Pair<S,S>,A> next = pendings.poll();
 			pendingsH.remove(next);
 			if(!calculated.containsKey(next)){
-				boolean allCalculated = true;
-				for(Pair<A,Pair<S,S>> s : scheduled.getTransitions(next.getId())){
-					if(!calculated.containsKey(a.getStatesById(s.getSecond()))){
-						allCalculated = false;
-						break;
-					}
-				}
+				boolean allCalculated = areAllSuccessorsCalculated(scheduled, a, calculated, next);
 				if(allCalculated){
 					BoolExpr[] or = new BoolExpr[scheduled.getTransitions(next.getId()).size()];
 					int i = 0;
@@ -272,8 +264,9 @@ public class GamaComparator<A, S> {
 					}else{
 						calculated.put(next, or[0]);
 					}
-					pendings.addAll(enabledPredecessors(a,next,scheduled));
-					pendingsH.addAll(enabledPredecessors(a,next,scheduled));
+					Set<TimedState<Pair<S, S>, A>> enabledPredecessors = enabledPredecessors(a,next,scheduled);
+					pendings.addAll(enabledPredecessors);
+					pendingsH.addAll(enabledPredecessors);
 				}else{
 					pendings.add(next);
 					pendingsH.add(next);
@@ -302,6 +295,28 @@ public class GamaComparator<A, S> {
 		}
 
 		return new Gamma(gamma, clock, parameter);
+	}
+
+	private void initializePending(LTS<Pair<S, S>, A> scheduled, TimedAutomata<Pair<S, S>, A> a, Queue<TimedState<Pair<S, S>, A>> pendings, Map<TimedState<Pair<S, S>, A>, BoolExpr> calculated, Set<TimedState<Pair<S, S>, A>> pendingsH, RealExpr parameter, RealExpr clock) {
+		for (TimedState<Pair<S,S>,A> s : a.getFinalStates()) {
+			if(scheduled.getStates().contains(s.getId())){
+				Set<TimedState<Pair<S, S>, A>> enabledPredecessors = enabledPredecessors(a,s,scheduled);
+				pendings.addAll(enabledPredecessors);
+				pendingsH.addAll(enabledPredecessors);
+				calculated.put(s, getCondition(s, clock, parameter));
+			}
+		}
+	}
+
+	private boolean areAllSuccessorsCalculated(LTS<Pair<S, S>, A> scheduled, TimedAutomata<Pair<S, S>, A> a, Map<TimedState<Pair<S, S>, A>, BoolExpr> calculated, TimedState<Pair<S, S>, A> next) {
+		boolean allCalculated = true;
+		for(Pair<A,Pair<S,S>> s : scheduled.getTransitions(next.getId())){
+            if(!calculated.containsKey(a.getStatesById(s.getSecond()))){
+                allCalculated = false;
+                break;
+            }
+        }
+		return allCalculated;
 	}
 
 	private Set<TimedState<Pair<S,S>,A>> enabledPredecessors(TimedAutomata<Pair<S, S>, A> a, TimedState<Pair<S, S>, A> next, LTS<Pair<S, S>, A> scheduled) {
