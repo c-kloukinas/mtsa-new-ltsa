@@ -1,6 +1,7 @@
 package MTSSynthesis.controller.gr.time.model;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.gr.time.comparator.GamaComparator;
@@ -18,7 +19,6 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import com.google.common.collect.Sets;
-import com.microsoft.z3.Z3Exception;
 
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -279,29 +279,15 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
 
         System.out.println("Cores available: " + cores);
 
-        ComparatorPool<A,S> comparatorPool = new ComparatorPool<A,S>(cores,activityDefinitions,  goal.getActivityRelations());
+        ComparatorPool<A,S> comparatorPool = new ComparatorPool<A,S>(cores, activityDefinitions,  goal.getActivityRelations());
 
         ResultCounter ctr_stats = new ResultCounter();
         Result ctr_res = null;
 
-//        schedulerGenerator.next(100000);
-//        System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
-//        SchedulerByComparator<S, A, Pair<S,S>> schedulerByTask = new SchedulerByComparator<S,A,Pair<S,S>>("Controller1",
-//                "Controller2",
-//                ctr_stats,
-//                ctr_res, schedulerGenerator.getLasts(), schedulerGenerator, comparatorPool ,
-//                controller1,
-//                composedFinalStates,
-//                controller2,
-//                composedFinalStates,
-//                1,
-//                translator,
-//                controllableActions, controller.getRunningActivitiesFrom(state));
-//
-//        schedulerByTask.run();
-
         int schedulers_used = 0;
         GenericChooser<S,A,Pair<S,S>> scheduler = schedulerGenerator.getScheduler();
+
+        Set<Fluent> fluents = getFluentsWithCurrentInitialCondition(goal.getActivityFluents(), controller.getRunningActivitiesFrom(state));
 
         //First we are going to try to see if this is a case of Incomparable to avoid exploring all the schedulers.
         int exploringMax = 25;
@@ -314,95 +300,78 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                 controller2,
                 composedFinalStates,
                 1,
-                controllableActions ,goal.getActivityFluents(),activityDefinitions);
+                controllableActions, fluents, activityDefinitions);
 
         Integer id = null;
         while(id==null){
             id = comparatorPool.getComparatorId();
         }
-        GamaComparator<A, S> comparator = comparatorPool.getComparator(id);
-        while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
-            singleComparator.compare(scheduler, comparator);
-            schedulers_used++;
-            scheduler = schedulerGenerator.getScheduler();
-        }
-        comparatorPool.releaseComparator(id);
 
-        if(!(ctr_stats.contains(Result.INCOMPARABLES))){
-			ExecutorService executor = Executors.newFixedThreadPool(cores);
-			int sizeOf = 100;
-			while(!(ctr_stats.contains(Result.INCOMPARABLES)) && !schedulerGenerator.next(sizeOf).isEmpty()){
-                System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
-                SchedulerByComparator<S, A> schedulerByTask = new SchedulerByComparator<S,A>(
-                        ctr_stats,
-                        ctr_res, schedulerGenerator.getLasts(), schedulerGenerator, comparatorPool ,
-                        controller1,
-                        composedFinalStates,
-                        controller2,
-                        composedFinalStates,
-                        1,
-                        controllableActions, goal.getActivityFluents(),activityDefinitions);
-                executor.execute(schedulerByTask);
-                schedulers_used+=schedulerGenerator.getLasts().size();
-                System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
-			}
-			executor.shutdown();
-			while (!executor.isTerminated()) {
-			}
-			System.out.println("Finished all threads. Schedulers used: " + schedulers_used);
-        }
-        if(ctr_res == null){
-            if(!ctr_stats.contains(Result.INCOMPARABLES) && !ctr_stats.contains(Result.WORSE)){
-                if(ctr_stats.contains(Result.BETTER)){
-                    ctr_res = Result.BETTER;
-                }else{
-                    ctr_res = Result.EQUALLYGOOD;
-                }
-            }else if(ctr_stats.contains(Result.INCOMPARABLES)||
-                    (ctr_stats.contains(Result.WORSE) && ctr_stats.contains(Result.BETTER))){
-                ctr_res = Result.INCOMPARABLES;
-            }else{
-                ctr_res = Result.WORSE;
+        //Try to compare the expression of the complete automaton. If the activities are all the same this might be more efficient.
+        GamaComparator<A, S> comparator = comparatorPool.getComparator(id);
+        ctr_res = singleComparator.nonScheduledCompare(comparator);
+
+        if(!ctr_res.equals(Result.INCOMPARABLES)) {
+            comparatorPool.releaseComparator(id);
+        }else{
+            while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
+                singleComparator.compare(scheduler, comparator);
+                schedulers_used++;
+                scheduler = schedulerGenerator.getScheduler();
             }
+            comparatorPool.releaseComparator(id);
+
+            if(!(ctr_stats.contains(Result.INCOMPARABLES) ) && schedulers_used>= exploringMax){
+                ExecutorService executor = Executors.newFixedThreadPool(cores);
+                int sizeOf = 100;
+                while(!(ctr_stats.contains(Result.INCOMPARABLES)) && !schedulerGenerator.next(sizeOf).isEmpty()){
+                    System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
+                    SchedulerByComparator<S, A> schedulerByTask = new SchedulerByComparator<S,A>(
+                            ctr_stats,
+                            ctr_res, schedulerGenerator.getLasts(), schedulerGenerator, comparatorPool ,
+                            controller1,
+                            composedFinalStates,
+                            controller2,
+                            composedFinalStates,
+                            1,
+                            controllableActions, goal.getActivityFluents(),activityDefinitions);
+                    executor.execute(schedulerByTask);
+                    schedulers_used+=schedulerGenerator.getLasts().size();
+                    System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
+                }
+                executor.shutdown();
+                while (!executor.isTerminated()) {
+                }
+                System.out.println("Finished all threads. Schedulers used: " + schedulers_used);
+            }
+            ctr_res = Result.getResult(ctr_stats);
         }
         return ctr_res;
     }
 
-    private boolean hasChoices(Pair<S,S> state, Map<Pair<S,S>,List<Choice<A>>> choices){
-        return choices.get(state).size()>1;
+    private Set<Fluent> getFluentsWithCurrentInitialCondition(Set<Fluent> activityFluents, Set<Activity<A>> initialActivities) {
+        Set<Fluent> updatedFluents = new HashSet<>();
+        for(Fluent activityFluent: activityFluents){
+            if(isActive(activityFluent, initialActivities)){
+                Fluent updatedFluent = new FluentImpl(activityFluent.getName(),activityFluent.getInitiatingActions(), activityFluent.getTerminatingActions(),true);
+                updatedFluents.add(updatedFluent);
+            }else{
+                updatedFluents.add(activityFluent);
+            }
+        }
+        return updatedFluents;
     }
 
-    private class Ranking {
-        Map<Choice<A>, Integer> ranking = new HashMap<Choice<A>,Integer>();
-        private Ranking(List<Choice<A>> choices){
-            for(Choice<A> choice: choices){
-                ranking.put(choice,0);
+    private boolean isActive(Fluent activityFluent, Set<Activity<A>> initialActivities){
+        for(Activity<A> activity: initialActivities){
+            if(activityFluent.getName().equals(activity.getName())){
+                return true;
             }
         }
+        return false;
+    }
 
-        private void increase(Choice<A> choice){
-            ranking.put(choice, (ranking.get(choice)+1));
-        }
-
-        private Set<Choice<A>> best(){
-            Integer maxRank = getMaxRank();
-            Set<Choice<A>> bestChoices = new HashSet<Choice<A>>();
-            for (Choice<A> choice: ranking.keySet()) {
-                if(ranking.get(choice).equals(maxRank)){
-                    bestChoices.add(choice);
-                }
-            }
-            System.out.println("Best: " + bestChoices.toString());
-            return  bestChoices;
-        }
-
-        private Integer getMaxRank(){
-            Integer maxRank = 0;
-            for(Integer rank : ranking.values()){
-                if(maxRank < rank)
-                    maxRank = rank;
-            }
-            return maxRank;
-        }
+    private boolean hasChoices(Pair<S,S> state, Map<Pair<S,S>,List<Choice<A>>> choices){
+        return choices.get(state).size()>1;
     }
 }

@@ -439,6 +439,9 @@ public class GamaComparator<A, S> {
 		Set<RealExpr> resetClocks = new HashSet<>();
 		addStateRelatedReset(initial,resetClocks);
 		resetClocks.add(clock);
+		for(Activity<A> activity : initial.getRunningActivities()){
+			resetClocks.add(getClock(activity));
+		}
 		return  resetClocks;
 	}
 
