@@ -1605,13 +1605,11 @@ public class TransitionSystemDispatcher {
 		}
 	}
 
-	private static CompactState applyLatencyHeuristic(
-			CompositeState compositeState, CompactState synthesiseController, LTSOutput output) {
+	private static CompactState applyLatencyHeuristic(CompositeState compositeState, CompactState synthesiseController, LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
 		if(!goal.getHeuristicType().equals(Heuristic.NONE) || goal.isReachability()){
 			MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
 			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
-			boolean EVALUATE_UNIVERSAL = true;
 			//TODO: Is it ok to use the environment instead of using compositeState.composition??
 			CompactState e =  compositeState.environment;
 			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
@@ -1623,29 +1621,32 @@ public class TransitionSystemDispatcher {
 				System.out.println("Applying Reachability Prunning!");
 				plainController = synthesiser.applyReachabilityPruning(temp, goal);
 			}
-
 			if(goal.isTestLatency()){
-				LTS<Long, String> realEnvironment = new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
-				LTS<Long, String> solution = new LTSAdapter<Long, String>(plainController, TransitionType.REQUIRED);
-				LatencyTester<Long,String> test;
-				if(EVALUATE_UNIVERSAL) {
-					CompactState c = compositeState.composition;
-					MTS<Long, String> composition = AutomataToMTSConverter.getInstance().convert(c);
-					LTS<Long, String> universalController = new LTSAdapter<Long, String>(getUniversalController(composition, goal, output), TransitionType.REQUIRED);
-					test = new LatencyTester<Long,String>(goal, realEnvironment, solution, universalController);
-				}else{
-					test = new LatencyTester<Long,String>(goal, realEnvironment, solution, new LTSAdapter<>(temp, TransitionType.REQUIRED));
-				}
-				test.run();
+                evaluateLatency(compositeState, output, goal, temp, env, plainController);
 			}
-
 			synthesiseController = MTSToAutomataConverter.getInstance().convert(plainController, compositeState.getName());
 		}
 		return synthesiseController;
 	}
 
+    private static void evaluateLatency(CompositeState compositeState, LTSOutput output, GRControllerGoal<String> goal, MTS<Long, String> temp, MTS<Long, String> env, MTS<Long, String> plainController) {
+        LTS<Long, String> realEnvironment = new LTSAdapter<Long, String>(env, TransitionType.REQUIRED);
+        LTS<Long, String> solution = new LTSAdapter<Long, String>(plainController, TransitionType.REQUIRED);
+        LatencyTester<Long,String> test;
+        boolean EVALUATE_UNIVERSAL = true;
+        if(EVALUATE_UNIVERSAL) {
+            CompactState c = compositeState.composition;
+            MTS<Long, String> composition = AutomataToMTSConverter.getInstance().convert(c);
+            LTS<Long, String> universalController = new LTSAdapter<Long, String>(getUniversalController(composition, goal, output), TransitionType.REQUIRED);
+            test = new LatencyTester<Long,String>(goal, realEnvironment, solution, universalController);
+        }else{
+            test = new LatencyTester<Long,String>(goal, realEnvironment, solution, new LTSAdapter<>(temp, TransitionType.REQUIRED));
+        }
+        test.run();
+    }
 
-	private static MTS<Long,String> getUniversalController(MTS<Long, String> env, GRControllerGoal<String> goal, LTSOutput output){
+
+    private static MTS<Long,String> getUniversalController(MTS<Long, String> env, GRControllerGoal<String> goal, LTSOutput output){
 		MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 		Long start = System.nanoTime();
 
