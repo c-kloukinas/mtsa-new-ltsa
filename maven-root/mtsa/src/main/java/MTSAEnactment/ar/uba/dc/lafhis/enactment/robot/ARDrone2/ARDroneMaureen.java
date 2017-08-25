@@ -5,6 +5,7 @@ import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.RobotAdapter;
 public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 
 	protected ARDroneTransitionHandler drone;
+	protected SimulationTransitionHandler sim;
 	protected Action takeoff;
 	protected Action land;
 	protected Action blink;
@@ -29,40 +30,47 @@ public class ARDroneMaureen<State, Action> extends RobotAdapter<State, Action> {
 		if(transitionEvent.getAction().equals(takeoff))
 		{
 			System.out.println("TAKE OFF");
-			drone.takeoff();
+			sim.takeoff();
+			//drone.takeoff();
 		}
 		else if(transitionEvent.getAction().equals(land))
 		{
 			System.out.println("LAND");
-			drone.land();
+			sim.land();
+			//drone.land();
 		}
 		else if(transitionEvent.getAction().equals(blink))
 		{
 			System.out.println("BLINK");
-			drone.blink();
+			sim.blink();
+			//drone.blink();
 		}
 		else if(transitionEvent.getAction().equals(move0))
 		{
 			System.out.println("MOVE TO FIRST WAYPOINT");
-			drone.moveTo1();
+		    sim.moveTo0();
+			//drone.moveTo0();
 		}
 		else if(transitionEvent.getAction().equals(move1))
 		{
 		    System.out.println("MOVE TO SECOND WAYPOINT");
-		    drone.moveTo2();
+		    sim.moveTo1();
+		    //drone.moveTo1();
         }
 	}
 	
 	@Override
 	public void setUp() {
 		System.out.println("SET UP");
-		drone = new ARDroneTransitionHandler();
+		sim = new SimulationTransitionHandler();
+		/*drone = new ARDroneTransitionHandler();*/
 	}
 	
 	@Override
 	public void tearDown() {
 		System.out.println("TEAR DOWN");
-        drone.stop();
+        sim.stop();
+		//drone.stop();
 		
 	}
 }

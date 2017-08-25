@@ -4,8 +4,11 @@ import edu.wpi.rail.jrosbridge.Ros;
 import edu.wpi.rail.jrosbridge.Service;
 import edu.wpi.rail.jrosbridge.Topic;
 import edu.wpi.rail.jrosbridge.messages.Message;
+import edu.wpi.rail.jrosbridge.messages.geometry.*;
 import edu.wpi.rail.jrosbridge.services.ServiceRequest;
 import edu.wpi.rail.jrosbridge.services.ServiceResponse;
+import lejos.robotics.navigation.Waypoint;
+
 public class ARDroneTransitionHandler {
 
 	Ros bridge;
@@ -51,7 +54,7 @@ public class ARDroneTransitionHandler {
 	}
 	
 	
-	public synchronized void moveTo1()
+	public synchronized void moveTo0()
 	{
 		Service moveToTarget = new Service(bridge, "/ardrone/setgpstarget", "geographic_msgs/WayPoint");
 		ServiceRequest request = new ServiceRequest("{\"latitude\": -34.542472, \"longitude\": -58.441628 , \"altitude\": 5 }");
@@ -67,7 +70,7 @@ public class ARDroneTransitionHandler {
 		
 	}
 
-	public synchronized void moveTo2()
+	public synchronized void moveTo1()
 	{
 		Service moveToTarget = new Service(bridge, "/ardrone/setgpstarget", "geographic_msgs/WayPoint");
 		ServiceRequest request = new ServiceRequest("{\"latitude\": -34.542001, \"longitude\": -58.441586 , \"altitude\": 5 }");
