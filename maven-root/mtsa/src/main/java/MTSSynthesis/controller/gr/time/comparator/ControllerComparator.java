@@ -119,49 +119,59 @@ public abstract class ControllerComparator<S,A> implements Runnable {
     	while(id==null){
     		id = comparatorPool.getComparatorId();
     	}
-        GenericChooser<S,A,Pair<S,S>> scheduler = getScheduler();
-    	GamaComparator<A,S> comparator = comparatorPool.getComparator(id);
-		while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
-			singleComparator.compare(scheduler, comparator);
-			schedulers_used++;
-			scheduler = getScheduler();
-		}
-		comparatorPool.releaseComparator(id);
-		
-		if(!(ctr_stats.contains(Result.INCOMPARABLES))){
-//			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Generation of schedulers: " + Calendar.getInstance().getTime().toString());
-//			getSkeletons(maxSchedulers);
-//			ChannelManager.getInstance().outln(MessageType.DEBUG, "End Generation of schedulers: " + Calendar.getInstance().getTime().toString());
 
-			ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
-			int sizeOf = 2000;
-			while(!getSkeletons(sizeOf).isEmpty() && schedulers_used < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
-				SchedulerByComparator<S, A> schedulerByTask = new 	SchedulerByComparator<S,A>(
-						ctr_stats,
-						ctr_res, getLastSkeletons(), getSkeletonBuilder(), comparatorPool ,
-						myController,
-						myFinalStates,
-						otherController,
-						maximalFinalStates,
-						id,
-						controllableActions, activityFluents, activityDefinitions);
-				executor.execute(schedulerByTask);
-//				schedulerByTask.run();
-				schedulers_used+=getLastSkeletons().size();
-			}
-			executor.shutdown();
-			while (!executor.isTerminated()) {
-			}
-			ChannelManager.getInstance().outln(MessageType.DEBUG,"Finished all threads");
-		}
+		//Try to compare the expression of the complete automaton. If the activities are all the same this might be more efficient.
+		GamaComparator<A, S> comparator = comparatorPool.getComparator(id);
+		Result bigExpressionResult = singleComparator.nonScheduledCompare(comparator);
 
-		ChannelManager.getInstance().outln(MessageType.DEBUG,"End Comparison " + Calendar.getInstance().getTime().toString());
+		if(!bigExpressionResult.equals(Result.INCOMPARABLES)){
+            ctr_res = bigExpressionResult;
+            comparatorPool.releaseComparator(id);
+        }else{
+            GenericChooser<S,A,Pair<S,S>> scheduler = getScheduler();
+            while(scheduler!=null && schedulers_used < exploringMax && !(ctr_stats.contains(Result.INCOMPARABLES))){
+                singleComparator.compare(scheduler, comparator);
+                schedulers_used++;
+                scheduler = getScheduler();
+            }
+            comparatorPool.releaseComparator(id);
 
-		ChannelManager.getInstance().outln(MessageType.LOG,"Schedulers used: " + schedulers_used /* + "/" + sgen*/);
-		if(ctr_res == null) {
-			ctr_res = Result.getResult(ctr_stats, schedulers_used,maxSchedulers);
-		}
+            if(!(ctr_stats.contains(Result.INCOMPARABLES))){
+    //			ChannelManager.getInstance().outln(MessageType.DEBUG,"Start Generation of schedulers: " + Calendar.getInstance().getTime().toString());
+    //			getSkeletons(maxSchedulers);
+    //			ChannelManager.getInstance().outln(MessageType.DEBUG, "End Generation of schedulers: " + Calendar.getInstance().getTime().toString());
+
+                ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
+                int sizeOf = 2000;
+                while(!getSkeletons(sizeOf).isEmpty() && schedulers_used < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
+                    SchedulerByComparator<S, A> schedulerByTask = new 	SchedulerByComparator<S,A>(
+                            ctr_stats,
+                            ctr_res, getLastSkeletons(), getSkeletonBuilder(), comparatorPool ,
+                            myController,
+                            myFinalStates,
+                            otherController,
+                            maximalFinalStates,
+                            id,
+                            controllableActions, activityFluents, activityDefinitions);
+                    executor.execute(schedulerByTask);
+    //				schedulerByTask.run();
+                    schedulers_used+=getLastSkeletons().size();
+                }
+                executor.shutdown();
+                while (!executor.isTerminated()) {
+                }
+                ChannelManager.getInstance().outln(MessageType.DEBUG,"Finished all threads");
+            }
+
+            ChannelManager.getInstance().outln(MessageType.DEBUG,"End Comparison " + Calendar.getInstance().getTime().toString());
+
+            ChannelManager.getInstance().outln(MessageType.LOG,"Schedulers used: " + schedulers_used /* + "/" + sgen*/);
+
+            ctr_res = Result.getResult(ctr_stats, schedulers_used,maxSchedulers);
+        }
+
 		stats.addStat(ctr_res);
+
 		return ctr_res;
 	}
 
