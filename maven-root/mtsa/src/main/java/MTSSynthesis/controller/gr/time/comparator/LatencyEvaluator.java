@@ -46,13 +46,14 @@ public class LatencyEvaluator<S,A>{
 	
 	public Result evaluateLatency(Integer maxControllers) {
 		//Start Z3 Definitions
-		ResultCounter stats = new ResultCounter();
+		ResultCounter stats = null;
 		StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(heuristic, controllableActions ,heuristicFinalStates);
 		ChannelManager.getInstance().outln(MessageType.LOG,"#Heuristic Solutions:" + heuristicIterator.getSize());
-		boolean doo = true;
+		boolean iterateAll = true;
 		this.comparatorPool = new ComparatorPool<A,S>(maxThreadsByScheduler*numberOfThreadsByControllers
 				,activityDefinitions, activityRelations);
-		while(heuristicIterator.hasNext() && doo){
+		while(heuristicIterator.hasNext() && iterateAll){
+			stats = new ResultCounter();
 			ControllerChooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
 			LTS<Pair<S,S>, A> heuristicSolution = heuristicScheduler.applyTo(heuristic);
 			try{
@@ -76,7 +77,7 @@ public class LatencyEvaluator<S,A>{
 				ChannelManager.getInstance().outln(MessageType.LOG,"Warnings: Eq " + warningEq + " - Better" + warningBetter + " - Worse "+ warningWorse);
 				ChannelManager.getInstance().outln(MessageType.LOG,"#Controllers: " + controllerGenerator.getGenerated().size());
 				System.gc();
-				doo = false;
+				//doo = false;
 			}catch(Exception e){
 				e.printStackTrace();
 				stats.addStat(Result.EXCEPTION);
@@ -85,21 +86,10 @@ public class LatencyEvaluator<S,A>{
 		}
 		this.comparatorPool.dispose();
 
-		return getResult(stats);
-	}
-
-	private Result getResult(ResultCounter stats) {
-		if(stats.contains(Result.INCOMPARABLES) ||
-				(stats.contains(Result.BETTER) && stats.contains(Result.WORSE)))
-			return Result.INCOMPARABLES;
-		else{
-			if(stats.contains(Result.BETTER)){
-				return Result.BETTER;
-			}else if(stats.contains(Result.WORSE)){
-				return Result.WORSE;
-			}else{
-				return Result.EQUALLYGOOD;
-			}
+		if(stats != null){
+			return Result.getResult(stats);
+		}else{
+			return Result.EXCEPTION;
 		}
 	}
 
