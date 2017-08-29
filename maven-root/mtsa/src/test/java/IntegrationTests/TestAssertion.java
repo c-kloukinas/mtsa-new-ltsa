@@ -3,7 +3,6 @@ package IntegrationTests;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import org.junit.runners.Parameterized;
 

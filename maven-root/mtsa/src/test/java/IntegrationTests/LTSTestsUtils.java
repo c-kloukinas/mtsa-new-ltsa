@@ -1,9 +1,9 @@
 package IntegrationTests;
 
 import ltsa.lts.CompositeState;
+import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
-import ltsa.ui.FileInput;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 

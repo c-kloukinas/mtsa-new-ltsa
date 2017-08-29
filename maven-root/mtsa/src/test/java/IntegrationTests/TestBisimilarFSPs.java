@@ -2,9 +2,9 @@ package IntegrationTests;
 
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
+import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
-import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import org.junit.runners.Parameterized;
 

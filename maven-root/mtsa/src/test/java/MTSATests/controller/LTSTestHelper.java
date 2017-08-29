@@ -1,28 +1,23 @@
 package MTSATests.controller;
 
-import java.io.File;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSInput;
-import ltsa.lts.Symbol;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.FileInput;
-import ltsa.ui.StandardOutput;
+import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.gr.GRGame;
+import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.model.gr.GRGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
+import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.StandardOutput;
+
+import java.io.File;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class LTSTestHelper {
 

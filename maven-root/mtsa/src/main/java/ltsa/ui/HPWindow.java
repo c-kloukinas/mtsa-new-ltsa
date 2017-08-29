@@ -1975,11 +1975,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void displayError(LTSException x, int marker) {
         if (marker > -1) {
-
-            int lineNumber = 1;
-
-
-            lineNumber = getLineNumber(marker, lineNumber);
+            int lineNumber = getLineNumber(marker);
 
             ltsOutput.outln("ERROR line:" + lineNumber + " - " + x.getMessage());
             input.select(marker, marker + 1);
@@ -1990,15 +1986,16 @@ public class HPWindow extends JFrame implements Runnable {
         swapto(textIO.indexOfTab("Output"));
     }
 
-    private int getLineNumber(int marker, int lineNumber) {
+    private int getLineNumber(int marker) {
+        int lineNumber = 1;
         String parse = ltsInputString.getSource();
         String delims = "\n";
         String[] lines = parse.split(delims);
         int search = 0;
 
-        for (int i = 0; i < lines.length; i++){
+        for (int i = 0; i < lines.length; i++) {
             search = lines[i].length() + search;
-            if(marker <= search){
+            if (marker <= search) {
                 break;
             }
             lineNumber++;

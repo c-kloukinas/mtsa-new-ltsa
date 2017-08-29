@@ -7,7 +7,6 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.graph.UpdateGraph;

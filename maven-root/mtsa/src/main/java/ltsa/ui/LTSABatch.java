@@ -8,7 +8,7 @@ import ltsa.lts.Options.CompositionStrategy;
 
 import java.io.*;
 import java.util.*;
-
+//TODO: refactor to leave only batch responsabilities
 public class LTSABatch
         implements LTSManager, LTSInput, LTSOutput, LTSError {
 

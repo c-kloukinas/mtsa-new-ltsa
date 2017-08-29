@@ -1,8 +1,8 @@
 package IntegrationTests;
 
+import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
-import ltsa.ui.FileInput;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
