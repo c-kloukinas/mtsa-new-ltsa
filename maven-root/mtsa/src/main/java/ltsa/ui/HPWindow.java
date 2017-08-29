@@ -393,7 +393,7 @@ public class HPWindow extends JFrame implements Runnable {
         tools.addSeparator();
         tools.add(safetyTool = createTool("icon/safety.gif", "Check safety", new DoAction(DO_safety)));
         tools.add(progressTool = createTool("icon/progress.gif", "Check Progress", new DoAction(DO_progress)));
-        tools.add(stopTool = createTool("src/main/java/ltsa/ui/icon/stop.gif", "Stop", new StopAction()));
+        tools.add(stopTool = createTool("icon/stop.gif", "Stop", new StopAction()));
         stopTool.setEnabled(false);
         tools.addSeparator();
         tools.add(createTool("icon/alphabet.gif", "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
@@ -441,12 +441,9 @@ public class HPWindow extends JFrame implements Runnable {
     private void enactmentMenu(JMenuBar mb) {
 
         //Try to load Spring ltsa-context.xml file
-        try {
-            applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
-        } catch (Exception e) {
-            //applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
-            //TODO: if fail then load "empty" menu or something
-        }
+
+        applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
+
 
         menu_enactment = new JMenu("Enactment");
         mb.add(menu_enactment);
@@ -1934,7 +1931,7 @@ public class HPWindow extends JFrame implements Runnable {
             return false;
         }
         postState(current);
-        int[] current_states = new int[current.machines.size()];
+        int[] current_states = current.machines.size() > 0 ? new int[current.machines.size()] : new int[]{0};
         for (int i = 0; i < current.machines.size(); i++)
             current_states[i] = 0;
         layouts.setCurrentState(current_states);
@@ -1957,7 +1954,9 @@ public class HPWindow extends JFrame implements Runnable {
             cs = comp.continueCompilation((String) targetChoice.getSelectedItem());
 
         } catch (LTSException x) {
-            displayError(x);
+            cs = null;
+            displayError(x, ltsInputString.getMarker());
+            return cs;
         }
         return cs;
     }
@@ -1969,13 +1968,42 @@ public class HPWindow extends JFrame implements Runnable {
             comp.parse(cs, ps, ex);
 
         } catch (LTSException x) {
-            displayError(x);
             cs = null;
+            displayError(x, ltsInputString.getMarker());
         }
     }
 
-    private void displayError(LTSException x) {
-        ltsOutput.outln(x.getMessage());
+    private void displayError(LTSException x, int marker) {
+        if (marker > -1) {
+
+            int lineNumber = 1;
+
+
+            lineNumber = getLineNumber(marker, lineNumber);
+
+            ltsOutput.outln("ERROR line:" + lineNumber + " - " + x.getMessage());
+            input.select(marker, marker + 1);
+        } else {
+            ltsOutput.outln("ERROR: " + x.getMessage());
+        }
+
+        swapto(textIO.indexOfTab("Output"));
+    }
+
+    private int getLineNumber(int marker, int lineNumber) {
+        String parse = ltsInputString.getSource();
+        String delims = "\n";
+        String[] lines = parse.split(delims);
+        int search = 0;
+
+        for (int i = 0; i < lines.length; i++){
+            search = lines[i].length() + search;
+            if(marker <= search){
+                break;
+            }
+            lineNumber++;
+        }
+        return lineNumber;
     }
 
     // <<< AMES
@@ -2280,9 +2308,11 @@ public class HPWindow extends JFrame implements Runnable {
                 throw new UnsupportedOperationException("Animation for more than one MTS is not developed yet");
             }
 
+            CompositeState animatedCurrent = current;
+            postState(animatedCurrent);
 
             Animator anim = TransitionSystemDispatcher.generateAnimator(
-                    current, ltsOutput, eman);
+                    animatedCurrent, ltsOutput, eman);
 
             RunMenu r = null;
             if (!(anim instanceof MTSAnimator)) {
@@ -2769,11 +2799,14 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
 
     public static void main(String[] args) {
+
+        String lf = UIManager.getSystemLookAndFeelClassName();
         try {
-            String lf = UIManager.getSystemLookAndFeelClassName();
             UIManager.setLookAndFeel(lf);
-        } catch (Exception ignored) {
+        } catch (ClassNotFoundException | UnsupportedLookAndFeelException | IllegalAccessException | InstantiationException e) {
+            e.printStackTrace();
         }
+
         HPWindow window = new HPWindow(null);
         window.setTitle("MTS Analyser");
         window.pack();
@@ -2805,7 +2838,7 @@ public class HPWindow extends JFrame implements Runnable {
             new gov.nasa.ltl.graph.Graph();
             return true;
         } catch (NoClassDefFoundError e) {
-            return false;
+            return false; //no exception thrown
         }
     }
 
@@ -2819,7 +2852,8 @@ public class HPWindow extends JFrame implements Runnable {
             comp.compile();
             cs = comp.continueCompilation(name);
         } catch (LTSException x) {
-            displayError(x);
+            displayError(x, ltsInputString.getMarker());
+            return cs;
         }
         return cs;
     }
@@ -2897,11 +2931,7 @@ public class HPWindow extends JFrame implements Runnable {
 
 
     protected JButton createTool(String icon, String tip, ActionListener act) {
-        try {
-            new File(icon).toURI().toURL();
-        } catch (MalformedURLException e) {
-            e.printStackTrace();
-        }
+        verifyFilePath(icon);
 
         JButton b = new JButton();
         try {
@@ -2910,13 +2940,21 @@ public class HPWindow extends JFrame implements Runnable {
             b.setIcon(new ImageIcon(img));
             b.setAlignmentY(0.5f);
         } catch (Exception ex) {
-            System.out.println(ex);
+            ltsOutput.outln("Cannot load icon: " + icon + ex.getMessage());
         }
         b.setRequestFocusEnabled(false);
         b.setMargin(new Insets(0, 0, 0, 0));
         b.setToolTipText(tip);
         b.addActionListener(act);
         return b;
+    }
+
+    public void verifyFilePath(String icon) {
+        try {
+            new File(icon).toURI().toURL();
+        } catch (MalformedURLException e) {
+            ltsOutput.outln("**** Malformed icon file: " + e);
+        }
     }
 
     //--------------------------------------------------------------------
