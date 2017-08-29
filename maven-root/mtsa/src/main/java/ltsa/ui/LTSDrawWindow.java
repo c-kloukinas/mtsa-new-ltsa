@@ -113,11 +113,15 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		validate();
 		output.addKeyListener(new KeyPress());
 		output.addMouseListener(new MyMouse());
-		try {
-			drawIcon = new ImageIcon(new URL("file://src/main/java/ltsa/ui/icon/draw.gif"));
-		} catch (MalformedURLException e) {
-			e.printStackTrace();
-		}
+		drawIcon = getDrawIcon();
+		lastEvent = new int[]{0};
+		prevEvent = new int[]{0};
+	}
+
+	private ImageIcon getDrawIcon() {
+		String icon = "icon/draw.gif";
+		HPWindow.instance.verifyFilePath(icon);
+		return new ImageIcon( getClass().getClassLoader().getResource(icon));
 	}
 
 	public void setCurrentState(int[] currentStateNumbers)

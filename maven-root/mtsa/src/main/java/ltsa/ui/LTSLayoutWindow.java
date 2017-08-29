@@ -7,7 +7,6 @@ import ltsa.jung.LTSJUNGCanvas.EnumMode;
 import ltsa.jung.StateVertex;
 import ltsa.jung.TransitionEdge;
 import ltsa.lts.*;
-import org.apache.commons.lang.Validate;
 import org.freehep.graphics2d.VectorGraphics;
 import org.freehep.graphicsio.pdf.PDFGraphics2D;
 import org.freehep.graphicsio.ps.PSGraphics2D;
@@ -26,8 +25,6 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.*;
 
 /**
@@ -74,11 +71,7 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
     public LTSLayoutWindow(CompositeState cs, EventManager eman) {
 
         super();
-        try {
-            drawIcon = new ImageIcon(new URL("file://src/main/java/ltsa/ui/icon/draw.gif"));
-        } catch (MalformedURLException e) {
-            e.printStackTrace();
-        }
+        drawIcon = getDrawIcon();
 
         this.eman = eman;
         if (eman != null) {
@@ -222,14 +215,20 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
         validate();
 
         new_machines(cs);
+
+        lastEvent = new int[]{0};
+        prevEvent = new int[]{0};
+    }
+
+    private ImageIcon getDrawIcon() {
+        String icon = "icon/draw.gif";
+        HPWindow.instance.verifyFilePath(icon);
+        return new ImageIcon(getClass().getClassLoader().getResource(icon));
     }
 
     public void setCurrentState(int[] currentStateNumbers) {
         this.prevEvent = Arrays.copyOf(currentStateNumbers, currentStateNumbers.length + 2);
         this.lastEvent = Arrays.copyOf(currentStateNumbers, currentStateNumbers.length + 2);
-
-        Validate.notNull(prevEvent,"Cannot set machines in Layout Window");
-        Validate.notNull(lastEvent,"Cannot set machines in Layout Window");
 
         this.prevEvent[prevEvent.length - 2] = currentStateNumbers[0];
         this.lastEvent[lastEvent.length - 2] = currentStateNumbers[0];
