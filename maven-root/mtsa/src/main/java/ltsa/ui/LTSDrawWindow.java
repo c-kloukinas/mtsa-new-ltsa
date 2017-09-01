@@ -114,8 +114,6 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		output.addKeyListener(new KeyPress());
 		output.addMouseListener(new MyMouse());
 		drawIcon = getDrawIcon();
-		lastEvent = new int[]{0};
-		prevEvent = new int[]{0};
 	}
 
 	private ImageIcon getDrawIcon() {

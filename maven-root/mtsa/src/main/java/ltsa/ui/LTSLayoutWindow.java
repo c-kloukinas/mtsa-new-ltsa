@@ -216,8 +216,6 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
 
         new_machines(cs);
 
-        lastEvent = new int[]{0};
-        prevEvent = new int[]{0};
     }
 
     private ImageIcon getDrawIcon() {
