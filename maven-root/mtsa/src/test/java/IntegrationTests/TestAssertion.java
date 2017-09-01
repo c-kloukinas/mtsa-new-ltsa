@@ -4,6 +4,8 @@ import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.ui.StandardOutput;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
 import java.io.File;
@@ -18,10 +20,11 @@ import static org.junit.Assert.fail;
 /**
  * Created by mbrassesco on 6/28/17.
  */
+@RunWith(Parameterized.class)
 public class TestAssertion {
 
     private static final String ext = "lts";
-    private static final String resourceFolder = "./AssertionTests";
+    private static final String resourceFolder = "AssertionTests";
     private static LTSTestsUtils myUtils;
     private File ltsFile;
 
@@ -38,7 +41,8 @@ public class TestAssertion {
     }
 
 
-    @org.junit.Test(timeout = 30000)
+    //@Test(timeout = 30000)
+    @Test
     public void testLTLProperty() throws Exception {
         FileInput lts = new FileInput(ltsFile);
         try {
