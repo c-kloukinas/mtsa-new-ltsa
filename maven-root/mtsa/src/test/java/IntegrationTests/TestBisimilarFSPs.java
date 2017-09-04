@@ -1,15 +1,18 @@
 package IntegrationTests;
 
-import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.CompactState;
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
+import ltsa.lts.CompositionExpression;
 import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSException;
-import ltsa.ui.StandardOutput;
+import org.junit.Test;
+import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Hashtable;
 import java.util.List;
 
 import static org.junit.Assert.assertTrue;
@@ -18,6 +21,7 @@ import static org.junit.Assert.fail;
 /**
  * Created by mbrassesco on 6/28/17.
  */
+@RunWith(Parameterized.class)
 public class TestBisimilarFSPs {
 
     private static final String ext = "lts";
@@ -34,34 +38,36 @@ public class TestBisimilarFSPs {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        return LTSTestsUtils.getFiles(resourceFolder);
+        List<File> allFiles = LTSTestsUtils.getFiles(resourceFolder);
+        return allFiles;
     }
 
 
-    @org.junit.Test(timeout = 30000)
+    //@Test(timeout = 30000)
+    @Test
     public void testLTSBisimilar() throws Exception {
-        FileInput lts = new FileInput(ltsFile);
-        try {
-            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts);
-            CompactState main = compiled.continueCompilation("C").composition;
-            CompactState expectedC = compiled.continueCompilation("ExpectedC").composition;
+        FileInput lts;
 
-            if (main != null & expectedC != null) {
-                if (main.states.length < 2000) {
-                    boolean seqpar = TransitionSystemDispatcher.isLTSRefinement(main, expectedC, new StandardOutput());
-                    boolean parseq = TransitionSystemDispatcher.isLTSRefinement(expectedC, main, new StandardOutput());
+        MTS<Long, String> compiledA = MTSCompiler.getInstance().compileMTS("C", ltsFile);
+        MTS<Long, String> compiledB = MTSCompiler.getInstance().compileMTS("ExpectedC", ltsFile);
+        if (compiledA != null & compiledB != null) {
+            LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
+            boolean result = simulationSemantics.isARefinement(compiledB, compiledA);
+            assertTrue(result);
+        } else fail("No bisimilarity Controller Specs to synthesise, file: " + ltsFile.getName());
 
-                    assertTrue(seqpar && parseq);
-                } else {
-                    fail("Too big (" + main.states.length + ") to check bisimilarity: " + ltsFile.getName());
-                }
-            } else {
-                fail("No bisimilarity Controller Specs to synthesise, file: " + ltsFile.getName());
+
+    }
+
+    CompositionExpression getProcessFromCompilation(String name, LTSCompiler compiled) {
+        Hashtable<String, CompositionExpression> machines = compiled.getComposites();
+        for (int i = 0; i < machines.size(); i++) {
+            CompositionExpression elementMain = machines.get(i);
+            if (name == elementMain.getName().getName()) {
+                return elementMain;
             }
-        } catch (LTSException e) {
-//            myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
-            myUtils.catchLTSException(e);
         }
+        return null;
     }
 
 }
