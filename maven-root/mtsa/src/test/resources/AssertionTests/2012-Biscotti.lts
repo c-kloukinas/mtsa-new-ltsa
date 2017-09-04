@@ -16,6 +16,7 @@ assert TRUE = (F_MoveToBelt || !F_MoveToBelt)
 
 assert NotCooking = !F_Cooking
 
+
 SUCCESSFULLY_COOKED_TWICE = (cook->cook->moveToBelt->SUCCESSFULLY_COOKED_TWICE). 
 ltl_property NotOverHeated = [] (!(F_OverHeated))+{A}
 
@@ -27,7 +28,6 @@ controller ||C = (BISCOTTI)~{G1}.
 checkCompatibility ||Comp = (BISCOTTI)~{G1}.
 
 
-assert TESTGOAL = ([]NotOverHeated) && ([]<> NotCooking -> []<> MOVE_TO_BELT)
 
 
 //Goals
@@ -37,3 +37,6 @@ controllerSpec G1 = {
        liveness = {MOVE_TO_BELT}
        controllable = {Controllable}
 }
+
+
+assert TESTGOAL = ([]<> NotCooking -> []<> MOVE_TO_BELT)

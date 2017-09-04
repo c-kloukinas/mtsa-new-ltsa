@@ -28,10 +28,6 @@ public class TestLTSCompose {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = LTSTestsUtils.getFiles(resourceFolder);
         return allFiles;
-//        Random gen = new Random();
-//        int max = gen.nextInt(allFiles.size());
-//        int min = (max - 10 >= 0) ? max - 10 : 0;
-//        return allFiles.subList(min, max);
     }
 
 

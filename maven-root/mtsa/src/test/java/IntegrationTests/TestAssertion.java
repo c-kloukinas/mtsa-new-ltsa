@@ -1,5 +1,7 @@
 package IntegrationTests;
 
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
@@ -41,8 +43,7 @@ public class TestAssertion {
     }
 
 
-    //@Test(timeout = 30000)
-    @Test
+    @Test//(timeout = 30000)
     public void testLTLProperty() throws Exception {
         FileInput lts = new FileInput(ltsFile);
         try {
@@ -56,16 +57,16 @@ public class TestAssertion {
                 if (ltlProperty != null) {
                     compositeState.setErrorTrace(new ArrayList<String>());
 
-                    Vector<CompactState> machines = new Vector<CompactState>();
-                    machines.add(compositeState.getComposition());
-                    CompositeState cs = new CompositeState(compositeState.name, machines);
-                    cs.checkLTL(output, ltlProperty);
+
+                   // MTS<Long, String> compiledA = MTSCompiler.getInstance().compileMTS("C", ltsFile);
+
+                    compositeState.checkLTL(output, ltlProperty);
 
                     if (output.toString().contains("check safety")) {
-                        TransitionSystemDispatcher.checkSafety(cs, output);
+                        TransitionSystemDispatcher.checkSafety(compositeState, output);
                         fail(output.toString());
                     } else {
-                        assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
+                        assertTrue(compositeState.getErrorTrace() == null || compositeState.getErrorTrace().isEmpty());
                     }
 
                 } else {
