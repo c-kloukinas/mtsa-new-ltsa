@@ -1,0 +1,21 @@
+
+const N = 4
+
+GEN = GEN[2],
+GEN[i:2..N] =  (when (i<N) gen[i]->GEN[i+1]
+                |when (i == N) eos->END) /{out/gen}.
+   
+//PIPE = (in[j:2..N-1]->out[j]->PIPE).
+
+FILTER = (in[i:2..N-1]->print[i]->Filt[i]),
+Filt[i:2..N-1] = (in[j:2..N-1]-> ( when (j % i == 0) descartar-> Filt[i] |  when (j % i != 0) out[j]->Filt[i] )) .
+
+//||PIPES(N=3) = (pipe[i:1..N]:PIPE) .
+||FILTERS = (filter[i:2..3]:FILTER ).
+
+|| C = (filter[i:2..3]:FILTER || filter[1]:GEN)/{filter[i:1..N-2].out/filter[i+1].in}.
+
+
+|| ExpectedC = (FILTERS || filter[1]:GEN)/{filter[i:1..N-2].out/filter[i+1].in}.
+
+||Compare = (PIPE_AND_FILTER1 || PIPE_AND_FILTER2).
