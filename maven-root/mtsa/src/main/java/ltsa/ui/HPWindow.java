@@ -821,18 +821,17 @@ public class HPWindow extends JFrame implements Runnable {
     private static final int DO_GRAPH_UPDATE = 22;
 
     private int theAction = 0;
-    // private Thread executer;
-    private SwingWorker worker;
+    private Thread executer;
 
     private void do_action(int action) {
-        worker = new SwingWorker() {
-            @Override
-            protected Object doInBackground() throws Exception {
-                return null;
-            }
-        };
+        menuEnable(false);
+        // check_stop.setEnabled(true);
+        // stopTool.setEnabled(true);
+        theAction = action;
+        executer = new Thread(this);
+//        executer.setPriority(Thread.NORM_PRIORITY - 1);
+        executer.start();
     }
-
 
     public void run() {
         try {
@@ -888,9 +887,7 @@ public class HPWindow extends JFrame implements Runnable {
                     break;
                 case DO_doComposition:
                     showOutput();
-                    synchronized (this) {
-                        doComposition();
-                    }
+                    doComposition();
                     break;
                 case DO_minimiseComposition:
                     showOutput();
@@ -937,7 +934,6 @@ public class HPWindow extends JFrame implements Runnable {
 
             }
         } catch (Throwable e) {
-            worker.cancel(true);
             showOutput();
             ltsOutput.outln("**** Runtime Exception: " + e);
             e.printStackTrace();
@@ -1251,7 +1247,7 @@ public class HPWindow extends JFrame implements Runnable {
     class ExampleFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             undo.discardAllEdits();
-            String examplesDir = (getClass().getClassLoader().getResource("examples/")).getPath();
+            URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
             String selection = "";
             SwingUtilities.invokeLater(new FileBrowser(examplesDir, selection));
         }
@@ -1306,105 +1302,9 @@ public class HPWindow extends JFrame implements Runnable {
         }
 
         public void actionPerformed(ActionEvent e) {
-            switch (actionCode) {
-                case DO_safety:
-                    showOutput();
-                    safety();
-                    break;
-
-                // >>> AMES: Deadlock Insensitive Analysis
-                case DO_safety_no_deadlock:
-                    showOutput();
-                    safety(false, false);
-                    break;
-                // <<< AMES
-
-                // >>> AMES: multiple ce
-                case DO_safety_multi_ce:
-                    showOutput();
-                    safety(false, true);
-                    break;
-                // <<< AMES
-
-                case DO_ARRANGED_ANIMATOR:
-                    animate();
-                    break;
-                case DO_EXPLORATION:
-                    showOutput();
-                    compile();
-                    doComposition();
-                    exploration_new();
-                    break;
-                case DO_EXPLORATION_STEPOVER:
-                    exploration_stepover();
-                    break;
-                case DO_EXPLORATION_MANUAL:
-                    exploration_manual();
-                    break;
-                case DO_EXPLORATION_RESUME:
-                    exploration_resume();
-                    break;
-                case DO_reachable:
-                    showOutput();
-                    reachable();
-                    break;
-                case DO_deterministic:
-                    showOutput();
-                    checkDeterministic();
-                    break;
-                case DO_compile:
-                    showOutput();
-                    compile();
-                    break;
-                case DO_doComposition:
-                    showOutput();
-                    doComposition();
-                    break;
-                case DO_minimiseComposition:
-                    showOutput();
-                    minimiseComposition();
-                    break;
-                case DO_progress:
-                    showOutput();
-                    progress();
-                    break;
-                case DO_liveness:
-                    showOutput();
-                    liveness();
-                    break;
-                case DO_parse:
-                    parse();
-                    break;
-                case DO_PLUS_CR:
-                    doApplyPlusCROperator();
-                    break;
-                case DO_PLUS_CA:
-                    doApplyPlusCAOperator();
-                    break;
-                case DO_DETERMINISE:
-                    doDeterminise();
-                    break;
-                case DO_REFINEMENT:
-                    doRefinement();
-                    break;
-                case DO_DEADLOCK:
-                    doDeadlockCheck();
-                    break;
-                case DO_CONSISTENCY:
-                    doConsistency();
-                    break;
-                case DO_RUNENACTORS:
-                    doRunEnactors();
-                    break;
-                case DO_ENACTORSOPTIONS:
-                    doEnactorOptions();
-                    break;
-                case DO_GRAPH_UPDATE:
-                    doGraphUpdate();
-                    break;
-
-            }
+            do_action(actionCode);
         }
+
     }
 
     class OptionAction implements ActionListener {
@@ -1705,21 +1605,22 @@ public class HPWindow extends JFrame implements Runnable {
 
     class StopAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
-            if (worker != null) {
-                // executer.interrupt();
-                worker.cancel(true);
+            if (executer != null) {
+                //executer = null;
+                executer.interrupt();
                 ltsOutput.outln("\n\t-- stop requested");
+                executer.stop();
+                // throw new RuntimeException("Stop Requested");
 //                int attempts = 0;
-//                while (attempts++ < 20 && worker..isAlive()) {
+//                while (attempts++ < 20 && executer.isAlive()) {
 //                    try {
 //                        ltsOutput.outln(".");
 //                        Thread.sleep(500);
 //                    } catch (InterruptedException e1) {
-//                        Thread.currentThread().interrupt();
 //                        break;
 //                    }
 //                }
-                ltsOutput.outln("\n");
+//                ltsOutput.outln("\n");
                 // if (executer != null && executer.isAlive()) {
                 // executer.stop();
                 // menuEnable(true);
@@ -1730,7 +1631,7 @@ public class HPWindow extends JFrame implements Runnable {
                 // } {
                 // outln("\n\t-- process stopped by itself");
                 // }
-                worker = null;
+
             }
         }
     }
