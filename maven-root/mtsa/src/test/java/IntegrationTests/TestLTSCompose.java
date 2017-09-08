@@ -1,8 +1,10 @@
 package IntegrationTests;
 
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
+import ltsa.lts.LTSOutput;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
@@ -46,8 +48,8 @@ public class TestLTSCompose {
             lts = new FileInput(ltsFile);
 
             boolean expectController = false;
-
-            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts);
+            LTSOutput output = new TestLTSOuput();
+            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts,output);
 
             List<String> allComposites = myUtils.getComposites(compiled);
             expectController = myUtils.existsExpectedController(expectController, compiled, allComposites);
