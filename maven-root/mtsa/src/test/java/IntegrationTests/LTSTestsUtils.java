@@ -1,9 +1,6 @@
 package IntegrationTests;
 
-import ltsa.lts.CompositeState;
-import ltsa.lts.FileInput;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSException;
+import ltsa.lts.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 
@@ -31,8 +28,8 @@ public class LTSTestsUtils {
         ltsFile = input;
     }
 
-    public LTSCompiler compileWithLtsCompiler(FileInput lts) throws IOException {
-        LTSCompiler compiled = LTSCompiler.getCompiler(lts);
+    public LTSCompiler compileWithLtsCompiler(FileInput lts, LTSOutput out) throws IOException {
+        LTSCompiler compiled = new LTSCompiler(lts, out, ".");
         compiled.compile();
         return compiled;
     }
