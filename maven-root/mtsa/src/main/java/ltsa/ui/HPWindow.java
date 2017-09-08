@@ -440,9 +440,13 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void enactmentMenu(JMenuBar mb) {
 
-        //Try to load Spring ltsa-context.xml file
 
-        applicationContext = new ClassPathXmlApplicationContext("ltsa-context.xml");
+        //Try to load Spring ltsa-context.xml file
+        try {
+            applicationContext = new ClassPathXmlApplicationContext("classpath*:ltsa-context.xml");
+        } catch (Exception a) {
+            Diagnostics.fatal("Error loading application context:" + a.getMessage());
+        }
 
 
         menu_enactment = new JMenu("Enactment");
@@ -1607,7 +1611,7 @@ public class HPWindow extends JFrame implements Runnable {
         public void actionPerformed(ActionEvent e) {
             if (executer != null) {
                 //executer = null;
-                executer.interrupt();
+//                executer.interrupt();
                 ltsOutput.outln("\n\t-- stop requested");
                 executer.stop();
                 // throw new RuntimeException("Stop Requested");

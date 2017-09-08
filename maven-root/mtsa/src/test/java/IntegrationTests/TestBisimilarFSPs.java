@@ -43,8 +43,7 @@ public class TestBisimilarFSPs {
     }
 
 
-    //@Test(timeout = 30000)
-    @Test
+    @Test(timeout = 30000)
     public void testLTSBisimilar() throws Exception {
         FileInput lts;
 
