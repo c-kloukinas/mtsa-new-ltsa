@@ -128,7 +128,7 @@ CHECK1 = (pd.in['sd] -> CHECK2
 	| sd.disable -> SD_PROP),
 CHECK2 = (pd.executed[1]['sd] -> SD_EXECUTE
 	| sd.disable -> SD_PROP),
-SD_EXECUTE = (sd.exec -> sd.remove_req['sd] -> rfullo.add_req['rfullo] -> rdo.remove['rdo] -> pd.remove['sd] -> sd.remove['sd] -> sd.disable -> SD_PROP)+
+SD_EXECUTE = (sd.exec -> sd.remove_req['sd] -> rfullo.add_req['sd] -> rdo.remove['sd] -> pd.remove['sd] -> sd.remove['sd] -> sd.disable -> SD_PROP)+
 														{FromSDValues,FromSDSetters}.
 
 
@@ -167,7 +167,7 @@ CHECK3 = (fg.in['rfullo] -> CHECK4
 	| rfullo.disable -> RFULLO_PROP),
 CHECK4 = (fg.executed[1]['rfullo] -> RFULLO_EXECUTE
 	| rfullo.disable -> RFULLO_PROP),
-RFULLO_EXECUTE = (rfullo.exec -> rfullo.remove_req['rfullo] -> eat.add_req['rfullo] -> rfullo.remove['rfullo] -> RFULLO_PROP)+
+RFULLO_EXECUTE = (rfullo.exec -> rfullo.remove_req['rfullo] -> eat.add_req['rfullo] -> rfullo.remove['rfullo] -> rfullo.disable -> RFULLO_PROP)+
 														{FromRFULLOValues,FromRFULLOSetters}.
 
 EAT_PROP = (eat.enable -> CHECKING),
@@ -178,7 +178,7 @@ CHECK1 = (rfullo.in['eat] -> CHECK2
 	| eat.disable -> EAT_PROP),
 CHECK2 = (rfullo.executed[1]['eat] -> EAT_EXECUTE
 	| eat.disable -> EAT_PROP),
-EAT_EXECUTE = (eat.exec -> eat.remove_req['eat] -> pay.add_req['eat] -> eat.remove['eat] -> EAT_PROP)+
+EAT_EXECUTE = (eat.exec -> eat.remove_req['eat] -> pay.add_req['eat] -> eat.remove['eat] -> eat.disable -> EAT_PROP)+
 														{FromEATValues,FromEATSetters}.
 
 PAY_PROP = (pay.enable -> CHECKING),
@@ -189,7 +189,7 @@ CHECK1 = (eat.in['pay] -> CHECK2
 	| pay.disable -> PAY_PROP),
 CHECK2 = (eat.executed[1]['pay] -> PAY_EXECUTE
 	| pay.disable -> PAY_PROP),
-PAY_EXECUTE = (pay.exec -> pay.remove_req['pay] -> pay.remove['pay] -> PAY_PROP)+
+PAY_EXECUTE = (pay.exec -> pay.remove_req['pay] -> pay.remove['pay] -> pay.disable -> PAY_PROP)+
 														{FromPAYValues,FromPAYSetters}.
 
 CO_PROP = (co.enable -> CHECKING),
@@ -200,7 +200,7 @@ CHECK1 = (rfoodo.in['co] -> CHECK2
 	| co.disable -> CO_PROP),
 CHECK2 = (rfoodo.executed[1]['co] -> CO_EXECUTE
 	| co.disable -> CO_PROP),
-CO_EXECUTE = (co.exec -> co.remove_req['co] -> fp.add_req['co] -> co.remove['co] -> CO_PROP)+
+CO_EXECUTE = (co.exec -> co.remove_req['co] -> fp.add_req['co] -> co.remove['co] -> co.disable -> CO_PROP)+
 														{FromCOValues,FromCOSetters}.
 
 RFOODO_PROP = (rfoodo.enable -> CHECKING),
@@ -211,7 +211,7 @@ CHECK1 = (po.in['rfoodo] -> CHECK2
 	| rfoodo.disable -> RFOODO_PROP),
 CHECK2 = (po.executed[1]['rfoodo] -> RFOODO_EXECUTE
 	| rfoodo.disable -> RFOODO_PROP),
-RFOODO_EXECUTE = (rfoodo.exec -> rfoodo.remove_req['rfoodo] -> co.add_req['rfoodo] -> rfoodo.remove['rfoodo] -> RFOODO_PROP)+
+RFOODO_EXECUTE = (rfoodo.exec -> rfoodo.remove_req['rfoodo] -> co.add_req['rfoodo] -> rfoodo.remove['rfoodo] -> rfoodo.disable -> RFOODO_PROP)+
 														{FromRFOODOValues,FromRFOODOSetters}.
 
 
@@ -223,7 +223,7 @@ CHECK1 = (co.in['fp] -> CHECK2
 	| fp.disable -> FP_PROP),
 CHECK2 = (co.executed[1]['fp] -> FP_EXECUTE
 	| fp.disable -> FP_PROP),
-FP_EXECUTE = (fp.exec -> fp.remove_req['fp] -> fg.add_req['fp] ->  FP_PROP)+
+FP_EXECUTE = (fp.exec -> fp.remove_req['fp] -> fg.add_req['fp] ->  fp.disable -> FP_PROP)+
 														{FromFPValues,FromFPSetters}.
 
 FG_PROP = (fg.enable -> CHECKING),
@@ -234,7 +234,7 @@ CHECK1 = (fp.in['fg] -> CHECK2
 	| fg.disable -> FG_PROP),
 CHECK2 = (fp.executed[1]['fg] -> FG_EXECUTE
 	| fg.disable -> FG_PROP),
-FG_EXECUTE = (fg.exec -> fg.remove_req['fg] -> rfullo.add_req['fg] -> fp.remove['fg] -> fg.remove['fg] -> FG_PROP)+
+FG_EXECUTE = (fg.exec -> fg.remove_req['fg] -> rfullo.add_req['fg] -> fp.remove['fg] -> fg.remove['fg] -> fg.disable -> FG_PROP)+
 														{FromFGValues,FromFGSetters}.
 
 
@@ -264,14 +264,13 @@ CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> disable[i] -> CHECK)/
 ||Bones = ( LAAT_PROP ||FG_PROP || RDO_PROP || RFOODO_PROP || CHECK || WKA_PROP || EAT_PROP || PD_PROP || PAY_PROP || RFULLO_PROP 
 		|| FP_PROP || CO_PROP || SD_PROP || ST_PROP || PO_PROP || To:NOT_EXECUTED || To:IN || To:NOT_REQ ).
 
+
+
+minimal ||MinimalBones = Bones\{Values, Setters}.
+
+
+
 /*
-
-minimal ||HidedHospital = Hospital.
-
-||MinimalHospital = HidedHospital.
-
-
-//MinimalHospital == 3.8
 
 
 PM_ONLY_ONCE = (pm.exec -> STOP).
