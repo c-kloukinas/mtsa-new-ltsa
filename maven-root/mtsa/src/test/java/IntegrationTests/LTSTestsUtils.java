@@ -1,5 +1,7 @@
 package IntegrationTests;
 
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
@@ -35,22 +37,22 @@ public class LTSTestsUtils {
     }
 
     /**
-     *
      * @param expectController false: no controller expected. true: controller expected.
-     * @param compiled Compiler with all compositions to be compile
-     * @param allComposites List of names of compositions that need to be verified for compilation
+     * @param compiled         Compiler with all compositions to be compile
+     * @param allComposites    List of names of compositions that need to be verified for compilation
      * @return expectedController
      */
     public boolean existsExpectedController(boolean expectController, LTSCompiler compiled, List<String> allComposites) {
+        LTSOutput output = new TestLTSOuput();
         for (int i = 0; i < allComposites.size(); i++) {
             CompositeState compositeState = compiled.continueCompilation(allComposites.get(i));
+            TransitionSystemDispatcher.applyComposition(compositeState, output);
             expectController = expectController || !compositeState.name.contains("#");
         }
         return expectController;
     }
 
     /**
-     *
      * @param compiled LTS Compiler to extract composites
      * @return List of names (strings) of all composites
      */
@@ -100,7 +102,6 @@ public class LTSTestsUtils {
     }
 
     /**
-     *
      * @param theFile parent folder to analyse its internal Diretory Structure
      * @return String with all structure
      */
@@ -116,6 +117,7 @@ public class LTSTestsUtils {
         }
         return parent.getAbsolutePath().replace(beginning, "");
     }
+
     /**
      * Method to move current file under test to "failedTest" folder in test resources
      */
@@ -125,7 +127,7 @@ public class LTSTestsUtils {
             String ltsaPath = new File(".").getCanonicalPath() + "/src/test/resources/Yes/";
             if (ltsFile.exists()) {
                 String structure = getDirectoryStructure(ltsFile);
-                File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" +structure + ltsFile.getName());
+                File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" + structure + ltsFile.getName());
                 FileUtils.copyFileToDirectory(ltsFile, new File(ltsaPath + structure), true);
                 failedFile.delete();
             }
