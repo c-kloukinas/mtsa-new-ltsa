@@ -1,11 +1,9 @@
 package IntegrationTests;
 
-import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.StandardOutput;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -14,7 +12,6 @@ import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Vector;
 
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
@@ -43,36 +40,46 @@ public class TestAssertion {
     }
 
 
-    @Test//(timeout = 30000)
+    @Test
     public void testLTLProperty() throws Exception {
         FileInput lts = new FileInput(ltsFile);
         try {
-            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts);
+            LTSOutput output = new TestLTSOuput();
+            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts, output);
             CompositeState compositeState = compiled.continueCompilation("C");
+            compositeState.setErrorTrace(new ArrayList<String>());
+
+            //TransitionSystemDispatcher.parallelComposition(compositeState, output);
+            TransitionSystemDispatcher.applyComposition(compositeState, output);
             if (!compositeState.name.contains("#")) {
+                String asserted = "TESTGOAL";
+                CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
+                CompositeState not_ltl_property = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
 
-                LTSOutput output = new StandardOutput();
-                CompositeState ltlProperty = AssertDefinition.compile(output, "TESTGOAL");
+                if (compositeState != null && ltlProperty != null) {
 
-                if (ltlProperty != null) {
-                    compositeState.setErrorTrace(new ArrayList<String>());
-
-
-                   // MTS<Long, String> compiledA = MTSCompiler.getInstance().compileMTS("C", ltsFile);
-
-                    compositeState.checkLTL(output, ltlProperty);
-
-                    if (output.toString().contains("check safety")) {
-                        TransitionSystemDispatcher.checkSafety(compositeState, output);
-                        fail(output.toString());
-                    } else {
+                    TransitionSystemDispatcher.checkFLTL(compositeState, ltlProperty,
+                            not_ltl_property, false, output);
+                    String result = output.toString();
+                    if (result.contains("No LTL Property violations detected")) {
                         assertTrue(compositeState.getErrorTrace() == null || compositeState.getErrorTrace().isEmpty());
+                    }
+
+                    if (result.contains("Trace to property violation in TESTGOAL") || result.contains("Violation of LTL property")) {
+                        fail(compositeState.getErrorTrace().toString());
+                    }
+
+                    if (result.contains("check safety")) {
+                        TransitionSystemDispatcher.checkSafety(compositeState, output);
+                        fail(result);
                     }
 
                 } else {
                     fail("TESTGOAL not present in lts.");
                 }
 
+            } else {
+                fail("Cannot Compile ||C");
             }
         } catch (LTSException e) {
             myUtils.catchLTSException(e);
