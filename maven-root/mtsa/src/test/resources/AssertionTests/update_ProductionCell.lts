@@ -167,7 +167,7 @@ updatingController UpdCont = {
     nonblocking
 }
 
-||UPDATE_CONTROLLER = UpdCont.
+||C = UpdCont.
 
 // ---------------------------TEST AND RESULTS-----------------------------
 fluent StopOldSpec = <stopOldSpec, beginUpdate>

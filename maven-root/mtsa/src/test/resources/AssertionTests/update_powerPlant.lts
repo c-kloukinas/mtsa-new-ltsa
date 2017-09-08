@@ -100,7 +100,7 @@ updatingController UpdCont = {
 	nonblocking
 }
 
-||UPDATE_CONTROLLER = (UpdCont).
+||C = (UpdCont).
 
 // ---------------------------TEST AND RESULTS-----------------------------
 assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
@@ -112,4 +112,5 @@ assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>r
 assert LeavesPumpOn = []((StopOldSpec && PumpOff) -> (!StartNewSpec))
 
 assert TESTGOAL = TEST_FORMULA3
+
 

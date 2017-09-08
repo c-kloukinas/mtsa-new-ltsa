@@ -162,7 +162,7 @@ updatingController UpdCont = {
 
 }
 
-||UPDATE_CONTROLLER = UpdCont.
+||C = UpdCont.
 
 // ---------------------------TEST AND RESULTS-----------------------------
 assert S_OLD = (BRAKE_DURING_LASTBRAKE && EBRAKE_DURING_ELASTBRAKE && NOT_CRASH && 
