@@ -61,17 +61,19 @@
                         </goals>
                         <configuration>
                             <transformers>
-                                <transformer
-                                        implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <manifestEntries>
-                                        <Main-Class>ltsa.ui.HPWindow</Main-Class>
-                                        <Class-Path>lib/**</Class-Path>
-                                    </manifestEntries>
-                                </transformer>
-                                <!-- <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
-                                    <mainClass>ltsa.ui.HPWindow</mainClass>
 
-                                </transformer> -->
+
+                                    <transformer implementation="org.apache.maven.plugins.shade.resource.ManifestResourceTransformer">
+                                        <mainClass>ltsa.ui.HPWindow</mainClass>
+                                        <!--<class-path>lib/**</class-path>-->
+                                    </transformer>
+                                    <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                        <resource>META-INF/spring.handlers</resource>
+                                    </transformer>
+                                    <transformer implementation="org.apache.maven.plugins.shade.resource.AppendingTransformer">
+                                        <resource>META-INF/spring.schemas</resource>
+                                    </transformer>
+
                             </transformers>
                         </configuration>
                     </execution>
