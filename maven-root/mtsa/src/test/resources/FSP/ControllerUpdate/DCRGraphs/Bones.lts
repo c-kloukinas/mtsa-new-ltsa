@@ -1,13 +1,11 @@
 // ---------------------------ENVIRONMENTS-----------------------------
 const A = 14
 range Alph = 1..A
-//set From = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dtga,fd,a,da,fp,fg}
-//set To = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dtga,fd,a,da,fp,fg}
 set From = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,/*igao,imdp,pp,dtga,fd,a,da,*/fp,fg}
 set To = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,/*igao,imdp,pp,dtga,fd,a,da,*/fp,fg}
 //set Guest = {st,dt}
 //set Doctor = {pm,s}
-set ControllableActions = {{To}.enable,{To}.disable}
+//set ControllableActions = {{To}.enable,{To}.disable}
 
 // ['to].action['from]
 
@@ -268,7 +266,31 @@ CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> disable[i] -> CHECK)/
 
 minimal ||MinimalBones = Bones\{Values, Setters}.
 
+ORDERING = (st.exec -> S0),
+S0 = (po.exec -> END | wka.exec -> S1),
+S1 = (laat.exec -> S2 | wka.exec -> S1 | po.exec -> END),
+S2 = (laat.exec -> S2 | wka.exec -> S2 | po.exec -> END).
 
+DRINKS = (rdo.exec -> pd.exec -> S0),
+S0 = (pd.exec -> S0 | sd.exec -> END).
+
+FOOD = (rfoodo.exec -> co.exec -> fp.exec -> S0),
+S0 = (fp.exec -> S0 | fg.exec -> END).
+
+EATING = (rfullo.exec -> eat.exec -> pay.exec -> END).
+
+
+property ||DESIRED1 = ORDERING.
+property ||DESIRED2 = DRINKS.
+property ||DESIRED3 = FOOD.
+property ||DESIRED4 = EATING.
+
+fluent DrinksFinished = <sd.exec,pay.exec>
+fluent FoodFinished = <fg.exec,pay.exec>
+
+ltl_property EATING_WHEN_DRINKS_AND_FOOD_SERVED = [](rfullo.exec -> (DrinksFinished && FoodFinished))
+
+||Check = (Bones || DESIRED1 || DESIRED2 || DESIRED3 || DESIRED4 || EATING_WHEN_DRINKS_AND_FOOD_SERVED).
 
 /*
 
