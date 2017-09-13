@@ -7,9 +7,8 @@ set ControllableActions = {{To}.enable,{To}.disable}
 
 // ['to].action['from]
 
-
 set Values = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
-set Setters = {{To}.remove[From], {To}.add[From], {To}.remove_req[From], {To}.add_req[From]}
+set Setters = {{To}.remove[From], {To}.add[From], {To}.add_req[From]}
 set AExec = {{To}.exec}
 set AEnds = {{To}.disable}
 set AChecks = {{To}.enable}
@@ -18,10 +17,10 @@ set FromPMValues = {{To}.executed[0..1]['pm], {To}.in['pm], {To}.out['pm], {To}.
 set FromSValues = {{To}.executed[0..1]['s], {To}.in['s], {To}.out['s], {To}.required[0..1]['s]}
 set FromGMValues = {{To}.executed[0..1]['gm], {To}.in['gm], {To}.out['gm], {To}.required[0..1]['gm]}
 set FromDTValues = {{To}.executed[0..1]['dt], {To}.in['dt], {To}.out['dt], {To}.required[0..1]['dt]}
-set FromPMSetters = {{To}.remove['pm], {To}.add['pm], {To}.remove_req['pm], {To}.add_req['pm]}
-set FromSSetters = {{To}.remove['s], {To}.add['s], {To}.remove_req['s], {To}.add_req['s]}
-set FromGMSetters = {{To}.remove['gm], {To}.add['gm], {To}.remove_req['gm], {To}.add_req['gm]}
-set FromDTSetters = {{To}.remove['dt], {To}.add['dt], {To}.remove_req['dt], {To}.add_req['dt]}
+set FromPMSetters = {{To}.remove['pm], {To}.add['pm], {To}.add_req['pm]}
+set FromSSetters = {{To}.remove['s], {To}.add['s], {To}.add_req['s]}
+set FromGMSetters = {{To}.remove['gm], {To}.add['gm], {To}.add_req['gm]}
+set FromDTSetters = {{To}.remove['dt], {To}.add['dt], {To}.add_req['dt]}
 
 
 //Environments
@@ -35,66 +34,56 @@ IN = (remove[From] -> OUT
 OUT = ({out[From],remove[From]} -> OUT 
 	| add[From] -> IN).
 
-NOT_REQ = ({required[0][From],remove_req[From]} -> NOT_REQ 
+NOT_REQ = ({required[0][From],exec} -> NOT_REQ 
 	| add_req[From] -> REQ),
-REQ = (remove_req[From] -> NOT_REQ 
+REQ = (exec -> NOT_REQ 
 	| {add_req[From],required[1][From]} -> REQ).
 
 PM_PROP = (pm.enable -> CHECKING),
 CHECKING = (pm.in['pm] -> PM_EXECUTE
-	| pm.disable -> PM_PROP),
-PM_EXECUTE = (pm.exec -> pm.remove_req['pm] -> s.add_req['pm] -> gm.add_req['pm] -> pm.disable -> PM_PROP)+
-														{FromPMValues,FromPMSetters}.
+	| pm.out['pm] -> pm.disable -> PM_PROP),
+PM_EXECUTE = (s.add_req['pm] -> gm.add_req['pm] -> pm.exec -> PM_PROP)+
+										{FromPMValues,FromPMSetters}.
 S_PROP = (s.enable -> CHECKING),
 CHECKING = 	( s.in['s] -> CHECK1 
-	| s.disable -> S_PROP),
+	| s.out['s] -> s.disable -> S_PROP),
 CHECK1 = (pm.in['s] -> CHECK2
-	| pm.out['s] -> S_EXECUTE
-	| s.disable -> S_PROP),
+	| pm.out['s] -> S_EXECUTE),
 CHECK2 = (pm.executed[1]['s] -> S_EXECUTE 
-	| s.disable -> S_PROP),
-S_EXECUTE = (s.exec -> s.remove_req['s] -> gm.add['s] -> dt.add['s] -> s.disable -> S_PROP)+
-														{FromSValues,FromSSetters}.
+	| pm.executed[0]['s] -> s.disable -> S_PROP),
+S_EXECUTE = (gm.add['s] -> dt.add['s] -> s.exec -> S_PROP)+
+										{FromSValues,FromSSetters}.
 
 GM_PROP = (gm.enable -> CHECKING),
 CHECKING = (gm.in['gm] -> CHECK1 
-	| gm.disable -> GM_PROP),
+	| gm.out['gm] -> gm.disable -> GM_PROP),
 CHECK1 = (s.in['gm] -> CHECK2 
-	| s.out['gm] -> S_EXECUTE
-	| gm.disable -> GM_PROP),
+	| s.out['gm] -> GM_EXECUTE),
 CHECK2 = (s.executed[1]['gm] -> GM_EXECUTE
-	| gm.disable -> GM_PROP),
-GM_EXECUTE = (gm.exec -> gm.remove_req['gm] -> dt.remove['gm] -> gm.disable -> GM_PROP)+
-														{FromGMValues,FromGMSetters}.
+	| s.executed[0]['gm] -> gm.disable -> GM_PROP),
+GM_EXECUTE = (dt.remove['gm] -> gm.exec -> GM_PROP)+
+										{FromGMValues,FromGMSetters}.
 
 DT_PROP = (dt.enable -> CHECKING),
 CHECKING = (dt.in['dt] -> CHECK1
-	| dt.disable -> DT_PROP),
+	| dt.out['dt] -> dt.disable -> DT_PROP),
 CHECK1 = (s.in['dt] -> CHECK2
-	| s.out['dt] -> S_EXECUTE
-	| dt.disable -> DT_PROP),
+	| s.out['dt] -> DT_EXECUTE),
 CHECK2 = (s.executed[1]['dt] -> DT_EXECUTE
-	| dt.disable -> DT_PROP),
-DT_EXECUTE = (dt.exec -> dt.remove_req['dt] -> s.add_req['dt] -> gm.remove['dt] -> dt.disable -> DT_PROP)+
-														{FromDTValues,FromDTSetters}.
+	| s.executed[0]['dt] -> dt.disable -> DT_PROP),
+DT_EXECUTE = (s.add_req['dt] -> gm.remove['dt] -> dt.exec -> DT_PROP)+
+										{FromDTValues,FromDTSetters}.
 
-CHECK = (pm.enable -> PM_CHECK | s.enable -> S_CHECK | gm.enable -> GM_CHECK | dt.enable -> DT_CHECK),
-PM_CHECK = (pm.disable -> CHECK | pm.exec -> pm.disable -> CHECK),
-S_CHECK = (s.disable -> CHECK | s.exec -> s.disable -> CHECK),
-GM_CHECK = (gm.disable -> CHECK | gm.exec -> gm.disable -> CHECK),
-DT_CHECK = (dt.disable -> CHECK | dt.exec -> dt.disable -> CHECK).
+CHECK = (enable[i:0..3] -> S[i]),
+S[i:0..3] = (exec[i] -> CHECK | disable[i] -> CHECK)/
+		{pm.enable/enable[0], pm.exec/exec[0], pm.disable/disable[0],
+		s.enable/enable[1], s.exec/exec[1], s.disable/disable[1],
+		dt.enable/enable[2], dt.exec/exec[2], dt.disable/disable[2],
+		gm.enable/enable[3], gm.exec/exec[3], gm.disable/disable[3]}.
 
 
-||Marking = ({pm,s,gm,dt}:NOT_EXECUTED || 
-					{pm,s,gm,dt}:IN || 
-					{pm,s,gm,dt}:NOT_REQ).
-
-//||Hospital = ( Marking || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK)\{Setters,Values}.
-||Hospital = ( Marking || PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK).
-minimal ||HidedHospital = Hospital.
-
-||MinimalHospital = HidedHospital.
-
+||Hospital = ( PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK || To:NOT_EXECUTED || To:IN || To:NOT_REQ)@{AChecks,AEnds,AExec}.
+minimal ||MinimalHospital = Hospital\{gm.add_req.pm}. // bug to be fixed
 
 //MinimalHospital == 3.8
 
@@ -118,6 +107,16 @@ controller ||LiveController = MinimalHospital~{LiveSpec}.
 
 // ------------------------------------  TEST  -----------------------------------//
 
+OLD_DESIRED = S0,
+S0 = (pm.exec -> S1),
+S1 = (pm.exec -> S1 | s.exec -> S2),
+S2 = ({pm.exec,s.exec} -> S2 | gm.exec -> S3 | dt.exec -> S4),
+S3 = ({pm.exec,gm.exec} -> S3 | s.exec -> S2),
+S4 = ({pm.exec,dt.exec} -> S4 | s.exec -> S2).
+
+property ||SAFE_CONTROLLER = OLD_DESIRED.
+
+||CHECK_OLD = (MinimalHospital || SAFE_CONTROLLER).
 
 NEW_DESIRED = S0,
 S0 = (pm.exec -> S1),
@@ -135,4 +134,3 @@ property ||LIVE_CONTROLLER = NEW_DESIRED.
 
 ||HasDeadlock = (LIVE_CONTROLLER || MinimalHospital).
 ||DoesNotHaveDeadlock = (LIVE_CONTROLLER || LiveController).
-
