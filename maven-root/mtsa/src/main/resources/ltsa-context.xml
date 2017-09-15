@@ -281,7 +281,10 @@
 		<constructor-arg index="6" value="blink"/>
 		<constructor-arg index="7" value="move0"/>
 		<constructor-arg index="8" value="move1"/>
-
+        <constructor-arg index="9" value="offboard"/>
+        <constructor-arg index="10" value="loiter"/>
+        <constructor-arg index="11" value="stabilized"/>
+        <constructor-arg index="12" value="posctl"/>
 	</bean>
 
 	<!-- Enactor Factory -->

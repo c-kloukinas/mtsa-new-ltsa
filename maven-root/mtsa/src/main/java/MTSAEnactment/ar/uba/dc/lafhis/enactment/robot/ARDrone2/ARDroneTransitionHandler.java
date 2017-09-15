@@ -4,13 +4,12 @@ import edu.wpi.rail.jrosbridge.Ros;
 import edu.wpi.rail.jrosbridge.Service;
 import edu.wpi.rail.jrosbridge.Topic;
 import edu.wpi.rail.jrosbridge.messages.Message;
-import edu.wpi.rail.jrosbridge.messages.geometry.*;
 import edu.wpi.rail.jrosbridge.services.ServiceRequest;
 import edu.wpi.rail.jrosbridge.services.ServiceResponse;
-import lejos.robotics.navigation.Waypoint;
 
 public class ARDroneTransitionHandler {
 
+	//TODO: find ROS messages abstractions or generate them (avoid using json strings)
 	Ros bridge;
 
 	ARDroneTransitionHandler()
@@ -29,7 +28,7 @@ public class ARDroneTransitionHandler {
 		Message empty= new Message("{}");
 		takeoff.publish(empty);
 		try { Thread.sleep(2000); }
-		catch (InterruptedException e) { e.printStackTrace(); System.out.println("NO FUNCIONO TAKEOFF"); }
+		catch (InterruptedException e) { e.printStackTrace(); System.out.println("TAKEOFF FAILURE"); }
 	}
 	
 	
@@ -39,7 +38,7 @@ public class ARDroneTransitionHandler {
 		Message empty = new Message("{}");
 		land.publish(empty);
 		try { Thread.sleep(2000); }
-		catch (InterruptedException e) { e.printStackTrace(); System.out.println("NO FUNCIONO LAND");}
+		catch (InterruptedException e) { e.printStackTrace(); System.out.println("LAND FAILURE");}
 	}
 
 	
