@@ -1,12 +1,12 @@
 // ---------------------------ENVIRONMENTS-----------------------------
-const A = 14
+const A = 21
 range Alph = 1..A
 set From = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dga,fd,a,da,fp,fg}
 set To = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dga,fd,a,da,fp,fg}
 set FirstPhase = {st,po,laat,wka}
 set DrinksPhase = {rdo,pd,sd}
 set FoodPhase = {rfoodo,co,imdp,igao,pp,dga,fd,da,a,fp,fg}
-set AllTogether = {FirstPhase,DrinksPhase,FoodPhase}
+set EatingPhase = {rfullo,eat,pay}
 //set Guest = {st,dt}
 //set Doctor = {pm,s}
 //set ControllableActions = {{To}.enable,{To}.disable}
@@ -206,10 +206,18 @@ RFOODO_EXECUTE = (co.add_req['rfoodo] -> rfoodo.remove['rfoodo] -> rfoodo.exec -
 FP_PROP = (fp.enable -> CHECKING),
 CHECKING = (fp.in['fp] -> CHECK1
 	| fp.out['fp] -> fp.disable -> FP_PROP),
-CHECK1 = (co.in['fp] -> CHECK2
-	| co.out['fp] -> FP_EXECUTE),
-CHECK2 = (co.executed[1]['fp] -> FP_EXECUTE
-	| co.executed[0]['fp] -> fp.disable -> FP_PROP),
+CHECK1 = (a.in['fp] -> CHECK2
+	| a.out['fp] -> CHECK_MILESTONE_A),
+CHECK2 = (a.executed[1]['fp] -> CHECK_MILESTONE_A
+	| a.executed[0]['fp] -> fp.disable -> FP_PROP),
+CHECK_MILESTONE_A = (a.in['fp] -> CHECK_MILESTONE_A2
+	| a.out['fp] -> CHECK_MILESTONE_B),
+CHECK_MILESTONE_A2 = (a.required[0]['fp] -> CHECK_MILESTONE_B
+	| a.required[1]['fp] -> fp.disable -> FP_PROP),
+CHECK_MILESTONE_B = (fd.in['fp] -> CHECK_MILESTONE_B2
+	| fd.out['fp] -> FP_EXECUTE),
+CHECK_MILESTONE_B2 = (fd.required[0]['fp] -> FP_EXECUTE
+	| fd.required[1]['fp] -> fp.disable -> FP_PROP),
 FP_EXECUTE = (fg.add_req['fp] ->  fp.exec -> FP_PROP)+
 										{FromFPValues,FromFPSetters}.
 
@@ -230,8 +238,8 @@ CHECKING = (igao.in['igao] -> CHECK1
 	| igao.out['igao] -> igao.disable -> IGAO_PROP),
 CHECK1 = (imdp.in['igao] -> CHECK2
 	| imdp.out['igao] -> CHECK_MILESTONE),
-CHECK2 = (co.executed[1]['igao] -> CHECK_MILESTONE
-	| co.executed[0]['igao] -> igao.disable -> IGAO_PROP),
+CHECK2 = (imdp.executed[1]['igao] -> CHECK_MILESTONE
+	| imdp.executed[0]['igao] -> igao.disable -> IGAO_PROP),
 CHECK_MILESTONE = (imdp.in['igao] -> CHECK_MILESTONE_2
 	| imdp.out['igao] -> IGAO_EXECUTE),
 CHECK_MILESTONE_2 = (imdp.required[0]['igao] -> IGAO_EXECUTE
@@ -301,8 +309,7 @@ CHECK1 = (fd.in['da] -> CHECK2
 	| fd.out['da] -> DA_EXECUTE),
 CHECK2 = (fd.executed[1]['da] -> DA_EXECUTE
 	| fd.executed[0]['da] -> da.disable -> DA_PROP),
-DA_EXECUTE = (da.remove['da] -> a.remove['da] ->
-			 igao.add['da] -> imdp.add['da] -> pp.add['da] -> dga.add['da] -> fd.add['da] ->
+DA_EXECUTE = (a.remove['da] -> da.remove['da] -> igao.add['da] -> imdp.add['da] -> pp.add['da] -> dga.add['da] -> fd.add['da] ->
 			 igao.add_req['da] -> imdp.add_req['da] -> pp.add_req['da] -> dga.add_req['da] -> fd.add_req['da] -> da.exec -> DA_PROP)+
 													{FromDAValues,FromDASetters}.
 
@@ -313,7 +320,7 @@ CHECK1 = (fd.in['a] -> CHECK2
 	| fd.out['a] -> A_EXECUTE),
 CHECK2 = (fd.executed[1]['a] -> A_EXECUTE
 	| fd.executed[0]['a] -> a.disable -> A_PROP),
-A_EXECUTE = (da.remove['a] -> a.remove['a] -> fp.add_req['a] -> a.exec -> A_PROP)+
+A_EXECUTE = (a.remove['a] -> da.remove['a] -> fp.add_req['a] -> a.exec -> A_PROP)+
 													{FromAValues,FromASetters}.
 
 
@@ -330,15 +337,15 @@ CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> CHECK)/
 			sd.enable/enable[5], sd.disable/disable[5], sd.exec/exec[5],
 			laat.enable/enable[6], laat.disable/disable[6], laat.exec/exec[6],
 			wka.enable/enable[7], wka.disable/disable[7], wka.exec/exec[7],
-			co.enable/enable[8], co.disable/disable[8], co.exec/exec[8],
-			rfoodo.enable/enable[9], rfoodo.disable/disable[9], rfoodo.exec/exec[9],
-			rfullo.enable/enable[10], rfullo.disable/disable[10], rfullo.exec/exec[10],
-			eat.enable/enable[11], eat.disable/disable[11], eat.exec/exec[11],
-			pay.enable/enable[12], pay.disable/disable[12], pay.exec/exec[12],
-			igao.enable/enable[13], igao.disable/disable[13], igao.exec/exec[13],
-			imdp.enable/enable[14], imdp.disable/disable[14], imdp.exec/exec[14],
+			rfullo.enable/enable[8], rfullo.disable/disable[8], rfullo.exec/exec[8],
+			eat.enable/enable[9], eat.disable/disable[9], eat.exec/exec[9],
+			pay.enable/enable[10], pay.disable/disable[10], pay.exec/exec[10],
+			co.enable/enable[11], co.disable/disable[11], co.exec/exec[11],
+			rfoodo.enable/enable[12], rfoodo.disable/disable[12], rfoodo.exec/exec[12],
+			imdp.enable/enable[13], imdp.disable/disable[13], imdp.exec/exec[13],
+			igao.enable/enable[14], igao.disable/disable[14], igao.exec/exec[14],
 			pp.enable/enable[15], pp.disable/disable[15], pp.exec/exec[15],
-			dtga.enable/enable[16], dtga.disable/disable[16], dtga.exec/exec[16],
+			dga.enable/enable[16], dga.disable/disable[16], dga.exec/exec[16],
 			fd.enable/enable[17], fd.disable/disable[17], fd.exec/exec[17],
 			a.enable/enable[18], a.disable/disable[18], a.exec/exec[18],
 			da.enable/enable[19], da.disable/disable[19], da.exec/exec[19],
@@ -353,18 +360,12 @@ CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> CHECK)/
 				DrinksPhase:NOT_EXECUTED || DrinksPhase:IN || DrinksPhase:NOT_REQ  || DESIRED2).
 ||FoodPhase = (DESIRED3 || CHECK || RFOODO_PROP || CO_PROP || IMDP_PROP || IGAO_PROP || PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || FP_PROP || FG_PROP ||
 				FoodPhase:NOT_EXECUTED || FoodPhase:IN || FoodPhase:NOT_REQ).
-
-||AllTogether = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP || RDO_PROP || PD_PROP || SD_PROP || CHECK ||
-				AllTogether:NOT_EXECUTED || AllTogether:IN || AllTogether:NOT_REQ || DESIRED1 || DESIRED2).
-
-||Bones = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP ||FG_PROP || RDO_PROP || RFOODO_PROP || EAT_PROP || PD_PROP || PAY_PROP 
-			|| RFULLO_PROP || FP_PROP || CO_PROP || SD_PROP || IGAO_PROP  || IMDP_PROP  
-			|| PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || CHECK 
-			|| To:NOT_EXECUTED || To:IN || To:NOT_REQ).
+||EatingPhase = (DESIRED4 || CHECK || RFULLO_PROP || EAT_PROP || PAY_PROP ||
+				EatingPhase:NOT_EXECUTED || EatingPhase:IN || EatingPhase:NOT_REQ).
 
 
 
-minimal ||MinimalBones = Bones\{Values, Setters}.
+// ------------------------------------  TEST  -----------------------------------//
 
 ORDERING = (st.exec -> S0),
 S0 = (po.exec -> END | wka.exec -> S1),
@@ -385,56 +386,21 @@ S3 = (fp.exec -> S3 | fg.exec -> END).
 EATING = (rfullo.exec -> eat.exec -> pay.exec -> END).
 
 
-property ||DESIRED1 = ORDERING.
-property ||DESIRED2 = DRINKS.
-property ||DESIRED3 = FOOD.
-property ||DESIRED4 = EATING.
+||DESIRED1 = ORDERING.
+||DESIRED2 = DRINKS.
+||DESIRED3 = FOOD.
+||DESIRED4 = EATING.
 
 fluent DrinksFinished = <sd.exec,pay.exec>
 fluent FoodFinished = <fg.exec,pay.exec>
 
 //ltl_property EATING_WHEN_DRINKS_AND_FOOD_SERVED = [](rfullo.exec -> (DrinksFinished && FoodFinished))
 
-||Check = (Bones || DESIRED1 || DESIRED2 || DESIRED3 || DESIRED4).// || EATING_WHEN_DRINKS_AND_FOOD_SERVED).
+property ||Bones = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP ||FG_PROP || RDO_PROP || RFOODO_PROP || EAT_PROP || PD_PROP || PAY_PROP 
+			|| RFULLO_PROP || FP_PROP || CO_PROP || SD_PROP || IGAO_PROP  || IMDP_PROP  
+			|| PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || CHECK 
+			|| To:NOT_EXECUTED || To:IN || To:NOT_REQ).
 
-/*
+minimal ||MinimalBones = Bones\{Values, Setters}.
 
-
-PM_ONLY_ONCE = (pm.exec -> STOP).
-
-fluent GM_Executed = <gm.exec,pm.exec>
-
-controllerSpec LiveSpec = {
-	liveness = {GM_Executed}
-	safety = {PM_ONLY_ONCE}
-    controllable = {ControllableActions}
-}
-
-controller ||LiveController = MinimalHospital~{LiveSpec}.
-//controller ||LiveController = MinimalHospital~{LiveSpec}.
-||EnvironmentAndController = (MinimalHospital || LiveController).
-
-
-// EnvironmentAndController == 6.3
-
-// ------------------------------------  TEST  -----------------------------------//
-
-
-NEW_DESIRED = S0,
-S0 = (pm.exec -> S1),
-S1 = (s.exec -> S2),
-S2 = (s.exec -> S2 | gm.exec -> S3 | dt.exec -> S4),
-S3 = (gm.exec -> S3 | s.exec -> S5),
-S4 = (dt.exec -> S4 | s.exec -> S6),
-S5 = (s.exec -> S5 | dt.exec -> S7 | gm.exec -> S3),
-S6 = (s.exec -> S6 | dt.exec -> S4 | gm.exec -> S8),
-S7 = (dt.exec -> S7 | s.exec -> S9),
-S8 = (gm.exec -> S8 | s.exec -> S9),
-S9 = (s.exec -> S9 | dt.exec -> S7 | gm.exec -> S8).
-
-property ||LIVE_CONTROLLER = NEW_DESIRED.
-
-||HasDeadlock = (LIVE_CONTROLLER || MinimalHospital).
-||DoesNotHaveDeadlock = (LIVE_CONTROLLER || LiveController).
-
-*/
+||Check = (DESIRED1 || DESIRED2 || DESIRED3 || DESIRED4 || Bones ).
