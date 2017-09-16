@@ -18,8 +18,6 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	private ControllerGoalDefinition updateSafetyGoals;
 	private GRControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
-	private MTS<Long, String> updateEnvironment;
-
 
 	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState mapping,
 						ControllerGoalDefinition safetyGoals, GRControllerGoal<String> updateGRGoal, String name) {
@@ -56,10 +54,6 @@ public class UpdatingControllerCompositeState extends CompositeState {
 
 	public GRControllerGoal<String> getUpdateGRGoal() {
 		return updateGRGoal;
-	}
-
-	public void setUpdateEnvironment(MTS<Long, String> updateEnvironment) {
-		this.updateEnvironment = updateEnvironment;
 	}
 
 	@Override
