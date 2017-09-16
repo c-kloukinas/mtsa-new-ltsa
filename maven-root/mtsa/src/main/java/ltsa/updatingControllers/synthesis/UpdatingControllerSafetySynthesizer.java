@@ -106,12 +106,14 @@ public class UpdatingControllerSafetySynthesizer {
     private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
 
         for (Formula formula : formulas) {
+            Set<Long> errorStates = new HashSet<>();
             for (Long state : allStates) {
-                formulaToStateSet(toBuild, formula, state, valuation);
+                formulaToStateSet(errorStates, formula, state, valuation);
             }
-            if (toBuild.isEmpty()) {
+            if (errorStates.isEmpty()) {
                 Logger.getAnonymousLogger().log(Level.WARNING, "No state satisfies formula: " + formula);
             }
+            toBuild.addAll(errorStates);
         }
     }
 
