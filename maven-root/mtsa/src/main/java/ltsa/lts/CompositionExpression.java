@@ -421,6 +421,7 @@ public class CompositionExpression {
     public void setName(Symbol name) {
         this.name = name;
     }
+
 }
 
 class ProcessRef {
