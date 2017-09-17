@@ -155,7 +155,7 @@ public class LTSCompiler {
                 ce.setComposites(fce.getComposites());
                 ce.output = fce.output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -194,7 +194,7 @@ public class LTSCompiler {
                 ce.processes = processes;
                 ce.output = output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
