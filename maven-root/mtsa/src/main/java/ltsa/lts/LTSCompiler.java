@@ -2263,6 +2263,12 @@ public class LTSCompiler {
             next_symbol();
         }
 
+        if (current.kind == Symbol.NEW_ENVIRONMENT) {
+            ucDefinition.setNewEnvironment(this.controllerSubUpdateController());
+            current_is(Symbol.COMMA, ", expected");
+            next_symbol();
+        }
+
         if (current.kind == Symbol.OLD_GOAL) {
             this.expectBecomes();
             next_symbol();
