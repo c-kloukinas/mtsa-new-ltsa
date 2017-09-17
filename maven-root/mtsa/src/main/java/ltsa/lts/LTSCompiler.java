@@ -2470,15 +2470,14 @@ public class LTSCompiler {
         return definitions;
     }
 
-    private ArrayList<Symbol> controllerSubUpdateController() {
+    private Symbol controllerSubUpdateController() {
         this.expectBecomes();
         next_symbol();
-        ArrayList<Symbol> definitions = new ArrayList<Symbol>();
         current_is(Symbol.UPPERIDENT, "Upperident expected");
-        definitions.add(current);
+        Symbol current = this.current;
         next_symbol();
 
-        return definitions;
+        return current;
 
     }
 
