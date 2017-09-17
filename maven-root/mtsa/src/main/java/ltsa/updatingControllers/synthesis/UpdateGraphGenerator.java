@@ -124,7 +124,6 @@ public class UpdateGraphGenerator {
 	private static UpdateNode buildNode(MTS<Long, String> environment, MTS<Long, String> controller, Set<String>
 			controllableActions, String goalName) {
 		UpdateNode node = new UpdateNode();
-		node.setEnvironment(environment);
 		node.setController$environment(controller);
 		node.setGoalName(goalName);
 		//TODO think about removing update actions
