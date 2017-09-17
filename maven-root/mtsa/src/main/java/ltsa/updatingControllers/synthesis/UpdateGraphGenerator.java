@@ -1,6 +1,5 @@
 package ltsa.updatingControllers.synthesis;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import ltsa.control.util.ControlConstants;
@@ -107,21 +106,19 @@ public class UpdateGraphGenerator {
 
 	private static UpdateNode buildFromNode(UpdatingControllersDefinition spe, UpdatingControllerCompositeState uccs) {
 		String goalName = spe.getOldGoal().toString();
-//		return buildNode(uccs.getOldEnvironment(), uccs.getOldController(), uccs.getControllableActions(), goalName);
-		return null;
+		return buildNode(uccs.getOldController(), uccs.getControllableActions(), goalName);
 	}
 
 	private static UpdateNode buildToNode(UpdatingControllersDefinition spec, UpdatingControllerCompositeState uccs) {
 		//If there's a transition FROM this node, eventually this controller will be assigned.
 		//If this node is a final one, then we don't need to generate the controller since it will run the marked Cu.
 		//However, we do need at least the new environment to map the states when cutting down the Cu to C'.
-//		MTS<Long, String> newController = uccs.getNewEnvironment();
+		MTS<Long, String> newController = uccs.getNewEnvironment();
 		String goalName = spec.getNewGoal().toString();
-//		return buildNode(uccs.getNewEnvironment(), newController, uccs.getControllableActions(), goalName);
-		return null;
+		return buildNode(newController, uccs.getControllableActions(), goalName);
 	}
 
-	private static UpdateNode buildNode(MTS<Long, String> environment, MTS<Long, String> controller, Set<String>
+	private static UpdateNode buildNode(MTS<Long, String> controller, Set<String>
 			controllableActions, String goalName) {
 		UpdateNode node = new UpdateNode();
 		node.setController$environment(controller);
