@@ -150,12 +150,12 @@ public class LTSCompiler {
                 CompositionExpression fce = e.nextElement();
 
                 ce = new CompositionExpression();
-                ce.name = new Symbol(123, name);
+                ce.name = new Symbol(Symbol.UPPERIDENT, name);
                 ce.processes = fce.processes;
                 ce.setComposites(fce.getComposites());
                 ce.output = fce.output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -190,11 +190,11 @@ public class LTSCompiler {
                 ExplorerDefinition explorerDefinition = explorers.get(name);
 
                 ce = new CompositionExpression();
-                ce.name = new Symbol(123, name);
+                ce.name = new Symbol(Symbol.UPPERIDENT, name);
                 ce.processes = processes;
                 ce.output = output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -288,7 +288,15 @@ public class LTSCompiler {
             return null;
         ProcessSpec processSpec = processes.get(processName);
         CompactState compiled;
-        compiled = getCompactState(processSpec);
+        if (!processSpec.imported()) {
+            StateMachine one = new StateMachine(processSpec);
+            compiled = one.makeCompactState();
+            output.outln("Compiled: " + compiled.name);
+
+        } else {
+            compiled = new AutCompactState(processSpec.name, processSpec.importFile);
+            output.outln("Imported: " + compiled.name);
+        }
         return compiled;
     }
 
@@ -333,14 +341,7 @@ public class LTSCompiler {
 
     private CompactState compileSingleProcess(ProcessSpec processSpec) {
         CompactState compiled;
-        compiled = getCompactState(processSpec);
-        return compiled;
-    }
-
-    private CompactState getCompactState(ProcessSpec processSpec) {
-        CompactState compiled;
         if (!processSpec.imported()) {
-//            compiled = processSpec.makeCompactState();
             StateMachine one = new StateMachine(processSpec);
             compiled = one.makeCompactState();
             output.outln("Compiled: " + compiled.name);
@@ -666,7 +667,6 @@ public class LTSCompiler {
                         c.makeClousure = makeClousure;
                         c.makeAbstract = makeAbstract;
                         c.makeMDP = isMDP;
-                        c.isProbabilistic = probabilistic;
                         c.makeEnactment = isEnactment;
                         c.enactmentControlled = controlledActions;
                         c.makeController = makeController;
@@ -677,7 +677,7 @@ public class LTSCompiler {
                         c.isControlledDet = makeControlledDet;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
-
+                        
                         compositionType = -1;
                         if (allComposites != null) {
                             allComposites.put(c.name.toString(), c);
@@ -702,11 +702,11 @@ public class LTSCompiler {
     }
 
     private LabelSet buildActionsToErrorSet() {
-        next_symbol();
-        return labelSet();
-    }
+    		next_symbol();
+    		return labelSet();
+	}
 
-    private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
+	private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
         Vector<CompactState> v = new Vector<CompactState>(16);
         v.addAll(h.values());
         return new CompositeState(v);
@@ -732,10 +732,10 @@ public class LTSCompiler {
             c.alphaHidden = labelSet();
 //			this.hideMaybeActions(c.alphaHidden);
         }
-
-
+        
+        
         if (Symbol.PLING == current.kind) {
-            c.actionsToErrorSet = this.buildActionsToErrorSet();
+        	c.actionsToErrorSet = this.buildActionsToErrorSet();
         }
 
         //Controller Synthesis
@@ -873,7 +873,7 @@ public class LTSCompiler {
             r.defns = relabelSet();
         } else {
             r.newlabel = labelElement();
-            current_is(Symbol.DIVIDE, "\\ expected");
+            current_is(Symbol.DIVIDE, "/ expected");
             next_symbol();
             r.oldlabel = labelElement();
         }
@@ -920,11 +920,6 @@ public class LTSCompiler {
         push_symbol();
         current = temp;
         p.stateDefns.addElement(stateDefn());
-        if (p.stateDefns.size() > 0 && p.stateDefns.get(0).stateExpr.choices != null) {
-            if (p.stateDefns.get(0).stateExpr.choices.get(0) instanceof ProbabilisticChoiceElement) {
-                p.isProbabilistic = true;
-            }
-        }
         while (current.kind == Symbol.COMMA) {
             next_symbol();
             p.stateDefns.addElement(stateDefn());
@@ -941,11 +936,11 @@ public class LTSCompiler {
             p.alphaHidden = labelSet();
 //			this.hideMaybeActions(p.alphaHidden);
         }
-
+        
         if (Symbol.PLING == current.kind) {
             next_symbol();
             p.actionsToErrorSet = labelSet();
-
+        	
         }
         if (Symbol.SINE == current.kind) {
             parseControllerGoal(p);
@@ -2268,6 +2263,12 @@ public class LTSCompiler {
             next_symbol();
         }
 
+        if (current.kind == Symbol.NEW_ENVIRONMENT) {
+            ucDefinition.setNewEnvironment(this.controllerSubUpdateController());
+            current_is(Symbol.COMMA, ", expected");
+            next_symbol();
+        }
+
         if (current.kind == Symbol.OLD_GOAL) {
             this.expectBecomes();
             next_symbol();
@@ -2492,15 +2493,14 @@ public class LTSCompiler {
         return definitions;
     }
 
-    private ArrayList<Symbol> controllerSubUpdateController() {
+    private Symbol controllerSubUpdateController() {
         this.expectBecomes();
         next_symbol();
-        ArrayList<Symbol> definitions = new ArrayList<Symbol>();
         current_is(Symbol.UPPERIDENT, "Upperident expected");
-        definitions.add(current);
+        Symbol current = this.current;
         next_symbol();
 
-        return definitions;
+        return current;
 
     }
 
@@ -3041,6 +3041,4 @@ public class LTSCompiler {
         }
         return result;
     }
-
-
 }

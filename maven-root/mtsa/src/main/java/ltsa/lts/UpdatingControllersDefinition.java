@@ -12,6 +12,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	private Symbol oldController;
 	private Symbol mapping;
+	private Symbol newEnvironment;
 	private Symbol oldGoal;
 	private Symbol newGoal;
 	private List<Symbol> transitionGoals;
@@ -22,6 +23,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		super.setName(current);
 		oldController = new Symbol();
 		mapping = new Symbol();
+		newEnvironment = new Symbol();
 		transitionGoals = new ArrayList<Symbol>();
 		nonblocking = false;
 	}
@@ -47,6 +49,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 		// MAPPING
 		CompositeState mapping = composeLTS(this.getMapping().toString());
+		CompositeState newEnvironment = composeLTS(this.getNewEnvironment().toString());
 
 		// GOAL
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
@@ -60,7 +63,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 
 
-		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, safetyGoal, grGoal, name.getName());
+		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, newEnvironment, safetyGoal, grGoal, name.getName());
 		return ucce;
 	}
 
@@ -101,6 +104,14 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	public Symbol getMapping() {
 		return mapping;
+	}
+
+	public Symbol getNewEnvironment() {
+		return newEnvironment;
+	}
+
+	public void setNewEnvironment(Symbol newEnvironment) {
+		this.newEnvironment = newEnvironment;
 	}
 
 	public List<Symbol> getTransitionGoals() { return transitionGoals; }
