@@ -2164,33 +2164,37 @@ public class TransitionSystemDispatcher {
 	public static void makeProperty(CompositeState compositeState,
 			LTSOutput output) {
 
-		if (compositeState.getComposition() != null) {
-			if (!MTSUtils.isMTSRepresentation(compositeState)) {
-				MTS<Long, String> mts = AutomataToMTSConverter.getInstance()
-						.convert(compositeState.getComposition());
-
-				// This Function could be mts.getAlphabet() [[
-				Set<Long> states = mts.getStates();
-				Set<String> alphabet = new HashSet<String>();
-				Map<Long, BinaryRelation<String, Long>> allTransitions = mts
-						.getTransitions(TransitionType.REQUIRED);
-				for (Entry<Long, BinaryRelation<String, Long>> transition : allTransitions
-						.entrySet()) {
-					for (Pair<String, Long> pair : transition.getValue()) {
-						alphabet.add(pair.getFirst());
-					}
-
-				}
-				// ]]
-				mts.addState(new Long(-1));
-				for (Long state : states) {
-					if (state != -1) {
-						Set<String> posibleTransitions = new HashSet<String>();
-						posibleTransitions.addAll(alphabet);
-						BinaryRelation<String, Long> transitionsFromState = mts
-								.getTransitions(state, TransitionType.REQUIRED);
-						for (Pair<String, Long> pair : transitionsFromState) {
-							posibleTransitions.remove(pair.getFirst());
+        if (compositeState.getComposition() != null) {
+            if (!MTSUtils.isMTSRepresentation(compositeState)) {
+                MTS<Long, String> mts = AutomataToMTSConverter.getInstance()
+                        .convert(compositeState.getComposition());
+                CompactState currentComposition = compositeState.getComposition();
+                // This Function could be mts.getAlphabet() [[
+                Set<Long> states = mts.getStates();
+                String[] alphabetArray = currentComposition.getPureAlphabet();
+                Set<String> alphabet = new HashSet<String>();
+                for (String a: alphabetArray){
+                    alphabet.add(a);
+                }
+//				Map<Long, BinaryRelation<String, Long>> allTransitions = mts
+//						.getTransitions(TransitionType.REQUIRED);
+//				for (Entry<Long, BinaryRelation<String, Long>> transition : allTransitions
+//						.entrySet()) {
+//					for (Pair<String, Long> pair : transition.getValue()) {
+//						alphabet.add(pair.getFirst());
+//					}
+//
+//				}
+                // ]]
+                mts.addState(new Long(-1));
+                for (Long state : states) {
+                    if (state != -1) {
+                        Set<String> posibleTransitions = new HashSet<String>();
+                        posibleTransitions.addAll(alphabet);
+                        BinaryRelation<String, Long> transitionsFromState = mts
+                                .getTransitions(state, TransitionType.REQUIRED);
+                        for (Pair<String, Long> pair : transitionsFromState) {
+                            posibleTransitions.remove(pair.getFirst());
 
 						}
 

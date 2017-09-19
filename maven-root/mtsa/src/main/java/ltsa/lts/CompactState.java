@@ -130,7 +130,7 @@ public class CompactState implements Automata {
     //precondition - isSafetyOnly()
     //translates acceptState to ERROR state
     /*
-	public void makeSafety()  {
+    public void makeSafety()  {
 		for (int i = 0; i<maxStates; i++)  {
 			if (EventState.isAccepting(states[i],alphabet)) {
 			   states[i] = new EventState(Declaration.TAU,Declaration.ERROR);
@@ -313,7 +313,7 @@ public class CompactState implements Automata {
             if (contains(alphabet[i], toShow)) visible.set(i);
         }
         visible.set(0);
-        visible.set(1);
+        if (alphabet[1].contains("?")) visible.set(1);
         dohiding(visible);
     }
 
@@ -737,7 +737,7 @@ public class CompactState implements Automata {
         Set<String> set = currentAlphabet.root.toSet();
         String[] result = new String[set.size()];
         Iterator iterate = set.iterator();
-        for (int i = 0 ; i < currentAlphabet.root.toSet().size(); i++) {
+        for (int i = 0; i < currentAlphabet.root.toSet().size(); i++) {
             result[i] = (String) iterate.next();
         }
         return result;
@@ -886,8 +886,8 @@ public class CompactState implements Automata {
      * @param word         The sequence of events to simulate
      * @param wordAlphabet The set of symbols which may appear in the word
      * @param stopOnError  Whether to stop when the error state is reached
-     * @throws ErrorStateReachedException
      * @return The set of states that can be encountered
+     * @throws ErrorStateReachedException
      */
     public List<Integer> simulate(List<String> word,
                                   List<String> wordAlphabet, boolean stopOnError)
@@ -931,8 +931,8 @@ public class CompactState implements Automata {
      * @param word         The sequence of events to simulate
      * @param wordAlphabet The set of symbols which may appear in the word
      * @param stopOnError  Whether to stop when the error state is reached
-     * @throws ErrorStateReachedException
      * @return The set of states that can be encountered
+     * @throws ErrorStateReachedException
      */
     BitSet nfaSimulation(List<String> word, List<String> wordAlphabet,
                          boolean stopOnError)
@@ -1003,8 +1003,8 @@ public class CompactState implements Automata {
      * @param state       The initial set of states
      * @param event       The action to occur
      * @param stopOnError Whether to stop when the error state is reached
-     * @throws ErrorStateReachedException
      * @return The set of states that can be encountered
+     * @throws ErrorStateReachedException
      */
     BitSet nfaNextState(BitSet state, int event, boolean stopOnError)
             throws ErrorStateReachedException {
@@ -1036,8 +1036,8 @@ public class CompactState implements Automata {
      *
      * @param state       The initial set of states
      * @param stopOnError Whether to stop when the error state is reached
-     * @throws ErrorStateReachedException
      * @return The set of states reachable through tau
+     * @throws ErrorStateReachedException
      */
     BitSet nfaTauClosure(BitSet state, boolean stopOnError)
             throws ErrorStateReachedException {
@@ -1054,8 +1054,8 @@ public class CompactState implements Automata {
      * @param state       The initial set of states
      * @param events      The allowed actions
      * @param stopOnError Whether to stop when the error state is reached
-     * @throws ErrorStateReachedException
      * @return The set of states reachable through the events
+     * @throws ErrorStateReachedException
      */
     BitSet nfaClosure(BitSet state, Set<Integer> events, boolean stopOnError)
             throws ErrorStateReachedException {
