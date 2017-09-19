@@ -15,7 +15,6 @@ public class UpdatingEnvironmentGenerator {
 
     private UpdatingEnvironment updEnv;
     private Map<Long, Long> mappingToUpdEnv;
-	private ArrayList<Long> eParallelCStates; // used for relabeling actions
 
 	public UpdatingEnvironmentGenerator(MTS<Long, String> oldController, MTS<Long, String> mapping) {
 
@@ -24,7 +23,6 @@ public class UpdatingEnvironmentGenerator {
 
         updEnv = new UpdatingEnvironment(oldController);
         mappingToUpdEnv = new HashMap<Long, Long>();
-		eParallelCStates = new ArrayList<Long>(updEnv.getStates());
 
 	}
 
@@ -43,7 +41,6 @@ public class UpdatingEnvironmentGenerator {
 
         updEnv.addAction(UpdateConstants.BEGIN_UPDATE);
         addBeginUpdateTransition(updEnv.getInitialState(), mapping.getInitialState());
-        eParallelCStates.add(updEnv.getInitialState());
 
         // BFS
 		Queue<Pair<Long,Long>> toVisit = new LinkedList<Pair<Long,Long>>();
@@ -75,7 +72,6 @@ public class UpdatingEnvironmentGenerator {
 
                 //action = action.concat(UpdateControllerSolver.label); // rename the actions so as to
 				// distinguish from the controllable in the new problem controller
-                eParallelCStates.add(transition.getSecond());
 
                 addBeginUpdateTransition(transition.getSecond(), toStateInMapping);
 				toVisit.add(new Pair<Long, Long>(transition.getSecond(), toStateInMapping));
