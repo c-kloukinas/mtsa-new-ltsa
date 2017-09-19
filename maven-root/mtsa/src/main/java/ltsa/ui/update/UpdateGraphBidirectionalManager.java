@@ -166,7 +166,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	/*
 	 *
 	 * @param updtController
-	 * @param fluentPairs
+	 * @param fluentsList
 	 * @param c$$e
 	 * @return one of the states in updtController that has the same fluent values as the C' it mimics,
 	 * which is the c$$e parameter. If no state can be found, just retrieve a state where all the fluents that
@@ -174,9 +174,8 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * the problem fluents that are initially true and turn to false at some point, but after the update
 	 * if we don't do this, we could be in a state where the fluent is true, but should be false.
 	 */
-	private Long mapUpdateInitialState(MarkedMTS<Long, String> updtController, ArrayList<Fluent> fluentPairs,
+	private Long mapUpdateInitialState(MarkedMTS<Long, String> updtController, ArrayList<Fluent> fluentsList,
 				MTS<Long, String> c$$e, Long currentState) {
-		ArrayList<Fluent> fluentsList = fluentPairs;
 		Set<Long> sameStates = mapStatesByFluents(fluentsList, updtController, c$$e, c$$e.getInitialState(),
 			updtController.getMarkedStates(currentState));
 		if (sameStates.isEmpty()) {
