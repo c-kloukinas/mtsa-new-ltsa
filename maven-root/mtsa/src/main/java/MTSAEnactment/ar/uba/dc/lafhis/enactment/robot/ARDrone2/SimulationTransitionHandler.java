@@ -99,54 +99,6 @@ public class SimulationTransitionHandler {
     public synchronized void moveTo0()
     {
 
-        /*
-        http://docs.ros.org/api/mavros_msgs/html/msg/Waypoint.html
-        http://docs.ros.org/api/mavros_msgs/html/srv/WaypointPush.html
-        http://docs.ros.org/api/mavros_msgs/html/msg/WaypointList.html
-
-        estos no se si sirven:
-        https://github.com/mavlink/mavlink/blob/master/missionlib/waypoints.h
-        http://docs.ros.org/jade/api/mavlink/html/include__v0_89_2mavlink__types_8h.html
-         */
-
-        //MAV_FRAME lo pongo en 1: Local coordinate frame, Z-up (x: north, y: east, z: down).
-        //MAV_CMD_NAV_WAYPOINT = 16
-        /*
-        <description>Navigate to waypoint.</description>
-        <param index="1">Hold time in decimal seconds. (ignored by fixed wing, time to stay at waypoint for rotary wing)</param>
-        <param index="2">Acceptance radius in meters (if the sphere with this radius is hit, the waypoint counts as reached)</param>
-        <param index="3">0 to pass through the WP, if &gt; 0 radius in meters to pass by WP. Positive value for clockwise orbit, negative value for counter-clockwise orbit. Allows trajectory control.</param>
-        <param index="4">Desired yaw angle at waypoint (rotary wing)</param>
-        <param index="5">Latitude</param>
-        <param index="6">Longitude</param>
-        <param index="7">Altitude</param>
-         */
-
-
-        /*
-        # see enum MAV_FRAME
-        uint8 frame
-        uint8 FRAME_GLOBAL = 0
-        uint8 FRAME_LOCAL_NED = 1
-        uint8 FRAME_MISSION = 2
-        uint8 FRAME_GLOBAL_REL_ALT = 3
-        uint8 FRAME_LOCAL_ENU = 4
-
-        # see enum MAV_CMD and CommandCode.msg
-        uint16 command
-
-        bool is_current
-        bool autocontinue
-        # meaning of this params described in enum MAV_CMD
-        float32 param1
-        float32 param2
-        float32 param3
-        float32 param4
-        float64 x_lat
-        float64 y_long
-        float64 z_alt
-        */
-
 
         String waypoint = "{\"frame\": 0, \"command\": 16, \"is_current\": true, \"autocontinue\": true, " +
                           " \"param1\": 2, \"param2\": 0.1, \"param3\": 0, \"param4\": 0.0, \"x_lat\": 20.0, \"y_long\": 20.0, \"z_alt\": 5.0}";
@@ -185,9 +137,6 @@ public class SimulationTransitionHandler {
 
 
         /*
-        http://forum.erlerobotics.com/t/solved-waypoint-for-ros-take-off-land-script/611/9
-        */
-        /*
         for(int i = 0; i<5; i++)
         {
             Quaternion quaternion = new Quaternion(5.0, 5.0, 5.0, 5.0);
@@ -202,17 +151,6 @@ public class SimulationTransitionHandler {
 
         }
         */
-
-
-        // AUTO.TAKEOFF
-        // AUTO.LAND
-        // VER ESTOS MODOS
-
-        //http://wiki.ros.org/mavros#mavros.2BAC8-Plugins.setpoint_position
-        //https://github.com/mavlink/mavros/issues/727
-        //http://forum.erlerobotics.com/t/solved-waypoint-for-ros-take-off-land-script/611/9
-        //https://gitter.im/mavlink/mavros/archives/2015/11/02
-
 
     }
 
