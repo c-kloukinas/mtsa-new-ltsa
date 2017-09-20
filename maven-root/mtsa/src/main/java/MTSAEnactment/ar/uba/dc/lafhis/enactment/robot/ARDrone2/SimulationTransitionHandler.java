@@ -67,18 +67,6 @@ public class SimulationTransitionHandler {
     public synchronized void takeoff()
     {
 
-
-        /*
-        cd ~/catkin_ws/src/px4
-        make posix_sitl_default gazebo
-
-        cd ~/catkin_ws/src/px4
-        source Tools/setup_gazebo.bash $(pwd) $(pwd)/build_posix_sitl_default
-        export ROS_PACKAGE_PATH=$ROS_PACKAGE_PATH:$(pwd)
-        export ROS_PACKAGE_PATH=$ROS_PACKAGE_PATH:$(pwd)/Tools/sitl_gazebo
-        roslaunch px4 mavros_posix_sitl.launch
-        */
-
         Service arm = new Service(bridge, "/mavros/cmd/arming", "mavros_msgs/CommandBool");
         String arm_message = "{ \"value\": true }";
         ServiceRequest arm_request = new ServiceRequest(arm_message);
@@ -110,8 +98,6 @@ public class SimulationTransitionHandler {
     //TODO: implement moveTo0 and moveTo1
     public synchronized void moveTo0()
     {
-
-
 
         /*
         http://docs.ros.org/api/mavros_msgs/html/msg/Waypoint.html

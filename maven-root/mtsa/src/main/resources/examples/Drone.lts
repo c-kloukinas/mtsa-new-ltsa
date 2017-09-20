@@ -1,0 +1,15 @@
+LANDED = (takeoff->FLYING | blink->LANDED),
+FLYING = (land->LANDED | blink->FLYING | move0->FIRST_WAYPOINT),
+FIRST_WAYPOINT = (land->LANDED | blink->FIRST_WAYPOINT | move1->FLYING ).
+
+MODE = (offboard->MODE | stabilized->MODE | loiter->MODE | posctl->MODE).
+ 
+
+set ControllableActions = {takeoff, land, blink, move0, move1, offboard, loiter, stabilized, posctl}
+||DRONE = (LANDED || MODE).
+
+controllerSpec Goal = {
+	controllable = {ControllableActions}
+}
+
+controller ||C = (DRONE)~{Goal}.
