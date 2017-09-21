@@ -6,6 +6,7 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.EventState;
+import ltsa.lts.Symbol;
 
 import java.util.*;
 
@@ -67,7 +68,7 @@ public class Synthesis
         this.composition = new CompositeState(compositionMachines);
         this.composition.goal = goal;
         this.composition.makeController = true;
-        this.composition.setCompositionType(47);
+        this.composition.setCompositionType(Symbol.AND);
         this.composition.alphaStop = alphaStop;
         this.composition.priorityIsLow = true;
 

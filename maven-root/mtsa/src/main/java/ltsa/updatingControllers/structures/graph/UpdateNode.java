@@ -10,17 +10,8 @@ import java.util.Set;
 public class UpdateNode {
 
 	private String goalName;
-	private MTS<Long, String> environment;
 	private MTS<Long, String> controller$environment;
 	private Set<String> controllableActions;
-
-	public MTS<Long, String> getEnvironment() {
-		return environment;
-	}
-
-	public void setEnvironment(MTS<Long, String> environment) {
-		this.environment = environment;
-	}
 
 	public MTS<Long, String> getController$environment() {
 		return controller$environment;
@@ -58,13 +49,13 @@ public class UpdateNode {
 		if (goalName != null ? !goalName.equals(that.goalName) : that.goalName != null) {
 			return false;
 		}
-		return !(environment != null ? !environment.equals(that.environment) : that.environment != null);
+		return true;
 	}
 
 	@Override
 	public int hashCode() {
 		int result = goalName != null ? goalName.hashCode() : 0;
-		result = 31 * result + (environment != null ? environment.hashCode() : 0);
+		result = 37 * result;
 		return result;
 	}
 }

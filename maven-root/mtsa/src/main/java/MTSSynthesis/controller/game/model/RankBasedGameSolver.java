@@ -69,14 +69,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 			this.addPredecessorsTo(pending, state, bestRank);
 
 			processed++;
-			time = log(processed, time);
+			time = log(processed, pending.size(), time);
 		}
 		this.gameSolved = true;
 	}
-	
-	private long log(long processed, long time) {
+
+	private long log(long processed, long pending, long time) {
 		if((System.currentTimeMillis()-time)>TIME_TO_LOG) {
-			System.out.println("[" + processed + "]");
+			System.out.println("processed [" + processed + "], pending [" + pending + "]");
 			time = System.currentTimeMillis();
 		}
 		return time;
