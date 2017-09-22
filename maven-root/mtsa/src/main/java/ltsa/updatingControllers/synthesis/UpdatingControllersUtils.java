@@ -1,6 +1,6 @@
 package ltsa.updatingControllers.synthesis;
 
-import MTSSynthesis.ar.dc.uba.model.language.*;
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -12,16 +12,22 @@ import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import ltsa.lts.*;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
+import ltsa.lts.CompositeState;
+import ltsa.lts.Diagnostics;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
+import ltsa.lts.UpdatingControllersDefinition;
+import ltsa.lts.UpdatingControllersGoalsMaker;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
-import com.beust.jcommander.internal.Sets;
+import com.google.common.collect.Sets;
 
 import static ltsa.updatingControllers.UpdateConstants.*;
 
@@ -34,15 +40,24 @@ public class UpdatingControllersUtils {
 	public static final Fluent startFluent;
 	public static final Set<Fluent> ACTION_FLUENTS_FOR_UPDATE = new HashSet<Fluent>();
 
+	private static final MTSSynthesis.ar.dc.uba.model.language.Symbol beginSymbol =
+			new SingleSymbol(UpdateConstants.BEGIN_UPDATE);
+	private static final MTSSynthesis.ar.dc.uba.model.language.Symbol stopSymbol =
+			new SingleSymbol(UpdateConstants.STOP_OLD_SPEC);
+	private static final MTSSynthesis.ar.dc.uba.model.language.Symbol reconfigureSymbol =
+			new SingleSymbol(UpdateConstants.RECONFIGURE);
+	private static final MTSSynthesis.ar.dc.uba.model.language.Symbol startSymbol =
+			new SingleSymbol(UpdateConstants.START_NEW_SPEC);
+
 	static {
 		HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> beginAction = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
 		HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> stopAction = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
 		HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> reconfigureAction = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
 		HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol> startAction = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
-		beginAction.add(new SingleSymbol(UpdateConstants.BEGIN_UPDATE));
-		stopAction.add(new SingleSymbol(UpdateConstants.STOP_OLD_SPEC));
-		reconfigureAction.add(new SingleSymbol(UpdateConstants.RECONFIGURE));
-		startAction.add(new SingleSymbol(UpdateConstants.START_NEW_SPEC));
+		beginAction.add(beginSymbol);
+		stopAction.add(stopSymbol);
+		reconfigureAction.add(reconfigureSymbol);
+		startAction.add(startSymbol);
 
 		beginFluent = new FluentImpl(UpdateConstants.BEGIN_UPDATE_FLUENT_NAME, beginAction, new HashSet(), false);
 		stopFluent = new FluentImpl(UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME, stopAction, beginAction, false);
@@ -276,4 +291,12 @@ public class UpdatingControllersUtils {
 		return action.contains(UpdateConstants.OLD_LABEL);
 	}
 
+	public static List<Fluent> removeUpdateFluents(ArrayList<Fluent> fluents) {
+		return fluents.stream().filter(fluent ->
+				!fluent.getInitiatingActions().contains(beginSymbol) &&
+						!fluent.getInitiatingActions().contains(stopSymbol) &&
+						!fluent.getInitiatingActions().contains(reconfigureSymbol) &&
+						!fluent.getInitiatingActions().contains(startSymbol))
+				.collect(Collectors.toList());
+	}
 }

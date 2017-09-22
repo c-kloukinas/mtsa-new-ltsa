@@ -5,12 +5,14 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 import ltsa.lts.util.LTSUtils;
 import ltsa.ui.update.events.EndedEvent;
 import ltsa.ui.update.events.NodeClickedEvent;
 import ltsa.ui.update.events.StartedEvent;
+import ltsa.ui.update.utilities.UpdateStatusHelper;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
@@ -149,8 +151,9 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 */
 	private MTSImpl<Long, String> cutController(MarkedMTS<Long, String> currentController) {
 		Long currentState = this.scheduler.getCurrentState();
-		Long newInitialState = mapUpdateInitialState(currentController, updateTransition.getFluents(), this
-			.nextUpdateNode.getController$environment(), currentState);
+		List<Fluent> fluents = UpdatingControllersUtils.removeUpdateFluents(updateTransition.getFluents());
+		Set<Long> markedStates = currentController.getMarkedStates(currentState);
+		Long newInitialState = mapUpdateInitialState(currentController, fluents, nextUpdateNode.getController$environment(), markedStates);
 		MTSImpl<Long, String> chopped = currentController.chopNotMarkedStates(newInitialState, currentState);
 		//Remove unnecessary controllable actions.
 		for (Iterator<String> it = this.controllableActions.iterator(); it.hasNext(); ) {
@@ -173,28 +176,23 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * the problem fluents that are initially true and turn to false at some point, but after the update
 	 * if we don't do this, we could be in a state where the fluent is true, but should be false.
 	 */
-	private Long mapUpdateInitialState(MarkedMTS<Long, String> updtController, ArrayList<Fluent> fluentsList,
-				MTS<Long, String> c$$e, Long currentState) {
-		Set<Long> sameStates = mapStatesByFluents(fluentsList, updtController, c$$e, c$$e.getInitialState(),
-			updtController.getMarkedStates(currentState));
+	private Long mapUpdateInitialState(MarkedMTS<Long, String> updtController, List<Fluent> fluentList, MTS<Long, String> c$$e, Collection<Long> markedStates) {
+		Set<Long> sameStates = mapStatesByFluents(fluentList, updtController, c$$e, c$$e.getInitialState(), markedStates);
 		if (sameStates.isEmpty()) {
 			ArrayList<Fluent> newFluents = new ArrayList<Fluent>();
-			for (Iterator<Fluent> it = fluentsList.iterator(); it.hasNext(); ) {
+			for (Iterator<Fluent> it = fluentList.iterator(); it.hasNext(); ) {
 				Fluent fluent = it.next();
 				//TODO use a better heuristic
 				if (fluent.isInitialValue()) {
 					newFluents.add(fluent);
 				}
 			}
-			sameStates = mapStatesByFluents(newFluents, updtController, c$$e, c$$e.getInitialState(), updtController
-				.getMarkedStates(currentState));
+			sameStates = mapStatesByFluents(newFluents, updtController, c$$e, c$$e.getInitialState(), markedStates);
 		}
 		return sameStates.isEmpty() ? null : sameStates.iterator().next();
 	}
 
-	private Long mapCurrentStateToUpdateController(MTS<Long, String> updtController, MTS<Long, String> mts,
-												   ArrayList<Fluent> fluentsPairs, Long currentState) {
-		ArrayList<Fluent> fluents = fluentsPairs;
+	private Long mapCurrentStateToUpdateController(MTS<Long, String> updtController, MTS<Long, String> mts, ArrayList<Fluent> fluents, Long currentState) {
 		Set<Long> states = mapStatesByFluents(fluents, updtController, mts, currentState, updtController.getStates());
 		if (states.size() > 1) {
 			// Since we're using the previous Cu instead of the current chopped C (mts parameter), there will surely be
@@ -210,7 +208,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		return states.iterator().next();
 	}
 
-	private Set<Long> mapStatesByFluents(ArrayList<Fluent> fluents, MTS<Long, String> updateController, MTS<Long,
+	private Set<Long> mapStatesByFluents(List<Fluent> fluents, MTS<Long, String> updateController, MTS<Long,
 		String> mts, Long currentState, Collection<Long> states) {
 		Set<Long> sameStates = new HashSet<Long>();
 		FluentStateValuation<Long> cuValuation = fluentUtils.buildValuation(updateController, fluents);
