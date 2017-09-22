@@ -46,6 +46,8 @@ public class UpdateGraphGenerator {
 					throw new LTSException("Graph could not be generated because controller " + name + " could " +
 							"not be generated");
 				}
+				updateController.minimise(output);
+				updateController.minimiseOldController(output);
 				UpdateTransition transition = buildTransition(updateController);
 				UpdateNode fromNode = buildFromNode(updateSpec, updateController);
 				UpdateNode toNode = buildToNode(updateSpec, updateController);
