@@ -1,5 +1,6 @@
 package ltsa.updatingControllers.synthesis;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import ltsa.control.util.ControlConstants;
@@ -96,7 +97,7 @@ public class UpdateGraphGenerator {
 
 	private static UpdateTransition buildTransition(UpdatingControllerCompositeState updtControllerCS) {
 		UpdateTransition transition = new UpdateTransition();
-		//transition.setFluents((List<Fluent>) updtControllerCS.getUpdateFluents());
+		transition.setFluents(updtControllerCS.getUpdateFluents());
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
 		MarkedMTS<Long, String> marked = UpdatingControllersUtils.markCuTerminalSet(updateController);
 		transition.setUpdateController(marked);
