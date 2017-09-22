@@ -14,7 +14,6 @@ import ltsa.ui.update.events.StartedEvent;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -225,15 +224,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		}
 		//TODO check if states is bigger than 1 and show in console!
 		return sameStates;
-	}
-
-	private ArrayList<Fluent> extractFluents(ArrayList<Pair<Fluent, Fluent>> fluentsPairs) {
-		Set<Fluent> fluentsSet = new HashSet<Fluent>();
-		for (Pair<Fluent, Fluent> fluent : fluentsPairs) {
-			fluentsSet.add(fluent.getFirst());
-			fluentsSet.add(fluent.getSecond());
-		}
-		return new ArrayList<Fluent>(fluentsSet);
 	}
 
 	public void setGraphWindow(UpdateGraphWindow graphWindow) {
