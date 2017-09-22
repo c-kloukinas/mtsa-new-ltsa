@@ -150,7 +150,7 @@ public class LTSCompiler {
                 CompositionExpression fce = e.nextElement();
 
                 ce = new CompositionExpression();
-                ce.name = new Symbol(123, name);
+                ce.name = new Symbol(Symbol.UPPERIDENT, name);
                 ce.processes = fce.processes;
                 ce.setComposites(fce.getComposites());
                 ce.output = fce.output;
@@ -190,7 +190,7 @@ public class LTSCompiler {
                 ExplorerDefinition explorerDefinition = explorers.get(name);
 
                 ce = new CompositionExpression();
-                ce.name = new Symbol(123, name);
+                ce.name = new Symbol(Symbol.UPPERIDENT, name);
                 ce.processes = processes;
                 ce.output = output;
                 ce.priorityIsLow = true;
