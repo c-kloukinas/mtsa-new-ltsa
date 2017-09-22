@@ -18,7 +18,7 @@ public class UpdatingControllersGoalsMaker {
 		// getting elements that I need to build the formula
 		Symbol arrow = new Symbol(Symbol.ARROW);
 		Symbol not = new Symbol(Symbol.PLING);
-		ActionName stopOldSpecActionName = new ActionName(new Symbol(123, UpdateConstants.STOP_OLD_SPEC));
+		ActionName stopOldSpecActionName = new ActionName(new Symbol(123, "StopOldSpec"));
 		FormulaSyntax stopOldSpecFormula = FormulaSyntax.make(stopOldSpecActionName);
 		FormulaSyntax dontDo = FormulaSyntax.make(null, not, stopOldSpecFormula);
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
@@ -38,7 +38,7 @@ public class UpdatingControllersGoalsMaker {
 	public static void addImplyUpdatingGoal(Symbol formulaName, ControllerGoalDefinition cgd) {
 		// getting elements that I need to build the formula
 		Symbol arrow = new Symbol(Symbol.ARROW);
-		ActionName startNewSpecActionName = new ActionName(new Symbol(123, UpdateConstants.START_NEW_SPEC));
+		ActionName startNewSpecActionName = new ActionName(new Symbol(123, "StartNewSpec"));
 		FormulaSyntax startNewSpecFormula = FormulaSyntax.make(startNewSpecActionName);
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
 		// building formula
