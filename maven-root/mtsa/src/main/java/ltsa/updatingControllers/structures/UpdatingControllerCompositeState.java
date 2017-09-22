@@ -6,6 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
+import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
 import ltsa.lts.util.MTSUtils;
 
@@ -35,6 +36,10 @@ public class UpdatingControllerCompositeState extends CompositeState {
 
 		super.setCompositionType(Symbol.UPDATING_CONTROLLER);
 		super.name = name;
+	}
+
+	public void minimiseOldController(LTSOutput output) {
+		this.oldController.minimise(output);
 	}
 
 	public MTS<Long, String> getUpdateController() {
