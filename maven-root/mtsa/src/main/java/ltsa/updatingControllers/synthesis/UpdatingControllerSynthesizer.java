@@ -90,7 +90,7 @@ public class UpdatingControllerSynthesizer {
 //            uccs.setComposition(machines.get(0));
 //
 //        }
-
+        uccs.setUpdateFluents(new ArrayList<>(goalFluents));
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 
 	}
