@@ -201,7 +201,7 @@ public class UpdatingControllersUtils {
 	 */
 	private static void generateUpdateGoals(ControllerGoalDefinition oldGoalDef, ControllerGoalDefinition newGoalDef,
 											List<Symbol> transitionGoalDef, ControllerGoalDefinition cgd) {
-		
+		UpdatingControllersGoalsMaker.addUpdateFluents();
 		for (Symbol formula : oldGoalDef.getSafetyDefinitions()) {
 			UpdatingControllersGoalsMaker.addOldGoals(formula, cgd);
 		}
