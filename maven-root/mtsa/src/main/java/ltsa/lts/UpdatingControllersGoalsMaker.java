@@ -1,10 +1,16 @@
 package ltsa.lts;
 
+import java.util.Set;
+import java.util.Vector;
+
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.ltl.FormulaSyntax;
+import ltsa.lts.ltl.PredicateDefinition;
 import ltsa.updatingControllers.UpdateConstants;
-import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.game.util.GeneralConstants;
+import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 
 public class UpdatingControllersGoalsMaker {
 
@@ -69,5 +75,29 @@ public class UpdatingControllersGoalsMaker {
 		cgd.addSafetyDefinition(finalFormulaName);
 	}
 
+	public static void addUpdateFluents() {
+		for (Fluent fluent : UpdatingControllersUtils.UPDATE_FLUENTS) {
+			Symbol fluentName = new Symbol(Symbol.UPPERIDENT, fluent.getName());
+			if (notDefinedByUser(fluentName)) {
+				ActionSet initActions = getActionSet(fluent.getInitiatingActions());
+				ActionSet terminatingActions = getActionSet(fluent.getTerminatingActions());
+				PredicateDefinition.put(fluentName, null, initActions, terminatingActions, null);
+			}
+		}
+	}
+
+	private static boolean notDefinedByUser(Symbol nameSymbol) {
+		return !PredicateDefinition.contains(nameSymbol);
+	}
+
+	private static ActionSet getActionSet(Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiatingActions) {
+		Vector<ActionLabels> vector = new Vector();
+		for (MTSSynthesis.ar.dc.uba.model.language.Symbol initiatingAction : initiatingActions) {
+			ActionName actionName = new ActionName(new Symbol(Symbol.IDENTIFIER, ((SingleSymbol) initiatingAction).strSymbol));
+			vector.add(actionName);
+		}
+		LabelSet labelSet = new LabelSet(vector);
+		return new ActionSet(labelSet);
+	}
 
 }
