@@ -18,7 +18,7 @@ public class UpdatingControllersGoalsMaker {
 		// getting elements that I need to build the formula
 		Symbol arrow = new Symbol(Symbol.ARROW);
 		Symbol not = new Symbol(Symbol.PLING);
-		ActionName stopOldSpecActionName = new ActionName(new Symbol(123, "StopOldSpec"));
+		ActionName stopOldSpecActionName = new ActionName(new Symbol(Symbol.UPPERIDENT, UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME));
 		FormulaSyntax stopOldSpecFormula = FormulaSyntax.make(stopOldSpecActionName);
 		FormulaSyntax dontDo = FormulaSyntax.make(null, not, stopOldSpecFormula);
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
@@ -38,7 +38,7 @@ public class UpdatingControllersGoalsMaker {
 	public static void addImplyUpdatingGoal(Symbol formulaName, ControllerGoalDefinition cgd) {
 		// getting elements that I need to build the formula
 		Symbol arrow = new Symbol(Symbol.ARROW);
-		ActionName startNewSpecActionName = new ActionName(new Symbol(123, "StartNewSpec"));
+		ActionName startNewSpecActionName = new ActionName(new Symbol(Symbol.UPPERIDENT, UpdateConstants.START_NEW_SPEC_FLUENT_NAME));
 		FormulaSyntax startNewSpecFormula = FormulaSyntax.make(startNewSpecActionName);
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
 		// building formula
@@ -61,7 +61,7 @@ public class UpdatingControllersGoalsMaker {
 	}
 
 	private static void addFormula(ControllerGoalDefinition cgd, String name, FormulaSyntax formula, String suffix) {
-		Symbol finalFormulaName = new Symbol(123, name + suffix);
+		Symbol finalFormulaName = new Symbol(Symbol.UPPERIDENT, name + suffix);
 		if (AssertDefinition.getConstraint(finalFormulaName.toString()) == null) {
 			//TODO display a warning about possible duplicate property
 			AssertDefinition.put(finalFormulaName, formula, null, null, null, true, false);
