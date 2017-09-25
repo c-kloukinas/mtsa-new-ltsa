@@ -3,10 +3,6 @@ const A = 21
 range Alph = 1..A
 set From = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dga,fd,a,da,fp,fg}
 set To = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dga,fd,a,da,fp,fg}
-set FirstPhase = {st,po,laat,wka}
-set DrinksPhase = {rdo,pd,sd}
-set FoodPhase = {rfoodo,co,imdp,igao,pp,dga,fd,da,a,fp,fg}
-set EatingPhase = {rfullo,eat,pay}
 //set Guest = {st,dt}
 //set Doctor = {pm,s}
 //set ControllableActions = {{To}.enable,{To}.disable}
@@ -324,10 +320,6 @@ A_EXECUTE = (a.remove['a] -> da.remove['a] -> fp.add_req['a] -> a.exec -> A_PROP
 													{FromAValues,FromASetters}.
 
 
-
-
-
-
 CHECK = (enable[i:Alph] -> CHECKING[i]),
 CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> CHECK)/
 			{st.enable/enable[1], st.disable/disable[1], st.exec/exec[1],
@@ -353,16 +345,12 @@ CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> CHECK)/
 			fg.enable/enable[21], fg.disable/disable[21], fg.exec/exec[21]}.
 
 
+||Bones = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP ||FG_PROP || RDO_PROP || RFOODO_PROP || EAT_PROP || PD_PROP || PAY_PROP 
+			|| RFULLO_PROP || FP_PROP || CO_PROP || SD_PROP || IGAO_PROP  || IMDP_PROP  
+			|| PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || CHECK 
+			|| To:NOT_EXECUTED || To:IN || To:NOT_REQ).
 
-||FirstPhase = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP || CHECK ||
-				FirstPhase:NOT_EXECUTED || FirstPhase:IN || FirstPhase:NOT_REQ  || DESIRED1).
-||DrinksPhase = (RDO_PROP || PD_PROP || SD_PROP || CHECK ||
-				DrinksPhase:NOT_EXECUTED || DrinksPhase:IN || DrinksPhase:NOT_REQ  || DESIRED2).
-||FoodPhase = (DESIRED3 || CHECK || RFOODO_PROP || CO_PROP || IMDP_PROP || IGAO_PROP || PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || FP_PROP || FG_PROP ||
-				FoodPhase:NOT_EXECUTED || FoodPhase:IN || FoodPhase:NOT_REQ).
-||EatingPhase = (DESIRED4 || CHECK || RFULLO_PROP || EAT_PROP || PAY_PROP ||
-				EatingPhase:NOT_EXECUTED || EatingPhase:IN || EatingPhase:NOT_REQ).
-
+minimal ||MinimalBones = Bones\{Values, Setters,pd.executed[0]}.
 
 
 // ------------------------------------  TEST  -----------------------------------//
@@ -386,21 +374,14 @@ S3 = (fp.exec -> S3 | fg.exec -> END).
 EATING = (rfullo.exec -> eat.exec -> pay.exec -> END).
 
 
-||DESIRED1 = ORDERING.
-||DESIRED2 = DRINKS.
-||DESIRED3 = FOOD.
-||DESIRED4 = EATING.
+property ||DESIRED1 = ORDERING.
+property ||DESIRED2 = DRINKS.
+property ||DESIRED3 = FOOD.
+property ||DESIRED4 = EATING.
 
 fluent DrinksFinished = <sd.exec,pay.exec>
 fluent FoodFinished = <fg.exec,pay.exec>
 
-//ltl_property EATING_WHEN_DRINKS_AND_FOOD_SERVED = [](rfullo.exec -> (DrinksFinished && FoodFinished))
+assert EATING_WHEN_DRINKS_AND_FOOD_SERVED = [](rfullo.exec -> (DrinksFinished && FoodFinished))
 
-property ||Bones = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP ||FG_PROP || RDO_PROP || RFOODO_PROP || EAT_PROP || PD_PROP || PAY_PROP 
-			|| RFULLO_PROP || FP_PROP || CO_PROP || SD_PROP || IGAO_PROP  || IMDP_PROP  
-			|| PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || CHECK 
-			|| To:NOT_EXECUTED || To:IN || To:NOT_REQ).
-
-minimal ||MinimalBones = Bones\{Values, Setters}.
-
-||Check = (DESIRED1 || DESIRED2 || DESIRED3 || DESIRED4 || Bones ).
+||Compare = (DESIRED1 || DESIRED2 || DESIRED3 || DESIRED4 || Bones ).
