@@ -155,7 +155,7 @@ public class LTSCompiler {
                 ce.setComposites(fce.getComposites());
                 ce.output = fce.output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -194,7 +194,7 @@ public class LTSCompiler {
                 ce.processes = processes;
                 ce.output = output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -2470,15 +2470,14 @@ public class LTSCompiler {
         return definitions;
     }
 
-    private ArrayList<Symbol> controllerSubUpdateController() {
+    private Symbol controllerSubUpdateController() {
         this.expectBecomes();
         next_symbol();
-        ArrayList<Symbol> definitions = new ArrayList<Symbol>();
         current_is(Symbol.UPPERIDENT, "Upperident expected");
-        definitions.add(current);
+        Symbol current = this.current;
         next_symbol();
 
-        return definitions;
+        return current;
 
     }
 

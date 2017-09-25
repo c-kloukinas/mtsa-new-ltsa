@@ -355,8 +355,6 @@ public class CompositionExpression {
 				CompactState c2 = c;
 				safetyReqs.add(c2);
 			} else if (cs != null) {
-				Validate.notNull(cs, "LTL PROPERTY: " + safetyDef.getName()
-						+ " not defined.");
 				MTS<Long, String> convert = AutomataToMTSConverter
 						.getInstance().convert(cs);
 				convert.removeAction("@" + safetyDef.getName());

@@ -20,6 +20,9 @@ import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import static ltsa.updatingControllers.UpdateConstants.START_NEW_SPEC;
+import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
+
 /**
  * Created by lnahabedian on 06/07/16.
  */
@@ -106,12 +109,14 @@ public class UpdatingControllerSafetySynthesizer {
     private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
 
         for (Formula formula : formulas) {
+            Set<Long> errorStates = new HashSet<>();
             for (Long state : allStates) {
-                formulaToStateSet(toBuild, formula, state, valuation);
+                formulaToStateSet(errorStates, formula, state, valuation);
             }
-            if (toBuild.isEmpty()) {
+            if (errorStates.isEmpty()) {
                 Logger.getAnonymousLogger().log(Level.WARNING, "No state satisfies formula: " + formula);
             }
+            toBuild.addAll(errorStates);
         }
     }
 
@@ -186,8 +191,8 @@ public class UpdatingControllerSafetySynthesizer {
         machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv"));
 
         // add machines from models that specify that special events cant be done twice
-        machinesToCompose.add(dontDoTwiceModel("stopOldSpec", SafetyEnv.getActions()));
-        machinesToCompose.add(dontDoTwiceModel("startNewSpec", SafetyEnv.getActions()));
+        machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC, SafetyEnv.getActions()));
+        machinesToCompose.add(dontDoTwiceModel(START_NEW_SPEC, SafetyEnv.getActions()));
 
         CompositeState c = new CompositeState(machinesToCompose);
         c.compose(new StandardOutput());

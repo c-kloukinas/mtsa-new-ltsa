@@ -15,7 +15,6 @@ public class UpdatingEnvironmentGenerator {
 
     private UpdatingEnvironment updEnv;
     private Map<Long, Long> mappingToUpdEnv;
-	private ArrayList<Long> eParallelCStates; // used for relabeling actions
 
 	public UpdatingEnvironmentGenerator(MTS<Long, String> oldController, MTS<Long, String> mapping) {
 
@@ -24,7 +23,6 @@ public class UpdatingEnvironmentGenerator {
 
         updEnv = new UpdatingEnvironment(oldController);
         mappingToUpdEnv = new HashMap<Long, Long>();
-		eParallelCStates = new ArrayList<Long>(updEnv.getStates());
 
 	}
 
@@ -43,7 +41,6 @@ public class UpdatingEnvironmentGenerator {
 
         updEnv.addAction(UpdateConstants.BEGIN_UPDATE);
         addBeginUpdateTransition(updEnv.getInitialState(), mapping.getInitialState());
-        eParallelCStates.add(updEnv.getInitialState());
 
         // BFS
 		Queue<Pair<Long,Long>> toVisit = new LinkedList<Pair<Long,Long>>();
@@ -56,29 +53,29 @@ public class UpdatingEnvironmentGenerator {
 			if (!discovered.contains(actual)) {
 				discovered.add(actual);
 				for (Pair<String, Long> action_toState : oldController.getTransitions(actual.getFirst(), MTS.TransitionType.REQUIRED)) {
-					toVisit.addAll(nextToVisitInParallelComposition(actual, action_toState));
+					toVisit.addAll(nextToVisitInParallelComposition(actual.getSecond(), action_toState));
 				}
 			}
 		}
     }
 
-	private ArrayList<Pair<Long, Long>> nextToVisitInParallelComposition(Pair<Long, Long> actual, Pair<String, Long> transition) {
-
+	private ArrayList<Pair<Long, Long>> nextToVisitInParallelComposition(Long currentMappingState, Pair<String, Long> transition) {
+		String actionToStateInOldCont = transition.getFirst();
+		Long toStateInOldCont = transition.getSecond();
 		ArrayList<Pair<Long, Long>> toVisit = new ArrayList<Pair<Long, Long>>();
 
-		for (Pair<String, Long> action_toStateInMapping : mapping.getTransitions(actual.getSecond(), MTS.TransitionType.REQUIRED)) {
+		for (Pair<String, Long> action_toStateInMapping : mapping.getTransitions(currentMappingState, MTS.TransitionType.REQUIRED)) {
 
 			String actionInMapping = action_toStateInMapping.getFirst();
 			Long toStateInMapping = action_toStateInMapping.getSecond();
 
-			if (transition.getFirst().equals(actionInMapping)) {
+			if (actionToStateInOldCont.equals(actionInMapping)) {
 
                 //action = action.concat(UpdateControllerSolver.label); // rename the actions so as to
 				// distinguish from the controllable in the new problem controller
-                eParallelCStates.add(transition.getSecond());
 
-                addBeginUpdateTransition(transition.getSecond(), toStateInMapping);
-				toVisit.add(new Pair<Long, Long>(transition.getSecond(), toStateInMapping));
+                addBeginUpdateTransition(toStateInOldCont, toStateInMapping);
+				toVisit.add(new Pair<>(toStateInOldCont, toStateInMapping));
 			}
 		}
 

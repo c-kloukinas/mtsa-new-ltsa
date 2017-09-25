@@ -79,11 +79,13 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		return new HashSet<String>(actions);
 	}
 
-	public void setOldController(ArrayList<Symbol> oldController) {
-		this.oldController = oldController.get(0);
+	public void setOldController(Symbol oldController) {
+		this.oldController = oldController;
 	}
 
-	public void setMapping(ArrayList<Symbol> mapping) {this.mapping = mapping.get(0);}
+	public void setMapping(Symbol mapping) {
+		this.mapping = mapping;
+	}
 
 	public void addTransitionGoal(Symbol safety) {
 		this.transitionGoals.add(safety);
