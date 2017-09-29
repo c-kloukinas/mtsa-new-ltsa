@@ -183,6 +183,7 @@ public class CompositionExpression {
     public Symbol goal;
     public Vector<Symbol> controlStackEnvironments;
     public Symbol enactmentControlled;
+    public LabelSet actionsToErrorSet;
 
     /**
      * If the isComponent flag is true, then this ProcessSpec represents a
@@ -190,6 +191,7 @@ public class CompositionExpression {
      * built with the componentAlphabet.
      */
     private boolean makeComponent = false;
+
 
     /**
      * this alphabet is one of the component. It must be a subset of the process
@@ -291,6 +293,7 @@ public class CompositionExpression {
         }
 
         c.hidden = computeAlphabet(alphaHidden);
+        c.actionsToErrorSet = computeAlphabet(actionsToErrorSet);
         c.exposeNotHide = exposeNotHide;
         c.makeDeterministic = makeDeterministic;
         c.makeOptimistic = makeOptimistic;
@@ -313,6 +316,7 @@ public class CompositionExpression {
         if (makeProperty) {
             c.makeDeterministic = true;
             c.isProperty = true;
+            c.actionsToErrorSet = this.computeAlphabet(actionsToErrorSet);
         }
         if (c.makeController || c.checkCompatible || c.isPlant
                 || c.isControlledDet || c.makeSyncController) {

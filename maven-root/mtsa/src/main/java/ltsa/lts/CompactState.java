@@ -318,14 +318,19 @@ public class CompactState implements Automata {
     }
 
     public void conceal(Vector<String> toHide) {
-        BitSet visible = new BitSet(alphabet.length);
-        for (int i = 1; i < alphabet.length; ++i) {
-            if (!contains(alphabet[i], toHide)) visible.set(i);
-        }
+        BitSet visible = labelsToBitset(toHide, false);
         visible.set(0);
         dohiding(visible);
     }
 
+	private BitSet labelsToBitset(Vector<String> labels, boolean condition) {
+		BitSet visible = new BitSet(alphabet.length);
+        for(int i=1; i<alphabet.length ; ++i) {
+           if (condition==contains(alphabet[i],labels)) visible.set(i);
+        }
+		return visible;
+	}
+  
     private void dohiding(BitSet visible) {
         Integer tau = new Integer(Declaration.TAU);
         Integer tauMaybe = new Integer(Declaration.TAU_MAYBE);
@@ -366,19 +371,23 @@ public class CompactState implements Automata {
 
     // make every state have transitions to ERROR state
     // for actions not already declared from that state
-    // properties can terminate in any state,however, we set no end state
-
-    private boolean prop = false;
-
-    public boolean isProperty() {
-        return prop;
-    }
-
-    public void makeProperty() {
-        endseq = -9999;
-        prop = true;
-        for (int i = 0; i < maxStates; i++)
-            states[i] = EventState.addTransToError(states[i], alphabet.length);
+	// properties can terminate in any state,however, we set no end state
+	
+	private boolean prop = false;
+	
+	public boolean isProperty() {
+		return prop;
+	}	
+	
+    public void makeProperty(Vector<String> actionsToErrorSet) {
+    		BitSet toError = null;
+    		if (actionsToErrorSet!=null) {
+    			toError = this.labelsToBitset(actionsToErrorSet,true);
+    		}
+		endseq = -9999;
+		prop = true;
+        for (int i=0; i<maxStates; i++ )
+            states[i] = EventState.addTransToError(states[i],alphabet.length,toError);
     }
 
     public void unMakeProperty() {

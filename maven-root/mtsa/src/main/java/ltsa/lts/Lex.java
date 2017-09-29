@@ -456,7 +456,6 @@ public class Lex {
 			case '\'':
 				symbol.kind= Symbol.QUOTE;
 				break;
-
 			case '"':
 				in_string();
 				break;
