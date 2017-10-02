@@ -108,7 +108,7 @@ public class Synthesis
             this.composition.machines.add(order);
         }
 
-        // Sinthesis
+        // Synthesis
         TransitionSystemDispatcher.applyComposition(this.composition, new EmptyLTSOuput());
     }
     //endregion

@@ -31,8 +31,8 @@ public class StrategyNewAction extends Strategy
     public String chooseNextAction(HashSet<String> availableActions)
     {
         // The new action is in the current state
-        String[] alphabet = this.knowledge.getCmponents()[0].alphabet;
-        for (int anEvent : this.knowledge.getCmponents()[0].states[this.knowledge.getCurrentStates()[0]].getEvents())
+        String[] alphabet = this.knowledge.getComponents()[0].alphabet;
+        for (int anEvent : this.knowledge.getComponents()[0].states[this.knowledge.getCurrentStates()[0]].getEvents())
             for (String anAvailableAction : availableActions)
                 if (alphabet[anEvent].equals(anAvailableAction + '?'))
                     return anAvailableAction;
@@ -53,11 +53,11 @@ public class StrategyNewAction extends Strategy
     }
     private Boolean isPossibleAction(int i, Boolean onlyControllable)
     {
-        String action = this.knowledge.getCmponents()[0].alphabet[i];
+        String action = this.knowledge.getComponents()[0].alphabet[i];
 
         if (onlyControllable)
-            for (int componentNumber = 1; componentNumber < this.knowledge.getCmponents().length; componentNumber++)
-                for (String anAction : this.knowledge.getCmponents()[componentNumber].alphabet)
+            for (int componentNumber = 1; componentNumber < this.knowledge.getComponents().length; componentNumber++)
+                for (String anAction : this.knowledge.getComponents()[componentNumber].alphabet)
                     if (Objects.equals(action, anAction))
                         return false;
 

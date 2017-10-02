@@ -2098,6 +2098,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return false;
     }
 
+    /**
+     * The strategy manager has only one strategy (SynthesisNewAction)
+     */
     private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();

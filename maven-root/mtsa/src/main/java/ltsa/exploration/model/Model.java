@@ -3,7 +3,7 @@ package ltsa.exploration.model;
 import ltsa.lts.CompactState;
 import ltsa.lts.EventState;
 
-public class Model
+public class    Model
 {
     private CompactState[] components;
     private Integer[] currentStates;

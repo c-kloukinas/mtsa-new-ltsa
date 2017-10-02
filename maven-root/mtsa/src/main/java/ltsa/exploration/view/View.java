@@ -7,6 +7,7 @@ import ltsa.lts.CompactState;
 import java.util.ArrayList;
 import java.util.HashSet;
 
+
 public class View
 {
     private CompactState[] components;
@@ -14,6 +15,10 @@ public class View
     private ViewNextConfiguration[] nextConfigurations;
 
     //region Constructor
+    /**
+     * Represents the real world. It can only answer information available from the current states (partial knowledge)
+     * @param components LTS representing the different components in the real world
+     */
     public View(CompactState[] components, ViewNextConfiguration[] nextConfigurations)
     {
         this.components = components;
@@ -46,34 +51,40 @@ public class View
 
         return currentStateActions;
     }
+
+    /**
+     *
+     * @param component An integer representing the desired component in the internal array of components
+     * @return Returns the actions that can be executed from the current component. That is, they are not blocked by the other LTS in view.
+     */
     public HashSet<String> getCurrentStateAvailableActions(int component)
     {
         HashSet<String> currentStateActions = this.getCurrentStateActions(component);
 
+        //LockedActions represents the actions that are shared but cannot be executed by another component in view
         HashSet<String> lockedActions = new HashSet<>();
         for (String anAction : currentStateActions)
-            for (int i = 0; i < components.length; i++)
-                if (i != component)
-                    for (int j = 0; j < components[i].alphabet.length; j++)
-                        if (anAction.equals(components[i].alphabet[j]))
-                            if (!Ints.contains(components[i].states[this.currentStates[i]].getEvents(), j))
-                                lockedActions.add(anAction);
+            for (int i = 0; i < components.length && i!=component; i++)
+                for (int j = 0; j < components[i].alphabet.length; j++)
+                    if (anAction.equals(components[i].alphabet[j]))
+                        if (!Ints.contains(components[i].states[this.currentStates[i]].getEvents(), j))
+                            lockedActions.add(anAction);
 
-        HashSet<String> currentStateAvaibleActions = new HashSet<>();
+        HashSet<String> currentStateAvailableActions = new HashSet<>();
         for (String anAction : currentStateActions)
             if (!lockedActions.contains(anAction))
-                currentStateAvaibleActions.add(anAction);
+                currentStateAvailableActions.add(anAction);
 
-        return currentStateAvaibleActions;
+        return currentStateAvailableActions;
     }
     public Pair<Integer, HashSet<String>> executeControllable(String nextAction, int componentNumber)
     {
         if (!nextAction.equals("WAIT"))
             if (this.moveComponent(componentNumber, nextAction))
                 return new Pair<>(currentStates[componentNumber], this.getCurrentStateActions(componentNumber));
-
         return null;
     }
+
     public Pair<String, Pair<Integer, HashSet<String>>> executeUncontrollable(int componentNumber)
     {
         String nextUncontrollableAction = this.nextConfigurations[componentNumber].nextAction(new ArrayList<>(this.getCurrentStateAvailableActions(componentNumber)));
@@ -87,6 +98,12 @@ public class View
     //endregion
 
     //region Private methods
+
+    /**
+     * Obtains all fo the exiting transitions from the current state of component
+     * @param component integer representing the position of the component in the components array
+     * @return All actions in the current state of component. They might not be available to execute
+     */
     private HashSet<String> getCurrentStateActions(int component)
     {
         int[] currentStateEvents = this.components[component].states[this.currentStates[component]].getEvents();
@@ -95,6 +112,14 @@ public class View
             currentStateActions.add(this.components[component].alphabet[currentStateEvent]);
         return currentStateActions;
     }
+
+    /**
+     * Executes nextAction in component
+     * @param component
+     * @param nextAction
+     * @return false if the action is not executable in the component
+     * (if it's not available in the state or it doesn't belong to the alphabet) and true otherwise
+     */
     private Boolean moveComponent(Integer component, String nextAction)
     {
         Boolean isInAlphabet = false;

@@ -5,6 +5,11 @@ import ltsa.lts.CompactState;
 
 import java.util.*;
 
+/**
+ * Represents the knowledge of the world so far.
+ * It keeps an array of MTSs that are progressively refined and their corresponding current states.
+ * stateEquivalence???
+ */
 public class Knowledge
 {
     private CompactState[] components;
@@ -18,6 +23,7 @@ public class Knowledge
         this.currentStates = new int[components.length];
         this.stateEquivalence = new ArrayList<>(components.length);
 
+        //State assignment seems inefficient (extra copying?)
         for (int i = 0; i < components.length; i++)
         {
             this.components[i] = components[i];
@@ -32,7 +38,7 @@ public class Knowledge
     //endregion
 
     //Getters
-    public CompactState[] getCmponents()
+    public CompactState[] getComponents()
     {
         return this.components;
     }
@@ -70,8 +76,8 @@ public class Knowledge
         int nextActionEventPossible = this.components[componentNumber].getEvent(nextActionPossible);
 
         this.changeState(componentNumber, modelNewEventState, nextViewState);
-        this.conifirmAction(componentNumber, nextActionEvent, nextActionEvent, fromState, this.currentStates[componentNumber]);
-        this.conifirmAction(componentNumber, nextActionEventPossible, nextActionEvent, fromState, this.currentStates[componentNumber]);
+        this.confirmAction(componentNumber, nextActionEvent, nextActionEvent, fromState, this.currentStates[componentNumber]);
+        this.confirmAction(componentNumber, nextActionEventPossible, nextActionEvent, fromState, this.currentStates[componentNumber]);
     }
     public void reset()
     {
@@ -142,7 +148,7 @@ public class Knowledge
         this.components[componentNumber].maxStates = nextState + 1;
         this.components[componentNumber].states[nextState] = modelNewEventState;
     }
-    private void conifirmAction(Integer componentNumber, int oldEvent, int newEvent, int fromState, int toState)
+    private void confirmAction(Integer componentNumber, int oldEvent, int newEvent, int fromState, int toState)
     {
         this.components[componentNumber].states[fromState].updateEventAndNext(oldEvent, newEvent, toState);
     }

@@ -19,9 +19,15 @@ public class StrategyManager
     //endregion
 
     //region Public methods
-    public Boolean inLoop(List<Integer> secuence)
+
+    /**
+     *
+     * @param sequence Represents state traces
+     * @return If it finds a loop, it changes strategy and returns true. Otherwise it returns false
+     */
+    public Boolean inLoop(List<Integer> sequence)
     {
-        CycleDetector cycleDetector = new CycleDetector(secuence, this.additionalPeriodsToDetect);
+        CycleDetector cycleDetector = new CycleDetector(sequence, this.additionalPeriodsToDetect);
         Boolean loop = cycleDetector.haveCycle();
         if (loop)
             this.changeStrategy();
