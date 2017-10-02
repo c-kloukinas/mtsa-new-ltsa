@@ -94,9 +94,6 @@ public class GRGameBuilder<State, Action> {
 		this.formulasToAssumptions(assumptions, mts.getStates(), goal.getAssumptions(),valuation);
 		this.formulasToGuarantees(guarantees, mts.getStates(),goal.getGuarantees(),valuation);
 		this.formulaToStateSet(failures, mts.getStates(), goal.getFaults(), valuation);
-//		for (Fluent f : goal.getFluents())
-//      for (State s : valuation.getStates())
-//        System.out.println("s"+s+" f "+f.getName()+" = "+valuation.isTrue(s, f));
 		return valuation; //this contains the marked states, only fluents not a goal formula (even propositional), need to output formula itself into prism and evaluate there
 	}
 
