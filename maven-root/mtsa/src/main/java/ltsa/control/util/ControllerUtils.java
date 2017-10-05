@@ -91,14 +91,7 @@ public class ControllerUtils {
 
 		for (Fluent fluent : fluents) {
 			MTS<Long, String> modelFrom = getModelFrom(fluent);
-			Set<String> fluentActions = modelFrom.getActions();
-			if (!mtsActions.containsAll(fluentActions)) {
-				for (String actionInFluent : fluentActions) {
-					if (!mtsActions.contains(actionInFluent)) {
-						Logger.getAnonymousLogger().warning("While doing 'removeTopStates'. Action: " + actionInFluent + " is not in MTS alphabet");
-					}
-				}
-			}
+			logNotPresentActions(mtsActions, modelFrom.getActions());
 			machinesToCompose.add(instance.convert(modelFrom, fluent.getName()));
 		}
 
@@ -113,6 +106,12 @@ public class ControllerUtils {
 
 	}
 
+	private static void logNotPresentActions(Set<String> mtsActions, Set<String> fluentActions) {
+		for (String actionInFluent : Sets.difference(fluentActions, mtsActions)) {
+			Logger.getAnonymousLogger().warning("While doing 'removeTopStates'. Action: " + actionInFluent + " is not in MTS alphabet");
+		}
+	}
+
 	public static MTS<Long, String> getModelFrom(Fluent fluent) {
 		Long trueState, falseState;
 		trueState = 0L;
@@ -125,7 +124,6 @@ public class ControllerUtils {
 			mtsFromFluent = new MTSImpl<Long, String>(falseState);
 			mtsFromFluent.addState(trueState);
 		}
-
 
 		for (Symbol symbol : fluent.getInitiatingActions()) {
 			String symbolStr = symbol.toString();
