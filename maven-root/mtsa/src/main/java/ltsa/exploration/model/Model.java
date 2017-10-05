@@ -19,6 +19,59 @@ public class    Model
     //endregion
 
     //region Public methods
+    public EventState modifiedExecute(int componentNumber, String nextViewAction)
+    {
+        CompactState component = this.components[componentNumber];
+        EventState currentState = component.states[this.currentStates[componentNumber]];
+        String nextAction = nextViewAction;
+
+        if (nextViewAction.equals("WAIT"))
+            return EventState.copy(currentState);
+
+
+        //Searches for corresponding event to nextAction
+        int event = -1;
+        for (int i = 0; i < this.components[componentNumber].alphabet.length; i++)
+            if (nextAction.equals(this.components[componentNumber].alphabet[i]))
+                event = i;
+
+        //Event belongs to the alphabet
+        if (event > -1)
+        {
+            int[] events = currentState.getEvents();
+            for (int anEvent : events)
+            {
+                if (event == anEvent)
+                {
+                    //if I can execute nextAction from the current state
+                    this.currentStates[componentNumber] = currentState.getNext(event);
+                    return EventState.copy(component.states[this.currentStates[componentNumber]]);
+                }
+            }
+        }
+
+        //If the required action is not there, it searches for the possible action
+        nextAction = nextAction + "?";
+        for (int i = 0; i < component.alphabet.length; i++)
+            if (nextAction.equals(component.alphabet[i]))
+                event = i;
+
+        if (event > -1)
+        {
+            int[] events = currentState.getEvents();
+            for (int anEvent : events)
+            {
+                if (event == anEvent)
+                {
+                    this.currentStates[componentNumber] = currentState.getNext(event);
+                    return EventState.copy(this.components[componentNumber].states[this.currentStates[componentNumber]]);
+                }
+            }
+        }
+
+        throw new UnsupportedOperationException("Invalid action");
+    }
+
     public EventState execute(int componentNumber, String nextViewAction)
     {
         if (nextViewAction.equals("WAIT"))
@@ -26,6 +79,7 @@ public class    Model
 
         String nextAction = nextViewAction;
 
+        //Busca el evento correspondiente a nextViewAction
         int event = -1;
         for (int i = 0; i < this.components[componentNumber].alphabet.length; i++)
             if (nextAction.equals(this.components[componentNumber].alphabet[i]))
@@ -38,6 +92,7 @@ public class    Model
             {
                 if (event == anEvent)
                 {
+                    //Si puedo ejecutar la accion desde el estado actual
                     this.currentStates[componentNumber] = this.components[componentNumber].states[this.currentStates[componentNumber]].getNext(event);
                     return EventState.copy(this.components[componentNumber].states[this.currentStates[componentNumber]]);
                 }

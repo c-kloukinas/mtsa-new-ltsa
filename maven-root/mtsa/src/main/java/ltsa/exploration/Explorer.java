@@ -130,7 +130,8 @@ public class Explorer
     }
     private void executeInModelAndKnowledge(Integer componentNumber, String nextAction, Integer nextViewState, HashSet<String> stateActions)
     {
-        EventState nextModelState = this.model.execute(componentNumber, nextAction);
+        //cambie execute por modifiedExecute
+        EventState nextModelState = this.model.modifiedExecute(componentNumber, nextAction);
         this.knowledge.execute(componentNumber, nextAction, nextViewState, nextModelState);
         this.updateKnowledgeFromCurrentStateActions(componentNumber, stateActions);
     }
