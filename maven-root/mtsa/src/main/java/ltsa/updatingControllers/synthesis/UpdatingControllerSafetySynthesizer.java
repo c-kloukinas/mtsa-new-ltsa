@@ -10,7 +10,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.ui.StandardOutput;
@@ -185,21 +184,21 @@ public class UpdatingControllerSafetySynthesizer {
         }
     }
 
-    public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> SafetyEnv) {
+    public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> safetyEnv) {
 
         Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv"));
+        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(safetyEnv, "safetyEnv"));
 
         // add machines from models that specify that special events cant be done twice
-        machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC, SafetyEnv.getActions()));
-        machinesToCompose.add(dontDoTwiceModel(START_NEW_SPEC, SafetyEnv.getActions()));
+        machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC));
+        machinesToCompose.add(dontDoTwiceModel(START_NEW_SPEC));
 
         CompositeState c = new CompositeState(machinesToCompose);
         c.compose(new StandardOutput());
         return AutomataToMTSConverter.getInstance().convert(c.composition);
     }
 
-    private static CompactState dontDoTwiceModel(String dontDoTwiceAction, Set<String> alphabet) {
+    private static CompactState dontDoTwiceModel(String dontDoTwiceAction) {
 
         // states
         Long initialState = new Long(0);
@@ -216,15 +215,6 @@ public class UpdatingControllerSafetySynthesizer {
         model.addRequired(initialState,dontDoTwiceAction,secondState);
         model.addRequired(secondState,dontDoTwiceAction,errorState);
 
-        // In state 0 and 1 we can signaled any action
-        for(String action : alphabet){
-
-            if (! action.equals(dontDoTwiceAction)){
-                model.addAction(action);
-                model.addRequired(initialState,action,initialState);
-                model.addRequired(secondState,action,secondState);
-            }
-        }
         return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
     }
 
