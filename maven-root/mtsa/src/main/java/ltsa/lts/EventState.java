@@ -87,6 +87,19 @@ public class EventState {
         }
     }
 
+    public void updateEvent(int oldEvent, int newEvent)
+    {
+        if (this.event == oldEvent)
+        {
+            this.event = newEvent;
+        }
+        else
+        {
+            if (this.list != null)
+                this.list.updateEvent(oldEvent, newEvent);
+        }
+    }
+
     public void swapNext(int next1, int next2)
     {
         if (this.next == next1)

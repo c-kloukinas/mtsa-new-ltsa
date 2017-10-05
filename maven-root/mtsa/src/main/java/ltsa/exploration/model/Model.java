@@ -3,7 +3,7 @@ package ltsa.exploration.model;
 import ltsa.lts.CompactState;
 import ltsa.lts.EventState;
 
-public class    Model
+public class Model
 {
     private CompactState[] components;
     private Integer[] currentStates;
@@ -28,11 +28,10 @@ public class    Model
         if (nextViewAction.equals("WAIT"))
             return EventState.copy(currentState);
 
-
         //Searches for corresponding event to nextAction
         int event = -1;
-        for (int i = 0; i < this.components[componentNumber].alphabet.length; i++)
-            if (nextAction.equals(this.components[componentNumber].alphabet[i]))
+        for (int i = 0; i < component.alphabet.length; i++)
+            if (nextAction.equals(component.alphabet[i]))
                 event = i;
 
         //Event belongs to the alphabet

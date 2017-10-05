@@ -49,19 +49,43 @@ public class Knowledge
     //endregion
 
     //region Public methods
-    public void updateKnowledgeFromCurrentStateActions(Integer componentNumber, HashSet<String> actions)
+    public void updateKnowledgeFromCurrentStateActions(Integer componentNumber, HashSet<String> requiredActions)
     {
         // List of available possible actions
-        HashSet<String> currentStateActions = new HashSet<>(0);
-        for (String action : actions)
-            currentStateActions.add(action + "?");
+        HashSet<String> possibleActions = new HashSet<>(0);
+        for (String action : requiredActions)
+            possibleActions.add(action + "?");
 
-        int[] currentStateEvents = this.components[componentNumber].states[this.currentStates[componentNumber]].getEvents();
+        CompactState component = this.components[componentNumber];
+        EventState currentState = component.states[this.currentStates[componentNumber]];
+        int[] currentStateEvents = currentState.getEvents();
         for (int anEvent : currentStateEvents)
         {
-            String anAction = this.components[componentNumber].alphabet[anEvent];
-            if (anAction.contains("?") && !currentStateActions.contains(anAction))
+            String anAction = component.alphabet[anEvent];
+
+            if (!anAction.contains("?") && !requiredActions.contains(anAction))
                 this.removeEventFromCurrentState(componentNumber, anEvent);
+            if (anAction.contains("?") && !possibleActions.contains(anAction))
+                this.removeEventFromCurrentState(componentNumber, anEvent);
+            //If the action in the knowledge is possible, we must transform it to required
+            if (anAction.contains("?") && possibleActions.contains(anAction))
+            {
+                //Find the corresponding required action (we know it exists)
+                String requiredEquivalent = "";
+                for(String requiredAction : requiredActions)
+                {
+                    if(anAction.contains(requiredAction))
+                        requiredEquivalent = requiredAction;
+                }
+                //Find the corresponding event (we know it exists)
+                int newEvent = -1;
+                for(int i = 0; i < component.alphabet.length; i++)
+                    if( requiredEquivalent.equals(component.alphabet[i]))
+                        newEvent = i;
+
+                this.updateEventFromCurrentState(componentNumber, anEvent, newEvent);
+
+            }
         }
     }
     public void execute(Integer componentNumber, String nextAction, Integer nextViewState, EventState modelNewEventState)
@@ -71,9 +95,10 @@ public class Knowledge
 
         Integer fromState = this.currentStates[componentNumber];
 
+        CompactState component = this.components[componentNumber];
         String nextActionPossible = nextAction + "?";
-        int nextActionEvent = this.components[componentNumber].getEvent(nextAction);
-        int nextActionEventPossible = this.components[componentNumber].getEvent(nextActionPossible);
+        int nextActionEvent = component.getEvent(nextAction);
+        int nextActionEventPossible = component.getEvent(nextActionPossible);
 
         this.changeState(componentNumber, modelNewEventState, nextViewState);
         this.confirmAction(componentNumber, nextActionEvent, nextActionEvent, fromState, this.currentStates[componentNumber]);
@@ -122,9 +147,14 @@ public class Knowledge
     //endregion
 
     //region Private methods
-    private void removeEventFromCurrentState(int compunentNumber, int event)
+    private void removeEventFromCurrentState(int componentNumber, int event)
     {
-        this.components[compunentNumber].states[this.currentStates[compunentNumber]] = EventState.removeEvent(this.components[compunentNumber].states[this.currentStates[compunentNumber]], event);
+        this.components[componentNumber].states[this.currentStates[componentNumber]] = EventState.removeEvent(this.components[componentNumber].states[this.currentStates[componentNumber]], event);
+    }
+
+    private void updateEventFromCurrentState(int componentNumber, int oldEvent, int newEvent)
+    {
+        this.components[componentNumber].states[this.currentStates[componentNumber]].updateEvent(oldEvent, newEvent);
     }
     private void changeState(Integer componentNumber, EventState modelNewEventState, Integer nextViewState)
     {
