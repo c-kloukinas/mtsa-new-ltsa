@@ -1,9 +1,14 @@
 package ltsa.updatingControllers.synthesis;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.Vector;
+
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -11,15 +16,12 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
-import ltsa.control.util.ControllerUtils;
-import ltsa.lts.*;
-import ltsa.ui.StandardOutput;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
+import ltsa.lts.CompositionExpression;
+import ltsa.lts.LTSOutput;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-
-import java.util.*;
-import java.util.logging.Level;
-import java.util.logging.Logger;
 
 import static ltsa.updatingControllers.UpdateConstants.START_NEW_SPEC;
 import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
@@ -37,7 +39,7 @@ public class UpdatingControllerSafetySynthesizer {
         ControllerGoalDefinition pendingGoal = uccs.getUpdateSafetyGoals();
         safetyMachines.addAll(CompositionExpression.preProcessSafetyReqs(pendingGoal, output));
         safetyMachines = completeSafetyMachinesWithUncontrollables(uccs.getUpdateGRGoal().getControllableActions(), safetyMachines);
-        safetyMachines.addAll(getDontDoTwiceGoals(E_u.getAlphabet()));
+        safetyMachines.addAll(getDontDoTwiceGoals());
         safetyMachines.add(E_u);
         Collections.reverse(safetyMachines);
 
@@ -113,18 +115,18 @@ public class UpdatingControllerSafetySynthesizer {
         }
     }
 
-    public static Vector<CompactState> getDontDoTwiceGoals(String[] alphabet) {
+    public static Vector<CompactState> getDontDoTwiceGoals() {
 
         Vector<CompactState> dontDoTwiceMachines = new Vector<CompactState>();
 
         // add machines from models that specify that special events cant be done twice
-        dontDoTwiceMachines.add(dontDoTwiceModel(STOP_OLD_SPEC, alphabet));
-        dontDoTwiceMachines.add(dontDoTwiceModel(START_NEW_SPEC, alphabet));
+        dontDoTwiceMachines.add(dontDoTwiceModel(STOP_OLD_SPEC));
+        dontDoTwiceMachines.add(dontDoTwiceModel(START_NEW_SPEC));
 
         return dontDoTwiceMachines;
     }
 
-    private static CompactState dontDoTwiceModel(String dontDoTwiceAction, String[] alphabet) {
+    private static CompactState dontDoTwiceModel(String dontDoTwiceAction) {
 
         // states
         Long initialState = new Long(0);
@@ -140,15 +142,6 @@ public class UpdatingControllerSafetySynthesizer {
         model.addAction(dontDoTwiceAction);
         model.addRequired(initialState,dontDoTwiceAction,secondState);
         model.addRequired(secondState,dontDoTwiceAction,errorState);
-
-        // In state 0 and 1 we can signaled any action
-        for (int i = 0; i < alphabet.length ; i++) {
-            if (! alphabet[i].equals(dontDoTwiceAction)){
-                model.addAction(alphabet[i]);
-                model.addRequired(initialState,alphabet[i],initialState);
-                model.addRequired(secondState,alphabet[i],secondState);
-            }
-        }
 
         return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
     }
