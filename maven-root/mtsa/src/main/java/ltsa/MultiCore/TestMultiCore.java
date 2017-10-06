@@ -2,7 +2,7 @@ package ltsa.MultiCore;
 
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import jargs.gnu.CmdLineParser;
-import ltsa.ui.FileInput;
+import ltsa.lts.FileInput;
 import ltsa.ui.StandardOutput;
 import org.apache.commons.io.FilenameUtils;
 
