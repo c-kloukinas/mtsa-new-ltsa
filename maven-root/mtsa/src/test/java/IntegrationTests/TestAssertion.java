@@ -40,7 +40,7 @@ public class TestAssertion {
     }
 
 
-    @Test(timeout = 30000)
+    @Test(timeout = 60000)
     public void testLTLProperty() throws Exception {
         FileInput lts = new FileInput(ltsFile);
         try {

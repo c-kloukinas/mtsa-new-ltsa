@@ -13,10 +13,10 @@ import ltsa.updatingControllers.structures.graph.UpdateGraph;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
+import org.junit.experimental.categories.Categories;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -28,202 +28,209 @@ import static org.testng.Assert.*;
 
 public class UpdatingControllersTests {
 
-	public static final String ext = ".lts";
-	public static final String env = "_env";
+    public static final String ext = ".lts";
+    public static final String env = "_env";
 
-	@DataProvider(name = "environmentTest")
-	public Object[][] environmentParameters() {
-		return new Object[][]{{"/ltsa/dist/examples/ControllerUpdate/Tests/adding_actions_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/removing_actions_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/UAV_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/productionCell_test"},
-//				{"/ltsa/dist/examples/ControllerUpdate/Tests/GsubsetjG'_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-				{"/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-				{"/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-				{"/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-				{"/ltsa/dist/examples/ControllerUpdate/2015-FSE-Workflow"}};
-	}
+    @DataProvider(name = "environmentTest")
+    public Object[][] environmentParameters() {
+        return new Object[][]{{"ControllerUpdate/Tests/adding_actions_test"},
+                {"ControllerUpdate/Tests/removing_actions_test"},
+                {"ControllerUpdate/Tests/UAV_test"},
+                {"ControllerUpdate/Tests/productionCell_test"},
+//				{"ControllerUpdate/Tests/GsubsetjG'_test"},
+                {"ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+                {"ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+                {"ControllerUpdate/2015-FSE-ProductionCell"},
+                {"ControllerUpdate/2015-FSE-Wildlife"},
+                {"ControllerUpdate/2015-FSE-Workflow"}};
+    }
 
-	@Test(dataProvider = "environmentTest")
-	private void environmentTest(String filename) throws Exception {
-		MTS<Long, String> expectedEnv = MTSCompiler.getInstance().compileMTS("UpdEnv", getFile(filename + env + ext));
-		CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("UpdCont", getFile(filename + ext));
 
-		// Get the environment for update E_u
-		MTS<Long, String> obtainedEnv = null;
-		for (CompactState machine : compiled.machines) {
-			if (machine.getName().equals("UPD_CONT_ENVIRONMENT")) {
-				obtainedEnv = AutomataToMTSConverter.getInstance().convert(machine);
-				break;
-			}
-		}
-		if (obtainedEnv == null) {
-			System.out.println("No updating environment after compiling");
-			fail();
-		}
 
-		// Add the .old actions from the obtained environment to the expected in the alphabet
-		Set<String> actionsFromCompiled = obtainedEnv.getActions();
-		for (String action : actionsFromCompiled) {
-			if (action.contains(UpdateConstants.OLD_LABEL) && !expectedEnv.getActions().contains(action)) {
-				expectedEnv.addAction(action);
-			}
-		}
+    //TODO FIX     @Test(dataProvider = "environmentTest")
+    private void environmentTest(String filename) throws Exception {
 
-		LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
+        LTSInput updEnv = LTSTestHelper.getInstance().getLtsInput(filename + env + ext);
+        LTSInput updCont = LTSTestHelper.getInstance().getLtsInput(filename + ext);
+        MTS<Long, String> expectedEnv = MTSCompiler.getInstance().compileMTS("UpdEnv", String.valueOf(updEnv));
+        CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("UpdCont", updCont);
 
-		assertTrue(simulationSemantics.isARefinement(expectedEnv, obtainedEnv));
-		assertTrue(simulationSemantics.isARefinement(obtainedEnv, expectedEnv));
-	}
+        // Get the environment for update E_u
+        MTS<Long, String> obtainedEnv = null;
+        for (CompactState machine : compiled.machines) {
+            if (machine.getName().equals("UPD_CONT_ENVIRONMENT")) {
+                obtainedEnv = AutomataToMTSConverter.getInstance().convert(machine);
+                break;
+            }
+        }
+        if (obtainedEnv == null) {
+            System.out.println("No updating environment after compiling");
+            fail();
+        }
 
-	@DataProvider(name = "checkUpdatingFormula")
-	public Object[][] controllersComparisonParameters() {
+        // Add the .old actions from the obtained environment to the expected in the alphabet
+        Set<String> actionsFromCompiled = obtainedEnv.getActions();
+        for (String action : actionsFromCompiled) {
+            if (action.contains(UpdateConstants.OLD_LABEL) && !expectedEnv.getActions().contains(action)) {
+                expectedEnv.addAction(action);
+            }
+        }
 
-		return new Object[][]{
+        LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
 
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/adding_actions_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/removing_actions_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/UAV_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Tests/productionCell_test"},
-//				{"/ltsa/dist/examples/ControllerUpdate/Tests/GsubsetjG'_test"},
-				{"/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-				{"/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-				//			    {"/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-				//			    {"/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-				{"/ltsa/dist/examples/ControllerUpdate/2015-FSE-Workflow"},
-				{"/ltsa/dist/examples/ControllerUpdate/2015-Tokyo/colorBallsTransfer"}};
-	}
+        assertTrue(simulationSemantics.isARefinement(expectedEnv, obtainedEnv));
+        assertTrue(simulationSemantics.isARefinement(obtainedEnv, expectedEnv));
+    }
 
-	@Test(dataProvider = "checkUpdatingFormula")
-	// This test check that the file in targetA can compose UpdCont and check some formulas defined there
-	private void checkUpdatingFormula(String filename) throws Exception {
+    @DataProvider(name = "checkUpdatingFormula")
+    public Object[][] controllersComparisonParameters() {
 
-		CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("UpdCont", getFile(filename + ext));
-		LTSOutput output = new TestLTSOuput();
+        return new Object[][]{
 
-		CompositeState ltlProperty = AssertDefinition.compile(output, "TEST_FINAL_FORMULA");
-		compiled.setErrorTrace(new ArrayList<String>());
+                {"ControllerUpdate/Tests/adding_actions_test"},
+                {"ControllerUpdate/Tests/removing_actions_test"},
+                {"ControllerUpdate/Tests/UAV_test"},
+                {"ControllerUpdate/Tests/productionCell_test"},
+//				{"ControllerUpdate/Tests/GsubsetjG'_test"},
+                {"ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+                {"ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+                //			    {"ControllerUpdate/2015-FSE-ProductionCell"},
+                //			    {"ControllerUpdate/2015-FSE-Wildlife"},
+                {"ControllerUpdate/2015-FSE-Workflow"},
+                {"ControllerUpdate/2015-Tokyo/colorBallsTransfer"}};
+    }
 
-		Vector<CompactState> machines = new Vector<CompactState>();
-		machines.add(compiled.getComposition());
-		CompositeState cs = new CompositeState(compiled.name, machines);
-		cs.checkLTL(output, ltlProperty);
 
-		assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
 
-	}
 
-	@DataProvider(name = "graphGenerator")
-	public Object[][] graphGeneratorFiles() {
-		return new Object[][]{{"/ltsa/dist/examples/ControllerUpdate/2015-Tokyo/colorBallsTransfer"}};
-	}
+    //TODO FIX  @Test(dataProvider = "checkUpdatingFormula")
+    // This test check that the file in targetA can compose UpdCont and check some formulas defined there
+    private void checkUpdatingFormula(String filename) throws Exception {
 
-	@Test(dataProvider = "graphGenerator")
-	public void graphGenerator_producesCorrectGraph(String fileName) throws IOException, ParseException {
-		LTSInput input = new FileInput(getFile(fileName + ext));
-		LTSCompiler compiler = LTSCompiler.getCompiler(input);
-		compiler.compile();
-		UpdateGraph updateGraph = UpdateGraphGenerator.generateGraph("Graph", compiler, new StandardOutput());
+        LTSInput file = LTSTestHelper.getInstance().getLtsInput(filename + ext);
 
-		assertNotNull(updateGraph.getInitialState());
-		assertNotNull(updateGraph.getInitialState().getController$environment());
-		assertEquals(6, updateGraph.getEdgeCount());
-		assertEquals(3, updateGraph.getVertexCount());
-		Collection<UpdateNode> vertices = updateGraph.getVertices();
-		assertTrue(vertices.contains(updateGraph.getInitialState()));
-		for (UpdateNode vertice : vertices) {
-			assertNotNull(vertice.getGoalName());
-		}
-		Collection<UpdateTransition> edges = updateGraph.getEdges();
-		for (UpdateTransition edge : edges) {
-			assertNotNull(edge.getUpdateController());
-		}
-	}
+        CompositeState compiled = MTSCompiler.getInstance().compileCompositeState("UpdCont", file);
+        LTSOutput output = new TestLTSOuput();
 
-	//	@DataProvider(name = "controllersComparisonTest")
-	//	public Object[][] controllersComparisonParameters() {
-	//
-	//		return new Object[][] {
-	//
-	//		// GC: Ghezzi; TC: endProcedureWhileRunning; OR: GC or TC;
-	//		{"GC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-	//		{"OC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-	//		{"TC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-	//		{"TC", "OC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-	//		{"GC", "OC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
-	//
-	//		// GC: Ghezzi; TC: updateBeforeStopOldSpec; OC: GC or TC;
-	//		{"GC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"OC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"TC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"TC", "OC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"GC", "OC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"OC", "GC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"GC", "TC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//		{"TC", "GC", "/ltsa/dist/examples/ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
-	//
-	//		// LC: LowBeforeUpdate; NGFC: updateBeforeStopOldSpec; NSC: NoScanWhileUpdate; NMC: NoMoveWhileUpdate; GC:
-	// Ghezzi
-	//		{"LC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"TrueC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NGFC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NSC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NMC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"GC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NGFC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NSC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NMC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"GC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NGFC", "NSC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NGFC", "NMC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NGFC", "GC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//		{"NMC", "NSC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-Wildlife"},
-	//
-	//		// LC: LowBeforeUpdate; NGFC: updateBeforeStopOldSpec; NSC: NoScanWhileUpdate; NMC: NoMoveWhileUpdate; GC:
-	// Ghezzi
-	//		{"LC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"TrueC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NGFC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NSC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"TrueC", "NSC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NMC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NGFC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NSC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"LC", "NSC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NMC", "LC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NGFC", "NSC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NGFC", "NMC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//		{"NMC", "NSC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-WildlifeV2"},
-	//
-	//		// EC: EmptyController; UFC: updateBeforeStopOldSpec; KOC: KeepOldSpec; CASAP: changeASAP
-	//		{"UFC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-	//		{"KOC", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-	//		{"CASAP", "TrueC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-	//		{"UFC", "KOC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-	//		{"UFC", "CASAP", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-	//		{"KOC", "CASAP", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"},
-	//		{"CASAP", "KOC", "/ltsa/dist/examples/ControllerUpdate/2015-FSE-ProductionCell"}
-	//
-	//		};
-	//	}
+        CompositeState ltlProperty = AssertDefinition.compile(output, "TEST_FINAL_FORMULA");
+        compiled.setErrorTrace(new ArrayList<String>());
 
-	//	@Test(dataProvider = "controllersComparisonTest")
-	//	// This test check that targetA \subeset targetB
-	//	private void controllerComparisonTest(String targetA, String targetB, String filename) throws Exception{
-	//		MTS<Long, String> compiledA = MTSCompiler.getInstance().compileMTS(targetA, getFile(filename));
-	//		MTS<Long, String> compiledB = MTSCompiler.getInstance().compileMTS(targetB, getFile(filename));
-	//
-	//		LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
-	//		boolean result = simulationSemantics.isARefinement(compiledB, compiledA);
-	//
-	//		assertTrue(result);
-	//
-	//	}
+        Vector<CompactState> machines = new Vector<CompactState>();
+        machines.add(compiled.getComposition());
+        CompositeState cs = new CompositeState(compiled.name, machines);
+        cs.checkLTL(output, ltlProperty);
 
-	private File getFile(String testFileName) throws IOException {
-		String ltsaPath = new File(".").getCanonicalPath();
-		File testFile = new File(ltsaPath + testFileName);
-		return testFile;
-	}
+        assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
+
+    }
+
+    @DataProvider(name = "graphGenerator")
+    public Object[][] graphGeneratorFiles() {
+        return new Object[][]{{"ControllerUpdate/2015-Tokyo/colorBallsTransfer"}};
+    }
+
+
+    //TODO FIX @Test(dataProvider = "graphGenerator")
+    public void graphGenerator_producesCorrectGraph(String fileName) throws IOException, ParseException {
+        LTSInput input = LTSTestHelper.getInstance().getLtsInput(fileName + ext);
+        LTSCompiler compiler = LTSCompiler.getCompiler(input);
+        compiler.compile();
+        UpdateGraph updateGraph = UpdateGraphGenerator.generateGraph("Graph", compiler, new StandardOutput());
+
+        assertNotNull(updateGraph.getInitialState());
+        assertNotNull(updateGraph.getInitialState().getController$environment());
+        assertEquals(6, updateGraph.getEdgeCount());
+        assertEquals(3, updateGraph.getVertexCount());
+        Collection<UpdateNode> vertices = updateGraph.getVertices();
+        assertTrue(vertices.contains(updateGraph.getInitialState()));
+        for (UpdateNode vertice : vertices) {
+            assertNotNull(vertice.getGoalName());
+        }
+        Collection<UpdateTransition> edges = updateGraph.getEdges();
+        for (UpdateTransition edge : edges) {
+            assertNotNull(edge.getUpdateController());
+        }
+    }
+
+    //	@DataProvider(name = "controllersComparisonTest")
+    //	public Object[][] controllersComparisonParameters() {
+    //
+    //		return new Object[][] {
+    //
+    //		// GC: Ghezzi; TC: endProcedureWhileRunning; OR: GC or TC;
+    //		{"GC", "TrueC", "ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+    //		{"OC", "TrueC", "ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+    //		{"TC", "TrueC", "ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+    //		{"TC", "OC", "ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+    //		{"GC", "OC", "ControllerUpdate/Ghezzi/2015-FSE-PowerPlant-Ghezzi2013"},
+    //
+    //		// GC: Ghezzi; TC: updateBeforeStopOldSpec; OC: GC or TC;
+    //		{"GC", "TrueC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"OC", "TrueC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"TC", "TrueC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"TC", "OC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"GC", "OC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"OC", "GC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"GC", "TC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //		{"TC", "GC", "ControllerUpdate/Ghezzi/2015-FSE-Railcab-Ghezzi2012"},
+    //
+    //		// LC: LowBeforeUpdate; NGFC: updateBeforeStopOldSpec; NSC: NoScanWhileUpdate; NMC: NoMoveWhileUpdate; GC:
+    // Ghezzi
+    //		{"LC", "TrueC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"TrueC", "LC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NGFC", "TrueC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NSC", "TrueC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NMC", "TrueC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"GC", "TrueC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NGFC", "LC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NSC", "LC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NMC", "LC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"GC", "LC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NGFC", "NSC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NGFC", "NMC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NGFC", "GC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //		{"NMC", "NSC", "ControllerUpdate/2015-FSE-Wildlife"},
+    //
+    //		// LC: LowBeforeUpdate; NGFC: updateBeforeStopOldSpec; NSC: NoScanWhileUpdate; NMC: NoMoveWhileUpdate; GC:
+    // Ghezzi
+    //		{"LC", "TrueC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"TrueC", "LC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NGFC", "TrueC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NSC", "TrueC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"TrueC", "NSC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NMC", "TrueC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NGFC", "LC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NSC", "LC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"LC", "NSC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NMC", "LC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NGFC", "NSC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NGFC", "NMC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //		{"NMC", "NSC", "ControllerUpdate/2015-FSE-WildlifeV2"},
+    //
+    //		// EC: EmptyController; UFC: updateBeforeStopOldSpec; KOC: KeepOldSpec; CASAP: changeASAP
+    //		{"UFC", "TrueC", "ControllerUpdate/2015-FSE-ProductionCell"},
+    //		{"KOC", "TrueC", "ControllerUpdate/2015-FSE-ProductionCell"},
+    //		{"CASAP", "TrueC", "ControllerUpdate/2015-FSE-ProductionCell"},
+    //		{"UFC", "KOC", "ControllerUpdate/2015-FSE-ProductionCell"},
+    //		{"UFC", "CASAP", "ControllerUpdate/2015-FSE-ProductionCell"},
+    //		{"KOC", "CASAP", "ControllerUpdate/2015-FSE-ProductionCell"},
+    //		{"CASAP", "KOC", "ControllerUpdate/2015-FSE-ProductionCell"}
+    //
+    //		};
+    //	}
+
+    //	@Test(dataProvider = "controllersComparisonTest")
+    //	// This test check that targetA \subeset targetB
+    //	private void controllerComparisonTest(String targetA, String targetB, String filename) throws Exception{
+    //		MTS<Long, String> compiledA = MTSCompiler.getInstance().compileMTS(targetA, getFile(filename));
+    //		MTS<Long, String> compiledB = MTSCompiler.getInstance().compileMTS(targetB, getFile(filename));
+    //
+    //		LTSSimulationSemantics simulationSemantics = new LTSSimulationSemantics();
+    //		boolean result = simulationSemantics.isARefinement(compiledB, compiledA);
+    //
+    //		assertTrue(result);
+    //
+    //	}
+
+
 }

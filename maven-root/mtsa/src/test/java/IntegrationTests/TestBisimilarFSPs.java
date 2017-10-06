@@ -25,13 +25,13 @@ import static org.junit.Assert.fail;
 public class TestBisimilarFSPs {
 
     private static final String resourceFolder = "./BisimilarFSP";
-    private static LTSTestsUtils myUtils;
+
     private File ltsFile;
 
 
     public TestBisimilarFSPs(File getFile) {
-        myUtils = new LTSTestsUtils(ltsFile);
         ltsFile = getFile;
+
     }
 
 
@@ -42,7 +42,7 @@ public class TestBisimilarFSPs {
     }
 
 
-    @Test
+    @Test(timeout = 60000)
     public void testLTSBisimilar() throws Exception {
         FileInput lts;
 

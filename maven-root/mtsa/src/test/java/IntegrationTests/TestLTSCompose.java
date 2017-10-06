@@ -1,10 +1,13 @@
 package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import MTSAClient.ac.ic.doc.mtsa.MTSA;
 import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
 import ltsa.lts.LTSOutput;
+import org.junit.Test;
+import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
@@ -41,15 +44,17 @@ public class TestLTSCompose {
     /**
      * All lts files under FSP folder must compose
      */
-    @org.junit.Test
+    @Test(timeout = 30000)
+    @Category(MTSA.SlowTests.class)
     public void testLTSCompilesAndComposeAllComposites() {
         FileInput lts;
         try {
             lts = new FileInput(ltsFile);
+            System.out.println("Start Testing file:" + ltsFile.getName());
 
             boolean expectController = false;
             LTSOutput output = new TestLTSOuput();
-            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts,output);
+            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts, output);
 
             List<String> allComposites = myUtils.getComposites(compiled);
             expectController = myUtils.existsExpectedController(expectController, compiled, allComposites);
@@ -66,6 +71,8 @@ public class TestLTSCompose {
                 System.out.println("Timeout: " + ltsFile.getName());
 //                myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
             }
+        } finally {
+            System.out.println("Complete Testing file:" + ltsFile.getName());
         }
 
 
