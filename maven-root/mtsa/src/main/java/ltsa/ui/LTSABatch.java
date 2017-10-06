@@ -2,7 +2,6 @@ package ltsa.ui;
 
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
-import ltsa.MultiCore.ComputerOptions;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.Options.CompositionStrategy;
@@ -16,7 +15,7 @@ public class LTSABatch
     /**
      * Get MTSA Settings singleton class. Share variables across MTSA using this setting file.
      */
-    static ComputerOptions computerOptions = ComputerOptions.getInstance();
+    MTSASettings mtsaSettings = MTSASettings.getInstance();
 
     CompositeState current = null;
     Set<String> compositeNames = new HashSet<String>();
@@ -291,7 +290,7 @@ public class LTSABatch
             }
         }
         if (threadCountValue != null) {
-            computerOptions.setAllowedThreads(threadCountValue);
+            MTSASettings.getInstance().threadCountGameSolver = threadCountValue;
         }
         // analyse all options, sift through illegal combos
         if ((recurseValue != null && memoize != null) ||

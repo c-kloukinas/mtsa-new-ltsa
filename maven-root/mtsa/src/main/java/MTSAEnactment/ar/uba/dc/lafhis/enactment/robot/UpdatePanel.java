@@ -94,7 +94,7 @@ public class UpdatePanel extends JFrame{
         Set<String> updateNames = UpdatingControllersAnimatorUtils.updateDefinitions.keySet();
         if (updateNames.isEmpty()) {
             input.resetInput();
-            LTSCompiler compiler = new LTSCompiler(input, input, currentDirectory);
+            LTSCompiler compiler = new LTSCompiler(input.ltsInputString, input.ltsOutput, currentDirectory);
             compiler.parse(new Hashtable(), new Hashtable(), new Hashtable());
             updateNames = UpdatingControllersAnimatorUtils.updateDefinitions.keySet();
         }
@@ -125,7 +125,7 @@ public class UpdatePanel extends JFrame{
                 Object selectedItem = updateCombo.getSelectedItem();
                 if (selectedItem != null) {
                     input.resetInput();
-                    LTSCompiler compiler = new LTSCompiler(input, input, currentDirectory);
+                    LTSCompiler compiler = new LTSCompiler(input.ltsInputString, input.ltsOutput,  currentDirectory);
                     try {
 
                         compileUpdateOfController(selectedItem, compiler);

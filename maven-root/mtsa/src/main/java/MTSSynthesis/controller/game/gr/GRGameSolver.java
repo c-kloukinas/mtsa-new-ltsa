@@ -57,7 +57,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 
 	protected boolean needsToBeUpdated(
 			StrategyState<S, Integer> predecesorStrategyState) {
-        //TODO MultiCore, maybe needed sync here?
+
 		Rank best = this.best(predecesorStrategyState);
 		Rank rank = this.getRankSystem().getRank(predecesorStrategyState);
 		return best.compareTo(rank) > 0;
@@ -65,7 +65,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 
 	/*
 	 * (non-Javadoc)
-	 *
+	 * 
 	 * @see controller.GameSolver#isWinning(State)
 	 */
 	public boolean isWinning(S state) {
@@ -77,7 +77,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 	}
 
 	/**
-	 *
+	 * 
 	 * @param state
 	 *            , is the state we're evaluating
 	 * @param succ
@@ -134,7 +134,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 
 	/*
 	 * (non-Javadoc)
-	 *
+	 * 
 	 * @see controller.GameSolver#buildStrategy()
 	 */
 	public Strategy<S, Integer> buildStrategy() {
@@ -243,7 +243,8 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 				// for this guaranteeId the rank is "zero"
 				return new GRRank(initialGuaranteeContext);
 			}
-		} else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(state)) {
+		} else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(
+				state)) {
 			bestRank.increase();
 		}
 

@@ -1,20 +1,13 @@
 package MTSSynthesis.controller.game.model;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.List;
-import java.util.Queue;
-import java.util.Set;
-
-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
 import MTSSynthesis.controller.game.SimpleLabelledGame;
 import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+
+import java.util.*;
+
 //import gnu.trove.list.linked.TLongLinkedList;
 //import gnu.trove.set.hash.TLongHashSet;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 public class OppositeSafeGameSolver<S, A> extends
 		StateSpaceCuttingGameSolver<S, A> {

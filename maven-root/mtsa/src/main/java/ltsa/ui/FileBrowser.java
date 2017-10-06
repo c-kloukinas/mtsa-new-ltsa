@@ -10,7 +10,8 @@ import javax.swing.tree.DefaultTreeModel;
 import javax.swing.tree.TreeNode;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.io.File;
+import java.io.IOException;
+import java.net.URL;
 
 public class FileBrowser implements Runnable {
 
@@ -20,19 +21,19 @@ public class FileBrowser implements Runnable {
 
     private JTree tree;
 
-    public File fileRoot;
+    public URL fileRoot;
 
     public String mySelection;
 
-    public FileBrowser(String examplesDir, String result) {
-        fileRoot = new File(examplesDir);
+    public FileBrowser(URL examplesDir, String result) {
+        fileRoot = examplesDir;
         mySelection = result;
     }
 
 
     @Override
     public void run() {
-        JFrame frame = new JFrame("File Browser");
+        JFrame frame = new JFrame("MTSA Examples");
         frame.setDefaultCloseOperation(JFrame.HIDE_ON_CLOSE);
 
         root = new DefaultMutableTreeNode(new FileNode(fileRoot));
@@ -40,7 +41,7 @@ public class FileBrowser implements Runnable {
 
         tree = new JTree(treeModel);
 
-        //TODO: fix open the selected file
+        //TODO: fix open the selected urlFile
 
         tree.addMouseListener(new MouseAdapter() {
             public void mouseClicked(MouseEvent e) {
@@ -65,12 +66,13 @@ public class FileBrowser implements Runnable {
         frame.add(scrollPane);
         frame.setLocationByPlatform(true);
         frame.setSize(640, 480);
+
+        CreateChildNodes ccn = new CreateChildNodes(fileRoot, root);
+        new Thread(ccn).start();
+
         frame.setVisible(true);
 
 
-        CreateChildNodes ccn =
-                new CreateChildNodes(fileRoot, root);
-        new Thread(ccn).start();
     }
 
     private String toPlainString(TreeNode[] path) {
@@ -86,9 +88,9 @@ public class FileBrowser implements Runnable {
 
         private DefaultMutableTreeNode root;
 
-        private File fileRoot;
+        private URL fileRoot;
 
-        public CreateChildNodes(File fileRoot,
+        public CreateChildNodes(URL fileRoot,
                                 DefaultMutableTreeNode root) {
             this.fileRoot = fileRoot;
             this.root = root;
@@ -96,20 +98,24 @@ public class FileBrowser implements Runnable {
 
         @Override
         public void run() {
-            createChildren(fileRoot, root);
+            try {
+                createChildren(fileRoot, root);
+            } catch (IOException e) {
+                e.printStackTrace();
+            }
         }
 
-        private void createChildren(File fileRoot,
-                                    DefaultMutableTreeNode node) {
-            File[] files = fileRoot.listFiles();
-            if (files == null) return;
+        private void createChildren(URL fileRoot,
+                                    DefaultMutableTreeNode node) throws IOException {
+            URL[] urlFiles = (URL[]) fileRoot.getContent();
+            if (urlFiles == null) return;
 
-            for (File file : files) {
+            for (URL urlFile : urlFiles) {
                 DefaultMutableTreeNode childNode =
-                        new DefaultMutableTreeNode(new FileNode(file));
+                        new DefaultMutableTreeNode(new FileNode(urlFile));
                 node.add(childNode);
-                if (file.isDirectory()) {
-                    createChildren(file, childNode);
+                if (urlFile.toExternalForm().endsWith("/")) {
+                    createChildren(urlFile, childNode);
                 }
             }
         }
@@ -118,17 +124,17 @@ public class FileBrowser implements Runnable {
 
     public class FileNode {
 
-        private File file;
+        private URL urlFile;
 
-        public FileNode(File file) {
-            this.file = file;
+        public FileNode(URL urlFile) {
+            this.urlFile = urlFile;
         }
 
         @Override
         public String toString() {
-            String name = file.getName();
+            String name = urlFile.toExternalForm();
             if (name.equals("")) {
-                return file.getAbsolutePath();
+                return urlFile.getPath();
             } else {
                 return name;
             }

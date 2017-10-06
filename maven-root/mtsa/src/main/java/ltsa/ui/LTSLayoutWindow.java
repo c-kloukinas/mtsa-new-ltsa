@@ -25,8 +25,6 @@ import java.awt.image.BufferedImage;
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.net.MalformedURLException;
-import java.net.URL;
 import java.util.*;
 
 /**
@@ -73,11 +71,7 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
     public LTSLayoutWindow(CompositeState cs, EventManager eman) {
 
         super();
-        try {
-            drawIcon = new ImageIcon(new URL("file://src/main/java/ltsa/ui/icon/draw.gif"));
-        } catch (MalformedURLException e) {
-            e.printStackTrace();
-        }
+        drawIcon = getDrawIcon();
 
         this.eman = eman;
         if (eman != null) {
@@ -221,6 +215,13 @@ public class LTSLayoutWindow extends JSplitPane implements EventClient {
         validate();
 
         new_machines(cs);
+
+    }
+
+    private ImageIcon getDrawIcon() {
+        String icon = "icon/draw.gif";
+        HPWindow.instance.verifyFilePath(icon);
+        return new ImageIcon(getClass().getClassLoader().getResource(icon));
     }
 
     public void setCurrentState(int[] currentStateNumbers) {

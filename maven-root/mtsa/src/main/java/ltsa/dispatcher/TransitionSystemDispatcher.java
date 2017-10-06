@@ -1534,7 +1534,7 @@ public class TransitionSystemDispatcher {
 			Diagnostics.fatal("Partial Observable Environments are not yet supported.");
 		} else if (MTSUtils.isMTSRepresentation(c)) {
 			//TODO implement MTS Control for synchronous assumption.
-			Diagnostics.fatal("Partially specified environment models are not yet supported.");
+			Diagnostics.fatal("Partially specified environmen models are not yet supported.");
 		} else {
 			output.outln("Solving the nondeterministic control problem.");
 		}
@@ -2145,7 +2145,7 @@ public class TransitionSystemDispatcher {
 	}
 
 	/**
-	 * TODO: this method should be deleted. A method to get the whole decomposition will be provided
+	 * TODO: this method should be delted. A method to get the whole decomposition will be provided
 	 * @param composition
 	 * @param componentAlphabet
 	 * @param output
@@ -2185,16 +2185,16 @@ public class TransitionSystemDispatcher {
 				mts.addState(new Long(-1));
 				for (Long state : states) {
 					if (state != -1) {
-						Set<String> possibleTransitions = new HashSet<String>();
-						possibleTransitions.addAll(alphabet);
+						Set<String> posibleTransitions = new HashSet<String>();
+						posibleTransitions.addAll(alphabet);
 						BinaryRelation<String, Long> transitionsFromState = mts
 								.getTransitions(state, TransitionType.REQUIRED);
 						for (Pair<String, Long> pair : transitionsFromState) {
-							possibleTransitions.remove(pair.getFirst());
+							posibleTransitions.remove(pair.getFirst());
 
 						}
 
-						for (String transition : possibleTransitions) {
+						for (String transition : posibleTransitions) {
 							mts.addTransition(state, transition, new Long(-1),
 									TransitionType.REQUIRED);
 						}
@@ -2208,7 +2208,7 @@ public class TransitionSystemDispatcher {
 				output.outln("property model for: " + compositeState.name);
 			} else {
 				// TODO: CHECK WHAT TO DO IN THIS CASE
-				Diagnostics.fatal("Property keyword is not defined for MTS");
+				Diagnostics.fatal("Property keword is not defined for MTS");
 			}
 		}
 
