@@ -12,12 +12,7 @@ import java.util.*;
 public class LTSABatch
         implements LTSManager, LTSInput, LTSOutput, LTSError {
 
-    /**
-     * Get MTSA Settings singleton class. Share variables across MTSA using this setting file.
-     */
-    MTSASettings mtsaSettings = MTSASettings.getInstance();
-
-    CompositeState current = null;
+      CompositeState current = null;
     Set<String> compositeNames = new HashSet<String>();
     String currentDirectory = System.getProperty("user.dir");
     Hashtable<String, LabelSet> labelSetConstants = null;
@@ -289,9 +284,7 @@ public class LTSABatch
                     ltsFilename = opt;
             }
         }
-        if (threadCountValue != null) {
-            MTSASettings.getInstance().threadCountGameSolver = threadCountValue;
-        }
+
         // analyse all options, sift through illegal combos
         if ((recurseValue != null && memoize != null) ||
                 ltsFilename == null ||

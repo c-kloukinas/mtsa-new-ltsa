@@ -5,13 +5,42 @@
   <artifactId>mtsa</artifactId>
   <version>1.0-SNAPSHOT</version>
   <build>
+    <testSourceDirectory>src/test/java/</testSourceDirectory>
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
-        <version>3.1</version>
+        <version>3.5</version>
         <configuration>
           <source>1.8</source>
           <target>1.8</target>
+        </configuration>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-plugin</artifactId>
+        <version>2.20.1</version>
+        <dependencies>
+          <dependency>
+            <groupId>org.apache.maven.surefire</groupId>
+            <artifactId>surefire-junit4</artifactId>
+            <version>2.20.1</version>
+          </dependency>
+          <dependency>
+            <groupId>org.apache.maven.surefire</groupId>
+            <artifactId>surefire-testng</artifactId>
+            <version>2.20.1</version>
+          </dependency>
+        </dependencies>
+        <configuration>
+          <properties>
+            <property>
+              <name>junit</name>
+              <value>false</value>
+            </property>
+          </properties>
+          <forkCount>4</forkCount>
+          <reuseForks>false</reuseForks>
+          <parallel>methods</parallel>
+          <threadCount>4</threadCount>
         </configuration>
       </plugin>
       <plugin>
@@ -31,7 +60,7 @@
       </plugin>
       <plugin>
         <artifactId>maven-shade-plugin</artifactId>
-        <version>2.4.3</version>
+        <version>3.1.0</version>
         <executions>
           <execution>
             <phase>package</phase>
@@ -41,10 +70,13 @@
             <configuration>
               <transformers>
                 <transformer>
-                  <manifestEntries>
-                    <Main-Class>ltsa.ui.HPWindow</Main-Class>
-                    <Class-Path>lib/**</Class-Path>
-                  </manifestEntries>
+                  <mainClass>ltsa.ui.HPWindow</mainClass>
+                </transformer>
+                <transformer>
+                  <resource>META-INF/spring.handlers</resource>
+                </transformer>
+                <transformer>
+                  <resource>META-INF/spring.schemas</resource>
                 </transformer>
               </transformers>
             </configuration>
@@ -67,5 +99,11 @@
       <scope>compile</scope>
     </dependency>
   </dependencies>
+  <properties>
+    <java.version>1.8</java.version>
+    <maven.compiler.source>1.8</maven.compiler.source>
+    <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.compiler.target>1.8</maven.compiler.target>
+  </properties>
 </project>
 

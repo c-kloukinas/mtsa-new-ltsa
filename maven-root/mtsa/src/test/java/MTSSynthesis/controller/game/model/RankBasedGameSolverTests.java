@@ -12,9 +12,9 @@ import ltsa.MultiCore.ComputerOptions;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
+import ltsa.lts.FileInput;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 import org.junit.Assert;
 import org.junit.Test;
@@ -27,7 +27,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Vector;
 
-import static MTSATests.controller.LTSTestHelper.getFile;
+import static IntegrationTests.LTSTestsUtils.getFiles;
 import static org.testng.Assert.assertTrue;
 import static org.testng.Assert.fail;
 
@@ -41,16 +41,9 @@ public class RankBasedGameSolverTests {
     @Parameterized.Parameters(name = "{index}: Testing MultiCore ({0})")
     public static List<File> controllerFiles() throws IOException {
 
-        File origin = getFile("/src/test/java/ltsa/dist/examples/MultiCore/");
+        List<File> origin = getFiles("MultiCore/");
 
-        List allFiles = new ArrayList();
-        for (File fileEntry : origin.listFiles()
-                ) {
-            if (fileEntry.isFile()) {
-                allFiles.add(fileEntry);
-            }
-        }
-        return allFiles;
+        return origin;
     }
 
     public RankBasedGameSolverTests(File fileName) {
