@@ -22,15 +22,15 @@ public class StrategySynthesisNewAction extends Strategy
     {
         HashSet<String> controllerAvailableActions = this.strategySynthesis.getControllerAvailableActions();
 
-        HashSet<String> controllableAviableActions = new HashSet<>();
+        HashSet<String> controllableAvailableActions = new HashSet<>();
         for (String anAction : controllerAvailableActions)
             if (availableActions.contains(anAction))
-                controllableAviableActions.add(anAction);
+                controllableAvailableActions.add(anAction);
 
-        if (controllableAviableActions.size() == 0)
-        	controllableAviableActions = availableActions;
+        if (controllableAvailableActions.size() == 0)
+        	controllableAvailableActions = availableActions;
         
-        return this.strategyNewAction.chooseNextAction(controllableAviableActions);
+        return this.strategyNewAction.chooseNextAction(controllableAvailableActions);
     }
     //endregion
 }

@@ -23,7 +23,7 @@ public class Knowledge
         this.currentStates = new int[components.length];
         this.stateEquivalence = new ArrayList<>(components.length);
 
-        //State assignment seems inefficient (extra copying?)
+
         for (int i = 0; i < components.length; i++)
         {
             this.components[i] = components[i];
@@ -144,6 +144,11 @@ public class Knowledge
 
         throw new UnsupportedOperationException("Wrong state equivalence");
     }
+    public void removeUnreachableStates()
+    {
+        for(CompactState component : components)
+            component.reachable();
+    }
     //endregion
 
     //region Private methods
@@ -156,20 +161,21 @@ public class Knowledge
     {
         this.components[componentNumber].states[this.currentStates[componentNumber]].updateEvent(oldEvent, newEvent);
     }
-    private void changeState(Integer componentNumber, EventState modelNewEventState, Integer nextViewState)
-    {
+
+    private void changeState(Integer componentNumber, EventState modelNewEventState, Integer nextViewState) {
         Integer nextKnowledgeState = null;
         for (int i = 0; i < this.stateEquivalence.get(componentNumber).size(); i++)
-            if (this.stateEquivalence.get(componentNumber).get(i).getViewStateNumber().equals(nextViewState))
+            if(this.stateEquivalence.get(componentNumber).get(i).getViewStateNumber().equals(nextViewState))
                 nextKnowledgeState = this.stateEquivalence.get(componentNumber).get(i).getKnowledgeStateNumber();
 
-        if (nextKnowledgeState != null)
+        if(nextKnowledgeState != null)
             this.currentStates[componentNumber] = nextKnowledgeState;
-        else
-        {
+        else {
+            //this is a new state for knowledge, so the corresponding model has to be in a new state
             this.currentStates[componentNumber] = this.components[componentNumber].states.length;
             this.stateEquivalence.get(componentNumber).add(new StateEquivalence(nextViewState, this.currentStates[componentNumber]));
             this.addState(componentNumber, this.currentStates[componentNumber], modelNewEventState);
+
         }
     }
     private void addState(Integer componentNumber, int nextState, EventState modelNewEventState)

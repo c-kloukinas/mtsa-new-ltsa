@@ -19,7 +19,7 @@ public class Model
     //endregion
 
     //region Public methods
-    public EventState modifiedExecute(int componentNumber, String nextViewAction)
+    public EventState execute(int componentNumber, String nextViewAction)
     {
         CompactState component = this.components[componentNumber];
         EventState currentState = component.states[this.currentStates[componentNumber]];
@@ -42,7 +42,7 @@ public class Model
             {
                 if (event == anEvent)
                 {
-                    //if I can execute nextAction from the current state
+                    //I can execute nextAction from the current state
                     this.currentStates[componentNumber] = currentState.getNext(event);
                     return EventState.copy(component.states[this.currentStates[componentNumber]]);
                 }
@@ -71,6 +71,8 @@ public class Model
         throw new UnsupportedOperationException("Invalid action");
     }
 
+    //old version
+    /*
     public EventState execute(int componentNumber, String nextViewAction)
     {
         if (nextViewAction.equals("WAIT"))
@@ -118,6 +120,7 @@ public class Model
 
         throw new UnsupportedOperationException("Invalid action");
     }
+    */
     public void reset()
     {
         this.currentStates[0] = 0;

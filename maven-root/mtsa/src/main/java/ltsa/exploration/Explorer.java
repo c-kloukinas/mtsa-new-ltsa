@@ -64,6 +64,7 @@ public class Explorer
 
         return mtsControlProblemAnswer;
     }
+
     public void explore()
     {
         if (this.strategyManager.inLoop(this.traceStatesCurrentStrategy))
@@ -78,7 +79,7 @@ public class Explorer
     {
         this.execute(nextAction);
     }
-    public String[] getAviableActions()
+    public String[] getAvailableActions()
     {
         HashSet<String> currentStateAvailableControllableActions = this.view.getCurrentStateAvailableActions(0);
         String[] array = new String[currentStateAvailableControllableActions.size()];
@@ -99,6 +100,12 @@ public class Explorer
     {
         return ArrayUtils.addAll(this.view.getCurrentStates(), this.knowledge.getCurrentStates());
     }
+
+    public void removeUnreachableStates()
+    {
+        this.knowledge.removeUnreachableStates();
+    }
+
     //endregion
 
     //region Private methods
@@ -130,8 +137,7 @@ public class Explorer
     }
     private void executeInModelAndKnowledge(Integer componentNumber, String nextAction, Integer nextViewState, HashSet<String> stateActions)
     {
-        //cambie execute por modifiedExecute
-        EventState nextModelState = this.model.modifiedExecute(componentNumber, nextAction);
+        EventState nextModelState = this.model.execute(componentNumber, nextAction);
         this.knowledge.execute(componentNumber, nextAction, nextViewState, nextModelState);
         this.updateKnowledgeFromCurrentStateActions(componentNumber, stateActions);
     }
@@ -157,5 +163,6 @@ public class Explorer
         this.traceLastStates = new ArrayList<>();
         this.traceLastActions = new ArrayList<>();
     }
+
     //endregion
 }

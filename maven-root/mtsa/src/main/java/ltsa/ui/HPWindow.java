@@ -2149,11 +2149,11 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         // Goal
         GRControllerGoal<String> goal = current.goal;
-        HashSet<String> controlableActions = new HashSet<>(0);
+        HashSet<String> controllableActions = new HashSet<>(0);
         for (String anAction : goal.getControllableActions())
             if (!anAction.contains("["))
-                controlableActions.add(anAction);
-        goal.setControllableActions(controlableActions);
+                controllableActions.add(anAction);
+        goal.setControllableActions(controllableActions);
 
         // Strategy manager
         Strategy[] strategies = new Strategy[1];
@@ -2192,13 +2192,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             return;
         }
 
-        String[] aviableActions = this.explorer.getAviableActions();
-        int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, aviableActions, aviableActions[0]);
+        String[] availableActions = this.explorer.getAvailableActions();
+        int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions, availableActions[0]);
 
         if (choice == -1)
             return;
 
-        this.explorer.explore(aviableActions[choice]);
+        this.explorer.explore(availableActions[choice]);
 
         exploration_output();
     }
@@ -2214,11 +2214,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
             if (mtsControlProblemAnswer.equals("ALL")) {
                 this.outln("All implementations can be controlled");
+                //this.explorer.removeUnreachableStates();
                 break;
             }
 
             if (mtsControlProblemAnswer.equals("NONE")) {
                 this.outln("There is no controller for model for the given setting");
+                //this.explorer.removeUnreachableStates();
                 break;
             }
 
