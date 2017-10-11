@@ -1,0 +1,45 @@
+VIEW = P01,
+P01 = (sur -> P06 | este -> P02),
+P02 = (este -> P03 | oeste -> P01),
+P03 = (sur -> P08 | este -> P04 | oeste -> P02),
+P04 = (este -> P05),
+P05 = (sur -> P10),
+P06 = (norte -> P01 | este -> P07),
+P07 = (norte -> P02 | sur -> P12),
+P08 = (norte -> P03 | este -> P09),
+P09 = (oeste -> P08),
+P10 = (oeste -> P09),
+P11 = (norte ->P06 | sur -> P16),
+P12 = (sur -> P17 | este -> P13),
+P13 = (norte -> P08 | este -> P14),
+P14 = (este -> P15 | oeste -> P13),
+P15 = (norte -> P10 | sur -> P20),
+P16 = (norte -> P11 | sur -> P21),
+P17 = (norte -> P12 | sur -> P22),
+P18 = (norte -> P13 | sur -> P23 | oeste -> P17),
+P19 = (norte -> P14 | este -> P20 | oeste -> P18),
+P20 = (oeste -> P19),
+P21 = (norte -> P16 | este -> P22),
+P22 = (oeste -> P21),
+P23 = (este -> P24 | oeste -> P22),
+P24 = (norte -> P19 | este -> P25),
+P25 = (norte -> P20 | oeste -> P24 | salir -> P25).
+
+MODEL = (norte? -> MODEL | sur? -> MODEL | este? -> MODEL | oeste? -> MODEL | salir? -> MODEL).
+
+set Controllable_25 = {norte, sur, este, oeste, salir}
+fluent F_Salir = <salir, Controllable_25\{salir}>
+assert A_Salir = F_Salir
+
+controllerSpec GOAL_25 = {
+liveness = {A_Salir}
+controllable = {Controllable_25}
+}
+
+exploration M25 = 
+{
+	environment = {VIEW},
+	model = {MODEL},
+	goal = {GOAL_25}
+}
+
