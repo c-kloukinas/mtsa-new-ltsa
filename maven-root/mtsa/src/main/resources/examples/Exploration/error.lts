@@ -9,17 +9,17 @@ P06 = (norte -> P01 | este -> P07),
 P07 = (este -> P08 | oeste -> P06),
 P08 = (este -> P09 | oeste -> P07 | sur -> P11),
 P09 = (este -> P10 | oeste -> P08),
-P10 = (oeste -> P09 | salir -> P10),
+P10 = (oeste -> P09),
 P11 = (sur -> P12 | norte -> P08),
 P12 = (norte -> P11).
 
-
+//CUIDADO, NO SATISFACE PODER VOLVER HACIA EL LUGAR ORIGINAL
 MODEL = CENTRO,
 CENTRO = (este?->ESTE | oeste?->OESTE | sur?->SUR | norte?->NORTE | salir?->CENTRO),
-ESTE = (oeste->CENTRO | sur?->SUR | norte?->NORTE | salir?->ESTE),
-OESTE = (este->CENTRO | sur?->SUR | norte?->NORTE | salir?->OESTE),
-NORTE = (este?->ESTE | oeste?->OESTE | sur->CENTRO | salir?->NORTE),
-SUR = (este?->ESTE | oeste?->OESTE | norte->CENTRO | salir?->SUR).
+ESTE = (este?->ESTE | oeste->CENTRO | sur?->SUR | norte?->NORTE | salir?->ESTE),
+OESTE = (este->CENTRO | oeste?->OESTE | sur?->SUR | norte?->NORTE | salir?->OESTE),
+NORTE = (este?->ESTE | oeste?->OESTE | sur->CENTRO | norte?->NORTE | salir?->NORTE),
+SUR = (este?->ESTE | oeste?->OESTE | sur?->SUR | norte->CENTRO | salir?->SUR).
 
 
 set Controllable = {norte, sur, este, oeste, salir}

@@ -2214,13 +2214,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
             if (mtsControlProblemAnswer.equals("ALL")) {
                 this.outln("All implementations can be controlled");
-                //this.explorer.removeUnreachableStates();
+                this.explorer.removeUnreachableStates();
                 break;
             }
 
             if (mtsControlProblemAnswer.equals("NONE")) {
                 this.outln("There is no controller for model for the given setting");
-                //this.explorer.removeUnreachableStates();
+                this.explorer.removeUnreachableStates();
                 break;
             }
 

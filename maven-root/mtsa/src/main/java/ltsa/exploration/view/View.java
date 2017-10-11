@@ -3,6 +3,7 @@ package ltsa.exploration.view;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import com.google.common.primitives.Ints;
 import ltsa.lts.CompactState;
+import ltsa.lts.EventState;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -101,15 +102,19 @@ public class View
 
     /**
      * Obtains all fo the exiting transitions from the current state of component
-     * @param component integer representing the position of the component in the components array
+     * @param componentNumber integer representing the position of the component in the components array
      * @return All actions in the current state of component. They might not be available to execute
      */
-    private HashSet<String> getCurrentStateActions(int component)
+    private HashSet<String> getCurrentStateActions(int componentNumber)
     {
-        int[] currentStateEvents = this.components[component].states[this.currentStates[component]].getEvents();
+        CompactState component = this.components[componentNumber];
+        EventState currentState = component.states[this.currentStates[componentNumber]];
         HashSet<String> currentStateActions = new HashSet<>(0);
-        for (int currentStateEvent : currentStateEvents)
-            currentStateActions.add(this.components[component].alphabet[currentStateEvent]);
+        if (currentState != null) {
+            int[] currentStateEvents = currentState.getEvents();
+            for (int currentStateEvent : currentStateEvents)
+                currentStateActions.add(this.components[componentNumber].alphabet[currentStateEvent]);
+        }
         return currentStateActions;
     }
 
