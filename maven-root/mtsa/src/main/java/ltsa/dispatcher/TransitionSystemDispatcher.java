@@ -416,7 +416,7 @@ public class TransitionSystemDispatcher {
 			}
 
 			toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-			lastMachine.writePrismFile("h:/contsynth/controllers/" + toCompose.name + ".nm", toCompose.name);
+			lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
 
 			ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
 		}
@@ -452,7 +452,7 @@ public class TransitionSystemDispatcher {
 			}
 
 			toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-			lastMachine.writePrismFile("h:/contsynth/controllers/" + toCompose.name + ".nm", toCompose.name);
+			lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
 
 			ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
 		}
