@@ -1,0 +1,31 @@
+
+ATM_MTS = LOGGED_OUT,
+LOGGED_OUT= (login?->ATTEMPT_LOGIN),
+ATTEMPT_LOGIN = ( fail?->LOGGED_OUT | success?->LOGGED_IN),
+LOGGED_IN = (balance->returnBalance->LOGGED_IN | withdraw->dispense->LOGGED_IN | topup?->deposit->LOGGED_IN | exit?->LOGGED_OUT).
+
+ATM_LTS = START,
+START = (login -> LOGIN),
+LOGIN = (success -> SUCCESS | fail -> START ),
+SUCCESS = (balance ->returnBalance->SUCCESS|  withdraw->dispense->SUCCESS | exit -> START).
+
+set Alphabet = {login, exit, withdraw, balance, success, fail, topup, returnBalance, dispense}
+set Controllable = {login, exit, withdraw, balance, topup}
+fluent F_Operations = <{balance, withdraw}, Alphabet\{balance, withdraw}> initially 0
+assert A_Operations = F_Operations
+
+fluent F_LoggedIn = <success,fail> initially 0
+assert CanLogIn = F_LoggedIn
+
+controllerSpec GOAL = {
+	assumption = {CanLogIn}
+	liveness = {A_Operations}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {ATM_LTS},
+	model = {ATM_MTS},
+	goal = {GOAL}
+}

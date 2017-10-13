@@ -34,7 +34,7 @@ public class StrategyNewAction extends Strategy
         String[] alphabet = this.knowledge.getComponents()[0].alphabet;
         for (int anEvent : this.knowledge.getComponents()[0].states[this.knowledge.getCurrentStates()[0]].getEvents())
             for (String anAvailableAction : availableActions)
-                if (alphabet[anEvent].equals(anAvailableAction + '?'))
+                if (alphabet[anEvent].equals(anAvailableAction + '?') || alphabet[anEvent].equals(anAvailableAction))
                     return anAvailableAction;
 
         // The new action is in another state

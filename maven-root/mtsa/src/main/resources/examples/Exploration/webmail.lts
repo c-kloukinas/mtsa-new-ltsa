@@ -1,0 +1,47 @@
+//ATM Example from Weak Alphabet Merging of Partial Behaviour Models
+
+A = LOGGED_OUT,
+LOGGED_OUT= (login?->ATTEMPT_LOGIN),
+ATTEMPT_LOGIN = ( fail?->LOGGED_OUT| success? -> LOGGED_IN),
+LOGGED_IN = (balance->LOGGED_IN | withdraw->LOGGED_IN | topup?->LOGGED_IN | exit?->LOGGED_OUT).
+
+//Lo hago deterministico
+B = START,
+START = (login -> FIRST_ATTEMPT),
+FIRST_ATTEMPT = (success -> START | fail?->FIRST_FAILURE),
+FIRST_FAILURE = (login? -> SECOND_ATTEMPT),
+SECOND_ATTEMPT = (success?->START | fail?->SECOND_FAILURE),
+SECOND_FAILURE = (retainCard->CARD_RETAINED),
+CARD_RETAINED = (recoverCard->START).
+
+||MODEL = (A || B).
+
+E = ZERO,
+ZERO = (login -> ONE),
+ONE = (success -> THREE | fail -> login -> FOUR ),
+THREE = ({balance, withdraw}->THREE | exit -> ZERO),
+FOUR = (success -> THREE | fail -> retainCard -> recoverCard -> ZERO).
+
+||VIEW = E.
+
+set Alphabet = {login, exit, withdraw, balance, recoverCard, success, fail, topup, retainCard}
+set Controllable = {login, exit, withdraw, balance, recoverCard}
+fluent F_Operations = <{balance, withdraw}, Alphabet\{balance, withdraw}>
+assert A_Operations = F_Operations
+
+fluent F_LoggedIn = <success,fail>
+assert CanLogIn = F_LoggedIn
+
+controllerSpec GOAL = {
+	assumption = {CanLogIn}
+	liveness = {A_Operations}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {VIEW},
+	model = {MODEL},
+	goal = {GOAL},
+	environment_actions = {{fail, fail, retainCard, success}}
+}
