@@ -134,28 +134,6 @@ public class FluentUtils {
 				}
 			}
 		}	
-		for (State from : mts.getStates()) {
-			for (Pair<Action, State> transition : mts.getTransitions(from, TransitionType.REQUIRED)) {
-				State to = transition.getSecond();
-				if (mts.getTransitions(to, TransitionType.REQUIRED).size()<1) {
-					continue;
-				}
-//				for (Fluent fluent : fluents) {
-//					String errorMessage = "State: " + to + " has the top value for fluent: " + fluent;
-//					boolean stateToValuation = valuation.isTrue(to, fluent);
-//					if (valuation.isTrue(from, fluent)) { 
-//						if (isActionInTerminatingSymbols(transition.getFirst(), fluent)) {
-//							Validate.isTrue(!stateToValuation, errorMessage);
-//						}
-//					} else {
-//						if (isActionInInitiatingSymbols(transition.getFirst(), fluent)) {
-//							Validate.isTrue(stateToValuation, errorMessage);
-//						} 
-//					}
-//				}
-			}
-		}
-		
 		return valuation;
 	}
 	
