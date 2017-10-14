@@ -69,8 +69,8 @@ public class LTSImpl<State, Action>
 	}
 
 	@Override
-	protected void removeTransitions(Collection<State> unreachableStates) {
-		this.removeTransitions(this.transitions, unreachableStates);
+	protected void removeTransitions(Collection<State> unreachableStates, Collection<State> reachableStates) {
+		this.removeTransitions(this.transitions, unreachableStates, reachableStates);
 	}
 
 	@Override
