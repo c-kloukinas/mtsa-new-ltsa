@@ -7,7 +7,7 @@ import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
@@ -58,12 +58,13 @@ public class UpdatingControllerSynthesizer {
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
+        final Set<String> controllableActions = uccs.getUpdateGRGoal().getControllableActions();
+        CompactState compactSafetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, controllableActions);
 
-        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
-
+        final MTS<Long, String> safetyEnv = AutomataToMTSConverter.getInstance().convert(compactSafetyEnv);
         output.outln("Environment states after safety: "+ (safetyEnv.getStates().size() -1)); // dont know why I should do the substraction but must be there
 
-        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
+        compactSafetyEnv.name = "E_u||G(safety)";
 //		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
 //		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(E_u, "E_u", false);
 

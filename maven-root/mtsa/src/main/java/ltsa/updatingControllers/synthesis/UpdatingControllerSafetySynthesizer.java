@@ -8,7 +8,6 @@ import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -28,7 +27,7 @@ import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
 public class UpdatingControllerSafetySynthesizer {
 
 
-    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
+    public static CompactState synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
 
         makeOldActionsUncontrollable(controllableActions, metaEnvironment);
 
@@ -177,7 +176,7 @@ public class UpdatingControllerSafetySynthesizer {
         }
     }
 
-    public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> safetyEnv) {
+    public static CompactState getDontDoTwiceGoals(MTS<Long, String> safetyEnv) {
 
         Vector<CompactState> machinesToCompose = new Vector<CompactState>();
         machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(safetyEnv, "safetyEnv"));
@@ -188,7 +187,7 @@ public class UpdatingControllerSafetySynthesizer {
 
         CompositeState c = new CompositeState(machinesToCompose);
         c.compose(new StandardOutput());
-        return AutomataToMTSConverter.getInstance().convert(c.composition);
+        return c.composition;
     }
 
     private static CompactState dontDoTwiceModel(String dontDoTwiceAction) {
