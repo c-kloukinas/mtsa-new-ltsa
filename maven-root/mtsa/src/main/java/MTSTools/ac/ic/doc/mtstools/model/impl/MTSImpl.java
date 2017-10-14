@@ -197,9 +197,9 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	// }
 
 	@Override
-	protected void removeTransitions(Collection<State> unreachableStates) {
+	protected void removeTransitions(Collection<State> unreachableStates, Collection<State> reachableStates) {
 		for (Map<State, BinaryRelation<Action, State>> transitions : this.transitionsByType.values()) {
-			this.removeTransitions(transitions, unreachableStates);
+			this.removeTransitions(transitions, unreachableStates, reachableStates);
 		}
 	}
 }

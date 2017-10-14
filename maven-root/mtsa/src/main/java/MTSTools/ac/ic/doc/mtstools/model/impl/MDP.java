@@ -85,7 +85,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
   }
   
   @Override
-  protected void removeTransitions(Collection<Long> unreachableStates)
+  protected void removeTransitions(Collection<Long> unreachableStates, Collection<Long> reachableStates)
   {
     for (long state : unreachableStates)
       transitions.remove(state);

@@ -46,7 +46,7 @@ public class MarkedMTS<S, A> extends MTSImpl<S, A> {
 		MarkedMTS<S, A> chopped = new MarkedMTS<S, A>(this, initialState, this.markedStatesSet);
 		Set<S> markedStates = this.selectMarkedStates(currentState);
 		Collection<S> unreachable = CollectionUtils.subtract(getInternalState(), markedStates);
-		chopped.removeStates(unreachable);
+		chopped.removeStates(unreachable, markedStates);
 
 		Set<A> newActions = new HashSet<A>();
 		for (S state : chopped.getStates()) {
