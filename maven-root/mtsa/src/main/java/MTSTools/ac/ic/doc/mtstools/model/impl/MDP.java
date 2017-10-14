@@ -25,6 +25,13 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
         super(initialState);
     }
 
+    @Override
+    protected void removeTransitions(Collection<Long> unreachableStates, Collection<Long> reachableStates)
+    {
+        for (long state : unreachableStates)
+            transitions.remove(state);
+    }
+
     public boolean addTransition(Long from, String label, Long to, double probability, int bundle) {
         if (!getStates().contains(from))
             addState(from);

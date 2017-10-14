@@ -97,7 +97,7 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 		State state = getInitialState();
 		Collection<State> reachableStates = getReachableStatesBy(state);
 		Collection<State> unreachable = CollectionUtils.subtract(getInternalState(), reachableStates);
-		this.removeStates(unreachable);
+		this.removeStates(unreachable, reachableStates);
 		return !unreachable.isEmpty();
 		
 	}
@@ -118,17 +118,18 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 		return reachableStates;
 	}
 
-	protected void removeStates(Collection<State> unreachableStates) {
-		this.removeTransitions(unreachableStates);
+	protected void removeStates(Collection<State> unreachableStates, Collection<State> reachableStates) {
+		this.removeTransitions(unreachableStates, reachableStates);
 		this.getInternalState().removeAll(unreachableStates);
 	}
 	
-	protected void removeTransitions(Map<State, BinaryRelation<Action, State>> transitions, Collection<State> unreachableStates) {
+	protected void removeTransitions(Map<State, BinaryRelation<Action, State>> transitions, Collection<State> unreachableStates, Collection<State> reachable) {
 		transitions.keySet().removeAll(unreachableStates);
+		boolean checkReachable = unreachableStates.size() > reachable.size();
 		for (BinaryRelation<Action, State> rel : transitions.values()) {
 			for (Iterator<Pair<Action, State>> iter = rel.iterator(); iter.hasNext();) {
 				State state = iter.next().getSecond();
-				if (unreachableStates.contains(state)) {
+				if (checkReachable ? (!reachable.contains(state)) : (unreachableStates.contains(state))) {
 					iter.remove();
 				}				
 			}			
@@ -138,8 +139,9 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 	/**
 	 * removes all transitions, which has one of the passesed states as source or target.
 	 * @param unreachableStates
+	 * @param reachableStates
 	 */
-	abstract protected void removeTransitions(Collection<State> unreachableStates);
+	abstract protected void removeTransitions(Collection<State> unreachableStates, Collection<State> reachableStates);
 
 	public void setInitialState(State state)
 	{
