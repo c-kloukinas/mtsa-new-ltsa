@@ -368,8 +368,9 @@ public class EventState {
 	public static boolean hasNonDet(EventState head) {
 		EventState p = head;
 		while (p != null) {
-			if (p.nondet != null)
+            if (p.nondet != null) {
 				return true;
+            }
 			p = p.list;
 		}
 		return false;

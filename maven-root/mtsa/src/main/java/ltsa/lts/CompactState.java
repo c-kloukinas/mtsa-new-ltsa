@@ -399,8 +399,11 @@ public class CompactState implements Automata {
 
 
     public boolean isNonDeterministic() {
-        for (int i = 0; i < maxStates; i++)
-            if (EventState.hasNonDet(states[i])) return true;
+        for (int i = 0; i < maxStates; i++) {
+            if (EventState.hasNonDet(states[i])) {
+                return true;
+            }
+        }
         return false;
     }
 
