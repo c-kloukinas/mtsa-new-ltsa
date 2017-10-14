@@ -84,10 +84,6 @@ public class ControllerUtils {
 		machinesToCompose.add(instance.convert(mts, " "));
 		Set<String> mtsActions = mts.getActions();
 
-		List<MTS<Long, String>> toCompose = new ArrayList<MTS<Long, String>>();
-		toCompose.add(mts);
-
-
 		for (Fluent fluent : fluents) {
 			MTS<Long, String> modelFrom = getModelFrom(fluent);
 			logNotPresentActions(mtsActions, modelFrom.getActions());
