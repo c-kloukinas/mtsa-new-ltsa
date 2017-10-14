@@ -28,8 +28,10 @@ public class UpdatingControllerSynthesizer {
 	public static void generateController(UpdatingControllerCompositeState uccs, LTSOutput output) {
 
 		// set environment
+        final long convertingTime = System.currentTimeMillis();
 		MTS<Long, String> oldC = uccs.getOldController();
         MTS<Long, String> mapping = uccs.getMapping();
+        UpdatingControllerSafetySynthesizer.logConvertingTime(convertingTime);
 
         UpdatingEnvironmentGenerator updEnvGenerator = new UpdatingEnvironmentGenerator(oldC, mapping);
 		updEnvGenerator.generateEnvironment();
@@ -47,7 +49,9 @@ public class UpdatingControllerSynthesizer {
 	private static void solveControlProblem(
             UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output) {
 
+        long convertingTime = System.currentTimeMillis();
         MTS<Long, String> E_u = ControllerUtils.UpdateEnvironment2MTS(updEnv);
+        UpdatingControllerSafetySynthesizer.logConvertingTime(convertingTime);
         Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
         List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
         Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
@@ -61,7 +65,9 @@ public class UpdatingControllerSynthesizer {
         final Set<String> controllableActions = uccs.getUpdateGRGoal().getControllableActions();
         CompactState compactSafetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, controllableActions);
 
+        convertingTime = System.currentTimeMillis();
         final MTS<Long, String> safetyEnv = AutomataToMTSConverter.getInstance().convert(compactSafetyEnv);
+        UpdatingControllerSafetySynthesizer.logConvertingTime(convertingTime);
         output.outln("Environment states after safety: "+ (safetyEnv.getStates().size() -1)); // dont know why I should do the substraction but must be there
 
         compactSafetyEnv.name = "E_u||G(safety)";
