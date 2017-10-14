@@ -46,10 +46,9 @@ public class ControllerUtils {
 				sync.addTransition(envState, action, envState);
 			}
 		}
-//this is how this method must be once the composition is made generic. 
+//this is how this method must be once the composition is made generic.
 		//	public static <State, Action> void makeSynchronous(MTS<State, Action> mts, Set<Action> controlledActions,
 //			State envState, State contState, Action envYields, Action contYields) {
-//		
 //		LTS<State, Action> sync = new LTSImpl<State, Action>(envState, "Sync");
 //		sync.addState(contState);
 //		sync.addAction(contYields);
@@ -149,7 +148,7 @@ public class ControllerUtils {
 	 * @param output
 	 * @return
 	 */
-	//TODO make this method work for MTS as well. 
+	//TODO make this method work for MTS as well.
 	public static MTS<Long, String> embedFluents(MTS<Long, String> mts, ControllerGoal<String> goal, LTSOutput output) {
 		output.outln("Environment states: " + mts.getStates().size());
 		MTS<Long, String> result = ControllerUtils.removeTopStates(mts, goal.getFluents());
@@ -162,7 +161,7 @@ public class ControllerUtils {
 		return result;
 	}
 
-	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control. 
+	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control.
 	public static MTS<Pair<Long, Set<String>>, String> getSubSetConstructionFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
 		MTS<Pair<Long, Set<String>>, String> result = new MTSImpl<Pair<Long, Set<String>>, String>(Pair.create(mts.getInitialState(), (Set<String>) null));
 		result.addActions(mts.getActions());
@@ -248,7 +247,7 @@ public class ControllerUtils {
 		return result;
 	}
 
-	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control. 
+	//to be refactored. It needs to be generalised as a strategy together with the subset construction for MTS Control.
 	public static MTS<Pair<Set<Long>, String>, String> getControllableDeterminisationFor(MTS<Long, String> mts, Set<String> controllable, LTSOutput output) {
 		Pair<Set<Long>, String> initialSet = Pair.create(Collections.singleton(mts.getInitialState()), (String) null);
 		MTS<Pair<Set<Long>, String>, String> result = new MTSImpl<Pair<Set<Long>, String>, String>(initialSet);
