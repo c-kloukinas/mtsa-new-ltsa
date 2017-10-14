@@ -137,7 +137,7 @@ public class FluentUtils {
 		return valuation;
 	}
 	
-	private <State, Action> void initialiseInitialState(Collection<Fluent> fluents,
+	public <State, Action> void initialiseInitialState(Collection<Fluent> fluents,
 			MTS<State, Action> mts, FluentStateValuation<State> relation) {
 
 		for (Fluent fluent : fluents) {

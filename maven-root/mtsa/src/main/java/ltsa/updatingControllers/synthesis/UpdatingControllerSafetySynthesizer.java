@@ -41,8 +41,8 @@ public class UpdatingControllerSafetySynthesizer {
     }
 
     private static FluentStateValuation<Long> buildValuations(MTS<Long, String> metaEnv, Set<Fluent> fluents) {
-
         FluentStateValuation<Long> fsv = new FluentStateValuation<Long>(metaEnv.getStates());
+        FluentUtils.getInstance().initialiseInitialState(fluents, metaEnv, fsv);
 
         // BFS
         Queue<Long> toVisit = new LinkedList<Long>();
@@ -50,13 +50,6 @@ public class UpdatingControllerSafetySynthesizer {
         toVisit.add(firstState);
         ArrayList<Long> discovered = new ArrayList<Long>();
 
-        // add initially true fluents to the initial state
-        for (Fluent fl : fluents){
-
-            if (fl.isInitialValue()){
-                fsv.addHoldingFluent(firstState,fl);
-            }
-        }
 
         while (!toVisit.isEmpty()) {
             Long actualInMetaEnv = toVisit.remove();
