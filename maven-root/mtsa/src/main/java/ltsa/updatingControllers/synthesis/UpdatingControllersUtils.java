@@ -21,6 +21,8 @@ import ltsa.updatingControllers.UpdateConstants;
 
 import java.util.*;
 
+import com.beust.jcommander.internal.Sets;
+
 import static ltsa.updatingControllers.UpdateConstants.*;
 
 public class UpdatingControllersUtils {
@@ -42,10 +44,10 @@ public class UpdatingControllersUtils {
 		reconfigureAction.add(new SingleSymbol(UpdateConstants.RECONFIGURE));
 		startAction.add(new SingleSymbol(UpdateConstants.START_NEW_SPEC));
 
-		beginFluent = new FluentImpl("BeginUpdate", beginAction, new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false);
-		stopFluent = new FluentImpl("StopOldSpec", stopAction, new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false);
-		reconFluent = new FluentImpl("Reconfigure", reconfigureAction, new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false);
-		startFluent = new FluentImpl("StartNewSpec", startAction, new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>(), false);
+		beginFluent = new FluentImpl(UpdateConstants.BEGIN_UPDATE_FLUENT_NAME, beginAction, Sets.newHashSet(), false);
+		stopFluent = new FluentImpl(UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME, stopAction, beginAction, false);
+		reconFluent = new FluentImpl(UpdateConstants.RECONFIGURE_FLUENT_NAME, reconfigureAction, beginAction, false);
+		startFluent = new FluentImpl(UpdateConstants.START_NEW_SPEC_FLUENT_NAME, startAction, beginAction, false);
 		
 		UpdatingControllersUtils.UPDATE_FLUENTS.add(beginFluent);
 		UpdatingControllersUtils.UPDATE_FLUENTS.add(stopFluent);
@@ -96,10 +98,10 @@ public class UpdatingControllersUtils {
 																 ControllerGoalDefinition newGoalDef, Symbol
 																	 controllableSetSymbol, LTSOutput output) {
 		ControllerGoalDefinition cgd = new ControllerGoalDefinition(updContDef.getName());
-		cgd.addAssumeDefinition(new Symbol(123, "BeginUpdate")); //is this useless?we use the assumption in GR not here
-		cgd.addGuaranteeDefinition(new Symbol(123, "StopOldSpec")); //is this useless? we use Guarantee in GR not here
-		cgd.addGuaranteeDefinition(new Symbol(123, "StartNewSpec")); //besides the symbol redirects to nothing.
-		cgd.addGuaranteeDefinition(new Symbol(123, "Reconfigure"));
+		cgd.addAssumeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.BEGIN_UPDATE)); //is this useless?we use the assumption in GR not here
+		cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME)); //is this useless? we use Guarantee in GR not here
+		cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.START_NEW_SPEC_FLUENT_NAME)); //besides the symbol redirects to nothing.
+		cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.RECONFIGURE_FLUENT_NAME));
 		addFailures(cgd, oldGoalDef); //same here, failures are for liveness right?
 		addFailures(cgd, newGoalDef);
 
@@ -199,7 +201,7 @@ public class UpdatingControllersUtils {
 	 */
 	private static void generateUpdateGoals(ControllerGoalDefinition oldGoalDef, ControllerGoalDefinition newGoalDef,
 											List<Symbol> transitionGoalDef, ControllerGoalDefinition cgd) {
-		
+		UpdatingControllersGoalsMaker.addUpdateFluents();
 		for (Symbol formula : oldGoalDef.getSafetyDefinitions()) {
 			UpdatingControllersGoalsMaker.addOldGoals(formula, cgd);
 		}
