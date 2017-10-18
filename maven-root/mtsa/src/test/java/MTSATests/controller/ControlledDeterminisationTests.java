@@ -25,7 +25,7 @@ public class ControlledDeterminisationTests {
         System.out.println(compileMTS.getStates().size());
     }
 
-    @Test
+    //  @Test
     public void testServicesExampleForLegalControllers() throws Exception {
         String testPath = "2013-services-legal.lts";
         MTS<Long, String> compileMTS = MTSCompiler.getInstance().compileMTS("DET_PLANT", getFile(testPath));
@@ -35,6 +35,6 @@ public class ControlledDeterminisationTests {
     }
 
     public File getFile(String testFileName) throws IOException {
-        return LTSTestsUtils.getFile("FSP", testFileName);
+        return LTSTestsUtils.getFile("ControlledDeterminisationTests", testFileName);
     }
 }

@@ -54,7 +54,7 @@ public class Examples {
 					if (!thisLine.equals("")) contents.add(thisLine);
 				 }
 		} catch (Exception e) {
-	       out.outln("Error getting resource: "+resource);
+	       out.ltsOutput.outln("Error getting resource: "+resource);
 		}
 		return contents;
 	}

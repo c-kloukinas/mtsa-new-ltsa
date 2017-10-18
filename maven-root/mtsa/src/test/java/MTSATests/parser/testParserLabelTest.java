@@ -26,7 +26,7 @@ public class testParserLabelTest {
     public void testPropertyInComposite() throws Exception {
         int errors = 0;
         File file;
-        String resourceFolder = "./FSP/ParserTests";
+        String resourceFolder = "ParserTests";
         URL resource = TestLTSCompose.class.getClassLoader().getResource(resourceFolder);
         String path = URLDecoder.decode(resource.getFile(), "UTF-8");
         File folder = new File(path);

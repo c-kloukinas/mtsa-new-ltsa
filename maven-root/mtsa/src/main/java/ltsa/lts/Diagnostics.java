@@ -1,9 +1,13 @@
 package ltsa.lts;
 
 
-public class Diagnostics {
+import ltsa.ui.StandardOutput;
 
-private static LTSOutput output = null;
+public class Diagnostics {
+    /**
+     * By default uses StandardOutput(). May be initialize with selected LTSOuput.
+     */
+    private static LTSOutput output = new StandardOutput();
 public  static boolean warningFlag = true;
 public  static boolean warningsAreErrors = false;
 

@@ -25,6 +25,11 @@ public class UpdateGraphDefinition {
 		return initialProblem;
 	}
 
+	/**
+	 *
+	 * @param initialProblem The symbol that represents the initial state of an update graph.
+	 *                       Used in graphUpdate controllers.
+	 */
 	public void setInitialProblem(Symbol initialProblem) {
 		this.initialProblem = initialProblem;
 	}
@@ -33,6 +38,11 @@ public class UpdateGraphDefinition {
 		return transitions;
 	}
 
+	/**
+	 *
+	 * @param transitions The set of transitions that represents the new transitions for an update graph.
+	 *                       Used in graphUpdate controllers.
+	 */
 	public void setTransitions(List<Symbol> transitions) {
 		this.transitions = transitions;
 	}

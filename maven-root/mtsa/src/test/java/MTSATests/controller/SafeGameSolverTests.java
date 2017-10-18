@@ -44,7 +44,7 @@ public class SafeGameSolverTests{
 	@DataProvider(name = "safeGameTest")
 	public Object[][] safeGameParameters() {
 		return new Object[][] {
-		{"../ltsa/dist/examples/SafetyCuts/Tests/safe_game_test.lts","MUT","EXP","C","G1","../ltsa/dist/examples/SafetyCuts/Results/safe_game_test.results"}
+		{"SafetyCuts/Tests/safe_game_test.lts","MUT","EXP","C","G1","SafetyCuts/Results/safe_game_test.results"}
 		};
 	}	
 	

@@ -1,17 +1,16 @@
 package MTSATests.controller;
 
-import sun.reflect.generics.reflectiveObjects.NotImplementedException;
 
-public abstract class LTSLTLPropertyTest extends LTSTestHelper {	
+public abstract class LTSLTLPropertyTest extends LTSTestHelper {
 
-	protected void run(String filename, String controllerName, String[] properties) {
-		for(String property:properties)
-			checkCompliance(filename, controllerName, property);
-	}
-	
-	protected void checkCompliance(String ltsFilename, String controllerName, String property){
-		throw new NotImplementedException();
-		/*
+    protected void run(String filename, String controllerName, String[] properties) {
+        for (String property : properties)
+            checkCompliance(filename, controllerName, property);
+    }
+
+    protected void checkCompliance(String ltsFilename, String controllerName, String property) {
+        throw new RuntimeException();
+        /*
 		//TODO: revisar con nico
 		CompositeState c = getCompositeFromFile(ltsFilename, controllerName);
 		
@@ -27,6 +26,6 @@ public abstract class LTSLTLPropertyTest extends LTSTestHelper {
 		
 		assertTrue(cs.getErrorTrace() == null || cs.getErrorTrace().isEmpty());
 		*/
-	}		
+    }
 
 }

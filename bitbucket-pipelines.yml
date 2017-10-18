@@ -7,7 +7,7 @@ pipelines:
           - maven
         script: # Modify the commands below to build your repository.
           - cd maven-root/mtsa
-          - mvn -B clean install # -B batch mode makes Maven less verbose
+          - mvn -B clean compile # -B batch mode makes Maven less verbose
     branches:
       master:
       - step:

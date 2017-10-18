@@ -52,6 +52,7 @@ class ProcessSpec extends Declaration {
     public boolean isMDP= false;
     public boolean isStarEnv = false;
     public Symbol goal;
+    public LabelSet actionsToErrorSet;
     
     File importFile = null;   // used if the process is imported from a .aut file
     
@@ -146,6 +147,13 @@ class ProcessSpec extends Declaration {
     		p.isOptimistic = isOptimistic;
     		return p;
     }
+
+	public void errorAlphabet(StateMachine m) {
+		if (actionsToErrorSet == null) {
+			return;
+		}
+		m.actionsToErrorSet = actionsToErrorSet.getActions(constants);
+	}
 
 }
 
