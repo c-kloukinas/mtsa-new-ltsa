@@ -309,7 +309,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			applicationContext = new ClassPathXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
 		} catch (Exception e)
 		{
-			applicationContext = new FileSystemXmlApplicationContext("src/main/java/ltsa/ltsa-context.xml");
+			applicationContext = null;
 		}
 		
 		isApplet = isap;
@@ -2084,6 +2084,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			
 		}
 		
+		//String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory, current, current.goal, configuration);
 		/*
 		String conflicts 						= adapter.getConflictForUI(this, this, currentDirectory
 				, current, current.goal, configuration);
@@ -2098,11 +2099,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 		eman.post(new LTSEvent(LTSEvent.INVALID, currentConflicts));
 		*/
 		out("Computing conflicts...");
-		MTS<Long, String> mtsaConflict			= TransitionSystemDispatcher.getConflict(current, current.goal, this);
+		MTS<Long, String> mtsaConflict;
+		
+		mtsaConflict		= TransitionSystemDispatcher.getConflict(current, current.goal, this);
+		//mtsaConflict			= TransitionSystemDispatcher.foldConflict(mtsaConflict, current.goal.getControllableActions());
 		
 		CompositeState temporaryComposite = new CompositeState(new Vector<CompactState>());
 		
-		temporaryComposite.machines.add(MTSToAutomataConverter.getInstance().convert(mtsaConflict, "Conflict 1"));
+		temporaryComposite.machines.add(MTSToAutomataConverter.getInstance().convert(mtsaConflict, "Conflict_1"));
 		eman.post(new LTSEvent(LTSEvent.INVALID, temporaryComposite));
 		
 		
@@ -2114,6 +2118,15 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";
 		}
 		out(efficencyReport);
+		
+		PrintWindow conflictPrints;
+		
+		if(textIO.indexOfTab("Conflict Transitions") > 0) {
+			textIO.removeTabAt(textIO.indexOfTab("Conflict Transitions"));
+		}
+		conflictPrints = new PrintWindow(temporaryComposite, eman);
+		textIO.addTab("Conflict Transitions", conflictPrints);
+		swapto(textIO.indexOfTab("Conflict Transitions"));
 		/*
 		for(CompactState machine : currentConflicts.machines){
 			efficencyReport += machine.name + " states: " + String.valueOf(machine.states.length) + ", diff: " + String.valueOf(initialStates - machine.states.length) + "\n";
