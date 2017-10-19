@@ -34,6 +34,21 @@ public class Knowledge
             this.stateEquivalence.add(new ArrayList<StateEquivalence>(1));
             this.stateEquivalence.get(i).add(new StateEquivalence(0, this.components[i].states.length - 1));
         }
+
+        /*
+        Esto actualiza como quiero el primer paso pero habria que cambiar tambien changeState para que ande bien
+        this.components[i] = components[i];
+        this.components[i].maxStates++;
+        this.components[i].states = Arrays.copyOf(components[i].states, components[i].states.length + 1);
+        this.components[i].states[this.components[i].states.length - 1] = EventState.copy(this.components[i].states[0]);
+        for(int j = this.components[i].states.length - 1; j > 0; j--)
+        {
+            this.components[i].swapStates(j,j-1);
+        }
+        this.currentStates[i] = 0;
+        this.stateEquivalence.add(new ArrayList<StateEquivalence>(1));
+        this.stateEquivalence.get(i).add(new StateEquivalence(0, 0));
+        */
     }
     //endregion
 
@@ -146,8 +161,16 @@ public class Knowledge
     }
     public void removeUnreachableStates()
     {
+
         for(CompactState component : components)
+        {
+            for (int j = 0; j < component.states.length -1; j++)
+            {
+                component.swapStates(j, j +1);
+            }
             component.reachable();
+        }
+
     }
     //endregion
 
