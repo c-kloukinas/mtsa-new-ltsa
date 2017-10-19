@@ -1,0 +1,34 @@
+MAPA = M1, 
+M1 = (este -> M2),
+M2 = (este -> M3 | oeste -> M1),
+M3 = (este -> M4 | oeste -> M2),
+M4 = (este -> M5 | oeste -> M3),
+M5 = (este -> M6 | oeste -> M4),
+M6 = (este -> M7 | oeste  -> M5),
+M7 = (cruzar -> M8 | oeste -> M6),
+M8 = (este -> M9 | cruzar -> M7),
+M9 = (este -> M8 | ganar -> M9).
+
+PUENTE = PUENTE_CERRADO,
+PUENTE_CERRADO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO),
+PUENTE_ABIERTO = (abrir -> PUENTE_ABIERTO | cruzar -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO).
+MTS_MAPA = (este? -> MTS_MAPA | cruzar? -> MTS_MAPA | oeste? -> MTS_MAPA | ganar? -> MTS_MAPA).
+MTS_PUENTE = (abrir? -> MTS_PUENTE | cerrar? -> MTS_PUENTE | cruzar? -> MTS_PUENTE).
+
+set Controllable_puente = {este, oeste, cruzar, ganar}
+fluent F_Ganar = <ganar, Controllable_puente\{ganar}>
+assert A_Ganar = F_Ganar
+fluent F_PuedeCruzar = <abrir, cruzar>
+assert PuedeCruzar = F_PuedeCruzar
+
+controllerSpec GOAL_PUENTE = {
+assumption = {PuedeCruzar}
+liveness = {A_Ganar}
+controllable = {Controllable_puente}
+}
+exploration PUENTE_CON_SALIDA = {
+environment = {MAPA, PUENTE},
+model = {MTS_MAPA, MTS_PUENTE},
+goal = {GOAL_PUENTE},
+environment_actions = {{cerrar, cerrar, cerrar, cerrar, cerrar, cerrar, cerrar, cerrar, cerrar, cerrar, abrir, abrir, abrir}}
+}

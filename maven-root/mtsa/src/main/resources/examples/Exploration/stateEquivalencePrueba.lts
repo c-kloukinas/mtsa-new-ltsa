@@ -1,0 +1,29 @@
+VIEW = P01,
+P01 = (sur -> P06 | este -> P02),
+P02 = (este->P01),
+P06 = (oeste->P01).
+
+MODEL = (norte? -> MODEL1 | sur? -> MODEL2 | este? -> MODEL3 | oeste? -> MODEL4 | salir? -> MODEL5),
+MODEL1 = ({norte?,sur?,este?,oeste?,salir?}-> MODEL),
+MODEL2 = ({norte?,sur?,este?,oeste?,salir?}-> MODEL),
+MODEL3 = ({norte?,sur?,este?,oeste?,salir?}-> MODEL),
+MODEL4 = ({norte?,sur?,este?,oeste?,salir?}-> MODEL),
+MODEL5 = ({norte?,sur?,este?,oeste?,salir?}-> MODEL).
+
+
+set Controllable_25 = {norte, sur, este, oeste, salir}
+fluent F_Salir = <salir, Controllable_25\{salir}>
+assert A_Salir = F_Salir
+
+controllerSpec GOAL_25 = {
+liveness = {A_Salir}
+controllable = {Controllable_25}
+}
+
+exploration M25 = 
+{
+	environment = {VIEW},
+	model = {MODEL},
+	goal = {GOAL_25}
+}
+
