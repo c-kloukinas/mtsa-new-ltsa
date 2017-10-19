@@ -44,7 +44,7 @@ public class UpdatingControllersUtils {
 		reconfigureAction.add(new SingleSymbol(UpdateConstants.RECONFIGURE));
 		startAction.add(new SingleSymbol(UpdateConstants.START_NEW_SPEC));
 
-		beginFluent = new FluentImpl(UpdateConstants.BEGIN_UPDATE_FLUENT_NAME, beginAction, Sets.newHashSet(), false);
+		beginFluent = new FluentImpl(UpdateConstants.BEGIN_UPDATE_FLUENT_NAME, beginAction, new HashSet(), false);
 		stopFluent = new FluentImpl(UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME, stopAction, beginAction, false);
 		reconFluent = new FluentImpl(UpdateConstants.RECONFIGURE_FLUENT_NAME, reconfigureAction, beginAction, false);
 		startFluent = new FluentImpl(UpdateConstants.START_NEW_SPEC_FLUENT_NAME, startAction, beginAction, false);
