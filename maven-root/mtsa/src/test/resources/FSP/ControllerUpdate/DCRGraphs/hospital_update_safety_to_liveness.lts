@@ -101,9 +101,13 @@ DT_EXECUTE = (s.add_req['dt] -> gm.remove['dt] -> dt.exec -> DT_PROP)+
 minimal ||HidedHospital = Hospital.
 
 ||MinimalHospital = HidedHospital.
-
-
 //MinimalHospital == 3.8
+
+controllerSpec OldSpec = {
+    safety = {OLD_SAFETY_GOALS}
+    controllable = {ControllableActions}
+}
+
 
 // ------------------------------------  NEW GOALS  -----------------------------------//
 
@@ -157,6 +161,12 @@ DT_EXECUTE = (s.add_req['dt] -> gm.remove['dt] -> dt.exec-> NEW_DT_PROP)+
 minimal ||NewHidedHospital = NewHospital\{gm.add_req['pm]}.
 
 ||NewMinimalHospital = NewHidedHospital.
+
+controllerSpec NewSpec = {
+    safety = {NEW_SAFETY_GOALS}
+    controllable = {ControllableActions}
+}
+
 
 // ------------------------------------  UPDATE PROBLEM  -----------------------------------//
 
