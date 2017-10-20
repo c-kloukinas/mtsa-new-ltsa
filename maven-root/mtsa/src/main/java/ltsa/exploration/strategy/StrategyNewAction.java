@@ -34,9 +34,12 @@ public class StrategyNewAction extends Strategy
         String[] alphabet = this.knowledge.getComponents()[0].alphabet;
         for (int anEvent : this.knowledge.getComponents()[0].states[this.knowledge.getCurrentStates()[0]].getEvents())
             for (String anAvailableAction : availableActions)
-                if (alphabet[anEvent].equals(anAvailableAction + '?') || alphabet[anEvent].equals(anAvailableAction))
+                if (alphabet[anEvent].equals(anAvailableAction + '?') /*|| alphabet[anEvent].equals(anAvailableAction)*/)
                     return anAvailableAction;
 
+        //En el if creo que lo que esta queriendo ver es si la accion ya fue ejecutada, no es que asume que el MTS no tiene acciones requeridas
+        //Si agrego mi cambio el ejemplo del puente no anda
+        //Verificar
         // The new action is in another state
         return getControllerNextAction(availableActions);
     }

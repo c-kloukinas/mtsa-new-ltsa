@@ -15,6 +15,7 @@ public class Knowledge
     private CompactState[] components;
     private int[] currentStates;
     private ArrayList<ArrayList<StateEquivalence>> stateEquivalence;
+    private int[] initialStates;
 
     //region Constructor
     public Knowledge(CompactState[] components)
@@ -22,11 +23,13 @@ public class Knowledge
         this.components = new CompactState[components.length];
         this.currentStates = new int[components.length];
         this.stateEquivalence = new ArrayList<>(components.length);
+        this.initialStates = new int[components.length];
 
 
         for (int i = 0; i < components.length; i++)
         {
             this.components[i] = components[i];
+            this.initialStates[i] = this.components[i].states.length;
             this.components[i].maxStates++;
             this.components[i].states = Arrays.copyOf(components[i].states, components[i].states.length + 1);
             this.components[i].states[this.components[i].states.length - 1] = EventState.copy(this.components[i].states[0]);
@@ -35,20 +38,6 @@ public class Knowledge
             this.stateEquivalence.get(i).add(new StateEquivalence(0, this.components[i].states.length - 1));
         }
 
-        /*
-        Esto actualiza como quiero el primer paso pero habria que cambiar tambien changeState para que ande bien
-        this.components[i] = components[i];
-        this.components[i].maxStates++;
-        this.components[i].states = Arrays.copyOf(components[i].states, components[i].states.length + 1);
-        this.components[i].states[this.components[i].states.length - 1] = EventState.copy(this.components[i].states[0]);
-        for(int j = this.components[i].states.length - 1; j > 0; j--)
-        {
-            this.components[i].swapStates(j,j-1);
-        }
-        this.currentStates[i] = 0;
-        this.stateEquivalence.add(new ArrayList<StateEquivalence>(1));
-        this.stateEquivalence.get(i).add(new StateEquivalence(0, 0));
-        */
     }
     //endregion
 
@@ -161,12 +150,16 @@ public class Knowledge
     }
     public void removeUnreachableStates()
     {
-
-        for(CompactState component : components)
+        for(int i = 0; i < this.components.length; i++)
         {
-            for (int j = 0; j < component.states.length -1; j++)
+            int old_state = 0;
+            int new_state = initialStates[i];
+            CompactState component = this.components[i];
+            while((old_state < initialStates[i]) && (new_state < component.states.length))
             {
-                component.swapStates(j, j +1);
+                component.swapStates(old_state, new_state);
+                old_state++;
+                new_state++;
             }
             component.reachable();
         }
