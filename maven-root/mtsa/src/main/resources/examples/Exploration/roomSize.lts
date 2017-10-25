@@ -1,4 +1,3 @@
-//Con los cambios de i=0 que hice, me toma que hay acciones no controlables y las ejecuta
 const N = 3
 range R = 0..N
 
@@ -22,19 +21,19 @@ POS[row:R][col:R] =
 | when (col>0) este?->POS[row][col-1]
 | salir?->POS[row][col]).
 
-set Controllable_25 = {norte, sur, este, oeste, salir}
-fluent F_Salir = <salir, Controllable_25\{salir}>
+set Controllable = {norte, sur, este, oeste, salir}
+fluent F_Salir = <salir, Controllable\{salir}>
 assert A_Salir = F_Salir
 
-controllerSpec GOAL_25 = {
+controllerSpec GOAL = {
 liveness = {A_Salir}
-controllable = {Controllable_25}
+controllable = {Controllable}
 }
 
-exploration M25 = 
+exploration ROOM = 
 {
 	environment = {VIEW},
 	model = {MODEL},
-	goal = {GOAL_25}
+	goal = {GOAL}
 }
 
