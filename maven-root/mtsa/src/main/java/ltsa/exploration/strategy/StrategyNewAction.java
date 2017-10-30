@@ -36,16 +36,21 @@ public class StrategyNewAction extends Strategy
             for (String anAvailableAction : availableActions)
                 if (alphabet[anEvent].equals(anAvailableAction + '?'))
                     return anAvailableAction;
-
-        //En el if creo que lo que esta queriendo ver es si la accion ya fue ejecutada, no es que asume que el MTS no tiene acciones requeridas
-        //Si agrego mi cambio el ejemplo del puente no anda
-        //Verificar
+        
         // The new action is in another state
         return getControllerNextAction(availableActions);
     }
     //endregion
 
     //region Private methods
+
+    /**
+     * if onlyControllable is true, it returns true if there are no maybe controllable actions in aState
+     * if onlyControllable is false, it returns true if there are no maybe actions from aState
+     * @param aState
+     * @param onlyControllable
+     * @return
+     */
     private Boolean fullyExplored(EventState aState, Boolean onlyControllable)
     {
         for (int anEvent : aState.getEvents())
@@ -54,10 +59,11 @@ public class StrategyNewAction extends Strategy
 
         return true;
     }
+    //TODO: entender bien este codigo
     private Boolean isPossibleAction(int i, Boolean onlyControllable)
     {
         String action = this.knowledge.getComponents()[0].alphabet[i];
-
+        //NO ENTIENDO ESTO. EN EL EJEMPLO DEL PUENTE CRUZAR ES COMPARTIDA Y CONTROLABLE
         if (onlyControllable)
             for (int componentNumber = 1; componentNumber < this.knowledge.getComponents().length; componentNumber++)
                 for (String anAction : this.knowledge.getComponents()[componentNumber].alphabet)
@@ -68,38 +74,40 @@ public class StrategyNewAction extends Strategy
     }
     private String getControllerNextAction(HashSet<String> availableActions)
     {
-        CompactState[] machines = this.knowledge.cloneForSynthesisFromCurrentState();
+        //no entiendo este codigo. Invierte el estado 0 con el actual, y despues pide el estado actual, pero lo recorre como si
+        // current fuera 0
+        CompactState map = this.knowledge.cloneForSynthesisFromCurrentState()[0];
         int stateZero = this.knowledge.getCurrentStates()[0];
 
         // To controllable action
-        if (!this.fullyExplored(machines[0].states[stateZero], true))
+        if (!this.fullyExplored(map.states[stateZero], true))
         {
-            String controllerAction = getActionFromController(machines[0], stateZero, availableActions);
+            String controllerAction = getActionFromController(map, stateZero, availableActions);
             if (!controllerAction.equals("WAIT"))
                 return controllerAction;
         }
-        for (int i = 1; i < machines[0].states.length; i++)
+        for (int i = 1; i < map.states.length; i++)
         {
-            if (!this.fullyExplored(machines[0].states[i], true))
+            if (!this.fullyExplored(map.states[i], true))
             {
-                String controllerAction = getActionFromController(machines[0], i, availableActions);
+                String controllerAction = getActionFromController(map, i, availableActions);
                  if (!controllerAction.equals("WAIT"))
                     return controllerAction;
             }
         }
 
         // To shared action
-        if (!this.fullyExplored(machines[0].states[stateZero], false))
+        if (!this.fullyExplored(map.states[stateZero], false))
         {
-            String controllerAction = getActionFromController(machines[0], stateZero, availableActions);
+            String controllerAction = getActionFromController(map, stateZero, availableActions);
             if (!controllerAction.equals("WAIT"))
                 return controllerAction;
         }
-        for (int i = 1; i < machines[0].states.length; i++)
+        for (int i = 1; i < map.states.length; i++)
         {
-            if (!this.fullyExplored(machines[0].states[i], false))
+            if (!this.fullyExplored(map.states[i], false))
             {
-                String controllerAction = getActionFromController(machines[0], i, availableActions);
+                String controllerAction = getActionFromController(map, i, availableActions);
                 if (!controllerAction.equals("WAIT"))
                     return controllerAction;
             }
@@ -109,7 +117,7 @@ public class StrategyNewAction extends Strategy
     }
     private CompactState getControllerToState(CompactState machine, int stateNumber)
     {
-        // Controlable actions
+        // Controllable actions
         ArrayList<String> controllableActions = new ArrayList<>();
         for (String anAction : goal.getControllableActions())
             controllableActions.add(anAction);

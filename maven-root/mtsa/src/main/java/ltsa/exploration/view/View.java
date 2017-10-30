@@ -43,6 +43,7 @@ public class View
     //endregion
 
     //region Public methods
+    //ESTO DEVUELVE LAS ACCIONES POSIBLES DESDE LOS ESTADOS ACTUALES DE TODAS LAS MAQUINAS
     public HashSet<String> getCurrentStateActions()
     {
         HashSet<String> currentStateActions = this.getCurrentStateActions(0);
@@ -58,18 +59,19 @@ public class View
      * @param component An integer representing the desired component in the internal array of components
      * @return Returns the actions that can be executed from the current component. That is, they are not blocked by the other LTS in view.
      */
+    //RETORNE ESTO A SU IF ORIGINAL PORQUE ME HABIA CONFUNDIDO. AHORA CIERTOS EJEMPLOS TIRAN UNA EXCEPCION
     public HashSet<String> getCurrentStateAvailableActions(int component)
     {
         HashSet<String> currentStateActions = this.getCurrentStateActions(component);
-
         //LockedActions represents the actions that are shared but cannot be executed by another component in view
         HashSet<String> lockedActions = new HashSet<>();
         for (String anAction : currentStateActions)
-            for (int i = 0; i < components.length && i!=component; i++)
-                for (int j = 0; j < components[i].alphabet.length; j++)
-                    if (anAction.equals(components[i].alphabet[j]))
-                        if (!Ints.contains(components[i].states[this.currentStates[i]].getEvents(), j))
-                            lockedActions.add(anAction);
+            for (int i = 0; i < components.length; i++)
+                if (i != component)
+                    for (int j = 0; j < components[i].alphabet.length; j++)
+                        if (anAction.equals(components[i].alphabet[j]))
+                            if (!Ints.contains(components[i].states[this.currentStates[i]].getEvents(), j))
+                                lockedActions.add(anAction);
 
         HashSet<String> currentStateAvailableActions = new HashSet<>();
         for (String anAction : currentStateActions)

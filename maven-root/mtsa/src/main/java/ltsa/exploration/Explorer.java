@@ -34,6 +34,8 @@ public class Explorer
         this.traceLastActions = new ArrayList<>();
         this.strategyManager = strategyManager;
         this.traceStatesCurrentStrategy = new ArrayList<>();
+        //Es raro que esto se llame solo para el componente 0, y ademas que getCurrentStateActions me devuelve las acciones de todos
+        //los componentes, no solamente el 0
         this.updateKnowledgeFromCurrentStateActions(0, this.view.getCurrentStateActions());
     }
     //endregion

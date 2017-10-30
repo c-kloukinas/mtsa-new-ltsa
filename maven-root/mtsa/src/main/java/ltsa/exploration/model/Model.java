@@ -31,8 +31,13 @@ public class Model
         //Searches for corresponding event to nextAction
         int event = -1;
         for (int i = 0; i < component.alphabet.length; i++)
+        {
             if (nextAction.equals(component.alphabet[i]))
+            {
                 event = i;
+                break;
+            }
+        }
 
         //Event belongs to the alphabet
         if (event > -1)
@@ -52,8 +57,13 @@ public class Model
         //If the required action is not there, it searches for the possible action
         nextAction = nextAction + "?";
         for (int i = 0; i < component.alphabet.length; i++)
+        {
             if (nextAction.equals(component.alphabet[i]))
+            {
                 event = i;
+                break;
+            }
+        }
 
         if (event > -1)
         {

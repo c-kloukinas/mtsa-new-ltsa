@@ -1,0 +1,29 @@
+//Ejemplo de puente con accion no controlable compartida
+MAPA = CERRADO,
+CERRADO = (abrir->ABIERTO | cerrar->CERRADO),
+ABIERTO = (cerrar->CERRADO | abrir->ABIERTO | cruzar->CRUZO),
+CRUZO = (abrir->CRUZO | cerrar->CERRADO | ganar->CRUZO).
+
+PUENTE = PUENTE_CERRADO,
+PUENTE_CERRADO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO),
+PUENTE_ABIERTO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO).
+MTS_MAPA = (abrir?->MTS_MAPA | cerrar?->MTS_MAPA| cruzar? -> MTS_MAPA | ganar? -> MTS_MAPA).
+MTS_PUENTE = (abrir? -> MTS_PUENTE | cerrar? -> MTS_PUENTE).
+
+set Controllable_puente = {cruzar, ganar}
+fluent F_Ganar = <ganar, Controllable_puente\{ganar}>
+assert A_Ganar = F_Ganar
+fluent F_PuedeCruzar = <abrir, cruzar>
+assert PuedeCruzar = F_PuedeCruzar
+
+controllerSpec GOAL_PUENTE = {
+assumption = {PuedeCruzar}
+liveness = {A_Ganar}
+controllable = {Controllable_puente}
+}
+exploration PUENTE_CON_SALIDA = {
+environment = {MAPA, PUENTE},
+model = {MTS_MAPA, MTS_PUENTE},
+goal = {GOAL_PUENTE},
+environment_actions = {{cerrar, cerrar, abrir, abrir, abrir}}
+}

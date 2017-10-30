@@ -1,0 +1,29 @@
+MAPA = (moneda->BEBIDA),
+BEBIDA = (cafe->CAFE |te->TE),
+CAFE = (retirarCafe->MAPA),
+TE = (retirarTe->MAPA).
+
+MTS_MAPA = (moneda? -> MTS_MAPA | cafe? -> MTS_MAPA | te? -> MTS_MAPA | retirarCafe? -> MTS_MAPA | retirarTe? -> MTS_MAPA).
+
+
+set Controllable = {moneda, retirarTe, retirarCafe}
+fluent F_RetirarTe = <retirarTe, Controllable\{retirarTe}>
+fluent F_RetirarCafe = <retirarCafe, Controllable\{retirarCafe}>
+assert A_RetirarTe = F_RetirarTe
+assert A_RetirarCafe = F_RetirarCafe
+
+fluent F_Te = <te, retirarTe>
+fluent F_Cafe = <cafe, retirarCafe>
+assert A_Te = F_Te
+assert A_Cafe = F_Cafe
+
+controllerSpec GOAL = {
+assumption = {A_Te, A_Cafe}
+liveness = {A_RetirarTe,A_RetirarCafe}
+controllable = {Controllable}
+}
+exploration EXP = {
+environment = {MAPA},
+model = {MTS_MAPA},
+goal = {GOAL}
+}

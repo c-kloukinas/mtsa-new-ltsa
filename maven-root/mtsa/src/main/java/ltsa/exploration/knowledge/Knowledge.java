@@ -69,24 +69,21 @@ public class Knowledge
 
             if (!anAction.contains("?") && !requiredActions.contains(anAction))
                 this.removeEventFromCurrentState(componentNumber, anEvent);
-            if (anAction.contains("?") && !possibleActions.contains(anAction))
+            else if (anAction.contains("?") && !possibleActions.contains(anAction))
                 this.removeEventFromCurrentState(componentNumber, anEvent);
             //If the action in the knowledge is possible, we must transform it to required
-            if (anAction.contains("?") && possibleActions.contains(anAction))
+            else if (anAction.contains("?") && possibleActions.contains(anAction))
             {
                 //Find the corresponding required action (we know it exists)
-                String requiredEquivalent = "";
-                for(String requiredAction : requiredActions)
-                {
-                    if(anAction.contains(requiredAction))
-                        requiredEquivalent = requiredAction;
-                }
+                anAction.replace("?", "");
                 //Find the corresponding event (we know it exists)
                 int newEvent = -1;
                 for(int i = 0; i < component.alphabet.length; i++)
-                    if( requiredEquivalent.equals(component.alphabet[i]))
+                    if( anAction.equals(component.alphabet[i]))
+                    {
                         newEvent = i;
-
+                        break;
+                    }
                 this.updateEventFromCurrentState(componentNumber, anEvent, newEvent);
 
             }
@@ -103,9 +100,12 @@ public class Knowledge
         String nextActionPossible = nextAction + "?";
         int nextActionEvent = component.getEvent(nextAction);
         int nextActionEventPossible = component.getEvent(nextActionPossible);
-
+        //Changes state in knowledge. If it's a new state, it creates one as a copy of modelNewEventState
         this.changeState(componentNumber, modelNewEventState, nextViewState);
+        //Updates the transitions of fromState
+        //Replaces the next of fromState to the new knowledge state
         this.confirmAction(componentNumber, nextActionEvent, nextActionEvent, fromState, this.currentStates[componentNumber]);
+        //Replaces the maybe action with the required action, and updates the next as the new knowledge state
         this.confirmAction(componentNumber, nextActionEventPossible, nextActionEvent, fromState, this.currentStates[componentNumber]);
     }
     public void reset()
@@ -178,6 +178,13 @@ public class Knowledge
         this.components[componentNumber].states[this.currentStates[componentNumber]].updateEvent(oldEvent, newEvent);
     }
 
+    /**
+     * Changes state in knowledge. If the new state already exists in knowledge it simply moves to it. Otherwise it creates a new state
+     * as a copy of the corresponding model state and adds it to stateEquivalence.
+     * @param componentNumber
+     * @param modelNewEventState
+     * @param nextViewState
+     */
     private void changeState(Integer componentNumber, EventState modelNewEventState, Integer nextViewState) {
         Integer nextKnowledgeState = null;
         for (int i = 0; i < this.stateEquivalence.get(componentNumber).size(); i++)
@@ -194,6 +201,13 @@ public class Knowledge
 
         }
     }
+
+    /**
+     * Adds a new state equal to modelNewEventState in the specified component
+     * @param componentNumber
+     * @param nextState
+     * @param modelNewEventState
+     */
     private void addState(Integer componentNumber, int nextState, EventState modelNewEventState)
     {
         this.components[componentNumber].states = Arrays.copyOf(this.components[componentNumber].states, nextState + 1);
