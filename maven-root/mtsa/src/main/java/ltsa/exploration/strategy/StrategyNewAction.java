@@ -63,7 +63,6 @@ public class StrategyNewAction extends Strategy
     private Boolean isPossibleAction(int i, Boolean onlyControllable)
     {
         String action = this.knowledge.getComponents()[0].alphabet[i];
-        //NO ENTIENDO ESTO. EN EL EJEMPLO DEL PUENTE CRUZAR ES COMPARTIDA Y CONTROLABLE
         if (onlyControllable)
             for (int componentNumber = 1; componentNumber < this.knowledge.getComponents().length; componentNumber++)
                 for (String anAction : this.knowledge.getComponents()[componentNumber].alphabet)
@@ -74,11 +73,9 @@ public class StrategyNewAction extends Strategy
     }
     private String getControllerNextAction(HashSet<String> availableActions)
     {
-        //no entiendo este codigo. Invierte el estado 0 con el actual, y despues pide el estado actual, pero lo recorre como si
-        // current fuera 0
         CompactState map = this.knowledge.cloneForSynthesisFromCurrentState()[0];
         int stateZero = this.knowledge.getCurrentStates()[0];
-
+        // Primero chequea si fue totalmente explorado el stateZero, que en map corresponde al que tiene todas las maybe
         // To controllable action
         if (!this.fullyExplored(map.states[stateZero], true))
         {
@@ -86,6 +83,8 @@ public class StrategyNewAction extends Strategy
             if (!controllerAction.equals("WAIT"))
                 return controllerAction;
         }
+        // map.states[0] es knowledge.currentStates[0], es decir el estado actual del componente 0.
+        // Ya se pregunto por este estado antes de llamar a esta funcion
         for (int i = 1; i < map.states.length; i++)
         {
             if (!this.fullyExplored(map.states[i], true))

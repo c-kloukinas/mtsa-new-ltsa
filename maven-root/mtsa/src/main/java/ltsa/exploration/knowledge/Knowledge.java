@@ -66,16 +66,14 @@ public class Knowledge
         for (int anEvent : currentStateEvents)
         {
             String anAction = component.alphabet[anEvent];
-
             if (!anAction.contains("?") && !requiredActions.contains(anAction))
                 this.removeEventFromCurrentState(componentNumber, anEvent);
             else if (anAction.contains("?") && !possibleActions.contains(anAction))
                 this.removeEventFromCurrentState(componentNumber, anEvent);
-            //If the action in the knowledge is possible, we must transform it to required
             else if (anAction.contains("?") && possibleActions.contains(anAction))
             {
-                //Find the corresponding required action (we know it exists)
-                anAction.replace("?", "");
+                //If the action in the knowledge is possible, we must transform it to required
+                anAction = anAction.replace("?", "");
                 //Find the corresponding event (we know it exists)
                 int newEvent = -1;
                 for(int i = 0; i < component.alphabet.length; i++)
@@ -85,7 +83,6 @@ public class Knowledge
                         break;
                     }
                 this.updateEventFromCurrentState(componentNumber, anEvent, newEvent);
-
             }
         }
     }
