@@ -14,6 +14,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.Z3Exception;
 
 import java.util.Calendar;
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.ExecutorService;
@@ -51,6 +52,8 @@ public abstract class ControllerComparator<S,A> implements Runnable {
 
 	Set<Fluent> activityFluents;
 
+	Set<LTS<Pair<S,S>,A>> equallyGood;
+
     public ControllerComparator(Integer id, ResultCounter stats, Set<ControllerChooser< Pair<S,S>, A>> controllerChooser, LTS<Pair<S,S>, A> maximalController,
 								Set<Pair<S,S>> maximalFinalStates, LTS<Pair<S,S>, A> myController,
 								Set<Pair<S,S>> myFinalStates,
@@ -74,9 +77,14 @@ public abstract class ControllerComparator<S,A> implements Runnable {
     	this.activityDefinitions = activityDefinitions;
     	this.maxThreads = maxThreads;
     	this.activityFluents = activityFluents;
+    	this.equallyGood = new HashSet<>();
 	}
 
-	@Override
+    public Set<LTS<Pair<S, S>, A>> getEquallyGood() {
+        return equallyGood;
+    }
+
+    @Override
     public void run() {
         ChannelManager.getInstance().outln(MessageType.DEBUG,Thread.currentThread().getName() + " Start. Command = "+ id.toString());
         try {
@@ -85,6 +93,9 @@ public abstract class ControllerComparator<S,A> implements Runnable {
         	for (ControllerChooser<Pair<S,S>, A> controllerScheduler : this.controllerChooser) {
         		this.otherController = controllerScheduler.applyTo(maximalController);
         		Result ctr_res = compare();
+        		if(ctr_res.equals(Result.EQUALLYGOOD)){
+                    this.equallyGood.add(this.otherController);
+                }
 				ChannelManager.getInstance().outln(MessageType.LOG,"Controller: " + (id + i++) + " " + ctr_res);
 //        		comparator.disposeContext();
 			}

@@ -28,6 +28,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private boolean reachability;
 	private Heuristic heuristicType;
 	private SynthesisType synthesisType;
+	private boolean fullLatencyTest;
 	
 	
 	public GRControllerGoal() {
@@ -44,6 +45,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.maxSchedulers = 0;
 		this.reachability = false;
 		this.synthesisType = SynthesisType.GR1;
+		this.fullLatencyTest = false;
 
 	}
 	
@@ -64,6 +66,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.reachability = this.reachability;
 		clone.heuristicType = this.heuristicType;
 		clone.synthesisType = this.synthesisType;
+		clone.fullLatencyTest = this.fullLatencyTest;
 		return clone;
 	}
 	
@@ -304,5 +307,13 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 
 	public void setHeuristicType(Heuristic heuristicType) {
 		this.heuristicType = heuristicType;
+	}
+
+	public boolean isFullLatencyTest() {
+		return fullLatencyTest;
+	}
+
+	public void setFullLatencyTest(boolean fullLatencyTest) {
+		this.fullLatencyTest = fullLatencyTest;
 	}
 }

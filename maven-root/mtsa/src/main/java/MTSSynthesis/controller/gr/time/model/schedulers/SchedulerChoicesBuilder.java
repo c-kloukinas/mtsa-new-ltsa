@@ -6,6 +6,7 @@ import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSSynthesis.controller.gr.time.model.ChoiceType;
 import MTSSynthesis.controller.gr.time.model.schedulers.ChoicesBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import com.google.common.collect.Sets;
 
 import java.util.*;
 
@@ -51,7 +52,7 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
         if(uncontrollable.isEmpty() && ends.isEmpty()){
             choices.add(new Choice<A>(controllableActions));
         }else{
-            if(!controllableActions.isEmpty()){
+            if(!controllableActions.isEmpty() && ends.isEmpty()){
                 //Uncontrollable actions cannot be disabled by the controller.
                 //Hence, they are always an alternative for the controllers that decide not to take a controllable action.
                 for (A u : uncontrollable) {
@@ -67,11 +68,12 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
                     choices.add(new Choice<A>(choice));
                 }
             }
+
             if(!ends.isEmpty()){
                 Set<A> singleEnds = new HashSet<>();
                 Set<Activity> multipleEndingActivities = new HashSet<>();
                 for(A end: ends){
-                    if(activityDefinitions.hasRelatedActions(end)){
+                    if(activityDefinitions.hasRelatedActions(end) && Sets.intersection(activityDefinitions.getRelatedActions(end), ends).size() > 1){
                         multipleEndingActivities.add(activityDefinitions.getAssociatedActivity(end));
                     }else{
                         singleEnds.add(end);
@@ -90,12 +92,11 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
                     }
                     needToDecideChoices = newNeedToDecideChoices;
                 }
-
                 for(Set<A> endingChoices: needToDecideChoices){
-                    choices.add(new Choice<A>(endingChoices));
-
                     if(!controllableActions.isEmpty()){
-                        choices.add(new Choice<A>(controllableActions,endingChoices));
+                        choices.add(new Choice<A>(Sets.union(controllableActions,endingChoices)));
+                    }else{
+                        choices.add(new Choice<A>(endingChoices));
                     }
                 }
 

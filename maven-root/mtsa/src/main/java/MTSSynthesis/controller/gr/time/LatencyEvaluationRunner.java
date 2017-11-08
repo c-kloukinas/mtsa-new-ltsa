@@ -9,6 +9,7 @@ import ltsa.ui.FileInput;
 
 import java.io.File;
 import java.io.IOException;
+import java.nio.channels.Channel;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 
@@ -71,9 +72,22 @@ public class LatencyEvaluationRunner {
                         TextFile logs = new TextFile(prefixName + "_DEBUG.TXT");
                         myChanelManager.setUpOutput(MessageType.DEBUG, logs);
                     }
+                    TextFile logs = new TextFile(prefixName + "_TEMP.TXT");
+                    myChanelManager.setUpOutput(MessageType.TEMPORAL, logs);
+
+                    TextFile statelogs = new TextFile(prefixName + "_STATES.TXT");
+                    myChanelManager.setUpOutput(MessageType.STATESLOG, statelogs);
+
+                    TextFile timelogs = new TextFile(prefixName + "_TIME.csv");
+                    myChanelManager.setUpOutput(MessageType.TIMELOG, timelogs);
+                    myChanelManager.outln(MessageType.TIMELOG, ",Embed Fluents, Game, Game States , GR Strategy, GR States, Universal Strategy, Universal States, GR to MTS, Universal to MTS, MinNT on GR, MinNT on Universal, #NonDom Controllers ,  Explore All NonDom,  " +
+                            "Transitions Removed, Best on Universal States, Best on Universal, All Universal Schedules, #Controllers, All Universal Schedules 1c, #Controllers 1c, All Best Schedules, #Best Controllers, Evaluation (all controllers) Time, ");
+
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
+
+                myChanelManager.batchMode();
 
                 if (input.isDirectory()) {
                     iterateDirectory(input);
@@ -105,12 +119,14 @@ public class LatencyEvaluationRunner {
             e.printStackTrace();
             return;
         }
-         ChannelManager.getInstance().outln(MessageType.REPORT, inputFile.getName() + ": ");
+        ChannelManager.getInstance().outln(MessageType.REPORT, inputFile.getName() + ": ");
+        ChannelManager.getInstance().out(MessageType.TIMELOG, inputFile.getName().replace(".lts","")+ "," );
         try {
             MTSCompiler.getInstance().compileComposite("C", inputLTS, ChannelManager.getInstance());
         } catch (IOException e) {
             e.printStackTrace();
         }
+        ChannelManager.getInstance().outln(MessageType.TIMELOG, "");
 
     }
 

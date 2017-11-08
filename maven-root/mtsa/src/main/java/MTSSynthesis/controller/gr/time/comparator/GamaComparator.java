@@ -238,7 +238,6 @@ public class GamaComparator<A, S> {
 			}
 		}
 
-
 		initializePending(scheduled, a, pendings, calculated, pendingsH, parameter, clock);
 
 		while(!pendings.isEmpty()){
@@ -377,30 +376,30 @@ public class GamaComparator<A, S> {
 		return smt.exist(and);
 	}
 
-	private BoolExpr getCondition(TimedTransition<Pair<S,S>,A> trace, RealExpr clock, RealExpr parameter) {
-		BoolExpr endingActivities = getEndingCondition(trace, clock, parameter);
-		if(trace.getSource().isUrgent()){
+	private BoolExpr getCondition(TimedTransition<Pair<S,S>,A> transition, RealExpr clock, RealExpr parameter) {
+		BoolExpr endingActivities = getEndingCondition(transition, clock, parameter);
+		if(transition.getSource().isUrgent()){
 			if(endingActivities.equals(smt.True())){
 				return smt.equalZero(URG_VAR);
 			}else{
 				return smt.and(smt.equalZero(URG_VAR), endingActivities);
 			}
-		}else if(!trace.getSource().hasRunningActivities()){
-			return getFinishCondition(trace.getSource().getId());
+		}else if(!transition.getSource().hasRunningActivities()){
+			return getFinishCondition(transition.getSource().getId());
 		}else{
 			return endingActivities;
 		}
 	}
 
-	private BoolExpr getEndingCondition(TimedTransition<Pair<S,S>, A> trace, RealExpr clock, RealExpr parameter) {
-		if(trace.isFinishing()) {
-			if(trace.getSink().isFinal()){
+	private BoolExpr getEndingCondition(TimedTransition<Pair<S,S>, A> transition, RealExpr clock, RealExpr parameter) {
+		if(transition.isFinishing()) {
+			if(transition.getSink().isFinal()){
 				BoolExpr mainFinish = smt.equal(clock, parameter);
-				return smt.and(mainFinish , getFinishCondition(trace.getAssociatedActivity()));
+				return smt.and(mainFinish , getFinishCondition(transition.getAssociatedActivity()));
 			}else{
-				return getFinishCondition(trace.getAssociatedActivity());
+				return getFinishCondition(transition.getAssociatedActivity());
 			}
-		}else if(trace.getSink().isFinal()){
+		}else if(transition.getSink().isFinal()){
             return smt.equal(clock,parameter);
         }else{
 			return smt.True();

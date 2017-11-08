@@ -2,9 +2,7 @@ package MTSSynthesis.controller.gr.time.comparator;
 
 import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
-import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChooser;
-import MTSSynthesis.controller.gr.time.model.schedulers.ControllerGenerator;
-import MTSSynthesis.controller.gr.time.model.schedulers.StrategyIterator;
+import MTSSynthesis.controller.gr.time.model.schedulers.*;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import MTSSynthesis.controller.gr.time.utils.PruningUtils;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -75,7 +73,8 @@ public class LatencyTester<S,A> {
 
         Set<ControllerChooser<Pair<S,S>,A>> controllerChoosersStrategyIterator = new HashSet<>();
 
-        StrategyIterator<Pair<S,S>,A> strategyIterator = new StrategyIterator<>(perfectComposition,goal.getControllableActions(),perfectComposedFinalStates);
+        ChoicesBuilder<Pair<S,S>,A> choicesBuilder = new SolutionsChoicesBuilder<>(perfectComposition, goal.getControllableActions(), perfectComposedFinalStates);
+        StrategyIterator<Pair<S,S>,A> strategyIterator = new StrategyIterator<>(perfectComposition,goal.getControllableActions(),perfectComposedFinalStates, choicesBuilder.getAllChoices());
 
         while(strategyIterator.hasNext()){
             controllerChoosersStrategyIterator.add(strategyIterator.next());

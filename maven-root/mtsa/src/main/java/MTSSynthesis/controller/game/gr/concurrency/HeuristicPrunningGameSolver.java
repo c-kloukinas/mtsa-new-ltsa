@@ -219,7 +219,7 @@ public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolv
 			if(bad)
 				return this.function.getAverage(getGame().getUncontrollableSuccessors(strategyState));
 			else 
-				return this.function.getAverage(strategySuccesors);
+				return this.function.getMaximum(strategySuccesors);
 		}
 		
 		return getBest(strategySuccesors);

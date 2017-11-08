@@ -16,7 +16,6 @@ import java.util.Set;
  */
 public class ControllerChoicesBuilder<S,A> extends SolutionsChoicesBuilder<S,A> {
 
-
     public ControllerChoicesBuilder(LTS<S, A> lts, Set<A> controllableActions, Set<S> finalStates) {
         super(lts, controllableActions, finalStates);
     }
@@ -26,9 +25,9 @@ public class ControllerChoicesBuilder<S,A> extends SolutionsChoicesBuilder<S,A> 
         List<Choice<A>> choices = super.getChoices(controllableActions, uncontrollableActions);
 
         //If the controllable actions are empty the uncontrollable only choice is added by the superclass.
-        if(!controllableActions.isEmpty() && !uncontrollableActions.isEmpty()){
-            choices.add(new Choice<A>(uncontrollableActions));
-        }
+//        if(!controllableActions.isEmpty() && !uncontrollableActions.isEmpty()){
+//            choices.add(new Choice<A>(uncontrollableActions));
+//        }
 
         return choices;
     }

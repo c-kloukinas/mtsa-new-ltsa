@@ -72,4 +72,8 @@ public class LatencyUtils<S,A> {
         lts.removeUnreachableStates();
     }
 
+
+    public static Double toSeconds(Long nanoseconds){
+        return (nanoseconds / 1000000000.0);
+    }
 }

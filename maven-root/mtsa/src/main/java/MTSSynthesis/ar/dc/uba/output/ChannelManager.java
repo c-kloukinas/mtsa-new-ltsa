@@ -22,6 +22,16 @@ public class ChannelManager implements LTSOutput, Closeable{
 
     private ChannelManager(){}
 
+    private static boolean batch = false;
+
+    public void batchMode(){
+        batch = true;
+    }
+
+    public boolean isBatch(){
+        return batch;
+    }
+
     public static ChannelManager getInstance() {
         if(instance == null) {
             instance = new ChannelManager();
@@ -91,4 +101,5 @@ public class ChannelManager implements LTSOutput, Closeable{
         outputs.clear();
         instance = null;
     }
+
 }

@@ -8,6 +8,9 @@ import java.util.LinkedList;
 import java.util.Stack;
 import java.util.Vector;
 
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import ltsa.lts.chart.TriggeredScenarioDefinition;
 import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
 import ltsa.lts.distribution.DistributionDefinition;
@@ -329,14 +332,10 @@ public class CompositionExpression {
 	}
 
 	private void buildAndSetGoal(CompositeState c) {
-
-		ControllerGoalDefinition pendingGoal = ControllerGoalDefinition
-				.getDefinition(goal);
+		ControllerGoalDefinition pendingGoal = ControllerGoalDefinition.getDefinition(goal);
         c.environment = c.machines.get(0);
-		c.machines.addAll(CompositionExpression.preProcessSafetyReqs(
-				pendingGoal, output));
-		c.goal = GoalDefToControllerGoal.getInstance().buildControllerGoal(
-				pendingGoal);
+		c.machines.addAll(CompositionExpression.preProcessSafetyReqs(pendingGoal, output));
+		c.goal = GoalDefToControllerGoal.getInstance().buildControllerGoal(pendingGoal, c.machines);
 	}
 
 	public static Collection<CompactState> preProcessSafetyReqs(

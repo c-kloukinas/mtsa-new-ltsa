@@ -5,7 +5,7 @@ import java.util.Map;
 
 import MTSSynthesis.controller.gr.time.model.Result;
 
-public class ResultCounter {
+public class ResultCounter<S,A> {
 	Map<Result,Integer> stats; 
 	
 	public ResultCounter() {
@@ -28,5 +28,5 @@ public class ResultCounter {
 	public String toString() {
 		return stats.toString();
 	}
-	
+
 }

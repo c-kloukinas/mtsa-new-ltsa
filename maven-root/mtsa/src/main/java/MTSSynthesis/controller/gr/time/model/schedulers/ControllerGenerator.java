@@ -49,6 +49,13 @@ public class ControllerGenerator<State, Alphabet> extends Generator<State, Alpha
 		return this.lasts;
 	}
 
+	public Set<ControllerChooser<State,Alphabet>> all(){
+		while(next() != null){
+			this.lasts.add(get());
+		}
+		return lasts;
+	}
+
 	public ControllerChooser<State, Alphabet> next(){
 		int i = 0;
 		result = null;

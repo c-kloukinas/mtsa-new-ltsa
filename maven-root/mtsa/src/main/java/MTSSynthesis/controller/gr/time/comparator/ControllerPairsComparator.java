@@ -1,18 +1,18 @@
 package MTSSynthesis.controller.gr.time.comparator;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
 import MTSSynthesis.controller.gr.time.model.ActivityDefinitions;
 import MTSSynthesis.controller.gr.time.model.ComparatorPool;
 import MTSSynthesis.controller.gr.time.model.Result;
-import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChooser;
-import MTSSynthesis.controller.gr.time.model.schedulers.GenericChooser;
-import MTSSynthesis.controller.gr.time.model.schedulers.SchedulerGenerator;
-import MTSSynthesis.controller.gr.time.model.schedulers.SkeletonBuilder;
+import MTSSynthesis.controller.gr.time.model.schedulers.*;
 import MTSSynthesis.controller.gr.time.utils.PruningUtils;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import com.microsoft.z3.Z3Exception;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
@@ -34,7 +34,25 @@ public class ControllerPairsComparator<S,A> extends ControllerComparator<S, A> {
 	@Override
 	protected Result compare() throws Z3Exception {
 		LTS<S,A> prunedEnvironment = utils.pruneRealEnvironment(otherController, myController, realEnvironment);
-		this.schedulerGenerator = new SchedulerGenerator<S,A>(prunedEnvironment, controllableActions,activityDefinitions);
+
+
+/*
+		ChoicesBuilder<S,A> choicesBuilderForBase = new SchedulerChoicesBuilder<>(prunedEnvironment, controllableActions, activityDefinitions);
+		StrategyIterator<S,A> strategyIteratorBase  = new StrategyIterator<>(prunedEnvironment, controllableActions, new HashSet<S>(), choicesBuilderForBase.getAllChoices());
+
+
+
+		this.schedulerGenerator = new SchedulerGenerator<S,A>(prunedEnvironment, controllableActions ,activityDefinitions);
+
+		while(schedulerGenerator.next()!=null){
+
+		}
+
+		ChannelManager.getInstance().out(MessageType.TEMPORAL, "Schedulers: [" + schedulerGenerator.getGenerated().size() + "," + strategyIteratorBase.getSize() +  " ]");
+*/
+
+		this.schedulerGenerator = new SchedulerGenerator<S,A>(prunedEnvironment, controllableActions ,activityDefinitions);
+
 		return super.compare();
 	}
 	

@@ -27,9 +27,14 @@ public class HeuristicControllerSynthesiser<S,A>{
 		LTS<S,A> heuristicSolution = null;
 		ControlProblem<S,A> cp = null;
 
-		if(goal.getHeuristicType().equals(Heuristic.BEST)){
-			cp = new BetterLatencyControlProblem<S,A>(perfectSolution,realEnvironment,goal);
-			heuristicSolution = cp.solve();
+		if(goal.getHeuristicType().equals(Heuristic.BEST) || goal.getHeuristicType().equals(Heuristic.BEST_ALL)){
+			BetterLatencyControlProblem bcp = new BetterLatencyControlProblem<S,A>(perfectSolution,realEnvironment,goal);
+			cp = bcp;
+			if(goal.getHeuristicType().equals(Heuristic.BEST)){
+				heuristicSolution = cp.solve();
+			}else{
+				heuristicSolution = bcp.solveExhaustively();
+			}
 		}else if(goal.getHeuristicType().equals(Heuristic.MIN_NT)){
 			cp = new TransientControlProblem<S, A, Integer>(perfectSolution, goal);
 			heuristicSolution =  cp.solve();
@@ -47,5 +52,5 @@ public class HeuristicControllerSynthesiser<S,A>{
 		utils.transform(new LTSAdapter<S,A>(controller, TransitionType.REQUIRED), utils.getFinalStates(goal,new LTSAdapter<S, A>(controller,TransitionType.REQUIRED)));
 		return controller;
 	}
-	
+
 }

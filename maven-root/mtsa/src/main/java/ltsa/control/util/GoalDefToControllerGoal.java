@@ -1,11 +1,17 @@
 package ltsa.control.util;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.controller.gr.time.model.ActivityRelations;
 import MTSSynthesis.controller.gr.time.model.LogicExpression;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
+import ltsa.lts.CompactState;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.LabelSet;
 import ltsa.lts.Symbol;
@@ -21,10 +27,10 @@ public class GoalDefToControllerGoal {
 	private static GoalDefToControllerGoal instance = new GoalDefToControllerGoal();
 	public static GoalDefToControllerGoal getInstance() {return instance;}
 	
-	public GRControllerGoal<String> buildControllerGoal(ControllerGoalDefinition goalDef) {
+	public GRControllerGoal<String> buildControllerGoal(ControllerGoalDefinition goalDef, Collection<CompactState> machines) {
 		GRControllerGoal<String> result = new GRControllerGoal<String>();
 		result.setPermissive(goalDef.isPermissive());
-		this.buildSubGoals(result, goalDef);
+		this.buildSubGoals(result, goalDef, machines);
 		result.setNonBlocking(goalDef.isNonBlocking());
 		result.setExceptionHandling(goalDef.isExceptionHandling());
 		this.buildControllableActionSet(result, goalDef);
@@ -51,7 +57,7 @@ public class GoalDefToControllerGoal {
 		goal.addAllControllableActions(new HashSet<String>(actions));
 	}
 
-	private void buildSubGoals(ControllerGoal<String> result, ControllerGoalDefinition goalDef) {
+	private void buildSubGoals(ControllerGoal<String> result, ControllerGoalDefinition goalDef, Collection<CompactState> machines) {
 		Set<Fluent> involvedFluents = new HashSet<Fluent>();
 		
 		Set<Fluent> fluentsInFaults = new HashSet<Fluent>();
@@ -77,21 +83,24 @@ public class GoalDefToControllerGoal {
 			}
 		}
 
-		//Convert guarantees to Set<Formula> 
+		Set<Fluent> guaranteesFluents = new HashSet<>();
+		//Convert guarantees to Set<Formula>
 		for (ltsa.lts.Symbol guaranteeDefinition : goalDef.getGuaranteeDefinitions()) {
 			AssertDefinition def = AssertDefinition.getDefinition(guaranteeDefinition.getName());
 			if (def!=null){
-				result.addGuarantee(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), involvedFluents));
+				result.addGuarantee(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), guaranteesFluents));
 			} else {
 			  PredicateDefinition fdef = PredicateDefinition.get(guaranteeDefinition.getName());
 			  if (fdef != null)
 			    result.addGuarantee(FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make
-					    (guaranteeDefinition), involvedFluents));
+					    (guaranteeDefinition), guaranteesFluents));
 			  else
 				  //Diagnostics.fatal("Assertion not defined [" + guaranteeDefinition.getName() + "].");
 			    Diagnostics.fatal("Fluent/assertion not defined [" + guaranteeDefinition.getName() + "].");
 			}
 		}
+
+		involvedFluents.addAll(guaranteesFluents);
 
 		Set<Fluent> activityFluents = new HashSet<Fluent>();
 		//Convert faults to Set<Formula>
@@ -130,6 +139,44 @@ public class GoalDefToControllerGoal {
 		for(LogicExpression exp : goalDef.getActivityRelations()){
 			validateActivityNames(exp, fluentNames);
 		}
+
+
+		//In order to allow more instances per activity we should modifiy this safety restriction.
+		Vector<CompactState> safetyOneInstanceOfActivity = new Vector<>();
+		for(Fluent activityFluent : activityFluents){
+			LTS<Long, String> takosan = new LTSImpl<>();
+			takosan.addState(0L);
+			takosan.addState(1L);
+			takosan.addState(-1L);
+			takosan.setInitialState(0L);
+
+			for(MTSSynthesis.ar.dc.uba.model.language.Symbol action: activityFluent.getInitiatingActions()){
+				String start = String.valueOf(action);
+				takosan.addAction(start);
+				takosan.addTransition(0L, start, 1L);
+				takosan.addTransition(1L, start, -1L);
+
+			}
+			for(MTSSynthesis.ar.dc.uba.model.language.Symbol action: activityFluent.getTerminatingActions()) {
+				String end = String.valueOf(action);
+				takosan.addAction(end);
+				takosan.addTransition(0L, end ,0L);
+				takosan.addTransition(1L, end, 1L);
+			}
+			for(Fluent guaranteeFluent: guaranteesFluents){
+				for(MTSSynthesis.ar.dc.uba.model.language.Symbol action: guaranteeFluent.getInitiatingActions()){
+					String reset = String.valueOf(action);
+					takosan.addAction(reset);
+					takosan.addTransition(0L, reset, 0L);
+					takosan.addTransition(1L, reset, 0L);
+				}
+			}
+
+			safetyOneInstanceOfActivity.add(MTSToAutomataConverter.getInstance().convert(new MTSAdapter<Long,String>(takosan),"OneInstance"+ activityFluent.getName()));
+
+		}
+
+		machines.addAll(safetyOneInstanceOfActivity);
 
 		result.addAllFluents(involvedFluents);
 

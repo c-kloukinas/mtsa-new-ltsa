@@ -22,9 +22,9 @@ public class StrategyIterator<S,A>{
 	private Iterator<ControllerChooser<S,A>> iterator;
 	private ControllerChooser<S,A> current;
 
-	public StrategyIterator(LTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates) {
+	public StrategyIterator(LTS<S, A> mts, Set<A> controllableActions, Set<S> finalStates,  Map<S , List<Choice<A>>>  choices) {
 		this.controllableActions = controllableActions;
-		this.choices =  new SolutionsChoicesBuilder<S,A>(mts, controllableActions, finalStates).getAllChoices();
+		this.choices = choices;
 		this.uncontrollableActions = new HashSet<A>();
 		this.finalStates = finalStates;
 		for(A action : mts.getActions()){

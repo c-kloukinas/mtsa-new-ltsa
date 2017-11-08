@@ -13,6 +13,8 @@ import java.util.Set;
 import java.util.Vector;
 
 import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
+import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import ltsa.lts.Analyser;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -1572,18 +1574,26 @@ public class TransitionSystemDispatcher {
 	}
 	
 	public static void synthesiseGR(CompositeState compositeState, LTSOutput output) {
-		CompactState composition = compositeState.getComposition();
-		if (composition != null) {
-			if (compositeState.goal!=null) {
-				CompactState synthesiseController = synthesiseGR(compositeState, compositeState.goal, output);
-				if (synthesiseController!=null) {
-					synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController, output);
-					compositeState.setComposition(synthesiseController);
-				} else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
-					composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+		if(ChannelManager.getInstance().isBatch()){
+			doFullLatencyTest(compositeState,output);
+		}else{
+			CompactState composition = compositeState.getComposition();
+			if (composition != null) {
+				if (compositeState.goal!=null) {
+					if(compositeState.goal.isFullLatencyTest()) {
+						doFullLatencyTest(compositeState,output);
+					}else{
+						CompactState synthesiseController = synthesiseGR(compositeState, compositeState.goal, output);
+						if (synthesiseController!=null) {
+							synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController, output);
+							compositeState.setComposition(synthesiseController);
+						} else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
+							composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+						}
+					}
+				} else {
+					Diagnostics.fatal("The controller must have a goal.");
 				}
-			} else {
-				Diagnostics.fatal("The controller must have a goal.");
 			}
 		}
 	}
@@ -1613,7 +1623,9 @@ public class TransitionSystemDispatcher {
 			//TODO: Is it ok to use the environment instead of using compositeState.composition??
 			CompactState e =  compositeState.environment;
 			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
+
 			MTS<Long,String> plainController;
+
 			if(!goal.getHeuristicType().equals(Heuristic.NONE)){
 				System.out.println("Applying Heuristics!");
 				plainController = synthesiser.applyHeuristics(temp, env, goal);
@@ -1621,6 +1633,7 @@ public class TransitionSystemDispatcher {
 				System.out.println("Applying Reachability Prunning!");
 				plainController = synthesiser.applyReachabilityPruning(temp, goal);
 			}
+
 			if(goal.isTestLatency()){
                 evaluateLatency(compositeState, output, goal, temp, env, plainController);
 			}
@@ -1638,7 +1651,7 @@ public class TransitionSystemDispatcher {
             CompactState c = compositeState.composition;
             MTS<Long, String> composition = AutomataToMTSConverter.getInstance().convert(c);
             LTS<Long, String> universalController = new LTSAdapter<Long, String>(getUniversalController(composition, goal, output), TransitionType.REQUIRED);
-            test = new LatencyTester<Long,String>(goal, realEnvironment, solution, universalController);
+			test = new LatencyTester<Long,String>(goal, realEnvironment, solution, universalController);
         }else{
             test = new LatencyTester<Long,String>(goal, realEnvironment, solution, new LTSAdapter<>(temp, TransitionType.REQUIRED));
         }
@@ -1670,6 +1683,85 @@ public class TransitionSystemDispatcher {
 		}else{
 			throw new RuntimeException("It is not possible to get the universal controller to a problem with no solution.");
 		}
+	}
+
+
+	public static void doFullLatencyTest(CompositeState compositeState, LTSOutput output) {
+		GRControllerGoal<String> goal = compositeState.goal;
+		CompactState composedEnvironment =  compositeState.composition;
+		CompactState e =  compositeState.environment;
+		boolean isMTS = MTSUtils.isMTSRepresentation(composedEnvironment);
+		if(!isMTS){
+			Long start = System.nanoTime();
+			MTS<Long, String> composedEnv = AutomataToMTSConverter.getInstance().convert(composedEnvironment);
+			MTS<Long, String> plant = ControllerUtils.embedFluents(composedEnv, goal, output);
+			Long embeddingFluents = System.nanoTime() - start;
+
+			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(embeddingFluents) + ",");
+
+			ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
+			Pair<MTS<StrategyState<Long, Integer>, String>,MTS<StrategyState<Long, Integer>, String>> synthesised = facade.synthesiseBoth(plant, goal);
+
+			MTS<StrategyState<Long, Integer>, String> grStrategy = synthesised.getFirst();
+			MTS<StrategyState<Long, Integer>, String> universalStrategy = synthesised.getSecond();
+
+			GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+			start = System.nanoTime();
+			MTS<Long, String> grController = transformer.transform(grStrategy);
+			Long transformGRToMTS = System.nanoTime() - start;
+
+			start = System.nanoTime();
+			MTS<Long, String> universalController = transformer.transform(universalStrategy);
+			Long transformUniversalToMTS = System.nanoTime() - start;
+
+			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(transformGRToMTS) + ",");
+			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(transformUniversalToMTS) + ",");
+
+			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
+			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
+
+			goal.setHeuristicType(Heuristic.MIN_NT);
+
+			start = System.nanoTime();
+			synthesiser.applyHeuristics(grController,env,goal);
+			Long minNTGR = System.nanoTime() - start;
+
+			start = System.nanoTime();
+			MTS<Long, String> approximatedController = synthesiser.applyHeuristics(universalController,env,goal);
+			Long minNTUniversal = System.nanoTime() - start;
+
+			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(minNTGR) + ",");
+			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(minNTUniversal) + ",");
+
+//            goal.setHeuristicType(Heuristic.BEST_ALL);
+//            start = System.nanoTime();
+//            MTS<Long, String> aNonDominatedController = synthesiser.applyHeuristics(universalController, env, goal);
+//            Long nonDominatedSetTime = System.nanoTime() - start;
+//            ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(nonDominatedSetTime) + ",");
+
+			ChannelManager.getInstance().out( MessageType.TIMELOG," - , - ,");
+
+			goal.setHeuristicType(Heuristic.BEST);
+            start = System.nanoTime();
+			MTS<Long, String> bestController = synthesiser.applyHeuristics(universalController, env, goal);
+			Long bestUniversal = System.nanoTime() - start;
+			ChannelManager.getInstance().out( MessageType.TIMELOG, bestController.getStates().size() + ",");
+			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(bestUniversal) + ",");
+
+			ChannelManager.getInstance().outln(MessageType.REPORT, "Metric-based");
+			LatencyTester<Long,String> latencyTester = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+			latencyTester.run();
+
+//
+//			ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation");
+//			LatencyTester<Long,String> latencyTesterApprox = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+//			latencyTesterApprox.run();
+
+
+		}else{
+			throw new RuntimeException("The Full Latency Test is not created to evaluate MTSs.");
+		}
+
 	}
 
 
@@ -1752,10 +1844,14 @@ public class TransitionSystemDispatcher {
 		} else if (!isMTS) {
 			//ToMarian: add this (most of it?) code to a new class LTSControlProblem
 			output.outln("Solving the LTS control problem.");
-			
+
+
+			Long start = System.nanoTime();
 			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
 			MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
-			
+			Long end = System.nanoTime();
+			ChannelManager.getInstance().outlnAllChannels( "Building the arena: {Time: " +  (double) (end - start)  / 1000000000.0 + " seconds, States: " +  plant.getStates().size() + "}");
+
 			ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
 			MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 			
@@ -1764,7 +1860,7 @@ public class TransitionSystemDispatcher {
 				output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
 				return null;
 			} else {
-			  GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+			  	GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
 				MTS<Long, String> plainController = transformer.transform(synthesised);
 				
 				recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); //needed for MDP translation

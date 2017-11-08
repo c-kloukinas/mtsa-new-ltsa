@@ -3,13 +3,13 @@ package MTSSynthesis.controller.gr.time.model;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
+import MTSSynthesis.ar.dc.uba.output.ChannelManager;
+import MTSSynthesis.ar.dc.uba.output.MessageType;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.gr.time.comparator.GamaComparator;
 import MTSSynthesis.controller.gr.time.comparator.ResultCounter;
 import MTSSynthesis.controller.gr.time.comparator.SchedulerByComparator;
-import MTSSynthesis.controller.gr.time.model.schedulers.ControllerChoicesBuilder;
-import MTSSynthesis.controller.gr.time.model.schedulers.GenericChooser;
-import MTSSynthesis.controller.gr.time.model.schedulers.SchedulerGenerator;
+import MTSSynthesis.controller.gr.time.model.schedulers.*;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import MTSSynthesis.controller.gr.time.utils.PruningUtils;
 import MTSSynthesis.controller.model.ControlProblem;
@@ -19,6 +19,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import com.google.common.collect.Sets;
+
 
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -48,6 +49,75 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         return result;
     }
 
+
+
+    public LTS<S,A> solveExhaustively(){
+        if(result == null){
+            result = nonDominatedSetComparingAllControllers(controller,environment, goal.getActivityFluents(), utils.getFinalStates(goal,controller), goal.getControllableActions());
+        }
+        return result;
+    }
+
+
+    private LTS<S, A> nonDominatedSetComparingAllControllers(final LTS<S,A> controller, final LTS<S,A> environment, final Set<Fluent> activityFluents, final Set<S> finalStates, final Set<A> controllableActions) {
+        LTS<Pair<S,S>, A> composition = utils.transformToReachability1(environment,controller,finalStates);
+
+        FluentStateValuation<Pair<S,S>> valuation = FluentUtils.getInstance().buildValuation(new MTSAdapter<Pair<S,S>,A>(composition), activityFluents);
+        ActivityDefinitions<A> activityDefinitions = utils.getActivityDefinition(activityFluents);
+
+        DoubleActivityLTS<Pair<S,S>,A> bestController = buildActivityLTS(composition,valuation,activityDefinitions);
+
+        Set<Pair<S, S>> compositionFinalStates = utils.compositionFinalStates(finalStates, composition.getStates());
+        Queue<Pair<S,S>> pruningCandidates = new LinkedList<Pair<S,S>>();
+        pruningCandidates.addAll(compositionFinalStates);
+        ControllerChoicesBuilder<Pair<S,S>,A> builder = new ControllerChoicesBuilder<Pair<S,S>,A>(bestController,controllableActions, compositionFinalStates);
+
+        StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(bestController, goal.getControllableActions(), compositionFinalStates, builder.getAllChoices());
+        Set<Integer> nonDominated = new HashSet<>();
+        Set<Integer> dominated = new HashSet<>();
+
+        ArrayList<LTS<Pair<S,S>, A>> controllers = new ArrayList<>();
+        while(heuristicIterator.hasNext()){
+            ControllerChooser<Pair<S,S>,A> aControllerScheduler  =  heuristicIterator.next();
+            LTS<Pair<S,S>, A> current = aControllerScheduler.applyTo(bestController);
+            controllers.add(current);
+        }
+
+        //This version of the algorithm is just comparing all the controllers to get a subset of non-dominated controllers.
+        //We slightly optimized this procedure by checking first against the ones that were already found non-dominated.
+            for(int i=0; i < controllers.size(); i++){
+            LTS<Pair<S,S>, A> current = controllers.get(i);
+            //If it was found already dominated during a previous comparison we can avoid checking it.
+            if(!dominated.contains(i)){
+                boolean non_dominated = true;
+                //We start checking against the next controller, since it was already evaluated against the previous ones.
+                for (int j = i+1; j < controllers.size(); j++){
+                    LTS<Pair<S,S>,A> other = controllers.get(j);
+                    Result result = compareControllers(bestController.getInitialState(),bestController, compositionFinalStates, controllableActions,activityDefinitions,environment,current,other);
+                    if(result.equals(Result.BETTER)){//current dominate other
+                        dominated.add(j);
+                    }else if(result.equals(Result.WORSE)){//other dominate current
+                        dominated.add(i);
+                        non_dominated = false;
+                        break;
+                    }
+                }
+                if(non_dominated){
+                    nonDominated.add(i);
+                }
+            }
+        }
+        LTS<S,A> result = null;
+        System.out.println("The number of non-dominated controllers is " + nonDominated.size() + " of " + heuristicIterator.getSize());
+        ChannelManager.getInstance().out(MessageType.TIMELOG, nonDominated.size() + ",");
+        for(Integer nonDom : nonDominated){
+            return removeEnvironmentState(controllers.get(nonDom));
+        }
+        return result;
+    }
+
+
+
     private LTS<S, A> generateBestController(final LTS<S,A> controller, final LTS<S,A> environment, final Set<Fluent> activityFluents, final Set<S> finalStates, final Set<A> controllableActions, final Integer maxSchedulers, final Integer maxControllers){
         LTS<Pair<S,S>, A> composition = utils.transformToReachability1(environment,controller,finalStates);
 
@@ -61,55 +131,14 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         pruningCandidates.addAll(compositionFinalStates);
         ControllerChoicesBuilder<Pair<S,S>,A> builder = new ControllerChoicesBuilder<Pair<S,S>,A>(bestController,controllableActions, compositionFinalStates);
 
-
-
-/*
-        StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(bestController, goal.getControllableActions(), compositionFinalStates);
-        Set<LTS<Pair<S,S>,A>> nonDominated = new HashSet<>();
-        Set<LTS<Pair<S,S>,A>> dominated = new HashSet<>();
-
-        //This version of the algorithm is just comparing all the controllers to get a subset of non-dominated controllers.
-        while(heuristicIterator.hasNext()){
-            System.out.println();
-            ControllerChooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
-            LTS<Pair<S,S>, A> current = heuristicScheduler.applyTo(bestController);
-            boolean non_dominated = true;
-            dominated = new HashSet<>();
-            for (LTS<Pair<S,S>,A> other : nonDominated){
-                Result result = compareControllers(bestController.getInitialState(),bestController, compositionFinalStates, controllableActions,activityDefinitions,environment,translator,current,other);
-                //TODO: Somewhere in compareControllers I had inverted which is current and which is other.
-                if(result.equals(Result.WORSE)){//current dominate other
-					dominated.add(other);
-				}else if(result.equals(Result.BETTER)){//other dominate current
-					if(!dominated.isEmpty()){
-						throw new RuntimeException("There is a controller that dominates a non dominated controller");
-					}
-					non_dominated = false;
-					break;
-				}
-            }
-            if(non_dominated){
-                nonDominated.removeAll(dominated);
-                nonDominated.add(current);
-            }
-
-        LTS<S,A> result = null;
-        System.out.println("The number of non-dominated controllers is " + nonDominated.size() + " of " + heuristicIterator.getSize());
-        for(LTS<Pair<S,S>,A> nonDom : nonDominated){
-            return removeEnvironmentState(nonDom);
-        }
-        return result;
-        }
-*/
-
         Set<Pair<S,S>> visited = new HashSet<Pair<S,S>>();
-        Map<Pair<S,S>,List<Choice<A>>> choices=  builder.getAllChoices();
-
+        Map<Pair<S,S>,List<Choice<A>>> choices =  builder.getAllChoices();
+        Integer transitionsRemoved = 0;
         while(!pruningCandidates.isEmpty()){
             Pair<S,S> state = pruningCandidates.poll();
-            if(!visited.contains(state)
+            if(!visited.contains(state) && hasChoices(state,choices)
                     && bestController.isReachable(bestController.getInitialState(), state) &&
-                    bestController.isReachable(bestController, state, compositionFinalStates) && hasChoices(state,choices)){
+                    bestController.isReachable(bestController, state, compositionFinalStates) ){
                 boolean readyToUpdate = true;
                 for(Pair<A,Pair<S,S>> succ: bestController.getTransitions(state)){
                     if(!visited.contains(succ.getSecond())){
@@ -120,7 +149,7 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                 }
                 if(readyToUpdate){
                     Set<Choice<A>> choice = getAChoice(bestController, environment, choices, state, compositionFinalStates, controllableActions,activityDefinitions,maxSchedulers,maxControllers);
-                    removeOtherTransitions(state,bestController,choice);
+                    transitionsRemoved += removeOtherTransitions(state,bestController,choice);
                     visited.add(state);
                     addNonVisitedStates(state, bestController, pruningCandidates,visited);
                 }else{
@@ -132,6 +161,8 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
             }
         }
         bestController.removeUnreachableStates();
+
+        ChannelManager.getInstance().out(MessageType.TIMELOG, String.valueOf(transitionsRemoved) + ",");
 
         return removeEnvironmentState(bestController);
 
@@ -226,7 +257,8 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         }
     }
 
-    private void removeOtherTransitions(Pair<S,S> state, DoubleActivityLTS<Pair<S,S>,A> controller, Set<Choice<A>> choice){
+    private Integer removeOtherTransitions(Pair<S,S> state, DoubleActivityLTS<Pair<S,S>,A> controller, Set<Choice<A>> choice){
+        Integer transitionsRemoved = 0;
         for(Pair<A,Pair<S,S>> transition : controller.getTransitions(state)){
             boolean remove = true;
             for(Choice<A> ch : choice){
@@ -237,8 +269,10 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
             }
             if(remove) {
                 controller.removeTransition(state, transition.getFirst(), transition.getSecond());
+                transitionsRemoved++;
             }
         }
+        return transitionsRemoved;
     }
 
     private Choice<A> choose(Set<Choice<A>> choices){
