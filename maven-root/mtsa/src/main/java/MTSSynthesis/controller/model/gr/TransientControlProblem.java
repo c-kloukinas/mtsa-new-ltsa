@@ -15,8 +15,8 @@ public class TransientControlProblem<S,A,M> extends GRGameControlProblem<S, A, M
 	
 	GRGame<S> g;
 
-	public TransientControlProblem(LTS<S, A> environment, GRControllerGoal<A> grControllerGoal){
-		super(environment, grControllerGoal);
+	public TransientControlProblem(LTS<S, A> controller, GRControllerGoal<A> grControllerGoal){
+		super(controller, grControllerGoal);
 	}
 	
 	@Override
