@@ -34,6 +34,8 @@ public class Synthesis
                     uncontrollableActions.add(anAction);
 
         // Order in goal and mts
+        // Si hay acciones no controlables entonces agrego una accion controlable "wait" que me permita quedarme en un estado a
+        // esperar cambios del ambiente
         Boolean needOrder = uncontrollableActions.size() > 0;
         if (needOrder)
         {

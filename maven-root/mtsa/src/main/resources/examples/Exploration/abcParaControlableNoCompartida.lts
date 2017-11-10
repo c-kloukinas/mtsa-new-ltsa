@@ -1,0 +1,41 @@
+//Ejemplo para entender que pasa si view.components[1] tiene una accion controlable no compartida con view.components[0]
+
+
+VIEW0 = P0,
+P0 = (a -> P1),
+P1 = (b -> P0).
+
+VIEW1 = P0,
+P0 = (a->P1),
+P1 = (c->P2),
+P2 = (b->P0).
+
+MODEL0 = (a?->MODEL0 | b?->MODEL0).
+MODEL1 = (a?->MODEL1 | b?->MODEL1 | c?->MODEL1).
+
+set Controllable = {a,b,c}
+fluent F_B = <b, Controllable\{b}>
+assert A_B = F_B
+
+controllerSpec GOAL = {
+liveness = {A_B}
+controllable = {Controllable}
+}
+
+exploration M25 = 
+{
+	environment = {VIEW0,VIEW1},
+	model = {MODEL0,MODEL1},
+	goal = {GOAL}
+}
+/*
+resultado: no anda. tira esta traza
+        ->    1
+a       ->    2
+c     
+b       ->    1
+a     
+RESET   ->    1
+RESET   ->    1
+Toma c como accion no controlable aunque sea controlable
+*/

@@ -191,7 +191,7 @@ public class Knowledge
         if(nextKnowledgeState != null)
             this.currentStates[componentNumber] = nextKnowledgeState;
         else {
-            //this is a new state for knowledge, so the corresponding model has to be in a new state
+            //this is a new state for knowledge
             this.currentStates[componentNumber] = this.components[componentNumber].states.length;
             this.stateEquivalence.get(componentNumber).add(new StateEquivalence(nextViewState, this.currentStates[componentNumber]));
             this.addState(componentNumber, this.currentStates[componentNumber], modelNewEventState);

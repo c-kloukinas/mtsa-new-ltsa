@@ -7,7 +7,7 @@ M5 = (este -> M6 | oeste -> M4),
 M6 = (este -> M7 | oeste  -> M5),
 M7 = (cruzar -> M8 | oeste -> M6),
 M8 = (este -> M9 | cruzar -> M7),
-M9 = (este -> M8 | ganar -> M9).
+M9 = (oeste -> M8 | ganar -> M9).
 
 PUENTE = PUENTE_CERRADO,
 PUENTE_CERRADO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO),

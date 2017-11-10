@@ -114,6 +114,13 @@ public class StrategyNewAction extends Strategy
 
         return "WAIT";
     }
+
+    /**
+     *
+     * @param machine
+     * @param stateNumber
+     * @return
+     */
     private CompactState getControllerToState(CompactState machine, int stateNumber)
     {
         // Controllable actions

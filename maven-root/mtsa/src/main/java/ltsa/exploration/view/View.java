@@ -59,7 +59,6 @@ public class View
      * @param component An integer representing the desired component in the internal array of components
      * @return Returns the actions that can be executed from the current component. That is, they are not blocked by the other LTS in view.
      */
-    //RETORNE ESTO A SU IF ORIGINAL PORQUE ME HABIA CONFUNDIDO. AHORA CIERTOS EJEMPLOS TIRAN UNA EXCEPCION
     public HashSet<String> getCurrentStateAvailableActions(int component)
     {
         HashSet<String> currentStateActions = this.getCurrentStateActions(component);

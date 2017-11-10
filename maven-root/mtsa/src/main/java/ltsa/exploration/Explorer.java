@@ -69,10 +69,12 @@ public class Explorer
 
     public void explore()
     {
+        //Si la estrategia entro en loop cambia de estrategia y limpia las trazas
         if (this.strategyManager.inLoop(this.traceStatesCurrentStrategy))
             this.traceStatesCurrentStrategy = new ArrayList<>();
 
         Strategy currentStrategy = this.strategyManager.getCurrentStrategy();
+        //Le pregunta al mundo las acciones disponibles
         HashSet<String> currentStateAvailableActions = this.view.getCurrentStateAvailableActions(0);
         String nextAction = currentStrategy.chooseNextAction(currentStateAvailableActions);
         this.execute(nextAction);
@@ -119,7 +121,8 @@ public class Explorer
         for (int i = 0; i < this.view.getComponents().length; i++)
         {
             Pair<Integer, HashSet<String>> viewNextState = this.view.executeControllable(anAction, i);
-            //If the component i can't execute the action (it's not in its alphabet or not available in its current state) viewNextState is null
+            //If the component i can't execute the action (it's not in its alphabet or not available in its current state)
+            // viewNextState is null
             if (viewNextState != null)
                 this.executeInModelAndKnowledge(i, anAction, viewNextState.getFirst(), viewNextState.getSecond());
             if (i == 0)

@@ -1,0 +1,26 @@
+//Ejemplo para entender el funcionamiento de la estrategia de eleccion de acciones
+
+VIEW = P1,
+P1 = (a -> P2 | c -> P2),
+P2 = (a -> P3 | c -> P4),
+P3 = (a -> P4),
+P4 = (b -> P2).
+
+MODEL = (a?->MODEL | b?->MODEL | c?->MODEL).
+
+set Controllable = {a,b,c}
+fluent F_B = <b, Controllable\{b}>
+assert A_B = F_B
+
+controllerSpec GOAL = {
+liveness = {A_B}
+controllable = {Controllable}
+}
+
+exploration M25 = 
+{
+	environment = {VIEW},
+	model = {MODEL},
+	goal = {GOAL}
+}
+

@@ -891,8 +891,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     break;
                 case DO_EXPLORATION:
                     showOutput();
+                    //Levanta las maquinas y las pone en current
                     compile();
+                    //Hace la composicion entre view y model (no se como funciona eso) y luego resuelve el problema de control
+                    //de MTS para esa maquina
                     doComposition();
+                    //Este metodo crea todas las estructuras necesarias para el problema de exploracion
                     exploration_new();
                     break;
                 case DO_EXPLORATION_STEPOVER:
@@ -2098,9 +2102,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return false;
     }
 
-    /**
-     * The strategy manager has only one strategy (SynthesisNewAction)
-     */
+    // The strategy manager has only one strategy (SynthesisNewAction)
     private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();
@@ -2110,13 +2112,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
-        // View
+        // Creates the view components
         CompactState[] components = new CompactState[explorerDefinition.getView().size()];
         for (int i = 0; i < explorerDefinition.getView().size(); i++)
             for (int j = 0; j < current.machines.size(); j++)
                 if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
                     components[i] = current.machines.elementAt(j);
 
+        //Creates the view_configurations, that is, how uncontrollable actions will be executed
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
         for (int i = 1; i < components.length; i++) {
@@ -2129,25 +2132,29 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 view_configurations[i] = new ViewNextConfigurationRandom();
         }
 
+        //Creates view
         View view = new View(components, view_configurations);
 
-        // Model
+        //Creates the components for knowledge
         CompactState[] knowledge_configurations = new CompactState[explorerDefinition.getModel().size()];
         for (int i = 0; i < explorerDefinition.getView().size(); i++)
             for (int j = 0; j < current.machines.size(); j++)
                 if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
                     knowledge_configurations[i] = current.machines.elementAt(j);
 
+        // Creates knowledge
+        Knowledge knowledge = new Knowledge(knowledge_configurations);
+
+        // Copies the knowledge components for the model
         CompactState[] model_configurations = new CompactState[knowledge_configurations.length];
         for (int i = 0; i < model_configurations.length; i++)
             model_configurations[i] = knowledge_configurations[i].myclone();
 
+        //Creates model
         Model model = new Model(model_configurations);
 
-        // Knowledge
-        Knowledge knowledge = new Knowledge(knowledge_configurations);
 
-        // Goal
+        //Creates the goal
         GRControllerGoal<String> goal = current.goal;
         HashSet<String> controllableActions = new HashSet<>(0);
         for (String anAction : goal.getControllableActions())
@@ -2155,13 +2162,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 controllableActions.add(anAction);
         goal.setControllableActions(controllableActions);
 
-        // Strategy manager
+        //Creates the Strategy manager
         Strategy[] strategies = new Strategy[1];
         strategies[0] = new StrategySynthesisNewAction(new StrategySynthesis(knowledge, goal.copy()), new StrategyNewAction(knowledge, goal.copy()));
         //strategies[0] = new StrategyNewAction(knowledge, goal.copy());
         StrategyManager strategyManager = new StrategyManager(strategies);
 
-        // Explorer
+        //Creates the explorer
         this.explorer = new Explorer(view, model, knowledge, goal, strategyManager);
         String action = "      ";
         String state = String.valueOf(knowledge.getCurrentStates()[0]);
@@ -2184,11 +2191,13 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         if (mtsControlProblemAnswer.equals("ALL")) {
             this.outln("All implementations can be controlled");
+            this.explorer.removeUnreachableStates();
             return;
         }
 
         if (mtsControlProblemAnswer.equals("NONE")) {
             this.outln("There is no controller for model for the given setting");
+            this.explorer.removeUnreachableStates();
             return;
         }
 
