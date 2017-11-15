@@ -873,7 +873,7 @@ public class LTSCompiler {
             r.defns = relabelSet();
         } else {
             r.newlabel = labelElement();
-            current_is(Symbol.DIVIDE, "/ expected");
+            current_is(Symbol.DIVIDE, "\\ expected");
             next_symbol();
             r.oldlabel = labelElement();
         }
