@@ -2,6 +2,7 @@ package ltsa.lts;
 
 import java.util.Set;
 import java.util.Vector;
+import java.util.logging.Logger;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
@@ -13,6 +14,8 @@ import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 
 public class UpdatingControllersGoalsMaker {
+
+	static Logger logger = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
 
 	/**
 	 * Saves each old safety goals as [](!StopOldSpec -> OLD)
@@ -86,6 +89,9 @@ public class UpdatingControllersGoalsMaker {
 				ActionSet initActions = getActionSet(fluent.getInitiatingActions());
 				ActionSet terminatingActions = getActionSet(fluent.getTerminatingActions());
 				PredicateDefinition.put(fluentName, null, initActions, terminatingActions, null);
+			} else {
+				logger.info(String.format("Not adding Fluent definition for %s as the user has defined it "
+						+ "(or, if you're doing Graph Update, this Fluent may have been added by a previous iteration).", fluentName));
 			}
 		}
 	}
