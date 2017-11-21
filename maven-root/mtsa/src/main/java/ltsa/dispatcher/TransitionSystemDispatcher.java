@@ -2165,7 +2165,7 @@ public class TransitionSystemDispatcher {
 				output.outln("property model for: " + compositeState.name);
 			} else {
 				// TODO: CHECK WHAT TO DO IN THIS CASE
-				Diagnostics.fatal("Property keword is not defined for MTS");
+				Diagnostics.fatal("Property keyword is not defined for MTS");
 			}
 		}
 
