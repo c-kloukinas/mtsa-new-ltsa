@@ -7,6 +7,7 @@ import org.junit.Test;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.Arrays;
 
 public class CompactStateTest {
 
@@ -27,7 +28,7 @@ public class CompactStateTest {
 
         String[] alphabet = compositeState.machines.get(0).getAlphabet();
 
-        Assert.assertTrue("Solution is wrong: " + printAllAlphabet(alphabet), alphabet == solution);
+        Assert.assertTrue("Solution is wrong: " + printAllAlphabet(alphabet), Arrays.equals(alphabet ,solution));
     }
 
     String printAllAlphabet(String[] alphabet) {

@@ -1,18 +1,11 @@
 package ltsa.lts.util;
 
-import static ltsa.lts.util.MTSUtils.getAction;
-import static ltsa.lts.util.MTSUtils.getMaybeAction;
-import static ltsa.lts.util.MTSUtils.getOpositeActionLabel;
-import static ltsa.lts.util.MTSUtils.isMaybe;
-
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.Vector;
 
-import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.lang.StringUtils;
 
 import ltsa.lts.CompactState;
@@ -121,7 +114,7 @@ public class MTSUtils {
 			MyList transitions = compactState
 					.getTransitions(MTSUtils.encode(i));
 			while (!transitions.empty()) {
-				if (isMaybe(compactState.getAlphabet()[transitions.getAction()])) {
+				if (isMaybe(compactState.getTransitionsLabels()[transitions.getAction()])) {
 					return true;
 				}
 				transitions.next();

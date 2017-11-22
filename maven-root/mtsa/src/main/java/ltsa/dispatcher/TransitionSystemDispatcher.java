@@ -2123,9 +2123,9 @@ public class TransitionSystemDispatcher {
                 MTS<Long, String> mts = AutomataToMTSConverter.getInstance()
                         .convert(compositeState.getComposition());
                 CompactState currentComposition = compositeState.getComposition();
-                // This Function could be mts.getAlphabet() [[
+                // This Function could be mts.getTransitionsLabels() [[
                 Set<Long> states = mts.getStates();
-                String[] alphabetArray = currentComposition.getPureAlphabet();
+                String[] alphabetArray = currentComposition.getAlphabet();
                 Set<String> alphabet = new HashSet<String>();
                 for (String a: alphabetArray){
                     alphabet.add(a);

@@ -57,7 +57,7 @@ public class AutomataToMDPConverter
   public MDP convert(CompactState automata) {
     this.mdp = new MDP(modelConverterUtils.rank(automata.START()));
     
-    indexToAction = new String[automata.getAlphabet().length];
+    indexToAction = new String[automata.getTransitionsLabels().length];
     
     this.addActions(automata);
     this.addTransitions(automata);
@@ -69,7 +69,7 @@ public class AutomataToMDPConverter
   
 
   private void addActions(CompactState automata) {
-    String[] alphabet = automata.getAlphabet();
+    String[] alphabet = automata.getTransitionsLabels();
     Map<String,Integer> reverseMap = new HashMap<String,Integer>();
 
     for(int i = 0; i<alphabet.length; i++) {

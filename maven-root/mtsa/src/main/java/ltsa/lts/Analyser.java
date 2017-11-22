@@ -681,7 +681,7 @@ public class Analyser implements Animator, Automata {
 
 	// Implement Automata Interface
 	// returns the alphabet
-	public String[] getAlphabet() {
+	public String[] getTransitionsLabels() {
 		return actionName;
 	}
 
