@@ -72,7 +72,7 @@ public class Alphabet {
         int size = alphabet.length;
         String result = "{";
         for (int i = 0; i < size - 1; i++) {
-            result = result + alphabet[i] + ",";
+            result = result + alphabet[i] + ", ";
         }
         result = result + alphabet[size - 1] + "}";
 
