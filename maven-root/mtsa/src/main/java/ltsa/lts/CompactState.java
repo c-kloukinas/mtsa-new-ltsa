@@ -742,20 +742,17 @@ public class CompactState implements Automata {
     }
 
     public String[] getAlphabet() {
-        Alphabet currentAlphabet = new Alphabet(this);
-        Set<String> set = currentAlphabet.root.toSet();
-        String[] result = new String[set.size()];
-        Iterator iterate = set.iterator();
-        int items = 0;
-        for (int i = 0; i < currentAlphabet.root.toSet().size(); i++) {
-            String label = (String) iterate.next();
-            if (!label.contains("?")) {
-                result[i] =label;
-                items += 1;
+        String[] alphabet = this.getTransitionsLabels();
+        int size = alphabet.length;
+        Set<String> result = new HashSet<String>();
+        for (int i = 0; i < size; i++) {
+            String label = alphabet[i];
+            if (!label.contains("?") && !label.startsWith("tau")) {
+                result.add(label);
             }
         }
-        result = Arrays.copyOf(result, items);
-        return result;
+
+        return result.toArray(new String[result.size()]);
     }
 
     public Vector<String> getAlphabetV() {
