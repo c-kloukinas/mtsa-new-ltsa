@@ -37,6 +37,7 @@ public class UpdateGraphGenerator {
 		UpdateGraphDefinition updateGraphDef = graphDefinitions.get(name);
 		if (updateGraphDef != null) {
 			updateGraph = new UpdateGraph();
+			validateInitialTransitionPresent(updateGraphDef.getInitialProblem(), updateGraphDef.getTransitions());
 			for (Symbol controllerSpecSymbol : updateGraphDef.getTransitions()) {
 				UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpecSymbol);
 				UpdatingControllerCompositeState updateController = (UpdatingControllerCompositeState) comp
@@ -145,6 +146,12 @@ public class UpdateGraphGenerator {
 				}
 			}
 			node.setController$environment(fromNode.getController$environment());
+		}
+	}
+
+	private static void validateInitialTransitionPresent(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
+		if (!transitions.contains(initialProblem)){
+			throw new ParseException("Problem used as 'initialState' is not present in 'transitions'", -1);
 		}
 	}
 }
