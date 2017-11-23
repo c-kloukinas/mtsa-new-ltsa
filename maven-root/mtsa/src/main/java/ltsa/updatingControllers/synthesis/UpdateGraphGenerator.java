@@ -1,8 +1,17 @@
 package ltsa.updatingControllers.synthesis;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import java.text.ParseException;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.Iterator;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+import MTSTools.ac.ic.doc.mtstools.model.GraphWithInitialNode;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
+import MTSTools.ac.ic.doc.mtstools.utils.GraphUtils;
 import ltsa.control.util.ControlConstants;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompositionExpression;
@@ -11,15 +20,12 @@ import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
+import ltsa.lts.UpdatingControllersDefinition;
 import ltsa.updatingControllers.structures.UpdateGraphDefinition;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
-import ltsa.lts.UpdatingControllersDefinition;
 import ltsa.updatingControllers.structures.graph.UpdateGraph;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
-
-import java.text.ParseException;
-import java.util.*;
 
 /**
  * Created by Victor Wjugow on 10/06/15.
@@ -38,6 +44,7 @@ public class UpdateGraphGenerator {
 		if (updateGraphDef != null) {
 			updateGraph = new UpdateGraph();
 			validateInitialTransitionPresent(updateGraphDef.getInitialProblem(), updateGraphDef.getTransitions());
+			validateGraphConnected(updateGraphDef.getInitialProblem(), updateGraphDef.getTransitions());
 			for (Symbol controllerSpecSymbol : updateGraphDef.getTransitions()) {
 				UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpecSymbol);
 				UpdatingControllerCompositeState updateController = (UpdatingControllerCompositeState) comp
@@ -153,5 +160,24 @@ public class UpdateGraphGenerator {
 		if (!transitions.contains(initialProblem)){
 			throw new ParseException("Problem used as 'initialState' is not present in 'transitions'", -1);
 		}
+	}
+
+	private static void validateGraphConnected(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
+		GraphWithInitialNode<Symbol, String> symbolGraph = generateSymbolGraph(initialProblem, transitions);
+		GraphUtils.validateIsConnected(symbolGraph);
+	}
+
+	private static GraphWithInitialNode<Symbol, String> generateSymbolGraph(Symbol initialProblem, List<Symbol> transitions) {
+		GraphWithInitialNode<Symbol, String> symbolGraph = new GraphWithInitialNode<>();
+		for (Symbol controllerSpecSymbol : transitions) {
+			UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpecSymbol);
+			final Symbol oldGoal = updateSpec.getOldGoal();
+			final Symbol newGoal = updateSpec.getNewGoal();
+			symbolGraph.addEdge(oldGoal.getName() + newGoal.getName(), oldGoal, newGoal);
+			if (initialProblem.equals(controllerSpecSymbol)) {
+				symbolGraph.setInitialState(oldGoal);
+			}
+		}
+		return symbolGraph;
 	}
 }
