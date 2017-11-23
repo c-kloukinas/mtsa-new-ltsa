@@ -1,14 +1,18 @@
 package MTSTools.ac.ic.doc.mtstools.utils;
 
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-
+import java.text.ParseException;
+import java.util.ArrayDeque;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
+
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.GraphWithInitialNode;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 
 /**
  * Created by Victor Wjugow on 20/05/15.
@@ -88,5 +92,50 @@ public class GraphUtils {
 			}
 		}
 		return mts;
+	}
+
+	public static <V, E> void validateIsConnected(GraphWithInitialNode<V, E> VGraph) throws ParseException {
+		final Collection<V> notReachableStates = getNotReachableStates(VGraph);
+		if (!notReachableStates.isEmpty()) {
+			StringBuilder sb = new StringBuilder("[");
+			for (V toVisitNode : notReachableStates) {
+				sb.append(toVisitNode).append(" ");
+			}
+			sb.append("]");
+			throw new ParseException("Graph is not connected." + sb.toString() + " are unreachable", -1);
+		}
+	}
+
+	protected static <V, E> Collection<V> getNotReachableStates(GraphWithInitialNode<V, E> VGraph) {
+		final Collection<V> notVisitedNodes = new HashSet<>(VGraph.getVertices());
+		final Collection<E> nonTakenEdges = new HashSet<>(VGraph.getEdges());
+		Queue<V> toVisitNodes = new ArrayDeque<>();
+		toVisitNodes.add(VGraph.getInitialState());
+		V current;
+		while (!toVisitNodes.isEmpty()) {
+			current = toVisitNodes.remove();
+			notVisitedNodes.remove(current);
+			final Collection<E> outEdges = VGraph.getOutEdges(current);
+			exploreNodeEdges(VGraph, notVisitedNodes, nonTakenEdges, toVisitNodes, outEdges);
+		}
+		return notVisitedNodes;
+	}
+
+	private static <V, E> void exploreNodeEdges(GraphWithInitialNode<V, E> VGraph, Collection<V> notVisitedNodes, Collection<E> nonTakenEdges,
+		Queue<V> toVisitNodes, Collection<E> currentOutEdges) {
+		for (E outEdge : currentOutEdges) {
+			if (nonTakenEdges.remove(outEdge)) {
+				final Collection<V> incidentVertices = VGraph.getIncidentVertices(outEdge);
+				addNextNodes(notVisitedNodes, toVisitNodes, incidentVertices);
+			}
+		}
+	}
+
+	private static <V> void addNextNodes(Collection<V> notVisitedNodes, Queue<V> toVisitNodes, Collection<V> incidentVertices) {
+		for (V incidentVertex : incidentVertices) {
+			if (notVisitedNodes.contains(incidentVertex)) {
+				toVisitNodes.add(incidentVertex);
+			}
+		}
 	}
 }
