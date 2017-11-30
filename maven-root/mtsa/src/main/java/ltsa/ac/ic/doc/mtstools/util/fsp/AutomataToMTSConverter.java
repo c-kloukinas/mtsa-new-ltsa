@@ -17,7 +17,6 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 public class AutomataToMTSConverter {
 	
 	private static AutomataToMTSConverter instance;
-	 
 	private String[] indexToAction;
 	private MTS<Long,String> mts;
 	private TransitionType[] indexToTransitionType;

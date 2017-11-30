@@ -1,4 +1,4 @@
-package MTSExploration;
+package MTSExploration.Knowledge;
 
 //Copiado de StateEquivalence
 public class StatePair {

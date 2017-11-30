@@ -1,4 +1,4 @@
-package MTSExploration;
+package MTSExploration.Knowledge;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 
@@ -12,12 +12,12 @@ public class StateMapping {
 
     public StateMapping(int numberOfMachines)
     {
-        mapping = new ArrayList<>(numberOfMachines);
-        for(int i = 0; i < mapping.size(); i++)
+        mapping = new ArrayList<>();
+        for(int i = 0; i < numberOfMachines; i++)
             mapping.add(new ArrayList<>());
     }
 
-    public void newMapping(int machineNumber, Long knowledgeState, Long worldState)
+    public void add(int machineNumber, Long knowledgeState, Long worldState)
     {
         mapping.get(machineNumber).add(new StatePair(knowledgeState, worldState));
     }

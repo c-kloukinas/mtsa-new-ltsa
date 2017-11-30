@@ -2,8 +2,17 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
+import MTSExploration.Knowledge.Knowledge;
+import MTSExploration.World.LTSWorld;
+import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -14,7 +23,7 @@ import ltsa.enactment.MTSAEnactmentSimulation;
 import ltsa.enactment.SchedulerFactory;
 import ltsa.exploration.Explorer;
 import ltsa.exploration.ExplorerDefinition;
-import ltsa.exploration.knowledge.Knowledge;
+//import ltsa.exploration.knowledge.Knowledge;
 import ltsa.exploration.model.Model;
 import ltsa.exploration.strategy.*;
 import ltsa.exploration.view.View;
@@ -897,7 +906,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     //de MTS para esa maquina
                     doComposition();
                     //Este metodo crea todas las estructuras necesarias para el problema de exploracion
-                    exploration_new();
+                    exploration();
+                    //exploration_new();
                     break;
                 case DO_EXPLORATION_STEPOVER:
                     exploration_stepover();
@@ -2102,7 +2112,58 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return false;
     }
 
+    private void exploration()
+    {
+        String choice = (String) targetChoice.getSelectedItem();
+        if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice)) {
+            this.outln(choice + " is not a valid explorer");
+            return;
+        }
+        ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
+
+        //Creating knowledge
+        AutomataToMTSConverter converter = AutomataToMTSConverter.getInstance();
+        MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
+        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+            for (int j = 0; j < current.machines.size(); j++)
+                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                    knowledge_machines[i] = (MTSImpl<Long, String>) converter.convert(current.machines.elementAt(j));
+
+        Knowledge knowledge = new Knowledge(knowledge_machines);
+
+        //Creating the world components
+
+        LTSImpl<Long, String>[] worldMachines = new LTSImpl[explorerDefinition.getView().size()];
+        for (int i = 0; i < explorerDefinition.getView().size(); i++)
+            for (int j = 0; j < current.machines.size(); j++)
+                if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
+                    MTS<Long, String> mts = converter.convert(current.machines.elementAt(j));
+                    LTS<Long, String> lts = new LTSAdapter<>(mts, MTS.TransitionType.POSSIBLE);
+                    //TODO Esto no esta bien
+                    worldMachines[i] = (LTSImpl<Long, String>) lts;
+                }
+
+        //Creates the view_configurations, that is, how uncontrollable actions will be executed
+        /*
+        List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
+        ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
+        for (int i = 1; i < components.length; i++) {
+            if (environmentActions != null && environmentActions.size() > i - 1) {
+                String[] trace = new String[environmentActions.get(i - 1).size()];
+                for (int j = 0; j < trace.length; j++)
+                    trace[j] = environmentActions.get(i - 1).get(j).toString();
+                view_configurations[i] = new ViewNextConfigurationTrace(trace);
+            } else
+                view_configurations[i] = new ViewNextConfigurationRandom();
+        }
+        */
+        World world = new LTSWorld(worldMachines);
+    }
+
+    //Comente los imports de las clases que se llaman igual a las mias
     // The strategy manager has only one strategy (SynthesisNewAction)
+    /*
     private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();
@@ -2182,7 +2243,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         draws.setCurrentState(this.explorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
     }
-
+    */
     private void exploration_manual() {
         if (this.explorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");

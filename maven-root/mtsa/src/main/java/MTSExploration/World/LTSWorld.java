@@ -1,0 +1,41 @@
+package MTSExploration.World;
+
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+
+public class LTSWorld implements World {
+
+    private LTSImpl<Long, String>[] machines;
+    private Long[] currentStates;
+
+    public LTSWorld(LTSImpl<Long, String>[] machines)
+    {
+        Long zero = 0L;
+        this.machines = new LTSImpl[machines.length];
+        currentStates = new Long[machines.length];
+        for(int i = 0; i < machines.length; i++)
+        {
+            this.machines[i] = machines[i];
+            currentStates[i] = zero;
+        }
+
+    }
+    @Override
+    public Set<String> getAvailableActions(int machineNumber) {
+        BinaryRelation<String, Long> transitionsFromCurrentState = machines[machineNumber].getTransitions(currentStates[machineNumber]);
+        Set<String> availableActions = new HashSet<>();
+        Iterator<Pair<String, Long>> iterator = transitionsFromCurrentState.iterator();
+
+        while(iterator.hasNext())
+        {
+            String action = iterator.next().getFirst();
+            availableActions.add(action);
+        }
+        return availableActions;
+    }
+}

@@ -1,5 +1,7 @@
 package MTSExploration;
 
+import MTSExploration.Knowledge.Knowledge;
+import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 
 public class Explorer {
