@@ -1,10 +1,10 @@
-const N = 1
+const N = 3
 range R = 0..N
 
 const Start_r = 0
 const Start_c = 0
-const End_r = 1
-const End_c = 1
+const End_r = 3
+const End_c = 3
 
 
 VIEW = P[Start_r][Start_c],

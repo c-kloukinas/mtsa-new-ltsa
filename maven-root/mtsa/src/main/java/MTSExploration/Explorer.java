@@ -35,4 +35,19 @@ public class Explorer {
             knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
         }
     }
+
+    public void execute()
+    {
+        if(world.controllersTurn())
+        {
+            String action = chooseAction();
+            world.executeControllable(action);
+            knowledge.execute(action);
+        }
+    }
+
+    public String chooseAction()
+    {
+        return "";
+    }
 }

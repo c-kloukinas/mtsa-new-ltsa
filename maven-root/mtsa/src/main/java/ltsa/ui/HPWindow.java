@@ -12,6 +12,7 @@ import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
@@ -2122,31 +2123,27 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
         //Creating knowledge
-        AutomataToMTSConverter converter = AutomataToMTSConverter.getInstance();
+        AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
         MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
         for (int i = 0; i < explorerDefinition.getModel().size(); i++)
             for (int j = 0; j < current.machines.size(); j++)
                 if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                    knowledge_machines[i] = (MTSImpl<Long, String>) converter.convert(current.machines.elementAt(j));
+                    knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
 
         Knowledge knowledge = new Knowledge(knowledge_machines);
 
         //Creating the world components
-
+        AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
         LTSImpl<Long, String>[] worldMachines = new LTSImpl[explorerDefinition.getView().size()];
         for (int i = 0; i < explorerDefinition.getView().size(); i++)
             for (int j = 0; j < current.machines.size(); j++)
                 if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                {
-                    MTS<Long, String> mts = converter.convert(current.machines.elementAt(j));
-                    LTS<Long, String> lts = new LTSAdapter<>(mts, MTS.TransitionType.POSSIBLE);
-                    //TODO Esto no esta bien
-                    worldMachines[i] = (LTSImpl<Long, String>) lts;
-                }
+                    worldMachines[i] = ltsConverter.convert(current.machines.elementAt(j));
 
         //Creates the view_configurations, that is, how uncontrollable actions will be executed
-        /*
+
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
+        /*
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
         for (int i = 1; i < components.length; i++) {
             if (environmentActions != null && environmentActions.size() > i - 1) {

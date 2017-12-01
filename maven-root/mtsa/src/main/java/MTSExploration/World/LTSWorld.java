@@ -6,12 +6,14 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.Random;
 import java.util.Set;
 
 public class LTSWorld implements World {
 
     private LTSImpl<Long, String>[] machines;
     private Long[] currentStates;
+    private Random random;
 
     public LTSWorld(LTSImpl<Long, String>[] machines)
     {
@@ -23,7 +25,7 @@ public class LTSWorld implements World {
             this.machines[i] = machines[i];
             currentStates[i] = zero;
         }
-
+        this.random = new Random();
     }
     @Override
     public Set<String> getAvailableActions(int machineNumber) {
@@ -37,5 +39,24 @@ public class LTSWorld implements World {
             availableActions.add(action);
         }
         return availableActions;
+    }
+
+    /**
+     *
+     * @return decides if it is the turn of the controller or the environment
+     */
+    public boolean controllersTurn()
+    {
+        return random.nextBoolean();
+    }
+
+    public void executeControllable(String action)
+    {
+
+    }
+
+    public void executeUncontrollable()
+    {
+
     }
 }

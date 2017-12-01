@@ -2465,7 +2465,7 @@ public class LTSCompiler {
         next_symbol();
 
         if (definitions.size() != count)
-            error("View and Model haven't the same number of components");
+            error("View and Model don't have the same number of components");
 
         return definitions;
     }

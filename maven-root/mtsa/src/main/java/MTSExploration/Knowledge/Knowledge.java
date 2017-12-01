@@ -94,4 +94,9 @@ public class Knowledge {
                 machine.addRequired(currentState, action, to);
         }
     }
+
+    public void execute(String action)
+    {
+
+    }
 }

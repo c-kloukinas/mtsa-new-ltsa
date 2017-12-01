@@ -4,6 +4,11 @@ import java.util.Set;
 
 public interface World {
 
-    public Set<String> getAvailableActions(int i);
+    Set<String> getAvailableActions(int i);
 
+    boolean controllersTurn();
+
+    void executeControllable(String action);
+
+    void executeUncontrollable();
 }

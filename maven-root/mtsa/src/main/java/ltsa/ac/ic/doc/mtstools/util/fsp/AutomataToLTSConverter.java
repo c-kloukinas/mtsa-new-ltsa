@@ -2,6 +2,7 @@ package ltsa.ac.ic.doc.mtstools.util.fsp;
 
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import ltsa.lts.CompactState;
+import ltsa.lts.EventState;
 
 public class AutomataToLTSConverter {
 
@@ -20,18 +21,32 @@ public class AutomataToLTSConverter {
     public LTSImpl<Long, String> convert(CompactState automata)
     {
         this.lts = new LTSImpl<>(0L);
-        for(int i = 1; i < (automata.states.length -1); i++)
-            this.lts.addState((long) i);
-        this.addActions(automata.getAlphabet());
 
-        //TODO add transitions
+        //Create states
+        for(int i = 1; i < automata.states.length; i++)
+            this.lts.addState((long) i);
+
+        //Add actions to the alphabet TODO no agregar todo el alfabeto porque tiene acciones maybe
+        for (String action: automata.getAlphabet())
+            this.lts.addAction(action);
+
+        //Add transitions
+        for(int i = 0; i < automata.states.length; i++)
+        {
+            EventState fromState = automata.states[i];
+            String action = automata.alphabet[fromState.getEvent()];
+            this.lts.addTransition((long)i, action, (long) fromState.getNext());
+            EventState list = fromState.getList();
+            while(list != null)
+            {
+                action = automata.alphabet[list.getEvent()];
+                this.lts.addTransition((long)i, action, (long) list.getNext());
+                list = list.getList();
+            }
+
+        }
+
         return this.lts;
     }
 
-    public void addActions(String[] alphabet)
-    {
-        for (String action: alphabet) {
-            this.lts.addAction(action);
-        }
-    }
 }
