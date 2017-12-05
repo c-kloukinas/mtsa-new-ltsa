@@ -9,7 +9,7 @@ import java.util.Iterator;
 import java.util.Set;
 
 
-public class Knowledge {
+public class MTSKnowledge {
 
     private MTSImpl<Long, String>[] machines;
     private Long[] currentStates;
@@ -17,10 +17,10 @@ public class Knowledge {
     //private ActionKnowledge executedActions;
     private int[] originalMachineSize;
 
-    public Knowledge(MTSImpl<Long, String>[] machines)
+    public MTSKnowledge(MTSImpl<Long, String>[] machines)
     {
 
-        this.machines = new MTSImpl[machines.length];
+        this.machines = machines;
         this.currentStates = new Long[machines.length];
         //Maps knowledge states to view states to be able to represent cycles correctly
         this.stateMapping = new StateMapping(machines.length);
@@ -28,14 +28,13 @@ public class Knowledge {
 
         for (int i = 0; i < machines.length; i++)
         {
-            this.machines[i] = machines[i];
             MTSImpl<Long, String> currentMachine = this.machines[i];
 
             //Adding a new state and setting it as the current one
             currentMachine.addState((long) currentMachine.getStates().size());
             this.currentStates[i] = (long) (currentMachine.getStates().size() -1);
             Long currentState = this.currentStates[i];
-            //HAY PROBLEMA CON PASARLE A TODOS EL MISMO LONG??
+
             Long zero = 0L;
 
             //The new state will be a copy of state zero
@@ -95,7 +94,7 @@ public class Knowledge {
         }
     }
 
-    public void execute(String action)
+    public void execute(String action, int machineNumber, BinaryRelation<String, Long> transitions)
     {
 
     }

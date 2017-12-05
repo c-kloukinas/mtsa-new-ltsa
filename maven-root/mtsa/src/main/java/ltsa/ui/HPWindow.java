@@ -2,14 +2,13 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
-import MTSExploration.Knowledge.Knowledge;
+import MTSExploration.MTSExplorer;
+import MTSExploration.Knowledge.MTSKnowledge;
+import MTSExploration.MTSModel;
 import MTSExploration.World.LTSWorld;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
@@ -24,7 +23,7 @@ import ltsa.enactment.MTSAEnactmentSimulation;
 import ltsa.enactment.SchedulerFactory;
 import ltsa.exploration.Explorer;
 import ltsa.exploration.ExplorerDefinition;
-//import ltsa.exploration.knowledge.Knowledge;
+import ltsa.exploration.knowledge.Knowledge;
 import ltsa.exploration.model.Model;
 import ltsa.exploration.strategy.*;
 import ltsa.exploration.view.View;
@@ -2117,12 +2116,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     {
         String choice = (String) targetChoice.getSelectedItem();
         if (explorerDefinitions == null || !explorerDefinitions.containsKey(choice)) {
-            this.outln(choice + " is not a valid explorer");
+            this.outln(choice + " is not a valid MTSExplorer");
             return;
         }
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
-        //Creating knowledge
+        //Creating MTSKnowledge
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
         MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
         for (int i = 0; i < explorerDefinition.getModel().size(); i++)
@@ -2130,7 +2129,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
                     knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
 
-        Knowledge knowledge = new Knowledge(knowledge_machines);
+        MTSKnowledge MTSKnowledge = new MTSKnowledge(knowledge_machines);
 
         //Creating the world components
         AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
@@ -2156,11 +2155,24 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
         */
         World world = new LTSWorld(worldMachines);
+
+        //Creates the goal
+        GRControllerGoal<String> goal = current.goal;
+        HashSet<String> controllableActions = new HashSet<>(0);
+        for (String anAction : goal.getControllableActions())
+            if (!anAction.contains("["))
+                controllableActions.add(anAction);
+        goal.setControllableActions(controllableActions);
+
+        MTSImpl<Long, String>[] model_machines = new MTSImpl[knowledge_machines.length];
+        for (int i = 0; i < model_machines.length; i++)
+            model_machines[i] = knowledge_machines[i];//TODO agregar copy (ahora apuntan a las mismas maquinas)
+
+        MTSModel model = new MTSModel(knowledge_machines);
+        MTSExplorer explorer = new MTSExplorer(world, MTSKnowledge, goal, model);
     }
 
-    //Comente los imports de las clases que se llaman igual a las mias
     // The strategy manager has only one strategy (SynthesisNewAction)
-    /*
     private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();
@@ -2240,7 +2252,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         draws.setCurrentState(this.explorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.explorer.getCurrentStateNumbers());
     }
-    */
+
     private void exploration_manual() {
         if (this.explorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");

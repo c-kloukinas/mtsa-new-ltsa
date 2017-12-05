@@ -55,8 +55,8 @@ public class LTSWorld implements World {
 
     }
 
-    public void executeUncontrollable()
+    public String executeUncontrollable()
     {
-
+        return "";
     }
 }

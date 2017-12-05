@@ -10,5 +10,5 @@ public interface World {
 
     void executeControllable(String action);
 
-    void executeUncontrollable();
+    String executeUncontrollable();
 }
