@@ -8,7 +8,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 public class MTSExplorer {
 
     private World world;
-    private MTSKnowledge MTSKnowledge;
+    private MTSKnowledge knowledge;
     private MTSModel model;
 
     private GRControllerGoal<String> goal;
@@ -17,11 +17,11 @@ public class MTSExplorer {
     //private ArrayList<Integer> traceStatesCurrentStrategy;
 
     //region Constructor
-    public MTSExplorer(World world, MTSKnowledge MTSKnowledge, GRControllerGoal<String> goal, MTSModel model/*, StrategyManager strategyManager*/)
+    public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model/*, StrategyManager strategyManager*/)
     {
         this.goal = goal;
         this.world = world;
-        this.MTSKnowledge = MTSKnowledge;
+        this.knowledge = knowledge;
         this.model = model;
         //this.traceLastStates = new ArrayList<>();
         //this.traceLastActions = new ArrayList<>();
@@ -36,9 +36,9 @@ public class MTSExplorer {
     public void updateKnowledgeWithCurrentStateActions()
     {
         //MTSKnowledge and world have the same number of machines
-        for(int i = 0; i < MTSKnowledge.size(); i++)
+        for(int i = 0; i < knowledge.size(); i++)
         {
-            MTSKnowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
+            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
         }
     }
 
@@ -63,12 +63,12 @@ public class MTSExplorer {
     //as we have obtained this action from the enabled actions in the world
     public void execute(String action)
     {
-        for(int i = 0; i < MTSKnowledge.size(); i++)
+        for(int i = 0; i < knowledge.size(); i++)
         {
             if(model.inAlphabet(action, i))
             {
                 BinaryRelation<String, Long> transitions = model.execute(action, i);
-                MTSKnowledge.execute(action, i, transitions);
+                knowledge.execute(action, i, transitions);
             }
         }
     }

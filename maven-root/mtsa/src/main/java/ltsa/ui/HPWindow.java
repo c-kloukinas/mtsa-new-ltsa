@@ -2166,7 +2166,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         MTSImpl<Long, String>[] model_machines = new MTSImpl[knowledge_machines.length];
         for (int i = 0; i < model_machines.length; i++)
-            model_machines[i] = knowledge_machines[i];//TODO agregar copy (ahora apuntan a las mismas maquinas)
+            model_machines[i] = knowledge_machines[i].clone();//TODO agregar copy (ahora apuntan a las mismas maquinas)
 
         MTSModel model = new MTSModel(knowledge_machines);
         MTSExplorer explorer = new MTSExplorer(world, MTSKnowledge, goal, model);

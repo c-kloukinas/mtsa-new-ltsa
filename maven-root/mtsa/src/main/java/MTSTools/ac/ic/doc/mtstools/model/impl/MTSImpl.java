@@ -202,4 +202,17 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 			this.removeTransitions(transitions, unreachableStates);
 		}
 	}
+
+
+	public MTSImpl<State, Action> clone()
+	{
+		Collection<Action> actions = new HashSet<>(this.getActions());
+		Collection<State> states = new HashSet<>(this.getStates());;
+		//TODO how do i clone a state??
+		MTSImpl<State, Action> clone = new MTSImpl(this.getInitialState());
+		clone.addActions(actions);
+		clone.addStates(states);
+		clone.setTransitionsByType(this.getTransitionsByType().clone());
+		return clone;
+	}
 }
