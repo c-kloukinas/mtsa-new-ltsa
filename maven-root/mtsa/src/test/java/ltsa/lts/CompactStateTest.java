@@ -2,6 +2,7 @@ package ltsa.lts;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import IntegrationTests.LTSTestsUtils;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -24,9 +25,10 @@ public class CompactStateTest {
 
         LTSOutput output = new TestLTSOuput();
         LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts, output);
-        CompositeState compositeState = compiled.continueCompilation("DEFAULT");
+        CompositeState compositeState = compiled.continueCompilation("C"); //if no C exists then "Default" will be use
+        TransitionSystemDispatcher.applyComposition(compositeState, output);
 
-        String[] alphabet = compositeState.machines.get(0).getAlphabet();
+        String[] alphabet = compositeState.getComposition().getAlphabet();
 
         Assert.assertTrue("Solution is wrong: " + printAllAlphabet(alphabet), Arrays.equals(alphabet ,solution));
     }
@@ -64,9 +66,10 @@ public class CompactStateTest {
     }
 
     @Test
-    public void getPureAlphabet() throws Exception {
-
-
+    public void getLTSAlphabetHideAndCompose() throws Exception {
+        String[] solution = new String[]{"c3", "a", "w", "g1", "g2", "l", "c1", "c2"};
+        assertFileWithAlphabetSolution("lts_alphabet_hiding_compose.lts", solution);
     }
+
 
 }
