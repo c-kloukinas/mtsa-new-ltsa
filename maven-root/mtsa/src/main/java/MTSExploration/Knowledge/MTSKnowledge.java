@@ -15,7 +15,6 @@ public class MTSKnowledge {
     private Long[] currentStates;
     private StateMapping stateMapping;
     //private ActionKnowledge executedActions;
-    private int[] originalMachineSize;
 
     public MTSKnowledge(MTSImpl<Long, String>[] machines)
     {
@@ -94,6 +93,10 @@ public class MTSKnowledge {
         }
     }
 
+    public Long[] getCurrentStates()
+    {
+        return currentStates;
+    }
     public void execute(String action, int machineNumber, BinaryRelation<String, Long> transitions)
     {
 

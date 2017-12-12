@@ -8,11 +8,13 @@ import MTSExploration.MTSModel;
 import MTSExploration.World.LTSWorld;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -84,6 +86,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     EventManager eman = new EventManager();
     Frame animator = null;
     CompositeState current = null;
+    MTSExplorer mtsExplorer = null;
     Explorer explorer = null;
     Hashtable<String, ExplorerDefinition> explorerDefinitions = null;
     String run_menu = DEFAULT;
@@ -2112,6 +2115,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         return false;
     }
 
+    //Maureen exploration
     private void exploration()
     {
         String choice = (String) targetChoice.getSelectedItem();
@@ -2121,15 +2125,27 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
-        //Creating MTSKnowledge
+        //The initial knowledge machines are the model ones
+        //We need them to have separate copies of the machines, as knowlegdge will update them and model will not
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
-        MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
-        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
-            for (int j = 0; j < current.machines.size(); j++)
-                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                    knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
 
-        MTSKnowledge MTSKnowledge = new MTSKnowledge(knowledge_machines);
+        MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
+        MTSImpl<Long, String>[] model_machines = new MTSImpl[explorerDefinition.getModel().size()];
+        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+        {
+            for (int j = 0; j < current.machines.size(); j++)
+            {
+                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
+                    model_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
+                    knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
+                }
+            }
+        }
+
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines);
+
+        MTSModel model = new MTSModel(knowledge_machines);
 
         //Creating the world components
         AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
@@ -2141,7 +2157,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         //Creates the view_configurations, that is, how uncontrollable actions will be executed
 
-        List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
+        //List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
         /*
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
         for (int i = 1; i < components.length; i++) {
@@ -2164,15 +2180,79 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 controllableActions.add(anAction);
         goal.setControllableActions(controllableActions);
 
-        MTSImpl<Long, String>[] model_machines = new MTSImpl[knowledge_machines.length];
-        for (int i = 0; i < model_machines.length; i++)
-            model_machines[i] = knowledge_machines[i].clone();//TODO agregar copy (ahora apuntan a las mismas maquinas)
+        this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model);
+        String action = "      ";
+        String currentStates = "[";
+        Long[] knowledgeStates = knowledge.getCurrentStates();
+        for(int i =0; i < knowledgeStates.length; i++)
+        {
+            currentStates+= knowledgeStates[i].toString();
+            if(i==knowledgeStates.length-1)
+                currentStates+="]";
+            else
+                currentStates+=", ";
+        }
+        this.outln(action + "  ->  " + currentStates);
 
-        MTSModel model = new MTSModel(knowledge_machines);
-        MTSExplorer explorer = new MTSExplorer(world, MTSKnowledge, goal, model);
+        //Convert knowledge back to compact state so current can be updated
+        MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
+        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+        {
+            for (int j = 0; j < current.machines.size(); j++)
+            {
+                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
+                    String name = current.machines.elementAt(j).getName();
+                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], name);
+                    current.machines.setElementAt(c, j);
+                }
+            }
+        }
+
+        current.composition = null;
+        current.makeController = false;
+        postState(current);
+        draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
+        layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
+    }
+    private String exploration_step() {
+        if (this.mtsExplorer == null)
+            throw new UnsupportedOperationException("Primero hay que explorar");
+
+        String mtsControlProblemAnswer = "";
+        Integer steps_count = getStepsCount();
+        for (int i = 0; i < steps_count; i++) {
+            mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
+
+            if (mtsControlProblemAnswer.equals("ALL")) {
+                this.outln("All implementations can be controlled");
+                this.explorer.removeUnreachableStates();
+                break;
+            }
+
+            if (mtsControlProblemAnswer.equals("NONE")) {
+                this.outln("There is no controller for model for the given setting");
+                this.explorer.removeUnreachableStates();
+                break;
+            }
+
+            if (mtsControlProblemAnswer.equals("RESET"))
+                explorer.reset();
+
+            if (mtsControlProblemAnswer.equals("SOME"))
+                this.explorer.explore();
+
+            exploration_print();
+        }
+
+        return mtsControlProblemAnswer;
+    }
+    private void exploration_print()
+    {
+
     }
 
-    // The strategy manager has only one strategy (SynthesisNewAction)
+    // Ivan exploration
     private void exploration_new() {
         // Definition
         String choice = (String) targetChoice.getSelectedItem();

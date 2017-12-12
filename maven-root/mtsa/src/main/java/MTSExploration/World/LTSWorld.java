@@ -59,4 +59,9 @@ public class LTSWorld implements World {
     {
         return "";
     }
+
+    public Long[] getCurrentStates()
+    {
+        return currentStates;
+    }
 }

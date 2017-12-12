@@ -11,4 +11,8 @@ public interface World {
     void executeControllable(String action);
 
     String executeUncontrollable();
+
+    //NO QUIERO QUE ESTO ESTE ACA PORQUE ROMPE EL ENCAPSULAMIENTO PERO NO PUEDO DIBUJAR LAS MAQUINAS SIN ASUMIR
+    //QUE WORLD ES UN LTS
+    Long[] getCurrentStates();
 }

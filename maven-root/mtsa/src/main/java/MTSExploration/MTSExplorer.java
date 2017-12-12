@@ -2,8 +2,12 @@ package MTSExploration;
 
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.World.World;
+import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import com.google.common.primitives.Longs;
+import org.apache.commons.lang.ArrayUtils;
+import org.eclipse.jetty.util.ArrayUtil;
 
 public class MTSExplorer {
 
@@ -47,7 +51,7 @@ public class MTSExplorer {
      */
     public void explore()
     {
-        String action = "";
+        String action;
         if(world.controllersTurn())
         {
             action = chooseAction();
@@ -75,6 +79,31 @@ public class MTSExplorer {
 
     public String chooseAction()
     {
+        return "";
+    }
+
+    /**
+     * Used to print out the current states of all machines
+     * @return
+     */
+    public int[] getCurrentStateNumbers()
+    {
+        Long[] allStates = (Long[]) ArrayUtils.addAll(this.world.getCurrentStates(), this.knowledge.getCurrentStates());
+        int[] res = new int[allStates.length];
+        for (int i = 0; i < res.length; i++)
+        {
+            res[i] = allStates[i].intValue();
+        }
+        return res;
+    }
+
+    public String getMTSControlProblemAnswer()
+    {
+        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+        /*TODO Necesito hacer una composicion de MTS de todos los componentes de knowledge y despues sintetizar esa composicion...
+        /Creo que quizas lo mejor es asumir que tengo la maquina compuesta...
+        facade.synthesiseController();
+        */
         return "";
     }
 }
