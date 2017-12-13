@@ -5,7 +5,10 @@ import MTSExploration.World.World;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import com.google.common.primitives.Longs;
+import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
 import org.eclipse.jetty.util.ArrayUtil;
 
@@ -99,11 +102,19 @@ public class MTSExplorer {
 
     public String getMTSControlProblemAnswer()
     {
-        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-        /*TODO Necesito hacer una composicion de MTS de todos los componentes de knowledge y despues sintetizar esa composicion...
-        /Creo que quizas lo mejor es asumir que tengo la maquina compuesta...
-        facade.synthesiseController();
-        */
-        return "";
+        MTS<Long, String> composedMTS = this.knowledge.compose();
+        MTSControllerSynthetizer synthetizer = new MTSControllerSynthetizer();
+        return synthetizer.synthesizeGR(composedMTS, this.goal, new EmptyLTSOuput());
+    }
+
+    public void removeUnreachableStates()
+    {
+        this.knowledge.removeUnreachableStates();
+        this.world.removeUnreachableStates();
+    }
+
+    public void reset()
+    {
+
     }
 }

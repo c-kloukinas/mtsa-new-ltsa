@@ -64,4 +64,10 @@ public class LTSWorld implements World {
     {
         return currentStates;
     }
+
+    public void removeUnreachableStates()
+    {
+        for (LTSImpl<Long, String> machine: machines)
+            machine.removeUnreachableStates();
+    }
 }

@@ -3,10 +3,10 @@ package MTSExploration.Knowledge;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 
-import java.util.Iterator;
-import java.util.Set;
+import java.util.*;
 
 
 public class MTSKnowledge {
@@ -100,5 +100,19 @@ public class MTSKnowledge {
     public void execute(String action, int machineNumber, BinaryRelation<String, Long> transitions)
     {
 
+    }
+
+    public MTS<Long, String> compose()
+    {
+        MTSComposer composer = new MTSComposer();
+        Collection<MTS<Long, String>> collection = new HashSet<>();
+        Collections.addAll(collection, this.machines);
+        return composer.compose(collection);
+    }
+
+    public void removeUnreachableStates()
+    {
+        for (MTSImpl<Long, String> machine: machines)
+            machine.removeUnreachableStates();
     }
 }

@@ -2226,21 +2226,21 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
             if (mtsControlProblemAnswer.equals("ALL")) {
                 this.outln("All implementations can be controlled");
-                this.explorer.removeUnreachableStates();
+                this.mtsExplorer.removeUnreachableStates();
                 break;
             }
 
             if (mtsControlProblemAnswer.equals("NONE")) {
                 this.outln("There is no controller for model for the given setting");
-                this.explorer.removeUnreachableStates();
+                this.mtsExplorer.removeUnreachableStates();
                 break;
             }
 
             if (mtsControlProblemAnswer.equals("RESET"))
-                explorer.reset();
+                mtsExplorer.reset();
 
             if (mtsControlProblemAnswer.equals("SOME"))
-                this.explorer.explore();
+                this.mtsExplorer.explore();
 
             exploration_print();
         }
@@ -2249,7 +2249,62 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     }
     private void exploration_print()
     {
+        /*
+        ArrayList<String> traceStates = this.explorer.getTraceLastStates();
+        ArrayList<String> traceActions = this.explorer.getTraceLastActions();
 
+        for (int j = 0; j < traceStates.size(); j++) {
+            String action = traceActions.get(j);
+
+            while (action.length() < 6)
+                action = action + " ";
+
+            String state = traceStates.get(j);
+            while (state.length() < 3)
+                state = " " + state;
+
+            if (Objects.equals(state.trim(), ""))
+                this.outln(action);
+            else
+                this.outln(action + "  ->  " + state);
+        }
+        */
+
+        //Update knowledge machines in current
+        /*
+        MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
+        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+        {
+            for (int j = 0; j < current.machines.size(); j++)
+            {
+                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
+                    String name = current.machines.elementAt(j).getName();
+                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], name);
+                    current.machines.setElementAt(c, j);
+                }
+            }
+        }
+        */
+        //Update world machines in current
+        /*
+        MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
+        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+        {
+            for (int j = 0; j < current.machines.size(); j++)
+            {
+                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
+                    String name = current.machines.elementAt(j).getName();
+                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], name);
+                    current.machines.setElementAt(c, j);
+                }
+            }
+        }
+        */
+        postState(current);
+        draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
+        layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
     }
 
     // Ivan exploration

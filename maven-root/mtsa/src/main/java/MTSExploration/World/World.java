@@ -15,4 +15,6 @@ public interface World {
     //NO QUIERO QUE ESTO ESTE ACA PORQUE ROMPE EL ENCAPSULAMIENTO PERO NO PUEDO DIBUJAR LAS MAQUINAS SIN ASUMIR
     //QUE WORLD ES UN LTS
     Long[] getCurrentStates();
+
+    public void removeUnreachableStates();
 }
