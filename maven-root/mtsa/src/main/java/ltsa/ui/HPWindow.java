@@ -5,15 +5,14 @@ package ltsa.ui;
 import MTSExploration.MTSExplorer;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.MTSModel;
-import MTSExploration.World.LTSWorld;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.LTSToAutomataConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
@@ -89,6 +88,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
     MTSExplorer mtsExplorer = null;
     Explorer explorer = null;
     Hashtable<String, ExplorerDefinition> explorerDefinitions = null;
+
     String run_menu = DEFAULT;
     String asserted = null;
 
@@ -2126,11 +2126,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
         //The initial knowledge machines are the model ones
-        //We need them to have separate copies of the machines, as knowlegdge will update them and model will not
+        //We need them to have separate copies of the machines, as knowledge will update them and model will not
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
 
         MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
         MTSImpl<Long, String>[] model_machines = new MTSImpl[explorerDefinition.getModel().size()];
+        String[] knowledge_names = new String[explorerDefinition.getModel().size()];
         for (int i = 0; i < explorerDefinition.getModel().size(); i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
@@ -2139,21 +2140,30 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 {
                     model_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
                     knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
+                    knowledge_names[i] = current.machines.elementAt(j).getName();
                 }
             }
         }
 
-        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines);
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names);
 
         MTSModel model = new MTSModel(knowledge_machines);
 
         //Creating the world components
         AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
+        String[] world_names = new String[explorerDefinition.getView().size()];
         LTSImpl<Long, String>[] worldMachines = new LTSImpl[explorerDefinition.getView().size()];
         for (int i = 0; i < explorerDefinition.getView().size(); i++)
+        {
             for (int j = 0; j < current.machines.size(); j++)
+            {
                 if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
                     worldMachines[i] = ltsConverter.convert(current.machines.elementAt(j));
+                    world_names[i] = current.machines.elementAt(j).getName();
+                }
+            }
+        }
 
         //Creates the view_configurations, that is, how uncontrollable actions will be executed
 
@@ -2170,7 +2180,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 view_configurations[i] = new ViewNextConfigurationRandom();
         }
         */
-        World world = new LTSWorld(worldMachines);
+        World world = new World(worldMachines, world_names);
 
         //Creates the goal
         GRControllerGoal<String> goal = current.goal;
@@ -2269,39 +2279,34 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 this.outln(action + "  ->  " + state);
         }
         */
-
+        //TODO como hago para no romper el encapsulamiento??
         //Update knowledge machines in current
-        /*
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
-        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+        LTSToAutomataConverter ltsToAutomataConverter = LTSToAutomataConverter.getInstance();
+        MTSImpl[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
+        LTSImpl[] world_machines = this.mtsExplorer.getWorldMachines();
+        String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();
+        String[] world_names = this.mtsExplorer.getWorldNames();
+
+        //Knowledge machines y world machines tienen el mismo tamaño
+        for (int i = 0; i < knowledge_machines.length; i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
             {
-                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                if (knowledge_names[i].equals(current.machines.elementAt(j).getName()))
                 {
-                    String name = current.machines.elementAt(j).getName();
-                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], name);
+                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], knowledge_names[i]);
+                    current.machines.setElementAt(c, j);
+                }
+                // TODO review if i actually needed this...
+                if (world_names[i].equals(current.machines.elementAt(j).getName()))
+                {
+                    CompactState c = ltsToAutomataConverter.convert(world_machines[i], world_names[i]);
                     current.machines.setElementAt(c, j);
                 }
             }
         }
-        */
-        //Update world machines in current
-        /*
-        MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
-        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
-        {
-            for (int j = 0; j < current.machines.size(); j++)
-            {
-                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                {
-                    String name = current.machines.elementAt(j).getName();
-                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], name);
-                    current.machines.setElementAt(c, j);
-                }
-            }
-        }
-        */
+
         postState(current);
         draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());

@@ -12,7 +12,7 @@ import ltsa.lts.LTSOutput;
 import java.util.HashSet;
 import java.util.Set;
 
-public class MTSControllerSynthetizer {
+public class MTSControllerSynthesizer {
 
     public static String synthesizeGR(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
         output.outln("Solving the MTS control problem.");

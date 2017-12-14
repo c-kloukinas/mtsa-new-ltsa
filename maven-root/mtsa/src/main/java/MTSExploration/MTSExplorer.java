@@ -2,15 +2,13 @@ package MTSExploration;
 
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.World.World;
-import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
-import com.google.common.primitives.Longs;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
-import org.eclipse.jetty.util.ArrayUtil;
 
 public class MTSExplorer {
 
@@ -103,8 +101,28 @@ public class MTSExplorer {
     public String getMTSControlProblemAnswer()
     {
         MTS<Long, String> composedMTS = this.knowledge.compose();
-        MTSControllerSynthetizer synthetizer = new MTSControllerSynthetizer();
-        return synthetizer.synthesizeGR(composedMTS, this.goal, new EmptyLTSOuput());
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+        return synthesizer.synthesizeGR(composedMTS, this.goal, new EmptyLTSOuput());
+    }
+
+    public MTSImpl[] getKnowledgeMachines()
+    {
+        return this.knowledge.getMachines();
+    }
+
+    public LTSImpl[] getWorldMachines()
+    {
+        return this.world.getMachines();
+    }
+
+    public String[] getWorldNames()
+    {
+        return this.world.getNames();
+    }
+
+    public String[] getKnowledgeNames()
+    {
+        return this.knowledge.getNames();
     }
 
     public void removeUnreachableStates()

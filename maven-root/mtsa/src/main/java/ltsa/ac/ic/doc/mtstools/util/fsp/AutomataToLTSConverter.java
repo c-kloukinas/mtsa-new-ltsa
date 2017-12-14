@@ -9,8 +9,6 @@ public class AutomataToLTSConverter {
     private static AutomataToLTSConverter instance;
     private LTSImpl<Long, String> lts;
 
-    private AutomataToLTSConverter() {}
-
     public static AutomataToLTSConverter getInstance() {
         if (instance == null) {
             instance = new AutomataToLTSConverter();

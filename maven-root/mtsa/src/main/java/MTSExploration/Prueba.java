@@ -1,7 +1,6 @@
 package MTSExploration;
 
 import MTSExploration.Knowledge.MTSKnowledge;
-import MTSExploration.World.LTSWorld;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -17,11 +16,11 @@ public class Prueba {
         machine.addAction("chau");
         machine.addPossible(zero, "hola", zero);
         machine.addRequired(zero, "chau", zero);
-
+        String[] names = new String[1];
         System.out.println(machine.toString());
         MTSImpl<Long, String>[] lista = new MTSImpl[1];
         lista[0] = machine;
-        MTSKnowledge MTSKnowledge = new MTSKnowledge(lista);
+        MTSKnowledge MTSKnowledge = new MTSKnowledge(lista, names);
         GRControllerGoal<String> goal = new GRControllerGoal();
         MTSModel model = new MTSModel(lista);
 
@@ -32,7 +31,7 @@ public class Prueba {
 
         LTSImpl<Long, String>[] lista1 = new LTSImpl[1];
         lista1[0] = lts;
-        World world = new LTSWorld(lista1);
+        World world = new World(lista1, names);
         MTSExplorer MTSExplorer = new MTSExplorer(world, MTSKnowledge, goal, model);
     }
 }

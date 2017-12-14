@@ -14,16 +14,17 @@ public class MTSKnowledge {
     private MTSImpl<Long, String>[] machines;
     private Long[] currentStates;
     private StateMapping stateMapping;
+    private String[] names;
     //private ActionKnowledge executedActions;
 
-    public MTSKnowledge(MTSImpl<Long, String>[] machines)
+    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names)
     {
 
         this.machines = machines;
         this.currentStates = new Long[machines.length];
         //Maps knowledge states to view states to be able to represent cycles correctly
         this.stateMapping = new StateMapping(machines.length);
-
+        this.names = names;
 
         for (int i = 0; i < machines.length; i++)
         {
@@ -97,6 +98,7 @@ public class MTSKnowledge {
     {
         return currentStates;
     }
+    public String[] getNames() { return this.names;}
     public void execute(String action, int machineNumber, BinaryRelation<String, Long> transitions)
     {
 
@@ -114,5 +116,10 @@ public class MTSKnowledge {
     {
         for (MTSImpl<Long, String> machine: machines)
             machine.removeUnreachableStates();
+    }
+
+    public MTSImpl[] getMachines()
+    {
+        return machines;
     }
 }
