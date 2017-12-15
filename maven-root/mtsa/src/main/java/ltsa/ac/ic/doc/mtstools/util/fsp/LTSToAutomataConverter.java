@@ -21,7 +21,6 @@ public class LTSToAutomataConverter
         return instance;
     }
 
-    //TODO REVISAR ESTE METODO PORQUE DEBE EXPLOTAR POR TODOS LADOS
     public CompactState convert(LTSImpl<Long, String> lts, String name)
     {
         this.compactState = new CompactState();
@@ -37,7 +36,10 @@ public class LTSToAutomataConverter
         int actionsIdx = 0;
         Iterator<String> iterator = actions.iterator();
         while(iterator.hasNext())
+        {
             this.compactState.alphabet[actionsIdx] = iterator.next();
+            actionsIdx++;
+        }
 
         //Setting states
         this.compactState.maxStates = ltsStates.size();
@@ -55,7 +57,6 @@ public class LTSToAutomataConverter
             {
                 String action = this.compactState.alphabet[event];
                 //Since I'm selecting every action in the alphabet, I have to check somehow if there is a transition for it. wi
-                //does it return null or empty if there is not?
                 if (!transitionsFromState.getImage(action).isEmpty())
                 {
                     //Deberia haber un solo estado to (sino seria no deterministica la maquina)
@@ -63,9 +64,11 @@ public class LTSToAutomataConverter
                     Iterator<Long> toIterator = to.iterator();
                     //Creo el event state correspondiente
                     this.compactState.states[stateIdx] = new EventState(event, toIterator.next().intValue());
+                    event++;
                     break;
                 }
                 event++;
+
             }
             //eventState will represent the last eventState added
             EventState eventState = this.compactState.states[stateIdx];

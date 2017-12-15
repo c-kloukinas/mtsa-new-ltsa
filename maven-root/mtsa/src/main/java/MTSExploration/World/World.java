@@ -15,8 +15,9 @@ public class World {
     private Long[] currentStates;
     private Random random;
     private String[] names;
+    private Set<String> controllableActions;
 
-    public World(LTSImpl<Long, String>[] machines, String[] names)
+    public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions)
     {
         Long zero = 0L;
         this.machines = new LTSImpl[machines.length];
@@ -28,6 +29,7 @@ public class World {
         }
         this.random = new Random();
         this.names = names;
+        this.controllableActions = controllableActions;
     }
 
     public Set<String> getAvailableActions(int machineNumber) {
@@ -44,8 +46,8 @@ public class World {
     }
 
     /**
-     *
-     * @return decides if it is the turn of the controller or the environment
+     * Decides if it is the turn of the controller or the environment.
+     * @return
      */
     public boolean controllersTurn()
     {
@@ -56,13 +58,83 @@ public class World {
 
     public void executeControllable(String action)
     {
-
+        for(int i=0; i < machines.length; i++)
+            execute(action, i);
     }
 
+    /**
+     * Answers if there are uncontrollable actions available for execution
+     * @return
+     */
+    public boolean canExecuteUncontrollable()
+    {
+        Set<String> availableUncontrollableActions = getAvailableActions();
+        availableUncontrollableActions.removeAll(this.controllableActions);
+        return !availableUncontrollableActions.isEmpty();
+    }
+
+    /**
+     * Answers if there are controllable actions available for execution
+     * @return
+     */
+    public boolean canExecuteControllable()
+    {
+        Set<String> availableControllableActions = getAvailableActions();
+        availableControllableActions.retainAll(this.controllableActions);
+        return !availableControllableActions.isEmpty();
+    }
+
+    /**
+     * Executes an uncontrollable action in world and returns it
+     * @return
+     */
     public String executeUncontrollable()
     {
-        return "";
+        Set<String> availableUncontrollableActions = getAvailableActions();
+        availableUncontrollableActions.removeAll(this.controllableActions);
+        //We have to choose one available uncontrollable action
+        //For now we just choose the first one the iterator gives us
+        String action = availableUncontrollableActions.iterator().next();
+        for(int i=0; i< machines.length; i++)
+            execute(action, i);
+        return action;
     }
+
+    /**
+     * Assumes the action is available
+     * @param action
+     */
+    public void execute(String action, int machineIdx)
+    {
+        Long currentState = this.currentStates[machineIdx];
+        LTSImpl<Long, String> machine = this.machines[machineIdx];
+        BinaryRelation<String, Long> transitions = machine.getTransitions(currentState);
+        if(!transitions.getImage(action).isEmpty())
+        {
+            //It should have only one element (deterministic machine)
+            Set<Long> to = transitions.getImage(action);
+            currentStates[machineIdx] = to.iterator().next();
+        }
+    }
+
+    public Set<String> getAvailableActions()
+    {
+        //Finds the intersection between the available actions of all machines
+        Set<String> availableActions = new HashSet<>();
+        availableActions = this.getAvailableActions(0);
+        for(int i = 1; i < machines.length; i++)
+        {
+            //No es exactamente esto porque la accion podria no estar en el alfabeto de la maquina
+            for (String action: availableActions)
+            {
+                //if the action is shared between machines and is not avaiable for one of them
+                if(this.machines[i].getActions().contains(action) && !this.getAvailableActions(i).contains(action))
+                    availableActions.remove(action);
+            }
+        }
+        return availableActions;
+    }
+
 
     public Long[] getCurrentStates()
     {

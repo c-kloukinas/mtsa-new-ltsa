@@ -101,7 +101,7 @@ public class MTSKnowledge {
     public String[] getNames() { return this.names;}
     public void execute(String action, int machineNumber, BinaryRelation<String, Long> transitions)
     {
-
+        //TODO: implement
     }
 
     public MTS<Long, String> compose()
@@ -122,4 +122,6 @@ public class MTSKnowledge {
     {
         return machines;
     }
+
+
 }

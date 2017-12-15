@@ -10,6 +10,8 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
 
+import java.util.Set;
+
 public class MTSExplorer {
 
     private World world;
@@ -35,76 +37,8 @@ public class MTSExplorer {
         this.updateKnowledgeWithCurrentStateActions();
     }
 
-    /**
-     * Updates all machines with the world actions (MTSKnowledge should have the new states created)
-     */
-    public void updateKnowledgeWithCurrentStateActions()
-    {
-        //MTSKnowledge and world have the same number of machines
-        for(int i = 0; i < knowledge.size(); i++)
-        {
-            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
-        }
-    }
 
-    /**
-     * Chooses an action, executes it and updates the MTSKnowledge
-     */
-    public void explore()
-    {
-        String action;
-        if(world.controllersTurn())
-        {
-            action = chooseAction();
-            world.executeControllable(action);
-        }
-        else
-            action = world.executeUncontrollable();
-
-        this.execute(action);
-    }
-
-    //I'm assuming that if the action is in the machine's alphabet, then it must be available to execute
-    //as we have obtained this action from the enabled actions in the world
-    public void execute(String action)
-    {
-        for(int i = 0; i < knowledge.size(); i++)
-        {
-            if(model.inAlphabet(action, i))
-            {
-                BinaryRelation<String, Long> transitions = model.execute(action, i);
-                knowledge.execute(action, i, transitions);
-            }
-        }
-    }
-
-    public String chooseAction()
-    {
-        return "";
-    }
-
-    /**
-     * Used to print out the current states of all machines
-     * @return
-     */
-    public int[] getCurrentStateNumbers()
-    {
-        Long[] allStates = (Long[]) ArrayUtils.addAll(this.world.getCurrentStates(), this.knowledge.getCurrentStates());
-        int[] res = new int[allStates.length];
-        for (int i = 0; i < res.length; i++)
-        {
-            res[i] = allStates[i].intValue();
-        }
-        return res;
-    }
-
-    public String getMTSControlProblemAnswer()
-    {
-        MTS<Long, String> composedMTS = this.knowledge.compose();
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-        return synthesizer.synthesizeGR(composedMTS, this.goal, new EmptyLTSOuput());
-    }
-
+    //Getters
     public MTSImpl[] getKnowledgeMachines()
     {
         return this.knowledge.getMachines();
@@ -125,14 +59,97 @@ public class MTSExplorer {
         return this.knowledge.getNames();
     }
 
-    public void removeUnreachableStates()
+
+    //MTS problem
+    public String getMTSControlProblemAnswer()
     {
-        this.knowledge.removeUnreachableStates();
-        this.world.removeUnreachableStates();
+        MTS<Long, String> composedMTS = this.knowledge.compose();
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+        return synthesizer.synthesizeGR(composedMTS, this.goal, new EmptyLTSOuput());
     }
 
     public void reset()
     {
 
     }
+
+    //Exploration
+
+    /**
+     * Chooses an action, executes it and updates the MTSKnowledge
+     */
+    public void explore()
+    {
+        String action;
+        //If there are no available controllable actions then it is the environment's turn
+        if(world.controllersTurn() && world.canExecuteControllable())
+        {
+            action = chooseAction();
+            world.executeControllable(action);
+        }
+        else if(world.canExecuteUncontrollable())
+            action = world.executeUncontrollable();
+        else
+            throw new UnsupportedOperationException("DEADLOCK");
+        this.execute(action);
+    }
+
+    public String chooseAction()
+    {
+        Set<String> availableControllableActions = this.world.getAvailableActions();
+        availableControllableActions.retainAll(goal.getControllableActions());
+        //We must choose an action. For now it's the first one the iterator gives
+        return availableControllableActions.iterator().next();
+    }
+
+    //I'm assuming that if the action is in the machine's alphabet, then it must be available to execute
+    //as we have obtained this action from the enabled actions in the world
+    public void execute(String action)
+    {
+        for(int i = 0; i < knowledge.size(); i++)
+        {
+            if(model.inAlphabet(action, i))
+            {
+                BinaryRelation<String, Long> transitions = model.execute(action, i);
+                knowledge.execute(action, i, transitions);
+            }
+        }
+    }
+
+    public void updateKnowledgeWithCurrentStateActions()
+    {
+        //MTSKnowledge and world have the same number of machines
+        for(int i = 0; i < knowledge.size(); i++)
+        {
+            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
+        }
+    }
+
+    //Methods for ui
+    /**
+     * Updates all machines with the world actions (MTSKnowledge should have the new states created)
+     */
+
+    /**
+     * Used to print out the current states of all machines
+     * @return
+     */
+    public int[] getCurrentStateNumbers()
+    {
+        Long[] allStates = (Long[]) ArrayUtils.addAll(this.world.getCurrentStates(), this.knowledge.getCurrentStates());
+        int[] res = new int[allStates.length];
+        for (int i = 0; i < res.length; i++)
+        {
+            res[i] = allStates[i].intValue();
+        }
+        return res;
+    }
+
+    public void removeUnreachableStates()
+    {
+        this.knowledge.removeUnreachableStates();
+        this.world.removeUnreachableStates();
+    }
+
+
 }

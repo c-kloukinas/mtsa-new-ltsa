@@ -913,7 +913,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     //exploration_new();
                     break;
                 case DO_EXPLORATION_STEPOVER:
-                    exploration_stepover();
+                    exploration_step();
+                    //exploration_stepover();
                     break;
                 case DO_EXPLORATION_MANUAL:
                     exploration_manual();
@@ -2180,7 +2181,6 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                 view_configurations[i] = new ViewNextConfigurationRandom();
         }
         */
-        World world = new World(worldMachines, world_names);
 
         //Creates the goal
         GRControllerGoal<String> goal = current.goal;
@@ -2189,6 +2189,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
             if (!anAction.contains("["))
                 controllableActions.add(anAction);
         goal.setControllableActions(controllableActions);
+
+        World world = new World(worldMachines, world_names, controllableActions);
 
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model);
         String action = "      ";
