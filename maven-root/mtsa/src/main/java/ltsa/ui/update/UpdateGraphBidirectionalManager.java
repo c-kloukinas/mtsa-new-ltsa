@@ -37,7 +37,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private BaseController<Long, String> scheduler;
 	private final UpdateGraphGUI graphGUI;
 	private final SchedulerFactory<Long, String> schedFactory;
-	private byte updateFinished = 0;
+	private UpdateStatusHelper updateStatusHelper = new UpdateStatusHelper();
 	private MTS<Long, String> currentController;
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
@@ -55,15 +55,14 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 
 	@Override
 	public void handleTransitionEvent(TransitionEvent<String> transitionEvent) throws Exception {
-		if (!UpdatingControllersUtils.isNotUpdateAction(transitionEvent.getAction())) {
-			this.updateFinished++;
-			if (this.updateFinished == 3) {
+		takenTransitions.add(transitionEvent.getAction());
+		if (updateStatusHelper.maybeAdvanceStatus(transitionEvent.getAction())) {
+			if (this.updateStatusHelper.hasFinishedAndReset()) {
 				this.controllableActions.clear();
 				this.controllableActions.addAll(updateTransition.getControllableActions());
 				MTSImpl<Long, String> chopped = this.cutController((MarkedMTS<Long, String>) this.currentController);
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
 				this.nextUpdateNode = null;
-				this.updateFinished = 0;
 				this.graphGUI.updateFinished();
 			}
 		}
