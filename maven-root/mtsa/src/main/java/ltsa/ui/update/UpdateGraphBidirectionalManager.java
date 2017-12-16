@@ -1,7 +1,6 @@
 package ltsa.ui.update;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -26,7 +25,6 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
 import ltsa.enactment.SchedulerFactory;
 
 /**
@@ -175,8 +173,8 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * the problem fluents that are initially true and turn to false at some point, but after the update
 	 * if we don't do this, we could be in a state where the fluent is true, but should be false.
 	 */
-	private Long mapUpdateInitialState(MarkedMTS<Long, String> updtController, List<Fluent> fluentList, MTS<Long, String> c$$e, Collection<Long> markedStates) {
-		Set<Long> sameStates = mapStatesByFluents(fluentList, updtController, c$$e, c$$e.getInitialState(), markedStates);
+	private Long mapUpdateInitialState(MarkedMTS<Long, String> updtController, List<Fluent> fluentList,MTS<Long, String> c$$e,  Collection<Long> markedStates) {
+		Set<Long> sameStates = fluentUtils.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, fluentList);
 		if (sameStates.isEmpty()) {
 			ArrayList<Fluent> newFluents = new ArrayList<Fluent>();
 			for (Iterator<Fluent> it = fluentList.iterator(); it.hasNext(); ) {
@@ -186,41 +184,26 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 					newFluents.add(fluent);
 				}
 			}
-			sameStates = mapStatesByFluents(newFluents, updtController, c$$e, c$$e.getInitialState(), markedStates);
+			sameStates = fluentUtils
+					.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, newFluents);
 		}
 		return sameStates.isEmpty() ? null : sameStates.iterator().next();
 	}
 
 	private Long mapCurrentStateToUpdateController(MTS<Long, String> updtController, MTS<Long, String> mts, ArrayList<Fluent> fluents, Long currentState) {
-		Set<Long> states = mapStatesByFluents(fluents, updtController, mts, currentState, updtController.getStates());
+		Set<Long> states = fluentUtils.mapStatesByFluents(mts, currentState, updtController, updtController.getStates(), fluents);
 		if (states.size() > 1) {
 			// Since we're using the previous Cu instead of the current chopped C (mts parameter), there will surely be
 			// more than 1  matching state. Here we filter out the states where the update has already happened by
 			// expecting false in the update fluents.
 			ArrayList<Fluent> updateFluents = new ArrayList<Fluent>(UpdatingControllersUtils.UPDATE_FLUENTS);
 			MTSImpl<Long, String> updateFalse = new MTSImpl<Long, String>(0l);
-			states = mapStatesByFluents(updateFluents, updtController, updateFalse, 0l, states);
+			states = fluentUtils.mapStatesByFluents(updateFalse, 0l, updtController, states, updateFluents);
 		}
 		if (states.isEmpty()) {
 			throw new RuntimeException("Could not find corresponding state for next controller.");
 		}
 		return states.iterator().next();
-	}
-
-	private Set<Long> mapStatesByFluents(List<Fluent> fluents, MTS<Long, String> updateController, MTS<Long,
-		String> mts, Long currentState, Collection<Long> states) {
-		Set<Long> sameStates = new HashSet<Long>();
-		FluentStateValuation<Long> cuValuation = fluentUtils.buildValuation(updateController, fluents);
-		FluentStateValuation<Long> currentValuation = fluentUtils.buildValuation(mts, fluents);
-		ArrayList<Boolean> currentStateValuation = currentValuation.getFluentsFromState(currentState, fluents);
-		for (Long state : states) {
-			ArrayList<Boolean> contUpdStateValuation = cuValuation.getFluentsFromState(state, fluents);
-			if (Arrays.deepEquals(currentStateValuation.toArray(), contUpdStateValuation.toArray())) {
-				sameStates.add(state);
-			}
-		}
-		//TODO check if states is bigger than 1 and show in console!
-		return sameStates;
 	}
 
 	public void setGraphWindow(UpdateGraphWindow graphWindow) {
