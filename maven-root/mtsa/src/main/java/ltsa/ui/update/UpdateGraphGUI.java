@@ -10,6 +10,7 @@ import ltsa.ui.update.events.EndedEvent;
 import ltsa.ui.update.events.NodeClickedEvent;
 import ltsa.ui.update.events.StartedEvent;
 import ltsa.ui.update.events.UpdateGraphEvent;
+import ltsa.ui.update.utilities.ExceptionHandler;
 import ltsa.ui.update.utilities.NonEditableGraphView;
 import ltsa.updatingControllers.structures.graph.UpdateGraph;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
@@ -21,6 +22,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import static ltsa.ui.update.utilities.NonEditableGraphView.INITIAL_STYLE;
 import static ltsa.ui.update.utilities.NonEditableGraphView.NEXT_STYLE;
@@ -43,6 +45,7 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 	private UpdateNode currentNode = null;
 	private UpdateNode nextNode;
 	private BidiMap<UpdateNode, Object> updateNodeToViewNode;
+	private ExceptionHandler exceptionHandler;
 
 	public UpdateGraphGUI() {
 		super();
@@ -174,25 +177,28 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 		}
 	}
 
-	//Think about moving this to UpdateGraphSimulation
 	private void fireStartedEvent(UpdateNode initialState) {
 		StartedEvent startedEvent = UpdateGraphEvent.getStartedEvent(initialState);
-		for (UpdateGraphEventListener eventListener : this.eventListeners) {
-			eventListener.handleUpdateGraphEvent(startedEvent);
-		}
+		fireEvent(startedEvent, UpdateGraphEventListener::handleUpdateGraphEvent);
 	}
 
 	private void fireNodeClickedEvent(UpdateTransition updateTransition) {
 		NodeClickedEvent clickedEvent = UpdateGraphEvent.getNodeClickedEvent(updateTransition, currentNode, nextNode);
-		for (UpdateGraphEventListener eventListener : this.eventListeners) {
-			eventListener.handleUpdateGraphEvent(clickedEvent);
-		}
+		fireEvent(clickedEvent, UpdateGraphEventListener::handleUpdateGraphEvent);
 	}
 
 	public void end() {
 		EndedEvent endedEvent = UpdateGraphEvent.getEndedEvent();
+		fireEvent(endedEvent, UpdateGraphEventListener::handleUpdateGraphEvent);
+	}
+
+	private <T extends UpdateGraphEvent> void fireEvent(T event, BiConsumer<UpdateGraphEventListener, T> handleMethod) {
 		for (UpdateGraphEventListener eventListener : this.eventListeners) {
-			eventListener.handleUpdateGraphEvent(endedEvent);
+			try {
+				handleMethod.accept(eventListener, event);
+			} catch (Exception e) {
+				exceptionHandler.onException(e);
+			}
 		}
 	}
 
@@ -226,5 +232,9 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 	@Override
 	public void removeAllListeners() {
 		this.eventListeners.clear();
+	}
+
+	public void setExceptionHandler(ExceptionHandler exceptionHandler) {
+		this.exceptionHandler = exceptionHandler;
 	}
 }

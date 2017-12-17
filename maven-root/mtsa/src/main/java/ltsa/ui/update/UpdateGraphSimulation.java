@@ -41,7 +41,8 @@ public class UpdateGraphSimulation implements Runnable {
 		UpdateGraphGUI graphGUI = new UpdateGraphGUI();
 		UpdateGraphBidirectionalManager dispatcher = new UpdateGraphBidirectionalManager(schedulerFactory, graphGUI);
 		final UpdateGraphWindow graphWindow = new UpdateGraphWindow(input, directory, running, graphGUI);
-		dispatcher.setGraphWindow(graphWindow);
+		dispatcher.setExceptionHandler(graphWindow);
+		graphGUI.setExceptionHandler(graphWindow);
 		graphWindow.setVisible(true);
 		java.awt.EventQueue.invokeLater(new Runnable() {
 			@Override

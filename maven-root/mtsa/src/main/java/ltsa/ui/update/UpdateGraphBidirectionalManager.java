@@ -11,6 +11,7 @@ import ltsa.lts.util.LTSUtils;
 import ltsa.ui.update.events.EndedEvent;
 import ltsa.ui.update.events.NodeClickedEvent;
 import ltsa.ui.update.events.StartedEvent;
+import ltsa.ui.update.utilities.ExceptionHandler;
 import ltsa.ui.update.utilities.UpdateStatusHelper;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
@@ -32,6 +33,10 @@ import ltsa.enactment.SchedulerFactory;
  */
 public class UpdateGraphBidirectionalManager implements ITransitionEventListener<String>, UpdateGraphEventListener {
 
+	public static final String MULTIPLE_MAPPED_STATES_ERROR_MSG =
+			"There's %d possible corresponding states in the next controller.";
+	private static final String HOTSWAP_ERROR_STRING =
+			"There was a problem switching the Controllers. Please check the logs and start again.";
 	private BaseController<Long, String> scheduler;
 	private final UpdateGraphGUI graphGUI;
 	private final SchedulerFactory<Long, String> schedFactory;
@@ -41,7 +46,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private UpdateTransition updateTransition;
 	private UpdateNode nextUpdateNode;
 	private final FluentUtils fluentUtils;
-	private UpdateGraphWindow graphWindow;
+	private ExceptionHandler exceptionHandler;
 
 	public UpdateGraphBidirectionalManager(SchedulerFactory<Long, String> schedulerFactory, UpdateGraphGUI graphGUI) {
 		this.schedFactory = schedulerFactory;
@@ -135,8 +140,8 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		try {
 			this.scheduler.takeNextAction();
 		} catch (Exception e) {
-			e.printStackTrace();
-			graphWindow.showError("There was a problem switching the Controllers. Please check the logs and start again.");
+			RuntimeException re = new RuntimeException(HOTSWAP_ERROR_STRING, e);
+			exceptionHandler.onException(re);
 		}
 	}
 
@@ -206,7 +211,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		return states.iterator().next();
 	}
 
-	public void setGraphWindow(UpdateGraphWindow graphWindow) {
-		this.graphWindow = graphWindow;
+	public void setExceptionHandler(ExceptionHandler exceptionHandler) {
+		this.exceptionHandler = exceptionHandler;
 	}
 }
