@@ -200,7 +200,8 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			sameStates = fluentUtils
 					.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, newFluents);
 		}
-		return sameStates.isEmpty() ? null : sameStates.iterator().next();
+		validateReturningSet(sameStates);
+		return sameStates.iterator().next();
 	}
 
 	private Long mapCurrentStateToUpdateController(MTS<Long, String> previousCu, Long currentState,
@@ -210,6 +211,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		// Since we're using the previous Cu instead of the current chopped C (previousCu parameter),
 		// there will surely be more than 1  matching state.
 		states = maybeFilterAfterUpdateStates(updtController, states);
+		validateReturningSet(states);
 		return states.iterator().next();
 	}
 
@@ -219,10 +221,16 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			MTSImpl<Long, String> updateFalse = new MTSImpl<Long, String>(0l);
 			states = fluentUtils.mapStatesByFluents(updateFalse, 0l, updtController, states, updateFluents);
 		}
-		if (states.isEmpty()) {
+		return states;
+	}
+
+	private void validateReturningSet(Set<Long> set) {
+		if (set.isEmpty()) {
 			throw new RuntimeException("Could not find corresponding state for next controller.");
 		}
-		return states.iterator().next();
+		if (set.size() > 1) {
+			throw new RuntimeException(String.format(MULTIPLE_MAPPED_STATES_ERROR_MSG, set.size()));
+		}
 	}
 
 	public void setExceptionHandler(ExceptionHandler exceptionHandler) {
