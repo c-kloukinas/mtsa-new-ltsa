@@ -1,13 +1,13 @@
 package MTSTools.ac.ic.doc.mtstools.utils;
 
-import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.MAYBE;
-
 import java.util.HashSet;
 import java.util.Iterator;
+import java.util.List;
 import java.util.Set;
 
 import org.apache.commons.collections15.Predicate;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
@@ -18,6 +18,8 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LinkedListMTSTrace;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSTransitionImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSTransitionWithModalityInfo;
+
+import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.MAYBE;
 
 /**
 * This class consists exclusively of static methods that operate on or return
@@ -195,4 +197,41 @@ public class MTSUtils<S, A>  {
 		}
 	}
 
+	/**
+	 * For deterministic MTS
+	 *
+	 * @param mts
+	 * @param startingState
+	 * @param takenTransitions
+	 * @return
+	 */
+	public static <S, A> S getFinalStateAfterTrace(MTS<S, A> mts, S startingState, List<A> takenTransitions) {
+		S nextState = startingState;
+		for (A takenTransition : takenTransitions) {
+			final BinaryRelation<A, S> transitions = mts.getTransitions(nextState, MTS.TransitionType.REQUIRED);
+			nextState = null;
+			for (Pair<A, S> transition : transitions) {
+				if (transition.getFirst().equals(takenTransition)) {
+					nextState = transition.getSecond();
+					break;
+				}
+			}
+			if (nextState == null) {
+				StringBuilder sb = new StringBuilder();
+				final String actions = listToString(takenTransitions, sb);
+				throw new IllegalArgumentException(String.format("The trace can not be followed in the given MTS: %s",
+						actions));
+			}
+		}
+		return nextState;
+	}
+
+	private static <A> String listToString(List<A> transitions, StringBuilder sb) {
+		for (A transition : transitions) {
+			sb.append(transition).append(", ");
+		}
+		sb.deleteCharAt(sb.length() - 1);
+		sb.deleteCharAt(sb.length() - 1);
+		return sb.toString();
+	}
 }
