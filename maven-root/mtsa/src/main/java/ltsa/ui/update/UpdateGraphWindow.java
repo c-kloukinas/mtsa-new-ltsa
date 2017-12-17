@@ -5,6 +5,7 @@ import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
 import ltsa.lts.LTSOutput;
 import ltsa.ui.HPWindow;
+import ltsa.ui.update.utilities.ExceptionHandler;
 import ltsa.ui.update.utilities.UpdateGraphWindowListener;
 import ltsa.updatingControllers.structures.graph.UpdateGraph;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
@@ -21,7 +22,7 @@ import java.util.Set;
 /**
  * Created by Victor Wjugow on 13/06/15.
  */
-public class UpdateGraphWindow extends JFrame {
+public class UpdateGraphWindow extends JFrame implements ExceptionHandler {
 
     private static final String START_TEXT = "Start";
     private static final String COMPILE_TEXT = "Compile";
@@ -190,5 +191,11 @@ public class UpdateGraphWindow extends JFrame {
     public void showError(String s) {
         output.outln(s);
         tabs.setSelectedIndex(0);
+    }
+
+    @Override
+    public void onException(Throwable e) {
+        e.printStackTrace();
+        showError(e.getMessage());
     }
 }
