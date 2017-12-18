@@ -42,6 +42,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final SchedulerFactory<Long, String> schedFactory;
 	private UpdateStatusHelper updateStatusHelper = new UpdateStatusHelper();
 	private MTS<Long, String> currentController;
+	private MarkedMTS<Long, String> currentOrlastUpdateController;
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
 	private UpdateNode nextUpdateNode;
@@ -63,7 +64,8 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			if (this.updateStatusHelper.hasFinishedAndReset()) {
 				this.controllableActions.clear();
 				this.controllableActions.addAll(updateTransition.getControllableActions());
-				MTSImpl<Long, String> chopped = this.cutController((MarkedMTS<Long, String>) this.currentController);
+				MTSImpl<Long, String> chopped = this.cutController(currentOrlastUpdateController);
+				this.currentController = chopped;
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
 				this.nextUpdateNode = null;
 				this.graphGUI.updateFinished();
@@ -101,7 +103,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			// Else take the last Cu used, which was actually chopped to the marked states, and make the initial state
 			// be the one calculated in the last update. This way the fluents will reflect the correct values when
 			// mapping states.
-			mts = new MTSQuickClone(updateTransition.getUpdateController());
+			mts = new MTSQuickClone(currentOrlastUpdateController);
 			mts.setInitialState(currentController.getInitialState());
 		}
 		return mts;
@@ -121,6 +123,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			UpdateTransition updateTransition) {
 		Long initState = mapCurrentStateToUpdateController(previousCu, scheduler.getCurrentState(), updateController,
 				updateTransition.getFluents());
+		this.currentOrlastUpdateController = updateController;
 		this.doControllerHotSwap(updateController, initState, controllableActions);
 	}
 
@@ -136,7 +139,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	}
 
 	private void doControllerHotSwap(MTS<Long, String> updateController, Long nextState, Set<String> controllable) {
-		this.currentController = updateController;
 		MTSImpl<Long, String> updateControllerCopy = new MTSQuickClone<>(updateController);
 		updateControllerCopy.setInitialState(nextState);
 		this.scheduler.setLts(LTSUtils.toLts(updateControllerCopy));
