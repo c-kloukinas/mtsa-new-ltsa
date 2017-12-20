@@ -4,23 +4,23 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 
-import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
 
 /**
  * Created by Victor Wjugow on 27/05/15.
  */
 public class UpdateTransition {
 
-	private MarkedMTS<Long, String> updateController;
+	private ControllerUpdateMTS<Long, String> updateController;
 	private List<Fluent> fluents;
 	private Set<String> controllableActions;
 
-	public MarkedMTS<Long, String> getUpdateController() {
+	public ControllerUpdateMTS<Long, String> getUpdateController() {
 		return updateController;
 	}
 
-	public void setUpdateController(MarkedMTS<Long, String> updateController) {
+	public void setUpdateController(ControllerUpdateMTS<Long, String> updateController) {
 		this.updateController = updateController;
 	}
 

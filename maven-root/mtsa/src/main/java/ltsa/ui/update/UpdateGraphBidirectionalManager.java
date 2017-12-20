@@ -7,6 +7,18 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Set;
 
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSQuickClone;
+import MTSTools.ac.ic.doc.mtstools.utils.MTSUtils;
+import ltsa.enactment.SchedulerFactory;
 import ltsa.lts.util.LTSUtils;
 import ltsa.ui.update.events.EndedEvent;
 import ltsa.ui.update.events.NodeClickedEvent;
@@ -16,17 +28,6 @@ import ltsa.ui.update.utilities.UpdateStatusHelper;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSQuickClone;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
-import ltsa.enactment.SchedulerFactory;
 
 /**
  * Created by Victor Wjugow on 18/06/15.
@@ -42,12 +43,13 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final SchedulerFactory<Long, String> schedFactory;
 	private UpdateStatusHelper updateStatusHelper = new UpdateStatusHelper();
 	private MTS<Long, String> currentController;
-	private MarkedMTS<Long, String> currentOrlastUpdateController;
+	private ControllerUpdateMTS<Long, String> currentOrlastUpdateController;
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
 	private UpdateNode nextUpdateNode;
 	private final FluentUtils fluentUtils;
 	private ExceptionHandler exceptionHandler;
+	private List<String> takenTransitions = new ArrayList<>();
 
 	public UpdateGraphBidirectionalManager(SchedulerFactory<Long, String> schedulerFactory, UpdateGraphGUI graphGUI) {
 		this.schedFactory = schedulerFactory;
@@ -64,6 +66,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			if (this.updateStatusHelper.hasFinishedAndReset()) {
 				this.controllableActions.clear();
 				this.controllableActions.addAll(updateTransition.getControllableActions());
+				this.takenTransitions.clear();
 				MTSImpl<Long, String> chopped = this.cutController(currentOrlastUpdateController);
 				this.currentController = chopped;
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
@@ -119,10 +122,13 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		replaceCurrentControllerByCu(previousCu, updateTransition.getUpdateController(), updateTransition);
 	}
 
-	private void replaceCurrentControllerByCu(MTS<Long, String> previousCu, MarkedMTS<Long, String> updateController,
+	private void replaceCurrentControllerByCu(MTS<Long, String> previousCu,
+			ControllerUpdateMTS<Long, String> updateController,
 			UpdateTransition updateTransition) {
+		final ArrayList<Fluent> fluents = updateTransition.getFluents(); // update fluents were filtered building graph
+		Long startState = mapStartingStateToUpdateController(previousCu, updateController, fluents, takenTransitions);
 		Long initState = mapCurrentStateToUpdateController(previousCu, scheduler.getCurrentState(), updateController,
-				updateTransition.getFluents());
+				fluents, startState);
 		this.currentOrlastUpdateController = updateController;
 		this.doControllerHotSwap(updateController, initState, controllableActions);
 	}
@@ -157,13 +163,10 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * @param currentController
 	 * @return
 	 */
-	private MTSImpl<Long, String> cutController(MarkedMTS<Long, String> currentController) {
+	private MTSImpl<Long, String> cutController(ControllerUpdateMTS<Long, String> currentController) {
 		Long currentState = this.scheduler.getCurrentState();
-		List<Fluent> fluents = UpdatingControllersUtils.removeUpdateFluents(updateTransition.getFluents());
-		Set<Long> markedStates = currentController.getMarkedStates(currentState);
-		Long newInitialState = mapUpdateInitialState(nextUpdateNode.getController$environment(), currentController,
-				markedStates, fluents);
-		MTSImpl<Long, String> chopped = currentController.chopNotMarkedStates(newInitialState, currentState);
+
+		MTSImpl<Long, String> chopped = currentController.chopToFinishedStates(currentState);
 		this.removeUnusedActions(chopped);
 		return chopped;
 	}
@@ -188,7 +191,8 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * the problem fluents that are initially true and turn to false at some point, but after the update
 	 * if we don't do this, we could be in a state where the fluent is true, but should be false.
 	 */
-	private Long mapUpdateInitialState( MTS<Long, String> c$$e, MarkedMTS<Long, String> updtController,Collection<Long> markedStates, List<Fluent> fluentList) {
+	private Long mapUpdateInitialState(MTS<Long, String> c$$e, ControllerUpdateMTS<Long, String> updtController,
+			Collection<Long> markedStates, List<Fluent> fluentList) {
 		Set<Long> sameStates = fluentUtils.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, fluentList);
 		if (sameStates.isEmpty()) {
 			ArrayList<Fluent> newFluents = new ArrayList<Fluent>();
@@ -206,15 +210,28 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		return sameStates.iterator().next();
 	}
 
+	private Long mapStartingStateToUpdateController(MTS<Long, String> currentController,
+			ControllerUpdateMTS<Long, String> updateController, List<Fluent> fluents, List<String> trace) {
+		Set<Long> correspondingStates = fluentUtils.mapStatesByFluents(currentController, currentController
+				.getInitialState(), updateController, updateController.getUpdateNotStartedStates(), fluents);
+		try {
+			validateReturningSet(correspondingStates);
+		} catch (RuntimeException e) {
+			exceptionHandler.onException(e);
+		}
+		return correspondingStates.iterator().next();
+	}
+
 	private Long mapCurrentStateToUpdateController(MTS<Long, String> previousCu, Long currentState,
-			MTS<Long, String> updtController, List<Fluent> fluents) {
-		Set<Long> states = fluentUtils
-				.mapStatesByFluents(previousCu, currentState, updtController, updtController.getStates(), fluents);
+			ControllerUpdateMTS<Long, String> updtController, List<Fluent> fluents, Long mappedStartingState) {
+
+		Set<Long> matchingFluentStates = fluentUtils.mapStatesByFluents(previousCu, currentState, updtController,
+				updtController.getUpdateNotStartedStates(), fluents);
 		// Since we're using the previous Cu instead of the current chopped C (previousCu parameter),
 		// there will surely be more than 1  matching state.
-		states = maybeFilterAfterUpdateStates(updtController, states);
-		validateReturningSet(states);
-		return states.iterator().next();
+		matchingFluentStates = maybeFilterAfterUpdateStates(updtController, matchingFluentStates);
+		Long mappedState = MTSUtils.getFinalStateAfterTrace(updtController, mappedStartingState, takenTransitions);
+		return matchingFluentStates.contains(mappedState) ? mappedState : null;
 	}
 
 	private Set<Long> maybeFilterAfterUpdateStates(MTS<Long, String> updtController, Set<Long> states) {

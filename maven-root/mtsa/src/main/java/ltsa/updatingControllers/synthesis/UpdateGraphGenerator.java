@@ -8,9 +8,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSTools.ac.ic.doc.mtstools.model.GraphWithInitialNode;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
 import MTSTools.ac.ic.doc.mtstools.utils.GraphUtils;
 import ltsa.control.util.ControlConstants;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -109,8 +111,9 @@ public class UpdateGraphGenerator {
 		UpdateTransition transition = new UpdateTransition();
 		transition.setFluents(updtControllerCS.getUpdateFluents());
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
-		MarkedMTS<Long, String> marked = UpdatingControllersUtils.markCuTerminalSet(updateController);
-		transition.setUpdateController(marked);
+		ControllerUpdateMTS<Long, String> cu = UpdatingControllersUtils.markCuFinishedUpdateStates(updateController);
+
+		transition.setUpdateController(cu);
 		transition.setControllableActions(updtControllerCS.getUpdateGRGoal().getControllableActions());
 		return transition;
 	}
