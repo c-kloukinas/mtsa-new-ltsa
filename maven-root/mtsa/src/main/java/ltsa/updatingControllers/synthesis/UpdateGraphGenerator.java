@@ -109,10 +109,12 @@ public class UpdateGraphGenerator {
 
 	private static UpdateTransition buildTransition(UpdatingControllerCompositeState updtControllerCS) {
 		UpdateTransition transition = new UpdateTransition();
-		transition.setFluents(updtControllerCS.getUpdateFluents());
+		List<Fluent> filteredFluents = FluentUtils.getInstance().filterFluentsNotInBoth(updtControllerCS
+				.getUpdateFluents(), updtControllerCS.getOldController(), updtControllerCS.getNewEnvironment());
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
 		ControllerUpdateMTS<Long, String> cu = UpdatingControllersUtils.markCuFinishedUpdateStates(updateController);
 
+		transition.setFluents(filteredFluents);
 		transition.setUpdateController(cu);
 		transition.setControllableActions(updtControllerCS.getUpdateGRGoal().getControllableActions());
 		return transition;
