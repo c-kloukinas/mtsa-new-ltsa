@@ -1,18 +1,28 @@
 package ltsa.updatingControllers.synthesis;
 
-import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.utils.GraphUtils;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.function.Function;
+import java.util.stream.Collectors;
+
+import com.google.common.collect.Sets;
+
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
+import MTSSynthesis.controller.game.util.FluentStateValuation;
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import ltsa.lts.CompositeState;
 import ltsa.lts.Diagnostics;
 import ltsa.lts.LTSCompiler;
@@ -24,12 +34,10 @@ import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 
-import java.util.*;
-import java.util.stream.Collectors;
-
-import com.google.common.collect.Sets;
-
-import static ltsa.updatingControllers.UpdateConstants.*;
+import static ltsa.updatingControllers.UpdateConstants.BEGIN_UPDATE;
+import static ltsa.updatingControllers.UpdateConstants.RECONFIGURE;
+import static ltsa.updatingControllers.UpdateConstants.START_NEW_SPEC;
+import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
 
 public class UpdatingControllersUtils {
 
@@ -229,17 +237,16 @@ public class UpdatingControllersUtils {
 	}
 
 	/**
-	 * Marks the states of the update controller (Cu) that belong to the terminal set.
+	 * Marks the states of the update controller (Cu) where Update has already finished
 	 *
-	 * @param updateController
-	 * @return a minimized CompactState of updateController.
+	 * @param controller
+	 * @return a minimized CompactState of controller.
 	 */
-	public static MarkedMTS<Long, String> markCuTerminalSet(MTS<Long, String> updateController) {
-		Set<Set<Long>> stronglyConnectedComponents = GraphUtils.getStronglyConnectedComponents(updateController);
-		Set<Set<Long>> terminalSets = GraphUtils.getTerminalSets(stronglyConnectedComponents, updateController);
-		//		MarkedCompactState markedCu = new MarkedCompactState(updateController, terminalSet, name);
-		//		CompactState minimised = TransitionSystemDispatcher.minimise(markedCu, output);
-		return new MarkedMTS<Long, String>(updateController, updateController.getInitialState(), terminalSets);
+	public static <S> ControllerUpdateMTS<S, String> markCuFinishedUpdateStates(MTS<S, String> controller) {
+		FluentStateValuation<S> valuation = FluentUtils.getInstance().buildValuation(controller, UPDATE_FLUENTS);
+		Set<S> finished = filterUpdateFinishedStates(controller, valuation);
+		Set<S> notStarted = filterUpdateNotStartedStates(controller, valuation);
+		return new ControllerUpdateMTS<>(controller, controller.getInitialState(), notStarted, finished);
 	}
 
     private static Fluent createOnlyTurnOnFluent(String initAction) {
@@ -298,5 +305,19 @@ public class UpdatingControllersUtils {
 						!fluent.getInitiatingActions().contains(reconfigureSymbol) &&
 						!fluent.getInitiatingActions().contains(startSymbol))
 				.collect(Collectors.toList());
+	}
+
+	private static <S, A> Set<S> filterUpdateFinishedStates(MTS<S, A> controller, FluentStateValuation<S> valuation) {
+		return filterStatesByFluentValuation(controller, valuation, set -> set.equals(UPDATE_FLUENTS));
+	}
+
+	private static <S, A> Set<S> filterUpdateNotStartedStates(MTS<S, A> controller, FluentStateValuation<S> valuation) {
+		return filterStatesByFluentValuation(controller, valuation, set -> set.isEmpty());
+	}
+
+	private static <S, A> Set<S> filterStatesByFluentValuation(MTS<S, A> controller, FluentStateValuation<S> valuation,
+			Function<Set<Fluent>, Boolean> filterFunction) {
+		return controller.getStates().stream()
+				.filter(s -> filterFunction.apply(valuation.getFluentsFromState(s))).collect(Collectors.toSet());
 	}
 }
