@@ -141,6 +141,11 @@ public class World {
         return currentStates;
     }
 
+    public Long getCurrentState(int machineIdx)
+    {
+        return currentStates[machineIdx];
+    }
+
     public void removeUnreachableStates()
     {
         for (LTSImpl<Long, String> machine: machines)

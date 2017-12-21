@@ -17,9 +17,26 @@ public class StateMapping {
             mapping.add(new ArrayList<>());
     }
 
-    public void add(int machineNumber, Long knowledgeState, Long worldState)
+    public void add(int machineIdx, Long knowledgeState, Long worldState)
     {
-        mapping.get(machineNumber).add(new StatePair(knowledgeState, worldState));
+        mapping.get(machineIdx).add(new StatePair(knowledgeState, worldState));
+    }
+
+    /**
+     * If there is a mapping for the specified worldState, it returns it. Otherwise, it returns null
+     * @param machineIdx
+     * @param worldState
+     * @return
+     */
+    public Long getKnowledgeState(int machineIdx, Long worldState)
+    {
+        ArrayList<StatePair> mappingForMachine = mapping.get(machineIdx);
+        for(int i = 0; i < mappingForMachine.size(); i++)
+        {
+            if(mappingForMachine.get(i).getWorldState().equals(worldState))
+                return mappingForMachine.get(i).getKnowledgeState();
+        }
+        return null;
     }
 
 

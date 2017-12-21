@@ -59,10 +59,6 @@ public class MTSKnowledge {
         }
     }
 
-    public int size()
-    {
-        return this.machines.length;
-    }
 
     public void updateCurrentStateActions(int machineNumber, Set<String> worldActions)
     {
@@ -98,10 +94,74 @@ public class MTSKnowledge {
     {
         return currentStates;
     }
-    public String[] getNames() { return this.names;}
-    public void execute(String action, int machineNumber, BinaryRelation<String, Long> transitions)
+
+    public String[] getNames()
     {
-        //TODO: implement
+        return this.names;
+    }
+
+    public void execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
+    {
+
+        Long fromState = this.currentStates[machineIdx];
+        MTSImpl<Long, String> machine = this.machines[machineIdx];
+
+        Long knowledgeState = this.stateMapping.getKnowledgeState(machineIdx, worldState);
+        if(knowledgeState != null)
+            currentStates[machineIdx] = knowledgeState;
+        else
+        {
+            //There is no mapping for the specified world state, so we need to create a new knowledge state
+            //States are numbered, so the new one corresponds to the current size of the states set
+            this.currentStates[machineIdx] = (long) machine.getStates().size();
+            machine.addState((long) machine.getStates().size());
+
+            //TODO RECORRER MAYBE Y REQUIRED Y ASIGNARLAS A LA NUEVA MAQUINA
+            Iterator maybeIterator = maybeTransitions.iterator();
+            while(maybeIterator.hasNext())
+            {
+                maybeIterator.next();
+            }
+
+        }
+        /*
+        CompactState component = this.components[componentNumber];
+        String nextActionPossible = nextAction + "?";
+        int nextActionEvent = component.getEvent(nextAction);
+        int nextActionEventPossible = component.getEvent(nextActionPossible);
+        //Changes state in knowledge. If it's a new state, it creates one as a copy of modelNewEventState
+        this.changeState(componentNumber, modelNewEventState, nextViewState);
+        //Updates the transitions of fromState
+        //Replaces the next of fromState to the new knowledge state
+        this.confirmAction(componentNumber, nextActionEvent, nextActionEvent, fromState, this.currentStates[componentNumber]);
+        //Replaces the maybe action with the required action, and updates the next as the new knowledge state
+        this.confirmAction(componentNumber, nextActionEventPossible, nextActionEvent, fromState, this.currentStates[componentNumber]);
+        }
+         */
+
+        /*
+     * Changes state in knowledge. If the new state already exists in knowledge it simply moves to it. Otherwise it creates a new state
+     * as a copy of the corresponding model state and adds it to stateEquivalence.
+     * @param componentNumber
+     * @param modelNewEventState
+     * @param nextViewState
+        private void changeState(Integer componentNumber, EventState modelNewEventState, Integer nextViewState) {
+        Integer nextKnowledgeState = null;
+        for (int i = 0; i < this.stateEquivalence.get(componentNumber).size(); i++)
+            if(this.stateEquivalence.get(componentNumber).get(i).getViewStateNumber().equals(nextViewState))
+                nextKnowledgeState = this.stateEquivalence.get(componentNumber).get(i).getKnowledgeStateNumber();
+
+        if(nextKnowledgeState != null)
+            this.currentStates[componentNumber] = nextKnowledgeState;
+        else {
+            //this is a new state for knowledge
+            this.currentStates[componentNumber] = this.components[componentNumber].states.length;
+            this.stateEquivalence.get(componentNumber).add(new StateEquivalence(nextViewState, this.currentStates[componentNumber]));
+            this.addState(componentNumber, this.currentStates[componentNumber], modelNewEventState);
+
+        }
+    }
+         */
     }
 
     public MTS<Long, String> compose()

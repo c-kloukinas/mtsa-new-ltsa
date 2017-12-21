@@ -10,6 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
 
+import javax.websocket.Decoder;
 import java.util.Set;
 
 public class MTSExplorer {
@@ -92,13 +93,14 @@ public class MTSExplorer {
         else
             throw new UnsupportedOperationException("DEADLOCK");
         this.execute(action);
+        this.updateKnowledgeWithCurrentStateActions();
     }
 
     public String chooseAction()
     {
         Set<String> availableControllableActions = this.world.getAvailableActions();
         availableControllableActions.retainAll(goal.getControllableActions());
-        //We must choose an action. For now it's the first one the iterator gives
+        //TODO We must choose an action. For now it's the first one the iterator gives
         return availableControllableActions.iterator().next();
     }
 
@@ -106,12 +108,15 @@ public class MTSExplorer {
     //as we have obtained this action from the enabled actions in the world
     public void execute(String action)
     {
-        for(int i = 0; i < knowledge.size(); i++)
+        for(int i = 0; i < knowledge.getMachines().length; i++)
         {
             if(model.inAlphabet(action, i))
             {
-                BinaryRelation<String, Long> transitions = model.execute(action, i);
-                knowledge.execute(action, i, transitions);
+                model.execute(action, i);
+                BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
+                BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
+                Long worldState = this.world.getCurrentState(i);
+                knowledge.execute(action, i, worldState, maybeTransitions, requiredTransitions);
             }
         }
     }
@@ -119,7 +124,7 @@ public class MTSExplorer {
     public void updateKnowledgeWithCurrentStateActions()
     {
         //MTSKnowledge and world have the same number of machines
-        for(int i = 0; i < knowledge.size(); i++)
+        for(int i = 0; i < knowledge.getMachines().length; i++)
         {
             knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
         }
