@@ -11,6 +11,7 @@ import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
 
 import javax.websocket.Decoder;
+import java.util.HashSet;
 import java.util.Set;
 
 public class MTSExplorer {
@@ -66,7 +67,7 @@ public class MTSExplorer {
     {
         MTS<Long, String> composedMTS = this.knowledge.compose();
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-        return synthesizer.synthesizeGR(composedMTS, this.goal, new EmptyLTSOuput());
+        return synthesizer.synthesizeGR(composedMTS, this.goal.copy(), new EmptyLTSOuput());
     }
 
     public void reset()
@@ -82,16 +83,31 @@ public class MTSExplorer {
     public void explore()
     {
         String action;
-        //If there are no available controllable actions then it is the environment's turn
-        if(world.controllersTurn() && world.canExecuteControllable())
+
+        //There are both controllable and uncontrollable available actions
+        if(world.canExecuteControllable() && world.canExecuteUncontrollable())
+        {
+            if(world.controllersTurn())
+            {
+                action = chooseAction();
+                world.executeControllable(action);
+            }
+            else
+            {
+                action = world.executeUncontrollable();
+            }
+        }
+        else if(world.canExecuteControllable())
         {
             action = chooseAction();
             world.executeControllable(action);
         }
         else if(world.canExecuteUncontrollable())
+        {
             action = world.executeUncontrollable();
+        }
         else
-            throw new UnsupportedOperationException("DEADLOCK");
+            throw new UnsupportedOperationException("No available actions for execution");
         this.execute(action);
         this.updateKnowledgeWithCurrentStateActions();
     }
@@ -100,8 +116,19 @@ public class MTSExplorer {
     {
         Set<String> availableControllableActions = this.world.getAvailableActions();
         availableControllableActions.retainAll(goal.getControllableActions());
-        //TODO We must choose an action. For now it's the first one the iterator gives
-        return availableControllableActions.iterator().next();
+
+        Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
+
+        Set<String> notYetExecuted = new HashSet<String>();
+        notYetExecuted.addAll(availableControllableActions);
+        notYetExecuted.removeAll(executedActions);
+
+        //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one
+        if(!notYetExecuted.isEmpty())
+            return notYetExecuted.iterator().next();
+        else
+            return availableControllableActions.iterator().next();
+
     }
 
     //I'm assuming that if the action is in the machine's alphabet, then it must be available to execute

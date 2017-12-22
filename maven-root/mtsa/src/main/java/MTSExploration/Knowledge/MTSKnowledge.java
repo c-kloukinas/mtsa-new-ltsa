@@ -15,7 +15,7 @@ public class MTSKnowledge {
     private Long[] currentStates;
     private StateMapping stateMapping;
     private String[] names;
-    //private ActionKnowledge executedActions;
+    private ActionKnowledge actionKnowledge;
 
     public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names)
     {
@@ -25,6 +25,7 @@ public class MTSKnowledge {
         //Maps knowledge states to view states to be able to represent cycles correctly
         this.stateMapping = new StateMapping(machines.length);
         this.names = names;
+        this.actionKnowledge = new ActionKnowledge(machines.length);
 
         for (int i = 0; i < machines.length; i++)
         {
@@ -41,7 +42,7 @@ public class MTSKnowledge {
             BinaryRelation<String, Long> requiredTransitions = currentMachine.getTransitions(zero, MTS.TransitionType.REQUIRED);
             BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(zero, MTS.TransitionType.MAYBE);
 
-            Iterator<Pair<String,Long>> requiredIterator = requiredTransitions.iterator();
+            Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator();
             Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator();
             while(requiredIterator.hasNext())
             {
@@ -73,7 +74,7 @@ public class MTSKnowledge {
             String action = requiredIterator.next().getFirst();
             if(!worldActions.contains(action))
             {
-                //TODO throwException;
+                throw new UnsupportedOperationException("WORLD ISNT AN IMPLEMENTATION OF MTS");
             }
         }
 
@@ -105,64 +106,61 @@ public class MTSKnowledge {
 
         Long fromState = this.currentStates[machineIdx];
         MTSImpl<Long, String> machine = this.machines[machineIdx];
+        BinaryRelation<String, Long> transitionsFromState = machine.getTransitions(fromState, MTS.TransitionType.POSSIBLE);
+        Set<Long> oldStates = transitionsFromState.getImage(action);
+
+        Long newState;
 
         Long knowledgeState = this.stateMapping.getKnowledgeState(machineIdx, worldState);
         if(knowledgeState != null)
+        {
             currentStates[machineIdx] = knowledgeState;
+            newState = knowledgeState;
+        }
         else
         {
             //There is no mapping for the specified world state, so we need to create a new knowledge state
+            //as a copy of the corresponding model state
             //States are numbered, so the new one corresponds to the current size of the states set
-            this.currentStates[machineIdx] = (long) machine.getStates().size();
-            machine.addState((long) machine.getStates().size());
-
-            //TODO RECORRER MAYBE Y REQUIRED Y ASIGNARLAS A LA NUEVA MAQUINA
-            Iterator maybeIterator = maybeTransitions.iterator();
+            newState = (long) machine.getStates().size();
+            machine.addState(newState);
+            this.currentStates[machineIdx] = newState;
+            //Create transitions for new state
+            Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator();
             while(maybeIterator.hasNext())
             {
-                maybeIterator.next();
+                Pair<String, Long> maybeTransition = maybeIterator.next();
+                String maybeAction = maybeTransition.getFirst();
+                Long toState = maybeTransition.getSecond();
+                machine.addPossible(newState, maybeAction,toState);
             }
 
-        }
-        /*
-        CompactState component = this.components[componentNumber];
-        String nextActionPossible = nextAction + "?";
-        int nextActionEvent = component.getEvent(nextAction);
-        int nextActionEventPossible = component.getEvent(nextActionPossible);
-        //Changes state in knowledge. If it's a new state, it creates one as a copy of modelNewEventState
-        this.changeState(componentNumber, modelNewEventState, nextViewState);
-        //Updates the transitions of fromState
-        //Replaces the next of fromState to the new knowledge state
-        this.confirmAction(componentNumber, nextActionEvent, nextActionEvent, fromState, this.currentStates[componentNumber]);
-        //Replaces the maybe action with the required action, and updates the next as the new knowledge state
-        this.confirmAction(componentNumber, nextActionEventPossible, nextActionEvent, fromState, this.currentStates[componentNumber]);
-        }
-         */
+            Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator();
+            while(requiredIterator.hasNext())
+            {
+                Pair<String, Long> requiredTransition = requiredIterator.next();
+                String requiredAction = requiredTransition.getFirst();
+                Long toState = requiredTransition.getSecond();
+                machine.addRequired(newState, requiredAction, toState);
+            }
 
-        /*
-     * Changes state in knowledge. If the new state already exists in knowledge it simply moves to it. Otherwise it creates a new state
-     * as a copy of the corresponding model state and adds it to stateEquivalence.
-     * @param componentNumber
-     * @param modelNewEventState
-     * @param nextViewState
-        private void changeState(Integer componentNumber, EventState modelNewEventState, Integer nextViewState) {
-        Integer nextKnowledgeState = null;
-        for (int i = 0; i < this.stateEquivalence.get(componentNumber).size(); i++)
-            if(this.stateEquivalence.get(componentNumber).get(i).getViewStateNumber().equals(nextViewState))
-                nextKnowledgeState = this.stateEquivalence.get(componentNumber).get(i).getKnowledgeStateNumber();
-
-        if(nextKnowledgeState != null)
-            this.currentStates[componentNumber] = nextKnowledgeState;
-        else {
-            //this is a new state for knowledge
-            this.currentStates[componentNumber] = this.components[componentNumber].states.length;
-            this.stateEquivalence.get(componentNumber).add(new StateEquivalence(nextViewState, this.currentStates[componentNumber]));
-            this.addState(componentNumber, this.currentStates[componentNumber], modelNewEventState);
+            //We need to add the mapping of the worldState to this new knowledge state
+            this.stateMapping.add(machineIdx, newState, worldState);
 
         }
+        //TODO IT THROWS CONCURRENTMODIFICATIONEXCEPTION DON'T KNOW WHY
+        //We need to add the transition that leads from fromState to newState, and delete the one that led to the "cloud"
+        machine.addRequired(fromState, action, newState);
+        Iterator<Long> iterator = oldStates.iterator();
+        while(iterator.hasNext())
+        {
+            Long oldState = iterator.next();
+            machine.removePossible(fromState, action, oldState);
+        }
+        //We also need to mark this action as executed
+        this.actionKnowledge.addExecutedAction(machineIdx, fromState, action);
     }
-         */
-    }
+
 
     public MTS<Long, String> compose()
     {
@@ -181,6 +179,20 @@ public class MTSKnowledge {
     public MTSImpl[] getMachines()
     {
         return machines;
+    }
+
+    /**
+     * Returns the set containing all of the executed actions from the current states of all machines
+     * @return
+     */
+    public Set<String> getExecutedActionsFromCurrentState()
+    {
+        Set<String> executedActions = new HashSet<>();
+        for(int i=0; i < machines.length; i++)
+        {
+            executedActions.addAll(actionKnowledge.getExecutedActions(i, currentStates[i]));
+        }
+        return executedActions;
     }
 
 

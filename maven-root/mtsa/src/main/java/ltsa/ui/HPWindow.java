@@ -920,7 +920,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     exploration_manual();
                     break;
                 case DO_EXPLORATION_RESUME:
-                    exploration_resume();
+                    //exploration_resume();
+                    exploration_continue();
                     break;
                 case DO_reachable:
                     showOutput();
@@ -2259,6 +2260,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         return mtsControlProblemAnswer;
     }
+
     private void exploration_print()
     {
         /*
@@ -2312,6 +2314,12 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         postState(current);
         draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
+    }
+
+    private void exploration_continue() {
+        String mtsControlProblemAnswer = exploration_step();
+        while (mtsControlProblemAnswer.equals("SOME") || mtsControlProblemAnswer.equals("RESET"))
+            mtsControlProblemAnswer = exploration_step();
     }
 
     // Ivan exploration
