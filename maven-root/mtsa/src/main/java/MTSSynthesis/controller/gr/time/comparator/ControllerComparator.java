@@ -154,7 +154,7 @@ public abstract class ControllerComparator<S,A> implements Runnable {
 
                 ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
                 int sizeOf = 2000;
-                while(!getSkeletons(sizeOf).isEmpty() && schedulers_used < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
+                while(!getSkeletons(sizeOf).isEmpty() /*&& schedulers_used < maxSchedulers (change ctr_res = Result.getResult if uncomment here)*/ && !(ctr_stats.contains(Result.INCOMPARABLES))){
                     SchedulerByComparator<S, A> schedulerByTask = new 	SchedulerByComparator<S,A>(
                             ctr_stats,
                             ctr_res, getLastSkeletons(), getSkeletonBuilder(), comparatorPool ,
@@ -178,7 +178,7 @@ public abstract class ControllerComparator<S,A> implements Runnable {
 
             ChannelManager.getInstance().outln(MessageType.LOG,"Schedulers used: " + schedulers_used /* + "/" + sgen*/);
 
-            ctr_res = Result.getResult(ctr_stats, schedulers_used,maxSchedulers);
+            ctr_res = Result.getResult(ctr_stats, schedulers_used, schedulers_used + 1);
         }
 
 		stats.addStat(ctr_res);
