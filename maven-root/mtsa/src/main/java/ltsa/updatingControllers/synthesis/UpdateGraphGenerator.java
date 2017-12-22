@@ -7,6 +7,7 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Logger;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
@@ -113,7 +114,10 @@ public class UpdateGraphGenerator {
 				.getUpdateFluents(), updtControllerCS.getOldController(), updtControllerCS.getNewEnvironment());
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
 		ControllerUpdateMTS<Long, String> cu = UpdatingControllersUtils.markCuFinishedUpdateStates(updateController);
-
+		Logger.getLogger(Logger.GLOBAL_LOGGER_NAME).info(
+				String.format("CU %s NS states: %d, UF states: %d, total states: %d", updtControllerCS.getName(), cu
+						.getUpdateNotStartedStates()
+						.size(), cu.getUpdateFinishedStates().size(), cu.getStates().size()));
 		transition.setFluents(filteredFluents);
 		transition.setUpdateController(cu);
 		transition.setControllableActions(updtControllerCS.getUpdateGRGoal().getControllableActions());

@@ -65,4 +65,8 @@ public class ControllerUpdateMTS<S, A> extends MTSImpl<S, A> {
 	public Set<S> getUpdateNotStartedStates() {
 		return updateNotStartedStates;
 	}
+
+	public Set<S> getUpdateFinishedStates() {
+		return updateFinishedStates;
+	}
 }
