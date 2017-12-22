@@ -225,18 +225,13 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
             for(int j = i+1; j < alternatives.size(); j++) {
                 Choice<A> otherChoice = alternatives.get(j);
                 Result result = partialComparison(state, aChoice, otherChoice, controller, finalStates, controllableActions, activityDefinitions, environment, maxSchedulers, maxControllers);
-                /**@ezecastellano: We are considering a tie as zero points.
-                Should we consider it as something positive?*/
                 if (result.equals(Result.WORSE)) {
-   //                 ranking.increase(aChoice);
                     gotWorse.add(aChoice);
                 }else if (result.equals(Result.BETTER)){
                     gotWorse.add(otherChoice);
-    //                ranking.increase(otherChoice);
                }
             }
         }
-
 
         environment.setInitialState(initial);
 //        Set<Choice<A>> bestChoices = ranking.best();
@@ -246,7 +241,7 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
 //                System.out.println("Worse: " + gotWorse.toString());
 //                System.out.println("Controller: " + controller.toString());
 //                throw new RuntimeException("No puede ser...");
-//            }
+//          r  }
 //        }
 //        System.out.println("The number of choices is " + bestChoices.size());
 //        return choose(bestChoices);
@@ -296,8 +291,8 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
                                      Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, LTS<S,A> environment, Integer maxSchedulers, Integer maxControllers){
         //TODO: I was forgetting to initialise the clock variables of the running activities in the initial state.
         //I am also not sure if I should do some changes in the initial values of the fluents.
-        LTS<Pair<S,S>, A> controller1 = new LTSChoiceView<Pair<S, S>, A>(controller,choice1,state);
-        LTS<Pair<S,S>, A> controller2 = new LTSChoiceView<Pair<S, S>, A>(controller,choice2,state);
+        LTS<Pair<S,S>, A> controller1 = new LTSChoiceView<Pair<S, S>, A>(controller,choice1,state, controllableActions);
+        LTS<Pair<S,S>, A> controller2 = new LTSChoiceView<Pair<S, S>, A>(controller,choice2,state, controllableActions);
 
         Result ctr_res = compareControllers(state, controller, composedFinalStates, controllableActions, activityDefinitions, environment, controller1, controller2);
 
@@ -319,7 +314,6 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         Result ctr_res = null;
 
         int schedulers_used = 0;
-        GenericChooser<S,A,Pair<S,S>> scheduler = schedulerGenerator.getScheduler();
 
         Set<Fluent> fluents = getFluentsWithCurrentInitialCondition(goal.getActivityFluents(), controller.getRunningActivitiesFrom(state));
 
@@ -344,6 +338,8 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         //Try to compare the expression of the complete automaton. If the activities are all the same this might be more efficient.
         GamaComparator<A, S> comparator = comparatorPool.getComparator(id);
         ctr_res = singleComparator.nonScheduledCompare(comparator);
+
+        GenericChooser<S,A,Pair<S,S>> scheduler = schedulerGenerator.getScheduler();
 
         if(!ctr_res.equals(Result.INCOMPARABLES)) {
             comparatorPool.releaseComparator(id);

@@ -4,12 +4,10 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import com.google.common.collect.Sets;
 import com.sun.org.apache.xalan.internal.xsltc.runtime.Hashtable;
 
-import java.util.Collection;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Created by ezecastellano on 16/05/16.
@@ -19,12 +17,14 @@ public class LTSChoiceView<S,A> implements LTS<S,A>{
     private LTS<S,A> lts;
     private S initial;
     private Choice<A> choice;
+    private Set<A> controllable;
 
-    public LTSChoiceView(LTS<S,A> lts, Choice<A> choice, S initial){
+    public LTSChoiceView(LTS<S,A> lts, Choice<A> choice, S initial, Set<A> controllable){
         assert(lts.getStates().contains(initial));
         this.lts = lts;
         this.initial = initial;
         this.choice = choice;
+        this.controllable = controllable;
     }
 
     @Override
@@ -38,8 +38,14 @@ public class LTSChoiceView<S,A> implements LTS<S,A>{
 
     private BinaryRelation<A,S> filter(BinaryRelation<A,S> transitions, Choice<A> choice){
         BinaryRelation<A,S> result = new MapSetBinaryRelation<A,S>();
+        Set<A> enabled;
+        if(Sets.intersection(choice.getAvailableLabels(),controllable).isEmpty()){
+            enabled = choice.getAvailableLabels();
+        }else{
+            enabled = Sets.intersection(choice.getAvailableLabels(),controllable);
+        }
         for(Pair<A,S> transition : transitions){
-            if(choice.getAvailableLabels().contains(transition.getFirst())){
+            if(enabled.contains(transition.getFirst())){
                 result.addPair(transition);
             }
         }
