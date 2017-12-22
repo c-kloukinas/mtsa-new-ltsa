@@ -11,13 +11,13 @@ import MTSSynthesis.controller.game.model.Game;
 import MTSSynthesis.controller.game.model.Rank;
 import MTSSynthesis.controller.game.model.RankBasedGameSolver;
 import MTSSynthesis.controller.game.model.Strategy;
+import com.google.common.collect.Sets;
 
 public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolver<S,Integer>{
 	
 	//This means that you always want to do something else or prefer to relax and wait. 
 	private static boolean proactive = true;
-	private static boolean bad = false;
-	
+
 	Game<S> game;
 	DoubleRankFunction<S> function;
 	protected LTS<S,A> lts;
@@ -129,17 +129,7 @@ public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolv
 	}
 
 	protected abstract boolean betterCondition(int compare);
-	
-//	{
-//		if(strategy.equals(PrunningStrategy.Maximise)){
-//			return compare < 0;
-//		}else if (strategy.equals(PrunningStrategy.Minimise)){
-//			return compare > 0;
-//		}else{
-//			throw new RuntimeException("Better condition not defined for the Prunning Strategy " + strategy);
-//		}
-//	}
-	
+
 	
 	private int isBetterThan(S newCandidate, S candidate) {
 		DoubleRank newRank = this.function.getRank(newCandidate);
@@ -152,7 +142,7 @@ public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolv
 		for(S pred: lts.getStates()){
 			StrategyState<S,Integer> strategyPred = new StrategyState<S,Integer>(pred,1);
 			if(isSuccessor(strategyState.getState(), pred) && isWinning(strategyState.getState())
-					&& needsToBeUpdated(strategyPred) && !isTheLastGoal(strategyState.getState(), strategyPred.getState())){
+					&& needsToBeUpdated(strategyPred) && !isTheLastGoal(strategyPred.getState())){
 				pending.add(new StrategyState<S,Integer>(pred,1));
 			}
 		}
@@ -168,15 +158,8 @@ public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolv
 		return false;
 	}
 	
-	protected boolean isTheLastGoal(S succ, S state) {
-		
+	protected boolean isTheLastGoal(S state) {
 		return finalStates.contains(state);
-		//game.getInitialStates().contains(succ);
-//				boolean looppingFromLastToFirstGoal = succ.getMemory().compareTo(state.getMemory()) < 0;
-//				looppingFromLastToFirstGoal || 
-//				(getGRGoal().getGuarantee(succ.getMemory()).contains(succ.getState()) 
-//						&& succ.getMemory().compareTo(state.getMemory())==0);
-		
 	}
 	
 
@@ -201,11 +184,22 @@ public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolv
 	protected Rank getBestFromSuccessors(S strategyState) {
 		//Exist at least one successor... this came from the GR strategy.		
 		//We are in the winning region, is like a secure zone, so the best concurrency
-		//ranking is just the biggest one. 
+		//ranking is just the biggest one.
 		Set<S> strategySuccesors = getSuccessors(strategyState);
+
+		Set<S> uncontrollableSuccesors = new HashSet<>();
+		Set<S> controllableSuccessor = new HashSet<>();
+		Set<S> successors = new HashSet<>();
 		for (S strategySuccesor : strategySuccesors) {
-			if(isWinning(strategySuccesor) && !isTheLastGoal(strategySuccesor,strategyState))
-				strategySuccesors.add(strategySuccesor);
+			if(isWinning(strategySuccesor) && !isTheLastGoal(strategyState)) {
+				if(getGame().getUncontrollableSuccessors(strategyState).contains(strategySuccesor)){
+					uncontrollableSuccesors.add(strategySuccesor);
+				}
+				if(getGame().getControllableSuccessors(strategyState).contains(strategySuccesor)){
+					controllableSuccessor.add(strategySuccesor);
+				}
+				successors.add(strategySuccesor);
+			}
 		}
 		
 		//If this is the last state for a strategy that satisfies G1...Gn in that order(satisfies Gn)
@@ -216,13 +210,18 @@ public abstract class HeuristicPrunningGameSolver<S,A> extends RankBasedGameSolv
 		
 		
 		if(getGame().isUncontrollable(strategyState)){
-			if(bad)
-				return this.function.getAverage(getGame().getUncontrollableSuccessors(strategyState));
-			else 
-				return this.function.getMaximum(strategySuccesors);
+
+			Rank uncontrollableRank = this.function.getMaximum(uncontrollableSuccesors);
+			Rank controllableRank = this.function.getMinimum(controllableSuccessor);
+
+			if(controllableRank.compareTo(uncontrollableRank) > 0){
+				return controllableRank;
+			} else{
+				return uncontrollableRank;
+			}
 		}
 		
-		return getBest(strategySuccesors);
+		return getBest(successors);
 	}
 
 	protected abstract Rank getBest(Set<S> strategySuccesors);
