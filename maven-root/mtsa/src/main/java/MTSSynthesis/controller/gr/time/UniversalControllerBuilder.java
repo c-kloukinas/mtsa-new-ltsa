@@ -362,6 +362,12 @@ public class UniversalControllerBuilder<S> {
         idMemory.put(memoryNumber, new HashSet<S>());
         addToPending(original, pending, mainSCCS, original.getGoal().getFinalStates(), new HashSet<S>());
 
+        if(original.getStates().size() != mainSCCS.size()){
+            ChannelManager.getInstance().outln(MessageType.REPORT, "The plant is not a DAG");
+        }else{
+            ChannelManager.getInstance().outln(MessageType.REPORT, "The plant is a DAG");
+        }
+
         while(!pending.isEmpty()){
 
             ChannelManager.getInstance().out(MessageType.DEBUG, "Stack size: " + pending.size());
