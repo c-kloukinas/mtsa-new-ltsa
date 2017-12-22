@@ -172,13 +172,17 @@ abstract class AbstractTransitionSystem<State, Action> implements MTSTools.ac.ic
 		String stateName = "";
 
 		for(State state : getStates()){
-			if(state.equals(this.getInitialState())){
-				stateName = "M";
+			if(state instanceof Collection){
+				if(state.equals(this.getInitialState())){
+					stateName = "M";
+				}else{
+					stateName = String.format("E_%d",i);
+					i++;
+				}
+				dict.put(state,stateName);
 			}else{
-				stateName = String.format("E_%d",i);
-				i++;
+			    dict.put(state, String.valueOf(state));
 			}
-			dict.put(state, stateName);
 		}
 
 		String result = String.format("%s = (%s)", "M", getStateValues(dict, getInitialState()));
