@@ -24,10 +24,10 @@ public class ControllerChoicesBuilder<S,A> extends SolutionsChoicesBuilder<S,A> 
     protected List<Choice<A>> getChoices(Set<A> controllableActions, Set<A> uncontrollableActions){
         List<Choice<A>> choices = super.getChoices(controllableActions, uncontrollableActions);
 
-        //If the controllable actions are empty the uncontrollable only choice is added by the superclass.
-//        if(!controllableActions.isEmpty() && !uncontrollableActions.isEmpty()){
-//            choices.add(new Choice<A>(uncontrollableActions));
-//        }
+//        If the controllable actions are empty the uncontrollable only choice is added by the superclass.
+        if(!controllableActions.isEmpty() && !uncontrollableActions.isEmpty()){
+            choices.add(new Choice<A>(uncontrollableActions));
+        }
 
         return choices;
     }

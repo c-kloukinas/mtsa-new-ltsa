@@ -94,10 +94,9 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
                 }
                 for(Set<A> endingChoices: needToDecideChoices){
                     if(!controllableActions.isEmpty()){
-                        choices.add(new Choice<A>(Sets.union(controllableActions,endingChoices)));
-                    }else{
-                        choices.add(new Choice<A>(endingChoices));
+                        choices.add(new Choice<A>(controllableActions,endingChoices));
                     }
+                    choices.add(new Choice<A>(endingChoices));
                 }
 
             }
