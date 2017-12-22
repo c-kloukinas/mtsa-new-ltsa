@@ -127,7 +127,7 @@ public class ControlStackSynthesiser
       System.out.println("building goal "+tier.getGoal());
       ControllerGoalDefinition tierGoalDef = ControllerGoalDefinition.getDefinition(tier.getGoal());
       Collection<CompactState> safetyMachines = CompositionExpression.preProcessSafetyReqs(tierGoalDef, output);
-      GRControllerGoal<String> tierGoal = GoalDefToControllerGoal.getInstance().buildControllerGoal(tierGoalDef);
+      GRControllerGoal<String> tierGoal = GoalDefToControllerGoal.getInstance().buildControllerGoal(tierGoalDef, safetyMachines);
       //cStackDef.machines.addAll(safetyMachines); //for output
       
       //synthesise
