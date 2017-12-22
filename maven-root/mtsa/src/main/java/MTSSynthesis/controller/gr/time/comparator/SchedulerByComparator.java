@@ -130,6 +130,7 @@ public class SchedulerByComparator<S,A> implements Runnable {
 		if(ctr_stats.contains(Result.INCOMPARABLES) || (ctr_stats.contains(Result.WORSE) && ctr_stats.contains(Result.BETTER))){
 			ctr_res = Result.INCOMPARABLES;
 			ctr_stats.addStat(Result.INCOMPARABLES);
+			ChannelManager.getInstance().outln(MessageType.TEMPORAL,scheduler.toString());
 		}
 		return ctr_res;
 	}
