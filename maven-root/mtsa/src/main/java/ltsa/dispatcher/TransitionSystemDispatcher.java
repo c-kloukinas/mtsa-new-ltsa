@@ -1689,7 +1689,7 @@ public class TransitionSystemDispatcher {
 	public static void doFullLatencyTest(CompositeState compositeState, LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
 		CompactState composedEnvironment =  compositeState.composition;
-		CompactState e =  compositeState.environment;
+//		CompactState e =  compositeState.environment;
 		boolean isMTS = MTSUtils.isMTSRepresentation(composedEnvironment);
 		if(!isMTS){
 			Long start = System.nanoTime();
@@ -1718,7 +1718,7 @@ public class TransitionSystemDispatcher {
 			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(transformUniversalToMTS) + ",");
 
 			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
-			MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
+			MTS<Long, String> env = composedEnv; //AutomataToMTSConverter.getInstance().convert(e);
 
 			goal.setHeuristicType(Heuristic.MIN_NT);
 
@@ -1748,14 +1748,28 @@ public class TransitionSystemDispatcher {
 			ChannelManager.getInstance().out( MessageType.TIMELOG, bestController.getStates().size() + ",");
 			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(bestUniversal) + ",");
 
-			ChannelManager.getInstance().outln(MessageType.REPORT, "Metric-based");
+
+//            LatencyTester<Long,String> latencyTesterA = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+//            latencyTesterA.run();
+//            ChannelManager.getInstance().outln(MessageType.REPORT, "Best controller vs Universal");
+//
+//            LatencyTester<Long,String> latencyTesterB = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED));
+//            latencyTesterB.run();
+//            ChannelManager.getInstance().outln(MessageType.REPORT, "Best controller vs Approximation");
+//
+//            LatencyTester<Long,String> latencyTesterC = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+//            ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation vs Universal");
+//            latencyTesterC.run();
+
+
+            ChannelManager.getInstance().outln(MessageType.REPORT, "Metric-based");
 			LatencyTester<Long,String> latencyTester = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
 			latencyTester.run();
 
-//
-//			ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation");
-//			LatencyTester<Long,String> latencyTesterApprox = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
-//			latencyTesterApprox.run();
+
+			ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation");
+			LatencyTester<Long,String> latencyTesterApprox = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+			latencyTesterApprox.run();
 
 
 		}else{

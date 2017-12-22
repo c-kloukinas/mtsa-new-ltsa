@@ -42,13 +42,19 @@ public class LatencyEvaluator<S,A>{
 	}
 	
 	public Result evaluateLatency(Integer maxControllers) {
-		//Start Z3 Definitions
-		ResultCounter stats = null;
-        int cores = Math.max(Runtime.getRuntime().availableProcessors(),1);
-		boolean iterateAll = true;
-		this.comparatorPool = new ComparatorPool<A,S>(cores,activityDefinitions, activityRelations);
-		int j = 0;
+        //Start Z3 Definitions
+        ResultCounter stats = null;
+        int cores = Math.max(Runtime.getRuntime().availableProcessors(), 1);
+        boolean iterateAll = true;
+        this.comparatorPool = new ComparatorPool<A, S>(cores, activityDefinitions, activityRelations);
+        int j = 0;
         int i = 0;
+
+        //For pairwise comparison only...
+//        stats = new ResultCounter();
+//        ControllerComparator<S, A> controllerTask = new ControllerPairsComparator<S, A>(i, stats, null, baseController, baseFinalStates, heuristic, heuristicFinalStates, maxSchedulers, controllableActions, activityDefinitions, realEnvironment, comparatorPool, cores, activityFluents);
+//        controllerTask.run();
+
 
    /*
         Generating the schedules for the controller using the random approach.
@@ -63,44 +69,45 @@ public class LatencyEvaluator<S,A>{
         ChannelManager.getInstance().out(MessageType.TIMELOG, i + "," );
 */
         Long start = System.nanoTime();
-        ChoicesBuilder<Pair<S,S>,A> choicesBuilderForBase = new ControllerChoicesBuilder<>(baseController, controllableActions, baseFinalStates);
-        StrategyIterator<Pair<S,S>,A> strategyIteratorBase  = new StrategyIterator<Pair<S,S>,A>(baseController, controllableActions, baseFinalStates, choicesBuilderForBase.getAllChoices());
+        ChoicesBuilder<Pair<S, S>, A> choicesBuilderForBase = new ControllerChoicesBuilder<>(baseController, controllableActions, baseFinalStates);
+        StrategyIterator<Pair<S, S>, A> strategyIteratorBase = new StrategyIterator<Pair<S, S>, A>(baseController, controllableActions, baseFinalStates, choicesBuilderForBase.getAllChoices());
         Set<ControllerChooser<Pair<S, S>, A>> baseSchedules = new HashSet<>();
         int baseSchedulesNumber = 0;
         ArrayList<Set<ControllerChooser<Pair<S, S>, A>>> controllerSchedules = new ArrayList<>();
-        for(int k = 0; k<cores;k++){
+        for (int k = 0; k < cores; k++) {
             controllerSchedules.add(new HashSet<ControllerChooser<Pair<S, S>, A>>());
         }
-        while(strategyIteratorBase.hasNext()){
-            ControllerChooser<Pair<S,S>,A> baseScheduler  =  strategyIteratorBase.next();
+        while (strategyIteratorBase.hasNext()) {
+            ControllerChooser<Pair<S, S>, A> baseScheduler = strategyIteratorBase.next();
             baseSchedules.add(baseScheduler);
             baseSchedulesNumber++;
             controllerSchedules.get(baseSchedulesNumber % cores).add(baseScheduler);
         }
 
-        ChannelManager.getInstance().out(MessageType.TIMELOG, LatencyUtils.toSeconds(System.nanoTime() - start) + "," );
-        ChannelManager.getInstance().out(MessageType.TIMELOG, baseSchedulesNumber + "," );
+        ChannelManager.getInstance().out(MessageType.TIMELOG, LatencyUtils.toSeconds(System.nanoTime() - start) + ",");
+        ChannelManager.getInstance().out(MessageType.TIMELOG, baseSchedulesNumber + ",");
 
-        ChoicesBuilder<Pair<S,S>,A> choicesWith1c = new SolutionsChoicesBuilder<>(baseController, controllableActions, baseFinalStates);
-        StrategyIterator<Pair<S,S>,A> iteratorBase1c  = new StrategyIterator<Pair<S,S>,A>(baseController, controllableActions, baseFinalStates, choicesWith1c.getAllChoices());
+        ChoicesBuilder<Pair<S, S>, A> choicesWith1c = new SolutionsChoicesBuilder<>(baseController, controllableActions, baseFinalStates);
+        StrategyIterator<Pair<S, S>, A> iteratorBase1c = new StrategyIterator<Pair<S, S>, A>(baseController, controllableActions, baseFinalStates, choicesWith1c.getAllChoices());
         ArrayList<ControllerChooser<Pair<S, S>, A>> controllableSchedules = new ArrayList<>();
-        while(iteratorBase1c.hasNext()){
-            ControllerChooser<Pair<S,S>,A> baseScheduler  =  iteratorBase1c.next();
+        while (iteratorBase1c.hasNext()) {
+            ControllerChooser<Pair<S, S>, A> baseScheduler = iteratorBase1c.next();
             controllableSchedules.add(baseScheduler);
         }
-        ChannelManager.getInstance().out(MessageType.TIMELOG, LatencyUtils.toSeconds(System.nanoTime() - start) + "," );
-        ChannelManager.getInstance().out(MessageType.TIMELOG, controllableSchedules.size() + "," );
+        ChannelManager.getInstance().out(MessageType.TIMELOG, LatencyUtils.toSeconds(System.nanoTime() - start) + ",");
+        ChannelManager.getInstance().out(MessageType.TIMELOG, controllableSchedules.size() + ",");
 
         start = System.nanoTime();
-        ChoicesBuilder<Pair<S,S>,A> choicesBuilder = new SolutionsChoicesBuilder<>(heuristic, controllableActions, heuristicFinalStates);
-        StrategyIterator<Pair<S,S>,A> heuristicIterator  = new StrategyIterator<Pair<S,S>,A>(heuristic, controllableActions ,heuristicFinalStates, choicesBuilder.getAllChoices());
+        ChoicesBuilder<Pair<S, S>, A> choicesBuilder = new SolutionsChoicesBuilder<>(heuristic, controllableActions, heuristicFinalStates);
+        StrategyIterator<Pair<S, S>, A> heuristicIterator = new StrategyIterator<Pair<S, S>, A>(heuristic, controllableActions, heuristicFinalStates, choicesBuilder.getAllChoices());
         ArrayList<ControllerChooser<Pair<S, S>, A>> heuristicSchedules = new ArrayList<>();
-        while(heuristicIterator.hasNext()){
-            ControllerChooser<Pair<S,S>,A> heuristicScheduler  =  heuristicIterator.next();
+        while (heuristicIterator.hasNext()) {
+            ControllerChooser<Pair<S, S>, A> heuristicScheduler = heuristicIterator.next();
             heuristicSchedules.add(heuristicScheduler);
         }
-        ChannelManager.getInstance().out(MessageType.TIMELOG, LatencyUtils.toSeconds(System.nanoTime() - start) + "," );
-        ChannelManager.getInstance().out(MessageType.TIMELOG, heuristicSchedules.size() + "," );
+        ChannelManager.getInstance().out(MessageType.TIMELOG, LatencyUtils.toSeconds(System.nanoTime() - start) + ",");
+        ChannelManager.getInstance().out(MessageType.TIMELOG, heuristicSchedules.size() + ",");
+
 
 
         start = System.nanoTime();
@@ -133,7 +140,8 @@ public class LatencyEvaluator<S,A>{
                 equallyGoods.add(myBrothers);
 
 				ChannelManager.getInstance().outln(MessageType.LOG,"Finished all threads");
-				ChannelManager.getInstance().out(MessageType.REPORT,stats.toString());
+				ChannelManager.getInstance().outln(MessageType.REPORT,stats.toString());
+				ChannelManager.getInstance().outln(stats.toString());
 				ChannelManager.getInstance().outln(MessageType.LOG,"Warnings: Eq " + warningEq + " - Better" + warningBetter + " - Worse "+ warningWorse);
 				ChannelManager.getInstance().outln(MessageType.LOG,"#Controllers: " + baseSchedulesNumber);
 				System.gc();
@@ -185,6 +193,5 @@ public class LatencyEvaluator<S,A>{
 			return Result.EXCEPTION;
 		}
 	}
-
 
 }
