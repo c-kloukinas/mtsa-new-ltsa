@@ -4,7 +4,6 @@ import java.util.Set;
 
 /**
  * Created by ezecastellano on 1/25/17.
- * The name of this class probably needs to be refactored.
  */
 public interface Arena<State> extends Graph<State>{
 
