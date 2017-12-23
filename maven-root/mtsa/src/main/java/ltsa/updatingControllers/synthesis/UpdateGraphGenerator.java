@@ -1,7 +1,6 @@
 package ltsa.updatingControllers.synthesis;
 
 import java.text.ParseException;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.Iterator;
 import java.util.List;
@@ -38,10 +37,7 @@ public class UpdateGraphGenerator {
 	private static Map<String, UpdateGraphDefinition> graphDefinitions = new HashMap<String, UpdateGraphDefinition>();
 	private static Map<String, UpdateGraph> graphs = new HashMap<String, UpdateGraph>();
 
-	private UpdateGraphGenerator() {
-	}
-
-	public static UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws ParseException {
+	public UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws ParseException {
 		UpdateGraph updateGraph = null;
 		UpdateGraphDefinition updateGraphDef = graphDefinitions.get(name);
 		if (updateGraphDef != null) {
@@ -93,14 +89,14 @@ public class UpdateGraphGenerator {
 	/*
 		Compiles the given Update Controller symbol
 	 */
-	private static UpdatingControllersDefinition getUpdateControllerSpec(Symbol controllerSpecSymbol) {
+	private UpdatingControllersDefinition getUpdateControllerSpec(Symbol controllerSpecSymbol) {
 		CompositionExpression composite = LTSCompiler.getComposite(controllerSpecSymbol.getName());
 		validate(composite, controllerSpecSymbol);
 		UpdatingControllersDefinition updateSpec = (UpdatingControllersDefinition) composite;
 		return updateSpec;
 	}
 
-	private static void validate(CompositionExpression composite, Symbol symbol) {
+	private void validate(CompositionExpression composite, Symbol symbol) {
 		if (composite == null) {
 			Diagnostics.fatal("Updating Controller not found", symbol);
 		} else if (!(composite instanceof UpdatingControllersDefinition)) {
@@ -108,7 +104,7 @@ public class UpdateGraphGenerator {
 		}
 	}
 
-	private static UpdateTransition buildTransition(UpdatingControllerCompositeState updtControllerCS) {
+	private UpdateTransition buildTransition(UpdatingControllerCompositeState updtControllerCS) {
 		UpdateTransition transition = new UpdateTransition();
 		List<Fluent> filteredFluents = FluentUtils.getInstance().filterFluentsNotInBoth(updtControllerCS
 				.getUpdateFluents(), updtControllerCS.getOldController(), updtControllerCS.getNewEnvironment());
@@ -124,12 +120,12 @@ public class UpdateGraphGenerator {
 		return transition;
 	}
 
-	private static UpdateNode buildFromNode(UpdatingControllersDefinition spe, UpdatingControllerCompositeState uccs) {
+	private UpdateNode buildFromNode(UpdatingControllersDefinition spe, UpdatingControllerCompositeState uccs) {
 		String goalName = spe.getOldGoal().toString();
 		return buildNode(uccs.getOldController(), uccs.getControllableActions(), goalName);
 	}
 
-	private static UpdateNode buildToNode(UpdatingControllersDefinition spec, UpdatingControllerCompositeState uccs) {
+	private UpdateNode buildToNode(UpdatingControllersDefinition spec, UpdatingControllerCompositeState uccs) {
 		//If there's a transition FROM this node, eventually this controller will be assigned.
 		//If this node is a final one, then we don't need to generate the controller since it will run the marked Cu.
 		//However, we do need at least the new environment to map the states when cutting down the Cu to C'.
@@ -138,7 +134,7 @@ public class UpdateGraphGenerator {
 		return buildNode(newController, uccs.getControllableActions(), goalName);
 	}
 
-	private static UpdateNode buildNode(MTS<Long, String> controller, Set<String>
+	private UpdateNode buildNode(MTS<Long, String> controller, Set<String>
 			controllableActions, String goalName) {
 		UpdateNode node = new UpdateNode();
 		node.setController$environment(controller);
@@ -151,7 +147,7 @@ public class UpdateGraphGenerator {
 	/*
 		Updates the From Node, in case it had previously been a To Node, in which case will have a null controller.
 	 */
-	private static void updateFromNode(UpdateGraph updateGraph, UpdateNode fromNode) {
+	private void updateFromNode(UpdateGraph updateGraph, UpdateNode fromNode) {
 		if (updateGraph.containsVertex(fromNode)) {
 			Iterator<UpdateNode> it = updateGraph.getVertices().iterator();
 			UpdateNode node = null;
@@ -165,18 +161,18 @@ public class UpdateGraphGenerator {
 		}
 	}
 
-	private static void validateInitialTransitionPresent(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
+	private void validateInitialTransitionPresent(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
 		if (!transitions.contains(initialProblem)){
 			throw new ParseException("Problem used as 'initialState' is not present in 'transitions'", -1);
 		}
 	}
 
-	private static void validateGraphConnected(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
+	private void validateGraphConnected(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
 		GraphWithInitialNode<Symbol, String> symbolGraph = generateSymbolGraph(initialProblem, transitions);
 		GraphUtils.validateIsConnected(symbolGraph);
 	}
 
-	private static GraphWithInitialNode<Symbol, String> generateSymbolGraph(Symbol initialProblem, List<Symbol> transitions) {
+	private GraphWithInitialNode<Symbol, String> generateSymbolGraph(Symbol initialProblem, List<Symbol> transitions) {
 		GraphWithInitialNode<Symbol, String> symbolGraph = new GraphWithInitialNode<>();
 		for (Symbol controllerSpecSymbol : transitions) {
 			UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpecSymbol);
