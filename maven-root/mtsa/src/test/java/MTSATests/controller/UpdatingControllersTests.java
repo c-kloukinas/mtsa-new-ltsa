@@ -135,7 +135,7 @@ public class UpdatingControllersTests {
         LTSInput input = LTSTestHelper.getInstance().getLtsInput(fileName + ext);
         LTSCompiler compiler = LTSCompiler.getCompiler(input);
         compiler.compile();
-        UpdateGraph updateGraph = UpdateGraphGenerator.generateGraph("Graph", compiler, new StandardOutput());
+        UpdateGraph updateGraph = new UpdateGraphGenerator().generateGraph("Graph", compiler, new StandardOutput());
 
         assertNotNull(updateGraph.getInitialState());
         assertNotNull(updateGraph.getInitialState().getController$environment());
