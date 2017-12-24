@@ -1,6 +1,7 @@
 package ltsa.updatingControllers.synthesis;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -296,6 +297,10 @@ public class UpdatingControllersUtils {
 	public static boolean isOld(String action) {
 
 		return action.contains(UpdateConstants.OLD_LABEL);
+	}
+
+	public static Set<String> removeUpdateActions(Collection<String> actions) {
+		return actions.stream().filter(action -> !UpdateConstants.UPDATE_ACTIONS.contains(action)).collect(Collectors.toSet());
 	}
 
 	public static List<Fluent> removeUpdateFluents(ArrayList<Fluent> fluents) {
