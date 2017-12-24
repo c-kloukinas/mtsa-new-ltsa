@@ -109,7 +109,7 @@ public class UpdateGraphGenerator {
 		List<Fluent> filteredFluents = FluentUtils.getInstance().filterFluentsNotInBoth(updtControllerCS
 				.getUpdateFluents(), updtControllerCS.getOldController(), updtControllerCS.getNewEnvironment());
 		MTS<Long, String> updateController = updtControllerCS.getUpdateController();
-		ControllerUpdateMTS<Long, String> cu = UpdatingControllersUtils.markCuFinishedUpdateStates(updateController);
+		ControllerUpdateMTS<Long> cu = UpdatingControllersUtils.markCuFinishedUpdateStates(updateController);
 		Logger.getLogger(Logger.GLOBAL_LOGGER_NAME).info(
 				String.format("CU %s NS states: %d, UF states: %d, total states: %d", updtControllerCS.getName(), cu
 						.getUpdateNotStartedStates()
