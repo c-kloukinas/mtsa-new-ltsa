@@ -1,7 +1,9 @@
 package ltsa.updatingControllers.structures.graph;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
@@ -15,6 +17,7 @@ public class UpdateTransition {
 	private ControllerUpdateMTS<Long> updateController;
 	private List<Fluent> fluents;
 	private Set<String> controllableActions;
+	private Map<UpdateTransition, Map<Long, Long>> mappings = new HashMap<>();
 
 	public ControllerUpdateMTS<Long> getUpdateController() {
 		return updateController;
@@ -38,5 +41,13 @@ public class UpdateTransition {
 
 	public void setControllableActions(Set<String> controllableActions) {
 		this.controllableActions = controllableActions;
+	}
+
+	public void addMap(UpdateTransition transition, Map<Long, Long> map) {
+		mappings.put(transition, map);
+	}
+
+	public Map<Long, Long> getMapping(UpdateTransition transition) {
+		return mappings.get(transition);
 	}
 }
