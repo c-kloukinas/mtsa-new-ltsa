@@ -7,6 +7,8 @@ import java.util.Iterator;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
@@ -51,6 +53,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final FluentUtils fluentUtils;
 	private ExceptionHandler exceptionHandler;
 	private List<String> takenTransitions = new ArrayList<>();
+	private Logger logger = Logger.getLogger(getClass().getName());
 
 	public UpdateGraphBidirectionalManager(SchedulerFactory<Long, String> schedulerFactory, UpdateGraphGUI graphGUI) {
 		this.schedFactory = schedulerFactory;
@@ -108,8 +111,10 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			// Else take the last Cu used, which was actually chopped to the marked states, and make the initial state
 			// be the one calculated in the last update. This way the fluents will reflect the correct values when
 			// mapping states.
-			Map<Long, Long> mapping = lastUpdateTransition.getMapping(nextUpdateTransition);
-			nextState = mapping.get(currentState);
+			Map<Long, Set<Long>> mapping = lastUpdateTransition.getMapping(nextUpdateTransition);
+			Set<Long> possibleNextStates = mapping.get(currentState);
+			logger.log(Level.INFO, String.format("Possible next states: %d", possibleNextStates.size()));
+			nextState = possibleNextStates.iterator().next();
 		}
 		return nextState;
 	}
