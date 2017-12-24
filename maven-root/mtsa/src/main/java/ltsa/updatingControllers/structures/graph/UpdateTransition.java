@@ -17,7 +17,7 @@ public class UpdateTransition {
 	private ControllerUpdateMTS<Long> updateController;
 	private List<Fluent> fluents;
 	private Set<String> controllableActions;
-	private Map<UpdateTransition, Map<Long, Long>> mappings = new HashMap<>();
+	private Map<UpdateTransition, Map<Long, Set<Long>>> mappings = new HashMap<>();
 
 	public ControllerUpdateMTS<Long> getUpdateController() {
 		return updateController;
@@ -43,11 +43,11 @@ public class UpdateTransition {
 		this.controllableActions = controllableActions;
 	}
 
-	public void addMap(UpdateTransition transition, Map<Long, Long> map) {
+	public void addMap(UpdateTransition transition, Map<Long, Set<Long>> map) {
 		mappings.put(transition, map);
 	}
 
-	public Map<Long, Long> getMapping(UpdateTransition transition) {
+	public Map<Long, Set<Long>> getMapping(UpdateTransition transition) {
 		return mappings.get(transition);
 	}
 }
