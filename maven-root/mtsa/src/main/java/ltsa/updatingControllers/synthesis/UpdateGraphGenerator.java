@@ -1,12 +1,23 @@
 package ltsa.updatingControllers.synthesis;
 
 import java.text.ParseException;
+import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
+import java.util.LinkedList;
 import java.util.List;
 import java.util.Map;
+import java.util.Queue;
 import java.util.Set;
+import java.util.logging.Level;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
+
+import org.testng.collections.Maps;
+
+import com.google.common.base.Preconditions;
+import com.google.common.collect.Sets;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
@@ -23,19 +34,27 @@ import ltsa.lts.LTSException;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
 import ltsa.lts.UpdatingControllersDefinition;
+import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdateGraphDefinition;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.structures.graph.UpdateGraph;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 
+import static ltsa.updatingControllers.UpdateConstants.BEGIN_UPDATE;
+import static ltsa.updatingControllers.UpdateConstants.RECONFIGURE;
+import static ltsa.updatingControllers.UpdateConstants.START_NEW_SPEC;
+import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
+
 /**
  * Created by Victor Wjugow on 10/06/15.
  */
 public class UpdateGraphGenerator {
 
+	private static final String MAPPED_INITIAL_STATES_MSG = "Initial states mapped in the target controller: %d";
 	private static Map<String, UpdateGraphDefinition> graphDefinitions = new HashMap<String, UpdateGraphDefinition>();
 	private static Map<String, UpdateGraph> graphs = new HashMap<String, UpdateGraph>();
+	private Logger logger = Logger.getLogger(getClass().getName());
 
 	public UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws ParseException {
 		UpdateGraph updateGraph = null;
@@ -184,5 +203,66 @@ public class UpdateGraphGenerator {
 			}
 		}
 		return symbolGraph;
+	}
+
+	protected void mapUpdateControllers(UpdateGraph updateGraph) {
+		for (UpdateTransition edge : updateGraph.getEdges()) {
+			UpdateNode targetNode = updateGraph.getDest(edge);
+			for (UpdateTransition transitionsFromNode : updateGraph.getOutEdges(targetNode)) {
+				ControllerUpdateMTS<Long> fromUpdtC = edge.getUpdateController();
+				ControllerUpdateMTS<Long> toUpdtC = transitionsFromNode.getUpdateController();
+				Long initialState = guessSecondInitialState(fromUpdtC);
+				Map<Long, Long> map = mapAllStatesByTrace(fromUpdtC, initialState, toUpdtC, toUpdtC.getInitialState());
+				edge.addMap(transitionsFromNode, map);
+			}
+		}
+	}
+
+	protected <S> S guessSecondInitialState(final ControllerUpdateMTS<S> updateController) {
+		Set<String> updateActions = UpdateConstants.UPDATE_ACTIONS.stream().filter(a -> !a.equals(BEGIN_UPDATE)).collect(Collectors.toSet());
+		Set<S>[] statesByUpdateLevel = new Set[UpdateConstants.UPDATE_ACTIONS.size()];
+		statesByUpdateLevel[0] = updateController.getStates(updateController.getInitialState(), BEGIN_UPDATE);
+		for (int i = 1; i < statesByUpdateLevel.length; i++) {
+			statesByUpdateLevel[i] = new HashSet<>();
+			for (S s : statesByUpdateLevel[i - 1]) {
+				for (String updateAction : updateActions) {
+					statesByUpdateLevel[i].addAll(updateController.getStates(s, updateAction));
+				}
+			}
+		}
+		// there's potentially 6 initial statesByUpdateLevel after a quick clean update, just pick one.
+		logger.log(Level.INFO, String.format(MAPPED_INITIAL_STATES_MSG, statesByUpdateLevel[statesByUpdateLevel.length-1].size()));
+		return statesByUpdateLevel[statesByUpdateLevel.length-1].iterator().next();
+	}
+
+	protected <S> Map<S, S> mapAllStatesByTrace(ControllerUpdateMTS<S> from, S fromInitialState, ControllerUpdateMTS<S> to, S toInitialState) {
+		Preconditions.checkArgument(from.getUpdateFinishedStates().contains(fromInitialState));
+		Preconditions.checkArgument(to.getUpdateNotStartedStates().contains(toInitialState));
+
+		Map<S, S> map = new HashMap<>();
+		Queue<S> fromStatesQueue = new LinkedList<>();
+		Queue<S> toStatesQueue = new LinkedList<>();
+		fromStatesQueue.add(fromInitialState);
+		toStatesQueue.add(toInitialState);
+		while (!fromStatesQueue.isEmpty()) {
+			S fromState = fromStatesQueue.poll();
+			S toState = toStatesQueue.poll();
+			map.put(fromState, toState);
+			Set<String> fromActions = UpdatingControllersUtils.removeUpdateActions(from.getTransitions(fromState));
+			for (String fromTransition : fromActions) {
+				Set<S> fromStates = from.getStates(fromState, fromTransition);
+				S nextFromState = fromStates.iterator().next(); // Deterministic MTS
+				if (!map.keySet().contains(nextFromState)) { // Don't add extra target states... else refactor to Map<S, Set<S>>
+					Set<S> toStates = to.getStates(toState, fromTransition);
+					if (toStates.isEmpty()) {
+						throw new IllegalStateException("Target Update Controller does not simulate the given Controller");
+					}
+					S nextToState = toStates.iterator().next(); // Deterministic MTS
+					fromStatesQueue.add(nextFromState);
+					toStatesQueue.add(nextToState);
+				}
+			}
+		}
+		return map;
 	}
 }
