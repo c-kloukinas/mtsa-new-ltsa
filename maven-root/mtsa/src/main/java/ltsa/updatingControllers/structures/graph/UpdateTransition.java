@@ -12,15 +12,15 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
  */
 public class UpdateTransition {
 
-	private ControllerUpdateMTS<Long, String> updateController;
+	private ControllerUpdateMTS<Long> updateController;
 	private List<Fluent> fluents;
 	private Set<String> controllableActions;
 
-	public ControllerUpdateMTS<Long, String> getUpdateController() {
+	public ControllerUpdateMTS<Long> getUpdateController() {
 		return updateController;
 	}
 
-	public void setUpdateController(ControllerUpdateMTS<Long, String> updateController) {
+	public void setUpdateController(ControllerUpdateMTS<Long> updateController) {
 		this.updateController = updateController;
 	}
 

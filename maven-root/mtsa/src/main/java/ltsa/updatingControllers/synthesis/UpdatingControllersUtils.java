@@ -242,7 +242,7 @@ public class UpdatingControllersUtils {
 	 * @param controller
 	 * @return a minimized CompactState of controller.
 	 */
-	public static <S> ControllerUpdateMTS<S, String> markCuFinishedUpdateStates(MTS<S, String> controller) {
+	public static <S> ControllerUpdateMTS<S> markCuFinishedUpdateStates(MTS<S, String> controller) {
 		FluentStateValuation<S> valuation = FluentUtils.getInstance().buildValuation(controller, UPDATE_FLUENTS);
 		Set<S> finished = filterUpdateFinishedStates(controller, valuation);
 		Set<S> notStarted = filterUpdateNotStartedStates(controller, valuation);
