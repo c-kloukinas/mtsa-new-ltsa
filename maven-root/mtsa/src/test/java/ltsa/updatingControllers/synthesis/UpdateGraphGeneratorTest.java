@@ -6,6 +6,8 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import org.junit.Test;
@@ -26,6 +28,7 @@ import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import static org.mockito.Matchers.any;
 import static org.mockito.Matchers.anyLong;
+import static org.mockito.Matchers.anySet;
 import static org.mockito.Mockito.doReturn;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
@@ -64,12 +67,12 @@ public class UpdateGraphGeneratorTest {
 		ControllerUpdateMTS<Integer> fromUpdtC = new ControllerUpdateMTS<>(from, 0, updateNotStartedStates1, updateFinishedStates1);
 		ControllerUpdateMTS<Integer> toUpdtC = new ControllerUpdateMTS<>(to, 0, updateNotStartedStates2, updateFinishedStates2);
 
-		Map<Integer, Integer> map = generator.mapAllStatesByTrace(fromUpdtC, 7, toUpdtC, toUpdtC.getInitialState());
-		assertEquals(new Integer(0), map.get(7));
-		assertEquals(new Integer(1), map.get(8));
-		assertEquals(new Integer(2), map.get(9));
+		Map<Integer, Set<Integer>> map = generator.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(7), toUpdtC, toUpdtC.getInitialState());
+		assertEquals(Sets.newHashSet(0, 3), map.get(7));
+		assertEquals(Sets.newHashSet(1), map.get(8));
+		assertEquals(Sets.newHashSet(2), map.get(9));
 		assertEquals(map.keySet(), updateFinishedStates1);
-		assertTrue(updateNotStartedStates2.containsAll(map.values()));
+		assertTrue(updateNotStartedStates2.containsAll(map.values().stream().flatMap(set -> set.stream()).collect(Collectors.toSet())));
 	}
 
 	private UpdateGraph setUpGraphTest() {
@@ -122,9 +125,9 @@ public class UpdateGraphGeneratorTest {
 				doReturn(mock(ControllerUpdateMTS.class)).when(updateTransition).getUpdateController();
 			}
 		}
-		Map<UpdateTransition, Map<Long, Long>> map = new HashMap();
-		doReturn(map).when(generator).mapAllStatesByTrace(any(ControllerUpdateMTS.class), anyLong(), any(ControllerUpdateMTS.class), anyLong());
-		doReturn(99l).when(generator).<Long>guessSecondInitialState(any(ControllerUpdateMTS.class));
+		Map<UpdateTransition, Map<Long, Set<Long>>> map = new HashMap();
+		doReturn(map).when(generator).mapReachableStatesByTrace(any(ControllerUpdateMTS.class), anySet(), any(ControllerUpdateMTS.class), anyLong());
+		doReturn(Sets.newHashSet(99l)).when(generator).<Set<Long>>guessSecondInitialState(any(ControllerUpdateMTS.class));
 		return updateGraph;
 	}
 
