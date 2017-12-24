@@ -43,7 +43,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final SchedulerFactory<Long, String> schedFactory;
 	private UpdateStatusHelper updateStatusHelper = new UpdateStatusHelper();
 	private MTS<Long, String> currentController;
-	private ControllerUpdateMTS<Long, String> currentOrlastUpdateController;
+	private ControllerUpdateMTS<Long> currentOrlastUpdateController;
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
 	private UpdateNode nextUpdateNode;
@@ -123,7 +123,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	}
 
 	private void replaceCurrentControllerByCu(MTS<Long, String> previousCu,
-			ControllerUpdateMTS<Long, String> updateController,
+			ControllerUpdateMTS<Long> updateController,
 			UpdateTransition updateTransition) {
 		final ArrayList<Fluent> fluents = updateTransition.getFluents(); // update fluents were filtered building graph
 		Long startState = mapStartingStateToUpdateController(previousCu, updateController, fluents, takenTransitions);
@@ -163,7 +163,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * @param currentController
 	 * @return
 	 */
-	private MTSImpl<Long, String> cutController(ControllerUpdateMTS<Long, String> currentController) {
+	private MTSImpl<Long, String> cutController(ControllerUpdateMTS<Long> currentController) {
 		Long currentState = this.scheduler.getCurrentState();
 
 		MTSImpl<Long, String> chopped = currentController.chopToFinishedStates(currentState);
@@ -191,7 +191,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	 * the problem fluents that are initially true and turn to false at some point, but after the update
 	 * if we don't do this, we could be in a state where the fluent is true, but should be false.
 	 */
-	private Long mapUpdateInitialState(MTS<Long, String> c$$e, ControllerUpdateMTS<Long, String> updtController,
+	private Long mapUpdateInitialState(MTS<Long, String> c$$e, ControllerUpdateMTS<Long> updtController,
 			Collection<Long> markedStates, List<Fluent> fluentList) {
 		Set<Long> sameStates = fluentUtils.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, fluentList);
 		if (sameStates.isEmpty()) {
@@ -211,7 +211,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	}
 
 	private Long mapStartingStateToUpdateController(MTS<Long, String> currentController,
-			ControllerUpdateMTS<Long, String> updateController, List<Fluent> fluents, List<String> trace) {
+			ControllerUpdateMTS<Long> updateController, List<Fluent> fluents, List<String> trace) {
 		Set<Long> correspondingStates = fluentUtils.mapStatesByFluents(currentController, currentController
 				.getInitialState(), updateController, updateController.getUpdateNotStartedStates(), fluents);
 		try {
@@ -223,7 +223,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	}
 
 	private Long mapCurrentStateToUpdateController(MTS<Long, String> previousCu, Long currentState,
-			ControllerUpdateMTS<Long, String> updtController, List<Fluent> fluents, Long mappedStartingState) {
+			ControllerUpdateMTS<Long> updtController, List<Fluent> fluents, Long mappedStartingState) {
 
 		Set<Long> matchingFluentStates = fluentUtils.mapStatesByFluents(previousCu, currentState, updtController,
 				updtController.getUpdateNotStartedStates(), fluents);
