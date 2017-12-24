@@ -88,6 +88,7 @@ public class UpdateGraphGenerator {
 		} else {
 			throw new ParseException("Could not find Graph definition: " + name, -1);
 		}
+		mapUpdateControllers(updateGraph);
 		return updateGraph;
 	}
 

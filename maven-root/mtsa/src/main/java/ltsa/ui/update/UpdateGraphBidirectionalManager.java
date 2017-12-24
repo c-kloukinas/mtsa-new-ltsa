@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
@@ -43,7 +44,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final SchedulerFactory<Long, String> schedFactory;
 	private UpdateStatusHelper updateStatusHelper = new UpdateStatusHelper();
 	private MTS<Long, String> currentController;
-	private ControllerUpdateMTS<Long> currentOrlastUpdateController;
+	private UpdateTransition lastUpdateTransition;
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
 	private UpdateNode nextUpdateNode;
@@ -67,7 +68,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 				this.controllableActions.clear();
 				this.controllableActions.addAll(updateTransition.getControllableActions());
 				this.takenTransitions.clear();
-				MTSImpl<Long, String> chopped = this.cutController(currentOrlastUpdateController);
+				MTSImpl<Long, String> chopped = this.cutController(updateTransition.getUpdateController());
 				this.currentController = chopped;
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
 				this.nextUpdateNode = null;
@@ -97,40 +98,31 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		}
 	}
 
-	private MTS<Long, String> getLastUsedControllerUpdate() {
-		MTS<Long, String> mts;
-		if (updateTransition == null) {
+	private Long getCurrentStateInNextController(UpdateTransition lastUpdateTransition, UpdateTransition nextUpdateTransition, Long currentState) {
+		Long nextState;
+		ControllerUpdateMTS<Long> nextUpdateController = nextUpdateTransition.getUpdateController();
+		if (lastUpdateTransition == null) {
 			//If this is the first update, take the clean, currently being executed, C
-			mts = currentController;
+			nextState = MTSUtils.getFinalStateAfterTrace(nextUpdateController, nextUpdateController.getInitialState(), takenTransitions);
 		} else {
 			// Else take the last Cu used, which was actually chopped to the marked states, and make the initial state
 			// be the one calculated in the last update. This way the fluents will reflect the correct values when
 			// mapping states.
-			mts = new MTSQuickClone(currentOrlastUpdateController);
-			mts.setInitialState(currentController.getInitialState());
+			Map<Long, Long> mapping = lastUpdateTransition.getMapping(nextUpdateTransition);
+			nextState = mapping.get(currentState);
 		}
-		return mts;
+		return nextState;
 	}
 
 	@Override
 	public void handleUpdateGraphEvent(NodeClickedEvent event) {
-		MTS<Long, String> previousCu = getLastUsedControllerUpdate();
+		this.lastUpdateTransition = this.updateTransition;
 		this.updateTransition = event.getUpdateTransition();
 		this.nextUpdateNode = event.getNextNode();
 		this.controllableActions.clear();
 		this.controllableActions.addAll(updateTransition.getControllableActions());
-		replaceCurrentControllerByCu(previousCu, updateTransition.getUpdateController(), updateTransition);
-	}
-
-	private void replaceCurrentControllerByCu(MTS<Long, String> previousCu,
-			ControllerUpdateMTS<Long> updateController,
-			UpdateTransition updateTransition) {
-		final ArrayList<Fluent> fluents = updateTransition.getFluents(); // update fluents were filtered building graph
-		Long startState = mapStartingStateToUpdateController(previousCu, updateController, fluents, takenTransitions);
-		Long initState = mapCurrentStateToUpdateController(previousCu, scheduler.getCurrentState(), updateController,
-				fluents, startState);
-		this.currentOrlastUpdateController = updateController;
-		this.doControllerHotSwap(updateController, initState, controllableActions);
+		Long nextState = getCurrentStateInNextController(lastUpdateTransition, updateTransition, scheduler.getCurrentState());
+		this.doControllerHotSwap(updateTransition.getUpdateController(), nextState, controllableActions);
 	}
 
 	@Override
