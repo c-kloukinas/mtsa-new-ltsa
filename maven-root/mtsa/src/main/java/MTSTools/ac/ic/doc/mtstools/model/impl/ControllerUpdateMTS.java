@@ -6,6 +6,7 @@ import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import org.apache.commons.collections15.CollectionUtils;
 
@@ -69,4 +70,13 @@ public class ControllerUpdateMTS<S> extends MTSImpl<S, String> {
 	public Set<S> getUpdateFinishedStates() {
 		return updateFinishedStates;
 	}
+
+	public Set<String> getTransitions(S state) {
+		return getTransitions(state, TransitionType.REQUIRED).stream().map(pair -> pair.getFirst()).collect(Collectors.toSet());
+	}
+
+	public Set<S> getStates(S state, String action) {
+		return getTransitions(state, TransitionType.REQUIRED).getImage(action);
+	}
+
 }
