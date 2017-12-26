@@ -38,7 +38,8 @@ public class Prueba {
         LTSImpl<Long, String>[] lista1 = new LTSImpl[1];
         lista1[0] = lts;
         World world = new World(lista1, names, controllableActions);
-        MTSExplorer MTSExplorer = new MTSExplorer(world, MTSKnowledge, goal, model);
+        ExplorationStrategy strategy = new ExplorationStrategy(MTSKnowledge, goal);
+        MTSExplorer MTSExplorer = new MTSExplorer(world, MTSKnowledge, goal, model, strategy);
 
 
         LTSImpl<Long, String> lts1 = new LTSImpl<>(0L);

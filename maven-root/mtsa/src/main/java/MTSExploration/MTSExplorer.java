@@ -19,6 +19,7 @@ public class MTSExplorer {
     private World world;
     private MTSKnowledge knowledge;
     private MTSModel model;
+    private ExplorationStrategy strategy;
 
     private GRControllerGoal<String> goal;
     //private ArrayList<String> traceLastActions, traceLastStates;
@@ -26,7 +27,7 @@ public class MTSExplorer {
     //private ArrayList<Integer> traceStatesCurrentStrategy;
 
     //region Constructor
-    public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model/*, StrategyManager strategyManager*/)
+    public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy)
     {
         this.goal = goal;
         this.world = world;
@@ -34,7 +35,7 @@ public class MTSExplorer {
         this.model = model;
         //this.traceLastStates = new ArrayList<>();
         //this.traceLastActions = new ArrayList<>();
-        //this.strategyManager = strategyManager;
+        this.strategy = strategy;
         //this.traceStatesCurrentStrategy = new ArrayList<>();
         this.updateKnowledgeWithCurrentStateActions();
     }
@@ -112,11 +113,13 @@ public class MTSExplorer {
         this.updateKnowledgeWithCurrentStateActions();
     }
 
+
     public String chooseAction()
     {
+        HashSet<String> controllerActions = this.strategy.getControllerAvailableActions();
         Set<String> availableControllableActions = this.world.getAvailableActions();
         availableControllableActions.retainAll(goal.getControllableActions());
-
+        //TODO VER COMO CONECTO CONTROLLERACTIONS CON AVAILABLECONTROLLABLEACTIONS
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
         Set<String> notYetExecuted = new HashSet<String>();

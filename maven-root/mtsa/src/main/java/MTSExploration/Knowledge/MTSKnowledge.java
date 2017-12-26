@@ -103,7 +103,6 @@ public class MTSKnowledge {
 
     public void execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
     {
-
         Long fromState = this.currentStates[machineIdx];
         MTSImpl<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitionsFromState = machine.getTransitions(fromState, MTS.TransitionType.POSSIBLE);
@@ -148,15 +147,15 @@ public class MTSKnowledge {
             this.stateMapping.add(machineIdx, newState, worldState);
 
         }
-        //TODO IT THROWS CONCURRENTMODIFICATIONEXCEPTION DON'T KNOW WHY
-        //We need to add the transition that leads from fromState to newState, and delete the one that led to the "cloud"
-        machine.addRequired(fromState, action, newState);
+        //We need to delete the transition that led to the "cloud"
         Iterator<Long> iterator = oldStates.iterator();
         while(iterator.hasNext())
         {
             Long oldState = iterator.next();
             machine.removePossible(fromState, action, oldState);
         }
+        //We need to add the transition that leads from fromState to newState
+        machine.addRequired(fromState, action, newState);
         //We also need to mark this action as executed
         this.actionKnowledge.addExecutedAction(machineIdx, fromState, action);
     }
@@ -166,6 +165,11 @@ public class MTSKnowledge {
     {
         MTSComposer composer = new MTSComposer();
         Collection<MTS<Long, String>> collection = new HashSet<>();
+        //TODO creo que esto es necesario para representar bien los mts para la composicion
+        for(int i=0; i<this.machines.length; i++)
+        {
+            this.machines[i].setInitialState(currentStates[i]);
+        }
         Collections.addAll(collection, this.machines);
         return composer.compose(collection);
     }

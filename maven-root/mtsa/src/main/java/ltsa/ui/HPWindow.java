@@ -2,6 +2,7 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
+import MTSExploration.ExplorationStrategy;
 import MTSExploration.MTSExplorer;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.MTSModel;
@@ -2193,7 +2194,8 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         World world = new World(worldMachines, world_names, controllableActions);
 
-        this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model);
+        ExplorationStrategy strategy = new ExplorationStrategy(knowledge, goal);
+        this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
         String action = "      ";
         String currentStates = "[";
         Long[] knowledgeStates = knowledge.getCurrentStates();
