@@ -3,11 +3,8 @@ package MTSSynthesis.ar.dc.uba.model.condition;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
-import java.util.List;
 import java.util.Queue;
 import java.util.Set;
-import java.util.function.Predicate;
-import java.util.stream.Collectors;
 
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
@@ -147,18 +144,5 @@ public class FluentUtils {
 				relation.addHoldingFluent(mts.getInitialState(), fluent);
 			}
 		}
-	}
-
-	public <S, A> List<Fluent> filterFluentsNotInBoth(List<Fluent> fluents, MTS<S, A> mts1, MTS<S, A> mts2) {
-		final Set<A> oldActions = mts1.getActions();
-		final Set<A> newActions = mts2.getActions();
-
-		Predicate<Fluent> checkActionsInBothMachines = fluent ->
-				oldActions.stream().anyMatch(a -> isActionInInitiatingSymbols(a, fluent)) &&
-						oldActions.stream().anyMatch(a -> isActionInTerminatingSymbols(a, fluent)) &&
-						newActions.stream().anyMatch(a -> isActionInInitiatingSymbols(a, fluent)) &&
-						newActions.stream().anyMatch(a -> isActionInTerminatingSymbols(a, fluent));
-
-		return fluents.stream().filter(checkActionsInBothMachines).collect(Collectors.toList());
 	}
 }

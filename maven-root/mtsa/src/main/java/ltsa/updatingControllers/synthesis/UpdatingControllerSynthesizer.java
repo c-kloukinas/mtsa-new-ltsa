@@ -65,10 +65,7 @@ public class UpdatingControllerSynthesizer {
             uccs.setComposition(safetyComposition.getComposition());
         }
 
-        Set<Fluent> goalFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output).getSecond();
-        uccs.setUpdateFluents(new ArrayList<>(goalFluents));
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
-
 	}
 
     /**

@@ -1,6 +1,8 @@
 package ltsa.updatingControllers.structures;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import java.util.Set;
+import java.util.Vector;
+
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.control.ControllerGoalDefinition;
@@ -10,10 +12,6 @@ import ltsa.lts.LTSOutput;
 import ltsa.lts.Symbol;
 import ltsa.lts.util.MTSUtils;
 
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
-
 public class UpdatingControllerCompositeState extends CompositeState {
 
 	private CompositeState oldController;
@@ -22,7 +20,6 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	private ControllerGoalDefinition updateSafetyGoals;
 	private GRControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
-	private List<Fluent> updateFluents;
 
 	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState mapping, CompositeState newEnvironment,
 						ControllerGoalDefinition safetyGoals, GRControllerGoal<String> updateGRGoal, String name) {
@@ -54,15 +51,7 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return MTSUtils.getMTSComposition(mapping);
 	}
 
-	public List<Fluent> getUpdateFluents() {
-		return updateFluents;
-	}
-
-	public void setUpdateFluents(List<Fluent> updateFluents) {
-		this.updateFluents = updateFluents;
-	}
-
-    public MTS<Long, String> getNewEnvironment() {
+	public MTS<Long, String> getNewEnvironment() {
         return MTSUtils.getMTSComposition(newEnvironment);
     }
 
@@ -83,7 +72,6 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		UpdatingControllerCompositeState clone =
 			new UpdatingControllerCompositeState(oldController, mapping, newEnvironment, updateSafetyGoals, updateGRGoal, name);
 		clone.setCompositionType(getCompositionType());
-		clone.setUpdateFluents(updateFluents);
 		clone.makeAbstract = makeAbstract;
 		clone.makeClousure = makeClousure;
 		clone.makeCompose = makeCompose;
