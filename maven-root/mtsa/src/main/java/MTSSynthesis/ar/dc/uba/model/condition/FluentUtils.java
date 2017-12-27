@@ -1,6 +1,5 @@
 package MTSSynthesis.ar.dc.uba.model.condition;
 
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashSet;
 import java.util.LinkedList;
@@ -150,21 +149,6 @@ public class FluentUtils {
 		}
 	}
 
-	public <S, A> Set<S> mapStatesByFluents(MTS<S, A> from, S stateToMap, MTS<S, A> to, Collection<S> statesToCheck, List<Fluent> fluents) {
-		FluentStateValuation<S> fromValuation = buildValuation(from, fluents);
-		FluentStateValuation<S> toValuation = buildValuation(to, fluents);
-		Object[] stateFluents = fromValuation.getFluentsFromState(stateToMap, fluents).toArray();
-
-		Set<S> mappedStates = new HashSet<>();
-		for (S state : statesToCheck) {
-			Object[] fluentsOn2 = toValuation.getFluentsFromState(state, fluents).toArray();
-			if (Arrays.deepEquals(stateFluents, fluentsOn2)) {
-				mappedStates.add(state);
-			}
-		}
-		return mappedStates;
-	}
-
 	public <S, A> List<Fluent> filterFluentsNotInBoth(List<Fluent> fluents, MTS<S, A> mts1, MTS<S, A> mts2) {
 		final Set<A> oldActions = mts1.getActions();
 		final Set<A> newActions = mts2.getActions();
@@ -177,5 +161,4 @@ public class FluentUtils {
 
 		return fluents.stream().filter(checkActionsInBothMachines).collect(Collectors.toList());
 	}
-
 }

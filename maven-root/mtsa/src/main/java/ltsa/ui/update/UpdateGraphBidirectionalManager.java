@@ -1,7 +1,6 @@
 package ltsa.ui.update;
 
 import java.util.ArrayList;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
@@ -13,7 +12,6 @@ import java.util.logging.Logger;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -30,15 +28,12 @@ import ltsa.ui.update.utilities.ExceptionHandler;
 import ltsa.ui.update.utilities.UpdateStatusHelper;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
-import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 
 /**
  * Created by Victor Wjugow on 18/06/15.
  */
 public class UpdateGraphBidirectionalManager implements ITransitionEventListener<String>, UpdateGraphEventListener {
 
-	public static final String MULTIPLE_MAPPED_STATES_ERROR_MSG =
-			"There's %d possible corresponding states in the next controller.";
 	private static final String HOTSWAP_ERROR_STRING =
 			"There was a problem switching the Controllers. Please check the logs and start again.";
 	private BaseController<Long, String> scheduler;
@@ -174,78 +169,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			if (!chopped.getActions().contains(action)) {
 				it.remove();
 			}
-		}
-	}
-
-	/*
-	 *
-	 * @param updtController
-	 * @param fluentsList
-	 * @param c$$e
-	 * @return one of the states in updtController that has the same fluent values as the C' it mimics,
-	 * which is the c$$e parameter. If no state can be found, just retrieve a state where all the fluents that
-	 * are initially true have the same value in both machines (heuristic that can be improved). This solves
-	 * the problem fluents that are initially true and turn to false at some point, but after the update
-	 * if we don't do this, we could be in a state where the fluent is true, but should be false.
-	 */
-	private Long mapUpdateInitialState(MTS<Long, String> c$$e, ControllerUpdateMTS<Long> updtController,
-			Collection<Long> markedStates, List<Fluent> fluentList) {
-		Set<Long> sameStates = fluentUtils.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, fluentList);
-		if (sameStates.isEmpty()) {
-			ArrayList<Fluent> newFluents = new ArrayList<Fluent>();
-			for (Iterator<Fluent> it = fluentList.iterator(); it.hasNext(); ) {
-				Fluent fluent = it.next();
-				//TODO use a better heuristic
-				if (fluent.isInitialValue()) {
-					newFluents.add(fluent);
-				}
-			}
-			sameStates = fluentUtils
-					.mapStatesByFluents(c$$e, c$$e.getInitialState(), updtController, markedStates, newFluents);
-		}
-		validateReturningSet(sameStates);
-		return sameStates.iterator().next();
-	}
-
-	private Long mapStartingStateToUpdateController(MTS<Long, String> currentController,
-			ControllerUpdateMTS<Long> updateController, List<Fluent> fluents, List<String> trace) {
-		Set<Long> correspondingStates = fluentUtils.mapStatesByFluents(currentController, currentController
-				.getInitialState(), updateController, updateController.getUpdateNotStartedStates(), fluents);
-		try {
-			validateReturningSet(correspondingStates);
-		} catch (RuntimeException e) {
-			exceptionHandler.onException(e);
-		}
-		return correspondingStates.iterator().next();
-	}
-
-	private Long mapCurrentStateToUpdateController(MTS<Long, String> previousCu, Long currentState,
-			ControllerUpdateMTS<Long> updtController, List<Fluent> fluents, Long mappedStartingState) {
-
-		Set<Long> matchingFluentStates = fluentUtils.mapStatesByFluents(previousCu, currentState, updtController,
-				updtController.getUpdateNotStartedStates(), fluents);
-		// Since we're using the previous Cu instead of the current chopped C (previousCu parameter),
-		// there will surely be more than 1  matching state.
-		matchingFluentStates = maybeFilterAfterUpdateStates(updtController, matchingFluentStates);
-		Long mappedState = MTSUtils.getFinalStateAfterTrace(updtController, mappedStartingState, takenTransitions);
-		return matchingFluentStates.contains(mappedState) ? mappedState : null;
-	}
-
-	private Set<Long> maybeFilterAfterUpdateStates(MTS<Long, String> updtController, Set<Long> states) {
-		if (states.size() > 1) {
-			ArrayList<Fluent> updateFluents = new ArrayList<Fluent>(UpdatingControllersUtils.UPDATE_FLUENTS);
-			MTSImpl<Long, String> updateFalse = new MTSImpl<Long, String>(0l);
-			states = fluentUtils.mapStatesByFluents(updateFalse, 0l, updtController, states, updateFluents);
-		}
-		return states;
-	}
-
-	private void validateReturningSet(Set<Long> set) {
-		if (set.isEmpty()) {
-			throw new RuntimeException("Could not find corresponding state for next controller.");
-		}
-		if (set.size() > 1) {
-			throw new RuntimeException(String.format(MULTIPLE_MAPPED_STATES_ERROR_MSG, set.size()));
 		}
 	}
 
