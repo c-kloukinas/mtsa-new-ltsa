@@ -40,12 +40,9 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final UpdateGraphGUI graphGUI;
 	private final SchedulerFactory<Long, String> schedFactory;
 	private UpdateStatusHelper updateStatusHelper = new UpdateStatusHelper();
-	private MTS<Long, String> currentController;
 	private UpdateTransition lastUpdateTransition;
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
-	private UpdateNode nextUpdateNode;
-	private final FluentUtils fluentUtils;
 	private ExceptionHandler exceptionHandler;
 	private List<String> takenTransitions = new ArrayList<>();
 	private Logger logger = Logger.getLogger(getClass().getName());
@@ -54,7 +51,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		this.schedFactory = schedulerFactory;
 		this.graphGUI = graphGUI;
 		this.graphGUI.addUpdateGraphEventListener(this);
-		this.fluentUtils = FluentUtils.getInstance();
 		controllableActions = new HashSet<String>();
 	}
 
@@ -67,9 +63,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 				this.controllableActions.addAll(updateTransition.getControllableActions());
 				this.takenTransitions.clear();
 				MTSImpl<Long, String> chopped = this.cutController(updateTransition.getUpdateController());
-				this.currentController = chopped;
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
-				this.nextUpdateNode = null;
 				this.graphGUI.updateFinished();
 			}
 		}
@@ -87,7 +81,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			e.printStackTrace();
 		}
 		this.scheduler.addTransitionEventListener(this);
-		this.currentController = initialNode.getController$environment();
 		this.scheduler.start();
 		try {
 			this.scheduler.takeNextAction();
@@ -118,7 +111,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	public void handleUpdateGraphEvent(NodeClickedEvent event) {
 		this.lastUpdateTransition = this.updateTransition;
 		this.updateTransition = event.getUpdateTransition();
-		this.nextUpdateNode = event.getNextNode();
 		this.controllableActions.clear();
 		this.controllableActions.addAll(updateTransition.getControllableActions());
 		Long nextState = getCurrentStateInNextController(lastUpdateTransition, updateTransition, scheduler.getCurrentState());
