@@ -10,6 +10,8 @@ import java.util.stream.Collectors;
 
 import org.apache.commons.collections15.CollectionUtils;
 
+import com.google.common.collect.Sets;
+
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -76,7 +78,8 @@ public class ControllerUpdateMTS<S> extends MTSImpl<S, String> {
 	}
 
 	public Set<S> getStates(S state, String action) {
-		return getTransitions(state, TransitionType.REQUIRED).getImage(action);
+		BinaryRelation<String, S> transitions = getTransitions(state, TransitionType.REQUIRED);
+		return transitions != null ? transitions.getImage(action) : Sets.newHashSet();
 	}
 
 }
