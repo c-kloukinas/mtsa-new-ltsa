@@ -208,7 +208,7 @@ public class UpdateGraphGenerator {
 				ControllerUpdateMTS<Long> fromUpdtC = edge.getUpdateController();
 				ControllerUpdateMTS<Long> toUpdtC = transitionsFromNode.getUpdateController();
 				Set<Long> targetInitialStates = guessSecondInitialState(fromUpdtC);
-				Map<Long, Set<Long>> map = mapReachableStatesByTrace(fromUpdtC, targetInitialStates, toUpdtC, toUpdtC.getInitialState());
+				StateMapping<Long> map = mapReachableStatesByTrace(fromUpdtC, targetInitialStates, toUpdtC, toUpdtC.getInitialState());
 				edge.addMap(transitionsFromNode, map);
 			}
 		}
@@ -231,23 +231,25 @@ public class UpdateGraphGenerator {
 		return statesByUpdateLevel[statesByUpdateLevel.length-1];
 	}
 
-	protected <S> Map<S, Set<S>> mapReachableStatesByTrace(ControllerUpdateMTS<S> from, Set<S> startingStates, ControllerUpdateMTS<S> to, S toInitialState) {
+	protected <S> StateMapping<S> mapReachableStatesByTrace(ControllerUpdateMTS<S> from, Set<S> startingStates, ControllerUpdateMTS<S> to, S toInitialState) {
 		validateArguments(from, startingStates, to, toInitialState);
-		Map<S, Set<S>> map = new HashMap<>();
+		StateMapping<S> map = new StateMapping<>(to);
 		Queue<S> fromStatesQueue = new LinkedList<>();
 		fromStatesQueue.addAll(startingStates);
-		startingStates.stream().forEach(s -> getExistentOrAddNew(map, s).add(toInitialState));
+		for (S nextFromState : startingStates) {
+			map.map(nextFromState, null, null, toInitialState);
+		}
 
 		while (!fromStatesQueue.isEmpty()) {
 			S fromState = fromStatesQueue.poll();
-			Set<S> mappedStates = map.get(fromState);
+			Set<S> targetStates = map.getAllMappedTo(fromState);
 			Set<String> fromActions = UpdatingControllersUtils.removeUpdateActions(from.getTransitions(fromState));
-			advanceActionInBoth(from, to, map, fromStatesQueue, fromState, mappedStates, fromActions);
+			advanceActionInBoth(from, to, map, fromStatesQueue, fromState, targetStates, fromActions);
 		}
 		return map;
 	}
 
-	private <S> void advanceActionInBoth(ControllerUpdateMTS<S> from, ControllerUpdateMTS<S> to, Map<S, Set<S>> map, Queue<S> fromStatesQueue, S fromState,
+	private <S> void advanceActionInBoth(ControllerUpdateMTS<S> from, ControllerUpdateMTS<S> to, StateMapping<S> map, Queue<S> fromStatesQueue, S fromState,
 			Set<S> mappedStates, Set<String> fromActions) {
 		for (String fromTransition : fromActions) {
 			Set<S> nextFromStates = from.getStates(fromState, fromTransition);
@@ -256,17 +258,12 @@ public class UpdateGraphGenerator {
 				throw new IllegalStateException("Target Update Controller does not simulate the given Controller");
 			}
 			fromStatesQueue.addAll(nextFromStates.stream().filter(s -> !map.containsKey(s)).collect(Collectors.toSet()));
-			nextFromStates.stream().forEach(s -> getExistentOrAddNew(map, s).addAll(nextToStates));
+			for (S nextFromState : nextFromStates) {
+				for (S nextToState : nextToStates) {
+					map.map(nextFromState, fromState, fromTransition, nextToState);
+				}
+			}
 		}
-	}
-
-	private <S> Set<S> getExistentOrAddNew(Map<S, Set<S>> map, S key) {
-		Set<S> set = map.get(key);
-		if (set == null) {
-			set = new HashSet<>();
-			map.put(key, set);
-		}
-		return set;
 	}
 
 	private <S> void validateArguments(ControllerUpdateMTS<S> from, Set<S> startingStates, ControllerUpdateMTS<S> to, S toInitialState) {

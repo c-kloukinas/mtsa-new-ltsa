@@ -4,7 +4,6 @@ import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.Iterator;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -12,7 +11,6 @@ import java.util.logging.Logger;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
@@ -28,6 +26,7 @@ import ltsa.ui.update.utilities.ExceptionHandler;
 import ltsa.ui.update.utilities.UpdateStatusHelper;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
+import ltsa.updatingControllers.synthesis.StateMapping;
 
 /**
  * Created by Victor Wjugow on 18/06/15.
@@ -61,6 +60,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			if (this.updateStatusHelper.hasFinishedAndReset()) {
 				this.controllableActions.clear();
 				this.controllableActions.addAll(updateTransition.getControllableActions());
+				this.lastUpdateTransition = this.updateTransition;
 				this.takenTransitions.clear();
 				MTSImpl<Long, String> chopped = this.cutController(updateTransition.getUpdateController());
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
@@ -99,9 +99,9 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			// Else take the last Cu used, which was actually chopped to the marked states, and make the initial state
 			// be the one calculated in the last update. This way the fluents will reflect the correct values when
 			// mapping states.
-			Map<Long, Set<Long>> mapping = lastUpdateTransition.getMapping(nextUpdateTransition);
-			Set<Long> possibleNextStates = mapping.get(currentState);
-			logger.log(Level.INFO, String.format("Possible next states: %d", possibleNextStates.size()));
+			StateMapping<Long> mapping = lastUpdateTransition.getMapping(nextUpdateTransition);
+			Set<Long> possibleNextStates = mapping.getMapped(currentState, takenTransitions);
+			logger.log(Level.FINE, String.format("Possible next states: %d", possibleNextStates.size()));
 			nextState = possibleNextStates.iterator().next();
 		}
 		return nextState;
@@ -109,7 +109,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 
 	@Override
 	public void handleUpdateGraphEvent(NodeClickedEvent event) {
-		this.lastUpdateTransition = this.updateTransition;
 		this.updateTransition = event.getUpdateTransition();
 		this.controllableActions.clear();
 		this.controllableActions.addAll(updateTransition.getControllableActions());
