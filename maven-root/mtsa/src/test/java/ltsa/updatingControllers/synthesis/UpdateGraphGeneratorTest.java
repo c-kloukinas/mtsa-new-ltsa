@@ -67,12 +67,13 @@ public class UpdateGraphGeneratorTest {
 		ControllerUpdateMTS<Integer> fromUpdtC = new ControllerUpdateMTS<>(from, 0, updateNotStartedStates1, updateFinishedStates1);
 		ControllerUpdateMTS<Integer> toUpdtC = new ControllerUpdateMTS<>(to, 0, updateNotStartedStates2, updateFinishedStates2);
 
-		Map<Integer, Set<Integer>> map = generator.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(7), toUpdtC, toUpdtC.getInitialState());
-		assertEquals(Sets.newHashSet(0, 3), map.get(7));
-		assertEquals(Sets.newHashSet(1), map.get(8));
-		assertEquals(Sets.newHashSet(2), map.get(9));
-		assertEquals(map.keySet(), updateFinishedStates1);
-		assertTrue(updateNotStartedStates2.containsAll(map.values().stream().flatMap(set -> set.stream()).collect(Collectors.toSet())));
+		StateMapping<Integer> map = generator.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(7), toUpdtC, toUpdtC.getInitialState());
+		assertEquals(Sets.newHashSet(0, 3), map.getAllMappedTo(7));
+		assertEquals(Sets.newHashSet(1), map.getAllMappedTo(8));
+		assertEquals(Sets.newHashSet(2), map.getAllMappedTo(9));
+		assertEquals(map.getAllMapped(), updateFinishedStates1);
+		assertTrue(updateNotStartedStates2.containsAll(
+				map.getAllMapped().stream().map(k -> map.getAllMappedTo(k)).flatMap(s -> s.stream()).collect(Collectors.toSet())));
 	}
 
 	private UpdateGraph setUpGraphTest() {
@@ -125,7 +126,8 @@ public class UpdateGraphGeneratorTest {
 				doReturn(mock(ControllerUpdateMTS.class)).when(updateTransition).getUpdateController();
 			}
 		}
-		Map<UpdateTransition, Map<Long, Set<Long>>> map = new HashMap();
+
+		StateMapping<Integer> map = new StateMapping<>();
 		doReturn(map).when(generator).mapReachableStatesByTrace(any(ControllerUpdateMTS.class), anySet(), any(ControllerUpdateMTS.class), anyLong());
 		doReturn(Sets.newHashSet(99l)).when(generator).<Set<Long>>guessSecondInitialState(any(ControllerUpdateMTS.class));
 		return updateGraph;
