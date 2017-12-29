@@ -71,5 +71,11 @@ public class CompactStateTest {
         assertFileWithAlphabetSolution("lts_alphabet_hiding_compose.lts", solution);
     }
 
+    @Test
+    public void getLTSControlledDet() throws Exception {
+        String[] solution = new String[]{"s", "pressed","e", "w", "n"};
+        assertFileWithAlphabetSolution("2013-controlleddet2.lts", solution);
+    }
+
 
 }
