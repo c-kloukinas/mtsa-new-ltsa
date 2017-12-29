@@ -202,7 +202,7 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 			this.removeTransitions(transitions, unreachableStates);
 		}
 	}
-/*
+
 	public MTSImpl<State, Action> copy()
 	{
 		//Esto me genera distintos conjuntos, pero ambas maquinas van a apuntar a los mismos objetos adentro
@@ -215,5 +215,5 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		clone.setTransitionsByType(this.getTransitionsByType().clone());
 		return clone;
 	}
-*/
+
 }

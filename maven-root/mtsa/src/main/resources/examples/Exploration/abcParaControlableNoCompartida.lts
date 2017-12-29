@@ -28,14 +28,3 @@ exploration M25 =
 	model = {MODEL0,MODEL1},
 	goal = {GOAL}
 }
-/*
-resultado: no anda. tira esta traza
-        ->    1
-a       ->    2
-c     
-b       ->    1
-a     
-RESET   ->    1
-RESET   ->    1
-Toma c como accion no controlable aunque sea controlable
-*/

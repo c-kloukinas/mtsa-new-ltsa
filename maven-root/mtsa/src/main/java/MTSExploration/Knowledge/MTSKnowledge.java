@@ -36,11 +36,10 @@ public class MTSKnowledge {
             this.currentStates[i] = (long) (currentMachine.getStates().size() -1);
             Long currentState = this.currentStates[i];
 
-            Long zero = 0L;
 
-            //The new state will be a copy of state zero
-            BinaryRelation<String, Long> requiredTransitions = currentMachine.getTransitions(zero, MTS.TransitionType.REQUIRED);
-            BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(zero, MTS.TransitionType.MAYBE);
+            //The new state will be a copy of the initial state
+            BinaryRelation<String, Long> requiredTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.REQUIRED);
+            BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.MAYBE);
 
             Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator();
             Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator();
@@ -54,7 +53,7 @@ public class MTSKnowledge {
                 Pair<String, Long> transition = maybeIterator.next();
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
             }
-            stateMapping.add(i, currentState, zero);
+            stateMapping.add(i, currentState, currentMachine.getInitialState());
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
         }
@@ -148,8 +147,7 @@ public class MTSKnowledge {
 
         }
         //We need to delete the transition that led to the "cloud"
-        Iterator<Long> iterator = oldStates.iterator();
-        while(iterator.hasNext())
+        for (Iterator<Long> iterator = oldStates.iterator(); iterator.hasNext();)
         {
             Long oldState = iterator.next();
             machine.removePossible(fromState, action, oldState);
@@ -164,13 +162,17 @@ public class MTSKnowledge {
     public MTS<Long, String> compose()
     {
         MTSComposer composer = new MTSComposer();
-        Collection<MTS<Long, String>> collection = new HashSet<>();
+        ArrayList<MTS<Long, String>> collection = new ArrayList<>();
+
         //TODO creo que esto es necesario para representar bien los mts para la composicion
-        for(int i=0; i<this.machines.length; i++)
+        for (MTSImpl<Long, String> machine: machines)
         {
-            this.machines[i].setInitialState(currentStates[i]);
+            collection.add(machine.copy());
         }
-        Collections.addAll(collection, this.machines);
+
+        for(int i=0; i < collection.size(); i++)
+            collection.get(i).setInitialState(currentStates[i]);
+
         return composer.compose(collection);
     }
 

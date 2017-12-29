@@ -2150,7 +2150,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names);
 
-        MTSModel model = new MTSModel(knowledge_machines);
+        MTSModel model = new MTSModel(model_machines);
 
         //Creating the world components
         AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
@@ -2196,9 +2196,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         ExplorationStrategy strategy = new ExplorationStrategy(knowledge, goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
-        String action = "      ";
+        String action = "";
         String currentStates = "[";
-        Long[] knowledgeStates = knowledge.getCurrentStates();
+        Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
         for(int i =0; i < knowledgeStates.length; i++)
         {
             currentStates+= knowledgeStates[i].toString();
@@ -2265,26 +2265,19 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
     private void exploration_print()
     {
-        /*
-        ArrayList<String> traceStates = this.explorer.getTraceLastStates();
-        ArrayList<String> traceActions = this.explorer.getTraceLastActions();
 
-        for (int j = 0; j < traceStates.size(); j++) {
-            String action = traceActions.get(j);
-
-            while (action.length() < 6)
-                action = action + " ";
-
-            String state = traceStates.get(j);
-            while (state.length() < 3)
-                state = " " + state;
-
-            if (Objects.equals(state.trim(), ""))
-                this.outln(action);
+        String currentStates = "[";
+        Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
+        for(int i =0; i < knowledgeStates.length; i++)
+        {
+            currentStates+= knowledgeStates[i].toString();
+            if(i==knowledgeStates.length-1)
+                currentStates+="]";
             else
-                this.outln(action + "  ->  " + state);
+                currentStates+=", ";
         }
-        */
+        this.outln(mtsExplorer.getLastExecutedAction() + "  ->  " + currentStates);
+
         //TODO como hago para no romper el encapsulamiento??
         //Update knowledge machines in current
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();

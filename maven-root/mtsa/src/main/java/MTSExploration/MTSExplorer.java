@@ -10,7 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
 
-import javax.websocket.Decoder;
+
 import java.util.HashSet;
 import java.util.Set;
 
@@ -20,10 +20,10 @@ public class MTSExplorer {
     private MTSKnowledge knowledge;
     private MTSModel model;
     private ExplorationStrategy strategy;
-
     private GRControllerGoal<String> goal;
-    //private ArrayList<String> traceLastActions, traceLastStates;
-    //private StrategyManager strategyManager;
+    private String lastExecutedAction;
+    private Long[] lastVisitedStates;
+
     //private ArrayList<Integer> traceStatesCurrentStrategy;
 
     //region Constructor
@@ -33,11 +33,10 @@ public class MTSExplorer {
         this.world = world;
         this.knowledge = knowledge;
         this.model = model;
-        //this.traceLastStates = new ArrayList<>();
-        //this.traceLastActions = new ArrayList<>();
         this.strategy = strategy;
         //this.traceStatesCurrentStrategy = new ArrayList<>();
         this.updateKnowledgeWithCurrentStateActions();
+        this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
 
@@ -81,16 +80,27 @@ public class MTSExplorer {
     /**
      * Chooses an action, executes it and updates the MTSKnowledge
      */
+    //TODO revisar este if feo para ver si lo puedo hacer mas lindo
     public void explore()
     {
         String action;
 
+        Set<String> availableActions = this.world.getAvailableActions();
+
+        Set<String> availableControllableActions = new HashSet<>();
+        availableControllableActions.addAll(availableActions);
+        availableControllableActions.retainAll(goal.getControllableActions());
+
+        Set<String> availableUncontrollableActions = new HashSet<>();
+        availableUncontrollableActions.addAll(availableActions);
+        availableUncontrollableActions.removeAll(goal.getControllableActions());
+
         //There are both controllable and uncontrollable available actions
-        if(world.canExecuteControllable() && world.canExecuteUncontrollable())
+        if(!availableControllableActions.isEmpty() && !availableUncontrollableActions.isEmpty())
         {
             if(world.controllersTurn())
             {
-                action = chooseAction();
+                action = chooseAction(availableActions);
                 world.executeControllable(action);
             }
             else
@@ -98,12 +108,12 @@ public class MTSExplorer {
                 action = world.executeUncontrollable();
             }
         }
-        else if(world.canExecuteControllable())
+        else if(!availableControllableActions.isEmpty()) //There are only controllable available actions
         {
-            action = chooseAction();
+            action = chooseAction(availableActions);
             world.executeControllable(action);
         }
-        else if(world.canExecuteUncontrollable())
+        else if(!availableUncontrollableActions.isEmpty()) //There are only uncontrollable available actions
         {
             action = world.executeUncontrollable();
         }
@@ -111,18 +121,31 @@ public class MTSExplorer {
             throw new UnsupportedOperationException("No available actions for execution");
         this.execute(action);
         this.updateKnowledgeWithCurrentStateActions();
+        this.lastExecutedAction = action;
+        this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
 
-    public String chooseAction()
+    public String chooseAction(Set<String> availableActions)
     {
+        //First, get the actions that the optimistic controller can execute from the current state
         HashSet<String> controllerActions = this.strategy.getControllerAvailableActions();
-        Set<String> availableControllableActions = this.world.getAvailableActions();
+
+        controllerActions.retainAll(availableActions);
+
+        Set<String> availableControllableActions = new HashSet<>();
+
+        //If there are controller actions available, then we keep those. Otherwise we consider all available actions
+        if(controllerActions.isEmpty())
+            availableControllableActions.addAll(availableActions);
+        else
+            availableControllableActions.addAll(controllerActions);
+        //Checks that the actions are controllable
         availableControllableActions.retainAll(goal.getControllableActions());
-        //TODO VER COMO CONECTO CONTROLLERACTIONS CON AVAILABLECONTROLLABLEACTIONS
+
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
-        Set<String> notYetExecuted = new HashSet<String>();
+        Set<String> notYetExecuted = new HashSet<>();
         notYetExecuted.addAll(availableControllableActions);
         notYetExecuted.removeAll(executedActions);
 
@@ -183,8 +206,18 @@ public class MTSExplorer {
     public void removeUnreachableStates()
     {
         this.knowledge.removeUnreachableStates();
-        this.world.removeUnreachableStates();
     }
+
+    public String getLastExecutedAction()
+    {
+        return lastExecutedAction;
+    }
+
+    public Long[] getLastVisitedStates()
+    {
+        return lastVisitedStates;
+    }
+
 
 
 }

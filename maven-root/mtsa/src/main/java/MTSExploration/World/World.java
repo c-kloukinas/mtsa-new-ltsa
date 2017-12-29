@@ -4,10 +4,7 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 
 public class World {
 
@@ -63,28 +60,6 @@ public class World {
     }
 
     /**
-     * Answers if there are uncontrollable actions available for execution
-     * @return
-     */
-    public boolean canExecuteUncontrollable()
-    {
-        Set<String> availableUncontrollableActions = getAvailableActions();
-        availableUncontrollableActions.removeAll(this.controllableActions);
-        return !availableUncontrollableActions.isEmpty();
-    }
-
-    /**
-     * Answers if there are controllable actions available for execution
-     * @return
-     */
-    public boolean canExecuteControllable()
-    {
-        Set<String> availableControllableActions = getAvailableActions();
-        availableControllableActions.retainAll(this.controllableActions);
-        return !availableControllableActions.isEmpty();
-    }
-
-    /**
      * Executes an uncontrollable action in world and returns it
      * @return
      */
@@ -119,22 +94,34 @@ public class World {
 
     public Set<String> getAvailableActions()
     {
-        //Finds the intersection between the available actions of all machines
+        ArrayList<Set<String>> availableActionsByMachine = new ArrayList<>();
+        for(int i = 0; i < machines.length; i++)
+            availableActionsByMachine.add(i, getAvailableActions(i));
+
         Set<String> availableActions = new HashSet<>();
-        availableActions = this.getAvailableActions(0);
-        for(int i = 1; i < machines.length; i++)
+        for(int i=0; i < this.machines.length; i++)
         {
-            //No es exactamente esto porque la accion podria no estar en el alfabeto de la maquina
-            for (String action: availableActions)
+            availableActions.addAll(availableActionsByMachine.get(i));
+        }
+
+        for (Iterator<String> it = availableActions.iterator(); it.hasNext();)
+        {
+            String action = it.next();
+            for(int i=0; i < this.machines.length; i++)
             {
-                //if the action is shared between machines and is not avaiable for one of them
-                if(this.machines[i].getActions().contains(action) && !this.getAvailableActions(i).contains(action))
-                    availableActions.remove(action);
+                if(inAlphabet(action, i) && !availableActionsByMachine.get(i).contains(action))
+                    it.remove();
             }
         }
+
         return availableActions;
+
     }
 
+    public boolean inAlphabet(String action, int machineIdx)
+    {
+        return machines[machineIdx].getActions().contains(action);
+    }
 
     public Long[] getCurrentStates()
     {
@@ -144,12 +131,6 @@ public class World {
     public Long getCurrentState(int machineIdx)
     {
         return currentStates[machineIdx];
-    }
-
-    public void removeUnreachableStates()
-    {
-        for (LTSImpl<Long, String> machine: machines)
-            machine.removeUnreachableStates();
     }
 
     public LTSImpl[] getMachines()

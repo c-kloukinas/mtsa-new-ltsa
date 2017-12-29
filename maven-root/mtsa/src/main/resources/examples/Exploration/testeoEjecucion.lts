@@ -1,0 +1,39 @@
+//Ejemplo para testear la ejecución de acciones
+
+//a -> accion compartida no disponible
+//b -> accion compartida disponible
+//c -> accion no compartida disponible
+//d -> accion no compartida no disponible
+
+
+WORLD0 = P0,
+P0 = (a -> P1),
+P1 = STOP.
+
+WORLD1 = P0,
+P0 = (b->P1),
+P1 = STOP.
+
+WORLD2 = P0,
+P0 = ({b,c}->P1),
+P1 = STOP.
+
+MODEL0 = (a?->MODEL0).
+MODEL1 = (b?->MODEL1 | d?->MODEL1).
+MODEL2 = (a?->MODEL2 | b?->MODEL2 | c?->MODEL2).
+
+set Controllable = {a,b,c,d}
+fluent F_D = <d, Controllable\{d}>
+assert A_D = F_D
+
+controllerSpec GOAL = {
+liveness = {A_D}
+controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD0, WORLD1, WORLD2},
+	model = {MODEL0,MODEL1, MODEL2},
+	goal = {GOAL}
+}

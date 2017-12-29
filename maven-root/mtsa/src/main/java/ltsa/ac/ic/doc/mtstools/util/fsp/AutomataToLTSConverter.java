@@ -24,22 +24,28 @@ public class AutomataToLTSConverter {
         for(int i = 1; i < automata.states.length; i++)
             this.lts.addState((long) i);
 
-        //Add actions to the alphabet TODO no agregar todo el alfabeto porque tiene acciones maybe
+        //Add actions to the alphabet
         for (String action: automata.getAlphabet())
-            this.lts.addAction(action);
+        {
+            if(!action.contains("?"))
+                this.lts.addAction(action);
+        }
 
         //Add transitions
         for(int i = 0; i < automata.states.length; i++)
         {
             EventState fromState = automata.states[i];
-            String action = automata.alphabet[fromState.getEvent()];
-            this.lts.addTransition((long)i, action, (long) fromState.getNext());
-            EventState list = fromState.getList();
-            while(list != null)
+            if(fromState!=null) //If a state doesn't have any transitions, it's null in the array
             {
-                action = automata.alphabet[list.getEvent()];
-                this.lts.addTransition((long)i, action, (long) list.getNext());
-                list = list.getList();
+                String action = automata.alphabet[fromState.getEvent()];
+                this.lts.addTransition((long)i, action, (long) fromState.getNext());
+                EventState list = fromState.getList();
+                while(list != null)
+                {
+                    action = automata.alphabet[list.getEvent()];
+                    this.lts.addTransition((long)i, action, (long) list.getNext());
+                    list = list.getList();
+                }
             }
 
         }
