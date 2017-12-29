@@ -254,10 +254,12 @@ public class UpdateGraphGenerator {
 			if (nextToStates.isEmpty()) {
 				throw new IllegalStateException("Target Update Controller does not simulate the given Controller");
 			}
-			fromStatesQueue.addAll(nextFromStates.stream().filter(s -> !map.containsKey(s)).collect(Collectors.toSet()));
+
 			for (S nextFromState : nextFromStates) {
 				for (S nextToState : nextToStates) {
-					map.map(nextFromState, fromState, fromTransition, nextToState);
+					if (map.map(nextFromState, fromState, fromTransition, nextToState)) {
+						fromStatesQueue.add(nextFromState);
+					}
 				}
 			}
 		}
