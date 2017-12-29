@@ -201,5 +201,10 @@ public class MTSKnowledge {
         return executedActions;
     }
 
+    public void reset()
+    {
+        for(int i=0; i < machines.length; i++)
+            currentStates[i] = machines[i].getInitialState();
+    }
 
 }

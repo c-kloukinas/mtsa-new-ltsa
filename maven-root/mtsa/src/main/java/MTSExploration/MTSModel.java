@@ -51,4 +51,10 @@ public class MTSModel {
         return machine.getTransitions(currentState, type);
     }
 
+    public void reset()
+    {
+        for(int i=0; i < machines.length; i++)
+            currentStates[i] = machines[i].getInitialState();
+    }
+
 }

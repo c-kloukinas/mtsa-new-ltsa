@@ -11,7 +11,9 @@ import ltsa.lts.EmptyLTSOuput;
 import org.apache.commons.lang.ArrayUtils;
 
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Random;
 import java.util.Set;
 
 public class MTSExplorer {
@@ -72,7 +74,8 @@ public class MTSExplorer {
 
     public void reset()
     {
-
+        this.knowledge.reset();
+        this.model.reset();
     }
 
     //Exploration
@@ -133,8 +136,8 @@ public class MTSExplorer {
 
         controllerActions.retainAll(availableActions);
 
-        Set<String> availableControllableActions = new HashSet<>();
-
+        ArrayList<String> availableControllableActions = new ArrayList<>();
+        //TODO review this. why wouldn't there be controller actions available?
         //If there are controller actions available, then we keep those. Otherwise we consider all available actions
         if(controllerActions.isEmpty())
             availableControllableActions.addAll(availableActions);
@@ -145,15 +148,15 @@ public class MTSExplorer {
 
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
-        Set<String> notYetExecuted = new HashSet<>();
+        ArrayList<String> notYetExecuted = new ArrayList<>();
         notYetExecuted.addAll(availableControllableActions);
         notYetExecuted.removeAll(executedActions);
-
+        Random random = new Random();
         //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one
         if(!notYetExecuted.isEmpty())
-            return notYetExecuted.iterator().next();
+            return notYetExecuted.get(random.nextInt(notYetExecuted.size()));
         else
-            return availableControllableActions.iterator().next();
+            return availableControllableActions.get(random.nextInt(availableControllableActions.size()));
 
     }
 

@@ -2,10 +2,8 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
-import MTSExploration.ExplorationStrategy;
-import MTSExploration.MTSExplorer;
+import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
-import MTSExploration.MTSModel;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
@@ -908,7 +906,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     compile();
                     //Hace la composicion entre view y model (no se como funciona eso) y luego resuelve el problema de control
                     //de MTS para esa maquina
-                    doComposition();
+                    //doComposition();
                     //Este metodo crea todas las estructuras necesarias para el problema de exploracion
                     exploration();
                     //exploration_new();
@@ -2155,22 +2153,49 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         //Creating the world components
         AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
         String[] world_names = new String[explorerDefinition.getView().size()];
-        LTSImpl<Long, String>[] worldMachines = new LTSImpl[explorerDefinition.getView().size()];
+        LTSImpl<Long, String>[] world_machines = new LTSImpl[explorerDefinition.getView().size()];
         for (int i = 0; i < explorerDefinition.getView().size(); i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
             {
                 if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
                 {
-                    worldMachines[i] = ltsConverter.convert(current.machines.elementAt(j));
+                    world_machines[i] = ltsConverter.convert(current.machines.elementAt(j));
                     world_names[i] = current.machines.elementAt(j).getName();
                 }
             }
         }
 
+
+        //Creates the goal
+        GRControllerGoal<String> goal = current.goal;
+        HashSet<String> controllableActions = new HashSet<>(0);
+        for (String anAction : goal.getControllableActions())
+            if (!anAction.contains("["))
+                controllableActions.add(anAction);
+        goal.setControllableActions(controllableActions);
+
         //Creates the view_configurations, that is, how uncontrollable actions will be executed
 
-        //List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
+        List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
+        ActionSelector[] actionSelectors = new ActionSelector[world_machines.length];
+
+        for(int i=0; i < world_machines.length; i++)
+        {
+            if(environmentActions != null && environmentActions.size() > i)
+            {
+                String[] trace = new String[environmentActions.get(i).size()];
+                for (int j = 0; j < trace.length; j++)
+                    trace[j] = environmentActions.get(i).get(j).toString();
+                actionSelectors[i] = new ActionSelectorTrace(trace);
+            }
+            else
+                actionSelectors[i] = new ActionSelectorRandom();
+
+        }
+
+        //TODO CORREGIR ESTO, NO PUEDE TENER UN ACTION SELECTOR CADA MAQUINA, SINO ELIGEN ACCIONES DISTINTAS NO?
+        World world = new World(world_machines, world_names, controllableActions, actionSelectors);
         /*
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
         for (int i = 1; i < components.length; i++) {
@@ -2184,15 +2209,7 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         }
         */
 
-        //Creates the goal
-        GRControllerGoal<String> goal = current.goal;
-        HashSet<String> controllableActions = new HashSet<>(0);
-        for (String anAction : goal.getControllableActions())
-            if (!anAction.contains("["))
-                controllableActions.add(anAction);
-        goal.setControllableActions(controllableActions);
 
-        World world = new World(worldMachines, world_names, controllableActions);
 
         ExplorationStrategy strategy = new ExplorationStrategy(knowledge, goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
@@ -2229,7 +2246,18 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         postState(current);
         draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
+
+        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
+
+        //Asumo que no puede dar reset antes de empezar, ni que quedan estados no alcanzables
+        if (mtsControlProblemAnswer.equals("ALL"))
+            this.outln("All implementations can be controlled");
+        else if (mtsControlProblemAnswer.equals("NONE"))
+            this.outln("There is no controller for model for the given setting");
+        else
+            this.outln("Some implementations of the model can be controlled and some cannot");
     }
+
     private String exploration_step() {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
@@ -2283,9 +2311,9 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
         LTSToAutomataConverter ltsToAutomataConverter = LTSToAutomataConverter.getInstance();
         MTSImpl[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
-        LTSImpl[] world_machines = this.mtsExplorer.getWorldMachines();
+        //LTSImpl[] world_machines = this.mtsExplorer.getWorldMachines();
         String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();
-        String[] world_names = this.mtsExplorer.getWorldNames();
+        //String[] world_names = this.mtsExplorer.getWorldNames();
 
         //Knowledge machines y world machines tienen el mismo tamaño
         for (int i = 0; i < knowledge_machines.length; i++)
@@ -2297,12 +2325,14 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
                     CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], knowledge_names[i]);
                     current.machines.setElementAt(c, j);
                 }
+                /*
                 // TODO review if i actually needed this...
                 if (world_names[i].equals(current.machines.elementAt(j).getName()))
                 {
                     CompactState c = ltsToAutomataConverter.convert(world_machines[i], world_names[i]);
                     current.machines.setElementAt(c, j);
                 }
+                */
             }
         }
 

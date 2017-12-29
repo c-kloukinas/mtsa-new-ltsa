@@ -1,5 +1,6 @@
 package MTSExploration.World;
 
+import MTSExploration.ActionSelector;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -13,8 +14,11 @@ public class World {
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
+    private ActionSelector[] actionSelectors;
 
-    public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions)
+
+    public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions,
+                 ActionSelector[] actionSelectors)
     {
         Long zero = 0L;
         this.machines = new LTSImpl[machines.length];
@@ -27,6 +31,7 @@ public class World {
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
+        this.actionSelectors = actionSelectors;
     }
 
     public Set<String> getAvailableActions(int machineNumber) {
@@ -69,6 +74,7 @@ public class World {
         availableUncontrollableActions.removeAll(this.controllableActions);
         //We have to choose one available uncontrollable action
         //For now we just choose the first one the iterator gives us
+
         String action = availableUncontrollableActions.iterator().next();
         for(int i=0; i< machines.length; i++)
             execute(action, i);
