@@ -70,13 +70,16 @@ public class StateMapping<S> {
 		return possibleTargetStates;
 	}
 
-	public void map(S state, S previousState, String previousAction, S targetState) {
+	public boolean map(S state, S previousState, String previousAction, S targetState) {
+		boolean changed;
 		if (previousAction == null) {
 			mapWithoutPreviousAction(state, targetState);
+			changed = true;
 		} else {
 			LastActionTree lastActionTree = MapUtils.getExistentOrAddNew(mapping, state, LastActionTree::new);
-			lastActionTree.addTargetState(previousAction, previousState, targetState);
+			changed = lastActionTree.addTargetState(previousAction, previousState, targetState);
 		}
+		return changed;
 	}
 
 	private void mapWithoutPreviousAction(S state, S targetState) {
@@ -148,13 +151,16 @@ public class StateMapping<S> {
 			return mappedByNoAction;
 		}
 
-		public void addTargetState(String previousAction, S previousState, S targetState) {
+		public boolean addTargetState(String previousAction, S previousState, S targetState) {
 			Map<S, Set<S>> targetsByPredecessor = MapUtils.getExistentOrAddNew(tree, previousAction, HashMap::new);
 			Set<S> targetStates = MapUtils.getExistentOrAddNew(targetsByPredecessor, previousState, HashSet::new);
-			targetStates.add(targetState);
+			return targetStates.add(targetState);
 		}
 
 		public void setMappedByNoAction(S mappedByNoAction) {
+			if (mappedByNoAction != null) {
+				throw new IllegalStateException("Tree already has a no action state mapped");
+			}
 			this.mappedByNoAction = mappedByNoAction;
 		}
 	}
