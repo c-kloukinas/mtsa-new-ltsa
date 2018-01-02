@@ -127,19 +127,9 @@
             <id>freehep-releases</id>
             <url>http://java.freehep.org/maven2/</url>
         </repository>
-        <repository>
-            <id>bintray-lesunb</id>
-            <url>https://dl.bintray.com/lesunb/third-party</url>
-        </repository>
-
     </repositories>
 
     <dependencies>
-         <dependency>
-            <groupId>sun.xml</groupId>
-            <artifactId>sun-xml</artifactId>
-            <version>1.0.0</version>
-        </dependency>
         <dependency>
             <groupId>org.gnu</groupId>
             <artifactId>jel</artifactId>
