@@ -244,7 +244,7 @@ public class AssertDefinition {
 
 
 	public Vector getParams() { return params; }
-	public Hashtable getInitialParams() { return init_params; }
+
 	public FormulaSyntax getLTLFormula() { return ltl_formula; }
 	public Formula getFormula(boolean original) {
 		if (this.fac != null) {

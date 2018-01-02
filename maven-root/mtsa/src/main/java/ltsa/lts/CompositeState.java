@@ -40,6 +40,7 @@ public class CompositeState{
 	public boolean makeMDP = false;
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
+	public Vector<String> actionsToErrorSet;
 	
 	public Hashtable<String,Object> controlStackEnvironments;
 	public int controlStackSpecificTier = -1;
@@ -398,7 +399,7 @@ public class CompositeState{
 			Minimiser d = new Minimiser(composition, output);
 			composition = d.trace_minimise();
 			if (isProperty)
-				composition.makeProperty();
+				composition.makeProperty(this.actionsToErrorSet);
 		}
 	}
 
@@ -489,6 +490,7 @@ public class CompositeState{
 	}
 
 	private ltsa.lts.ltl.FluentTrace tracer;
+
 
 	public void setFluentTracer(ltsa.lts.ltl.FluentTrace ft) {
 		tracer = ft;

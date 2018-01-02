@@ -13,7 +13,7 @@ import javax.swing.JPanel;
 public class DrawMachine {
 
     
-    public static int MAXDRAWSTATES = 100; // maximum drawable size
+    public static int MAXDRAWSTATES = 200; // maximum drawable size
     final static int STATESIZE = 30;
     
     Font labelFont;  //used for drawing labels

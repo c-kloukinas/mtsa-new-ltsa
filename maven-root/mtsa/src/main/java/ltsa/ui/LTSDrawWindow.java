@@ -1,13 +1,6 @@
 package ltsa.ui;
 
-import java.awt.BorderLayout;
-import java.awt.Color;
-import java.awt.Component;
-import java.awt.FileDialog;
-import java.awt.Font;
-import java.awt.Frame;
-import java.awt.Insets;
-import java.awt.Rectangle;
+import java.awt.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyAdapter;
@@ -24,6 +17,7 @@ import java.net.URL;
 import java.util.Arrays;
 import java.util.Enumeration;
 
+import javax.imageio.ImageIO;
 import javax.swing.DefaultListModel;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
@@ -102,13 +96,13 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		JToolBar tools = new JToolBar();
 		tools.setOrientation(JToolBar.VERTICAL);
 		fortools.add("West", tools);
-		tools.add(createTool("src/main/java/ltsa/ui/icon/stretchHorizontal.gif",
+		tools.add(HPWindow.instance.createTool("icon/stretchHorizontal.gif",
 				"Stretch Horizontal", new HStretchAction(10)));
-		tools.add(createTool("src/main/java/ltsa/ui/icon/compressHorizontal.gif",
+		tools.add(HPWindow.instance.createTool("icon/compressHorizontal.gif",
 				"Compress Horizontal", new HStretchAction(-10)));
-		tools.add(createTool("src/main/java/ltsa/ui/icon/stretchVertical.gif", "Stretch Vertical",
+		tools.add(HPWindow.instance.createTool("icon/stretchVertical.gif", "Stretch Vertical",
 				new VStretchAction(10)));
-		tools.add(createTool("src/main/java/ltsa/ui/icon/compressVertical.gif", "Compress Vertical",
+		tools.add(HPWindow.instance.createTool("icon/compressVertical.gif", "Compress Vertical",
 				new VStretchAction(-10)));
 		if (eman != null)
 			eman.addClient(this);
@@ -116,15 +110,16 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		setLeftComponent(left);
 		setRightComponent(fortools);
 		setDividerLocation(200);
-		setBigFont(fontFlag);
 		validate();
 		output.addKeyListener(new KeyPress());
 		output.addMouseListener(new MyMouse());
-		try {
-			drawIcon = new ImageIcon(new URL("file://src/main/java/ltsa/ui/icon/draw.gif"));
-		} catch (MalformedURLException e) {
-			e.printStackTrace();
-		}
+		drawIcon = getDrawIcon();
+	}
+
+	private ImageIcon getDrawIcon() {
+		String icon = "icon/draw.gif";
+		HPWindow.instance.verifyFilePath(icon);
+		return new ImageIcon( getClass().getClassLoader().getResource(icon));
 	}
 
 	public void setCurrentState(int[] currentStateNumbers)
@@ -307,32 +302,6 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 	}
 
 	// ------------------------------------------------------------------------
-
-	protected JButton createTool(String icon, String tip, ActionListener act) {
-		URL url = null;
-		try {
-			url = 	new File(icon).toURI().toURL();
-		} catch (MalformedURLException e) {
-			e.printStackTrace();
-		}
-		JButton b = new JButton(
-				new ImageIcon(url)) {
-			public float getAlignmentY() {
-				return 0.5f;
-			}
-		};
-		b.setRequestFocusEnabled(false);
-		b.setMargin(new Insets(0, 0, 0, 0));
-		b.setToolTipText(tip);
-		b.addActionListener(act);
-		return b;
-	}
-
-	// --------------------------------------------------------------------
-	public void setBigFont(boolean b) {
-		fontFlag = b;
-		output.setBigFont(b);
-	}
 
 	public void setDrawName(boolean b) {
 		output.setDrawName(b);

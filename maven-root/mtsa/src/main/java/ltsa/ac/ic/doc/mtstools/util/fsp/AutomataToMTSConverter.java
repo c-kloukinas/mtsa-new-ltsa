@@ -36,9 +36,9 @@ public class AutomataToMTSConverter {
 	public MTS<Long, String> convert(CompactState automata) {
 		// TODO this isn't converting anything about the probabilistic transitions yet. 
 		this.mts = new MTSImpl<Long,String>(modelConverterUtils.rank(automata.START()));
-		
-		indexToAction = new String[automata.getAlphabet().length];
-		indexToTransitionType = new TransitionType[automata.getAlphabet().length];
+
+		indexToAction = new String[automata.getTransitionsLabels().length];
+		indexToTransitionType = new TransitionType[automata.getTransitionsLabels().length];
 		
 		this.addActions(automata);
 		this.addTransitions(automata);
@@ -52,7 +52,7 @@ public class AutomataToMTSConverter {
 	 * @param automata
 	 */
 	private void addActions(CompactState automata) {
-		String[] alphabet = automata.getAlphabet();
+		String[] alphabet = automata.getTransitionsLabels();
 		Map<String,Integer> reverseMap = new HashMap<String,Integer>();
 
 		for(int i = 0; i<alphabet.length; i++) {

@@ -228,7 +228,7 @@ public class ControllerGoalDefinition {
 	public void setExceptionHandling(boolean exceptionHandling) {
 		this.exceptionHandling = exceptionHandling;
 	}
-	
+
 	public static void addDefinition(String name, ControllerGoalDefinition controllerGoalDef) {
 		definitions.put(name, controllerGoalDef);
 	}
@@ -258,16 +258,26 @@ public class ControllerGoalDefinition {
 	public boolean isTestLatency() {
 		return testLatency;
 	}
-	
+
 	public void setTestLatency(boolean testLatency) {
 		this.testLatency = testLatency;
 	}
-	
+
+	/**
+	 *
+	 * @param maxControllers a number greater than zero.
+	 *                    Use for test_latency = {int, int}
+	 */
 	public void setMaxControllers(Integer maxControllers) {
 		Validate.isTrue(maxControllers > 0,"The number of controllers value must be greater than zero.");
 		this.maxControllers = maxControllers;
 	}
-	
+
+	/**
+	 *
+	 * @param maxSchedulers a number greater than zero.
+	 *                    Use for test_latency = {int, int}
+	 */
 	public void setMaxSchedulers(Integer maxSchedulers) {
 		Validate.isTrue(maxSchedulers > 0,"The number of schedulers value must be greater than zero.");
 		this.maxSchedulers = maxSchedulers;

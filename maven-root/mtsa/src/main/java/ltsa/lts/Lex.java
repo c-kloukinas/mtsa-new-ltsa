@@ -22,7 +22,7 @@ public class Lex {
 	}
 
 	private void error(String errorMsg) {
-		Diagnostics.fatal(errorMsg, new Integer(input.getMarker()));
+		Diagnostics.fatal(errorMsg, input.getMarker());
 	}
 
 	private void next_ch() {
@@ -456,7 +456,6 @@ public class Lex {
 			case '\'':
 				symbol.kind= Symbol.QUOTE;
 				break;
-
 			case '"':
 				in_string();
 				break;

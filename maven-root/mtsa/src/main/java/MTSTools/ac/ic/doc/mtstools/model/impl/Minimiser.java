@@ -68,7 +68,7 @@ public class Minimiser {
 //        // initialise A such that A[i,a] is true if transition a from state i
 //        A = new BitSet[machine.getMaxStates()];
 //        for (int i = 0; i<A.length; i++) {
-//            A[i] = new BitSet(machine.getAlphabet().length);
+//            A[i] = new BitSet(machine.getTransitionsLabels().length);
 //            EventState.setActions(machine.getStates()[i],A[i]);
 //        }
 //        E = new BitSet[machine.getMaxStates()];
@@ -118,7 +118,7 @@ public class Minimiser {
 //         if (machine.getEndseq()>=0) {
 //            int es = machine.getEndseq();
 //            machine.getStates()[es] 
-//             = EventState.add(machine.getStates()[es],new EventState(machine.getAlphabet().length,es));
+//             = EventState.add(machine.getStates()[es],new EventState(machine.getTransitionsLabels().length,es));
 //         }
 //         if (machine.hasTau()) {
 //             initTau();
@@ -210,7 +210,7 @@ public class Minimiser {
 //        CompactState m = new CompactState();
 //        m.setName(machine.getName());
 //        m.setMaxStates(newtoold.size());
-//        m.setAlphabet(machine.getAlphabet());
+//        m.setAlphabet(machine.getTransitionsLabels());
 //        m.setStates(new EventState[m.getMaxStates()]);
 //        if (machine.getEndseq()<0) 
 //          m.setEndseq(machine.getEndseq());
@@ -218,7 +218,7 @@ public class Minimiser {
 //          m.setEndseq(((Integer)oldtonew.get(new Integer(machine.getEndseq()))).intValue());
 //          /* remove marking transition */
 //          m.getStates()[m.getEndseq()] 
-//             = EventState.remove(m.getStates()[m.getEndseq()],new EventState(m.getAlphabet().length,m.getEndseq()));
+//             = EventState.remove(m.getStates()[m.getEndseq()],new EventState(m.getTransitionsLabels().length,m.getEndseq()));
 //        }
 //          
 //        for (int i = 0; i<machine.getMaxStates(); i++) {

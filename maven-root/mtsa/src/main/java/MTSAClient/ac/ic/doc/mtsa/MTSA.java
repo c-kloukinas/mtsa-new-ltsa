@@ -39,4 +39,7 @@ public class MTSA {
 	public static MTS<Long, String> getPesimisticModel(MTS<Long, String> mts) {
 		return MTSAFacade.getPesimisticModel(mts);
 	}
+
+    public interface SlowTests {
+    }
 }

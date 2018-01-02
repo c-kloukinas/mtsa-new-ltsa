@@ -4,7 +4,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
-import ltsa.ui.FileInput;
 import ltsa.ui.StandardOutput;
 
 import java.io.File;
