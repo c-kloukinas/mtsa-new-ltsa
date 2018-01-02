@@ -103,22 +103,24 @@ public class MTSExplorer {
         {
             if(world.controllersTurn())
             {
-                action = chooseAction(availableActions);
-                world.executeControllable(action);
+                action = chooseControllableAction(availableActions);
+                world.execute(action);
             }
             else
             {
-                action = world.executeUncontrollable();
+                action = chooseUncontrollableAction(availableActions);
+                world.execute(action);
             }
         }
         else if(!availableControllableActions.isEmpty()) //There are only controllable available actions
         {
-            action = chooseAction(availableActions);
-            world.executeControllable(action);
+            action = chooseControllableAction(availableActions);
+            world.execute(action);
         }
         else if(!availableUncontrollableActions.isEmpty()) //There are only uncontrollable available actions
         {
-            action = world.executeUncontrollable();
+            action = chooseUncontrollableAction(availableActions);
+            world.execute(action);
         }
         else
             throw new UnsupportedOperationException("No available actions for execution");
@@ -129,7 +131,7 @@ public class MTSExplorer {
     }
 
 
-    public String chooseAction(Set<String> availableActions)
+    public String chooseControllableAction(Set<String> availableActions)
     {
         //First, get the actions that the optimistic controller can execute from the current state
         HashSet<String> controllerActions = this.strategy.getControllerAvailableActions();
@@ -158,6 +160,11 @@ public class MTSExplorer {
         else
             return availableControllableActions.get(random.nextInt(availableControllableActions.size()));
 
+    }
+
+    public String chooseUncontrollableAction(Set<String> availableActions)
+    {
+        return world.chooseUncontrollableAction(availableActions);
     }
 
     //I'm assuming that if the action is in the machine's alphabet, then it must be available to execute

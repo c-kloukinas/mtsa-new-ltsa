@@ -14,11 +14,11 @@ public class World {
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
-    private ActionSelector[] actionSelectors;
+    private ActionSelector actionSelector;
 
 
     public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions,
-                 ActionSelector[] actionSelectors)
+                 ActionSelector actionSelector)
     {
         Long zero = 0L;
         this.machines = new LTSImpl[machines.length];
@@ -31,7 +31,7 @@ public class World {
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
-        this.actionSelectors = actionSelectors;
+        this.actionSelector = actionSelector;
     }
 
     public Set<String> getAvailableActions(int machineNumber) {
@@ -58,28 +58,12 @@ public class World {
 
     public String[] getNames() { return this.names; }
 
-    public void executeControllable(String action)
+    public void execute(String action)
     {
         for(int i=0; i < machines.length; i++)
             execute(action, i);
     }
 
-    /**
-     * Executes an uncontrollable action in world and returns it
-     * @return
-     */
-    public String executeUncontrollable()
-    {
-        Set<String> availableUncontrollableActions = getAvailableActions();
-        availableUncontrollableActions.removeAll(this.controllableActions);
-        //We have to choose one available uncontrollable action
-        //For now we just choose the first one the iterator gives us
-
-        String action = availableUncontrollableActions.iterator().next();
-        for(int i=0; i< machines.length; i++)
-            execute(action, i);
-        return action;
-    }
 
     /**
      * Assumes the action is available
@@ -122,6 +106,16 @@ public class World {
 
         return availableActions;
 
+    }
+
+    public String chooseUncontrollableAction(Set<String> availableActions)
+    {
+        availableActions.removeAll(this.controllableActions);
+        //We have to choose one available uncontrollable action
+        //For now we just choose the first one the iterator gives us
+        ArrayList<String> array = new ArrayList<>();
+        array.addAll(availableActions);
+        return this.actionSelector.choose(array);
     }
 
     public boolean inAlphabet(String action, int machineIdx)

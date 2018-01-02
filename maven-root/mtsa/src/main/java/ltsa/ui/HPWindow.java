@@ -2177,25 +2177,24 @@ public class HPWindow extends JFrame implements LTSManager, LTSInput,
 
         //Creates the view_configurations, that is, how uncontrollable actions will be executed
 
+        //necesito que environmentActions represente solamente una lista de trazas globales
+        //por ahora la voy a usar como una lista con un solo elemento, que es la lista de traza global
+        //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
-        ActionSelector[] actionSelectors = new ActionSelector[world_machines.length];
+        ActionSelector actionSelector;
 
-        for(int i=0; i < world_machines.length; i++)
+        if(environmentActions != null)
         {
-            if(environmentActions != null && environmentActions.size() > i)
-            {
-                String[] trace = new String[environmentActions.get(i).size()];
-                for (int j = 0; j < trace.length; j++)
-                    trace[j] = environmentActions.get(i).get(j).toString();
-                actionSelectors[i] = new ActionSelectorTrace(trace);
-            }
-            else
-                actionSelectors[i] = new ActionSelectorRandom();
-
+            String[] trace = new String[environmentActions.get(0).size()];
+            for (int j = 0; j < trace.length; j++)
+                trace[j] = environmentActions.get(0).get(j).toString();
+            actionSelector = new ActionSelectorTrace(trace);
         }
+        else
+            actionSelector = new ActionSelectorRandom();
 
         //TODO CORREGIR ESTO, NO PUEDE TENER UN ACTION SELECTOR CADA MAQUINA, SINO ELIGEN ACCIONES DISTINTAS NO?
-        World world = new World(world_machines, world_names, controllableActions, actionSelectors);
+        World world = new World(world_machines, world_names, controllableActions, actionSelector);
         /*
         ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
         for (int i = 1; i < components.length; i++) {
