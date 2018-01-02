@@ -30,26 +30,8 @@ public class CompactStateTest {
 
         String[] alphabet = compositeState.getComposition().getAlphabet();
 
-        Assert.assertTrue("Solution is wrong: " + printAllAlphabet(alphabet), Arrays.equals(alphabet ,solution));
+        Assert.assertTrue("Solution is wrong: " + printAllAlphabet(alphabet), Arrays.equals(alphabet, solution));
     }
-
-    private void assertFileWithTransitionsSolution(String fileInput, String[] solution) throws IOException {
-        File ltsFile = LTSTestsUtils.getFile(resourceFolder, fileInput);
-        myUtils = new LTSTestsUtils(ltsFile);
-
-        FileInput lts = new FileInput(ltsFile);
-        System.out.println("Start Testing file:" + ltsFile.getName());
-
-        LTSOutput output = new TestLTSOuput();
-        LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts, output);
-        CompositeState compositeState = compiled.continueCompilation("C"); //if no C exists then "Default" will be use
-        TransitionSystemDispatcher.applyComposition(compositeState, output);
-
-        String[] alphabet = compositeState.getComposition().getTransitionsLabels();
-
-        Assert.assertTrue("Solution is wrong: " + printAllAlphabet(alphabet), Arrays.equals(alphabet ,solution));
-    }
-
 
 
     String printAllAlphabet(String[] alphabet) {
@@ -92,7 +74,7 @@ public class CompactStateTest {
 
     @Test
     public void getLTSControlledDet() throws Exception {
-        String[] solution = new String[]{"s", "-1", "pressed","e", "w", "n"};
+        String[] solution = new String[]{"s", "-1", "pressed", "e", "w", "n"};
         assertFileWithAlphabetSolution("2013-controlleddet2.lts", solution);
     }
 
