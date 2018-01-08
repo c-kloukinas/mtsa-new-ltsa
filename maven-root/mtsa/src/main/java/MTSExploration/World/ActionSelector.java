@@ -1,4 +1,4 @@
-package MTSExploration;
+package MTSExploration.World;
 
 import java.util.List;
 

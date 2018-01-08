@@ -1,4 +1,6 @@
-package MTSExploration;
+package MTSExploration.World;
+
+import MTSExploration.World.ActionSelector;
 
 import java.util.List;
 import java.util.Random;

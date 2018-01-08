@@ -1,9 +1,11 @@
-package MTSExploration;
+package MTSExploration.World;
+
+import MTSExploration.World.ActionSelector;
 
 import java.util.List;
 import java.util.Random;
 
-public class ActionSelectorTrace extends ActionSelector{
+public class ActionSelectorTrace extends ActionSelector {
 
     private String[] trace;
     private int currentIdx;

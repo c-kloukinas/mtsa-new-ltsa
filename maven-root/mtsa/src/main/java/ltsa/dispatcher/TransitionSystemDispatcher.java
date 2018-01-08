@@ -1351,7 +1351,7 @@ public class TransitionSystemDispatcher {
             Diagnostics.fatal("Partial Observable Environments are not yet supported.");
         } else if (MTSUtils.isMTSRepresentation(c)) {
             // TODO implement MTS Control for synchronous assumption.
-            Diagnostics.fatal("Partially specified environmen models are not yet supported.");
+            Diagnostics.fatal("Partially specified environment models are not yet supported.");
         } else {
             output.outln("Solving the nondeterministic control problem.");
         }

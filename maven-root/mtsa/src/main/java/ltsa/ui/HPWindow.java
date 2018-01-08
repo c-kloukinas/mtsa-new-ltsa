@@ -4,6 +4,9 @@ package ltsa.ui;
 
 import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
+import MTSExploration.World.ActionSelector;
+import MTSExploration.World.ActionSelectorRandom;
+import MTSExploration.World.ActionSelectorTrace;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
@@ -11,7 +14,6 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.LTSToAutomataConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
@@ -90,6 +92,7 @@ public class HPWindow extends JFrame implements Runnable {
     CompositeState current = null;
     MTSExplorer mtsExplorer = null;
     Explorer explorer = null;
+    boolean mtsExploration;
     Hashtable<String, ExplorerDefinition> explorerDefinitions = null;
 
     String run_menu = DEFAULT;
@@ -409,14 +412,15 @@ public class HPWindow extends JFrame implements Runnable {
         tools.addSeparator();
         tools.add(createTool("icon/alphabet.gif", "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
         tools.addSeparator();
-        tools.add(createTool("icon/exploration.gif", "Do Exploration", new DoAction(DO_EXPLORATION)));
+        tools.add(createTool("icon/mtsexploration.png", "MTS Exploration", new DoAction(DO_CHOOSE_MTS_EXPLORATION)));
+        tools.add(createTool("icon/compactexploration.png", "CompactState Exploration", new DoAction(DO_CHOOSE_COMPACT_EXPLORATION)));
+        tools.add(createTool("icon/exploration.gif", "Start exploration", new DoAction(DO_EXPLORATION)));
         tools.add(createTool("icon/manual.png", "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
         tools.add(stepscount = createTextBox());
         tools.add(createTool("icon/stepover.png", "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
         tools.add(createTool("icon/resume.png", "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
         tools.addSeparator();
-        tools.add(createTool("icon/blanker.gif", "Blank Screen", new BlankAction()));
 
         getContentPane().add("North", tools);
     }
@@ -818,17 +822,22 @@ public class HPWindow extends JFrame implements Runnable {
     private static final int DO_CONSISTENCY = 16;
     // Dipi
 
-    // Naha
-    static final int DO_ARRANGED_ANIMATOR = 19;
-    static final int DO_EXPLORATION = 21;
-    static final int DO_EXPLORATION_STEPOVER = 25;
-    static final int DO_EXPLORATION_RESUME = 23;
-    static final int DO_EXPLORATION_MANUAL = 24;
-    static final int DO_deterministic = 999;
+
     // Naha
 
     private static final int DO_RUNENACTORS = 17;
     private static final int DO_ENACTORSOPTIONS = 18;
+
+
+    static final int DO_ARRANGED_ANIMATOR = 19;
+    static final int DO_EXPLORATION = 21;
+    static final int DO_EXPLORATION_RESUME = 23;
+    static final int DO_EXPLORATION_MANUAL = 24;
+    static final int DO_EXPLORATION_STEPOVER = 25;
+    static final int DO_CHOOSE_MTS_EXPLORATION = 26;
+    static final int DO_CHOOSE_COMPACT_EXPLORATION = 27;
+    static final int DO_deterministic = 999;
+    // Naha
 
     // >>> AMES: multiple ce
     private final static int DO_safety_multi_ce = 20;
@@ -869,31 +878,41 @@ public class HPWindow extends JFrame implements Runnable {
                     safety(false, true);
                     break;
                 // <<< AMES
-
                 case DO_ARRANGED_ANIMATOR:
                     animate();
+                    break;
+                case DO_CHOOSE_COMPACT_EXPLORATION:
+                    mtsExploration = false;
+                    break;
+                case DO_CHOOSE_MTS_EXPLORATION:
+                    mtsExploration = true;
                     break;
                 case DO_EXPLORATION:
                     showOutput();
                     //Levanta las maquinas y las pone en current
                     compile();
-                    //Hace la composicion entre view y model (no se como funciona eso) y luego resuelve el problema de control
-                    //de MTS para esa maquina
-                    doComposition();
-                    //Este metodo crea todas las estructuras necesarias para el problema de exploracion
-                    //exploration();
-                    exploration_new();
+                    if(mtsExploration)
+                        exploration();
+                    else
+                    {
+                        doComposition();
+                        exploration_new();
+                    }
                     break;
                 case DO_EXPLORATION_STEPOVER:
-                    exploration_step();
-                    //exploration_stepover();
+                    if(mtsExploration)
+                        exploration_step();
+                    else
+                        exploration_stepover();
                     break;
                 case DO_EXPLORATION_MANUAL:
                     exploration_manual();
                     break;
                 case DO_EXPLORATION_RESUME:
-                    //exploration_resume();
-                    exploration_continue();
+                    if(mtsExploration)
+                        exploration_continue();
+                    else
+                        exploration_resume();
                     break;
                 case DO_reachable:
                     showOutput();
@@ -2098,7 +2117,6 @@ public class HPWindow extends JFrame implements Runnable {
                 controllableActions.add(anAction);
         goal.setControllableActions(controllableActions);
 
-        //Creates the view_configurations, that is, how uncontrollable actions will be executed
 
         //necesito que environmentActions represente solamente una lista de trazas globales
         //por ahora la voy a usar como una lista con un solo elemento, que es la lista de traza global
@@ -2116,29 +2134,14 @@ public class HPWindow extends JFrame implements Runnable {
         else
             actionSelector = new ActionSelectorRandom();
 
-        //TODO CORREGIR ESTO, NO PUEDE TENER UN ACTION SELECTOR CADA MAQUINA, SINO ELIGEN ACCIONES DISTINTAS NO?
         World world = new World(world_machines, world_names, controllableActions, actionSelector);
-        /*
-        ViewNextConfiguration[] view_configurations = new ViewNextConfiguration[current.machines.size() - 1];
-        for (int i = 1; i < components.length; i++) {
-            if (environmentActions != null && environmentActions.size() > i - 1) {
-                String[] trace = new String[environmentActions.get(i - 1).size()];
-                for (int j = 0; j < trace.length; j++)
-                    trace[j] = environmentActions.get(i - 1).get(j).toString();
-                view_configurations[i] = new ViewNextConfigurationTrace(trace);
-            } else
-                view_configurations[i] = new ViewNextConfigurationRandom();
-        }
-        */
-
-
 
         ExplorationStrategy strategy = new ExplorationStrategy(knowledge, goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
         String action = "";
         String currentStates = "[";
         Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
-        for(int i =0; i < knowledgeStates.length; i++)
+        for(int i = 0; i < knowledgeStates.length; i++)
         {
             currentStates+= knowledgeStates[i].toString();
             if(i==knowledgeStates.length-1)
@@ -2169,15 +2172,6 @@ public class HPWindow extends JFrame implements Runnable {
         draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
 
-        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
-
-        //Asumo que no puede dar reset antes de empezar, ni que quedan estados no alcanzables
-        if (mtsControlProblemAnswer.equals("ALL"))
-            this.ltsOutput.outln("All implementations can be controlled");
-        else if (mtsControlProblemAnswer.equals("NONE"))
-            this.ltsOutput.outln("There is no controller for model for the given setting");
-        else
-            this.ltsOutput.outln("Some implementations of the model can be controlled and some cannot");
     }
 
     private String exploration_step() {
@@ -2231,7 +2225,7 @@ public class HPWindow extends JFrame implements Runnable {
         //TODO como hago para no romper el encapsulamiento??
         //Update knowledge machines in current
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
-        LTSToAutomataConverter ltsToAutomataConverter = LTSToAutomataConverter.getInstance();
+        //LTSToAutomataConverter ltsToAutomataConverter = LTSToAutomataConverter.getInstance();
         MTSImpl[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
         //LTSImpl[] world_machines = this.mtsExplorer.getWorldMachines();
         String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();

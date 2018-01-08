@@ -8,6 +8,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
+import ltsa.lts.LTSOutput;
 import org.apache.commons.lang.ArrayUtils;
 
 
@@ -133,33 +134,7 @@ public class MTSExplorer {
 
     public String chooseControllableAction(Set<String> availableActions)
     {
-        //First, get the actions that the optimistic controller can execute from the current state
-        HashSet<String> controllerActions = this.strategy.getControllerAvailableActions();
-
-        controllerActions.retainAll(availableActions);
-
-        ArrayList<String> availableControllableActions = new ArrayList<>();
-        //TODO review this. why wouldn't there be controller actions available?
-        //If there are controller actions available, then we keep those. Otherwise we consider all available actions
-        if(controllerActions.isEmpty())
-            availableControllableActions.addAll(availableActions);
-        else
-            availableControllableActions.addAll(controllerActions);
-        //Checks that the actions are controllable
-        availableControllableActions.retainAll(goal.getControllableActions());
-
-        Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
-
-        ArrayList<String> notYetExecuted = new ArrayList<>();
-        notYetExecuted.addAll(availableControllableActions);
-        notYetExecuted.removeAll(executedActions);
-        Random random = new Random();
-        //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one
-        if(!notYetExecuted.isEmpty())
-            return notYetExecuted.get(random.nextInt(notYetExecuted.size()));
-        else
-            return availableControllableActions.get(random.nextInt(availableControllableActions.size()));
-
+        return this.strategy.chooseAction(availableActions);
     }
 
     public String chooseUncontrollableAction(Set<String> availableActions)

@@ -71,7 +71,7 @@ public class StrategyNewAction extends Strategy
 
         return !action.contains("tau") && action.contains("?");
     }
-    private String getControllerNextAction(HashSet<String> availableActions)
+    private String  getControllerNextAction(HashSet<String> availableActions)
     {
         CompactState map = this.knowledge.cloneForSynthesisFromCurrentState()[0];
         int stateZero = this.knowledge.getCurrentStates()[0];

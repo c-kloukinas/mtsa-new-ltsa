@@ -22,9 +22,11 @@ fluent F_Ganar = <ganar, Controllable_puente\{ganar}>
 assert A_Ganar = F_Ganar
 fluent F_PuedeCruzar = <abrir, cruzar>
 assert PuedeCruzar = F_PuedeCruzar
+fluent F_NoEsperando = <Controllable_puente\{esperar}, esperar> initially 1
+assert NoSiempreEspero = F_NoEsperando
 
 controllerSpec GOAL_PUENTE = {
-assumption = {PuedeCruzar}
+assumption = {PuedeCruzar, NoSiempreEspero}
 liveness = {A_Ganar}
 controllable = {Controllable_puente}
 }

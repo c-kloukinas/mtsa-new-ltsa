@@ -1,6 +1,5 @@
 package MTSExploration.World;
 
-import MTSExploration.ActionSelector;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -37,9 +36,8 @@ public class World {
     public Set<String> getAvailableActions(int machineNumber) {
         BinaryRelation<String, Long> transitionsFromCurrentState = machines[machineNumber].getTransitions(currentStates[machineNumber]);
         Set<String> availableActions = new HashSet<>();
-        Iterator<Pair<String, Long>> iterator = transitionsFromCurrentState.iterator();
 
-        while(iterator.hasNext())
+        for (Iterator<Pair<String, Long>> iterator = transitionsFromCurrentState.iterator(); iterator.hasNext();)
         {
             String action = iterator.next().getFirst();
             availableActions.add(action);
@@ -111,8 +109,7 @@ public class World {
     public String chooseUncontrollableAction(Set<String> availableActions)
     {
         availableActions.removeAll(this.controllableActions);
-        //We have to choose one available uncontrollable action
-        //For now we just choose the first one the iterator gives us
+
         ArrayList<String> array = new ArrayList<>();
         array.addAll(availableActions);
         return this.actionSelector.choose(array);

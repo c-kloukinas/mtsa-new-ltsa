@@ -41,14 +41,13 @@ public class MTSKnowledge {
             BinaryRelation<String, Long> requiredTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.REQUIRED);
             BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.MAYBE);
 
-            Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator();
-            Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator();
-            while(requiredIterator.hasNext())
+            for(Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator(); requiredIterator.hasNext();)
             {
                 Pair<String, Long> transition = requiredIterator.next();
                 currentMachine.addRequired(currentState, transition.getFirst(), transition.getSecond());
             }
-            while(maybeIterator.hasNext())
+
+            for(Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator(); maybeIterator.hasNext();)
             {
                 Pair<String, Long> transition = maybeIterator.next();
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
@@ -58,7 +57,6 @@ public class MTSKnowledge {
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
         }
     }
-
 
     public void updateCurrentStateActions(int machineNumber, Set<String> worldActions)
     {
@@ -90,16 +88,6 @@ public class MTSKnowledge {
         }
     }
 
-    public Long[] getCurrentStates()
-    {
-        return currentStates;
-    }
-
-    public String[] getNames()
-    {
-        return this.names;
-    }
-
     public void execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
     {
         Long fromState = this.currentStates[machineIdx];
@@ -124,8 +112,7 @@ public class MTSKnowledge {
             machine.addState(newState);
             this.currentStates[machineIdx] = newState;
             //Create transitions for new state
-            Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator();
-            while(maybeIterator.hasNext())
+            for(Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator(); maybeIterator.hasNext();)
             {
                 Pair<String, Long> maybeTransition = maybeIterator.next();
                 String maybeAction = maybeTransition.getFirst();
@@ -133,8 +120,7 @@ public class MTSKnowledge {
                 machine.addPossible(newState, maybeAction,toState);
             }
 
-            Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator();
-            while(requiredIterator.hasNext())
+            for(Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator(); requiredIterator.hasNext();)
             {
                 Pair<String, Long> requiredTransition = requiredIterator.next();
                 String requiredAction = requiredTransition.getFirst();
@@ -182,6 +168,22 @@ public class MTSKnowledge {
             machine.removeUnreachableStates();
     }
 
+    public void reset()
+    {
+        for(int i = 0; i < machines.length; i++)
+            currentStates[i] = machines[i].getInitialState();
+    }
+
+    public Long[] getCurrentStates()
+    {
+        return currentStates;
+    }
+
+    public String[] getNames()
+    {
+        return this.names;
+    }
+
     public MTSImpl[] getMachines()
     {
         return machines;
@@ -194,17 +196,12 @@ public class MTSKnowledge {
     public Set<String> getExecutedActionsFromCurrentState()
     {
         Set<String> executedActions = new HashSet<>();
-        for(int i=0; i < machines.length; i++)
+        for(int i = 0; i < machines.length; i++)
         {
             executedActions.addAll(actionKnowledge.getExecutedActions(i, currentStates[i]));
         }
         return executedActions;
     }
 
-    public void reset()
-    {
-        for(int i=0; i < machines.length; i++)
-            currentStates[i] = machines[i].getInitialState();
-    }
 
 }

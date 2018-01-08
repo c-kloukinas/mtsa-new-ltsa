@@ -17,7 +17,6 @@ public class StrategySynthesisNewAction extends Strategy
 
     //region Overrides
     @Override
-
     public String chooseNextAction(HashSet<String> availableActions)
     {
         HashSet<String> controllerAvailableActions = this.strategySynthesis.getControllerAvailableActions();
