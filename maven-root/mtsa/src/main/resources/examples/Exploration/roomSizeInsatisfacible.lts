@@ -1,12 +1,10 @@
-//Se da cuenta de que es insatisfacible antes de tiempo
-
 const N = 3
 range R = 0..N
 
 const Start_r = 0
 const Start_c = 0
-const End_r = 3
-const End_c = 3
+const End_r = 1
+const End_c = 1
 
 
 VIEW = P0,
@@ -17,9 +15,9 @@ P2 = STOP.
 MODEL = POS[Start_r][Start_c],
 POS[row:R][col:R] = 
 ( when (row<N) sur?->POS[row+1][col] 
-| when (col<N) oeste?->POS[row][col+1] 
+| when (col<N) este?->POS[row][col+1] 
 | when (row>0) norte?->POS[row-1][col] 
-| when (col>0) este?->POS[row][col-1]
+| when (col>0) oeste?->POS[row][col-1]
 | salir?->POS[row][col]).
 
 set Controllable = {norte, sur, este, oeste, salir}

@@ -27,6 +27,7 @@ public class MTSExplorer {
     private String lastExecutedAction;
     private Long[] lastVisitedStates;
 
+
     //private ArrayList<Integer> traceStatesCurrentStrategy;
 
     //region Constructor
@@ -64,13 +65,35 @@ public class MTSExplorer {
         return this.knowledge.getNames();
     }
 
-
+    public Set<String> getAvailableActions() { return this.world.getAvailableActions();}
     //MTS problem
-    public String getMTSControlProblemAnswer()
+    //ADDED LTSOUTPUT JUST TO DEBUG
+    //TODO: remove it later
+    public String getMTSControlProblemAnswer(LTSOutput ltsOutput)
     {
+        ltsOutput.outln("SOLVING CONTROL PROBLEM");
+        ltsOutput.outln("COMPOSING MTSS IN KNOWLEDGE");
+        long compositionStartingTime = System.currentTimeMillis();
+
         MTS<Long, String> composedMTS = this.knowledge.compose();
+        //ltsOutput.outln(composedMTS.toString());
+
+        long compositionFinalTime = System.currentTimeMillis();
+        long compositionTotalTime = compositionFinalTime - compositionStartingTime;
+        //ltsOutput.outln("COMPOSITION TIME (ms): " + compositionTotalTime);
+
+        ltsOutput.outln("SYNTHESIZING CONTROLLER");
+        long synthesisStartingTime = System.currentTimeMillis();
+
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-        return synthesizer.synthesizeGR(composedMTS, this.goal.copy(), new EmptyLTSOuput());
+        String answer = synthesizer.synthesizeGR(composedMTS, this.goal.copy(), new EmptyLTSOuput());
+
+        long synthesisTotalTime = (System.currentTimeMillis() - synthesisStartingTime)/1000;
+        ltsOutput.outln("SYNTHESIS TIME (s): " + synthesisTotalTime);
+
+        long totalTime = (compositionTotalTime/1000) + synthesisTotalTime;
+        ltsOutput.outln("TOTAL TIME (s): " + totalTime);
+        return answer;
     }
 
     public void reset()
@@ -125,11 +148,21 @@ public class MTSExplorer {
         }
         else
             throw new UnsupportedOperationException("No available actions for execution");
-        this.execute(action);
-        this.updateKnowledgeWithCurrentStateActions();
+        execute(action);
+        updateKnowledgeWithCurrentStateActions();
         this.lastExecutedAction = action;
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
+
+    public void explore(String action)
+    {
+        this.world.execute(action);
+        execute(action);
+        updateKnowledgeWithCurrentStateActions();
+        this.lastExecutedAction = action;
+        this.lastVisitedStates = knowledge.getCurrentStates();
+    }
+
 
 
     public String chooseControllableAction(Set<String> availableActions)

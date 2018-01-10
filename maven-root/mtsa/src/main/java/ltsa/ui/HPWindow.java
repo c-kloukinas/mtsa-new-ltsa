@@ -906,7 +906,10 @@ public class HPWindow extends JFrame implements Runnable {
                         exploration_stepover();
                     break;
                 case DO_EXPLORATION_MANUAL:
-                    exploration_manual();
+                    if(mtsExploration)
+                        exploration_selecting_actions();
+                    else
+                        exploration_manual();
                     break;
                 case DO_EXPLORATION_RESUME:
                     if(mtsExploration)
@@ -2181,7 +2184,7 @@ public class HPWindow extends JFrame implements Runnable {
         String mtsControlProblemAnswer = "";
         Integer steps_count = getStepsCount();
         for (int i = 0; i < steps_count; i++) {
-            mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
+            mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer(this.ltsOutput);
 
             if (mtsControlProblemAnswer.equals("ALL")) {
                 this.ltsOutput.outln("All implementations can be controlled");
@@ -2212,7 +2215,11 @@ public class HPWindow extends JFrame implements Runnable {
 
         String currentStates = "[";
         Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
-        for(int i =0; i < knowledgeStates.length; i++)
+        String action = mtsExplorer.getLastExecutedAction();
+        while (action.length() < 10)
+            action = action + " ";
+
+        for(int i = 0; i < knowledgeStates.length; i++)
         {
             currentStates+= knowledgeStates[i].toString();
             if(i==knowledgeStates.length-1)
@@ -2220,7 +2227,7 @@ public class HPWindow extends JFrame implements Runnable {
             else
                 currentStates+=", ";
         }
-        this.ltsOutput.outln(mtsExplorer.getLastExecutedAction() + "  ->  " + currentStates);
+        this.ltsOutput.outln( action + " ->   " + currentStates);
 
         //TODO como hago para no romper el encapsulamiento??
         //Update knowledge machines in current
@@ -2261,6 +2268,43 @@ public class HPWindow extends JFrame implements Runnable {
         String mtsControlProblemAnswer = exploration_step();
         while (mtsControlProblemAnswer.equals("SOME") || mtsControlProblemAnswer.equals("RESET"))
             mtsControlProblemAnswer = exploration_step();
+    }
+
+    private void exploration_selecting_actions()
+    {
+        if (this.mtsExplorer == null)
+            throw new UnsupportedOperationException("Primero hay que explorar");
+
+        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer(this.ltsOutput);
+
+        if (mtsControlProblemAnswer.equals("ALL")) {
+            ltsOutput.outln("All implementations can be controlled");
+            this.mtsExplorer.removeUnreachableStates();
+            return;
+        }
+
+        if (mtsControlProblemAnswer.equals("NONE")) {
+            ltsOutput.outln("There is no controller for model for the given setting");
+            this.mtsExplorer.removeUnreachableStates();
+            return;
+        }
+
+        Set<String> availableActions = this.mtsExplorer.getAvailableActions();
+
+        int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
+
+        if (choice == -1)
+            return;
+
+        Iterator<String> it = availableActions.iterator();
+        while(choice > 0)
+        {
+            it.next();
+            choice--;
+        }
+        this.mtsExplorer.explore(it.next());
+
+        exploration_print();
     }
 
     // Ivan exploration

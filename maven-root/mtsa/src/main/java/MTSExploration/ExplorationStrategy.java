@@ -34,14 +34,17 @@ public class ExplorationStrategy {
 
     public String chooseAction(Set<String> availableActions)
     {
+        //TODO: POR AHORA NO PIDO LAS ACCIONES DEL CONTROLADOR PARA MEJORAR EL TIEMPO DE COMPUTO.
+        //TODO: CONSIDERAR SI ES TAN NECESARIO TENERLO
+        /*
         Set<String> controllerAvailableActions = getControllerAvailableActions();
         availableActions.retainAll(this.goal.getControllableActions());
 
         controllerAvailableActions.retainAll(availableActions);
         if (controllerAvailableActions.isEmpty())
             controllerAvailableActions = availableActions;
-
-        return chooseNewAction(controllerAvailableActions);
+        */
+        return chooseNewAction(availableActions);
     }
 
     public String chooseNewAction(Set<String> availableControllableActions)
@@ -49,7 +52,6 @@ public class ExplorationStrategy {
 
         //Checks that the actions are controllable
         availableControllableActions.retainAll(goal.getControllableActions());
-        //TODO: el controlador me podria dar a ejecutar una accion no controlable, no?
 
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
