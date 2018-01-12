@@ -20,9 +20,11 @@ import javax.swing.BoxLayout;
 import javax.swing.JPanel;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.function.BiConsumer;
+import java.util.stream.Collectors;
 
 import static ltsa.ui.update.utilities.NonEditableGraphView.INITIAL_STYLE;
 import static ltsa.ui.update.utilities.NonEditableGraphView.NEXT_STYLE;
@@ -222,6 +224,22 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 		graph.setCellStyle(REACHABLE_STYLE, available.toArray());
 		graph.setCellStyle(UNREACHABLE_STYLE, forbidden.toArray());
 		graph.setCellStyle(INITIAL_STYLE, initial);
+	}
+
+	public void checkUpdateableStates(UpdateTransition lastTransition, Long currentState) {
+		if (lastTransition != null) {
+			Collection<UpdateTransition> edges = updateGraph.getOutEdges(currentNode);
+			Set<Object> available = edges.stream()
+					.filter(edge -> lastTransition.getMapping(edge).containsKey(currentState))
+					.map(edge -> updateNodeToViewNode.get(updateGraph.getDest(edge)))
+					.collect(Collectors.toSet());
+			Set<Object> forbidden = edges.stream()
+					.filter(edge -> !lastTransition.getMapping(edge).containsKey(currentState))
+					.map(edge -> updateNodeToViewNode.get(updateGraph.getDest(edge)))
+					.collect(Collectors.toSet());
+			graph.setCellStyle(REACHABLE_STYLE, available.toArray());
+			graph.setCellStyle(UNREACHABLE_STYLE, forbidden.toArray());
+		}
 	}
 
 	@Override

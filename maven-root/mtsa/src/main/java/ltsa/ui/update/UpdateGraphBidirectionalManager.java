@@ -56,6 +56,9 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	@Override
 	public void handleTransitionEvent(TransitionEvent<String> transitionEvent) throws Exception {
 		takenTransitions.add(transitionEvent.getAction());
+		if (updateStatusHelper.isNotUpdating()) {
+			graphGUI.checkUpdateableStates(lastUpdateTransition, scheduler.getCurrentState());
+		}
 		if (updateStatusHelper.maybeAdvanceStatus(transitionEvent.getAction())) {
 			if (this.updateStatusHelper.hasFinishedAndReset()) {
 				this.controllableActions.clear();
