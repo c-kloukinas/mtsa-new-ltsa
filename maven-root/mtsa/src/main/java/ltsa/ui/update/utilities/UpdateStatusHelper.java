@@ -27,4 +27,8 @@ public class UpdateStatusHelper {
 	private void nextStatus() {
 		currentStatusIndex = Math.min(currentStatusIndex + 1, UPDATE_ACTIONS_AMOUNT);
 	}
+
+	public boolean isNotUpdating() {
+		return currentStatusIndex == UPDATE_NOT_STARTED;
+	}
 }
