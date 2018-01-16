@@ -66,34 +66,14 @@ public class MTSExplorer {
     }
 
     public Set<String> getAvailableActions() { return this.world.getAvailableActions();}
-    //MTS problem
-    //ADDED LTSOUTPUT JUST TO DEBUG
-    //TODO: remove it later
-    public String getMTSControlProblemAnswer(LTSOutput ltsOutput)
+
+    public String getMTSControlProblemAnswer()
     {
-        ltsOutput.outln("SOLVING CONTROL PROBLEM");
-        ltsOutput.outln("COMPOSING MTSS IN KNOWLEDGE");
-        long compositionStartingTime = System.currentTimeMillis();
-
         MTS<Long, String> composedMTS = this.knowledge.compose();
-        //ltsOutput.outln(composedMTS.toString());
-
-        long compositionFinalTime = System.currentTimeMillis();
-        long compositionTotalTime = compositionFinalTime - compositionStartingTime;
-        //ltsOutput.outln("COMPOSITION TIME (ms): " + compositionTotalTime);
-
-        ltsOutput.outln("SYNTHESIZING CONTROLLER");
-        long synthesisStartingTime = System.currentTimeMillis();
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-        String answer = synthesizer.synthesizeGR(composedMTS, this.goal.copy(), new EmptyLTSOuput());
 
-        long synthesisTotalTime = (System.currentTimeMillis() - synthesisStartingTime)/1000;
-        ltsOutput.outln("SYNTHESIS TIME (s): " + synthesisTotalTime);
-
-        long totalTime = (compositionTotalTime/1000) + synthesisTotalTime;
-        ltsOutput.outln("TOTAL TIME (s): " + totalTime);
-        return answer;
+        return synthesizer.synthesizeGR(composedMTS, this.goal.copy(), new EmptyLTSOuput());
     }
 
     public void reset()

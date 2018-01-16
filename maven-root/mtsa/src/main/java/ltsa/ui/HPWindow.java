@@ -2177,6 +2177,8 @@ public class HPWindow extends JFrame implements Runnable {
 
     }
 
+    //TODO: fix unreachable states deletion. Example "instatisfacible.lts" somehow mixed the states around
+    // (they no longer are the ones printed out)
     private String exploration_step() {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
@@ -2184,24 +2186,23 @@ public class HPWindow extends JFrame implements Runnable {
         String mtsControlProblemAnswer = "";
         Integer steps_count = getStepsCount();
         for (int i = 0; i < steps_count; i++) {
-            mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer(this.ltsOutput);
+            mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
 
             if (mtsControlProblemAnswer.equals("ALL")) {
                 this.ltsOutput.outln("All implementations can be controlled");
-                this.mtsExplorer.removeUnreachableStates();
+                //this.mtsExplorer.removeUnreachableStates();
+                //drawExplorationMachines();
                 break;
             }
-
-            if (mtsControlProblemAnswer.equals("NONE")) {
+            else if (mtsControlProblemAnswer.equals("NONE")) {
                 this.ltsOutput.outln("There is no controller for model for the given setting");
-                this.mtsExplorer.removeUnreachableStates();
+                //this.mtsExplorer.removeUnreachableStates();
+                //drawExplorationMachines();
                 break;
             }
-
-            if (mtsControlProblemAnswer.equals("RESET"))
+            else if (mtsControlProblemAnswer.equals("RESET"))
                 mtsExplorer.reset();
-
-            if (mtsControlProblemAnswer.equals("SOME"))
+            else if (mtsControlProblemAnswer.equals("SOME"))
                 this.mtsExplorer.explore();
 
             exploration_print();
@@ -2210,9 +2211,8 @@ public class HPWindow extends JFrame implements Runnable {
         return mtsControlProblemAnswer;
     }
 
-    private void exploration_print()
+    private void printExecutedActionAndCurrentState()
     {
-
         String currentStates = "[";
         Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
         String action = mtsExplorer.getLastExecutedAction();
@@ -2228,15 +2228,14 @@ public class HPWindow extends JFrame implements Runnable {
                 currentStates+=", ";
         }
         this.ltsOutput.outln( action + " ->   " + currentStates);
+    }
 
-        //TODO como hago para no romper el encapsulamiento??
+    private void drawExplorationMachines()
+    {
         //Update knowledge machines in current
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
-        //LTSToAutomataConverter ltsToAutomataConverter = LTSToAutomataConverter.getInstance();
         MTSImpl[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
-        //LTSImpl[] world_machines = this.mtsExplorer.getWorldMachines();
         String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();
-        //String[] world_names = this.mtsExplorer.getWorldNames();
 
         //Knowledge machines y world machines tienen el mismo tamaño
         for (int i = 0; i < knowledge_machines.length; i++)
@@ -2248,20 +2247,20 @@ public class HPWindow extends JFrame implements Runnable {
                     CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], knowledge_names[i]);
                     current.machines.setElementAt(c, j);
                 }
-                /*
-                // TODO review if i actually needed this...
-                if (world_names[i].equals(current.machines.elementAt(j).getName()))
-                {
-                    CompactState c = ltsToAutomataConverter.convert(world_machines[i], world_names[i]);
-                    current.machines.setElementAt(c, j);
-                }
-                */
             }
         }
 
         postState(current);
+        //TODO: review why after removing the unreachable states, the current state is not shown
         draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
+    }
+
+    private void exploration_print()
+    {
+        printExecutedActionAndCurrentState();
+
+        drawExplorationMachines();
     }
 
     private void exploration_continue() {
@@ -2270,41 +2269,46 @@ public class HPWindow extends JFrame implements Runnable {
             mtsControlProblemAnswer = exploration_step();
     }
 
+    //TODO: que pasa si me da reset?
     private void exploration_selecting_actions()
     {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
-        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer(this.ltsOutput);
+        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
 
         if (mtsControlProblemAnswer.equals("ALL")) {
             ltsOutput.outln("All implementations can be controlled");
-            this.mtsExplorer.removeUnreachableStates();
+            //this.mtsExplorer.removeUnreachableStates();
+            //drawExplorationMachines();
             return;
         }
-
-        if (mtsControlProblemAnswer.equals("NONE")) {
+        else if (mtsControlProblemAnswer.equals("NONE")) {
             ltsOutput.outln("There is no controller for model for the given setting");
-            this.mtsExplorer.removeUnreachableStates();
+            //this.mtsExplorer.removeUnreachableStates();
+            //drawExplorationMachines();
             return;
         }
-
-        Set<String> availableActions = this.mtsExplorer.getAvailableActions();
-
-        int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
-
-        if (choice == -1)
-            return;
-
-        Iterator<String> it = availableActions.iterator();
-        while(choice > 0)
+        else
         {
-            it.next();
-            choice--;
-        }
-        this.mtsExplorer.explore(it.next());
+            Set<String> availableActions = this.mtsExplorer.getAvailableActions();
 
-        exploration_print();
+            int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
+
+            if (choice == -1)
+                return;
+
+            Iterator<String> it = availableActions.iterator();
+            while(choice > 0)
+            {
+                it.next();
+                choice--;
+            }
+
+            this.mtsExplorer.explore(it.next());
+
+            exploration_print();
+        }
     }
 
     // Ivan exploration

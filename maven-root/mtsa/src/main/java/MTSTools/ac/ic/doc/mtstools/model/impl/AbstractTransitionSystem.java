@@ -101,6 +101,13 @@ abstract class AbstractTransitionSystem<State, Action> implements TransitionSyst
 		return !unreachable.isEmpty();
 		
 	}
+
+	public boolean removeUnreachableStatesFrom(State state) {
+		Collection<State> reachableStates = getReachableStatesBy(state);
+		Collection<State> unreachable = CollectionUtils.subtract(getInternalState(), reachableStates);
+		this.removeStates(unreachable);
+		return !unreachable.isEmpty();
+	}
 	
 	protected Collection<State> getReachableStatesBy(State state) {
 		Collection<State> reachableStates = new HashSet<State>((int)(this.getStates().size()/.75f + 1),0.75f);

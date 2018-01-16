@@ -34,17 +34,13 @@ public class ExplorationStrategy {
 
     public String chooseAction(Set<String> availableActions)
     {
-        //TODO: POR AHORA NO PIDO LAS ACCIONES DEL CONTROLADOR PARA MEJORAR EL TIEMPO DE COMPUTO.
-        //TODO: CONSIDERAR SI ES TAN NECESARIO TENERLO
-        /*
         Set<String> controllerAvailableActions = getControllerAvailableActions();
         availableActions.retainAll(this.goal.getControllableActions());
 
         controllerAvailableActions.retainAll(availableActions);
         if (controllerAvailableActions.isEmpty())
             controllerAvailableActions = availableActions;
-        */
-        return chooseNewAction(availableActions);
+        return chooseNewAction(controllerAvailableActions);
     }
 
     public String chooseNewAction(Set<String> availableControllableActions)

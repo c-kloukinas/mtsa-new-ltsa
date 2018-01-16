@@ -17,6 +17,11 @@ public class MTSKnowledge {
     private String[] names;
     private ActionKnowledge actionKnowledge;
 
+    /**
+     * I assume that state 0 is the initial state for world
+     * @param machines
+     * @param names
+     */
     public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names)
     {
 
@@ -52,9 +57,11 @@ public class MTSKnowledge {
                 Pair<String, Long> transition = maybeIterator.next();
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
             }
-            stateMapping.add(i, currentState, currentMachine.getInitialState());
+            stateMapping.add(i, currentState, 0L);
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
+
+
         }
     }
 
@@ -150,7 +157,6 @@ public class MTSKnowledge {
         MTSComposer composer = new MTSComposer();
         ArrayList<MTS<Long, String>> collection = new ArrayList<>();
 
-        //TODO creo que esto es necesario para representar bien los mts para la composicion
         for (MTSImpl<Long, String> machine: machines)
         {
             collection.add(machine.copy());
@@ -162,10 +168,18 @@ public class MTSKnowledge {
         return composer.compose(collection);
     }
 
+    /**
+     * I assume that state 0 is the initial state for world
+     */
     public void removeUnreachableStates()
     {
-        for (MTSImpl<Long, String> machine: machines)
-            machine.removeUnreachableStates();
+        for(int i = 0; i < machines.length; i++)
+        {
+            machines[i].removeUnreachableStatesFrom(stateMapping.getKnowledgeState(i, 0L));
+            //This should set the initial state as the lowest numbered state (assuming the iterator goes from low to high)
+            machines[i].setInitialState(machines[i].getStates().iterator().next());
+        }
+
     }
 
     public void reset()

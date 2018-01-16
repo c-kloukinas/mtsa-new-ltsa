@@ -98,7 +98,10 @@ public class World {
             for(int i=0; i < this.machines.length; i++)
             {
                 if(inAlphabet(action, i) && !availableActionsByMachine.get(i).contains(action))
+                {
                     it.remove();
+                    break;
+                }
             }
         }
 
