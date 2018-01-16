@@ -1,0 +1,30 @@
+//Environments
+
+set From = {0,1,2,3,4,5,6,7,8,9} // there are 10 arrows
+set To = {}
+
+NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED 
+	| end -> EXECUTED),
+EXECUTED = ({executed[1][From],end} -> EXECUTED).
+
+IN = (remove[From] -> OUT 
+	| {in[From],add[From]} -> IN),
+OUT = ({out[From],remove[From]} -> OUT 
+	| add[From] -> IN).
+
+NOT_REQ = ({required[0][From],start} -> NOT_REQ 
+	| add_req[From] -> REQ),
+REQ = (start -> NOT_REQ 
+	| {add_req[From],required[1][From]} -> REQ).
+
+ONCE_PER_TIME = (start -> end -> ONCE_PER_TIME).
+
+
+// conditions
+
+PM_S = (pm.in[0] -> PM_S1 | pm.out[0] -> PM_S)
+PM_S1 = (pm.executed[1][0] -> s.start -> PM_S | pm.executed[0][0] -> PM_S).
+
+
+
+
