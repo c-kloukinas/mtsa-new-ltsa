@@ -16,6 +16,7 @@ public class MTSKnowledge {
     private StateMapping stateMapping;
     private String[] names;
     private ActionKnowledge actionKnowledge;
+    private Long[] initialStates;
 
     /**
      * I assume that state 0 is the initial state for world
@@ -31,6 +32,7 @@ public class MTSKnowledge {
         this.stateMapping = new StateMapping(machines.length);
         this.names = names;
         this.actionKnowledge = new ActionKnowledge(machines.length);
+        this.initialStates = new Long[machines.length];
 
         for (int i = 0; i < machines.length; i++)
         {
@@ -61,7 +63,8 @@ public class MTSKnowledge {
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
 
-
+            //This is so that reset can be done correctly
+            initialStates[i] = currentState;
         }
     }
 
@@ -168,16 +171,30 @@ public class MTSKnowledge {
         return composer.compose(collection);
     }
 
-    /**
-     * I assume that state 0 is the initial state for world
-     */
+    public MTS<Long, String> composeFromInitialState()
+    {
+        MTSComposer composer = new MTSComposer();
+        ArrayList<MTS<Long, String>> collection = new ArrayList<>();
+
+        for (MTSImpl<Long, String> machine: machines)
+        {
+            collection.add(machine.copy());
+        }
+
+        for(int i=0; i < collection.size(); i++)
+            collection.get(i).setInitialState(initialStates[i]);
+
+        return composer.compose(collection);
+    }
+
+
     public void removeUnreachableStates()
     {
         for(int i = 0; i < machines.length; i++)
         {
-            machines[i].removeUnreachableStatesFrom(stateMapping.getKnowledgeState(i, 0L));
-            //This should set the initial state as the lowest numbered state (assuming the iterator goes from low to high)
-            machines[i].setInitialState(machines[i].getStates().iterator().next());
+            machines[i].setInitialState(initialStates[i]);
+            machines[i].removeUnreachableStates();
+            currentStates[i] = currentStates[i] - initialStates[i];
         }
 
     }
@@ -185,7 +202,7 @@ public class MTSKnowledge {
     public void reset()
     {
         for(int i = 0; i < machines.length; i++)
-            currentStates[i] = machines[i].getInitialState();
+            currentStates[i] = initialStates[i];
     }
 
     public Long[] getCurrentStates()

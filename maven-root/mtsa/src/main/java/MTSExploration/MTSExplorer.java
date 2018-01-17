@@ -6,6 +6,7 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
@@ -41,6 +42,7 @@ public class MTSExplorer {
         //this.traceStatesCurrentStrategy = new ArrayList<>();
         this.updateKnowledgeWithCurrentStateActions();
         this.lastVisitedStates = knowledge.getCurrentStates();
+        this.lastExecutedAction = "";
     }
 
 
@@ -69,17 +71,27 @@ public class MTSExplorer {
 
     public String getMTSControlProblemAnswer()
     {
-        MTS<Long, String> composedMTS = this.knowledge.compose();
+        MTS<Long, String> knowledgeComposition = this.knowledge.compose();
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
 
-        return synthesizer.synthesizeGR(composedMTS, this.goal.copy(), new EmptyLTSOuput());
+        String answer = synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput());
+        if(answer.equals("NONE"))
+        {
+            MTS<Long, String> resetComposition = this.knowledge.composeFromInitialState();
+            String resetAnswer = synthesizer.synthesizeGR(resetComposition, this.goal.copy(), new EmptyLTSOuput());
+            if(!resetAnswer.equals("NONE"))
+                return "RESET";
+
+        }
+        return answer;
     }
 
     public void reset()
     {
         this.knowledge.reset();
         this.model.reset();
+        this.world.reset();
     }
 
     //Exploration

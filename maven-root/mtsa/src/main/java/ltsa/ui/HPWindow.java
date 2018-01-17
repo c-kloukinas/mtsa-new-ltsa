@@ -2141,44 +2141,10 @@ public class HPWindow extends JFrame implements Runnable {
 
         ExplorationStrategy strategy = new ExplorationStrategy(knowledge, goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
-        String action = "";
-        String currentStates = "[";
-        Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
-        for(int i = 0; i < knowledgeStates.length; i++)
-        {
-            currentStates+= knowledgeStates[i].toString();
-            if(i==knowledgeStates.length-1)
-                currentStates+="]";
-            else
-                currentStates+=", ";
-        }
-        this.ltsOutput.outln(action + "  ->  " + currentStates);
 
-        //Convert knowledge back to compact state so current can be updated
-        MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
-        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
-        {
-            for (int j = 0; j < current.machines.size(); j++)
-            {
-                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                {
-                    String name = current.machines.elementAt(j).getName();
-                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], name);
-                    current.machines.setElementAt(c, j);
-                }
-            }
-        }
-
-        current.composition = null;
-        current.makeController = false;
-        postState(current);
-        draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
-        layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
-
+        exploration_print();
     }
 
-    //TODO: fix unreachable states deletion. Example "instatisfacible.lts" somehow mixed the states around
-    // (they no longer are the ones printed out)
     private String exploration_step() {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
@@ -2190,25 +2156,81 @@ public class HPWindow extends JFrame implements Runnable {
 
             if (mtsControlProblemAnswer.equals("ALL")) {
                 this.ltsOutput.outln("All implementations can be controlled");
-                //this.mtsExplorer.removeUnreachableStates();
-                //drawExplorationMachines();
+                /*
+                this.mtsExplorer.removeUnreachableStates();
+                drawExplorationMachines();
+                */
                 break;
             }
             else if (mtsControlProblemAnswer.equals("NONE")) {
                 this.ltsOutput.outln("There is no controller for model for the given setting");
-                //this.mtsExplorer.removeUnreachableStates();
-                //drawExplorationMachines();
+                /*
+                this.mtsExplorer.removeUnreachableStates();
+                drawExplorationMachines();
+                */
                 break;
             }
             else if (mtsControlProblemAnswer.equals("RESET"))
+            {
                 mtsExplorer.reset();
+                this.ltsOutput.outln("Reset");
+                drawExplorationMachines();
+            }
             else if (mtsControlProblemAnswer.equals("SOME"))
+            {
                 this.mtsExplorer.explore();
+                exploration_print();
+            }
 
-            exploration_print();
         }
 
         return mtsControlProblemAnswer;
+    }
+
+
+    private void exploration_selecting_actions()
+    {
+        if (this.mtsExplorer == null)
+            throw new UnsupportedOperationException("Primero hay que explorar");
+
+        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
+
+        if (mtsControlProblemAnswer.equals("ALL"))
+        {
+            ltsOutput.outln("All implementations can be controlled");
+            //this.mtsExplorer.removeUnreachableStates();
+        }
+        else if (mtsControlProblemAnswer.equals("NONE"))
+        {
+            ltsOutput.outln("There is no controller for model for the given setting");
+            //this.mtsExplorer.removeUnreachableStates();
+        }
+        else if(mtsControlProblemAnswer.equals("RESET"))
+        {
+            ltsOutput.outln("Reset");
+            this.mtsExplorer.reset();
+        }
+        else
+        {
+            Set<String> availableActions = this.mtsExplorer.getAvailableActions();
+
+            int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
+
+            if (choice == -1)
+                return;
+
+            Iterator<String> it = availableActions.iterator();
+            while(choice > 0)
+            {
+                it.next();
+                choice--;
+            }
+
+            this.mtsExplorer.explore(it.next());
+
+            printExecutedActionAndCurrentState();
+        }
+        drawExplorationMachines();
     }
 
     private void printExecutedActionAndCurrentState()
@@ -2251,7 +2273,6 @@ public class HPWindow extends JFrame implements Runnable {
         }
 
         postState(current);
-        //TODO: review why after removing the unreachable states, the current state is not shown
         draws.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
         layouts.setCurrentState(this.mtsExplorer.getCurrentStateNumbers());
     }
@@ -2269,47 +2290,6 @@ public class HPWindow extends JFrame implements Runnable {
             mtsControlProblemAnswer = exploration_step();
     }
 
-    //TODO: que pasa si me da reset?
-    private void exploration_selecting_actions()
-    {
-        if (this.mtsExplorer == null)
-            throw new UnsupportedOperationException("Primero hay que explorar");
-
-        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
-
-        if (mtsControlProblemAnswer.equals("ALL")) {
-            ltsOutput.outln("All implementations can be controlled");
-            //this.mtsExplorer.removeUnreachableStates();
-            //drawExplorationMachines();
-            return;
-        }
-        else if (mtsControlProblemAnswer.equals("NONE")) {
-            ltsOutput.outln("There is no controller for model for the given setting");
-            //this.mtsExplorer.removeUnreachableStates();
-            //drawExplorationMachines();
-            return;
-        }
-        else
-        {
-            Set<String> availableActions = this.mtsExplorer.getAvailableActions();
-
-            int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
-
-            if (choice == -1)
-                return;
-
-            Iterator<String> it = availableActions.iterator();
-            while(choice > 0)
-            {
-                it.next();
-                choice--;
-            }
-
-            this.mtsExplorer.explore(it.next());
-
-            exploration_print();
-        }
-    }
 
     // Ivan exploration
     private void exploration_new() {

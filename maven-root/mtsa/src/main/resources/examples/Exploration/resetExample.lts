@@ -1,0 +1,26 @@
+//RESET EXAMPLE
+
+WORLD = START,
+START = (a->A | b->B | c->C),
+A = STOP,
+B = STOP,
+C = STOP.
+
+MODEL = ({a?,b?,c?,d?}->MODEL).
+
+set Controllable = {a,b,c,d}
+fluent F_D = <d, Controllable\{d}>
+assert A_D = F_D
+
+controllerSpec GOAL = {
+liveness = {A_D}
+controllable = {Controllable}
+}
+
+exploration M25 = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}
+
