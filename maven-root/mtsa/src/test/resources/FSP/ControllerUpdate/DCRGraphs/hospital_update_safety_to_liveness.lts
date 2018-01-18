@@ -65,7 +65,7 @@ CHECKING = 	( s.in['s] -> CHECK1
 	| s.disable -> S_PROP),
 CHECK1 = (pm.in['s] -> CHECK2 
 	| s.disable -> S_PROP),
-CHECK2 = (pm.executed[1]['s] -> S_EXECUTE 
+CHECK2 = (pm.executed[1]['s] -> S_EXECUTE
 	| s.disable -> S_PROP),
 S_EXECUTE = (s.exec -> s.remove_req['s] -> gm.add['s] -> dt.add['s] -> s.disable -> S_PROP)+
 														{FromSValues,FromSSetters}.
@@ -151,7 +151,7 @@ DT_EXECUTE = (dt.exec -> dt.remove_req['dt] -> s.add_req['dt] -> gm.remove['dt] 
 // ------------------------------------  NEW CONTROLLER  -----------------------------------//
 
 //||NewHospital = ( ENVIRONMENT || NEW_SAFETY_GOALS )\{Setters,Values}.
-||NewHospital = ( ENVIRONMENT || NEW_SAFETY_GOALS ).
+||NewHospital = ( ENVIRONMENT || NEW_SAFETY_GOALS).
 
 minimal ||NewHidedHospital = NewHospital.
 
@@ -160,12 +160,20 @@ minimal ||NewHidedHospital = NewHospital.
 
 // ------------------------------------  UPDATE PROBLEM  -----------------------------------//
 
-
 //Mapping Environment
 BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
 AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (BEFORE_RECONF || ENVIRONMENT)
+
+ltl_property TRUE = [](pm.enable || !pm.enable)
+
+// hacer esto significa que stopOldSpec ya no dice nada. G va a dejar de valer a partir de beginUpdate.
+controllerSpec OldSpec = {
+    safety = {TRUE}
+    controllable = {ControllableActions}
+}
+
 
 updatingController UpdCont = {
     oldController = MinimalHospital,
@@ -173,7 +181,6 @@ updatingController UpdCont = {
     oldGoal = OldSpec, 
     newGoal = NewSpec,
 //	T = True is executed if no transition requirement is set
-//	transition = LeavesPumpOn,
 	transition = NoTransition,
 	nonblocking
 }
