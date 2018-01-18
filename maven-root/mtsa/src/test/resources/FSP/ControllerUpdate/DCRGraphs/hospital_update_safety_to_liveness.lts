@@ -62,7 +62,7 @@ CHECKING = (pm.in['pm] -> PM_EXECUTE
 PM_EXECUTE = (s.add_req['pm] -> gm.add_req['pm] -> pm.exec -> PM_PROP)+
 										{FromPMValues,FromPMSetters}.
 S_PROP = (s.enable -> CHECKING),
-CHECKING = 	( s.in['s] -> CHECK1 
+CHECKING = 	( s.in['s] -> CHECK1
 	| s.out['s] -> s.disable -> S_PROP),
 CHECK1 = (pm.in['s] -> CHECK2
 	| pm.out['s] -> S_EXECUTE),
@@ -70,7 +70,6 @@ CHECK2 = (pm.executed[1]['s] -> S_EXECUTE
 	| pm.executed[0]['s] -> s.disable -> S_PROP),
 S_EXECUTE = (gm.add['s] -> dt.add['s] -> s.exec -> S_PROP)+
 										{FromSValues,FromSSetters}.
-
 GM_PROP = (gm.enable -> CHECKING),
 CHECKING = (gm.in['gm] -> CHECK1 
 	| gm.out['gm] -> gm.disable -> GM_PROP),
@@ -155,8 +154,13 @@ DT_EXECUTE = (s.add_req['dt] -> gm.remove['dt] -> dt.exec-> NEW_DT_PROP)+
 
 // ------------------------------------  NEW CONTROLLER  -----------------------------------//
 
+<<<<<<< HEAD
 ||NewHospital = ( NEW_SAFETY_GOALS || ENVIRONMENT )@{AExec}.
 //||NewHospital = ( NEW_SAFETY_GOALS || ENVIRONMENT).
+=======
+//||NewHospital = ( ENVIRONMENT || NEW_SAFETY_GOALS )\{Setters,Values}.
+||NewHospital = ( ENVIRONMENT || NEW_SAFETY_GOALS).
+>>>>>>> algo que me quedo en esta maquina
 
 minimal ||NewHidedHospital = NewHospital\{gm.add_req['pm]}.
 
@@ -170,12 +174,20 @@ controllerSpec NewSpec = {
 
 // ------------------------------------  UPDATE PROBLEM  -----------------------------------//
 
-
 //Mapping Environment
 BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
 AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (BEFORE_RECONF || ENVIRONMENT).
+
+
+ltl_property TRUE = [](pm.enable || !pm.enable)
+
+// hacer esto significa que stopOldSpec ya no dice nada. G va a dejar de valer a partir de beginUpdate.
+controllerSpec OldSpec = {
+    safety = {TRUE}
+    controllable = {ControllableActions}
+}
 
 
 updatingController UpdCont = {
@@ -184,7 +196,6 @@ updatingController UpdCont = {
     oldGoal = OldSpec, 
     newGoal = NewSpec,
 //	T = True is executed if no transition requirement is set
-//	transition = LeavesPumpOn,
 	transition = NoTransition,
 	nonblocking
 }
