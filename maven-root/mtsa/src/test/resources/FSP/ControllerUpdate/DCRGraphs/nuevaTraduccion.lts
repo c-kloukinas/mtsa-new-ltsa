@@ -1,11 +1,16 @@
-range From = 1..7 // there are 3 condition arrows plus 4 IN_CHEKCERs
+range From = 1..7 // there are 3 condition arrows plus 4 IN_CHEKCERs/VARIABLES_SETTERS
+range Checkers_Setters = 4..7
 set To = {pm,s,dt,gm}
 
 set FromArrow1 = {{To}.executed[0..1][1], {To}.in[1], {To}.out[1], {To}.required[0..1][1]}
 set FromArrow2 = {{To}.executed[0..1][2], {To}.in[2], {To}.out[2], {To}.required[0..1][2]}
 set FromArrow3 = {{To}.executed[0..1][3], {To}.in[3], {To}.out[3], {To}.required[0..1][3]}
-set Setters = {{To}.remove, {To}.add, {To}.add_req}
+set FromSetter4 = {{To}.remove[4], {To}.add[4], {To}.add_req[4]}
+set FromSetter5 = {{To}.remove[5], {To}.add[5], {To}.add_req[5]}
+set FromSetter6 = {{To}.remove[6], {To}.add[6], {To}.add_req[6]}
+set FromSetter7 = {{To}.remove[7], {To}.add[7], {To}.add_req[7]}
 
+set Setters = {{To}.remove[Checkers_Setters], {To}.add[Checkers_Setters], {To}.add_req[Checkers_Setters]}
 set ValuesCheckers = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
 
 //ENVIRONMENT
@@ -15,16 +20,16 @@ NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED
 	| end -> EXECUTED),
 EXECUTED = ({executed[1][From],end} -> EXECUTED).
 
-IN = (remove -> OUT 
-	| {in[From],add} -> IN),
-OUT = ({out[From],remove} -> OUT 
-	| add -> IN).
+IN = (remove[Checkers_Setters] -> OUT 
+	| {in[From],add[Checkers_Setters]} -> IN),
+OUT = ({out[From],remove[Checkers_Setters]} -> OUT 
+	| add[Checkers_Setters] -> IN).
 
 // end leads to remove from required
 NOT_REQ = ({required[0][From],end} -> NOT_REQ 
-	| add_req -> REQ),
+	| add_req[Checkers_Setters] -> REQ),
 REQ = (end -> NOT_REQ 
-	| {add_req,required[1][From]} -> REQ).
+	| {add_req[Checkers_Setters],required[1][From]} -> REQ).
 
 // ONLY ONE ACTIVITY AT A TIME CAN BE EXECUTED
 ONCE_PER_TIME = (start[i:0..3] -> S[i]),
@@ -51,23 +56,22 @@ PM_S2 = (s.start -> PM_S)+{FromArrow1}.
 
 S_GM = (s.in[2] -> S_GM1 | s.out[2] -> S_GM),
 S_GM1 = (s.executed[1][2] -> S_GM2 | s.executed[0][2] -> S_GM),
-S_GM2 = (gm.start -> S_GM)+{FromArrow1}.
+S_GM2 = (gm.start -> S_GM)+{FromArrow2}.
 
 S_DT = (s.in[3] -> S_DT1 | s.out[3] -> S_DT),
 S_DT1 = (s.executed[1][3] -> S_DT2 | s.executed[0][3] -> S_DT),
-S_DT2 = (dt.start -> S_DT)+{FromArrow1}.
+S_DT2 = (dt.start -> S_DT)+{FromArrow3}.
 
 // During Execution variables values change
 
-PM_EXECUTED = (pm.start -> s.add_req -> gm.add_req -> pm.end -> PM_EXECUTED)+{Setters}.
-S_EXECUTED = (s.start -> gm.add -> dt.add -> s.exec -> S_EXECUTED)+{Setters}.
-GM_EXECUTED = (gm.start -> dt.remove -> gm.end -> GM_EXECUTED)+{Setters}.
-DT_EXECUTED = (dt.start -> s.add_req -> gm.remove -> dt.end -> DT_EXECUTED)+{Setters}.
+PM_VARIABLE_SETTER = (pm.start -> s.add_req[4] -> gm.add_req[4] -> pm.end -> PM_VARIABLE_SETTER | ValuesCheckers -> PM_VARIABLE_SETTER)+{FromSetter4}.
+S_VARIABLE_SETTER = (s.start -> gm.add[5] -> dt.add[5] -> s.end -> S_VARIABLE_SETTER | ValuesCheckers -> S_VARIABLE_SETTER)+{FromSetter5}.
+GM_VARIABLE_SETTER = (gm.start -> dt.remove[6] -> gm.end -> GM_VARIABLE_SETTER | ValuesCheckers -> GM_VARIABLE_SETTER)+{FromSetter6}.
+DT_VARIABLE_SETTER = (dt.start -> s.add_req[7] -> gm.remove[7] -> dt.end -> DT_VARIABLE_SETTER | ValuesCheckers -> DT_VARIABLE_SETTER)+{FromSetter7}.
 
 
-||HOSPITAL = ( To:NOT_EXECUTED || To:IN || To:NOT_REQ ||
-		ONCE_PER_TIME || PM_IN_CHECKER || S_IN_CHECKER || GM_IN_CHECKER || DT_IN_CHECKER ||
-		PM_EXECUTED || S_EXECUTED || GM_EXECUTED || DT_EXECUTED ||
-		PM_S || S_GM || S_DT)\{ValuesCheckers}.
+||HOSPITAL = (PM_VARIABLE_SETTER || S_VARIABLE_SETTER || GM_VARIABLE_SETTER || DT_VARIABLE_SETTER ||
+			PM_S || S_GM || S_DT || PM_IN_CHECKER || S_IN_CHECKER || GM_IN_CHECKER || DT_IN_CHECKER ||
+			ONCE_PER_TIME || To:NOT_EXECUTED || To:IN || To:NOT_REQ).//\{ValuesCheckers}.
 
 ||HideHospital = HOSPITAL.
