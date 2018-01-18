@@ -82,7 +82,7 @@ S[i:0..3] = (exec[i] -> CHECK | disable[i] -> CHECK)/
 		gm.enable/enable[3], gm.exec/exec[3], gm.disable/disable[3]}.
 
 
-||Hospital = ( PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK || To:NOT_EXECUTED || To:IN || To:NOT_REQ)@{AChecks,AEnds,AExec}.
+||Hospital = ( PM_PROP || S_PROP || GM_PROP || DT_PROP || CHECK || To:NOT_EXECUTED || To:IN || To:NOT_REQ)@{AExec}.//@{AChecks,AEnds,AExec}.
 minimal ||MinimalHospital = Hospital\{gm.add_req.pm}. // bug to be fixed
 
 //MinimalHospital == 3.8

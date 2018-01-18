@@ -1,0 +1,73 @@
+range From = 1..7 // there are 3 condition arrows plus 4 IN_CHEKCERs
+set To = {pm,s,dt,gm}
+
+set FromArrow1 = {{To}.executed[0..1][1], {To}.in[1], {To}.out[1], {To}.required[0..1][1]}
+set FromArrow2 = {{To}.executed[0..1][2], {To}.in[2], {To}.out[2], {To}.required[0..1][2]}
+set FromArrow3 = {{To}.executed[0..1][3], {To}.in[3], {To}.out[3], {To}.required[0..1][3]}
+set Setters = {{To}.remove, {To}.add, {To}.add_req}
+
+set ValuesCheckers = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
+
+//ENVIRONMENT
+
+// VARIABLES
+NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED 
+	| end -> EXECUTED),
+EXECUTED = ({executed[1][From],end} -> EXECUTED).
+
+IN = (remove -> OUT 
+	| {in[From],add} -> IN),
+OUT = ({out[From],remove} -> OUT 
+	| add -> IN).
+
+// end leads to remove from required
+NOT_REQ = ({required[0][From],end} -> NOT_REQ 
+	| add_req -> REQ),
+REQ = (end -> NOT_REQ 
+	| {add_req,required[1][From]} -> REQ).
+
+// ONLY ONE ACTIVITY AT A TIME CAN BE EXECUTED
+ONCE_PER_TIME = (start[i:0..3] -> S[i]),
+S[i:0..3] = (end[i] -> ONCE_PER_TIME)/
+		{pm.start/start[0], pm.end/end[0],
+		s.start/start[1], s.end/end[1],
+		dt.start/start[2], dt.end/end[2],
+		gm.start/start[3], gm.end/end[3]}.
+
+// GOALS
+
+// activity must be included
+PM_IN_CHECKER = (pm.in[4] -> pm.start -> PM_IN_CHECKER).
+S_IN_CHECKER = (s.in[5] -> s.start -> S_IN_CHECKER).
+GM_IN_CHECKER = (gm.in[6] -> gm.start -> GM_IN_CHECKER).
+DT_IN_CHECKER = (dt.in[7] -> dt.start -> DT_IN_CHECKER).
+
+// conditions
+
+PM_S = (pm.in[1] -> PM_S1 | pm.out[1] -> PM_S),
+PM_S1 = (pm.executed[1][1] -> PM_S2 | pm.executed[0][1] -> PM_S),
+PM_S2 = (s.start -> PM_S)+{FromArrow1}.
+
+
+S_GM = (s.in[2] -> S_GM1 | s.out[2] -> S_GM),
+S_GM1 = (s.executed[1][2] -> S_GM2 | s.executed[0][2] -> S_GM),
+S_GM2 = (gm.start -> S_GM)+{FromArrow1}.
+
+S_DT = (s.in[3] -> S_DT1 | s.out[3] -> S_DT),
+S_DT1 = (s.executed[1][3] -> S_DT2 | s.executed[0][3] -> S_DT),
+S_DT2 = (dt.start -> S_DT)+{FromArrow1}.
+
+// During Execution variables values change
+
+PM_EXECUTED = (pm.start -> s.add_req -> gm.add_req -> pm.end -> PM_EXECUTED)+{Setters}.
+S_EXECUTED = (s.start -> gm.add -> dt.add -> s.exec -> S_EXECUTED)+{Setters}.
+GM_EXECUTED = (gm.start -> dt.remove -> gm.end -> GM_EXECUTED)+{Setters}.
+DT_EXECUTED = (dt.start -> s.add_req -> gm.remove -> dt.end -> DT_EXECUTED)+{Setters}.
+
+
+||HOSPITAL = ( To:NOT_EXECUTED || To:IN || To:NOT_REQ ||
+		ONCE_PER_TIME || PM_IN_CHECKER || S_IN_CHECKER || GM_IN_CHECKER || DT_IN_CHECKER ||
+		PM_EXECUTED || S_EXECUTED || GM_EXECUTED || DT_EXECUTED ||
+		PM_S || S_GM || S_DT)\{ValuesCheckers}.
+
+||HideHospital = HOSPITAL.

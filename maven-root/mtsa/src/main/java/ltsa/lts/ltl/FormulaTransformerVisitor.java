@@ -4,8 +4,6 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.Vector;
 
-import org.apache.commons.lang.Validate;
-
 import MTSSynthesis.ar.dc.uba.model.condition.AndFormula;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
@@ -164,7 +162,7 @@ public class FormulaTransformerVisitor implements FormulaVisitor {
 		HashSet<Symbol> initiating = new HashSet<>();
 		String fluentName = name + "_a";
 
-		if (name.contains(new String("[")) || name.contains(new String("["))){
+		if (name.contains("[") || name.contains("]")) {
 			String[] splited = name.split(new String("\\["));
 			String value = splited[1].split(new String("\\]"))[0];
 			initiating.add(new SingleSymbol(splited[0] + "." +value));

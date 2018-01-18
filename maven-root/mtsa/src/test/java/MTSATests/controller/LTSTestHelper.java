@@ -1,28 +1,24 @@
 package MTSATests.controller;
 
-import java.io.File;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSInput;
-import ltsa.lts.Symbol;
-import ltsa.lts.ltl.AssertDefinition;
-import ltsa.ui.FileInput;
-import ltsa.ui.StandardOutput;
+import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.gr.GRGame;
+import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.model.gr.GRGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
+import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.StandardOutput;
+
+import java.io.File;
+import java.io.IOException;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
 
 public class LTSTestHelper {
 
@@ -58,9 +54,8 @@ public class LTSTestHelper {
 	protected LTS<Long, String> getLTSFromFile(String ltsFilename,
 			String modelName) {
 		// parse input file
-		File ltsFile = new File(ltsFilename);
 		try {
-			LTSInput input = new FileInput(ltsFile);
+			LTSInput input = getLtsInput(ltsFilename);
 
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
@@ -85,12 +80,12 @@ public class LTSTestHelper {
 		}
 	}
 
+
 	protected Set<LTS<Long, String>> getSafetyProcessesFromFile(
 			String ltsFilename, String controllerName, String controllerGoalName) {
 		// parse input file
-		File ltsFile = new File(ltsFilename);
 		try {
-			LTSInput input = new FileInput(ltsFile);
+			LTSInput input = getLtsInput(ltsFilename);
 
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
@@ -130,9 +125,8 @@ public class LTSTestHelper {
 	protected Set<String> getControllableActionsFromFile(String ltsFilename,
 			String controllerName) {
 		// parse input file
-		File ltsFile = new File(ltsFilename);
 		try {
-			LTSInput input = new FileInput(ltsFile);
+			LTSInput input = getLtsInput(ltsFilename);
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
@@ -152,9 +146,8 @@ public class LTSTestHelper {
 	protected GRGoal<Long> getGRGoalFromFile(String ltsFilename,
 			String controllerName) {
 		// parse input file
-		File ltsFile = new File(ltsFilename);
 		try {
-			LTSInput input = new FileInput(ltsFile);
+			LTSInput input = getLtsInput(ltsFilename);
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
@@ -178,9 +171,8 @@ public class LTSTestHelper {
 	protected GRControllerGoal<String> getGRControllerGoalFromFile(
 			String ltsFilename, String controllerName) {
 		// parse input file
-		File ltsFile = new File(ltsFilename);
 		try {
-			LTSInput input = new FileInput(ltsFile);
+			LTSInput input = getLtsInput(ltsFilename);
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
@@ -194,6 +186,12 @@ public class LTSTestHelper {
 		} catch (Exception e) {
 			return null;
 		}
+	}
+
+	public LTSInput getLtsInput(String ltsFilename) throws IOException {
+		String resourceFolder = new File(".").getCanonicalPath();
+		File ltsFile = new File(resourceFolder + "/src/test/resources/" + ltsFilename);
+		return new FileInput(ltsFile);
 	}
 
 	protected void removeUnusedActionsFromLTS(LTS<Long, String> machine) {

@@ -1,8 +1,13 @@
 package IntegrationTests;
 
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import MTSAClient.ac.ic.doc.mtsa.MTSA;
+import ltsa.lts.FileInput;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
-import ltsa.ui.FileInput;
+import ltsa.lts.LTSOutput;
+import org.junit.Test;
+import org.junit.experimental.categories.Category;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
 
@@ -28,10 +33,6 @@ public class TestLTSCompose {
     public static List<File> controllerFiles() throws IOException {
         List<File> allFiles = LTSTestsUtils.getFiles(resourceFolder);
         return allFiles;
-//        Random gen = new Random();
-//        int max = gen.nextInt(allFiles.size());
-//        int min = (max - 10 >= 0) ? max - 10 : 0;
-//        return allFiles.subList(min, max);
     }
 
 
@@ -40,16 +41,20 @@ public class TestLTSCompose {
         myUtils = new LTSTestsUtils(ltsFile);
     }
 
-
-    @org.junit.Test(timeout = 10000)
+    /**
+     * All lts files under FSP folder must compose
+     */
+    @Test(timeout = 30000)
+    @Category(MTSA.SlowTests.class)
     public void testLTSCompilesAndComposeAllComposites() {
         FileInput lts;
         try {
             lts = new FileInput(ltsFile);
+            System.out.println("Start Testing file:" + ltsFile.getName());
 
             boolean expectController = false;
-
-            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts);
+            LTSOutput output = new TestLTSOuput();
+            LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts, output);
 
             List<String> allComposites = myUtils.getComposites(compiled);
             expectController = myUtils.existsExpectedController(expectController, compiled, allComposites);
@@ -66,6 +71,8 @@ public class TestLTSCompose {
                 System.out.println("Timeout: " + ltsFile.getName());
 //                myUtils.moveFilesToFailedTestsFromFSPtoFailedTests();
             }
+        } finally {
+            System.out.println("Complete Testing file:" + ltsFile.getName());
         }
 
 

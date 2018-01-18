@@ -626,6 +626,7 @@ public class Symbol {
 	public static final int PROBABILISTIC= 5000;
 	public static final int MDP= 5001;
 	
+	
 	static {
 		blueSymbols.add(OPTIMISTIC);
 		blueSymbols.add(PESSIMISTIC);

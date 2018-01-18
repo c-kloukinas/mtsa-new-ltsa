@@ -155,7 +155,7 @@ public class LTSCompiler {
                 ce.setComposites(fce.getComposites());
                 ce.output = fce.output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -194,7 +194,7 @@ public class LTSCompiler {
                 ce.processes = processes;
                 ce.output = output;
                 ce.priorityIsLow = true;
-                ce.compositionType = 45;
+                ce.compositionType = Symbol.OR;
                 ce.makeController = true;
                 ce.goal = explorerDefinition.getGoal();
                 ce.compiledProcesses = new Hashtable<String, CompactState>(0);
@@ -537,6 +537,7 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     Symbol controlledActions = null;
+                    LabelSet actionsToErrorSet = null;
 
                     if (current.kind == Symbol.CLOUSURE) {
                         makeClousure = true;
@@ -676,6 +677,7 @@ public class LTSCompiler {
                         c.isControlledDet = makeControlledDet;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
+                        
                         compositionType = -1;
                         if (allComposites != null) {
                             allComposites.put(c.name.toString(), c);
@@ -699,7 +701,12 @@ public class LTSCompiler {
         }
     }
 
-    private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
+    private LabelSet buildActionsToErrorSet() {
+    		next_symbol();
+    		return labelSet();
+	}
+
+	private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
         Vector<CompactState> v = new Vector<CompactState>(16);
         v.addAll(h.values());
         return new CompositeState(v);
@@ -724,6 +731,11 @@ public class LTSCompiler {
             next_symbol();
             c.alphaHidden = labelSet();
 //			this.hideMaybeActions(c.alphaHidden);
+        }
+        
+        
+        if (Symbol.PLING == current.kind) {
+        	c.actionsToErrorSet = this.buildActionsToErrorSet();
         }
 
         //Controller Synthesis
@@ -924,7 +936,12 @@ public class LTSCompiler {
             p.alphaHidden = labelSet();
 //			this.hideMaybeActions(p.alphaHidden);
         }
-
+        
+        if (Symbol.PLING == current.kind) {
+            next_symbol();
+            p.actionsToErrorSet = labelSet();
+        	
+        }
         if (Symbol.SINE == current.kind) {
             parseControllerGoal(p);
         }
@@ -2470,15 +2487,14 @@ public class LTSCompiler {
         return definitions;
     }
 
-    private ArrayList<Symbol> controllerSubUpdateController() {
+    private Symbol controllerSubUpdateController() {
         this.expectBecomes();
         next_symbol();
-        ArrayList<Symbol> definitions = new ArrayList<Symbol>();
         current_is(Symbol.UPPERIDENT, "Upperident expected");
-        definitions.add(current);
+        Symbol current = this.current;
         next_symbol();
 
-        return definitions;
+        return current;
 
     }
 

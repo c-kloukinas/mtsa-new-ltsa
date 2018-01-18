@@ -329,7 +329,7 @@ public class ControlStackSynthesiser
     
     try
     {
-      PrintWriter writer = new PrintWriter(new FileWriter("h:/contsynth/controllers/"+lts.name+".nm"));
+      PrintWriter writer = new PrintWriter(new FileWriter(lts.name+".nm"));
       
       final String stateVar = "state_"+lts.name.substring(0, 2); //try to make them unique when combined with other LTSs
       final String responseVar = "response_"+lts.name.substring(0, 2);

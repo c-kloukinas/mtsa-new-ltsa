@@ -1,9 +1,8 @@
 package IntegrationTests;
 
-import ltsa.lts.CompositeState;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSException;
-import ltsa.ui.FileInput;
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
 
@@ -31,20 +30,32 @@ public class LTSTestsUtils {
         ltsFile = input;
     }
 
-    public LTSCompiler compileWithLtsCompiler(FileInput lts) throws IOException {
-        LTSCompiler compiled = LTSCompiler.getCompiler(lts);
+    public LTSCompiler compileWithLtsCompiler(FileInput lts, LTSOutput out) throws IOException {
+        LTSCompiler compiled = new LTSCompiler(lts, out, ".");
         compiled.compile();
         return compiled;
     }
 
+    /**
+     * @param expectController false: no controller expected. true: controller expected.
+     * @param compiled         Compiler with all compositions to be compile
+     * @param allComposites    List of names of compositions that need to be verified for compilation
+     * @return expectedController
+     */
     public boolean existsExpectedController(boolean expectController, LTSCompiler compiled, List<String> allComposites) {
+        LTSOutput output = new TestLTSOuput();
         for (int i = 0; i < allComposites.size(); i++) {
             CompositeState compositeState = compiled.continueCompilation(allComposites.get(i));
+            TransitionSystemDispatcher.applyComposition(compositeState, output);
             expectController = expectController || !compositeState.name.contains("#");
         }
         return expectController;
     }
 
+    /**
+     * @param compiled LTS Compiler to extract composites
+     * @return List of names (strings) of all composites
+     */
     public List<String> getComposites(LTSCompiler compiled) {
         List<String> allComposites = compiled.getCompositesNames();
         if (allComposites.isEmpty())
@@ -66,7 +77,9 @@ public class LTSTestsUtils {
         return Objects.equals(FilenameUtils.getExtension(String.valueOf(fileEntry)), "lts");
     }
 
-    //To be used only for refactoring of tests purposes
+    /**
+     * Method to move current file under test to "failedTest" folder in test resources
+     */
     public void moveFilesToFailedTestsFromFSPtoFailedTests() {
         //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
 //        if (!failedTest.exists()) {
@@ -88,6 +101,10 @@ public class LTSTestsUtils {
 
     }
 
+    /**
+     * @param theFile parent folder to analyse its internal Diretory Structure
+     * @return String with all structure
+     */
     String getDirectoryStructure(File theFile) {
         File parent = theFile.getParentFile();
         String beginning = parent.getAbsolutePath();
@@ -101,13 +118,16 @@ public class LTSTestsUtils {
         return parent.getAbsolutePath().replace(beginning, "");
     }
 
+    /**
+     * Method to move current file under test to "failedTest" folder in test resources
+     */
     public void moveSuccessfullTest() {
         //File failedTest = new File((TestLTSCompose.class.getClassLoader().getResource(".")).getFile().concat("/failedTest/"));
         try {
             String ltsaPath = new File(".").getCanonicalPath() + "/src/test/resources/Yes/";
             if (ltsFile.exists()) {
                 String structure = getDirectoryStructure(ltsFile);
-                File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" +structure + ltsFile.getName());
+                File failedFile = new File(new File(".").getCanonicalPath() + "/src/test/resources/FSP/" + structure + ltsFile.getName());
                 FileUtils.copyFileToDirectory(ltsFile, new File(ltsaPath + structure), true);
                 failedFile.delete();
             }

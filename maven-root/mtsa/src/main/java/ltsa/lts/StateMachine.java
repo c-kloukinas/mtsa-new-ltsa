@@ -48,6 +48,7 @@ class StateMachine {
     boolean isPlant = false;
     boolean isControlledDet = false;
     boolean isMDP= false;
+    Vector<String> actionsToErrorSet;
  
     Symbol goal;
     Hashtable<Integer,CompactState> sequentialInserts;
@@ -92,6 +93,7 @@ class StateMachine {
         // alphabet concealments
         spec.hideAlphabet(this);
         isProperty = spec.isProperty;
+        spec.errorAlphabet(this);
         isMinimal  = spec.isMinimal;
         isDeterministic = spec.isDeterministic;
         isOptimistic = spec.isOptimistic;
@@ -158,7 +160,7 @@ class StateMachine {
         if (isProperty) {
             if (c.isNonDeterministic() || c.hasTau())
                 Diagnostics.fatal("primitive property processes must be deterministic: "+name);
-            c.makeProperty();
+            c.makeProperty(this.actionsToErrorSet);
         }
         check_for_ERROR(c);
         c.reachable();
