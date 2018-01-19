@@ -17,7 +17,7 @@ public class MTSModel {
         this.machines = machines;
         this.currentStates = new Long[machines.length];
         for(int i=0; i < machines.length; i++)
-            currentStates[i] = 0L;
+            currentStates[i] = machines[i].getInitialState();
 
     }
 

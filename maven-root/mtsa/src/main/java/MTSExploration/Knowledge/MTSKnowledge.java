@@ -37,7 +37,6 @@ public class MTSKnowledge {
         for (int i = 0; i < machines.length; i++)
         {
             MTSImpl<Long, String> currentMachine = this.machines[i];
-
             //Adding a new state and setting it as the current one
             currentMachine.addState((long) currentMachine.getStates().size());
             this.currentStates[i] = (long) (currentMachine.getStates().size() -1);

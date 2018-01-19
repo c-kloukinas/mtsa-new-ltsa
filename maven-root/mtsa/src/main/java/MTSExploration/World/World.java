@@ -109,9 +109,14 @@ public class World {
 
     }
 
+    /**
+     * Assumes input actions are uncontrollable
+     * @param availableActions
+     * @return
+     */
     public String chooseUncontrollableAction(Set<String> availableActions)
     {
-        availableActions.removeAll(this.controllableActions);
+        //availableActions.removeAll(this.controllableActions);
 
         ArrayList<String> array = new ArrayList<>();
         array.addAll(availableActions);

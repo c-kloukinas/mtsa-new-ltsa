@@ -32,10 +32,12 @@ public class ExplorationStrategy {
 
     //Podria servirme esto para poder despues buscar estados no explorados
 
+    /**
+     * Assumes input actions are controllable
+     */
     public String chooseAction(Set<String> availableActions)
     {
         Set<String> controllerAvailableActions = getControllerAvailableActions();
-        availableActions.retainAll(this.goal.getControllableActions());
 
         controllerAvailableActions.retainAll(availableActions);
         if (controllerAvailableActions.isEmpty())
@@ -60,11 +62,6 @@ public class ExplorationStrategy {
             return notYetExecuted.get(random.nextInt(notYetExecuted.size()));
         else
         {
-            //TODO: HERE I SHOULD IMPLEMENT THE METHOD GETCONTROLLERNEXTACTION FROM STRATEGYNEWACTION.
-            // How do i do that with multiple machines?
-            // Si copiara ese metodo tendria que recorrer todos los estados posibles de la composicion..
-            // Quizas lo que podria hacer es buscar en el controlador el estado que tenga acciones sin ejecutar.
-
             //Using notYetExecuted purely to be able to get a random item
             notYetExecuted.addAll(availableControllableActions);
             return notYetExecuted.get(random.nextInt(availableControllableActions.size()));

@@ -39,7 +39,6 @@ public class MTSExplorer {
         this.knowledge = knowledge;
         this.model = model;
         this.strategy = strategy;
-        //this.traceStatesCurrentStrategy = new ArrayList<>();
         this.updateKnowledgeWithCurrentStateActions();
         this.lastVisitedStates = knowledge.getCurrentStates();
         this.lastExecutedAction = "";
@@ -52,15 +51,6 @@ public class MTSExplorer {
         return this.knowledge.getMachines();
     }
 
-    public LTSImpl[] getWorldMachines()
-    {
-        return this.world.getMachines();
-    }
-
-    public String[] getWorldNames()
-    {
-        return this.world.getNames();
-    }
 
     public String[] getKnowledgeNames()
     {
@@ -106,40 +96,34 @@ public class MTSExplorer {
 
         Set<String> availableActions = this.world.getAvailableActions();
 
-        Set<String> availableControllableActions = new HashSet<>();
-        availableControllableActions.addAll(availableActions);
+        Set<String> availableControllableActions = new HashSet<>(availableActions);
         availableControllableActions.retainAll(goal.getControllableActions());
 
-        Set<String> availableUncontrollableActions = new HashSet<>();
-        availableUncontrollableActions.addAll(availableActions);
+        Set<String> availableUncontrollableActions = new HashSet<>(availableActions);
         availableUncontrollableActions.removeAll(goal.getControllableActions());
 
         //There are both controllable and uncontrollable available actions
+        /*
         if(!availableControllableActions.isEmpty() && !availableUncontrollableActions.isEmpty())
         {
             if(world.controllersTurn())
-            {
                 action = chooseControllableAction(availableActions);
-                world.execute(action);
-            }
             else
-            {
                 action = chooseUncontrollableAction(availableActions);
-                world.execute(action);
-            }
         }
         else if(!availableControllableActions.isEmpty()) //There are only controllable available actions
-        {
             action = chooseControllableAction(availableActions);
-            world.execute(action);
-        }
         else if(!availableUncontrollableActions.isEmpty()) //There are only uncontrollable available actions
-        {
             action = chooseUncontrollableAction(availableActions);
-            world.execute(action);
-        }
         else
             throw new UnsupportedOperationException("No available actions for execution");
+            */
+        boolean isControllersTurn = controllersTurn(availableControllableActions, availableUncontrollableActions);
+
+        if(isControllersTurn)
+            action = chooseControllableAction(availableControllableActions);
+        else
+            action = chooseUncontrollableAction(availableUncontrollableActions);
         execute(action);
         updateKnowledgeWithCurrentStateActions();
         this.lastExecutedAction = action;
@@ -148,14 +132,24 @@ public class MTSExplorer {
 
     public void explore(String action)
     {
-        this.world.execute(action);
         execute(action);
         updateKnowledgeWithCurrentStateActions();
         this.lastExecutedAction = action;
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
-
+    public boolean controllersTurn(Set<String> availableControllableActions, Set<String>
+            availableUncontrollableActions)
+    {
+        if(!availableControllableActions.isEmpty() && !availableUncontrollableActions.isEmpty())
+            return world.controllersTurn();
+        else if (!availableControllableActions.isEmpty())
+            return true;
+        else if (!availableUncontrollableActions.isEmpty())
+            return false;
+        else
+            throw new UnsupportedOperationException("No available actions for execution");
+    }
 
     public String chooseControllableAction(Set<String> availableActions)
     {
@@ -173,6 +167,8 @@ public class MTSExplorer {
     {
         for(int i = 0; i < knowledge.getMachines().length; i++)
         {
+            //TODO: o pregunto en ambas si esta en el alfabeto o en ambas lo incluyo en el metodo
+            world.execute(action, i);
             if(model.inAlphabet(action, i))
             {
                 model.execute(action, i);

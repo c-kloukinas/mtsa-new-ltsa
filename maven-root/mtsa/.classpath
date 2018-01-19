@@ -27,7 +27,7 @@
 			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
 	</classpathentry>
-<<<<<<< HEAD
+
 	<classpathentry exported="true" kind="lib" path="/home/maureen/.m2/repository/edu/brown/cs/burlap/java_rosbridge/2.0.1/java_rosbridge-2.0.1.jar" sourcepath="/home/maureen/.m2/repository/edu/brown/cs/burlap/java_rosbridge/2.0.1/java_rosbridge-2.0.1-sources.jar">
 		<attributes>
 			<attribute name="maven.pomderived" value="true"/>
@@ -38,12 +38,11 @@
 		</attributes>
 	</classpathentry>
 	<classpathentry kind="lib" path="lib/geographic_msgs-0.5.2.jar"/>
-=======
+
 	<classpathentry excluding="**" kind="src" output="target/test-classes" path="src/test/resources">
 		<attributes>
 			<attribute name="maven.pomderived" value="true"/>
 		</attributes>
 	</classpathentry>
->>>>>>> 4754f2bebad7e9266c5006ad92f2ddad50d3afd0
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>
