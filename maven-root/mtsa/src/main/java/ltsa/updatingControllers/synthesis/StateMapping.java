@@ -44,14 +44,9 @@ public class StateMapping<S> {
 	private Set<S> mapByLastActions(LastActionTree map, String[] lastTakenActions, int lastTakenActionIndex) {
 		Set<S> possibleTargetStates;
 		if (lastTakenActionIndex >= 0) {
-			possibleTargetStates = map.getAllPossibleTargetStates(lastTakenActions[lastTakenActionIndex]);
+			possibleTargetStates = mapByPredecessors(map, lastTakenActions, lastTakenActionIndex);
 		} else { // An incomplete trace
 			possibleTargetStates = map.getAllPossibleTargetStates();
-		}
-		if (possibleTargetStates.size() > 1) {
-			if (lastTakenActionIndex >= 0) {
-				possibleTargetStates = mapByPredecessors(map, lastTakenActions, lastTakenActionIndex);
-			}
 		}
 		return possibleTargetStates;
 	}
@@ -135,11 +130,6 @@ public class StateMapping<S> {
 				states.add(mappedByNoAction);
 			}
 			return states;
-		}
-
-		public Set<S> getAllPossibleTargetStates(String lastTakenAction) {
-			Map<S, Set<S>> targetByPredecessor = tree.get(lastTakenAction);
-			return targetByPredecessor != null ? targetByPredecessor.values().stream().flatMap(s -> s.stream()).collect(Collectors.toSet()) : Sets.newHashSet();
 		}
 
 		public Set<S> getPredecessors(String lastTakenAction) {
