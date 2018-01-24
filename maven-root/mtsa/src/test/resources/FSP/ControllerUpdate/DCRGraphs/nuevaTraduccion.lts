@@ -1,14 +1,14 @@
-range From = 1..7 // there are 3 condition arrows plus 4 IN_CHEKCERs/VARIABLES_SETTERS
-range Checkers_Setters = 4..7
+range From = 0..6 // there are 3 condition arrows plus 4 IN_CHEKCERs/VARIABLES_SETTERS
+range Checkers_Setters = 0..3
 set To = {pm,s,dt,gm}
 
-set FromArrow1 = {{To}.executed[0..1][1], {To}.in[1], {To}.out[1], {To}.required[0..1][1]}
-set FromArrow2 = {{To}.executed[0..1][2], {To}.in[2], {To}.out[2], {To}.required[0..1][2]}
-set FromArrow3 = {{To}.executed[0..1][3], {To}.in[3], {To}.out[3], {To}.required[0..1][3]}
-set FromSetter4 = {{To}.remove[4], {To}.add[4], {To}.add_req[4]}
-set FromSetter5 = {{To}.remove[5], {To}.add[5], {To}.add_req[5]}
-set FromSetter6 = {{To}.remove[6], {To}.add[6], {To}.add_req[6]}
-set FromSetter7 = {{To}.remove[7], {To}.add[7], {To}.add_req[7]}
+set FromSetter0 = {{To}.remove[0], {To}.add[0], {To}.add_req[0]}
+set FromSetter1 = {{To}.remove[1], {To}.add[1], {To}.add_req[1]}
+set FromSetter2 = {{To}.remove[2], {To}.add[2], {To}.add_req[2]}
+set FromSetter3 = {{To}.remove[3], {To}.add[3], {To}.add_req[3]}
+set FromArrow4 = {{To}.executed[0..1][4], {To}.in[4], {To}.out[4], {To}.required[0..1][4]}
+set FromArrow5 = {{To}.executed[0..1][5], {To}.in[5], {To}.out[5], {To}.required[0..1][5]}
+set FromArrow6 = {{To}.executed[0..1][6], {To}.in[6], {To}.out[6], {To}.required[0..1][6]}
 
 set Setters = {{To}.remove[Checkers_Setters], {To}.add[Checkers_Setters], {To}.add_req[Checkers_Setters]}
 set ValuesCheckers = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
@@ -33,50 +33,59 @@ REQ = (end -> NOT_REQ
 
 // ONLY ONE ACTIVITY IS CHECKED AND EXECUTED AT A TIME
 ONCE_PER_TIME = (check[i:0..3] -> S[i]),
-S[i:0..3] = (start[i] -> end[i] -> ONCE_PER_TIME | checked[i] -> ONCE_PER_TIME)/
+S[i:0..3] = (ValuesCheckers -> S[i] | start[i] -> end[i] -> ONCE_PER_TIME | checked[i] -> ONCE_PER_TIME)/
 		{pm.start/start[0], pm.end/end[0], pm.check/check[0], pm.checked/checked[0],
 		s.start/start[1], s.end/end[1], s.check/check[1], s.checked/checked[1],
-		dt.start/start[2], dt.end/end[2], dt.check/check[2], dt.checked/checked[2],
-		gm.start/start[3], gm.end/end[3], gm.check/check[3], gm.checked/checked[3]}.
+		gm.start/start[2], gm.end/end[2], gm.check/check[2], gm.checked/checked[2],
+		dt.start/start[3], dt.end/end[3], dt.check/check[3], dt.checked/checked[3]}.
+
 
 // GOALS
 
 // activity must be included
 PM_IN_CHECKER 	= (pm.check -> CHECKING),
-CHECKING 		= (pm.in[4] -> pm.start -> PM_IN_CHECKER | pm.out[4] -> pm.checked -> PM_IN_CHECKER).
+CHECKING 		= (pm.in[0] -> pm.start -> PM_IN_CHECKER | pm.out[0] -> pm.checked -> PM_IN_CHECKER).
+
 S_IN_CHECKER 	= (s.check -> CHECKING),
-CHECKING 		= (s.in[5] -> s.start -> S_IN_CHECKER | s.out[5] -> s.checked -> S_IN_CHECKER).
+CHECKING 		= (s.in[1] -> READY | s.out[1] -> TRAP | s.checked -> S_IN_CHECKER),
+READY 			= (s.start -> S_IN_CHECKER | s.checked -> S_IN_CHECKER),
+TRAP 			= (s.checked -> S_IN_CHECKER).
+
 GM_IN_CHECKER 	= (gm.check -> CHECKING),
-CHECKING 		= (gm.in[6] -> gm.start -> GM_IN_CHECKER | gm.out[6] -> gm.checked -> GM_IN_CHECKER).
+CHECKING 		= (gm.in[2] -> READY | gm.out[2] -> TRAP | gm.checked -> GM_IN_CHECKER),
+READY 			= (gm.start -> GM_IN_CHECKER | gm.checked -> GM_IN_CHECKER),
+TRAP 			= (gm.checked -> GM_IN_CHECKER).
+
 DT_IN_CHECKER 	= (dt.check -> CHECKING),
-CHECKING		= (dt.in[7] -> dt.start -> DT_IN_CHECKER | dt.out[7] -> dt.checked -> DT_IN_CHECKER).
+CHECKING		= (dt.in[3] -> READY | dt.out[3] -> TRAP | dt.checked -> DT_IN_CHECKER),
+READY 			= (dt.start -> DT_IN_CHECKER | dt.checked -> DT_IN_CHECKER),
+TRAP			= (dt.checked -> DT_IN_CHECKER).
 
 // conditions
 PM_S  = (s.check -> PM_S0),
-PM_S0 = (pm.in[1] -> PM_S1 | pm.out[1] -> s.checked -> PM_S),
-PM_S1 = (pm.executed[1][1] -> PM_S2 | pm.executed[0][1] -> s.checked -> PM_S),
-PM_S2 = (s.start -> PM_S)+{FromArrow1}.
+PM_S0 = (pm.in[4] -> PM_S1 | pm.out[4] -> TRAP | s.checked -> PM_S),
+PM_S1 = (pm.executed[1][4] -> PM_S2 | pm.executed[0][4] -> TRAP | s.checked -> PM_S),
+PM_S2 = (s.start -> PM_S | s.checked -> PM_S),
+TRAP  = (s.checked -> PM_S)+{FromArrow4}.
 
 S_GM  = (gm.check -> S_GM0),
-S_GM0 = (s.in[2] -> S_GM1 | s.out[2] -> gm.checked -> S_GM),
-S_GM1 = (s.executed[1][2] -> S_GM2 | s.executed[0][2] -> gm.checked -> S_GM),
-S_GM2 = (gm.start -> S_GM)+{FromArrow2}.
+S_GM0 = (s.in[5] -> S_GM1 | s.out[5] -> TRAP | gm.checked -> S_GM),
+S_GM1 = (s.executed[1][5] -> S_GM2 | s.executed[0][5] -> TRAP | gm.checked -> S_GM),
+S_GM2 = (gm.start -> S_GM | gm.checked -> S_GM),
+TRAP  = (gm.checked -> S_GM)+{FromArrow5}.
 
 S_DT  = (dt.check -> S_DT0),
-S_DT0 = (s.in[3] -> S_DT1 | s.out[3] -> dt.checked -> S_DT),
-S_DT1 = (s.executed[1][3] -> S_DT2 | s.executed[0][3] -> dt.checked -> S_DT),
-S_DT2 = (dt.start -> S_DT)+{FromArrow3}.
+S_DT0 = (s.in[6] -> S_DT1 | s.out[6] -> TRAP | dt.checked -> S_DT),
+S_DT1 = (s.executed[1][6] -> S_DT2 | s.executed[0][6] -> TRAP | dt.checked -> S_DT),
+S_DT2 = (dt.start -> S_DT | dt.checked -> S_DT),
+TRAP  = (dt.checked -> S_DT)+{FromArrow6}.
 
 // During execution, variables values change
 
-PM_VARIABLE_SETTER = (pm.start -> s.add_req[4] -> gm.add_req[4] ->  pm.end -> PM_VARIABLE_SETTER |
-					ValuesCheckers -> PM_VARIABLE_SETTER)+{FromSetter4}.
-S_VARIABLE_SETTER = (s.start -> gm.add[5] -> dt.add[5] -> s.end -> S_VARIABLE_SETTER | 
-					ValuesCheckers -> S_VARIABLE_SETTER)+{FromSetter5}.
-GM_VARIABLE_SETTER = (gm.start -> dt.remove[6] -> gm.end -> GM_VARIABLE_SETTER | 
-					ValuesCheckers -> GM_VARIABLE_SETTER)+{FromSetter6}.
-DT_VARIABLE_SETTER = (dt.start -> s.add_req[7] -> gm.remove[7] -> dt.end -> DT_VARIABLE_SETTER | 
-					ValuesCheckers -> DT_VARIABLE_SETTER)+{FromSetter7}.
+PM_VARIABLE_SETTER = (pm.start -> s.add_req[0] -> gm.add_req[0] ->  pm.end -> PM_VARIABLE_SETTER)+{FromSetter0}.
+S_VARIABLE_SETTER = (s.start -> gm.add[1] -> dt.add[1] -> s.end -> S_VARIABLE_SETTER)+{FromSetter1}.
+GM_VARIABLE_SETTER = (gm.start -> dt.remove[2] -> gm.end -> GM_VARIABLE_SETTER)+{FromSetter2}.
+DT_VARIABLE_SETTER = (dt.start -> s.add_req[3] -> gm.remove[3] -> dt.end -> DT_VARIABLE_SETTER)+{FromSetter3}.
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
@@ -85,7 +94,9 @@ DT_VARIABLE_SETTER = (dt.start -> s.add_req[7] -> gm.remove[7] -> dt.end -> DT_V
 	
 ||OldEnvironment = (ONCE_PER_TIME || To:NOT_EXECUTED || To:IN || To:NOT_REQ).
 
-||Hospital = (OldSafetyGoals || OldEnvironment)@{{To}.check,{To}.checked,{To}.start,{To}.end}.
+||Hospital = (PM_VARIABLE_SETTER || S_VARIABLE_SETTER || GM_VARIABLE_SETTER || DT_VARIABLE_SETTER ||
+			PM_S || S_GM || S_DT || PM_IN_CHECKER || S_IN_CHECKER || GM_IN_CHECKER || DT_IN_CHECKER ||
+			ONCE_PER_TIME || To:NOT_EXECUTED || To:IN || To:NOT_REQ)@{{To}.start,{To}.end}.
 
 ||HidedHospital = Hospital\{dt.add[4]}.
 ||Minimal = HidedHospital.
@@ -102,7 +113,7 @@ S2 = (pm.start -> pm.end -> S2 | s.start -> s.end -> S2 | gm.start -> gm.end -> 
 S3 = (pm.start -> pm.end -> S3 | gm.start -> gm.end -> S3 | s.start -> s.end -> S2),
 S4 = (pm.start -> pm.end -> S4 | dt.start -> dt.end -> S4 | s.start -> s.end -> S2).
 
-property ||Prop_hospital = MinimalHospital.
+property ||Prop_hospital = Minimal.
 
 ||CHECK_OLD = (OLD_DESIRED || Prop_hospital).
 	
