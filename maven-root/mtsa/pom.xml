@@ -34,10 +34,10 @@
                             <value>false</value>
                         </property>
                     </properties>
-                    <forkCount>4</forkCount>
-                    <reuseForks>false</reuseForks>
-                    <parallel>methods</parallel>
-                    <threadCount>4</threadCount>
+                    <forkCount>1C</forkCount>
+                    <reuseForks>true</reuseForks>
+                    <!--<parallel>methods</parallel>-->
+                    <!--<threadCount>4</threadCount>-->
 
                     <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
 
