@@ -35,7 +35,7 @@
                         </property>
                     </properties>
                     <forkCount>1C</forkCount>
-                    <reuseForks>true</reuseForks>
+                    <reuseForks>false</reuseForks>
                     <parallel>methods</parallel>
                     <useUnlimitedThreads>true</useUnlimitedThreads>
                     <!--<threadCount>4</threadCount>-->
