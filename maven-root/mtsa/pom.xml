@@ -35,8 +35,9 @@
                         </property>
                     </properties>
                     <forkCount>1C</forkCount>
-                    <reuseForks>true</reuseForks>
-                    <!--<parallel>methods</parallel>-->
+                    <reuseForks>false</reuseForks>
+                    <parallel>methods</parallel>
+                    <useUnlimitedThreads>true</useUnlimitedThreads>
                     <!--<threadCount>4</threadCount>-->
 
                     <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
