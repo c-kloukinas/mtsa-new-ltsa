@@ -537,6 +537,7 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     Symbol controlledActions = null;
+                    LabelSet actionsToErrorSet = null;
 
                     if (current.kind == Symbol.CLOUSURE) {
                         makeClousure = true;
@@ -676,6 +677,7 @@ public class LTSCompiler {
                         c.isControlledDet = makeControlledDet;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
+
                         compositionType = -1;
                         if (allComposites != null) {
                             allComposites.put(c.name.toString(), c);
@@ -697,6 +699,11 @@ public class LTSCompiler {
         } catch (DuplicatedTriggeredScenarioDefinitionException e) {
             Diagnostics.fatal("duplicate Chart definition: " + e.getName());
         }
+    }
+
+    private LabelSet buildActionsToErrorSet() {
+        next_symbol();
+        return labelSet();
     }
 
     private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
@@ -724,6 +731,11 @@ public class LTSCompiler {
             next_symbol();
             c.alphaHidden = labelSet();
 //			this.hideMaybeActions(c.alphaHidden);
+        }
+
+
+        if (Symbol.PLING == current.kind) {
+            c.actionsToErrorSet = this.buildActionsToErrorSet();
         }
 
         //Controller Synthesis
@@ -861,7 +873,7 @@ public class LTSCompiler {
             r.defns = relabelSet();
         } else {
             r.newlabel = labelElement();
-            current_is(Symbol.DIVIDE, "/ expected");
+            current_is(Symbol.DIVIDE, "\\ expected");
             next_symbol();
             r.oldlabel = labelElement();
         }
@@ -925,6 +937,11 @@ public class LTSCompiler {
 //			this.hideMaybeActions(p.alphaHidden);
         }
 
+        if (Symbol.PLING == current.kind) {
+            next_symbol();
+            p.actionsToErrorSet = labelSet();
+
+        }
         if (Symbol.SINE == current.kind) {
             parseControllerGoal(p);
         }

@@ -38,7 +38,7 @@ public class ProgressCheck {
 		progress = true;
 		output.outln("Progress Check...");
 		long start = System.currentTimeMillis();
-		ProgressTest.initTests(mach.getAlphabet());
+		ProgressTest.initTests(mach.getTransitionsLabels());
 		stack = new Stack();
 		findCC(); // compute components
 		// output.outln("#connected components = "+ncomp);
@@ -56,7 +56,7 @@ public class ProgressCheck {
 		progress = false;
 		output.outln("LTL Property Check...");
 		long start = System.currentTimeMillis();
-		accept = acceptLabel(mach.getAlphabet());
+		accept = acceptLabel(mach.getTransitionsLabels());
 		if (accept < 0) {
 			output.outln("No labeled acceptance states.");
 			return;
@@ -162,7 +162,7 @@ public class ProgressCheck {
 		ncomp++;
 		boolean hasAccept = false;
 		Stack trace = new Stack();
-		BitSet hasActions = new BitSet(mach.getAlphabet().length);
+		BitSet hasActions = new BitSet(mach.getTransitionsLabels().length);
 		// output.out("{");
 		byte[] m;
 		byte[] accstate = currentState;
@@ -222,7 +222,7 @@ public class ProgressCheck {
 	}
 
 	private boolean missing(BitSet actions) {
-		int alphalen = mach.getAlphabet().length;
+		int alphalen = mach.getTransitionsLabels().length;
 		if (ProgressTest.noTests()) { // check for all actions
 			for (int i = 1; i < alphalen; ++i) {
 				if (!actions.get(i))
@@ -319,7 +319,7 @@ public class ProgressCheck {
 
 	private void printSet(BitSet actions, boolean missing) {
 		Vector v = new Vector();
-		String[] alphabet = mach.getAlphabet();
+		String[] alphabet = mach.getTransitionsLabels();
 		for (int i = 1; i < alphabet.length; ++i) {
 			if ((missing && !actions.get(i)) || (!missing && actions.get(i))) {
 				v.addElement(alphabet[i]);
@@ -372,7 +372,7 @@ public class ProgressCheck {
 			return;
 		cycleTrace = getCycleTrace(trace, root);
 		output.outln("Violation of LTL property: "
-				+ (mach.getAlphabet())[accept]);
+				+ (mach.getTransitionsLabels())[accept]);
 		output.outln("Trace to terminal set of states:");
 		// printTrace(errorTrace);
 		tracer.print(output, errorTrace, true);
@@ -399,7 +399,7 @@ public class ProgressCheck {
 		int act = 0;
 		while (!transitions.empty()) {
 			act = transitions.getAction();
-			// output.outln("finding next "+(mach.getAlphabet())[act]);
+			// output.outln("finding next "+(mach.getTransitionsLabels())[act]);
 			if (act == accept && accept > 0 || stateLabel(act)) {
 				transitions.next();
 			} else {
@@ -413,7 +413,7 @@ public class ProgressCheck {
 		}
 		if (cycle != null) {
 			trace = mach.getTraceToState(cycle, root);
-			trace.add(0, (mach.getAlphabet())[act]);
+			trace.add(0, (mach.getTransitionsLabels())[act]);
 		}
 		return trace;
 	}
@@ -427,7 +427,7 @@ public class ProgressCheck {
 	}
 
 	private boolean stateLabel(int act) {
-		String s = (mach.getAlphabet())[act];
+		String s = (mach.getTransitionsLabels())[act];
 		return s.charAt(0) == '_';
 	}
 

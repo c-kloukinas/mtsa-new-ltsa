@@ -137,7 +137,7 @@ public class CompactState implements Automata {
 			}
 		}
 	}*/
-	/* This version handles FALSE 13th June 2004 */
+    /* This version handles FALSE 13th June 2004 */
     public void makeSafety() {
         int acceptState = -1;
         for (int i = 0; i < maxStates; i++) {
@@ -323,14 +323,14 @@ public class CompactState implements Automata {
         dohiding(visible);
     }
 
-	private BitSet labelsToBitset(Vector<String> labels, boolean condition) {
-		BitSet visible = new BitSet(alphabet.length);
-        for(int i=1; i<alphabet.length ; ++i) {
-           if (condition==contains(alphabet[i],labels)) visible.set(i);
+    private BitSet labelsToBitset(Vector<String> labels, boolean condition) {
+        BitSet visible = new BitSet(alphabet.length);
+        for (int i = 1; i < alphabet.length; ++i) {
+            if (condition == contains(alphabet[i], labels)) visible.set(i);
         }
-		return visible;
-	}
-  
+        return visible;
+    }
+
     private void dohiding(BitSet visible) {
         Integer tau = new Integer(Declaration.TAU);
         Integer tauMaybe = new Integer(Declaration.TAU_MAYBE);
@@ -371,23 +371,23 @@ public class CompactState implements Automata {
 
     // make every state have transitions to ERROR state
     // for actions not already declared from that state
-	// properties can terminate in any state,however, we set no end state
-	
-	private boolean prop = false;
-	
-	public boolean isProperty() {
-		return prop;
-	}	
-	
+    // properties can terminate in any state,however, we set no end state
+
+    private boolean prop = false;
+
+    public boolean isProperty() {
+        return prop;
+    }
+
     public void makeProperty(Vector<String> actionsToErrorSet) {
-    		BitSet toError = null;
-    		if (actionsToErrorSet!=null) {
-    			toError = this.labelsToBitset(actionsToErrorSet,true);
-    		}
-		endseq = -9999;
-		prop = true;
-        for (int i=0; i<maxStates; i++ )
-            states[i] = EventState.addTransToError(states[i],alphabet.length,toError);
+        BitSet toError = null;
+        if (actionsToErrorSet != null) {
+            toError = this.labelsToBitset(actionsToErrorSet, true);
+        }
+        endseq = -9999;
+        prop = true;
+        for (int i = 0; i < maxStates; i++)
+            states[i] = EventState.addTransToError(states[i], alphabet.length, toError);
     }
 
     public void unMakeProperty() {
@@ -737,19 +737,22 @@ public class CompactState implements Automata {
 
     }
 
-    public String[] getAlphabet() {
+    public String[] getTransitionsLabels() {
         return alphabet;
     }
 
-    public String[] getPureAlphabet() {
-        Alphabet currentAlphabet = new Alphabet(this);
-        Set<String> set = currentAlphabet.root.toSet();
-        String[] result = new String[set.size()];
-        Iterator iterate = set.iterator();
-        for (int i = 0; i < currentAlphabet.root.toSet().size(); i++) {
-            result[i] = (String) iterate.next();
+    public String[] getAlphabet() {
+        String[] alphabet = this.getTransitionsLabels();
+        int size = alphabet.length;
+        Set<String> result = new HashSet<String>();
+        for (int i = 0; i < size; i++) {
+            String label = alphabet[i];
+            if (!label.contains("?") && !label.startsWith("tau")) {
+                result.add(label);
+            }
         }
-        return result;
+
+        return result.toArray(new String[result.size()]);
     }
 
     public Vector<String> getAlphabetV() {

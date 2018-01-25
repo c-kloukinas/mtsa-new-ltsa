@@ -3,22 +3,9 @@ package ltsa.lts;
 import static ltsa.lts.util.MTSUtils.*;
 
 import java.util.Enumeration;
-import java.util.HashSet;
 import java.util.Hashtable;
-import java.util.Set;
 import java.util.Vector;
 
-import org.apache.commons.lang.Validate;
-
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-
-import ltsa.control.ControllerGoalDefinition;
-import ltsa.control.util.GoalDefToControllerGoal;
-import MTSSynthesis.controller.model.ControllerGoal;
-
-import ltsa.lts.ltl.AssertDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 class StateMachine {
@@ -124,15 +111,15 @@ class StateMachine {
             c.alphabet[j] = s;
         }
         if (!isProperty) {
-        	c.alphabet = getAlphabetWithMaybes(c.getAlphabet());
+        	c.alphabet = getAlphabetWithMaybes(c.getTransitionsLabels());
         	//THIS IS WHERE THE SIN OCCURS ***
-        	//c.alphabet = buildAlphabet(c.getAlphabet());
+        	//c.alphabet = buildAlphabet(c.getTransitionsLabels());
         } else {
-        	c.alphabet = addTauMaybeAlphabet(c.getAlphabet());
+        	c.alphabet = addTauMaybeAlphabet(c.getTransitionsLabels());
         }
         alphabet.clear();
-        for (int i = 0; i < c.getAlphabet().length; i++) {
-			alphabet.put(c.getAlphabet()[i], i);
+        for (int i = 0; i < c.getTransitionsLabels().length; i++) {
+			alphabet.put(c.getTransitionsLabels()[i], i);
         }
         c.states = new EventState[c.maxStates];
         e = transitions.elements();

@@ -1,16 +1,10 @@
 package FSP2MTS.ac.ic.doc.mtstools;
 
-import java.util.HashSet;
-import java.util.Set;
-
 import ltsa.lts.CompactState;
 import ltsa.lts.MyList;
 import ltsa.lts.util.MTSUtils;
 
-import org.apache.commons.collections.CollectionUtils;
-
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import FSP2MTS.ac.ic.doc.mtstools.test.util.MTSTestBase;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 
@@ -24,7 +18,7 @@ public class MTSToAutomataConverterTest extends MTSTestBase {
 		CompactState automata = (CompactState) converter.convert(mts, "dipi");
 		assertNotNull(automata);
 		
-		String[] alphabet = automata.getAlphabet();
+		String[] alphabet = automata.getTransitionsLabels();
 		assertEquals(alphabet[0], TAU_ACTION);
 		assertEquals(alphabet[1], TAU_MAYBE_ACTION);
 		assertEquals(alphabet[2], A_ACTION);
@@ -48,7 +42,7 @@ public class MTSToAutomataConverterTest extends MTSTestBase {
 		CompactState automata = (CompactState) converter.convert(mts, "dipi");
 		assertNotNull(automata);
 		
-		String[] alphabet = automata.getAlphabet();
+		String[] alphabet = automata.getTransitionsLabels();
 		Set<String> alphaNoTau = new HashSet<String>();
 		for (int i = 0; i < alphabet.length; i++) {
 			if (!alphabet[i].contains("tau")) {
@@ -82,7 +76,7 @@ public class MTSToAutomataConverterTest extends MTSTestBase {
 		CompactState automata = (CompactState) converter.convert(mts, "dipi");
 		assertNotNull(automata);
 		
-		String[] alphabet = automata.getAlphabet();
+		String[] alphabet = automata.getTransitionsLabels();
 		assertEquals(alphabet[0], "a");
 		assertEquals(alphabet[1], "a?");
 		
@@ -106,7 +100,7 @@ public class MTSToAutomataConverterTest extends MTSTestBase {
 		CompactState automata = (CompactState) converter.convert(mts, "dipi");
 		assertNotNull(automata);
 		
-		String[] alphabet = automata.getAlphabet();
+		String[] alphabet = automata.getTransitionsLabels();
 		assertEquals(alphabet[0], "a");
 		assertEquals(alphabet[1], "a?");
 		
@@ -132,7 +126,7 @@ public class MTSToAutomataConverterTest extends MTSTestBase {
 		CompactState automata = (CompactState) converter.convert(mts, "dipi");
 		assertNotNull(automata);
 		
-		String[] alphabet = automata.getAlphabet();
+		String[] alphabet = automata.getTransitionsLabels();
 		Set<String> alphabetSet = new HashSet<String>();
 		Set<String> expectedAlphabetSet = new HashSet<String>();
 		CollectionUtils.addAll(alphabetSet, alphabet);
