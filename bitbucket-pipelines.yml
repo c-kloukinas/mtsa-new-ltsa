@@ -1,5 +1,8 @@
 image: maven:3.5.0-jdk-8
 
+options:
+  size: 2x
+
 pipelines:
     default:
     - step:
