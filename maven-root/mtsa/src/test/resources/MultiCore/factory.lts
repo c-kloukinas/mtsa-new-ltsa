@@ -14,3 +14,5 @@ controllerSpec G = {
 }
 
 controller ||C = (FACTORY)~{G}.
+
+assert TESTGOAL = []<>makeA
