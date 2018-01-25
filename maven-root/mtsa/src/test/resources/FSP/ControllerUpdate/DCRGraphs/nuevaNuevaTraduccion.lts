@@ -1,0 +1,82 @@
+set To = {pm,s,dt,gm}
+set Variables = {To.in,To.out,To.required}
+set A = {Variables,To.exec,empty_set,check,checked}
+set UncA = {To.exec}
+set ControllableActions = {A\UncA}
+
+
+//ENVIRONMENT
+fluent PmExecuted = <pm.exec,empty_set>
+fluent SExecuted = <s.exec,empty_set>
+fluent DtExecuted = <dt.exec,empty_set>
+fluent GmExecuted = <gm.exec,empty_set>
+
+EMPTY_SET = (empty_set -> ERROR).
+
+fluent PmIn = <pm.in, pm.out> initially 1
+fluent SIn = <s.in, s.out> initially 1
+fluent DtIn = <dt.in, dt.out> initially 1
+fluent GmIn = <gm.in, gm.out> initially 1
+
+fluent PmRequired = <pm.required,pm.exec>
+fluent SRequired = <s.required,s.exec>
+fluent DtRequired = <dt.required,dt.exec>
+fluent GmRequired = <gm.required,gm.exec>
+
+ONCE_PER_TIME 	= (check -> CHECKING),
+CHECKING		= (checked -> EXECUTE | Variables -> CHECKING),
+EXECUTE 		= (To.exec -> ONCE_PER_TIME).
+
+// GOALS
+
+// activity must be included
+ltl_property PmIncluded 	= [](pm.exec -> PmIn)
+ltl_property SIncluded 		= [](s.exec -> SIn)
+ltl_property DtIncluded 	= [](dt.exec -> DtIn)
+ltl_property GmIncluded 	= [](gm.exec -> GmIn)
+
+// conditions
+ltl_property CondPmToS 		= [](s.exec -> (PmExecuted && PmIn))
+ltl_property CondSToGm 		= [](gm.exec -> (SExecuted && SIn))
+ltl_property CondSToDt 		= [](dt.exec -> (SExecuted && SIn))
+
+// responses
+ltl_property RespPmToS  	= [](pm.exec -> (!check W s.required))
+ltl_property RespPmToGm 	= [](pm.exec -> (!check W gm.required))
+ltl_property RespDtToS  	= [](dt.exec -> (!check W s.required)) 
+
+// inclusions
+ltl_property IncSToGm		= [](s.exec -> (!check W gm.in))
+ltl_property IncSToDt		= [](s.exec -> (!check W dt.in))
+
+// exclusions
+ltl_property ExcDtToGm		= [](dt.exec -> (!check W gm.out))
+ltl_property ExcGmToDt		= [](gm.exec -> (!check W dt.out))
+
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+
+||OldEnvironment = (ONCE_PER_TIME || EMPTY_SET).
+
+controllerSpec OldSpec = {
+	liveness = {PmExecuted,SExecuted,DtExecuted,GmExecuted}
+    safety = {PmIncluded, SIncluded, DtIncluded, GmIncluded, CondPmToS, CondSToGm, CondSToDt, 
+    		RespPmToS, RespPmToGm, RespDtToS, IncSToGm, IncSToDt, ExcDtToGm, ExcGmToDt}
+    controllable = {ControllableActions}
+}
+
+controller ||Hospital = OldEnvironment~{OldSpec}.
+||EnvironmentAndController = (MinimalHospital || LiveController).
+
+OLD_DESIRED = S0,
+S0 = (pm.start -> pm.end -> S1),
+S1 = (pm.start -> pm.end -> S1 | s.start -> s.end -> S2),
+S2 = (pm.start -> pm.end -> S2 | s.start -> s.end -> S2 | gm.start -> gm.end -> S3 | dt.start -> dt.end -> S4),
+S3 = (pm.start -> pm.end -> S3 | gm.start -> gm.end -> S3 | s.start -> s.end -> S2),
+S4 = (pm.start -> pm.end -> S4 | dt.start -> dt.end -> S4 | s.start -> s.end -> S2).
+
+property ||Prop_hospital = Minimal.
+
+||CHECK_OLD = (OLD_DESIRED || Prop_hospital).
+	
+
+
