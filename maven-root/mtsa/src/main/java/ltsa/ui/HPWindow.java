@@ -935,7 +935,11 @@ public class HPWindow extends JFrame implements Runnable {
                 case DO_GRAPH_UPDATE:
                     doGraphUpdate();
                     break;
-
+                case DO_execute:
+                    animate();
+                    break;
+                default:
+                    ltsOutput.outln("**** The option selected is not implemented. ");
             }
         } catch (Throwable e) {
             showOutput();
