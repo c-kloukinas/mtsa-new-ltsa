@@ -677,7 +677,7 @@ public class LTSCompiler {
                         c.isControlledDet = makeControlledDet;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
-                        
+
                         compositionType = -1;
                         if (allComposites != null) {
                             allComposites.put(c.name.toString(), c);
@@ -702,11 +702,11 @@ public class LTSCompiler {
     }
 
     private LabelSet buildActionsToErrorSet() {
-    		next_symbol();
-    		return labelSet();
-	}
+        next_symbol();
+        return labelSet();
+    }
 
-	private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
+    private CompositeState noCompositionExpression(Hashtable<String, CompactState> h) {
         Vector<CompactState> v = new Vector<CompactState>(16);
         v.addAll(h.values());
         return new CompositeState(v);
@@ -732,10 +732,10 @@ public class LTSCompiler {
             c.alphaHidden = labelSet();
 //			this.hideMaybeActions(c.alphaHidden);
         }
-        
-        
+
+
         if (Symbol.PLING == current.kind) {
-        	c.actionsToErrorSet = this.buildActionsToErrorSet();
+            c.actionsToErrorSet = this.buildActionsToErrorSet();
         }
 
         //Controller Synthesis
@@ -936,11 +936,11 @@ public class LTSCompiler {
             p.alphaHidden = labelSet();
 //			this.hideMaybeActions(p.alphaHidden);
         }
-        
+
         if (Symbol.PLING == current.kind) {
             next_symbol();
             p.actionsToErrorSet = labelSet();
-        	
+
         }
         if (Symbol.SINE == current.kind) {
             parseControllerGoal(p);

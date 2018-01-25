@@ -27,6 +27,8 @@ public class ControllerGoalDefinition {
 	private boolean reachability;
 	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
+	//TODO should remove test_PARALLEL from here. Already in MTSA
+	private int parallel;
 
 	public boolean isNonBlocking() {
 		return isNonBlocking;
@@ -57,6 +59,8 @@ public class ControllerGoalDefinition {
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
+		//TODO should remove test_PARALLEL from here. Already in MTSA
+		this.parallel = 0;
 	}
 
 	public ControllerGoalDefinition(String name) {
@@ -297,5 +301,17 @@ public class ControllerGoalDefinition {
 	
 	public void setNonTransient(boolean nonTransient) {
 		this.nonTransient = nonTransient;
+	}
+	//TODO should remove test_PARALLEL from here. Already in MTSA
+	public void setParallel(int parallel) {
+		this.parallel = parallel;
+	}
+
+	/*public boolean isParallel() {
+		return parallel;
+	}*/
+	//TODO should remove test_PARALLEL from here. Already in MTSA
+	public int parallelRankingThreads() {
+		return parallel;
 	}
 }
