@@ -5,17 +5,12 @@ import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
-import ltsa.lts.LTSOutput;
 import org.apache.commons.lang.ArrayUtils;
 
 
-import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Random;
 import java.util.Set;
 
 public class MTSExplorer {
@@ -39,7 +34,7 @@ public class MTSExplorer {
         this.knowledge = knowledge;
         this.model = model;
         this.strategy = strategy;
-        this.updateKnowledgeWithCurrentStateActions();
+        this.refineKnowledge();
         this.lastVisitedStates = knowledge.getCurrentStates();
         this.lastExecutedAction = "";
     }
@@ -59,6 +54,24 @@ public class MTSExplorer {
 
     public Set<String> getAvailableActions() { return this.world.getAvailableActions();}
 
+    public String solveMTSControlProblemFromInitialState()
+    {
+        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+
+        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput());
+    }
+
+    public String solveMTSControlProblemFromCurrentState()
+    {
+        MTS<Long, String> knowledgeComposition = this.knowledge.compose();
+
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+
+        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput());
+    }
+    /*
     public String getMTSControlProblemAnswer()
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.compose();
@@ -76,7 +89,7 @@ public class MTSExplorer {
         }
         return answer;
     }
-
+    */
     public void reset()
     {
         this.knowledge.reset();
@@ -86,10 +99,32 @@ public class MTSExplorer {
 
     //Exploration
 
+
+    public void explore()
+    {
+        Set<String> availableActions = this.world.getAvailableActions();
+
+        Set<String> availableControllableActions = new HashSet<>(availableActions);
+        availableControllableActions.retainAll(this.goal.getControllableActions());
+
+        Set<String> availableUncontrollableActions = new HashSet<>(availableActions);
+        availableUncontrollableActions.removeAll(this.goal.getControllableActions());
+
+        Set<String> chosenControllableActions = this.strategy.chooseControllableActions(availableControllableActions);
+        String action = this.world.chooseAction(chosenControllableActions, availableUncontrollableActions);
+
+        execute(action);
+
+        refineKnowledge();
+
+        this.lastExecutedAction = action;
+        this.lastVisitedStates = knowledge.getCurrentStates();
+    }
     /**
      * Chooses an action, executes it and updates the MTSKnowledge
      */
     //TODO revisar este if feo para ver si lo puedo hacer mas lindo
+    /*
     public void explore()
     {
         String action;
@@ -102,22 +137,6 @@ public class MTSExplorer {
         Set<String> availableUncontrollableActions = new HashSet<>(availableActions);
         availableUncontrollableActions.removeAll(goal.getControllableActions());
 
-        //There are both controllable and uncontrollable available actions
-        /*
-        if(!availableControllableActions.isEmpty() && !availableUncontrollableActions.isEmpty())
-        {
-            if(world.controllersTurn())
-                action = chooseControllableAction(availableActions);
-            else
-                action = chooseUncontrollableAction(availableActions);
-        }
-        else if(!availableControllableActions.isEmpty()) //There are only controllable available actions
-            action = chooseControllableAction(availableActions);
-        else if(!availableUncontrollableActions.isEmpty()) //There are only uncontrollable available actions
-            action = chooseUncontrollableAction(availableActions);
-        else
-            throw new UnsupportedOperationException("No available actions for execution");
-            */
         boolean isControllersTurn = controllersTurn(availableControllableActions, availableUncontrollableActions);
 
         if(isControllersTurn)
@@ -129,15 +148,17 @@ public class MTSExplorer {
         this.lastExecutedAction = action;
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
+    */
 
     public void explore(String action)
     {
         execute(action);
-        updateKnowledgeWithCurrentStateActions();
+        refineKnowledge();
         this.lastExecutedAction = action;
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
+    /*
     public boolean controllersTurn(Set<String> availableControllableActions, Set<String>
             availableUncontrollableActions)
     {
@@ -150,7 +171,8 @@ public class MTSExplorer {
         else
             throw new UnsupportedOperationException("No available actions for execution");
     }
-
+*/
+    /*
     public String chooseControllableAction(Set<String> availableActions)
     {
         return this.strategy.chooseAction(availableActions);
@@ -160,7 +182,7 @@ public class MTSExplorer {
     {
         return world.chooseUncontrollableAction(availableActions);
     }
-
+    */
     //I'm assuming that if the action is in the machine's alphabet, then it must be available to execute
     //as we have obtained this action from the enabled actions in the world
     public void execute(String action)
@@ -180,7 +202,7 @@ public class MTSExplorer {
         }
     }
 
-    public void updateKnowledgeWithCurrentStateActions()
+    public void refineKnowledge()
     {
         //MTSKnowledge and world have the same number of machines
         for(int i = 0; i < knowledge.getMachines().length; i++)

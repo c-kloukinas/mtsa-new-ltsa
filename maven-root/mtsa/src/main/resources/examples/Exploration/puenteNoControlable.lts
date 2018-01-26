@@ -7,6 +7,7 @@ CRUZO = (abrir->CRUZO | cerrar->CERRADO | ganar->CRUZO).
 PUENTE = PUENTE_CERRADO,
 PUENTE_CERRADO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO),
 PUENTE_ABIERTO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO).
+
 MTS_MAPA = (abrir?->MTS_MAPA | cerrar?->MTS_MAPA| cruzar? -> MTS_MAPA | ganar? -> MTS_MAPA).
 MTS_PUENTE = (abrir? -> MTS_PUENTE | cerrar? -> MTS_PUENTE).
 

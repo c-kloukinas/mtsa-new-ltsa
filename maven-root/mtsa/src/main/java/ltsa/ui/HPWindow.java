@@ -2121,7 +2121,7 @@ public class HPWindow extends JFrame implements Runnable {
         goal.setControllableActions(controllableActions);
 
 
-        //necesito que environmentActions represente solamente una lista de trazas globales
+        //necesito que environmentActions represente solamente una lista de trazas globales (acciones cont y no cont)
         //por ahora la voy a usar como una lista con un solo elemento, que es la lista de traza global
         //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
@@ -2149,69 +2149,59 @@ public class HPWindow extends JFrame implements Runnable {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
-        String mtsControlProblemAnswer = "";
         Integer steps_count = getStepsCount();
-        for (int i = 0; i < steps_count; i++) {
-            mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
-
-            if (mtsControlProblemAnswer.equals("ALL")) {
-                this.ltsOutput.outln("All implementations can be controlled");
-                /*
-                this.mtsExplorer.removeUnreachableStates();
-                drawExplorationMachines();
-                */
-                break;
-            }
-            else if (mtsControlProblemAnswer.equals("NONE")) {
-                this.ltsOutput.outln("There is no controller for model for the given setting");
-                /*
-                this.mtsExplorer.removeUnreachableStates();
-                drawExplorationMachines();
-                */
-                break;
-            }
-            else if (mtsControlProblemAnswer.equals("RESET"))
+        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState();
+        while(steps_count>0 && answerFromInitialState=="SOME")
+        {
+            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState();
+            if(answerFromCurrentState == "NONE" || answerFromCurrentState == "ALL")
             {
                 mtsExplorer.reset();
                 this.ltsOutput.outln("Reset");
                 drawExplorationMachines();
             }
-            else if (mtsControlProblemAnswer.equals("SOME"))
+            else
             {
                 this.mtsExplorer.explore();
                 exploration_print();
             }
-
+            steps_count--;
         }
 
-        return mtsControlProblemAnswer;
+        if (answerFromInitialState.equals("ALL"))
+            this.ltsOutput.outln("All implementations can be controlled");
+        else if(answerFromInitialState.equals("NONE"))
+            this.ltsOutput.outln("There is no controller for model for the given setting");
+        return answerFromInitialState;
     }
 
-
+//TODO: revisar esto. Con la nueva implementacion de "turnos" esto no va a funcionar
     private void exploration_selecting_actions()
     {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
-        String mtsControlProblemAnswer = this.mtsExplorer.getMTSControlProblemAnswer();
+        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState();
 
-        if (mtsControlProblemAnswer.equals("ALL"))
+        if (answerFromInitialState.equals("ALL"))
         {
             ltsOutput.outln("All implementations can be controlled");
             //this.mtsExplorer.removeUnreachableStates();
         }
-        else if (mtsControlProblemAnswer.equals("NONE"))
+        else if (answerFromInitialState.equals("NONE"))
         {
             ltsOutput.outln("There is no controller for model for the given setting");
             //this.mtsExplorer.removeUnreachableStates();
         }
-        else if(mtsControlProblemAnswer.equals("RESET"))
-        {
-            ltsOutput.outln("Reset");
-            this.mtsExplorer.reset();
-        }
         else
         {
+            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState();
+            if(answerFromCurrentState == "NONE" || answerFromCurrentState == "ALL")
+            {
+                mtsExplorer.reset();
+                drawExplorationMachines();
+            }
+
             Set<String> availableActions = this.mtsExplorer.getAvailableActions();
 
             int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
@@ -2232,6 +2222,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         drawExplorationMachines();
     }
+
 
     private void printExecutedActionAndCurrentState()
     {

@@ -22,23 +22,36 @@ public class ExplorationStrategy {
         this.goal = goal;
     }
 
-    public HashSet<String> getControllerAvailableActions()
+    public HashSet<String> getControllerActions()
     {
         MTS<Long, String> composedMTS = this.knowledge.compose();
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-        HashSet<String> actions = synthesizer.getControllerAvailableActions(composedMTS, this.goal.copy(), new EmptyLTSOuput());
+        HashSet<String> actions = synthesizer.getControllerActions(composedMTS, this.goal.copy(), new EmptyLTSOuput());
         return actions;
     }
 
-    //Podria servirme esto para poder despues buscar estados no explorados
+//TODO: pensar un ejemplo en el que elija un conjunto vacio de acciones
+    public Set<String> chooseControllableActions(Set<String> availableControllableActions)
+    {
+        if(!goal.getControllableActions().containsAll(availableControllableActions))
+            throw new UnsupportedOperationException("Controller is choosing uncontrollable actions");
 
+        Set<String> controllerActions = getControllerActions();
+        controllerActions.retainAll(availableControllableActions);
+        return controllerActions;
+    }
+    //Podria servirme esto para poder despues buscar estados no explorados
     /**
      * Assumes input actions are controllable
      */
+    /*
     public String chooseAction(Set<String> availableActions)
     {
-        Set<String> controllerAvailableActions = getControllerAvailableActions();
+        //TODO: que excepcion deberia crear?
+        if(!goal.getControllableActions().containsAll(availableActions))
+            throw new UnsupportedOperationException("Controller is choosing uncontrollable actions");
 
+        Set<String> controllerAvailableActions = getControllerAvailableActions();
         controllerAvailableActions.retainAll(availableActions);
         if (controllerAvailableActions.isEmpty())
             controllerAvailableActions = availableActions;
@@ -48,13 +61,9 @@ public class ExplorationStrategy {
     public String chooseNewAction(Set<String> availableControllableActions)
     {
 
-        //Checks that the actions are controllable
-        availableControllableActions.retainAll(goal.getControllableActions());
-
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
-        ArrayList<String> notYetExecuted = new ArrayList<>();
-        notYetExecuted.addAll(availableControllableActions);
+        ArrayList<String> notYetExecuted = new ArrayList<>(availableControllableActions);
         notYetExecuted.removeAll(executedActions);
         Random random = new Random();
         //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one
@@ -67,5 +76,6 @@ public class ExplorationStrategy {
             return notYetExecuted.get(random.nextInt(availableControllableActions.size()));
         }
     }
+    */
 
 }

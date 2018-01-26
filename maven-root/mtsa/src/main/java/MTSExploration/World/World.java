@@ -45,14 +45,6 @@ public class World {
         return availableActions;
     }
 
-    /**
-     * Decides if it is the turn of the controller or the environment.
-     * @return
-     */
-    public boolean controllersTurn()
-    {
-        return random.nextBoolean();
-    }
 
     public String[] getNames() { return this.names; }
 
@@ -107,6 +99,39 @@ public class World {
 
         return availableActions;
 
+    }
+
+
+    /**
+     * Decides if it is the turn of the controller or the environment.
+     * @return
+     */
+    public boolean controllersTurn(Set<String> controllableActions, Set<String> uncontrollableActions)
+    {
+        if(!controllableActions.isEmpty() && !uncontrollableActions.isEmpty())
+            return random.nextBoolean();
+        else if(!controllableActions.isEmpty() && uncontrollableActions.isEmpty())
+            return true;
+        else if(controllableActions.isEmpty() && !uncontrollableActions.isEmpty())
+            return false;
+        else
+            throw new UnsupportedOperationException("No available actions for execution");
+    }
+
+    public String chooseAction(Set<String> controllableActions, Set<String> uncontrollableActions)
+    {
+        if(controllersTurn(controllableActions, uncontrollableActions))
+            return chooseAction(controllableActions);
+        else
+            return chooseAction(uncontrollableActions);
+    }
+
+
+    public String chooseAction(Set<String> actions)
+    {
+        ArrayList<String> array = new ArrayList<>();
+        array.addAll(actions);
+        return this.actionSelector.choose(array);
     }
 
     /**

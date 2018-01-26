@@ -48,7 +48,7 @@ public class MTSControllerSynthesizer {
     }
 
     //TODO pedir ayuda para entender el metodo getControllerAvailableActions original, para ver si tiene sentido lo que hago
-    public HashSet<String> getControllerAvailableActions(MTS<Long, String> mts, GRControllerGoal<String> goal,  LTSOutput output)
+    public HashSet<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal,  LTSOutput output)
     {
         MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
         MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>().transform(envStar);
