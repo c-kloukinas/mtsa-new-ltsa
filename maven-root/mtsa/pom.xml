@@ -35,10 +35,10 @@
                         </property>
                     </properties>
 
-                    <forkCount>1C</forkCount>
+                    <forkCount>4</forkCount>
                     <reuseForks>false</reuseForks>
                     <parallel>methods</parallel>
-                    <threadCount>8</threadCount>
+                    <threadCount>4</threadCount>
 
                     <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
 
