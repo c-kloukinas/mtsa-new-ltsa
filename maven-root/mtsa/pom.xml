@@ -22,7 +22,7 @@
                 <configuration>
                     <fork>true</fork>
                     <meminitial>1024m</meminitial>
-                    <maxmem>4096m</maxmem>
+                    <maxmem>2048m</maxmem>
                     <source>1.8</source>
                     <target>1.8</target>
                 </configuration>
@@ -37,8 +37,8 @@
                             <value>false</value>
                         </property>
                     </properties>
+                    <forkCount>2</forkCount>
                     <reuseForks>false</reuseForks>
-                    <forkCount>0.5C</forkCount>
                     <parallel>methods</parallel>
                     <threadCount>4</threadCount>
 
