@@ -37,8 +37,9 @@
                             <value>false</value>
                         </property>
                     </properties>
-                    <forkCount>2</forkCount>
+                    <forkCount>4</forkCount>
                     <reuseForks>false</reuseForks>
+                    <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
                     <parallel>methods</parallel>
                     <threadCount>4</threadCount>
 
