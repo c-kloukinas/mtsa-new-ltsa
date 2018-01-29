@@ -4,6 +4,7 @@ package ltsa.ui;
 
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -159,6 +160,7 @@ public class HPWindow extends JFrame implements Runnable {
     JCheckBoxMenuItem setAlphaLTL;
     JCheckBoxMenuItem setSynchLTL;
     JCheckBoxMenuItem setPartialOrder;
+    JCheckBoxMenuItem setParallelSynthesis;
     JCheckBoxMenuItem setObsEquiv;
     JCheckBoxMenuItem setReduction;
     JCheckBoxMenuItem setBigFont;
@@ -508,6 +510,12 @@ public class HPWindow extends JFrame implements Runnable {
         setPartialOrder.addActionListener(opt);
         option.add(setPartialOrder);
         setPartialOrder.setSelected(false);
+
+        // On off Parallel Synthesis
+        setParallelSynthesis = new JCheckBoxMenuItem("Parallel Synthesis");
+        setParallelSynthesis.addActionListener(opt);
+        option.add(setParallelSynthesis);
+        setParallelSynthesis.setSelected(true);
 
         compositionStrategy = new JMenu("Composition Strategy");
         strategyGroup = new ButtonGroup();
@@ -1331,6 +1339,13 @@ public class HPWindow extends JFrame implements Runnable {
                 FormulaFactory.normalLTL = !setSynchLTL.isSelected();
             else if (source == setPartialOrder)
                 Analyser.partialOrderReduction = setPartialOrder.isSelected();
+            else if (source == setParallelSynthesis) {
+                if (setParallelSynthesis.isSelected()) {
+                    ComputerOptions.getInstance().setAllowedThreads(Runtime.getRuntime().availableProcessors());
+                } else {
+                    ComputerOptions.getInstance().setAllowedThreads(1);
+                }
+            }
             else if (source == setObsEquiv)
                 Analyser.preserveObsEquiv = setObsEquiv.isSelected();
             else if (source == setReduction)
