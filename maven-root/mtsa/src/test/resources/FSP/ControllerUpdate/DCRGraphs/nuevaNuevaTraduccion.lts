@@ -23,6 +23,16 @@ fluent SRequired = <s.required,s.exec>
 fluent DtRequired = <dt.required,dt.exec>
 fluent GmRequired = <gm.required,gm.exec>
 
+fluent PmEnabled = <pm.enable,pm.disable>
+fluent SEnabled = <s.enable,s.disable>
+fluent DtEnabled = <dt.enable,dt.disable>
+fluent GmEnabled = <gm.enable,gm.disable>
+
+fluent PmExec = <pm.exec, checked>
+fluent SExec = <s.exec, checked>
+fluent DtExec = <dt.exec, checked>
+fluent GmExec = <gm.exec, checked>
+
 ONCE_PER_TIME 	= (check -> CHECKING | To.happened -> ONCE_PER_TIME),
 CHECKING		= (checked -> EXECUTE | Variables -> CHECKING),
 EXECUTE 		= (To.exec -> ONCE_PER_TIME).
@@ -38,29 +48,29 @@ GM			= (gm.exec -> gm.happened -> check -> GM | gm.disable -> FORCE_HAPPENED_GM 
 
 // GOALS
 
-fluent PmEnabled = <pm.enable,pm.disable>
-fluent SEnabled = <s.enable,s.disable>
-fluent DtEnabled = <dt.enable,dt.disable>
-fluent GmEnabled = <gm.enable,gm.disable>
-
 /// For all activity: 
 // activity must be included
 ltl_property PmIncluded 	= [](pm.enable -> PmIn)
 ltl_property SIncluded 		= [](s.enable -> SIn)
 ltl_property DtIncluded 	= [](dt.enable -> DtIn)
 ltl_property GmIncluded 	= [](gm.enable -> GmIn)
+
+
+ltl_property PreconditionPmEnabled 	= [](pm.disable -> !PmIn)
+ltl_property PreconditionSEnabled 	= [](s.disable -> (!SIn || (PmIn -> !PmHappened)) )
+ltl_property PreconditionGmEnabled 	= [](gm.disable -> (!GmIn || (SIn -> !SHappened)) )
+ltl_property PreconditionDtEnabled 	= [](dt.disable -> (!DtIn || (SIn -> !SHappened)) )
+ltl_property ForcePmDisabled		= [](!PmIn -> (!checked W pm.disable))
+ltl_property ForceSDisabled			= []( (!SIn || (PmIn -> !PmHappened)) -> (!checked W s.disable))
+ltl_property ForceGmDisabled		= []( (!GmIn || (SIn -> !SHappened)) -> (!checked W gm.disable))
+ltl_property ForceDtDisabled		= []( (!DtIn || (SIn -> !SHappened)) -> (!checked W dt.disable))
 ///
 
 // for all condition arrow:
-ltl_property CondPmToS 		= [](s.enable -> (PmHappened && PmIn))
-ltl_property CondSToGm 		= [](gm.enable -> (SHappened && SIn))
-ltl_property CondSToDt 		= [](dt.enable -> (SHappened && SIn))
+ltl_property CondPmToS 		= [](s.enable -> (PmIn -> PmHappened))
+ltl_property CondSToGm 		= [](gm.enable -> (SIn -> SHappened))
+ltl_property CondSToDt 		= [](dt.enable -> (SIn -> SHappened))
 
-
-ltl_property PreconditionPmEnabled = [](pm.disable -> !PmIn)
-ltl_property PreconditionSEnabled = [](s.disable -> !(PmHappened && PmIn && SIn))
-ltl_property PreconditionGmEnabled = [](gm.disable -> !(SHappened && SIn && GmIn))
-ltl_property PreconditionDtEnabled = [](dt.disable -> !(SHappened && SIn && DtIn))
 
 // for all response arrow:
 ltl_property RespPmToS  	= []((pm.exec && PmEnabled) -> (!checked W s.required))
@@ -70,13 +80,6 @@ ltl_property PreconditionPmRequired = [](pm.required -> !pm.required)
 ltl_property PreconditionSRequired = [](s.required -> ( (PmExec && PmEnabled) || (DtExec && DtEnabled)) )
 ltl_property PreconditionGmRequired = [](gm.required -> (PmExec && PmEnabled))
 ltl_property PreconditionDtRequired = [](dt.required -> !dt.required)
-
-
-fluent PmExec = <pm.exec, checked>
-fluent SExec = <s.exec, checked>
-fluent DtExec = <dt.exec, checked>
-fluent GmExec = <gm.exec, checked>
-
 
 // for all inclusion arrow:
 ltl_property IncSToGm		= []((s.exec && SEnabled) -> (!checked W gm.in))
@@ -105,6 +108,7 @@ controllerSpec OldSpec = {
 			IncSToGm, IncSToDt, 
 			ExcDtToGm, ExcGmToDt,
 			PreconditionPmEnabled, PreconditionSEnabled, PreconditionDtEnabled, PreconditionGmEnabled,
+			ForcePmDisabled, ForceSDisabled, ForceDtDisabled, ForceGmDisabled,
 			PreconditionPmRequired, PreconditionSRequired, PreconditionGmRequired, PreconditionDtRequired, 
 			PreconditionGmIn, PreconditionDtIn, PreconditionPmIn, PreconditionSIn, 
 			PreconditionGmOut, PreconditionDtOut, PreconditionPmOut, PreconditionSOut}
