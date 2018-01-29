@@ -1345,8 +1345,7 @@ public class HPWindow extends JFrame implements Runnable {
                 } else {
                     ComputerOptions.getInstance().setAllowedThreads(1);
                 }
-            }
-            else if (source == setObsEquiv)
+            } else if (source == setObsEquiv)
                 Analyser.preserveObsEquiv = setObsEquiv.isSelected();
             else if (source == setReduction)
                 CompositeState.reduceFlag = setReduction.isSelected();
@@ -2442,16 +2441,27 @@ public class HPWindow extends JFrame implements Runnable {
             refinementWindow.pack();
             refinementWindow.setVisible(true);
             if (refinementOptions.isValid()) {
-                boolean areRefinement = TransitionSystemDispatcher
-                        .isRefinement(selectMachine(refinementOptions
-                                        .getRefinesModel()),
-                                selectMachine(refinementOptions
-                                        .getRefinedModel()), refinementOptions
-                                        .getRefinementSemantic(), ltsOutput);
+                // temporal: translate to probabilistic.
+
+                CompactState refines = selectMachine(refinementOptions.getRefinesModel());
+                CompactState refined = selectMachine(refinementOptions.getRefinedModel());
+                boolean isThereAProb = false;
+                if (CompactStateUtils.isProbabilisticMachine(refines)) {
+                    refines = CompactStateUtils.convertToNonProbabilistic(refines);
+                    isThereAProb = true;
+                }
+                if (CompactStateUtils.isProbabilisticMachine(refined)) {
+                    refined = CompactStateUtils.convertToNonProbabilistic(refined);
+                    isThereAProb = true;
+                }
+                if (isThereAProb) {
+                    ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based Bisimulation will be applied.");
+                }
+
+                boolean areRefinement = TransitionSystemDispatcher.isRefinement(refines, refined,
+                        refinementOptions.getRefinementSemantic(), ltsOutput);
                 if (refinementOptions.isBidirectionalCheck()) {
-                    areRefinement &= TransitionSystemDispatcher.isRefinement(
-                            selectMachine(refinementOptions.getRefinedModel()),
-                            selectMachine(refinementOptions.getRefinesModel()),
+                    areRefinement &= TransitionSystemDispatcher.isRefinement(refined, refines,
                             refinementOptions.getRefinementSemantic(), ltsOutput);
                     if (areRefinement) {
                         ltsOutput.outln(" ");

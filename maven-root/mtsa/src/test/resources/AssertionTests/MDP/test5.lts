@@ -1,0 +1,45 @@
+//Este ejemplo agrega sobre T4. Es una abstraccion q elimina una rama con ciclo y goal, pero con la accion j como no controlable.  
+// Notar que el controlador seria identico a la abstraccion
+//Resultado esperado:
+//El mean number of goals de R, C (en este caso A y C son el mismo modelo) y G es infinito porque el ambiente ya satisface el goal. 
+//La distancia deberia dar 3.66
+//El maximo reward without hits de A y G, se calcula a mano, es 3
+
+set Alpha = {t,b,a,j,goal}
+set Controllable = {t,a,b,goal}
+
+R = (t -> {0.4:RA + 0.6:RB}),
+RA = (a -> goal -> j -> R),
+RB = (b -> j -> R).
+
+A = (t -> a -> goal -> j -> A)+{b}.
+
+probabilistic mdp ||Dist = (R||A).
+
+fluent Fgoal = <goal, Alpha\{goal}>
+assert Goal = Fgoal
+
+//controllers
+controller ||C = (A)~{G1}.
+
+
+//Goals
+controllerSpec G1 = {
+//       safety = {}
+//       assumption = {}
+       liveness = {Goal}
+       controllable = {Controllable}
+}
+
+C_Botom = Q0,
+	Q0	= (t -> {1.0:Q1}),
+	Q1	= (a -> Q2 | b -> Bottom),
+	Q2	= (goal -> Q3),
+	Q3	= (j -> Q0),
+	Bottom = (Alpha\{t}->Bottom | t -> {1.0:Bottom}).
+
+||RCBotom = (R || C_Botom).
+//en este caso no hay errores por deadlock de controlador entonces vale:
+probabilistic mdp ||C = (RCBotom || RCBotom).
+
+assert TESTGOAL = []<>Goal

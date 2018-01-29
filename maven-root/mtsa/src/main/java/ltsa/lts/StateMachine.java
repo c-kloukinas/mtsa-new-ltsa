@@ -175,6 +175,7 @@ class StateMachine {
         if (isStarEnv) {
         	c = TransitionSystemDispatcher.getStarEnv(c, output);
         }
+        c = CompactStateUtils.convertIfProbabilistic(c);
         return c;
     }
     
