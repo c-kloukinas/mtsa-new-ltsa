@@ -1,25 +1,15 @@
 package ltsa.ac.ic.doc.mtstools.util.fsp;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.SortedSet;
-import java.util.TreeSet;
-import java.util.Map.Entry;
-
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MDP;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.ProbabilisticTransition;
 import ltsa.lts.CompactState;
 import ltsa.lts.MyHashStack;
 import ltsa.lts.MyList;
 import ltsa.lts.util.MTSUtils;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MDP;
-import MTSTools.ac.ic.doc.mtstools.model.impl.ProbabilisticTransition;
+
+import java.util.*;
 
 /**
 Very closely based on MTSToAutomataConverter
@@ -93,6 +83,22 @@ public class MDPToAutomataConverter
     }
     return res;
   }
+
+  public MTS<Long,String> convert(MDP mdp)
+  {
+    MTS<Long,String> res = new MTSImpl<Long,String>(mdp.getInitialState());
+    for (String a : mdp.getActions())
+      res.addAction(a);
+    for (long s : mdp.getStates())
+      res.addState(s);
+    for (long s : mdp.getStates())
+    {
+      for (ProbabilisticTransition t : mdp.getTransitionsFrom(s))
+        res.addTransition(s, t.getAction(), t.getTo(), MTS.TransitionType.REQUIRED);
+    }
+    return res;
+  }
+
   
   /*private String[] buildAlphabet(Set<String> actions, Map<String, Integer> indexToAction) {
     String[] alphabet = new String[actions.size()+1];

@@ -358,8 +358,8 @@ public class TransitionSystemDispatcher {
                 System.out.println(mdp2);
 
                 // with a better class hierarchy this shouldn't be needed
-                MTS<Long, String> mts1 = AutomataToMDPConverter.getInstance().convert(mdp1);
-                MTS<Long, String> mts2 = AutomataToMDPConverter.getInstance().convert(mdp2);
+                MTS<Long, String> mts1 = MDPToAutomataConverter.getInstance().convert(mdp1);
+                MTS<Long, String> mts2 = MDPToAutomataConverter.getInstance().convert(mdp2);
                 BinaryRelation<Long, Long> simulation = new LTSSimulationSemantics().getLargestRelation(mts1, mts2);
                 if (simulation.size() == 0)
                     ltsOutput.outln("WARNING: simulation is empty");
