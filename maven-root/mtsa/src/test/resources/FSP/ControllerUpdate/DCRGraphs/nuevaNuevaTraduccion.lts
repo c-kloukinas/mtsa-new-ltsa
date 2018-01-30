@@ -56,10 +56,10 @@ ltl_property DtIncluded 	= [](dt.enable -> DtIn)
 ltl_property GmIncluded 	= [](gm.enable -> GmIn)
 
 
-ltl_property PreconditionPmEnabled 	= [](pm.disable -> !PmIn)
-ltl_property PreconditionSEnabled 	= [](s.disable -> (!SIn || (PmIn -> !PmHappened)) )
-ltl_property PreconditionGmEnabled 	= [](gm.disable -> (!GmIn || (SIn -> !SHappened)) )
-ltl_property PreconditionDtEnabled 	= [](dt.disable -> (!DtIn || (SIn -> !SHappened)) )
+ltl_property WhenCanBePmDisable 	= [](pm.disable -> !PmIn)
+ltl_property WhenCanBeSDisabled 	= [](s.disable -> (!SIn || (PmIn -> !PmHappened)) )
+ltl_property WhenCanBeGmDisabled 	= [](gm.disable -> (!GmIn || (SIn -> !SHappened)) )
+ltl_property WhenCanBeDtDisabled 	= [](dt.disable -> (!DtIn || (SIn -> !SHappened)) )
 ltl_property ForcePmDisabled		= [](pm.out -> (!checked W pm.disable))
 ltl_property ForceSDisabled			= []((s.out || (pm.out && PmHappened)) -> (!checked W s.disable))
 ltl_property ForceGmDisabled		= []((gm.out || (s.out && SHappened)) -> (!checked W gm.disable))
@@ -109,7 +109,7 @@ controllerSpec OldSpec = {
     		RespPmToS, RespPmToGm, RespDtToS, 
 			IncSToGm, IncSToDt, 
 			ExcDtToGm, ExcGmToDt,
-			PreconditionPmEnabled, PreconditionSEnabled, PreconditionDtEnabled, PreconditionGmEnabled,
+			WhenCanBePmDisable, WhenCanBeSDisable, WhenCanBeDtDisable, WhenCanBeGmDisable,
 			ForcePmDisabled, ForceSDisabled, ForceDtDisabled, ForceGmDisabled,
 			PreconditionPmRequired, PreconditionSRequired, PreconditionGmRequired, PreconditionDtRequired, 
 			PreconditionGmIn, PreconditionDtIn, PreconditionPmIn, PreconditionSIn, 
