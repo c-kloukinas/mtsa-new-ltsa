@@ -1034,7 +1034,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private final static String fileType = "*.lts";
     private String openFile = fileType;
-    String currentDirectory;
+    public String currentDirectory;
     private String savedText = "";
 
     private void newFile() {
@@ -1042,6 +1042,7 @@ public class HPWindow extends JFrame implements Runnable {
             setTitle("MTS Analyser");
             savedText = "";
             openFile = fileType;
+            currentDirectory = System.getProperty("user.home");
             input.setText("");
             swapto(0);
             output.setText("");
@@ -1056,6 +1057,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (checkSave()) {
             invalidateState();
             ltsOutput.clearOutput();
+            currentDirectory = dir;
             doOpenFile(dir, ex, true);
         }
         input.getDocument().addUndoableEditListener(undoHandler);
@@ -1082,6 +1084,7 @@ public class HPWindow extends JFrame implements Runnable {
     private void doOpenFile(String dir, String f, boolean resource) {
         if (f != null)
             try {
+                ltsOutput.clearOutput();
                 openFile = f;
                 setTitle("MTSA - " + openFile);
                 InputStream fin;
@@ -1886,6 +1889,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
         resetInput();
+        ltsOutput.clearOutput();
         LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
             comp.parse(cs, ps, ex);
@@ -2746,7 +2750,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (args.length > 0) {
             SwingUtilities.invokeLater(new ScheduleOpenFile(window, args[0]));
         } else {
-            window.currentDirectory = System.getProperty("user.dir");
+            window.currentDirectory = System.getProperty("user.home");
         }
     }
 
