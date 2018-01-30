@@ -6,6 +6,9 @@ import java.util.HashSet;
 import java.util.Set;
 import java.util.Vector;
 
+import static ltsa.lts.CompactStateUtils.convertToNonProbabilistic;
+import static ltsa.lts.CompactStateUtils.isProbabilisticMachine;
+
 public class Alphabet {
 
     PrefixTree root = null;
@@ -63,8 +66,11 @@ public class Alphabet {
             output.outln("\t{}");
             return;
         }
+        if (isProbabilisticMachine(sm)) {
+            convertToNonProbabilistic(sm);
+        }
 
-        output.outln("\t"+ printableAlphabet(sm.getAlphabet()));
+        output.outln("\t" + printableAlphabet(sm.getAlphabet()));
 
     }
 

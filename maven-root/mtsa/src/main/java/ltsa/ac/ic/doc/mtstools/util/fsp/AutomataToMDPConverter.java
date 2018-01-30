@@ -109,6 +109,7 @@ public class AutomataToMDPConverter
         String action = indexToAction[ev.getEvent()];
         if (!mdp.getStates().contains(next))
         {
+
           mdp.addState(next);
           stateQueue.add(next);
         }
@@ -130,7 +131,7 @@ public class AutomataToMDPConverter
                 }
                 System.out.println("adding "+actualState+" --"+action2+","+pev2.getProbability()+","+pev2.getBundle()+"--> "+next2);
                 mdp.addTransition(actualState, action2, next2, pev2.getProbability().doubleValue(), pev2.getBundle());
-                
+
                 while (pev2.getBundleTransitions() != null) //catch the ones chained in .probTr that are ignored in the outer loop
                 {
                   pev2 = (ProbabilisticEventState) pev2.getBundleTransitions();
@@ -154,7 +155,7 @@ public class AutomataToMDPConverter
           System.out.println("adding "+actualState+" --"+action+"--> "+next);
           mdp.addTransition(actualState, action, next);
         }
-        
+
         if (EventState.hasNonDet(ev))
         {
           System.out.println(indexToAction[ev.getEvent()]+"-->"+ev.getNext()+" has nondet (mdpconverter)");

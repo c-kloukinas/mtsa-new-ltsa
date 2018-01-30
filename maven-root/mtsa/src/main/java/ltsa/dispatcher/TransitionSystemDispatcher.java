@@ -373,7 +373,6 @@ public class TransitionSystemDispatcher {
                 System.out.println("\n" + composed);
                 lastMachine = composed;
             }
-
             toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
             lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
 

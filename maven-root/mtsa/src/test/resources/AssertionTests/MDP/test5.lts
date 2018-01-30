@@ -5,22 +5,22 @@
 //La distancia deberia dar 3.66
 //El maximo reward without hits de A y G, se calcula a mano, es 3
 
-set Alpha = {t,b,a,j,goal}
-set Controllable = {t,a,b,goal}
+set Alpha = {t,b,a,j,goal1}
+set Controllable = {t,a,b,goal1}
 
 R = (t -> {0.4:RA + 0.6:RB}),
-RA = (a -> goal -> j -> R),
+RA = (a -> goal1 -> j -> R),
 RB = (b -> j -> R).
 
-A = (t -> a -> goal -> j -> A)+{b}.
+A = (t -> a -> goal1 -> j -> A)+{b}.
 
 probabilistic mdp ||Dist = (R||A).
 
-fluent Fgoal = <goal, Alpha\{goal}>
+fluent Fgoal = <goal1, Alpha\{goal1}>
 assert Goal = Fgoal
 
 //controllers
-controller ||C = (A)~{G1}.
+controller ||D = (A)~{G1}.
 
 
 //Goals
@@ -34,7 +34,7 @@ controllerSpec G1 = {
 C_Botom = Q0,
 	Q0	= (t -> {1.0:Q1}),
 	Q1	= (a -> Q2 | b -> Bottom),
-	Q2	= (goal -> Q3),
+	Q2	= (goal1 -> Q3),
 	Q3	= (j -> Q0),
 	Bottom = (Alpha\{t}->Bottom | t -> {1.0:Bottom}).
 

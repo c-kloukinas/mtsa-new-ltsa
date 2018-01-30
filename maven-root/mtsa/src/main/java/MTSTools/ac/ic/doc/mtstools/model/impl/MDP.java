@@ -494,7 +494,12 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
 
     public void writePrismFile(String filename, String modName) {
         try {
-            String possiblePath = HPWindow.instance.currentDirectory;
+            String possiblePath = null;
+            try {
+                possiblePath = HPWindow.instance.currentDirectory;
+            } catch (Exception e){
+
+            }
             String path;
             if (possiblePath == null) {
                 path = System.getProperty("user.home");

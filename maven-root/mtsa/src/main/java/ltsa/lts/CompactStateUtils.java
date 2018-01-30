@@ -92,7 +92,7 @@ public class CompactStateUtils {
 	
 	public static CompactState convertIfProbabilistic(CompactState c) {
 		if (isProbabilisticMachine(c)) {
-			c = convertToProbabilistic(c);
+			c = convertToNonProbabilistic(c);
 		}
 		return c;
 	}

@@ -9,6 +9,7 @@ import ltsa.lts.MyHashStack;
 import ltsa.lts.MyList;
 import ltsa.lts.util.MTSUtils;
 
+import java.math.BigDecimal;
 import java.util.*;
 
 /**
@@ -59,7 +60,7 @@ public class MDPToAutomataConverter
     return result;
   }
   
-  private MyList addTransitions(MDP mdp, Map<Long,Long> indexToState, List<String> alphabet) 
+  private MyList addTransitions(MDP mdp, Map<Long,Long> indexToState, List<String> alphabet)
   {
     MyList res = new MyList();
     Map<String,Integer> indexToLabel = new HashMap<String,Integer>();
@@ -72,13 +73,13 @@ public class MDPToAutomataConverter
         String probLabel = t.getAction()+"["+t.getBundle()+",p="+t.getProbability()+"]";
         if (!indexToLabel.containsKey(probLabel))
         {
-          alphabet.add(probLabel);
+          alphabet.add(t.getAction());
           indexToLabel.put(probLabel, lastIndex++);
         }
         
         res.add(indexToState.get(from).intValue(), 
             MTSUtils.encode(indexToState.get(t.getTo()).intValue()),
-            indexToLabel.get(probLabel));
+            indexToLabel.get(probLabel), t.getBundle(), BigDecimal.valueOf(t.getProbability()));
       }
     }
     return res;
