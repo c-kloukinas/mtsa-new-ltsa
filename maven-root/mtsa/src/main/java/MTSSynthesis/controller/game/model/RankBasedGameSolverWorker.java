@@ -41,7 +41,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
             synchronized (pendingQueue) {
                 long time = (System.currentTimeMillis() - startTime);
                 if (time > allowedTimeToRun) {
-                    System.out.println("Me dio timeout");
+//                    System.out.println("Me dio timeout");
                     break;
                 }
             }

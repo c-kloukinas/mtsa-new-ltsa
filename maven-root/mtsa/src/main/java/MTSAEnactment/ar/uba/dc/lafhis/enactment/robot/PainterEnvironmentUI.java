@@ -199,7 +199,7 @@ public class PainterEnvironmentUI extends JFrame{
         try {
             image = ImageIO.read(new File(PainterEnvironmentSimulation.IMAGE_PATH + filename));
         } catch (IOException ex) {
-            System.out.println("Image " + filename + " not found");
+//            System.out.println("Image " + filename + " not found");
         }
         return image;
     }

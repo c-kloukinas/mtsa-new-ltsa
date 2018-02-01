@@ -200,13 +200,13 @@ public class PartialOrder {
    }
 
    private void printArray(String s,int[][] a) {
-   	 System.out.println(s);
+//   	 System.out.println(s);
    	 for(int i=0;i<a.length;++i) {
-   	 	  System.out.print("Mach "+i+" --");
+//   	 	  System.out.print("Mach "+i+" --");
    	 	  for(int j=0;j<a[i].length;++j) {
-   	 	  	  System.out.print(" "+a[i][j]);
+//   	 	  	  System.out.print(" "+a[i][j]);
    	 	  }
-				System.out.println(".");
+//				System.out.println(".");
    	 }
    }
    

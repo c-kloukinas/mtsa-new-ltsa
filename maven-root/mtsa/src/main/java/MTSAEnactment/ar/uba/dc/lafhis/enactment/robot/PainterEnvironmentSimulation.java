@@ -284,7 +284,7 @@ public class PainterEnvironmentSimulation<State, Action> extends
 
     @Override
     public void setUp() {
-        System.out.println("SET UP");
+//        System.out.println("SET UP");
 
         simulationWindow = new PainterEnvironmentUI("Painter Environment");
 
@@ -301,14 +301,14 @@ public class PainterEnvironmentSimulation<State, Action> extends
         try {
             image = ImageIO.read(new File(PainterEnvironmentSimulation.IMAGE_PATH + filename));
         } catch (IOException ex) {
-            System.out.println("Image " + filename + " not found");
+//            System.out.println("Image " + filename + " not found");
         }
         return image;
     }
 
     @Override
     public void tearDown() {
-        System.out.println("TEAR DOWN");
+//        System.out.println("TEAR DOWN");
         simulationWindow.dispatchEvent(new WindowEvent(simulationWindow, WindowEvent.WINDOW_CLOSING));
 
     }

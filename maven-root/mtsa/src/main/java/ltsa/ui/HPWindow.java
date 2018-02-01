@@ -290,7 +290,7 @@ public class HPWindow extends JFrame implements Runnable {
         // window.add(item);
         // }
         // } catch (Exception e) {
-        // System.out.println("Caught a " + e + " while trying to "
+//        // System.out.println("Caught a " + e + " while trying to "
         // + "load/initialise the external module '" + uiName
         // +"'; skipping.");
         // }

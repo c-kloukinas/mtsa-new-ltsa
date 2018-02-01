@@ -15,12 +15,12 @@ public class Test {
 		ControllableList a = new ControllableList(des);
 		int i =0;
 		boolean overflow = false;
-		System.out.println("Corrida " + i + ": " + a.toString());
+//		System.out.println("Corrida " + i + ": " + a.toString());
 		i++;
 		while(!overflow){
 			overflow = a.add();
 			if(!overflow){
-				System.out.println("Corrida " + i + ": " + a.toString());
+//				System.out.println("Corrida " + i + ": " + a.toString());
 				i++;
 			}
 		}

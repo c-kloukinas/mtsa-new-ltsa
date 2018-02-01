@@ -18,6 +18,7 @@
         <profile>
             <id>usersRun</id>
             <properties>
+                <noLogging>OFF</noLogging> <!--set log ON if you want to see console debug-->
                 <fork.number>4</fork.number>
                 <thread.count>4</thread.count>
             </properties>
@@ -34,6 +35,7 @@
                 <env.maxmem>1024m</env.maxmem>
                 <fork.number>2</fork.number>
                 <thread.count>1</thread.count>
+                <noLogging>OFF</noLogging>
             </properties>
         </profile>
     </profiles>
@@ -58,6 +60,7 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.20.1</version>
                 <configuration>
+                    <argLine>-Dlog4j.configuration=${noLogging}</argLine>
                     <properties>
                         <property>
                             <name>junit</name>

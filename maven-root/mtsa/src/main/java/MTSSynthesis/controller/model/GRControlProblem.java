@@ -1,19 +1,18 @@
 package MTSSynthesis.controller.model;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.logging.Logger;
-
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.controller.game.model.Guarantee;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.logging.Logger;
 
 public abstract class GRControlProblem<S, A, M> implements ControlProblem<S, A> {
 
@@ -47,10 +46,10 @@ public abstract class GRControlProblem<S, A, M> implements ControlProblem<S, A> 
 		Guarantees<S> guarantees = new Guarantees<S>();
 		formulasToGuarantees(guarantees, environment.getStates(), grControllerGoal.getGuarantees(),
 				valuation);
-		for (Fluent f : grControllerGoal.getFluents())
-			for (S s : valuation.getStates())
-				System.out.println("s" + s + " f " + f.getName() + " = "
-						+ valuation.isTrue(s, f));
+//		for (Fluent f : grControllerGoal.getFluents())
+//			for (S s : valuation.getStates())
+//				System.out.println("s" + s + " f " + f.getName() + " = "
+//						+ valuation.isTrue(s, f));
 		Set<Set<S>> returnSet = new HashSet<Set<S>>();
 		for (Guarantee<S> g : guarantees) {
 			returnSet.add(g.getStateSet());

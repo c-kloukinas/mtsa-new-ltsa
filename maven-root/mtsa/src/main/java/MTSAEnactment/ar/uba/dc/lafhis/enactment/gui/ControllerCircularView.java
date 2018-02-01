@@ -79,7 +79,7 @@ public class ControllerCircularView<State, Action> extends JPanel
 	@Override
 	public void handleTransitionEvent(TransitionEvent<Action> transitionEvent)
 			throws Exception {
-		//System.out.println("taking action " + transitionEvent.getAction() + " from " + transitionEvent.getSource());
+//		//System.out.println("taking action " + transitionEvent.getAction() + " from " + transitionEvent.getSource());
 		Iterator<State> iterator	= lts.getTransitions(currentState).getImage(transitionEvent.getAction()).iterator();
 		if(iterator.hasNext()){
 			previousState	= currentState;

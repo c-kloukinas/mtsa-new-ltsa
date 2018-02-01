@@ -34,7 +34,7 @@ public class PositionGetter {
 		};
 	}
 	public float[] getPosition(){
-		System.out.println(timeCount2);
+//		System.out.println(timeCount2);
 		if(lastX==x&&lastY==y){
 			timeCount2++;
 			if(timeCount2>=20){

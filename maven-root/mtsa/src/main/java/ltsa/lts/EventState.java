@@ -446,11 +446,11 @@ public class EventState {
 				if (q instanceof ProbabilisticEventState) {
 					ProbabilisticEventState q2 = (ProbabilisticEventState) q;
 					child = new ProbabilisticEventState(event, q2.next, q2.getProbability(), q2.getBundle());
-					// System.out.println("CRITICALLY PRESERVING A PROB (eventstate.rennumber)
+//					// System.out.println("CRITICALLY PRESERVING A PROB (eventstate.rennumber)
 					// ev="+event+"/nxt="+q2.next+"/p="+q2.getProbability());
 					ProbabilisticEventState r = (ProbabilisticEventState) q2.probTr;
 					while (r != null) {
-						// System.out.println("AND ANOTHER (eventstate.rennumber)
+//						// System.out.println("AND ANOTHER (eventstate.rennumber)
 						// ev="+oldtonew.get(r.event)+"/nxt="+r.next+"/p="+r.getProbability());
 						ProbabilisticEventState child2 = new ProbabilisticEventState(oldtonew.get(r.event), r.next,
 								r.getProbability(), r.getBundle());

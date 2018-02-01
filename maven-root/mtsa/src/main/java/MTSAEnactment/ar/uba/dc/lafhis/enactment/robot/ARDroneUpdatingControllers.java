@@ -47,29 +47,29 @@ public class ARDroneUpdatingControllers<State, Action> extends
 	protected void primitiveHandleTransitionEvent(
 			TransitionEvent<Action> transitionEvent) throws Exception {
 		if (transitionEvent.getAction().equals(takeoff)) {
-			System.out.println("TAKE OFF");
+//			System.out.println("TAKE OFF");
 			if (drone.takeoff()) {
-				System.out.println("SuccessTakeOff");
+//				System.out.println("SuccessTakeOff");
 				// Success
 			} else {
-				System.out.println("FailTakeOff");
+//				System.out.println("FailTakeOff");
 				// Failure
 			}
 			drone.hover(5000);
 		} else if (transitionEvent.getAction().equals(land)) {
-			System.out.println("LAND");
+//			System.out.println("LAND");
 			drone.landing();
 			drone.wait(10000);
 		} else if (transitionEvent.getAction().equals(blink)) {
-			System.out.println("BLINK");
+//			System.out.println("BLINK");
 			if (drone.blinkLED("ORANGE")) {
-				System.out.println("SuccessBlink");
+//				System.out.println("SuccessBlink");
 			} else {
-				System.out.println("FailBlink");
+//				System.out.println("FailBlink");
 			}
 			drone.hover(500);
 		} else if (transitionEvent.getAction().equals(read)) {
-			System.out.println("READ");
+//			System.out.println("READ");
 			int times = 200;
 			tWin.text = "";
 			while (times > 0 && isLabel(tWin.text)) {
@@ -82,7 +82,7 @@ public class ARDroneUpdatingControllers<State, Action> extends
 				tWin.repaint();
 				drone.hover(500);
 				// if(!isLabel(tWin.text)){
-				// System.out.println("BOTTOM");
+//				// System.out.println("BOTTOM");
 				// tWin.text = drone.readBottom();
 				// tWin.repaint();
 				// drone.hover(500);
@@ -92,16 +92,16 @@ public class ARDroneUpdatingControllers<State, Action> extends
 			interpretate(tWin.text);
 
 		} else if (transitionEvent.getAction().equals(readValue0)) {
-			System.out.println("READ VALUE 0");
+//			System.out.println("READ VALUE 0");
 		} else if (transitionEvent.getAction().equals(readValue1)) {
-			System.out.println("READ VALUE 1");
+//			System.out.println("READ VALUE 1");
 		} else if (transitionEvent.getAction().equals(readValue2)) {
-			System.out.println("READ VALUE 2");
+//			System.out.println("READ VALUE 2");
 		} else if (transitionEvent.getAction().equals(lowBattery)) {
-			System.out.println("LOW BATTERY");
+//			System.out.println("LOW BATTERY");
 			drone.blinkLED("RED");
 		} else if (transitionEvent.getAction().equals(charge)) {
-			System.out.println("CHARGE");
+//			System.out.println("CHARGE");
 			drone.blinkLED("GREEN");
 		}
 	}
@@ -126,7 +126,7 @@ public class ARDroneUpdatingControllers<State, Action> extends
 
 	@Override
 	public void setUp() {
-		System.out.println("SET UP");
+//		System.out.println("SET UP");
 		if (frontWin == null) {
 			frontWin = new PicWindow();
 		} else {
@@ -148,7 +148,7 @@ public class ARDroneUpdatingControllers<State, Action> extends
 
 	@Override
 	public void tearDown() {
-		System.out.println("TEAR DOWN");
+//		System.out.println("TEAR DOWN");
 		drone.stop();
 		frontWin.setVisible(false);
 		// bottomWin.setVisible(false);

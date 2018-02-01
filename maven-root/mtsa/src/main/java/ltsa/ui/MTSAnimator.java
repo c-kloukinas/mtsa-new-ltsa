@@ -71,7 +71,7 @@ public class MTSAnimator implements Animator {
 			mtss.add(mtsConverter.convert(state.getComposition()));
 			
 		} else if(!MTSUtils.isMTSRepresentation(state)){
-			System.out.println("State is not in MTS representation. Use the LTS animator.");
+//			System.out.println("State is not in MTS representation. Use the LTS animator.");
 			
 		} else {
 			// Generate the compact state in MTS format

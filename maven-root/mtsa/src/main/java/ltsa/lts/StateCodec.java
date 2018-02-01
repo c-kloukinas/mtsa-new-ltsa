@@ -96,7 +96,7 @@ public StateCodec(int[] sm) {
 			if (t<0) t=0;
 			longToBytes(code,x,t,insertfrom);
 			insertfrom = t;
-			//System.out.println("Encode x: "+x);
+//			//System.out.println("Encode x: "+x);
 			start = boundaries[lw]-1;
 		}		
 			return code;
@@ -113,7 +113,7 @@ public StateCodec(int[] sm) {
 			int t = getfrom-8;
 			if (t<0) t=0;
   	     long x = bytesToLong(code,t,getfrom);
-  	  		//System.out.println("Decode x: "+x);
+//  	  		//System.out.println("Decode x: "+x);
   	  		for (int i=boundaries[lw]; i<finish; ++i) {
        	states[i] = (int)x & masks[bitSize[i]];
          x = x>>>bitSize[i];
@@ -168,24 +168,24 @@ public StateCodec(int[] sm) {
   public static void main ( String[] args ) {
   	    int test[] = {1024, 1024, 1024,1024,1024,1024,1024,1024,1024,1024, 1024, 1024,1024,1024,1024,1024,1024,1024};
 			StateCodec c = new StateCodec(test);
-			System.out.print("bitSize: {");
-			for(int i=0; i<c.bitSize.length;++i) System.out.print(" "+c.bitSize[i]+",");
-		  System.out.println("}");
-			System.out.println("NBIT: "+c.NBIT);
-			System.out.println("NBYTE: "+c.NBYTE);
-			System.out.print("boundaries: {");
-			for(int i=0; i<c.boundaries.length;++i) System.out.print(" "+c.boundaries[i]+",");
-		  System.out.println("}");
+//			System.out.print("bitSize: {");
+//			for(int i=0; i<c.bitSize.length;++i) System.out.print(" "+c.bitSize[i]+",");
+//		  System.out.println("}");
+//			System.out.println("NBIT: "+c.NBIT);
+//			System.out.println("NBYTE: "+c.NBYTE);
+//			System.out.print("boundaries: {");
+//			for(int i=0; i<c.boundaries.length;++i) System.out.print(" "+c.boundaries[i]+",");
+//		  System.out.println("}");
 			int state[] = {999,2,999,0,4,5,6,7,1,999,1,999,999,4,5,6,7,1};
 			byte code[] = c.encode(state);
 			int result[] = c.decode(code);
-			System.out.print("code: {");
-			for(int i=0; i<code.length;++i) System.out.print(" "+code[i]+",");
-		  System.out.println("}");		
-		  System.out.print("result: {");
-			for(int i=0; i<c.bitSize.length;++i) System.out.print(" "+result[i]+",");
-		  System.out.println("}");
-		  System.out.println("hash: "+hash(code));
+//			System.out.print("code: {");
+//			for(int i=0; i<code.length;++i) System.out.print(" "+code[i]+",");
+//		  System.out.println("}");		
+//		  System.out.print("result: {");
+//			for(int i=0; i<c.bitSize.length;++i) System.out.print(" "+result[i]+",");
+//		  System.out.println("}");
+//		  System.out.println("hash: "+hash(code));
   }
 */
   

@@ -33,7 +33,7 @@ public abstract class RankBasedLabelledGameSolver<S, A, M> implements LabelledGa
 		}
 		Queue<StrategyState<S,M>> pending = new LinkedList<StrategyState<S,M>>();
 		
-		System.out.println("Logging interval: " + TIME_TO_LOG/1000 + " seconds." );
+//		System.out.println("Logging interval: " + TIME_TO_LOG/1000 + " seconds." );
 		
 		this.initialise(pending);
 		long processed = 0;
@@ -76,7 +76,7 @@ public abstract class RankBasedLabelledGameSolver<S, A, M> implements LabelledGa
 	
 	private long log(long processed, long time) {
 		if((System.currentTimeMillis()-time)>TIME_TO_LOG) {
-			System.out.println("[" + processed + "]");
+//			System.out.println("[" + processed + "]");
 			time = System.currentTimeMillis();
 		}
 		return time;

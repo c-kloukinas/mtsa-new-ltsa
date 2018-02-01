@@ -33,7 +33,7 @@ public class MTSChecker {
 	 */
 	public static void main(String[] args) throws IOException {
 		if (args.length != 2) {
-			System.out.println("fspFile queriesFile");
+//			System.out.println("fspFile queriesFile");
 			return;
 		}
 		Logger.getLogger(Logger.GLOBAL_LOGGER_NAME).getParent().setLevel(Level.SEVERE);
@@ -77,18 +77,18 @@ public class MTSChecker {
 			mts[0] = MTSs.get(query.getFirst());
 			mts[1] = MTSs.get(query.getSecond());
 			
-			System.out.print(query.getFirst() + "  - " + query.getSecond());
+//			System.out.print(query.getFirst() + "  - " + query.getSecond());
 			if (mts[0] != null && mts[1] != null) {
 				this.test(mts[0], mts[1]);			
 			} else {
-				System.out.println("Error:");
+//				System.out.println("Error:");
 				if (mts[0] == null) {
-					System.out.println(query.getFirst() + " could not be found");
+//					System.out.println(query.getFirst() + " could not be found");
 				}
 				if (mts[1] == null) {
-					System.out.println(query.getSecond() + " could not be found");
+//					System.out.println(query.getSecond() + " could not be found");
 				}
-				System.out.println();
+//				System.out.println();
 			}
 		}
 			
@@ -125,19 +125,19 @@ public class MTSChecker {
 	}
 
 	private <A,S> void test(MTS<A,S> mts1, MTS<A,S> mts2) {
-		System.out.println(" checking for refinement");
+//		System.out.println(" checking for refinement");
 		for(Map.Entry<String, Refinement> notion: this.getRefinementNotions().entrySet()) {
 			long start = System.nanoTime();
-			System.out.print(notion.getKey() + ": ");
+//			System.out.print(notion.getKey() + ": ");
 			try {
-				System.out.print(notion.getValue().isARefinement(mts1,mts2));
+//				System.out.print(notion.getValue().isARefinement(mts1,mts2));
 			} catch (IllegalArgumentException e) {
-				System.out.print("n/a");
+//				System.out.print("n/a");
 			}
-			System.out.println(" \ttime: " + (System.nanoTime() - start) / 1000000 + " (mseg)");
+//			System.out.println(" \ttime: " + (System.nanoTime() - start) / 1000000 + " (mseg)");
 		}		
 
-		System.out.println();
+//		System.out.println();
 	}
 
 

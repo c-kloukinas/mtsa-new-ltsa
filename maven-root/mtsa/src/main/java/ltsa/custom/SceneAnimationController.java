@@ -31,9 +31,9 @@ public class SceneAnimationController implements
         animator = a;
         replayMode = replay;
         canvas = lock;
-        //System.out.println("output registry");
+//        //System.out.println("output registry");
         actions = new OutputActionRegistry(actionMap,this);
-        //System.out.println("control registry");
+//        //System.out.println("control registry");
         controls = new ControlActionRegistry(controlMap,this);
     }
 

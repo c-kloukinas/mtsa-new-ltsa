@@ -30,7 +30,7 @@ public class LatencyNotPresetEvaluator<S,A> extends LatencyEvaluator<Pair<S,S>,A
 
 	private Set<GenericChooser<S, A, Pair<S, S>>> generateSchedulers(Integer maxSchedulers, LTS<S, A> environment, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions) {
 		SchedulerGenerator<S, A> schedulerGenerator = new SchedulerGenerator<S,A>(environment, controllableActions, activityDefinitions);
-		System.out.println("Estimation: " + schedulerGenerator.getEstimation());
+//		System.out.println("Estimation: " + schedulerGenerator.getEstimation());
 		GenericChooser<S, A, Pair<S,S>> scheduler = schedulerGenerator.next();
 		int i = 0;
 		while(scheduler!=null && i< maxSchedulers){

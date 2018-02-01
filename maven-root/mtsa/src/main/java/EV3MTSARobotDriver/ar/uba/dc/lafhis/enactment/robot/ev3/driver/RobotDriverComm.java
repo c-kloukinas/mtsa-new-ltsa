@@ -82,8 +82,8 @@ public class RobotDriverComm {
 				//LCD.drawString("Drv " + driver_version,0,0,0);
 				//LCD.drawString("Waiting on " + TCP_PORT,0,1,0);
 				//LCD.refresh();
-				System.out.println("Start EV3 - " + driver_version);
-				System.out.println("Waiting on " + TCP_PORT);
+//				System.out.println("Start EV3 - " + driver_version);
+//				System.out.println("Waiting on " + TCP_PORT);
 				
 				
 				serv = new ServerSocket(TCP_PORT);
@@ -94,7 +94,7 @@ public class RobotDriverComm {
 				//LCD.clear();
 				//LCD.drawString(connected,0,0,0);
 				//LCD.refresh();	
-				System.out.println(connected);
+//				System.out.println(connected);
 				
 				dis = new DataInputStream(socket.getInputStream());
 				dos = new DataOutputStream(socket.getOutputStream());
@@ -106,9 +106,9 @@ public class RobotDriverComm {
 				
 				while (cmdId != RobotDriverCommCommands.END_OF_COMM && !escape.isDown())
 				{
-					System.out.println("Reading next command...");
+//					System.out.println("Reading next command...");
 					cmdId = dis.readInt();
-					System.out.println("Command received: " + String.valueOf(cmdId));
+//					System.out.println("Command received: " + String.valueOf(cmdId));
 		
 					
 					if (cmdId != RobotDriverCommCommands.END_OF_COMM) 
@@ -120,7 +120,7 @@ public class RobotDriverComm {
 				
 					
 				}
-				System.out.println("Ending connection...");
+//				System.out.println("Ending connection...");
 				//Retorno OK relacionado al ultimo comando de cierre de sesion 
 				//this.executeCommand(cmdId, dos, dis);					
 				dos.flush();
@@ -129,14 +129,14 @@ public class RobotDriverComm {
 				dos.close();
 				
 				
-				System.out.println("Closing...");
+//				System.out.println("Closing...");
 				
 				socket.close();
 				serv.close();
 				
 				Delay.msDelay(100);
 				
-				System.out.println("Application finished. Press escape button.");
+//				System.out.println("Application finished. Press escape button.");
 				Button.waitForAnyPress();
 				System.exit(0);
 				
@@ -144,7 +144,7 @@ public class RobotDriverComm {
 			{
 				if (e != null) 
 				{
-					System.out.println("Error: " + e.getMessage());
+//					System.out.println("Error: " + e.getMessage());
 					Button.waitForAnyPress();					
 				}
 				if (socket != null && !socket.isClosed()) socket.close();
@@ -164,7 +164,7 @@ public class RobotDriverComm {
     		dos.flush();
     	} catch (Exception e)
     	{
-    		System.out.println("sendColorSensorValue" + e.getMessage());
+//    		System.out.println("sendColorSensorValue" + e.getMessage());
     	}    	    	
     }
     public void sendIntersectionValue(double value)
@@ -176,7 +176,7 @@ public class RobotDriverComm {
     		dos.flush();
     	} catch (Exception e)
     	{
-    		System.out.println("sendIntersectionValue" + e.getMessage());
+//    		System.out.println("sendIntersectionValue" + e.getMessage());
     	}
     }
     public void sendPathValue(double value)
@@ -188,7 +188,7 @@ public class RobotDriverComm {
     		dos.flush();
     	} catch (Exception e)
     	{
-    		System.out.println("sendPathValue" + e.getMessage());
+//    		System.out.println("sendPathValue" + e.getMessage());
     	}
     }
     public void sendOutOfPathValue(double value)
@@ -200,20 +200,20 @@ public class RobotDriverComm {
     		dos.flush();
     	} catch (Exception e)
     	{
-    		System.out.println("sendOutOfPathValue" + e.getMessage());
+//    		System.out.println("sendOutOfPathValue" + e.getMessage());
     	}
     }
     
     private void executeCommand(int cmdId) throws IOException
     {
-    	System.out.println("Execute command");
+//    	System.out.println("Execute command");
 
     	//TODO: mejorar interpretacion y traduccion de comandos
     	try {
         	//Verifico si tengo una referencia al NXT Robot
     		if (this.getEV3Robot() == null) 
 			{
-    			System.out.println("Robot is not defined");
+//    			System.out.println("Robot is not defined");
 	    		dos.writeInt(RobotDriverCommCommands.FAIL);
 	    		dos.flush();
 	    		return;
@@ -223,26 +223,26 @@ public class RobotDriverComm {
 	    	switch (cmdId)
 	    	{
 	    	case RobotDriverCommCommands.FOLLOW:
-	    		System.out.println("Follow");
+//	    		System.out.println("Follow");
 	    		this.getEV3Robot().avanzarHastaGris();
 	    		dos.writeInt(RobotDriverCommCommands.SUCCESS);
-	    		System.out.println("Response sent");
+//	    		System.out.println("Response sent");
 	    		break;
 	
 	    	case RobotDriverCommCommands.TURNAROUND:
-	    		System.out.println("Turnaround");
+//	    		System.out.println("Turnaround");
 	    		this.getEV3Robot().darVuelta();
 	    		dos.writeInt(RobotDriverCommCommands.SUCCESS);
 	    		break;
 	    		
 	    	case RobotDriverCommCommands.TURN_RIGHT:
-	    		System.out.println("Turn right");
+//	    		System.out.println("Turn right");
 	    		this.getEV3Robot().doblarDerecha();
 	    		dos.writeInt(RobotDriverCommCommands.SUCCESS);
 	    		break;
 	    		
 	    	case RobotDriverCommCommands.TURN_LEFT:
-	    		System.out.println("Turn left");
+//	    		System.out.println("Turn left");
 	    		this.getEV3Robot().doblarIzquierda();
 	    		dos.writeInt(RobotDriverCommCommands.SUCCESS);
 	    		break;
@@ -288,12 +288,12 @@ public class RobotDriverComm {
 	    	
     	} catch (Exception e)
     	{
-    		System.out.println("Error execute: " + e.getMessage());
+//    		System.out.println("Error execute: " + e.getMessage());
     		dos.writeInt(RobotDriverCommCommands.FAIL); 
     	}
-    	System.out.println("Flush");
+//    	System.out.println("Flush");
     	dos.flush();
-    	System.out.println("End execute");
+//    	System.out.println("End execute");
     }
 	
 

@@ -130,7 +130,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 
 	private Set<GenericChooser<S, A, Pair<S, S>>> generateSchedulers(Integer maxSchedulers, LTS<S, A> realEnvironment, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions) {
 		SchedulerGenerator<S, A> schedulerGenerator = new SchedulerGenerator<S, A>(realEnvironment, controllableActions, activityDefinitions);
-		System.out.println("Estimation: " + schedulerGenerator.getEstimation());
+//		System.out.println("Estimation: " + schedulerGenerator.getEstimation());
 
 		GenericChooser<S, A, Pair<S, S>> scheduler = schedulerGenerator.next();
 		int i = 0;
@@ -222,7 +222,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 		try {
 			lazyness = ((LazyGRGameSolver<S>) grSolver).getMaxLazyness();
 		} catch (Exception e) {
-			System.out.println("This model doesn't have lazyness.");
+//			System.out.println("This model doesn't have lazyness.");
 		}
 		
 		MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, lazyness);

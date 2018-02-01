@@ -59,7 +59,7 @@ public class DroneAPI {
 	
 	public boolean start(){
 		try{
-			System.out.println("Start the Drone controlling.");
+//			System.out.println("Start the Drone controlling.");
 			drone.start();
 			return true;
 		}catch(Exception e){
@@ -70,7 +70,7 @@ public class DroneAPI {
 	
 	public boolean stop(){
 		try{
-			System.out.println("Stop the Drone controlling.");
+//			System.out.println("Stop the Drone controlling.");
 			drone.stop();
 			return true;
 		}catch(Exception e){
@@ -86,7 +86,7 @@ public class DroneAPI {
 	
 	public boolean takeoff(int time){
 		try{
-			System.out.println("Take off the Drone.");
+//			System.out.println("Take off the Drone.");
 			drone.getCommandManager().takeOff().doFor(time);
 			return true;
 		}catch(Exception e){
@@ -98,7 +98,7 @@ public class DroneAPI {
 	public boolean landing(){
 		endLog();
 		try{
-			System.out.println("Land the Drone.");
+//			System.out.println("Land the Drone.");
 			drone.getCommandManager().landing();
 			if(gyro.getPitch()<20&&gyro.getRoll()<20)return true;
 			else return false;
@@ -110,7 +110,7 @@ public class DroneAPI {
 	
 	public boolean blinkLED(String color){
 		try{
-			System.out.println("Blink LED.");
+//			System.out.println("Blink LED.");
 			
 			if(color.equals("RED")){
 				drone.getCommandManager().setLedsAnimation(LEDAnimation.BLINK_RED, 3, 3).doFor(3000);
@@ -198,13 +198,13 @@ public class DroneAPI {
 			if(ex<th&&ex>-th&&ey<th&&ey>-th){
 				drone.hover();
 				fm.fileWrite("Success");
-				System.out.println("Success!!target x:"+targetPosition[0]+"target y:"+targetPosition[1]);				
+//				System.out.println("Success!!target x:"+targetPosition[0]+"target y:"+targetPosition[1]);				
 				wait(1000);
 				return;
 			}else{
 				finish=System.currentTimeMillis();
 				fm.fileWrite("err of x:"+ex+"err of y:"+ey+"currentTime:"+(finish-start));
-				System.out.println("err of x:"+ex+"err of y:"+ey);
+//				System.out.println("err of x:"+ex+"err of y:"+ey);
 				if(ex>th||ex<-th){
 					if(ex>0){
 						setDirect(Direct.RIGHT,calcSpeed(ex));
@@ -241,7 +241,7 @@ public class DroneAPI {
 	}
 	public void setDirect(Direct d,int speed){
 		fm.fileWrite(d.toString());
-		System.out.println(d.toString());
+//		System.out.println(d.toString());
 		if(d==Direct.FORWARD){
 				drone.getCommandManager().forward(speed);
 		}else if(d==Direct.BACK){
@@ -304,11 +304,11 @@ public class DroneAPI {
 				if(err>0){
 					err=err>50? 50:err;
 					drone.getCommandManager().spinRight((int)err);
-					System.out.println("Failed with:"+err+"deg");
+//					System.out.println("Failed with:"+err+"deg");
 				}else if(err<0){
 					err=err<-50? 50:-err;
 					drone.getCommandManager().spinLeft((int)err);
-					System.out.println("Failed with:"+err+"deg");
+//					System.out.println("Failed with:"+err+"deg");
 				}
 				wait(100);
 				
@@ -375,8 +375,8 @@ public class DroneAPI {
 ////////////////////////////////////////////////////////////	
 	
 	public void test(){
-		//System.out.println("Now Battery:"+bg.getBatteryParsentage()+"%");
-		System.out.println("Now yaw:"+gyro.getYaw());
+//		//System.out.println("Now Battery:"+bg.getBatteryParsentage()+"%");
+//		System.out.println("Now yaw:"+gyro.getYaw());
 	}
 	public void endLog(){
 		fm.fileClose();
@@ -411,7 +411,7 @@ class FileManager{
 		
 		
 		f =new File("./DroneLog_"+Integer.toString(m)+Integer.toString(d)+"_"+Integer.toString(h)+Integer.toString(mi)+Integer.toString(s)+".txt");	
-		System.out.println(Calendar.getInstance().toString());
+//		System.out.println(Calendar.getInstance().toString());
 		try {
 			pw=new PrintWriter(new BufferedWriter(new FileWriter(f)));
 		} catch (IOException e) {

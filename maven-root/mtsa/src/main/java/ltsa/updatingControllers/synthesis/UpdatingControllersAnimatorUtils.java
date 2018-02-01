@@ -74,7 +74,7 @@ public class UpdatingControllersAnimatorUtils {
 			Set<Long> toStates = updateController.getTransitions(actualState, MTS.TransitionType.REQUIRED).getImage(action);
 
 			if (toStates.size() > 1 || toStates.size() < 1) {
-                System.out.println("Executed Action: " + action +  " does not match with the updating controller");
+//                System.out.println("Executed Action: " + action +  " does not match with the updating controller");
 			} else {
                 actualState = toStates.iterator().next();
             }

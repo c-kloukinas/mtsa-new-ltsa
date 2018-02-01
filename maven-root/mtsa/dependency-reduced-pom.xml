@@ -11,6 +11,8 @@
         <artifactId>maven-compiler-plugin</artifactId>
         <version>3.5</version>
         <configuration>
+          <fork>true</fork>
+          <maxmem>${env.maxmem}</maxmem>
           <source>1.8</source>
           <target>1.8</target>
         </configuration>
@@ -31,22 +33,24 @@
           </dependency>
         </dependencies>
         <configuration>
+          <argLine>-Dlog4j.configuration=${noLogging}</argLine>
           <properties>
             <property>
               <name>junit</name>
               <value>false</value>
             </property>
           </properties>
-          <forkCount>4</forkCount>
+          <forkCount>${fork.number}</forkCount>
           <reuseForks>false</reuseForks>
+          <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
           <parallel>methods</parallel>
-          <threadCount>4</threadCount>
+          <threadCount>${thread.count}</threadCount>
         </configuration>
       </plugin>
       <plugin>
         <groupId>org.codehaus.mojo</groupId>
         <artifactId>exec-maven-plugin</artifactId>
-        <version>1.2.1</version>
+        <version>1.6.0</version>
         <executions>
           <execution>
             <goals>
@@ -85,10 +89,33 @@
       </plugin>
     </plugins>
   </build>
+  <profiles>
+    <profile>
+      <id>usersRun</id>
+      <properties>
+        <noLogging>OFF</noLogging>
+        <fork.number>4</fork.number>
+        <thread.count>4</thread.count>
+      </properties>
+    </profile>
+    <profile>
+      <id>serverBranchConfig</id>
+      <properties>
+        <noLogging>OFF</noLogging>
+        <fork.number>2</fork.number>
+        <env.maxmem>1024m</env.maxmem>
+        <thread.count>1</thread.count>
+      </properties>
+    </profile>
+  </profiles>
   <repositories>
     <repository>
       <id>lib</id>
       <url>file://${project.basedir}/lib</url>
+    </repository>
+    <repository>
+      <id>freehep-releases</id>
+      <url>http://java.freehep.org/maven2/</url>
     </repository>
   </repositories>
   <dependencies>
@@ -99,6 +126,21 @@
       <scope>compile</scope>
     </dependency>
   </dependencies>
+  <reporting>
+    <plugins>
+      <plugin>
+        <artifactId>maven-jxr-plugin</artifactId>
+        <version>2.5</version>
+      </plugin>
+      <plugin>
+        <artifactId>maven-surefire-report-plugin</artifactId>
+        <version>2.20.1</version>
+        <configuration>
+          <showSuccess>false</showSuccess>
+        </configuration>
+      </plugin>
+    </plugins>
+  </reporting>
   <properties>
     <java.version>1.8</java.version>
     <maven.compiler.source>1.8</maven.compiler.source>
