@@ -21,8 +21,8 @@
                 <version>3.5</version>
                 <configuration>
                     <fork>true</fork>
-                    <meminitial>1024m</meminitial>
-                    <maxmem>1536m</maxmem>
+                    <!--<meminitial>1024m</meminitial>-->
+                    <maxmem>1530m</maxmem>
                     <source>1.8</source>
                     <target>1.8</target>
                 </configuration>
@@ -39,9 +39,9 @@
                     </properties>
                     <forkCount>2</forkCount>
                     <reuseForks>false</reuseForks>
-                    <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
-                    <parallel>methods</parallel>
-                    <threadCount>4</threadCount>
+                    <!--<forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>-->
+                    <!--<parallel>methods</parallel>-->
+                    <!--<threadCount>4</threadCount>-->
 
                     <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
 
