@@ -12,6 +12,33 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
+
+
+    <profiles>
+        <profile>
+            <id>usersRun</id>
+            <properties>
+                <fork.number>4</fork.number>
+                <thread.count>4</thread.count>
+            </properties>
+        </profile>
+        <profile>
+            <id>serverBranchConfig</id>
+            <activation>
+                <property>
+                    <name>env</name>
+                    <value>server</value>
+                </property>
+            </activation>
+            <properties>
+                <env.maxmem>1024m</env.maxmem>
+                <fork.number>2</fork.number>
+                <thread.count>1</thread.count>
+            </properties>
+        </profile>
+    </profiles>
+
+
     <build>
         <testSourceDirectory>src/test/java/</testSourceDirectory>
         <plugins>
@@ -22,7 +49,7 @@
                 <configuration>
                     <fork>true</fork>
                     <!--<meminitial>1024m</meminitial>-->
-                    <maxmem>1530m</maxmem>
+                    <maxmem>${env.maxmem}</maxmem>
                     <source>1.8</source>
                     <target>1.8</target>
                 </configuration>
@@ -37,11 +64,11 @@
                             <value>false</value>
                         </property>
                     </properties>
-                    <forkCount>2</forkCount>
+                    <forkCount>${fork.number}</forkCount>
                     <reuseForks>false</reuseForks>
-                    <!--<forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>-->
-                    <!--<parallel>methods</parallel>-->
-                    <!--<threadCount>4</threadCount>-->
+                    <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
+                    <parallel>methods</parallel>
+                    <threadCount>${thread.count}</threadCount>
 
                     <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
 
