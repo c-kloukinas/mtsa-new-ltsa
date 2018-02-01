@@ -32,7 +32,7 @@
                 </property>
             </activation>
             <properties>
-                <env.maxmem>1024m</env.maxmem>
+                <env.maxmem>4096m</env.maxmem>
                 <fork.number>1</fork.number>
                 <thread.count>4</thread.count>
                 <noLogging>OFF</noLogging>
