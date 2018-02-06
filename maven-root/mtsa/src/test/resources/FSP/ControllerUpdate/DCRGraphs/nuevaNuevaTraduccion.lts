@@ -42,14 +42,15 @@ ONCE_PER_TIME 	= (check -> CHECKING | To.happened -> ONCE_PER_TIME),
 CHECKING		= (checked -> EXECUTE | Variables -> CHECKING),
 EXECUTE 		= (To.exec -> ONCE_PER_TIME).
 
-FORCE_HAPPENED_PM 	= (pm.enable -> PM | pm.exec -> check -> FORCE_HAPPENED_PM | check -> FORCE_HAPPENED_PM),
-PM			= (pm.exec -> pm.happened -> check -> PM | pm.disable -> FORCE_HAPPENED_PM | check -> PM).
-FORCE_HAPPENED_S 	= (s.enable -> S | s.exec -> check -> FORCE_HAPPENED_S | check -> FORCE_HAPPENED_S),
-S			= (s.exec -> s.happened -> check -> S | s.disable -> FORCE_HAPPENED_S | check -> S).
-FORCE_HAPPENED_DT 	= (dt.enable -> DT | dt.exec -> check -> FORCE_HAPPENED_DT | check -> FORCE_HAPPENED_DT),
-DT			= (dt.exec -> dt.happened -> check -> DT | dt.disable -> FORCE_HAPPENED_DT | check -> DT).
-FORCE_HAPPENED_GM 	= (gm.enable -> GM | gm.exec -> check -> FORCE_HAPPENED_GM | check -> FORCE_HAPPENED_GM),
-GM			= (gm.exec -> gm.happened -> check -> GM | gm.disable -> FORCE_HAPPENED_GM | check -> GM).
+
+FORCE_HAPPENED_PM 	= (pm.enable -> PM | pm.exec -> check -> FORCE_HAPPENED_PM | {check,pm.disable} -> FORCE_HAPPENED_PM),
+PM			= (pm.exec -> pm.happened -> check -> PM | pm.disable -> FORCE_HAPPENED_PM | {check,pm.enable} -> PM).
+FORCE_HAPPENED_S 	= (s.enable -> S | s.exec -> check -> FORCE_HAPPENED_S | {check,s.disable} -> FORCE_HAPPENED_S),
+S			= (s.exec -> s.happened -> check -> S | s.disable -> FORCE_HAPPENED_S | {check,s.enable}-> S).
+FORCE_HAPPENED_DT 	= (dt.enable -> DT | dt.exec -> check -> FORCE_HAPPENED_DT | {check,dt.disable} -> FORCE_HAPPENED_DT),
+DT			= (dt.exec -> dt.happened -> check -> DT | dt.disable -> FORCE_HAPPENED_DT | {check,dt.enable} -> DT).
+FORCE_HAPPENED_GM 	= (gm.enable -> GM | gm.exec -> check -> FORCE_HAPPENED_GM | {check,gm.disable} -> FORCE_HAPPENED_GM),
+GM			= (gm.exec -> gm.happened -> check -> GM | gm.disable -> FORCE_HAPPENED_GM | {check,gm.enable} -> GM).
 
 // GOALS
 
@@ -60,7 +61,7 @@ ltl_property SIncluded 		= [](s.enable -> SIn)
 ltl_property DtIncluded 	= [](dt.enable -> DtIn)
 ltl_property GmIncluded 	= [](gm.enable -> GmIn)
 
-
+// policies that disables or enables an activity
 ltl_property WhenCanBePmDisabled 	= [](pm.disable -> !PmIn)
 ltl_property WhenCanBeSDisabled 	= [](s.disable -> (!SIn || (PmIn -> !PmHappened)) )
 ltl_property WhenCanBeGmDisabled 	= [](gm.disable -> (!GmIn || (SIn -> !SHappened)) )
@@ -76,11 +77,11 @@ ltl_property CondPmToS 		= [](s.enable -> (!PmIn || PmHappened))
 ltl_property CondSToGm 		= [](gm.enable -> (!SIn || SHappened))
 ltl_property CondSToDt 		= [](dt.enable -> (!SIn || SHappened))
 
-
 // for all response arrow:
 ltl_property RespPmToS  	= []((pm.exec && PmEnabled) -> (!checked W s.required))
 ltl_property RespPmToGm 	= []((pm.exec && PmEnabled) -> (!checked W gm.required))
 ltl_property RespDtToS  	= []((dt.exec && DtEnabled) -> (!checked W s.required)) 
+
 ltl_property PreconditionPmRequired = [](pm.required -> !pm.required)
 ltl_property PreconditionSRequired = [](s.required -> ((PmExec && PmEnabled) || (DtExec && DtEnabled)))
 ltl_property PreconditionGmRequired = [](gm.required -> PmHappenedThisTurn)
@@ -89,6 +90,7 @@ ltl_property PreconditionDtRequired = [](dt.required -> !dt.required)
 // for all inclusion arrow:
 ltl_property IncSToGm		= []((s.exec && SEnabled) -> (!checked W gm.in))
 ltl_property IncSToDt		= []((s.exec && SEnabled) -> (!checked W dt.in))
+
 ltl_property PreconditionGmIn = [](gm.in -> SHappenedThisTurn)
 ltl_property PreconditionDtIn = [](dt.in -> SHappenedThisTurn)
 ltl_property PreconditionPmIn = [](pm.in -> !pm.in)
@@ -97,17 +99,17 @@ ltl_property PreconditionSIn = [](s.in -> !s.in)
 // for all exclusion arrow:
 ltl_property ExcDtToGm		= []((dt.exec && DtEnabled) -> (!checked W gm.out))
 ltl_property ExcGmToDt		= []((gm.exec && GmEnabled)-> (!checked W dt.out))
+
 ltl_property PreconditionGmOut = [](gm.out -> DtHappenedThisTurn)
 ltl_property PreconditionDtOut = [](dt.out -> GmHappenedThisTurn)
-||PEPE = PreconditionDtOut.
 ltl_property PreconditionPmOut = [](pm.out -> !pm.out)
 ltl_property PreconditionSOut = [](s.out -> !s.out)
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
-||OldEnvironment = (ONCE_PER_TIME || EMPTY_SET || FORCE_HAPPENED_PM || FORCE_HAPPENED_S || FORCE_HAPPENED_DT || FORCE_HAPPENED_GM).
+||Environment = (ONCE_PER_TIME || EMPTY_SET || FORCE_HAPPENED_PM || FORCE_HAPPENED_S || FORCE_HAPPENED_DT || FORCE_HAPPENED_GM).
 
-controllerSpec OldSpec = {
+controllerSpec SafeSpec = {
     safety = {PmIncluded, SIncluded, DtIncluded, GmIncluded, 
 			CondPmToS, CondSToGm, CondSToDt, 
     		RespPmToS, RespPmToGm, RespDtToS, 
@@ -121,13 +123,13 @@ controllerSpec OldSpec = {
     controllable = {ControllableActions}
 }
 
-controller ||Hospital = OldEnvironment~{OldSpec}.
-minimal ||EnvironmentAndController = (Hospital || OldEnvironment).//@{To.happened}.
+controller ||Hospital = Environment~{SafeSpec}.
+minimal ||SafeController = (Hospital || Environment).//@{To.happened}.
 
-||OtraCosa = EnvironmentAndController\{pm.required}.
-||MinimialHospital = OtraCosa.
+||SafeAux = SafeController\{pm.required}.
+||MinimalSafeHospital = SafeAux.
 
-
+/*
 OLD_DESIRED = S0,
 S0 = (pm.happened -> S1),
 S1 = (pm.happened -> S1 | s.happened -> S2),
@@ -135,298 +137,94 @@ S2 = (pm.happened -> S2 | s.happened -> S2 | gm.happened -> S3 | dt.happened -> 
 S3 = (pm.happened -> S3 | gm.happened -> S3 | s.happened -> S2),
 S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
 
-property ||Prop_hospital = Minimal.
+property ||Prop_hospital = OLD_DESIRED.
 
-||CHECK_OLD = (OLD_DESIRED || Prop_hospital).
-	
-||ERNESTO = EEE.
+||CHECK_OLD = (MinimalHospital || Prop_hospital).
+*/
 
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
 
+// new condition arrow
+ltl_property CondPmToGm 	= [](gm.enable -> (!PmIn || PmHappened))
 
+// new exclusion arrows
+ltl_property ExcPmToPm		= []((pm.exec && PmEnabled)-> (!checked W pm.out))
+ltl_property NewPreconditionPmOut = [](pm.out -> PmHappenedThisTurn)
 
-	EEE = Q0,
-	Q0	= (check -> Q1),
-	Q1	= (checked -> Q2
-		  |pm.enable -> Q3),
-	Q2	= ({dt, gm, s}.exec -> Q0
-		  |pm.exec -> Q140),
-	Q3	= (checked -> Q4),
-	Q4	= ({dt, gm, s}.exec -> Q5
-		  |pm.exec -> Q6),
-	Q5	= (check -> Q3),
-	Q6	= (pm.happened -> Q7),
-	Q7	= (check -> Q8),
-	Q8	= (s.required -> Q9
-		  |s.enable -> Q137
-		  |gm.required -> Q139),
-	Q9	= (s.required -> Q9
-		  |s.enable -> Q10
-		  |gm.required -> Q133),
-	Q10	= (s.required -> Q10
-		  |gm.required -> Q11),
-	Q11	= ({gm, s}.required -> Q11
-		  |checked -> Q12),
-	Q12	= ({dt, gm}.exec -> Q13
-		  |s.exec -> Q15
-		  |pm.exec -> Q131),
-	Q13	= (check -> Q14),
-	Q14	= (checked -> Q12),
-	Q15	= (s.happened -> Q16),
-	Q16	= (check -> Q17),
-	Q17	= (dt.in -> Q18
-		  |gm.in -> Q127
-		  |gm.enable -> Q129
-		  |dt.enable -> Q130),
-	Q18	= (dt.in -> Q18
-		  |gm.in -> Q19
-		  |gm.enable -> Q125
-		  |dt.enable -> Q126),
-	Q19	= ({dt, gm}.in -> Q19
-		  |checked -> Q20
-		  |gm.enable -> Q123
-		  |dt.enable -> Q124),
-	Q20	= (s.exec -> Q15
-		  |dt.exec -> Q21
-		  |pm.exec -> Q114
-		  |gm.exec -> Q120),
-	Q21	= (check -> Q22),
-	Q22	= (checked -> Q20
-		  |gm.enable -> Q23
-		  |dt.enable -> Q97),
-	Q23	= (checked -> Q24
-		  |dt.enable -> Q96),
-	Q24	= (dt.exec -> Q25
-		  |s.exec -> Q26
-		  |pm.exec -> Q28
-		  |gm.exec -> Q93),
-	Q25	= (check -> Q23),
-	Q26	= (s.happened -> Q27),
-	Q27	= (check -> Q129),
-	Q28	= (pm.happened -> Q29),
-	Q29	= (check -> Q30),
-	Q30	= (s.required -> Q31
-		  |dt.enable -> Q90
-		  |gm.required -> Q92),
-	Q31	= (s.required -> Q31
-		  |dt.enable -> Q32
-		  |gm.required -> Q89),
-	Q32	= (s.required -> Q32
-		  |gm.required -> Q33),
-	Q33	= ({gm, s}.required -> Q33
-		  |checked -> Q34),
-	Q34	= (dt.exec -> Q35
-		  |s.exec -> Q62
-		  |pm.exec -> Q66
-		  |gm.exec -> Q68),
-	Q35	= (dt.happened -> Q36),
-	Q36	= (check -> Q37),
-	Q37	= (s.required -> Q38
-		  |gm.out -> Q60),
-	Q38	= (s.required -> Q38
-		  |gm.out -> Q39),
-	Q39	= ({gm.out, s.required} -> Q39
-		  |gm.disable -> Q40),
-	Q40	= (s.required -> Q40
-		  |gm.out -> Q41
-		  |checked -> Q42),
-	Q41	= ({gm.out, s.required} -> Q41),
-	Q42	= (dt.exec -> Q43
-		  |s.exec -> Q45
-		  |pm.exec -> Q52
-		  |gm.exec -> Q58),
-	Q43	= (dt.happened -> Q44),
-	Q44	= (check -> Q41),
-	Q45	= (s.happened -> Q46),
-	Q46	= (check -> Q47),
-	Q47	= (dt.in -> Q48
-		  |gm.in -> Q49),
-	Q48	= (dt.in -> Q48
-		  |gm.in -> Q124),
-	Q49	= (gm.in -> Q49
-		  |gm.enable -> Q50
-		  |dt.in -> Q124),
-	Q50	= (gm.in -> Q50
-		  |dt.in -> Q51),
-	Q51	= (checked -> Q34
-		  |{dt, gm}.in -> Q51),
-	Q52	= (pm.happened -> Q53),
-	Q53	= (check -> Q54),
-	Q54	= (s.required -> Q55
-		  |gm.required -> Q57),
-	Q55	= (s.required -> Q55
-		  |gm.required -> Q56),
-	Q56	= (checked -> Q42
-		  |{gm, s}.required -> Q56),
-	Q57	= (s.required -> Q56
-		  |gm.required -> Q57),
-	Q58	= (check -> Q59),
-	Q59	= (checked -> Q42),
-	Q60	= (s.required -> Q39
-		  |gm.out -> Q60
-		  |gm.disable -> Q61),
-	Q61	= (s.required -> Q40
-		  |gm.out -> Q41),
-	Q62	= (s.happened -> Q63),
-	Q63	= (check -> Q64),
-	Q64	= (gm.in -> Q50
-		  |dt.in -> Q65),
-	Q65	= (gm.in -> Q51
-		  |dt.in -> Q65),
-	Q66	= (pm.happened -> Q67),
-	Q67	= (check -> Q90),
-	Q68	= (gm.happened -> Q69),
-	Q69	= (check -> Q70),
-	Q70	= (dt.out -> Q71),
-	Q71	= (dt.out -> Q71
-		  |dt.disable -> Q72),
-	Q72	= (dt.out -> Q73
-		  |checked -> Q74),
-	Q73	= (dt.out -> ERROR),
-	Q74	= (dt.exec -> Q75
-		  |s.exec -> Q77
-		  |pm.exec -> Q81
-		  |gm.exec -> Q87),
-	Q75	= (check -> Q76),
-	Q76	= (checked -> Q74),
-	Q77	= (s.happened -> Q78),
-	Q78	= (check -> Q79),
-	Q79	= (gm.in -> Q80
-		  |dt.in -> Q125),
-	Q80	= (gm.in -> Q80
-		  |dt.in -> Q123),
-	Q81	= (pm.happened -> Q82),
-	Q82	= (check -> Q83),
-	Q83	= (s.required -> Q84
-		  |gm.required -> Q86),
-	Q84	= (s.required -> Q84
-		  |gm.required -> Q85),
-	Q85	= (checked -> Q74
-		  |{gm, s}.required -> Q85),
-	Q86	= (s.required -> Q85
-		  |gm.required -> Q86),
-	Q87	= (gm.happened -> Q88),
-	Q88	= (check -> Q73),
-	Q89	= (checked -> Q24
-		  |dt.enable -> Q33
-		  |{gm, s}.required -> Q89),
-	Q90	= (s.required -> Q32
-		  |gm.required -> Q91),
-	Q91	= (s.required -> Q33
-		  |gm.required -> Q91),
-	Q92	= (s.required -> Q89
-		  |dt.enable -> Q91
-		  |gm.required -> Q92),
-	Q93	= (gm.happened -> Q94),
-	Q94	= (check -> Q95),
-	Q95	= (dt.enable -> Q70
-		  |dt.out -> Q73),
-	Q96	= (checked -> Q34
-		  |s.required -> Q96),
-	Q97	= (gm.enable -> Q96
-		  |s.required -> Q97
-		  |checked -> Q98),
-	Q98	= (dt.exec -> Q99
-		  |s.exec -> Q103
-		  |pm.exec -> Q105
-		  |gm.exec -> Q111),
-	Q99	= (dt.happened -> Q100),
-	Q100	= (check -> Q101),
-	Q101	= (gm.enable -> Q37
-		  |gm.out -> Q41
-		  |s.required -> Q102),
-	Q102	= (gm.enable -> Q38
-		  |gm.out -> Q41
-		  |s.required -> Q102),
-	Q103	= (s.happened -> Q104),
-	Q104	= (check -> Q130),
-	Q105	= (pm.happened -> Q106),
-	Q106	= (check -> Q107),
-	Q107	= (gm.enable -> Q90
-		  |s.required -> Q108
-		  |gm.required -> Q110),
-	Q108	= (gm.enable -> Q32
-		  |s.required -> Q108
-		  |gm.required -> Q109),
-	Q109	= (gm.enable -> Q33
-		  |checked -> Q98
-		  |{gm, s}.required -> Q109),
-	Q110	= (gm.enable -> Q91
-		  |s.required -> Q109
-		  |gm.required -> Q110),
-	Q111	= (check -> Q112),
-	Q112	= (checked -> Q98
-		  |gm.enable -> Q113),
-	Q113	= (checked -> Q34),
-	Q114	= (pm.happened -> Q115),
-	Q115	= (check -> Q116),
-	Q116	= (gm.enable -> Q30
-		  |dt.enable -> Q107
-		  |s.required -> Q117
-		  |gm.required -> Q119),
-	Q117	= (gm.enable -> Q31
-		  |dt.enable -> Q108
-		  |s.required -> Q117
-		  |gm.required -> Q118),
-	Q118	= (checked -> Q20
-		  |gm.enable -> Q89
-		  |dt.enable -> Q109
-		  |{gm, s}.required -> Q118),
-	Q119	= (gm.enable -> Q92
-		  |dt.enable -> Q110
-		  |s.required -> Q118
-		  |gm.required -> Q119),
-	Q120	= (check -> Q121),
-	Q121	= (checked -> Q20
-		  |dt.enable -> Q112
-		  |gm.enable -> Q122),
-	Q122	= (checked -> Q24
-		  |dt.enable -> Q113),
-	Q123	= (checked -> Q24
-		  |dt.enable -> Q51
-		  |{dt, gm}.in -> Q123),
-	Q124	= (gm.enable -> Q51
-		  |checked -> Q98
-		  |{dt, gm}.in -> Q124),
-	Q125	= (dt.enable -> Q65
-		  |gm.in -> Q123
-		  |dt.in -> Q125),
-	Q126	= (gm.enable -> Q65
-		  |gm.in -> Q124
-		  |dt.in -> Q126),
-	Q127	= (dt.in -> Q19
-		  |dt.enable -> Q49
-		  |gm.in -> Q127
-		  |gm.enable -> Q128),
-	Q128	= (dt.enable -> Q50
-		  |dt.in -> Q123
-		  |gm.in -> Q128),
-	Q129	= (dt.enable -> Q64
-		  |dt.in -> Q125
-		  |gm.in -> Q128),
-	Q130	= (gm.in -> Q49
-		  |gm.enable -> Q64
-		  |dt.in -> Q126),
-	Q131	= (pm.happened -> Q132),
-	Q132	= (check -> Q137),
-	Q133	= (s.enable -> Q11
-		  |{gm, s}.required -> Q133
-		  |checked -> Q134),
-	Q134	= (pm.exec -> Q6
-		  |{dt, gm, s}.exec -> Q135),
-	Q135	= (check -> Q136),
-	Q136	= (s.enable -> Q14
-		  |checked -> Q134),
-	Q137	= (s.required -> Q10
-		  |gm.required -> Q138),
-	Q138	= (s.required -> Q11
-		  |gm.required -> Q138),
-	Q139	= (s.required -> Q133
-		  |s.enable -> Q138
-		  |gm.required -> Q139),
-	Q140	= (check -> Q141),
-	Q141	= (checked -> Q2
-		  |pm.enable -> Q142),
-	Q142	= (checked -> Q4
-		  |s.required -> Q142).
+controllerSpec LiveSpec = {
+    safety = {PmIncluded, SIncluded, DtIncluded, GmIncluded, 
+			CondPmToS, CondSToGm, CondSToDt, 
+			CondPmToGm, /// new one
+    		/*RespPmToS,*/ RespPmToGm, RespDtToS, // is removed
+			IncSToGm, IncSToDt, 
+			ExcDtToGm, ExcGmToDt,
+			ExcPmToPm, // new one
+			WhenCanBePmDisabled, WhenCanBeSDisabled, WhenCanBeDtDisabled, WhenCanBeGmDisabled,
+			ForcePmDisabled, ForceSDisabled, ForceDtDisabled, ForceGmDisabled,
+			PreconditionPmRequired, // PreconditionSRequired, response arrow from Pm to S is removed
+			PreconditionGmRequired, PreconditionDtRequired, 
+			PreconditionGmIn, PreconditionDtIn, PreconditionPmIn, PreconditionSIn, 
+			PreconditionGmOut, PreconditionDtOut, 
+			NewPreconditionPmOut, // new precondition for pm.out because of exclusion
+			PreconditionSOut}
+    controllable = {ControllableActions}
+}
 
+controller ||LiveHospital = Environment~{LiveSpec}.
+minimal ||LiveController = (LiveHospital || Environment)@{To.happened}.
 
+||LiveAux = LiveController\{pm.required}.
+property ||MinimalLiveHospital = LiveAux.
+
+NEW_DESIRED = S0,
+S0 = (pm.happened -> S1),
+S1 = (s.happened -> S2),
+S2 = (s.happened -> S2 | gm.happened -> S3 | dt.happened -> S4),
+S3 = (gm.happened -> S3 | s.happened -> S5),
+S4 = (dt.happened -> S4 | s.happened -> S6),
+S5 = (s.happened -> S5 | dt.happened -> S7 | gm.happened -> S3),
+S6 = (s.happened -> S6 | dt.happened -> S4 | gm.happened -> S8),
+S7 = (dt.happened -> S7 | s.happened -> S9),
+S8 = (gm.happened -> S8 | s.happened -> S9),
+S9 = (s.happened -> S9 | dt.happened -> S7 | gm.happened -> S8).
+
+||LIVE_CONTROLLER = NEW_DESIRED.
+
+||HasDeadlock = (LIVE_CONTROLLER || MinimalSafeHospital).
+||DoesNotHaveDeadlock = (LIVE_CONTROLLER || MinimalLiveHospital).
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+
+//ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
+||MappingEnvironment = (Environment || BEFORE_RECONF).
+
+updatingController UpdCont = {
+    oldController = SafeController,
+    mapping = MappingEnvironment,
+    oldGoal = SafeSpec, 
+    newGoal = LiveSpec,
+//	T = True is executed if no transition requirement is set
+//	transition = LeavesPumpOn,
+//	transition = NoTransition,
+	nonblocking
+}
+
+||UPDATE_CONTROLLER = (UpdCont).
+
+// ---------------------------TEST AND RESULTS-----------------------------
+//assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
+//assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUEST)
+
+//assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+//assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+//assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+
+//assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)
