@@ -1,6 +1,6 @@
 set To = {pm,s,dt,gm}
 set Variables = {To.in,To.out,To.required,To.enable,To.disable}
-set A = {Variables,To.exec,empty_set,check,checked}
+set A = {Variables,To.exec,empty_set,check,checked,To.happened}
 set UncA = {To.exec}
 set ControllableActions = {A\UncA}
 
@@ -66,10 +66,21 @@ ltl_property WhenCanBePmDisabled 	= [](pm.disable -> !PmIn)
 ltl_property WhenCanBeSDisabled 	= [](s.disable -> (!SIn || (PmIn -> !PmHappened)) )
 ltl_property WhenCanBeGmDisabled 	= [](gm.disable -> (!GmIn || (SIn -> !SHappened)) )
 ltl_property WhenCanBeDtDisabled 	= [](dt.disable -> (!DtIn || (SIn -> !SHappened)) )
-ltl_property ForcePmDisabled		= [](pm.out -> (!checked W pm.disable))
-ltl_property ForceSDisabled			= []((s.out || (pm.out && PmHappened)) -> (!checked W s.disable))
-ltl_property ForceGmDisabled		= []((gm.out || (s.out && SHappened)) -> (!checked W gm.disable))
-ltl_property ForceDtDisabled		= []((dt.out || (s.out && SHappened)) -> (!checked W dt.disable))
+//ltl_property ForcePmDisabled		= [](pm.out -> (!checked W pm.disable))
+//ltl_property ForceSDisabled		= []((s.out || (pm.out && PmHappened)) -> (!checked W s.disable))
+//ltl_property ForceGmDisabled		= []((gm.out || (s.out && SHappened)) -> (!checked W gm.disable))
+//ltl_property ForceDtDisabled		= []((dt.out || (s.out && SHappened)) -> (!checked W dt.disable))
+fluent F_ForcePmDisabled = <pm.out, pm.disable>
+fluent F_ForceSDisabled1 = <s.out, s.disable>
+fluent F_ForceSDisabled2 = <pm.out, s.disable>
+fluent F_ForceGmDisabled1 = <gm.out, gm.disable>
+fluent F_ForceGmDisabled2 = <s.out, gm.disable>
+fluent F_ForceDtDisabled1 = <dt.out, dt.disable>
+fluent F_ForceDtDisabled2 = <s.out, dt.disable>
+ltl_property ForcePmDisabled	= [](F_ForcePmDisabled -> !checked)
+ltl_property ForceSDisabled		= []((F_ForceSDisabled1 || (F_ForceSDisabled2 && PmHappened)) -> !checked)
+ltl_property ForceGmDisabled	= []((F_ForceGmDisabled1 || (F_ForceGmDisabled2 && SHappened)) -> !checked)
+ltl_property ForceDtDisabled	= []((F_ForceDtDisabled1 || (F_ForceDtDisabled2 && SHappened)) -> !checked)
 ///
 
 // for all condition arrow:
@@ -78,9 +89,19 @@ ltl_property CondSToGm 		= [](gm.enable -> (!SIn || SHappened))
 ltl_property CondSToDt 		= [](dt.enable -> (!SIn || SHappened))
 
 // for all response arrow:
-ltl_property RespPmToS  	= []((pm.exec && PmEnabled) -> (!checked W s.required))
-ltl_property RespPmToGm 	= []((pm.exec && PmEnabled) -> (!checked W gm.required))
-ltl_property RespDtToS  	= []((dt.exec && DtEnabled) -> (!checked W s.required)) 
+
+//ltl_property RespPmToS  	= []((pm.exec && PmEnabled) -> (!checked W s.required))
+//ltl_property RespPmToGm 	= []((pm.exec && PmEnabled) -> (!checked W gm.required))
+//ltl_property RespDtToS  	= []((dt.exec && DtEnabled) -> (!checked W s.required)) 
+fluent F_RespPMToS = <pm.exec, s.required>
+fluent F_RespPmToGm = <pm.exec, gm.required>
+fluent F_RespDtToS = <dt.exec, s.required>
+ltl_property RespPmToS  	= []((F_RespPMToS && PmEnabled) -> !checked)
+//||PEPE1 = RespPmToS1.
+//||PEPE2 = RespPmToS2.
+//||Compare = (PEPE1 || PEPE2).
+ltl_property RespPmToGm		= []((F_RespPmToGm && PmEnabled) -> !checked)
+ltl_property RespDtToS		= []((F_RespDtToS && DtEnabled) -> !checked)
 
 ltl_property PreconditionPmRequired = [](pm.required -> !pm.required)
 ltl_property PreconditionSRequired = [](s.required -> ((PmExec && PmEnabled) || (DtExec && DtEnabled)))
@@ -88,8 +109,12 @@ ltl_property PreconditionGmRequired = [](gm.required -> PmHappenedThisTurn)
 ltl_property PreconditionDtRequired = [](dt.required -> !dt.required)
 
 // for all inclusion arrow:
-ltl_property IncSToGm		= []((s.exec && SEnabled) -> (!checked W gm.in))
-ltl_property IncSToDt		= []((s.exec && SEnabled) -> (!checked W dt.in))
+//ltl_property IncSToGm		= []((s.exec && SEnabled) -> (!checked W gm.in))
+//ltl_property IncSToDt		= []((s.exec && SEnabled) -> (!checked W dt.in))
+fluent F_IncSToGm = <s.exec, gm.in>
+fluent F_IncSToDt = <s.exec, dt.in>
+ltl_property IncSToGm		= []((F_IncSToGm && SEnabled) -> !checked)
+ltl_property IncSToDt		= []((F_IncSToDt && SEnabled) -> !checked)
 
 ltl_property PreconditionGmIn = [](gm.in -> SHappenedThisTurn)
 ltl_property PreconditionDtIn = [](dt.in -> SHappenedThisTurn)
@@ -97,8 +122,12 @@ ltl_property PreconditionPmIn = [](pm.in -> !pm.in)
 ltl_property PreconditionSIn = [](s.in -> !s.in)
 
 // for all exclusion arrow:
-ltl_property ExcDtToGm		= []((dt.exec && DtEnabled) -> (!checked W gm.out))
-ltl_property ExcGmToDt		= []((gm.exec && GmEnabled)-> (!checked W dt.out))
+//ltl_property ExcDtToGm		= []((dt.exec && DtEnabled) -> (!checked W gm.out))
+//ltl_property ExcGmToDt		= []((gm.exec && GmEnabled)-> (!checked W dt.out))
+fluent F_ExcDtToGm = <dt.exec, gm.out>
+fluent F_ExcGmToDt = <gm.exec, dt.out>
+ltl_property ExcDtToGm 			= []((F_ExcDtToGm && DtEnabled) -> !checked)
+ltl_property ExcGmToDt 			= []((F_ExcGmToDt && GmEnabled) -> !checked)
 
 ltl_property PreconditionGmOut = [](gm.out -> DtHappenedThisTurn)
 ltl_property PreconditionDtOut = [](dt.out -> GmHappenedThisTurn)
@@ -124,32 +153,34 @@ controllerSpec SafeSpec = {
 }
 
 controller ||Hospital = Environment~{SafeSpec}.
-minimal ||SafeController = (Hospital || Environment).//@{To.happened}.
+minimal ||SafeController = (Hospital || Environment)@{To.happened}.
 
-||SafeAux = SafeController\{pm.required}.
+deterministic||SafeAux = SafeController\{pm.required}.
 ||MinimalSafeHospital = SafeAux.
 
-/*
-OLD_DESIRED = S0,
+
+OLD_DESIRED_HAPPENED = S0,
 S0 = (pm.happened -> S1),
 S1 = (pm.happened -> S1 | s.happened -> S2),
 S2 = (pm.happened -> S2 | s.happened -> S2 | gm.happened -> S3 | dt.happened -> S4),
 S3 = (pm.happened -> S3 | gm.happened -> S3 | s.happened -> S2),
 S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
+||OLD_DESIRED = OLD_DESIRED_HAPPENED.
 
-property ||Prop_hospital = OLD_DESIRED.
+||CHECK_OLD = (MinimalSafeHospital || OLD_DESIRED).
 
-||CHECK_OLD = (MinimalHospital || Prop_hospital).
-*/
 
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
 // new condition arrow
 ltl_property CondPmToGm 	= [](gm.enable -> (!PmIn || PmHappened))
 
+
 // new exclusion arrows
-ltl_property ExcPmToPm		= []((pm.exec && PmEnabled)-> (!checked W pm.out))
-ltl_property NewPreconditionPmOut = [](pm.out -> PmHappenedThisTurn)
+//ltl_property ExcPmToPm		= []((pm.exec && PmEnabled)-> (!checked W pm.out))
+fluent F_ExcPmToPm		= <pm.exec,pm.out>
+ltl_property ExcPmToPm				= []((F_ExcPmToPm && PmEnabled)-> !checked)
+ltl_property NewPreconditionPmOut 	= [](pm.out -> PmHappenedThisTurn)
 
 controllerSpec LiveSpec = {
     safety = {PmIncluded, SIncluded, DtIncluded, GmIncluded, 
@@ -171,22 +202,22 @@ controllerSpec LiveSpec = {
 }
 
 controller ||LiveHospital = Environment~{LiveSpec}.
-minimal ||LiveController = (LiveHospital || Environment)@{To.happened}.
+||LiveController = (LiveHospital || Environment)@{To.happened}.
 
-||LiveAux = LiveController\{pm.required}.
-property ||MinimalLiveHospital = LiveAux.
+deterministic ||LiveAux = LiveController\{pm.required}.
+||MinimalLiveHospital = LiveAux.
 
-NEW_DESIRED = S0,
-S0 = (pm.happened -> S1),
-S1 = (s.happened -> S2),
-S2 = (s.happened -> S2 | gm.happened -> S3 | dt.happened -> S4),
-S3 = (gm.happened -> S3 | s.happened -> S5),
-S4 = (dt.happened -> S4 | s.happened -> S6),
-S5 = (s.happened -> S5 | dt.happened -> S7 | gm.happened -> S3),
-S6 = (s.happened -> S6 | dt.happened -> S4 | gm.happened -> S8),
-S7 = (dt.happened -> S7 | s.happened -> S9),
-S8 = (gm.happened -> S8 | s.happened -> S9),
-S9 = (s.happened -> S9 | dt.happened -> S7 | gm.happened -> S8).
+NEW_DESIRED = Q0,
+Q0	= (pm.happened -> Q1),
+Q1	= (s.happened -> Q2),
+Q2	= (s.happened -> Q2
+	  |gm.happened -> Q3
+	  |dt.happened -> Q4),
+Q3	= (s.happened -> Q2
+	  |gm.happened -> Q3),
+Q4	= (s.happened -> Q2
+	  |dt.happened -> Q4).
+
 
 ||LIVE_CONTROLLER = NEW_DESIRED.
 
