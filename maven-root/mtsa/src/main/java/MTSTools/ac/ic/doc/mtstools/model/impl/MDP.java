@@ -1,22 +1,15 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
-import java.io.FileWriter;
-import java.io.IOException;
-import java.io.PrintWriter;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.Vector;
-
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import ltsa.ui.HPWindow;
+
+import java.io.FileWriter;
+import java.io.IOException;
+import java.io.PrintWriter;
+import java.util.*;
 
 /*
 Representation of a Markov decision process.
@@ -125,7 +118,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
   
   public void addStateLabel(Long state, String label)
   {
-    System.out.println("Adding label "+state+" "+label);
+//    System.out.println("Adding label "+state+" "+label);
     if (!stateLabels.containsKey(label))
       stateLabels.put(label, new Vector<Long>());
     if (!stateLabels.get(label).contains(state))
@@ -134,7 +127,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
   
   public List<String> getLabels(Long state)
   {
-    System.out.println("Looking for labels on "+state);
+//    System.out.println("Looking for labels on "+state);
     List<String> labels = new Vector<String>();
     for (String label : stateLabels.keySet())
       if (stateLabels.get(label).contains(state))
@@ -185,7 +178,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
       else
       {
         composition.addTransition(stateC, t.getAction(), compositionStateNumber(mdp1, t.getTo(), state2), t.probability, t.bundle);
-        System.out.println(stateC+"--["+t.getAction()+":"+t.probability+"]-->"+compositionStateNumber(mdp1, t.getTo(), state2));
+//        System.out.println(stateC+"--["+t.getAction()+":"+t.probability+"]-->"+compositionStateNumber(mdp1, t.getTo(), state2));
         composeStates(mdp1, mdp2, t.getTo(), state2); //depth first
       }
     }
@@ -200,7 +193,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
           {
             synchronised = true;
             composition.addTransition(stateC, st.getAction(), compositionStateNumber(mdp1, st.getTo(), t.getTo()), t.probability*st.probability, st.bundle);
-            System.out.println(stateC+"--["+st.getAction()+":"+(t.probability*st.probability)+"]-->"+compositionStateNumber(mdp1, st.getTo(), t.getTo()));
+//            System.out.println(stateC+"--["+st.getAction()+":"+(t.probability*st.probability)+"]-->"+compositionStateNumber(mdp1, st.getTo(), t.getTo()));
             composeStates(mdp1, mdp2, st.getTo(), t.getTo()); //depth first
           }
         if (!synchronised)
@@ -209,13 +202,13 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
       else
       {
         composition.addTransition(stateC, t.getAction(), compositionStateNumber(mdp1, state1, t.getTo()), t.probability, t.bundle);
-        System.out.println(stateC+"--["+t.getAction()+":"+t.probability+"]-->"+compositionStateNumber(mdp1, state1, t.getTo()));
+//        System.out.println(stateC+"--["+t.getAction()+":"+t.probability+"]-->"+compositionStateNumber(mdp1, state1, t.getTo()));
         composeStates(mdp1, mdp2, state1, t.getTo()); //depth first
       }
     }
     
     if (isDeadlock)
-      System.out.println("Deadlock detected in MDP composition");
+      HPWindow.instance.ltsOutput.outln("Deadlock detected in MDP composition"); //TODO only window mode, replace with general
   }
   
   private static final long exceptionState = 9999;
@@ -227,9 +220,9 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
     simulation = simul;
     composition = new MDP(compositionStateNumber(r, r.getInitialState(), a.getInitialState()));
     //composition.addTransition(exceptionState, "tau", exceptionState); //removed 25/4/2014
-    System.out.println("Sim rel: "+simul);
+//    System.out.println("Sim rel: "+simul);
     if (simul.size() == 0)
-      System.out.println("WARNING: simulation empty");
+//      System.out.println("WARNING: simulation empty");
     composeAbstractionStates(r, a, r.getInitialState(), a.getInitialState());
     return composition;
   }
@@ -238,10 +231,10 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
   {
     /*if (!simulation.contains(new Pair<Long,Long>(state1, state2)) && state2 != exceptionState) //latter part added 25/4/2014
     {
-      System.out.println("("+state1+","+state2+") NOT IN SIMREL");
+//      System.out.println("("+state1+","+state2+") NOT IN SIMREL");
       return;
     }*/
-    //System.out.println(state2 == exceptionState);
+//    //System.out.println(state2 == exceptionState);
     long stateC = compositionStateNumber(r, state1, state2);
     if (visited.contains(stateC))
       return;
@@ -251,7 +244,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
     List<ProbabilisticTransition> processed = new Vector<ProbabilisticTransition>();
     for (ProbabilisticTransition t : r.getTransitionsFrom(state1))
     {
-      System.out.println("state ("+state1+","+state2+") got a "+t.getAction()+" transition, looking for bundle "+t.getBundle());
+//      System.out.println("state ("+state1+","+state2+") got a "+t.getAction()+" transition, looking for bundle "+t.getBundle());
       if (!processed.contains(t))
       {
         //find the bundle
@@ -261,7 +254,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
             bundle.add(t2);
         processed.addAll(bundle);
         
-        System.out.println("bundle size is "+bundle.size());
+//        System.out.println("bundle size is "+bundle.size());
         
         //find all the matching A states
         Map<ProbabilisticTransition,Vector<Long>> aStates = new HashMap<ProbabilisticTransition,Vector<Long>>();
@@ -284,10 +277,10 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
     /*for (Pair<String,Long> t : a.getTransitions(state2)) //removed 25/4/2014
     {
       Map<Integer,Double> bundleExceptionProbs = new HashMap<Integer,Double>();
-      System.out.println("a action "+t.getFirst());
+//      System.out.println("a action "+t.getFirst());
       if (r.getActions().contains(t.getFirst()))
       {
-        System.out.println("r shares the action");
+//        System.out.println("r shares the action");
         for (ProbabilisticTransition t2 : r.getTransitionsFrom(state1)) //check if it's enabled
         {
           if (bundleExceptionProbs.get(t2.bundle) == null)
@@ -295,17 +288,17 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
           
           if (t.getFirst().equals(t2.getAction())) //need to sync (taus sync too)
           {
-            System.out.println("found a sync transition");
+//            System.out.println("found a sync transition");
             if (simulation.contains(new Pair<Long,Long>(t2.getTo(), t.getSecond())) && t2.probability > 0) //only counts as sync if the destination is in simulation
             {
               composition.addTransition(stateC, t2.getAction(), compositionStateNumber(r, t2.getTo(), t.getSecond()), t2.probability, t2.bundle);
               bundleExceptionProbs.put(t2.bundle, bundleExceptionProbs.get(t2.bundle)-t2.probability);
-              System.out.println("("+state1+","+state2+") -- ["+t2.getAction()+" "+t2.getProbability()+"] --> ("+t2.getTo()+","+t.getSecond()+") synced bundle ");
+//              System.out.println("("+state1+","+state2+") -- ["+t2.getAction()+" "+t2.getProbability()+"] --> ("+t2.getTo()+","+t.getSecond()+") synced bundle ");
               composeAbstractionStates(r, a, t2.getTo(), t.getSecond()); //depth first
             }
             else
             {
-              System.out.println(t2.getAction()+" "+t2.getProbability()+"->("+t2.getTo()+","+t.getSecond()+") NOT IN SIMREL (or prob=0)");
+//              System.out.println(t2.getAction()+" "+t2.getProbability()+"->("+t2.getTo()+","+t.getSecond()+") NOT IN SIMREL (or prob=0)");
               //composition.addTransition(stateC, t.getAction(), exceptionState, 1.0D, t.getBundle());
             }
           }
@@ -313,14 +306,14 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
       }
       else
       { 
-        System.out.println("r shares the action ? "+r.getActions().contains(t.getFirst()));
-        //System.out.println("a has transitions from "+state2+"? "+a.getTransitions(state2));
+//        System.out.println("r shares the action ? "+r.getActions().contains(t.getFirst()));
+//        //System.out.println("a has transitions from "+state2+"? "+a.getTransitions(state2));
       }
 
       for (int bundle : bundleExceptionProbs.keySet())
         if (bundleExceptionProbs.get(bundle) > 0)
         {
-          System.out.println("Bundle "+bundle+" "+t.getFirst()+" will go to exception "+bundleExceptionProbs.get(bundle));
+//          System.out.println("Bundle "+bundle+" "+t.getFirst()+" will go to exception "+bundleExceptionProbs.get(bundle));
           composition.addTransition(stateC, t.getFirst(), exceptionState, bundleExceptionProbs.get(bundle), bundle);
         }
     }*/
@@ -334,12 +327,12 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
           synced = true;
           //new 25/4/2014
           composition.addTransition(stateC, t.getAction(), compositionStateNumber(r, t.getTo(), t2.getSecond()), t.probability, t.bundle);
-          System.out.println("("+state1+","+state2+") -- ["+t.getAction()+" "+t.getProbability()+"] --> ("+t.getTo()+","+t2.getSecond()+") synced bundle ");
+//          System.out.println("("+state1+","+state2+") -- ["+t.getAction()+" "+t.getProbability()+"] --> ("+t.getTo()+","+t2.getSecond()+") synced bundle ");
           composeAbstractionStates(r, a, t.getTo(), t2.getSecond()); //depth first
         }
       if (!synced)
       {
-        System.out.println("looking at un-sunc "+t.getAction());
+//        System.out.println("looking at un-sunc "+t.getAction());
         if (t.getAction().equals("tau") && simulation.contains(new Pair<Long,Long>(t.getTo(), state2))) //R can move ahead on a tau, only if the destination is in simulation
         {
           if (true) //only if the destination is in simulation
@@ -348,12 +341,12 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
             composeAbstractionStates(r, a, t.getTo(), state2); //depth first
           }
           else
-            System.out.println("SIM REL RESTRICTION");
+//            System.out.println("SIM REL RESTRICTION");
         }
         else
         {
           //composition.addTransition(stateC, t.getAction(), exceptionState, 1.0D, t.getBundle()); //removed 25/4/2014
-          System.out.println("boop");
+//          System.out.println("boop");
           long next = compositionStateNumber(r, t.getTo(), exceptionState);
           composition.addTransition(stateC, t.getAction(), next, t.getProbability(), t.getBundle());
           composition.addStateLabel(next, "exception");
@@ -372,15 +365,15 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
         bundleExceptionProbs.put(bundleKey, 1.0D);
         bundleEvents.put(bundleKey, t.getAction());
       }
-      System.out.println("r action "+t.getAction()+"/"+t.bundle);
+//      System.out.println("r action "+t.getAction()+"/"+t.bundle);
       if (a.getActions().contains(t.getAction()) && a.getTransitions(state2) != null)
       {
-        System.out.println("a shares the action and has some transitions");
+//        System.out.println("a shares the action and has some transitions");
         for (Pair<String,Long> t2 : a.getTransitions(state2)) //check if it's enabled
         {
           if (t.getAction().equals(t2.getFirst())) //need to sync (taus sync too)
           {
-            System.out.println("found a sync transition");
+//            System.out.println("found a sync transition");
             
             if (simulation.contains(new Pair<Long,Long>(t.getTo(), t2.getSecond()))) //only counts as sync if the destination is in simulation
             {
@@ -388,14 +381,14 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
               {
                 composition.addTransition(stateC, t.getAction(), compositionStateNumber(r, t.getTo(), t2.getSecond()), t.probability, t.bundle);
                 bundleExceptionProbs.put(bundleKey, bundleExceptionProbs.get(bundleKey)-t.probability);
-                System.out.println("("+state1+","+state2+") -- ["+t.getAction()+" "+t.getProbability()+"] --> ("+t.getTo()+","+t2.getSecond()+") synced bundle "+bundleKey+"="+bundleExceptionProbs.get(bundleKey));
-                //System.out.println("recursing for "+t.getTo());
+//                System.out.println("("+state1+","+state2+") -- ["+t.getAction()+" "+t.getProbability()+"] --> ("+t.getTo()+","+t2.getSecond()+") synced bundle "+bundleKey+"="+bundleExceptionProbs.get(bundleKey));
+//                //System.out.println("recursing for "+t.getTo());
                 composeAbstractionStates(r, a, t.getTo(), t2.getSecond()); //depth first
               }
             }
             else
             {
-              System.out.println(t.getAction()+" "+t.getProbability()+"->("+t.getTo()+","+t2.getSecond()+") NOT IN SIMREL");
+//              System.out.println(t.getAction()+" "+t.getProbability()+"->("+t.getTo()+","+t2.getSecond()+") NOT IN SIMREL");
               //composition.addTransition(stateC, t.getAction(), exceptionState, 1.0D, t.getBundle());
             }
           }
@@ -404,15 +397,15 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
       else
       { 
         //r is allowed to move ahead without sync (meaning of L^ on a transition) ***
-        System.out.println("a shares the action ? "+a.getActions().contains(t.getAction()));
-        System.out.println("a has transitions from "+state2+"? "+a.getTransitions(state2));
+//        System.out.println("a shares the action ? "+a.getActions().contains(t.getAction()));
+//        System.out.println("a has transitions from "+state2+"? "+a.getTransitions(state2));
       }
     }
     
     for (String bundle : bundleExceptionProbs.keySet())
       if (bundleExceptionProbs.get(bundle) > 0)
       {
-        System.out.println("Bundle "+bundle+" "+bundleEvents.get(bundle)+" will go to exception "+bundleExceptionProbs.get(bundle));
+//        System.out.println("Bundle "+bundle+" "+bundleEvents.get(bundle)+" will go to exception "+bundleExceptionProbs.get(bundle));
         composition.addTransition(stateC, bundleEvents.get(bundle), exceptionState, bundleExceptionProbs.get(bundle), Integer.parseInt(bundle.replace(bundleEvents.get(bundle), "")));
       }*/
   }
@@ -443,7 +436,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
     }
     else //filled, can add the bundle and recurse back into main method
     {
-      System.out.println("state "+stateC+" ASSIGNMENT OF A-STATES IN THIS BUNDLE "+bundle.get(0).getBundle()+" IS "+Arrays.toString(assignment));
+//      System.out.println("state "+stateC+" ASSIGNMENT OF A-STATES IN THIS BUNDLE "+bundle.get(0).getBundle()+" IS "+Arrays.toString(assignment));
       int bundleID = nextBundleID(); //have to keep local var due to recursions
       for (int i = 0; i < bundle.size(); i++)
       {
@@ -455,7 +448,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
           for (String label : a.getLabels(state2)) //copy labels over only if destination is not an exception
             composition.addStateLabel(stateC, label);
         
-        System.out.println(" adding "+stateC+" -"+t.getAction()+"-> ("+t.getTo()+","+next+")");
+//        System.out.println(" adding "+stateC+" -"+t.getAction()+"-> ("+t.getTo()+","+next+")");
         composition.addTransition(stateC, t.getAction(), nextC, t.getProbability(), bundleID);
         if (next == exceptionState)
           composition.addStateLabel(nextC, "exception");
@@ -497,12 +490,12 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
         for (Pair<String,Long> t2 : a.getTransitions(state2))
           if (t2.getFirst().equals(t.getAction())) //RULE 1
           {
-            //System.out.println("State "+stateC+" is C-state "+state2);
+//            //System.out.println("State "+stateC+" is C-state "+state2);
             for (String label : a.getLabels(state2)) //copy labels over only if destination is not an exception
               composition.addStateLabel(stateC, label);
             
             synced = true;
-            //System.out.println(stateC+"("+state1+","+state2+")=="+t.getAction()+","+t.probability+","+t.bundle+"==>"+compositionStateNumber(r, t.getTo(), t2.getSecond())+"("+t.getTo()+","+t2.getSecond()+")");
+//            //System.out.println(stateC+"("+state1+","+state2+")=="+t.getAction()+","+t.probability+","+t.bundle+"==>"+compositionStateNumber(r, t.getTo(), t2.getSecond())+"("+t.getTo()+","+t2.getSecond()+")");
             composition.addTransition(stateC, t.getAction(), compositionStateNumber(r, t.getTo(), t2.getSecond()), t.probability, t.bundle);
             composeEnactmentStates(r, a, t.getTo(), t2.getSecond(), controlledActions); //depth first
           }
@@ -532,7 +525,7 @@ public class MDP extends AbstractTransitionSystem<Long,String> implements LTS<Lo
                     syncPossible = true; //don't need to handle it here, will be dealt with in outer loop
             if (!syncPossible)
             {
-              System.out.println("inserting nop state "+stateC);
+//              System.out.println("inserting nop state "+stateC);
               composition.addTransition(stateC, t.getAction(), stateC, t.getProbability(), t.getBundle()); //nop
               composition.addStateLabel(stateC, "cexception");
             }

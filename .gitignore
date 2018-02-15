@@ -3,6 +3,12 @@ maven-root/mtsa/mtsa.iml
 maven-root/mtsa/mtsa.ipr
 maven-root/mtsa/mtsa.iws
 maven-root/mtsa/log.out
+*.xml
+*.sha1
+*.md5
+*.jar
+maven-root/.idea/
+maven-root/mtsa/target/
 maven-root/.idea
 .idea
 maven-root/mtsa/dependency-reduced-pom.xml

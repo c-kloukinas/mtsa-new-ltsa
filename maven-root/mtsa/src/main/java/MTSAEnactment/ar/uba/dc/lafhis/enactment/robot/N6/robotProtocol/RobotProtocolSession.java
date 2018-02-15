@@ -154,7 +154,7 @@ public class RobotProtocolSession extends MessageDispatcher
 			
 			try {
 				serial.writeString(message.getPackedMessage());
-				System.out.println("|sends|" + message.getPackedMessage());
+//				System.out.println("|sends|" + message.getPackedMessage());
 				Thread.sleep(MESSAGE_CUSHION);
 				if(message.hasReply()){
 					messageOnCourse	= message;				
@@ -258,13 +258,13 @@ public class RobotProtocolSession extends MessageDispatcher
 						serialQueueHead		= (serialQueueHead + headIndex) % SERIAL_BUFFER_SIZE;
 						rawMessage			= rawMessage.substring(headIndex);
 					}
-					System.out.println("|queued|<<" + new String(rawMessageBytes));					
+//					System.out.println("|queued|<<" + new String(rawMessageBytes));					
 					if(Message.isMessageComplete(rawMessage)){
 						int rawMessageLength	= Message.getLengthFromRawMessage(rawMessage);
 						String firstRawMessage	= rawMessage.substring(0, rawMessageLength);
 						Message incomingMessage	= Message.deserializeMessage(firstRawMessage);
 						serialQueueHead			= (serialQueueHead + rawMessageLength) % SERIAL_BUFFER_SIZE;
-						System.out.println("|pops|<<" + firstRawMessage + (incomingMessage == null? "no incoming message" : " |replies to|<<" + incomingMessage.getPackedMessage()));
+//						System.out.println("|pops|<<" + firstRawMessage + (incomingMessage == null? "no incoming message" : " |replies to|<<" + incomingMessage.getPackedMessage()));
 						if(incomingMessage != null){
 							//dispatch incomingMessage
 							MessageEvent outgoingEvent;
@@ -275,7 +275,7 @@ public class RobotProtocolSession extends MessageDispatcher
 							eventHandler(outgoingEvent);
 							fireEvent(outgoingEvent);
 						}else{
-							System.out.println(firstRawMessage + " could not be deserialized");
+//							System.out.println(firstRawMessage + " could not be deserialized");
 						}
 					}
 				}

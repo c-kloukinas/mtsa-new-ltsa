@@ -47,7 +47,7 @@ public abstract class RuleBasedCalculator<A,S> {
 		try {
 			String[] parts = (key.trim()).split("\\+");;
 			if(parts.length == 1){
-				System.out.println(key);
+//				System.out.println(key);
 				RealExpr r = z3.MkRealConst(key);
 				consts.put(key,r);
 				return r;
@@ -121,8 +121,8 @@ public abstract class RuleBasedCalculator<A,S> {
 			 BoolExpr question2 = z3.MkGt(getConst(E2EndClock1), getConst(E2EndClock2));
 			 Status s2 = check(truth, question2);
 			 
-			 System.out.println(E2EndClock1 +" < "+ E2EndClock2 + ":" + s1);
-			 System.out.println(E2EndClock1 +" > "+ E2EndClock2 + ":" + s2);
+//			 System.out.println(E2EndClock1 +" < "+ E2EndClock2 + ":" + s1);
+//			 System.out.println(E2EndClock1 +" > "+ E2EndClock2 + ":" + s2);
 
 		 } catch (Z3Exception e) {
 			 e.printStackTrace();
@@ -140,7 +140,7 @@ public abstract class RuleBasedCalculator<A,S> {
 		 solver.Assert(question);
 		 Status status = solver.Check();
 		 if(status.equals(Status.SATISFIABLE)){
-			 System.out.println(solver.Model());
+//			 System.out.println(solver.Model());
 		 }
 		 return status;
 	}
@@ -354,7 +354,7 @@ public abstract class RuleBasedCalculator<A,S> {
 			for (String labelA : positions.keySet()) {
 				Pair<Integer,Integer> position = positions.get(labelA);
 				if(position.getFirst() == null || position.getSecond() == null){
-					System.out.println(labelA);
+//					System.out.println(labelA);
 				}
 				int start = position.getFirst();
 				int end = position.getSecond();

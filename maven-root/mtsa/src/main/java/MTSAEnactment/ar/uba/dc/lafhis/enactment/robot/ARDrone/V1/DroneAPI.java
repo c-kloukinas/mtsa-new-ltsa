@@ -31,7 +31,7 @@ public class DroneAPI {
 	
 	public boolean start(){
 		try{
-			System.out.println("Start the Drone controlling.");
+//			System.out.println("Start the Drone controlling.");
 			drone.start();
 			return true;
 		}catch(Exception e){
@@ -42,7 +42,7 @@ public class DroneAPI {
 	
 	public boolean stop(){
 		try{
-			System.out.println("Stop the Drone controlling.");
+//			System.out.println("Stop the Drone controlling.");
 			drone.stop();
 			return true;
 		}catch(Exception e){
@@ -57,7 +57,7 @@ public class DroneAPI {
 	
 	public boolean takeoff(int time){
 		try{
-			System.out.println("Take off the Drone.");
+//			System.out.println("Take off the Drone.");
 			drone.getCommandManager().takeOff().doFor(time);
 			return true;
 		}catch(Exception e){
@@ -71,11 +71,11 @@ public class DroneAPI {
 //			System.out.println("TakeOff:"+ (end - start));
 	public boolean landing(){
 		try{
-			System.out.println("Land the Drone.");
+//			System.out.println("Land the Drone.");
 			Long start= Calendar.getInstance().getTimeInMillis();
 			drone.getCommandManager().landing();
 			Long end = Calendar.getInstance().getTimeInMillis();
-			System.out.println("Land:"+ (end - start));
+//			System.out.println("Land:"+ (end - start));
 
 			return true;
 		}catch(Exception e){
@@ -86,7 +86,7 @@ public class DroneAPI {
 	
 	public boolean blinkLED(String color){
 		try{
-			System.out.println("Blink LED.");
+//			System.out.println("Blink LED.");
 			
 			if(color.equals("RED")){
 				drone.getCommandManager().setLedsAnimation(LEDAnimation.BLINK_RED, 3, 3).doFor(3000);

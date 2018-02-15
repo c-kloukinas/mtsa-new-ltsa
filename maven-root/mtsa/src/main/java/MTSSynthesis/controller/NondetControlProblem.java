@@ -1,18 +1,5 @@
 package MTSSynthesis.controller;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.logging.Logger;
-
-import org.apache.commons.lang.Validate;
-
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
@@ -21,17 +8,25 @@ import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.gr.knowledge.KnowledgeGRGame;
 import MTSSynthesis.controller.game.gr.knowledge.KnowledgeGRGameSolver;
-import MTSSynthesis.controller.game.model.Assume;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantee;
-import MTSSynthesis.controller.game.model.Guarantees;
-import MTSSynthesis.controller.game.model.Strategy;
+import MTSSynthesis.controller.game.model.*;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.game.util.SubsetConstructionBuilder;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import org.apache.commons.lang.Validate;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.logging.Logger;
 
 public class NondetControlProblem<S, A> implements ControlProblem<StrategyState<Set<S>, Integer>, A> {
 
@@ -116,7 +111,7 @@ public class NondetControlProblem<S, A> implements ControlProblem<StrategyState<
 					controllableNotIn.add(action);
 				}
 			}
-			System.out.println("WARNING: " + "The following actions in the controller " + "Goal does not belong to the mts action set.\n" + controllableNotIn);
+//			System.out.println("WARNING: " + "The following actions in the controller " + "Goal does not belong to the mts action set.\n" + controllableNotIn);
 		}
 
 		for (Fluent fluent : goal.getFluents()) {

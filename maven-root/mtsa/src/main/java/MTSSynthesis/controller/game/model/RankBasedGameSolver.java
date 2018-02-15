@@ -1,11 +1,11 @@
 package MTSSynthesis.controller.game.model;
 
+import MTSSynthesis.controller.game.gr.StrategyState;
+
 import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
-
-import MTSSynthesis.controller.game.gr.StrategyState;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 	protected static final long TIME_TO_LOG = 15000;

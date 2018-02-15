@@ -9,7 +9,7 @@ import java.util.Vector;
 public interface Automata {
 	
 	//returns the alphabet
-	public String[] getAlphabet();
+	public String[] getTransitionsLabels();
 	
 	//returns the transitions from a particular state
 	public MyList getTransitions(byte[] state);

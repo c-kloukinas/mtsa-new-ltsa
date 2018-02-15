@@ -172,7 +172,7 @@ public class MTSAWrapper {
 			TransitionSystemDispatcher.applyComposition(c, output);
 			Set<String> actions	= new HashSet<String>();
 			
-			String[] elements	= c.composition.getAlphabet();
+			String[] elements	= c.composition.getTransitionsLabels();
 			for(int i = 0; i < elements.length; i++){
 				actions.add(elements[i]);
 			}

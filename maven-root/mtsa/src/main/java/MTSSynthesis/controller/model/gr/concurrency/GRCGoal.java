@@ -11,8 +11,8 @@ public class GRCGoal<State> extends GRGoal<State> {
 	private ConcurrencyLevel<State> concurrency;
 	
 	public GRCGoal(Guarantees<State> guarantees,
-			Assumptions<State> assumptions, Set<State> faults,
-			boolean permissive, ConcurrencyLevel<State> concurrency) {
+				   Assumptions<State> assumptions, Set<State> faults,
+				   boolean permissive, ConcurrencyLevel<State> concurrency) {
 		super(guarantees, assumptions, faults, permissive);
 		this.concurrency = concurrency;
 	}

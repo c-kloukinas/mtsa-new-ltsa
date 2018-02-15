@@ -77,7 +77,7 @@ public class GamaCalculator2<A,S>{
 		}
 		
 		HeuristicSolutionsSchedulerIterator<StrategyState<S,Integer>,A> heuristicIterator  = new HeuristicSolutionsSchedulerIterator<StrategyState<S,Integer>,A>(heuristic, goal.getControllableActions(), finalStates);
-		System.out.println("#Heuristic Solutions:" + heuristicIterator.getSize());
+//		System.out.println("#Heuristic Solutions:" + heuristicIterator.getSize());
 		boolean doo = true;
 		
 		HashMap<Integer,BoolExpr> heursticGamas = new HashMap<Integer,BoolExpr>();
@@ -92,7 +92,7 @@ public class GamaCalculator2<A,S>{
 				Set<Integer> choosed = chooseSchedulers(g, goal, finalStates, maximalControllerUsingGR1, END_TO_END_NAME_2, relatedActions, heursticGamas, schedulerChoosed, result2);
 				preCalculateGamaForHeuristic(goal, END_TO_END_NAME_2, heursticGamas,schedulerChoosed, result2, comparator, finalStates);
 				ControllableSchedulerIterator<StrategyState<S,Integer>,A> controllerIterator  = new ControllableSchedulerIterator<StrategyState<S,Integer>,A>(maximalControllerUsingGR1, goal.getControllableActions(), finalStates);
-				System.out.println("#Controllers:" + controllerIterator.getSize());
+//				System.out.println("#Controllers:" + controllerIterator.getSize());
 				while(controllerIterator.hasNext()){
 					Chooser<StrategyState<S,Integer>,A> controllerScheduler  =  controllerIterator.next();
 					Map<Result, Integer> ctr_stats = new HashMap<Result,Integer>();
@@ -126,14 +126,14 @@ public class GamaCalculator2<A,S>{
 						}
 						addStat(stats, ctr_res);
 					}
-					System.out.println("Controller: " + controllerIterator.getIter() + " " + ctr_res);
+//					System.out.println("Controller: " + controllerIterator.getIter() + " " + ctr_res);
 				}
-				System.out.println(stats.toString());
+//				System.out.println(stats.toString());
 				doo = false;
 			}catch(Exception e){
 				e.printStackTrace();
 				addStat(stats, Result.EXCEPTION);
-				System.out.println(stats.toString());
+//				System.out.println(stats.toString());
 			}
 		}
 	}
@@ -147,7 +147,7 @@ public class GamaCalculator2<A,S>{
 			HashMap<Integer, Scheduler<StrategyState<S, Integer>, A>> schedulerChoosed,
 			MTS<StrategyState<S, Integer>, A> result2) throws Z3Exception {
 		SchedulerIterator<StrategyState<S, Integer>,A> schedulerIterator  = new SchedulerIterator<StrategyState<S, Integer>,A>(maximalControllerUsingGR1, goal.getControllableActions(), finalStates,relatedActions);
-		System.out.println("#Schedullers:" + schedulerIterator.getSize());
+//		System.out.println("#Schedullers:" + schedulerIterator.getSize());
 		int number = 0;
 		int size = schedulerIterator.getSize();
 		int total = Math.min(max_schedulers,size);
@@ -161,10 +161,10 @@ public class GamaCalculator2<A,S>{
 			Scheduler<StrategyState<S, Integer>,A> scheduler = schedulerIterator.next();
 			schedulerChoosed.put(number, scheduler);
 			choosed.add(number);
-			System.out.println(number);
+//			System.out.println(number);
 			number++;
 		}
-		System.out.println("#Schedullers Choosed:" + number);
+//		System.out.println("#Schedullers Choosed:" + number);
 
 		schedulerIterator = null;
 		return choosed;

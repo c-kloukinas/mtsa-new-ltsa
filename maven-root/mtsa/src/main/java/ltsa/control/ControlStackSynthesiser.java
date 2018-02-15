@@ -69,7 +69,7 @@ public class ControlStackSynthesiser
       int tierNum = tiers.size()-i;
       
       //build environment
-      System.out.println("building environment");
+//      System.out.println("building environment");
       CompactState envModel = getControlStackEnvironment(cStackDef, tier.getEnvModel().toString(), output);
       if (envModel == null)
         throw new RuntimeException("Failed to get environment model '"+tier.getEnvModel().toString()+"' from "+cStackDef.controlStackEnvironments);
@@ -84,7 +84,7 @@ public class ControlStackSynthesiser
           return null;
         }
         
-        System.out.println("initial trace provided in tier "+tierNum+": "+initialTrace);
+//        System.out.println("initial trace provided in tier "+tierNum+": "+initialTrace);
         output.outln("Using initial trace "+initialTrace+" in tier "+tierNum);
         envWithInitialTrace = envModel;
         MTS<Long,String> env = AutomataToMTSConverter.getInstance().convert(envWithInitialTrace);
@@ -105,7 +105,7 @@ public class ControlStackSynthesiser
       //set initial states from states in lower tier, if provided
       if (envWithInitialTrace != null && initialStates != null)
       {
-        System.out.println("setting initial states to those simulating initial states of lower tier");
+//        System.out.println("setting initial states to those simulating initial states of lower tier");
         
         //find the matching initial states
         MTS<Long,String> lowerEnv = AutomataToMTSConverter.getInstance().convert(envWithInitialTrace);
@@ -124,14 +124,14 @@ public class ControlStackSynthesiser
       generatePrismMDP(envModel, stackDef.getControllableActions());
       
       //build a gr goal
-      System.out.println("building goal "+tier.getGoal());
+//      System.out.println("building goal "+tier.getGoal());
       ControllerGoalDefinition tierGoalDef = ControllerGoalDefinition.getDefinition(tier.getGoal());
       Collection<CompactState> safetyMachines = CompositionExpression.preProcessSafetyReqs(tierGoalDef, output);
       GRControllerGoal<String> tierGoal = GoalDefToControllerGoal.getInstance().buildControllerGoal(tierGoalDef);
       //cStackDef.machines.addAll(safetyMachines); //for output
       
       //synthesise
-      System.out.println("synthesising...");
+//      System.out.println("synthesising...");
       
       //solve safety!
       if (tierNum > 1) //restrict with prior controller
@@ -148,22 +148,22 @@ public class ControlStackSynthesiser
       envComposite.composition = envModel;
       envComposite.goal = tierGoal;
       
-      //System.out.println("ENV-Alpha "+tierNum+"   "+envComposite.composition.getAlphabetV());
+//      //System.out.println("ENV-Alpha "+tierNum+"   "+envComposite.composition.getAlphabetV());
       
       CompactState controller = TransitionSystemDispatcher.synthesiseGR(envComposite, tierGoal, output);
       if (controller != null)
       {
-        //System.out.println("Alpha "+tierNum+" pre-clean "+controller.getAlphabetV());
+//        //System.out.println("Alpha "+tierNum+" pre-clean "+controller.getAlphabetV());
         //controller = cleanUpAlphabet(controller);
-        //System.out.println("Alpha "+tierNum+" post-clean "+controller.getAlphabetV());
+//        //System.out.println("Alpha "+tierNum+" post-clean "+controller.getAlphabetV());
         controller.name = stackDef.getName().toString()+"_CONTROLLER"+tierNum;
         output.outln("Control stack '"+stackDef.getName()+"': controller for tier "+tierNum+" synthesised.");
-        System.out.println("CONTROLLER LEVEL "+tierNum+" SYNTHESISED");
+//        System.out.println("CONTROLLER LEVEL "+tierNum+" SYNTHESISED");
         controllers.add(0, controller);
         
         if (cStackDef.controlStackSpecificTier == tierNum) //return this tier, not the whole shebang
         {
-          System.out.println("Stopping at tier "+tierNum);
+//          System.out.println("Stopping at tier "+tierNum);
           cStackDef.machines.addAll(controllers);
           cStackDef.composition = controller;
           return cStackDef.composition;
@@ -172,7 +172,7 @@ public class ControlStackSynthesiser
         CompactState excController = addControllerExceptions(tierNum, controller, stackDef.getControllableActions());
         excController.name += ".EX";
         exceptionControllers.add(0, excController);
-        System.out.println("Exception states added");
+//        System.out.println("Exception states added");
       }
       else
       {
@@ -188,7 +188,7 @@ public class ControlStackSynthesiser
     cStackDef.machines.addAll(controllers);
     cStackDef.machines.addAll(exceptionControllers);
     //cStackDef.composition = cleanUpAlphabet(cStackDef.composition);
-    System.out.println("Final Alphabet "+cStackDef.composition.getAlphabetV());
+//    System.out.println("Final Alphabet "+cStackDef.composition.getAlphabetV());
     output.outln("Control stack synthesis took "+(System.currentTimeMillis() - startTime)+" milliseconds");
     return cStackDef.composition;
   }
@@ -225,7 +225,7 @@ public class ControlStackSynthesiser
     env.addState(SPECIAL_INIT_STATE);
     for (Long s : initialStates)
     {
-      System.out.println("  adding initial tau to "+s);
+//      System.out.println("  adding initial tau to "+s);
       env.addAction("init_"+envName);
       env.addTransition(SPECIAL_INIT_STATE, "init_"+envName, s, TransitionType.REQUIRED);
     }
@@ -248,13 +248,13 @@ public class ControlStackSynthesiser
   
   private static CompactState solveSafety(CompactState envModel, Collection<CompactState> safetyMachines, LTSOutput output)
   {
-    //System.out.println("ENV pre-SAFETY "+envModel.getAlphabetV());
+//    //System.out.println("ENV pre-SAFETY "+envModel.getAlphabetV());
     Vector<CompactState> machines = new Vector<CompactState>();
     machines.add(envModel);
     machines.addAll(safetyMachines);
     CompositeState parallel = new CompositeState("SAFE_ENVIRON", machines);
     TransitionSystemDispatcher.applyComposition(parallel, output);
-    //System.out.println("ENV post-SAFETY "+parallel.composition.getAlphabetV());
+//    //System.out.println("ENV post-SAFETY "+parallel.composition.getAlphabetV());
     return cleanUpAlphabet(parallel.composition);
   }
   

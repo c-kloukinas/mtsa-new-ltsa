@@ -48,7 +48,7 @@ public class GUIfordrone extends JPanel{
 		}
 		void check(KeyEvent e){
 			char keyChar = e.getKeyChar();
-			System.out.println("KeyChar:"+keyChar);			
+//			System.out.println("KeyChar:"+keyChar);			
 			int keyCode=e.getKeyCode();
 			try {
 				switch(keyCode){
@@ -101,8 +101,8 @@ public class GUIfordrone extends JPanel{
 					if(a==null){
 						setText("failed");
 					}else {
-						System.out.println(a[0]+","+a[1]);
-						System.out.println(b[0]+","+b[1]);
+//						System.out.println(a[0]+","+a[1]);
+//						System.out.println(b[0]+","+b[1]);
 						setText(a[0]+"/"+b[0]+","+a[1]+"/"+b[1]);
 					};
 					repaint();

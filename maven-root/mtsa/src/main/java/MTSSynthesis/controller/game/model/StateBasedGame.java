@@ -33,7 +33,7 @@ public abstract class StateBasedGame<State> implements Game<State> {
 	public Set<State> getInitialStates(){
 		return initialStates;
 	}
-	
+
 	protected void basicInitialisation() {
 		for (State state : this.states) {
 			this.predecessors.put(state, new HashSet<State>());

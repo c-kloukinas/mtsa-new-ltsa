@@ -150,11 +150,11 @@ public class ControlActionRegistry {
 
     void print() {
         for (int i=0; i<controlMap.length; i++ ) {
-            System.out.println(controlAlphabet[i]);
+//            System.out.println(controlAlphabet[i]);
             for (int j = 0; j<controlMap[i].length; j++) {
-                System.out.print(" "+actionAlphabet[controlMap[i][j]]);
+//                System.out.print(" "+actionAlphabet[controlMap[i][j]]);
             }
-            System.out.println();
+//            System.out.println();
         }
     }
 

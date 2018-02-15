@@ -57,18 +57,18 @@ public class TestDrone extends JFrame {
 		}catch(Exception e){
 			
 		}
-		System.out.println(tWin.text);
+//		System.out.println(tWin.text);
 		
 		for(int i=0;i<30;i++){
 			a =drone.getPosition();
 			if(a==null)break;
 			tWin.text=Integer.toString(a[0])+","+Integer.toString(a[1]);
-			System.out.println(tWin.text+","+Integer.toString(i));
+//			System.out.println(tWin.text+","+Integer.toString(i));
 			tWin.repaint();
 			drone.wait(100);
 		}//*/
 		//tWin.text=Boolean.toString(drone.move(0, 0));
-		System.out.println(tWin.text);
+//		System.out.println(tWin.text);
 		
 		/*
 		tWin.text=Boolean.toString(drone.move(0, 1));
@@ -92,7 +92,7 @@ public class TestDrone extends JFrame {
 		}
 		*/
 		//drone.wait(5000);
-		System.out.println(drone.landing());
+//		System.out.println(drone.landing());
 		drone.blinkLED("GREEN");
 		drone.test();
 

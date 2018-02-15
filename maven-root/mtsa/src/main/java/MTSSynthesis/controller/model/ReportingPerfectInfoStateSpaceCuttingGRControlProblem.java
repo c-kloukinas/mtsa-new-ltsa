@@ -402,7 +402,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
 
             winningNoG = safeControlProblem.getWinningStates();
 
-            System.out.println("TIME DELTA for safety on " + testName + ":" + oppositeSafeReport.getTimeDelta() + " size: " + winningNoG.size());
+//            System.out.println("TIME DELTA for safety on " + testName + ":" + oppositeSafeReport.getTimeDelta() + " size: " + winningNoG.size());
             try {
                 File innerfile = new File(outputFileName + ".rep");
                 FileOutputStream innerfout = new FileOutputStream(innerfile);

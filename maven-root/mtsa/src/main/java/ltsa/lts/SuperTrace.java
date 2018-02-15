@@ -177,7 +177,7 @@ public class SuperTrace {
  	   MyList t = mach.getTransitions(from);
  	   while (!t.empty()) {
  	   	  if (StateCodec.equals(t.getTo(),to)){
- 	   	  	 return (mach.getAlphabet())[t.getAction()];
+ 	   	  	 return (mach.getTransitionsLabels())[t.getAction()];
  	   	  }
  	   	  t.next();
  	   }

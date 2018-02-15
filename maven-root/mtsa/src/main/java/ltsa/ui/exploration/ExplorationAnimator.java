@@ -153,7 +153,7 @@ public class ExplorationAnimator implements Animator {
 		try{
 			transitionsComparator.refineTransitions(refinedMTS);
 		}catch (Exception e) {
-			 System.out.println(e.getMessage());
+//			 System.out.println(e.getMessage());
 		}
 		ArrayList<Transition> finalList = transitionsComparator.makeIntersection();
 		
@@ -259,7 +259,7 @@ public class ExplorationAnimator implements Animator {
 		try {
 			transitionsComparator.refineWhenSelection(refinedMTS, lastTransition);
 		} catch (Exception e) {
-			 System.out.println(e.getMessage());
+//			 System.out.println(e.getMessage());
 		}
 		
 		menuOptionBitSet = generateBitSetFromStates(transitionsComparator);

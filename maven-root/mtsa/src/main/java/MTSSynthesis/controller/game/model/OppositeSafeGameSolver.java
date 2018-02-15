@@ -107,7 +107,7 @@ public class OppositeSafeGameSolver<S, A> extends
 		}
 
 
-		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+//		System.out.println("LOSING STATES SIZe : " + losingStates.size());
 		
 		this.gameSolved = true;
 	}	
@@ -179,7 +179,7 @@ public class OppositeSafeGameSolver<S, A> extends
 		}
 
 
-		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+//		System.out.println("LOSING STATES SIZe : " + losingStates.size());
 		
 		this.gameSolved = true;
 	}		
@@ -244,7 +244,7 @@ public class OppositeSafeGameSolver<S, A> extends
 			}
 		}
 
-		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+//		System.out.println("LOSING STATES SIZe : " + losingStates.size());
 		
 		this.gameSolved = true;
 	}		
@@ -304,7 +304,7 @@ public class OppositeSafeGameSolver<S, A> extends
 			}
 		}
 
-		System.out.println("LOSING STATES SIZe : " + losingStates.size());
+//		System.out.println("LOSING STATES SIZe : " + losingStates.size());
 		
 		this.gameSolved = true;
 	}

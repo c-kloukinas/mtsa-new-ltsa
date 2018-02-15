@@ -82,7 +82,7 @@ public class SimpleLabelledGame<S,A> implements LabelledGame<S,A> {
 			for (Pair<A, S> s : statesTrs.getValue()) {
 				S succ	= s.getSecond();
 				if(!env.getStates().contains(succ))
-					System.out.println("eror");
+//					System.out.println("eror");
 				this.enabledActions.get(pred).add(s.getFirst());
 				
 				predecessors.get(s.getSecond()).add(pred);

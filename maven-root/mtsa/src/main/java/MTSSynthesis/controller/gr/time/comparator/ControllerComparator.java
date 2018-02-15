@@ -70,22 +70,22 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 
 	@Override
     public void run() {
-        System.out.println(Thread.currentThread().getName() + " Start. Command = "+ id.toString());
+//        System.out.println(Thread.currentThread().getName() + " Start. Command = "+ id.toString());
         try {
         	int i = 0;
         	    	
         	for (ControllerChooser<P, A> controllerScheduler : this.controllerChooser) {
         		this.result1 = new MTSAdapter<P,A>(controllerScheduler.applyTo(new LTSAdapter<P,A>(maximalController, TransitionType.REQUIRED), trivialTranslator));
         		Result ctr_res = compare();
-        		System.out.println("Controller: " + (id + i++) + " " + ctr_res);
+//        		System.out.println("Controller: " + (id + i++) + " " + ctr_res);
 //        		comparator.disposeContext();
 			}
 //    		comparator.disposeAll();
 		} catch (Z3Exception e) {
-	        System.out.println(Thread.currentThread().getName()+" had an exception.");
+//	        System.out.println(Thread.currentThread().getName()+" had an exception.");
 			e.printStackTrace();
 		}
-        System.out.println(Thread.currentThread().getName()+" End.");
+//        System.out.println(Thread.currentThread().getName()+" End.");
     }
 
     protected Result compare() throws Z3Exception {
@@ -126,14 +126,14 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 		
 		
 		if(!(ctr_stats.contains(Result.INCOMPARABLES))){
-			System.out.println("Start Generation" + Calendar.getInstance().getTime().toString());
+//			System.out.println("Start Generation" + Calendar.getInstance().getTime().toString());
 			getSkeletons(1000000);
-			System.out.println("End Generation" + Calendar.getInstance().getTime().toString());
+//			System.out.println("End Generation" + Calendar.getInstance().getTime().toString());
 			
 //			ExecutorService executor = Executors.newFixedThreadPool(maxThreads);
 //			int sizeOf = 2000;
 //			while(!getSchedulers(sizeOf).isEmpty() && sused < maxSchedulers && !(ctr_stats.contains(Result.INCOMPARABLES))){
-				System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
+//				System.out.println("Start Comparison" + Calendar.getInstance().getTime().toString());
 				SchedulerByComparator<S, A, P> schedulerByTask = new SchedulerByComparator<S,A,P>(END_TO_END_NAME_1, 
 						END_TO_END_NAME_2,
 						ctr_stats,
@@ -148,7 +148,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 //				executor.execute(schedulerByTask);
 				schedulerByTask.run();
 				sused+=getLastSkeletons().size();
-				System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
+//				System.out.println("End Comparison" + Calendar.getInstance().getTime().toString());
 //			}
 //			executor.shutdown();
 //			while (!executor.isTerminated()) {
@@ -156,7 +156,7 @@ public abstract class ControllerComparator<S,A,P> implements Runnable {
 //			System.out.println("Finished all threads");
 		}
 		
-		System.out.println("Schedulers: " + sused /* + "/" + sgen*/);
+//		System.out.println("Schedulers: " + sused /* + "/" + sgen*/);
 		if(ctr_res == null){
 			if(!ctr_stats.contains(Result.INCOMPARABLES) && !ctr_stats.contains(Result.WORSE)){
 				if(ctr_stats.contains(Result.BETTER)){

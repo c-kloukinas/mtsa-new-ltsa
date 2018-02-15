@@ -2,7 +2,6 @@ package ltsa.lts;
 
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 
-import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Vector;
@@ -16,9 +15,10 @@ public class Alphabet {
 
     public Alphabet(CompactState sm) {
         this.sm = sm;
-        myAlpha = new String[sm.alphabet.length];
-        for (int i = 0; i < sm.alphabet.length; ++i)
-            myAlpha[i] = sm.alphabet[i];
+        myAlpha = sm.getTransitionsLabels();
+//        myAlpha = new String[sm.alphabet.length];
+//        for (int i = 0; i < sm.alphabet.length; ++i)
+//            myAlpha[i] = sm.alphabet[i];
         int tausIndex = 1;
         if (sm.alphabet[Declaration.TAU_MAYBE] != null && sm.alphabet[Declaration.TAU_MAYBE].equals(MTSConstants.TAU_MAYBE)) {
             tausIndex = 2;
@@ -58,30 +58,25 @@ public class Alphabet {
 
     public void print(LTSOutput output, int level) {
         output.outln("Process:\n\t" + sm.name);
-        output.outln("Alphabet:");
+        output.outln("Alphabet:\n");
         if (root == null) {
             output.outln("\t{}");
             return;
         }
-        if (level == 0) {
-            output.outln("\t" + root.toString());
-        } else {
-            output.out("\t{ ");
-            Vector v = new Vector();
-            root.getStrings(v, level - 1, null);
-            Enumeration e = v.elements();
-            boolean first = true;
-            while (e.hasMoreElements()) {
-                String s = (String) e.nextElement();
-                if (!first) output.out("\t  ");
-                if (e.hasMoreElements())
-                    output.outln(s + ",");
-                else
-                    output.outln(s);
-                first = false;
-            }
-            output.outln("\t}");
+
+        output.outln("\t"+ printableAlphabet(sm.getAlphabet()));
+
+    }
+
+    private String printableAlphabet(String[] alphabet) {
+        int size = alphabet.length;
+        String result = "{";
+        for (int i = 0; i < size - 1; i++) {
+            result = result + alphabet[i] + ", ";
         }
+        result = result + alphabet[size - 1] + "}";
+
+        return result;
     }
 
     private void sort(String a[], int from) { //simple shell sort

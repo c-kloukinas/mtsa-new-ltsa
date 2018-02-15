@@ -67,7 +67,7 @@ public class UpdatingControllersUtils {
 			if (involvedFluents.size() == 1) {
 				compiledFluents.add(involvedFluents.iterator().next());
 			} else {
-				System.out.println("TWO OR MORE FLUENT NOT EXPECTED");
+//				System.out.println("TWO OR MORE FLUENT NOT EXPECTED");
 			}
 		}
 		return compiledFluents;

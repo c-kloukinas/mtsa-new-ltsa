@@ -5,5 +5,4 @@ package MTSSynthesis.controller.model;
  *
  */
 public interface Goal {
-
 }

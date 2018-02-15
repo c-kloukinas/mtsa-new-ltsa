@@ -145,9 +145,8 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
     	    new_machines((CompositeState)e.info);
 		    break;
 		  case LTSEvent.KILL:
-		    //this.dispose();
 		    break;
-        default:;
+        default:
         }
 	}
 

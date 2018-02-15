@@ -108,7 +108,7 @@ public class SchedulerByComparator<S,A,P> implements Runnable {
         	}
     		comparatorPool.releaseComparator(id);
 		} catch (Z3Exception e) {
-	        System.out.println(Thread.currentThread().getName()+ " had an exception.");
+//	        System.out.println(Thread.currentThread().getName()+ " had an exception.");
 			e.printStackTrace();
 		}
     }

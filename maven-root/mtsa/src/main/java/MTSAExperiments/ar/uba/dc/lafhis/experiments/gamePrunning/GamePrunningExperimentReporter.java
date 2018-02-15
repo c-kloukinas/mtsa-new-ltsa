@@ -131,7 +131,7 @@ public class GamePrunningExperimentReporter {
 				DirectedGraph<ExperimentJUNGGameNodeValue<Long>, ExperimentJUNGGameEdgeValue<String,Long>> ctrlGraph	= (DirectedGraph)jsonCtrlGraph.getValue();
 				*/
 			}catch(Exception e){
-				System.out.println(e.toString());
+//				System.out.println(e.toString());
 			}
 			
 		}

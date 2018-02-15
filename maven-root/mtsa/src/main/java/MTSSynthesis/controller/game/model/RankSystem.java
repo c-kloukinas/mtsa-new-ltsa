@@ -15,7 +15,7 @@ public interface RankSystem<State,Memory> {
 
 	public abstract boolean isInfinity(StrategyState<State,Memory> strategyState);
 
-	public abstract void set(StrategyState<State,Memory> strategyState, Rank rank);
+	public abstract  void set(StrategyState<State,Memory> strategyState, Rank rank);
 
 	public abstract Rank getRank(StrategyState<State,Memory> strategyState);
 

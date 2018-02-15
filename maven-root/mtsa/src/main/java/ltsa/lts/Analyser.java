@@ -214,8 +214,8 @@ public class Analyser implements Animator, Automata {
 				while (p != null) {
 					EventState tr = p;
 					tr.machine = i;
-					tr.event = ((Integer) actionMap
-							.get(sm[i].alphabet[tr.event])).intValue();
+					tr.event = (Integer) actionMap
+							.get(sm[i].getTransitionsLabels()[tr.event]);
 					while (tr.nondet != null) {
 						tr.nondet.event = tr.event;
 						tr.nondet.machine = tr.machine;
@@ -681,7 +681,7 @@ public class Analyser implements Animator, Automata {
 
 	// Implement Automata Interface
 	// returns the alphabet
-	public String[] getAlphabet() {
+	public String[] getTransitionsLabels() {
 		return actionName;
 	}
 
