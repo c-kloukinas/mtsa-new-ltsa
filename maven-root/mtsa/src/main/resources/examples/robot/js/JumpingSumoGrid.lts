@@ -1,0 +1,38 @@
+const XMin = 0
+const XMax = 4
+const YMin = 0
+const YMax = 4
+range X = XMin..XMax
+range Y = YMin..YMax
+
+
+set Controllable = {move.{n,e,s,w}, pos[x:X][y:Y]}
+set Uncontrollable = {arrive}
+set Alphabet = {Controllable, Uncontrollable}
+
+
+DRONE = POS[XMin][YMin],
+POS[x:X][y:Y] = (pos[x][y] -> MOVE[x][y]),
+MOVE[x:X][y:Y] =
+  ( when (x>XMin) move.w -> arrive -> POS[x-1][y]
+  | when (x<XMax) move.e -> arrive -> POS[x+1][y]
+  | when (y>YMin) move.n -> arrive -> POS[x][y-1]
+  | when (y<YMax) move.s -> arrive -> POS[x][y+1]
+  ).
+
+||ENV = DRONE.
+
+
+ltl_property Safe = []( !pos[x:3..4][y:0..1] && !pos[x:3..4][y:3..4] )
+
+fluent Pos[x:X][y:Y] = <{pos[x][y]}, Alphabet\{pos[x][y]}>
+assert Goal1 = Pos[0][3]
+assert Goal2 = Pos[1][1]
+
+controllerSpec SPEC = {
+  safety = {Safe}
+  liveness = {Goal1, Goal2}
+  controllable = {Controllable}
+}
+
+controller ||C = (ENV)~{SPEC}.
