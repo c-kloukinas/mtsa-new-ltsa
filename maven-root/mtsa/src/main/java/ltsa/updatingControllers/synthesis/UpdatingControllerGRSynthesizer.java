@@ -97,7 +97,7 @@ public class UpdatingControllerGRSynthesizer {
             CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController, uccs.getName(), false);
             uccs.setComposition(compactState);
         } else {
-            output.outln("There is no controller for model " + uccs.name + " for the given setting.");
+            output.outln("There is no controller for model " + uccs.getName() + " for the given setting.");
             uccs.setComposition(null);
         }
     }
@@ -170,7 +170,7 @@ public class UpdatingControllerGRSynthesizer {
             MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(safetyEnv, strategy, worseRank, uccs.getUpdateGRGoal().getLazyness());
 
             if (result == null) {
-                output.outln("There is no controller for model " + uccs.name + " for the given setting.");
+                output.outln("There is no controller for model " + uccs.getName() + " for the given setting.");
                 uccs.setComposition(null);
             } else {
                 GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
@@ -181,7 +181,7 @@ public class UpdatingControllerGRSynthesizer {
                 uccs.setComposition(convert);
             }
         } else {
-            output.outln("There is no controller for model " + uccs.name + " for the given setting.");
+            output.outln("There is no controller for model " + uccs.getName() + " for the given setting.");
             uccs.setComposition(null);
         }
 
