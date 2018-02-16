@@ -378,6 +378,16 @@
             <artifactId>SceneBeans</artifactId>
             <version>1.0.0</version>
         </dependency>
+        <dependency>
+            <groupId>de.devoxx4kids</groupId>
+            <artifactId>dronecontroller</artifactId>
+            <version>0.2.0</version>
+        </dependency>
+        <dependency>
+            <groupId>org.openpnp</groupId>
+            <artifactId>opencv</artifactId>
+            <version>3.2.0-1</version>
+        </dependency>
 
     </dependencies>
 
