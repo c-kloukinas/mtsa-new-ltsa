@@ -1,87 +1,150 @@
 package MTSSynthesis.controller.game.model;
 
+import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
 import MTSSynthesis.controller.game.gr.StrategyState;
+import ltsa.MultiCore.ComputerOptions;
+import org.apache.commons.io.FileUtils;
 
-import java.util.HashSet;
-import java.util.LinkedList;
-import java.util.Queue;
-import java.util.Set;
+import java.io.*;
+import java.text.SimpleDateFormat;
+import java.util.*;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
+import java.util.concurrent.Phaser;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicInteger;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
+
 	protected static final long TIME_TO_LOG = 15000;
-
-	protected abstract void addPredecessorsTo(Queue<StrategyState<S,M>> pending, StrategyState<S,M> strategyState, Rank bestRank);
-	protected abstract void updateRank(StrategyState<S,M> strategyState, Rank bestRank);
-	protected abstract void initialise(Queue<StrategyState<S,M>> pending);
-	protected abstract Rank best(StrategyState<S,M> strategyState);
-	protected abstract Rank getRank(StrategyState<S,M> strategyState);
-	protected abstract Set<S> getGameStates();
-
 	private boolean gameSolved;
+
+
+	protected abstract void addPredecessorsTo(Queue<StrategyState<S, M>> pending, StrategyState<S, M> strategyState, Rank bestRank);
+
+	protected abstract void updateRank(StrategyState<S, M> strategyState, Rank bestRank);
+
+	protected abstract void initialise(Queue<StrategyState<S, M>> pending);
+
+	protected abstract Rank best(StrategyState<S, M> strategyState);
+
+	protected abstract Rank getRank(StrategyState<S, M> strategyState);
+
+	protected abstract Set<S> getGameStates();
 
 	public boolean isGameSolved() {
 		return gameSolved;
 	}
-	protected void gameSolved() {
-		this.gameSolved = true;
+
+
+	// Testing quantity of processed states in MultiCore implementation
+	AtomicInteger processed = new AtomicInteger(0);
+
+
+	void buildLockSystem() {
+		for (S state :
+				this.getGame().getStates()) {
+			ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
+		}
 	}
-	
+
 	@Override
 	public void solveGame() {
-		if (this.isGameSolved()) {
-			return; 
-		}
-		Queue<StrategyState<S,M>> pending = new LinkedList<StrategyState<S,M>>();
-		
-		System.out.println("Logging interval: " + TIME_TO_LOG/1000 + " seconds." );
-		
+
+		if (this.isGameSolved()) return;
+
+
+		int nThreads = ComputerOptions.getInstance().getAllowedThreads();
+
+
+		//Use in AbstractRankFunction to lock when writing new rank
+		buildLockSystem();
+
+
+		long initialTime = System.currentTimeMillis();
+		log(processed.get(), initialTime);
+
+
+		Queue<StrategyState<S, M>> pending = new ConcurrentSetQueue<>(getGameStates().size(), nThreads);
+
+
 		this.initialise(pending);
-		long processed = 0;
-		long time = System.currentTimeMillis();
-		// Handle the pending states
-		while (!pending.isEmpty()) {
+		String size = pending.size() + ";";
 
-			StrategyState<S,M> state = pending.poll();
-
-			// The current rank of the state s
-			Rank rank = this.getRank(state);
-
-			// If current rank is already infinity, it obviously should
-			// not be increased.
-			if (rank.isInfinity()) {
-				continue;
-			}
-
-			// What is the best possible ranking that s could have according to
-			// it's successors?
-			Rank bestRank = this.best(state);
-
-			// The existing ranking is already higher or equal then nothing needs to be
-			// done. Go to the next state in the set of pending
-			if (bestRank.compareTo(rank) <= 0) {
-				continue;
-			}
-
-			// set the new ranking of the state to the computed best value
-			// If the new value is infinity it can be set for all rankings.
-			this.updateRank(state, bestRank);
-
-			this.addPredecessorsTo(pending, state, bestRank);
-
-			processed++;
-			time = log(processed, pending.size(), time);
+		if (nThreads > 1) {
+			parallelRankingSolving(nThreads, pending);
+		} else {
+			sequentialRankingSolving(pending);
 		}
-		this.gameSolved = true;
+
+
+		long finalTime = System.currentTimeMillis();
+
+		long totalTime = finalTime - initialTime;
+
+		log(processed.get(), finalTime);
+
 	}
 
-	private long log(long processed, long pending, long time) {
-		if((System.currentTimeMillis()-time)>TIME_TO_LOG) {
-			System.out.println("processed [" + processed + "], pending [" + pending + "]");
+
+	private void parallelRankingSolving(Integer nThreads, Queue<StrategyState<S, M>> pending) {
+		// If you would like to use a Future for the sake of cancellability but not provide a usable result,
+		// you can declare types of the form Future<?> and return null as a result of the underlying task.
+		AtomicInteger running = new AtomicInteger(nThreads);
+		Phaser allFinish = new Phaser(1);
+		AtomicBoolean waitingElement = new AtomicBoolean(true);
+
+		ExecutorService taskPool = Executors.newFixedThreadPool(nThreads);
+		Future[] futureArray = new Future[nThreads];
+
+
+		for (int i = 0; i < nThreads; i++) {
+			futureArray[i] = taskPool.submit(new RankBasedGameSolverWorker<S, M>(pending, this, running, waitingElement, allFinish));
+		}
+
+
+		taskPool.shutdown();
+
+
+		allFinish.arriveAndAwaitAdvance();
+		allFinish.forceTermination();
+		gameSolved = true;
+
+		//TODO: change when it timeout or not.
+
+		for (int i = 0; i < nThreads; i++) {
+			if (!futureArray[i].isDone()) {
+				futureArray[i].cancel(true);
+			}
+		}
+
+		while (!taskPool.isTerminated()) {
+//            System.out.println("Aun no termino ... ");
+		}
+
+	}
+
+	private void sequentialRankingSolving(Queue<StrategyState<S, M>> pending) {
+		RankBasedGameSolverWorker<S, M> sequentialWorker = new RankBasedGameSolverWorker<S, M>(pending, this);
+		while (!pending.isEmpty()) {
+			sequentialWorker.consume();
+		}
+		gameSolved = true;
+	}
+
+
+	private long log(long processed, long time) {
+		if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
+			Logger.getAnonymousLogger().log(Level.SEVERE, "processed: [" + processed + "]");
 			time = System.currentTimeMillis();
 		}
 		return time;
-	}	
-	
+	}
+
 	/* (non-Javadoc)
 	 * @see controller.GameSolver#getWinningStates()
 	 */
@@ -96,5 +159,8 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 			}
 		}
 		return winning;
+
 	}
+
+
 }
