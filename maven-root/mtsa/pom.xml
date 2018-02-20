@@ -17,6 +17,9 @@
     <profiles>
         <profile>
             <id>usersRun</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
             <properties>
                 <noLogging>OFF</noLogging> <!--set log ON if you want to see console debug-->
                 <fork.number>4</fork.number>
@@ -32,9 +35,9 @@
                 </property>
             </activation>
             <properties>
-                <env.maxmem>2048m</env.maxmem>
-                <fork.number>2</fork.number>
-                <thread.count>4</thread.count>
+                <env.maxmem>4096m</env.maxmem>
+                <fork.number>1</fork.number>
+                <thread.count>8</thread.count>
                 <noLogging>OFF</noLogging>
             </properties>
         </profile>
