@@ -427,12 +427,19 @@ public class CompactState implements Automata {
         m.alphabet = new String[alphabet.length];
         System.arraycopy(alphabet, 0, m.alphabet, 0, alphabet.length);
         m.maxStates = maxStates;
+        //   m.states = states.clone();
+
         m.states = new EventState[maxStates];
         for (int i = 0; i < states.length; i++) {
-            if (states[i] == null)
+            if (states[i] == null) {
                 m.states[i] = null;
-            else
-                m.states[i] = EventState.copy(states[i]);
+            } else {
+                if (states[i] instanceof ProbabilisticEventState) {
+                    m.states[i] = ProbabilisticEventState.copy(states[i]);
+                } else {
+                    m.states[i] = EventState.copy(states[i]);
+                }
+            }
         }
 
         return m;
@@ -777,6 +784,11 @@ public class CompactState implements Automata {
         if (states[(int) state] != null)
             for (Enumeration<?> e = states[state].elements(); e.hasMoreElements(); ) {
                 EventState t = (EventState) e.nextElement();
+                if (t instanceof ProbabilisticEventState){
+                    if (((ProbabilisticEventState) t).getProbability() != BigDecimal.ONE){
+                        //Do Something?
+                    }
+                }
                 tr.add(state, encode(t.next), t.event);
             }
         return tr;

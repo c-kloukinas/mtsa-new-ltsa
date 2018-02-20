@@ -2,6 +2,7 @@ package ltsa.lts;
 
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 
+import java.util.Enumeration;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.Vector;
@@ -18,7 +19,7 @@ public class Alphabet {
 
     public Alphabet(CompactState sm) {
         this.sm = sm;
-        myAlpha = sm.getTransitionsLabels();
+        myAlpha = sm.getTransitionsLabels().clone();
 //        myAlpha = new String[sm.alphabet.length];
 //        for (int i = 0; i < sm.alphabet.length; ++i)
 //            myAlpha[i] = sm.alphabet[i];
@@ -73,6 +74,36 @@ public class Alphabet {
         output.outln("\t" + printableAlphabet(sm.getAlphabet()));
 
     }
+
+
+    public void printExpand(LTSOutput output, int level) {
+        output.outln("Process:\n\t"+sm.name);
+        output.outln("Alphabet:");
+        if (root==null) {
+            output.outln("\t{}");
+            return;
+        }
+        if (level==0) {
+            output.outln("\t"+root.toString());
+        } else {
+            output.out("\t{ ");
+            Vector v = new Vector();
+            root.getStrings(v,level-1,null);
+            Enumeration e = v.elements();
+            boolean first = true;
+            while(e.hasMoreElements()){
+                String s = (String)e.nextElement();
+                if(!first) output.out("\t  ");
+                if (e.hasMoreElements())
+                    output.outln(s+",");
+                else
+                    output.outln(s);
+                first=false;
+            }
+            output.outln("\t}");
+        }
+    }
+
 
     private String printableAlphabet(String[] alphabet) {
         int size = alphabet.length;

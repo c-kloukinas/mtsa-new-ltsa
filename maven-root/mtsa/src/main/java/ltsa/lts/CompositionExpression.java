@@ -174,6 +174,7 @@ public class CompositionExpression {
     boolean makeController = false;
     boolean makeSyncController = false;
     boolean makeMDP = false;
+    boolean isProbabilistic = false;
     boolean makeEnactment = false;
     boolean checkCompatible = false;
     boolean isStarEnv = false;
@@ -303,6 +304,7 @@ public class CompositionExpression {
         c.makeClousure = makeClousure;
         c.makeAbstract = makeAbstract;
         c.makeMDP = makeMDP;
+        c.isProbabilistic = isProbabilistic; //TODO assign correct value
         c.makeEnactment = makeEnactment;
         c.makeController = makeController;
         c.makeSyncController = makeSyncController;

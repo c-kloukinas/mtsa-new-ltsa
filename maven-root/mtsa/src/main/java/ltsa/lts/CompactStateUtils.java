@@ -88,7 +88,7 @@ public class CompactStateUtils {
 	}
 
 	// Hack.
-	private static int newBundle;
+	private static int newBundle = 0;
 	
 	public static CompactState convertIfProbabilistic(CompactState c) {
 		if (isProbabilisticMachine(c)) {

@@ -667,6 +667,7 @@ public class LTSCompiler {
                         c.makeClousure = makeClousure;
                         c.makeAbstract = makeAbstract;
                         c.makeMDP = isMDP;
+                        c.isProbabilistic = probabilistic;
                         c.makeEnactment = isEnactment;
                         c.enactmentControlled = controlledActions;
                         c.makeController = makeController;
@@ -920,6 +921,11 @@ public class LTSCompiler {
         push_symbol();
         current = temp;
         p.stateDefns.addElement(stateDefn());
+        if (p.stateDefns.size() > 0 && p.stateDefns.get(0).stateExpr.choices != null) {
+            if (p.stateDefns.get(0).stateExpr.choices.get(0) instanceof ProbabilisticChoiceElement) {
+                p.isProbabilistic = true;
+            }
+        }
         while (current.kind == Symbol.COMMA) {
             next_symbol();
             p.stateDefns.addElement(stateDefn());

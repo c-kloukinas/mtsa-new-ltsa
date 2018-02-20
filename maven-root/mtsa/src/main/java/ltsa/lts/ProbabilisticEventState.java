@@ -40,4 +40,13 @@ public class ProbabilisticEventState extends EventState {
 	{
 	  return probTr;
 	}
+
+	public static ProbabilisticEventState clone(ProbabilisticEventState anEventState) {
+		ProbabilisticEventState aCopy = (ProbabilisticEventState) EventState.copy(anEventState);
+
+		aCopy.setBundle(anEventState.bundle);
+		aCopy.setProbability(anEventState.prob);
+
+		return aCopy;
+	}
 }

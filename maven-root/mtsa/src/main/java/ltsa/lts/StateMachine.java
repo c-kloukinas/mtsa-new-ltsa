@@ -1,12 +1,13 @@
 package ltsa.lts;
 
-import static ltsa.lts.util.MTSUtils.*;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 
 import java.util.Enumeration;
 import java.util.Hashtable;
 import java.util.Vector;
 
-import ltsa.dispatcher.TransitionSystemDispatcher;
+import static ltsa.lts.CompactStateUtils.convertToProbabilistic;
+import static ltsa.lts.util.MTSUtils.*;
 
 class StateMachine {
 
@@ -175,7 +176,10 @@ class StateMachine {
         if (isStarEnv) {
         	c = TransitionSystemDispatcher.getStarEnv(c, output);
         }
-        c = CompactStateUtils.convertIfProbabilistic(c);
+        if (isProbabilistic) {
+            c = convertToProbabilistic(c);
+        }
+
         return c;
     }
     
