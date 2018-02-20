@@ -371,22 +371,4 @@ public class ControllerUtils {
 			}
 		}
 	}
-
-
-	public static MTS<Long, String> UpdateEnvironment2MTS(UpdatingEnvironment ltks) {
-		MTS<Long, String> mts = new MTSImpl<Long, String>(ltks.getInitialState());
-		mts.addStates(ltks.getStates());
-		mts.addActions(ltks.getActions());
-
-		for (Long from : ltks.getStates()) {
-			for (Pair<String, Long> action_to : ltks.getTransitionsFrom(from)) {
-				String action = action_to.getFirst();
-				Long to = action_to.getSecond();
-
-				mts.addRequired(from, action, to);
-			}
-		}
-		return mts;
-	}
-
 }

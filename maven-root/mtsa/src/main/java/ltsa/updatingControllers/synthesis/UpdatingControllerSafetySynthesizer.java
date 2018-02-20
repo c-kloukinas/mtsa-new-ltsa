@@ -150,7 +150,7 @@ public class UpdatingControllerSafetySynthesizer {
 
     }
 
-    private static void makeOldActionsUncontrollable(Set<String> controllableActions, MTS<Long, String> env) {
+    public static void makeOldActionsUncontrollable(Set<String> controllableActions, MTS<Long, String> env) {
 
         Set<Fluent> fluentSet = new HashSet<Fluent>();
         fluentSet.add(UpdatingControllersUtils.beginFluent);

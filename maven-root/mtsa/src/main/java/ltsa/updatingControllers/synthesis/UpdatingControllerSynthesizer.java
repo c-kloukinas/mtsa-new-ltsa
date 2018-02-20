@@ -6,14 +6,13 @@ import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.CompactState;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.LTSOutput;
-import ltsa.lts.Symbol;
+import ltsa.lts.*;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
@@ -44,37 +43,41 @@ public class UpdatingControllerSynthesizer {
 
 	}
 
-	private static void solveControlProblem(
-            UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output) {
+	private static void solveControlProblem(UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output) {
 
-        MTS<Long, String> E_u = ControllerUtils.UpdateEnvironment2MTS(updEnv);
-        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
-        List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
-        Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
+        CompactState E_u = buildUpdEnvWithUncontrollables(uccs.getUpdateGRGoal().getControllableActions(), updEnv);
 
-        fillTerminatingActions(E_u.getActions(), goalFluents); // set the action events fluents terminating with any action
-
-        MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, goalFluents);
-
-		output.outln("Environment states:"+ metaEnvironment.getStates().size());
+        output.outln("Environment states:"+ updEnv.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
 
-        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
+        Vector<CompactState> safetyMachines = new Vector<CompactState>();
+        safetyMachines.add(E_u);
 
-        output.outln("Environment states after safety: "+ (safetyEnv.getStates().size() -1)); // dont know why I should do the substraction but must be there
+        ControllerGoalDefinition pendingGoal = uccs.getUpdateSafetyGoals();
+        safetyMachines.addAll(CompositionExpression.preProcessSafetyReqs(pendingGoal, output));
+        CompositeState c = new CompositeState(safetyMachines);
+        c.compose(output);
 
-        CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
-//		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
-//		CompactState compactEnv = MTSToAutomataConverter.getInstance().convert(E_u, "E_u", false);
+//        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
+//        List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
+//        Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
+//
+//        fillTerminatingActions(E_u.getActions(), goalFluents); // set the action events fluents terminating with any action
+//
+//        MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, goalFluents);
+
+//        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
+
+        output.outln("Environment states after safety: "+ (c.getComposition().states.length -1)); // dont know why I should do the substraction but must be there
 
         Vector<CompactState> machines = new Vector<CompactState>();
-        machines.add(compactSafetyEnv);
+        machines.add(c.getComposition());
 //		machines.add(compactMetaEnv);
 //		machines.add(compactEnv);
 
         uccs.setMachines(machines);
 
-        UpdatingControllerGRSynthesizer.synthesizeGR(compactSafetyEnv, uccs, safetyEnv, output);
+        UpdatingControllerGRSynthesizer.synthesizeGR(c.getComposition(), uccs, AutomataToMTSConverter.getInstance().convert(c.getComposition()), output);
 
 //        if (uccs.getComposition() == null){
 //            output.outln("Running in debug mode");
@@ -105,6 +108,7 @@ public class UpdatingControllerSynthesizer {
 
             if (def != null) {
                 safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
+                // do something here for apply safety per formula
 
             } else {
                 Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
@@ -146,6 +150,28 @@ public class UpdatingControllerSynthesizer {
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.addAll(resultantFluents);
     }
 
+    public static MTS<Long, String> UpdateEnvironment2MTS(UpdatingEnvironment lts) {
+        MTS<Long, String> mts = new MTSImpl<Long, String>(lts.getInitialState());
+        mts.addStates(lts.getStates());
+        mts.addActions(lts.getActions());
 
+        for (Long from : lts.getStates()) {
+            for (Pair<String, Long> action_to : lts.getTransitionsFrom(from)) {
+                String action = action_to.getFirst();
+                Long to = action_to.getSecond();
+
+                mts.addRequired(from, action, to);
+            }
+        }
+        return mts;
+    }
+
+    public static CompactState buildUpdEnvWithUncontrollables(Set<String> controllableActions, UpdatingEnvironment lts) {
+
+        MTS<Long, String> updateEnv = UpdateEnvironment2MTS(lts);
+        UpdatingControllerSafetySynthesizer.makeOldActionsUncontrollable(controllableActions, updateEnv);
+
+        return MTSToAutomataConverter.getInstance().convert(updateEnv, "UpdatingEnvironment", false);
+    }
 
 }

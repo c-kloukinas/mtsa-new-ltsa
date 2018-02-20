@@ -6,6 +6,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
 import ltsa.control.util.ControllerUtils;
+import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.lang.Validate;
 
@@ -156,7 +157,7 @@ public class UpdatingEnvironment implements TransitionSystem<Long,String> {
 
     public UpdatingEnvironment copy() {
 
-        MTS<Long, String> automata = ControllerUtils.UpdateEnvironment2MTS(this);
+        MTS<Long, String> automata = UpdatingControllerSynthesizer.UpdateEnvironment2MTS(this);
         return new UpdatingEnvironment(automata);
 
     }
