@@ -24,6 +24,7 @@
                 <noLogging>OFF</noLogging> <!--set log ON if you want to see console debug-->
                 <fork.number>4</fork.number>
                 <thread.count>4</thread.count>
+                <env.maxmem></env.maxmem>
             </properties>
         </profile>
         <profile>
@@ -48,6 +49,7 @@
         <testSourceDirectory>src/test/java/</testSourceDirectory>
         <plugins>
 
+
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
                 <version>3.5</version>
@@ -59,6 +61,13 @@
                     <target>1.8</target>
                 </configuration>
             </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>2.5</version>
+            </plugin>
+
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.20.1</version>
@@ -386,11 +395,6 @@
 
     <reporting>
         <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jxr-plugin</artifactId>
-                <version>2.4</version>
-            </plugin>
 
 
             <plugin>
