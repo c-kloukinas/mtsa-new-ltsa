@@ -85,7 +85,7 @@ public class TestMultiCore {
                 "\t(--file | -f) LTSFile: Specify the file .lts\n" +
                 "\t(--directory | -d) Specify a directory with some .lts files\n" +
                 "\t(--worker | -w) <NUMBER_OF_WORKERS> : Specify number of Workers to calculate game rank, default 1.\n";
-        System.out.print(usage);
+//        System.out.print(usage);
     }
 
 

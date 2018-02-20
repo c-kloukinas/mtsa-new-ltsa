@@ -58,7 +58,7 @@ public class ParallelComposer<S,A,D> {
 //				}
 				
 				if(envSuccesors == null || envSuccesors.isEmpty()){
-					System.out.println("The environment couldn't imitate the taking the transition " + a.toString() + " at the state " + d.toString());
+//					System.out.println("The environment couldn't imitate the taking the transition " + a.toString() + " at the state " + d.toString());
 				}else{
 					for (S s : envSuccesors) {
 						Pair<S,D> succ;

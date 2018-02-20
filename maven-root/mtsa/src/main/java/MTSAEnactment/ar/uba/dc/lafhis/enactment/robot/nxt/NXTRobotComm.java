@@ -63,12 +63,12 @@ public class NXTRobotComm {
 		conn.addLogListener(new NXTCommLogListener(){
 
 			public void logEvent(String message) {
-				System.out.println("BTSend Log.listener: "+message);
+//				System.out.println("BTSend Log.listener: "+message);
 				
 			}
 
 			public void logEvent(Throwable throwable) {
-				System.out.println("BTSend Log.listener - stack trace: ");
+//				System.out.println("BTSend Log.listener - stack trace: ");
 				 throwable.printStackTrace();
 				
 			}
@@ -88,7 +88,7 @@ public class NXTRobotComm {
 			if (this.address != "") connStr += this.address;
 			if (this.port != "") connStr += ":" + this.port;
 			
-			System.out.println("Connecting to: " + connStr);
+//			System.out.println("Connecting to: " + connStr);
 			
 			connected = conn.connectTo(connStr);
 			if (!connected) {
@@ -186,7 +186,7 @@ public class NXTRobotComm {
 		int green = streamInput.readInt();
 		int blue = streamInput.readInt();
 		
-		//System.out.println(red + "," + green + "," + blue);
+//		//System.out.println(red + "," + green + "," + blue);
 		return new Color(red,green,blue, 0, 0);	
 		
 	}
@@ -240,8 +240,8 @@ public class NXTRobotComm {
 			streamOutput.close();
 			conn.close();
 		} catch (IOException ioe) {
-			System.out.println("IOException closing connection:");
-			System.out.println(ioe.getMessage());
+//			System.out.println("IOException closing connection:");
+//			System.out.println(ioe.getMessage());
 		}
         
 	}

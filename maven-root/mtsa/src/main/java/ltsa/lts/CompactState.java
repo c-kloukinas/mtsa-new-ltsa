@@ -65,7 +65,7 @@ public class CompactState implements Automata {
 
     public void reachable() {
         MyIntHash otn = EventStateUtils.reachable(states);
-        //System.out.println("reachable states "+otn.size()+" total states "+maxStates);
+//        //System.out.println("reachable states "+otn.size()+" total states "+maxStates);
         // always do reachable for better layout!!
         //if (otn.size() == maxStates) return;
         EventState[] oldStates = states;
@@ -641,10 +641,12 @@ public class CompactState implements Automata {
             ++index;
         }
 /*
+
          System.out.println("Offsets ");
+
    	  for (int i=0; i<machines.length; i++) {
-   	  	  machines[i].printAUT(System.out);
-   	  	  System.out.println("endseq "+machines[i].endseq);
+//   	  	  machines[i].printAUT(System.out);
+//   	  	  System.out.println("endseq "+machines[i].endseq);
    	  }
 */
         //newalphabet

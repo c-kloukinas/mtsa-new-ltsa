@@ -25,13 +25,13 @@ public class MTSChecker2 {
 	 */
 	public static void main(String[] args) throws IOException {
 		if (args.length < 1) {
-			System.out.println("fspFile1 [fspFile2] ...");
+//			System.out.println("fspFile1 [fspFile2] ...");
 			return;
 		}
 		MTSChecker2 checher = new MTSChecker2();
 		Logger.getLogger("").setLevel(Level.WARNING);
 		for(String arg: args) {
-			System.out.println(arg);
+//			System.out.println(arg);
 			checher.run(arg);
 		}
 			
@@ -54,7 +54,7 @@ public class MTSChecker2 {
 					}
 					try {
 						if (refinement.getValue().isARefinement(entry1.getValue(), entry2.getValue())) {
-							System.out.println(entry2.getKey() + " refines " + entry1.getKey() + " [" + refinement.getKey() + "]");
+//							System.out.println(entry2.getKey() + " refines " + entry1.getKey() + " [" + refinement.getKey() + "]");
 						}
 					} catch(IllegalArgumentException e) {
 					}

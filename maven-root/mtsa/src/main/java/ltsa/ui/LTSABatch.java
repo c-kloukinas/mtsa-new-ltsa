@@ -30,11 +30,11 @@ public class LTSABatch
     }
 
     public void out(String str) {
-        System.out.print(str);
+//        System.out.print(str);
     }
 
     public void outln(String str) {
-        System.out.println(str);
+//        System.out.println(str);
     }
 
     public void clearOutput() {
@@ -225,7 +225,7 @@ public class LTSABatch
                 "\t(--refine | -n) [HEURISTIC]: available heuristics: fwd, bwd, alldiff, bwdPluspropAlpha, prevAlpha" +
                 "\t--threadCount | -t <NUMBER_OF_THREADS> : Specify number of Threads to calculate game rank, default 1.\n" +
                 " (for recursive only and it does bwd without initializing by property alphabet).\n\n";
-        System.out.print(usage);
+//        System.out.print(usage);
     }
 
     /**
@@ -252,7 +252,7 @@ public class LTSABatch
         try {
             cmdParser.parse(args);
         } catch (CmdLineParser.OptionException e) {
-            System.out.println("Invalid option: " + e.getMessage() + "\n");
+//            System.out.println("Invalid option: " + e.getMessage() + "\n");
             showUsage();
             System.exit(0);
         }
@@ -290,7 +290,7 @@ public class LTSABatch
                 ltsFilename == null ||
                 (outputValue == null && moduleCount == null && recurseValue == null && memoizeValue == null && refineValue == null)
                 ) {
-            System.out.println("Invalid parameter combination\n");
+//            System.out.println("Invalid parameter combination\n");
             showUsage();
             System.exit(0);
         }
@@ -319,7 +319,7 @@ public class LTSABatch
             } else if (!monolithicValue && recurseValue != null && memoizeValue == null && refineValue == null) {
                 // <file> recurse <number of modules>
                 if (moduleCount == null) {
-                    System.out.println("Specified options require module count\n");
+//                    System.out.println("Specified options require module count\n");
                     showUsage();
                     System.exit(0);
                 }
@@ -327,20 +327,20 @@ public class LTSABatch
             } else if (!monolithicValue && recurseValue == null && memoizeValue == null && refineValue != null) {
                 // <file> <number of modules> refine <heuristic> ("refine" is "true")
                 if (moduleCount == null) {
-                    System.out.println("Specified options require module count\n");
+//                    System.out.println("Specified options require module count\n");
                     showUsage();
                     System.exit(0);
                 }
                 batch = new LTSABatch(fileTxt, moduleCount, false, true, refineValue, false);
             } else if (!monolithicValue && recurseValue == null && memoizeValue != null && refineValue != null) {
                 if (moduleCount == null) {
-                    System.out.println("Specified options require module count\n");
+//                    System.out.println("Specified options require module count\n");
                     showUsage();
                     System.exit(0);
                 }
                 batch = new LTSABatch(fileTxt, moduleCount, true, true, refineValue, false);
             } else {
-                System.out.println("Invalid options or combination specified\n");
+//                System.out.println("Invalid options or combination specified\n");
                 showUsage();
                 System.exit(0);
             }
@@ -354,7 +354,7 @@ public class LTSABatch
             else if (strategyValue.equals("RANDOM"))
                 Options.setCompositionStrategyClass(CompositionStrategy.RANDOM_STRATEGY);
             else {
-                System.out.println("Invalid composition strategy specified: " + strategyValue + "\n");
+//                System.out.println("Invalid composition strategy specified: " + strategyValue + "\n");
                 showUsage();
                 System.exit(0);
             }

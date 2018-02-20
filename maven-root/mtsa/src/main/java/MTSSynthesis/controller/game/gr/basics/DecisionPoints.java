@@ -16,7 +16,7 @@ public class DecisionPoints{
 	
 	int a = 0;
 	boolean addSingle(){
-		System.out.println(this.toString());
+//		System.out.println(this.toString());
 		for(; a < length; a++){
 			if(!decisions[a]){
 				decisions[(a+length-1)%length] = false;
@@ -39,7 +39,7 @@ public class DecisionPoints{
 	}
 	
 	boolean addPower(){
-		System.out.println(this.toString());
+//		System.out.println(this.toString());
 		int i;
 		for(i=0; i < length; i++){
 			if(!decisions[i]){

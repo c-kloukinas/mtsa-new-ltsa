@@ -392,7 +392,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 				fout.close();
 				// outln("Saved in: "+ fd.getDirectory()+file);
 			} catch (IOException e) {
-				System.out.println("Error saving file: " + e);
+//				System.out.println("Error saving file: " + e);
 			}
 	}
 

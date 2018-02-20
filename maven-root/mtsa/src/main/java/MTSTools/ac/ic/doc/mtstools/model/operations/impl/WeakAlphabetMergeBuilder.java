@@ -126,11 +126,11 @@ public class WeakAlphabetMergeBuilder implements MergeBuilder {
 				}				
 				
 				if (doMerge) {
-					System.out.println(actions.toString());
+//					System.out.println(actions.toString());
 					changed = true;
 					if (mcrs.size() > 1) {
 						clones++;
-						System.out.println("Cloning states");
+//						System.out.println("Cloning states");
 						bestCR = this.mergeMCRs(mcrs, state, actions, stateToProcess);
 						break;
 					} else {
@@ -143,10 +143,10 @@ public class WeakAlphabetMergeBuilder implements MergeBuilder {
 		}while(changed && bestCR.getStates().size() < maxStates && !Thread.currentThread().isInterrupted());
 
 		if (bestCR.getStates().size() == maxStates ) {
-			System.out.println("Merge algorithm stopped after reaching maximum amount of clones");
+//			System.out.println("Merge algorithm stopped after reaching maximum amount of clones");
 		}
-		System.out.println("Improvements: " + improvements);
-		System.out.println("Clones: " + clones  );
+//		System.out.println("Improvements: " + improvements);
+//		System.out.println("Clones: " + clones  );
 		assert(refA.isARefinement(mtsA, bestCR));
 		assert(refB.isARefinement(mtsB, bestCR));
 		return bestCR;

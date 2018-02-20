@@ -226,29 +226,29 @@ public class RobotGui extends JFrame implements ActionListener {
 	    	
 			
 	        if (fuente == buttonFollow) {
-	            System.out.println("Evento Follow");
+//	            System.out.println("Evento Follow");
 	            enactmentCommand = actionFollow;
 	        } else if (fuente == buttonTurnBack) {
-	            System.out.println("Evento Turn Back");
+//	            System.out.println("Evento Turn Back");
 	            enactmentCommand = actionTurnBack;
 	        } else if (fuente == buttonTurnLeft) {
-	            System.out.println("Evento Turn Left");
+//	            System.out.println("Evento Turn Left");
 	            enactmentCommand = actionTurnLeft;
 	        } else if (fuente == buttonTurnRight) {
-	            System.out.println("Evento Turn Right");
+//	            System.out.println("Evento Turn Right");
 	            enactmentCommand = actionTurnRight;
 	        } else if (fuente == buttonCalibrate) {
-	        	System.out.println("Evento Calibrate");
+//	        	System.out.println("Evento Calibrate");
 	        	enactmentCommand = actionCalibrar;
 	        } else if (fuente == buttonReadColor) {
-	        	System.out.println("Evento Read Color");
+//	        	System.out.println("Evento Read Color");
 	        	enactmentCommand = actionReadColor;
 	        } else if (fuente == buttonLts) {
-	        	System.out.println("Evento Open LTS");
+//	        	System.out.println("Evento Open LTS");
 	        	
 	        	openLTS();
 	        } else if (fuente == buttonSetupVars) {
-	        	System.out.println("Evento Setup Vars");
+//	        	System.out.println("Evento Setup Vars");
 	        	
 	        	int tolerancia = Integer.parseInt(txtTolerancia.getText());
 	        	double toleranciaRGB = Double.parseDouble(txtToleranciaRGB.getText());
@@ -273,7 +273,7 @@ public class RobotGui extends JFrame implements ActionListener {
 						@Override
 						public void handleTransitionEvent(TransitionEvent<String> transitionEvent)
 								throws Exception {
-							System.out.println("Event received - " + transitionEvent.getAction());
+//							System.out.println("Event received - " + transitionEvent.getAction());
 							nocontrolableTextArea.append("No controlable received: " + transitionEvent.getAction() + "\n");
 							
 							

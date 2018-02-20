@@ -90,30 +90,30 @@ public class ARDroneRobotMoving<State, Action> extends RobotAdapter<State, Actio
 	protected void primitiveHandleTransitionEvent(TransitionEvent<Action> transitionEvent)
 			throws Exception {
 		if(transitionEvent.getAction().equals(takeoff) || transitionEvent.getAction().equals(takeoffOLD)){
-			System.out.println("TAKE OFF");
+//			System.out.println("TAKE OFF");
 			if(!drone.takeoff()){
 				//Failure
-				System.out.println("FailTakeOff");
+//				System.out.println("FailTakeOff");
 				this.tearDown();
 			}
 			drone.hover(5000);
 		}else if(transitionEvent.getAction().equals(land) || transitionEvent.getAction().equals(landOLD)){
-			System.out.println("LAND");
+//			System.out.println("LAND");
 			if(!drone.landing()){
 				//Failure
-				System.out.println("FailLand");
+//				System.out.println("FailLand");
 				this.tearDown();
 			}
 		}else if(transitionEvent.getAction().equals(blink) || transitionEvent.getAction().equals(blinkOLD)){
-			System.out.println("BLINK");
+//			System.out.println("BLINK");
 			if(drone.blinkLED("ORANGE")){
-				System.out.println("SuccessBlink");
+//				System.out.println("SuccessBlink");
 			}else{
-				System.out.println("FailBlink");
+//				System.out.println("FailBlink");
 			}
 			drone.hover(500);
 		}else if(transitionEvent.getAction().equals(read) || transitionEvent.getAction().equals(readOLD)){
-			System.out.println("READ");
+//			System.out.println("READ");
 			int times = 500;
 			tWin.text="";
 			while(times > 0 && isLabel(tWin.text)){
@@ -129,38 +129,38 @@ public class ARDroneRobotMoving<State, Action> extends RobotAdapter<State, Actio
 			interpretate(tWin.text);
 			
 		}else if(transitionEvent.getAction().equals(readValue0)){
-			System.out.println("READ VALUE 0");
+//			System.out.println("READ VALUE 0");
 		}else if(transitionEvent.getAction().equals(readValue1)){
-			System.out.println("READ VALUE 1");
+//			System.out.println("READ VALUE 1");
 		}else if(transitionEvent.getAction().equals(readValue2)){
-			System.out.println("READ VALUE 2");
+//			System.out.println("READ VALUE 2");
 		}else if(transitionEvent.getAction().equals(lowBattery)){
-			System.out.println("LOW BATTERY");
+//			System.out.println("LOW BATTERY");
 			drone.blinkLED("RED");
 		}else if(transitionEvent.getAction().equals(charge)){
-			System.out.println("CHARGE");
+//			System.out.println("CHARGE");
 			drone.blinkLED("GREEN");
 		}else if (transitionEvent.getAction().equals(moveTo0)||transitionEvent.getAction().equals(moveToOLD0)){
-			System.out.println("MOVE TO 0");
+//			System.out.println("MOVE TO 0");
 			moveTo(0, 0);
 		}else if (transitionEvent.getAction().equals(moveTo1)||transitionEvent.getAction().equals(moveToOLD1)){
-			System.out.println("MOVE TO 1");
+//			System.out.println("MOVE TO 1");
 			moveTo(0, 2);
 		}else if (transitionEvent.getAction().equals(moveTo2)||transitionEvent.getAction().equals(moveToOLD2)){
 			moveTo(2,2);
 		}else if (transitionEvent.getAction().equals(moveTo3)||transitionEvent.getAction().equals(moveToOLD3)){
-			System.out.println("MOVE TO 3");
+//			System.out.println("MOVE TO 3");
 			moveTo(2,0);
 		}else if (transitionEvent.getAction().equals(obstacle)){
 			drone.blinkLED("GREEN_RED");
-			System.out.println("OBSTACLE");
+//			System.out.println("OBSTACLE");
 		}else if (transitionEvent.getAction().equals(avoid)){
-			System.out.println("AVOID");
+//			System.out.println("AVOID");
 			drone.upSimply();
 			drone.move(m_last, n_last);
 			drone.downSimply();
 		}else if (transitionEvent.getAction().equals(reset) || transitionEvent.getAction().equals(resetOLD)){
-			System.out.println("RESET");
+//			System.out.println("RESET");
 			drone.landing();
 			drone.wait(2000);
 		}
@@ -225,7 +225,7 @@ public class ARDroneRobotMoving<State, Action> extends RobotAdapter<State, Actio
 	
 	@Override
 	public void setUp() {
-		System.out.println("SET UP");
+//		System.out.println("SET UP");
 		if(frontWin==null){
 			frontWin = new PicWindow();
 		}else{
@@ -241,7 +241,7 @@ public class ARDroneRobotMoving<State, Action> extends RobotAdapter<State, Actio
 	}
 	@Override
 	public void tearDown() {
-		System.out.println("TEAR DOWN");
+//		System.out.println("TEAR DOWN");
         drone.stop();
         frontWin.setVisible(false);
         tWin.setVisible(false);

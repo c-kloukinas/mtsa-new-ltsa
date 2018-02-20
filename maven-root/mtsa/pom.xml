@@ -12,6 +12,35 @@
         <maven.compiler.source>1.8</maven.compiler.source>
         <maven.compiler.target>1.8</maven.compiler.target>
     </properties>
+
+
+    <profiles>
+        <profile>
+            <id>usersRun</id>
+            <properties>
+                <noLogging>OFF</noLogging> <!--set log ON if you want to see console debug-->
+                <fork.number>4</fork.number>
+                <thread.count>4</thread.count>
+            </properties>
+        </profile>
+        <profile>
+            <id>serverBranchConfig</id>
+            <activation>
+                <property>
+                    <name>env</name>
+                    <value>server</value>
+                </property>
+            </activation>
+            <properties>
+                <env.maxmem>4096m</env.maxmem>
+                <fork.number>1</fork.number>
+                <thread.count>4</thread.count>
+                <noLogging>OFF</noLogging>
+            </properties>
+        </profile>
+    </profiles>
+
+
     <build>
         <testSourceDirectory>src/test/java/</testSourceDirectory>
         <plugins>
@@ -21,8 +50,8 @@
                 <version>3.5</version>
                 <configuration>
                     <fork>true</fork>
-                    <meminitial>1024m</meminitial>
-                    <maxmem>1536m</maxmem>
+                    <!--<meminitial>1024m</meminitial>-->
+                    <maxmem>${env.maxmem}</maxmem>
                     <source>1.8</source>
                     <target>1.8</target>
                 </configuration>
@@ -31,17 +60,18 @@
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.20.1</version>
                 <configuration>
+                    <argLine>-Dlog4j.configuration=${noLogging}</argLine>
                     <properties>
                         <property>
                             <name>junit</name>
                             <value>false</value>
                         </property>
                     </properties>
-                    <forkCount>2</forkCount>
+                    <forkCount>${fork.number}</forkCount>
                     <reuseForks>false</reuseForks>
                     <forkedProcessExitTimeoutInSeconds>30</forkedProcessExitTimeoutInSeconds>
                     <parallel>methods</parallel>
-                    <threadCount>4</threadCount>
+                    <threadCount>${thread.count}</threadCount>
 
                     <!-- <argLine>-Xmx1024m -XX:MaxPermSize=256m</argLine>-->
 

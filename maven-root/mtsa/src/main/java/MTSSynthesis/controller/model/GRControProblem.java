@@ -58,7 +58,7 @@ public abstract class GRControProblem<S, A, M> implements ControlProblem<S, A> {
 				valuation);
 		/*for (Fluent f : grControllerGoal.getFluents())
 			for (S s : valuation.getStates())
-				System.out.println("s" + s + " f " + f.getName() + " = "
+//				System.out.println("s" + s + " f " + f.getName() + " = "
 						+ valuation.isTrue(s, f));*/
 		Set<Set<S>> returnSet = new HashSet<Set<S>>();
 		for (Guarantee<S> g : guarantees) {

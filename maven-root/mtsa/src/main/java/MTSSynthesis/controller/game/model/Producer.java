@@ -38,7 +38,7 @@ class Producer implements Runnable {
     }
 
     private void produce(BlockingQueue pendingQueue, StrategyState state, Rank bestRank) {
-        System.out.println("Estoy pasando por el producir");
+//        System.out.println("Estoy pasando por el producir");
         rankBasedGameSolver.addPredecessorsTo(pendingQueue, state, bestRank);
         // pendingQueue.put(produce(i));
     }
