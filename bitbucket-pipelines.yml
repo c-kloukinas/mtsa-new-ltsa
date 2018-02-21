@@ -11,8 +11,7 @@ pipelines:
     branches:
       master:
       - step:
-          caches:
-            - maven
+          
           script: # Modify the commands below to build your repository.
             - cd maven-root/mtsa
             - mvn -B clean install -Denv=server # -B batch mode makes Maven less verbose
