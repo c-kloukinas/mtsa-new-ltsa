@@ -2070,7 +2070,7 @@ public class TransitionSystemDispatcher {
                 CompactState currentComposition = compositeState.getComposition();
                 // This Function could be mts.getTransitionsLabels() [[
                 Set<Long> states = mts.getStates();
-                String[] alphabetArray = currentComposition.getTransitionsLabels();
+                String[] alphabetArray = currentComposition.getAlphabet();
                 Set<String> alphabet = new HashSet<String>(Arrays.asList(alphabetArray));
 
                 mts.addState(new Long(-1));
