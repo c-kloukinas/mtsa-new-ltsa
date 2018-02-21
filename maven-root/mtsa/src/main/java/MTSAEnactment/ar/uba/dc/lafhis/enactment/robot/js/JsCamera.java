@@ -15,8 +15,7 @@ import edu.emory.mathcs.backport.java.util.concurrent.TimeUnit;
 /**
  * <p>
  * The camera of the drone.
- * Processes the video stream to recognize targets.
- * Targets are areas of color within a certain range.
+ * Provides images in regular intervals.
  * </p>
  * 
  * @author Timo G&uuml;nther
@@ -32,14 +31,79 @@ public class JsCamera implements Runnable {
 
 		/**
 		 * Called when an image should have been received by now but that did not happen.
+		 * @param e event
 		 */
-		public default void onImageMissed() {}
+		public default void onImageMissed(ImageMissedEvent e) {}
 
 		/**
 		 * Called when an image was received.
-		 * @param imgData image data
+		 * @param e event
 		 */
-		public void onImageReceived(byte[] imgData);
+		public void onImageReceived(ImageReceivedEvent e);
+	}
+
+	/**
+	 * An event fired by {@link JsCamera}.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public abstract class Event extends JsEvent<JsCamera> {
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param origin the object firing that fired the event
+		 * @param time the time in milliseconds when the event was fired
+		 */
+		public Event(JsCamera origin, long time) {
+			super(origin, time);
+		}
+	}
+
+	/**
+	 * An event indicating that an image was not received in time.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public class ImageMissedEvent extends Event {
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param origin the object that fired the event
+		 * @param time the time in milliseconds when the image should have been received but was not
+		 */
+		public ImageMissedEvent(JsCamera origin, long time) {
+			super(origin, time);
+		}
+	}
+
+	/**
+	 * An event indicating that an image was received.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public class ImageReceivedEvent extends Event {
+
+		/** The image data (JPG). */
+		private final byte[] imgData;
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param origin the object that fired the event
+		 * @param time the time in milliseconds when the image was received
+		 * @param imgData the image data (JPG)
+		 */
+		public ImageReceivedEvent(JsCamera origin, long time, byte[] imgData) {
+			super(origin, time);
+			this.imgData = imgData;
+		}
+
+		/**
+		 * Returns the image data (JPG).
+		 * @return the image data (JPG)
+		 */
+		public byte[] getImageData() {
+			return imgData;
+		}
 	}
 
 	/** The listeners to notify. */
@@ -65,9 +129,10 @@ public class JsCamera implements Runnable {
 		conn.addEventListener(new EventListener() {
 			@Override
 			public void consume(byte[] data) {
+				final long time = System.currentTimeMillis();
 				final byte[] imgData = new byte[getSize(data)];
 				System.arraycopy(data, 12, imgData, 0, imgData.length);
-				onImageReceived(imgData);
+				onImageReceived(time, imgData);
 			}
 
 			@Override
@@ -92,9 +157,10 @@ public class JsCamera implements Runnable {
 
 	/**
 	 * Called when an image is received.
+	 * @param time the time in milliseconds when the image was received
 	 * @param imgData image data
 	 */
-	private void onImageReceived(byte[] imgData) {
+	private void onImageReceived(long time, byte[] imgData) {
 		synchronized (nextImageLock) {
 			if (nextImage == 0) {
 				nextImage = System.currentTimeMillis();
@@ -102,7 +168,7 @@ public class JsCamera implements Runnable {
 			nextImage += FRAME_RATE;
 			nextImageLock.notifyAll();
 		}
-		notifyImageReceived(imgData);
+		notifyImageReceived(new ImageReceivedEvent(this, time, imgData));
 	}
 
 	@Override
@@ -118,14 +184,15 @@ public class JsCamera implements Runnable {
 			// Wait for each next frame and notify the listeners if it does not occur.
 			final long extraWait = FRAME_RATE / 2; // in case the frame is just a little late
 			while (!Thread.interrupted()) {
+				long miss;
+				long untilMiss;
 				synchronized (nextImageLock) {
-					long untilMiss;
-					while ((untilMiss = nextImage + extraWait - System.currentTimeMillis()) > 0) {
+					while ((untilMiss = (miss = nextImage + extraWait) - System.currentTimeMillis()) > 0) {
 						nextImageLock.wait(untilMiss);
 					}
 					nextImage += FRAME_RATE;
 				}
-				notifyImageMissed();
+				notifyImageMissed(new ImageMissedEvent(this, miss));
 			}
 		} catch (InterruptedException e) {}
 	}
@@ -153,23 +220,24 @@ public class JsCamera implements Runnable {
 
 	/**
 	 * Notifies each listener that an image was missed.
+	 * @param e event
 	 */
-	protected void notifyImageMissed() {
+	protected void notifyImageMissed(ImageMissedEvent e) {
 		synchronized (listeners) {
 			for (final Listener l : listeners) {
-				l.onImageMissed();
+				l.onImageMissed(e);
 			}
 		}
 	}
 
 	/**
 	 * Notifies each listener that an image was received.
-	 * @param imgData image data
+	 * @param event e
 	 */
-	protected void notifyImageReceived(byte[] imgData) {
+	protected void notifyImageReceived(ImageReceivedEvent e) {
 		synchronized (listeners) {
 			for (final Listener l : listeners) {
-				l.onImageReceived(imgData);
+				l.onImageReceived(e);
 			}
 		}
 	}

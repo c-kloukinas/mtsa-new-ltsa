@@ -5,6 +5,8 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsCamera.ImageReceivedEvent;
+
 /**
  * Writes images from the {@link JsCamera camera} to files.
  * 
@@ -24,11 +26,11 @@ public class JsCameraRecorder implements JsCamera.Listener {
 	}
 
 	@Override
-	public void onImageReceived(byte[] imgData) {
+	public void onImageReceived(ImageReceivedEvent e) {
 		try {
-			Files.write(Paths.get(outDir.getPath(), String.format("%d.jpg", System.currentTimeMillis())), imgData);
-		} catch (IOException e) {
-			throw new RuntimeException(e);
+			Files.write(Paths.get(outDir.getPath(), String.format("%d.jpg", System.currentTimeMillis())), e.getImageData());
+		} catch (IOException ex) {
+			throw new RuntimeException(ex);
 		}
 	}
 

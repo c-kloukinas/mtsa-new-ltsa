@@ -42,9 +42,9 @@ public class JsVisionMovement {
 	 */
 	public JsVisionMovement(JsVision vis, JsMovement move) {
 		this.move = move;
-		vis.addListener((imgOut, targetPos, targetAngles) -> {
+		vis.addListener(e -> {
 			synchronized (targetLock) {
-				this.targetAngles = targetAngles;
+				this.targetAngles = e.getTargetAngles();
 				if (targetAngles == null) {
 					onTargetNotFound();
 				} else {

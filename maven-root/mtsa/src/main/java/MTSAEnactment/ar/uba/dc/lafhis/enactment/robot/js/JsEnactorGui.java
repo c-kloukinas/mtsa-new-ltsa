@@ -139,18 +139,18 @@ public class JsEnactorGui extends JFrame {
 		getContentPane().add(imgPanelOut);
 
 		// Listen to the camera.
-		cam.addListener(imgData -> {
+		cam.addListener(e -> {
 			try {
-				imgPanelIn.img = ImageIO.read(new ByteArrayInputStream(imgData));
+				imgPanelIn.img = ImageIO.read(new ByteArrayInputStream(e.getImageData()));
 				SwingUtilities.invokeLater(() -> imgPanelIn.repaint());
-			} catch (IOException e) {}
+			} catch (IOException ex) {}
 		});
 
 		// Listen to the image processor.
-		vis.addListener((imgOut, targetPos, targetAngles) -> {
-			Mats.copyToBufferedImage(imgOut, imgPanelOut.img);
-			imgPanelOut.targetPos = targetPos;
-			imgPanelOut.targetAngles = targetAngles;
+		vis.addListener(e -> {
+			Mats.copyToBufferedImage(e.getOutputImage(), imgPanelOut.img);
+			imgPanelOut.targetPos = e.getTargetPosition();
+			imgPanelOut.targetAngles = e.getTargetAngles();
 			SwingUtilities.invokeLater(() -> imgPanelOut.repaint());
 		});
 

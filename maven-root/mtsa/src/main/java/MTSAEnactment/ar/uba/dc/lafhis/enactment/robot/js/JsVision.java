@@ -17,6 +17,7 @@ import org.opencv.core.Size;
 import org.opencv.imgcodecs.Imgcodecs;
 import org.opencv.imgproc.Imgproc;
 
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsCamera.ImageReceivedEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Mats;
 import nu.pattern.OpenCV;
 
@@ -41,20 +42,128 @@ public class JsVision {
 	public interface Listener extends JsCamera.Listener {
 
 		@Override
-		public default void onImageReceived(byte[] imgData) {}
+		public default void onImageReceived(ImageReceivedEvent e) {}
 
 		/**
 		 * Called when an image was received but ignored (i.e., not processed) due to time constraints.
+		 * @param e event
 		 */
-		public default void onImageIgnored() {};
+		public default void onImageIgnored(ImageIgnoredEvent e) {};
 
 		/**
 		 * Called when an image was processed.
-		 * @param imgOut processed output image
-		 * @param targetPos position of the target
-		 * @param targetAngles angles to the target
+		 * @param e event
 		 */
-		public void onImageProcessed(Mat imgOut, Point2D.Double targetPos, Point2D.Double targetAngles);
+		public void onImageProcessed(ImageProcessedEvent e);
+	}
+
+	/**
+	 * An event fired by {@link JsVision}.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public abstract class Event extends JsEvent<JsVision> {
+
+		/** The event that caused this event. */
+		private final ImageReceivedEvent imageReceivedEvent;
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param origin the object that fired the event
+		 * @param time the time in milliseconds when the event was fired
+		 * @param imageReceivedEvent the event that caused this event
+		 */
+		public Event(JsVision origin, long time, ImageReceivedEvent imageReceivedEvent) {
+			super(origin, time);
+			this.imageReceivedEvent = imageReceivedEvent;
+		}
+
+		/**
+		 * Returns the event that caused this event.
+		 * @return the event that caused this event
+		 */
+		public ImageReceivedEvent getImageReceivedEvent() {
+			return imageReceivedEvent;
+		}
+	}
+
+	/**
+	 * An event indicating that an image was ignored due to time constraints.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public class ImageIgnoredEvent extends Event {
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param origin the object that fired this event
+		 * @param time the time in milliseconds when the image was ignored
+		 * @param imageReceivedEvent the event that caused this event
+		 */
+		public ImageIgnoredEvent(JsVision origin, long time, ImageReceivedEvent imageReceivedEvent) {
+			super(origin, time, imageReceivedEvent);
+		}
+	}
+
+	/**
+	 * An event indicating that an image was processed.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public class ImageProcessedEvent extends Event {
+
+		/** The processed output image. */
+		private final Mat imgOut;
+		/** The position of the target in the image. */
+		private final Point2D.Double targetPos;
+		/** The angles to the target. */
+		private final Point2D.Double targetAngles;
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param origin the object that fired this event
+		 * @param time the time in milliseconds when the image was processed
+		 * @param imageReceivedEvent the event that caused this event
+		 * @param imgOut the processed output image
+		 * @param targetPos the position of the target in the image
+		 * @param targetAngles the angles to the target
+		 */
+		public ImageProcessedEvent(
+				JsVision origin,
+				long time,
+				ImageReceivedEvent imageReceivedEvent,
+				Mat imgOut,
+				Point2D.Double targetPos,
+				Point2D.Double targetAngles) {
+			super(origin, time, imageReceivedEvent);
+			this.imgOut = imgOut;
+			this.targetPos = targetPos;
+			this.targetAngles = targetAngles;
+		}
+
+		/**
+		 * Returns the processed output image.
+		 * @return the processed output image
+		 */
+		public Mat getOutputImage() {
+			return imgOut;
+		}
+
+		/**
+		 * Returns the position of the target in the image.
+		 * @return the position of the target in the image
+		 */
+		public Point2D.Double getTargetPosition() {
+			return targetPos;
+		}
+
+		/**
+		 * Returns the angles to the target.
+		 * @return the angles to the target
+		 */
+		public Point2D.Double getTargetAngles() {
+			return targetAngles;
+		}
 	}
 
 	/** The listeners to notify. */
@@ -119,17 +228,17 @@ public class JsVision {
 	 * @param cam camera
 	 */
 	public JsVision(JsCamera cam) {
-		cam.addListener(imgData -> {
+		cam.addListener(e -> {
 			synchronized (processingLock) {
 				if (processing) { // Already busy processing, so drop the frame.
-					notifyImageIgnored();
+					notifyImageIgnored(new ImageIgnoredEvent(this, System.currentTimeMillis(), e));
 					return;
 				}
 				processing = true;
 			}
 			new Thread(() -> {
 				try {
-					processImage(imgData);
+					processImage(e);
 				} finally {
 					synchronized (processingLock) {
 						processing = false;
@@ -141,13 +250,20 @@ public class JsVision {
 
 	/**
 	 * Processes an image from the video stream.
-	 * @param imgData image data (JPG)
+	 * @param imageReceivedEvent the event that caused the image processing to activate
 	 */
-	private void processImage(byte[] imgData) {
+	private void processImage(ImageReceivedEvent imageReceivedEvent) {
+		final byte[] imgData = imageReceivedEvent.getImageData();
 		img = Imgcodecs.imdecode(new MatOfByte(imgData), Imgcodecs.IMREAD_COLOR);
 		targetPos = findTargetPos();
 		targetAngles = findTargetAngles();
-		notifyImageProcessed(imgMorph, targetPos, targetAngles);
+		notifyImageProcessed(new ImageProcessedEvent(
+				this,
+				System.currentTimeMillis(),
+				imageReceivedEvent,
+				imgMorph,
+				targetPos,
+				targetAngles));
 	}
 
 	/**
@@ -284,25 +400,24 @@ public class JsVision {
 
 	/**
 	 * Notifies each listener that an image was ignored.
+	 * @param e event
 	 */
-	protected void notifyImageIgnored() {
+	protected void notifyImageIgnored(ImageIgnoredEvent e) {
 		synchronized (listeners) {
 			for (final Listener l : listeners) {
-				l.onImageIgnored();
+				l.onImageIgnored(e);
 			}
 		}
 	}
 
 	/**
 	 * Notifies each listener of the results of image processing.
-	 * @param imgOut processed output image
-	 * @param targetPos position of the target
-	 * @param targetAngles angles to the target
+	 * @param e event
 	 */
-	protected void notifyImageProcessed(Mat imgOut, Point2D.Double targetPos, Point2D.Double targetAngles) {
+	protected void notifyImageProcessed(ImageProcessedEvent e) {
 		synchronized (listeners) {
 			for (final Listener l : listeners) {
-				l.onImageProcessed(imgOut, targetPos, targetAngles);
+				l.onImageProcessed(e);
 			}
 		}
 	}
