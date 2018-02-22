@@ -21,7 +21,7 @@ import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import java.util.*;
 
 /**
- * Created by lnahabedian on 10/06/15.
+ * Original file Created by lnahabedian on 10/06/15.
  */
 public class UpdatingControllerSynthesizer {
 
@@ -58,6 +58,7 @@ public class UpdatingControllerSynthesizer {
 
 		output.outln("Environment states:"+ metaEnvironment.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
+
 
         MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
 
