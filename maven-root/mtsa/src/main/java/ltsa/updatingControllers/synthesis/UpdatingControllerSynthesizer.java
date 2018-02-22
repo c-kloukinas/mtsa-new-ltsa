@@ -21,7 +21,7 @@ import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import java.util.*;
 
 /**
- * Original file Created by lnahabedian on 10/06/15.
+ * Better safety Update Created by lnahabedian on 22/02/18.
  */
 public class UpdatingControllerSynthesizer {
 
