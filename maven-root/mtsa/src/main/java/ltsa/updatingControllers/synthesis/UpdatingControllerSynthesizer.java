@@ -2,23 +2,18 @@ package ltsa.updatingControllers.synthesis;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.UpdatingEnvironment;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
-import ltsa.lts.Diagnostics;
 import ltsa.lts.LTSOutput;
-import ltsa.lts.Symbol;
-import ltsa.lts.chart.util.FormulaUtils;
-import ltsa.lts.ltl.AssertDefinition;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.Vector;
 
 /**
  * Better safety Update Created by lnahabedian on 22/02/18.
@@ -48,21 +43,13 @@ public class UpdatingControllerSynthesizer {
             UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output) {
 
         MTS<Long, String> E_u = ControllerUtils.UpdateEnvironment2MTS(updEnv);
-        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
-        List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
-        Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
+        Set<String> controllableActions = uccs.getUpdateGRGoal().getControllableActions();
 
-        fillTerminatingActions(E_u.getActions(), goalFluents); // set the action events fluents terminating with any action
+        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(uccs, output, E_u, controllableActions);
 
-        MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, goalFluents);
+        safetyEnv = UpdatingControllerSafetySynthesizer.applyDontDoTwiceGoals(safetyEnv);
 
-		output.outln("Environment states:"+ metaEnvironment.getStates().size());
-        output.outln("Solving safety goals for the controller synthesis");
-
-
-        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
-
-        output.outln("Environment states after safety: "+ (safetyEnv.getStates().size() -1)); // dont know why I should do the substraction but must be there
+        output.outln("Environment states after safety: "+ (safetyEnv.getStates().size() -1));
 
         CompactState compactSafetyEnv = MTSToAutomataConverter.getInstance().convert(safetyEnv, "E_u||G(safety)", false);
 //		CompactState compactMetaEnv = MTSToAutomataConverter.getInstance().convert(metaEnvironment, "meta E_u", false);
@@ -89,6 +76,8 @@ public class UpdatingControllerSynthesizer {
 
 	}
 
+
+
     /**
      *  get the list of safety formulas from old and new and the set of propositions used in every formula
      *
@@ -96,57 +85,22 @@ public class UpdatingControllerSynthesizer {
      * @param output
      * @return
      */
-    private static Pair<List<Formula>, Set<Fluent>> getSafetyFormulas(ControllerGoalDefinition newGoalDef, LTSOutput output) {
-        Set<Fluent> safetyFluents = new HashSet<Fluent>();
-        List<Formula> safetyFormulas = new ArrayList<Formula>();
-        for (Symbol safetyDefinition : newGoalDef.getSafetyDefinitions()) {
-
-            output.outln("Processing formula for update: " + safetyDefinition.getName());
-            AssertDefinition def = AssertDefinition.getConstraint(safetyDefinition.getName());
-
-            if (def != null) {
-                safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
-
-            } else {
-                Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
-            }
-        }
-        return new Pair<List<Formula>,Set<Fluent>>(safetyFormulas,safetyFluents);
-    }
-
-    /**
-     * Event actions fluents are define as <"actionName",{}, false>. This method fill
-     * the empty set with all actions from the alphabet but not the action "actionName".
-     *
-     * @param actions
-     * @param goalFluents
-     */
-    private static void fillTerminatingActions(Set<String> actions, Set<Fluent> goalFluents) {
-
-        Set<Fluent> resultantFluents = new HashSet<Fluent>();
-        for (Fluent fl : UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE){
-
-            goalFluents.remove(fl);
-
-            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> terminating = new HashSet<>();
-            for (String action : actions){
-
-                if (!action.equals(fl.getName().split("_a")[0])){
-                    if (!action.equals("tau")) {
-                        terminating.add(new SingleSymbol(action));
-                    }
-                }
-            }
-
-            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.isInitialValue());
-            resultantFluents.add(resultantFl);
-            goalFluents.add(resultantFl);
-        }
-
-        UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
-        UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.addAll(resultantFluents);
-    }
-
-
+//    private static Pair<List<Formula>, Set<Fluent>> getSafetyFormulas(ControllerGoalDefinition newGoalDef, LTSOutput output) {
+//        Set<Fluent> safetyFluents = new HashSet<Fluent>();
+//        List<Formula> safetyFormulas = new ArrayList<Formula>();
+//        for (Symbol safetyDefinition : newGoalDef.getSafetyDefinitions()) {
+//
+//            output.outln("Processing formula for update: " + safetyDefinition.getName());
+//            AssertDefinition def = AssertDefinition.getConstraint(safetyDefinition.getName());
+//
+//            if (def != null) {
+//                safetyFormulas.add(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), safetyFluents));
+//
+//            } else {
+//                Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
+//            }
+//        }
+//        return new Pair<List<Formula>,Set<Fluent>>(safetyFormulas,safetyFluents);
+//    }
 
 }

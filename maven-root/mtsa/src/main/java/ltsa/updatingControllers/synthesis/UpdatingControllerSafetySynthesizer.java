@@ -1,6 +1,7 @@
 package ltsa.updatingControllers.synthesis;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
@@ -11,10 +12,12 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
+import ltsa.lts.*;
+import ltsa.lts.chart.util.FormulaUtils;
+import ltsa.lts.ltl.AssertDefinition;
 import ltsa.ui.StandardOutput;
 import ltsa.updatingControllers.UpdateConstants;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
 import java.util.*;
 import java.util.logging.Level;
@@ -28,16 +31,48 @@ import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
  */
 public class UpdatingControllerSafetySynthesizer {
 
+    private static Set<Fluent> embeddedFluents = new HashSet<>();
 
-    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
+    public static MTS<Long, String> synthesizeSafety(UpdatingControllerCompositeState uccs, LTSOutput output, MTS<Long, String> E_u, Set<String> controllableActions) {
 
-        makeOldActionsUncontrollable(controllableActions, metaEnvironment);
+        embeddedFluents.clear();
+        Set<Fluent> actualFormulaFluents = new HashSet<Fluent>();
+        Formula actualFormula = null;
+        Set<String> alphabet = E_u.getActions();
+        MTS<Long, String> safetyEnvToBuild = E_u;
+        for (Symbol safetyDefinition : uccs.getUpdateSafetyGoals().getSafetyDefinitions()) {
 
-        FluentStateValuation<Long> fluentStateValuation = buildValuations(metaEnvironment, goalFluents);
+            output.outln("Processing formula for update: " + safetyDefinition.getName());
+            AssertDefinition def = AssertDefinition.getConstraint(safetyDefinition.getName());
 
-        MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
+            if (def != null) {
+                actualFormula = FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(false), actualFormulaFluents);
 
-		return getDontDoTwiceGoals(safetyEnv);
+            } else {
+                Diagnostics.fatal("Assertion not defined ["	+ safetyDefinition.getName() + "].");
+            }
+
+            fillTerminatingActions(alphabet, actualFormulaFluents); // set the action events fluents terminating with any action
+
+            safetyEnvToBuild = synthesizeSafetyFormula(safetyEnvToBuild, actualFormulaFluents, actualFormula, controllableActions, output);
+
+        }
+        makeOldActionsUncontrollable(controllableActions,safetyEnvToBuild);
+        return safetyEnvToBuild;
+    }
+
+    public static MTS<Long, String> synthesizeSafetyFormula(MTS<Long, String> safetyEnvToBuild, Set<Fluent> formulaFluents, Formula formula, Set<String> controllableActions, LTSOutput output) {
+
+        Set<Fluent> fluentsToEmbed = new HashSet<Fluent>(formulaFluents);
+        fluentsToEmbed.removeAll(embeddedFluents);
+        MTS<Long, String> metaEnv = ControllerUtils.removeTopStates(safetyEnvToBuild, fluentsToEmbed);
+        embeddedFluents.addAll(fluentsToEmbed);
+
+        FluentStateValuation<Long> fluentStateValuation = buildValuations(metaEnv, formulaFluents);
+
+        MTS<Long, String> safetyEnv = valuateSafety(formula, metaEnv, fluentStateValuation);
+
+        return safetyEnv;
 
     }
 
@@ -69,9 +104,9 @@ public class UpdatingControllerSafetySynthesizer {
                     String action = action_toStateInMetaEnv.getFirst();
                     Long toState = action_toStateInMetaEnv.getSecond();
 
-                    if (UpdatingControllersUtils.isOld(action)){
-                        action = UpdatingControllersUtils.withoutOld(action);
-                    }
+//                    if (UpdatingControllersUtils.isOld(action)){
+//                        action = UpdatingControllersUtils.withoutOld(action);
+//                    }
 
                     // put same fluents from last state if not terminating
                     for(Fluent fl : fsv.getFluentsFromState(actualInMetaEnv)){
@@ -97,34 +132,36 @@ public class UpdatingControllerSafetySynthesizer {
         return fsv;
     }
 
-    private static MTS<Long, String> valuateSafety(List<Formula> safetyFormulas , MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation) {
+    private static MTS<Long, String> valuateSafety(Formula formula , MTS<Long, String> metaEnv, FluentStateValuation<Long> valuation) {
 
-        HashSet<Long> toBuild = new HashSet<Long>();
-        formulaToStateSet(toBuild, metaEnvironment.getStates(), safetyFormulas,	fluentStateValuation);
+        HashSet<Long> errorStates = new HashSet<Long>();
+        formulaToStateSet(errorStates, metaEnv.getStates(), formula, valuation);
 
-        MTS<Long, String> safetyEnv = applySafetyInEnvironment(metaEnvironment, toBuild);
+        avoidRemovingStatesBeforeUpdate(metaEnv, errorStates); // Process that replaces tagging actions with .old
+
+        MTS<Long, String> safetyEnv = applySafetyInEnvironment(metaEnv, errorStates);
         return safetyEnv;
     }
 
-    private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
+    private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, Formula formula, FluentStateValuation<Long> valuation) {
 
-        for (Formula formula : formulas) {
-            Set<Long> errorStates = new HashSet<>();
-            for (Long state : allStates) {
-                formulaToStateSet(errorStates, formula, state, valuation);
-            }
-            if (errorStates.isEmpty()) {
-                Logger.getAnonymousLogger().log(Level.WARNING, "No state satisfies formula: " + formula);
-            }
-            toBuild.addAll(errorStates);
+//        for (Formula formula : formula) {
+        Set<Long> errorStates = new HashSet<>();
+        for (Long state : allStates) {
+            formulaToStateSet(errorStates, formula, state, valuation);
         }
+        if (errorStates.isEmpty()) {
+            Logger.getAnonymousLogger().log(Level.WARNING, "No state satisfies formula: " + formula);
+        }
+        toBuild.addAll(errorStates);
+//        }
     }
 
-    private static void formulaToStateSet(Set<Long> toBuild, Formula formula, Long state, FluentStateValuation<Long> valuation) {
+    private static void formulaToStateSet(Set<Long> errorStates, Formula formula, Long state, FluentStateValuation<Long> valuation) {
 
         valuation.setActualState(state);
         if (formula.evaluate(valuation)) {
-            toBuild.add(state);
+            errorStates.add(state);
         }
     }
 
@@ -149,6 +186,23 @@ public class UpdatingControllerSafetySynthesizer {
         return result;
 
     }
+
+    private static void avoidRemovingStatesBeforeUpdate(MTS<Long, String> metaEnv, HashSet<Long> errorStates) {
+
+        Set<Fluent> fluentSet = new HashSet<Fluent>();
+        fluentSet.add(UpdatingControllersUtils.beginFluent);
+
+        FluentStateValuation<Long> beginUpdateValuation = FluentUtils.getInstance().buildValuation(metaEnv, fluentSet);
+
+        Set<Long> notErrorStates = new HashSet<Long>();
+        for (Long state : errorStates) {
+            if (! beginUpdateValuation.isTrue(state, UpdatingControllersUtils.beginFluent)) {
+                notErrorStates.add(state);
+            }
+        }
+        errorStates.removeAll(notErrorStates);
+    }
+
 
     private static void makeOldActionsUncontrollable(Set<String> controllableActions, MTS<Long, String> env) {
 
@@ -185,7 +239,7 @@ public class UpdatingControllerSafetySynthesizer {
         }
     }
 
-    public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> SafetyEnv) {
+    public static MTS<Long, String> applyDontDoTwiceGoals(MTS<Long, String> SafetyEnv) {
 
         Vector<CompactState> machinesToCompose = new Vector<CompactState>();
         machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv"));
@@ -226,6 +280,39 @@ public class UpdatingControllerSafetySynthesizer {
             }
         }
         return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
+    }
+
+    /**
+     * Event actions fluents are define as <"actionName",{}, false>. This method fill
+     * the empty set with all actions from the alphabet but not the action "actionName".
+     *
+     * @param actions
+     * @param goalFluents
+     */
+    private static void fillTerminatingActions(Set<String> actions, Set<Fluent> goalFluents) {
+
+        Set<Fluent> resultantFluents = new HashSet<Fluent>();
+        for (Fluent fl : UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE){
+
+            goalFluents.remove(fl);
+
+            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> terminating = new HashSet<>();
+            for (String action : actions){
+
+                if (!action.equals(fl.getName().split("_a")[0])){
+                    if (!action.equals("tau")) {
+                        terminating.add(new SingleSymbol(action));
+                    }
+                }
+            }
+
+            Fluent resultantFl = new FluentImpl(fl.getName(), fl.getInitiatingActions(), terminating, fl.isInitialValue());
+            resultantFluents.add(resultantFl);
+            goalFluents.add(resultantFl);
+        }
+
+        UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
+        UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.addAll(resultantFluents);
     }
 
 }
