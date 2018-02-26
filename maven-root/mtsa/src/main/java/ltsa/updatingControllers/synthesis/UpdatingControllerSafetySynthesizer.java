@@ -43,6 +43,7 @@ public class UpdatingControllerSafetySynthesizer {
         for (Symbol safetyDefinition : uccs.getUpdateSafetyGoals().getSafetyDefinitions()) {
 
             output.outln("Processing formula for update: " + safetyDefinition.getName());
+            output.outln("States in safety Environment: " + Integer.toString(safetyEnvToBuild.getStates().size()));
             AssertDefinition def = AssertDefinition.getConstraint(safetyDefinition.getName());
 
             if (def != null) {
