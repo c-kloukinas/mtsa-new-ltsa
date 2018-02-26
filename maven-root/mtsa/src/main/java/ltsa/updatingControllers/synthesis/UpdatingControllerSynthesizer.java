@@ -58,6 +58,8 @@ public class UpdatingControllerSynthesizer {
         CompositeState c = new CompositeState(safetyMachines);
         c.compose(output);
 
+        CompactState finishedSafetyEnv = UpdatingControllerSafetySynthesizer.getDontDoTwiceGoals(c.getComposition());
+
 //        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
 //        List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
 //        Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
@@ -68,16 +70,15 @@ public class UpdatingControllerSynthesizer {
 
 //        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
 
-        output.outln("Environment states after safety: "+ (c.getComposition().states.length -1)); // dont know why I should do the substraction but must be there
+        output.outln("Environment states after safety: "+ (finishedSafetyEnv.states.length -1));
 
         Vector<CompactState> machines = new Vector<CompactState>();
-        machines.add(c.getComposition());
-//		machines.add(compactMetaEnv);
-//		machines.add(compactEnv);
+        machines.add(finishedSafetyEnv);
+		//machines.addAll(safetyMachines);
 
         uccs.setMachines(machines);
 
-        UpdatingControllerGRSynthesizer.synthesizeGR(c.getComposition(), uccs, AutomataToMTSConverter.getInstance().convert(c.getComposition()), output);
+        UpdatingControllerGRSynthesizer.synthesizeGR(finishedSafetyEnv, uccs, AutomataToMTSConverter.getInstance().convert(finishedSafetyEnv), output);
 
 //        if (uccs.getComposition() == null){
 //            output.outln("Running in debug mode");

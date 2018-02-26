@@ -29,17 +29,17 @@ import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
 public class UpdatingControllerSafetySynthesizer {
 
 
-    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
-
-        makeOldActionsUncontrollable(controllableActions, metaEnvironment);
-
-        FluentStateValuation<Long> fluentStateValuation = buildValuations(metaEnvironment, goalFluents);
-
-        MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
-
-		return getDontDoTwiceGoals(safetyEnv);
-
-    }
+//    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
+//
+//        makeOldActionsUncontrollable(controllableActions, metaEnvironment);
+//
+//        FluentStateValuation<Long> fluentStateValuation = buildValuations(metaEnvironment, goalFluents);
+//
+//        MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
+//
+//		return getDontDoTwiceGoals(safetyEnv);
+//
+//    }
 
     private static FluentStateValuation<Long> buildValuations(MTS<Long, String> metaEnv, Set<Fluent> fluents) {
 
@@ -185,21 +185,21 @@ public class UpdatingControllerSafetySynthesizer {
         }
     }
 
-    public static MTS<Long, String> getDontDoTwiceGoals(MTS<Long, String> SafetyEnv) {
+    public static CompactState getDontDoTwiceGoals(CompactState SafetyEnv) {
 
         Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(SafetyEnv, "safetyEnv"));
+        machinesToCompose.add(SafetyEnv);
 
         // add machines from models that specify that special events cant be done twice
-        machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC, SafetyEnv.getActions()));
-        machinesToCompose.add(dontDoTwiceModel(START_NEW_SPEC, SafetyEnv.getActions()));
+        machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC, SafetyEnv.alphabet));
+        machinesToCompose.add(dontDoTwiceModel(START_NEW_SPEC, SafetyEnv.alphabet));
 
         CompositeState c = new CompositeState(machinesToCompose);
         c.compose(new StandardOutput());
-        return AutomataToMTSConverter.getInstance().convert(c.composition);
+        return c.composition;
     }
 
-    private static CompactState dontDoTwiceModel(String dontDoTwiceAction, Set<String> alphabet) {
+    private static CompactState dontDoTwiceModel(String dontDoTwiceAction, String[] alphabet) {
 
         // states
         Long initialState = new Long(0);
@@ -217,14 +217,14 @@ public class UpdatingControllerSafetySynthesizer {
         model.addRequired(secondState,dontDoTwiceAction,errorState);
 
         // In state 0 and 1 we can signaled any action
-        for(String action : alphabet){
-
-            if (! action.equals(dontDoTwiceAction)){
-                model.addAction(action);
-                model.addRequired(initialState,action,initialState);
-                model.addRequired(secondState,action,secondState);
+        for (int i = 0; i < alphabet.length ; i++) {
+            if (! alphabet[i].equals(dontDoTwiceAction)){
+                model.addAction(alphabet[i]);
+                model.addRequired(initialState,alphabet[i],initialState);
+                model.addRequired(secondState,alphabet[i],secondState);
             }
         }
+
         return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
     }
 

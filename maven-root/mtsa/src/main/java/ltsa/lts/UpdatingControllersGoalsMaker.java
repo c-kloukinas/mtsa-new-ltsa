@@ -15,13 +15,14 @@ import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 public class UpdatingControllersGoalsMaker {
 
 	/**
-	 * Saves each old safety goals as (!StopOldSpec -> OLD)
+	 * Saves each old safety goals as [](!StopOldSpec -> OLD)
 	 *
 	 * @param formulaName
 	 * @param cgd
 	 */
 	public static void addOldGoals(Symbol formulaName, ControllerGoalDefinition cgd) {
 		// getting elements that I need to build the formula
+		Symbol always = new Symbol(Symbol.ALWAYS);
 		Symbol arrow = new Symbol(Symbol.ARROW);
 		Symbol not = new Symbol(Symbol.PLING);
 		ActionName stopOldSpecActionName = new ActionName(new Symbol(Symbol.UPPERIDENT, UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME));
@@ -30,27 +31,30 @@ public class UpdatingControllersGoalsMaker {
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
 		// building formula
 		FormulaSyntax finalFormula = FormulaSyntax.make(dontDo, arrow, originalFormula);
+		FormulaSyntax finalFinalFormula = FormulaSyntax.make(null, always, finalFormula);
 		// saving formula
-		addFormula(cgd, formulaName.toString(), finalFormula, UpdateConstants.OLD_SUFFIX);
+		addFormula(cgd, formulaName.toString(), finalFinalFormula, UpdateConstants.OLD_SUFFIX);
 		
 	}
 
 	/**
-	 * Saves each new safety goals as (StartNewSpec -> NEW)
+	 * Saves each new safety goals as [](StartNewSpec -> NEW)
 	 *
 	 * @param formulaName
 	 * @param cgd
 	 */
 	public static void addImplyUpdatingGoal(Symbol formulaName, ControllerGoalDefinition cgd) {
 		// getting elements that I need to build the formula
+		Symbol always = new Symbol(Symbol.ALWAYS);
 		Symbol arrow = new Symbol(Symbol.ARROW);
 		ActionName startNewSpecActionName = new ActionName(new Symbol(Symbol.UPPERIDENT, UpdateConstants.START_NEW_SPEC_FLUENT_NAME));
 		FormulaSyntax startNewSpecFormula = FormulaSyntax.make(startNewSpecActionName);
 		FormulaSyntax originalFormula = obtainFormula(formulaName);
 		// building formula
 		FormulaSyntax finalFormula = FormulaSyntax.make(startNewSpecFormula, arrow, originalFormula);
+		FormulaSyntax finalFinalFormula = FormulaSyntax.make(null, always, finalFormula);
 		// saving formula
-		addFormula(cgd, formulaName.toString(), finalFormula, UpdateConstants.NEW_SUFFIX);
+		addFormula(cgd, formulaName.toString(), finalFinalFormula, UpdateConstants.NEW_SUFFIX);
 	}
 
 	/**
