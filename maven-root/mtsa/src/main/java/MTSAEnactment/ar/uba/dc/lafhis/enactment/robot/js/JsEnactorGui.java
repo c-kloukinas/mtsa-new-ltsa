@@ -20,7 +20,6 @@ import javax.swing.JMenuItem;
 import javax.swing.JPanel;
 import javax.swing.SwingUtilities;
 
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Angles;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.GraphicsUtils;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Mats;
 
@@ -46,9 +45,7 @@ public class JsEnactorGui extends JFrame {
 		/** The image to display. */
 		private BufferedImage img;
 		/** The position to highlight. */
-		private Point2D.Double targetPos;
-		/** The angles to display. */
-		private Point2D.Double targetAngles;
+		private Point2D.Double pos;
 
 		/**
 		 * Constructs a new instance of this class.
@@ -62,17 +59,12 @@ public class JsEnactorGui extends JFrame {
 		protected void paintComponent(Graphics g) {
 			final Dimension size = getSize();
 			g.drawImage(img, 0, 0, size.width, size.height, null);
-			if (targetPos != null) {
-				final int x = (int) Math.round(targetPos.x);
-				final int y = (int) Math.round(targetPos.y);
+			if (pos != null) {
+				final int x = (int) Math.round(pos.x);
+				final int y = (int) Math.round(pos.y);
 				final int r = 5;
-				g.setFont(g.getFont().deriveFont(r));
 				g.setColor(Color.RED);
 				GraphicsUtils.drawCrosshair(g, x, y, r);
-				final String s = String.format("(%d°, %d°)",
-						Angles.radiansToDegreesInt(targetAngles.x),
-						Angles.radiansToDegreesInt(targetAngles.y));
-				g.drawString(s, x + r + 2, y);
 			}
 		}
 	
@@ -149,8 +141,7 @@ public class JsEnactorGui extends JFrame {
 		// Listen to the image processor.
 		vis.addListener(e -> {
 			Mats.copyToBufferedImage(e.getOutputImage(), imgPanelOut.img);
-			imgPanelOut.targetPos = e.getTargetPosition();
-			imgPanelOut.targetAngles = e.getTargetAngles();
+			imgPanelOut.pos = e.getTargetImagePosition();
 			SwingUtilities.invokeLater(() -> imgPanelOut.repaint());
 		});
 

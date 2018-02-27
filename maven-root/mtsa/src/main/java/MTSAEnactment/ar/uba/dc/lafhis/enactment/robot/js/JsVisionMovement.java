@@ -9,11 +9,11 @@ import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsVision.ImageProcessed
  */
 public class JsVisionMovement {
 
-	/** The speed at which to travel. */
+	/** The speed at which the drone is to travel. */
 	private static final double SPEED = 0.25;
 	/** The yaw that needs to be achieved to be considered on target. */
 	private static final double TARGET_YAW = Math.PI / 128;
-	/** The distance that needs to be achieved to be considered close to the target. */
+	/** The distance in meters that needs to be achieved to be considered close to the target. */
 	private static final double TARGET_DISTANCE = 0.2;
 
 	/** Lower-level drone movement. */
@@ -28,7 +28,7 @@ public class JsVisionMovement {
 	/** True to move towards the target. */
 	private volatile boolean moveToTarget;
 
-	/** The lock for {@link #onTargetFound(ImageProcessedEvent)} and {@link #onTargetFound(ImageProcessedEvent)}. */
+	/** The lock for {@link #onTargetFound(ImageProcessedEvent)} and {@link #onTargetNotFound(ImageProcessedEvent)}. */
 	private final Object targetLock = new Object();
 
 	/**
@@ -40,11 +40,7 @@ public class JsVisionMovement {
 		this.move = move;
 		vis.addListener(e -> {
 			synchronized (targetLock) {
-				if (e.getTargetAngles() == null) {
-					onTargetNotFound(e);
-				} else {
-					onTargetFound(e);
-				}
+				onTargetFound(e);
 			}
 		});
 	}
@@ -56,52 +52,34 @@ public class JsVisionMovement {
 	private void onTargetFound(ImageProcessedEvent e) {
 		synchronized (faceTargetLock) {
 			if (faceTarget) {
-				if (Math.abs(e.getTargetAngles().x) <= TARGET_YAW) { // on target
+				final double yaw = e.getTargetYaw();
+				if (Math.abs(yaw) <= TARGET_YAW) { // on target
 					move.setTurn(0);
 					faceTarget = false;
 					faceTargetLock.notifyAll();
 				} else { // not on target
-					move.setTurn(e.getTargetAngles().x);
+					move.setTurn(yaw);
 				}
 			}
 		}
 		synchronized (moveToTargetLock) {
 			if (moveToTarget) {
-				final double targetDistance = JsVision.getDistance(e.getTargetAngles());
-				if (targetDistance < TARGET_DISTANCE) { // close to target
+				final double distance = e.getTargetDistance();
+				if (distance < TARGET_DISTANCE) { // close to target
 					move.setSpeed(SPEED);
 					final double velocity = JsMovement.getVelocity(SPEED);
-					double time = targetDistance / velocity;
+					double time = distance / velocity;
 					time *= 1000; // seconds to milliseconds
 					time -= System.currentTimeMillis() - e.getImageReceivedEvent().getTime(); // already travelled since image received
-					if (time > 0) {
-						try {
-							Thread.sleep((long) time);
-						} catch (InterruptedException ex) {}
-					}
+					try {
+						Thread.sleep(Math.max(0, (long) time));
+					} catch (InterruptedException ex) {}
 					move.setSpeed(0);
 					moveToTarget = false;
 					moveToTargetLock.notifyAll();
 				} else { // far away from target
 					move.setSpeed(SPEED);
 				}
-			}
-		}
-	}
-
-	/**
-	 * Called when an image was processed but no target was found.
-	 * @param e event
-	 */
-	private void onTargetNotFound(ImageProcessedEvent e) {
-		synchronized (faceTargetLock) {
-			if (faceTarget) {
-				move.setTurn(0);
-			}
-		}
-		synchronized (moveToTargetLock) {
-			if (moveToTarget) {
-				move.setSpeed(0);
 			}
 		}
 	}

@@ -11,7 +11,6 @@ import org.opencv.core.Core;
 import org.opencv.core.CvType;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
-import org.opencv.core.MatOfDouble;
 import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.imgcodecs.Imgcodecs;
@@ -39,16 +38,13 @@ public class JsVision {
 	 * 
 	 * @author Timo G&uuml;nther
 	 */
-	public interface Listener extends JsCamera.Listener {
-
-		@Override
-		public default void onImageReceived(ImageReceivedEvent e) {}
+	public interface Listener {
 
 		/**
 		 * Called when an image was received but ignored (i.e., not processed) due to time constraints.
 		 * @param e event
 		 */
-		public default void onImageIgnored(ImageIgnoredEvent e) {};
+		public default void onImageIgnored(ImageIgnoredEvent e) {}
 
 		/**
 		 * Called when an image was processed.
@@ -115,9 +111,13 @@ public class JsVision {
 		/** The processed output image. */
 		private final Mat imgOut;
 		/** The position of the target in the image. */
+		private final Point2D.Double targetImgPos;
+		/** The position of the target relative to the drone in meters. */
 		private final Point2D.Double targetPos;
-		/** The angles to the target. */
-		private final Point2D.Double targetAngles;
+		/** The yaw to the target. */
+		private final double targetYaw;
+		/** The distance to the target in meters. */
+		private final double targetDistance;
 
 		/**
 		 * Constructs a new instance of this class.
@@ -125,20 +125,29 @@ public class JsVision {
 		 * @param time the time in milliseconds when the image was processed
 		 * @param imageReceivedEvent the event that caused this event
 		 * @param imgOut the processed output image
-		 * @param targetPos the position of the target in the image
-		 * @param targetAngles the angles to the target
+		 * @param targetImgPos the position of the target in the image
 		 */
 		public ImageProcessedEvent(
 				JsVision origin,
 				long time,
 				ImageReceivedEvent imageReceivedEvent,
 				Mat imgOut,
-				Point2D.Double targetPos,
-				Point2D.Double targetAngles) {
+				Point2D.Double targetImgPos) {
 			super(origin, time, imageReceivedEvent);
 			this.imgOut = imgOut;
-			this.targetPos = targetPos;
-			this.targetAngles = targetAngles;
+			this.targetImgPos = targetImgPos;
+			if (targetImgPos == null) {
+				this.targetPos = null;
+				this.targetYaw = Double.NaN;
+				this.targetDistance = Double.NaN;
+			} else {
+				final double scale = 0.001; // millimeters to meters
+				this.targetPos = new Point2D.Double(
+						(targetImgPos.x - DRONE_ORIGIN.x) * scale,
+						(targetImgPos.y - DRONE_ORIGIN.y) * scale);
+				this.targetYaw = Math.atan(targetPos.x / targetPos.y);
+				this.targetDistance = Math.sqrt(Math.pow(targetPos.x, 2) + Math.pow(targetPos.y, 2));
+			}
 		}
 
 		/**
@@ -150,54 +159,69 @@ public class JsVision {
 		}
 
 		/**
-		 * Returns the position of the target in the image.
-		 * @return the position of the target in the image
+		 * Returns the position of the target in the output image.
+		 * @return the position of the target in the output image
+		 */
+		public Point2D.Double getTargetImagePosition() {
+			return targetImgPos;
+		}
+
+		/**
+		 * Returns the position of the target relative to the drone in meters.
+		 * @return the position of the target relative to the drone in meters
 		 */
 		public Point2D.Double getTargetPosition() {
 			return targetPos;
 		}
 
 		/**
-		 * Returns the angles to the target.
-		 * @return the angles to the target
+		 * Returns the yaw to the target.
+		 * @return the yaw to the target
 		 */
-		public Point2D.Double getTargetAngles() {
-			return targetAngles;
+		public double getTargetYaw() {
+			return targetYaw;
+		}
+
+		/**
+		 * Returns the distance to the target in meters.
+		 * @return the distance to the target in meters
+		 */
+		public double getTargetDistance() {
+			return targetDistance;
 		}
 	}
 
 	/** The listeners to notify. */
 	private final List<Listener> listeners = new LinkedList<>();
 
-	// camera calibration (from 5 images (of a chessboard pattern with 7x9 corners distanced 0.024 m) with an error of 0.872 px)
-	/** Describes camera parameters. */
-	private static final Mat CAMERA_MATRIX = Mat.zeros(3, 3, CvType.CV_64F);
+	// perspective
+	/** The transformation matrix defining the homography between image plane and bird's eye view. */
+	private static final Mat HOMOGRAPHY = new Mat(3, 3, CvType.CV_64F);
 	static {
-		CAMERA_MATRIX.put(0, 0, 285.0859217219308); // fx
-		CAMERA_MATRIX.put(0, 2, 339.2970239366815); // cx
-		CAMERA_MATRIX.put(1, 1, 324.21183171823304); // fy
-		CAMERA_MATRIX.put(1, 2, 239.54725391710372); // cy
-		CAMERA_MATRIX.put(2, 2, 1.0);
+		HOMOGRAPHY.put(0, 0, -0.21068933507494922);
+		HOMOGRAPHY.put(0, 1, -1.3304882711248491);
+		HOMOGRAPHY.put(0, 2, 400.76137619721095);
+		HOMOGRAPHY.put(1, 0, 0.02005404390742424);
+		HOMOGRAPHY.put(1, 1, -1.920725386507057);
+		HOMOGRAPHY.put(1, 2, 536.9926133091872);
+		HOMOGRAPHY.put(2, 0, 3.572001875608111E-5);
+		HOMOGRAPHY.put(2, 1, -0.004026644174598297);
+		HOMOGRAPHY.put(2, 2, 1.0);
 	}
-	/** Describes camera distortion. */
-	private static final MatOfDouble DIST_COEFFS = new MatOfDouble(
-		0.08529977331193267, // k1
-		-0.44184902165842965, // k2
-		-0.01072571910034638, // p1
-		0.012234133790647984, // p2
-		0.3573057904679015); // k3
+	/** The inverse homography. */
+	private static final Mat INV_HOMOGRAPHY = HOMOGRAPHY.inv();
 
 	// input: image
 	/** The unprocessed image from the camera. */
 	private Mat img = new Mat();
 
 	// image processing
-	/** The origin of the drone for rough measurements of distance for image points. */
-	private static final Point2D.Double DRONE_ORIGIN = new Point2D.Double(IMG_SIZE.getWidth() / 2, IMG_SIZE.getHeight() * 1.25);
+	/** The origin of the drone in the bird's eye view image. */
+	private static final Point2D.Double DRONE_ORIGIN = new Point2D.Double(IMG_SIZE.getWidth() / 2, IMG_SIZE.getHeight());
 	/** The kernel used for morphological opening and closing. */
-	private static final Mat MORPH_KERNEL = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(5, 3));
-	/** The undistorted image. */
-	private Mat imgUndistort = new Mat();
+	private static final Mat MORPH_KERNEL = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(5, 5));
+	/** The camera image in bird's eye view. */
+	private Mat imgWarp = new Mat();
 	/** The camera image in HSV (hue, saturation, value). */
 	private Mat imgHsv = new Mat();
 	/** The thresholded image (white if the pixel is within the color range, black otherwise). */
@@ -212,10 +236,8 @@ public class JsVision {
 	private Scalar maxColor = new Scalar(0);
 
 	// output: target
-	/** The position of the target in the image. */
-	private Point2D.Double targetPos;
-	/** The angles to the target. */
-	private Point2D.Double targetAngles;
+	/** The position of the target. */
+	private Point2D.Double targetImgPos;
 
 	// rate limiting
 	/** The lock for accessing the processing flag. */
@@ -255,27 +277,25 @@ public class JsVision {
 	private void processImage(ImageReceivedEvent imageReceivedEvent) {
 		final byte[] imgData = imageReceivedEvent.getImageData();
 		img = Imgcodecs.imdecode(new MatOfByte(imgData), Imgcodecs.IMREAD_COLOR);
-		targetPos = findTargetPos();
-		targetAngles = findTargetAngles();
+		targetImgPos = findTargetImagePos();
 		notifyImageProcessed(new ImageProcessedEvent(
 				this,
 				System.currentTimeMillis(),
 				imageReceivedEvent,
 				imgMorph,
-				targetPos,
-				targetAngles));
+				targetImgPos));
 	}
 
 	/**
 	 * Finds the pixel coordinates of the target in the image.
-	 * @return target position; null if not found
+	 * @return target image position; null if not found
 	 */
-	private Point2D.Double findTargetPos() {
-		// Undistort.
-		Imgproc.undistort(img, imgUndistort, CAMERA_MATRIX, DIST_COEFFS);
+	private Point2D.Double findTargetImagePos() {
+		// Warp the perspective to a bird's eye view for easier processing.
+		Imgproc.warpPerspective(img, imgWarp, INV_HOMOGRAPHY, img.size(), Imgproc.CV_WARP_INVERSE_MAP);
 
 		// Threshold in HSV.
-		Imgproc.cvtColor(img, imgHsv, Imgproc.COLOR_BGR2HSV);
+		Imgproc.cvtColor(imgWarp, imgHsv, Imgproc.COLOR_BGR2HSV);
 		Core.inRange(imgHsv, minColor, maxColor, imgRange);
 
 		// Do morphological opening.
@@ -310,39 +330,6 @@ public class JsVision {
 			}
 		}
 		return target;
-	}
-
-	/**
-	 * Finds the angles from the drone's camera to the target in the image.
-	 * The origin of the angles is the center of the image (i.e., straight ahead).
-	 * Angles increase towards the top right.
-	 * @return target angles in radians; null if not found
-	 */
-	private Point2D.Double findTargetAngles() {
-		if (targetPos == null) {
-			return null;
-		}
-		double x = targetPos.x; // [0, w]
-		x -= IMG_SIZE.width / 2.0; // [-w / 2, w / 2]
-		x /= 360; // radians (estimate)
-		double y = targetPos.y; // [0, h]
-		y -= IMG_SIZE.height / 2.0; // [-h / 2, w / 2]
-		y /= 360; // radians (estimate)
-		y = -y;
-		return new Point2D.Double(x, y);
-	}
-
-	/**
-	 * Returns the distance from the drone's base to the target.
-	 * Assumes that the target is straight ahead on a flat floor.
-	 * @param targetAngles angles to the target
-	 * @return distance to the target in meters
-	 */
-	public static double getDistance(Point2D.Double targetAngles) {
-		if (targetAngles.y >= 0) {
-			return Double.POSITIVE_INFINITY;
-		}
-		return 0.06 / Math.tan(-targetAngles.y);
 	}
 
 	/**

@@ -28,7 +28,7 @@ public class JsCameraRecorder implements JsCamera.Listener {
 	@Override
 	public void onImageReceived(ImageReceivedEvent e) {
 		try {
-			Files.write(Paths.get(outDir.getPath(), String.format("%d.jpg", System.currentTimeMillis())), e.getImageData());
+			Files.write(Paths.get(outDir.getPath(), String.format("%d.jpg", e.getTime())), e.getImageData());
 		} catch (IOException ex) {
 			throw new RuntimeException(ex);
 		}
