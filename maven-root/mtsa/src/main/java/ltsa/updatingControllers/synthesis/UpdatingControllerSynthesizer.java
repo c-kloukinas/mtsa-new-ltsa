@@ -50,43 +50,20 @@ public class UpdatingControllerSynthesizer {
         output.outln("Environment states:"+ updEnv.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
 
-        Vector<CompactState> safetyMachines = new Vector<CompactState>();
-        safetyMachines.add(E_u);
+        CompositeState safetyComposition = UpdatingControllerSafetySynthesizer.synthesizeSafety(uccs, E_u, output);
 
-        ControllerGoalDefinition pendingGoal = uccs.getUpdateSafetyGoals();
-        safetyMachines.addAll(CompositionExpression.preProcessSafetyReqs(pendingGoal, output));
-        CompositeState c = new CompositeState(safetyMachines);
-        c.compose(output);
+        output.outln("Environment states after safety: "+ (safetyComposition.getComposition().states.length -1));
 
-        CompactState finishedSafetyEnv = UpdatingControllerSafetySynthesizer.getDontDoTwiceGoals(c.getComposition());
+        Vector<CompactState> vec = new Vector<CompactState>();
+        //vec.addAll(safetyComposition.machines);
+        vec.add(safetyComposition.getComposition());
+        uccs.setMachines(vec);
 
-//        Pair<List<Formula>,Set<Fluent>> safetyFormulasAndFluents = getSafetyFormulas(uccs.getUpdateSafetyGoals(), output); // plain safety(G_u)
-//        List<Formula> safetyFormulas = safetyFormulasAndFluents.getFirst();
-//        Set<Fluent> goalFluents = safetyFormulasAndFluents.getSecond();
-//
-//        fillTerminatingActions(E_u.getActions(), goalFluents); // set the action events fluents terminating with any action
-//
-//        MTS<Long, String> metaEnvironment = ControllerUtils.removeTopStates(E_u, goalFluents);
+        UpdatingControllerGRSynthesizer.synthesizeGR(safetyComposition.getComposition(), uccs, AutomataToMTSConverter.getInstance().convert(safetyComposition.getComposition()), output);
 
-//        MTS<Long, String> safetyEnv = UpdatingControllerSafetySynthesizer.synthesizeSafety(metaEnvironment, goalFluents, safetyFormulas, uccs.getUpdateGRGoal().getControllableActions());
-
-        output.outln("Environment states after safety: "+ (finishedSafetyEnv.states.length -1));
-
-        Vector<CompactState> machines = new Vector<CompactState>();
-        machines.add(finishedSafetyEnv);
-		//machines.addAll(safetyMachines);
-
-        uccs.setMachines(machines);
-
-        UpdatingControllerGRSynthesizer.synthesizeGR(finishedSafetyEnv, uccs, AutomataToMTSConverter.getInstance().convert(finishedSafetyEnv), output);
-
-//        if (uccs.getComposition() == null){
-//            output.outln("Running in debug mode");
-//            machines.clear();
-//            machines.add(compactEnv); // 0
-//            uccs.setComposition(machines.get(0));
-//
-//        }
+        if (uccs.getComposition() == null) {
+            uccs.setComposition(safetyComposition.getComposition());
+        }
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();
 
@@ -158,6 +135,7 @@ public class UpdatingControllerSynthesizer {
 
         for (Long from : lts.getStates()) {
             for (Pair<String, Long> action_to : lts.getTransitionsFrom(from)) {
+
                 String action = action_to.getFirst();
                 Long to = action_to.getSecond();
 

@@ -10,11 +10,12 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
+import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
 import ltsa.updatingControllers.UpdateConstants;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
 import java.util.*;
 import java.util.logging.Level;
@@ -29,125 +30,58 @@ import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
 public class UpdatingControllerSafetySynthesizer {
 
 
-//    public static MTS<Long, String> synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
-//
-//        makeOldActionsUncontrollable(controllableActions, metaEnvironment);
-//
-//        FluentStateValuation<Long> fluentStateValuation = buildValuations(metaEnvironment, goalFluents);
-//
-//        MTS<Long, String> safetyEnv = valuateSafety(safetyFormulas, metaEnvironment, fluentStateValuation);
-//
-//		return getDontDoTwiceGoals(safetyEnv);
-//
-//    }
+    public static CompositeState synthesizeSafety(UpdatingControllerCompositeState uccs, CompactState E_u, LTSOutput output) {
 
-    private static FluentStateValuation<Long> buildValuations(MTS<Long, String> metaEnv, Set<Fluent> fluents) {
+        Vector<CompactState> safetyMachines = new Vector<CompactState>();
 
-        FluentStateValuation<Long> fsv = new FluentStateValuation<Long>(metaEnv.getStates());
+        ControllerGoalDefinition pendingGoal = uccs.getUpdateSafetyGoals();
+        safetyMachines.addAll(CompositionExpression.preProcessSafetyReqs(pendingGoal, output));
+        safetyMachines = completeSafetyMachinesWithUncontrollables(uccs.getUpdateGRGoal().getControllableActions(), safetyMachines);
+        safetyMachines.addAll(getDontDoTwiceGoals(E_u.getAlphabet()));
+        safetyMachines.add(E_u);
+        Collections.reverse(safetyMachines);
 
-        // BFS
-        Queue<Long> toVisit = new LinkedList<Long>();
-        Long firstState = new Long(metaEnv.getInitialState());
-        toVisit.add(firstState);
-        ArrayList<Long> discovered = new ArrayList<Long>();
+        CompositeState safetyComposition = new CompositeState(safetyMachines);
+        safetyComposition.compose(output);
+        return safetyComposition;
 
-        // add initially true fluents to the initial state
-        for (Fluent fl : fluents){
+    }
 
-            if (fl.isInitialValue()){
-                fsv.addHoldingFluent(firstState,fl);
-            }
-        }
+    private static Vector<CompactState> completeSafetyMachinesWithUncontrollables(Set<String> controllableActions, Vector<CompactState> safetyMachines) {
 
-        while (!toVisit.isEmpty()) {
-            Long actualInMetaEnv = toVisit.remove();
-            if (!discovered.contains(actualInMetaEnv)) {
-                discovered.add(actualInMetaEnv);
+        Vector<CompactState> result = new Vector<CompactState>();
 
-                for (Pair<String, Long> action_toStateInMetaEnv : metaEnv.getTransitions(actualInMetaEnv,MTS.TransitionType.REQUIRED)) {
+        for (CompactState machine : safetyMachines) {
+            MTS<Long, String> lts = AutomataToMTSConverter.getInstance().convert(machine);
 
-                    String action = action_toStateInMetaEnv.getFirst();
-                    Long toState = action_toStateInMetaEnv.getSecond();
+            for(Long state : lts.getStates()) {
+                for (Pair<String, Long> actionToState : lts.getTransitions(state, MTS.TransitionType.REQUIRED)) {
+                    String action = actionToState.getFirst();
+                    if (!action.equals(UpdateConstants.RECONFIGURE) && !action.equals(UpdateConstants.START_NEW_SPEC) &&
+                            !action.equals(UpdateConstants.STOP_OLD_SPEC) && controllableActions.contains(action)) {
 
-                    if (UpdatingControllersUtils.isOld(action)){
-                        action = UpdatingControllersUtils.withoutOld(action);
+                        addOLDTransition(lts, state, action, actionToState.getSecond());
                     }
-
-                    // put same fluents from last state if not terminating
-                    for(Fluent fl : fsv.getFluentsFromState(actualInMetaEnv)){
-
-                        if (!fl.getTerminatingActions().contains(new SingleSymbol(action))){
-                            fsv.addHoldingFluent(toState,fl);
-                        }
-                    }
-
-                    // Check If a new fluent turns on
-                    for (Fluent fl : fluents) {
-
-                        if (fl.getInitiatingActions().contains(new SingleSymbol(action))) {
-                            fsv.addHoldingFluent(toState, fl);
-                        }
-                    }
-
-                    toVisit.add(toState);
-                }
-            }
-        }
-
-        return fsv;
-    }
-
-    private static MTS<Long, String> valuateSafety(List<Formula> safetyFormulas , MTS<Long, String> metaEnvironment, FluentStateValuation<Long> fluentStateValuation) {
-
-        HashSet<Long> toBuild = new HashSet<Long>();
-        formulaToStateSet(toBuild, metaEnvironment.getStates(), safetyFormulas,	fluentStateValuation);
-
-        MTS<Long, String> safetyEnv = applySafetyInEnvironment(metaEnvironment, toBuild);
-        return safetyEnv;
-    }
-
-    private static void formulaToStateSet(Set<Long> toBuild, Set<Long> allStates, List<Formula> formulas, FluentStateValuation<Long> valuation) {
-
-        for (Formula formula : formulas) {
-            Set<Long> errorStates = new HashSet<>();
-            for (Long state : allStates) {
-                formulaToStateSet(errorStates, formula, state, valuation);
-            }
-            if (errorStates.isEmpty()) {
-                Logger.getAnonymousLogger().log(Level.WARNING, "No state satisfies formula: " + formula);
-            }
-            toBuild.addAll(errorStates);
-        }
-    }
-
-    private static void formulaToStateSet(Set<Long> toBuild, Formula formula, Long state, FluentStateValuation<Long> valuation) {
-
-        valuation.setActualState(state);
-        if (formula.evaluate(valuation)) {
-            toBuild.add(state);
-        }
-    }
-
-    private static MTS<Long, String> applySafetyInEnvironment(MTS<Long, String> metaEnvironment, HashSet<Long> toBuild) {
-
-        MTS<Long, String> result = new MTSImpl<Long, String>(metaEnvironment.getInitialState());
-
-        for (Long state : metaEnvironment.getStates()) {
-            result.addState(state);
-            if (!toBuild.contains(state)){
-                for (Pair<String, Long> transition : metaEnvironment.getTransitions(state, MTS.TransitionType.REQUIRED)) {
-
-                    result.addState(transition.getSecond());
-                    result.addAction(transition.getFirst());
-
-                    result.addRequired(state, transition.getFirst(), transition.getSecond());
                 }
             }
 
+            result.add(MTSToAutomataConverter.getInstance().convert(lts, machine.getName()));
         }
-        result.removeUnreachableStates();
+
         return result;
 
+    }
+
+    private static void relabel(MTS<Long, String> lts, Long state, String action, Long toState) {
+
+        lts.removeRequired(state, action, toState);
+        addOLDTransition(lts, state, action, toState);
+    }
+
+    private static void addOLDTransition(MTS<Long, String> lts, Long state, String action, Long toState) {
+        String actionWithOld = action + UpdateConstants.OLD_LABEL;
+        lts.addAction(actionWithOld);
+        lts.addRequired(state, actionWithOld, toState);
     }
 
     public static void makeOldActionsUncontrollable(Set<String> controllableActions, MTS<Long, String> env) {
@@ -167,36 +101,28 @@ public class UpdatingControllerSafetySynthesizer {
                     }
                 }
                 for (Pair<String, Long> action_toState : toBeChanged) {
-                    String action = action_toState.getFirst();
-                    Long toState = action_toState.getSecond();
-                    env.removeRequired(state, action, toState);
-                    String actionWithOld = action + UpdateConstants.OLD_LABEL;
-                    env.addAction(actionWithOld);
-                    env.addRequired(state, actionWithOld, toState);
+                    relabel(env, state, action_toState.getFirst(), action_toState.getSecond());
                 }
             }
         }
-        // add all .old accions to MTS so as to avoid problems while parallel composition
-        // I think is useless but I want to keep the structure consistent
-        for (String action : controllableActions) {
-            if (UpdatingControllersUtils.isNotUpdateAction(action)) {
-                env.addAction(action + UpdateConstants.OLD_LABEL);
-            }
-        }
+//        // add all .old accions to MTS so as to avoid problems while parallel composition
+//        // I think is useless but I want to keep the structure consistent
+//        for (String action : controllableActions) {
+//            if (UpdatingControllersUtils.isNotUpdateAction(action)) {
+//                env.addAction(action + UpdateConstants.OLD_LABEL);
+//            }
+//        }
     }
 
-    public static CompactState getDontDoTwiceGoals(CompactState SafetyEnv) {
+    public static Vector<CompactState> getDontDoTwiceGoals(String[] alphabet) {
 
-        Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-        machinesToCompose.add(SafetyEnv);
+        Vector<CompactState> dontDoTwiceMachines = new Vector<CompactState>();
 
         // add machines from models that specify that special events cant be done twice
-        machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC, SafetyEnv.alphabet));
-        machinesToCompose.add(dontDoTwiceModel(START_NEW_SPEC, SafetyEnv.alphabet));
+        dontDoTwiceMachines.add(dontDoTwiceModel(STOP_OLD_SPEC, alphabet));
+        dontDoTwiceMachines.add(dontDoTwiceModel(START_NEW_SPEC, alphabet));
 
-        CompositeState c = new CompositeState(machinesToCompose);
-        c.compose(new StandardOutput());
-        return c.composition;
+        return dontDoTwiceMachines;
     }
 
     private static CompactState dontDoTwiceModel(String dontDoTwiceAction, String[] alphabet) {

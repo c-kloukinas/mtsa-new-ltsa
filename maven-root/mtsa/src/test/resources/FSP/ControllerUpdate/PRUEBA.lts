@@ -5,61 +5,73 @@
 
 UPDATE_CONTROLLER_NEW = Q0,
 Q0	= (stopPump -> Q1
-		  |beginUpdate -> Q26
-		  |request -> Q27),
+		  |beginUpdate -> Q30
+		  |request -> Q35),
 	Q1	= (startPump -> Q0
 		  |beginUpdate -> Q2
-		  |request -> Q17),
+		  |request -> Q15),
 	Q2	= (request -> Q3),
 	Q3	= (stopOldSpec -> Q4),
 	Q4	= (startNewSpec -> Q5
-		  |reconfigure -> Q15
-		  |stopOldSpec -> Q16),
+		  |reconfigure -> Q14),
 	Q5	= (reconfigure -> Q6
 		  |procedure -> Q12
-		  |startPump -> Q13
-		  |{startNewSpec, stopOldSpec} -> Q14),
-	Q6	= ({startNewSpec, stopOldSpec} -> Q6
-		  |procedure -> Q7
+		  |startPump -> Q13),
+	Q6	= (procedure -> Q7
 		  |startPump -> Q10),
-	Q7	= ({procedure, startNewSpec, stopOldSpec} -> Q7
+	Q7	= (procedure -> Q7
 		  |endProcedure -> Q8
 		  |startPump -> Q11),
 	Q8	= (request -> Q6
-		  |{startNewSpec, stopOldSpec} -> Q8
 		  |startPump -> Q9),
-	Q9	= ({startNewSpec, stopOldSpec} -> Q9
-		  |request -> Q10),
-	Q10	= ({startNewSpec, stopOldSpec} -> Q10
-		  |procedure -> Q11),
+	Q9	= (request -> Q10),
+	Q10	= (procedure -> Q11),
 	Q11	= (endProcedure -> Q9
-		  |{procedure, startNewSpec, stopOldSpec} -> Q11),
+		  |procedure -> Q11),
 	Q12	= (reconfigure -> Q7),
 	Q13	= (reconfigure -> Q10),
-	Q14	= (reconfigure -> Q6),
-	Q15	= (startNewSpec -> Q6),
-	Q16	= (startNewSpec -> Q5),
-	Q17	= (beginUpdate -> Q3
-		  |procedure -> Q18
-		  |startPump -> Q27),
-	Q18	= (beginUpdate -> Q3
-		  |procedure -> Q18
-		  |startPump -> Q19),
-	Q19	= (endProcedure -> Q0
-		  |beginUpdate -> Q20),
-	Q20	= (stopOldSpec -> Q21),
-	Q21	= (startNewSpec -> Q22
-		  |reconfigure -> Q24
-		  |stopOldSpec -> Q25),
-	Q22	= (reconfigure -> Q10
-		  |{startNewSpec, stopOldSpec} -> Q13
-		  |procedure -> Q23),
-	Q23	= (reconfigure -> Q11),
-	Q24	= (startNewSpec -> Q10),
-	Q25	= (startNewSpec -> Q22),
-	Q26	= (request -> Q20),
-	Q27	= (stopPump -> Q17
-		  |beginUpdate -> Q20).
+	Q14	= (startNewSpec -> Q6),
+	Q15	= (beginUpdate -> Q3
+		  |procedure -> Q16
+		  |startPump -> Q35),
+	Q16	= (procedure -> Q16
+		  |beginUpdate -> Q17
+		  |startPump -> Q24),
+	Q17	= (stopOldSpec -> Q18),
+	Q18	= (startNewSpec -> Q19
+		  |reconfigure -> Q23),
+	Q19	= (reconfigure -> Q7
+		  |procedure -> Q12
+		  |endProcedure -> Q20
+		  |startPump -> Q22),
+	Q20	= (reconfigure -> Q8
+		  |request -> Q21),
+	Q21	= (reconfigure -> Q6),
+	Q22	= (reconfigure -> Q11),
+	Q23	= (startNewSpec -> Q7),
+	Q24	= (endProcedure -> Q0
+		  |beginUpdate -> Q25),
+	Q25	= (stopOldSpec -> Q26),
+	Q26	= (startNewSpec -> Q27
+		  |reconfigure -> Q29),
+	Q27	= (reconfigure -> Q11
+		  |procedure -> Q22
+		  |endProcedure -> Q28),
+	Q28	= (reconfigure -> Q9
+		  |request -> Q13),
+	Q29	= (startNewSpec -> Q11),
+	Q30	= (request -> Q31),
+	Q31	= (stopOldSpec -> Q32),
+	Q32	= (startNewSpec -> Q33
+		  |reconfigure -> Q34),
+	Q33	= (reconfigure -> Q10
+		  |procedure -> Q22),
+	Q34	= (startNewSpec -> Q10),
+	Q35	= (stopPump -> Q15
+		  |beginUpdate -> Q31).
+
+
+
 
 
 
@@ -67,144 +79,68 @@ Q0	= (stopPump -> Q1
 
 UPDATE_CONTROLLER_OLD = Q0,
 	Q0	= (stopPump -> Q1
-		  |beginUpdate -> Q77
-		  |request -> Q78),
-	Q1	= (beginUpdate -> Q2
-		  |startPump -> Q40
-		  |request -> Q41),
+		  |beginUpdate -> Q30
+		  |request -> Q35),
+	Q1	= (startPump -> Q0
+		  |beginUpdate -> Q2
+		  |request -> Q15),
 	Q2	= (request -> Q3),
 	Q3	= (stopOldSpec -> Q4),
 	Q4	= (startNewSpec -> Q5
-		  |reconfigure -> Q38),
+		  |reconfigure -> Q14),
 	Q5	= (reconfigure -> Q6
-		  |procedure -> Q34
-		  |startPump -> Q36),
+		  |procedure -> Q12
+		  |startPump -> Q13),
 	Q6	= (procedure -> Q7
-		  |startPump -> Q33),
-	Q7	= (endProcedure -> Q8
-		  |procedure -> Q20
-		  |startPump -> Q32),
-	Q8	= (startPump -> Q9
-		  |request -> Q19),
+		  |startPump -> Q10),
+	Q7	= (procedure -> Q7
+		  |endProcedure -> Q8
+		  |startPump -> Q11),
+	Q8	= (request -> Q6
+		  |startPump -> Q9),
 	Q9	= (request -> Q10),
 	Q10	= (procedure -> Q11),
-	Q11	= (endProcedure -> Q12
-		  |procedure -> Q13),
-	Q12	= (request -> Q10),
-	Q13	= (endProcedure -> Q14
-		  |procedure -> Q16),
-	Q14	= (request -> Q15),
-	Q15	= (procedure -> Q13),
-	Q16	= (procedure -> Q11
-		  |endProcedure -> Q17),
-	Q17	= (request -> Q18),
-	Q18	= (procedure -> Q16),
-	Q19	= (procedure -> Q7
-		  |startPump -> Q33),
-	Q20	= (endProcedure -> Q21
-		  |procedure -> Q25
-		  |startPump -> Q31),
-	Q21	= (startPump -> Q22
-		  |request -> Q23),
-	Q22	= (request -> Q15),
-	Q23	= (procedure -> Q20
+	Q11	= (endProcedure -> Q9
+		  |procedure -> Q11),
+	Q12	= (reconfigure -> Q7),
+	Q13	= (reconfigure -> Q10),
+	Q14	= (startNewSpec -> Q6),
+	Q15	= (beginUpdate -> Q3
+		  |procedure -> Q16
+		  |startPump -> Q35),
+	Q16	= (procedure -> Q16
+		  |beginUpdate -> Q17
 		  |startPump -> Q24),
-	Q24	= (procedure -> Q13),
-	Q25	= (procedure -> Q7
-		  |endProcedure -> Q26
-		  |startPump -> Q30),
-	Q26	= (startPump -> Q27
-		  |request -> Q28),
-	Q27	= (request -> Q18),
-	Q28	= (procedure -> Q25
-		  |startPump -> Q29),
-	Q29	= (procedure -> Q16),
-	Q30	= (procedure -> Q11
-		  |endProcedure -> Q17),
-	Q31	= (endProcedure -> Q14
-		  |procedure -> Q16),
-	Q32	= (endProcedure -> Q12
-		  |procedure -> Q13),
-	Q33	= (procedure -> Q11),
-	Q34	= (reconfigure -> Q35),
-	Q35	= (procedure -> Q7
-		  |endProcedure -> Q26
-		  |startPump -> Q30),
-	Q36	= (reconfigure -> Q37),
-	Q37	= (procedure -> Q16),
-	Q38	= (startNewSpec -> Q39),
-	Q39	= (procedure -> Q25
-		  |startPump -> Q29),
-	Q40	= (stopPump -> Q1
-		  |beginUpdate -> Q77
-		  |request -> Q78),
-	Q41	= (beginUpdate -> Q42
-		  |procedure -> Q43
-		  |startPump -> Q74),
-	Q42	= (stopOldSpec -> Q4),
-	Q43	= (procedure -> Q43
-		  |beginUpdate -> Q44
-		  |startPump -> Q54),
-	Q44	= (stopOldSpec -> Q45),
-	Q45	= (startNewSpec -> Q46
-		  |reconfigure -> Q52),
-	Q46	= (procedure -> Q34
-		  |reconfigure -> Q35
-		  |endProcedure -> Q47
-		  |startPump -> Q50),
-	Q47	= (reconfigure -> Q48
-		  |request -> Q49),
-	Q48	= (startPump -> Q22
-		  |request -> Q23),
-	Q49	= (reconfigure -> Q6),
-	Q50	= (reconfigure -> Q51),
-	Q51	= (endProcedure -> Q14
-		  |procedure -> Q16),
-	Q52	= (startNewSpec -> Q53),
-	Q53	= (endProcedure -> Q21
-		  |procedure -> Q25
-		  |startPump -> Q31),
-	Q54	= (beginUpdate -> Q55
-		  |endProcedure -> Q64),
-	Q55	= (stopOldSpec -> Q56),
-	Q56	= (startNewSpec -> Q57
-		  |reconfigure -> Q62),
-	Q57	= (reconfigure -> Q51
-		  |endProcedure -> Q58
-		  |procedure -> Q61),
-	Q58	= (reconfigure -> Q59
-		  |request -> Q60),
-	Q59	= (request -> Q10),
-	Q60	= (reconfigure -> Q37),
-	Q61	= (reconfigure -> Q51),
-	Q62	= (startNewSpec -> Q63),
-	Q63	= (endProcedure -> Q12
-		  |procedure -> Q13),
-	Q64	= (stopPump -> Q65
-		  |beginUpdate -> Q68
-		  |request -> Q78),
-	Q65	= (request -> Q41
-		  |beginUpdate -> Q66
-		  |startPump -> Q67),
-	Q66	= (request -> Q3),
-	Q67	= (stopPump -> Q65
-		  |beginUpdate -> Q68
-		  |request -> Q78),
-	Q68	= (request -> Q69),
-	Q69	= (stopOldSpec -> Q70),
-	Q70	= (startNewSpec -> Q71
-		  |reconfigure -> Q72),
-	Q71	= (reconfigure -> Q37
-		  |procedure -> Q61),
-	Q72	= (startNewSpec -> Q73),
-	Q73	= (procedure -> Q13),
-	Q74	= (stopPump -> Q75
-		  |beginUpdate -> Q76),
-	Q75	= (beginUpdate -> Q42
-		  |procedure -> Q43
-		  |startPump -> Q74),
-	Q76	= (stopOldSpec -> Q70),
-	Q77	= (request -> Q69),
-	Q78	= (stopPump -> Q75
-		  |beginUpdate -> Q76).
+	Q17	= (stopOldSpec -> Q18),
+	Q18	= (startNewSpec -> Q19
+		  |reconfigure -> Q23),
+	Q19	= (reconfigure -> Q7
+		  |procedure -> Q12
+		  |endProcedure -> Q20
+		  |startPump -> Q22),
+	Q20	= (reconfigure -> Q8
+		  |request -> Q21),
+	Q21	= (reconfigure -> Q6),
+	Q22	= (reconfigure -> Q11),
+	Q23	= (startNewSpec -> Q7),
+	Q24	= (endProcedure -> Q0
+		  |beginUpdate -> Q25),
+	Q25	= (stopOldSpec -> Q26),
+	Q26	= (startNewSpec -> Q27
+		  |reconfigure -> Q29),
+	Q27	= (reconfigure -> Q11
+		  |procedure -> Q22
+		  |endProcedure -> Q28),
+	Q28	= (reconfigure -> Q9
+		  |request -> Q13),
+	Q29	= (startNewSpec -> Q11),
+	Q30	= (request -> Q31),
+	Q31	= (stopOldSpec -> Q32),
+	Q32	= (startNewSpec -> Q33
+		  |reconfigure -> Q34),
+	Q33	= (reconfigure -> Q10
+		  |procedure -> Q22),
+	Q34	= (startNewSpec -> Q10),
+	Q35	= (stopPump -> Q15
+		  |beginUpdate -> Q31).
 
