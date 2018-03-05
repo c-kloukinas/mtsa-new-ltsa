@@ -18,6 +18,7 @@ import org.opencv.imgproc.Imgproc;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsCamera.ImageReceivedEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Mats;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.TimeUtils;
 import nu.pattern.OpenCV;
 
 /**
@@ -65,12 +66,11 @@ public class JsVision {
 
 		/**
 		 * Constructs a new instance of this class.
-		 * @param origin the object that fired the event
 		 * @param time the time in milliseconds when the event was fired
 		 * @param imageReceivedEvent the event that caused this event
 		 */
-		public Event(JsVision origin, long time, ImageReceivedEvent imageReceivedEvent) {
-			super(origin, time);
+		public Event(long time, ImageReceivedEvent imageReceivedEvent) {
+			super(JsVision.this, time);
 			this.imageReceivedEvent = imageReceivedEvent;
 		}
 
@@ -92,12 +92,11 @@ public class JsVision {
 
 		/**
 		 * Constructs a new instance of this class.
-		 * @param origin the object that fired this event
 		 * @param time the time in milliseconds when the image was ignored
 		 * @param imageReceivedEvent the event that caused this event
 		 */
-		public ImageIgnoredEvent(JsVision origin, long time, ImageReceivedEvent imageReceivedEvent) {
-			super(origin, time, imageReceivedEvent);
+		public ImageIgnoredEvent(long time, ImageReceivedEvent imageReceivedEvent) {
+			super(time, imageReceivedEvent);
 		}
 	}
 
@@ -121,19 +120,17 @@ public class JsVision {
 
 		/**
 		 * Constructs a new instance of this class.
-		 * @param origin the object that fired this event
 		 * @param time the time in milliseconds when the image was processed
 		 * @param imageReceivedEvent the event that caused this event
 		 * @param imgOut the processed output image
 		 * @param targetImgPos the position of the target in the image
 		 */
 		public ImageProcessedEvent(
-				JsVision origin,
 				long time,
 				ImageReceivedEvent imageReceivedEvent,
 				Mat imgOut,
 				Point2D.Double targetImgPos) {
-			super(origin, time, imageReceivedEvent);
+			super(time, imageReceivedEvent);
 			this.imgOut = imgOut;
 			this.targetImgPos = targetImgPos;
 			if (targetImgPos == null) {
@@ -141,12 +138,12 @@ public class JsVision {
 				this.targetYaw = Double.NaN;
 				this.targetDistance = Double.NaN;
 			} else {
-				final double scale = 0.001; // millimeters to meters
+				final double scale = TimeUtils.MS_TO_S;
 				this.targetPos = new Point2D.Double(
 						(targetImgPos.x - DRONE_ORIGIN.x) * scale,
-						(targetImgPos.y - DRONE_ORIGIN.y) * scale);
+						-(targetImgPos.y - DRONE_ORIGIN.y) * scale);
 				this.targetYaw = Math.atan(targetPos.x / targetPos.y);
-				this.targetDistance = Math.sqrt(Math.pow(targetPos.x, 2) + Math.pow(targetPos.y, 2));
+				this.targetDistance = Point2D.distance(0, 0, targetPos.x, targetPos.y);
 			}
 		}
 
@@ -188,6 +185,14 @@ public class JsVision {
 		 */
 		public double getTargetDistance() {
 			return targetDistance;
+		}
+
+		/**
+		 * Returns true iff the target was found.
+		 * @return true iff the target was found
+		 */
+		public boolean isTargetFound() {
+			return targetPos != null;
 		}
 	}
 
@@ -253,7 +258,7 @@ public class JsVision {
 		cam.addListener(e -> {
 			synchronized (processingLock) {
 				if (processing) { // Already busy processing, so drop the frame.
-					notifyImageIgnored(new ImageIgnoredEvent(this, System.currentTimeMillis(), e));
+					notifyImageIgnored(new ImageIgnoredEvent(System.currentTimeMillis(), e));
 					return;
 				}
 				processing = true;
@@ -279,7 +284,6 @@ public class JsVision {
 		img = Imgcodecs.imdecode(new MatOfByte(imgData), Imgcodecs.IMREAD_COLOR);
 		targetImgPos = findTargetImagePos();
 		notifyImageProcessed(new ImageProcessedEvent(
-				this,
 				System.currentTimeMillis(),
 				imageReceivedEvent,
 				imgMorph,

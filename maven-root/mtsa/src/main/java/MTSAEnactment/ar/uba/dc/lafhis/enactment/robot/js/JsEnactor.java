@@ -9,6 +9,8 @@ import java.util.Properties;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.Enactor;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsVisionMovement.ArrivedAtTargetEvent;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsVisionMovement.FacingTargetEvent;
 import de.devoxx4kids.dronecontroller.network.ConnectionException;
 import de.devoxx4kids.dronecontroller.network.DroneConnection;
 import de.devoxx4kids.dronecontroller.network.WirelessLanDroneConnection;
@@ -128,6 +130,14 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	private DroneConnection conn;
 
 	// drone movement
+	/** The lock for drone movement. */
+	private final Object moveLock = new Object();
+	/** True iff moving towards a target is done. */
+	private volatile boolean moveDone;
+	/** The lock for drone turning. */
+	private final Object turnLock = new Object();
+	/** True iff turning towards a target is done. */
+	private volatile boolean turnDone;
 	/** Controls the drone's movements. */
 	private JsMovement move;
 	/** The thread for {@link #move}. */
@@ -221,6 +231,24 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 
 		// Move according to the processed video feed.
 		visMove = new JsVisionMovement(vis, move);
+		visMove.addListener(new JsVisionMovement.Listener() {
+			
+			@Override
+			public void onFacingTarget(FacingTargetEvent e) {
+				synchronized (turnLock) {
+					turnDone = true;
+					turnLock.notifyAll();
+				}
+			}
+			
+			@Override
+			public void onArrivedAtTarget(ArrivedAtTargetEvent e) {
+				synchronized (moveLock) {
+					moveDone = true;
+					moveLock.notifyAll();
+				}
+			}
+		});
 
 		// Create the GUI.
 		gui = new JsEnactorGui(cam, vis);
@@ -255,7 +283,15 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	 */
 	private void move(Direction direction) {
 		face(direction);
-		visMove.moveToTarget();
+		synchronized (moveLock) {
+			visMove.setMoveToTarget(true);
+			moveDone = false;
+			try {
+				while (!moveDone) {
+					moveLock.wait();
+				}
+			} catch (InterruptedException e) {}
+		}
 		try {
 			fireTransitionEvent(arrive);
 		} catch (Exception e) {
@@ -294,7 +330,15 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 		facing = direction;
 
 		// Make fine adjustments using the camera.
-		visMove.faceTarget();
+		synchronized (turnLock) {
+			visMove.setFaceTarget(true);
+			turnDone = false;
+			try {
+				while (!turnDone) {
+					turnLock.wait();
+				}
+			} catch (InterruptedException e) {}
+		}
 	}
 
 	/**

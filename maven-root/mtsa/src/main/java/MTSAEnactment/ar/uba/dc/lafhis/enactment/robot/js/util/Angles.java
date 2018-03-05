@@ -8,9 +8,9 @@ package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util;
 public abstract class Angles {
 
 	/** Multiply to convert radians to degrees. */
-	private static final double DEGREES_TO_RADIANS = Math.PI / 180;
+	public static final double DEGREES_TO_RADIANS = Math.PI / 180;
 	/** Multiply to convert degrees to radians. */
-	private static final double RADIANS_TO_DEGREES = 180 / Math.PI;
+	public static final double RADIANS_TO_DEGREES = 180 / Math.PI;
 
 	/**
 	 * Converts the given angle from degrees to radians.

@@ -1,7 +1,11 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js;
 
+import java.util.LinkedList;
+import java.util.List;
+
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Angles;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Maths;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.TimeUtils;
 import de.devoxx4kids.dronecontroller.command.movement.Pcmd;
 import de.devoxx4kids.dronecontroller.network.DroneConnection;
 
@@ -10,15 +14,191 @@ import de.devoxx4kids.dronecontroller.network.DroneConnection;
  * 
  * @author Timo G&uuml;nther
  */
-public class JsMovement implements Runnable {
+public class JsMovement extends JsSpeedometer.SynchronizedDecorator implements Runnable {
+
+	/**
+	 * Listens to {@link JsMovement}.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public interface Listener {
+
+		/**
+		 * Called when a movement was finished.
+		 * @param e event
+		 */
+		public void onMovementDone(MovementDoneEvent e);
+	}
+
+	/**
+	 * An event fired by {@link JsMovement}.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public abstract class Event extends JsEvent<JsMovement> {
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param time the time in milliseconds when the event was fired
+		 */
+		public Event(long time) {
+			super(JsMovement.this, time);
+		}
+	}
+
+	/**
+	 * An event indicating that a movement was finished.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public class MovementDoneEvent extends Event {
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param time the time in milliseconds when the movement was finished
+		 * @param distance the distance reached in meters
+		 */
+		public MovementDoneEvent(long time) {
+			super(time);
+		}
+	}
+
+	/**
+	 * <p>
+	 * Models a change in the movement function of the drone.
+	 * Each node allows interpolating the movement properties over time up until the newer node.
+	 * </p>
+	 * 
+	 * <p>
+	 * Assumes that the acceleration per node is constant.
+	 * As a result, the velocity is linear.
+	 * In turn, the distance over time can be deduced.
+	 * </p>
+	 * @author Timo G&uuml;nther
+	 */
+	private static class SpeedNode implements JsSpeedometer {
+		/** The starting time of the node in milliseconds. */
+		private final long t;
+		/** The speed at which the drone is to travel during this segment in [-1, 1]. */
+		private final double speed;
+		/** The acceleration valid throughout the entirety of this segment in meters per second squared. */
+		private final double a;
+		/** The velocity at the starting time of the node in meters per second. */
+		private final double v;
+		/** The distance at the starting time of the node in meters. */
+		private final double d;
+
+		/** The previous node in time. */
+		private final SpeedNode older;
+
+		/**
+		 * Creates a new segment of no movement during every point in time.
+		 */
+		public SpeedNode() {
+			this(Long.MIN_VALUE, 0, 0, 0, 0, null);
+		}
+
+		/**
+		 * Creates a new change of speed at the given point in time based on the previous movement.
+		 * @param t time
+		 * @param speed speed
+		 * @param a acceleration
+		 * @param older the previous node in time
+		 */
+		public SpeedNode(
+				long t,
+				double speed,
+				double a,
+				SpeedNode older) {
+			this(t, speed, a, older.getVelocity(t), older.getDistance(t), older);
+		}
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param t time
+		 * @param speed speed
+		 * @param a acceleration
+		 * @param v velocity
+		 * @param d distance
+		 * @param older the previous node in time
+		 */
+		private SpeedNode(
+				long t,
+				double speed,
+				double a,
+				double v,
+				double d,
+				SpeedNode older) {
+			this.t = t;
+			this.speed = speed;
+			this.a = a;
+			this.v = v;
+			this.d = d;
+			this.older = older;
+		}
+
+		@Override
+		public double getSpeed(long t) {
+			return speed;
+		}
+
+		@Override
+		public double getAcceleration(long t) {
+			return a;
+		}
+
+		@Override
+		public double getVelocity(long t) {
+			final double dt = TimeUtils.msToS(t - this.t);
+			return v + a * dt;
+		}
+
+		@Override
+		public double getDistance(long t) {
+			final double dt = TimeUtils.msToS(t - this.t);
+			return d + v * dt + 0.5 * a * dt * dt;
+		}
+
+		@Override
+		public long getTimeVelocityReached(double v) {
+			return t + TimeUtils.sToMs((v - this.v) / a);
+		}
+
+		@Override
+		public String toString() {
+			return String.format("(%d ms, %f, %f m/s\u00B2, %f m/s, %f m)", t, speed, a, v, d);
+		}
+	}
+
+	/** The time between commands being sent in milliseconds. */
+	private static final long COMMAND_INTERVAL = 10;
+	/** Maximum velocity of the drone in meters per second. */
+	private static final double MAX_VELOCITY = 1.7; // measured
+	/** Maximum acceleration of the drone in meters per second squared. */
+	private static final double MAX_ACCELERATION = 1.5; // measured
+	/** Maximum deceleration of the drone in meters per second squared. */
+	private static final double MAX_DECELERATION = 4; // estimated
+
+	/** The listeners to notify. */
+	private final List<Listener> listeners = new LinkedList<>();
 
 	/** The connection to the drone. */
 	private final DroneConnection conn;
 
-	/** The longitudinal speed of the drone. */
-	private double speed = 0;
+	/** The lock for movement. */
+	private final Object moveLock = new Object();
 	/** The yaw to turn by in radians. */
-	private double turn = 0;
+	private volatile double turn;
+	/** The speed node with the highest time. */
+	private SpeedNode newest = new SpeedNode();
+	/** The distance at which the command to move to a destination was issued in meters. */
+	private double dStart = Double.NaN;
+	/** The destination to move to in meters. */
+	private double dEnd = Double.NaN;
+	/** The speed at the start of travelling to the destination in [0, 1]. */
+	private double speedStart = Double.NaN;
+	/** The speed at the end of travelling to the destination in [0, 1]. */
+	private double speedEnd = Double.NaN;
 
 	/**
 	 * Constructs a new instance of this class.
@@ -36,10 +216,31 @@ public class JsMovement implements Runnable {
 	@Override
 	public void run() {
 		try {
+			long lastMovementDone = Long.MIN_VALUE;
 			long next = System.currentTimeMillis();
 			while (!Thread.interrupted()) {
-				conn.sendCommand(Pcmd.pcmd(getSpeedAsByte(), getTurnInDegrees(), 0));
-				next += 10;
+				synchronized (moveLock) {
+					final long t = System.currentTimeMillis();
+
+					// Approach the destination.
+					if (!Double.isNaN(dEnd)) {
+						setSpeedFromDestination(t);
+					}
+
+					// Send a command.
+					final double speed = getSpeed(t);
+					conn.sendCommand(Pcmd.pcmd(
+							(byte) Math.round(speed * (speed < 0 ? Byte.MIN_VALUE : Byte.MAX_VALUE)),
+							Angles.radiansToDegreesInt(turn),
+							0));
+
+					// Notify the listeners.
+					if (t >= newest.t && newest.t >= lastMovementDone) { // in last segment but not yet notified
+						lastMovementDone = t;
+						notifyMovementDone(new MovementDoneEvent(t));
+					}
+				}
+				next += COMMAND_INTERVAL;
 				Thread.sleep(Math.max(0, next - System.currentTimeMillis()));
 			}
 		} catch (InterruptedException e) {}
@@ -54,51 +255,112 @@ public class JsMovement implements Runnable {
 	 * </ul>
 	 * @param speed longitudinal speed; automatically clamped to be in [-1, 1]
 	 */
-	public synchronized void setSpeed(double speed) {
-		speed = Maths.clamp(speed, 0, 1);
-		this.speed = speed;
+	public void setSpeed(double speed) {
+		synchronized (moveLock) {
+			setSpeed(System.currentTimeMillis(), speed);
+		}
 	}
 
 	/**
-	 * Returns the longitudinal speed of the drone.
-	 * @return the longitudinal speed of the drone; in [-1, 1]
+	 * Sets the longitudinal speed of the drone starting at the given time.
+	 * @param t time at which to change the speed
+	 * @param speed longitudinal speed; automatically clamped to be in [-1, 1]
 	 */
-	public synchronized double getSpeed() {
-		return speed;
-	}
+	public void setSpeed(long t, double speed) {
+		synchronized (moveLock) {
+			speed = Maths.clamp(speed, -1, 1);
 
-	/**
-	 * Returns the longitudinal speed of the drone as a byte.
-	 * This is the format used in the drone protocol.
-	 * @return the longitudinal speed of the drone as a byte
-	 */
-	protected synchronized byte getSpeedAsByte() {
-		return (byte) (speed * (speed < 0 ? Byte.MIN_VALUE : Byte.MAX_VALUE));
+			SpeedNode old = getDecorated(t);
+
+			if (speed == old.speed) { // no change
+				return;
+			}
+
+			double a;
+			if (speed > 0 && old.speed < 0 || speed < 0 && old.speed > 0) { // reverse direction
+				a = speed > 0 ? MAX_DECELERATION : -MAX_DECELERATION;
+				old = new SpeedNode(t, 0, a, old); // brake before accelerating in opposite of current direction
+				t = old.getTimeVelocityReached(0);
+			}
+
+			a = Math.abs(speed) > Math.abs(old.speed) ? MAX_ACCELERATION : -MAX_DECELERATION;
+			if (speed < 0) {
+				a = -a;
+			}
+			old = new SpeedNode(t, speed, a, old); // start accelerating or decelerating towards new speed
+
+			t = old.getTimeVelocityReached(getVelocityFromSpeed(speed));
+			old = new SpeedNode(t, speed, 0, old); // hold new speed
+
+			newest = old;
+		}
 	}
 
 	/**
 	 * Yaws the drone clockwise by the given angle.
 	 * @param turn angle in radians to turn
 	 */
-	public synchronized void setTurn(double turn) {
-		this.turn = turn;
+	public void setTurn(double turn) {
+		synchronized (moveLock) {
+			this.turn = turn;
+		}
 	}
 
 	/**
 	 * Returns the yaw to turn by in radians.
 	 * @return the yaw to turn by in radians
 	 */
-	public synchronized double getTurn() {
-		return turn;
+	public double getTurn() {
+		synchronized (moveLock) {
+			return turn;
+		}
 	}
 
 	/**
-	 * Returns the yaw to turn by in degrees.
-	 * This is the format used in the drone protocol.
-	 * @return the yaw to turn by in degrees
+	 * Moves the drone to the given destination.
+	 * @param dEnd the absolute distance of the destination in meters
+	 * @param speedStart the speed at which to travel at the start in [0, 1]
+	 * @param speedEnd the speed at which to travel at the end (close to the destination) in [0, 1]
 	 */
-	protected synchronized int getTurnInDegrees() {
-		return Angles.radiansToDegreesInt(getTurn());
+	public void setDestination(double dEnd, double speedStart, double speedEnd) {
+		synchronized (moveLock) {
+			this.dStart = getDistance();
+			this.dEnd = dEnd;
+			speedStart = Math.abs(Maths.clamp(speedStart, -1, 1));
+			speedEnd = Math.abs(Maths.clamp(speedEnd, -1, 1));
+			if (dEnd < dStart) { // move backwards
+				speedStart = -speedStart;
+				speedEnd = -speedEnd;
+			}
+			this.speedStart = speedStart;
+			this.speedEnd = speedEnd;
+		}
+	}
+
+	/**
+	 * Resets the destination.
+	 */
+	private void resetDestination() {
+		dStart = Double.NaN;
+		dEnd = Double.NaN;
+		speedStart = Double.NaN;
+		speedEnd = Double.NaN;
+	}
+
+	/**
+	 * Sets the speed based on the remaining distance to the destination.
+	 * @param t absolute time in milliseconds
+	 */
+	private void setSpeedFromDestination(long t) {
+		final double progress = Maths.normalizeLinear(getDistance(t), dStart, dEnd);
+		final double speed;
+		if (progress > 0.95) { // destination reached
+			speed = speedEnd;
+			resetDestination();
+		} else {
+			speed = Maths.scaleLinear(progress, speedStart, speedEnd);
+		}
+		setSpeed(t, speed);
 	}
 
 	/**
@@ -106,7 +368,65 @@ public class JsMovement implements Runnable {
 	 * @param speed speed of the drone; in [-1, 1]
 	 * @return physical velocity in meters per second
 	 */
-	public static double getVelocity(double speed) {
-		return speed * 1.7;
+	public static double getVelocityFromSpeed(double speed) {
+		return speed * MAX_VELOCITY;
+	}
+
+	/**
+	 * Returns the speed that the drone would need to be set to eventually reach the given physical velocity.
+	 * @param velocity physical velocity in meters per second
+	 * @return speed of the drone
+	 */
+	public static double getSpeedFromVelocity(double velocity) {
+		return velocity / MAX_VELOCITY;
+	}
+
+	@Override
+	protected SpeedNode getDecorated(long t) {
+		synchronized (moveLock) {
+			SpeedNode old = newest;
+			while (old.t > t) {
+				old = old.older;
+			}
+			return old;
+		}
+	}
+
+	@Override
+	protected Object getLock() {
+		return moveLock;
+	}
+
+	/**
+	 * Adds the given listener.
+	 * @param l listener to add
+	 */
+	public void addListener(Listener l) {
+		synchronized (listeners) {
+			listeners.add(l);
+		}
+	}
+
+	/**
+	 * Removes the given listener.
+	 * @param l listener to remove
+	 * @return true iff removed
+	 */
+	public boolean removeListener(Listener l) {
+		synchronized (listeners) {
+			return listeners.remove(l);
+		}
+	}
+
+	/**
+	 * Notifies each listener that a distance of interest was reached.
+	 * @param e event
+	 */
+	protected void notifyMovementDone(MovementDoneEvent e) {
+		synchronized (listeners) {
+			for (final Listener l : listeners) {
+				l.onMovementDone(e);
+			}
+		}
 	}
 }

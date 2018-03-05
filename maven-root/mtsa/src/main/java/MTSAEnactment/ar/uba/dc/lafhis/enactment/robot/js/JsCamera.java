@@ -13,10 +13,8 @@ import de.devoxx4kids.dronecontroller.network.DroneConnection;
 import edu.emory.mathcs.backport.java.util.concurrent.TimeUnit;
 
 /**
- * <p>
  * The camera of the drone.
  * Provides images in regular intervals.
- * </p>
  * 
  * @author Timo G&uuml;nther
  */
@@ -51,11 +49,10 @@ public class JsCamera implements Runnable {
 
 		/**
 		 * Constructs a new instance of this class.
-		 * @param origin the object firing that fired the event
 		 * @param time the time in milliseconds when the event was fired
 		 */
-		public Event(JsCamera origin, long time) {
-			super(origin, time);
+		public Event(long time) {
+			super(JsCamera.this, time);
 		}
 	}
 
@@ -68,11 +65,10 @@ public class JsCamera implements Runnable {
 
 		/**
 		 * Constructs a new instance of this class.
-		 * @param origin the object that fired the event
 		 * @param time the time in milliseconds when the image should have been received but was not
 		 */
-		public ImageMissedEvent(JsCamera origin, long time) {
-			super(origin, time);
+		public ImageMissedEvent(long time) {
+			super(time);
 		}
 	}
 
@@ -88,12 +84,11 @@ public class JsCamera implements Runnable {
 
 		/**
 		 * Constructs a new instance of this class.
-		 * @param origin the object that fired the event
 		 * @param time the time in milliseconds when the image was received
 		 * @param imgData the image data (JPG)
 		 */
-		public ImageReceivedEvent(JsCamera origin, long time, byte[] imgData) {
-			super(origin, time);
+		public ImageReceivedEvent(long time, byte[] imgData) {
+			super(time);
 			this.imgData = imgData;
 		}
 
@@ -168,7 +163,7 @@ public class JsCamera implements Runnable {
 			nextImage += FRAME_RATE;
 			nextImageLock.notifyAll();
 		}
-		notifyImageReceived(new ImageReceivedEvent(this, time, imgData));
+		notifyImageReceived(new ImageReceivedEvent(time, imgData));
 	}
 
 	@Override
@@ -192,7 +187,7 @@ public class JsCamera implements Runnable {
 					}
 					nextImage += FRAME_RATE;
 				}
-				notifyImageMissed(new ImageMissedEvent(this, miss));
+				notifyImageMissed(new ImageMissedEvent(miss));
 			}
 		} catch (InterruptedException e) {}
 	}
