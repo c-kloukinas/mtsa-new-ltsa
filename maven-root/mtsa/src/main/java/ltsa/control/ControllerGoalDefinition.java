@@ -25,6 +25,9 @@ public class ControllerGoalDefinition {
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
+	private boolean opportunist;
+	private boolean opportunist_pessimist;
+	private boolean opportunist_optimist;
 	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
 	//TODO should remove test_PARALLEL from here. Already in MTSA
@@ -61,6 +64,9 @@ public class ControllerGoalDefinition {
 		this.reachability = false;
 		//TODO should remove test_PARALLEL from here. Already in MTSA
 		this.parallel = 0;
+		this.opportunist = false;
+		this.opportunist_pessimist = false;
+		this.opportunist_optimist = false;
 	}
 
 	public ControllerGoalDefinition(String name) {
@@ -306,12 +312,39 @@ public class ControllerGoalDefinition {
 	public void setParallel(int parallel) {
 		this.parallel = parallel;
 	}
-
 	/*public boolean isParallel() {
 		return parallel;
 	}*/
 	//TODO should remove test_PARALLEL from here. Already in MTSA
 	public int parallelRankingThreads() {
 		return parallel;
+	}
+
+	/*
+		FABI
+	 */
+
+	public boolean isOpportunist() {
+		return opportunist;
+	}
+
+	public void setOpportunist(boolean opportunist) {
+		this.opportunist = opportunist;
+	}
+
+	public boolean isOpportunistPessimist() {
+		return opportunist_pessimist;
+	}
+
+	public void setOpportunistPessimist(boolean pessimist) {
+		this.opportunist_pessimist = pessimist;
+	}
+
+	public boolean isOpportunistOptimist() {
+		return opportunist_optimist;
+	}
+
+	public void setOpportunistOptimist(boolean optimist) {
+		this.opportunist_optimist = optimist;
 	}
 }

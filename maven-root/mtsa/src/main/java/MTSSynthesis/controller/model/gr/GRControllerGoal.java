@@ -27,8 +27,10 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
-	
-	
+	private boolean opportunist;
+	private boolean opportunist_pessimist;
+	private boolean opportunist_optimist;
+
 	public GRControllerGoal() {
 		this.faults = new ArrayList<Formula>();
 		this.assumptions = new ArrayList<Formula>();
@@ -42,7 +44,9 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
-
+		this.opportunist = false;
+		this.opportunist_pessimist = false;
+		this.opportunist_optimist = false;
 	}
 	
 	@Override
@@ -61,6 +65,9 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.maxControllers = this.maxControllers;
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
+		clone.opportunist = this.opportunist;
+		clone.opportunist_pessimist = this.opportunist_pessimist;
+		clone.opportunist_optimist = this.opportunist_pessimist;
 		return clone;
 	}
 	
@@ -95,7 +102,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	public boolean isReachability() {
 		return reachability;
 	}
-	
+
 	public void setTestLatency(Integer maxSchedulers, Integer maxControllers) {
 		this.testLatency = true;
 		this.maxControllers = maxControllers;
@@ -260,7 +267,9 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		copy.fluents = copySetaFluent(this.fluents);
 		copy.fluentsInFaults = copySetaFluent(this.fluentsInFaults);
 		copy.concurrencyFluents = copySetaFluent(this.concurrencyFluents);
-
+		copy.opportunist = this.isOpportunist();
+		copy.opportunist_optimist = this.isOpportunistOptimist();
+		copy.opportunist_pessimist = this.isOpportunistPessimist();
 		if (this.controllableActions == null)
 			copy.controllableActions = null;
 		else
@@ -293,5 +302,29 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		for (Fluent aFluent : set)
 			copy.add(aFluent);
 		return copy;
+	}
+
+	public void setOpportunist(boolean opportunist) {
+		this.opportunist = opportunist;
+	}
+
+	public boolean isOpportunist() {
+		return opportunist;
+	}
+
+	public void setOpportunistPessimist(boolean pessimist) {
+		this.opportunist_pessimist = pessimist;
+	}
+
+	public boolean isOpportunistPessimist() {
+		return opportunist_pessimist;
+	}
+
+	public void setOpportunistOptimist(boolean optimist) {
+		this.opportunist_optimist = optimist;
+	}
+
+	public boolean isOpportunistOptimist() {
+		return opportunist_optimist;
 	}
 }

@@ -5,6 +5,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.game.gr.opportunist.OpportunistGRGame;
 import MTSSynthesis.controller.game.model.Assume;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantee;
@@ -21,10 +22,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import org.apache.commons.lang.Validate;
 
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -230,5 +228,88 @@ public class GRGameBuilder<State, Action> {
 			}
 			concurrencyLevel.updateLevel(state, level);
 		}
+	}
+
+	public OpportunistGRGame<State> buildGROpportunistGameFrom(MTS<State, Action> mts, GRControllerGoal<Action> goal, State initialSate) {
+		this.validateActions(mts, goal);
+
+		Assumptions<State> assumptions = new Assumptions<State>();
+		Set<State> failures = new HashSet<State>();
+		List<Formula> formulas = new LinkedList<>();
+		List<GRGoal<State>> grGoals = new LinkedList<>();
+		try {
+			//Get all the guarantees to satisfy
+			formulas.addAll( goal.getGuarantees());
+
+			Set<Fluent> fluents = new HashSet<Fluent>();
+			fluents.addAll(goal.getFluents());
+
+			//For each Guarantee create a new Goal with itself as the only Guarantee
+			for (Formula formula : formulas) {
+				Guarantees<State> guarantees = new Guarantees<State>();
+
+				GRControllerGoal newGoal = goal.copy();
+
+				newGoal.getGuarantees().clear();
+				newGoal.addGuarantee(formula);
+				newGoal.getFluents().clear();
+				Fluent actualFluent = null;
+
+				for(Fluent fluent : fluents) {
+					if (formula.toString().equals(fluent.getName()))
+						actualFluent = fluent;
+				}
+
+				if(actualFluent != null) {
+					//Remove the fluents of the others guarantees
+					Set<Fluent> removeFluents = new HashSet<Fluent>();
+					for (Fluent fluent : fluents) {
+						for (Formula formula2 : formulas)
+							if (formula2.toString().equals(fluent.getName()) && !fluent.getName().equals(actualFluent.getName())) {
+								removeFluents.add(fluent);
+							}
+					}
+
+					for (Fluent fluent : fluents) {
+						if (!removeFluents.contains(fluent))
+							newGoal.getFluents().add(fluent);
+					}
+				}else{
+					newGoal.getFluents().addAll(fluents);
+				}
+
+
+				//Generate the new assumptions, guarantees and failures
+				FluentStateValuation<State> valuation = buildGoalComponents(mts, newGoal, assumptions, guarantees, failures);
+
+
+				GRGoal<State> grGoal = new GRGoal<State>(guarantees, assumptions, failures,  newGoal.isPermissive());
+				grGoals.add(grGoal);
+
+				assumptions = new Assumptions<State>();
+				failures = new HashSet<State>();
+			}
+
+			//Creating the safety goal, a goal without any guarantee
+			//This goal will be the goal with the lowest opportunist
+			GRControllerGoal newGoal = goal.copy();
+			newGoal.getGuarantees().clear();
+			newGoal.getFluents().clear();
+			Guarantees<State> guarantees = new Guarantees<State>();
+			FluentStateValuation<State> valuation = buildGoalComponents(mts, newGoal, assumptions, guarantees, failures);
+			GRGoal<State> grGoalEmpty = new GRGoal<State> (guarantees, assumptions, failures,  newGoal.isPermissive());
+			grGoals.add(grGoalEmpty);
+
+		}catch (Exception e){
+			e.printStackTrace();
+		}
+
+
+		Set<State> initialStates = new HashSet<State>();
+		initialStates.add(mts.getInitialState());
+		OpportunistGRGame<State> game = new OpportunistGRGame<State>(initialStates, mts.getStates(), grGoals, initialSate);
+		this.initialiseSuccessors(mts, goal, game);
+
+		return game;
 	}
 }

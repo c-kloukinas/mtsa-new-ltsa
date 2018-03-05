@@ -273,7 +273,7 @@ public class MTSAEnactmentSimulation<State, Action> implements Runnable {
 	/**
 	 * @param runEnactorsWindow the runEnactorsWindow to set
 	 */
-	private synchronized void setRunEnactorsWindow(
+	public synchronized void setRunEnactorsWindow(
 			RunEnactorsWindow<State, Action> runEnactorsWindow) {
 		this.runEnactorsWindow = runEnactorsWindow;
 	}
@@ -319,10 +319,7 @@ public class MTSAEnactmentSimulation<State, Action> implements Runnable {
 		}
 		this.getRunEnactorsWindow().setVisible(false);
 		HPWindow.instance.setVisible(true);
-		
-		
-		
-				
+
 	}
 
 }

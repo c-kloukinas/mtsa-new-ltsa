@@ -1,10 +1,16 @@
 package MTSSynthesis.controller;
 
 import java.util.HashSet;
+import java.util.LinkedList;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import MTSSynthesis.controller.game.gr.opportunist.OpportunistGRGame;
+import MTSSynthesis.controller.game.gr.opportunist.OpportunistGRGameSolver;
+import MTSSynthesis.controller.game.gr.opportunist.OpportunistGRGameSolverOptimistic;
+import MTSSynthesis.controller.game.gr.opportunist.OpportunistGRGameSolverPessimistic;
+import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
@@ -35,10 +41,31 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 
 		//TODO: Remove this when ConcurrencyGRGameSolver is ready.
 		int maxLazyness = goal.getLazyness();
+		boolean opportunistic = goal.isOpportunist();
+		boolean pessimist = goal.isOpportunistPessimist();
+		boolean optimist = goal.isOpportunistOptimist();
 		GameSolver<S, Integer> solver;
 		GRGameSolver<S> gSolver;
-		
-		if(maxLazyness > 0 ){
+
+		if(opportunistic || pessimist || optimist){
+			game = new GRGameBuilder<S, A>().buildGROpportunistGameFrom(plant, goal,plant.getInitialState());
+			OpportunistGRGame gamePriority = (OpportunistGRGame<S>)game;
+			java.util.List<GRRankSystem<S>> systemList = new LinkedList<GRRankSystem<S>>();
+			for(Object goalPriorityNoDef : gamePriority.getGoals()) {
+				GRGoal<S> goalPriority = ((GRGoal<S>) goalPriorityNoDef);
+				systemList.add(new GRRankSystem<S>(game.getStates(), goalPriority.getGuarantees(), goalPriority.getAssumptions(), goalPriority.getFailures()));
+			}
+			gSolver = null;
+
+			if(opportunistic)
+				gSolver = new OpportunistGRGameSolver<>((OpportunistGRGame<S>)game, systemList);
+			if(pessimist)
+				gSolver = new OpportunistGRGameSolverPessimistic<>((OpportunistGRGame<S>)game, systemList);
+			if(optimist)
+				gSolver = new OpportunistGRGameSolverOptimistic<>((OpportunistGRGame<S>)game, systemList);
+
+			solver = gSolver;
+		} else if(maxLazyness > 0 ){
 			game = new GRGameBuilder<S, A>().buildGRGameFrom(plant, goal);
 			GRRankSystem<S> system = new GRRankSystem<S>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
 			gSolver = new LazyGRGameSolver<S>(game, system, maxLazyness);
@@ -49,7 +76,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			gSolver = new PerfectInfoGRGameSolver<S>(game, system);
 			solver = gSolver;
 		}
-		
+
 		solver.solveGame();
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();
@@ -57,7 +84,13 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			GRGameSolver<S> grSolver = (GRGameSolver<S>) gSolver;
 			Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = grSolver.getWorseRank();
 			MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
-			
+
+			if (result.log != null)
+				result.log.clear();
+
+			if(opportunistic || pessimist || optimist) {
+				result.log.addAll(((OpportunistGRGameSolver<S>) gSolver).getOutputSolve());
+			}
 			result.removeUnreachableStates();
 			return result;
 		} else {

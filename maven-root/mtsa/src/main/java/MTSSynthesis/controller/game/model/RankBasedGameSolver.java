@@ -21,7 +21,7 @@ import java.util.logging.Logger;
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     protected static final long TIME_TO_LOG = 15000;
-    private boolean gameSolved;
+    public boolean gameSolved;
 
 
     protected abstract void addPredecessorsTo(Queue<StrategyState<S, M>> pending, StrategyState<S, M> strategyState, Rank bestRank);
@@ -42,10 +42,10 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
     // Testing quantity of processed states in MultiCore implementation
-    AtomicInteger processed = new AtomicInteger(0);
+    public AtomicInteger processed = new AtomicInteger(0);
 
 
-    void buildLockSystem() {
+    public void buildLockSystem() {
         for (S state :
                 this.getGame().getStates()) {
             ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
@@ -91,7 +91,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     }
 
 
-    private void parallelRankingSolving(Integer nThreads, Queue<StrategyState<S, M>> pending) {
+    public void parallelRankingSolving(Integer nThreads, Queue<StrategyState<S, M>> pending) {
         // If you would like to use a Future for the sake of cancellability but not provide a usable result,
         // you can declare types of the form Future<?> and return null as a result of the underlying task.
         AtomicInteger running = new AtomicInteger(nThreads);
@@ -128,7 +128,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     }
 
-    private void sequentialRankingSolving(Queue<StrategyState<S, M>> pending) {
+    public void sequentialRankingSolving(Queue<StrategyState<S, M>> pending) {
         RankBasedGameSolverWorker<S, M> sequentialWorker = new RankBasedGameSolverWorker<S, M>(pending, this);
         while (!pending.isEmpty()) {
             sequentialWorker.consume();
@@ -137,7 +137,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
     }
 
 
-    private long log(long processed, long time) {
+    public long log(long processed, long time) {
         if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
             Logger.getAnonymousLogger().log(Level.SEVERE, "processed: [" + processed + "]");
             time = System.currentTimeMillis();

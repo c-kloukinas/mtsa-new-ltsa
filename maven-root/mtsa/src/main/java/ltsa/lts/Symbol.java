@@ -278,6 +278,12 @@ public class Symbol {
 			return "string";
 		case UNKNOWN_TYPE:
 			return "unknown";
+		case OPPORTUNIST:
+			return "opportunist";
+		case OPPORTUNISTPESSIMIST:
+			return "opp_pessimist";
+		case OPPORTUNISTOPTIMIST:
+			return "opp_optimist";
 
 			// _______________________________________________________________________________________
 
@@ -536,7 +542,10 @@ public class Symbol {
 	public static final int CONTROL_STACK = 3101;
 	public static final int CONTROL_TIER = 3102;
 	
-	public static final int ENACTMENT = 3103; 
+	public static final int ENACTMENT = 3103;
+    public static final int OPPORTUNIST = 3104;
+	public static final int OPPORTUNISTOPTIMIST = 3105;
+	public static final int OPPORTUNISTPESSIMIST = 3106;
 	// _______________________________________________________________________________________
 	// Updating controller symbols
 	
@@ -682,6 +691,9 @@ public class Symbol {
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
 		blueSymbols.add(ENACTMENT);
+        blueSymbols.add(OPPORTUNIST);
+		blueSymbols.add(OPPORTUNISTOPTIMIST);
+		blueSymbols.add(OPPORTUNISTPESSIMIST);
 	}
 
 	@Override
