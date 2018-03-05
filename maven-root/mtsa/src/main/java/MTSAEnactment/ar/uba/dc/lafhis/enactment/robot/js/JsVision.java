@@ -11,6 +11,7 @@ import org.opencv.core.Core;
 import org.opencv.core.CvType;
 import org.opencv.core.Mat;
 import org.opencv.core.MatOfByte;
+import org.opencv.core.Rect;
 import org.opencv.core.Scalar;
 import org.opencv.core.Size;
 import org.opencv.imgcodecs.Imgcodecs;
@@ -223,6 +224,14 @@ public class JsVision {
 	// image processing
 	/** The origin of the drone in the bird's eye view image. */
 	private static final Point2D.Double DRONE_ORIGIN = new Point2D.Double(IMG_SIZE.getWidth() / 2, IMG_SIZE.getHeight());
+	/** The width of the vertical strip in the center of the image to be considered for target detection. */
+	private static final int IMG_CROP_WIDTH = 500;
+	/** Rectangle for cropping the image so that only a narrow vertical strip is considered for target detection. */
+	private static final Rect IMG_CROP = new Rect(
+			(int) ((IMG_SIZE.getWidth() - IMG_CROP_WIDTH) / 2),
+			0,
+			IMG_CROP_WIDTH,
+			(int) IMG_SIZE.getHeight());
 	/** The kernel used for morphological opening and closing. */
 	private static final Mat MORPH_KERNEL = Imgproc.getStructuringElement(Imgproc.MORPH_RECT, new Size(5, 5));
 	/** The camera image in bird's eye view. */
@@ -310,10 +319,13 @@ public class JsVision {
 		Imgproc.dilate(imgMorph, imgMorph, MORPH_KERNEL);
 		Imgproc.erode(imgMorph, imgMorph, MORPH_KERNEL);
 
+		// Crop.
+		final Mat imgCrop = imgMorph.submat(IMG_CROP);
+
 		// Find the connected components.
 		final Mat stats = new Mat();
 		final Mat centroids = new Mat();
-		final int labelCount = Imgproc.connectedComponentsWithStats(imgMorph, imgLabels, stats, centroids);
+		final int labelCount = Imgproc.connectedComponentsWithStats(imgCrop, imgLabels, stats, centroids);
 
 		// Return the most likely component.
 		Point2D.Double target = null;
@@ -324,8 +336,8 @@ public class JsVision {
 				continue;
 			}
 			final Point2D.Double centroid = new Point2D.Double(
-					centroids.get(label, 0)[0],
-					centroids.get(label, 1)[0]);
+					centroids.get(label, 0)[0] + IMG_CROP.x,
+					centroids.get(label, 1)[0] + IMG_CROP.y);
 			final double distance = DRONE_ORIGIN.distance(centroid);
 			final double score = area / distance;
 			if (target == null || score > targetScore) {
