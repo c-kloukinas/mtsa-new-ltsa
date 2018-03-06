@@ -178,6 +178,8 @@ public class JsMovement extends JsSpeedometer.SynchronizedDecorator implements R
 	private static final double MAX_ACCELERATION = 1.5; // measured
 	/** Maximum deceleration of the drone in meters per second squared. */
 	private static final double MAX_DECELERATION = 4; // estimated
+	/** Minimum yaw to turn by to prevent the drone from ignoring tiny angles. */
+	private static final double MIN_YAW = Math.PI / 32;
 
 	/** The listeners to notify. */
 	private final List<Listener> listeners = new LinkedList<>();
@@ -302,6 +304,9 @@ public class JsMovement extends JsSpeedometer.SynchronizedDecorator implements R
 	 */
 	public void setTurn(double turn) {
 		synchronized (moveLock) {
+			if (Math.abs(turn) < MIN_YAW) {
+				turn = MIN_YAW * Math.signum(turn);
+			}
 			this.turn = turn;
 		}
 	}
