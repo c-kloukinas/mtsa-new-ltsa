@@ -4,6 +4,7 @@ import java.awt.Color;
 import java.awt.image.BufferedImage;
 import java.awt.image.DataBufferByte;
 
+import org.opencv.core.Core;
 import org.opencv.core.Mat;
 import org.opencv.core.Scalar;
 
@@ -18,6 +19,21 @@ public abstract class Mats {
 
 	static {
 		OpenCV.loadShared();
+	}
+
+	/** An empty matrix. */
+	private static final Mat EMPTY_MAT = new Mat();
+
+	/**
+	 * Performs matrix multiplication.
+	 * @param a left operand
+	 * @param b right operand
+	 * @return multiplication result
+	 */
+	public static Mat mul(Mat a, Mat b) {
+		final Mat c = new Mat();
+		Core.gemm(a, b, 1, EMPTY_MAT, 0, c);
+		return c;
 	}
 
 	/**

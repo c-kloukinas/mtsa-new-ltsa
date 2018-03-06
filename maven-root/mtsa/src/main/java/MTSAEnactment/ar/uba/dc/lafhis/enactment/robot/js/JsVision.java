@@ -200,18 +200,31 @@ public class JsVision {
 	private final List<Listener> listeners = new LinkedList<>();
 
 	// perspective
-	/** The transformation matrix defining the homography between image plane and bird's eye view. */
-	private static final Mat HOMOGRAPHY = new Mat(3, 3, CvType.CV_64F);
+	/** The origin of the drone in the bird's eye view image. */
+	private static final Point2D.Double DRONE_ORIGIN = new Point2D.Double(IMG_SIZE.getWidth() / 2, IMG_SIZE.getHeight() + 70);
+	/**
+	 * The transformation matrix defining the homography between image plane and bird's eye view.
+	 * Each pixel in the bird's eye view has a width and height of 1 millimeter.
+	 * Thus, the bird's eye view can be used to measure distances and angles in physical relationship to the drone.
+	 */
+	private static final Mat HOMOGRAPHY;
 	static {
-		HOMOGRAPHY.put(0, 0, -0.21068933507494922);
-		HOMOGRAPHY.put(0, 1, -1.3304882711248491);
-		HOMOGRAPHY.put(0, 2, 400.76137619721095);
-		HOMOGRAPHY.put(1, 0, 0.02005404390742424);
-		HOMOGRAPHY.put(1, 1, -1.920725386507057);
-		HOMOGRAPHY.put(1, 2, 536.9926133091872);
-		HOMOGRAPHY.put(2, 0, 3.572001875608111E-5);
-		HOMOGRAPHY.put(2, 1, -0.004026644174598297);
-		HOMOGRAPHY.put(2, 2, 1.0);
+		final Mat homography = Mat.ones(3, 3, CvType.CV_64F);
+		homography.put(0, 0, -0.22211974108450958);
+		homography.put(0, 1, -0.04196213522710946);
+		homography.put(0, 2, 80.76137619413272);
+		homography.put(1, 0, 0.0029084348927548836);
+		homography.put(1, 1, 0.012063817238358912);
+		homography.put(1, 2, 56.992613333692134);
+		homography.put(2, 0, 3.572001877049044E-5);
+		homography.put(2, 1, -0.004026644174618831);
+		final Mat translate = Mat.zeros(3, 3, CvType.CV_64F); // shifts drone position in image from image origin to drone origin
+		translate.put(0, 0, 1);
+		translate.put(1, 1, 1);
+		translate.put(2, 2, 1);
+		translate.put(0, 2, DRONE_ORIGIN.x);
+		translate.put(1, 2, DRONE_ORIGIN.y);
+		HOMOGRAPHY = Mats.mul(translate, homography);
 	}
 	/** The inverse homography. */
 	private static final Mat INV_HOMOGRAPHY = HOMOGRAPHY.inv();
@@ -221,13 +234,11 @@ public class JsVision {
 	private Mat img = new Mat();
 
 	// image processing
-	/** The origin of the drone in the bird's eye view image. */
-	private static final Point2D.Double DRONE_ORIGIN = new Point2D.Double(IMG_SIZE.getWidth() / 2, IMG_SIZE.getHeight());
 	/** The width of the vertical strip in the center of the image to be considered for target detection. */
 	private static final int IMG_CROP_WIDTH = 500;
 	/** Rectangle for cropping the image so that only a narrow vertical strip is considered for target detection. */
 	private static final Rect IMG_CROP = new Rect(
-			(int) ((IMG_SIZE.getWidth() - IMG_CROP_WIDTH) / 2),
+			(int) (DRONE_ORIGIN.x - IMG_CROP_WIDTH / 2),
 			0,
 			IMG_CROP_WIDTH,
 			(int) IMG_SIZE.getHeight());
