@@ -2175,7 +2175,6 @@ public class HPWindow extends JFrame implements Runnable {
         return answerFromInitialState;
     }
 
-//TODO: revisar esto. Con la nueva implementacion de "turnos" esto no va a funcionar
     private void exploration_selecting_actions()
     {
         if (this.mtsExplorer == null)
@@ -2201,24 +2200,27 @@ public class HPWindow extends JFrame implements Runnable {
                 mtsExplorer.reset();
                 drawExplorationMachines();
             }
-
-            Set<String> availableActions = this.mtsExplorer.getAvailableActions();
-
-            int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
-
-            if (choice == -1)
-                return;
-
-            Iterator<String> it = availableActions.iterator();
-            while(choice > 0)
+            else
             {
-                it.next();
-                choice--;
+                Set<String> availableActions = this.mtsExplorer.getAvailableActions();
+
+                int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
+
+                if (choice == -1)
+                    return;
+
+                Iterator<String> it = availableActions.iterator();
+                while(choice > 0)
+                {
+                    it.next();
+                    choice--;
+                }
+
+                this.mtsExplorer.explore(it.next());
+
+                printExecutedActionAndCurrentState();
             }
 
-            this.mtsExplorer.explore(it.next());
-
-            printExecutedActionAndCurrentState();
         }
         drawExplorationMachines();
     }
@@ -2277,7 +2279,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void exploration_continue() {
         String mtsControlProblemAnswer = exploration_step();
-        while (mtsControlProblemAnswer.equals("SOME") || mtsControlProblemAnswer.equals("RESET"))
+        while (mtsControlProblemAnswer.equals("SOME"))
             mtsControlProblemAnswer = exploration_step();
     }
 

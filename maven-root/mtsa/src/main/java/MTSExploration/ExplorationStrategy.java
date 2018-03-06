@@ -30,16 +30,13 @@ public class ExplorationStrategy {
         return actions;
     }
 
-//TODO: pensar un ejemplo en el que elija un conjunto vacio de acciones
-    public Set<String> chooseControllableActions(Set<String> availableControllableActions)
+    public Set<String> chooseControllableActions()
     {
-        if(!goal.getControllableActions().containsAll(availableControllableActions))
-            throw new UnsupportedOperationException("Controller is choosing uncontrollable actions");
-
-        Set<String> controllerActions = getControllerActions();
-        controllerActions.retainAll(availableControllableActions);
-        return controllerActions;
+        Set<String> chosenActions = new HashSet<>(getControllerActions());
+        chosenActions.retainAll(goal.getControllableActions());
+        return chosenActions;
     }
+
     //Podria servirme esto para poder despues buscar estados no explorados
     /**
      * Assumes input actions are controllable

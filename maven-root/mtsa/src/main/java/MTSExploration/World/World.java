@@ -100,8 +100,6 @@ public class World {
         return availableActions;
 
     }
-
-
     /**
      * Decides if it is the turn of the controller or the environment.
      * @return
@@ -118,6 +116,7 @@ public class World {
             throw new UnsupportedOperationException("No available actions for execution");
     }
 
+
     public String chooseAction(Set<String> controllableActions, Set<String> uncontrollableActions)
     {
         if(controllersTurn(controllableActions, uncontrollableActions))
@@ -126,7 +125,6 @@ public class World {
             return chooseAction(uncontrollableActions);
     }
 
-
     public String chooseAction(Set<String> actions)
     {
         ArrayList<String> array = new ArrayList<>();
@@ -134,18 +132,14 @@ public class World {
         return this.actionSelector.choose(array);
     }
 
-    /**
-     * Assumes input actions are uncontrollable
-     * @param availableActions
-     * @return
-     */
-    public String chooseUncontrollableAction(Set<String> availableActions)
-    {
-        //availableActions.removeAll(this.controllableActions);
 
-        ArrayList<String> array = new ArrayList<>();
-        array.addAll(availableActions);
-        return this.actionSelector.choose(array);
+    public String chooseAndExecuteAction(Set<String> chosenControllableActions)
+    {
+        Set<String> uncontrollableActions = new HashSet<>(getAvailableActions());
+        uncontrollableActions.removeAll(this.controllableActions);
+        String chosenAction = chooseAction(chosenControllableActions, uncontrollableActions);
+        execute(chosenAction);
+        return chosenAction;
     }
 
     public boolean inAlphabet(String action, int machineIdx)

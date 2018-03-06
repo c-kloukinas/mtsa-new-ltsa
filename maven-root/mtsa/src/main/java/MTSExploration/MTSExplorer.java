@@ -100,6 +100,20 @@ public class MTSExplorer {
     //Exploration
 
 
+    //PROBANDO VERSION PSEUDOCODIGO
+    public void explore()
+    {
+        Set<String> chosenControllableActions = this.strategy.chooseControllableActions();
+
+        String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);
+
+        refineKnowledge(executedAction);
+
+        this.lastExecutedAction = executedAction;
+        this.lastVisitedStates = knowledge.getCurrentStates();
+    }
+
+    /*
     public void explore()
     {
         Set<String> availableActions = this.world.getAvailableActions();
@@ -110,7 +124,7 @@ public class MTSExplorer {
         Set<String> availableUncontrollableActions = new HashSet<>(availableActions);
         availableUncontrollableActions.removeAll(this.goal.getControllableActions());
 
-        Set<String> chosenControllableActions = this.strategy.chooseControllableActions(availableControllableActions);
+        Set<String> chosenControllableActions = this.strategy.chooseControllableActions();
         String action = this.world.chooseAction(chosenControllableActions, availableUncontrollableActions);
 
         execute(action);
@@ -120,6 +134,7 @@ public class MTSExplorer {
         this.lastExecutedAction = action;
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
+    */
     /**
      * Chooses an action, executes it and updates the MTSKnowledge
      */
@@ -150,10 +165,23 @@ public class MTSExplorer {
     }
     */
 
+    /**
+     * Explores given a specified action. This method is used for manual exploration.
+     */
+    /*
     public void explore(String action)
     {
         execute(action);
         refineKnowledge();
+        this.lastExecutedAction = action;
+        this.lastVisitedStates = knowledge.getCurrentStates();
+    }
+    */
+
+    public void explore(String action)
+    {
+        world.execute(action);
+        refineKnowledge(action);
         this.lastExecutedAction = action;
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
@@ -185,6 +213,7 @@ public class MTSExplorer {
     */
     //I'm assuming that if the action is in the machine's alphabet, then it must be available to execute
     //as we have obtained this action from the enabled actions in the world
+    /*
     public void execute(String action)
     {
         for(int i = 0; i < knowledge.getMachines().length; i++)
@@ -201,10 +230,38 @@ public class MTSExplorer {
             }
         }
     }
+    */
 
+    //The new method now doesn't execute the action in the world, as it has already been executed
+    public void execute(String action)
+    {
+        for(int i = 0; i < knowledge.getMachines().length; i++)
+        {
+            //TODO: o pregunto en ambas si esta en el alfabeto o en ambas lo incluyo en el metodo
+            if(model.inAlphabet(action, i))
+            {
+                model.execute(action, i);
+                BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
+                BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
+                Long worldState = this.world.getCurrentState(i);
+                knowledge.execute(action, i, worldState, maybeTransitions, requiredTransitions);
+            }
+        }
+    }
+
+    //TODO: renombrar este metodo si es que sobrevive
     public void refineKnowledge()
     {
         //MTSKnowledge and world have the same number of machines
+        for(int i = 0; i < knowledge.getMachines().length; i++)
+        {
+            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
+        }
+    }
+
+    public void refineKnowledge(String chosenAction)
+    {
+        execute(chosenAction);
         for(int i = 0; i < knowledge.getMachines().length; i++)
         {
             knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
