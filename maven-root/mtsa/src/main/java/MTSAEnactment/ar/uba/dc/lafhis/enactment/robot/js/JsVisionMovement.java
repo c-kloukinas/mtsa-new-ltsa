@@ -159,7 +159,7 @@ public class JsVisionMovement {
 		move.addListener(e -> {
 			synchronized (targetLock) {
 				synchronized (moveToTargetLock) {
-					if (!moveToTarget || !closeToTarget) {
+					if (!moveToTarget) {
 						return;
 					}
 					targetFrames = 0;
