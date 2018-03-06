@@ -11,6 +11,7 @@ import MTSAEnactment.ar.uba.dc.lafhis.enactment.Enactor;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsVisionMovement.ArrivedAtTargetEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsVisionMovement.FacingTargetEvent;
+import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsVisionMovement.TargetLostEvent;
 import de.devoxx4kids.dronecontroller.network.ConnectionException;
 import de.devoxx4kids.dronecontroller.network.DroneConnection;
 import de.devoxx4kids.dronecontroller.network.WirelessLanDroneConnection;
@@ -113,7 +114,7 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	// controllable actions
 	private final A moveE, moveW, moveN, moveS;
 	// uncontrollable actions
-	private final A arrive;
+	private final A arrive, obstacle;
 
 	// 2D grid logic
 	/** The direction the drone is currently facing.*/
@@ -138,6 +139,8 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	private final Object turnLock = new Object();
 	/** True iff turning towards a target is done. */
 	private volatile boolean turnDone;
+	/** True iff the target could not be found. */
+	private volatile boolean targetLost;
 	/** Controls the drone's movements. */
 	private JsMovement move;
 	/** The thread for {@link #move}. */
@@ -162,14 +165,14 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	 */
 	public JsEnactor(String name,
 			A moveE, A moveW, A moveN, A moveS,
-			A arrive) {
+			A arrive, A obstacle) {
 		super(name);
 		this.moveE = moveE;
 		this.moveW = moveW;
 		this.moveN = moveN;
 		this.moveS = moveS;
 		this.arrive = arrive;
-		setReactItSelf(true);
+		this.obstacle = obstacle;
 	}
 
 	@Override
@@ -183,8 +186,6 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 			move(Direction.NORTH);
 		} else if (moveS.equals(a)) {
 			move(Direction.SOUTH);
-		} else if (arrive.equals(a)) {
-			arrive();
 		}
 	}
 
@@ -237,6 +238,7 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 			public void onFacingTarget(FacingTargetEvent e) {
 				synchronized (turnLock) {
 					turnDone = true;
+					targetLost = false;
 					turnLock.notifyAll();
 				}
 			}
@@ -246,6 +248,15 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 				synchronized (moveLock) {
 					moveDone = true;
 					moveLock.notifyAll();
+				}
+			}
+
+			@Override
+			public void onTargetLost(TargetLostEvent e) {
+				synchronized (turnLock) {
+					turnDone = true;
+					targetLost = true;
+					turnLock.notifyAll();
 				}
 			}
 		});
@@ -283,6 +294,14 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	 */
 	private void move(Direction direction) {
 		face(direction);
+		if (targetLost) {
+			try {
+				fireTransitionEvent(obstacle);
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+			return;
+		}
 		synchronized (moveLock) {
 			visMove.setMoveToTarget(true);
 			moveDone = false;
@@ -297,13 +316,6 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 		} catch (Exception e) {
 			throw new RuntimeException(e);
 		}
-	}
-
-	/**
-	 * Called when the arrive action occurs.
-	 */
-	private void arrive() {
-		move.setSpeed(0);
 	}
 
 	/**

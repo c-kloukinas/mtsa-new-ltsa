@@ -19,7 +19,6 @@ import org.opencv.imgproc.Imgproc;
 
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsCamera.ImageReceivedEvent;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.Mats;
-import MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.util.TimeUtils;
 import nu.pattern.OpenCV;
 
 /**
@@ -139,7 +138,7 @@ public class JsVision {
 				this.targetYaw = Double.NaN;
 				this.targetDistance = Double.NaN;
 			} else {
-				final double scale = TimeUtils.MS_TO_S;
+				final double scale = 0.001; // millimeters to meters
 				this.targetPos = new Point2D.Double(
 						(targetImgPos.x - DRONE_ORIGIN.x) * scale,
 						-(targetImgPos.y - DRONE_ORIGIN.y) * scale);

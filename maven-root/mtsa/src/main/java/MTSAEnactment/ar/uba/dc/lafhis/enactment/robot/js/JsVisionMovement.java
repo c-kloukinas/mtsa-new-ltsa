@@ -1,5 +1,6 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -30,6 +31,12 @@ public class JsVisionMovement {
 		 * @param e event
 		 */
 		public void onFacingTarget(FacingTargetEvent e);
+
+		/**
+		 * Called when the target could not be found for a while.
+		 * @param e event
+		 */
+		public void onTargetLost(TargetLostEvent e);
 	}
 
 	/**
@@ -80,12 +87,30 @@ public class JsVisionMovement {
 		}
 	}
 
+	/**
+	 * An event indicating that the target could not be found for a while.
+	 * 
+	 * @author Timo G&uuml;nther
+	 */
+	public class TargetLostEvent extends Event {
+
+		/**
+		 * Constructs a new instance of this class.
+		 * @param time the time in milliseconds when the target was lost
+		 */
+		public TargetLostEvent(long time) {
+			super(time);
+		}
+	}
+
 	/** The speed at which the drone is to travel. */
 	private static final double SPEED = 0.25;
 	/** The yaw that needs to be achieved (in either direction) to be considered on target. */
 	private static final double TARGET_YAW = Math.PI / 128;
 	/** The distance in meters that needs to be achieved to be considered close to the target. */
 	private static final double TARGET_DISTANCE = 0.2;
+	/** The number of consecutive processed frames without target found until the target is considered lost. */
+	private static final int TARGET_LOST = 15;
 
 	/** The listeners to notify. */
 	private final List<Listener> listeners = new LinkedList<>();
@@ -104,8 +129,16 @@ public class JsVisionMovement {
 	/** True iff close to the target. */
 	private volatile boolean closeToTarget;
 
-	/** The lock for {@link #onTargetFound(ImageProcessedEvent)}. */
+	/** The number of consecutive processed frames that need to have similar angles to the target in order to commit to turning. */
+	private static final int TARGET_YAW_AGREEMENT_COUNT = 3;
+	/** The maximum distance between two angles to be considered similar. */
+	private static final double TARGET_YAW_AGREEMENT_MARGIN = Math.PI / 32;
+	/** The lock for {@link #onTargetFound(ImageProcessedEvent)} and {@link #onTargetNotFound(ImageProcessedEvent)}. */
 	private final Object targetLock = new Object();
+	/** The yaws of the last few consecutive targets found. */
+	private final List<Double> targetYaws = new ArrayList<>(TARGET_YAW_AGREEMENT_COUNT);
+	/** The number of consecutive processed frames with a target if positive or no target if negative. */
+	private volatile int targetFrames;
 
 	/**
 	 * Constructs a new instance of this class
@@ -116,10 +149,11 @@ public class JsVisionMovement {
 		this.move = move;
 		vis.addListener(e -> {
 			synchronized (targetLock) {
-				if (!e.isTargetFound()) {
-					return;
+				if (e.isTargetFound()) {
+					onTargetFound(e);
+				} else {
+					onTargetNotFound(e);
 				}
-				onTargetFound(e);
 			}
 		});
 		move.addListener(e -> {
@@ -128,6 +162,9 @@ public class JsVisionMovement {
 					if (!moveToTarget || !closeToTarget) {
 						return;
 					}
+					targetFrames = 0;
+					moveToTarget = false;
+					closeToTarget = false;
 					notifyArrivedAtTarget(new ArrivedAtTargetEvent(System.currentTimeMillis()));
 				}
 			}
@@ -139,15 +176,22 @@ public class JsVisionMovement {
 	 * @param e event
 	 */
 	private void onTargetFound(ImageProcessedEvent e) {
+		targetFrames = Math.max(0, targetFrames) + 1;
 		synchronized (faceTargetLock) {
 			if (faceTarget) {
-				final double yaw = e.getTargetYaw();
-				if (Math.abs(yaw) <= TARGET_YAW) { // on target
+				final double targetYaw = e.getTargetYaw();
+				if (isTargetYawAgreement(targetYaw)) {
+					if (Math.abs(targetYaw) <= TARGET_YAW) { // on target
+						move.setTurn(0);
+						targetFrames = 0;
+						faceTarget = false;
+						targetYaws.clear();
+						notifyFacingTarget(new FacingTargetEvent(System.currentTimeMillis()));
+					} else { // not on target
+						move.setTurn(targetYaw);
+					}
+				} else {
 					move.setTurn(0);
-					faceTarget = false;
-					notifyFacingTarget(new FacingTargetEvent(System.currentTimeMillis()));
-				} else { // not on target
-					move.setTurn(yaw);
 				}
 			}
 		}
@@ -163,6 +207,51 @@ public class JsVisionMovement {
 				}
 			}
 		}
+	}
+
+	/**
+	 * Called when a target was not found.
+	 * @param e event
+	 */
+	private void onTargetNotFound(ImageProcessedEvent e) {
+		synchronized (faceTargetLock) {
+			if (faceTarget) {
+				targetFrames = Math.min(0, targetFrames) - 1;
+				if (Math.abs(targetFrames) < TARGET_LOST) {
+					return;
+				}
+				targetFrames = 0;
+				faceTarget = false;
+				notifyTargetLost(new TargetLostEvent(System.currentTimeMillis()));
+			}
+		}
+	}
+
+	/**
+	 * Returns true iff there is an agreement regarding the yaw of the last few consecutive targets.
+	 * This is the case iff all of them are similar.
+	 * If false, the yaw cannot be relied upon due to noise or being in the middle of turning.
+	 * @param targetYaw yaw to the target
+	 * @return true iff there is an agreement
+	 */
+	private boolean isTargetYawAgreement(double targetYaw) {
+		boolean agree = true;
+		for (final double oldYaw : targetYaws) {
+			if (Math.abs(targetYaw - oldYaw) >= TARGET_YAW_AGREEMENT_MARGIN) {
+				agree = false;
+				break;
+			}
+		}
+		if (!agree) {
+			targetYaws.clear();
+			return false;
+		}
+		targetYaws.add(targetYaw);
+		if (targetYaws.size() < TARGET_YAW_AGREEMENT_COUNT) {
+			return false;
+		}
+		targetYaws.remove(0);
+		return true;
 	}
 
 	/**
@@ -227,6 +316,18 @@ public class JsVisionMovement {
 		synchronized (listeners) {
 			for (final Listener l : listeners) {
 				l.onFacingTarget(e);
+			}
+		}
+	}
+
+	/**
+	 * Notifies each listener that the target could not be found for a while.
+	 * @param e event
+	 */
+	protected void notifyTargetLost(TargetLostEvent e) {
+		synchronized (listeners) {
+			for (final Listener l : listeners) {
+				l.onTargetLost(e);
 			}
 		}
 	}

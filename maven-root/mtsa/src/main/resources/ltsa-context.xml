@@ -208,6 +208,7 @@
 		<constructor-arg index="3" value="move.n"/>
 		<constructor-arg index="4" value="move.s"/>
 		<constructor-arg index="5" value="arrive"/>
+		<constructor-arg index="6" value="obstacle"/>
 	</bean>
 	
 	
