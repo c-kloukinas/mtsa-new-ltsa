@@ -105,13 +105,12 @@ public class UpdatingControllerSafetySynthesizer {
                 }
             }
         }
-//        // add all .old accions to MTS so as to avoid problems while parallel composition
-//        // I think is useless but I want to keep the structure consistent
-//        for (String action : controllableActions) {
-//            if (UpdatingControllersUtils.isNotUpdateAction(action)) {
-//                env.addAction(action + UpdateConstants.OLD_LABEL);
-//            }
-//        }
+        // If there's no transition with a controllable action, its .old action will not be present in env.
+        for (String action : controllableActions) {
+            if (UpdatingControllersUtils.isNotUpdateAction(action)) {
+                env.addAction(action + UpdateConstants.OLD_LABEL);
+            }
+        }
     }
 
     public static Vector<CompactState> getDontDoTwiceGoals(String[] alphabet) {
