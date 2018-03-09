@@ -126,8 +126,10 @@ public class JsVisionMovement {
 	private final Object moveToTargetLock = new Object();
 	/** True to move towards the target. */
 	private volatile boolean moveToTarget;
-	/** True iff close to the target. */
+	/** Whether the drone is close to the target. */
 	private volatile boolean closeToTarget;
+	/** Whether the drone has started moving towards the target yet. */
+	private volatile boolean startedMovingToTarget;
 
 	/** The number of consecutive processed frames that need to have similar angles to the target in order to commit to turning. */
 	private static final int TARGET_YAW_AGREEMENT_COUNT = 3;
@@ -162,9 +164,7 @@ public class JsVisionMovement {
 					if (!moveToTarget) {
 						return;
 					}
-					targetFrames = 0;
-					moveToTarget = false;
-					closeToTarget = false;
+					setMoveToTarget(false);
 					notifyArrivedAtTarget(new ArrivedAtTargetEvent(System.currentTimeMillis()));
 				}
 			}
@@ -183,12 +183,10 @@ public class JsVisionMovement {
 				if (isTargetYawAgreement(targetYaw)) {
 					if (Math.abs(targetYaw) <= TARGET_YAW) { // on target
 						move.setTurn(0);
-						targetFrames = 0;
-						faceTarget = false;
-						targetYaws.clear();
+						setFaceTarget(false);
 						notifyFacingTarget(new FacingTargetEvent(System.currentTimeMillis()));
 					} else { // not on target
-						move.setTurn(targetYaw);
+						move.setTurn(targetYaw); // turn towards target
 					}
 				} else {
 					move.setTurn(0);
@@ -198,12 +196,12 @@ public class JsVisionMovement {
 		synchronized (moveToTargetLock) {
 			if (moveToTarget) {
 				final double ds = e.getTargetDistance();
-				if (closeToTarget || ds < TARGET_DISTANCE) { // close to target
-					closeToTarget = true; // stop considering camera input to avoid skipping over the target
-				} else { // far away from target
+				closeToTarget |= ds < TARGET_DISTANCE; // if close, stop considering camera input to avoid skipping over the target
+				if (!closeToTarget || !startedMovingToTarget) {
 					final long t = e.getImageReceivedEvent().getTime();
 					final double s = move.getDistance(t) + ds;
-					move.setDestination(s, SPEED, 0);
+					move.setDestination(s, SPEED, 0); // move to target
+					startedMovingToTarget = true;
 				}
 			}
 		}
@@ -216,12 +214,12 @@ public class JsVisionMovement {
 	private void onTargetNotFound(ImageProcessedEvent e) {
 		synchronized (faceTargetLock) {
 			if (faceTarget) {
+				move.setTurn(0);
 				targetFrames = Math.min(0, targetFrames) - 1;
 				if (Math.abs(targetFrames) < TARGET_LOST) {
 					return;
 				}
-				targetFrames = 0;
-				faceTarget = false;
+				setFaceTarget(false);
 				notifyTargetLost(new TargetLostEvent(System.currentTimeMillis()));
 			}
 		}
@@ -262,6 +260,8 @@ public class JsVisionMovement {
 		synchronized (moveToTargetLock) {
 			this.moveToTarget = moveToTarget;
 			this.closeToTarget = false;
+			this.startedMovingToTarget = false;
+			this.targetFrames = 0;
 		}
 	}
 
@@ -272,6 +272,8 @@ public class JsVisionMovement {
 	public void setFaceTarget(boolean faceTarget) {
 		synchronized (faceTargetLock) {
 			this.faceTarget = faceTarget;
+			this.targetFrames = 0;
+			this.targetYaws.clear();
 		}
 	}
 
