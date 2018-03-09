@@ -218,15 +218,15 @@ public class JsMovement extends JsSpeedometer.SynchronizedDecorator implements R
 	@Override
 	public void run() {
 		try {
-			long lastMovementDone = Long.MIN_VALUE;
 			long next = System.currentTimeMillis();
 			while (!Thread.interrupted()) {
 				synchronized (moveLock) {
 					final long t = System.currentTimeMillis();
 
 					// Approach the destination.
+					boolean destinationReached = false;
 					if (!Double.isNaN(dEnd)) {
-						setSpeedFromDestination(t);
+						destinationReached = setSpeedFromDestination(t);
 					}
 
 					// Send a command.
@@ -237,8 +237,8 @@ public class JsMovement extends JsSpeedometer.SynchronizedDecorator implements R
 							0));
 
 					// Notify the listeners.
-					if (t >= newest.t && newest.t >= lastMovementDone) { // in last segment but not yet notified
-						lastMovementDone = t;
+					if (destinationReached) {
+						resetDestination();
 						notifyMovementDone(new MovementDoneEvent(t));
 					}
 				}
@@ -355,17 +355,14 @@ public class JsMovement extends JsSpeedometer.SynchronizedDecorator implements R
 	/**
 	 * Sets the speed based on the remaining distance to the destination.
 	 * @param t absolute time in milliseconds
+	 * @return true iff the destination was reached
 	 */
-	private void setSpeedFromDestination(long t) {
+	private boolean setSpeedFromDestination(long t) {
 		final double progress = Maths.normalizeLinear(getDistance(t), dStart, dEnd);
-		final double speed;
-		if (progress > 0.95) { // destination reached
-			speed = speedEnd;
-			resetDestination();
-		} else {
-			speed = Maths.scaleLinear(progress, speedStart, speedEnd);
-		}
+		final boolean destinationReached = progress > 0.95;
+		final double speed = destinationReached ? speedEnd : Maths.scaleLinear(progress, speedStart, speedEnd);
 		setSpeed(t, speed);
+		return destinationReached;
 	}
 
 	/**
