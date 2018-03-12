@@ -203,10 +203,10 @@
 
 	<bean id="JumpingSumo" class="MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.js.JsEnactor">
 		<constructor-arg index="0" value="Jumping Sumo"/>
-		<constructor-arg index="1" value="move.e"/>
-		<constructor-arg index="2" value="move.w"/>
-		<constructor-arg index="3" value="move.n"/>
-		<constructor-arg index="4" value="move.s"/>
+		<constructor-arg index="1" value="go.e"/>
+		<constructor-arg index="2" value="go.w"/>
+		<constructor-arg index="3" value="go.n"/>
+		<constructor-arg index="4" value="go.s"/>
 		<constructor-arg index="5" value="arrive"/>
 		<constructor-arg index="6" value="obstacle"/>
 	</bean>

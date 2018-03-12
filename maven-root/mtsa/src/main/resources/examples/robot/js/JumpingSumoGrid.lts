@@ -6,18 +6,18 @@ range X = XMin..XMax
 range Y = YMin..YMax
 
 
-set Controllable = {move.{n,e,s,w}, pos[x:X][y:Y]}
+set Controllable = {go.{n,e,s,w}, pos[x:X][y:Y]}
 set Uncontrollable = {arrive, obstacle}
 set Alphabet = {Controllable, Uncontrollable}
 
 
 DRONE = POS[XMin][YMin],
-POS[x:X][y:Y] = (pos[x][y] -> MOVE[x][y]),
-MOVE[x:X][y:Y] =
-  ( when (x>XMin) move.w -> (obstacle -> POS[x][y] | arrive -> POS[x-1][y])
-  | when (x<XMax) move.e -> (obstacle -> POS[x][y] | arrive -> POS[x+1][y])
-  | when (y>YMin) move.n -> (obstacle -> POS[x][y] | arrive -> POS[x][y-1])
-  | when (y<YMax) move.s -> (obstacle -> POS[x][y] | arrive -> POS[x][y+1])
+POS[x:X][y:Y] = (pos[x][y] -> GO[x][y]),
+GO[x:X][y:Y] =
+  ( when (x>XMin) go.w -> (obstacle -> POS[x][y] | arrive -> POS[x-1][y])
+  | when (x<XMax) go.e -> (obstacle -> POS[x][y] | arrive -> POS[x+1][y])
+  | when (y>YMin) go.n -> (obstacle -> POS[x][y] | arrive -> POS[x][y-1])
+  | when (y<YMax) go.s -> (obstacle -> POS[x][y] | arrive -> POS[x][y+1])
   ).
 
 ||ENV = DRONE.

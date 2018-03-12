@@ -112,7 +112,7 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	}
 
 	// controllable actions
-	private final A moveE, moveW, moveN, moveS;
+	private final A goE, goW, goN, goS;
 	// uncontrollable actions
 	private final A arrive, obstacle;
 
@@ -164,13 +164,13 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	 * Constructor hooked into <code>ltsa-context.xml</code>.
 	 */
 	public JsEnactor(String name,
-			A moveE, A moveW, A moveN, A moveS,
+			A goE, A goW, A goN, A goS,
 			A arrive, A obstacle) {
 		super(name);
-		this.moveE = moveE;
-		this.moveW = moveW;
-		this.moveN = moveN;
-		this.moveS = moveS;
+		this.goE = goE;
+		this.goW = goW;
+		this.goN = goN;
+		this.goS = goS;
 		this.arrive = arrive;
 		this.obstacle = obstacle;
 	}
@@ -178,13 +178,13 @@ public class JsEnactor<S, A> extends Enactor<S, A> {
 	@Override
 	protected void primitiveHandleTransitionEvent(TransitionEvent<A> transitionEvent) throws Exception {
 		final A a = transitionEvent.getAction();
-		if (moveE.equals(a)) {
+		if (goE.equals(a)) {
 			move(Direction.EAST);
-		} else if (moveW.equals(a)) {
+		} else if (goW.equals(a)) {
 			move(Direction.WEST);
-		} else if (moveN.equals(a)) {
+		} else if (goN.equals(a)) {
 			move(Direction.NORTH);
-		} else if (moveS.equals(a)) {
+		} else if (goS.equals(a)) {
 			move(Direction.SOUTH);
 		}
 	}
