@@ -17,10 +17,14 @@
     <profiles>
         <profile>
             <id>usersRun</id>
+            <activation>
+                <activeByDefault>true</activeByDefault>
+            </activation>
             <properties>
                 <noLogging>OFF</noLogging> <!--set log ON if you want to see console debug-->
                 <fork.number>4</fork.number>
                 <thread.count>4</thread.count>
+                <env.maxmem></env.maxmem>
             </properties>
         </profile>
         <profile>
@@ -34,7 +38,7 @@
             <properties>
                 <env.maxmem>4096m</env.maxmem>
                 <fork.number>1</fork.number>
-                <thread.count>4</thread.count>
+                <thread.count>8</thread.count>
                 <noLogging>OFF</noLogging>
             </properties>
         </profile>
@@ -44,6 +48,7 @@
     <build>
         <testSourceDirectory>src/test/java/</testSourceDirectory>
         <plugins>
+
 
             <plugin>
                 <artifactId>maven-compiler-plugin</artifactId>
@@ -56,6 +61,21 @@
                     <target>1.8</target>
                 </configuration>
             </plugin>
+
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-jar-plugin</artifactId>
+                <version>2.5</version>
+                <configuration>
+                    <archive>
+                        <manifest>
+                            <addClasspath>true</addClasspath>
+                            <mainClass>HPWindow</mainClass>
+                        </manifest>
+                    </archive>
+                </configuration>
+            </plugin>
+
             <plugin>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>2.20.1</version>
@@ -164,6 +184,12 @@
     </repositories>
 
     <dependencies>
+        <dependency>
+            <groupId>org.apache.maven</groupId>
+            <artifactId>maven-archiver</artifactId>
+            <version>3.2.0</version>
+        </dependency>
+
         <dependency>
             <groupId>org.gnu</groupId>
             <artifactId>jel</artifactId>
@@ -383,11 +409,6 @@
 
     <reporting>
         <plugins>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
-                <artifactId>maven-jxr-plugin</artifactId>
-                <version>2.5</version>
-            </plugin>
 
 
             <plugin>
