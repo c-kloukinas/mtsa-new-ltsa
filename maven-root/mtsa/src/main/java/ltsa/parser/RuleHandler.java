@@ -1,11 +1,12 @@
-package ltsa;
+package ltsa.parser;
 
 import com.creativewidgetworks.goldparser.engine.ParserException;
 import com.creativewidgetworks.goldparser.engine.Reduction;
 import com.creativewidgetworks.goldparser.parser.GOLDParser;
 import com.creativewidgetworks.goldparser.parser.ProcessRule;
+import ltsa.parser.ReductionHandler;
 
-@ProcessRule(rule={
+@ProcessRule(rule = {
         "<Mtsa> ::= <Statements>",
         "<Statements> ::= <Statement> <Statements>",
         "<Statements> ::= <Statement>",
@@ -155,14 +156,18 @@ public class RuleHandler extends Reduction {
         theParser = parser;  // Save so execute() has access.
         Reduction reduction = parser.getCurrentReduction();
         if (reduction != null) {
+            ReductionHandler.execute(reduction);
             // Insert your code here
         } else {
             parser.raiseParserException(getClass().getSimpleName() + " expected to find a current reduction object.");
         }
     }
 
+
     @Override
     public void execute() throws ParserException {
+
         // Insert your code here
+        // Creo que esto no lo voy a usar porque voy a popular los diccionarios arriba con el switch
     }
 }

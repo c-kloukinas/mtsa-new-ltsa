@@ -5,6 +5,8 @@ package ltsa.ui;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import com.creativewidgetworks.goldparser.parser.GOLDParser;
+import com.creativewidgetworks.goldparser.parser.Scope;
+import com.creativewidgetworks.goldparser.parser.Variable;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
@@ -1897,9 +1899,12 @@ public class HPWindow extends JFrame implements Runnable {
             e.printStackTrace();
         }
         parser.setGenerateTree(false);
-        boolean parsedWithoutError = parser.parseSourceStatements(ltsInputString.getSource());
+        String text = ltsInputString.getSource();
+        boolean parsedWithoutError = parser.parseSourceStatements(text);
         if (parsedWithoutError) {
-            parser.getCurrentReduction().execute();
+            executeParser(cs,ps,ex);
+            //continuar con el codigo actual de ejecutar
+            //parser.getCurrentReduction().execute();
         } else {
             displayError(parser.getErrorMessage());
         }
@@ -2611,17 +2616,24 @@ public class HPWindow extends JFrame implements Runnable {
     public boolean parse(Hashtable cs, Hashtable ps, Hashtable ex) {
 
 //TODO: separate methods when parsing empty or non valid file
-        String oldChoice = (String) targetChoice.getSelectedItem();
 
         if (cs == null && ps == null) {
             cs = new Hashtable();
             ps = new Hashtable();
+            //TODO: ver si tengo que agregar ex=null en la condicion del if
             ex = new Hashtable();
             doparse(cs, ps, ex);
         }
 
-        if (cs == null)
+        return executeParser(cs, ps, ex);
+    }
+
+    public boolean executeParser(Hashtable cs, Hashtable ps, Hashtable ex) {
+        if (cs == null) {
             return false;
+        }
+
+        String oldChoice = (String) targetChoice.getSelectedItem();
         targetChoice.removeAllItems();
 
         if (ex.size() == 0) {
@@ -2629,25 +2641,11 @@ public class HPWindow extends JFrame implements Runnable {
                 targetChoice.addItem(DEFAULT);
             } else {
                 Enumeration e = cs.keys();
-                java.util.List forSort = new ArrayList();
-                while (e.hasMoreElements()) {
-                    forSort.add(e.nextElement());
-                }
-                Collections.sort(forSort);
-                for (Object aForSort : forSort) {
-                    targetChoice.addItem(aForSort);
-                }
+                sortDictionay(e);
             }
         } else {
             Enumeration e = ex.keys();
-            java.util.List forSort = new ArrayList();
-            while (e.hasMoreElements()) {
-                forSort.add(e.nextElement());
-            }
-            Collections.sort(forSort);
-            for (Object aForSort : forSort) {
-                targetChoice.addItem(aForSort);
-            }
+            sortDictionay(e);
         }
 
         if (oldChoice != null) {
@@ -2694,6 +2692,17 @@ public class HPWindow extends JFrame implements Runnable {
         }
         // validate(); //seems to cause deadlock in GUI
         return true;
+    }
+
+    private void sortDictionay(Enumeration e) {
+        java.util.List forSort = new ArrayList();
+        while (e.hasMoreElements()) {
+            forSort.add(e.nextElement());
+        }
+        Collections.sort(forSort);
+        for (Object aForSort : forSort) {
+            targetChoice.addItem(aForSort);
+        }
     }
 
     // ------------------------------------------------------------------------
