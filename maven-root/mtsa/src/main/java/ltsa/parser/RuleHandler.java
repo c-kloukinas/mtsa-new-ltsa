@@ -4,6 +4,7 @@ import com.creativewidgetworks.goldparser.engine.ParserException;
 import com.creativewidgetworks.goldparser.engine.Reduction;
 import com.creativewidgetworks.goldparser.parser.GOLDParser;
 import com.creativewidgetworks.goldparser.parser.ProcessRule;
+import com.creativewidgetworks.goldparser.parser.Variable;
 import ltsa.parser.ReductionHandler;
 
 @ProcessRule(rule = {
@@ -156,7 +157,8 @@ public class RuleHandler extends Reduction {
         theParser = parser;  // Save so execute() has access.
         Reduction reduction = parser.getCurrentReduction();
         if (reduction != null) {
-            ReductionHandler.execute(reduction);
+            Variable result = ReductionHandler.execute(reduction);
+            this.setValue(result);
             // Insert your code here
         } else {
             parser.raiseParserException(getClass().getSimpleName() + " expected to find a current reduction object.");

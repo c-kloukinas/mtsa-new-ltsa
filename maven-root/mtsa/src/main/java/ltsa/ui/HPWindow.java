@@ -31,6 +31,7 @@ import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.ltl.FormulaFactory;
 import ltsa.lts.util.MTSUtils;
+import ltsa.parser.ReductionHandler;
 import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
@@ -1889,6 +1890,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
         resetInput();
+        ReductionHandler.initialize(cs,ps,ex);
         GOLDParser parser = null;
         try {
             parser = new GOLDParser(
