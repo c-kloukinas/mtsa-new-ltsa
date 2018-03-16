@@ -38,12 +38,7 @@ public class LTSChoiceView<S,A> implements LTS<S,A>{
 
     private BinaryRelation<A,S> filter(BinaryRelation<A,S> transitions, Choice<A> choice){
         BinaryRelation<A,S> result = new MapSetBinaryRelation<A,S>();
-        Set<A> enabled;
-        if(Sets.intersection(choice.getAvailableLabels(),controllable).isEmpty()){
-            enabled = choice.getAvailableLabels();
-        }else{
-            enabled = Sets.intersection(choice.getAvailableLabels(),controllable);
-        }
+        Set<A> enabled = choice.getAvailableLabels();
         for(Pair<A,S> transition : transitions){
             if(enabled.contains(transition.getFirst())){
                 result.addPair(transition);
