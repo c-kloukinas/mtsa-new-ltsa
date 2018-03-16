@@ -74,8 +74,8 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 		//The state may not be defined for this scheduler if it'environmentState not reachable for every mts after applying the scheduler.
 		if(isDefined(environmentState)){
 			Choice<Alphabet> c = this.choices.get(environmentState);
-			//If has alternative implies the choice is controllable. 
-			if(!c.hasAlternative()){
+			//If the choice is not controllable then is uncontrollable or ends that must be enabled.
+			if(Sets.intersection(c.getChoice(),getControllableActions()).isEmpty()){
 				for(Alphabet label : c.getChoice()){
 					addTransitions(controllerState, result, transitions, label);
 				}
