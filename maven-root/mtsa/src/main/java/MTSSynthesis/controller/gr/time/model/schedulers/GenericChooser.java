@@ -44,13 +44,6 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 	}
 
 
-	public boolean isDefined(EnvironmentState environmentState, Alphabet label, Set<Alphabet> enabledLabels){
-	 	Choice<Alphabet> stateChoice = choices.get(environmentState);
-	 	return stateChoice!=null
-				&& (stateChoice.getChoice().contains(label) || (Sets.intersection(enabledLabels, stateChoice.getChoice()).isEmpty()  && stateChoice.getAlternative().contains(label) ));
-
-	}
-
 	public Set<EnvironmentState> getStates(){
 		return this.choices.keySet();
 	}
@@ -82,6 +75,10 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 			}
 			else{
 				//Controllable action may not be in the available actions
+//				for(int i =0 ; i < c.getChoices().size() -1;i++){
+//					Alphabet label = choices.get(i).getChoice().iterator().next();
+//				}
+				System.out.println("CHOICE:" + c.getChoice());
 				for(Alphabet label : c.getChoice()){
 					if(transitions.getImage(label).isEmpty()){
 						boolean choosed = false;
@@ -89,10 +86,12 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 						for(Alphabet k : getControllableActions()){
 							if(!transitions.getImage(k).isEmpty()){
 								addTransitions(controllerState, result, transitions, k);
+								System.out.println("TRANSITIONS:" + transitions.toString());
 								choosed = true;
 								break;
 							}
 						}
+
 						//There is no controllable action available.
 						if(!choosed){
 							if(c.hasAlternative()){
@@ -100,7 +99,7 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 									addTransitions(controllerState, result, transitions, alt);
 								}
 							}else{
-								throw new RuntimeException("There is no action available after applying the scheduller.");
+								throw new RuntimeException("There is no action available after applying the scheduler.");
 							}
 						}
 					}else{//The same controllable transition is available.
