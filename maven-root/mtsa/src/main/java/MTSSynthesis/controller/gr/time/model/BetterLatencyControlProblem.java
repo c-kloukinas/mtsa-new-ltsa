@@ -234,17 +234,7 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         }
 
         environment.setInitialState(initial);
-//        Set<Choice<A>> bestChoices = ranking.best();
-//        for (Choice<A> chB: bestChoices){
-//            if(gotWorse.contains(chB)){
-//                System.out.println("Unexpected: " + chB);
-//                System.out.println("Worse: " + gotWorse.toString());
-//                System.out.println("Controller: " + controller.toString());
-//                throw new RuntimeException("No puede ser...");
-//          r  }
-//        }
-//        System.out.println("The number of choices is " + bestChoices.size());
-//        return choose(bestChoices);
+
         if(gotWorse.containsAll(alternatives)){
             return gotWorse;
         }else {
@@ -270,22 +260,6 @@ public class BetterLatencyControlProblem<S,A> implements ControlProblem<S,A> {
         return transitionsRemoved;
     }
 
-    private Choice<A> choose(Set<Choice<A>> choices){
-        /**@ezecastellano: I choose one of them randomly.
-         * However, I would rather prefer to return a one that is starting an activity,
-         * instead of one that only waits for the activity to be finished.
-        Should I consider all of them while analysing the ancestors?*/
-        if(choices.size() > 1){
-            for(Choice<A> choice: choices) {
-                if(choice.hasAlternative())
-                    return choice;
-            }
-        }
-        for(Choice<A> choice: choices) {
-            return choice;
-        }
-        return null;
-    }
 
     private Result partialComparison(Pair<S,S> state, Choice<A> choice1, Choice<A> choice2, ActivityLTS<Pair<S,S>,A> controller, Set<Pair<S,S>> composedFinalStates,
                                      Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, LTS<S,A> environment, Integer maxSchedulers, Integer maxControllers){
