@@ -101,6 +101,12 @@ public class ReductionHandler {
             case ">=":
                 result = left >= right;
                 break;
+            case "!=":
+                result = left != right;
+                break;
+            case "==":
+                result = left == right;
+                break;
         }
         return new Variable(result);
     }
