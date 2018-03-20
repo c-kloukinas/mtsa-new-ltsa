@@ -31,6 +31,9 @@ public class ReductionHandler {
 
 
     public static Variable execute(Reduction reduction) {
+        int left;
+        int right;
+        String token;
         switch (reduction.getParent().getTableIndex()) {
             /*TODO: add to parser these options
             //case Symbol.BACKSLASH:
@@ -43,20 +46,25 @@ public class ReductionHandler {
             //case Symbol.OR:
             //case Symbol.POWER:
             */
-            case RULE_EXP2_PLUS:
-            case RULE_EXP2_MINUS:
-            case RULE_EXP3_TIMES:
-            case RULE_EXP3_DIV:
-            case RULE_EXP3_PERCENT:
             case RULE_EXP_LT:
             case RULE_EXP_LTEQ:
             case RULE_EXP_GT:
             case RULE_EXP_GTEQ:
             case RULE_EXP_EQEQ:
             case RULE_EXP_EXCLAMEQ:
-                int left = reduction.get(0).asReduction().getValue().asInt();
-                int right = reduction.get(2).asReduction().getValue().asInt();
-                Object token = reduction.get(1).getData();
+                left = reduction.get(0).asReduction().getValue().asInt();
+                right = reduction.get(2).asReduction().getValue().asInt();
+                token = reduction.get(1).asString();
+                //Variable[] res = {leftValue, rightValue};
+                return compare(left, right, token);
+            case RULE_EXP2_PLUS:
+            case RULE_EXP2_MINUS:
+            case RULE_EXP3_TIMES:
+            case RULE_EXP3_DIV:
+            case RULE_EXP3_PERCENT:
+                left = reduction.get(0).asReduction().getValue().asInt();
+                right = reduction.get(2).asReduction().getValue().asInt();
+                token = reduction.get(1).asString();
                 //Variable[] res = {leftValue, rightValue};
                 return evaluate(left, right, token);
             case RULE_EXP4_NUMBER:
@@ -78,8 +86,41 @@ public class ReductionHandler {
         return null;
     }
 
-    private static Variable evaluate(int left, int right, Object token) {
-        BigDecimal result = new BigDecimal(left + right);
+    private static Variable compare(int left, int right, String token) {
+        Boolean result = true;
+        switch (token) {
+            case "<":
+                result = left < right;
+                break;
+            case ">":
+                result = left > right;
+                break;
+            case "<=":
+                result = left <= right;
+                break;
+            case ">=":
+                result = left >= right;
+                break;
+        }
+        return new Variable(result);
+    }
+
+    private static Variable evaluate(int left, int right, String token) {
+        BigDecimal result = null;
+        switch (token) {
+            case "+":
+                result = new BigDecimal(left + right);
+                break;
+            case "-":
+                result = new BigDecimal(left - right);
+                break;
+            case "/":
+                result = new BigDecimal(left / right);
+                break;
+            case "*":
+                result = new BigDecimal(left * right);
+                break;
+        }
         return new Variable(result);
     }
 

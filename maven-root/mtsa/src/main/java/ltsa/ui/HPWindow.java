@@ -1903,23 +1903,12 @@ public class HPWindow extends JFrame implements Runnable {
         boolean parsedWithoutError = parser.parseSourceStatements(text);
         if (parsedWithoutError) {
             executeParser(cs, ps, ex);
-            //continuar con el codigo actual de ejecutar
-            //parser.getCurrentReduction().execute();
         } else {
             ltsOutput.clearOutput();
             displayError(parser.getErrorMessage());
             swapto(textIO.indexOfTab("Output"));
         }
 
-
-//        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
-//        try {
-//            comp.parse(cs, ps, ex);
-//
-//        } catch (LTSException x) {
-//            cs = null;
-//            displayError(x, ltsInputString.getMarker());
-//        }
     }
 
     private void displayError(String errorMessage) {
@@ -2624,10 +2613,11 @@ public class HPWindow extends JFrame implements Runnable {
             ps = new Hashtable();
             //TODO: ver si tengo que agregar ex=null en la condicion del if
             ex = new Hashtable();
-            doparse(cs, ps, ex);
         }
 
-        return executeParser(cs, ps, ex);
+        doparse(cs, ps, ex);
+
+        return true;
     }
 
     public boolean executeParser(Hashtable cs, Hashtable ps, Hashtable ex) {
