@@ -163,19 +163,9 @@ public class LTSCompiler {
                 ce.body = new CompositeBody();
                 ce.body.procRefs = new Vector<CompositeBody>(explorerDefinition.getView().size() + 1);
 
-                for (int i = 0; i < explorerDefinition.getView().size(); i++) {
-                    CompositeBody aCompositeBody = new CompositeBody();
-                    aCompositeBody.singleton = new ProcessRef(false, true);
-                    aCompositeBody.singleton.name = explorerDefinition.getView().get(i);
-                    ce.body.procRefs.add(aCompositeBody);
-                }
+                compositeBodyView(ce, explorerDefinition);
 
-                for (int i = 0; i < explorerDefinition.getModel().size(); i++) {
-                    CompositeBody aCompositeBody = new CompositeBody();
-                    aCompositeBody.singleton = new ProcessRef(false, true);
-                    aCompositeBody.singleton.name = explorerDefinition.getModel().get(i);
-                    ce.body.procRefs.add(aCompositeBody);
-                }
+                compositeBodyModel(ce, explorerDefinition);
             } else {
                 Enumeration<CompositionExpression> e = composites.elements();
                 ce = e.nextElement();
@@ -202,19 +192,9 @@ public class LTSCompiler {
                 ce.body = new CompositeBody();
                 ce.body.procRefs = new Vector<CompositeBody>(explorerDefinition.getView().size() + 1);
 
-                for (int i = 0; i < explorerDefinition.getView().size(); i++) {
-                    CompositeBody aCompositeBody = new CompositeBody();
-                    aCompositeBody.singleton = new ProcessRef(false, true);
-                    aCompositeBody.singleton.name = explorerDefinition.getView().get(i);
-                    ce.body.procRefs.add(aCompositeBody);
-                }
+                compositeBodyView(ce, explorerDefinition);
 
-                for (int i = 0; i < explorerDefinition.getModel().size(); i++) {
-                    CompositeBody aCompositeBody = new CompositeBody();
-                    aCompositeBody.singleton = new ProcessRef(false, true);
-                    aCompositeBody.singleton.name = explorerDefinition.getModel().get(i);
-                    ce.body.procRefs.add(aCompositeBody);
-                }
+                compositeBodyModel(ce, explorerDefinition);
 
                 return ce.compose(null);
             }
@@ -257,6 +237,24 @@ public class LTSCompiler {
         }
     }
 
+    public void compositeBodyModel(CompositionExpression ce, ExplorerDefinition explorerDefinition) {
+        for (int i = 0; i < explorerDefinition.getModel().size(); i++) {
+            CompositeBody aCompositeBody = new CompositeBody();
+            aCompositeBody.singleton = new ProcessRef(false, true);
+            aCompositeBody.singleton.name = explorerDefinition.getModel().get(i);
+            ce.body.procRefs.add(aCompositeBody);
+        }
+    }
+
+    public void compositeBodyView(CompositionExpression ce, ExplorerDefinition explorerDefinition) {
+        for (int i = 0; i < explorerDefinition.getView().size(); i++) {
+            CompositeBody aCompositeBody = new CompositeBody();
+            aCompositeBody.singleton = new ProcessRef(false, true);
+            aCompositeBody.singleton.name = explorerDefinition.getView().get(i);
+            ce.body.procRefs.add(aCompositeBody);
+        }
+    }
+
     public static void makeFluents(Symbol symbol, Set<Fluent> involvedFluents) {
         AssertDefinition def = AssertDefinition.getDefinition(symbol.toString());
         if (def != null && !symbol.toString().equals(GeneralConstants.FALSE) && !symbol.toString().equals(GeneralConstants.TRUE)) {
@@ -287,16 +285,7 @@ public class LTSCompiler {
         if (!processes.containsKey(processName))
             return null;
         ProcessSpec processSpec = processes.get(processName);
-        CompactState compiled;
-        if (!processSpec.imported()) {
-            StateMachine one = new StateMachine(processSpec);
-            compiled = one.makeCompactState();
-            output.outln("Compiled: " + compiled.name);
-
-        } else {
-            compiled = new AutCompactState(processSpec.name, processSpec.importFile);
-            output.outln("Imported: " + compiled.name);
-        }
+        CompactState compiled = getCompactState(processSpec);
         return compiled;
     }
 
@@ -340,6 +329,12 @@ public class LTSCompiler {
     }
 
     private CompactState compileSingleProcess(ProcessSpec processSpec) {
+        CompactState compiled;
+        compiled = getCompactState(processSpec);
+        return compiled;
+    }
+
+    private CompactState getCompactState(ProcessSpec processSpec) {
         CompactState compiled;
         if (!processSpec.imported()) {
             StateMachine one = new StateMachine(processSpec);

@@ -2,11 +2,14 @@ package ltsa.parser;
 
 import com.creativewidgetworks.goldparser.engine.Reduction;
 import com.creativewidgetworks.goldparser.parser.Variable;
+import ltsa.lts.Diagnostics;
+import ltsa.lts.Expression;
+import ltsa.lts.LabelSet;
 
+import java.math.BigDecimal;
 import java.util.Hashtable;
 
-import static ltsa.parser.RuleConstants.RULE_CONSTDEF_CONST_UPPERIDENT_EQ;
-import static ltsa.parser.RuleConstants.RULE_EXP4_NUMBER;
+import static ltsa.parser.RuleConstants.*;
 
 public class ReductionHandler {
 
@@ -15,15 +18,49 @@ public class ReductionHandler {
     private static Hashtable _ex;
 
     public static void initialize(Hashtable cs, Hashtable ps, Hashtable ex) {
+        init();
         _cs = cs;
         _ps = ps;
         _ex = ex;
     }
 
+    private static void init() {
+        Expression.constants = new Hashtable();
+        LabelSet.constants = new Hashtable();
+    }
+
+
     public static Variable execute(Reduction reduction) {
         switch (reduction.getParent().getTableIndex()) {
+            /*TODO: add to parser these options
+            //case Symbol.BACKSLASH:
+            //case Symbol.CIRCUMFLEX:
+            //case Symbol.BITWISE_AND:
+            //case Symbol.BITWISE_OR:
+            //case Symbol.SHIFT_LEFT:
+            //case Symbol.SHIFT_RIGHT:
+            //case Symbol.AND:
+            //case Symbol.OR:
+            //case Symbol.POWER:
+            */
+            case RULE_EXP2_PLUS:
+            case RULE_EXP2_MINUS:
+            case RULE_EXP3_TIMES:
+            case RULE_EXP3_DIV:
+            case RULE_EXP3_PERCENT:
+            case RULE_EXP_LT:
+            case RULE_EXP_LTEQ:
+            case RULE_EXP_GT:
+            case RULE_EXP_GTEQ:
+            case RULE_EXP_EQEQ:
+            case RULE_EXP_EXCLAMEQ:
+                int left = reduction.get(0).asReduction().getValue().asInt();
+                int right = reduction.get(2).asReduction().getValue().asInt();
+                Object token = reduction.get(1).getData();
+                //Variable[] res = {leftValue, rightValue};
+                return evaluate(left, right, token);
             case RULE_EXP4_NUMBER:
-                Object o = reduction.get(0).getData();
+                BigDecimal o = new BigDecimal((String) reduction.get(0).getData());
                 Variable v = new Variable(o);
                 return v;
 
@@ -31,7 +68,7 @@ public class ReductionHandler {
                 //agregarlo a cs
                 String name = reduction.get(1).getData().toString();
                 Variable value = reduction.get(3).asReduction().getValue();
-                _cs.put(name, value.asString());
+                constantDefinition(name, value);
                 break;
 
             default:
@@ -40,4 +77,20 @@ public class ReductionHandler {
         }
         return null;
     }
+
+    private static Variable evaluate(int left, int right, Object token) {
+        BigDecimal result = new BigDecimal(left + right);
+        return new Variable(result);
+    }
+
+    private static void constantDefinition(String name, Variable value) {
+
+        if (Expression.constants.put(name, value) != null) {
+            Diagnostics.fatal("duplicate constant definition: " + name, name);
+        }
+
+
+    }
+
 }
+

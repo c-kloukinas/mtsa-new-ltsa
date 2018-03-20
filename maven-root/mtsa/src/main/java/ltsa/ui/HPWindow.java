@@ -5,8 +5,6 @@ package ltsa.ui;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import com.creativewidgetworks.goldparser.parser.GOLDParser;
-import com.creativewidgetworks.goldparser.parser.Scope;
-import com.creativewidgetworks.goldparser.parser.Variable;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
@@ -1890,7 +1888,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
         resetInput();
-        ReductionHandler.initialize(cs,ps,ex);
+        ReductionHandler.initialize(cs, ps, ex);
         GOLDParser parser = null;
         try {
             parser = new GOLDParser(
@@ -1904,11 +1902,13 @@ public class HPWindow extends JFrame implements Runnable {
         String text = ltsInputString.getSource();
         boolean parsedWithoutError = parser.parseSourceStatements(text);
         if (parsedWithoutError) {
-            executeParser(cs,ps,ex);
+            executeParser(cs, ps, ex);
             //continuar con el codigo actual de ejecutar
             //parser.getCurrentReduction().execute();
         } else {
+            ltsOutput.clearOutput();
             displayError(parser.getErrorMessage());
+            swapto(textIO.indexOfTab("Output"));
         }
 
 
