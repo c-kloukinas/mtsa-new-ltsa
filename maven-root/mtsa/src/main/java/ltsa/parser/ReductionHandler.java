@@ -33,7 +33,7 @@ public class ReductionHandler {
     public static Variable execute(Reduction reduction) {
         int left;
         int right;
-        String token;
+        int token;
         switch (reduction.getParent().getTableIndex()) {
             /*TODO: add to parser these options
             //case Symbol.BACKSLASH:
@@ -54,7 +54,7 @@ public class ReductionHandler {
             case RULE_EXP_EXCLAMEQ:
                 left = reduction.get(0).asReduction().getValue().asInt();
                 right = reduction.get(2).asReduction().getValue().asInt();
-                token = reduction.get(1).asString();
+                token = reduction.get(1).getTableIndex();
                 //Variable[] res = {leftValue, rightValue};
                 return compare(left, right, token);
             case RULE_EXP2_PLUS:
@@ -64,7 +64,7 @@ public class ReductionHandler {
             case RULE_EXP3_PERCENT:
                 left = reduction.get(0).asReduction().getValue().asInt();
                 right = reduction.get(2).asReduction().getValue().asInt();
-                token = reduction.get(1).asString();
+                token = reduction.get(1).getTableIndex();
                 //Variable[] res = {leftValue, rightValue};
                 return evaluate(left, right, token);
             case RULE_EXP4_NUMBER:
@@ -86,10 +86,10 @@ public class ReductionHandler {
         return null;
     }
 
-    private static Variable compare(int left, int right, String token) {
+    private static Variable compare(int left, int right, int token) {
         Boolean result = true;
         switch (token) {
-            case "<":
+            case SymbolConstants.SYMBOL_LT:
                 result = left < right;
                 break;
             case ">":
@@ -111,7 +111,7 @@ public class ReductionHandler {
         return new Variable(result);
     }
 
-    private static Variable evaluate(int left, int right, String token) {
+    private static Variable evaluate(int left, int right, int token) {
         BigDecimal result = null;
         switch (token) {
             case "+":
