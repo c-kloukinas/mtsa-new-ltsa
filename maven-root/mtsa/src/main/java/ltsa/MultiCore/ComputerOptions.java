@@ -18,7 +18,7 @@ public class ComputerOptions {
     //Timeout for ranking stabilization
     static final long minutesTimeOut = 30;
 
-    private int allowedThreads;
+    private int allowedThreads = Runtime.getRuntime().availableProcessors();
 
     public ConcurrentHashMap<Object, ReentrantLock> rankStatesLock = new ConcurrentHashMap<Object, ReentrantLock>();
 
