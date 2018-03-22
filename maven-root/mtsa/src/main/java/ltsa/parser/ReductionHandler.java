@@ -92,20 +92,20 @@ public class ReductionHandler {
             case SymbolConstants.SYMBOL_LT:
                 result = left < right;
                 break;
-            case ">":
+            case SymbolConstants.SYMBOL_GT:
                 result = left > right;
                 break;
-            case "<=":
+            case SymbolConstants.SYMBOL_LTEQ:
                 result = left <= right;
                 break;
-            case ">=":
+            case SymbolConstants.SYMBOL_GTEQ:
                 result = left >= right;
                 break;
-            case "!=":
-                result = left != right;
-                break;
-            case "==":
+            case SymbolConstants.SYMBOL_EQEQ:
                 result = left == right;
+                break;
+            case SymbolConstants.SYMBOL_EXCLAMEQ:
+                result = left != right;
                 break;
         }
         return new Variable(result);
@@ -114,16 +114,16 @@ public class ReductionHandler {
     private static Variable evaluate(int left, int right, int token) {
         BigDecimal result = null;
         switch (token) {
-            case "+":
+            case SymbolConstants.SYMBOL_PLUS :
                 result = new BigDecimal(left + right);
                 break;
-            case "-":
+            case SymbolConstants.SYMBOL_MINUS:
                 result = new BigDecimal(left - right);
                 break;
-            case "/":
+            case SymbolConstants.SYMBOL_DIV:
                 result = new BigDecimal(left / right);
                 break;
-            case "*":
+            case SymbolConstants.SYMBOL_TIMES:
                 result = new BigDecimal(left * right);
                 break;
         }
