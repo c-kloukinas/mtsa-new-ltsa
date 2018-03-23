@@ -101,7 +101,7 @@ public class SchedulerGenerator<S,A> extends Generator<S,A,S> implements Skeleto
 				Choice<A> choice = this.choices.get(state).get(real_id);
 				//Add terminatingActivitiesActions to be consistent.
 				for (A label : uncontrollableActions) {
-					if(choice.getAlternative().contains(label) || choice.getChoice().contains(label)){
+					if(choice.getUnsortedChoices().contains(label)){
 						terminatingActivitiesActions.add(label);
 					}
 				}
@@ -130,8 +130,7 @@ public class SchedulerGenerator<S,A> extends Generator<S,A,S> implements Skeleto
 	}
 
 	protected boolean isCompatible(Choice<A> choice, Set<A> uncontrollableChoices) {
-		return compatibleLabel(uncontrollableChoices, choice.getChoice())
-				&& compatibleLabel(uncontrollableChoices, choice.getAlternative());
+		return compatibleLabel(uncontrollableChoices, choice.getUnsortedChoices());
 	}
 
 	protected boolean compatibleLabel(Set<A> uncontrollableChoices, Set<A> labels) {

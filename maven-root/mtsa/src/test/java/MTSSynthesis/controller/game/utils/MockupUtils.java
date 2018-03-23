@@ -219,6 +219,6 @@ public class MockupUtils {
 
     private static Choice<String> parseChoice(String choice) {
         String[] pair = choice.substring(1, choice.length()-1).replace("},{","}+{").split("\\+");
-        return new Choice<>(parseStringSet(pair[0]), parseStringSet(pair[1]));
+        return new Choice<>(new ArrayList<>(parseStringSet(pair[0])), parseStringSet(pair[1]));
     }
 }

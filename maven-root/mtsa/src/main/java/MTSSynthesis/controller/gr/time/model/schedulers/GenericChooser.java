@@ -4,7 +4,6 @@ import MTSSynthesis.controller.gr.time.model.Choice;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
-import com.google.common.collect.Sets;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -68,41 +67,24 @@ public abstract class GenericChooser<EnvironmentState, Alphabet, ControllerState
 		if(isDefined(environmentState)){
 			Choice<Alphabet> c = this.choices.get(environmentState);
 			//If the choice is not controllable then is uncontrollable or ends that must be enabled.
-			if(Sets.intersection(c.getChoice(),getControllableActions()).isEmpty()){
-				for(Alphabet label : c.getChoice()){
+			if(c.getSortedChoices().isEmpty()){
+				for(Alphabet label : c.getUnsortedChoices()){
 					addTransitions(controllerState, result, transitions, label);
 				}
 			}
 			else{
-				//Controllable action may not be in the available actions
-//				for(int i =0 ; i < c.getChoices().size() -1;i++){
-//					Alphabet label = choices.get(i).getChoice().iterator().next();
-//				}
-				System.out.println("CHOICE:" + c.getChoice());
-				for(Alphabet label : c.getChoice()){
-					if(transitions.getImage(label).isEmpty()){
-						boolean choosed = false;
-						//Try to choose another controllable action.
-						for(Alphabet k : getControllableActions()){
-							if(!transitions.getImage(k).isEmpty()){
-								addTransitions(controllerState, result, transitions, k);
-								System.out.println("TRANSITIONS:" + transitions.toString());
-								choosed = true;
-								break;
-							}
-						}
-
-						//There is no controllable action available.
-						if(!choosed){
-							if(c.hasAlternative()){
-								for(Alphabet alt : c.getAlternative()){
-									addTransitions(controllerState, result, transitions, alt);
-								}
-							}else{
-								throw new RuntimeException("There is no action available after applying the scheduler.");
-							}
-						}
-					}else{//The same controllable transition is available.
+				//The order of the controllable actions matters.
+				boolean chosen = false;
+				for(Alphabet k : c.getSortedChoices()){
+					if(!transitions.getImage(k).isEmpty()){
+						addTransitions(controllerState, result, transitions, k);
+						chosen = true;
+						break;
+					}
+				}
+				//If no controllable action was chosen we choose the alternative uncontrollable choice.
+				if(!chosen){
+					for(Alphabet label : c.getUnsortedChoices()){
 						addTransitions(controllerState, result, transitions, label);
 					}
 				}

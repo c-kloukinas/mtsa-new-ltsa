@@ -8,47 +8,37 @@ import java.util.Set;
 import org.apache.commons.lang.builder.HashCodeBuilder;
 
 public class Choice <A>{
-	private List<Set<A>> choices;
+	private List<A> sortedChoices;
+	private Set<A> unsortedChoices;
 
 
 	public Choice(){
-		this.choices = new ArrayList<>();
+		this.sortedChoices = new ArrayList<>();
+		this.unsortedChoices = new HashSet<>();
 	}
 	
-	public Choice(Set<A> choice){
-		this();
-		this.choices.add(choice);
+	public Choice(Set<A> unsortedChoices){
+        this.sortedChoices = new ArrayList<>();
+		this.unsortedChoices = unsortedChoices;
 	}
 	
-	public Choice(Set<A> choice, Set<A> alternative){
-		this(choice);
-		this.choices.add(alternative);
-	}
-	
-	public Set<A> getChoice(){
-		if (this.choices.isEmpty()){
-			return new HashSet<>();
-		}
-		return this.choices.get(0);
-	}
-	
-	public Set<A> getAlternative(){
-		if (!hasAlternative()){
-			return new HashSet<>();
-		}
-		return this.choices.get(this.choices.size()-1);
+	public Choice(List<A> sortedChoices, Set<A> unsortedChoices){
+        this.sortedChoices = sortedChoices;
+        this.unsortedChoices = unsortedChoices;
 	}
 
-	public boolean hasAlternative() {
-		return this.choices.size()>1;
-	}
-	
+    public List<A> getSortedChoices() {
+        return sortedChoices;
+    }
+
+    public Set<A> getUnsortedChoices() {
+        return unsortedChoices;
+    }
 
 	public Set<A> getAvailableLabels() {
 		Set<A> res =  new HashSet<A>();
-		for(Set<A> choice : choices){
-			res.addAll(choice);
-		}
+        res.addAll(this.sortedChoices);
+        res.addAll(this.unsortedChoices);
 		return res;
 	}
 	
@@ -56,7 +46,7 @@ public class Choice <A>{
 	public boolean equals(Object obj) {
 		if(obj instanceof Choice<?>){
 			Choice<?> other = (Choice<?>) obj;
-			return this.choices.equals(other.choices);
+			return this.sortedChoices.equals(other.sortedChoices) && this.unsortedChoices.equals(unsortedChoices);
 		}else{
 			return false;
 		}
@@ -65,13 +55,15 @@ public class Choice <A>{
 	@Override
 	public int hashCode() {
 		return	new HashCodeBuilder()
-				.append(this.choices)
-				.toHashCode();
+				.append(this.sortedChoices)
+                .append(this.unsortedChoices)
+                .toHashCode();
 	}
 	
 	@Override
 	public String toString() {
-		return "Choices: " + this.choices.toString();
+		return  (this.sortedChoices.isEmpty() ? "" : "Sorted choices: " + this.sortedChoices.toString() + ", ") +
+				(this.unsortedChoices.isEmpty() ? "": "Unsorted choices: " + this.unsortedChoices.toString());
 	}
-	
+
 }

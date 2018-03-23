@@ -80,7 +80,7 @@ public class LatencyEvaluationRunner {
 
                     TextFile timelogs = new TextFile(prefixName + "_TIME.csv");
                     myChanelManager.setUpOutput(MessageType.TIMELOG, timelogs);
-                    myChanelManager.outln(MessageType.TIMELOG, ",Embed Fluents, Game, Game States , GR Strategy, GR States, Universal Strategy, Universal States, GR to MTS, Universal to MTS, MinNT on GR, MinNT on Universal, #NonDom Controllers ,  Explore All NonDom,  " +
+                    myChanelManager.outln(MessageType.TIMELOG, ",Embed Fluents, Game, Game States , GR Strategy, GR States, Universal Strategy, Universal States,#Starts,#Ends,#Controllable, #Uncontrollable ,GR to MTS, Universal to MTS, MinNT on GR, MinNT on Universal, #NonDom Controllers ,  Explore All NonDom,  " +
                             "Transitions Removed, Best on Universal States, Best on Universal, All Universal Schedules, #Controllers, All Universal Schedules 1c, #Controllers 1c, All Best Schedules, #Best Controllers, Evaluation (all controllers) Time, ");
 
                 } catch (IOException e) {

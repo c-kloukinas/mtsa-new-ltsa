@@ -58,7 +58,9 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
                 for (A u : uncontrollable) {
                     Set<A> alternative  = new HashSet<A>();
                     alternative.add(u);
-                    choices.add(new Choice<A>(controllableActions,alternative));
+                    for(List<A> controllablePerm : controllablePermutations(controllableActions)) {
+                        choices.add(new Choice<A>(controllablePerm,alternative));
+                    }
                     choices.add(new Choice<A>(alternative));
                 }
             }else{
@@ -94,7 +96,9 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
                 }
                 for(Set<A> endingChoices: needToDecideChoices){
                     if(!controllableActions.isEmpty()){
-                        choices.add(new Choice<A>(controllableActions,endingChoices));
+                        for(List<A> controllablePerm : controllablePermutations(controllableActions)){
+                            choices.add(new Choice<A>(controllablePerm,endingChoices));
+                        }
                     }
                     choices.add(new Choice<A>(endingChoices));
                 }
@@ -105,5 +109,29 @@ public class SchedulerChoicesBuilder<S,A> extends ChoicesBuilder<S,A> {
     }
 
 
+    private Set<List<A>> controllablePermutations(Set<A> controllableActions){
+        if(controllableActions.size() > 7){
+            throw new RuntimeException("Too many permutations.");
+        }
+        Set<List<A>> permutations = new HashSet<>();
+        generatePermutations(new ArrayList<A>(), controllableActions, permutations);
+
+        return permutations;
+    }
+
+    private void generatePermutations(List<A> partialPermutation, Set<A> leftLabels,  Set<List<A>> permutations){
+        if(leftLabels.isEmpty() || partialPermutation.size()==2){
+            permutations.add(partialPermutation);
+        }else{
+            for(A label: leftLabels){
+                List<A> otherPermutation = new ArrayList<>(partialPermutation);
+                otherPermutation.add(label);
+                Set<A> otherLeft = new HashSet<>(leftLabels);
+                otherLeft.remove(label);
+                generatePermutations(otherPermutation,otherLeft,permutations);
+            }
+        }
+
+    }
 
 }
