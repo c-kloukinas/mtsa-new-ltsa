@@ -1,0 +1,219 @@
+set To = {pm,s,dt,gm}
+set Actions = {To.enable,To.disable,To.happened}
+set A = {Actions,empty_set, exec}
+set UncA = {To.happened}
+set ControllableActions = {A\UncA}
+
+//ENVIRONMENT
+fluent PmHappened = <pm.happened,empty_set>
+fluent SHappened = <s.happened,empty_set>
+fluent DtHappened = <dt.happened,empty_set>
+fluent GmHappened = <gm.happened,empty_set>
+
+EMPTY_SET = STOP+{empty_set}.
+
+fluent PmEnabled = <pm.enable,pm.disable>
+fluent SEnabled = <s.enable,s.disable>
+fluent DtEnabled = <dt.enable,dt.disable>
+fluent GmEnabled = <gm.enable,gm.disable>
+
+ENABLEDNESS = DISABLE,
+DISABLE = (enable -> exec -> ENABLE | disable -> exec -> DISABLE),
+ENABLE = (disable -> exec -> DISABLE | enable -> exec -> ENABLE | happened -> ENABLE).
+
+SETUP = ({To.enable,To.disable} -> SETUP | exec -> EXEC),
+EXEC = (To.happened -> SETUP).
+
+// GOALS
+
+/// For all activity: 
+/*
+ltl_property PmHappenedIfEnabled = [](pm.happened -> PmEnabled)
+ltl_property SHappenedIfEnabled = [](s.happened -> SEnabled)
+ltl_property GmHappenedIfEnabled = [](gm.happened -> GmEnabled)
+ltl_property DtHappenedIfEnabled = [](dt.happened -> DtEnabled)
+*/
+
+/*
+fluent F_ForcePmDisabled = <pm.out, pm.disable>
+fluent F_ForceSDisabled1 = <s.out, s.disable>
+fluent F_ForceSDisabled2 = <pm.out, s.disable>
+fluent F_ForceGmDisabled1 = <gm.out, gm.disable>
+fluent F_ForceGmDisabled2 = <s.out, gm.disable>
+fluent F_ForceDtDisabled1 = <dt.out, dt.disable>
+fluent F_ForceDtDisabled2 = <s.out, dt.disable>
+ltl_property ForcePmDisabled	= [](F_ForcePmDisabled -> !checked)
+ltl_property ForceSDisabled		= []((F_ForceSDisabled1 || (F_ForceSDisabled2 && PmHappened)) -> !checked)
+ltl_property ForceGmDisabled	= []((F_ForceGmDisabled1 || (F_ForceGmDisabled2 && SHappened)) -> !checked)
+ltl_property ForceDtDisabled	= []((F_ForceDtDisabled1 || (F_ForceDtDisabled2 && SHappened)) -> !checked)
+*/
+///
+
+// for all condition arrow:
+ltl_property CondPmToS 		= [](s.enable -> PmHappened)
+ltl_property CondSToGm 		= [](gm.enable -> SHappened)
+ltl_property CondSToDt 		= [](dt.enable -> SHappened)
+
+// for all response arrow:
+
+//ltl_property RespPmToS  	= []((pm.exec && PmEnabled) -> (!checked W s.required))
+//ltl_property RespPmToGm 	= []((pm.exec && PmEnabled) -> (!checked W gm.required))
+//ltl_property RespDtToS  	= []((dt.exec && DtEnabled) -> (!checked W s.required)) 
+//fluent F_RespPMToS = <pm.exec, s.required>
+//fluent F_RespPmToGm = <pm.exec, gm.required>
+//fluent F_RespDtToS = <dt.exec, s.required>
+//ltl_property RespPmToS  	= []((F_RespPMToS && PmEnabled) -> !checked)
+//ltl_property RespPmToGm		= []((F_RespPmToGm && PmEnabled) -> !checked)
+//ltl_property RespDtToS		= []((F_RespDtToS && DtEnabled) -> !checked)
+
+//ltl_property PreconditionPmRequired = [](pm.required -> !pm.required)
+//ltl_property PreconditionSRequired = [](s.required -> ((PmExec && PmEnabled) || (DtExec && DtEnabled)))
+//ltl_property PreconditionGmRequired = [](gm.required -> PmHappenedThisTurn)
+//ltl_property PreconditionDtRequired = [](dt.required -> !dt.required)
+
+// for all inclusion arrow:
+//ltl_property IncSToGm		= []((s.exec && SEnabled) -> (!checked W gm.in))
+//ltl_property IncSToDt		= []((s.exec && SEnabled) -> (!checked W dt.in))
+fluent IncludeGm = <s.happened, gm.enable>
+fluent IncludeDt = <s.happened, dt.enable>
+fluent SHappenedThisTurn = <s.happened, exec>
+ltl_property IncSToGm		= []((IncludeGm -> !exec) && (gm.enable -> SHappenedThisTurn) )
+ltl_property IncSToDt		= []((IncludeDt -> !exec) && (dt.enable -> SHappenedThisTurn) )
+
+//ltl_property PreconditionGmIn = [](gm.in -> SHappenedThisTurn)
+//ltl_property PreconditionDtIn = [](dt.in -> SHappenedThisTurn)
+//ltl_property PreconditionPmIn = [](pm.in -> !pm.in)
+//ltl_property PreconditionSIn = [](s.in -> !s.in)
+
+// for all exclusion arrow:
+//ltl_property ExcDtToGm		= []((dt.exec && DtEnabled) -> (!checked W gm.out))
+//ltl_property ExcGmToDt		= []((gm.exec && GmEnabled)-> (!checked W dt.out))
+fluent DtHappenedThisTime = <dt.happened, gm.disable>
+fluent GmHappenedThisTime = <gm.happened, dt.disable>
+ltl_property ExcDtToGm 			= [](DtHappenedThisTime -> !exec)
+ltl_property ExcGmToDt 			= [](GmHappenedThisTime -> !exec)
+
+//ltl_property PreconditionGmOut = [](gm.out -> DtHappenedThisTurn)
+//ltl_property PreconditionDtOut = [](dt.out -> GmHappenedThisTurn)
+//ltl_property PreconditionPmOut = [](pm.out -> !pm.out)
+//ltl_property PreconditionSOut = [](s.out -> !s.out)
+
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+
+||Environment = (SETUP || EMPTY_SET || To:ENABLEDNESS/{exec/To.exec}).
+
+controllerSpec SafeSpec = {
+    safety = {CondPmToS, CondSToGm, CondSToDt, ExcDtToGm, ExcGmToDt, IncSToGm, IncSToDt}
+    controllable = {ControllableActions}
+}
+
+controller ||Hospital = Environment~{SafeSpec}.
+minimal ||SafeController = (Hospital || Environment || DEADLOCK).//@{To.happened}.
+
+deterministic||SafeAux = SafeController\{gm.disable}.
+||MinimalSafeHospital = SafeAux.
+
+DEADLOCK = (pm.happened -> s.happened -> dt.happened -> dt.happened -> ERROR).
+
+OLD_DESIRED_HAPPENED = S0,
+S0 = (pm.happened -> S1),
+S1 = (pm.happened -> S1 | s.happened -> S2),
+S2 = (pm.happened -> S2 | s.happened -> S2 | gm.happened -> S3 | dt.happened -> S4),
+S3 = (pm.happened -> S3 | gm.happened -> S3 | s.happened -> S2),
+S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
+||OLD_DESIRED = OLD_DESIRED_HAPPENED.
+
+||CHECK_OLD = (MinimalSafeHospital || OLD_DESIRED).
+/*
+
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+
+// new condition arrow
+ltl_property CondPmToGm 	= [](gm.enable -> (!PmIn || PmHappened))
+
+
+// new exclusion arrows
+//ltl_property ExcPmToPm		= []((pm.exec && PmEnabled)-> (!checked W pm.out))
+fluent F_ExcPmToPm		= <pm.exec,pm.out>
+ltl_property ExcPmToPm				= []((F_ExcPmToPm && PmEnabled)-> !checked)
+ltl_property NewPreconditionPmOut 	= [](pm.out -> PmHappenedThisTurn)
+
+controllerSpec LiveSpec = {
+    safety = {PmIncluded, SIncluded, DtIncluded, GmIncluded, 
+			CondPmToS, CondSToGm, CondSToDt, 
+			CondPmToGm, /// new one
+    		//RespPmToS,
+			RespPmToGm, RespDtToS, // is removed
+			IncSToGm, IncSToDt, 
+			ExcDtToGm, ExcGmToDt,
+			ExcPmToPm, // new one
+			WhenCanBePmDisabled, WhenCanBeSDisabled, WhenCanBeDtDisabled, WhenCanBeGmDisabled,
+			ForcePmDisabled, ForceSDisabled, ForceDtDisabled, ForceGmDisabled,
+			PreconditionPmRequired, // PreconditionSRequired, response arrow from Pm to S is removed
+			PreconditionGmRequired, PreconditionDtRequired, 
+			PreconditionGmIn, PreconditionDtIn, PreconditionPmIn, PreconditionSIn, 
+			PreconditionGmOut, PreconditionDtOut, 
+			NewPreconditionPmOut, // new precondition for pm.out because of exclusion
+			PreconditionSOut}
+    controllable = {ControllableActions}
+}
+
+controller ||LiveHospital = Environment~{LiveSpec}.
+||LiveController = (LiveHospital || Environment)@{To.happened}.
+
+deterministic ||LiveAux = LiveController\{pm.required}.
+||MinimalLiveHospital = LiveAux.
+
+NEW_DESIRED = Q0,
+Q0	= (pm.happened -> Q1),
+Q1	= (s.happened -> Q2),
+Q2	= (s.happened -> Q2
+	  |gm.happened -> Q3
+	  |dt.happened -> Q4),
+Q3	= (s.happened -> Q2
+	  |gm.happened -> Q3),
+Q4	= (s.happened -> Q2
+	  |dt.happened -> Q4).
+
+
+||LIVE_CONTROLLER = NEW_DESIRED.
+
+||HasDeadlock = (LIVE_CONTROLLER || MinimalSafeHospital).
+||DoesNotHaveDeadlock = (LIVE_CONTROLLER || MinimalLiveHospital).
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+
+//ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
+||MappingEnvironment = (Environment || BEFORE_RECONF).
+
+updatingController UpdCont = {
+    oldController = SafeController,
+    mapping = MappingEnvironment,
+    oldGoal = SafeSpec, 
+    newGoal = LiveSpec,
+//	T = True is executed if no transition requirement is set
+//	transition = LeavesPumpOn,
+//	transition = NoTransition,
+	nonblocking
+}
+
+||UPDATE_CONTROLLER = (UpdCont).
+
+// ---------------------------TEST AND RESULTS-----------------------------
+//assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
+//assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUEST)
+
+//assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+//assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+//assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+
+//assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)
+*/
