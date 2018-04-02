@@ -18,60 +18,516 @@ set Alphabet1		= {Controllable1, Failures, Uncontrollable}
 set Alphabet2		= {Controllable2, Failures, Uncontrollable}
 set Alphabet3		= {Controllable3, Failures, Uncontrollable}
 
-//Environment 3
-ROBOT_3 = ROBOT_3[WEST],
-ROBOT_3[p:Positions] = (
-	turnColorOn ->	ROBOT_3[p]	|
-	turnColorOff ->	ROBOT_3[p]	|
-	pickRed ->	PICKER[p]		|
-	pickYellow ->	PICKER[p]	|
-	put ->	PUTER[p]			|
-	go[d:Directions]	-> MAP[p][d]
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> COLOR_3_2
+COLOR_3_2 = COLOR_3,
+COLOR_3 = (
+	turnColorOn -> COLOR_ON_3	|
+	{pickRed, pickYellow} -> PICKING_OFF_3 |
+    reconfigure -> COLOR_2
+),
+PICKING_OFF_3 = (
+    pickFailure -> COLOR_3_2 |
+    reconfigure -> PICKING_OFF_2
+),
+COLOR_ON_3 = (
+	pickRed -> PICKING_R_3 |
+	pickYellow -> PICKING_Y_3 |
+	turnColorOff -> COLOR_3 |
+    reconfigure -> COLOR_ON_2
+),
+PICKING_R_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3 |
+    reconfigure -> PICKING_R_2
+),
+PICKING_Y_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3 |
+    reconfigure -> PICKING_Y_2
 ),
 
-MAP[x:Positions][LEFT] = (
+COLOR_2 = (
+	turnColorOn -> COLOR_ON_2	|
+	pickRed -> PICKING_OFF_2
+),
+PICKING_OFF_2 = (
+    pickFailure -> COLOR_2
+),
+COLOR_ON_2 = (
+	pickRed -> PICKING_R_2 |
+	turnColorOff -> COLOR_2
+),
+PICKING_R_2 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_2
+),
+PICKING_Y_2 = (
+	pickFailure -> COLOR_ON_2
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> COLOR_2_3
+COLOR_2_3 = COLOR_2,
+COLOR_2 = (
+	turnColorOn -> COLOR_ON_2	|
+	pickRed -> PICKING_OFF_2 |
+    reconfigure -> COLOR_3
+),
+PICKING_OFF_2 = (
+    pickFailure -> COLOR_2 |
+    reconfigure -> PICKING_OFF_3
+),
+COLOR_ON_2 = (
+	pickRed -> PICKING_R_2 |
+	turnColorOff -> COLOR_2 |
+    reconfigure -> COLOR_ON_3
+),
+PICKING_R_2 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_2 |
+    reconfigure -> PICKING_R_3
+),
+
+COLOR_3 = (
+	turnColorOn -> COLOR_ON_3	|
+	{pickRed, pickYellow} -> PICKING_OFF_3
+),
+PICKING_OFF_3 = (
+    pickFailure -> COLOR_3
+),
+COLOR_ON_3 = (
+	pickRed -> PICKING_R_3 |
+	pickYellow -> PICKING_Y_3 |
+	turnColorOff -> COLOR_3
+),
+PICKING_R_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3
+),
+PICKING_Y_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> COLOR_2_1
+COLOR_2_1 = COLOR_2,
+COLOR_2 = (
+	turnColorOn -> COLOR_ON_2	|
+	pickRed -> PICKING_OFF_2    |
+    reconfigure -> COLOR_1
+),
+PICKING_OFF_2 = (
+    pickFailure -> COLOR_2      |
+    reconfigure -> PICKING_1
+),
+COLOR_ON_2 = (
+	pickRed -> PICKING_R_2      |
+	turnColorOff -> COLOR_2     |
+    reconfigure -> COLOR_ON_1
+),
+PICKING_R_2 = (
+	turnColorOff -> PICKING_OFF_2     |
+    {pickSuccess, pickFailure} -> COLOR_ON_2 |
+    reconfigure -> PICKING_ON_1
+),
+
+COLOR_1 = (
+	pick -> PICKING_1
+),
+PICKING_1 = (
+	{pickSuccess, pickFailure} -> COLOR_1
+),
+COLOR_ON_1 = (
+	pick -> PICKING_ON_1
+),
+PICKING_ON_1 = (
+	{pickSuccess, pickFailure} -> COLOR_1
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> COLOR_1_2
+COLOR_1_2 = COLOR_1,
+COLOR_1 = (
+	pick -> PICKING_1           |
+    reconfigure -> COLOR_2
+),
+PICKING_1 = (
+	{pickSuccess, pickFailure} -> COLOR_1_2 |
+    reconfigure -> PICKING_OFF_2
+),
+
+COLOR_2 = (
+	turnColorOn -> COLOR_ON_2	|
+	pickRed -> PICKING_OFF_2
+),
+PICKING_OFF_2 = (
+    pickFailure -> COLOR_2
+),
+COLOR_ON_2 = (
+	pickRed -> PICKING_R_2      |
+	turnColorOff -> COLOR_2
+),
+PICKING_R_2 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_2
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> COLOR_1_3
+COLOR_1_3 = COLOR_1,
+COLOR_1 = (
+	pick -> PICKING_1           |
+    reconfigure -> COLOR_3
+),
+PICKING_1 = (
+	{pickSuccess, pickFailure} -> COLOR_1_3 |
+    reconfigure -> PICKING_OFF_3
+),
+
+COLOR_3 = (
+	turnColorOn -> COLOR_ON_3	|
+	{pickRed, pickYellow} -> PICKING_OFF_3
+),
+PICKING_OFF_3 = (
+    pickFailure -> COLOR_3
+),
+COLOR_ON_3 = (
+	pickRed -> PICKING_R_3      |
+	pickYellow -> PICKING_Y_3   |
+	turnColorOff -> COLOR_3
+),
+PICKING_R_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3
+),
+PICKING_Y_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> COLOR_3_1
+COLOR_3_1 = COLOR_3,
+COLOR_3 = (
+	turnColorOn -> COLOR_ON_3	|
+	{pickRed, pickYellow} -> PICKING_OFF_3 |
+    reconfigure -> COLOR_1
+),
+PICKING_OFF_3 = (
+    pickFailure -> COLOR_3      |
+    reconfigure -> PICKING_1
+),
+COLOR_ON_3 = (
+	pickRed -> PICKING_R_3      |
+	pickYellow -> PICKING_Y_3   |
+	turnColorOff -> COLOR_3     |
+    reconfigure -> COLOR_ON_1
+),
+PICKING_R_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3 |
+    reconfigure -> PICKING_ON_1
+),
+PICKING_Y_3 = (
+    {pickSuccess, pickFailure} -> COLOR_ON_3 |
+    reconfigure -> PICKING_ON_1
+),
+
+COLOR_1 = (
+	pick -> PICKING_1
+),
+PICKING_1 = (
+	{pickSuccess, pickFailure} -> COLOR_1
+),
+COLOR_ON_1 = (
+	pick -> PICKING_ON_1
+),
+PICKING_ON_1 = (
+	{pickSuccess, pickFailure} -> COLOR_1
+).
+
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ROBOT_3_2
+ROBOT_3_2 = ROBOT_3[WEST],
+ROBOT_3[p:Positions] = (
+    reconfigure -> ROBOT_2[p]       |
+	pickRed ->	PICKER_3[p]	        |
+	pickYellow ->	PICKER_3[p]     |
+	put ->	PUTER_3[p]              |
+	go[d:Directions]	-> MAP_3[p][d]
+),
+MAP_3[x:Positions][LEFT] = (
+    reconfigure -> MAP_2[x][LEFT]                                 |
 	when (x > WEST) arriveSuccess[x-1] -> ROBOT_3[x - 1]	|
 	arriveFailure[x] -> ROBOT_3[x]
 ),
-MAP[x:Positions][RIGHT] = (
+MAP_3[x:Positions][RIGHT] = (
+    reconfigure -> MAP_2[x][RIGHT] |
 	when (x < EAST) arriveSuccess[x+1] -> ROBOT_3[x + 1]	|
 	arriveFailure[x] -> ROBOT_3[x]
 ),
-
-PICKER[p:Positions] = (
+PICKER_3[p:Positions] = (
+    reconfigure -> PICKER_2[p]       |
 	{pickSuccess, pickFailure} -> ROBOT_3[p]
 ),
+PUTER_3[p:Positions] = (
+    reconfigure -> PUTER_2[p] |
+	{putSuccess, putFailure} -> ROBOT_3[p]
+),
 
-PUTER[p:Positions] = (
+ROBOT_2[p:Positions] = (
+	pickRed ->	PICKER_2[p]		     |
+	put ->	PUTER_2[p]			     |
+	go[d:Directions]	-> MAP_2[p][d]
+),
+MAP_2[x:Positions][LEFT] = (
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_2[x - 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+MAP_2[x:Positions][RIGHT] = (
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_2[x + 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+PICKER_2[p:Positions] = (
+	{pickSuccess, pickFailure} -> ROBOT_2[p]
+),
+PUTER_2[p:Positions] = (
+	{putSuccess, putFailure} -> ROBOT_2[p]
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ROBOT_2_3
+ROBOT_2_3 = ROBOT_2[WEST],
+ROBOT_2[p:Positions] = (
+    reconfigure -> ROBOT_3[p]        |
+	pickRed ->	PICKER_2[p]		     |
+	put ->	PUTER_2[p]			     |
+	go[d:Directions]	-> MAP_2[p][d]
+),
+MAP_2[x:Positions][LEFT] = (
+    reconfigure -> MAP_3[x][LEFT]                                 |
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_2[x - 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+MAP_2[x:Positions][RIGHT] = (
+    reconfigure -> MAP_3[x][RIGHT]                                 |
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_2[x + 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+PICKER_2[p:Positions] = (
+    reconfigure -> PICKER_3[p]        |
+	{pickSuccess, pickFailure} -> ROBOT_2[p]
+),
+PUTER_2[p:Positions] = (
+    reconfigure -> PUTER_3[p]        |
+	{putSuccess, putFailure} -> ROBOT_2[p]
+),
+
+ROBOT_3[p:Positions] = (
+	pickRed ->	PICKER_3[p]		     |
+	pickYellow ->	PICKER_3[p]	     |
+	put ->	PUTER_3[p]			     |
+	go[d:Directions]	-> MAP_3[p][d]
+),
+MAP_3[x:Positions][LEFT] = (
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_3[x - 1]	|
+	arriveFailure[x] -> ROBOT_3[x]
+),
+MAP_3[x:Positions][RIGHT] = (
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_3[x + 1]	|
+	arriveFailure[x] -> ROBOT_3[x]
+),
+PICKER_3[p:Positions] = (
+	{pickSuccess, pickFailure} -> ROBOT_3[p]
+),
+PUTER_3[p:Positions] = (
 	{putSuccess, putFailure} -> ROBOT_3[p]
 ).
 
-COLOR_3 = (
-	turnColorOn -> COLOR_ON	|
-	{pickRed, pickYellow} -> pickFailure -> COLOR_3
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ROBOT_2_1
+ROBOT_2_1 = ROBOT_2[WEST],
+ROBOT_2[p:Positions] = (
+    reconfigure -> ROBOT_1[p]        |
+	pickRed ->	PICKER_2[p]		     |
+	put ->	PUTER_2[p]			     |
+	go[d:Directions]	-> MAP_2[p][d]
 ),
-COLOR_ON = (
-	{pickRed, pickYellow} -> (
-		{pickSuccess, pickFailure} -> COLOR_ON
-	) |
-	turnColorOff -> COLOR_3
-).
-
-COLOR_2 = (
-	turnColorOn -> COLOR_ON	|
-	pickRed -> pickFailure -> COLOR_3
+MAP_2[x:Positions][LEFT] = (
+    reconfigure -> MAP_1[x][LEFT]        |
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_2[x - 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
 ),
-COLOR_ON = (
-	pickRed -> (
-		{pickSuccess, pickFailure} -> COLOR_ON
-	) |
-	turnColorOff -> COLOR_2
+MAP_2[x:Positions][RIGHT] = (
+    reconfigure -> MAP_1[x][RIGHT]        |
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_2[x + 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+PICKER_2[p:Positions] = (
+    reconfigure -> PICKER_1[p]        |
+	{pickSuccess, pickFailure} -> ROBOT_2[p]
+),
+PUTER_2[p:Positions] = (
+    reconfigure -> PUTER_1[p]        |
+	{putSuccess, putFailure} -> ROBOT_2[p]
+),
+
+ROBOT_1[p:Positions] = (
+	pick ->	PICKER_1[p]		         |
+	put ->	PUTER_1[p]			     |
+	go[d:Directions]	-> MAP_1[p][d]
+),
+MAP_1[x:Positions][LEFT] = (
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_1[x - 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+MAP_1[x:Positions][RIGHT] = (
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_1[x + 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+PICKER_1[p:Positions] = (
+	{pickSuccess, pickFailure} -> ROBOT_1[p]
+),
+PUTER_1[p:Positions] = (
+	{putSuccess, putFailure} -> ROBOT_1[p]
 ).
 
-COLOR_1 = (
-	pick -> ({pickSuccess, pickFailure} -> COLOR_1)
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ROBOT_1_2
+ROBOT_1_2 = ROBOT_1[WEST],
+ROBOT_1[p:Positions] = (
+    reconfigure -> ROBOT_2[p]        |
+	pick ->	PICKER_1[p]		         |
+	put ->	PUTER_1[p]			     |
+	go[d:Directions]	-> MAP_1[p][d]
+),
+MAP_1[x:Positions][LEFT] = (
+    reconfigure -> MAP_2[x][LEFT]        |
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_1[x - 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+MAP_1[x:Positions][RIGHT] = (
+    reconfigure -> MAP_2[x][RIGHT]        |
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_1[x + 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+PICKER_1[p:Positions] = (
+    reconfigure -> PICKER_2[p]        |
+	{pickSuccess, pickFailure} -> ROBOT_1[p]
+),
+PUTER_1[p:Positions] = (
+    reconfigure -> PUTER_2[p]        |
+	{putSuccess, putFailure} -> ROBOT_1[p]
+),
+
+ROBOT_2[p:Positions] = (
+	pickRed ->	PICKER_2[p]		     |
+	put ->	PUTER_2[p]			     |
+	go[d:Directions]	-> MAP_2[p][d]
+),
+MAP_2[x:Positions][LEFT] = (
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_2[x - 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+MAP_2[x:Positions][RIGHT] = (
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_2[x + 1]	|
+	arriveFailure[x] -> ROBOT_2[x]
+),
+PICKER_2[p:Positions] = (
+	{pickSuccess, pickFailure} -> ROBOT_2[p]
+),
+PUTER_2[p:Positions] = (
+	{putSuccess, putFailure} -> ROBOT_2[p]
 ).
 
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ROBOT_3_1
+ROBOT_3_1 = ROBOT_3[WEST],
+ROBOT_3[p:Positions] = (
+    reconfigure -> ROBOT_1[p]       |
+	pickRed ->	PICKER_3[p]         |
+	pickYellow ->	PICKER_3[p]     |
+	put ->	PUTER_3[p]              |
+	go[d:Directions]	-> MAP_3[p][d]
+),
+MAP_3[x:Positions][LEFT] = (
+    reconfigure -> MAP_1[x][LEFT]                                 |
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_3[x - 1]	|
+	arriveFailure[x] -> ROBOT_3[x]
+),
+MAP_3[x:Positions][RIGHT] = (
+    reconfigure -> MAP_1[x][RIGHT]                                 |
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_3[x + 1]	|
+	arriveFailure[x] -> ROBOT_3[x]
+),
+PICKER_3[p:Positions] = (
+    reconfigure -> PICKER_1[p]      |
+	{pickSuccess, pickFailure} -> ROBOT_3[p]
+),
+PUTER_3[p:Positions] = (
+    reconfigure -> PUTER_1[p]       |
+	{putSuccess, putFailure} -> ROBOT_3[p]
+),
+
+ROBOT_1[p:Positions] = (
+	pick ->	PICKER_1[p]             |
+	put ->	PUTER_1[p]              |
+	go[d:Directions]	-> MAP_1[p][d]
+),
+MAP_1[x:Positions][LEFT] = (
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_1[x - 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+MAP_1[x:Positions][RIGHT] = (
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_1[x + 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+PICKER_1[p:Positions] = (
+	{pickSuccess, pickFailure} -> ROBOT_1[p]
+),
+PUTER_1[p:Positions] = (
+	{putSuccess, putFailure} -> ROBOT_1[p]
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> ROBOT_1_3
+ROBOT_1_3 = ROBOT_1[WEST],
+ROBOT_1[p:Positions] = (
+    reconfigure -> ROBOT_3[p]       |
+	pick ->	PICKER_1[p]             |
+	put ->	PUTER_1[p]              |
+	go[d:Directions]	-> MAP_1[p][d]
+),
+MAP_1[x:Positions][LEFT] = (
+    reconfigure -> MAP_3[x][LEFT]        |
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_1[x - 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+MAP_1[x:Positions][RIGHT] = (
+    reconfigure -> MAP_3[x][RIGHT]        |
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_1[x + 1]	|
+	arriveFailure[x] -> ROBOT_1[x]
+),
+PICKER_1[p:Positions] = (
+    reconfigure -> PICKER_3[p]        |
+	{pickSuccess, pickFailure} -> ROBOT_1[p]
+),
+PUTER_1[p:Positions] = (
+    reconfigure -> PUTER_3[p]        |
+	{putSuccess, putFailure} -> ROBOT_1[p]
+),
+
+ROBOT_3[p:Positions] = (
+	pickRed ->	PICKER_3[p]		     |
+	pickYellow ->	PICKER_3[p]	     |
+	put ->	PUTER_3[p]			     |
+	go[d:Directions]	-> MAP_3[p][d]
+),
+MAP_3[x:Positions][LEFT] = (
+	when (x > WEST) arriveSuccess[x-1] -> ROBOT_3[x - 1]	|
+	arriveFailure[x] -> ROBOT_3[x]
+),
+MAP_3[x:Positions][RIGHT] = (
+	when (x < EAST) arriveSuccess[x+1] -> ROBOT_3[x + 1]	|
+	arriveFailure[x] -> ROBOT_3[x]
+),
+PICKER_3[p:Positions] = (
+	{pickSuccess, pickFailure} -> ROBOT_3[p]
+),
+PUTER_3[p:Positions] = (
+	{putSuccess, putFailure} -> ROBOT_3[p]
+).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> MAPPINGS
+||ENV_1_2=(ROBOT_1_2||COLOR_1_2).
+||ENV_2_1=(ROBOT_2_1||COLOR_2_1).
+||ENV_1_3=(ROBOT_1_3||COLOR_1_3).
+||ENV_3_1=(ROBOT_3_1||COLOR_3_1).
+||ENV_2_3=(ROBOT_2_3||COLOR_2_3).
+||ENV_3_2=(ROBOT_3_2||COLOR_3_2).
+
+// >>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>>> Alternadores
 ALTERNATOR = ALTERNATOR[0],
 ALTERNATOR[0] = (
 	pickRed -> pickSuccess -> ALTERNATOR[2]	|
@@ -81,17 +537,38 @@ ALTERNATOR[0] = (
 ),
 ALTERNATOR[1] = (
 	pickRed -> pickSuccess -> ALTERNATOR[2]	|
-	pickRed -> pickFailure -> ALTERNATOR[1]	
+	pickRed -> pickFailure -> ALTERNATOR[1]
 ),
 ALTERNATOR[2] = (
 	pickYellow -> pickSuccess -> ALTERNATOR[1]	|
-	pickYellow -> pickFailure -> ALTERNATOR[2]	
+	pickYellow -> pickFailure -> ALTERNATOR[2]
 ).
 
+// >>>>>>>>>>>>>>>>>>>>>>>>> HACKS :) <<<<<<<<<<<<<<<<<<<<<<<<<
+REMOVE_AFTER_RECONFIGURE = REMOVE_AFTER_RECONFIGURE+{reconfigure}.
+REMOVE_BEFORE_RECONFIGURE_2_3 = (reconfigure -> RIGHT),
+RIGHT = ({Alphabet3} -> RIGHT)
++Alphabet2. //Para no dejar libres las acciones de 2 y no las pueda ejecutar antes de reconfigure.
+
+//Environment 3
+||ROBOT3=(ROBOT_2_3||REMOVE_BEFORE_RECONFIGURE_2_3)\{reconfigure}.
+deterministic ||ROBOT3d=ROBOT3.
+||ROBOT_3=ROBOT3d.
+
+||COLOR3=(COLOR_2_3||REMOVE_BEFORE_RECONFIGURE_2_3)\{reconfigure}.
+deterministic ||COLOR3d=COLOR3.
+||COLOR_3=COLOR3d.
+
 //Environment 2
-||ROBOT_AUX_2 = ROBOT_3
+NO_YELLOW = NO_YELLOW+{pickYellow}.
+deterministic ||ROBOT_AUX_2=(ROBOT_3||NO_YELLOW).
+||ROBOT_2=ROBOT_AUX_2
 \{pickYellow}. //hide yellow pick
-deterministic ||ROBOT_2 = ROBOT_AUX_2. //remove tau
+
+||COLOR2=COLOR_3
+\{pickYellow}.
+deterministic ||COLOR2d=COLOR2.
+||COLOR_2=COLOR2d.
 
 //Environment 1
 ||ROBOT_AUX_1 = ROBOT_2
@@ -99,7 +576,14 @@ deterministic ||ROBOT_2 = ROBOT_AUX_2. //remove tau
 \{turnColorOff,turnColorOn}. //hide color actions
 deterministic ||ROBOT_1 = ROBOT_AUX_1. //remove tau
 
-||ENVIRONMENT_3 = (ROBOT_3 || COLOR_3 ).//|| ALTERNATOR).
+||COLOR1=COLOR_2
+/{pick/pickRed} //replace pickRed with pick
+\{turnColorOff,turnColorOn}. //hide color actions
+deterministic ||COLOR1d=COLOR1.
+||COLOR_1=COLOR1d.
+
+// >>>>>>>>>>>>>>>>>>>>>>>>> ENVIRONMENTS <<<<<<<<<<<<<<<<<<<<<<<<<
+||ENVIRONMENT_3 = (ROBOT_3 || COLOR_3).//|| ALTERNATOR).
 ||ENVIRONMENT_2 = (ROBOT_2 || COLOR_2).
 ||ENVIRONMENT_1 = (ROBOT_1 || COLOR_1).
 
@@ -112,9 +596,9 @@ fluent AT_WEST 	= 	<AtWest,{AtEast,AtMiddle}>  initially 1
 fluent AT_MIDDLE= 	<AtMiddle,{AtWest,AtEast}>
 fluent AT_EAST 	= 	<AtEast,{AtWest,AtMiddle}>
 
-assert DONT_GO_LEFT1 = (GoLeft_a1 -> !AT_WEST) 
-assert DONT_GO_LEFT2 = (GoLeft_a2 -> !AT_WEST) 
-assert DONT_GO_LEFT3 = (GoLeft_a3 -> !AT_WEST) 
+assert DONT_GO_LEFT1 = (GoLeft_a1 -> !AT_WEST)
+assert DONT_GO_LEFT2 = (GoLeft_a2 -> !AT_WEST)
+assert DONT_GO_LEFT3 = (GoLeft_a3 -> !AT_WEST)
 assert DONT_GO_RIGHT1 = (GoRight_a1 -> !AT_EAST)
 assert DONT_GO_RIGHT2 = (GoRight_a2 -> !AT_EAST)
 assert DONT_GO_RIGHT3 = (GoRight_a3 -> !AT_EAST)
@@ -123,45 +607,48 @@ ltl_property P_DONT_GO_OFF_LIMITS2 = ([]DONT_GO_LEFT2 && []DONT_GO_RIGHT2)
 ltl_property P_DONT_GO_OFF_LIMITS3 = ([]DONT_GO_LEFT3 && []DONT_GO_RIGHT3)
 
 //Pick-Put
-assert PICK_AT_EAST = (Pick_a -> AT_EAST)
-assert DONT_PICK_TWICE_1 = (Pick_a -> !PICKED)
+assert PICK_AT_EAST = (pick -> AT_EAST)
+assert DONT_PICK_TWICE_1 = (pick -> !PICKED)
 ltl_property P_PICK_AT_EAST = [](PICK_AT_EAST)
 ltl_property P_DONT_PICK_TWICE_1 = [](DONT_PICK_TWICE_1)
 
-assert PICK_AT_EAST_2 = (PickRed_a -> AT_EAST)
-assert DONT_PICK_TWICE_2 = (PickRed_a -> (!PICKED))
+assert PICK_AT_EAST_2 = (pickRed -> AT_EAST)
+assert DONT_PICK_TWICE_2 = (pickRed -> (!PICKED))
 ltl_property P_PICK_AT_EAST_2 = [](PICK_AT_EAST_2)
 ltl_property P_DONT_PICK_TWICE_2 = [](DONT_PICK_TWICE_2)
 
-assert PICK_AT_EAST_3 = (PickYellow_a -> AT_EAST)
-assert DONT_PICK_TWICE_3 = (PickYellow_a -> (!PICKED))
+assert PICK_AT_EAST_3 = (pickYellow -> AT_EAST)
+assert DONT_PICK_TWICE_3 = (pickYellow -> (!PICKED))
 ltl_property P_PICK_AT_EAST_3 = [](PICK_AT_EAST_3)
 ltl_property P_DONT_PICK_TWICE_3 = [](DONT_PICK_TWICE_3)
 
 fluent PICKED = <{pickSuccess}, {putSuccess}>
 
+assert PUT_WHEN_PICKED = (put -> PICKED)
 assert PUT_WHEN_PICKED1 = (Put_a1 -> PICKED)
 assert PUT_WHEN_PICKED2 = (Put_a2 -> PICKED)
 assert PUT_WHEN_PICKED3 = (Put_a3 -> PICKED)
+assert PUT_AT_WEST = (put -> AT_WEST)
 assert PUT_AT_WEST1 = (Put_a1 -> AT_WEST)
 assert PUT_AT_WEST2 = (Put_a2 -> AT_WEST)
 assert PUT_AT_WEST3 = (Put_a3 -> AT_WEST)
-ltl_property P_PUT_WHEN_PICKED1 = [](PUT_WHEN_PICKED1)
-ltl_property P_PUT_WHEN_PICKED2 = [](PUT_WHEN_PICKED2)
-ltl_property P_PUT_WHEN_PICKED3 = [](PUT_WHEN_PICKED3)
+ltl_property P_PUT_WHEN_PICKED1 = [](PUT_WHEN_PICKED)
 ltl_property P_PUT_AT_WEST1 = [](PUT_AT_WEST1)
 ltl_property P_PUT_AT_WEST2 = [](PUT_AT_WEST2)
 ltl_property P_PUT_AT_WEST3 = [](PUT_AT_WEST3)
 
+assert DONT_GO_BACK = ((AT_MIDDLE && go[RIGHT] -> !PICKED) && (AT_MIDDLE && go[LEFT] -> PICKED))
 assert DONT_GO_BACK1 = ((AT_MIDDLE && GoRight_a1 -> !PICKED) && (AT_MIDDLE && GoLeft_a1 -> PICKED))
 assert DONT_GO_BACK2 = ((AT_MIDDLE && GoRight_a2 -> !PICKED) && (AT_MIDDLE && GoLeft_a2 -> PICKED))
 assert DONT_GO_BACK3 = ((AT_MIDDLE && GoRight_a3 -> !PICKED) && (AT_MIDDLE && GoLeft_a3 -> PICKED))
 ltl_property P_DONT_GO_BACK1 = [](DONT_GO_BACK1)
 ltl_property P_DONT_GO_BACK2 = [](DONT_GO_BACK2)
 ltl_property P_DONT_GO_BACK3 = [](DONT_GO_BACK3)
+assert PICK_IT = ((AT_EAST && go[LEFT])-> PICKED)
 assert PICK_IT1 = ((AT_EAST && GoLeft_a1)-> PICKED)
 assert PICK_IT2 = ((AT_EAST && GoLeft_a2)-> PICKED)
 assert PICK_IT3 = ((AT_EAST && GoLeft_a3)-> PICKED)
+assert DROP_IT = ((AT_WEST && go[RIGHT])-> !PICKED)
 assert DROP_IT1 = ((AT_WEST && GoRight_a1)-> !PICKED)
 assert DROP_IT2 = ((AT_WEST && GoRight_a2)-> !PICKED)
 assert DROP_IT3 = ((AT_WEST && GoRight_a3)-> !PICKED)
@@ -175,14 +662,12 @@ ltl_property P_DROP_IT3 = [](DROP_IT3)
 //Color
 fluent COLOR_ON = <{turnColorOn},{turnColorOff}>
 
-assert PICK_WHEN_COLOR_ON_2 = ((PickRed_a -> COLOR_ON))
-assert PICK_WHEN_COLOR_ON_3 = ((PickYellow_a -> COLOR_ON))
+assert PICK_WHEN_COLOR_ON_2 = ((pickRed -> COLOR_ON))
+assert PICK_WHEN_COLOR_ON_3 = ((pickYellow -> COLOR_ON))
 ltl_property P_PICK_WHEN_COLOR_ON_2 = [](PICK_WHEN_COLOR_ON_2)
 ltl_property P_PICK_WHEN_COLOR_ON_3 = [](PICK_WHEN_COLOR_ON_3)
 
-//property that forces to call reconfigure and turnColorOn before stop1Spec 
-assert KEEP_IT_ON = (COLOR_ON) //Keep the color recognizer ON all the time
-ltl_property P_KEEP_IT_ON = [](KEEP_IT_ON)
+ltl_property P_DONT_TURN_OFF = [](!turnColorOff)
 
 // Controllers
 // 1
@@ -195,8 +680,9 @@ controller ||CONTROLLER_1 = ENVIRONMENT_1~{SPECIFICATION_1}.
 
 // 2
 controllerSpec SPECIFICATION_2 = {
-	safety = {P_DONT_GO_OFF_LIMITS2, P_PICK_AT_EAST_2, P_PUT_AT_WEST2, P_DONT_PICK_TWICE_2, P_PUT_WHEN_PICKED2, P_DONT_GO_BACK2, P_PICK_IT2, P_DROP_IT2,
-	P_PICK_WHEN_COLOR_ON_2, P_KEEP_IT_ON}
+	safety = {P_DONT_GO_OFF_LIMITS2, P_PICK_AT_EAST_2, P_PUT_AT_WEST2, P_DONT_PICK_TWICE_2, P_PUT_WHEN_PICKED1, P_DONT_GO_BACK2, P_PICK_IT2, P_DROP_IT2,
+	P_PICK_WHEN_COLOR_ON_2, P_DONT_TURN_OFF
+    }
     controllable = {Controllable2}
 }
 controller ||CONTROLLER_2 = ENVIRONMENT_2~{SPECIFICATION_2}.
@@ -204,15 +690,15 @@ controller ||CONTROLLER_2 = ENVIRONMENT_2~{SPECIFICATION_2}.
 
 // 3
 controllerSpec SPECIFICATION_3 = {
-	safety = {P_DONT_GO_OFF_LIMITS3, P_PICK_AT_EAST_2, P_PICK_AT_EAST_3, P_PUT_AT_WEST3, P_DONT_PICK_TWICE_2, P_DONT_PICK_TWICE_3, P_PUT_WHEN_PICKED3, P_DONT_GO_BACK3, P_PICK_IT3, P_DROP_IT3,
-	P_PICK_WHEN_COLOR_ON_2, P_PICK_WHEN_COLOR_ON_3, P_KEEP_IT_ON}
+	safety = {P_DONT_GO_OFF_LIMITS3, P_PICK_AT_EAST_2, P_PICK_AT_EAST_3, P_PUT_AT_WEST3, P_DONT_PICK_TWICE_2, P_DONT_PICK_TWICE_3, P_PUT_WHEN_PICKED1, P_DONT_GO_BACK3, P_PICK_IT3, P_DROP_IT3,
+	P_PICK_WHEN_COLOR_ON_2, P_PICK_WHEN_COLOR_ON_3, P_DONT_TURN_OFF}
     controllable = {Controllable3}
 }
 controller ||CONTROLLER_3 = ENVIRONMENT_3~{SPECIFICATION_3}.
 ||CONTROLLER_ENVIRONMENT_3 = (CONTROLLER_3||ENVIRONMENT_3).
 
-fluent StopOldSpec = <stopOldSpec, beginUpdate>
-fluent StartNewSpec = <startNewSpec, beginUpdate>
+//fluent StopOldSpec = <stopOldSpec, beginUpdate>
+//fluent StartNewSpec = <startNewSpec, beginUpdate>
 
 fluent GoRight_a1 = <go[RIGHT],Alphabet1\{go[RIGHT]}>
 fluent GoRight_a2 = <go[RIGHT],Alphabet2\{go[RIGHT]}>
@@ -239,10 +725,9 @@ fluent PUTTING = <{put},{putSuccess, putFailure}>
 
 
 // --------- T ------------
-/*
 assert FINISH_THE_JOB = (stopOldSpec -> (!PICKED))
 assert DONT_TURN_OFF = (!turnColorOff)
-assert TURN_OFF = (Reconfigure_a -> !COLOR_ON)
+assert TURN_OFF = (reconfigure -> !COLOR_ON)
 ltl_property T12 = (
 	// FINISH_THE_JOB
 	PICK_AT_EAST &&
@@ -265,7 +750,7 @@ ltl_property T13 = (
 )
 
 ltl_property T21 = (
-	TURN_OFF &&
+    TURN_OFF &&
 	PICK_AT_EAST &&
 	PICK_AT_EAST_2 &&
 	PUT_WHEN_PICKED &&
@@ -278,8 +763,8 @@ ltl_property T23 = (
 	PICK_AT_EAST_2 &&
 	PICK_AT_EAST_3 &&
 	PUT_WHEN_PICKED &&
-	PUT_AT_WEST && 
-	DONT_PICK_TWICE_2 && 
+	PUT_AT_WEST &&
+	DONT_PICK_TWICE_2 &&
 	DONT_PICK_TWICE_3
 )
 
@@ -297,86 +782,62 @@ ltl_property T31 = (
 // --------- T ------------
 updatingController UpdatingController12 = {
     oldController = CONTROLLER_ENVIRONMENT_1,
-    oldEnvironment = ENVIRONMENT_1,
+    mapping = ENV_1_2,
     newEnvironment = ENVIRONMENT_2,
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_2,
 	transition = T12,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING, 
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a} // Goals propositions
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING,
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController13 = {
     oldController = CONTROLLER_ENVIRONMENT_1,
-    oldEnvironment = ENVIRONMENT_1,
+    mapping = ENV_1_3,
     newEnvironment = ENVIRONMENT_3,
 	oldGoal = SPECIFICATION_1,
 	newGoal = SPECIFICATION_3,
 	transition = T13,
-    oldPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, FALSE, MOVING_RIGHT, MOVING_LEFT, PICKING, FALSE, PUTTING,
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
-	newPropositions = {AT_WEST,	AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING,
-		GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController21 = {
     oldController = CONTROLLER_ENVIRONMENT_2,
-    oldEnvironment = ENVIRONMENT_2,
+    mapping = ENV_2_1,
     newEnvironment = ENVIRONMENT_1,
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_1,
 	transition = T21,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING2, PUTTING, 
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PUTTING,
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController23 = {
     oldController = CONTROLLER_ENVIRONMENT_2,
-    oldEnvironment = ENVIRONMENT_2,
+    mapping = ENV_2_3,
     newEnvironment = ENVIRONMENT_3,
 	oldGoal = SPECIFICATION_2,
 	newGoal = SPECIFICATION_3,
 	transition = T23,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, FALSE, PUTTING, 
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING3, PUTTING, 
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
 updatingController UpdatingController31 = {
     oldController = CONTROLLER_ENVIRONMENT_3,
-    oldEnvironment = ENVIRONMENT_3,
+    mapping = ENV_3_1,
     newEnvironment = ENVIRONMENT_1,
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_1,
 	transition = T31,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING, 
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, MOVING_RIGHT, MOVING_LEFT, PICKING, PICKING, PUTTING, 
-    	GoRight_a, GoLeft_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 
 }
 
-updatingController UpdatingController32 = {	
+updatingController UpdatingController32 = {
     oldController = CONTROLLER_ENVIRONMENT_3,
-    oldEnvironment = ENVIRONMENT_3,
+    mapping = ENV_3_2,
     newEnvironment = ENVIRONMENT_2,
 	oldGoal = SPECIFICATION_3,
 	newGoal = SPECIFICATION_2,
 	transition = T23,
-    oldPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING3, PICKING2, PUTTING,
-    	GoRight_a, Left_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
-    newPropositions = {AT_WEST, AT_EAST, AT_MIDDLE, PICKED, COLOR_ON, MOVING_RIGHT, MOVING_LEFT, PICKING2, PICKING2, PUTTING,
-    	GoRight_a, Left_a, Pick_a, PickRed_a, PickYellow_a, Put_a}
 }
 
-graphUpdate Graph = { 
+graphUpdate Graph_color = {
 	initialState = UpdatingController13
-	transitions = { 
+	transitions = {
 		UpdatingController12,
 		UpdatingController13,
 		UpdatingController21,
@@ -403,4 +864,3 @@ graphUpdate Graph = {
 ||A23 = (UpdatingController23).
 ||A31 = (UpdatingController31).
 ||A32 = (UpdatingController32).
-*/
