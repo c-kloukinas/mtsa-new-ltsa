@@ -150,6 +150,18 @@ public class UpdatingControllersUtils {
 	}
 
 	/**
+	 * @param action
+	 * @return whether action is one of the controller update special actions.
+	 */
+	public static boolean isUpdateAction(String action) {
+		return !isNotUpdateAction(action);
+	}
+
+	public static boolean isBegin(String action) {
+		return BEGIN_UPDATE.equals(action);
+	}
+
+	/**
 	 * @param cgd
 	 * @param controllerGoalDef
 	 */
