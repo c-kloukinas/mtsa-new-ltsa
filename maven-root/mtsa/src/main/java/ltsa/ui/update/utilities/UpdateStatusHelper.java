@@ -5,11 +5,11 @@ import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 public class UpdateStatusHelper {
 
 	public static final int UPDATE_NOT_STARTED = 0;
-	public static final int UPDATE_ACTIONS_AMOUNT = 3;
+	public static final int UPDATE_ACTIONS_AMOUNT = 4;
 	int currentStatusIndex = UPDATE_NOT_STARTED;
 
 	public boolean maybeAdvanceStatus(String action) {
-		boolean advance = !UpdatingControllersUtils.isNotUpdateAction(action);
+		boolean advance = UpdatingControllersUtils.isUpdateAction(action) || UpdatingControllersUtils.isBegin(action);
 		if (advance) {
 			nextStatus();
 		}
