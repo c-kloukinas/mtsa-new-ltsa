@@ -57,9 +57,6 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	public void handleTransitionEvent(TransitionEvent<String> transitionEvent) throws Exception {
 		String action = transitionEvent.getAction();
 		takenTransitions.add(action);
-		if (updateStatusHelper.isNotUpdating()) {
-			graphGUI.checkUpdateableStates(lastUpdateTransition, scheduler.getCurrentState());
-		}
 		if (updateStatusHelper.maybeAdvanceStatus(action)) {
 			if (this.updateStatusHelper.hasFinishedAndReset()) {
 				this.controllableActions.clear();
@@ -70,6 +67,9 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 				this.doControllerHotSwap(chopped, this.scheduler.getCurrentState(), this.controllableActions);
 				this.graphGUI.updateFinished();
 			}
+		}
+		if (updateStatusHelper.isNotUpdating()) {
+			graphGUI.checkUpdateableStates(lastUpdateTransition, scheduler.getCurrentState());
 		}
 	}
 
