@@ -2147,6 +2147,29 @@ public class HPWindow extends JFrame implements Runnable {
             throw new UnsupportedOperationException("Primero hay que explorar");
 
         Integer steps_count = getStepsCount();
+
+        //Intento de no llamar dos veces a la sintesis
+        /*
+        String answer = this.mtsExplorer.solveMTSControlProblemForExploration(this.ltsOutput);
+
+        while(steps_count>0 && (answer != "ALL" || answer != "NONE"))
+        {
+            if(answer == "RESET")
+            {
+                mtsExplorer.reset();
+                this.ltsOutput.outln("Reset");
+                drawExplorationMachines();
+            }
+            else if (answer == "EXPLORE")
+            {
+                this.mtsExplorer.explore();
+                exploration_print();
+            }
+            steps_count--;
+        }
+        */
+
+
         String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
         while(steps_count>0 && answerFromInitialState=="SOME")
         {
@@ -2164,6 +2187,7 @@ public class HPWindow extends JFrame implements Runnable {
             }
             steps_count--;
         }
+
 
         if (answerFromInitialState.equals("ALL"))
             this.ltsOutput.outln("All implementations can be controlled");

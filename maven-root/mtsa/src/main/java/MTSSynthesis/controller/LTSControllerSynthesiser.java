@@ -9,14 +9,12 @@ public interface LTSControllerSynthesiser<S, A> {
 
 	/**
 	 * Synthesise a controller for <i>plant</i> for the winning condition <i>goal</i>. 
-	 * 
-	 * @param <State>
-	 * @param <Action>
-	 * @param plant
+	 *
+	 * @param mts
 	 * @param goal
 	 * @return
 	 */
-	MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> env, GRControllerGoal<A> goal);
+	MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> mts, GRControllerGoal<A> goal);
 //TODO return type must be an LTS
 	/**
 	 * Checks if the assumptions in <i>goal</i> are compatible with the <i>domain model</i> according
@@ -27,7 +25,7 @@ public interface LTSControllerSynthesiser<S, A> {
 	 * @param mts
 	 * @param goal
 	 */
-	boolean checkGRAssumptionsCompatibility(MTS<S, A> env, GRControllerGoal<A> goal);
+	boolean checkGRAssumptionsCompatibility(MTS<S, A> mts, GRControllerGoal<A> goal);
 //TODO env must be am LTS. assumptions compatibility is not defined for MTSs.
 	
 	/*

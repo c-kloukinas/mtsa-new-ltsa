@@ -55,6 +55,16 @@ public class MTSExplorer {
 
     public Set<String> getAvailableActions() { return this.world.getAvailableActions();}
 
+    public String solveMTSControlProblemForExploration(LTSOutput output)
+    {
+        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+
+        return synthesizer.solveMTSControlProblemForExploration(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
+
+    }
+
     public String solveMTSControlProblemFromInitialState(LTSOutput output)
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
@@ -66,17 +76,9 @@ public class MTSExplorer {
 
     public String solveMTSControlProblemFromCurrentState(LTSOutput output)
     {
-        /*
         //TODO: si anda, refactorizar porque ahora solveFromCurrentState no necesita componer desde el current
+
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
-
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
-        */
-
-
-        MTS<Long, String> knowledgeComposition = this.knowledge.compose();
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
 
