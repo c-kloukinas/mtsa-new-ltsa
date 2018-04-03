@@ -1,0 +1,159 @@
+//EL PROBLEMA ERA QUE FALTABA DECLINEALT COMO ACCION CONTROLABLE
+
+//LIBRARY ENTENDIENDO CUANDO TIENE SOLUCION
+//ASI TIENE SOLUCION
+/*
+
+WORLD = START,
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED),
+BOOK_LOANED = (blog -> BOOK_LOANED | return -> START).
+
+set Controllable = {queryBook, select, pickup, acceptAlt, declineAlt, pickupAlt, pickup, blog, return}
+set Alphabet = {Controllable, available, unavailable, listBooks}
+
+fluent F_QueryBook = <queryBook, Alphabet\{queryBook}> initially 0
+assert A_QueryBook = F_QueryBook
+
+fluent F_Pickup = <pickup, Alphabet\{pickup}> initially 0
+assert A_Pickup = F_Pickup
+
+controllerSpec GOAL = {
+	assumption = {A_QueryBook}
+	liveness = {A_Pickup}
+	controllable = {Controllable}
+}
+
+controller ||WorldController = WORLD~{GOAL}.
+
+
+
+*/
+
+//ASI TIENE SOLUCION
+/*
+WORLD = START,
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED),
+BOOK_LOANED = (blog -> BOOK_LOANED | return -> START).
+
+set Controllable = {queryBook, select, pickup, acceptAlt, declineAlt, pickupAlt, pickup, blog, return}
+set Alphabet = {Controllable, available, unavailable, listBooks}
+
+fluent F_QueryBook = <queryBook, Alphabet\{queryBook}> initially 0
+assert A_QueryBook = F_QueryBook
+
+fluent F_Pickup = <pickup, Alphabet\{pickup}> initially 0
+assert A_Pickup = F_Pickup
+
+fluent F_Available = <available, Alphabet\{available}> initially 0
+assert A_Available = F_Available
+fluent F_Unavailable = <unavailable, Alphabet\{unavailable}> initially 0
+assert A_Unavailable = F_Unavailable
+
+controllerSpec GOAL = {
+	assumption = {A_QueryBook, A_Available, A_Unavailable}
+	liveness = {A_Pickup}
+	controllable = {Controllable}
+}
+
+controller ||WorldController = WORLD~{GOAL}.
+*/
+
+//ASI DA QUE HAY CONTROLADOR
+
+/*
+WORLD = START,
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED | holdAndwait -> readyForPickup -> pickup -> BOOK_LOANED),
+BOOK_LOANED = (blog -> BOOK_LOANED | return -> START).
+
+set Controllable = {queryBook, select, pickup, acceptAlt, declineAlt, pickupAlt, holdAndwait, pickup, blog, return}
+set Alphabet = {Controllable, available, unavailable, readyForPickup, listBooks}
+
+fluent F_QueryBook = <queryBook, Alphabet\{queryBook}> initially 0
+assert A_QueryBook = F_QueryBook
+
+fluent F_Pickup = <pickup, Alphabet\{pickup}> initially 0
+assert A_Pickup = F_Pickup
+
+fluent F_Available = <available, Alphabet\{available}> initially 0
+assert A_Available = F_Available
+fluent F_Unavailable = <unavailable, Alphabet\{unavailable}> initially 0
+assert A_Unavailable = F_Unavailable
+
+controllerSpec GOAL = {
+	assumption = {A_QueryBook}
+	liveness = {A_Pickup}
+	controllable = {Controllable}
+}
+
+controller ||WorldController = WORLD~{GOAL}.
+*/
+
+
+//ASI ME DA SOME
+
+/*
+MODEL = START,
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED | holdAndwait? -> readyForPickup -> pickup -> BOOK_LOANED),
+BOOK_LOANED = (blog? -> BOOK_LOANED | return -> START).
+
+
+set Controllable = {queryBook, select, pickup, acceptAlt, declineAlt, pickupAlt, holdAndwait, pickup, blog, return}
+set Alphabet = {Controllable, available, unavailable, readyForPickup, listBooks}
+
+fluent F_QueryBook = <queryBook, Alphabet\{queryBook}> initially 0
+assert A_QueryBook = F_QueryBook
+fluent F_Available = <available, Alphabet\{available}> initially 0
+assert A_Available = F_Available
+fluent F_Unavailable = <unavailable, Alphabet\{unavailable}> initially 0
+assert A_Unavailable = F_Unavailable
+fluent F_Pickup = <pickup, Alphabet\{pickup}> initially 0
+assert A_Pickup = F_Pickup
+
+controllerSpec GOAL = {
+	assumption = {A_QueryBook/*, A_Available, A_Unavailable*/}
+	liveness = {A_Pickup}
+	controllable = {Controllable}
+}
+controller ||C = MODEL~{GOAL}.
+*/
+
+//ESTE ES PARA VER POR QUE ME DA ALL DESDE EL ESTADO BOOK LOANED
+/*
+MODEL = BOOK_LOANED,
+BOOK_LOANED = (blog? -> BOOK_LOANED | return -> START),
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED | holdAndwait? -> readyForPickup -> pickup -> BOOK_LOANED).
+
+
+set Controllable = {queryBook, select, pickup, acceptAlt, declineAlt, pickupAlt, holdAndwait, pickup, blog, return}
+set Alphabet = {Controllable, available, unavailable, readyForPickup, listBooks}
+
+fluent F_QueryBook = <queryBook, Alphabet\{queryBook}> initially 0
+assert A_QueryBook = F_QueryBook
+fluent F_Available = <available, Alphabet\{available}> initially 0
+assert A_Available = F_Available
+fluent F_Unavailable = <unavailable, Alphabet\{unavailable}> initially 0
+assert A_Unavailable = F_Unavailable
+fluent F_Pickup = <pickup, Alphabet\{pickup}> initially 0
+assert A_Pickup = F_Pickup
+
+controllerSpec GOAL = {
+	assumption = {A_QueryBook}
+	liveness = {A_Pickup}
+	controllable = {Controllable}
+}
+controller ||C = MODEL~{GOAL}.
+
+*/
+
+
+

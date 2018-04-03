@@ -81,6 +81,7 @@ public class MTSKnowledge {
             if(!worldActions.contains(action))
             {
                 throw new UnsupportedOperationException("WORLD ISNT AN IMPLEMENTATION OF MTS");
+
             }
         }
 

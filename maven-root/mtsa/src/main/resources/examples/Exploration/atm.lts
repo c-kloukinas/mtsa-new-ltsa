@@ -30,7 +30,7 @@ FOUR = (success -> THREE | fail -> retainCard -> recoverCard -> ZERO).
 
 ||VIEW = E.
 
-set Alphabet = {login, exit, withdraw, balance, recoverCard, success, fail, topup, retainCard}
+set Alphabet = {login, exit, withdraw, balance, recoverCard, topup, success, fail, retainCard}
 set Controllable = {login, exit, withdraw, balance, recoverCard, topup}
 fluent F_Operations = <{balance, withdraw}, Alphabet\{balance, withdraw}> initially 0
 assert A_Operations = F_Operations

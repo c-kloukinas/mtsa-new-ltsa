@@ -1,0 +1,29 @@
+
+//TODAVIA NO SE CUAL ES EL ESTADO INICIAL. RECHEQUEAR
+
+MACHINE = ZERO,
+ZERO = ([] -> TWENTYONE),
+ONE = ([blog] -> SEVEN | []->TWO),
+TWO = (return -> FIVE),
+THREE = ([] -> FOUR | [holdAndWait] -> NINE),
+FOUR = (acceptAlt->SEVENTEEN | declineAlt->FIVE),
+FIVE = ([]->SIX),
+SIX = (queryBook->ELEVEN),
+SEVEN = (blog -> ONE | return -> FIVE),
+EIGHT = ([] -> TEN),
+NINE = (acceptAlt -> SEVENTEEN | holdAndwait -> EIGHT | declineAlt -> FIVE),
+TEN = (readyForPickup -> THIRTEEN),
+ELEVEN = ([] -> TWELVE),
+TWELVE = (listBooks -> FIFTEEN),
+THIRTEEN = ([] -> FOURTEEN),
+FOURTEEN = (pickup -> ONE),
+FIFTEEN = ([]->SIXTEEN),
+SIXTEEN = (select -> NINETEEN),
+SEVENTEEN = ([]->EIGHTEEN),
+EIGHTEEN = (pickupAlt->ONE),
+NINETEEN = ([]->TWENTY),
+TWENTY = (unavailable -> THREE | available -> TWENTYTWO),
+TWENYONE = (queryBook -> ELEVEN),
+TWENTYTWO = ([]->TWENTYTHREE),
+TWENTYTHREE = (pickup->ONE).
+

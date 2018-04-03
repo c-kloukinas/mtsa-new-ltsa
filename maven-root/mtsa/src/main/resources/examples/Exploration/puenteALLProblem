@@ -1,0 +1,46 @@
+//Puente corto para entender por que no da ALL en este punto
+
+//WORLD
+
+MAPA = M1, 
+M1 = (este -> M2 | esperar -> STOP),
+M2 = (cruzar -> M3 | oeste -> STOP| esperar -> M2),
+M3 = (este -> M4 | cruzar -> M2 | esperar -> STOP),
+M4 = (oeste -> M3 | esperar -> STOP).
+
+PUENTE = PUENTE_CERRADO,
+PUENTE_CERRADO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO),
+PUENTE_ABIERTO = (abrir -> PUENTE_ABIERTO | cruzar -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO).
+
+TURNOS = TURNO_CONTROLABLE,
+TURNO_CONTROLABLE = ({este, oeste, cruzar, esperar} -> TURNO_NO_CONTROLABLE),
+TURNO_NO_CONTROLABLE = ({abrir, cerrar}->TURNO_CONTROLABLE).
+
+//MODEL
+
+MTS_MAPA = ({este?, cruzar?, oeste?, esperar?} -> MTS_MAPA).
+
+MTS_PUENTE = (abrir? -> MTS_PUENTE_ABIERTO | cerrar?->MTS_PUENTE),
+MTS_PUENTE_ABIERTO = (cerrar?->MTS_PUENTE | cruzar? -> MTS_PUENTE_ABIERTO | abrir?->MTS_PUENTE_ABIERTO).
+
+MTS_TURNOS = MTS_TURNO_CONTROLABLE,
+MTS_TURNO_CONTROLABLE = ({este?, oeste?, cruzar?, esperar?} -> MTS_TURNO_NO_CONTROLABLE),
+MTS_TURNO_NO_CONTROLABLE = ({abrir?, cerrar?}->MTS_TURNO_CONTROLABLE).
+
+set Controllable_puente = {este, oeste, cruzar, esperar}
+fluent F_Cruzar = <cruzar, Controllable_puente\{cruzar}>
+assert A_Cruzar = F_Cruzar
+fluent F_Abrir = <abrir, cerrar>
+assert A_Abrir = F_Abrir
+
+controllerSpec GOAL_PUENTE = {
+assumption = {A_Abrir}
+liveness = {A_Cruzar}
+controllable = {Controllable_puente}
+}
+
+exploration PUENTE_CON_SALIDA = {
+environment = {MAPA, PUENTE, TURNOS},
+model = {MTS_MAPA, MTS_PUENTE, MTS_TURNOS},
+goal = {GOAL_PUENTE}
+}

@@ -46,5 +46,5 @@ exploration PUENTE_CON_SALIDA = {
 environment = {MAPA, PUENTE, TURNOS},
 model = {MTS_MAPA, MTS_PUENTE, MTS_TURNOS},
 goal = {GOAL_PUENTE},
-environment_actions = {{cerrar, abrir, abrir, abrir}}
+environment_actions = {{este, este, este, este, este, cruzar, cruzar}}
 }

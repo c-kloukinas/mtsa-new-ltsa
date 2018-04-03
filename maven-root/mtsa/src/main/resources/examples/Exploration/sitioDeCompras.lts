@@ -1,0 +1,34 @@
+//Sitio de compras
+
+WORLD = START,
+START = (seeAvailableItems -> DISPLAY),
+DISPLAY = (sort -> DISPLAY | addItemToCart -> CART | seeCart -> CART),
+CART = (continueChoosing -> DISPLAY | sort -> CART | enterShippingDetails -> ORDER_DETAILS),
+ORDER_DETAILS = ( modifyDetails -> ORDER_DETAILS | completeOrder -> START ).
+
+set Alphabet = {seeAvailableItems, sort, addItemToCart, seeCart, continueChoosing, enterShippingDetails, modifyDetails, completeOrder}
+set MaybeAlphabet = {seeAvailableItems?, sort?, addItemToCart?, seeCart?, continueChoosing?, enterShippingDetails?, modifyDetails?, completeOrder?}
+
+MODEL = (MaybeAlphabet -> MODEL).
+
+
+fluent F_seeAvailableItems = <seeAvailableItems, Alphabet\{seeAvailableItems}> initially 0
+assert A_seeAvailableItems = F_seeAvailableItems
+
+fluent F_addItemToCart = <addItemToCart, Alphabet\{addItemToCart}> initially 0
+assert A_addItemToCart = F_addItemToCart
+
+fluent F_completeOrder = <completeOrder, Alphabet\{completeOrder}> initially 0
+assert A_completeOrder = F_completeOrder
+
+controllerSpec GOAL = {
+	liveness = {A_seeAvailableItems,A_addItemToCart, A_completeOrder}
+	controllable = {Alphabet}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

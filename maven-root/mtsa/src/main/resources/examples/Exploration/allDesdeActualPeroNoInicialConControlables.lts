@@ -1,0 +1,36 @@
+//Otro ejemplo para ver si funciona ALL desde estado actual pero no desde inicial
+
+WORLD = START,
+START = (c1->U1 | c2->U2),
+U1 = (x->U1),
+U2 = (g->U2).
+
+MODEL = ({c1?, c2?, g?, x?}->MODEL).
+
+set Actions = {c1, c2, g, x}
+set Controllable = {c1, c2, g, x}
+
+fluent F_C1 = <c1, Actions\{c1}>
+assert A_C1 = F_C1
+
+fluent F_C2 = <c2, Actions\{c2}>
+assert A_C2 = F_C2
+
+fluent F_G = <g, Actions\{g}>
+assert A_G = F_G
+
+fluent F_X = <x, Actions\{x}>
+ltl_property NOT_X = [](!F_X)
+
+controllerSpec GOAL = {
+safety = {NOT_X}
+liveness = {A_G}
+controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

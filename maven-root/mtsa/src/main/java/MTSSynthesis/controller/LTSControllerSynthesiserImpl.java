@@ -49,8 +49,9 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			gSolver = new PerfectInfoGRGameSolver<S>(game, system);
 			solver = gSolver;
 		}
-		
+
 		solver.solveGame();
+		//TODO: aca podria decirle de preguntar en otro lado??
 		if (solver.isWinning(plant.getInitialState())) {
 			Strategy<S, Integer> strategy = solver.buildStrategy();
 			//TODO refactor permissive

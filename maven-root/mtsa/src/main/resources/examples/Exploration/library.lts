@@ -1,0 +1,37 @@
+//Library
+
+MODEL = START,
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED | holdAndWait? -> readyForPickup -> pickup -> BOOK_LOANED),
+BOOK_LOANED = (blog? -> BOOK_LOANED | return -> START).
+
+WORLD = START,
+START = (queryBook -> listBooks -> select -> BOOK_SELECTED),
+BOOK_SELECTED = (available -> pickup -> BOOK_LOANED | unavailable -> BOOK_UNAVAILABLE),
+BOOK_UNAVAILABLE = (declineAlt -> START | acceptAlt -> pickupAlt -> BOOK_LOANED),
+BOOK_LOANED = (blog -> BOOK_LOANED | return -> START).
+
+set Controllable = {queryBook, select, pickup, acceptAlt, declineAlt, pickupAlt, holdAndWait, blog, return}
+set Alphabet = {Controllable, available, unavailable, readyForPickup, listBooks}
+
+/*
+No funciona asi tampoco
+fluent F_QueryBook = <queryBook, return> initially 0
+assert A_QueryBook = F_QueryBook
+*/
+fluent F_Pickup = <pickup, Alphabet\{pickup}> initially 0
+assert A_Pickup = F_Pickup
+
+controllerSpec GOAL = {
+	/*assumption = {A_QueryBook}*/
+	liveness = {A_Pickup}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

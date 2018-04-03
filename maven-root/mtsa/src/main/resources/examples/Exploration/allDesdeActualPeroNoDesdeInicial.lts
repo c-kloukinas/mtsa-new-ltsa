@@ -21,7 +21,7 @@ assert A_G = F_G
 
 
 controllerSpec GOAL = {
-assumptions = {A_U1, A_U2}
+assumption = {A_U1, A_U2}
 liveness = {A_G}
 controllable = {Controllable}
 }

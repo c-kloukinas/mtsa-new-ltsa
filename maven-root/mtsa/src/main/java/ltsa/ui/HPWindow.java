@@ -4,10 +4,7 @@ package ltsa.ui;
 
 import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
-import MTSExploration.World.ActionSelector;
-import MTSExploration.World.ActionSelectorRandom;
-import MTSExploration.World.ActionSelectorTrace;
-import MTSExploration.World.World;
+import MTSExploration.World.*;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -2139,10 +2136,10 @@ public class HPWindow extends JFrame implements Runnable {
 
         World world = new World(world_machines, world_names, controllableActions, actionSelector);
 
-        ExplorationStrategy strategy = new ExplorationStrategy(knowledge, goal);
+        ExplorationStrategy strategy = new OptimisticControllerStrategy(knowledge, goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
-        exploration_print();
+        drawExplorationMachines();
     }
 
     private String exploration_step() {
@@ -2150,14 +2147,14 @@ public class HPWindow extends JFrame implements Runnable {
             throw new UnsupportedOperationException("Primero hay que explorar");
 
         Integer steps_count = getStepsCount();
-        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState();
+        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
         while(steps_count>0 && answerFromInitialState=="SOME")
         {
-            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState();
+            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(this.ltsOutput);
             if(answerFromCurrentState == "NONE" || answerFromCurrentState == "ALL")
             {
                 mtsExplorer.reset();
-                this.ltsOutput.outln("Reset");
+                this.ltsOutput.outln("Reset. The answer to the MTS control problem from the current state is " + answerFromCurrentState);
                 drawExplorationMachines();
             }
             else
@@ -2180,7 +2177,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
-        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState();
+        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
 
         if (answerFromInitialState.equals("ALL"))
         {
@@ -2194,10 +2191,11 @@ public class HPWindow extends JFrame implements Runnable {
         }
         else
         {
-            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState();
+            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(this.ltsOutput);
             if(answerFromCurrentState == "NONE" || answerFromCurrentState == "ALL")
             {
                 mtsExplorer.reset();
+                this.ltsOutput.outln("Reset");
                 drawExplorationMachines();
             }
             else

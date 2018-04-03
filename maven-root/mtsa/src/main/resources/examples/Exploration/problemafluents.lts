@@ -1,0 +1,27 @@
+//Ejemplo problema sintesis desde current
+
+WORLD = START,
+START = (a->b->B),
+B = (c->WORLD | d->B).
+
+MODEL = ({a, b, c, d}->MODEL).
+
+fluent F_A = <a, {b,c,d}> initially false
+fluent F_D = <d, {a,b,c}> initially false
+
+assert A_A = F_A
+assert A_D = F_D
+
+controllerSpec GOAL = {
+	assumption = {A_D}
+	liveness = {A_D}
+	controllable = {a,b,c,d}
+}
+
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}
