@@ -34,4 +34,13 @@ public interface LTSControllerSynthesiser<S, A> {
 	 * Get the game the controller was synthesised from.
 	 */
 	GRGame<S> getGame();
+
+	/**
+	 * It verifies that there exists a controller for Goal g in environment model mts form state fromState.
+	 * @param mts
+	 * @param goal
+	 * @param fromState
+	 * @return
+	 */
+	boolean existsControllerFrom(MTS<S, A> mts, GRControllerGoal<A> goal, S fromState);
 }

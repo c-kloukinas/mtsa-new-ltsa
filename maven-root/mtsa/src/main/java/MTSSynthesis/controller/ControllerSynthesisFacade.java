@@ -10,7 +10,7 @@ import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
 
 public class ControllerSynthesisFacade<S, A, M> {
 	//TODO Dependency Injection
-	private LTSControllerSynthesiserImpl<S,A> synthesiser = new LTSControllerSynthesiserImpl<S, A>();
+	private GRLTSControllerSynthesiserImpl<S,A> synthesiser = new GRLTSControllerSynthesiserImpl<S, A>();
 	
 	public MTS<StrategyState<S, Integer>, A> synthesiseController(MTS<S, A> mts, GRControllerGoal<A> goal) {
 		MTS<StrategyState<S, Integer>, A> synthesised = synthesiser.synthesiseGR(mts, goal);
@@ -27,6 +27,10 @@ public class ControllerSynthesisFacade<S, A, M> {
 
 	public LTS<StrategyState<S, Integer>, A> synthesiseController(SynchronousControlProblem<S, A> cp) {
 		return cp.solve();
+	}
+
+	public boolean existsControllerFrom(MTS<S, A> mts, GRControllerGoal<A> goal, S fromState){
+		return synthesiser.existsControllerFrom(mts, goal, fromState);
 	}
 
 	public GRGame<S> getGame()
