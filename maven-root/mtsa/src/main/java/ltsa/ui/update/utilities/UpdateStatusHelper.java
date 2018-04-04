@@ -9,9 +9,13 @@ public class UpdateStatusHelper {
 	int currentStatusIndex = UPDATE_NOT_STARTED;
 
 	public boolean maybeAdvanceStatus(String action) {
-		boolean advance = UpdatingControllersUtils.isUpdateAction(action) || UpdatingControllersUtils.isBegin(action);
+		boolean advance = UpdatingControllersUtils.isUpdateAction(action) && currentStatusIndex > 1
+				|| UpdatingControllersUtils.isBegin(action) && currentStatusIndex == 1;
 		if (advance) {
 			nextStatus();
+		} else if (UpdatingControllersUtils.isUpdateAction(action) && currentStatusIndex <= 1
+				|| UpdatingControllersUtils.isBegin(action) && currentStatusIndex != 1) {
+			throw new IllegalStateException("Wrong order of update actions");
 		}
 		return advance;
 	}
