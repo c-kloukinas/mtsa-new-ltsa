@@ -5,7 +5,7 @@ import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 public class UpdateStatusHelper {
 
 	public static final int UPDATE_NOT_STARTED = 0;
-	public static final int UPDATE_ACTIONS_AMOUNT = 4;
+	public static final int UPDATE_ACTIONS_AMOUNT = 5;
 	int currentStatusIndex = UPDATE_NOT_STARTED;
 
 	public boolean maybeAdvanceStatus(String action) {
@@ -30,5 +30,11 @@ public class UpdateStatusHelper {
 
 	public boolean isNotUpdating() {
 		return currentStatusIndex == UPDATE_NOT_STARTED;
+	}
+
+	public void startUpdate() {
+		if (isNotUpdating()){
+			nextStatus();
+		}
 	}
 }
