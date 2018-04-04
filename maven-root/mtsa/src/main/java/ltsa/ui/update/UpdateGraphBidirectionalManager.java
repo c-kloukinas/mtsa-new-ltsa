@@ -114,6 +114,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	@Override
 	public void handleUpdateGraphEvent(NodeClickedEvent event) {
 		if (updateStatusHelper.isNotUpdating()) {
+			this.updateStatusHelper.startUpdate();
 			startUpdate(event);
 		}
 	}
