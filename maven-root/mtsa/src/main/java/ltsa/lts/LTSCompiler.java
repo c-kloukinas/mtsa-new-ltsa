@@ -288,15 +288,7 @@ public class LTSCompiler {
             return null;
         ProcessSpec processSpec = processes.get(processName);
         CompactState compiled;
-        if (!processSpec.imported()) {
-            StateMachine one = new StateMachine(processSpec);
-            compiled = one.makeCompactState();
-            output.outln("Compiled: " + compiled.name);
-
-        } else {
-            compiled = new AutCompactState(processSpec.name, processSpec.importFile);
-            output.outln("Imported: " + compiled.name);
-        }
+        compiled = getCompactState(processSpec);
         return compiled;
     }
 
@@ -341,7 +333,14 @@ public class LTSCompiler {
 
     private CompactState compileSingleProcess(ProcessSpec processSpec) {
         CompactState compiled;
+        compiled = getCompactState(processSpec);
+        return compiled;
+    }
+
+    private CompactState getCompactState(ProcessSpec processSpec) {
+        CompactState compiled;
         if (!processSpec.imported()) {
+//            compiled = processSpec.makeCompactState();
             StateMachine one = new StateMachine(processSpec);
             compiled = one.makeCompactState();
             output.outln("Compiled: " + compiled.name);

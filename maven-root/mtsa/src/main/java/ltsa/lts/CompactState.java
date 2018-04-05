@@ -25,11 +25,8 @@ public class CompactState implements Automata {
         this.alphabet = alphabet;
         this.name = name;
         maxStates = size;
-        if (transitions.peek() instanceof MyProbListEntry) {
-            states = new ProbabilisticEventState[maxStates];
-        } else {
-            states = new EventState[maxStates];
-        }
+
+        initStates(transitions);
         while (!transitions.empty()) {
             int fromState = (int) transitions.getFrom();
             int toState = transitions.getTo() == null ? -1 : statemap.get(transitions.getTo());
@@ -46,6 +43,15 @@ public class CompactState implements Automata {
             transitions.next();
         }
         endseq = endSequence;
+    }
+
+    public void initStates(MyList transitions) {
+        //for (int i = 0; i < transitions.count; i ++){
+        if (transitions.peek() instanceof MyProbListEntry) {
+            states = new ProbabilisticEventState[maxStates];
+        } else {
+            states = new EventState[maxStates];
+        }
     }
 
     public String getName() {

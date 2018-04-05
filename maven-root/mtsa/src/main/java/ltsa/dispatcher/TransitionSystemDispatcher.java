@@ -349,8 +349,9 @@ public class TransitionSystemDispatcher {
      */
     private static void mdpComposeAbstraction(CompositeState toCompose, LTSOutput ltsOutput) {
         long initialTime = System.currentTimeMillis();
+        MDP lastMachine;
+        lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
         if (toCompose.machines.size() >= 2) {
-            MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
                 MDP mdp2 = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(i));
@@ -372,12 +373,14 @@ public class TransitionSystemDispatcher {
                 // mdp2);//
 //                //System.out.println("\n" + composed);
                 lastMachine = composed;
+                toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
             }
-            toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-            lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
-
-            ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
+        } else {
+            toCompose.composition = toCompose.machines.get(0);
         }
+        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+
+        ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
 
     /*
@@ -387,8 +390,8 @@ public class TransitionSystemDispatcher {
     private static void mdpComposeEnactment(CompositeState toCompose, List<String> controlledActions,
                                             LTSOutput ltsOutput) {
         long initialTime = System.currentTimeMillis();
+        MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
         if (toCompose.machines.size() >= 2) {
-            MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
                 MDP mdp2 = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(i));
@@ -409,11 +412,11 @@ public class TransitionSystemDispatcher {
                 lastMachine = composed;
             }
 
-            toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-            lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
-
-            ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
         }
+        toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
+        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+
+        ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
 
     /**
@@ -2107,9 +2110,9 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-	/*
+    /*
      * public static void makeProperty(CompositeState cs, LTSOutput output) {
-	 * cs.composition.makeProperty(); }
-	 */
+     * cs.composition.makeProperty(); }
+     */
 
 }
