@@ -6,6 +6,7 @@ import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.World.*;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -2148,27 +2149,6 @@ public class HPWindow extends JFrame implements Runnable {
 
         Integer steps_count = getStepsCount();
 
-        //Intento de no llamar dos veces a la sintesis
-        /*
-        String answer = this.mtsExplorer.solveMTSControlProblemForExploration(this.ltsOutput);
-
-        while(steps_count>0 && (answer != "ALL" || answer != "NONE"))
-        {
-            if(answer == "RESET")
-            {
-                mtsExplorer.reset();
-                this.ltsOutput.outln("Reset");
-                drawExplorationMachines();
-            }
-            else if (answer == "EXPLORE")
-            {
-                this.mtsExplorer.explore();
-                exploration_print();
-            }
-            steps_count--;
-        }
-        */
-
 
         String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
         while(steps_count>0 && answerFromInitialState=="SOME")
@@ -2188,20 +2168,38 @@ public class HPWindow extends JFrame implements Runnable {
             steps_count--;
         }
 
-
         if (answerFromInitialState.equals("ALL"))
             this.ltsOutput.outln("All implementations can be controlled");
         else if(answerFromInitialState.equals("NONE"))
             this.ltsOutput.outln("There is no controller for model for the given setting");
         return answerFromInitialState;
+
+
+        //Intento de no llamar dos veces a la sintesis
+        /*
+        String answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
+
+        while(steps_count>0 && answerFromInitialState.equals("SOME"))
+        {
+            exploration_print();
+            steps_count--;
+        }
+        if (answerFromInitialState.equals("ALL"))
+            this.ltsOutput.outln("All implementations can be controlled");
+        else if(answerFromInitialState.equals("NONE"))
+            this.ltsOutput.outln("There is no controller for model for the given setting");
+
+        return answerFromInitialState;
+        */
     }
 
+    //TODO: es un poco hack la implementacion de manualExplorationStep, pensar si hay algo mejor que se pueda hacer
     private void exploration_selecting_actions()
     {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
-        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
+        String answerFromInitialState = this.mtsExplorer.manualExplorationStep(this.ltsOutput);
 
         if (answerFromInitialState.equals("ALL"))
         {
@@ -2211,40 +2209,28 @@ public class HPWindow extends JFrame implements Runnable {
         else if (answerFromInitialState.equals("NONE"))
         {
             ltsOutput.outln("There is no controller for model for the given setting");
-            //this.mtsExplorer.removeUnreachableStates();
         }
-        else
+        else if(answerFromInitialState.equals("EXPLORE"))
         {
-            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(this.ltsOutput);
-            if(answerFromCurrentState == "NONE" || answerFromCurrentState == "ALL")
+            Set<String> availableActions = this.mtsExplorer.getAvailableActions();
+
+            int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
+
+            if (choice == -1)
+                return;
+
+            Iterator<String> it = availableActions.iterator();
+            while(choice > 0)
             {
-                mtsExplorer.reset();
-                this.ltsOutput.outln("Reset");
-                drawExplorationMachines();
-            }
-            else
-            {
-                Set<String> availableActions = this.mtsExplorer.getAvailableActions();
-
-                int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
-
-                if (choice == -1)
-                    return;
-
-                Iterator<String> it = availableActions.iterator();
-                while(choice > 0)
-                {
-                    it.next();
-                    choice--;
-                }
-
-                this.mtsExplorer.explore(it.next());
-
-                printExecutedActionAndCurrentState();
+                it.next();
+                choice--;
             }
 
+            this.mtsExplorer.explore(it.next());
+
+            exploration_print();
         }
-        drawExplorationMachines();
+
     }
 
 
@@ -2253,6 +2239,8 @@ public class HPWindow extends JFrame implements Runnable {
         String currentStates = "[";
         Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
         String action = mtsExplorer.getLastExecutedAction();
+        if(action.equals(""))
+            return;
         while (action.length() < 10)
             action = action + " ";
 

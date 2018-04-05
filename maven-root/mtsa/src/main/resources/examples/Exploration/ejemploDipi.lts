@@ -6,7 +6,7 @@ START = (u1->U1 | u2->U2),
 U1 = (a->A),
 A = (a->a->A),
 U2 = (b->B),
-B = (b->START).
+B = (b->b->B).
 
 MODEL = ({u1?, u2?, a?, b?, g?}->MODEL).
 
@@ -23,9 +23,10 @@ assert A_U2 = F_U2
 fluent F_G = <g, Actions\{g}>
 assert A_G = F_G
 
+assert Assumption = (A_U1 || A_U2)
 
 controllerSpec GOAL = {
-assumption = {A_U1, A_U2}
+assumption = {Assumption}
 liveness = {A_G}
 controllable = {Controllable}
 }

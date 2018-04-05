@@ -9,6 +9,7 @@ import ltsa.lts.EmptyLTSOuput;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 public class OptimisticControllerStrategy extends ExplorationStrategy{
@@ -22,7 +23,7 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
     }
 
     public HashSet<String> getControllerActions(ArrayList<String> currentTrace) {
-        MTS<Long, String> composedMTS = this.knowledge.compose();
+        MTS<Long, String> composedMTS = this.knowledge.composeFromInitialState();
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
         HashSet<String> actions = synthesizer.getControllerActions(composedMTS, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
         return actions;
@@ -31,7 +32,14 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
     public Set<String> chooseControllableActions(Set<String> availableActions, ArrayList<String> currentTrace) {
 
         Set<String> chosenActions = new HashSet<>(getControllerActions(currentTrace));
-        chosenActions.retainAll(goal.getControllableActions());
+        Set<String> controllableActions = goal.getControllableActions();
+        //TODO: REVISAR ACA TAMBIEN ESTE FOR
+        for(Iterator<String> iterator = chosenActions.iterator(); iterator.hasNext();)
+        {
+            String action = iterator.next();
+            if(!controllableActions.contains(action))
+                iterator.remove();
+        }
         return chosenActions;
     }
 

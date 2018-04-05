@@ -6,6 +6,7 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.Iterator;
 import java.util.Set;
 
 public class NewActionStrategy extends ExplorationStrategy{
@@ -21,17 +22,31 @@ public class NewActionStrategy extends ExplorationStrategy{
 
     public Set<String> chooseControllableActions(Set<String> availableActions, ArrayList<String> currentTrace) {
 
-        availableActions.retainAll(goal.getControllableActions());
+        Set<String> controllableActions = goal.getControllableActions();
+        Set<String> availableControllableActions = availableActions;
+
+        //TODO: VER SUGERENCIA DE USAR REMOVEIF
+        for(Iterator<String> iterator = availableControllableActions.iterator(); iterator.hasNext();)
+        {
+            String action = iterator.next();
+            if(!controllableActions.contains(action))
+                iterator.remove();
+        }
 
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
-        Set<String> notYetExecuted = new HashSet<>(availableActions);
-        notYetExecuted.removeAll(executedActions);
+        Set<String> notYetExecuted = new HashSet<>(availableControllableActions);
+        for(Iterator<String> notExecutedIterator = notYetExecuted.iterator(); notExecutedIterator.hasNext();)
+        {
+            String availableAction = notExecutedIterator.next();
+            if(executedActions.contains(availableAction))
+                notExecutedIterator.remove();
+        }
         //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one
         if(!notYetExecuted.isEmpty())
             return notYetExecuted;
         else {
-            return availableActions;
+            return availableControllableActions;
         }
     }
 }

@@ -135,9 +135,16 @@ public class World {
 
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
     {
-        Set<String> uncontrollableActions = new HashSet<>(getAvailableActions());
-        uncontrollableActions.removeAll(this.controllableActions);
-        String chosenAction = chooseAction(chosenControllableActions, uncontrollableActions);
+        Set<String> availableUncontrollableActions = getAvailableActions();
+
+        for(Iterator<String> iterator = availableUncontrollableActions.iterator(); iterator.hasNext();)
+        {
+            String action = iterator.next();
+            if(this.controllableActions.contains(action))
+                iterator.remove();
+        }
+
+        String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
         execute(chosenAction);
         return chosenAction;
     }

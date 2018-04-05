@@ -4,6 +4,7 @@ import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
@@ -28,8 +29,7 @@ public class MTSExplorer {
     //private ArrayList<Integer> traceStatesCurrentStrategy;
 
     //region Constructor
-    public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy)
-    {
+    public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
         this.goal = goal;
         this.world = world;
         this.knowledge = knowledge;
@@ -43,27 +43,18 @@ public class MTSExplorer {
 
 
     //Getters
-    public MTSImpl[] getKnowledgeMachines()
-    {
+    public MTSImpl[] getKnowledgeMachines() {
         return this.knowledge.getMachines();
     }
 
-    public String[] getKnowledgeNames()
-    {
+    public String[] getKnowledgeNames() {
         return this.knowledge.getNames();
     }
 
-    public Set<String> getAvailableActions() { return this.world.getAvailableActions();}
-
-    public String solveMTSControlProblemForExploration(LTSOutput output)
-    {
-        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
-
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
-
-        return synthesizer.solveMTSControlProblemForExploration(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
-
+    public Set<String> getAvailableActions() {
+        return this.world.getAvailableActions();
     }
+
 
     public String solveMTSControlProblemFromInitialState(LTSOutput output)
     {
@@ -71,20 +62,66 @@ public class MTSExplorer {
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
 
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), null);
+        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), output, new ArrayList<>());
     }
 
     public String solveMTSControlProblemFromCurrentState(LTSOutput output)
     {
-        //TODO: si anda, refactorizar porque ahora solveFromCurrentState no necesita componer desde el current
-
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
 
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
-
+        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), output, currentTrace);
     }
+
+    public String explorationStep(LTSOutput output)
+    {
+        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+
+        MTS<Long, String> mtsForSynthesis = synthesizer.generatePlant(knowledgeComposition, this.goal.copy(), output);
+
+        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(mtsForSynthesis, this.goal.copy(), output);
+
+        if(answerFromInitialState == "SOME")
+        {
+            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(mtsForSynthesis, this.goal.copy(), output, this.currentTrace);
+            if(answerFromCurrentState == "SOME")
+                explore();
+            else
+            {
+                reset();
+                output.outln("Reset. Answer from current state is:" + answerFromCurrentState);
+            }
+        }
+       return answerFromInitialState;
+    }
+
+    public String manualExplorationStep(LTSOutput output)
+    {
+        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+
+        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+
+        MTS<Long, String> mtsForSynthesis = synthesizer.generatePlant(knowledgeComposition, this.goal.copy(), output);
+
+        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(mtsForSynthesis, this.goal.copy(), output);
+
+        if(answerFromInitialState == "SOME")
+        {
+            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(mtsForSynthesis, this.goal.copy(), output, this.currentTrace);
+            if(answerFromCurrentState == "SOME")
+                return "EXPLORE";
+            else
+            {
+                reset();
+                output.outln("Reset. Answer from current state is:" + answerFromCurrentState);
+            }
+        }
+        return answerFromInitialState;
+    }
+
     public void reset()
     {
         this.knowledge.reset();
@@ -96,7 +133,6 @@ public class MTSExplorer {
     //Exploration
 
 
-    //PROBANDO VERSION PSEUDOCODIGO
     public void explore()
     {
         Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this.world.getAvailableActions(), this.currentTrace);
@@ -122,9 +158,6 @@ public class MTSExplorer {
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
-
-
-
     //The new method now doesn't execute the action in the world, as it has already been executed
     public void execute(String action)
     {
@@ -142,6 +175,14 @@ public class MTSExplorer {
         }
     }
 
+    public void refineKnowledge(String chosenAction)
+    {
+        execute(chosenAction);
+        for(int i = 0; i < knowledge.getMachines().length; i++)
+        {
+            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
+        }
+    }
 
     public void updateAvailableActions()
     {
@@ -151,14 +192,7 @@ public class MTSExplorer {
         }
     }
 
-    public void refineKnowledge(String chosenAction)
-    {
-        execute(chosenAction);
-        for(int i = 0; i < knowledge.getMachines().length; i++)
-        {
-            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
-        }
-    }
+
 
 
     /**
@@ -183,7 +217,10 @@ public class MTSExplorer {
 
     public String getLastExecutedAction()
     {
-        return currentTrace.get(currentTrace.size()-1);
+        if(currentTrace.isEmpty())
+            return "";
+        else
+            return currentTrace.get(currentTrace.size()-1);
     }
 
     public Long[] getLastVisitedStates()

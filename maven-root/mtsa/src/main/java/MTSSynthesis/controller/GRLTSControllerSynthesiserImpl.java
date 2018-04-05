@@ -36,9 +36,8 @@ public class GRLTSControllerSynthesiserImpl<S, A> implements LTSControllerSynthe
         GRGameSolver<S> solver = this.getAppliedGRGameSolver(plant, goal);
 
 
-        //TODO: aca podria decirle de preguntar en otro lado??
-        S initialState = plant.getInitialState();
-        if (solver.isWinning(initialState)) {
+
+        if (solver.isWinning(plant.getInitialState())) {
             Strategy<S, Integer> strategy = solver.buildStrategy();
             //TODO refactor permissive
             Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = solver.getWorseRank();
