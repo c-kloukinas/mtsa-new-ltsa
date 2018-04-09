@@ -1,10 +1,10 @@
 package MTSExploration;
 
 import MTSExploration.Knowledge.MTSKnowledge;
+import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
@@ -35,7 +35,6 @@ public class MTSExplorer {
         this.knowledge = knowledge;
         this.model = model;
         this.strategy = strategy;
-        //refineKnowledge();
         updateAvailableActions();
         this.lastVisitedStates = knowledge.getCurrentStates();
         this.currentTrace = new ArrayList<>();
@@ -62,7 +61,7 @@ public class MTSExplorer {
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
 
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), output, new ArrayList<>());
+        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), new ArrayList<>());
     }
 
     public String solveMTSControlProblemFromCurrentState(LTSOutput output)
@@ -71,7 +70,7 @@ public class MTSExplorer {
 
         MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
 
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), output, currentTrace);
+        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
     }
 
     public String explorationStep(LTSOutput output)
@@ -135,7 +134,11 @@ public class MTSExplorer {
 
     public void explore()
     {
-        Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this.world.getAvailableActions(), this.currentTrace);
+        //TODO: hace falta preguntar esto? si ya actualice el conocimiento con las acciones disponibles en cada estado
+        Set<String> availableControllableActions = this.world.getAvailableActions();
+        availableControllableActions.removeIf(action -> !goal.getControllableActions().contains(action));
+        //CHOSEN CONTROLLABLE ACTION ME DA MAL
+        Set<String> chosenControllableActions = this.strategy.chooseControllableActions(availableControllableActions, this.currentTrace);
 
         String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);
 
@@ -158,8 +161,13 @@ public class MTSExplorer {
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
-    //The new method now doesn't execute the action in the world, as it has already been executed
-    public void execute(String action)
+
+    /**
+     * Executes the specified action in the model to get the corresponding state. It then executes it in knowledge, creating a new state if necessary.
+     * If a new state was created, available actions from that state are updated.
+     * @param action
+     */
+    public void refineKnowledge(String action)
     {
         for(int i = 0; i < knowledge.getMachines().length; i++)
         {
@@ -170,17 +178,10 @@ public class MTSExplorer {
                 BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
                 BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
                 Long worldState = this.world.getCurrentState(i);
-                knowledge.execute(action, i, worldState, maybeTransitions, requiredTransitions);
+                boolean newStateCreated = knowledge.execute(action, i, worldState, maybeTransitions, requiredTransitions);
+                if(newStateCreated)
+                    knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
             }
-        }
-    }
-
-    public void refineKnowledge(String chosenAction)
-    {
-        execute(chosenAction);
-        for(int i = 0; i < knowledge.getMachines().length; i++)
-        {
-            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
         }
     }
 

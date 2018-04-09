@@ -1,6 +1,6 @@
-package MTSExploration.World;
+package MTSExploration.Strategy;
 
-import MTSExploration.ExplorationStrategy;
+import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 
@@ -12,26 +12,16 @@ import java.util.Set;
 public class NewActionStrategy extends ExplorationStrategy{
 
     private MTSKnowledge knowledge;
-    private GRControllerGoal<String> goal;
+    private String[] trace;
+    private int traceIdx;
 
     public NewActionStrategy(MTSKnowledge knowledge, GRControllerGoal<String> goal)
     {
         this.knowledge = knowledge;
-        this.goal = goal;
     }
 
-    public Set<String> chooseControllableActions(Set<String> availableActions, ArrayList<String> currentTrace) {
+    public Set<String> chooseControllableActions(Set<String> availableControllableActions, ArrayList<String> currentTrace) {
 
-        Set<String> controllableActions = goal.getControllableActions();
-        Set<String> availableControllableActions = availableActions;
-
-        //TODO: VER SUGERENCIA DE USAR REMOVEIF
-        for(Iterator<String> iterator = availableControllableActions.iterator(); iterator.hasNext();)
-        {
-            String action = iterator.next();
-            if(!controllableActions.contains(action))
-                iterator.remove();
-        }
 
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 

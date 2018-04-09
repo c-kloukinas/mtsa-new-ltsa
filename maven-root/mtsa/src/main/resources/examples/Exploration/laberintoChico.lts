@@ -16,7 +16,7 @@ P12 = (norte -> P11).
 MODEL = (este?->MODEL | oeste?->MODEL | sur?->MODEL | norte?->MODEL | salir?->MODEL).
 
 set Controllable_25 = {norte, sur, este, oeste, salir}
-fluent F_Salir = <salir, Controllable_25\{salir}>
+fluent F_Salir = <salir, Controllable_25\{salir}> initially 0
 assert A_Salir = F_Salir
 
 controllerSpec GOAL_25 = {

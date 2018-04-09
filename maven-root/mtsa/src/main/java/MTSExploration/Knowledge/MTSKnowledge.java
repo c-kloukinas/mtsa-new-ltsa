@@ -80,7 +80,7 @@ public class MTSKnowledge {
             String action = requiredIterator.next().getFirst();
             if(!worldActions.contains(action))
             {
-                throw new UnsupportedOperationException("WORLD ISNT AN IMPLEMENTATION OF MTS");
+                throw new RuntimeException("WORLD ISN'T AN IMPLEMENTATION OF MTS. WORLD ACTIONS: " + worldActions + "REQUIRED TRANSITIONS" + machine.getTransitions(currentState, MTS.TransitionType.REQUIRED));
 
             }
         }
@@ -98,7 +98,10 @@ public class MTSKnowledge {
         }
     }
 
-    public void execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
+    /**
+     * Returns true if a new state was created
+     */
+    public boolean execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
     {
         Long fromState = this.currentStates[machineIdx];
         MTSImpl<Long, String> machine = this.machines[machineIdx];
@@ -106,7 +109,7 @@ public class MTSKnowledge {
         Set<Long> oldStates = transitionsFromState.getImage(action);
 
         Long newState;
-
+        boolean newStateCreated = false;
         Long knowledgeState = this.stateMapping.getKnowledgeState(machineIdx, worldState);
         if(knowledgeState != null)
         {
@@ -140,6 +143,7 @@ public class MTSKnowledge {
 
             //We need to add the mapping of the worldState to this new knowledge state
             this.stateMapping.add(machineIdx, newState, worldState);
+            newStateCreated = true;
 
         }
         //We need to delete the transition that led to the "cloud"
@@ -152,6 +156,7 @@ public class MTSKnowledge {
         machine.addRequired(fromState, action, newState);
         //We also need to mark this action as executed
         this.actionKnowledge.addExecutedAction(machineIdx, fromState, action);
+        return newStateCreated;
     }
 
 

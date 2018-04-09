@@ -77,7 +77,7 @@ public class ControllerUtils {
 
 
 	}
-
+	//TODO: no hay un compose de MTS que se podria usar para esto en vez de convertir ida y vuelta?
 	public static MTS<Long, String> removeTopStates(MTS<Long, String> mts, Collection<Fluent> fluents) {
 
 		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();

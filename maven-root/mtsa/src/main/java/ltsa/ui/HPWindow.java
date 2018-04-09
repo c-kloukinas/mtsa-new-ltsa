@@ -4,9 +4,12 @@ package ltsa.ui;
 
 import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
+import MTSExploration.Strategy.ExplorationStrategy;
+import MTSExploration.Strategy.NewActionStrategy;
+import MTSExploration.Strategy.OptimisticControllerStrategy;
+import MTSExploration.Strategy.TraceStrategy;
 import MTSExploration.World.*;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -2123,21 +2126,21 @@ public class HPWindow extends JFrame implements Runnable {
         //por ahora la voy a usar como una lista con un solo elemento, que es la lista de traza global
         //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
-        ActionSelector actionSelector;
 
+        ExplorationStrategy strategy;
         if(environmentActions != null)
         {
-            String[] trace = new String[environmentActions.get(0).size()];
-            for (int j = 0; j < trace.length; j++)
+            int size = environmentActions.get(0).size();
+            String[] trace = new String[size];
+            for (int j = 0; j < size; j++)
                 trace[j] = environmentActions.get(0).get(j).toString();
-            actionSelector = new ActionSelectorTrace(trace);
+            strategy = new TraceStrategy(trace);
         }
         else
-            actionSelector = new ActionSelectorRandom();
+            strategy = new NewActionStrategy(knowledge, goal);
 
-        World world = new World(world_machines, world_names, controllableActions, actionSelector);
+        World world = new World(world_machines, world_names, controllableActions);
 
-        ExplorationStrategy strategy = new OptimisticControllerStrategy(knowledge, goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
         drawExplorationMachines();
@@ -2149,6 +2152,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         Integer steps_count = getStepsCount();
 
+        /*
 
         String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
         while(steps_count>0 && answerFromInitialState=="SOME")
@@ -2174,10 +2178,10 @@ public class HPWindow extends JFrame implements Runnable {
             this.ltsOutput.outln("There is no controller for model for the given setting");
         return answerFromInitialState;
 
-
+        */
         //Intento de no llamar dos veces a la sintesis
-        /*
-        String answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
+
+        String answerFromInitialState = this.mtsExplorer.explorationStep(new EmptyLTSOuput());
 
         while(steps_count>0 && answerFromInitialState.equals("SOME"))
         {
@@ -2190,7 +2194,7 @@ public class HPWindow extends JFrame implements Runnable {
             this.ltsOutput.outln("There is no controller for model for the given setting");
 
         return answerFromInitialState;
-        */
+
     }
 
     //TODO: es un poco hack la implementacion de manualExplorationStep, pensar si hay algo mejor que se pueda hacer

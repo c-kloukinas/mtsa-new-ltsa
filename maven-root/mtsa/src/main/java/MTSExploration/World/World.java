@@ -13,11 +13,9 @@ public class World {
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
-    private ActionSelector actionSelector;
 
 
-    public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions,
-                 ActionSelector actionSelector)
+    public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions)
     {
         Long zero = 0L;
         this.machines = new LTSImpl[machines.length];
@@ -30,7 +28,6 @@ public class World {
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
-        this.actionSelector = actionSelector;
     }
 
     public Set<String> getAvailableActions(int machineNumber) {
@@ -120,17 +117,25 @@ public class World {
     public String chooseAction(Set<String> controllableActions, Set<String> uncontrollableActions)
     {
         if(controllersTurn(controllableActions, uncontrollableActions))
-            return chooseAction(controllableActions);
+        {
+            int idx = random.nextInt(controllableActions.size());
+            Iterator<String> iterator = controllableActions.iterator();
+            for (int i = 0; i < idx; i++) {
+                iterator.next();
+            }
+            return iterator.next();
+        }
         else
-            return chooseAction(uncontrollableActions);
+        {
+            int idx = random.nextInt(uncontrollableActions.size());
+            Iterator<String> iterator = uncontrollableActions.iterator();
+            for (int i = 0; i < idx; i++) {
+                iterator.next();
+            }
+            return iterator.next();
+        }
     }
 
-    public String chooseAction(Set<String> actions)
-    {
-        ArrayList<String> array = new ArrayList<>();
-        array.addAll(actions);
-        return this.actionSelector.choose(array);
-    }
 
 
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)

@@ -1,6 +1,5 @@
-package MTSExploration.World;
+package MTSExploration.Strategy;
 
-import MTSExploration.ExplorationStrategy;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.MTSControllerSynthesizer;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -9,7 +8,6 @@ import ltsa.lts.EmptyLTSOuput;
 
 import java.util.ArrayList;
 import java.util.HashSet;
-import java.util.Iterator;
 import java.util.Set;
 
 public class OptimisticControllerStrategy extends ExplorationStrategy{
@@ -29,17 +27,10 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
         return actions;
     }
 
-    public Set<String> chooseControllableActions(Set<String> availableActions, ArrayList<String> currentTrace) {
+    public Set<String> chooseControllableActions(Set<String> availableControllableActions, ArrayList<String> currentTrace) {
 
         Set<String> chosenActions = new HashSet<>(getControllerActions(currentTrace));
-        Set<String> controllableActions = goal.getControllableActions();
-        //TODO: REVISAR ACA TAMBIEN ESTE FOR
-        for(Iterator<String> iterator = chosenActions.iterator(); iterator.hasNext();)
-        {
-            String action = iterator.next();
-            if(!controllableActions.contains(action))
-                iterator.remove();
-        }
+        chosenActions.removeIf(action -> !goal.getControllableActions().contains(action));
         return chosenActions;
     }
 

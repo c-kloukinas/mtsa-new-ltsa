@@ -1,4 +1,4 @@
-package MTSExploration;
+package MTSExploration.Strategy;
 
 
 
