@@ -226,7 +226,7 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 		graph.setCellStyle(INITIAL_STYLE, initial);
 	}
 
-	public void checkUpdateableStates(UpdateTransition lastTransition, Long currentState) {
+	public boolean checkUpdateableStates(UpdateTransition lastTransition, Long currentState) {
 		if (lastTransition != null) {
 			Collection<UpdateTransition> edges = updateGraph.getOutEdges(currentNode);
 			Set<Object> available = edges.stream()
@@ -239,7 +239,9 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 					.collect(Collectors.toSet());
 			graph.setCellStyle(REACHABLE_STYLE, available.toArray());
 			graph.setCellStyle(UNREACHABLE_STYLE, forbidden.toArray());
+			return !available.isEmpty();
 		}
+		return true;
 	}
 
 	@Override
