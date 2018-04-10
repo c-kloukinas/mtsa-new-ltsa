@@ -45,6 +45,7 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private ExceptionHandler exceptionHandler;
 	private List<String> takenTransitions = new ArrayList<>();
 	private Logger logger = Logger.getLogger(getClass().getName());
+	private boolean wasNotUpdatableBefore = false;
 
 	public UpdateGraphBidirectionalManager(SchedulerFactory<Long, String> schedulerFactory, UpdateGraphGUI graphGUI) {
 		this.schedFactory = schedulerFactory;
@@ -69,7 +70,11 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 			}
 		}
 		if (updateStatusHelper.isNotUpdating()) {
-			graphGUI.checkUpdateableStates(lastUpdateTransition, scheduler.getCurrentState());
+			boolean updatable = graphGUI.checkUpdateableStates(lastUpdateTransition, scheduler.getCurrentState());
+			if (updatable && wasNotUpdatableBefore) {
+				takenTransitions.clear();
+			}
+			wasNotUpdatableBefore = !updatable;
 		}
 	}
 
