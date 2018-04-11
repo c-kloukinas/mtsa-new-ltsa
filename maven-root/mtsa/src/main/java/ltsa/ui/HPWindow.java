@@ -4,6 +4,7 @@ package ltsa.ui;
 
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+import com.creativewidgetworks.goldparser.engine.Position;
 import com.creativewidgetworks.goldparser.parser.GOLDParser;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
@@ -33,6 +34,7 @@ import ltsa.parser.ReductionHandler;
 import ltsa.ui.enactment.EnactorOptionsWindows;
 import ltsa.ui.update.UpdateGraphSimulation;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+import org.apache.commons.lang.StringUtils;
 import org.springframework.context.ApplicationContext;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 
@@ -40,6 +42,7 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.*;
+import javax.swing.plaf.basic.BasicTextUI;
 import javax.swing.text.JTextComponent;
 import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.UndoManager;
@@ -932,8 +935,7 @@ public class HPWindow extends JFrame implements Runnable {
                     break;
                 case DO_DEADLOCK:
                     doDeadlockCheck();
-                    break;
-                case DO_CONSISTENCY:
+               case DO_CONSISTENCY:
                     doConsistency();
                     break;
                 case DO_RUNENACTORS:
@@ -1880,13 +1882,14 @@ public class HPWindow extends JFrame implements Runnable {
 
         } catch (LTSException x) {
             cs = null;
-            displayError(x, ltsInputString.getMarker());
+            displayError(x.getMessage(), ltsInputString.getMarker());
             return cs;
         }
         return cs;
     }
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
+        ltsOutput.clearOutput();
         resetInput();
         ReductionHandler.initialize(cs, ps, ex);
         GOLDParser parser = null;
@@ -1899,30 +1902,42 @@ public class HPWindow extends JFrame implements Runnable {
             e.printStackTrace();
         }
         parser.setGenerateTree(false);
-        String text = ltsInputString.getSource();
+        String text = ltsInputString.getSource().replaceAll("\n", "\r");
         boolean parsedWithoutError = parser.parseSourceStatements(text);
         if (parsedWithoutError) {
             executeParser(cs, ps, ex);
         } else {
-            ltsOutput.clearOutput();
-            displayError(parser.getErrorMessage());
-            swapto(textIO.indexOfTab("Output"));
+            displayError(parser.getErrorMessage(), parser.getPosition());
         }
 
     }
 
-    private void displayError(String errorMessage) {
+    private void displayError(String errorMessage, Position position) {
+        int line = position.getLine();
+        int column = position.getColumn();
+
         ltsOutput.outln(errorMessage);
+
+        int marker = StringUtils.ordinalIndexOf(input.getText(), "\n", line-1);
+        if ((marker == -1)) {
+            //first line
+            input.select(column-1, column);
+        } else {
+            //any other line
+            input.select(marker+column, marker+column+1);
+        }
+
+        swapto(textIO.indexOfTab("Output"));
     }
 
-    private void displayError(LTSException x, int marker) {
+    private void displayError(String x, int marker) {
         if (marker > -1) {
             int lineNumber = getLineNumber(marker);
 
-            ltsOutput.outln("ERROR line:" + lineNumber + " - " + x.getMessage());
+            ltsOutput.outln("ERROR line:" + lineNumber + " - " + x);
             input.select(marker, marker + 1);
         } else {
-            ltsOutput.outln("ERROR: " + x.getMessage());
+            ltsOutput.outln("ERROR: " + x);
         }
 
         swapto(textIO.indexOfTab("Output"));
@@ -2796,7 +2811,7 @@ public class HPWindow extends JFrame implements Runnable {
             comp.compile();
             cs = comp.continueCompilation(name);
         } catch (LTSException x) {
-            displayError(x, ltsInputString.getMarker());
+            displayError(x.getMessage(), ltsInputString.getMarker());
             return cs;
         }
         return cs;

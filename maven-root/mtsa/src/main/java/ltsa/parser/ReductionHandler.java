@@ -34,6 +34,11 @@ public class ReductionHandler {
         int left;
         int right;
         int token;
+        String name;
+        Variable value;
+        BigDecimal o;
+        Object object;
+
         switch (reduction.getParent().getTableIndex()) {
             /*TODO: add to parser these options
             //case Symbol.BACKSLASH:
@@ -68,18 +73,24 @@ public class ReductionHandler {
                 //Variable[] res = {leftValue, rightValue};
                 return evaluate(left, right, token);
             case RULE_EXP4_NUMBER:
-                BigDecimal o = new BigDecimal((String) reduction.get(0).getData());
-                Variable v = new Variable(o);
-                return v;
+                o = new BigDecimal((String) reduction.get(0).getData());
+                value = new Variable(o);
+                return value;
 
             case RULE_CONSTDEF_CONST_UPPERIDENT_EQ:
-                //agregarlo a cs
-                String name = reduction.get(1).getData().toString();
-                Variable value = reduction.get(3).asReduction().getValue();
+                name = reduction.get(1).getData().toString();
+                value = reduction.get(3).asReduction().getValue();
                 constantDefinition(name, value);
                 break;
+            //case RULE_LTLEXP2_LPAREN_RPAREN:
+            case RULE_EXP4_LPAREN_RPAREN:
+                object = reduction.get(1).asReduction().getValue();
+                value = new Variable(reduction.get(1).asReduction().getValue());
+                return value;
 
             default:
+                return new Variable(null);
+                //return new Variable(reduction.getValue());
                 //continue;
 
         }
@@ -114,7 +125,7 @@ public class ReductionHandler {
     private static Variable evaluate(int left, int right, int token) {
         BigDecimal result = null;
         switch (token) {
-            case SymbolConstants.SYMBOL_PLUS :
+            case SymbolConstants.SYMBOL_PLUS:
                 result = new BigDecimal(left + right);
                 break;
             case SymbolConstants.SYMBOL_MINUS:
