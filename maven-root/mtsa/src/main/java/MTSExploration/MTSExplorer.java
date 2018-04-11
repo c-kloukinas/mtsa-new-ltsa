@@ -59,7 +59,7 @@ public class MTSExplorer {
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+        ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
 
         return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), new ArrayList<>());
     }
@@ -68,7 +68,7 @@ public class MTSExplorer {
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+        ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
 
         return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
     }
@@ -77,15 +77,13 @@ public class MTSExplorer {
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+        ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        MTS<Long, String> mtsForSynthesis = synthesizer.generatePlant(knowledgeComposition, this.goal.copy(), output);
-
-        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(mtsForSynthesis, this.goal.copy(), output);
+        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
 
         if(answerFromInitialState == "SOME")
         {
-            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(mtsForSynthesis, this.goal.copy(), output, this.currentTrace);
+            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), output);
             if(answerFromCurrentState == "SOME")
                 explore();
             else
@@ -101,15 +99,13 @@ public class MTSExplorer {
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        MTSControllerSynthesizer synthesizer = new MTSControllerSynthesizer();
+        ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        MTS<Long, String> mtsForSynthesis = synthesizer.generatePlant(knowledgeComposition, this.goal.copy(), output);
-
-        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(mtsForSynthesis, this.goal.copy(), output);
+        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
 
         if(answerFromInitialState == "SOME")
         {
-            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(mtsForSynthesis, this.goal.copy(), output, this.currentTrace);
+            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), output);
             if(answerFromCurrentState == "SOME")
                 return "EXPLORE";
             else

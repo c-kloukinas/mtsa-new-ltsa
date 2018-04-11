@@ -2152,13 +2152,13 @@ public class HPWindow extends JFrame implements Runnable {
 
         Integer steps_count = getStepsCount();
 
-        /*
 
-        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(this.ltsOutput);
-        while(steps_count>0 && answerFromInitialState=="SOME")
+
+        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(new EmptyLTSOuput());
+        while(steps_count>0 && answerFromInitialState.equals("SOME"))
         {
-            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(this.ltsOutput);
-            if(answerFromCurrentState == "NONE" || answerFromCurrentState == "ALL")
+            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(new EmptyLTSOuput());
+            if(answerFromCurrentState.equals("NONE") || answerFromCurrentState.equals("ALL"))
             {
                 mtsExplorer.reset();
                 this.ltsOutput.outln("Reset. The answer to the MTS control problem from the current state is " + answerFromCurrentState);
@@ -2178,9 +2178,9 @@ public class HPWindow extends JFrame implements Runnable {
             this.ltsOutput.outln("There is no controller for model for the given setting");
         return answerFromInitialState;
 
-        */
-        //Intento de no llamar dos veces a la sintesis
 
+        //Intento de no llamar dos veces a la sintesis
+        /*
         String answerFromInitialState = this.mtsExplorer.explorationStep(new EmptyLTSOuput());
 
         while(steps_count>0 && answerFromInitialState.equals("SOME"))
@@ -2194,7 +2194,7 @@ public class HPWindow extends JFrame implements Runnable {
             this.ltsOutput.outln("There is no controller for model for the given setting");
 
         return answerFromInitialState;
-
+        */
     }
 
     //TODO: es un poco hack la implementacion de manualExplorationStep, pensar si hay algo mejor que se pueda hacer

@@ -1,0 +1,106 @@
+package MTSExploration;
+
+import MTSSynthesis.controller.game.gr.GRGameSolver;
+import MTSSynthesis.controller.game.gr.GRRankSystem;
+import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
+import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.gr.GRGame;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
+import ltsa.control.util.ControllerUtils;
+import ltsa.lts.LTSOutput;
+
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.Set;
+
+public class ExplorerSynthesis {
+
+    GRGameSolver<Long> allSolver;
+    GRGameSolver<Long> noneSolver;
+    Long currentState;
+
+    public String solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output, ArrayList<String> currentTrace)
+    {
+        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
+
+        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>().transform(envStar);
+
+        plant = ControllerUtils.embedFluents(plant, goal, output);
+
+        //Esto lo tengo que hacer porque no tengo plant en la otra funcion
+        currentState = plant.getInitialState();
+        for(Iterator<String> traceIterator = currentTrace.iterator(); traceIterator.hasNext();)
+        {
+            //El primer paso es ver la transicion con corchetes. Deberia ser [] porque ya no hay acciones maybe
+            BinaryRelation<String, Long> implementingTransitions = plant.getTransitions(currentState, MTS.TransitionType.REQUIRED);
+            Set<Long> implementingStates = implementingTransitions.getImage("[]");
+
+
+            //Tiene que ser un solo estado porque la maquina es deterministica
+            for(Iterator<Long> implementingStateIterator = implementingStates.iterator(); implementingStateIterator.hasNext();)
+            {
+                //Ahora este estado tiene transiciones con etiquetas normales
+                //Busco la transicion que corresponde a la traza
+                BinaryRelation<String, Long> transitions = plant.getTransitions(implementingStateIterator.next(), MTS.TransitionType.REQUIRED);
+                Set<Long> states = transitions.getImage(traceIterator.next());
+
+                //De nuevo, es un solo estado
+                for(Iterator<Long> stateIterator = states.iterator(); stateIterator.hasNext(); )
+                    currentState = stateIterator.next();
+            }
+        }
+
+        allSolver = getGRGameSolver(plant, goal, output);
+
+        allSolver.solveGame();
+        if(allSolver.isWinning(plant.getInitialState()))
+            return "ALL";
+        else
+        {
+            Set<String> newActions = new HashSet<String>();
+            for (String action : envStar.getActions()) {
+                if(!mts.getActions().contains(action)) {
+                    newActions.add(action);
+                }
+            }
+
+            goal.addAllControllableActions(newActions);
+
+            noneSolver = getGRGameSolver(plant, goal, output);
+
+            if(noneSolver.isWinning(plant.getInitialState()))
+                return "SOME";
+            else
+                return "NONE";
+        }
+
+    }
+
+    private GRGameSolver<Long> getGRGameSolver(MTS<Long, String> plant, GRControllerGoal<String> goal, LTSOutput output)
+    {
+        GRGame<Long> allGame = new GRGameBuilder<Long, String>().buildGRGameFrom(plant, goal);
+        GRRankSystem<Long> allSystem = new GRRankSystem<Long>(allGame.getStates(), allGame.getGoal().getGuarantees(), allGame.getGoal().getAssumptions(), allGame.getGoal().getFailures());
+        return new PerfectInfoGRGameSolver<Long>(allGame, allSystem);
+    }
+
+
+    public String solveMTSControlProblemFromCurrentState(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output)
+    {
+        if(allSolver.isWinning(currentState))
+            return "ALL";
+        else
+        {
+
+            if(noneSolver.isWinning(currentState))
+                return "SOME";
+            else
+                return "NONE";
+        }
+
+    }
+}

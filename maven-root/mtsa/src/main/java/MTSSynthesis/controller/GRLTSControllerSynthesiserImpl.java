@@ -35,8 +35,6 @@ public class GRLTSControllerSynthesiserImpl<S, A> implements LTSControllerSynthe
 
         GRGameSolver<S> solver = this.getAppliedGRGameSolver(plant, goal);
 
-
-
         if (solver.isWinning(plant.getInitialState())) {
             Strategy<S, Integer> strategy = solver.buildStrategy();
             //TODO refactor permissive
@@ -124,8 +122,11 @@ public class GRLTSControllerSynthesiserImpl<S, A> implements LTSControllerSynthe
         return game;
     }
 
+
     public boolean existsControllerFrom(MTS<S, A> mts, GRControllerGoal<A> goal, S fromState) {
         GRGameSolver<S> solver = this.getAppliedGRGameSolver(mts, goal);
         return solver.isWinning(fromState);
     }
+
+
 }
