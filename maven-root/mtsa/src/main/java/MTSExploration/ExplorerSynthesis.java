@@ -32,6 +32,34 @@ public class ExplorerSynthesis {
 
         plant = ControllerUtils.embedFluents(plant, goal, output);
 
+        getCurrentStateInPlant(plant, currentTrace);
+
+        allSolver = getGRGameSolver(plant, goal, output);
+
+        allSolver.solveGame();
+        if(allSolver.isWinning(plant.getInitialState()))
+            return "ALL";
+
+        Set<String> newActions = new HashSet<String>();
+        for (String action : envStar.getActions()) {
+            if(!mts.getActions().contains(action)) {
+                newActions.add(action);
+            }
+        }
+
+        goal.addAllControllableActions(newActions);
+
+        noneSolver = getGRGameSolver(plant, goal, output);
+
+        if(noneSolver.isWinning(plant.getInitialState()))
+            return "SOME";
+        return "NONE";
+
+
+    }
+
+    private void getCurrentStateInPlant(MTS<Long, String> plant, ArrayList<String> currentTrace)
+    {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         currentState = plant.getInitialState();
         for(Iterator<String> traceIterator = currentTrace.iterator(); traceIterator.hasNext();)
@@ -54,31 +82,6 @@ public class ExplorerSynthesis {
                     currentState = stateIterator.next();
             }
         }
-
-        allSolver = getGRGameSolver(plant, goal, output);
-
-        allSolver.solveGame();
-        if(allSolver.isWinning(plant.getInitialState()))
-            return "ALL";
-        else
-        {
-            Set<String> newActions = new HashSet<String>();
-            for (String action : envStar.getActions()) {
-                if(!mts.getActions().contains(action)) {
-                    newActions.add(action);
-                }
-            }
-
-            goal.addAllControllableActions(newActions);
-
-            noneSolver = getGRGameSolver(plant, goal, output);
-
-            if(noneSolver.isWinning(plant.getInitialState()))
-                return "SOME";
-            else
-                return "NONE";
-        }
-
     }
 
     private GRGameSolver<Long> getGRGameSolver(MTS<Long, String> plant, GRControllerGoal<String> goal, LTSOutput output)

@@ -24,7 +24,7 @@ public class TraceStrategy extends ExplorationStrategy {
         {
             String action = trace[currentIdx];
             currentIdx++;
-            if(currentIdx > trace.length)
+            if(currentIdx >= trace.length)
                 currentIdx = 0;
             Set<String> set = new HashSet<>();
             set.add(action);

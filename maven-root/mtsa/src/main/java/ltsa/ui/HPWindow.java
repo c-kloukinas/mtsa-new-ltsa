@@ -59,6 +59,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
+import java.util.Timer;
 
 public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
@@ -2122,8 +2123,7 @@ public class HPWindow extends JFrame implements Runnable {
         goal.setControllableActions(controllableActions);
 
 
-        //necesito que environmentActions represente solamente una lista de trazas globales (acciones cont y no cont)
-        //por ahora la voy a usar como una lista con un solo elemento, que es la lista de traza global
+        //necesito que environmentActions represente solamente una lista de trazas globales de acciones controlables
         //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
 
@@ -2153,7 +2153,7 @@ public class HPWindow extends JFrame implements Runnable {
         Integer steps_count = getStepsCount();
 
 
-
+        /*
         String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(new EmptyLTSOuput());
         while(steps_count>0 && answerFromInitialState.equals("SOME"))
         {
@@ -2177,12 +2177,10 @@ public class HPWindow extends JFrame implements Runnable {
         else if(answerFromInitialState.equals("NONE"))
             this.ltsOutput.outln("There is no controller for model for the given setting");
         return answerFromInitialState;
-
+        */
 
         //Intento de no llamar dos veces a la sintesis
-        /*
         String answerFromInitialState = this.mtsExplorer.explorationStep(new EmptyLTSOuput());
-
         while(steps_count>0 && answerFromInitialState.equals("SOME"))
         {
             exploration_print();
@@ -2194,7 +2192,7 @@ public class HPWindow extends JFrame implements Runnable {
             this.ltsOutput.outln("There is no controller for model for the given setting");
 
         return answerFromInitialState;
-        */
+
     }
 
     //TODO: es un poco hack la implementacion de manualExplorationStep, pensar si hay algo mejor que se pueda hacer
