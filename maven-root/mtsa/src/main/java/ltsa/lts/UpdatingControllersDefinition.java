@@ -2,6 +2,7 @@ package ltsa.lts;
 
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
+import ltsa.control.util.ControlConstants;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
@@ -46,6 +47,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 		// OLD CONTROLLER
         CompositeState oldC = composeLTS(this.getOldController().toString());
+		checkComposition(oldC);
 
 		// MAPPING
 		CompositeState mapping = composeLTS(this.getMapping().toString());
@@ -65,6 +67,12 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 		UpdatingControllerCompositeState ucce = new UpdatingControllerCompositeState(oldC, mapping, newEnvironment, safetyGoal, grGoal, name.getName());
 		return ucce;
+	}
+
+	private void checkComposition(CompositeState compositeState) {
+		if (compositeState.getMachines().stream().anyMatch(cs -> cs.getName().endsWith(ControlConstants.NO_CONTROLLER))) {
+			throw new IllegalArgumentException("Could not compose " + compositeState.name);
+		}
 	}
 
     private CompositeState composeLTS(String target) {
