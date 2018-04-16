@@ -72,4 +72,42 @@ public class GameStrategyToMTSBuilder {
 		}
 		return null;
 	}
+
+
+	public <State, Action> MTS<StrategyState<State, Integer>, Action> buildMTSFrom(MTS<State, Action> mts,
+			Strategy<State, Integer> strategy, Set<Pair<StrategyState<State, Integer>, StrategyState<State, Integer>>> worseRank,
+			Integer maxLazyness, State currentState) {
+
+		StrategyState<State, Integer> initialState = new StrategyState<State,Integer>(currentState, 1, maxLazyness);
+		MTS<StrategyState<State, Integer>, Action> result = new MTSImpl<StrategyState<State,Integer>, Action>(initialState);
+		result.addStates(strategy.getStates());
+		result.addActions(mts.getActions());
+
+		for (StrategyState<State, Integer> strategyState : strategy.getStates()) {
+			for (Pair<Action, State> transition : mts.getTransitions(strategyState.getState(), TransitionType.REQUIRED)) {
+
+				State to = transition.getSecond();
+
+				StrategyState<State, Integer> rankedState = this.getRankedState(to, strategy.getSuccessors(strategyState));
+				if (rankedState!=null) {
+					if (!result.getStates().contains(rankedState)) {
+						throw new RuntimeException("The strategy built has dead end states. \n State "+ rankedState + " is a deadlock state." );
+					}
+
+					if (worseRank.contains(Pair.create(strategyState, rankedState))) {
+						@SuppressWarnings("unchecked")
+						Action concat = (Action)WORSE_PREFIX.concat(transition.getFirst().toString());
+						result.addAction(concat);
+						result.addRequired(strategyState, concat, rankedState);
+					} else {
+						result.addRequired(strategyState, transition.getFirst(), rankedState);
+					}
+				}
+			}
+		}
+
+		result.removeUnreachableStates();
+
+		return result;
+	}
 }

@@ -42,6 +42,5 @@ controllable = {Controllable_puente}
 exploration PUENTE_CON_SALIDA = {
 environment = {MAPA, PUENTE, TURNOS},
 model = {MTS_MAPA, MTS_PUENTE, MTS_TURNOS},
-goal = {GOAL_PUENTE},
-environment_actions = {{este, cerrar, esperar, abrir, cruzar, abrir, este, cerrar, oeste, abrir, cruzar}}
+goal = {GOAL_PUENTE}
 }

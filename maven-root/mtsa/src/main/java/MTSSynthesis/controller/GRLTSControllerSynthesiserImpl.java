@@ -128,5 +128,21 @@ public class GRLTSControllerSynthesiserImpl<S, A> implements LTSControllerSynthe
         return solver.isWinning(fromState);
     }
 
+    public MTS<StrategyState<S, Integer>, A> synthesiseControllerFrom(MTS<S, A> mts, GRControllerGoal<A> goal, S fromState)
+    {
+        GRGameSolver<S> solver = this.getAppliedGRGameSolver(mts, goal);
+        if (solver.isWinning(fromState)) {
+            Strategy<S, Integer> strategy = solver.buildStrategy();
+            //TODO refactor permissive
+            Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = solver.getWorseRank();
+            MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(mts, strategy, worseRank, goal.getLazyness(), fromState);
+
+            result.removeUnreachableStates();
+            return result;
+        } else {
+            return null;
+        }
+    }
+
 
 }

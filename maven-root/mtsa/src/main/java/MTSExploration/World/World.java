@@ -179,4 +179,9 @@ public class World {
         for(int i = 0; i < machines.length; i++)
             currentStates[i] = machines[i].getInitialState();
     }
+
+    public Long[] getInitialStates()
+    {
+        return currentStates;
+    }
 }

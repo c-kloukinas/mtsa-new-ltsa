@@ -73,6 +73,7 @@ public class MTSExplorer {
         return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
     }
 
+
     public String explorationStep(LTSOutput output)
     {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
@@ -82,7 +83,7 @@ public class MTSExplorer {
         String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
 
         if(answerFromInitialState == "SOME")
-        {
+        {   //TODO: aca podria guardar el controlador desde el estado actual y ver como pasarselo a la estrategia
             String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), output);
             if(answerFromCurrentState == "SOME")
                 explore();
@@ -94,6 +95,7 @@ public class MTSExplorer {
         }
        return answerFromInitialState;
     }
+
 
     public String manualExplorationStep(LTSOutput output)
     {

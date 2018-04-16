@@ -1,9 +1,13 @@
 package MTSExploration;
 
+import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.game.gr.GRGameSolver;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
+import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
+import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
@@ -11,6 +15,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.control.util.ControllerUtils;
+import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
 
 import java.util.ArrayList;
@@ -106,4 +111,47 @@ public class ExplorerSynthesis {
         }
 
     }
+
+    public Set<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal, ArrayList<String> currentTrace)
+    {
+        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
+
+        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>().transform(envStar);
+
+        plant = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+
+        getCurrentStateInPlant(plant, currentTrace);
+
+        Set<String> newActions = new HashSet<String>();
+        for (String action : envStar.getActions()) {
+            if(!mts.getActions().contains(action)) {
+                newActions.add(action);
+            }
+        }
+
+        goal.addAllControllableActions(newActions);
+        MTS<StrategyState<Long, Integer>, String> synthesized = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseControllerFrom(plant, goal, currentState);
+
+        StrategyState<Long, Integer> state = synthesized.getInitialState();
+
+        //En este punto estoy en el estado deseado
+        HashSet<String> actions = new HashSet<>();
+
+        BinaryRelation<String, StrategyState<Long, Integer>> bracketTransitions = synthesized.getTransitions(state, MTS.TransitionType.REQUIRED);
+        for(Iterator<Pair<String, StrategyState<Long, Integer>>> itTransitions = bracketTransitions.iterator(); itTransitions.hasNext();)
+        {
+            Pair<String, StrategyState<Long, Integer>> pair = itTransitions.next();
+            StrategyState<Long, Integer> intermediateState = pair.getSecond();
+            BinaryRelation<String, StrategyState<Long, Integer>> transitions = synthesized.getTransitions(intermediateState, MTS.TransitionType.REQUIRED);
+
+            for(Iterator<Pair<String, StrategyState<Long, Integer>>> iterator = transitions.iterator(); iterator.hasNext();)
+                actions.add(iterator.next().getFirst());
+        }
+
+        System.out.println(actions.toString());
+        return actions;
+
+    }
+
+
 }

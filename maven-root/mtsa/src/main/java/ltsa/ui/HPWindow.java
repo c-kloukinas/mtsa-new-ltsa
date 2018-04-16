@@ -2073,6 +2073,32 @@ public class HPWindow extends JFrame implements Runnable {
         }
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
+        //Creates the goal
+        GRControllerGoal<String> goal = current.goal;
+        HashSet<String> controllableActions = new HashSet<>(0);
+        for (String anAction : goal.getControllableActions())
+            if (!anAction.contains("["))
+                controllableActions.add(anAction);
+        goal.setControllableActions(controllableActions);
+
+        //Creating the world components
+        AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
+        String[] world_names = new String[explorerDefinition.getView().size()];
+        LTSImpl<Long, String>[] world_machines = new LTSImpl[explorerDefinition.getView().size()];
+        for (int i = 0; i < explorerDefinition.getView().size(); i++)
+        {
+            for (int j = 0; j < current.machines.size(); j++)
+            {
+                if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
+                {
+                    world_machines[i] = ltsConverter.convert(current.machines.elementAt(j));
+                    world_names[i] = current.machines.elementAt(j).getName();
+                }
+            }
+        }
+
+        World world = new World(world_machines, world_names, controllableActions);
+
         //The initial knowledge machines are the model ones
         //We need them to have separate copies of the machines, as knowledge will update them and model will not
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
@@ -2093,34 +2119,9 @@ public class HPWindow extends JFrame implements Runnable {
             }
         }
 
-        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names);
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names, world.getInitialStates());
 
         MTSModel model = new MTSModel(model_machines);
-
-        //Creating the world components
-        AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
-        String[] world_names = new String[explorerDefinition.getView().size()];
-        LTSImpl<Long, String>[] world_machines = new LTSImpl[explorerDefinition.getView().size()];
-        for (int i = 0; i < explorerDefinition.getView().size(); i++)
-        {
-            for (int j = 0; j < current.machines.size(); j++)
-            {
-                if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                {
-                    world_machines[i] = ltsConverter.convert(current.machines.elementAt(j));
-                    world_names[i] = current.machines.elementAt(j).getName();
-                }
-            }
-        }
-
-
-        //Creates the goal
-        GRControllerGoal<String> goal = current.goal;
-        HashSet<String> controllableActions = new HashSet<>(0);
-        for (String anAction : goal.getControllableActions())
-            if (!anAction.contains("["))
-                controllableActions.add(anAction);
-        goal.setControllableActions(controllableActions);
 
 
         //necesito que environmentActions represente solamente una lista de trazas globales de acciones controlables
@@ -2137,9 +2138,9 @@ public class HPWindow extends JFrame implements Runnable {
             strategy = new TraceStrategy(trace);
         }
         else
-            strategy = new NewActionStrategy(knowledge, goal);
+            strategy = new OptimisticControllerStrategy(knowledge, goal);
 
-        World world = new World(world_machines, world_names, controllableActions);
+
 
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
@@ -2177,7 +2178,8 @@ public class HPWindow extends JFrame implements Runnable {
         else if(answerFromInitialState.equals("NONE"))
             this.ltsOutput.outln("There is no controller for model for the given setting");
         return answerFromInitialState;
-        */
+       */
+
 
         //Intento de no llamar dos veces a la sintesis
         String answerFromInitialState = this.mtsExplorer.explorationStep(new EmptyLTSOuput());
@@ -2192,6 +2194,7 @@ public class HPWindow extends JFrame implements Runnable {
             this.ltsOutput.outln("There is no controller for model for the given setting");
 
         return answerFromInitialState;
+
 
     }
 

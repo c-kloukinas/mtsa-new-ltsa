@@ -1,5 +1,6 @@
 package MTSExploration.Strategy;
 
+import MTSExploration.ExplorerSynthesis;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.ExplorerControllerSynthesizer;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -20,10 +21,10 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
         this.goal = goal;
     }
 
-    public HashSet<String> getControllerActions(ArrayList<String> currentTrace) {
+    public Set<String> getControllerActions(ArrayList<String> currentTrace) {
         MTS<Long, String> composedMTS = this.knowledge.composeFromInitialState();
-        ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
-        HashSet<String> actions = synthesizer.getControllerActions(composedMTS, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
+        ExplorerSynthesis synthesizer = new ExplorerSynthesis();
+        Set<String> actions = synthesizer.getControllerActions(composedMTS, this.goal.copy(), currentTrace);
         return actions;
     }
 
@@ -34,47 +35,5 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
         return chosenActions;
     }
 
-
-    //Podria servirme esto para poder despues buscar estados no explorados
-
-    /**
-     * Assumes input actions are controllable
-     */
-    /*
-    public String chooseAction(Set<String> availableActions)
-    {
-        // que excepcion deberia crear?
-        if(!goal.getControllableActions().containsAll(availableActions))
-            throw new UnsupportedOperationException("Controller is choosing uncontrollable actions");
-
-        Set<String> controllerAvailableActions = getControllerAvailableActions();
-        controllerAvailableActions.retainAll(availableActions);
-        if (controllerAvailableActions.isEmpty())
-            controllerAvailableActions = availableActions;
-        return chooseNewAction(controllerAvailableActions);
-    }
-*/
-
-    /*
-    public String chooseNewAction(Set<String> availableControllableActions)
-    {
-
-        Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
-
-        ArrayList<String> notYetExecuted = new ArrayList<>(availableControllableActions);
-        notYetExecuted.removeAll(executedActions);
-        Random random = new Random();
-        //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one
-        if(!notYetExecuted.isEmpty())
-            return notYetExecuted.get(random.nextInt(notYetExecuted.size()));
-        else
-        {
-            //Using notYetExecuted purely to be able to get a random item
-            notYetExecuted.addAll(availableControllableActions);
-            return notYetExecuted.get(random.nextInt(availableControllableActions.size()));
-        }
-    }
-
-*/
 
 }

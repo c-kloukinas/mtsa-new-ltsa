@@ -18,12 +18,8 @@ public class MTSKnowledge {
     private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
 
-    /**
-     * I assume that state 0 is the initial state for world
-     * @param machines
-     * @param names
-     */
-    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names)
+
+    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates)
     {
 
         this.machines = machines;
@@ -58,7 +54,8 @@ public class MTSKnowledge {
                 Pair<String, Long> transition = maybeIterator.next();
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
             }
-            stateMapping.add(i, currentState, 0L);
+            //TODO: Cambiar
+            stateMapping.add(i, currentState, worldInitialStates[i]);
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
 

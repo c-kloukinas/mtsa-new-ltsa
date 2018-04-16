@@ -33,6 +33,11 @@ public class ControllerSynthesisFacade<S, A, M> {
 		return synthesiser.existsControllerFrom(mts, goal, fromState);
 	}
 
+	public MTS<StrategyState<S, Integer>, A> synthesiseControllerFrom(MTS<S, A> mts, GRControllerGoal<A> goal, S fromState)
+	{
+		return synthesiser.synthesiseControllerFrom(mts, goal, fromState);
+	}
+
 	public GRGame<S> getGame()
 	{
 	  return synthesiser.getGame();
