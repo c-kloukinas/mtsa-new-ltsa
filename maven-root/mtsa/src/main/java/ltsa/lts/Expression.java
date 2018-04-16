@@ -59,8 +59,8 @@ public class Expression {
     protected static String indexSet(Stack s, Hashtable locals, Hashtable globals) {
         s.pop();
         int index = eval(s,locals,globals).intValue();
-        Symbol token = (Symbol)s.pop(); 
-          if (token.kind!=Symbol.LABELCONST) 
+        Symbol token = (Symbol)s.pop();
+          if (token.kind!=Symbol.LABELCONST)
             Diagnostics.fatal ("label set expected", token);
         ActionLabels el = (ActionLabels)token.getAny();
         el.initContext(locals,globals);

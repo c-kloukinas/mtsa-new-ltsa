@@ -2017,8 +2017,8 @@ public class LTSCompiler {
         ActionLabels result = null;
         if (actionLabel instanceof ActionName) {
             ActionName actionName = (ActionName) actionLabel;
-            Symbol symbol = actionName.name;
-            result = new ActionName(new Symbol(symbol, getMaybeAction(symbol.getName())));
+            //Symbol symbol = actionName;
+            result = new ActionName(getMaybeAction(actionName.name));
         } else if (actionLabel instanceof ActionSet) {
             ActionSet actionSet = (ActionSet) actionLabel;
             Vector<ActionLabels> maybeSetLabels = new Vector<ActionLabels>();
@@ -2095,12 +2095,12 @@ public class LTSCompiler {
 
         String name = actionName.name.toString();
         name = getMaybeAction(name);
-        ActionName tempActionName1 = new ActionName(new Symbol(actionName.name, name));
+        ActionName tempActionName1 = new ActionName(actionName.name);
         tempActionName1.follower = actionName.follower;
         toAdd.add(tempActionName1);
 
         name = getOpositeActionLabel(name);
-        ActionName tempActionName2 = new ActionName(new Symbol(actionName.name, name));
+        ActionName tempActionName2 = new ActionName(actionName.name);
         tempActionName2.follower = actionName.follower;
         toAdd.add(tempActionName2);
     }

@@ -2,12 +2,12 @@ package ltsa.parser;
 
 import com.creativewidgetworks.goldparser.engine.Reduction;
 import com.creativewidgetworks.goldparser.parser.Variable;
-import ltsa.lts.Diagnostics;
-import ltsa.lts.Expression;
-import ltsa.lts.LabelSet;
+import ltsa.lts.*;
 
+import javax.swing.*;
 import java.math.BigDecimal;
 import java.util.Hashtable;
+import java.util.Vector;
 
 import static ltsa.parser.RuleConstants.*;
 
@@ -83,15 +83,36 @@ public class ReductionHandler {
                 constantDefinition(name, value);
                 break;
             //case RULE_LTLEXP2_LPAREN_RPAREN:
+            case RULE_SETDEF_SET_UPPERIDENT_EQ:
+                name = reduction.get(1).getData().toString(); //Symbol...
+                object = reduction.get(3).asReduction().getValue().asObject();
+                ActionLabels actions = (ActionLabels) object;
+                Vector<ActionLabels> v = new Vector<ActionLabels>();
+                v.addElement(actions);
+                Symbol s = new Symbol(123,name);
+                LabelSet ls = new LabelSet(s, v);
+                value = new Variable(ls);
+                return value;
+            case RULE_SET_LBRACE_RBRACE:
             case RULE_EXP4_LPAREN_RPAREN:
                 object = reduction.get(1).asReduction().getValue();
-                value = new Variable(reduction.get(1).asReduction().getValue());
+                value = (Variable) object;
                 return value;
+            case RULE_SETEXP:
+                Vector<ActionLabels> vector = new Vector<ActionLabels>();
+                vector.addElement((ActionLabels) reduction.get(1).getData());
+            case RULE_LABEL_IDENT:
+                name = reduction.get(0).asString();
+                value = new Variable(new ActionName(name));
+                return value;
+            case RULE_LABELS:
+                //create set of labels in mtsa {a,b,c}
+                break;
 
             default:
                 return new Variable(null);
-                //return new Variable(reduction.getValue());
-                //continue;
+            //return new Variable(reduction.getValue());
+            //continue;
 
         }
         return null;

@@ -117,41 +117,6 @@ public abstract class ActionLabels {
 }
 
 /**
- * -- evaluate lowerident labels
- */
-class ActionName extends ActionLabels {
-
-	protected Symbol name;
-
-	public ActionName(Symbol name) {
-		this.name = name;
-	}
-
-	protected String computeName() {
-		return name.toString();
-	}
-
-	protected boolean consumed;
-
-	protected void initialise() {
-		consumed = false;
-	}
-
-	protected void next() {
-		consumed = true;
-	}
-
-	public boolean hasMoreNames() {
-		return !consumed;
-	}
-
-	protected ActionLabels make() {
-		return new ActionName(name);
-	}
-	
-}
-
-/**
  * -- evaluate [expr] labels
  */
 class ActionExpr extends ActionLabels {
@@ -185,44 +150,6 @@ class ActionExpr extends ActionLabels {
 		return new ActionExpr(expr);
 	}
 
-}
-
-/**
- * -- evaluate {a,b,c,d,e} labels
- */
-class ActionSet extends ActionLabels {
-
-	protected LabelSet set;
-	protected Vector<String> actions;
-
-	public ActionSet(LabelSet set) {
-		this.set = set;
-	}
-
-	protected String computeName() {
-		return (String) actions.elementAt(current);
-	}
-
-	protected int current, high, low;
-
-	protected void initialise() {
-		actions = set.getActions(locals, globals);
-		current = low = 0;
-		high = actions.size() - 1;
-	}
-
-	protected void next() {
-		++current;
-	}
-
-	public boolean hasMoreNames() {
-		return (current <= high);
-	}
-
-	protected ActionLabels make() {
-		return new ActionSet(set);
-	}
-	
 }
 
 /**

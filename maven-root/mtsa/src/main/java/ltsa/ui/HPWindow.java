@@ -1889,7 +1889,7 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
-        ltsOutput.clearOutput();
+         ltsOutput.clearOutput();
         resetInput();
         ReductionHandler.initialize(cs, ps, ex);
         GOLDParser parser = null;
@@ -1910,6 +1910,15 @@ public class HPWindow extends JFrame implements Runnable {
             displayError(parser.getErrorMessage(), parser.getPosition());
         }
 
+
+//        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
+//        try {
+//            comp.parse(cs, ps, ex);
+//
+//        } catch (LTSException x) {
+//            cs = new Hashtable();
+//            //displayError(x, ltsInputString.getMarker());
+//        }
     }
 
     private void displayError(String errorMessage, Position position) {
