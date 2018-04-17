@@ -1,6 +1,7 @@
 package ltsa.updatingControllers.synthesis;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -149,6 +150,18 @@ public class UpdatingControllersUtils {
 	}
 
 	/**
+	 * @param action
+	 * @return whether action is one of the controller update special actions.
+	 */
+	public static boolean isUpdateAction(String action) {
+		return !isNotUpdateAction(action);
+	}
+
+	public static boolean isBegin(String action) {
+		return BEGIN_UPDATE.equals(action);
+	}
+
+	/**
 	 * @param cgd
 	 * @param controllerGoalDef
 	 */
@@ -242,7 +255,7 @@ public class UpdatingControllersUtils {
 	 * @param controller
 	 * @return a minimized CompactState of controller.
 	 */
-	public static <S> ControllerUpdateMTS<S, String> markCuFinishedUpdateStates(MTS<S, String> controller) {
+	public static <S> ControllerUpdateMTS<S> markCuFinishedUpdateStates(MTS<S, String> controller) {
 		FluentStateValuation<S> valuation = FluentUtils.getInstance().buildValuation(controller, UPDATE_FLUENTS);
 		Set<S> finished = filterUpdateFinishedStates(controller, valuation);
 		Set<S> notStarted = filterUpdateNotStartedStates(controller, valuation);
@@ -296,6 +309,10 @@ public class UpdatingControllersUtils {
 	public static boolean isOld(String action) {
 
 		return action.contains(UpdateConstants.OLD_LABEL);
+	}
+
+	public static Set<String> removeUpdateActions(Collection<String> actions) {
+		return actions.stream().filter(action -> !UpdateConstants.UPDATE_ACTIONS.contains(action)).collect(Collectors.toSet());
 	}
 
 	public static List<Fluent> removeUpdateFluents(ArrayList<Fluent> fluents) {
