@@ -436,17 +436,19 @@ public class CompactState implements Automata {
         //   m.states = states.clone();
 
         m.states = new EventState[maxStates];
-        for (int i = 0; i < states.length; i++) {
-            if (states[i] == null) {
-                m.states[i] = null;
-            } else {
-                if (states[i] instanceof ProbabilisticEventState) {
-                    m.states[i] = ProbabilisticEventState.copy(states[i]);
-                } else {
-                    m.states[i] = EventState.copy(states[i]);
-                }
-            }
-        }
+//        for (int i = 0; i < states.length; i++) {
+//            if (states[i] == null) {
+//                m.states[i] = null;
+//            } else {
+//                if (states[i] instanceof ProbabilisticEventState) {
+//                    m.states[i] = ProbabilisticEventState.copy(states[i]);
+//                } else {
+//                    m.states[i] = EventState.copy(states[i]);
+//                }
+//            }
+//        }
+        for (int i=0;i<maxStates; i++)
+            m.states[i] = EventStateUtils.union(m.states[i],states[i]);
 
         return m;
     }

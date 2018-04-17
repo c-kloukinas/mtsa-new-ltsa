@@ -564,7 +564,8 @@ class ProcessRef {
             }
 
             if (this.passBackClone) {
-                machines.addElement(mach.myclone()); // pass back clone
+                CompactState myclone = mach.myclone();
+				machines.addElement(myclone); // pass back clone
             }
             c.compiledProcesses.put(mach.name, mach); // add to compiled
             // processes
@@ -575,6 +576,7 @@ class ProcessRef {
             return true;
         }
         return false;
+        
     }
 
     private boolean isAConstraint(CompositionExpression c, Vector machines, LTSOutput output, Vector<Value> actuals, String refname) {

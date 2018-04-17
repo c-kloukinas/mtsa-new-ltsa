@@ -124,13 +124,13 @@ class StateMachine {
         for (int i = 0; i < c.getTransitionsLabels().length; i++) {
             alphabet.put(c.getTransitionsLabels()[i], i);
         }
-        if (isProbabilistic) {
-            c.states = new ProbabilisticEventState[c.maxStates];
-            compactStateTransitions(c, true);
-        } else {
+//        if (isProbabilistic) {
+//            c.states = new ProbabilisticEventState[c.maxStates];
+//            compactStateTransitions(c, true);
+//        } else {
             c.states = new EventState[c.maxStates];
             compactStateTransitions(c, false);
-        }
+//        }
 
         if (sequentialInserts != null)
             c.expandSequential(sequentialInserts);
@@ -168,11 +168,12 @@ class StateMachine {
         if (isStarEnv) {
             c = TransitionSystemDispatcher.getStarEnv(c, output);
         }
-        if (isProbabilistic) {
-            c = convertToProbabilistic(c);
-        }
-
-        return c;
+//        if (isProbabilistic) {
+//            c = convertToProbabilistic(c);
+//        }
+        
+        c = CompactStateUtils.convertIfProbabilistic(c);
+        return c;    
     }
 
     private void compactStateTransitions(CompactState c, boolean isProbabilistic) {
@@ -185,20 +186,22 @@ class StateMachine {
                 action = getMaybeAction(action);
             }
             int ev = ((Integer) alphabet.get(action)).intValue();
-            if (isProbabilistic) {
-                ProbabilisticEventState evSt;
-                if (t instanceof ProbabilisticTransition) {
-                    evSt = EventStateFactory.createProbabilisticEventState(ev, t);
-                } else {
-                    int max = CompactStateUtils.getMaxBundle(c);//Esto no me sirve porque la maqina la estoy generando
-                    //entonces aun no tengo asignados todos los bundles. Necesito tener el max de StateMachine.
-                    evSt = EventStateFactory.createProbabilisticEventState(ev,t, max++);
-                }
-                c.states[t.from] = EventStateUtils.add(c.states[t.from], evSt);
-            } else {
-                EventState evSt = EventStateFactory.createEventState(ev, t);
-                c.states[t.from] = EventStateUtils.add(c.states[t.from], evSt);
-            }
+//            if (isProbabilistic) {
+//                ProbabilisticEventState evSt;
+//                if (t instanceof ProbabilisticTransition) {
+//                    evSt = EventStateFactory.createProbabilisticEventState(ev, t);
+//                } else {
+//                    int max = CompactStateUtils.getMaxBundle(c);//Esto no me sirve porque la maqina la estoy generando
+//                    //entonces aun no tengo asignados todos los bundles. Necesito tener el max de StateMachine.
+//                    evSt = EventStateFactory.createProbabilisticEventState(ev,t, max++);
+//                }
+//                c.states[t.from] = EventStateUtils.add(c.states[t.from], evSt);
+//            } else {
+//                EventState evSt = EventStateFactory.createEventState(ev, t);
+//                c.states[t.from] = EventStateUtils.add(c.states[t.from], evSt);
+//            }
+            EventState evSt= EventStateFactory.createEventState(ev, t);
+            c.states[t.from] =EventStateUtils.add(c.states[t.from], evSt);
         }
     }
 

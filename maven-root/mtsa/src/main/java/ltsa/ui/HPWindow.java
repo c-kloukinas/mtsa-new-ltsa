@@ -451,20 +451,20 @@ public class HPWindow extends JFrame implements Runnable {
         }
 
 
-        menu_enactment = new JMenu("Enactment");
-        mb.add(menu_enactment);
-        // menu_enactment_enactors = new JMenu("Enactors");
-        // menu_enactment.add(menu_enactment_enactors);
-        // Loads robot enactors
-        // fillEnactorsMenu(menu_enactment_enactors);
-
-        menu_enactment_options = new JMenuItem("Options");
-        menu_enactment_options.addActionListener(new DoAction(DO_ENACTORSOPTIONS));
-        menu_enactment.add(menu_enactment_options);
+//        menu_enactment = new JMenu("Enactment");
+//        mb.add(menu_enactment);
+//        // menu_enactment_enactors = new JMenu("Enactors");
+//        // menu_enactment.add(menu_enactment_enactors);
+//        // Loads robot enactors
+//        // fillEnactorsMenu(menu_enactment_enactors);
+//
+//        menu_enactment_options = new JMenuItem("Options");
+//        menu_enactment_options.addActionListener(new DoAction(DO_ENACTORSOPTIONS));
+//        menu_enactment.add(menu_enactment_options);
 
         menu_enactment_run = new JMenuItem("Run model");
         menu_enactment_run.addActionListener(new DoAction(DO_RUNENACTORS));
-        menu_enactment.add(menu_enactment_run);
+//        menu_enactment.add(menu_enactment_run);
         JMenu graphUpdateMenu = new GraphUpdateMenu();
         mb.add(graphUpdateMenu);
         SchedulerFactory<Long, String> schedulerFactory = null;
