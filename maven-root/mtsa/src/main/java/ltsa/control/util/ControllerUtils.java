@@ -20,7 +20,6 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
-import ltsa.updatingControllers.synthesis.UpdatingControllerSafetySynthesizer;
 
 import java.util.*;
 import java.util.logging.Logger;
@@ -82,9 +81,7 @@ public class ControllerUtils {
 
 		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();
 		Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-		long convertingTime = System.currentTimeMillis();
 		machinesToCompose.add(instance.convert(mts, " "));
-		UpdatingControllerSafetySynthesizer.logConvertingTime(convertingTime);
 		Set<String> mtsActions = mts.getActions();
 
 		for (Fluent fluent : fluents) {
@@ -95,10 +92,7 @@ public class ControllerUtils {
 
 		CompositeState c = new CompositeState(machinesToCompose);
 		c.compose(new StandardOutput());
-		convertingTime = System.currentTimeMillis();
-		final MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c.composition);
-		UpdatingControllerSafetySynthesizer.logConvertingTime(convertingTime);
-		return convert;
+		return AutomataToMTSConverter.getInstance().convert(c.composition);
 
 //		CompositionRuleApplier compositionRuleApplier = new CompositionRuleApplier();
 //		MTS<Long, String> result = new MTSMultipleComposer<Long, String>(compositionRuleApplier).compose(toCompose);

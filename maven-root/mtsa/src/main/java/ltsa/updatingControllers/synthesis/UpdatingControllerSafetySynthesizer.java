@@ -26,7 +26,6 @@ import static ltsa.updatingControllers.UpdateConstants.STOP_OLD_SPEC;
  */
 public class UpdatingControllerSafetySynthesizer {
 
-    protected static Logger logger = Logger.getLogger(Logger.GLOBAL_LOGGER_NAME);
 
     public static CompactState synthesizeSafety(MTS<Long, String> metaEnvironment, Set<Fluent> goalFluents, List<Formula> safetyFormulas, Set<String> controllableActions) {
 
@@ -180,10 +179,7 @@ public class UpdatingControllerSafetySynthesizer {
     public static CompactState getDontDoTwiceGoals(MTS<Long, String> safetyEnv) {
 
         Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-        final long convertingTime = System.currentTimeMillis();
-        final CompactState safetyEnvCS = MTSToAutomataConverter.getInstance().convert(safetyEnv, "safetyEnv");
-        logConvertingTime(convertingTime);
-        machinesToCompose.add(safetyEnvCS);
+        machinesToCompose.add(MTSToAutomataConverter.getInstance().convert(safetyEnv, "safetyEnv"));
 
         // add machines from models that specify that special events cant be done twice
         machinesToCompose.add(dontDoTwiceModel(STOP_OLD_SPEC));
@@ -214,7 +210,4 @@ public class UpdatingControllerSafetySynthesizer {
         return MTSToAutomataConverter.getInstance().convert(model,"dontDo"+dontDoTwiceAction.toUpperCase());
     }
 
-    public static void logConvertingTime(long convertingTime) {
-        logger.info(String.format("Time spent converting machines: %.2f seconds", (System.currentTimeMillis() - convertingTime) / 1000.0));
-    }
 }
