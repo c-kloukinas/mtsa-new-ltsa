@@ -15,7 +15,7 @@ class ProgressDefinition {
 
     static Hashtable definitions;
 
-    public static void compile(){
+    public synchronized static void compile(){
         ProgressTest.init();
         Enumeration e = definitions.elements();
         while (e.hasMoreElements()){

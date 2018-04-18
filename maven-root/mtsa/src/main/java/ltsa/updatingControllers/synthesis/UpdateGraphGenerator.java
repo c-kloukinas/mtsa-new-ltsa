@@ -1,6 +1,7 @@
 package ltsa.updatingControllers.synthesis;
 
 import java.text.ParseException;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Iterator;
@@ -9,11 +10,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Queue;
 import java.util.Set;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
-
-import org.testng.collections.Maps;
 
 import com.google.common.base.Preconditions;
 
@@ -51,40 +53,61 @@ public class UpdateGraphGenerator {
 	private static Map<String, UpdateGraph> graphs = new HashMap<String, UpdateGraph>();
 	private Logger logger = Logger.getLogger(getClass().getName());
 
-	public UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws ParseException {
-		UpdateGraph updateGraph = null;
+	public UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws Throwable {
+		final UpdateGraph updateGraph;
 		UpdateGraphDefinition updateGraphDef = graphDefinitions.get(name);
 		if (updateGraphDef != null) {
 			updateGraph = new UpdateGraph();
 			validateInitialTransitionPresent(updateGraphDef.getInitialProblem(), updateGraphDef.getTransitions());
 			validateGraphConnected(updateGraphDef.getInitialProblem(), updateGraphDef.getTransitions());
-			for (Symbol controllerSpecSymbol : updateGraphDef.getTransitions()) {
-				UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpecSymbol);
-				UpdatingControllerCompositeState updateController = (UpdatingControllerCompositeState) comp
-						.continueCompilation(updateSpec.getName().getName());
-				TransitionSystemDispatcher.applyComposition(updateController, output);
-				if (updateController.getComposition().getName().endsWith(ControlConstants.NO_CONTROLLER)) {
-					throw new LTSException("Graph could not be generated because controller " + name + " could " +
-							"not be generated");
-				}
-				updateController.minimise(output);
-				updateController.minimiseOldController(output);
-				UpdateTransition transition = buildTransition(updateController);
-				UpdateNode fromNode = buildFromNode(updateSpec, updateController);
-				UpdateNode toNode = buildToNode(updateSpec, updateController);
-				updateFromNode(updateGraph, fromNode);
-				updateGraph.addEdge(transition, fromNode, toNode);
-				if (controllerSpecSymbol.equals(updateGraphDef.getInitialProblem())) {
-					updateGraph.setInitialState(fromNode);
-				}
+			List<Throwable> throwables = generateNodes(name, comp, output, updateGraph, updateGraphDef);
+			if (throwables.isEmpty()) {
+				output.outln("Graph generated successfully!");
+				graphs.put(updateGraphDef.getName(), updateGraph);
+			} else {
+				output.outln("Graph could not be generated.");
+				throw throwables.get(0);
 			}
-			output.outln("Graph generated successfully!");
-			graphs.put(updateGraphDef.getName(), updateGraph);
 		} else {
 			throw new ParseException("Could not find Graph definition: " + name, -1);
 		}
 		mapUpdateControllers(updateGraph);
 		return updateGraph;
+	}
+
+	private List<Throwable> generateNodes(String name, LTSCompiler comp, LTSOutput output, UpdateGraph updateGraph, UpdateGraphDefinition updateGraphDef) {
+		//		ExecutorService threadPool = java.util.concurrent.Executors.newFixedThreadPool(2);
+		List<Throwable> uncaughtExceptions = Collections.synchronizedList(new LinkedList<Throwable>());
+		ThreadPoolExecutor threadPool = createThreadPool(uncaughtExceptions, 2);
+		for (Symbol controllerSpecSymbol : updateGraphDef.getTransitions()) {
+			threadPool.execute(() -> resolveUpdateNode(name, comp, output, updateGraph, updateGraphDef.getInitialProblem(), controllerSpecSymbol));
+		}
+		threadPool.shutdown();
+		try {
+			threadPool.awaitTermination(2, TimeUnit.HOURS);
+		} catch (InterruptedException e) {
+			e.printStackTrace();
+		}
+		return uncaughtExceptions;
+	}
+
+	private void resolveUpdateNode(String name, LTSCompiler comp, LTSOutput output, UpdateGraph updateGraph, Symbol initialProblem, Symbol controllerSpec) {
+		UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpec);
+		UpdatingControllerCompositeState updateController = (UpdatingControllerCompositeState) comp.continueCompilation(updateSpec.getName().getName());
+		TransitionSystemDispatcher.applyComposition(updateController, output);
+		if (updateController.getComposition().getName().endsWith(ControlConstants.NO_CONTROLLER)) {
+			throw new LTSException("Graph could not be generated because controller " + name + " could not be generated");
+		}
+		updateController.minimise(output);
+		updateController.minimiseOldController(output);
+		UpdateTransition transition = buildTransition(updateController);
+		UpdateNode fromNode = buildFromNode(updateSpec, updateController);
+		UpdateNode toNode = buildToNode(updateSpec, updateController);
+		updateFromNode(updateGraph, fromNode);
+		updateGraph.addEdge(transition, fromNode, toNode);
+		if (controllerSpec.equals(initialProblem)) {
+			updateGraph.setInitialState(fromNode);
+		}
 	}
 
 	public static void addGraphDefinition(UpdateGraphDefinition graphDefinition) {
@@ -104,13 +127,13 @@ public class UpdateGraphGenerator {
 	/*
 		Compiles the given Update Controller symbol
 	 */
+
 	private UpdatingControllersDefinition getUpdateControllerSpec(Symbol controllerSpecSymbol) {
 		CompositionExpression composite = LTSCompiler.getComposite(controllerSpecSymbol.getName());
 		validate(composite, controllerSpecSymbol);
 		UpdatingControllersDefinition updateSpec = (UpdatingControllersDefinition) composite;
 		return updateSpec;
 	}
-
 	private void validate(CompositionExpression composite, Symbol symbol) {
 		if (composite == null) {
 			Diagnostics.fatal("Updating Controller not found", symbol);
@@ -162,7 +185,8 @@ public class UpdateGraphGenerator {
 	/*
 		Updates the From Node, in case it had previously been a To Node, in which case will have a null controller.
 	 */
-	private void updateFromNode(UpdateGraph updateGraph, UpdateNode fromNode) {
+
+	private synchronized void updateFromNode(UpdateGraph updateGraph, UpdateNode fromNode) {
 		if (updateGraph.containsVertex(fromNode)) {
 			Iterator<UpdateNode> it = updateGraph.getVertices().iterator();
 			UpdateNode node = null;
@@ -175,7 +199,6 @@ public class UpdateGraphGenerator {
 			node.setController$environment(fromNode.getController$environment());
 		}
 	}
-
 	private void validateInitialTransitionPresent(Symbol initialProblem, List<Symbol> transitions) throws ParseException {
 		if (!transitions.contains(initialProblem)){
 			throw new ParseException("Problem used as 'initialState' is not present in 'transitions'", -1);
@@ -275,5 +298,18 @@ public class UpdateGraphGenerator {
 		Preconditions.checkNotNull(toInitialState);
 		Preconditions.checkArgument(from.getUpdateFinishedStates().containsAll(startingStates));
 		Preconditions.checkArgument(to.getUpdateNotStartedStates().contains(toInitialState));
+	}
+
+	private ThreadPoolExecutor createThreadPool(final List<Throwable> uncaughtExceptions, int concurrentThreadAmount) {
+		return new ThreadPoolExecutor(concurrentThreadAmount, concurrentThreadAmount, 0L, TimeUnit.MILLISECONDS, new LinkedBlockingQueue()) {
+			@Override
+			protected void afterExecute(Runnable r, Throwable e) {
+				if (e != null) {
+					uncaughtExceptions.add(e);
+					e.printStackTrace();
+					this.shutdownNow();
+				}
+			}
+		};
 	}
 }

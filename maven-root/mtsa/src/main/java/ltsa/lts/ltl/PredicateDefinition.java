@@ -62,7 +62,7 @@ public class PredicateDefinition {
     	  definitions = null;
     }
 	
-	public static void compileAll()  {
+	public synchronized static void compileAll()  {
 		if (definitions == null) return;
 		List v = new ArrayList();
 		v.addAll(definitions.values());

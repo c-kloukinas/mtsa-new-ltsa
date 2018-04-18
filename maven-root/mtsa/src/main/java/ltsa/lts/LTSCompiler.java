@@ -68,11 +68,6 @@ public class LTSCompiler {
         DistributionDefinition.init();
     }
 
-    public static LTSCompiler getCompiler(LTSInput input) throws IOException {
-        LTSCompiler compiler = new LTSCompiler(input, new StandardOutput(), (new File(".")).getCanonicalPath());
-        return compiler;
-    }
-
     private Symbol next_symbol() {
         return (current = lex.next_symbol());
     }
@@ -324,7 +319,7 @@ public class LTSCompiler {
     }
 
     // put compiled definitions in Hashtable compiled
-    private void compileProcesses(Hashtable<String, ProcessSpec> h, Hashtable<String, CompactState> compiled) {
+    private synchronized void compileProcesses(Hashtable<String, ProcessSpec> h, Hashtable<String, CompactState> compiled) {
         for (ProcessSpec processSpec : h.values()) {
             CompactState compiledProcess = this.compileSingleProcess(processSpec);
             compiled.put(compiledProcess.name, compiledProcess);

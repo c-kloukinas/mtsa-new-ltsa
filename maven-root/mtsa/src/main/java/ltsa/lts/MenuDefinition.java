@@ -18,7 +18,7 @@ public class MenuDefinition {
 
     public static Hashtable definitions;
 
-    public static void compile(){
+    public synchronized static void compile(){
         RunMenu.init();
         Enumeration e = definitions.elements();
         while (e.hasMoreElements()){

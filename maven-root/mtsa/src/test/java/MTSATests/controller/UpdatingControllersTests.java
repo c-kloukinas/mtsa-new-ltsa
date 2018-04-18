@@ -17,6 +17,7 @@ import org.junit.experimental.categories.Categories;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
+import java.io.File;
 import java.io.IOException;
 import java.text.ParseException;
 import java.util.ArrayList;
@@ -131,9 +132,9 @@ public class UpdatingControllersTests {
 
 
     //TODO FIX @Test(dataProvider = "graphGenerator")
-    public void graphGenerator_producesCorrectGraph(String fileName) throws IOException, ParseException {
+    public void graphGenerator_producesCorrectGraph(String fileName) throws Throwable {
         LTSInput input = LTSTestHelper.getInstance().getLtsInput(fileName + ext);
-        LTSCompiler compiler = LTSCompiler.getCompiler(input);
+        LTSCompiler compiler = new LTSCompiler(input, new StandardOutput(), (new File(".")).getCanonicalPath());
         compiler.compile();
         UpdateGraph updateGraph = new UpdateGraphGenerator().generateGraph("Graph", compiler, new StandardOutput());
 

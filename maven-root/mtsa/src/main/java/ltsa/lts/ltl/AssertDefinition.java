@@ -102,7 +102,7 @@ public class AssertDefinition {
         return na;
     }
 	
-	public static void compileAll(LTSOutput output)  {
+	public synchronized static void compileAll(LTSOutput output)  {
 		compileAll(definitions, output);
 		compileAll(constraints, output);
 	} 
@@ -122,7 +122,7 @@ public class AssertDefinition {
 		return compile(definitions,output,asserted, false);
     }
 	
-	public static void compileConstraints(LTSOutput output, Hashtable compiled)  {
+	public synchronized static void compileConstraints(LTSOutput output, Hashtable compiled)  {
 		if (constraints==null) return;
 		Enumeration e = constraints.keys();
 		while (e.hasMoreElements())  {
