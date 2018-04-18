@@ -147,10 +147,7 @@ public class UpdateGraphWindow extends JFrame implements ExceptionHandler {
                         compiler.compile();
                         UpdateGraphGenerator updateGraphGenerator = new UpdateGraphGenerator();
                         updateGraphGenerator.generateGraph((String) selectedItem, compiler, output);
-                    } catch (ParseException e) {
-                        output.outln(e.getMessage());
-                        e.printStackTrace();
-                    } catch (LTSException e) {
+                    } catch (ParseException | LTSException | IllegalStateException e) {
                         output.outln(e.getMessage());
                         e.printStackTrace();
                     }

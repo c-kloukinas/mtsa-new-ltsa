@@ -39,7 +39,7 @@ public class UpdateGraphGenerator {
 	private Logger logger = Logger.getLogger(getClass().getName());
 	private GraphMappingService graphMappingService = new GraphMappingService();
 
-	public UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws ParseException {
+	public UpdateGraph generateGraph(String name, LTSCompiler comp, LTSOutput output) throws ParseException, LTSException, IllegalStateException {
 		UpdateGraph updateGraph = null;
 		UpdateGraphDefinition updateGraphDef = graphDefinitions.get(name);
 		if (updateGraphDef != null) {
@@ -66,12 +66,12 @@ public class UpdateGraphGenerator {
 					updateGraph.setInitialState(fromNode);
 				}
 			}
-			output.outln("Graph generated successfully!");
 			graphs.put(updateGraphDef.getName(), updateGraph);
+			graphMappingService.mapUpdateControllers(updateGraph);
+			output.outln("Graph generated successfully!");
 		} else {
 			throw new ParseException("Could not find Graph definition: " + name, -1);
 		}
-		graphMappingService.mapUpdateControllers(updateGraph);
 		return updateGraph;
 	}
 
