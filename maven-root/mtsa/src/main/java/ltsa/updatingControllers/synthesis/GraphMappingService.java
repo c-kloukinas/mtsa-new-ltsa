@@ -24,7 +24,7 @@ public class GraphMappingService {
 
 	private Logger logger = Logger.getLogger(getClass().getName());
 
-	public void mapUpdateControllers(UpdateGraph updateGraph) {
+	public void mapUpdateControllers(UpdateGraph updateGraph) throws IllegalStateException {
 		for (UpdateTransition edge : updateGraph.getEdges()) {
 			UpdateNode targetNode = updateGraph.getDest(edge);
 			for (UpdateTransition transitionsFromNode : updateGraph.getOutEdges(targetNode)) {
@@ -32,6 +32,7 @@ public class GraphMappingService {
 				ControllerUpdateMTS<Long> toUpdtC = transitionsFromNode.getUpdateController();
 				Set<Long> targetInitialStates = guessSecondInitialState(fromUpdtC);
 				StateMapping<Long> map = mapReachableStatesByTrace(fromUpdtC, targetInitialStates, toUpdtC, toUpdtC.getInitialState());
+				validateMap(map, updateGraph.getSource(edge), targetNode, updateGraph.getDest(transitionsFromNode));
 				edge.addMap(transitionsFromNode, map);
 			}
 		}
@@ -63,22 +64,23 @@ public class GraphMappingService {
 			map.map(nextFromState, null, null, toInitialState);
 		}
 
-		while (!fromStatesQueue.isEmpty()) {
+		boolean couldAdvance = true;
+		while (!fromStatesQueue.isEmpty() && couldAdvance) {
 			S fromState = fromStatesQueue.poll();
 			Set<S> targetStates = map.getAllMappedTo(fromState);
 			Set<String> fromActions = UpdatingControllersUtils.removeUpdateActions(from.getTransitions(fromState));
-			advanceActionInBoth(from, to, map, fromStatesQueue, fromState, targetStates, fromActions);
+			couldAdvance = advanceActionInBoth(from, to, map, fromStatesQueue, fromState, targetStates, fromActions);
 		}
-		return map;
+		return couldAdvance ? map : null;
 	}
 
-	protected <S> void advanceActionInBoth(ControllerUpdateMTS<S> from, ControllerUpdateMTS<S> to, StateMapping<S> map, Queue<S> fromStatesQueue, S fromState,
-			Set<S> mappedStates, Set<String> fromActions) {
+	protected <S> boolean advanceActionInBoth(ControllerUpdateMTS<S> from, ControllerUpdateMTS<S> to, StateMapping<S> map, Queue<S> fromStatesQueue,
+			S fromState, Set<S> mappedStates, Set<String> fromActions) {
 		for (String fromTransition : fromActions) {
 			Set<S> nextFromStates = from.getStates(fromState, fromTransition);
 			Set<S> nextToStates = mappedStates.stream().map(s -> to.getStates(s, fromTransition)).flatMap(set -> set.stream()).collect(Collectors.toSet());
 			if (nextToStates.isEmpty()) {
-				throw new IllegalStateException("Target Update Controller does not simulate the given Controller");
+				return false;
 			}
 
 			for (S nextFromState : nextFromStates) {
@@ -88,6 +90,17 @@ public class GraphMappingService {
 					}
 				}
 			}
+		}
+		return true;
+	}
+
+	protected void validateMap(StateMapping<Long> map, UpdateNode previousNode, UpdateNode nextNode,
+			UpdateNode subsequentNode) {
+		if (map == null) {
+			String target = new StringBuilder(nextNode.getGoalName()).append("-").append(subsequentNode.getGoalName()).toString();
+			String source = new StringBuilder(previousNode.getGoalName()).append("-").append(nextNode.getGoalName()).toString();
+			String errorMsg = String.format("Target Update Controller (%s) does not simulate the given Controller (%s)", target, source);
+			throw new IllegalStateException(errorMsg);
 		}
 	}
 
