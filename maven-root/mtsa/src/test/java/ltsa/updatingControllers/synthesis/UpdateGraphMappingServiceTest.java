@@ -32,14 +32,14 @@ import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.spy;
 import static org.mockito.Mockito.when;
 
-public class UpdateGraphGeneratorTest {
+public class UpdateGraphMappingServiceTest {
 
-	UpdateGraphGenerator generator = spy(new UpdateGraphGenerator());
+	GraphMappingService mappingService = spy(new GraphMappingService());
 
 	@Test
 	public void mapUpdateControllers_shouldFillAllMappings() {
 		UpdateGraph updateGraph = setUpGraphTest();
-		generator.mapUpdateControllers(updateGraph);
+		mappingService.mapUpdateControllers(updateGraph);
 
 		Collection<UpdateTransition> allEdges = updateGraph.getEdges();
 		for (UpdateTransition edge : allEdges) {
@@ -65,7 +65,7 @@ public class UpdateGraphGeneratorTest {
 		ControllerUpdateMTS<Integer> fromUpdtC = new ControllerUpdateMTS<>(from, 0, updateNotStartedStates1, updateFinishedStates1);
 		ControllerUpdateMTS<Integer> toUpdtC = new ControllerUpdateMTS<>(to, 0, updateNotStartedStates2, updateFinishedStates2);
 
-		StateMapping<Integer> map = generator.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(7), toUpdtC, toUpdtC.getInitialState());
+		StateMapping<Integer> map = mappingService.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(7), toUpdtC, toUpdtC.getInitialState());
 		assertEquals(Sets.newHashSet(0, 3), map.getAllMappedTo(7));
 		assertEquals(Sets.newHashSet(1), map.getAllMappedTo(8));
 		assertEquals(Sets.newHashSet(2), map.getAllMappedTo(9));
@@ -84,7 +84,7 @@ public class UpdateGraphGeneratorTest {
 		ControllerUpdateMTS<Integer> fromUpdtC = UpdatingControllersUtils.markCuFinishedUpdateStates(from);
 		ControllerUpdateMTS<Integer> toUpdtC = UpdatingControllersUtils.markCuFinishedUpdateStates(to);
 
-		StateMapping<Integer> map = generator.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(142), toUpdtC, toUpdtC.getInitialState());
+		StateMapping<Integer> map = mappingService.mapReachableStatesByTrace(fromUpdtC, Sets.newHashSet(142), toUpdtC, toUpdtC.getInitialState());
 		assertEquals(Sets.newHashSet(157), map.getAllMappedTo(142));
 		assertEquals(Sets.newHashSet(157), map.getMapped(142, Lists.newArrayList()));
 		assertEquals(Sets.newHashSet(82, 223), map.getAllMappedTo(2));
@@ -166,8 +166,8 @@ public class UpdateGraphGeneratorTest {
 		}
 
 		StateMapping<Integer> map = new StateMapping<>(null);
-		doReturn(map).when(generator).mapReachableStatesByTrace(any(ControllerUpdateMTS.class), anySet(), any(ControllerUpdateMTS.class), anyLong());
-		doReturn(Sets.newHashSet(99l)).when(generator).<Set<Long>>guessSecondInitialState(any(ControllerUpdateMTS.class));
+		doReturn(map).when(mappingService).mapReachableStatesByTrace(any(ControllerUpdateMTS.class), anySet(), any(ControllerUpdateMTS.class), anyLong());
+		doReturn(Sets.newHashSet(99l)).when(mappingService).<Set<Long>>guessSecondInitialState(any(ControllerUpdateMTS.class));
 		return updateGraph;
 	}
 
