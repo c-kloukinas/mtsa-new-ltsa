@@ -4,7 +4,6 @@ import com.creativewidgetworks.goldparser.engine.Reduction;
 import com.creativewidgetworks.goldparser.parser.Variable;
 import ltsa.lts.*;
 
-import javax.swing.*;
 import java.math.BigDecimal;
 import java.util.Hashtable;
 import java.util.Vector;
@@ -34,10 +33,12 @@ public class ReductionHandler {
         int left;
         int right;
         int token;
+        LabelSet ls;
         String name;
         Variable value;
         BigDecimal o;
         Object object;
+        Vector<ActionLabels> v = new Vector<ActionLabels>();
 
         switch (reduction.getParent().getTableIndex()) {
             /*TODO: add to parser these options
@@ -70,45 +71,52 @@ public class ReductionHandler {
                 left = reduction.get(0).asReduction().getValue().asInt();
                 right = reduction.get(2).asReduction().getValue().asInt();
                 token = reduction.get(1).getTableIndex();
-                //Variable[] res = {leftValue, rightValue};
                 return evaluate(left, right, token);
             case RULE_EXP4_NUMBER:
                 o = new BigDecimal((String) reduction.get(0).getData());
                 value = new Variable(o);
                 return value;
-
             case RULE_CONSTDEF_CONST_UPPERIDENT_EQ:
                 name = reduction.get(1).getData().toString();
                 value = reduction.get(3).asReduction().getValue();
                 constantDefinition(name, value);
                 break;
-            //case RULE_LTLEXP2_LPAREN_RPAREN:
+            case RULE_SET_UPPERIDENT:
+
+                break;
+            case RULE_SETEXP_BACKSLASH:
+                //creo q esto es solo para procesos
+                Object leftSet = reduction.get(0).asReduction().getValue().asObject();
+                Object rightSet = reduction.get(2).asReduction().getValue().asObject();
+                ActionSetExpr ae = new ActionSetExpr((LabelSet) leftSet, (LabelSet) rightSet);
+                ae.initialise();
+                return new Variable(ae);
             case RULE_SETDEF_SET_UPPERIDENT_EQ:
                 name = reduction.get(1).getData().toString(); //Symbol...
                 object = reduction.get(3).asReduction().getValue().asObject();
-                ActionLabels actions = (ActionLabels) object;
-                Vector<ActionLabels> v = new Vector<ActionLabels>();
-                v.addElement(actions);
-                Symbol s = new Symbol(123,name);
-                LabelSet ls = new LabelSet(s, v);
-                value = new Variable(ls);
-                return value;
+                return makeLabelSet(name, object); //creo que no hace falta devolver nada aca (idem const)
             case RULE_SET_LBRACE_RBRACE:
             case RULE_EXP4_LPAREN_RPAREN:
                 object = reduction.get(1).asReduction().getValue();
                 value = (Variable) object;
                 return value;
-            case RULE_SETEXP:
-                Vector<ActionLabels> vector = new Vector<ActionLabels>();
-                vector.addElement((ActionLabels) reduction.get(1).getData());
             case RULE_LABEL_IDENT:
                 name = reduction.get(0).asString();
                 value = new Variable(new ActionName(name));
                 return value;
+            case RULE_LABELS_COMMA:
+                for (int i = 0; i < reduction.size(); i++) {
+                    object = reduction.get(i).asReduction().getValue().asObject();
+                    i++; //skip comma
+                    ActionLabels a = (ActionLabels) object;
+                    v.addElement(a);
+                }
+                value = new Variable(v);
+                return value;
             case RULE_LABELS:
-                //create set of labels in mtsa {a,b,c}
-                break;
-
+                object = reduction.get(3).asReduction().getValue().asObject();
+                v.addElement((ActionLabels) object);
+                return new Variable(v);
             default:
                 return new Variable(null);
             //return new Variable(reduction.getValue());
@@ -116,6 +124,14 @@ public class ReductionHandler {
 
         }
         return null;
+    }
+
+    public static Variable makeLabelSet(String name, Object object) {
+        Variable value;
+        Symbol s = new Symbol(123, name);
+        LabelSet ls = new LabelSet(s, (Vector<ActionLabels>) object);
+        value = new Variable(ls);
+        return value;
     }
 
     private static Variable compare(int left, int right, int token) {

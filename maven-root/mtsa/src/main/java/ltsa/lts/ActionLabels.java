@@ -153,55 +153,6 @@ class ActionExpr extends ActionLabels {
 }
 
 /**
- * -- evaluates {a,b,c,d,e}\{d,e} labels
- */
-
-class ActionSetExpr extends ActionLabels {
-
-	protected LabelSet left;
-	protected LabelSet right;
-	protected Vector<String> actions;
-
-	public ActionSetExpr(LabelSet left, LabelSet right) {
-		this.left = left;
-		this.right = right;
-	}
-
-	protected String computeName() {
-		return (String) actions.elementAt(current);
-	}
-
-	protected int current, high, low;
-
-	protected void initialise() {
-		Vector left_actions = left.getActions(locals, globals);
-		Vector right_actions = right.getActions(locals, globals);
-		actions = new Vector();
-		Enumeration e = left_actions.elements();
-		while (e.hasMoreElements()) {
-			String s = (String) e.nextElement();
-			if (!right_actions.contains(s))
-				actions.addElement(s);
-		}
-		current = low = 0;
-		high = actions.size() - 1;
-	}
-
-	protected void next() {
-		++current;
-	}
-
-	public boolean hasMoreNames() {
-		return (current <= high);
-	}
-
-	protected ActionLabels make() {
-		return new ActionSetExpr(left, right);
-	}
-	
-}
-
-/**
  * -- evaluate [low..high] labels
  */
 class ActionRange extends ActionLabels {
