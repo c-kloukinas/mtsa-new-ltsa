@@ -12,6 +12,10 @@
                     <enabled>true</enabled>
                     <updatePolicy>weekly</updatePolicy>
                 </snapshots>
+                <releases>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </releases>
                 <httpConfiguration>
                     <put>
                         <readTimeout>240000</readTimeout> <!-- milliseconds -->
@@ -27,6 +31,10 @@
                     <enabled>true</enabled>
                     <updatePolicy>weekly</updatePolicy>
                 </snapshots>
+                <releases>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </releases>
                 <httpConfiguration>
                     <put>
                         <readTimeout>240000</readTimeout> <!-- milliseconds -->
@@ -40,6 +48,10 @@
 
             <id>central</id>
             <configuration>
+                <releases>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </releases>
                 <snapshots>
                     <enabled>true</enabled>
                     <updatePolicy>weekly</updatePolicy>
