@@ -1,5 +1,6 @@
 package MTSExploration.Strategy;
 
+import MTSExploration.MTSExplorer;
 import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -19,9 +20,10 @@ public class NewActionStrategy extends ExplorationStrategy{
         this.knowledge = knowledge;
     }
 
-    public Set<String> chooseControllableActions(Set<String> availableControllableActions, ArrayList<String> currentTrace) {
+    public Set<String> chooseControllableActions(MTSExplorer explorer) {
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
+        Set<String> availableControllableActions = explorer.getAvailableControllableActions();
         Set<String> notYetExecuted = new HashSet<>(availableControllableActions);
         notYetExecuted.removeIf(a -> executedActions.contains(a));
         //If there is an available action that hasn't been executed before, choose that one. If not, choose the first available one

@@ -1,5 +1,6 @@
 package MTSExploration.Strategy;
 
+import MTSExploration.MTSExplorer;
 import MTSExploration.Strategy.ExplorationStrategy;
 
 import java.util.ArrayList;
@@ -18,8 +19,9 @@ public class TraceStrategy extends ExplorationStrategy {
     }
 
     @Override
-    public Set<String> chooseControllableActions(Set<String> availableControllableActions, ArrayList<String> currentTrace)
+    public Set<String> chooseControllableActions(MTSExplorer explorer)
     {
+        Set<String> availableControllableActions = explorer.getAvailableControllableActions();
         if(availableControllableActions.contains(trace[currentIdx]))
         {
             String action = trace[currentIdx];
@@ -31,7 +33,7 @@ public class TraceStrategy extends ExplorationStrategy {
             return set;
         }
         else
-            return availableControllableActions;
+            return availableControllableActions ;
 
 
     }

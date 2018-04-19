@@ -13,6 +13,7 @@ import org.apache.commons.lang.ArrayUtils;
 
 
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Set;
 
 public class MTSExplorer {
@@ -132,11 +133,7 @@ public class MTSExplorer {
 
     public void explore()
     {
-        //TODO: hace falta preguntar esto? si ya actualice el conocimiento con las acciones disponibles en cada estado
-        Set<String> availableControllableActions = this.world.getAvailableActions();
-        availableControllableActions.removeIf(action -> !goal.getControllableActions().contains(action));
-        //CHOSEN CONTROLLABLE ACTION ME DA MAL
-        Set<String> chosenControllableActions = this.strategy.chooseControllableActions(availableControllableActions, this.currentTrace);
+        Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this);
 
         String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);
 
@@ -227,6 +224,13 @@ public class MTSExplorer {
         return lastVisitedStates;
     }
 
+    public List<String> getCurrentTrace() {
+        return currentTrace;
+    }
 
-
+    public Set<String> getAvailableControllableActions() {
+        Set<String> availableControllableActions = this.world.getAvailableActions();
+        availableControllableActions.removeIf(action -> !goal.getControllableActions().contains(action));
+        return availableControllableActions;
+    }
 }

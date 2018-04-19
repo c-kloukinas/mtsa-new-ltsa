@@ -3,12 +3,14 @@ package MTSExploration.Strategy;
 import MTSExploration.ExplorerSynthesis;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.ExplorerControllerSynthesizer;
+import MTSExploration.MTSExplorer;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.EmptyLTSOuput;
 
 import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class OptimisticControllerStrategy extends ExplorationStrategy{
@@ -21,16 +23,17 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
         this.goal = goal;
     }
 
-    public Set<String> getControllerActions(ArrayList<String> currentTrace) {
+    public Set<String> getControllerActions(List<String> currentTrace) {
         MTS<Long, String> composedMTS = this.knowledge.composeFromInitialState();
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
         Set<String> actions = synthesizer.getControllerActions(composedMTS, this.goal.copy(), currentTrace);
         return actions;
     }
 
-    public Set<String> chooseControllableActions(Set<String> availableControllableActions, ArrayList<String> currentTrace) {
+    public Set<String> chooseControllableActions(MTSExplorer explorer) {
 
-        Set<String> chosenActions = new HashSet<>(getControllerActions(currentTrace));
+
+        Set<String> chosenActions = new HashSet<>(getControllerActions(explorer.getCurrentTrace()));
         chosenActions.removeIf(action -> !goal.getControllableActions().contains(action));
         return chosenActions;
     }

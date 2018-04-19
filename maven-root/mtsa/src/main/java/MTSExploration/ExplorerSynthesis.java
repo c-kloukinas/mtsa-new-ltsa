@@ -18,10 +18,7 @@ import ltsa.control.util.ControllerUtils;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
+import java.util.*;
 
 public class ExplorerSynthesis {
 
@@ -63,7 +60,7 @@ public class ExplorerSynthesis {
 
     }
 
-    private void getCurrentStateInPlant(MTS<Long, String> plant, ArrayList<String> currentTrace)
+    private void getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace)
     {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         currentState = plant.getInitialState();
@@ -112,7 +109,7 @@ public class ExplorerSynthesis {
 
     }
 
-    public Set<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal, ArrayList<String> currentTrace)
+    public Set<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace)
     {
         MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
 
