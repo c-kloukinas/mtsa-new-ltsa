@@ -54,7 +54,6 @@ public class MTSKnowledge {
                 Pair<String, Long> transition = maybeIterator.next();
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
             }
-            //TODO: Cambiar
             stateMapping.add(i, currentState, worldInitialStates[i]);
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
