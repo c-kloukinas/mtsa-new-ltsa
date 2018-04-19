@@ -11,7 +11,7 @@
 
                 <httpConfiguration>
                     <put>
-                        <readTimeout>120000</readTimeout> <!-- milliseconds -->
+                        <readTimeout>240000</readTimeout> <!-- milliseconds -->
                     </put>
                 </httpConfiguration>
             </configuration>
@@ -23,7 +23,7 @@
 
                 <httpConfiguration>
                     <put>
-                        <readTimeout>120000</readTimeout> <!-- milliseconds -->
+                        <readTimeout>240000</readTimeout> <!-- milliseconds -->
                     </put>
                 </httpConfiguration>
             </configuration>
@@ -36,7 +36,7 @@
             <configuration>
                 <httpConfiguration>
                     <put>
-                        <readTimeout>120000</readTimeout> <!-- milliseconds -->
+                        <readTimeout>240000</readTimeout> <!-- milliseconds -->
                     </put>
                 </httpConfiguration>
             </configuration>
