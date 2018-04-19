@@ -246,6 +246,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.lazyness = lazyness;
 	}
 
+	//this method should be named and override Object.clone
 	public GRControllerGoal<String> copy()
 	{
 		GRControllerGoal<String> copy = new GRControllerGoal<String>();
