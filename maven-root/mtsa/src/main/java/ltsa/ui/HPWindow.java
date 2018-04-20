@@ -2182,7 +2182,7 @@ public class HPWindow extends JFrame implements Runnable {
 
 
         //Intento de no llamar dos veces a la sintesis
-        String answerFromInitialState = this.mtsExplorer.explorationStep(new EmptyLTSOuput());
+        String answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
         while(steps_count>0 && answerFromInitialState.equals("SOME"))
         {
             exploration_print();

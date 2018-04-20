@@ -78,15 +78,15 @@ public class MTSExplorer {
 
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
+        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
 
         if (SOME.equals(answerFromInitialState)) {   //TODO: aca podria guardar el controlador desde el estado actual y ver como pasarselo a la estrategia
-            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), output);
+            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput());
             if (SOME.equals(answerFromCurrentState))
                 this.explore();
             else {
                 this.reset();
-                output.outln("Reset. Answer from current state is:" + answerFromCurrentState);
+                output.outln("Reset. Answer from current state is: " + answerFromCurrentState);
             }
         }
         return answerFromInitialState;

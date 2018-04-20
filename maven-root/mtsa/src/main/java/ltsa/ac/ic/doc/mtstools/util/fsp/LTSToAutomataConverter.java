@@ -1,6 +1,7 @@
 package ltsa.ac.ic.doc.mtstools.util.fsp;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import ltsa.lts.CompactState;
 import ltsa.lts.EventState;
@@ -21,7 +22,7 @@ public class LTSToAutomataConverter
         return instance;
     }
 
-    public CompactState convert(LTSImpl<Long, String> lts, String name)
+    public CompactState convert(LTS<Long, String> lts, String name)
     {
         this.compactState = new CompactState();
 

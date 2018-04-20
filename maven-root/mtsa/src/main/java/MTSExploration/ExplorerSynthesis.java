@@ -109,7 +109,7 @@ public class ExplorerSynthesis {
 
         plant = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
 
-        getCurrentStateInPlant(plant, currentTrace);
+        this.currentState = getCurrentStateInPlant(plant, currentTrace);
 
         Set<String> newActions = new HashSet<String>();
         for (String action : envStar.getActions()) {
@@ -119,7 +119,7 @@ public class ExplorerSynthesis {
         }
 
         goal.addAllControllableActions(newActions);
-        MTS<StrategyState<Long, Integer>, String> synthesized = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseControllerFrom(plant, goal, currentState);
+        MTS<StrategyState<Long, Integer>, String> synthesized = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseControllerFrom(plant, goal, this.currentState);
 
         StrategyState<Long, Integer> state = synthesized.getInitialState();
 

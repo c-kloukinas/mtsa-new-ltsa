@@ -1,5 +1,7 @@
 package ltsa.dispatcher;
 
+import MTSExploration.MTSControlProblem;
+import MTSExploration.MTSControlProblemImpl;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
@@ -24,10 +26,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConve
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMDPConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MDPToAutomataConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.*;
 import ltsa.control.ControlStackSynthesiser;
 import ltsa.control.util.ControlConstants;
 import ltsa.control.util.ControllerUtils;
@@ -1583,11 +1582,18 @@ public class TransitionSystemDispatcher {
             Diagnostics.fatal("The domain model [" + name + "] must be deterministic [FM-2012].");
         }
 
+
+
         output.outln("Solving the MTS control problem for model " + name + ".");
 
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
 
+        MTSControlProblem mtsControlProblem = new MTSControlProblemImpl();
 
+        CompactState controller = LTSToAutomataConverter.getInstance().convert(mtsControlProblem.solve(env, goal), name);
+
+        return controller;
+        /*
         //TODO MAUREEN: here we should be using the optimised version of envStar,
         // see "Controllability in Partial and Uncertain Environments"
         MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(env);
@@ -1635,6 +1641,7 @@ public class TransitionSystemDispatcher {
             controller.setMtsControlProblemAnswer("SOME");
             return controller;
         }
+        */
     }
 
     public static CompactState synthesiseGRNoText(CompositeState compositeState, GRControllerGoal<String> goal,
