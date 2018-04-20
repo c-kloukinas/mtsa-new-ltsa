@@ -285,7 +285,10 @@ public class LTSCompiler {
         if (!processes.containsKey(processName))
             return null;
         ProcessSpec processSpec = processes.get(processName);
-        CompactState compiled = getCompactState(processSpec);
+
+        CompactState compiled;
+        compiled = getCompactState(processSpec);
+
         return compiled;
     }
 
@@ -337,6 +340,7 @@ public class LTSCompiler {
     private CompactState getCompactState(ProcessSpec processSpec) {
         CompactState compiled;
         if (!processSpec.imported()) {
+//            compiled = processSpec.makeCompactState();
             StateMachine one = new StateMachine(processSpec);
             compiled = one.makeCompactState();
             output.outln("Compiled: " + compiled.name);
@@ -662,6 +666,7 @@ public class LTSCompiler {
                         c.makeClousure = makeClousure;
                         c.makeAbstract = makeAbstract;
                         c.makeMDP = isMDP;
+                        c.isProbabilistic = probabilistic;
                         c.makeEnactment = isEnactment;
                         c.enactmentControlled = controlledActions;
                         c.makeController = makeController;
@@ -915,6 +920,11 @@ public class LTSCompiler {
         push_symbol();
         current = temp;
         p.stateDefns.addElement(stateDefn());
+        if (p.stateDefns.size() > 0 && p.stateDefns.get(0).stateExpr.choices != null) {
+            if (p.stateDefns.get(0).stateExpr.choices.get(0) instanceof ProbabilisticChoiceElement) {
+                p.isProbabilistic = true;
+            }
+        }
         while (current.kind == Symbol.COMMA) {
             next_symbol();
             p.stateDefns.addElement(stateDefn());

@@ -872,4 +872,35 @@ final class EventStateEnumerator implements Enumeration<EventState> {
 		throw new NoSuchElementException("EventStateEnumerator");
 	}
 
+	// to = to U from
+	//Agrega al to, todos los eventState a los que llega el from 
+	public static EventState union(EventState to, EventState from){
+		EventState res = to;
+		EventState p =from;
+		while(p!=null) {
+			EventState q = p;
+			while(q!=null) {
+				EventState evSt;
+				if (q instanceof ProbabilisticEventState) {
+					ProbabilisticEventState probQ= (ProbabilisticEventState) q;
+					evSt= new ProbabilisticEventState(probQ.event, probQ.next, probQ.getProbability(), probQ.getBundle());
+					res= EventStateUtils.add(res, evSt);
+
+					ProbabilisticEventState probSt= (ProbabilisticEventState) probQ.probTr;
+					while (probSt != null) {
+						evSt= new ProbabilisticEventState(probSt.event, probSt.next, probSt.getProbability(), probSt.getBundle());
+						res= EventStateUtils.add(res, evSt);
+						probSt= (ProbabilisticEventState) probSt.probTr;
+					}
+				} else {
+					evSt= new EventState(q.event, q.next);
+					res= EventStateUtils.add(res, evSt);
+				}
+
+				q=q.nondet;
+			}
+			p =  p.list;
+		}
+		return res;
+	}
 }

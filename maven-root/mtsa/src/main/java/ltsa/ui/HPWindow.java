@@ -456,20 +456,20 @@ public class HPWindow extends JFrame implements Runnable {
         }
 
 
-        menu_enactment = new JMenu("Enactment");
-        mb.add(menu_enactment);
-        // menu_enactment_enactors = new JMenu("Enactors");
-        // menu_enactment.add(menu_enactment_enactors);
-        // Loads robot enactors
-        // fillEnactorsMenu(menu_enactment_enactors);
-
-        menu_enactment_options = new JMenuItem("Options");
-        menu_enactment_options.addActionListener(new DoAction(DO_ENACTORSOPTIONS));
-        menu_enactment.add(menu_enactment_options);
+//        menu_enactment = new JMenu("Enactment");
+//        mb.add(menu_enactment);
+//        // menu_enactment_enactors = new JMenu("Enactors");
+//        // menu_enactment.add(menu_enactment_enactors);
+//        // Loads robot enactors
+//        // fillEnactorsMenu(menu_enactment_enactors);
+//
+//        menu_enactment_options = new JMenuItem("Options");
+//        menu_enactment_options.addActionListener(new DoAction(DO_ENACTORSOPTIONS));
+//        menu_enactment.add(menu_enactment_options);
 
         menu_enactment_run = new JMenuItem("Run model");
         menu_enactment_run.addActionListener(new DoAction(DO_RUNENACTORS));
-        menu_enactment.add(menu_enactment_run);
+//        menu_enactment.add(menu_enactment_run);
         JMenu graphUpdateMenu = new GraphUpdateMenu();
         mb.add(graphUpdateMenu);
         SchedulerFactory<Long, String> schedulerFactory = null;
@@ -1038,7 +1038,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private final static String fileType = "*.lts";
     private String openFile = fileType;
-    String currentDirectory;
+    public String currentDirectory;
     private String savedText = "";
 
     private void newFile() {
@@ -1046,6 +1046,7 @@ public class HPWindow extends JFrame implements Runnable {
             setTitle("MTS Analyser");
             savedText = "";
             openFile = fileType;
+            currentDirectory = System.getProperty("user.home");
             input.setText("");
             swapto(0);
             output.setText("");
@@ -1060,6 +1061,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (checkSave()) {
             invalidateState();
             ltsOutput.clearOutput();
+            currentDirectory = dir;
             doOpenFile(dir, ex, true);
         }
         input.getDocument().addUndoableEditListener(undoHandler);
@@ -1086,6 +1088,7 @@ public class HPWindow extends JFrame implements Runnable {
     private void doOpenFile(String dir, String f, boolean resource) {
         if (f != null)
             try {
+                ltsOutput.clearOutput();
                 openFile = f;
                 setTitle("MTSA - " + openFile);
                 InputStream fin;
@@ -1893,6 +1896,7 @@ public class HPWindow extends JFrame implements Runnable {
         resetInput();
         ReductionHandler.initialize(cs, ps, ex);
         GOLDParser parser = null;
+
         try {
             parser = new GOLDParser(
                     new FileInputStream(getClass().getClassLoader().getResource("mtsa.egt").getPath()),   // compiled grammar table
@@ -2484,16 +2488,27 @@ public class HPWindow extends JFrame implements Runnable {
             refinementWindow.pack();
             refinementWindow.setVisible(true);
             if (refinementOptions.isValid()) {
-                boolean areRefinement = TransitionSystemDispatcher
-                        .isRefinement(selectMachine(refinementOptions
-                                        .getRefinesModel()),
-                                selectMachine(refinementOptions
-                                        .getRefinedModel()), refinementOptions
-                                        .getRefinementSemantic(), ltsOutput);
+                // temporal: translate to probabilistic.
+
+                CompactState refines = selectMachine(refinementOptions.getRefinesModel());
+                CompactState refined = selectMachine(refinementOptions.getRefinedModel());
+                boolean isThereAProb = false;
+                if (CompactStateUtils.isProbabilisticMachine(refines)) {
+                    refines = CompactStateUtils.convertToNonProbabilistic(refines);
+                    isThereAProb = true;
+                }
+                if (CompactStateUtils.isProbabilisticMachine(refined)) {
+                    refined = CompactStateUtils.convertToNonProbabilistic(refined);
+                    isThereAProb = true;
+                }
+                if (isThereAProb) {
+                    ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based Bisimulation will be applied.");
+                }
+
+                boolean areRefinement = TransitionSystemDispatcher.isRefinement(refines, refined,
+                        refinementOptions.getRefinementSemantic(), ltsOutput);
                 if (refinementOptions.isBidirectionalCheck()) {
-                    areRefinement &= TransitionSystemDispatcher.isRefinement(
-                            selectMachine(refinementOptions.getRefinedModel()),
-                            selectMachine(refinementOptions.getRefinesModel()),
+                    areRefinement &= TransitionSystemDispatcher.isRefinement(refined, refines,
                             refinementOptions.getRefinementSemantic(), ltsOutput);
                     if (areRefinement) {
                         ltsOutput.outln(" ");
@@ -2783,7 +2798,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (args.length > 0) {
             SwingUtilities.invokeLater(new ScheduleOpenFile(window, args[0]));
         } else {
-            window.currentDirectory = System.getProperty("user.dir");
+            window.currentDirectory = System.getProperty("user.home");
         }
     }
 

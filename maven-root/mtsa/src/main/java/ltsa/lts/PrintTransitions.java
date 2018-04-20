@@ -1,6 +1,8 @@
 package ltsa.lts;
 
+import java.math.BigDecimal;
 
+import static ltsa.lts.CompactStateUtils.isProbabilisticMachine;
 
 public class PrintTransitions {
   
@@ -26,7 +28,15 @@ public class PrintTransitions {
     output.outln("\t"+sm.name+ " = Q0,");
     for (int i = 0; i<sm.maxStates; i++ ){
       output.out("\tQ"+i+"\t= ");
-      EventState current = EventStateUtils.transpose(sm.states[i]);
+			EventState current = null;
+			boolean isProbabilistic = isProbabilisticMachine(sm);
+			if (!isProbabilistic) {
+				current = EventStateUtils.transpose(sm.states[i]);
+			} else {
+				// Output for probabilistic EventStates is not optimised for syntax {Actions} ->
+				// Qi
+				current = sm.states[i];
+			}
       if (current == null) {
         if (i==sm.endseq)
           output.out("END");
@@ -38,46 +48,54 @@ public class PrintTransitions {
            output.outln(".");  
       } else {
         output.out("(");
+				EventState nextList = current; 
         while (current != null) {
           linecount++;
           if (linecount>MAXPRINT) {
             output.outln("EXCEEDED MAXPRINT SETTING");
             return;
           }
-          String[] events = EventState.eventsToNext(current,sm.alphabet);
+					if (isProbabilistic) {
+						ProbabilisticEventState prob = (ProbabilisticEventState) current;
+						int bundle = prob.getBundle();
+						int event = prob.getEvent();
+						
+						String[] events = new String[1];
+						events[0] = sm.alphabet[event];
           Alphabet a = new Alphabet(events);
+						output.out(a.toString() + " -> {");
           
-          if (current instanceof ProbabilisticEventState) {
-        	  int evCnt= 0;
-        	  for (String evt : events) {
-        		  ProbabilisticEventState probCurr= (ProbabilisticEventState) current;
-        		  while (!sm.alphabet[probCurr.event].equals(evt) && probCurr != null) {
-        			  probCurr= (ProbabilisticEventState) probCurr.nondet;
+						while (prob!=null) {
+							BigDecimal probability = prob.getProbability();
+							output.out(((probability.equals(BigDecimal.valueOf(1)))?" 1.0": probability) + " : Q" + prob.next);
+							prob = prob.probTr;
+							if (prob != null) {
+								assert(prob.getBundle()==bundle);
+								assert(prob.getEvent()==event);
+								output.out(" + ");
+							}
         		  }
         		  
-        		  if (probCurr == null)
-        			  Diagnostics.fatal("Event " + evt + " was not found for state Q" + i);
+						output.out("}");
 
-        		  output.out(evt + " -> ");
-        		  output.out("{" + probCurr.getBundle() + ":" + probCurr.getProbability() + "} ");
-                  if (current.next<0) 
-                      output.out("ERROR"); 
-                    else 
-                      output.out("Q"+current.next);
-
-                  evCnt++;
-        		  if (evCnt != events.length) {
-        	            output.out("\n\t\t  |");
-        		  }
+						// a -> {0.4 : Q14 + 0.6 : Q1} 
+						if (current.nondet==null) {
+							current = nextList.list;
+							nextList = current;
+						} else {
+							current = current.list;
         	  }
           } else {
+						String[] events = EventState.eventsToNext(current, sm.alphabet);
+						Alphabet a = new Alphabet(events);
               output.out(a.toString() + " -> ");
               if (current.next<0) 
                   output.out("ERROR"); 
                 else 
                   output.out("Q"+current.next);
-          }
+          
           current = current.list;
+					}
 
           if (current==null) {
             if (i<sm.maxStates-1) 

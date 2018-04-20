@@ -349,8 +349,9 @@ public class TransitionSystemDispatcher {
      */
     private static void mdpComposeAbstraction(CompositeState toCompose, LTSOutput ltsOutput) {
         long initialTime = System.currentTimeMillis();
+        MDP lastMachine;
+        lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
         if (toCompose.machines.size() >= 2) {
-            MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
                 MDP mdp2 = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(i));
@@ -358,8 +359,8 @@ public class TransitionSystemDispatcher {
 //                //System.out.println(mdp2);
 
                 // with a better class hierarchy this shouldn't be needed
-                MTS<Long, String> mts1 = AutomataToMDPConverter.getInstance().convert(mdp1);
-                MTS<Long, String> mts2 = AutomataToMDPConverter.getInstance().convert(mdp2);
+                MTS<Long, String> mts1 = MDPToAutomataConverter.getInstance().convert(mdp1);
+                MTS<Long, String> mts2 = MDPToAutomataConverter.getInstance().convert(mdp2);
                 BinaryRelation<Long, Long> simulation = new LTSSimulationSemantics().getLargestRelation(mts1, mts2);
                 if (simulation.size() == 0)
                     ltsOutput.outln("WARNING: simulation is empty");
@@ -372,13 +373,14 @@ public class TransitionSystemDispatcher {
                 // mdp2);//
 //                //System.out.println("\n" + composed);
                 lastMachine = composed;
+                toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
             }
-
-            toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-            lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
-
-            ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
+        } else {
+            toCompose.composition = toCompose.machines.get(0);
         }
+        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+
+        ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
 
     /*
@@ -388,8 +390,8 @@ public class TransitionSystemDispatcher {
     private static void mdpComposeEnactment(CompositeState toCompose, List<String> controlledActions,
                                             LTSOutput ltsOutput) {
         long initialTime = System.currentTimeMillis();
+        MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
         if (toCompose.machines.size() >= 2) {
-            MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
                 MDP mdp2 = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(i));
@@ -410,11 +412,11 @@ public class TransitionSystemDispatcher {
                 lastMachine = composed;
             }
 
-            toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-            lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
-
-            ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
         }
+        toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
+        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+
+        ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
 
     /**
@@ -2108,9 +2110,9 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-	/*
+    /*
      * public static void makeProperty(CompositeState cs, LTSOutput output) {
-	 * cs.composition.makeProperty(); }
-	 */
+     * cs.composition.makeProperty(); }
+     */
 
 }

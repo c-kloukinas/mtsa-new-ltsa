@@ -5,7 +5,7 @@ import java.math.BigDecimal;
 public class ProbabilisticEventState extends EventState {
 	private int bundle;
 	private BigDecimal prob;
-	EventState probTr;
+	ProbabilisticEventState probTr;
 	// probTr: probabilistic transitions on same bundle
 	// nondet: other bundles with same event
 	// list: all other bundles with other events
@@ -39,5 +39,14 @@ public class ProbabilisticEventState extends EventState {
 	public EventState getBundleTransitions()
 	{
 	  return probTr;
+	}
+
+	public static ProbabilisticEventState clone(ProbabilisticEventState anEventState) {
+		ProbabilisticEventState aCopy = (ProbabilisticEventState) EventState.copy(anEventState);
+
+		aCopy.setBundle(anEventState.bundle);
+		aCopy.setProbability(anEventState.prob);
+
+		return aCopy;
 	}
 }
