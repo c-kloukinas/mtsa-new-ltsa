@@ -16,11 +16,10 @@ ENABLEDNESS_ON = (enable -> ENABLE),
 DISABLE = (enable -> ENABLE | disable -> DISABLE),
 ENABLE = (disable -> DISABLE | enable -> ENABLE | happened -> ENABLE).
 
-FORCE_HAPPENED = SETUP,
-SETUP = ({To.enable,To.disable} -> SETUP | exec -> DO_HAPPENED),
-DO_HAPPENED = (To.happened -> SETUP).
+SETUP = ({enable,disable} -> exec -> To.happened -> SETUP).
 
-||Environment = (FORCE_HAPPENED || EMPTY_SET || pm:ENABLEDNESS_ON/{exec/pm.exec} ||
+||Environment = (To:SETUP/{exec/To.exec, To.happened/To.To.happened} ||
+				EMPTY_SET || pm:ENABLEDNESS_ON/{exec/pm.exec} ||
 			 	{s,dt,gm}:ENABLEDNESS_OFF/{exec/{s,dt,gm}.exec}).
 
 // GOALS
@@ -67,7 +66,7 @@ controllerSpec SafeSpec = {
 
 controller ||Hospital = Environment~{SafeSpec}.
 minimal ||SafeController = (Hospital || Environment)@{To.happened}.
-
+/*
 deterministic||SafeAux = SafeController\{gm.disable}.
 minimal ||MinimalSafeHospital = SafeAux.
 
@@ -82,7 +81,7 @@ S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
 ||OLD_DESIRED = OLD_DESIRED_HAPPENED.
 
 ||CHECK_OLD = (MinimalSafeHospital || OLD_DESIRED).
-
+*/
 
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
@@ -103,8 +102,9 @@ controllerSpec LiveSpec = {
 }
 
 controller ||LiveHospital = NewEnvironment~{LiveSpec}.
-||LiveController = (LiveHospital || NewEnvironment)@{To.happened}.
+||LiveController = (LiveHospital || NewEnvironment).//@{To.happened}.
 
+/*
 deterministic ||LiveAux = LiveController\{gm.disable}.
 minimal ||MinimalLiveHospital = LiveAux.
 
@@ -124,7 +124,7 @@ Q4	= (s.happened -> Q2
 
 ||HasDeadlock = (LIVE_CONTROLLER || MinimalSafeHospital).
 ||DoesNotHaveDeadlock = (LIVE_CONTROLLER || MinimalLiveHospital).
-
+*/
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
 fluent InTransition = <stopOldSpec, startNewSpec> 
@@ -146,7 +146,6 @@ updatingController UpdCont = {
     oldGoal = SafeSpec, 
     newGoal = LiveSpec,
 //	T = True is executed if no transition requirement is set
-//	transition = LeavesPumpOn,
 //	transition = NoTransition,
 	nonblocking
 }
@@ -161,7 +160,7 @@ updatingController UpdCont = {
 //assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 //assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
 
-||Result = UPDATE_CONTROLLER.
+||Result = UPDATE_CONTROLLER.  
 
 	UPDATE_CONTROLLER = Q0,
 	Q0	= (s.disable -> Q1

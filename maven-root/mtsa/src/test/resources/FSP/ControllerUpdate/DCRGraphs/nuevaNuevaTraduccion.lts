@@ -153,12 +153,12 @@ controllerSpec SafeSpec = {
 }
 
 controller ||Hospital = Environment~{SafeSpec}.
-minimal ||SafeController = (Hospital || Environment).//@{To.happened}.
+minimal ||SafeController = (Hospital || Environment)@{To.happened,To.enable,To.disable}.
 
 deterministic||SafeAux = SafeController\{pm.required}.
 ||MinimalSafeHospital = SafeAux.
 
-
+/*
 OLD_DESIRED_HAPPENED = S0,
 S0 = (pm.happened -> S1),
 S1 = (pm.happened -> S1 | s.happened -> S2),
@@ -168,7 +168,7 @@ S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
 ||OLD_DESIRED = OLD_DESIRED_HAPPENED.
 
 ||CHECK_OLD = (MinimalSafeHospital || OLD_DESIRED).
-
+*/
 
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
@@ -202,11 +202,12 @@ controllerSpec LiveSpec = {
 }
 
 controller ||LiveHospital = Environment~{LiveSpec}.
-||LiveController = (LiveHospital || Environment)@{To.happened}.
+||LiveController = (LiveHospital || Environment)@{To.happened,To.enable,To.disable}.
 
 deterministic ||LiveAux = LiveController\{pm.required}.
 ||MinimalLiveHospital = LiveAux.
 
+/*
 NEW_DESIRED = Q0,
 Q0	= (pm.happened -> Q1),
 Q1	= (s.happened -> Q2),
@@ -223,7 +224,7 @@ Q4	= (s.happened -> Q2
 
 ||HasDeadlock = (LIVE_CONTROLLER || MinimalSafeHospital).
 ||DoesNotHaveDeadlock = (LIVE_CONTROLLER || MinimalLiveHospital).
-
+*/
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
 fluent InTransition = <stopOldSpec, startNewSpec> 
@@ -261,24 +262,83 @@ updatingController UpdCont = {
 //assert DESIRABLE_BEHAVIOUR = !<>[](PumpOff && StartNewSpec)
 
 
-||PRUEBA = (E_u || ForceDtDisabled_UPD_OLD || ForceDtDisabled_UPD_NEW || ForceGmDisabled_UPD_OLD || ForceGmDisabled_UPD_NEW ||
-			ForcePmDisabled_UPD_OLD || ForcePmDisabled_UPD_NEW || ForceSDisabled_UPD_OLD || ForceSDisabled_UPD_NEW).// ||
-//			RespPmToS_UPD_OLD || RespPmToGm_UPD_OLD ||  RespPmToGm_UPD_NEW ||RespDtToS_UPD_NEW || RespDtToS_UPD_OLD || IncSToGm_UPD_OLD || IncSToGm_UPD_NEW || IncSToDt_UPD_OLD || IncSToDt_UPD_NEW ||
-//				ExcDtToGm_UPD_OLD || ExcDtToGm_UPD_NEW || ExcGmToDt_UPD_OLD || ExcGmToDt_UPD_NEW ||  ).
-/*			
-			
-			PreconditionPmRequired, PreconditionSRequired, PreconditionGmRequired, PreconditionDtRequired, 
-			PreconditionGmIn, PreconditionDtIn, PreconditionPmIn, PreconditionSIn, 
-			PreconditionGmOut, PreconditionDtOut, PreconditionPmOut, PreconditionSOut
-*/
 
+||G_SAFETY_UPDATE = (G1 ||G2 ||G3 ||G4 ||G5 ||G6 ||G7 ||G8 ||G9 ||G10||G11||G12||G13||G14||G15||G16||G18||G19||G20||G21||G22
+					||G23||G24||G25||G26||G27||G28||G29||G30||G31||G32||G33||G34||G35||G36||G37||G38||G39||G40||G41||G42||G43||G44||G45
+					||G46||G47||G48||G49||G50||G51||G52||G53||G54||G55||G56||G57||G58||G59||G60||G61||G62||G63||G64||G65||G66||G67||G68||G69||G70).
 
+minimal ||E_U = E_u.
 
-
-
-
-
-
+minimal ||G1 = SIncluded_UPD_NEW.
+minimal ||G2 = WhenCanBeGmDisabled_UPD_OLD.
+minimal ||G3 = GmIncluded_UPD_OLD.
+minimal ||G4 = ForcePmDisabled_UPD_NEW.
+minimal ||G5 = PreconditionSOut_UPD_OLD.
+minimal ||G6 = PreconditionPmIn_UPD_NEW.
+minimal ||G7 = ExcDtToGm_UPD_NEW.
+minimal ||G8 = RespPmToS_UPD_OLD.
+minimal ||G9 = PreconditionGmRequired_UPD_OLD.
+minimal ||G10 = PreconditionSIn_UPD_NEW.
+minimal ||G11 = PreconditionGmIn_UPD_OLD.
+minimal ||G12 = CondSToGm_UPD_NEW.
+minimal ||G13 = DtIncluded_UPD_OLD.
+minimal ||G14 = RespPmToGm_UPD_OLD.
+minimal ||G15 = PmIncluded_UPD_NEW.
+minimal ||G16 = PreconditionDtIn_UPD_NEW.
+minimal ||G18 = PreconditionPmRequired_UPD_NEW.
+minimal ||G19 = PreconditionSRequired_UPD_OLD.
+minimal ||G20 = IncSToGm_UPD_NEW.
+minimal ||G21 = PreconditionDtIn_UPD_OLD.
+minimal ||G22 = IncSToGm_UPD_OLD.
+minimal ||G23 = PreconditionPmRequired_UPD_OLD.
+minimal ||G24 = SIncluded_UPD_OLD.
+minimal ||G25 = CondSToDt_UPD_NEW.
+minimal ||G26 = WhenCanBeSDisabled_UPD_NEW.
+minimal ||G27 = ForceSDisabled_UPD_OLD.
+minimal ||G28 = GmIncluded_UPD_NEW.
+minimal ||G29 = WhenCanBeGmDisabled_UPD_NEW.
+minimal ||G30 = PreconditionDtOut_UPD_OLD.
+minimal ||G31 = DtIncluded_UPD_NEW.
+minimal ||G32 = CondSToDt_UPD_OLD.
+minimal ||G33 = PreconditionDtRequired_UPD_OLD.
+minimal ||G34 = ForceGmDisabled_UPD_NEW.
+minimal ||G35 = PreconditionGmRequired_UPD_NEW.
+minimal ||G36 = RespDtToS_UPD_OLD.
+minimal ||G37 = PreconditionDtRequired_UPD_NEW.
+minimal ||G38 = PreconditionDtOut_UPD_NEW.
+minimal ||G39 = PreconditionPmIn_UPD_OLD.
+minimal ||G40 = ExcPmToPm_UPD_NEW.
+minimal ||G41 = PreconditionGmIn_UPD_NEW.
+minimal ||G42 = IncSToDt_UPD_OLD.
+minimal ||G43 = ExcGmToDt_UPD_NEW.
+minimal ||G44 = ForceGmDisabled_UPD_OLD.
+minimal ||G45 = CondSToGm_UPD_OLD.
+minimal ||G46 = ExcDtToGm_UPD_OLD.
+minimal ||G47 = WhenCanBeDtDisabled_UPD_NEW.
+minimal ||G48 = ForceDtDisabled_UPD_NEW.
+minimal ||G49 = RespPmToGm_UPD_NEW.
+minimal ||G50 = IncSToDt_UPD_NEW.
+minimal ||G51 = PmIncluded_UPD_OLD.
+minimal ||G52 = PreconditionGmOut_UPD_OLD.
+minimal ||G53 = ForcePmDisabled_UPD_OLD.
+minimal ||G54 = ForceDtDisabled_UPD_OLD.
+minimal ||G55 = PreconditionGmOut_UPD_NEW.
+minimal ||G56 = ExcGmToDt_UPD_OLD.
+minimal ||G57 = PreconditionSOut_UPD_NEW.
+minimal ||G58 = CondPmToGm_UPD_NEW.
+minimal ||G59 = NewPreconditionPmOut_UPD_NEW.
+minimal ||G60 = WhenCanBePmDisabled_UPD_OLD.
+minimal ||G61 = CondPmToS_UPD_NEW.
+minimal ||G62 = WhenCanBePmDisabled_UPD_NEW.
+minimal ||G63 = PreconditionSIn_UPD_OLD.
+minimal ||G64 = CondPmToS_UPD_OLD.
+minimal ||G65 = WhenCanBeSDisabled_UPD_OLD.
+minimal ||G66 = WhenCanBeDtDisabled_UPD_OLD.
+minimal ||G67 = RespDtToS_UPD_NEW.
+minimal ||G68 = PreconditionPmOut_UPD_OLD.
+minimal ||G69 = DontDoSTOPOLDSPEC.
+minimal ||G70 = DontDoSTARTNEWSPEC.
+minimal ||G71 = ForceSDisabled_UPD_NEW.
 
 
 
@@ -382,8 +442,8 @@ updatingController UpdCont = {
 		  |s.{disable, disable.old} -> Q7
 		  |beginUpdate -> Q9
 		  |s.{out, out.old} -> Q10
-		  |{pm.{happened, happened.old, out, out.old}, startNewSpec} -> Q11).
-
+		  |{pm.{happened, happened.old, out, out.old}, startNewSpec} -> Q11)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+																			To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	SIncluded_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, s.{enable, enable.old, in, in.old}} -> Q0
@@ -398,7 +458,8 @@ updatingController UpdCont = {
 	Q3	= (s.{enable, enable.old} -> ERROR
 		  |s.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{s.{out, out.old}, startNewSpec} -> Q3).
+		  |{s.{out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	WhenCanBeGmDisabled_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, empty_set}, empty_set.old, gm.{disable, disable.old, in, in.old}, s.{in, in.old}} -> Q0
@@ -481,7 +542,8 @@ updatingController UpdCont = {
 		  |s.{in, in.old} -> Q12
 		  |gm.{in, in.old} -> Q13
 		  |beginUpdate -> Q14
-		  |{gm.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q15).
+		  |{gm.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q15)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+																			To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	GmIncluded_UPD_OLD = Q0,
 	Q0	= ({beginUpdate, gm.{enable, enable.old, in, in.old}} -> Q0
@@ -496,7 +558,8 @@ updatingController UpdCont = {
 		  |stopOldSpec -> Q3),
 	Q3	= (gm.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{gm.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3).
+		  |{gm.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+																			To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 ForcePmDisabled_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, pm.{disable, disable.old}} -> Q0
@@ -511,21 +574,24 @@ ForcePmDisabled_UPD_NEW = Q0,
 	Q3	= ({checked, checked.old} -> ERROR
 		  |pm.{disable, disable.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{pm.{out, out.old}, startNewSpec} -> Q3).
+		  |{pm.{out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionSOut_UPD_OLD = Q0,
 	Q0	= (s.{out, out.old} -> ERROR
 		  |beginUpdate -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (beginUpdate -> Q0
-		  |{s.{out, out.old}, stopOldSpec} -> Q1).
+		  |{s.{out, out.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+													To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 PreconditionPmIn_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, pm.{in, in.old}} -> Q0
 		  |startNewSpec -> Q1),
 	Q1	= (pm.{in, in.old} -> ERROR
 		  |beginUpdate -> Q0
-		  |startNewSpec -> Q1).
+		  |startNewSpec -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 ExcDtToGm_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{disable, disable.old}, gm.{out, out.old}} -> Q0
@@ -560,7 +626,8 @@ ExcDtToGm_UPD_NEW = Q0,
 		  |dt.{disable, disable.old} -> Q4
 		  |gm.{out, out.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{dt.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{dt.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	RespPmToS_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, pm.{disable, disable.old}, s.{required, required.old}} -> Q0
@@ -595,7 +662,8 @@ ExcDtToGm_UPD_NEW = Q0,
 	Q7	= (pm.{disable, disable.old} -> Q4
 		  |s.{required, required.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, pm.{enable, enable.old, exec}, stopOldSpec} -> Q7).
+		  |{checked, checked.old, pm.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+											To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionGmRequired_UPD_OLD = Q0,
 	Q0	= (gm.{required, required.old} -> ERROR
@@ -610,14 +678,16 @@ ExcDtToGm_UPD_NEW = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{gm.{required, required.old}, pm.{happened, happened.old}, stopOldSpec} -> Q3).
+		  |{gm.{required, required.old}, pm.{happened, happened.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionSIn_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, s.{in, in.old}} -> Q0
 		  |startNewSpec -> Q1),
 	Q1	= (s.{in, in.old} -> ERROR
 		  |beginUpdate -> Q0
-		  |startNewSpec -> Q1).
+		  |startNewSpec -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+						To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionGmIn_UPD_OLD = Q0,
 	Q0	= (gm.{in, in.old} -> ERROR
@@ -632,7 +702,8 @@ ExcDtToGm_UPD_NEW = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{gm.{in, in.old}, s.{happened, happened.old}, stopOldSpec} -> Q3).
+		  |{gm.{in, in.old}, s.{happened, happened.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+											To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	CondSToGm_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, empty_set}, empty_set.old, gm.{enable, enable.old}, s.{in, in.old}} -> Q0
@@ -667,7 +738,8 @@ ExcDtToGm_UPD_NEW = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |s.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{gm.{enable, enable.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q7).
+		  |{gm.{enable, enable.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+													To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	DtIncluded_UPD_OLD = Q0,
 	Q0	= ({beginUpdate, dt.{enable, enable.old, in, in.old}} -> Q0
@@ -682,7 +754,8 @@ ExcDtToGm_UPD_NEW = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= (dt.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3).
+		  |{dt.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	RespPmToGm_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, gm.{required, required.old}, pm.{disable, disable.old}} -> Q0
@@ -717,7 +790,8 @@ ExcDtToGm_UPD_NEW = Q0,
 	Q7	= (pm.{disable, disable.old} -> Q4
 		  |gm.{required, required.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, pm.{enable, enable.old, exec}, stopOldSpec} -> Q7).
+		  |{checked, checked.old, pm.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PmIncluded_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, pm.{enable, enable.old, in, in.old}} -> Q0
@@ -732,7 +806,8 @@ ExcDtToGm_UPD_NEW = Q0,
 	Q3	= (pm.{enable, enable.old} -> ERROR
 		  |pm.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{pm.{out, out.old}, startNewSpec} -> Q3).
+		  |{pm.{out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionDtIn_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{in, in.old}} -> Q0
@@ -747,14 +822,16 @@ ExcDtToGm_UPD_NEW = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{in, in.old}, s.{happened, happened.old}, startNewSpec} -> Q3).
+		  |{dt.{in, in.old}, s.{happened, happened.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionPmRequired_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, pm.{required, required.old}} -> Q0
 		  |startNewSpec -> Q1),
 	Q1	= (pm.{required, required.old} -> ERROR
 		  |beginUpdate -> Q0
-		  |startNewSpec -> Q1).
+		  |startNewSpec -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+				To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionSRequired_UPD_OLD = Q0,
 	Q0	= (s.{required, required.old} -> ERROR
@@ -949,7 +1026,8 @@ ExcDtToGm_UPD_NEW = Q0,
 		  |dt.{disable, disable.old} -> Q26
 		  |pm.{disable, disable.old} -> Q28
 		  |beginUpdate -> Q30
-		  |{{dt, pm}.{enable, enable.old, exec}, s.{required, required.old}, stopOldSpec} -> Q31).
+		  |{{dt, pm}.{enable, enable.old, exec}, s.{required, required.old}, stopOldSpec} -> Q31)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 IncSToGm_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, gm.{in, in.old}, s.{disable, disable.old}} -> Q0
@@ -984,7 +1062,8 @@ IncSToGm_UPD_NEW = Q0,
 		  |s.{disable, disable.old} -> Q4
 		  |gm.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{s.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{s.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+							To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionDtIn_UPD_OLD = Q0,
 	Q0	= (dt.{in, in.old} -> ERROR
@@ -999,7 +1078,8 @@ IncSToGm_UPD_NEW = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{in, in.old}, s.{happened, happened.old}, stopOldSpec} -> Q3).
+		  |{dt.{in, in.old}, s.{happened, happened.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+											To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	IncSToGm_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, gm.{in, in.old}, s.{disable, disable.old}} -> Q0
@@ -1034,14 +1114,16 @@ IncSToGm_UPD_NEW = Q0,
 	Q7	= (s.{disable, disable.old} -> Q4
 		  |gm.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, s.{enable, enable.old, exec}, stopOldSpec} -> Q7).
+		  |{checked, checked.old, s.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+											To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionPmRequired_UPD_OLD = Q0,
 	Q0	= (pm.{required, required.old} -> ERROR
 		  |beginUpdate -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (beginUpdate -> Q0
-		  |{pm.{required, required.old}, stopOldSpec} -> Q1).
+		  |{pm.{required, required.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	SIncluded_UPD_OLD = Q0,
 	Q0	= ({beginUpdate, s.{enable, enable.old, in, in.old}} -> Q0
@@ -1056,7 +1138,8 @@ IncSToGm_UPD_NEW = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= (s.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{s.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3).
+		  |{s.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 CondSToDt_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, dt.{enable, enable.old}, empty_set, empty_set.old, s.{in, in.old}} -> Q0
@@ -1091,7 +1174,8 @@ CondSToDt_UPD_NEW = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |s.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{dt.{enable, enable.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q7).
+		  |{dt.{enable, enable.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 WhenCanBeSDisabled_UPD_NEW = Q0,
@@ -1175,7 +1259,8 @@ WhenCanBeSDisabled_UPD_NEW = Q0,
 		  |pm.{in, in.old} -> Q12
 		  |s.{in, in.old} -> Q13
 		  |beginUpdate -> Q14
-		  |{pm.{happened, happened.old, out, out.old}, s.{disable, disable.old, out, out.old}, startNewSpec} -> Q15).
+		  |{pm.{happened, happened.old, out, out.old}, s.{disable, disable.old, out, out.old}, startNewSpec} -> Q15)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+														To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 ForceSDisabled_UPD_OLD = Q0,
@@ -1237,7 +1322,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |s.{disable, disable.old} -> Q7
 		  |beginUpdate -> Q9
 		  |s.{out, out.old} -> Q10
-		  |{checked, checked.old, pm.{happened, happened.old, out, out.old}, stopOldSpec} -> Q11).
+		  |{checked, checked.old, pm.{happened, happened.old, out, out.old}, stopOldSpec} -> Q11)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+														To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	GmIncluded_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, gm.{enable, enable.old, in, in.old}} -> Q0
@@ -1252,7 +1338,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q3	= (gm.{enable, enable.old} -> ERROR
 		  |gm.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{gm.{out, out.old}, startNewSpec} -> Q3).
+		  |{gm.{out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+					To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	WhenCanBeGmDisabled_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, empty_set}, empty_set.old, gm.{disable, disable.old, in, in.old}, s.{in, in.old}} -> Q0
@@ -1335,7 +1422,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |s.{in, in.old} -> Q12
 		  |gm.{in, in.old} -> Q13
 		  |beginUpdate -> Q14
-		  |{gm.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q15).
+		  |{gm.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q15)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionDtOut_UPD_OLD = Q0,
 	Q0	= (dt.{out, out.old} -> ERROR
@@ -1350,7 +1438,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{out, out.old}, gm.{happened, happened.old}, stopOldSpec} -> Q3).
+		  |{dt.{out, out.old}, gm.{happened, happened.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+											To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	DtIncluded_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, dt.{enable, enable.old, in, in.old}} -> Q0
@@ -1365,7 +1454,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q3	= (dt.{enable, enable.old} -> ERROR
 		  |dt.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{out, out.old}, startNewSpec} -> Q3).
+		  |{dt.{out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+				To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	CondSToDt_UPD_OLD = Q0,
 	Q0	= (dt.{enable, enable.old} -> ERROR
@@ -1400,14 +1490,16 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |s.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{dt.{enable, enable.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q7).
+		  |{dt.{enable, enable.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+							To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionDtRequired_UPD_OLD = Q0,
 	Q0	= (dt.{required, required.old} -> ERROR
 		  |beginUpdate -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (beginUpdate -> Q0
-		  |{dt.{required, required.old}, stopOldSpec} -> Q1).
+		  |{dt.{required, required.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+					To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ForceGmDisabled_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, empty_set, empty_set.old, gm.{disable, disable.old}} -> Q0
@@ -1468,7 +1560,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |gm.{disable, disable.old} -> Q7
 		  |beginUpdate -> Q9
 		  |gm.{out, out.old} -> Q10
-		  |{s.{happened, happened.old, out, out.old}, startNewSpec} -> Q11).
+		  |{s.{happened, happened.old, out, out.old}, startNewSpec} -> Q11)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+						To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionGmRequired_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, gm.{required, required.old}} -> Q0
@@ -1483,7 +1576,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{gm.{required, required.old}, pm.{happened, happened.old}, startNewSpec} -> Q3).
+		  |{gm.{required, required.old}, pm.{happened, happened.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+						To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	RespDtToS_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{disable, disable.old}, s.{required, required.old}} -> Q0
@@ -1518,15 +1612,16 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= (dt.{disable, disable.old} -> Q4
 		  |s.{required, required.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, dt.{enable, enable.old, exec}, stopOldSpec} -> Q7).
-
+		  |{checked, checked.old, dt.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionDtRequired_UPD_NEW = Q0,
 	Q0	= ({beginUpdate, dt.{required, required.old}} -> Q0
 		  |startNewSpec -> Q1),
 	Q1	= (dt.{required, required.old} -> ERROR
 		  |beginUpdate -> Q0
-		  |startNewSpec -> Q1).
+		  |startNewSpec -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+			To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionDtOut_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{out, out.old}} -> Q0
@@ -1541,14 +1636,16 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{out, out.old}, gm.{happened, happened.old}, startNewSpec} -> Q3).
+		  |{dt.{out, out.old}, gm.{happened, happened.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+										To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionPmIn_UPD_OLD = Q0,
 	Q0	= (pm.{in, in.old} -> ERROR
 		  |beginUpdate -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (beginUpdate -> Q0
-		  |{pm.{in, in.old}, stopOldSpec} -> Q1).
+		  |{pm.{in, in.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+				To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ExcPmToPm_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, pm.{disable, disable.old, out, out.old}} -> Q0
@@ -1583,7 +1680,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |pm.{disable, disable.old} -> Q4
 		  |pm.{out, out.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{pm.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{pm.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionGmIn_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, gm.{in, in.old}} -> Q0
@@ -1598,7 +1696,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{gm.{in, in.old}, s.{happened, happened.old}, startNewSpec} -> Q3).
+		  |{gm.{in, in.old}, s.{happened, happened.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+						To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	IncSToDt_UPD_OLD = Q0,
@@ -1634,7 +1733,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= (s.{disable, disable.old} -> Q4
 		  |dt.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, s.{enable, enable.old, exec}, stopOldSpec} -> Q7).
+		  |{checked, checked.old, s.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ExcGmToDt_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{out, out.old}, gm.{disable, disable.old}} -> Q0
@@ -1669,7 +1769,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |gm.{disable, disable.old} -> Q4
 		  |dt.{out, out.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{gm.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{gm.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+					To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ForceGmDisabled_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, empty_set, empty_set.old, gm.{disable, disable.old}} -> Q0
@@ -1730,7 +1831,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |gm.{disable, disable.old} -> Q7
 		  |beginUpdate -> Q9
 		  |gm.{out, out.old} -> Q10
-		  |{checked, checked.old, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q11).
+		  |{checked, checked.old, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q11)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	CondSToGm_UPD_OLD = Q0,
 	Q0	= (gm.{enable, enable.old} -> ERROR
@@ -1765,7 +1867,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |s.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{gm.{enable, enable.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q7).
+		  |{gm.{enable, enable.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ExcDtToGm_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{disable, disable.old}, gm.{out, out.old}} -> Q0
@@ -1800,7 +1903,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= (dt.{disable, disable.old} -> Q4
 		  |gm.{out, out.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, dt.{enable, enable.old, exec}, stopOldSpec} -> Q7).
+		  |{checked, checked.old, dt.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+				To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 
@@ -1885,7 +1989,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |s.{in, in.old} -> Q12
 		  |dt.{in, in.old} -> Q13
 		  |beginUpdate -> Q14
-		  |{dt.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q15).
+		  |{dt.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, startNewSpec} -> Q15)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ForceDtDisabled_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{disable, disable.old}, empty_set, empty_set.old} -> Q0
@@ -1946,7 +2051,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |dt.{disable, disable.old} -> Q7
 		  |beginUpdate -> Q9
 		  |dt.{out, out.old} -> Q10
-		  |{s.{happened, happened.old, out, out.old}, startNewSpec} -> Q11).
+		  |{s.{happened, happened.old, out, out.old}, startNewSpec} -> Q11)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	RespPmToGm_UPD_NEW = Q0,
@@ -1982,7 +2088,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |pm.{disable, disable.old} -> Q4
 		  |gm.{required, required.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{pm.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{pm.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+					To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	IncSToDt_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{in, in.old}, s.{disable, disable.old}} -> Q0
@@ -2017,7 +2124,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |s.{disable, disable.old} -> Q4
 		  |dt.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{s.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{s.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+						To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PmIncluded_UPD_OLD = Q0,
 	Q0	= ({beginUpdate, pm.{enable, enable.old, in, in.old}} -> Q0
@@ -2032,7 +2140,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= (pm.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{pm.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3).
+		  |{pm.{enable, enable.old, out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+						To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionGmOut_UPD_OLD = Q0,
 	Q0	= (gm.{out, out.old} -> ERROR
@@ -2047,9 +2156,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{happened, happened.old}, gm.{out, out.old}, stopOldSpec} -> Q3).
-
-
+		  |{dt.{happened, happened.old}, gm.{out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 	
 	ForcePmDisabled_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, pm.{disable, disable.old}} -> Q0
@@ -2064,7 +2172,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= (pm.{disable, disable.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{checked, checked.old, pm.{out, out.old}, stopOldSpec} -> Q3).
+		  |{checked, checked.old, pm.{out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	ForceDtDisabled_UPD_OLD = Q0,
@@ -2126,7 +2235,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |dt.{disable, disable.old} -> Q7
 		  |beginUpdate -> Q9
 		  |dt.{out, out.old} -> Q10
-		  |{checked, checked.old, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q11).
+		  |{checked, checked.old, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q11)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	PreconditionGmOut_UPD_NEW = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, gm.{out, out.old}} -> Q0
@@ -2141,7 +2251,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{dt.{happened, happened.old}, gm.{out, out.old}, startNewSpec} -> Q3).
+		  |{dt.{happened, happened.old}, gm.{out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+										To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	ExcGmToDt_UPD_OLD = Q0,
 	Q0	= ({{beginUpdate, checked}, checked.old, dt.{out, out.old}, gm.{disable, disable.old}} -> Q0
@@ -2176,7 +2287,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= (gm.{disable, disable.old} -> Q4
 		  |dt.{out, out.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{checked, checked.old, gm.{enable, enable.old, exec}, stopOldSpec} -> Q7).
+		  |{checked, checked.old, gm.{enable, enable.old, exec}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	PreconditionSOut_UPD_NEW = Q0,
@@ -2184,7 +2296,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q1),
 	Q1	= (s.{out, out.old} -> ERROR
 		  |beginUpdate -> Q0
-		  |startNewSpec -> Q1).
+		  |startNewSpec -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+		To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	CondPmToGm_UPD_NEW = Q0,
@@ -2220,7 +2333,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |pm.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{gm.{enable, enable.old}, pm.{happened, happened.old, out, out.old}, startNewSpec} -> Q7).
+		  |{gm.{enable, enable.old}, pm.{happened, happened.old, out, out.old}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+													To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	NewPreconditionPmOut_UPD_NEW = Q0,
@@ -2236,7 +2350,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= ({checked, checked.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{pm.{happened, happened.old, out, out.old}, startNewSpec} -> Q3).
+		  |{pm.{happened, happened.old, out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	WhenCanBePmDisabled_UPD_OLD = Q0,
@@ -2252,7 +2367,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |stopOldSpec -> Q3),
 	Q3	= (pm.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{pm.{disable, disable.old, out, out.old}, stopOldSpec} -> Q3).
+		  |{pm.{disable, disable.old, out, out.old}, stopOldSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	CondPmToS_UPD_NEW = Q0,
@@ -2288,7 +2404,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |pm.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{pm.{happened, happened.old, out, out.old}, s.{enable, enable.old}, startNewSpec} -> Q7).
+		  |{pm.{happened, happened.old, out, out.old}, s.{enable, enable.old}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+											To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	WhenCanBePmDisabled_UPD_NEW = Q0,
@@ -2304,7 +2421,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |startNewSpec -> Q3),
 	Q3	= (pm.{in, in.old} -> Q1
 		  |beginUpdate -> Q2
-		  |{pm.{disable, disable.old, out, out.old}, startNewSpec} -> Q3).
+		  |{pm.{disable, disable.old, out, out.old}, startNewSpec} -> Q3)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	PreconditionSIn_UPD_OLD = Q0,
@@ -2312,7 +2430,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |beginUpdate -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (beginUpdate -> Q0
-		  |{s.{in, in.old}, stopOldSpec} -> Q1).
+		  |{s.{in, in.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+			To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	CondPmToS_UPD_OLD = Q0,
@@ -2348,7 +2467,8 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q7	= ({empty_set, empty_set.old} -> Q4
 		  |pm.{in, in.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{pm.{happened, happened.old, out, out.old}, s.{enable, enable.old}, stopOldSpec} -> Q7).
+		  |{pm.{happened, happened.old, out, out.old}, s.{enable, enable.old}, stopOldSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	WhenCanBeSDisabled_UPD_OLD = Q0,
@@ -2432,7 +2552,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |pm.{in, in.old} -> Q12
 		  |s.{in, in.old} -> Q13
 		  |beginUpdate -> Q14
-		  |{pm.{happened, happened.old, out, out.old}, s.{disable, disable.old, out, out.old}, stopOldSpec} -> Q15).
+		  |{pm.{happened, happened.old, out, out.old}, s.{disable, disable.old, out, out.old}, stopOldSpec} -> Q15)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+								To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	WhenCanBeDtDisabled_UPD_OLD = Q0,
@@ -2516,7 +2637,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |s.{in, in.old} -> Q12
 		  |dt.{in, in.old} -> Q13
 		  |beginUpdate -> Q14
-		  |{dt.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q15).
+		  |{dt.{disable, disable.old, out, out.old}, s.{happened, happened.old, out, out.old}, stopOldSpec} -> Q15)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+												To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	RespDtToS_UPD_NEW = Q0,
@@ -2552,7 +2674,8 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |dt.{disable, disable.old} -> Q4
 		  |s.{required, required.old} -> Q5
 		  |beginUpdate -> Q6
-		  |{dt.{enable, enable.old, exec}, startNewSpec} -> Q7).
+		  |{dt.{enable, enable.old, exec}, startNewSpec} -> Q7)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+							To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	PreconditionPmOut_UPD_OLD = Q0,
@@ -2560,20 +2683,23 @@ ForceSDisabled_UPD_OLD = Q0,
 		  |beginUpdate -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (beginUpdate -> Q0
-		  |{pm.{out, out.old}, stopOldSpec} -> Q1).
+		  |{pm.{out, out.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+					To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	DontDoSTOPOLDSPEC = Q0,
 	Q0	= ({{beginUpdate, check}, check.old, checked, checked.old, dt.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required}, empty_set, gm.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required, required.old}, pm.{{disable, enable}, enable.old, {exec, happened}, happened.old, {in, out, required}}, reconfigure, s.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, {in, out, required}, required.old}, startNewSpec} -> Q0
 		  |stopOldSpec -> Q1),
 	Q1	= (stopOldSpec -> ERROR
-		  |{{beginUpdate, check}, check.old, checked, checked.old, dt.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required}, empty_set, gm.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required, required.old}, pm.{{disable, enable}, enable.old, {exec, happened}, happened.old, {in, out, required}}, reconfigure, s.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, {in, out, required}, required.old}, startNewSpec} -> Q1).
+		  |{{beginUpdate, check}, check.old, checked, checked.old, dt.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required}, empty_set, gm.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required, required.old}, pm.{{disable, enable}, enable.old, {exec, happened}, happened.old, {in, out, required}}, reconfigure, s.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, {in, out, required}, required.old}, startNewSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+									To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 	DontDoSTARTNEWSPEC = Q0,
 	Q0	= ({{beginUpdate, check}, check.old, checked, checked.old, dt.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required}, empty_set, gm.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required, required.old}, pm.{{disable, enable}, enable.old, {exec, happened}, happened.old, {in, out, required}}, reconfigure, s.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, {in, out, required}, required.old}, stopOldSpec} -> Q0
 		  |startNewSpec -> Q1),
 	Q1	= (startNewSpec -> ERROR
-		  |{{beginUpdate, check}, check.old, checked, checked.old, dt.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required}, empty_set, gm.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required, required.old}, pm.{{disable, enable}, enable.old, {exec, happened}, happened.old, {in, out, required}}, reconfigure, s.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, {in, out, required}, required.old}, stopOldSpec} -> Q1).
+		  |{{beginUpdate, check}, check.old, checked, checked.old, dt.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required}, empty_set, gm.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, in, in.old, out, out.old, required, required.old}, pm.{{disable, enable}, enable.old, {exec, happened}, happened.old, {in, out, required}}, reconfigure, s.{disable, disable.old, enable, enable.old, {exec, happened}, happened.old, {in, out, required}, required.old}, stopOldSpec} -> Q1)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+										To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
 	E_u = Q0,
@@ -5830,14 +5956,7 @@ ForceSDisabled_UPD_OLD = Q0,
 	Q976	= (check -> Q872
 		  |{startNewSpec, stopOldSpec} -> Q976),
 	Q977	= (check -> Q872
-		  |{startNewSpec, stopOldSpec} -> Q977)+{empty_set,empty_set.old, 
-	gm.required, gm.happened, dt.in.old, pm.exec, empty_set, gm.disable.old, 
-dt.enable, pm.enable.old, checked, gm.out, gm.disable, s.happened, check, s.out.old, 
-pm.disable, dt.out.old, s.in, dt.exec, pm.out.old, s.out, s.enable.old, s.disable, pm.required,
-dt.happened.old, gm.exec, s.enable, dt.disable.old, s.disable.old, dt.happened, dt.required, dt.disable, 
-reconfigure, startNewSpec, pm.enable, s.happened.old, dt.enable.old, gm.enable, pm.happened.old, s.exec, 
-pm.happened, gm.happened.old, s.required, gm.out.old, pm.disable.old, checked.old, pm.out, pm.in, dt.required.old, 
-dt.out, beginUpdate, s.in.old, pm.in.old, gm.in, check.old, s.required.old, dt.in, empty_set.old, pm.required.old, 
-gm.required.old, gm.enable.old, gm.in.old}.
+		  |{startNewSpec, stopOldSpec} -> Q977)@{beginUpdate, startNewSpec, reconfigure, stopOldSpec, 
+					To.enable, To.enable.old, To.disable, To.disable.old, To.happened, To.happened.old}.
 
 
