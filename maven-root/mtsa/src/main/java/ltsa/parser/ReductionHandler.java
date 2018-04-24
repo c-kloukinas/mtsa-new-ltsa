@@ -94,7 +94,7 @@ public class ReductionHandler {
             case RULE_SETDEF_SET_UPPERIDENT_EQ:
                 name = reduction.get(1).getData().toString(); //Symbol...
                 object = reduction.get(3).asReduction().getValue().asObject();
-                return makeLabelSet(name, object); //creo que no hace falta devolver nada aca (idem const)
+                return makeLabelSet(name, object, v); //creo que no hace falta devolver nada aca (idem const)
             case RULE_SET_LBRACE_RBRACE:
             case RULE_EXP4_LPAREN_RPAREN:
                 object = reduction.get(1).asReduction().getValue();
@@ -126,10 +126,16 @@ public class ReductionHandler {
         return null;
     }
 
-    public static Variable makeLabelSet(String name, Object object) {
+    public static Variable makeLabelSet(String name, Object object, Vector<ActionLabels> v) {
         Variable value;
         Symbol s = new Symbol(123, name);
-        LabelSet ls = new LabelSet(s, (Vector<ActionLabels>) object);
+        LabelSet ls;
+        if (object instanceof ActionName) {
+            v.addElement((ActionLabels) object);
+            ls = new LabelSet(s, v);
+        } else {
+            ls = new LabelSet(s, (Vector<ActionLabels>) object);
+        }
         value = new Variable(ls);
         return value;
     }
