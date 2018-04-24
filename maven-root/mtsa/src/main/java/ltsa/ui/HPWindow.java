@@ -546,10 +546,10 @@ public class HPWindow extends JFrame implements Runnable {
         setObsEquiv.addActionListener(opt);
         option.add(setObsEquiv);
         setObsEquiv.setSelected(true);
-        setReduction = new JCheckBoxMenuItem("Enable Tau Reduction");
+        setReduction = new JCheckBoxMenuItem("Enable Tau Reduction (Breaks bisimulation)");
         setReduction.addActionListener(opt);
         option.add(setReduction);
-        setReduction.setSelected(true);
+        setReduction.setSelected(false);
         supertrace_options = new JMenuItem("Set Supertrace parameters");
         supertrace_options.addActionListener(new SuperTraceOptionListener());
         option.add(supertrace_options);
