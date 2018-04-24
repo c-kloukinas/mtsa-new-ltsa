@@ -102,8 +102,9 @@ controllerSpec LiveSpec = {
 }
 
 controller ||LiveHospital = NewEnvironment~{LiveSpec}.
-||LiveController = (LiveHospital || NewEnvironment)@{To.happened}.
+||LiveController = (LiveHospital || NewEnvironment).//@{To.happened}.
 
+/*
 deterministic ||LiveAux = LiveController\{gm.disable}.
 deterministic ||MinimalLiveHospital = LiveAux.
 
@@ -123,7 +124,7 @@ Q4	= (s.happened -> Q2
 
 ||HasDeadlock = (LIVE_CONTROLLER || MinimalSafeHospital).
 ||DoesNotHaveDeadlock = (LIVE_CONTROLLER || MinimalLiveHospital).
-
+*/
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
 fluent InTransition = <stopOldSpec, startNewSpec> 
