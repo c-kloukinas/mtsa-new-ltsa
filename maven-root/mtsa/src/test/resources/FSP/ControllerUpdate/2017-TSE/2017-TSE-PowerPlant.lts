@@ -89,7 +89,7 @@ assert AnyAction = (stopPump || startPump || procedure || endProcedure || reques
 //ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 assert EMPTY_TRANSITION = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 ltl_property LeavesPumpOn = (EMPTY_TRANSITION && (startNewSpec -> !PumpOff))
-ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
