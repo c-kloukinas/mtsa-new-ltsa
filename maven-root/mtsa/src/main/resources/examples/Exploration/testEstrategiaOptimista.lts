@@ -1,0 +1,38 @@
+//Test estrategia optimista 5
+
+MODEL = START,
+START = (c1->C1 | c2->C2 | c3->C3 | c4->C4 | c5->C5),
+C1 = (c1?->C1 ),
+C2 = (c1->C1 | c2->G | c3->C3),
+C3 = (c3?->C3),
+C4 = (c4?->C4),
+C5 = (c5?->C5),
+G = (g?->G).
+
+WORLD = START,
+START = (c1->C1 | c2->C2 | c3->C3 | c4->C4 | c5->C5),
+C1 = (c1->C1),
+C2 = (c1->C1 | c2->G | c3->C3),
+C3 = (c3->C3),
+C4 = (c4->C4),
+C5 = (c5->C5),
+G = (g->G).
+
+set Controllable = {c1,c2,c3,c4,c5,g}
+
+fluent F_G = <g, Controllable\{g}> initially 0
+assert A_G = F_G
+
+controllerSpec GOAL = {
+	liveness = {A_G}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}
+
+

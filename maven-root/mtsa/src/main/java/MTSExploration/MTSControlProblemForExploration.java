@@ -8,7 +8,7 @@ import java.util.List;
 
 public class MTSControlProblemForExploration extends MTSControlProblemImpl{
 
-    MTSControlProblemAnswer solveFrom(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> trace)
+    MTSControlProblemAnswer solve(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> trace)
     {
         return null;
     }

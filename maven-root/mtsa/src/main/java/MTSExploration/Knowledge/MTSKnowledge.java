@@ -32,7 +32,7 @@ public class MTSKnowledge {
 
         for (int i = 0; i < machines.length; i++)
         {
-            MTSImpl<Long, String> currentMachine = this.machines[i];
+            MTS<Long, String> currentMachine = this.machines[i];
             //Adding a new state and setting it as the current one
             currentMachine.addState((long) currentMachine.getStates().size());
             this.currentStates[i] = (long) (currentMachine.getStates().size() -1);
@@ -66,7 +66,7 @@ public class MTSKnowledge {
     public void updateCurrentStateActions(int machineNumber, Set<String> worldActions)
     {
         //Assuming world actions are the actions available in the corresponding world machine
-        MTSImpl<Long, String> machine = this.machines[machineNumber];
+        MTS<Long, String> machine = this.machines[machineNumber];
         Long currentState = this.currentStates[machineNumber];
 
         //Assuming the world is an implementation of the model, all of the required transitions should be included in worldActions
@@ -100,7 +100,7 @@ public class MTSKnowledge {
     public boolean execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
     {
         Long fromState = this.currentStates[machineIdx];
-        MTSImpl<Long, String> machine = this.machines[machineIdx];
+        MTS<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitionsFromState = machine.getTransitions(fromState, MTS.TransitionType.POSSIBLE);
         Set<Long> oldStates = transitionsFromState.getImage(action);
 
@@ -121,17 +121,14 @@ public class MTSKnowledge {
             machine.addState(newState);
             this.currentStates[machineIdx] = newState;
             //Create transitions for new state
-            for(Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator(); maybeIterator.hasNext();)
-            {
-                Pair<String, Long> maybeTransition = maybeIterator.next();
+
+            for (Pair<String, Long> maybeTransition : maybeTransitions) {
                 String maybeAction = maybeTransition.getFirst();
                 Long toState = maybeTransition.getSecond();
-                machine.addPossible(newState, maybeAction,toState);
+                machine.addPossible(newState, maybeAction, toState);
             }
 
-            for(Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator(); requiredIterator.hasNext();)
-            {
-                Pair<String, Long> requiredTransition = requiredIterator.next();
+            for (Pair<String, Long> requiredTransition : requiredTransitions) {
                 String requiredAction = requiredTransition.getFirst();
                 Long toState = requiredTransition.getSecond();
                 machine.addRequired(newState, requiredAction, toState);
@@ -143,11 +140,9 @@ public class MTSKnowledge {
 
         }
         //We need to delete the transition that led to the "cloud"
-        for (Iterator<Long> iterator = oldStates.iterator(); iterator.hasNext();)
-        {
-            Long oldState = iterator.next();
+        for (Long oldState : oldStates)
             machine.removePossible(fromState, action, oldState);
-        }
+
         //We need to add the transition that leads from fromState to newState
         machine.addRequired(fromState, action, newState);
         //We also need to mark this action as executed
@@ -162,9 +157,7 @@ public class MTSKnowledge {
         ArrayList<MTS<Long, String>> collection = new ArrayList<>();
 
         for (MTSImpl<Long, String> machine: machines)
-        {
             collection.add(machine.copy());
-        }
 
         for(int i=0; i < collection.size(); i++)
             collection.get(i).setInitialState(currentStates[i]);
@@ -178,9 +171,7 @@ public class MTSKnowledge {
         ArrayList<MTS<Long, String>> collection = new ArrayList<>();
 
         for (MTSImpl<Long, String> machine: machines)
-        {
             collection.add(machine.copy());
-        }
 
         for(int i=0; i < collection.size(); i++)
             collection.get(i).setInitialState(initialStates[i]);
@@ -208,7 +199,7 @@ public class MTSKnowledge {
 
     public Long[] getCurrentStates()
     {
-        return currentStates;
+        return this.currentStates;
     }
 
     public String[] getNames()
@@ -216,10 +207,7 @@ public class MTSKnowledge {
         return this.names;
     }
 
-    public MTSImpl[] getMachines()
-    {
-        return machines;
-    }
+    public MTS[] getMachines() { return this.machines; }
 
     /**
      * Returns the set containing all of the executed actions from the current states of all machines

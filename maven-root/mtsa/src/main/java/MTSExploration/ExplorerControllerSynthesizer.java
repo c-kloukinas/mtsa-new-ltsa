@@ -19,7 +19,7 @@ public class ExplorerControllerSynthesizer {
 
 
 
-    public static String synthesizeGR(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output, ArrayList<String> currentTrace) {
+    public static MTSControlProblemAnswer synthesizeGR(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output, ArrayList<String> currentTrace) {
         //Solving the MTS control problem
 
         MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
@@ -57,7 +57,7 @@ public class ExplorerControllerSynthesizer {
         boolean existsControllerInWorstCase = new ControllerSynthesisFacade<Long, String, Integer>().existsControllerFrom(plant, goal, fromState );
 
         if(existsControllerInWorstCase)
-            return "ALL";
+            return MTSControlProblemAnswer.ALL;
 
 
 //			Is it true that there is no implementation of mts for which there exists an LTS controller?
@@ -73,9 +73,9 @@ public class ExplorerControllerSynthesizer {
         boolean existsControllerInBestCase = new ControllerSynthesisFacade<Long, String, Integer>().existsControllerFrom(plant, goal, fromState );
 
         if(existsControllerInBestCase)
-            return "SOME";
+            return MTSControlProblemAnswer.SOME;
         else
-            return "NONE";
+            return MTSControlProblemAnswer.NONE;
     }
 
     public HashSet<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal,  LTSOutput output, ArrayList<String> currentTrace)

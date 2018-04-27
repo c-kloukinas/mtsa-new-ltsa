@@ -6,9 +6,9 @@ import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
+import ltsa.ui.HPWindow;
 import org.apache.commons.lang.ArrayUtils;
 
 import java.util.ArrayList;
@@ -17,7 +17,6 @@ import java.util.Set;
 
 public class MTSExplorer {
 
-    public static final String SOME = "SOME";
     private World world;
     private MTSKnowledge knowledge;
     private MTSModel model;
@@ -26,10 +25,6 @@ public class MTSExplorer {
     private ArrayList<String> currentTrace;
     private Long[] lastVisitedStates;
 
-
-    //private ArrayList<Integer> traceStatesCurrentStrategy;
-
-    //region Constructor
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
         this.goal = goal;
         this.world = world;
@@ -42,8 +37,7 @@ public class MTSExplorer {
     }
 
 
-    //Getters
-    public MTSImpl[] getKnowledgeMachines() {
+    public MTS[] getKnowledgeMachines() {
         return this.knowledge.getMachines();
     }
 
@@ -55,8 +49,8 @@ public class MTSExplorer {
         return this.world.getAvailableActions();
     }
 
-
-    public String solveMTSControlProblemFromInitialState(LTSOutput output) {
+    /*
+    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
         ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
@@ -64,25 +58,25 @@ public class MTSExplorer {
         return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), new ArrayList<>());
     }
 
-    public String solveMTSControlProblemFromCurrentState(LTSOutput output) {
+    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
         ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
 
         return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
     }
+    */
 
-
-    public String explorationStep(LTSOutput output) {
+    public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
 
-        if (SOME.equals(answerFromInitialState)) {   //TODO: aca podria guardar el controlador desde el estado actual y ver como pasarselo a la estrategia
-            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput());
-            if (SOME.equals(answerFromCurrentState))
+        if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {   //TODO: aca podria guardar el controlador desde el estado actual y ver como pasarselo a la estrategia
+            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
+            if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 this.explore();
             else {
                 this.reset();
@@ -92,18 +86,18 @@ public class MTSExplorer {
         return answerFromInitialState;
     }
 
-
-    public String manualExplorationStep(LTSOutput output) {
+    //TODO: esta mal que me pasen hp window por parametro?
+    public MTSControlProblemAnswer manualExplorationStep(LTSOutput output, HPWindow hpWindow) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        String answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
 
-        if (answerFromInitialState == SOME) {
-            String answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal.copy(), output);
-            if (answerFromCurrentState == SOME)
-                return "EXPLORE";
+        if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
+            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
+            if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
+                hpWindow.exploration_selecting_actions_step();
             else {
                 reset();
                 output.outln("Reset. Answer from current state is:" + answerFromCurrentState);
@@ -119,8 +113,6 @@ public class MTSExplorer {
         currentTrace.clear();
     }
 
-    //Exploration
-
 
     public void explore()
     {
@@ -134,7 +126,6 @@ public class MTSExplorer {
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
 
-
     /**
      * Explores given a specified action. This method is used for manual exploration.
      */
@@ -144,7 +135,6 @@ public class MTSExplorer {
         this.currentTrace.add(action);
         this.lastVisitedStates = knowledge.getCurrentStates();
     }
-
 
     /**
      * Executes the specified action in the model to get the corresponding state. It then executes it in knowledge, creating a new state if necessary.
@@ -172,7 +162,6 @@ public class MTSExplorer {
             knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
         }
     }
-
 
     /**
      * Used to print out the current states of all machines

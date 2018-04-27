@@ -36,6 +36,7 @@ public class MTSControlProblemImpl implements MTSControlProblem{
                     .transform(synthesised);
             //output.outln("All implementations can be controlled");
             //TODO: me gustaria que directamente plainController fuera un LTS
+            //TODO: usar synthesiseController que devuelve LTS?
             return (LTS<Long, String>) plainController;
         }
 

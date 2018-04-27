@@ -1582,8 +1582,6 @@ public class TransitionSystemDispatcher {
             Diagnostics.fatal("The domain model [" + name + "] must be deterministic [FM-2012].");
         }
 
-
-
         output.outln("Solving the MTS control problem for model " + name + ".");
 
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);

@@ -18,13 +18,14 @@ import ltsa.lts.LTSOutput;
 
 import java.util.*;
 
+
 public class ExplorerSynthesis {
 
     private GRGameSolver<Long> allSolver;
     private GRGameSolver<Long> noneSolver;
     private Long currentState;
 
-    public String solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output, ArrayList<String> currentTrace) {
+    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output, ArrayList<String> currentTrace) {
         MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
 
         MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>().transform(envStar);
@@ -37,8 +38,7 @@ public class ExplorerSynthesis {
 
         this.allSolver.solveGame();
         if (allSolver.isWinning(plant.getInitialState()))
-            //TODO MAUREEN agregar la constante, y ver que todas queden en el mismo lugar, tal vez una clase EXPLORATIONCONTSTANTES
-            return "ALL";
+            return MTSControlProblemAnswer.ALL;
 
         Set<String> newActions = new HashSet<String>();
         for (String action : envStar.getActions()) {
@@ -52,8 +52,8 @@ public class ExplorerSynthesis {
         this.noneSolver = this.getGRGameSolver(plant, goal, output);
 
         if (this.noneSolver.isWinning(plant.getInitialState()))
-            return "SOME";
-        return "NONE";
+            return MTSControlProblemAnswer.SOME;
+        return MTSControlProblemAnswer.NONE;
 
 
     }
@@ -89,15 +89,15 @@ public class ExplorerSynthesis {
     }
 
 
-    public String solveMTSControlProblemFromCurrentState(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
+    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
         if (allSolver.isWinning(currentState))
-            return "ALL";
+            return MTSControlProblemAnswer.ALL;
         else {
 
             if (noneSolver.isWinning(currentState))
-                return "SOME";
+                return MTSControlProblemAnswer.SOME;
             else
-                return "NONE";
+                return MTSControlProblemAnswer.NONE;
         }
 
     }

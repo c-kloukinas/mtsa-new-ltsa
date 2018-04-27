@@ -1,6 +1,5 @@
 //Ejemplo para testear estrategia del controlador optimista
 
-//NoS representa una violacion a la condicion de safety S. G es el goal
 
 //Hay algun problema con safety aca
 MODEL = START,

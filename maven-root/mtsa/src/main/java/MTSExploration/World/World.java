@@ -2,23 +2,24 @@ package MTSExploration.World;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 import java.util.*;
 
 public class World {
 
-    private LTSImpl<Long, String>[] machines;
+    private LTS<Long, String>[] machines;
     private Long[] currentStates;
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
 
 
-    public World(LTSImpl<Long, String>[] machines, String[] names, Set<String> controllableActions)
+    public World(LTS<Long, String>[] machines, String[] names, Set<String> controllableActions)
     {
         Long zero = 0L;
-        this.machines = new LTSImpl[machines.length];
+        this.machines = new LTS[machines.length];
         currentStates = new Long[machines.length];
         for(int i = 0; i < machines.length; i++)
         {
@@ -59,7 +60,7 @@ public class World {
     public void execute(String action, int machineIdx)
     {
         Long currentState = this.currentStates[machineIdx];
-        LTSImpl<Long, String> machine = this.machines[machineIdx];
+        LTS<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitions = machine.getTransitions(currentState);
         if(!transitions.getImage(action).isEmpty())
         {
@@ -142,12 +143,7 @@ public class World {
     {
         Set<String> availableUncontrollableActions = getAvailableActions();
 
-        for(Iterator<String> iterator = availableUncontrollableActions.iterator(); iterator.hasNext();)
-        {
-            String action = iterator.next();
-            if(this.controllableActions.contains(action))
-                iterator.remove();
-        }
+        availableUncontrollableActions.removeIf(a->this.controllableActions.contains(a));
 
         String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
         execute(chosenAction);
@@ -169,7 +165,7 @@ public class World {
         return currentStates[machineIdx];
     }
 
-    public LTSImpl[] getMachines()
+    public LTS[] getMachines()
     {
         return machines;
     }

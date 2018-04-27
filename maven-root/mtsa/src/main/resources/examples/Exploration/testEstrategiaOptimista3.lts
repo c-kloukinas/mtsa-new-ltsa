@@ -1,0 +1,41 @@
+//Test estrategia optimista 3
+
+//La idea es representar algo de safety sin usar safety (porque no anda)
+
+//Ejemplo para testear estrategia del controlador optimista
+
+
+
+MODEL = START,
+START = (c1->C1 | c2->C2),
+C1 = ({c3?, c4?, g?, accionMala?}->C1),
+C2 = ({c3?, c4?}->C2).
+
+WORLD = START,
+START = (c1->C1 | c2->C2),
+C1 = (accionMala->NO_S),
+C2 = (c3->c4->C2),
+NO_S = (c3->G1 | c4->G2),
+G1 = (g->G1),
+G2 = (g->G2).
+
+set Controllable = {c1,c2,c3,c4,g,accionMala}
+set Alphabet = {Controllable}
+
+fluent F_G = <g, Alphabet\{g}> initially 0
+assert A_G = F_G
+
+fluent F_accionMala = <accionMala, {}> initially 0
+assert S = !F_accionMala
+
+controllerSpec GOAL = {
+	liveness = {A_G, S}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

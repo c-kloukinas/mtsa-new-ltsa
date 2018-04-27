@@ -106,4 +106,5 @@ public class MTSAdapter<State, Action> implements MTS<State, Action> {
 	public void setInitialState(State state){
 		lts.setInitialState(state);
 	}
+
 }

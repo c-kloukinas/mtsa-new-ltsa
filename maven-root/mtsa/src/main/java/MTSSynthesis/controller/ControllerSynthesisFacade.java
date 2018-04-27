@@ -13,8 +13,7 @@ public class ControllerSynthesisFacade<S, A, M> {
     private GRLTSControllerSynthesiserImpl<S, A> synthesiser = new GRLTSControllerSynthesiserImpl<S, A>();
 
     public MTS<StrategyState<S, Integer>, A> synthesiseController(MTS<S, A> mts, GRControllerGoal<A> goal) {
-        MTS<StrategyState<S, Integer>, A> synthesised = synthesiser.synthesiseGR(mts, goal);
-        return synthesised;
+        return synthesiser.synthesiseGR(mts, goal);
     }
 
     public boolean checkAssumptionsCompatibility(MTS<S, A> mts, GRControllerGoal<A> goal) {

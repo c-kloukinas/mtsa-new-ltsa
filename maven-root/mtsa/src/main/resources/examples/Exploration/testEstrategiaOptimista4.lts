@@ -1,0 +1,38 @@
+//Test estrategia optimista 4
+
+set Controllable = {c1,c2, g,accionMala}
+
+MODEL = ({c1?,c2?, g?,accionMala?}->MODEL).
+
+WORLD = E0,
+E0 = (c1->E1 | c2->c1->STOP),
+E1 = (accionMala->ACCIONMALA),
+ACCIONMALA = (c1->E3 | c2->E7),
+E3 = (c1->c1->G | c2->E6),
+E6 = (c1->E6 | c2->G),
+E7 = (c1->E8),
+E8 = (c1->E7 | c2->G),
+G = (g->G).
+
+set Alphabet = {Controllable}
+
+fluent F_G = <g, Alphabet\{g}> initially 0
+assert A_G = F_G
+
+S = Q0,
+	Q0	= (accionMala -> STOP
+		  |{c1, c2, g} -> Q0).
+
+||ENV = (WORLD || S).
+
+controllerSpec GOAL = {
+	liveness = {A_G}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {ENV},
+	model = {MODEL},
+	goal = {GOAL}
+}

@@ -10,6 +10,8 @@ import MTSExploration.Strategy.OptimisticControllerStrategy;
 import MTSExploration.Strategy.TraceStrategy;
 import MTSExploration.World.*;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
@@ -2084,7 +2086,7 @@ public class HPWindow extends JFrame implements Runnable {
         //Creating the world components
         AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
         String[] world_names = new String[explorerDefinition.getView().size()];
-        LTSImpl<Long, String>[] world_machines = new LTSImpl[explorerDefinition.getView().size()];
+        LTS<Long, String>[] world_machines = new LTS[explorerDefinition.getView().size()];
         for (int i = 0; i < explorerDefinition.getView().size(); i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
@@ -2104,7 +2106,7 @@ public class HPWindow extends JFrame implements Runnable {
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
 
         MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
-        MTSImpl<Long, String>[] model_machines = new MTSImpl[explorerDefinition.getModel().size()];
+        MTS<Long, String>[] model_machines = new MTS[explorerDefinition.getModel().size()];
         String[] knowledge_names = new String[explorerDefinition.getModel().size()];
         for (int i = 0; i < explorerDefinition.getModel().size(); i++)
         {
@@ -2112,7 +2114,7 @@ public class HPWindow extends JFrame implements Runnable {
             {
                 if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
                 {
-                    model_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
+                    model_machines[i] = mtsConverter.convert(current.machines.elementAt(j));
                     knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
                     knowledge_names[i] = current.machines.elementAt(j).getName();
                 }
@@ -2141,25 +2143,23 @@ public class HPWindow extends JFrame implements Runnable {
             strategy = new OptimisticControllerStrategy(knowledge, goal);
 
 
-
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
         drawExplorationMachines();
     }
 
-    private String exploration_step() {
+    private MTSControlProblemAnswer exploration_step() {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
         Integer steps_count = getStepsCount();
 
-
         /*
-        String answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(new EmptyLTSOuput());
-        while(steps_count>0 && answerFromInitialState.equals("SOME"))
+        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(new EmptyLTSOuput());
+        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
         {
-            String answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(new EmptyLTSOuput());
-            if(answerFromCurrentState.equals("NONE") || answerFromCurrentState.equals("ALL"))
+            MTSControlProblemAnswer answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(new EmptyLTSOuput());
+            if(MTSControlProblemAnswer.NONE.equals(answerFromCurrentState) || MTSControlProblemAnswer.ALL.equals(answerFromCurrentState))
             {
                 mtsExplorer.reset();
                 this.ltsOutput.outln("Reset. The answer to the MTS control problem from the current state is " + answerFromCurrentState);
@@ -2173,27 +2173,27 @@ public class HPWindow extends JFrame implements Runnable {
             steps_count--;
         }
 
-        if (answerFromInitialState.equals("ALL"))
+        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
             this.ltsOutput.outln("All implementations can be controlled");
-        else if(answerFromInitialState.equals("NONE"))
+        else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
             this.ltsOutput.outln("There is no controller for model for the given setting");
         return answerFromInitialState;
-       */
+        */
 
 
-        //Intento de no llamar dos veces a la sintesis
-        String answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-        while(steps_count>0 && answerFromInitialState.equals("SOME"))
+        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
+        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
         {
             exploration_print();
             steps_count--;
         }
-        if (answerFromInitialState.equals("ALL"))
+        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
             this.ltsOutput.outln("All implementations can be controlled");
-        else if(answerFromInitialState.equals("NONE"))
+        else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
             this.ltsOutput.outln("There is no controller for model for the given setting");
 
         return answerFromInitialState;
+
 
 
     }
@@ -2204,38 +2204,33 @@ public class HPWindow extends JFrame implements Runnable {
         if (this.mtsExplorer == null)
             throw new UnsupportedOperationException("Primero hay que explorar");
 
-        String answerFromInitialState = this.mtsExplorer.manualExplorationStep(this.ltsOutput);
+        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.manualExplorationStep(this.ltsOutput, this);
 
-        if (answerFromInitialState.equals("ALL"))
-        {
+        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
             ltsOutput.outln("All implementations can be controlled");
-            //this.mtsExplorer.removeUnreachableStates();
-        }
-        else if (answerFromInitialState.equals("NONE"))
-        {
+        else if (MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
             ltsOutput.outln("There is no controller for model for the given setting");
-        }
-        else if(answerFromInitialState.equals("EXPLORE"))
+    }
+
+    public void exploration_selecting_actions_step()
+    {
+        Set<String> availableActions = this.mtsExplorer.getAvailableActions();
+
+        int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
+
+        if (choice == -1)
+            return;
+
+        Iterator<String> it = availableActions.iterator();
+        while(choice > 0)
         {
-            Set<String> availableActions = this.mtsExplorer.getAvailableActions();
-
-            int choice = JOptionPane.showOptionDialog(null, "Choose the next action", "Next action", JOptionPane.DEFAULT_OPTION, JOptionPane.QUESTION_MESSAGE, null, availableActions.toArray(), availableActions.iterator().next());
-
-            if (choice == -1)
-                return;
-
-            Iterator<String> it = availableActions.iterator();
-            while(choice > 0)
-            {
-                it.next();
-                choice--;
-            }
-
-            this.mtsExplorer.explore(it.next());
-
-            exploration_print();
+            it.next();
+            choice--;
         }
 
+        this.mtsExplorer.explore(it.next());
+
+        exploration_print();
     }
 
 
@@ -2264,7 +2259,7 @@ public class HPWindow extends JFrame implements Runnable {
     {
         //Update knowledge machines in current
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
-        MTSImpl[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
+        MTS[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
         String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();
 
         //Knowledge machines y world machines tienen el mismo tamaño
@@ -2293,8 +2288,8 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void exploration_continue() {
-        String mtsControlProblemAnswer = exploration_step();
-        while (mtsControlProblemAnswer.equals("SOME"))
+        MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
+        while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer))
             mtsControlProblemAnswer = exploration_step();
     }
 
