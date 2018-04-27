@@ -22,11 +22,6 @@ SETUP = ({enable,disable} -> exec -> Events.happened -> SETUP).
 			 	{po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}:ENABLEDNESS_OFF/{exec/{po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}.exec}).
 
 // GOALS
-fluent PmEnabled = <pm.enable,pm.disable>
-fluent SEnabled = <s.enable,s.disable>
-fluent DtEnabled = <dt.enable,dt.disable>
-fluent GmEnabled = <gm.enable,gm.disable>
-
 fluent StHappened = <st.happened, empty_set>
 fluent PoHappened = <po.happened, empty_set>
 fluent RdoHappened = <rdo.happened, empty_set>
@@ -41,32 +36,37 @@ fluent FpHappened = <fp.happened, empty_set>
 fluent FgHappened = <fg.happened, empty_set>
 
 // For all condition arrow:
-fluent SMustEnable = <pm.happened,s.enable>
 fluent PoMustEnable = <st.happened,po.enable>
 fluent WkaMustEnable = <st.happened,wka.enable>
-ltl_property CondStToPo 		= []((SMustEnable -> !exec) && (po.enable -> StHappened))
-ltl_property CondStToWka 		= []((GmMustEnable -> !exec) && (wka.enable -> StHappened))
-ltl_property CondWkaToLaat 		= []((DtMustEnable -> !exec) && (laat.enable -> WkaHappened))
-ltl_property CondPoToRdo 		= []((DtMustEnable -> !exec) && (rdo.enable -> PoHappened))
-ltl_property CondPoToRfoodo 	= []((DtMustEnable -> !exec) && (rfoodo.enable -> PoHappened))
-ltl_property CondRdoToPd 		= []((DtMustEnable -> !exec) && (pd.enable -> RdoHappened))
-ltl_property CondPdToSd 		= []((DtMustEnable -> !exec) && (sd.enable -> PdHappened))
-ltl_property CondSdToRfullo 	= []((DtMustEnable -> !exec) && (rfullo.enable -> SdHappened))
-ltl_property CondRfoodoToCo 	= []((DtMustEnable -> !exec) && (co.enable -> RoodoHappened))
-ltl_property CondCoToFp 		= []((DtMustEnable -> !exec) && (fp.enable -> CoHappened))
-ltl_property CondFpToFg 		= []((DtMustEnable -> !exec) && (fg.enable -> FpHappened))
-ltl_property CondFgToRfullo 	= []((DtMustEnable -> !exec) && (rfullo.enable -> FgHappened))
-ltl_property CondRfulloToEat 	= []((DtMustEnable -> !exec) && (eat.enable -> RfulloHappened))
-ltl_property CondEatToPay 		= []((DtMustEnable -> !exec) && (pay.enable -> EatHappened))
+fluent LaatMustEnable = <wka.happened,laat.enable>
+fluent RdoMustEnable = <po.happened,rdo.enable>
+fluent RfoodoMustEnable = <po.happened,rfoodo.enable>
+fluent PdMustEnable = <rdo.happened,pd.enable>
+fluent SdMustEnable = <pd.happened,sd.enable>
+fluent RfulloMustEnable = <sd.happened,rfullo.enable>
+fluent CoMustEnable = <rfoodo.happened,co.enable>
+fluent FpMustEnable = <co.happened,fp.enable>
+fluent FgMustEnable = <fp.happened,fg.enable>
+fluent RfulloMustEnable = <fg.happened,rfullo.enable>
+fluent EatMustEnable = <rfullo.happened,eat.enable>
+fluent PayMustEnable = <eat.happened,pay.enable>
+ltl_property CondStToPo 		= []((PoMustEnable -> !exec) && (po.enable -> StHappened))
+ltl_property CondStToWka 		= []((WkaMustEnable -> !exec) && (wka.enable -> StHappened))
+ltl_property CondWkaToLaat 		= []((LaatMustEnable -> !exec) && (laat.enable -> WkaHappened))
+ltl_property CondPoToRdo 		= []((RdoMustEnable -> !exec) && (rdo.enable -> PoHappened))
+ltl_property CondPoToRfoodo 	= []((RfoodoMustEnable -> !exec) && (rfoodo.enable -> PoHappened))
+ltl_property CondRdoToPd 		= []((PdMustEnable -> !exec) && (pd.enable -> RdoHappened))
+ltl_property CondPdToSd 		= []((SdMustEnable -> !exec) && (sd.enable -> PdHappened))
+ltl_property CondSdToRfullo 	= []((RfulloMustEnable1 -> !exec) && (rfullo.enable -> SdHappened))
+ltl_property CondRfoodoToCo 	= []((CoMustEnable -> !exec) && (co.enable -> RoodoHappened))
+ltl_property CondCoToFp 		= []((FpMustEnable -> !exec) && (fp.enable -> CoHappened))
+ltl_property CondFpToFg 		= []((FgMustEnable -> !exec) && (fg.enable -> FpHappened))
+ltl_property CondFgToRfullo 	= []((RfulloMustEnable -> !exec) && (rfullo.enable -> FgHappened))
+ltl_property CondRfulloToEat 	= []((EatMustEnable -> !exec) && (eat.enable -> RfulloHappened))
+ltl_property CondEatToPay 		= []((PayMustEnable -> !exec) && (pay.enable -> EatHappened))
 
 // for all response arrow:
 // for all inclusion arrow:
-fluent GmCantExecPeriod = <s.happened, gm.enable>
-fluent DtCantExecPeriod = <s.happened, dt.enable>
-fluent SEnablesGm = <s.happened, gm.disable>
-fluent SEnablesDt = <s.happened, dt.disable>
-ltl_property IncSToGm		= []((GmCantExecPeriod -> !exec) && (gm.enable -> SEnablesGm) )
-ltl_property IncSToDt		= []((DtCantExecPeriod -> !exec) && (dt.enable -> SEnablesDt) )
 
 // for all exclusion arrow:
 fluent GmMustDisable = <dt.happened, gm.disable>
