@@ -1,4 +1,6 @@
 set Events = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}
+set EnabledEvents = {st}
+set DisabledEvents = {Events\EnabledEvents}
 set Actions = {Events.enable,Events.disable,Events.happened}
 set A = {Actions, empty_set, exec}
 set UncA = {Events.happened}
@@ -7,19 +9,15 @@ set ControllableActions = {A\UncA}
 //ENVIRONMENT
 EMPTY_SET = STOP+{empty_set}.
 
-ENABLEDNESS_OFF = (disable -> DISABLE),
-DISABLE = (enable -> ENABLE | disable -> DISABLE),
-ENABLE = (disable -> DISABLE | enable -> ENABLE | happened -> ENABLE).
+ENABLEDNESS_OFF = (disable -> exec -> DISABLE),
+DISABLE = (enable -> exec -> CANHAPPENED | disable -> exec -> DISABLE),
+ENABLE = (disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED),
+CANHAPPENED = (happened -> ENABLE | disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED).
 
-ENABLEDNESS_ON = (enable -> ENABLE),
-DISABLE = (enable -> ENABLE | disable -> DISABLE),
-ENABLE = (disable -> DISABLE | enable -> ENABLE | happened -> ENABLE).
-
-SETUP = ({enable,disable} -> exec -> Events.happened -> SETUP).
-
-||Environment = (Events:SETUP/{exec/Events.exec, Events.happened/Events.Events.happened} ||
-				EMPTY_SET || st:ENABLEDNESS_ON/{exec/st.exec} ||
-			 	{po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}:ENABLEDNESS_OFF/{exec/{po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}.exec}).
+ENABLEDNESS_ON = (enable -> exec -> CANHAPPENED),
+DISABLE = (enable -> exec -> CANHAPPENED | disable -> exec -> DISABLE),
+ENABLE = (disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED),
+CANHAPPENED = (happened -> ENABLE | disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED).
 
 // GOALS
 fluent StHappened = <st.happened, empty_set>
@@ -43,11 +41,11 @@ fluent RdoMustEnable = <po.happened,rdo.enable>
 fluent RfoodoMustEnable = <po.happened,rfoodo.enable>
 fluent PdMustEnable = <rdo.happened,pd.enable>
 fluent SdMustEnable = <pd.happened,sd.enable>
-fluent RfulloMustEnable = <sd.happened,rfullo.enable>
+fluent RfulloMustEnable1 = <sd.happened,rfullo.enable>
 fluent CoMustEnable = <rfoodo.happened,co.enable>
 fluent FpMustEnable = <co.happened,fp.enable>
 fluent FgMustEnable = <fp.happened,fg.enable>
-fluent RfulloMustEnable = <fg.happened,rfullo.enable>
+fluent RfulloMustEnable2 = <fg.happened,rfullo.enable>
 fluent EatMustEnable = <rfullo.happened,eat.enable>
 fluent PayMustEnable = <eat.happened,pay.enable>
 ltl_property CondStToPo 		= []((PoMustEnable -> !exec) && (po.enable -> StHappened))
@@ -58,10 +56,10 @@ ltl_property CondPoToRfoodo 	= []((RfoodoMustEnable -> !exec) && (rfoodo.enable 
 ltl_property CondRdoToPd 		= []((PdMustEnable -> !exec) && (pd.enable -> RdoHappened))
 ltl_property CondPdToSd 		= []((SdMustEnable -> !exec) && (sd.enable -> PdHappened))
 ltl_property CondSdToRfullo 	= []((RfulloMustEnable1 -> !exec) && (rfullo.enable -> SdHappened))
-ltl_property CondRfoodoToCo 	= []((CoMustEnable -> !exec) && (co.enable -> RoodoHappened))
+ltl_property CondRfoodoToCo 	= []((CoMustEnable -> !exec) && (co.enable -> RfoodoHappened))
 ltl_property CondCoToFp 		= []((FpMustEnable -> !exec) && (fp.enable -> CoHappened))
 ltl_property CondFpToFg 		= []((FgMustEnable -> !exec) && (fg.enable -> FpHappened))
-ltl_property CondFgToRfullo 	= []((RfulloMustEnable -> !exec) && (rfullo.enable -> FgHappened))
+ltl_property CondFgToRfullo 	= []((RfulloMustEnable2 -> !exec) && (rfullo.enable -> FgHappened))
 ltl_property CondRfulloToEat 	= []((EatMustEnable -> !exec) && (eat.enable -> RfulloHappened))
 ltl_property CondEatToPay 		= []((PayMustEnable -> !exec) && (pay.enable -> EatHappened))
 
@@ -69,22 +67,36 @@ ltl_property CondEatToPay 		= []((PayMustEnable -> !exec) && (pay.enable -> EatH
 // for all inclusion arrow:
 
 // for all exclusion arrow:
-fluent GmMustDisable = <dt.happened, gm.disable>
-fluent DtMustDisable = <gm.happened, dt.disable>
-//fluent DtHappenedThisTurn = <dt.happened, exec>
-//fluent GmHappenedThisTurn = <gm.happened, exec>
-ltl_property ExcDtToGm 			= []((GmMustDisable -> !exec) )//&& (gm.disable -> DtHappenedThisTurn))
-ltl_property ExcGmToDt 			= []((DtMustDisable -> !exec) )//&& (dt.disable -> GmHappenedThisTurn))
+StEXCLUDED = (st.happened -> STOP).
+PoEXCLUDED = ({st,wka,laat}.happened -> PoEXCLUDED | po.happened -> STOP).
+RdoEXCLUDED = (rdo.happened -> STOP).
+SdEXCLUDED = ({rdo,pd}.happened -> SdEXCLUDED | sd.happened -> STOP).
+RfoodoEXCLUDED = (rfoodo.happened -> STOP).
+RfulloEXCLUDED = (rfullo.happened -> STOP).
+CoEXCLUDED = (co.happened -> STOP).
+EatEXCLUDED = (eat.happened -> STOP).
+PayEXCLUDED = (pay.happened -> STOP).
+FgEXCLUDED = (fp.happened -> FgEXCLUDED | fg.happened -> STOP).
 
+||Environment = (StEXCLUDED || //PoEXCLUDED || RdoEXCLUDED || SdEXCLUDED || RfoodoEXCLUDED || RfulloEXCLUDED || CoEXCLUDED || EatEXCLUDED || PayEXCLUDED ||
+//				FgEXCLUDED || 
+				EnabledEvents:ENABLEDNESS_ON/{exec/EnabledEvents.exec}).
+/*
+||Environment = (EMPTY_SET || StEXCLUDED || PoEXCLUDED || RdoEXCLUDED || SdEXCLUDED || RfoodoEXCLUDED || RfulloEXCLUDED || CoEXCLUDED || EatEXCLUDED || PayEXCLUDED ||
+				FgEXCLUDED || DisabledEvents:ENABLEDNESS_OFF/{exec/DisabledEvents.exec} || 
+				EnabledEvents:ENABLEDNESS_ON/{exec/EnabledEvents.exec}).
+ ).
+*/
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
-controllerSpec SafeSpec = {
-    safety = {CondPmToS, CondSToGm, CondSToDt, ExcDtToGm, ExcGmToDt, IncSToGm, IncSToDt}
+controllerSpec ReducedSpec = {
+    safety = {CondStToPo, CondStToWka, CondWkaToLaat, CondPoToRdo, CondPoToRfoodo, CondRdoToPd, CondPdToSd, 
+    				CondSdToRfullo, CondRfoodoToCo, CondCoToFp, CondFpToFg, CondFgToRfullo, CondRfulloToEat, CondEatToPay}
     controllable = {ControllableActions}
 }
 
-controller ||Hospital = Environment~{SafeSpec}.
-minimal ||SafeController = (Hospital || Environment).//@{To.happened}.
+controller ||Bones = Environment~{ReducedSpec}.
+minimal ||BonesController = (Bones || Environment).//@{To.happened}.
 
 /*
 deterministic||SafeAux = SafeController\{gm.disable}.
@@ -104,23 +116,23 @@ S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
 // new condition arrow
-fluent GmMustEnable2 = <pm.happened, gm.enable>
-ltl_property CondPmToGm = []((GmMustEnable2 -> !exec) && gm.enable -> PmHappened)
+//fluent GmMustEnable2 = <pm.happened, gm.enable>
+//ltl_property CondPmToGm = []((GmMustEnable2 -> !exec) && gm.enable -> PmHappened)
 
 // new exclusion arrow
 //fluent PmMustDisable = <pm.happened,pm.disable>
 //ltl_property ExcPmToPm 	= []((PmMustDisable -> !exec) )//&& (gm.disable -> DtHappenedThisTurn))
-PM_EXCLUDED = (pm.happened -> STOP).
-||NewEnvironment = (Environment || PM_EXCLUDED).
+//PM_EXCLUDED = (pm.happened -> STOP).
+//||NewEnvironment = (Environment || PM_EXCLUDED).
 
-controllerSpec LiveSpec = {
-    safety = {CondPmToS, CondSToGm, CondSToDt, ExcDtToGm, ExcGmToDt, IncSToGm, IncSToDt,
-				CondPmToGm} // new arrow
-    controllable = {ControllableActions}
-}
+//controllerSpec LiveSpec = {
+//    safety = {CondPmToS, CondSToGm, CondSToDt, ExcDtToGm, ExcGmToDt, IncSToGm, IncSToDt,
+//				CondPmToGm} // new arrow
+//    controllable = {ControllableActions}
+//}
 
-controller ||LiveHospital = NewEnvironment~{LiveSpec}.
-||LiveController = (LiveHospital || NewEnvironment).//@{To.happened}.
+//controller ||LiveHospital = NewEnvironment~{LiveSpec}.
+//||LiveController = (LiveHospital || NewEnvironment).//@{To.happened}.
 
 /*
 deterministic ||LiveAux = LiveController\{gm.disable}.
@@ -142,7 +154,7 @@ Q4	= (s.happened -> Q2
 
 ||HasDeadlock = (LIVE_CONTROLLER || MinimalSafeHospital).
 ||DoesNotHaveDeadlock = (LIVE_CONTROLLER || MinimalLiveHospital).
-*/
+
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
 fluent InTransition = <stopOldSpec, startNewSpec> 
@@ -182,3 +194,5 @@ updatingController UpdCont = {
 //assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 //assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 //assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+
+*/
