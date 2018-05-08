@@ -1,0 +1,31 @@
+//Test estrategia optimista 5
+
+set Controllable = {c1,c2, g}
+
+MODEL = (c1->C1 | c2->C2),
+C1 = ({c1?,c2?, g?, u1?}->C1),
+C2 = ({c1?,c2?, u1}->C2).
+
+WORLD = (c1->C1 | c2->C2),
+C1 = (u1->C1 | c1->G1 | c2->G2),
+C2 = (c1->E1 | c2->STOP),
+E1 = (u1->C2),
+G1 = (g->G1),
+G2 = (g->G2).
+
+set Alphabet = {Controllable, u1}
+
+fluent F_G = <g, Alphabet\{g}> initially 0
+assert A_G = F_G
+
+controllerSpec GOAL = {
+	liveness = {A_G}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

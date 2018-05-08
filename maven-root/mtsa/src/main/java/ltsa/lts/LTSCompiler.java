@@ -2461,6 +2461,7 @@ public class LTSCompiler {
         next_symbol();
         boolean finish = false;
 
+
         current_is(Symbol.UPPERIDENT, "non empty set expected");
         definitions.add(current);
         next_symbol();

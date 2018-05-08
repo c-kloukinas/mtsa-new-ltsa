@@ -1,0 +1,40 @@
+//Test estrategia optimista 3
+
+//Ejemplo para testear estrategia del controlador optimista
+
+MODEL = START,
+START = (c1->C1 | g->G),
+C1 = ({g?, c3?, c4?}->C1),
+G = ({g?, c2?, u1?, u2?}->G).
+
+WORLD = START,
+START = (c1->C1 | g->G),
+C1 = ({c3, c4}->G),
+G = (u1->GOAL | u2->C2),
+GOAL = (g->GOAL),
+C2 = (c2->C2).
+
+set Controllable = {c1,c2,c3,c4,g}
+set Alphabet = {Controllable, u1, u2}
+
+
+fluent F_G = <g, Alphabet\{g}> initially 0
+assert A_G = F_G
+
+fluent F_U1 = <u1, Alphabet\{u1}>
+assert A_U1 = F_U1
+
+fluent F_U2 = <u2, Alphabet\{u2}>
+assert A_U2 = F_U2
+
+controllerSpec GOAL = {
+	liveness = {A_G}
+	controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

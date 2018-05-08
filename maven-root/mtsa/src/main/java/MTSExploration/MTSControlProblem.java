@@ -9,7 +9,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 public interface MTSControlProblem {
-    //MTSControlProblemAnswer solve(MTS<State, Action> mts, GRControllerGoal<Action> goal);
 
     LTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal);
+
+    LTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal);
+
+    LTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal);
+
+    MTS<Long, String> getPlant(MTS<Long, String> mts, GRControllerGoal<String> goal);
+
+
 }

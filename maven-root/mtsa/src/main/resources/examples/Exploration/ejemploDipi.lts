@@ -1,6 +1,6 @@
 //Ejemplo que extiende el problema all desde actual vs all inicial para incluir fluents no inicializados correctamente
 
-
+/*
 WORLD = START,
 START = (u1->U1 | u2->U2),
 U1 = (a->A),
@@ -29,6 +29,36 @@ controllerSpec GOAL = {
 assumption = {Assumption}
 liveness = {A_G}
 controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}
+*/
+
+
+WORLD = START,
+START = (openDoor->DOOR_IS_OPEN),
+DOOR_IS_OPEN = (a->A),
+A = (a->a->A).
+
+MODEL = ({openDoor?, closeDoor?, a?, g?}->MODEL).
+set Controllable = {openDoor, closeDoor, a, g}
+
+fluent DoorOpen = <openDoor, closeDoor> initially 0
+assert A_DoorOpen = DoorOpen
+
+fluent F_G = <g, Controllable\{g}>
+assert A_G = F_G
+
+controllerSpec GOAL = 
+{
+	assumption = {A_DoorOpen}
+	liveness = {A_G}
+	controllable = {Controllable}
 }
 
 exploration EXP = 

@@ -93,7 +93,6 @@ public class ExplorerSynthesis {
         if (allSolver.isWinning(currentState))
             return MTSControlProblemAnswer.ALL;
         else {
-
             if (noneSolver.isWinning(currentState))
                 return MTSControlProblemAnswer.SOME;
             else
