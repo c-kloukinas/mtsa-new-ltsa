@@ -84,8 +84,8 @@ assert AnyHappened = (st.happened || po.happened || rdo.happened || pd.happened 
 // for all inclusion arrow:
 
 // for all exclusion arrow:
-fluent StMustDisable = <st.happened, st.disable>
-ltl_property ExcSt = []((st.disable -> StHappened) && (StMustDisable -> !Events.happened))
+fluent StDisabled = <st.disable,st.enable>
+ltl_property ExcSt = []((st.disable -> StHappened) && (StHappened -> X(StDisabled)))
 ltl_property ExcPo = []({st,wka,laat,po}.disable -> PoHappened)
 ltl_property ExcRdo = [](rdo.disable -> RdoHappened)
 ltl_property ExcSd = []({rdo,pd,sd}.disable -> SdHappened)
