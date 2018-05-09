@@ -2,22 +2,20 @@ set Events = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}
 set EnabledEvents = {st}
 set DisabledEvents = {Events\EnabledEvents}
 set Actions = {Events.enable,Events.disable,Events.happened}
-set A = {Actions, empty_set, exec}
+set A = {Actions, empty_set}
 set UncA = {Events.happened}
 set ControllableActions = {A\UncA}
 
 //ENVIRONMENT
 EMPTY_SET = STOP+{empty_set}.
 
-ENABLEDNESS_OFF = (disable -> exec -> DISABLE),
-DISABLE = (enable -> exec -> CANHAPPENED | disable -> exec -> DISABLE),
-ENABLE = (disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED),
-CANHAPPENED = (happened -> ENABLE | disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED).
+ENABLEDNESS_OFF = DISABLE,
+DISABLE = (enable -> ENABLE),
+ENABLE = (disable -> DISABLE | happened -> ENABLE).
 
-ENABLEDNESS_ON = (enable -> exec -> CANHAPPENED),
-DISABLE = (enable -> exec -> CANHAPPENED | disable -> exec -> DISABLE),
-ENABLE = (disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED),
-CANHAPPENED = (happened -> ENABLE | disable -> exec -> DISABLE | enable -> exec -> CANHAPPENED).
+ENABLEDNESS_ON = ENABLE,
+DISABLE = (enable -> ENABLE),
+ENABLE = (disable -> DISABLE | happened -> ENABLE).
 
 // GOALS
 fluent StHappened = <st.happened, empty_set>
@@ -30,6 +28,7 @@ fluent CoHappened = <co.happened, empty_set>
 fluent RfoodoHappened = <rfoodo.happened, empty_set>
 fluent RfulloHappened = <rfullo.happened, empty_set>
 fluent EatHappened = <eat.happened, empty_set>
+fluent PayHappened = <pay.happened, empty_set>
 fluent FpHappened = <fp.happened, empty_set>
 fluent FgHappened = <fg.happened, empty_set>
 
@@ -48,60 +47,74 @@ fluent FgMustEnable = <fp.happened,fg.enable>
 fluent RfulloMustEnable2 = <fg.happened,rfullo.enable>
 fluent EatMustEnable = <rfullo.happened,eat.enable>
 fluent PayMustEnable = <eat.happened,pay.enable>
-ltl_property CondStToPo 		= []((PoMustEnable -> !exec) && (po.enable -> StHappened))
-ltl_property CondStToWka 		= []((WkaMustEnable -> !exec) && (wka.enable -> StHappened))
-ltl_property CondWkaToLaat 		= []((LaatMustEnable -> !exec) && (laat.enable -> WkaHappened))
-ltl_property CondPoToRdo 		= []((RdoMustEnable -> !exec) && (rdo.enable -> PoHappened))
-ltl_property CondPoToRfoodo 	= []((RfoodoMustEnable -> !exec) && (rfoodo.enable -> PoHappened))
-ltl_property CondRdoToPd 		= []((PdMustEnable -> !exec) && (pd.enable -> RdoHappened))
-ltl_property CondPdToSd 		= []((SdMustEnable -> !exec) && (sd.enable -> PdHappened))
-ltl_property CondSdToRfullo 	= []((RfulloMustEnable1 -> !exec) && (rfullo.enable -> SdHappened))
-ltl_property CondRfoodoToCo 	= []((CoMustEnable -> !exec) && (co.enable -> RfoodoHappened))
-ltl_property CondCoToFp 		= []((FpMustEnable -> !exec) && (fp.enable -> CoHappened))
-ltl_property CondFpToFg 		= []((FgMustEnable -> !exec) && (fg.enable -> FpHappened))
-ltl_property CondFgToRfullo 	= []((RfulloMustEnable2 -> !exec) && (rfullo.enable -> FgHappened))
-ltl_property CondRfulloToEat 	= []((EatMustEnable -> !exec) && (eat.enable -> RfulloHappened))
-ltl_property CondEatToPay 		= []((PayMustEnable -> !exec) && (pay.enable -> EatHappened))
+//ltl_property CondStToPo 		= []((PoMustEnable -> !AnyHappened) && (po.enable -> StHappened))
+ltl_property CondStToPo 		= [](po.enable -> StHappened)
+//ltl_property CondStToWka 		= []((WkaMustEnable -> !AnyHappened) && (wka.enable -> StHappened))
+ltl_property CondStToWka 		= [](wka.enable -> StHappened)
+//ltl_property CondWkaToLaat 		= []((LaatMustEnable -> !AnyHappened) && (laat.enable -> WkaHappened))
+ltl_property CondWkaToLaat 		= [](laat.enable -> WkaHappened)
+//ltl_property CondPoToRdo 		= []((RdoMustEnable -> !AnyHappened) && (rdo.enable -> PoHappened))
+ltl_property CondPoToRdo 		= [](rdo.enable -> PoHappened)
+//ltl_property CondPoToRfoodo 	= []((RfoodoMustEnable -> !AnyHappened) && (rfoodo.enable -> PoHappened))
+ltl_property CondPoToRfoodo 	= [] (rfoodo.enable -> PoHappened)
+//ltl_property CondRdoToPd 		= []((PdMustEnable -> !AnyHappened) && (pd.enable -> RdoHappened))
+ltl_property CondRdoToPd 		= [](pd.enable -> RdoHappened)
+//ltl_property CondPdToSd 		= []((SdMustEnable -> !AnyHappened) && (sd.enable -> PdHappened))
+ltl_property CondPdToSd 		= [](sd.enable -> PdHappened)
+//ltl_property CondSdToRfullo 	= []((RfulloMustEnable1 -> !AnyHappened) && (rfullo.enable -> SdHappened))
+ltl_property CondSdToRfullo 	= [](rfullo.enable -> SdHappened)
+//ltl_property CondRfoodoToCo 	= []((CoMustEnable -> !AnyHappened) && (co.enable -> RfoodoHappened))
+ltl_property CondRfoodoToCo 	= [](co.enable -> RfoodoHappened)
+//ltl_property CondCoToFp 		= []((FpMustEnable -> !AnyHappened) && (fp.enable -> CoHappened))
+ltl_property CondCoToFp 		= [](fp.enable -> CoHappened)
+//ltl_property CondFpToFg 		= []((FgMustEnable -> !AnyHappened) && (fg.enable -> FpHappened))
+ltl_property CondFpToFg 		= [](fg.enable -> FpHappened)
+//ltl_property CondFgToRfullo 	= []((RfulloMustEnable2 -> !AnyHappened) && (rfullo.enable -> FgHappened))
+ltl_property CondFgToRfullo 	= [](rfullo.enable -> FgHappened)
+//ltl_property CondRfulloToEat 	= []((EatMustEnable -> !AnyHappened) && (eat.enable -> RfulloHappened))
+ltl_property CondRfulloToEat 	= [](eat.enable -> RfulloHappened)
+//ltl_property CondEatToPay 	= []((PayMustEnable -> !AnyHappened) && (pay.enable -> EatHappened))
+ltl_property CondEatToPay 		= [](pay.enable -> EatHappened)
+
+assert AnyHappened = (st.happened || po.happened || rdo.happened || pd.happened || sd.happened ||
+					laat.happened || wka.happened || co.happened || rfoodo.happened || rfullo.happened ||
+					eat.happened || pay.happened || fp.happened || fg.happened )
 
 // for all response arrow:
 // for all inclusion arrow:
 
 // for all exclusion arrow:
-StEXCLUDED = (st.happened -> STOP).
-PoEXCLUDED = ({st,wka,laat}.happened -> PoEXCLUDED | po.happened -> STOP).
-RdoEXCLUDED = (rdo.happened -> STOP).
-SdEXCLUDED = ({rdo,pd}.happened -> SdEXCLUDED | sd.happened -> STOP).
-RfoodoEXCLUDED = (rfoodo.happened -> STOP).
-RfulloEXCLUDED = (rfullo.happened -> STOP).
-CoEXCLUDED = (co.happened -> STOP).
-EatEXCLUDED = (eat.happened -> STOP).
-PayEXCLUDED = (pay.happened -> STOP).
-FgEXCLUDED = (fp.happened -> FgEXCLUDED | fg.happened -> STOP).
+fluent StMustDisable = <st.happened, st.disable>
+ltl_property ExcSt = []((st.disable -> StHappened) && (StMustDisable -> !Events.happened))
+ltl_property ExcPo = []({st,wka,laat,po}.disable -> PoHappened)
+ltl_property ExcRdo = [](rdo.disable -> RdoHappened)
+ltl_property ExcSd = []({rdo,pd,sd}.disable -> SdHappened)
+ltl_property ExcRfoodo = [](rfoodo.disable -> RfoodoHappened)
+ltl_property ExcRfullo = [](rfullo.disable -> RfulloHappened)
+ltl_property ExcCo = [](co.disable -> CoHappened)
+ltl_property ExcEat = [](eat.disable -> EatHappened)
+ltl_property ExcPay = [](pay.disable -> PayHappened)
+ltl_property ExcFg = []({fp,fp}.disable -> FgHappened)
 
-||Environment = (StEXCLUDED || //PoEXCLUDED || RdoEXCLUDED || SdEXCLUDED || RfoodoEXCLUDED || RfulloEXCLUDED || CoEXCLUDED || EatEXCLUDED || PayEXCLUDED ||
-//				FgEXCLUDED || 
+||Environment = (EMPTY_SET || DisabledEvents:ENABLEDNESS_OFF/{exec/DisabledEvents.exec} || 
 				EnabledEvents:ENABLEDNESS_ON/{exec/EnabledEvents.exec}).
-/*
-||Environment = (EMPTY_SET || StEXCLUDED || PoEXCLUDED || RdoEXCLUDED || SdEXCLUDED || RfoodoEXCLUDED || RfulloEXCLUDED || CoEXCLUDED || EatEXCLUDED || PayEXCLUDED ||
-				FgEXCLUDED || DisabledEvents:ENABLEDNESS_OFF/{exec/DisabledEvents.exec} || 
-				EnabledEvents:ENABLEDNESS_ON/{exec/EnabledEvents.exec}).
- ).
-*/
+
+
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
 controllerSpec ReducedSpec = {
     safety = {CondStToPo, CondStToWka, CondWkaToLaat, CondPoToRdo, CondPoToRfoodo, CondRdoToPd, CondPdToSd, 
-    				CondSdToRfullo, CondRfoodoToCo, CondCoToFp, CondFpToFg, CondFgToRfullo, CondRfulloToEat, CondEatToPay}
+			CondSdToRfullo, CondRfoodoToCo, CondCoToFp, CondFpToFg, CondFgToRfullo, CondRfulloToEat, CondEatToPay,
+			ExcSt, ExcPo, ExcRdo, ExcSd, ExcRfoodo, ExcRfullo, ExcCo, ExcEat, ExcPay, ExcFg}
     controllable = {ControllableActions}
 }
 
 controller ||Bones = Environment~{ReducedSpec}.
-minimal ||BonesController = (Bones || Environment).//@{To.happened}.
+||BonesController = (Bones || Environment).//@{Events.happened}.
 
+deterministic ||OldAux = BonesController\{rfoodo.disable}.
+||OldController = OldAux.
 /*
-deterministic||SafeAux = SafeController\{gm.disable}.
-deterministic ||MinimalSafeHospital = SafeAux.
-
 OLD_DESIRED_HAPPENED = S0,
 S0 = (pm.happened -> S1),
 S1 = (pm.happened -> S1 | s.happened -> S2),
@@ -112,7 +125,6 @@ S4 = (pm.happened -> S4 | dt.happened -> S4 | s.happened -> S2).
 
 ||CHECK_OLD = (MinimalSafeHospital || OLD_DESIRED).
 */
-
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
 // new condition arrow
