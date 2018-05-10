@@ -1,4 +1,4 @@
-set Events = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,fp,fg}
+set Events = {st,po,rdo,sd,laat,wka,co,rfoodo,rfullo,eat,fp,fg}
 set EnabledEvents = {st}
 set DisabledEvents = {Events\EnabledEvents}
 set Actions = {Events.enable,Events.disable,Events.happened}
@@ -17,6 +17,11 @@ ENABLEDNESS_ON = ENABLE,
 DISABLE = (enable -> ENABLE),
 ENABLE = (disable -> DISABLE | happened -> ENABLE).
 
+//EXECUTION = (Events.{enable,disable} -> EXECUTION | exec -> Events.happened -> EXECUTION).
+
+||Environment = (EMPTY_SET || DisabledEvents:ENABLEDNESS_OFF || 
+				EnabledEvents:ENABLEDNESS_ON).// || EXECUTION).
+
 // GOALS
 fluent StHappened = <st.happened, empty_set>
 fluent PoHappened = <po.happened, empty_set>
@@ -32,80 +37,32 @@ fluent PayHappened = <pay.happened, empty_set>
 fluent FpHappened = <fp.happened, empty_set>
 fluent FgHappened = <fg.happened, empty_set>
 
-// For all condition arrow:
-fluent PoMustEnable = <st.happened,po.enable>
-fluent WkaMustEnable = <st.happened,wka.enable>
-fluent LaatMustEnable = <wka.happened,laat.enable>
-fluent RdoMustEnable = <po.happened,rdo.enable>
-fluent RfoodoMustEnable = <po.happened,rfoodo.enable>
-fluent PdMustEnable = <rdo.happened,pd.enable>
-fluent SdMustEnable = <pd.happened,sd.enable>
-fluent RfulloMustEnable1 = <sd.happened,rfullo.enable>
-fluent CoMustEnable = <rfoodo.happened,co.enable>
-fluent FpMustEnable = <co.happened,fp.enable>
-fluent FgMustEnable = <fp.happened,fg.enable>
-fluent RfulloMustEnable2 = <fg.happened,rfullo.enable>
-fluent EatMustEnable = <rfullo.happened,eat.enable>
-fluent PayMustEnable = <eat.happened,pay.enable>
-//ltl_property CondStToPo 		= []((PoMustEnable -> !AnyHappened) && (po.enable -> StHappened))
-ltl_property CondStToPo 		= [](po.enable -> StHappened)
-//ltl_property CondStToWka 		= []((WkaMustEnable -> !AnyHappened) && (wka.enable -> StHappened))
-ltl_property CondStToWka 		= [](wka.enable -> StHappened)
-//ltl_property CondWkaToLaat 		= []((LaatMustEnable -> !AnyHappened) && (laat.enable -> WkaHappened))
-ltl_property CondWkaToLaat 		= [](laat.enable -> WkaHappened)
-//ltl_property CondPoToRdo 		= []((RdoMustEnable -> !AnyHappened) && (rdo.enable -> PoHappened))
-ltl_property CondPoToRdo 		= [](rdo.enable -> PoHappened)
-//ltl_property CondPoToRfoodo 	= []((RfoodoMustEnable -> !AnyHappened) && (rfoodo.enable -> PoHappened))
-ltl_property CondPoToRfoodo 	= [] (rfoodo.enable -> PoHappened)
-//ltl_property CondRdoToPd 		= []((PdMustEnable -> !AnyHappened) && (pd.enable -> RdoHappened))
-ltl_property CondRdoToPd 		= [](pd.enable -> RdoHappened)
-//ltl_property CondPdToSd 		= []((SdMustEnable -> !AnyHappened) && (sd.enable -> PdHappened))
-ltl_property CondPdToSd 		= [](sd.enable -> PdHappened)
-//ltl_property CondSdToRfullo 	= []((RfulloMustEnable1 -> !AnyHappened) && (rfullo.enable -> SdHappened))
-ltl_property CondSdToRfullo 	= [](rfullo.enable -> SdHappened)
-//ltl_property CondRfoodoToCo 	= []((CoMustEnable -> !AnyHappened) && (co.enable -> RfoodoHappened))
-ltl_property CondRfoodoToCo 	= [](co.enable -> RfoodoHappened)
-//ltl_property CondCoToFp 		= []((FpMustEnable -> !AnyHappened) && (fp.enable -> CoHappened))
-ltl_property CondCoToFp 		= [](fp.enable -> CoHappened)
-//ltl_property CondFpToFg 		= []((FgMustEnable -> !AnyHappened) && (fg.enable -> FpHappened))
-ltl_property CondFpToFg 		= [](fg.enable -> FpHappened)
-//ltl_property CondFgToRfullo 	= []((RfulloMustEnable2 -> !AnyHappened) && (rfullo.enable -> FgHappened))
-ltl_property CondFgToRfullo 	= [](rfullo.enable -> FgHappened)
-//ltl_property CondRfulloToEat 	= []((EatMustEnable -> !AnyHappened) && (eat.enable -> RfulloHappened))
-ltl_property CondRfulloToEat 	= [](eat.enable -> RfulloHappened)
-//ltl_property CondEatToPay 	= []((PayMustEnable -> !AnyHappened) && (pay.enable -> EatHappened))
-ltl_property CondEatToPay 		= [](pay.enable -> EatHappened)
+ltl_property StBeforeWka 		= [](wka.happened -> StHappened)
+ltl_property WkaBeforeLaat 		= [](laat.happened -> WkaHappened)
+ltl_property StBeforePo 		= [](po.happened -> StHappened)
 
-assert AnyHappened = (st.happened || po.happened || rdo.happened || pd.happened || sd.happened ||
-					laat.happened || wka.happened || co.happened || rfoodo.happened || rfullo.happened ||
-					eat.happened || pay.happened || fp.happened || fg.happened )
+ltl_property PoBeforeRdo 		= [](rdo.happened -> PoHappened)
+//ltl_property RdoBeforePd 		= [](pd.happened -> RdoHappened)
+//ltl_property PdBeforeSd 		= [](sd.happened -> PdHappened)
+ltl_property RdoBeforeSd 		= [](sd.happened -> RdoHappened)
+ltl_property SdBeforeRfullo		= [](rfullo.happened -> SdHappened)
 
-// for all response arrow:
-// for all inclusion arrow:
+ltl_property PoBeforeRfoodo 	= [](rfoodo.happened -> PoHappened)
+ltl_property RfoodoBeforeCo		= [](co.happened -> RfoodoHappened)
+ltl_property CoBeforeFp			= [](fp.happened -> CoHappened)
+ltl_property FpBeforeFg			= [](fg.happened -> FpHappened)
+ltl_property FgBeforeRfullo		= [](rfullo.happened -> FgHappened)
 
-// for all exclusion arrow:
-fluent StDisabled = <st.disable,st.enable>
-ltl_property ExcSt = []((st.disable -> StHappened) && (StHappened -> X(StDisabled)))
-ltl_property ExcPo = []({st,wka,laat,po}.disable -> PoHappened)
-ltl_property ExcRdo = [](rdo.disable -> RdoHappened)
-ltl_property ExcSd = []({rdo,pd,sd}.disable -> SdHappened)
-ltl_property ExcRfoodo = [](rfoodo.disable -> RfoodoHappened)
-ltl_property ExcRfullo = [](rfullo.disable -> RfulloHappened)
-ltl_property ExcCo = [](co.disable -> CoHappened)
-ltl_property ExcEat = [](eat.disable -> EatHappened)
-ltl_property ExcPay = [](pay.disable -> PayHappened)
-ltl_property ExcFg = []({fp,fp}.disable -> FgHappened)
-
-||Environment = (EMPTY_SET || DisabledEvents:ENABLEDNESS_OFF/{exec/DisabledEvents.exec} || 
-				EnabledEvents:ENABLEDNESS_ON/{exec/EnabledEvents.exec}).
-
+ltl_property RfulloBeforeEat	= [](eat.happened -> RfulloHappened)
+//ltl_property EatBeforePay		= [](pay.happened -> EatHappened)
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
 controllerSpec ReducedSpec = {
-    safety = {CondStToPo, CondStToWka, CondWkaToLaat, CondPoToRdo, CondPoToRfoodo, CondRdoToPd, CondPdToSd, 
-			CondSdToRfullo, CondRfoodoToCo, CondCoToFp, CondFpToFg, CondFgToRfullo, CondRfulloToEat, CondEatToPay,
-			ExcSt, ExcPo, ExcRdo, ExcSd, ExcRfoodo, ExcRfullo, ExcCo, ExcEat, ExcPay, ExcFg}
+    safety = {StBeforeWka, WkaBeforeLaat, StBeforePo, 
+			PoBeforeRdo, RdoBeforeSd, SdBeforeRfullo,
+			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, FgBeforeRfullo, 
+			RfulloBeforeEat}
     controllable = {ControllableActions}
 }
 
