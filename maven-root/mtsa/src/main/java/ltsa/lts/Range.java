@@ -6,8 +6,8 @@ import java.util.Stack;
 
 /* -----------------------------------------------------------------------*/
 
-class Range extends Declaration {
-    static Hashtable ranges;
+public class Range extends Declaration {
+    public static Hashtable ranges;
     Stack low;
     Stack high;
 }

@@ -15,7 +15,7 @@ import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
- * This class tests for every file in ltsa/dist/examples/ParserTest compile the
+ * This class tests for every file in ltsa/dist/examples/ParserTest initParser the
  * TEST label testing if the parser works well.
  *
  * @author lnahabedian

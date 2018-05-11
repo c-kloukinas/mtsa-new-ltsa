@@ -95,7 +95,7 @@ public class UpdatePanel extends JFrame{
         if (updateNames.isEmpty()) {
             input.resetInput();
             LTSCompiler compiler = new LTSCompiler(input.ltsInputString, input.ltsOutput, currentDirectory);
-            compiler.parse(new Hashtable(), new Hashtable(), new Hashtable());
+            compiler.executeParse(new Hashtable(), new Hashtable(), new Hashtable());
             updateNames = UpdatingControllersAnimatorUtils.updateDefinitions.keySet();
         }
 
@@ -149,7 +149,7 @@ public class UpdatePanel extends JFrame{
     }
 
     private void compileUpdateOfController(Object selectedItem, LTSCompiler compiler) {
-        compiler.compile();
+        compiler.initParser();
         UpdatingControllersDefinition def =  UpdatingControllersAnimatorUtils.updateDefinitions.get(selectedItem);
         UpdatingControllerCompositeState updContCompositeState = (UpdatingControllerCompositeState) compiler
                 .continueCompilation(def.getName().getName());
@@ -172,7 +172,7 @@ public class UpdatePanel extends JFrame{
                 if (updCont != null) {
                     doHotSwap();
                 } else {
-                    output.outln("Please compile before starting the Update Simulation");
+                    output.outln("Please initParser before starting the Update Simulation");
                 }
             }
         };

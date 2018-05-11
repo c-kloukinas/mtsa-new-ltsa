@@ -99,7 +99,7 @@ public class UpdateGraphWindow extends JFrame {
         if (graphNames.isEmpty()) {
             input.resetInput();
             LTSCompiler compiler = new LTSCompiler(input.ltsInputString, input.ltsOutput, currentDirectory);
-            compiler.parse(new Hashtable(), new Hashtable(), new Hashtable());
+            compiler.executeParse(new Hashtable(), new Hashtable(), new Hashtable());
             graphNames = UpdateGraphGenerator.getGraphNames();
         }
 
@@ -124,7 +124,7 @@ public class UpdateGraphWindow extends JFrame {
                         repaint();
                         tabs.setSelectedIndex(1);
                     } else {
-                        output.outln("Please compile before starting the Update Simulation");
+                        output.outln("Please initParser before starting the Update Simulation");
                     }
                 }
             }
@@ -143,7 +143,7 @@ public class UpdateGraphWindow extends JFrame {
                     input.resetInput();
                     LTSCompiler compiler = new LTSCompiler(input.ltsInputString, input.ltsOutput, currentDirectory);
                     try {
-                        compiler.compile();
+                        compiler.initParser();
                         UpdateGraphGenerator.generateGraph((String) selectedItem, compiler, output);
                     } catch (ParseException e) {
                         output.outln(e.getMessage());

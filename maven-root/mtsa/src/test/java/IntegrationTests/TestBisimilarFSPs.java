@@ -46,7 +46,7 @@ public class TestBisimilarFSPs {
         FileInput lts = new FileInput(ltsFile);
         LTSOutput output = new TestLTSOuput();
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");
-        compiled.compile();
+        compiled.initParser();
 
         CompositeState compositeStateC = compiled.continueCompilation("C");
         CompositeState compositeStateExp = compiled.continueCompilation("ExpectedC");

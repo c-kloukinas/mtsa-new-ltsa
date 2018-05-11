@@ -32,13 +32,13 @@ public class LTSTestsUtils {
 
     public LTSCompiler compileWithLtsCompiler(FileInput lts, LTSOutput out) throws IOException {
         LTSCompiler compiled = new LTSCompiler(lts, out, ".");
-        compiled.compile();
+        compiled.initParser();
         return compiled;
     }
 
     /**
      * @param expectController false: no controller expected. true: controller expected.
-     * @param compiled         Compiler with all compositions to be compile
+     * @param compiled         Compiler with all compositions to be initParser
      * @param allComposites    List of names of compositions that need to be verified for compilation
      * @return expectedController
      */
@@ -68,7 +68,7 @@ public class LTSTestsUtils {
         if (e.getLocalizedMessage().contains("process identifier expected"))
             fail("Doesn't have Expected Machine(s): " + message);
         else if (e.getMessage().contains("definition not found"))
-            fail("Cannot compile: " + message);
+            fail("Cannot initParser: " + message);
         else
             fail("Other error: " + message);
     }

@@ -96,7 +96,7 @@ public class LTSABatch
         CompositeState cs = null;
         LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
         try {
-            comp.compile();
+            comp.initParser();
             cs = comp.continueCompilation("ALL");
         } catch (LTSException x) {
             displayError(x);
@@ -116,7 +116,7 @@ public class LTSABatch
         fSrc = model;
         LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
         try {
-            comp.parse(cs, ps, new Hashtable());
+            comp.executeParse(cs, ps, new Hashtable());
         } catch (LTSException x) {
             displayError(x);
             cs = null;
@@ -159,7 +159,7 @@ public class LTSABatch
         CompositeState cs = null;
         LTSCompiler comp = new LTSCompiler(this, this, currentDirectory);
         try {
-            comp.compile();
+            comp.initParser();
             cs = comp.continueCompilation(name);
         } catch (LTSException x) {
             displayError(x);
@@ -257,7 +257,7 @@ public class LTSABatch
             System.exit(0);
         }
 
-        //parse arguments
+        //executeParse arguments
         Boolean monolithicValue = (Boolean) cmdParser.getOptionValue(monolithic, Boolean.FALSE);
         Integer recurseValue = (Integer) cmdParser.getOptionValue(recurse);
         String memoizeValue = (String) cmdParser.getOptionValue(memoize);
@@ -380,8 +380,8 @@ public class LTSABatch
             }
         }
 
-        // parse model
-        // batch.parse();
+        // executeParse model
+        // batch.executeParse();
         // do compositional learning
         // batch.compositionBatch.SET();
 
@@ -398,7 +398,7 @@ public class LTSABatch
         String currentDirectory = (new File(".")).getCanonicalPath();
         LTSCompiler compiler = new LTSCompiler(input, output, currentDirectory);
         //lts.SymbolTable.init();
-        compiler.compile();
+        compiler.initParser();
         CompositeState c = compiler.continueCompilation(modelName);
         TransitionSystemDispatcher.applyComposition(c, output);
         return c;

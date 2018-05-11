@@ -42,7 +42,6 @@ import javax.imageio.ImageIO;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.event.*;
-import javax.swing.plaf.basic.BasicTextUI;
 import javax.swing.text.JTextComponent;
 import javax.swing.undo.CannotUndoException;
 import javax.swing.undo.UndoManager;
@@ -1876,7 +1875,7 @@ public class HPWindow extends JFrame implements Runnable {
         CompositeState cs = null;
         LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
-            comp.compile();
+            comp.initParser();
             if (!parse(comp.getComposites(), comp.getProcesses(), comp.getExplorers())) {
                 return null;
             }
@@ -1885,15 +1884,31 @@ public class HPWindow extends JFrame implements Runnable {
 
         } catch (LTSException x) {
             cs = null;
-            displayError(x.getMessage(), ltsInputString.getMarker());
+            displayLTSException(x.getMessage(), ltsInputString.getMarker());
             return cs;
         }
         return cs;
     }
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
-         ltsOutput.clearOutput();
+        ltsOutput.clearOutput();
         resetInput();
+        testGoldParser(cs, ps, ex);
+//        testOriginalParser(cs, ps, ex);
+    }
+
+    private void testOriginalParser(Hashtable cs, Hashtable ps, Hashtable ex) {
+        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
+        try {
+            comp.doparse(cs, ps, ex);
+
+        } catch (LTSException x) {
+            cs = new Hashtable();
+            displayLTSException(x.getLocalizedMessage(), ltsInputString.getMarker());
+        }
+    }
+
+    private void testGoldParser(Hashtable cs, Hashtable ps, Hashtable ex) {
         ReductionHandler.initialize(cs, ps, ex);
         GOLDParser parser = null;
 
@@ -1909,20 +1924,10 @@ public class HPWindow extends JFrame implements Runnable {
         String text = ltsInputString.getSource().replaceAll("\n", "\r");
         boolean parsedWithoutError = parser.parseSourceStatements(text);
         if (parsedWithoutError) {
-            executeParser(cs, ps, ex);
+            initWindowFields(cs, ps, ex);
         } else {
             displayError(parser.getErrorMessage(), parser.getPosition());
         }
-
-
-//        LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
-//        try {
-//            comp.parse(cs, ps, ex);
-//
-//        } catch (LTSException x) {
-//            cs = new Hashtable();
-//            //displayError(x, ltsInputString.getMarker());
-//        }
     }
 
     private void displayError(String errorMessage, Position position) {
@@ -1943,7 +1948,7 @@ public class HPWindow extends JFrame implements Runnable {
         swapto(textIO.indexOfTab("Output"));
     }
 
-    private void displayError(String x, int marker) {
+    private void displayLTSException(String x, int marker) {
         if (marker > -1) {
             int lineNumber = getLineNumber(marker);
 
@@ -2659,7 +2664,7 @@ public class HPWindow extends JFrame implements Runnable {
         return true;
     }
 
-    public boolean executeParser(Hashtable cs, Hashtable ps, Hashtable ex) {
+    public boolean initWindowFields(Hashtable cs, Hashtable ps, Hashtable ex) {
         if (cs == null) {
             return false;
         }
@@ -2832,10 +2837,10 @@ public class HPWindow extends JFrame implements Runnable {
         CompositeState cs = null;
         LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
-            comp.compile();
+            comp.initParser();
             cs = comp.continueCompilation(name);
         } catch (LTSException x) {
-            displayError(x.getMessage(), ltsInputString.getMarker());
+            displayLTSException(x.getMessage(), ltsInputString.getMarker());
             return cs;
         }
         return cs;

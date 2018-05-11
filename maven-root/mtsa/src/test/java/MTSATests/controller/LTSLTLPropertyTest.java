@@ -15,9 +15,9 @@ public abstract class LTSLTLPropertyTest extends LTSTestHelper {
 		CompositeState c = getCompositeFromFile(ltsFilename, controllerName);
 		
 		StandardOutput output = new StandardOutput();
-		CompositeState ltl_property = AssertDefinition.compile(output, property);
+		CompositeState ltl_property = AssertDefinition.initParser(output, property);
 		// Silent compilation for negated formula
-		//CompositeState not_ltl_property = AssertDefinition.compile(output, AssertDefinition.NOT_DEF + property);
+		//CompositeState not_ltl_property = AssertDefinition.initParser(output, AssertDefinition.NOT_DEF + property);
 		Vector<CompactState> machines = new Vector<CompactState>();
 		machines.add(c.getComposition());
 		CompositeState cs = new CompositeState(c.name, machines );

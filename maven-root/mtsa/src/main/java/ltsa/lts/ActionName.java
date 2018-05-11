@@ -5,7 +5,7 @@ package ltsa.lts;
  */
 public class ActionName extends ActionLabels {
 
-	protected String name;
+	public String name;
 
 	public ActionName(String name) {
 		this.name = name;

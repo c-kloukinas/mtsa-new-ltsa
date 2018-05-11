@@ -55,7 +55,7 @@ public class MTSCompiler {
 	public CompositeState compileComposite(String modelName, LTSInput input, LTSOutput output) throws IOException {
 		String currentDirectory = (new File(".")).getCanonicalPath();
 		LTSCompiler compiler = new LTSCompiler(input, output, currentDirectory);
-		compiler.compile();
+		compiler.initParser();
 		CompositeState c = compiler.continueCompilation(modelName);
 		TransitionSystemDispatcher.applyComposition(c, output);
 		return c;

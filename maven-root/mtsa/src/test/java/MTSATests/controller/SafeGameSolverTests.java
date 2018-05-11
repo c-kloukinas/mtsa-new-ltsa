@@ -21,7 +21,7 @@ public class SafeGameSolverTests{
 	
 	
 	private LTS<StrategyState<Long, Integer>, String> getLTSSafeGameStrategyFromFile(String ltsFilename, String modelName, String controllerName){
-		//parse input file
+		//executeParse input file
 		LTS<Long, String> env = LTSTestHelper.getInstance().getLTSFromFile(ltsFilename, modelName);
 		
 		Set<String> controllableActions = LTSTestHelper.getInstance().getControllableActionsFromFile(ltsFilename, controllerName);

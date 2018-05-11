@@ -384,7 +384,7 @@ public class CompositionExpression {
                                 safetyDef.getName(), false);
 
                 safetyReqs.add(convert2);
-                // for (Iterator it = compile.getMachines().iterator();
+                // for (Iterator it = initParser.getMachines().iterator();
                 // it.hasNext();) {
                 // safetyReqs.add((CompactState) it.next());
                 // }
@@ -512,7 +512,7 @@ class ProcessRef {
             ProcessRef systemModelProcessRef = new ProcessRef(true, false);
             systemModelProcessRef.name = systemModelId;
 
-            // this should compile the process (if it was not already compiled)
+            // this should initParser the process (if it was not already compiled)
             systemModelProcessRef.instantiate(c, machines, output, locals);
 
             // get the system model

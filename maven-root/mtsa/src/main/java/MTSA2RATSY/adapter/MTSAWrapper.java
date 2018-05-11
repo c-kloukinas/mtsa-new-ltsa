@@ -52,7 +52,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -66,7 +66,7 @@ public class MTSAWrapper {
 
 	public Map<String, LTS<Long, String>> getAllLTSs() {
 		Map<String, LTS<Long, String>> ltss	= new HashMap<String, LTS<Long, String>>();
-		// parse input file
+		// executeParse input file
 		try {
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
@@ -76,7 +76,7 @@ public class MTSAWrapper {
 
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 			// get model name
 			Enumeration<String> keys = compiler.getComposites().keys();
 			while(keys.hasMoreElements()){
@@ -90,7 +90,7 @@ public class MTSAWrapper {
 	}	
 	
 	public LTS<Long, String> getLTS(String modelName) {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = new FileInput(ltsFile);
 
@@ -98,7 +98,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 			// get model name
 			CompactState c = compiler.getProcessCompactStateByName(modelName);
 			if (c == null) {
@@ -118,7 +118,7 @@ public class MTSAWrapper {
 	}
 
 	public Map<String, LTS<Long, String>> getSafetyProcesses() {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = new FileInput(ltsFile);
 
@@ -126,7 +126,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 			compiler.continueCompilation(controllerName);
 			// CompositeState c = compiler.continueCompilation(controllerName);
 			// TransitionSystemDispatcher.applyComposition(c, output);
@@ -165,7 +165,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -190,7 +190,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -209,7 +209,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -232,7 +232,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -250,7 +250,7 @@ public class MTSAWrapper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);

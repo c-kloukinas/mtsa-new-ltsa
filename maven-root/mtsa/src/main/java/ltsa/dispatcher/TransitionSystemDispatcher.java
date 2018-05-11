@@ -366,7 +366,7 @@ public class TransitionSystemDispatcher {
                     ltsOutput.outln("WARNING: simulation is empty");
 
                 // CompositeState goalBuchi =
-                // AssertDefinition.compile(ltsOutput, "MDPGOAL");
+                // AssertDefinition.initParser(ltsOutput, "MDPGOAL");
 
 //                //System.out.println("Name of *A* is " + toCompose.machines.get(i).name); //
                 MDP composed = MDP.composeAbstraction(mdp1, mdp2, simulation); // MDP.compose(mdp1,

@@ -16,6 +16,7 @@ import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
 import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.ltl.*;
 import ltsa.lts.util.LTSUtils;
+import ltsa.ui.HPWindow;
 import ltsa.ui.StandardOutput;
 import ltsa.updatingControllers.structures.UpdateGraphDefinition;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
@@ -126,14 +127,12 @@ public class LTSCompiler {
      *
      * @return
      */
-    public void compile() {
+    public void initParser() {
         processes = new Hashtable<>(); // processes
         composites = new Hashtable<>(); // composites
         explorers = new Hashtable<>();
         compiled = new Hashtable<>(); // compiled
         allComposites = new Hashtable<>(); // All composites
-
-        doparse(composites, processes, compiled);
     }
 
     public CompositeState continueCompilation(String name) {
@@ -352,11 +351,12 @@ public class LTSCompiler {
         return compiled;
     }
 
-    public void parse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, ExplorerDefinition> explorations) {
-        doparse(composites, processes, null);
+    public void executeParse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, ExplorerDefinition> explorations) {
+        //doparse(composites, processes, null);
+        HPWindow.instance.parse(composites, processes, explorations);
     }
 
-    private void doparse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, CompactState> compiled) {
+    public void doparse(Hashtable<String, CompositionExpression> composites, Hashtable<String, ProcessSpec> processes, Hashtable<String, CompactState> compiled) {
         ProbabilisticTransition.setLastProbBundle(ProbabilisticTransition.NO_BUNDLE);
         next_symbol();
         try {
@@ -2680,7 +2680,7 @@ public class LTSCompiler {
      *
      */
     private void distributionDefinition() {
-        // parse the components name
+        // executeParse the components name
         List<Symbol> componentsName = new LinkedList<Symbol>();
 
         List<Integer> expected = new LinkedList<Integer>();
@@ -2703,17 +2703,17 @@ public class LTSCompiler {
         current_is(Symbol.BECOMES, "= expected");
 
         expectLeftCurly();
-        // parse body
+        // executeParse body
         next_symbol();
 
-        // parse components alphabet
+        // executeParse components alphabet
         List<Symbol> alphabets = this.parseDistributedAlphabets();
 
         if (alphabets.size() != componentsName.size()) {
             error("There should be one and only one alphabet for each component. Components: " + componentsName + " . Alphabets: " + alphabets);
         }
 
-        // parse system model name
+        // executeParse system model name
         current_is(Symbol.SYSTEM_MODEL, "systemModel expected");
 
         expectBecomes();
@@ -2722,7 +2722,7 @@ public class LTSCompiler {
         current_is(Symbol.UPPERIDENT, "component identifier expected");
         Symbol systemModel = current;
 
-        // parse output file name
+        // executeParse output file name
         String outputFileName;
         next_symbol();
 

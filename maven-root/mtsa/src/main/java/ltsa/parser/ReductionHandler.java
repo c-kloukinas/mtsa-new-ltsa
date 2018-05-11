@@ -26,6 +26,7 @@ public class ReductionHandler {
     private static void init() {
         Expression.constants = new Hashtable();
         LabelSet.constants = new Hashtable();
+        Range.ranges = new Hashtable();
     }
 
 
@@ -33,7 +34,7 @@ public class ReductionHandler {
         int left;
         int right;
         int token;
-        LabelSet ls;
+        //LabelSet ls;
         String name;
         Variable value;
         BigDecimal o;
@@ -81,9 +82,6 @@ public class ReductionHandler {
                 value = reduction.get(3).asReduction().getValue();
                 constantDefinition(name, value);
                 break;
-            case RULE_SET_UPPERIDENT:
-
-                break;
             case RULE_SETEXP_BACKSLASH:
                 //creo q esto es solo para procesos
                 Object leftSet = reduction.get(0).asReduction().getValue().asObject();
@@ -117,6 +115,57 @@ public class ReductionHandler {
                 object = reduction.get(3).asReduction().getValue().asObject();
                 v.addElement((ActionLabels) object);
                 return new Variable(v);
+            case RULE_LTSSTATES_COMMA:
+                //los agrego a un vector de stateDefn
+                break;
+            case RULE_LTSSTATES:
+                //cada uno es un stateDefn
+                break;
+            case RULE_COMPOSITION:
+                //asigno el vector a la variable stateDefns
+                //el nombre deberia ser tomar el primero y usar ese nombre
+                ProcessSpec p = new ProcessSpec();
+                break;
+            case RULE_LTSSTATE_EQ_LPAREN_RPAREN:
+                //stateDefns
+                StateDefn stateDef = new StateDefn();
+                stateDef.name = (Symbol) reduction.get(0).asReduction().getValue().asObject();
+                Vector<ChoiceElement> vector = new Vector<ChoiceElement>();
+                vector.addElement((ChoiceElement) reduction.get(3).asReduction().getValue().asObject());
+                stateDef.stateExpr = new StateExpr();
+                stateDef.stateExpr.choices = vector;
+                return new Variable(stateDef);
+            case RULE_LTSSTATE_EQ:
+                name = reduction.get(1).asString();
+                break;
+
+            case RULE_LTSSIMPLETRACELABEL:
+                ChoiceElement ch = new ChoiceElement();
+                ch.action = (ActionLabels) reduction.get(0).asReduction().getValue().asObject();
+                //ch.stateExpr = (StateExpr) reduction.get(1).asReduction().getValue().asObject();
+                return new Variable(ch);
+            case RULE_LTSSTATELABEL_UPPERIDENT:
+                Symbol symbol = new Symbol(123, reduction.get(0).getData().toString());
+                return new Variable(symbol);
+            case RULE_LTSTRANSITION_MINUSGT:
+                StateExpr se = new StateExpr();
+                se.name = (Symbol) reduction.get(3).asReduction().getValue().asObject();
+                ChoiceElement choice = ((ChoiceElement) reduction.get(1).asReduction().getValue().asObject());
+                choice.stateExpr = se;
+                return new Variable(choice);
+            case RULE_LTSTRACE_MINUSGT:
+                se = new StateExpr();
+                se.name = new Symbol(123,((ChoiceElement)reduction.get(2).asReduction().getValue().asObject()).action.toString());
+                choice = ((ChoiceElement) reduction.get(0).asReduction().getValue().asObject());
+                choice.stateExpr = se;
+                return new Variable(choice);
+            case RULE_COMPOSITIONDEF_DOT:
+                ProcessSpec pe = new ProcessSpec();
+                Vector<StateDefn> vectorSD = new Vector<StateDefn>();
+                vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
+                pe.stateDefns = vectorSD;
+                pe.getname();
+                return new Variable(pe);
             default:
                 return new Variable(null);
             //return new Variable(reduction.getValue());

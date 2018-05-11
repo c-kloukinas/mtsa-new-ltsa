@@ -39,7 +39,7 @@ public class LTSTestHelper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -53,7 +53,7 @@ public class LTSTestHelper {
 
 	protected LTS<Long, String> getLTSFromFile(String ltsFilename,
 			String modelName) {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = getLtsInput(ltsFilename);
 
@@ -61,7 +61,7 @@ public class LTSTestHelper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 			// get model name
 			CompactState c = compiler.getProcessCompactStateByName(modelName);
 			if (c == null) {
@@ -83,7 +83,7 @@ public class LTSTestHelper {
 
 	protected Set<LTS<Long, String>> getSafetyProcessesFromFile(
 			String ltsFilename, String controllerName, String controllerGoalName) {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = getLtsInput(ltsFilename);
 
@@ -91,7 +91,7 @@ public class LTSTestHelper {
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 			compiler.continueCompilation(controllerName);
 			// CompositeState c = compiler.continueCompilation(controllerName);
 			// TransitionSystemDispatcher.applyComposition(c, output);
@@ -124,14 +124,14 @@ public class LTSTestHelper {
 
 	protected Set<String> getControllableActionsFromFile(String ltsFilename,
 			String controllerName) {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = getLtsInput(ltsFilename);
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -145,14 +145,14 @@ public class LTSTestHelper {
 
 	protected GRGoal<Long> getGRGoalFromFile(String ltsFilename,
 			String controllerName) {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = getLtsInput(ltsFilename);
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);
@@ -170,14 +170,14 @@ public class LTSTestHelper {
 
 	protected GRControllerGoal<String> getGRControllerGoalFromFile(
 			String ltsFilename, String controllerName) {
-		// parse input file
+		// executeParse input file
 		try {
 			LTSInput input = getLtsInput(ltsFilename);
 			StandardOutput output = new StandardOutput();
 			String currentDirectory = (new File(".")).getCanonicalPath();
 			LTSCompiler compiler = new LTSCompiler(input, output,
 					currentDirectory);
-			compiler.compile();
+			compiler.initParser();
 
 			// get model name
 			CompositeState c = compiler.continueCompilation(controllerName);

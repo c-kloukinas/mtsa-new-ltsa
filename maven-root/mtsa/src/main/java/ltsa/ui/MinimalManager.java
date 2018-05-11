@@ -15,7 +15,6 @@ import ltsa.lts.LTSInput;
 import ltsa.lts.LTSManager;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.LabelSet;
-import ltsa.lts.SymbolTable;
 
 public class MinimalManager implements LTSManager {
 	
@@ -41,7 +40,7 @@ public class MinimalManager implements LTSManager {
         Hashtable cs;        
         LTSCompiler comp = new LTSCompiler(input,output,currentDirectory);
         try {
-            comp.parse(cs = new Hashtable(),new Hashtable(),new Hashtable());
+            comp.executeParse(cs = new Hashtable(),new Hashtable(),new Hashtable());
             
         } catch (LTSException x) {
             error.displayError(x);
@@ -57,7 +56,7 @@ public class MinimalManager implements LTSManager {
         CompositeState cs=null;
         LTSCompiler comp = new LTSCompiler(input,output,currentDirectory);
         try {
-        	comp.compile();
+        	comp.initParser();
             cs = comp.continueCompilation(name);
         } catch (LTSException x) {
             error.displayError(x);

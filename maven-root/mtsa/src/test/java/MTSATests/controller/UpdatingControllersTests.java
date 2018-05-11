@@ -13,9 +13,7 @@ import ltsa.updatingControllers.structures.graph.UpdateGraph;
 import ltsa.updatingControllers.structures.graph.UpdateNode;
 import ltsa.updatingControllers.structures.graph.UpdateTransition;
 import ltsa.updatingControllers.synthesis.UpdateGraphGenerator;
-import org.junit.experimental.categories.Categories;
 import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
 
 import java.io.IOException;
 import java.text.ParseException;
@@ -134,7 +132,7 @@ public class UpdatingControllersTests {
     public void graphGenerator_producesCorrectGraph(String fileName) throws IOException, ParseException {
         LTSInput input = LTSTestHelper.getInstance().getLtsInput(fileName + ext);
         LTSCompiler compiler = LTSCompiler.getCompiler(input);
-        compiler.compile();
+        compiler.initParser();
         UpdateGraph updateGraph = UpdateGraphGenerator.generateGraph("Graph", compiler, new StandardOutput());
 
         assertNotNull(updateGraph.getInitialState());
