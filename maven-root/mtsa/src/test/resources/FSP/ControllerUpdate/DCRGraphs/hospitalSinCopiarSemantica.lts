@@ -9,18 +9,17 @@ set NotPmHappened = {A\{pm.happened}}
 EMPTY_SET = STOP+{empty_set}.
 
 ENABLEDNESS_OFF = (disable -> DISABLE),
-DISABLE = (enable -> ENABLE | disable -> DISABLE),
-ENABLE = (disable -> DISABLE | enable -> ENABLE | happened -> ENABLE).
+DISABLE = (enable -> ENABLE ),
+ENABLE = (disable -> DISABLE | happened -> ENABLE).
 
 ENABLEDNESS_ON = (enable -> ENABLE),
-DISABLE = (enable -> ENABLE | disable -> DISABLE),
-ENABLE = (disable -> DISABLE | enable -> ENABLE | happened -> ENABLE).
+DISABLE = (enable -> ENABLE),
+ENABLE = (disable -> DISABLE | happened -> ENABLE).
 
-SETUP = ({enable,disable} -> exec -> To.happened -> SETUP).
+SETUP = (To.{enable,disable} -> SETUP | exec -> To.happened -> SETUP).
 
-||Environment = (To:SETUP/{exec/To.exec, To.happened/To.To.happened} ||
-				EMPTY_SET || pm:ENABLEDNESS_ON/{exec/pm.exec} ||
-			 	{s,dt,gm}:ENABLEDNESS_OFF/{exec/{s,dt,gm}.exec}).
+||Environment = (SETUP || EMPTY_SET || 
+				pm:ENABLEDNESS_ON|| {s,dt,gm}:ENABLEDNESS_OFF).
 
 // GOALS
 fluent PmEnabled = <pm.enable,pm.disable>
