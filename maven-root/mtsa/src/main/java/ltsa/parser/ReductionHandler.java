@@ -155,7 +155,7 @@ public class ReductionHandler {
                 return new Variable(choice);
             case RULE_LTSTRACE_MINUSGT:
                 se = new StateExpr();
-                se.name = new Symbol(123,((ChoiceElement)reduction.get(2).asReduction().getValue().asObject()).action.toString());
+                se.name = new Symbol(123, ((ChoiceElement) reduction.get(2).asReduction().getValue().asObject()).action.toString());
                 choice = ((ChoiceElement) reduction.get(0).asReduction().getValue().asObject());
                 choice.stateExpr = se;
                 return new Variable(choice);
@@ -164,7 +164,11 @@ public class ReductionHandler {
                 Vector<StateDefn> vectorSD = new Vector<StateDefn>();
                 vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
                 pe.stateDefns = vectorSD;
-                pe.getname();
+                name = pe.getname();
+                if (_ps.put(name, pe) != null) {
+                    Diagnostics.fatal(
+                            "Duplicate process definition: " + name, name);
+                }
                 return new Variable(pe);
             default:
                 return new Variable(null);
