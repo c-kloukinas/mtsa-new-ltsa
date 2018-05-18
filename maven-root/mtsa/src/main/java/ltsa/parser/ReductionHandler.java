@@ -40,6 +40,7 @@ public class ReductionHandler {
         BigDecimal o;
         Object object;
         Vector<ActionLabels> v = new Vector<ActionLabels>();
+        Vector<StateDefn> vectorSD = new Vector<StateDefn>();
 
         switch (reduction.getParent().getTableIndex()) {
             /*TODO: add to parser these options
@@ -116,11 +117,12 @@ public class ReductionHandler {
                 v.addElement((ActionLabels) object);
                 return new Variable(v);
             case RULE_LTSSTATES_COMMA:
-                //los agrego a un vector de stateDefn
-                break;
+                vectorSD.addElement((StateDefn) reduction.get(0).asReduction().getValue().asObject());
+                vectorSD.addElement((StateDefn) reduction.get(2).asReduction().getValue().asObject());
+                return new Variable(vectorSD);
             case RULE_LTSSTATES:
-                //cada uno es un stateDefn
-                break;
+                vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
+                return new Variable(vectorSD);
             case RULE_COMPOSITION:
                 //asigno el vector a la variable stateDefns
                 //el nombre deberia ser tomar el primero y usar ese nombre
@@ -159,11 +161,15 @@ public class ReductionHandler {
                 choice = ((ChoiceElement) reduction.get(0).asReduction().getValue().asObject());
                 choice.stateExpr = se;
                 return new Variable(choice);
+            case RULE_COMPOSITIONKIND:
+                String kind = "";
+                if (reduction.size() > 0) {
+                    kind = reduction.get(0).asReduction().getValue().asString();
+                }
+                return new Variable(kind);
             case RULE_COMPOSITIONDEF_DOT:
                 ProcessSpec pe = new ProcessSpec();
-                Vector<StateDefn> vectorSD = new Vector<StateDefn>();
-                vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
-                pe.stateDefns = vectorSD;
+                pe.stateDefns = (Vector<StateDefn>) reduction.get(1).asReduction().getValue().asObject();
                 name = pe.getname();
                 if (_ps.put(name, pe) != null) {
                     Diagnostics.fatal(
