@@ -6,14 +6,19 @@ import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import ltsa.lts.EmptyLTSOuput;
-import ltsa.lts.LTSOutput;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 import org.apache.commons.lang.ArrayUtils;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.Vector;
 
 public class MTSExplorer {
 
@@ -70,9 +75,21 @@ public class MTSExplorer {
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
+        /*
+        CompactState knowledgeComp = MTSToAutomataConverter.getInstance().convert(knowledgeComposition, "knowledge");
+        Vector<CompactState> vector = new Vector<CompactState>();
+        vector.add(knowledgeComp);
+        for(CompactState safetyMachine : safetyMachines)
+            vector.add(safetyMachine);
+        CompositeState compositeState = safety.compose();
+        compositeState.setCompositionType(Symbol.OR);
+        TransitionSystemDispatcher.applyComposition(compositeState, new EmptyLTSOuput());
+        knowledgeComposition = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());*/
+
+
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
 
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {   //TODO: aca podria guardar el controlador desde el estado actual y ver como pasarselo a la estrategia
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
@@ -89,7 +106,18 @@ public class MTSExplorer {
     //TODO: esta mal que me pasen hp window por parametro?
     public MTSControlProblemAnswer manualExplorationStep(LTSOutput output, HPWindow hpWindow) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+        /*
+        CompactState knowledgeComp = MTSToAutomataConverter.getInstance().convert(knowledgeComposition, "knowledge");
 
+        Vector<CompactState> vector = new Vector<CompactState>();
+        vector.add(knowledgeComp);
+        for(CompactState safetyMachine : safetyMachines)
+            vector.add(safetyMachine);
+        CompositeState compositeState = new CompositeState(vector);
+        compositeState.setCompositionType(Symbol.OR);
+        TransitionSystemDispatcher.applyComposition(compositeState, new EmptyLTSOuput());
+        knowledgeComposition = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());
+        */
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);

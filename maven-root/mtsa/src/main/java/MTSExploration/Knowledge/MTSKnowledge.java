@@ -38,7 +38,6 @@ public class MTSKnowledge {
             this.currentStates[i] = (long) (currentMachine.getStates().size() -1);
             Long currentState = this.currentStates[i];
 
-
             //The new state will be a copy of the initial state
             BinaryRelation<String, Long> requiredTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.REQUIRED);
             BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.MAYBE);
@@ -150,25 +149,10 @@ public class MTSKnowledge {
         return newStateCreated;
     }
 
-
-    public MTS<Long, String> compose()
-    {
-        MTSComposer composer = new MTSComposer();
-        ArrayList<MTS<Long, String>> collection = new ArrayList<>();
-
-        for (MTSImpl<Long, String> machine: machines)
-            collection.add(machine.copy());
-
-        for(int i=0; i < collection.size(); i++)
-            collection.get(i).setInitialState(currentStates[i]);
-
-        return composer.compose(collection);
-    }
-
     public MTS<Long, String> composeFromInitialState()
     {
         MTSComposer composer = new MTSComposer();
-        ArrayList<MTS<Long, String>> collection = new ArrayList<>();
+        List<MTS<Long, String>> collection = new ArrayList<>();
 
         for (MTSImpl<Long, String> machine: machines)
             collection.add(machine.copy());

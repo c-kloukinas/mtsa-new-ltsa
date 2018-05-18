@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 import java.util.*;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 

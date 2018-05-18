@@ -13,7 +13,9 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
@@ -96,7 +98,7 @@ public class HPWindow extends JFrame implements Runnable {
     CompositeState current = null;
     MTSExplorer mtsExplorer = null;
     Explorer explorer = null;
-    boolean mtsExploration;
+    boolean mtsExploration = true;
     Hashtable<String, ExplorerDefinition> explorerDefinitions = null;
 
     String run_menu = DEFAULT;
@@ -2083,32 +2085,37 @@ public class HPWindow extends JFrame implements Runnable {
                 controllableActions.add(anAction);
         goal.setControllableActions(controllableActions);
 
+        //View size and Model size have already been checked to be the same
+        int numOfMachines = explorerDefinition.getView().size();
+        int numOfSafetyMachines = current.machines.size() - numOfMachines*2;
+
+        //TODO: arreglar como recorro current machines
         //Creating the world components
-        AutomataToLTSConverter ltsConverter = AutomataToLTSConverter.getInstance();
-        String[] world_names = new String[explorerDefinition.getView().size()];
-        LTS<Long, String>[] world_machines = new LTS[explorerDefinition.getView().size()];
-        for (int i = 0; i < explorerDefinition.getView().size(); i++)
+        AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
+        String[] world_names = new String[numOfMachines + numOfSafetyMachines];
+        LTS<Long, String>[] world_machines = new LTS[numOfMachines + numOfSafetyMachines];
+
+
+        for (int i = 0; i < numOfMachines; i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
             {
                 if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
                 {
-                    world_machines[i] = ltsConverter.convert(current.machines.elementAt(j));
+                    world_machines[i] = new LTSAdapter<>(mtsConverter.convert(current.machines.elementAt(j)), MTS.TransitionType.REQUIRED);
                     world_names[i] = current.machines.elementAt(j).getName();
                 }
             }
         }
 
-        World world = new World(world_machines, world_names, controllableActions);
+
 
         //The initial knowledge machines are the model ones
         //We need them to have separate copies of the machines, as knowledge will update them and model will not
-        AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
-
-        MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[explorerDefinition.getModel().size()];
-        MTS<Long, String>[] model_machines = new MTS[explorerDefinition.getModel().size()];
-        String[] knowledge_names = new String[explorerDefinition.getModel().size()];
-        for (int i = 0; i < explorerDefinition.getModel().size(); i++)
+        MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[numOfMachines + numOfSafetyMachines];
+        MTS<Long, String>[] model_machines = new MTS[numOfMachines + numOfSafetyMachines];
+        String[] knowledge_names = new String[numOfMachines + numOfSafetyMachines];
+        for (int i = 0; i < numOfMachines; i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
             {
@@ -2121,11 +2128,37 @@ public class HPWindow extends JFrame implements Runnable {
             }
         }
 
+
+        //safety machines will be those from numOfMachines index until numOfMachines + numOfSafetyMachines - 1
+        int safetyIndex = numOfMachines;
+        for(int i = 0; i < current.machines.size(); i++) {
+            boolean isSafety = true;
+            for(String name : knowledge_names){
+                if(current.machines.elementAt(i).getName().equals(name)){
+                    isSafety = false;
+                }
+            }
+            for(String name: world_names){
+                if(current.machines.elementAt(i).getName().equals(name)){
+                    isSafety = false;
+                }
+            }
+            if(isSafety) {
+                CompactState machine = current.machines.elementAt(i);
+                knowledge_machines[safetyIndex] = (MTSImpl<Long, String>) mtsConverter.convert(machine);
+                knowledge_names[safetyIndex] = machine.getName();
+                world_machines[safetyIndex] = new LTSAdapter<>(mtsConverter.convert(machine), MTS.TransitionType.REQUIRED);
+                model_machines[safetyIndex] = mtsConverter.convert(machine);
+                world_names[safetyIndex] = machine.getName();
+                safetyIndex++;
+            }
+        }
+
+        World world = new World(world_machines, world_names, controllableActions);
+
         MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names, world.getInitialStates());
 
         MTSModel model = new MTSModel(model_machines);
-
-
         //necesito que environmentActions represente solamente una lista de trazas globales de acciones controlables
         //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
@@ -2141,7 +2174,6 @@ public class HPWindow extends JFrame implements Runnable {
         }
         else
             strategy = new OptimisticControllerStrategy(knowledge, goal);
-
 
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
@@ -2181,7 +2213,7 @@ public class HPWindow extends JFrame implements Runnable {
         */
 
 
-        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
+        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.explorationStep(new EmptyLTSOuput());
         while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
         {
             exploration_print();
@@ -2271,6 +2303,7 @@ public class HPWindow extends JFrame implements Runnable {
                 {
                     CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], knowledge_names[i]);
                     current.machines.setElementAt(c, j);
+                    break;
                 }
             }
         }

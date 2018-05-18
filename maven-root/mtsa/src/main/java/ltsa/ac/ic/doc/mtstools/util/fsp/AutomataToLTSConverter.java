@@ -6,8 +6,9 @@ import ltsa.lts.EventState;
 
 public class AutomataToLTSConverter {
 
+
     private static AutomataToLTSConverter instance;
-    private LTSImpl<Long, String> lts;
+
 
     public static AutomataToLTSConverter getInstance() {
         if (instance == null) {
@@ -18,19 +19,21 @@ public class AutomataToLTSConverter {
 
     public LTSImpl<Long, String> convert(CompactState automata)
     {
-        this.lts = new LTSImpl<>(0L);
+        //TODO: asumo que empieza en el estado 0
+        LTSImpl<Long, String> lts = new LTSImpl<>(0L);
 
         //Create states
         for(int i = 1; i < automata.states.length; i++)
-            this.lts.addState((long) i);
+            lts.addState((long) i);
 
         //Add actions to the alphabet
         for (String action: automata.getAlphabet())
         {
             if(!action.contains("?"))
-                this.lts.addAction(action);
+                lts.addAction(action);
         }
 
+        //FIXME: al agregar una transicion al estado -1 tira error.
         //Add transitions
         for(int i = 0; i < automata.states.length; i++)
         {
@@ -38,19 +41,19 @@ public class AutomataToLTSConverter {
             if(fromState!=null) //If a state doesn't have any transitions, it's null in the array
             {
                 String action = automata.alphabet[fromState.getEvent()];
-                this.lts.addTransition((long)i, action, (long) fromState.getNext());
+                lts.addTransition((long)i, action, (long) fromState.getNext());
                 EventState list = fromState.getList();
                 while(list != null)
                 {
                     action = automata.alphabet[list.getEvent()];
-                    this.lts.addTransition((long)i, action, (long) list.getNext());
+                    lts.addTransition((long)i, action, (long) list.getNext());
                     list = list.getList();
                 }
             }
 
         }
 
-        return this.lts;
+        return lts;
     }
 
 }

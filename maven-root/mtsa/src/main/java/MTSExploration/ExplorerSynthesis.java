@@ -5,12 +5,15 @@ import MTSSynthesis.controller.game.gr.GRGameSolver;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
+import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.EmptyLTSOuput;
@@ -88,8 +91,9 @@ public class ExplorerSynthesis {
         return new PerfectInfoGRGameSolver<Long>(allGame, allSystem);
     }
 
-
+    //TODO: agregar chequeo por si no se resolvio el juego antes
     public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
+
         if (allSolver.isWinning(currentState))
             return MTSControlProblemAnswer.ALL;
         else {

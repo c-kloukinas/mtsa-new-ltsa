@@ -111,7 +111,7 @@ public class World {
         else if(controllableActions.isEmpty() && !uncontrollableActions.isEmpty())
             return false;
         else
-            throw new UnsupportedOperationException("No available actions for execution");
+            throw new RuntimeException("No available actions for execution");
     }
 
 

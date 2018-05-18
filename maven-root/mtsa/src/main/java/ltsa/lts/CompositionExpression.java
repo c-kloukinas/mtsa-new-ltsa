@@ -336,7 +336,7 @@ public class CompositionExpression {
         c.goal = GoalDefToControllerGoal.getInstance().buildControllerGoal(
                 pendingGoal);
     }
-
+    //ESTE ES EL QUE LEVANTA LAS DEFINICIONES DE SAFETY Y LAS CONVIERTE EN MAQUINAS
     public static Collection<CompactState> preProcessSafetyReqs(
             ControllerGoalDefinition goal, LTSOutput output) {
         ControllerGoalDefinition pendingGoal = ControllerGoalDefinition
