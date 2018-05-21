@@ -2066,7 +2066,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         return false;
     }
-
+    //TODO: ver si hay algun problema con que los nombres de la maquina modelo y la maquina mundo sean iguales
     //Maureen exploration
     private void exploration()
     {
@@ -2094,69 +2094,71 @@ public class HPWindow extends JFrame implements Runnable {
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
         String[] world_names = new String[numOfMachines + numOfSafetyMachines];
         LTS<Long, String>[] world_machines = new LTS[numOfMachines + numOfSafetyMachines];
-
-
-        for (int i = 0; i < numOfMachines; i++)
-        {
-            for (int j = 0; j < current.machines.size(); j++)
-            {
-                if (explorerDefinition.getView().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                {
-                    world_machines[i] = new LTSAdapter<>(mtsConverter.convert(current.machines.elementAt(j)), MTS.TransitionType.REQUIRED);
-                    world_names[i] = current.machines.elementAt(j).getName();
-                }
-            }
-        }
-
-
-
         //The initial knowledge machines are the model ones
         //We need them to have separate copies of the machines, as knowledge will update them and model will not
         MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[numOfMachines + numOfSafetyMachines];
         MTS<Long, String>[] model_machines = new MTS[numOfMachines + numOfSafetyMachines];
         String[] knowledge_names = new String[numOfMachines + numOfSafetyMachines];
-        for (int i = 0; i < numOfMachines; i++)
-        {
-            for (int j = 0; j < current.machines.size(); j++)
-            {
-                if (explorerDefinition.getModel().get(i).getName().equals(current.machines.elementAt(j).getName()))
-                {
-                    model_machines[i] = mtsConverter.convert(current.machines.elementAt(j));
-                    knowledge_machines[i] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
-                    knowledge_names[i] = current.machines.elementAt(j).getName();
+        int machineIdx = 0;
+        while(machineIdx < numOfMachines) {
+            for (int j = 0; j < current.machines.size(); j++) {
+                if(explorerDefinition.getView().get(machineIdx).getName().equals(current.machines.elementAt(j).getName())) {
+                    world_machines[machineIdx] = new LTSAdapter<>(mtsConverter.convert(current.machines.elementAt(j)), MTS.TransitionType.REQUIRED);
+                    world_names[machineIdx] = current.machines.elementAt(j).getName();
+                    machineIdx++;
+                    break;
                 }
             }
         }
+
+        machineIdx = 0;
+        while(machineIdx < numOfMachines) {
+            for (int j = 0; j < current.machines.size(); j++) {
+                if(explorerDefinition.getModel().get(machineIdx).getName().equals(current.machines.elementAt(j).getName())) {
+                    model_machines[machineIdx] = mtsConverter.convert(current.machines.elementAt(j));
+                    knowledge_machines[machineIdx] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
+                    knowledge_names[machineIdx] = current.machines.elementAt(j).getName();
+                    machineIdx++;
+                    break;
+                }
+            }
+        }
+
 
 
         //safety machines will be those from numOfMachines index until numOfMachines + numOfSafetyMachines - 1
         int safetyIndex = numOfMachines;
-        for(int i = 0; i < current.machines.size(); i++) {
-            boolean isSafety = true;
-            for(String name : knowledge_names){
-                if(current.machines.elementAt(i).getName().equals(name)){
-                    isSafety = false;
+        while(safetyIndex < numOfMachines + numOfSafetyMachines - 1) {
+            for (int i = 0; i < current.machines.size(); i++) {
+                boolean isSafety = true;
+                for (String name : knowledge_names) {
+                    if(current.machines.elementAt(i).getName().equals(name)) {
+                        isSafety = false;
+                        break;
+                    }
                 }
-            }
-            for(String name: world_names){
-                if(current.machines.elementAt(i).getName().equals(name)){
-                    isSafety = false;
+                for (String name : world_names) {
+                    if(current.machines.elementAt(i).getName().equals(name)) {
+                        isSafety = false;
+                        break;
+                    }
                 }
-            }
-            if(isSafety) {
-                CompactState machine = current.machines.elementAt(i);
-                knowledge_machines[safetyIndex] = (MTSImpl<Long, String>) mtsConverter.convert(machine);
-                knowledge_names[safetyIndex] = machine.getName();
-                world_machines[safetyIndex] = new LTSAdapter<>(mtsConverter.convert(machine), MTS.TransitionType.REQUIRED);
-                model_machines[safetyIndex] = mtsConverter.convert(machine);
-                world_names[safetyIndex] = machine.getName();
-                safetyIndex++;
+                if(isSafety) {
+                    CompactState machine = current.machines.elementAt(i);
+                    knowledge_machines[safetyIndex] = (MTSImpl<Long, String>) mtsConverter.convert(machine);
+                    knowledge_names[safetyIndex] = machine.getName();
+                    world_machines[safetyIndex] = new LTSAdapter<>(mtsConverter.convert(machine), MTS.TransitionType.REQUIRED);
+                    model_machines[safetyIndex] = mtsConverter.convert(machine);
+                    world_names[safetyIndex] = machine.getName();
+                    safetyIndex++;
+                }
             }
         }
 
-        World world = new World(world_machines, world_names, controllableActions);
 
-        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names, world.getInitialStates());
+        World world = new World(world_machines, world_names, controllableActions, numOfMachines);
+
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names, world.getInitialStates(), numOfMachines);
 
         MTSModel model = new MTSModel(model_machines);
         //necesito que environmentActions represente solamente una lista de trazas globales de acciones controlables

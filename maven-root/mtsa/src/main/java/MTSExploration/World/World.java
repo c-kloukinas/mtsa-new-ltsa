@@ -16,19 +16,49 @@ public class World {
     private Set<String> controllableActions;
 
 
-    public World(LTS<Long, String>[] machines, String[] names, Set<String> controllableActions)
+    /**
+     * Creates a world
+     * @param machines
+     * @param names
+     * @param controllableActions
+     * @param numOfMachines represents the amount of non-safety machines
+     */
+    public World(LTS<Long, String>[] machines, String[] names, Set<String> controllableActions, int numOfMachines)
     {
-        Long zero = 0L;
+        Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
         currentStates = new Long[machines.length];
         for(int i = 0; i < machines.length; i++)
         {
             this.machines[i] = machines[i];
-            currentStates[i] = zero;
+            currentStates[i] = 0L;
+            Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
+            alphabet.addAll(machineAlphabet);
+
         }
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
+
+        for(int i = numOfMachines; i < machines.length; i++ )
+            transformErrorIntoDeadlock(machines[i], alphabet);
+    }
+
+    private void transformErrorIntoDeadlock(LTS<Long, String> currentMachine, Set<String> alphabet)
+    {
+        Set<String> missingActions = new HashSet<>(alphabet);
+        missingActions.removeIf(a->currentMachine.getActions().contains(a));
+
+        currentMachine.addActions(missingActions);
+
+        for(Long state: currentMachine.getStates())
+        {
+            if(state != -1 ) {
+                for(String action : missingActions) {
+                    currentMachine.addTransition(state, action, state);
+                }
+            }
+        }
     }
 
     public Set<String> getAvailableActions(int machineNumber) {

@@ -1,4 +1,4 @@
-set AvailableServices = {car, flight}//, hotel}
+set AvailableServices = {car/*, flight*/}//, hotel}
 set Agency = {agency.req, agency.resp}
 set ControllableC1 = {AvailableServices.{buy, query, reserve, reset}}
 set Controllable = {{ControllableC1}, agency.resp}
@@ -109,7 +109,7 @@ ResetImpliesQueryingFailure||QueryImpliesNoResetting).
 
 
 ||CAR = SERVICE('car).
-||FLIGHT = SERVICE('flight).
+//||FLIGHT = SERVICE('flight).
 
 //Environment model
 SERVICEMODEL(SRV='car) = IDLE,
@@ -119,12 +119,12 @@ RESERVED = ([SRV].buy -> BUY ),
 BUY = ([SRV].buyFail -> IDLE | [SRV].buySuccess -> IDLE).
 
 ||MODELCAR = SERVICEMODEL('car).
-||MODELFLIGHT = SERVICEMODEL('flight).
+//||MODELFLIGHT = SERVICEMODEL('flight).
 
 
 exploration EXP = 
 {
-	environment = {CAR, FLIGHT, AGENCY, NETWORK},
-	model = {MODELCAR, MODELFLIGHT, AGENCY, NETWORK},
+	environment = {CAR, /*FLIGHT,*/ AGENCY, NETWORK},
+	model = {MODELCAR, /*MODELFLIGHT,*/ AGENCY, NETWORK},
 	goal = {G1}
 }

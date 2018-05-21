@@ -19,7 +19,7 @@ public class MTSKnowledge {
     private Long[] initialStates;
 
 
-    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates)
+    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates, int numOfMachines)
     {
 
         this.machines = machines;
@@ -30,6 +30,7 @@ public class MTSKnowledge {
         this.actionKnowledge = new ActionKnowledge(machines.length);
         this.initialStates = new Long[machines.length];
 
+        Set<String> alphabet = new HashSet<>();
         for (int i = 0; i < machines.length; i++)
         {
             MTS<Long, String> currentMachine = this.machines[i];
@@ -59,6 +60,37 @@ public class MTSKnowledge {
 
             //This is so that reset can be done correctly
             initialStates[i] = currentState;
+
+            Set<String> machineAlphabet = new HashSet<>(currentMachine.getActions());
+            alphabet.addAll(machineAlphabet);
+        }
+
+        for(int i = numOfMachines; i < machines.length; i++) {
+            System.out.println(machines[i].toString());
+            transformErrorIntoDeadlock(machines[i], alphabet);
+            System.out.println(machines[i].toString());
+        }
+    }
+
+    /**
+     * Transforms safety machines into deadlocking machines (no error state)
+     * @param currentMachine
+     * @param alphabet
+     */
+    private void transformErrorIntoDeadlock(MTS<Long, String> currentMachine, Set<String> alphabet)
+    {
+        Set<String> missingActions = new HashSet<>(alphabet);
+        missingActions.removeIf(a->currentMachine.getActions().contains(a));
+
+        currentMachine.addActions(missingActions);
+
+        for(Long state: currentMachine.getStates())
+        {
+            if(state != -1 ) {
+                for(String action : missingActions) {
+                    currentMachine.addTransition(state, action, state, MTS.TransitionType.REQUIRED);
+                }
+            }
         }
     }
 

@@ -243,6 +243,10 @@ SuccessfulyFoundBeforeReserve = Q0,
 		  |car.{buyFail, reserveFail, reset} -> Q2
 		  |{agency.{req, resp}, {car, flight}.{buy, buySuccess, query, queryFail, querySuccess, reserve, reserveSuccess}} -> Q3).
 
+||M_ResetImpliesQueryingFailure = ResetImpliesQueryingFailure.
+||M_ReserveBeforeBuy = ReserveBeforeBuy.
+||M_ServiceQueryImpliesUsrReq = ServiceQueryImpliesUsrReq
+
 exploration EXP = 
 {
 	environment = {CAR, FLIGHT, AGENCY, NETWORK, ResetImpliesQueryingFailure, ReserveBeforeBuy, ServiceQueryImpliesUsrReq, QueryImpliesNotBought, QueryImpliesNoResetting, UsrRspImpliesAllBought, SuccessfulyFoundBeforeReserve},
