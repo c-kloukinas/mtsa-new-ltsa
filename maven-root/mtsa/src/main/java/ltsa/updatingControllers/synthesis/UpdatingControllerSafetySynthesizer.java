@@ -41,7 +41,6 @@ public class UpdatingControllerSafetySynthesizer {
         safetyMachines = completeSafetyMachinesWithUncontrollables(uccs.getUpdateGRGoal().getControllableActions(), safetyMachines);
         safetyMachines.addAll(getDontDoTwiceGoals());
         safetyMachines.add(E_u);
-        Collections.reverse(safetyMachines);
 
         CompositeState safetyComposition = new CompositeState(safetyMachines);
         safetyComposition.compose(output);

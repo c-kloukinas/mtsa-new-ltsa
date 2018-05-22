@@ -159,11 +159,11 @@ controller ||NewController = NewEnvironment~{NewSpec}.
 assert AnyAction = (return2base || move|| low|| mid|| high||  scan || picture|| follow|| lowBattery|| pictureOk[0]|| 
 					pictureOk[1]|| scan.val[0]|| scan.val[1])
 
-ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property T_NO_TP_AND_NOT_UPDATE_AT_BASE = ((AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) ))) // No Controller
+ltl_property T_NO_TP = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property T_NO_TP_AND_NOT_UPDATE_AT_BASE = []((AnyAction -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) ))) // No Controller
  && (StartNewSpec -> (MissionStarted && HeightSet))  )
-ltl_property T_NO_MOVE_WHILE_UPDATE = (move -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
-ltl_property T_NO_PICTURE_WHILE_UPDATE = (picture -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+ltl_property T_NO_MOVE_WHILE_UPDATE = [](move -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
+ltl_property T_NO_PICTURE_WHILE_UPDATE = [](picture -> (!((StopOldSpec && !StartNewSpec)  || (StartNewSpec && !StopOldSpec) )))
 
 // Updating Controller Fluents
 fluent StopOldSpec = <stopOldSpec, beginUpdate>

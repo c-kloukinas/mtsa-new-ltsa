@@ -1,55 +1,53 @@
-set Events = {st,po,rdo,sd,wka,co,rfoodo,rfullo,eat,pay,fp,fg}
-set EnabledEvents = {st}
-set DisabledEvents = {Events\EnabledEvents}
+set Events = {st,po,wka,co,rfoodo,eat,pay,fp,fg}
 set Actions = {Events.enable,Events.disable,Events.happened}
-set A = {Actions, empty_set, exec}
+set A = {Actions, exec, finished}
 set UncA = {Events.happened}
 set ControllableActions = {A\UncA}
 
 //ENVIRONMENT
-EMPTY_SET = STOP+{empty_set}.
-
 ENABLEMENT = DISABLE,
 DISABLE = (enable -> ENABLE),
 ENABLE = (disable -> DISABLE | happened -> ENABLE).
 
-EXECUTION = (Events.{enable,disable} -> EXECUTION | exec -> Events.happened -> EXECUTION).
+EXECUTION = (exec -> Events.happened -> EXECUTION | Events.{enable,disable} -> EXECUTION | finished -> EXECUTION).
 
-||Environment = (EMPTY_SET || Events:ENABLEMENT || EXECUTION).
+||Environment = (Events:ENABLEMENT || EXECUTION).
 
 // GOALS
-fluent StHappened = <st.happened, empty_set>
-fluent PoHappened = <po.happened, empty_set>
-fluent RdoHappened = <rdo.happened, empty_set>
-fluent PdHappened = <pd.happened, empty_set>
-fluent SdHappened = <sd.happened, empty_set>
-fluent WkaHappened = <wka.happened, empty_set>
-fluent CoHappened = <co.happened, empty_set>
-fluent RfoodoHappened = <rfoodo.happened, empty_set>
-fluent RfulloHappened = <rfullo.happened, empty_set>
-fluent EatHappened = <eat.happened, empty_set>
-fluent PayHappened = <pay.happened, empty_set>
-fluent FpHappened = <fp.happened, empty_set>
-fluent FgHappened = <fg.happened, empty_set>
+fluent StHappened = <st.happened, finished>
+fluent PoHappened = <po.happened, finished>
+//fluent RdoHappened = <rdo.happened, finished>
+//fluent PdHappened = <pd.happened, finished>
+//fluent SdHappened = <sd.happened, finished>
+fluent WkaHappened = <wka.happened, finished>
+fluent CoHappened = <co.happened, finished>
+fluent RfoodoHappened = <rfoodo.happened, finished>
+//fluent RfulloHappened = <rfullo.happened, finished>
+fluent EatHappened = <eat.happened, finished>
+fluent PayHappened = <pay.happened, finished>
+fluent FpHappened = <fp.happened, finished>
+fluent FgHappened = <fg.happened, finished>
 
 ltl_property StBeforeWka 		= [](wka.happened -> StHappened)
-//ltl_property WkaBeforeLaat 		= [](laat.happened -> WkaHappened)
+//ltl_property WkaBeforeLaat 	= [](laat.happened -> WkaHappened)
 ltl_property StBeforePo 		= [](po.happened -> StHappened)
 
-ltl_property PoBeforeRdo 		= [](rdo.happened -> PoHappened)
+//ltl_property PoBeforeRdo 		= [](rdo.happened -> PoHappened)
 //ltl_property RdoBeforePd 		= [](pd.happened -> RdoHappened)
 //ltl_property PdBeforeSd 		= [](sd.happened -> PdHappened)
-ltl_property RdoBeforeSd 		= [](sd.happened -> RdoHappened)
-ltl_property SdBeforeRfullo		= [](rfullo.happened -> SdHappened)
+//ltl_property RdoBeforeSd 		= [](sd.happened -> RdoHappened)
+//ltl_property SdBeforeRfullo	= [](rfullo.happened -> SdHappened)
 
 ltl_property PoBeforeRfoodo 	= [](rfoodo.happened -> PoHappened)
 ltl_property RfoodoBeforeCo		= [](co.happened -> RfoodoHappened)
 ltl_property CoBeforeFp			= [](fp.happened -> CoHappened)
 ltl_property FpBeforeFg			= [](fg.happened -> FpHappened)
-ltl_property FgBeforeRfullo		= [](rfullo.happened -> FgHappened)
+//ltl_property FgBeforeRfullo		= [](rfullo.happened -> FgHappened)
+ltl_property FgBeforeEat		= [](eat.happened -> FgHappened)
 
-ltl_property RfulloBeforeEat	= [](eat.happened -> RfulloHappened)
+//ltl_property RfulloBeforeEat	= [](eat.happened -> RfulloHappened)
 ltl_property EatBeforePay		= [](pay.happened -> EatHappened)
+//ltl_property RfulloBeforePay	= [](pay.happened -> RfulloHappened)
 
 // Exclusions
 fluent StEnabled = <st.enable, st.disable>
@@ -59,96 +57,102 @@ fluent RfoodoEnabled = <rfoodo.enable, rfoodo.disable>
 fluent CoEnabled = <co.enable, co.disable>
 fluent FpEnabled = <fp.enable, fp.disable>
 fluent FgEnabled = <fg.enable, fg.disable>
-fluent RdoEnabled = <rdo.enable, rdo.disable>
-fluent SdEnabled = <sd.enable, sd.disable>
-fluent RfulloEnabled = <rfullo.enable, rfullo.disable>
+//fluent RdoEnabled = <rdo.enable, rdo.disable>
+//fluent SdEnabled = <sd.enable, sd.disable>
+//fluent RfulloEnabled = <rfullo.enable, rfullo.disable>
 fluent EatEnabled = <eat.enable, eat.disable>
 fluent PayEnabled = <pay.enable, pay.disable>
+fluent OldMustFinish = <pay.happened, finished>
+fluent PaidThisTurn = <pay.happened,exec>
 ltl_property StHappensOnce = []((StHappened && StEnabled) -> !exec)
 ltl_property OrderingPhaseHappensOnce = []((PoHappened && (PoEnabled || WkaEnabled)) -> !exec)
 
-ltl_property RdoHappensOnce = []((RdoHappened && RdoEnabled) -> !exec)
-ltl_property DrinksPhaseHappensOnce = []((SdHappened && (SdEnabled)) -> !exec)
+//ltl_property RdoHappensOnce = []((RdoHappened && RdoEnabled) -> !exec)
+//ltl_property DrinksPhaseHappensOnce = []((SdHappened && (SdEnabled)) -> !exec)
 
 ltl_property RfoodoHappensOnce = []((RfoodoHappened && RfoodoEnabled) -> !exec)
 ltl_property CoHappensOnce = []((CoHappened && CoEnabled) -> !exec)
 ltl_property ServingPhaseHappensOnce = []((FgHappened && (FgEnabled || FpEnabled)) -> !exec)
 
-ltl_property RfulloHappensOnce = []((RfulloHappened && RfulloEnabled) -> !exec)
+//ltl_property RfulloHappensOnce = []((RfulloHappened && RfulloEnabled) -> !exec)
 ltl_property EatHappensOnce = []((EatHappened && EatEnabled) -> !exec)
 ltl_property PayHappensOnce = []((PayHappened && PayEnabled) -> !exec)
+
+ltl_property OldFinishedPolicy 	= [](/*(OldMustFinish -> !{Events.{enable,disable}}) && */(finished -> PaidThisTurn))
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
 controllerSpec EatThenPay = {
-    safety = {StBeforeWka, /*WkaBeforeLaat,*/ StBeforePo, 
-			PoBeforeRdo, RdoBeforeSd, SdBeforeRfullo,
-			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, FgBeforeRfullo, 
-			RfulloBeforeEat, EatBeforePay,
+    safety = {StBeforeWka, StBeforePo, 
+			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
+			FgBeforeEat, EatBeforePay,
 			StHappensOnce, OrderingPhaseHappensOnce,
-			RdoHappensOnce, DrinksPhaseHappensOnce,
 			RfoodoHappensOnce, CoHappensOnce, ServingPhaseHappensOnce,
-			RfulloHappensOnce, EatHappensOnce, PayHappensOnce}
+			EatHappensOnce, PayHappensOnce,
+			OldFinishedPolicy}
     controllable = {ControllableActions}
 }
 
 controller ||Bones = Environment~{EatThenPay}.
 ||BonesController = (Bones || Environment).//@{Events.happened}.
 
-ORDERING = (st.happened -> S0),
-S0 = (po.happened -> ENDING | wka.happened -> S1),
-S1 = (wka.happened -> S1 | po.happened -> ENDING),
-S2 = (wka.happened -> S2 | po.happened -> ENDING),
-ENDING = (rdo.happened -> ENDING | rfoodo.happened -> ENDING).
+||AUX = BonesController\{rfoodo.disable}.
+||OldController = AUX.
 
-DRINKS = (rdo.happened -> sd.happened -> rfullo.happened -> END).
-
-FOOD = (rfoodo.happened -> co.happened -> APPROVE),
+OLD_DESIRED = (st.happened -> S0),
+S0 = (po.happened -> ORDERED | wka.happened -> S0),
+ORDERED = (rfoodo.happened -> co.happened -> APPROVE),
 //PREPARE = (imdp.happened -> S1),
 //S1 = (igao.happened -> pp.happened -> S2 | imdp.happened -> S1), 
 //S2 = (dga.happened -> fd.happened -> CHECK | pp.happened -> S2),
 //CHECK = (da.happened -> PREPARE | a.happened -> APPROVE), 
 APPROVE = (fp.happened -> S3),
-S3 = (fp.happened -> S3 | fg.happened -> rfullo.happened -> END).
+S3 = (fp.happened -> S3 | fg.happened -> eat.happened -> pay.happened -> OLD_DESIRED).
 
-EATING = (rfullo.happened -> eat.happened -> pay.happened -> END).
+//DRINKS = (rdo.happened -> sd.happened -> rfullo.happened -> DRINKS).
 
-property ||OLD_DESIRED = (ORDERING || DRINKS || FOOD || EATING).
+property ||P_OLD_DESIRED = OLD_DESIRED.
 
-||CHECK_OLD = (OldController || OLD_DESIRED).
+||CHECK_OLD = (OldController || P_OLD_DESIRED).
 
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
+fluent NewMustFinish = <eat.happened,finished>
+fluent AteThisTurn = <eat.happened,exec>
 
 ltl_property PayBeforeOrdering = [](st.happened -> PayHappened)
+ltl_property NewFinishedPolicy = [](/*(NewMustFinish -> !{Events.{enable,disable}}) && */(finished -> AteThisTurn))
 
 controllerSpec PayThenEat = {
-    safety = {StBeforeWka, StBeforePo, 
-			PoBeforeRdo, RdoBeforeSd, SdBeforeRfullo,
-			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, FgBeforeRfullo, 
-			RfulloBeforeEat, PayBeforeOrdering,//EatBeforePay,
+    safety = {PayBeforeOrdering, StBeforeWka, StBeforePo, 
+			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
+			FgBeforeEat,
 			StHappensOnce, OrderingPhaseHappensOnce,
-			RdoHappensOnce, DrinksPhaseHappensOnce,
 			RfoodoHappensOnce, CoHappensOnce, ServingPhaseHappensOnce,
-			RfulloHappensOnce, EatHappensOnce, PayHappensOnce}
+			EatHappensOnce, PayHappensOnce,
+			NewFinishedPolicy}
     controllable = {ControllableActions}
 }
 
 controller ||BonesPayThenEat = Environment~{PayThenEat}.
-||BonesNewController = (BonesPayThenEat || Environment).//@{Events.happened}.
+||BonesNewController = (BonesPayThenEat || Environment)@{Events.happened}.
 
-NEW_ORDERING = (pay.happened -> PAID),
-PAID = (st.happened -> S0),
-S0 = (po.happened -> ENDING | wka.happened -> S1),
-S1 = (wka.happened -> S1 | po.happened -> ENDING),
-S2 = (wka.happened -> S2 | po.happened -> ENDING),
-ENDING = (rdo.happened -> ENDING | rfoodo.happened -> ENDING).
+||AUX2 = BonesNewController\{rfoodo.disable}.
+||NewController = AUX2.
 
-NEW_EATING = (rfullo.happened -> eat.happened -> END).
+NEW_DESIRED = (pay.happened -> st.happened -> S0),
+S0 = (po.happened -> ORDERED | wka.happened -> S0),
+ORDERED = (rfoodo.happened -> co.happened -> APPROVE),
+//PREPARE = (imdp.happened -> S1),
+//S1 = (igao.happened -> pp.happened -> S2 | imdp.happened -> S1), 
+//S2 = (dga.happened -> fd.happened -> CHECK | pp.happened -> S2),
+//CHECK = (da.happened -> PREPARE | a.happened -> APPROVE), 
+APPROVE = (fp.happened -> S3),
+S3 = (fp.happened -> S3 | fg.happened -> eat.happened -> NEW_DESIRED).
 
-property ||NEW_DESIRED = (NEW_ORDERING || DRINKS || FOOD || NEW_EATING).
+property ||P_NEW_DESIRED = NEW_DESIRED.
 
-||CHECK_NEW = (BonesNewController || NEW_DESIRED).
-/*
+||CHECK_NEW = (NewController || P_NEW_DESIRED).
+
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
 fluent InTransition = <stopOldSpec, startNewSpec> 
@@ -158,24 +162,23 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 
 //ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 //Mapping Environment
-BEFORE_RECONF = (reconfigure -> AFTER_RECONF | NotPmHappened -> BEFORE_RECONF | pm.happened -> BEFORE_RECONF_PM_HAPPENED),
-BEFORE_RECONF_PM_HAPPENED = (reconfigure -> AFTER_RECONF_PM_HAPPENED | A -> BEFORE_RECONF_PM_HAPPENED),
-AFTER_RECONF = (NotPmHappened -> AFTER_RECONF | pm.happened -> AFTER_RECONF_PM_HAPPENED),
-AFTER_RECONF_PM_HAPPENED = (NotPmHappened -> AFTER_RECONF_PM_HAPPENED).
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-assert AnyAction = (pm.enable || pm.disable || pm.happened || s.enable || s.disable || s.happened || dt.enable || dt.disable || 
-						dt.happened || gm.enable || gm.disable || gm.happened || empty_set || exec)
-ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+//assert AnyAction = (pm.enable || pm.disable || pm.happened || s.enable || s.disable || s.happened || dt.enable || dt.disable || 
+//						dt.happened || gm.enable || gm.disable || gm.happened || empty_set || exec)
+//ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property KEEP_OLD_SPEC = []((StHappened && beginUpdate) -> !startNewSpec)
 
 updatingController UpdCont = {
-    oldController = SafeController,
+    oldController = BonesController,
     mapping = MappingEnvironment,
-    oldGoal = SafeSpec, 
-    newGoal = LiveSpec,
+    oldGoal = EatThenPay, 
+    newGoal = PayThenEat,
 //	T = True is executed if no transition requirement is set
-	transition = NoTransition,
+//	transition = KEEP_OLD_SPEC,
 	nonblocking
 }
 
@@ -188,5 +191,3 @@ updatingController UpdCont = {
 //assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
 //assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
 //assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
-
-*/

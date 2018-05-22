@@ -51,7 +51,11 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 		// MAPPING
 		CompositeState mapping = composeLTS(this.getMapping().toString());
-		CompositeState newEnvironment = composeLTS(this.getNewEnvironment().toString());
+		CompositeState newEnvironment = null;
+		if (!this.getNewEnvironment().toString().equals("unknown")) {
+			newEnvironment = composeLTS(this.getNewEnvironment().toString());
+		}
+
 
 		// GOAL
 		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());

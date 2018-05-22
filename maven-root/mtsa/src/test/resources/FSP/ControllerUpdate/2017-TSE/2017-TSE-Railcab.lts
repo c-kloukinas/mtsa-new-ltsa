@@ -147,8 +147,8 @@ assert AnyAction = (requestEnter || brake || emergencyBrake || idle_c || checkCr
 
 fluent Ebrake = <emergencyBrake, endOfTS>
 
-ltl_property T_BRAKE = ((StopOldSpec && !StartNewSpec) -> ((NoReturn || Ebrake) -> LastEmergencyBrake))
-ltl_property T_NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property T_BRAKE = []((StopOldSpec && !StartNewSpec) -> ((NoReturn || Ebrake) -> LastEmergencyBrake))
+ltl_property T_NO_TP = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 updatingController UpdCont = {
     oldController = EnvironmentAndController,
