@@ -96,8 +96,8 @@ updatingController UpdCont = {
     oldGoal = OldSpec, 
     newGoal = NewSpec,
 //	T = True is executed if no transition requirement is set
-//	transition = LeavesPumpOn,
-	transition = NoTransition,
+	transition = LeavesPumpOn,
+//	transition = NoTransition,
 	nonblocking
 }
 
