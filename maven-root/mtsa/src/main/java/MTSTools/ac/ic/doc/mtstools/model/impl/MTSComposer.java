@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import java.util.*;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -75,7 +76,7 @@ public class MTSComposer {
 							Pair<Long, TransitionType> toB = itB.next();
 							Long nextState = code(mtsA, mtsB, toA.getFirst(), toB.getFirst());
 							TransitionType type;
-							if (toA.getSecond() == TransitionType.REQUIRED
+ 							if (toA.getSecond() == TransitionType.REQUIRED
 									&& toB.getSecond() == TransitionType.REQUIRED) {
 								type = TransitionType.REQUIRED;
 							} else {

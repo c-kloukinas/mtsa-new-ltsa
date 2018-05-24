@@ -66,8 +66,10 @@ public class MTSKnowledge {
         }
 
         for(int i = numOfMachines; i < machines.length; i++) {
+            System.out.println("ANTES DEL DEADLOCK FIX");
             System.out.println(machines[i].toString());
             transformErrorIntoDeadlock(machines[i], alphabet);
+            System.out.println("DESPUES DEL DEADLOCK FIX");
             System.out.println(machines[i].toString());
         }
     }
@@ -92,6 +94,40 @@ public class MTSKnowledge {
                 }
             }
         }
+
+        //Agrego un nuevo estado que va a reemplazar al -1
+        Long newState = (long)currentMachine.getStates().size();
+        currentMachine.addState(newState);
+
+
+        //Tengo que buscar todas las transiciones que me llevan al estado -1 (no hay transiciones maybe)
+        for(Long from : currentMachine.getStates())
+        {
+
+            for(Pair<String, Long> transition : currentMachine.getTransitions(from, MTS.TransitionType.REQUIRED))
+            {
+                if(transition.getSecond() == -1)
+                {
+                    currentMachine.addTransition(from, transition.getFirst(), newState, MTS.TransitionType.REQUIRED);
+                    currentMachine.removeTransition(from, transition.getFirst(), transition.getSecond(), MTS.TransitionType.REQUIRED);
+                }
+
+            }
+            /*
+            Iterator<Pair<String, Long>> it = currentMachine.getTransitions(from, MTS.TransitionType.REQUIRED).iterator();
+            while(it.hasNext())
+            {
+                Pair<String, Long> transition = it.next();
+                if(transition.getSecond() == -1)
+                {
+                    currentMachine.addTransition(from, transition.getFirst(), newState, MTS.TransitionType.REQUIRED);
+                    currentMachine.removeTransition()
+                }
+
+            }
+            */
+        }
+
     }
 
     public void updateCurrentStateActions(int machineNumber, Set<String> worldActions)
@@ -107,7 +143,7 @@ public class MTSKnowledge {
             String action = requiredIterator.next().getFirst();
             if(!worldActions.contains(action))
             {
-                throw new RuntimeException("WORLD ISN'T AN IMPLEMENTATION OF MTS. WORLD ACTIONS: " + worldActions + "REQUIRED TRANSITIONS" + machine.getTransitions(currentState, MTS.TransitionType.REQUIRED));
+                //throw new RuntimeException("WORLD ISN'T AN IMPLEMENTATION OF MTS. WORLD ACTIONS: " + worldActions + "REQUIRED TRANSITIONS" + machine.getTransitions(currentState, MTS.TransitionType.REQUIRED));
 
             }
         }

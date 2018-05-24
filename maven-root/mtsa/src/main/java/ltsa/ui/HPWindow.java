@@ -2125,7 +2125,6 @@ public class HPWindow extends JFrame implements Runnable {
         }
 
 
-
         //safety machines will be those from numOfMachines index until numOfMachines + numOfSafetyMachines - 1
         int safetyIndex = numOfMachines;
         while(safetyIndex < numOfMachines + numOfSafetyMachines - 1) {
@@ -2288,7 +2287,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         this.ltsOutput.outln( action + " ->   " + currentStates);
     }
-
+    //FIXME: cambiar para arreglar problema de desfasaje de estados en maquinas de safety
     private void drawExplorationMachines()
     {
         //Update knowledge machines in current

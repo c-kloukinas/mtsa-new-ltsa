@@ -156,7 +156,7 @@ public class MTSExplorerTest {
         controllableActions.add("esperar");
         controllableActions.add("cruzar");
 
-        return new World(world_machines, new String[3], controllableActions);
+        return new World(world_machines, new String[3], controllableActions, 3);
     }
 
     private GRControllerGoal<String> createGoal()
@@ -222,7 +222,7 @@ public class MTSExplorerTest {
         world_initial_states[1] = 0L;
         world_initial_states[2] = 0L;
 
-        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, new String[3], world_initial_states );
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, new String[3], world_initial_states, 3);
 
         World world = createWorld();
 
@@ -256,7 +256,7 @@ public class MTSExplorerTest {
         world_initial_states[1] = 0L;
         world_initial_states[2] = 0L;
 
-        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, new String[3], world_initial_states );
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, new String[3], world_initial_states, 3 );
 
         World world = createWorld();
 
@@ -317,7 +317,7 @@ public class MTSExplorerTest {
         world_initial_states[1] = 0L;
         world_initial_states[2] = 0L;
 
-        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, new String[3], world_initial_states );
+        MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, new String[3], world_initial_states, 3 );
 
         World world = createWorld();
 

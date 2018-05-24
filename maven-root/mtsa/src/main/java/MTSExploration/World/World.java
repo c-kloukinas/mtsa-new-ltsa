@@ -14,6 +14,7 @@ public class World {
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
+    private int numOfMachines;
 
 
     /**
@@ -39,9 +40,12 @@ public class World {
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
+        this.numOfMachines = numOfMachines;
+
 
         for(int i = numOfMachines; i < machines.length; i++ )
             transformErrorIntoDeadlock(machines[i], alphabet);
+
     }
 
     private void transformErrorIntoDeadlock(LTS<Long, String> currentMachine, Set<String> alphabet)
@@ -187,7 +191,7 @@ public class World {
 
     public Long[] getCurrentStates()
     {
-        return currentStates;
+        return this.currentStates;
     }
 
     public Long getCurrentState(int machineIdx)
@@ -197,17 +201,17 @@ public class World {
 
     public LTS[] getMachines()
     {
-        return machines;
+        return this.machines;
     }
 
     public void reset()
     {
-        for(int i = 0; i < machines.length; i++)
-            currentStates[i] = machines[i].getInitialState();
+        for(int i = 0; i < this.machines.length; i++)
+            this.currentStates[i] = this.machines[i].getInitialState();
     }
 
     public Long[] getInitialStates()
     {
-        return currentStates;
+        return this.currentStates;
     }
 }

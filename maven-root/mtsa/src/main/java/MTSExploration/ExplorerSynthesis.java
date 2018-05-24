@@ -40,8 +40,17 @@ public class ExplorerSynthesis {
         this.allSolver = this.getGRGameSolver(plant, goal, output);
 
         this.allSolver.solveGame();
-        if (allSolver.isWinning(plant.getInitialState()))
+        if (allSolver.isWinning(plant.getInitialState())) {
+            allSolver.buildStrategy();
+            Strategy<Long, Integer> strategy = allSolver.buildStrategy();
+            Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = allSolver.getWorseRank();
+            MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, goal.getLazyness());
+            result.removeUnreachableStates();
+            MTS<Long, String> printable = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(result);
+            System.out.println("Inital state: " +  printable.getInitialState());
+            System.out.println(printable.toString());
             return MTSControlProblemAnswer.ALL;
+        }
 
         Set<String> newActions = new HashSet<String>();
         for (String action : envStar.getActions()) {
