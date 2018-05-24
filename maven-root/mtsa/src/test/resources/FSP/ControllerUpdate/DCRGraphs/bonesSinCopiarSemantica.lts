@@ -169,7 +169,7 @@ AFTER_RECONF = (A -> AFTER_RECONF).
 
 //assert AnyAction = (pm.enable || pm.disable || pm.happened || s.enable || s.disable || s.happened || dt.enable || dt.disable || 
 //						dt.happened || gm.enable || gm.disable || gm.happened || empty_set || exec)
-//ltl_property NoTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+//ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
 ltl_property KEEP_OLD_SPEC = []((StHappened && beginUpdate) -> !startNewSpec)
 
 updatingController UpdCont = {

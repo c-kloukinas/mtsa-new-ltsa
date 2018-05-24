@@ -2,7 +2,10 @@ package ltsa.MultiCore;
 
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import jargs.gnu.CmdLineParser;
+import ltsa.lts.CompositeState;
 import ltsa.lts.FileInput;
+import ltsa.lts.PrintTransitions;
+import ltsa.ui.FileOutput;
 import ltsa.ui.StandardOutput;
 import org.apache.commons.io.FilenameUtils;
 
@@ -59,7 +62,10 @@ public class TestMultiCore {
             return;
         }
         try {
-            MTSCompiler.getInstance().compileComposite("C", inputLTS, new StandardOutput());
+            CompositeState cs = MTSCompiler.getInstance().compileComposite("UPDATE_CONTROLLER", inputLTS, new StandardOutput());
+            FileOutput file = new FileOutput();
+            new PrintTransitions(cs.getComposition()).print(file);
+            file.close();
         } catch (IOException e) {
             e.printStackTrace();
         }

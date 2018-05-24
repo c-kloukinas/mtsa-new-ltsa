@@ -13,7 +13,7 @@ public class PrintTransitions {
   }
     public void print( LTSOutput output ) {
     	//ISSUE
-        print( output , 9000 );
+        print( output , 9999999 );
     }
   
   public void print(LTSOutput output, int MAXPRINT) {
