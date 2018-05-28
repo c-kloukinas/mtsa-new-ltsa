@@ -70,7 +70,7 @@ public class TransitionEdge {
 			}
 			label = label.substring(0, label.length()-4);
 			label += "</html>";
-			//System.out.println(label);
+//			//System.out.println(label);
 			transitionLabel = label;
 		}
 		return transitionLabel;

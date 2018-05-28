@@ -10,7 +10,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 
-public class CompactStateTest {
+public class CompactStateGetAlphabetTest {
 
 
     private String resourceFolder = "./Alphabet";
@@ -46,6 +46,12 @@ public class CompactStateTest {
     public void getLTSAlphabet() throws Exception {
         String[] solution = new String[]{"a", "b", "c", "d"};
         assertFileWithAlphabetSolution("lts_alphabet.lts", solution);
+    }
+
+    @Test
+    public void getLTSAlphabetExpanded() throws Exception {
+        String[] solution = new String[]{"a", "b", "c", "d", "added"};
+        assertFileWithAlphabetSolution("lts_alphabet_expand.lts", solution);
     }
 
     @Test

@@ -174,6 +174,7 @@ public class CompositionExpression {
     boolean makeController = false;
     boolean makeSyncController = false;
     boolean makeMDP = false;
+    boolean isProbabilistic = false;
     boolean makeEnactment = false;
     boolean checkCompatible = false;
     boolean isStarEnv = false;
@@ -303,6 +304,7 @@ public class CompositionExpression {
         c.makeClousure = makeClousure;
         c.makeAbstract = makeAbstract;
         c.makeMDP = makeMDP;
+        c.isProbabilistic = isProbabilistic; //TODO assign correct value
         c.makeEnactment = makeEnactment;
         c.makeController = makeController;
         c.makeSyncController = makeSyncController;
@@ -562,7 +564,8 @@ class ProcessRef {
             }
 
             if (this.passBackClone) {
-                machines.addElement(mach.myclone()); // pass back clone
+                CompactState myclone = mach.myclone();
+				machines.addElement(myclone); // pass back clone
             }
             c.compiledProcesses.put(mach.name, mach); // add to compiled
             // processes
@@ -573,6 +576,7 @@ class ProcessRef {
             return true;
         }
         return false;
+        
     }
 
     private boolean isAConstraint(CompositionExpression c, Vector machines, LTSOutput output, Vector<Value> actuals, String refname) {

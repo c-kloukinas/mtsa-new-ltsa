@@ -30,29 +30,33 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 	// PLEASE REMOVE!!!
 	private Set<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>> worseRank = new HashSet<Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>>();
 
-	protected void updateRank(StrategyState<S, Integer> strategyState, Rank bestRank) {
+	protected void updateRank(StrategyState<S, Integer> strategyState,
+			Rank bestRank) {
 		S state = strategyState.getState();
 
 		if (bestRank.isInfinity()) {
 			// Sets infinite rank for state for all guarantees.
 			for (int i = 1; i <= getGRGoal().getGuaranteesQuantity(); i++) {
 				// TODO: getInfinityFor, may need to be moved to GRRankSystem
-				GRRank infinityFor = GRRank
-						.getInfinityFor(this.getRankSystem().getContext(new StrategyState<S, Integer>(state, i)));
-				this.getRankSystem().set(new StrategyState<S, Integer>(state, i), infinityFor);
+				GRRank infinityFor = GRRank.getInfinityFor(this.getRankSystem()
+						.getContext(new StrategyState<S, Integer>(state, i)));
+				this.getRankSystem().set(
+						new StrategyState<S, Integer>(state, i), infinityFor);
 			}
 		} else {
 			this.getRankSystem().set(strategyState, bestRank);
 		}
 	}
 
-	protected void addIfNotIn(Collection<StrategyState<S, Integer>> pending, StrategyState<S, Integer> state) {
+	protected void addIfNotIn(Collection<StrategyState<S, Integer>> pending,
+			StrategyState<S, Integer> state) {
 		if (!pending.contains(state)) {
 			pending.add(state);
 		}
 	}
 
-	protected boolean needsToBeUpdated(StrategyState<S, Integer> predecesorStrategyState) {
+	protected boolean needsToBeUpdated(
+			StrategyState<S, Integer> predecesorStrategyState) {
 
 		Rank best = this.best(predecesorStrategyState);
 		Rank rank = this.getRankSystem().getRank(predecesorStrategyState);
@@ -68,20 +72,19 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 		if (!isGameSolved()) {
 			this.solveGame();
 		}
-		return !this.getRankSystem().getRank(new StrategyState<S, Integer>(state, 1)).isInfinity();
+		return !this.getRankSystem()
+				.getRank(new StrategyState<S, Integer>(state, 1)).isInfinity();
 	}
 
 	/**
 	 * 
-	 * @param state
-	 *            , is the state we're evaluating
+	 * @param state, is the state we're evaluating
 	 * @param succ
-	 * @param guaranteeId
-	 * @param nextGuaranteeId
 	 * @param mayIncrease
 	 * @return
 	 */
-	public boolean isBetterThan(StrategyState<S, Integer> state, StrategyState<S, Integer> succ, boolean mayIncrease) {
+	public boolean isBetterThan(StrategyState<S, Integer> state,
+			StrategyState<S, Integer> succ, boolean mayIncrease) {
 
 		Rank succRank = this.getRankSystem().getRank(succ);
 
@@ -89,14 +92,14 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 
 		// int actualStateVSsuccessor = stateRank.compareTo(succRank);
 
-		boolean isInAssumption = getGRGoal().getAssumption(stateRank.getAssume()).contains(state.getState());
+		boolean isInAssumption = getGRGoal().getAssumption(
+				stateRank.getAssume()).contains(state.getState());
 
 		return ((mayIncrease && !succRank.isInfinity()) ||
 
-				(!mayIncrease &&
+		(!mayIncrease &&
 
-						((stateRank.compareTo(succRank) > 0)
-								|| (stateRank.compareTo(succRank) == 0 && !isInAssumption))));
+		((stateRank.compareTo(succRank) > 0) || (stateRank.compareTo(succRank) == 0 && !isInAssumption))));
 
 	}
 
@@ -105,7 +108,8 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 	}
 
 	public int getNextGuarantee(int guaranteeId, S state) {
-		if (getGRGoal().getGuarantee(guaranteeId).contains(state) || getGRGoal().getFailures().contains(state)) {
+		if (getGRGoal().getGuarantee(guaranteeId).contains(state)
+				|| getGRGoal().getFailures().contains(state)) {
 			return this.increaseGuarantee(guaranteeId);
 		} else {
 			return guaranteeId;
@@ -139,52 +143,71 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 		Set<S> winningStates = this.getWinningStates();
 
 		for (S state : winningStates) {
-			for (int guaranteeId = 1; guaranteeId <= getGRGoal().getGuaranteesQuantity(); guaranteeId++) {
-				StrategyState<S, Integer> source = new StrategyState<S, Integer>(state, guaranteeId);
+			for (int guaranteeId = 1; guaranteeId <= getGRGoal()
+					.getGuaranteesQuantity(); guaranteeId++) {
+				StrategyState<S, Integer> source = new StrategyState<S, Integer>(
+						state, guaranteeId);
 
-				int nextMemoryToConsider = this.getNextGuaranteeStrategy(guaranteeId, state);
+				int nextMemoryToConsider = this.getNextGuaranteeStrategy(
+						guaranteeId, state);
 
 				// If either a guarantee or a failure was just visited then it
 				// is ok for the successor of state to have higher rank.
-				boolean rankMayIncrease = getGRGoal().getGuarantee(guaranteeId).contains(state)
+				boolean rankMayIncrease = getGRGoal().getGuarantee(guaranteeId)
+						.contains(state)
 						|| getGRGoal().getFailures().contains(state);
 
 				Set<StrategyState<S, Integer>> successors = new HashSet<StrategyState<S, Integer>>();
 
-				this.addUncontrollableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors);
+				this.addUncontrollableSuccesors(state, source,
+						nextMemoryToConsider, rankMayIncrease, successors);
 
-				this.addControllableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors);
+				this.addControllableSuccesors(state, source,
+						nextMemoryToConsider, rankMayIncrease, successors);
 
-				Validate.notEmpty(successors, "\n State:" + source + " should have at least one successor.");
+				Validate.notEmpty(successors, "\n State:" + source
+						+ " should have at least one successor.");
 				result.addSuccessors(source, successors);
 			}
 		}
 		return result;
 	}
 
-	protected void addUncontrollableSuccesors(S state, StrategyState<S, Integer> source, int nextMemoryToConsider,
+	protected void addUncontrollableSuccesors(S state,
+			StrategyState<S, Integer> source, int nextMemoryToConsider,
 			boolean rankMayIncrease, Set<StrategyState<S, Integer>> successors) {
 		for (S succ : this.getGame().getUncontrollableSuccessors(state)) {
-			Validate.isTrue(this.isBetterThan(source, new StrategyState<S, Integer>(succ, nextMemoryToConsider),
-					rankMayIncrease), "State: " + succ + " must have a better rank than state: " + state);
-			StrategyState<S, Integer> target = new StrategyState<S, Integer>(succ, nextMemoryToConsider);
+			Validate.isTrue(this.isBetterThan(source,
+					new StrategyState<S, Integer>(succ, nextMemoryToConsider),
+					rankMayIncrease), "State: " + succ
+					+ " must have a better rank than state: " + state);
+			StrategyState<S, Integer> target = new StrategyState<S, Integer>(
+					succ, nextMemoryToConsider);
 			successors.add(target);
 		}
 	}
 
-	protected void addControllableSuccesors(S state, StrategyState<S, Integer> source, int nextMemoryToConsider,
+	protected void addControllableSuccesors(S state,
+			StrategyState<S, Integer> source, int nextMemoryToConsider,
 			boolean rankMayIncrease, Set<StrategyState<S, Integer>> successors) {
 		for (S succ : this.getGame().getControllableSuccessors(state)) {
-			if (this.isBetterThan(source, new StrategyState<S, Integer>(succ, nextMemoryToConsider), rankMayIncrease)) {
-				Validate.isTrue(this.isWinning(succ), "state: " + succ + " it's not winning.");
-				StrategyState<S, Integer> target = new StrategyState<S, Integer>(succ, nextMemoryToConsider);
+			if (this.isBetterThan(source, new StrategyState<S, Integer>(succ,
+					nextMemoryToConsider), rankMayIncrease)) {
+				Validate.isTrue(this.isWinning(succ), "state: " + succ
+						+ " it's not winning.");
+				StrategyState<S, Integer> target = new StrategyState<S, Integer>(
+						succ, nextMemoryToConsider);
 				successors.add(target);
 			}
 
-			else if (getGRGoal().buildPermissiveStrategy() && this.isWinning(succ)) {
-				StrategyState<S, Integer> target = new StrategyState<S, Integer>(succ, nextMemoryToConsider);
+			else if (getGRGoal().buildPermissiveStrategy()
+					&& this.isWinning(succ)) {
+				StrategyState<S, Integer> target = new StrategyState<S, Integer>(
+						succ, nextMemoryToConsider);
 				successors.add(target);
-				this.getWorseRank().add(new Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>(source, target));
+				this.getWorseRank()
+						.add(new Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>(
+								source, target));
 			}
 		}
 	}
@@ -201,8 +224,10 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 		// TODO: getNExtGuarantee should get a strategy state?
 		GRRank bestRank = this.getBestFromSuccessors(state, guarantee);
 
-		if (getGRGoal().getGuarantee(guarantee).contains(state) || getGRGoal().getFailures().contains(state)) {
-			GRRankContext initialGuaranteeContext = this.getRankSystem().getContext(strategyState);
+		if (getGRGoal().getGuarantee(guarantee).contains(state)
+				|| getGRGoal().getFailures().contains(state)) {
+			GRRankContext initialGuaranteeContext = this.getRankSystem()
+					.getContext(strategyState);
 
 			// In this case, the infinity value of bestRank and returnRank may
 			// be different.
@@ -215,7 +240,8 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 				// for this guaranteeId the rank is "zero"
 				return new GRRank(initialGuaranteeContext);
 			}
-		} else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(state)) {
+		} else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(
+				state)) {
 			bestRank.increase();
 		}
 
@@ -227,10 +253,12 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 		if (getGame().isUncontrollable(state)) {
 			// there is no assumption about the environment
 			return this.getRankSystem().getMax(
-					GRUtils.getStrategyStatesFrom(nextGuarantee, this.getGame().getUncontrollableSuccessors(state)));
+					GRUtils.getStrategyStatesFrom(nextGuarantee, this.getGame()
+							.getUncontrollableSuccessors(state)));
 		} else {
 			return this.getRankSystem().getMin(
-					GRUtils.getStrategyStatesFrom(nextGuarantee, this.getGame().getControllableSuccessors(state)));
+					GRUtils.getStrategyStatesFrom(nextGuarantee, this.getGame()
+							.getControllableSuccessors(state)));
 		}
 	}
 

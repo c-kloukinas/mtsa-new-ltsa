@@ -24,7 +24,7 @@ import static org.junit.Assert.assertTrue;
 @RunWith(Parameterized.class)
 public class TestLTSCompose {
 
-    private static final String resourceFolder = "./FSP";
+    private static final String resourceFolder = "FSP";
     private static LTSTestsUtils myUtils;
     private File ltsFile;
 

@@ -16,7 +16,7 @@ public class HeightGetter implements AltitudeListener {
 	@Override
 	public void receivedExtendedAltitude(Altitude al) {
 		this.height=al.getRaw();
-		System.out.println(al.toString());
+//		System.out.println(al.toString());
 		
 	}
 	public int getHeight(){

@@ -20,6 +20,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToLTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
 import ltsa.custom.SceneAnimator;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -179,6 +180,7 @@ public class HPWindow extends JFrame implements Runnable {
     JCheckBoxMenuItem setAlphaLTL;
     JCheckBoxMenuItem setSynchLTL;
     JCheckBoxMenuItem setPartialOrder;
+    JCheckBoxMenuItem setParallelSynthesis;
     JCheckBoxMenuItem setObsEquiv;
     JCheckBoxMenuItem setReduction;
     JCheckBoxMenuItem setBigFont;
@@ -427,6 +429,7 @@ public class HPWindow extends JFrame implements Runnable {
         tools.add(createTool("icon/resume.png", "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
         tools.addSeparator();
+        tools.add(createTool("icon/blanker.gif", "Blank Screen", new BlankAction()));
 
         getContentPane().add("North", tools);
     }
@@ -470,20 +473,20 @@ public class HPWindow extends JFrame implements Runnable {
         }
 
 
-        menu_enactment = new JMenu("Enactment");
-        mb.add(menu_enactment);
-        // menu_enactment_enactors = new JMenu("Enactors");
-        // menu_enactment.add(menu_enactment_enactors);
-        // Loads robot enactors
-        // fillEnactorsMenu(menu_enactment_enactors);
-
-        menu_enactment_options = new JMenuItem("Options");
-        menu_enactment_options.addActionListener(new DoAction(DO_ENACTORSOPTIONS));
-        menu_enactment.add(menu_enactment_options);
+//        menu_enactment = new JMenu("Enactment");
+//        mb.add(menu_enactment);
+//        // menu_enactment_enactors = new JMenu("Enactors");
+//        // menu_enactment.add(menu_enactment_enactors);
+//        // Loads robot enactors
+//        // fillEnactorsMenu(menu_enactment_enactors);
+//
+//        menu_enactment_options = new JMenuItem("Options");
+//        menu_enactment_options.addActionListener(new DoAction(DO_ENACTORSOPTIONS));
+//        menu_enactment.add(menu_enactment_options);
 
         menu_enactment_run = new JMenuItem("Run model");
         menu_enactment_run.addActionListener(new DoAction(DO_RUNENACTORS));
-        menu_enactment.add(menu_enactment_run);
+//        menu_enactment.add(menu_enactment_run);
         JMenu graphUpdateMenu = new GraphUpdateMenu();
         mb.add(graphUpdateMenu);
         SchedulerFactory<Long, String> schedulerFactory = null;
@@ -529,6 +532,12 @@ public class HPWindow extends JFrame implements Runnable {
         setPartialOrder.addActionListener(opt);
         option.add(setPartialOrder);
         setPartialOrder.setSelected(false);
+
+        // On off Parallel Synthesis
+        setParallelSynthesis = new JCheckBoxMenuItem("Parallel Synthesis");
+        setParallelSynthesis.addActionListener(opt);
+        option.add(setParallelSynthesis);
+        setParallelSynthesis.setSelected(true);
 
         compositionStrategy = new JMenu("Composition Strategy");
         strategyGroup = new ButtonGroup();
@@ -829,12 +838,6 @@ public class HPWindow extends JFrame implements Runnable {
     // Dipi
 
 
-    // Naha
-
-    private static final int DO_RUNENACTORS = 17;
-    private static final int DO_ENACTORSOPTIONS = 18;
-
-
     static final int DO_ARRANGED_ANIMATOR = 19;
     static final int DO_EXPLORATION = 21;
     static final int DO_EXPLORATION_RESUME = 23;
@@ -844,6 +847,9 @@ public class HPWindow extends JFrame implements Runnable {
     static final int DO_CHOOSE_COMPACT_EXPLORATION = 27;
     static final int DO_deterministic = 999;
     // Naha
+
+    private static final int DO_RUNENACTORS = 17;
+    private static final int DO_ENACTORSOPTIONS = 18;
 
     // >>> AMES: multiple ce
     private final static int DO_safety_multi_ce = 20;
@@ -981,7 +987,11 @@ public class HPWindow extends JFrame implements Runnable {
                 case DO_GRAPH_UPDATE:
                     doGraphUpdate();
                     break;
-
+                case DO_execute:
+                    animate();
+                    break;
+                default:
+                    ltsOutput.outln("**** The option selected is not implemented. ");
             }
         } catch (Throwable e) {
             showOutput();
@@ -1068,7 +1078,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private final static String fileType = "*.lts";
     private String openFile = fileType;
-    String currentDirectory;
+    public String currentDirectory;
     private String savedText = "";
 
     private void newFile() {
@@ -1076,6 +1086,7 @@ public class HPWindow extends JFrame implements Runnable {
             setTitle("MTS Analyser");
             savedText = "";
             openFile = fileType;
+            currentDirectory = System.getProperty("user.home");
             input.setText("");
             swapto(0);
             output.setText("");
@@ -1090,6 +1101,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (checkSave()) {
             invalidateState();
             ltsOutput.clearOutput();
+            currentDirectory = dir;
             doOpenFile(dir, ex, true);
         }
         input.getDocument().addUndoableEditListener(undoHandler);
@@ -1116,6 +1128,7 @@ public class HPWindow extends JFrame implements Runnable {
     private void doOpenFile(String dir, String f, boolean resource) {
         if (f != null)
             try {
+                ltsOutput.clearOutput();
                 openFile = f;
                 setTitle("MTSA - " + openFile);
                 InputStream fin;
@@ -1373,7 +1386,13 @@ public class HPWindow extends JFrame implements Runnable {
                 FormulaFactory.normalLTL = !setSynchLTL.isSelected();
             else if (source == setPartialOrder)
                 Analyser.partialOrderReduction = setPartialOrder.isSelected();
-            else if (source == setObsEquiv)
+            else if (source == setParallelSynthesis) {
+                if (setParallelSynthesis.isSelected()) {
+                    ComputerOptions.getInstance().setAllowedThreads(Runtime.getRuntime().availableProcessors());
+                } else {
+                    ComputerOptions.getInstance().setAllowedThreads(1);
+                }
+            } else if (source == setObsEquiv)
                 Analyser.preserveObsEquiv = setObsEquiv.isSelected();
             else if (source == setReduction)
                 CompositeState.reduceFlag = setReduction.isSelected();
@@ -1914,6 +1933,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void doparse(Hashtable cs, Hashtable ps, Hashtable ex) {
         resetInput();
+        ltsOutput.clearOutput();
         LTSCompiler comp = new LTSCompiler(ltsInputString, ltsOutput, currentDirectory);
         try {
             comp.parse(cs, ps, ex);
@@ -2741,16 +2761,27 @@ public class HPWindow extends JFrame implements Runnable {
             refinementWindow.pack();
             refinementWindow.setVisible(true);
             if (refinementOptions.isValid()) {
-                boolean areRefinement = TransitionSystemDispatcher
-                        .isRefinement(selectMachine(refinementOptions
-                                        .getRefinesModel()),
-                                selectMachine(refinementOptions
-                                        .getRefinedModel()), refinementOptions
-                                        .getRefinementSemantic(), ltsOutput);
+                // temporal: translate to probabilistic.
+
+                CompactState refines = selectMachine(refinementOptions.getRefinesModel());
+                CompactState refined = selectMachine(refinementOptions.getRefinedModel());
+                boolean isThereAProb = false;
+                if (CompactStateUtils.isProbabilisticMachine(refines)) {
+                    refines = CompactStateUtils.convertToNonProbabilistic(refines);
+                    isThereAProb = true;
+                }
+                if (CompactStateUtils.isProbabilisticMachine(refined)) {
+                    refined = CompactStateUtils.convertToNonProbabilistic(refined);
+                    isThereAProb = true;
+                }
+                if (isThereAProb) {
+                    ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based Bisimulation will be applied.");
+                }
+
+                boolean areRefinement = TransitionSystemDispatcher.isRefinement(refines, refined,
+                        refinementOptions.getRefinementSemantic(), ltsOutput);
                 if (refinementOptions.isBidirectionalCheck()) {
-                    areRefinement &= TransitionSystemDispatcher.isRefinement(
-                            selectMachine(refinementOptions.getRefinedModel()),
-                            selectMachine(refinementOptions.getRefinesModel()),
+                    areRefinement &= TransitionSystemDispatcher.isRefinement(refined, refines,
                             refinementOptions.getRefinementSemantic(), ltsOutput);
                     if (areRefinement) {
                         ltsOutput.outln(" ");
@@ -3035,7 +3066,7 @@ public class HPWindow extends JFrame implements Runnable {
         if (args.length > 0) {
             SwingUtilities.invokeLater(new ScheduleOpenFile(window, args[0]));
         } else {
-            window.currentDirectory = System.getProperty("user.dir");
+            window.currentDirectory = System.getProperty("user.home");
         }
     }
 

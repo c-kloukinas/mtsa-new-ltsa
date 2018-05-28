@@ -56,7 +56,7 @@ public class EV3RobotDriver {
 		try {
 			comm.run();
 		} catch (Exception e) {
-			System.out.println("Error " + e.getMessage());
+//			System.out.println("Error " + e.getMessage());
 			Button.waitForAnyPress();
 		} 
 		

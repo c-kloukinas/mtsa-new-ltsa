@@ -348,17 +348,18 @@ public class TransitionSystemDispatcher {
      */
     private static void mdpComposeAbstraction(CompositeState toCompose, LTSOutput ltsOutput) {
         long initialTime = System.currentTimeMillis();
+        MDP lastMachine;
+        lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
         if (toCompose.machines.size() >= 2) {
-            MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
                 MDP mdp2 = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(i));
-                System.out.println(mdp1);
-                System.out.println(mdp2);
+//                //System.out.println(mdp1);
+//                //System.out.println(mdp2);
 
                 // with a better class hierarchy this shouldn't be needed
-                MTS<Long, String> mts1 = AutomataToMDPConverter.getInstance().convert(mdp1);
-                MTS<Long, String> mts2 = AutomataToMDPConverter.getInstance().convert(mdp2);
+                MTS<Long, String> mts1 = MDPToAutomataConverter.getInstance().convert(mdp1);
+                MTS<Long, String> mts2 = MDPToAutomataConverter.getInstance().convert(mdp2);
                 BinaryRelation<Long, Long> simulation = new LTSSimulationSemantics().getLargestRelation(mts1, mts2);
                 if (simulation.size() == 0)
                     ltsOutput.outln("WARNING: simulation is empty");
@@ -366,18 +367,19 @@ public class TransitionSystemDispatcher {
                 // CompositeState goalBuchi =
                 // AssertDefinition.compile(ltsOutput, "MDPGOAL");
 
-                System.out.println("Name of *A* is " + toCompose.machines.get(i).name); //
+//                //System.out.println("Name of *A* is " + toCompose.machines.get(i).name); //
                 MDP composed = MDP.composeAbstraction(mdp1, mdp2, simulation); // MDP.compose(mdp1,
                 // mdp2);//
-                System.out.println("\n" + composed);
+//                //System.out.println("\n" + composed);
                 lastMachine = composed;
+                toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
             }
-
-            toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-            lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
-
-            ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
+        } else {
+            toCompose.composition = toCompose.machines.get(0);
         }
+        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+
+        ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
 
     /*
@@ -387,15 +389,15 @@ public class TransitionSystemDispatcher {
     private static void mdpComposeEnactment(CompositeState toCompose, List<String> controlledActions,
                                             LTSOutput ltsOutput) {
         long initialTime = System.currentTimeMillis();
+        MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
         if (toCompose.machines.size() >= 2) {
-            MDP lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
                 MDP mdp2 = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(i));
-                System.out.println(mdp1);
-                System.out.println(mdp2);
+//                //System.out.println(mdp1);
+//                //System.out.println(mdp2);
 
-                System.out.println("Name of *C* is " + toCompose.machines.get(i).name);
+//                //System.out.println("Name of *C* is " + toCompose.machines.get(i).name);
 
                 // apply state labels stored from synthesis
                 for (Long s : mdp2.getStates()) {
@@ -405,15 +407,15 @@ public class TransitionSystemDispatcher {
                 }
 
                 MDP composed = MDP.composeEnactment(mdp1, mdp2, controlledActions);
-                System.out.println("\n" + composed);
+//                //System.out.println("\n" + composed);
                 lastMachine = composed;
             }
 
-            toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
-            lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
-
-            ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
         }
+        toCompose.composition = MDPToAutomataConverter.getInstance().convert(lastMachine, toCompose.getName());
+        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+
+        ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
 
     /**
@@ -856,7 +858,7 @@ public class TransitionSystemDispatcher {
                 CompositeState propertyComp = new CompositeState(propVector);
                 propertyComp.compose(ltsOutput);
                 checkFLTL(compositeState, propertyComp, null, false, ltsOutput);
-                // System.out.println("si llega aca es de milagro!");
+//                // System.out.println("si llega aca es de milagro!");
 
                 if (compositeState.getErrorTrace() == null || compositeState.getErrorTrace().isEmpty()) {
                     // M+ !|= NOT FI
@@ -1446,10 +1448,10 @@ public class TransitionSystemDispatcher {
             if (PRUNNING_HEURISTIC_DEFINED) {
                 CompactState e = compositeState.env;
                 MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(e);
-                System.out.println("Applying Heuristics!");
+//                //System.out.println("Applying Heuristics!");
                 plainController = synthesiser.applyHeuristics(temp, env, goal);
             } else {
-                System.out.println("Applying Reachability Prunning!");
+//                //System.out.println("Applying Reachability Prunning!");
                 plainController = synthesiser.applyReachabilityPruning(temp, goal);
             }
             synthesiseController = MTSToAutomataConverter.getInstance().convert(plainController,
@@ -1805,7 +1807,7 @@ public class TransitionSystemDispatcher {
         // environment
         // state
         for (StrategyState<Long, Integer> ss : mapping.keySet()) {
-            System.out.println("Environment's " + ss.getState() + " is controller's " + mapping.get(ss));
+//            //System.out.println("Environment's " + ss.getState() + " is controller's " + mapping.get(ss));
             actualMapping.put(mapping.get(ss), ss.getState());
         }
         Map<Long, List<String>> stateLabels = new HashMap<Long, List<String>>();
@@ -2076,7 +2078,7 @@ public class TransitionSystemDispatcher {
                 CompactState currentComposition = compositeState.getComposition();
                 // This Function could be mts.getTransitionsLabels() [[
                 Set<Long> states = mts.getStates();
-                String[] alphabetArray = currentComposition.getTransitionsLabels();
+                String[] alphabetArray = currentComposition.getAlphabet();
                 Set<String> alphabet = new HashSet<String>(Arrays.asList(alphabetArray));
 
                 mts.addState(new Long(-1));
@@ -2114,9 +2116,9 @@ public class TransitionSystemDispatcher {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
 
-	/*
+    /*
      * public static void makeProperty(CompositeState cs, LTSOutput output) {
-	 * cs.composition.makeProperty(); }
-	 */
+     * cs.composition.makeProperty(); }
+     */
 
 }

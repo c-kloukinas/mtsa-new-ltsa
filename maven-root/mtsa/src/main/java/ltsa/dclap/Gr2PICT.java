@@ -62,7 +62,7 @@ public class Gr2PICT extends java.awt.Graphics
     trouble = false;
     this.g = g;
     emitHeader(r.width,r.height);
- //   System.out.println("Rect " + r.toString());
+// //   System.out.println("Rect " + r.toString());
     }
 
   public Gr2PICT(OutputStream o, Graphics g, int what) {
@@ -241,7 +241,6 @@ public class Gr2PICT extends java.awt.Graphics
    * operations on this graphics context will be relative to this origin.
    * @param x the x coordinate
    * @param y the y coordinate
-   * @see #scale
    */
 
   public void translate(int x, int y) {
@@ -314,7 +313,7 @@ public class Gr2PICT extends java.awt.Graphics
 
   /**
    * Sets the font for all subsequent text-drawing operations.
-   * @param font the specified font
+   * @param f the specified font
    * @see Font
    * @see #getFont
    * @see #drawString
@@ -333,7 +332,7 @@ public class Gr2PICT extends java.awt.Graphics
         emitword(qdnum);
         }
       else {
-      	//System.out.println(fname);
+//      	//System.out.println(fname);
         emitop(QD.oFontName);
         int len= fname.length() + 1 + 2 + 2; // length-byte + fontnum + #bytes total
         emitword(len);
@@ -812,7 +811,7 @@ public class Gr2PICT extends java.awt.Graphics
             }
           }
         } else {
-          os.println("%FalseColor"); // was System.out.println
+//          os.println("%FalseColor"); // was System.out.println
           // false color image.
           for (int j=0; j<pc.xdim; j++) {
             int bg =

@@ -178,14 +178,14 @@ public class GamaComparator<A, S> {
 			if(s2.getFirst().equals(Status.SATISFIABLE)){
 				if(s1.getFirst().equals(Status.SATISFIABLE)){
 					if(PRINT_DETAIL){
-						System.out.println("Gama 1");
-						System.out.println(gama1.toString());
-						System.out.println("Gama 2");
-						System.out.println(gama2.toString());
-						System.out.println("Model B");
-						System.out.println(s2.getSecond().toString());
-						System.out.println("Model W");
-						System.out.println(s1.getSecond().toString());
+//						System.out.println("Gama 1");
+//						System.out.println(gama1.toString());
+//						System.out.println("Gama 2");
+//						System.out.println(gama2.toString());
+//						System.out.println("Model B");
+//						System.out.println(s2.getSecond().toString());
+//						System.out.println("Model W");
+//						System.out.println(s1.getSecond().toString());
 					}
 					return Result.INCOMPARABLES;
 				}else{
@@ -328,7 +328,7 @@ public class GamaComparator<A, S> {
 				resetedClocks.add(getConst(URGENT_VAR));
 				timedStates.get(winning).addSuccessor(entranceCondition, resetedClocks, END_TO_END_END ,ending);
 			}else{
-				System.out.println("?");
+//				System.out.println("?");
 			}
 		}
 		

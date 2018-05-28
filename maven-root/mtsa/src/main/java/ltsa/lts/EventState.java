@@ -458,11 +458,11 @@ public class EventState {
 				if (q instanceof ProbabilisticEventState) {
 					ProbabilisticEventState q2 = (ProbabilisticEventState) q;
 					child = new ProbabilisticEventState(event, q2.next, q2.getProbability(), q2.getBundle());
-					// System.out.println("CRITICALLY PRESERVING A PROB (eventstate.rennumber)
+//					// System.out.println("CRITICALLY PRESERVING A PROB (eventstate.rennumber)
 					// ev="+event+"/nxt="+q2.next+"/p="+q2.getProbability());
 					ProbabilisticEventState r = (ProbabilisticEventState) q2.probTr;
 					while (r != null) {
-						// System.out.println("AND ANOTHER (eventstate.rennumber)
+//						// System.out.println("AND ANOTHER (eventstate.rennumber)
 						// ev="+oldtonew.get(r.event)+"/nxt="+r.next+"/p="+r.getProbability());
 						ProbabilisticEventState child2 = new ProbabilisticEventState(oldtonew.get(r.event), r.next,
 								r.getProbability(), r.getBundle());
@@ -884,4 +884,35 @@ final class EventStateEnumerator implements Enumeration<EventState> {
 		throw new NoSuchElementException("EventStateEnumerator");
 	}
 
+	// to = to U from
+	//Agrega al to, todos los eventState a los que llega el from 
+	public static EventState union(EventState to, EventState from){
+		EventState res = to;
+		EventState p =from;
+		while(p!=null) {
+			EventState q = p;
+			while(q!=null) {
+				EventState evSt;
+				if (q instanceof ProbabilisticEventState) {
+					ProbabilisticEventState probQ= (ProbabilisticEventState) q;
+					evSt= new ProbabilisticEventState(probQ.event, probQ.next, probQ.getProbability(), probQ.getBundle());
+					res= EventStateUtils.add(res, evSt);
+
+					ProbabilisticEventState probSt= (ProbabilisticEventState) probQ.probTr;
+					while (probSt != null) {
+						evSt= new ProbabilisticEventState(probSt.event, probSt.next, probSt.getProbability(), probSt.getBundle());
+						res= EventStateUtils.add(res, evSt);
+						probSt= (ProbabilisticEventState) probSt.probTr;
+					}
+				} else {
+					evSt= new EventState(q.event, q.next);
+					res= EventStateUtils.add(res, evSt);
+				}
+
+				q=q.nondet;
+			}
+			p =  p.list;
+		}
+		return res;
+	}
 }

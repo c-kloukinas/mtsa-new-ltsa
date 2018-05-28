@@ -25,7 +25,8 @@ public class CompactState implements Automata {
         this.alphabet = alphabet;
         this.name = name;
         maxStates = size;
-        states = new EventState[maxStates];
+
+        initStates(transitions);
         while (!transitions.empty()) {
             int fromState = (int) transitions.getFrom();
             int toState = transitions.getTo() == null ? -1 : statemap.get(transitions.getTo());
@@ -42,6 +43,15 @@ public class CompactState implements Automata {
             transitions.next();
         }
         endseq = endSequence;
+    }
+
+    public void initStates(MyList transitions) {
+        //for (int i = 0; i < transitions.count; i ++){
+        if (transitions.peek() instanceof MyProbListEntry) {
+            states = new ProbabilisticEventState[maxStates];
+        } else {
+            states = new EventState[maxStates];
+        }
     }
 
     public String getName() {
@@ -61,7 +71,7 @@ public class CompactState implements Automata {
 
     public void reachable() {
         MyIntHash otn = EventStateUtils.reachable(states);
-        //System.out.println("reachable states "+otn.size()+" total states "+maxStates);
+//        //System.out.println("reachable states "+otn.size()+" total states "+maxStates);
         // always do reachable for better layout!!
         //if (otn.size() == maxStates) return;
         EventState[] oldStates = states;
@@ -423,13 +433,22 @@ public class CompactState implements Automata {
         m.alphabet = new String[alphabet.length];
         System.arraycopy(alphabet, 0, m.alphabet, 0, alphabet.length);
         m.maxStates = maxStates;
+        //   m.states = states.clone();
+
         m.states = new EventState[maxStates];
-        for (int i = 0; i < states.length; i++) {
-            if (states[i] == null)
-                m.states[i] = null;
-            else
-                m.states[i] = EventState.copy(states[i]);
-        }
+//        for (int i = 0; i < states.length; i++) {
+//            if (states[i] == null) {
+//                m.states[i] = null;
+//            } else {
+//                if (states[i] instanceof ProbabilisticEventState) {
+//                    m.states[i] = ProbabilisticEventState.copy(states[i]);
+//                } else {
+//                    m.states[i] = EventState.copy(states[i]);
+//                }
+//            }
+//        }
+        for (int i=0;i<maxStates; i++)
+            m.states[i] = EventStateUtils.union(m.states[i],states[i]);
 
         return m;
     }
@@ -630,10 +649,12 @@ public class CompactState implements Automata {
             ++index;
         }
 /*
-   	  System.out.println("Offsets ");
+
+         System.out.println("Offsets ");
+
    	  for (int i=0; i<machines.length; i++) {
-   	  	  machines[i].printAUT(System.out);
-   	  	  System.out.println("endseq "+machines[i].endseq);
+//   	  	  machines[i].printAUT(System.out);
+//   	  	  System.out.println("endseq "+machines[i].endseq);
    	  }
 */
         //newalphabet
@@ -773,6 +794,11 @@ public class CompactState implements Automata {
         if (states[(int) state] != null)
             for (Enumeration<?> e = states[state].elements(); e.hasMoreElements(); ) {
                 EventState t = (EventState) e.nextElement();
+                if (t instanceof ProbabilisticEventState){
+                    if (((ProbabilisticEventState) t).getProbability() != BigDecimal.ONE){
+                        //Do Something?
+                    }
+                }
                 tr.add(state, encode(t.next), t.event);
             }
         return tr;

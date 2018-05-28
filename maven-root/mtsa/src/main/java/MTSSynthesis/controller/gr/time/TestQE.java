@@ -70,7 +70,7 @@ public class TestQE {
 			
 			
 			for (BoolExpr boolExpr : a.Subgoals()[0].Formulas()) {
-				System.out.println(boolExpr);
+//				System.out.println(boolExpr);
 			}
 			
 			

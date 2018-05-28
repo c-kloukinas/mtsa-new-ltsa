@@ -198,7 +198,7 @@ public class SceneAnimator extends CustomAnimator implements AnimationControl {
                   _canvas.getAnimation().invokeCommand(name);
           	   }
           } catch (CommandException e) {
-              System.out.println("Animation"+e);
+//              System.out.println("Animation"+e);
           }
         }
     }

@@ -50,7 +50,7 @@ public abstract class LatencyEvaluator<P,A,S>{
 		//Start Z3 Definitions
 		ResultCounter stats = new ResultCounter();
 		HeuristicSolutionsSchedulerIterator<P,A> heuristicIterator  = new HeuristicSolutionsSchedulerIterator<P,A>(heuristic, controllableActions ,heuristicFinalStates);
-		System.out.println("#Heuristic Solutions:" + heuristicIterator.getSize());
+//		System.out.println("#Heuristic Solutions:" + heuristicIterator.getSize());
 		boolean doo = true;
 		this.comparatorPool = new ComparatorPool<A,P>(maxThreadsByScheduler*numberOfThreadsByControllers
 				,activityDefinitions, maximalControllerUsingGR1.getStates(),"f1","f2");
@@ -75,16 +75,16 @@ public abstract class LatencyEvaluator<P,A,S>{
 //		        executor.shutdown();
 //		        while (!executor.isTerminated()) {
 //		        }
-		        System.out.println("Finished all threads");
-				System.out.println(stats.toString());
-				System.out.println("Warnings: Eq " + warningEq + " - Better" + warningBetter + " - Worse "+ warningWorse);
-				System.out.println("#Controllers: " + controllerGenerator.getGenerated().size());
+//		        System.out.println("Finished all threads");
+//				System.out.println(stats.toString());
+//				System.out.println("Warnings: Eq " + warningEq + " - Better" + warningBetter + " - Worse "+ warningWorse);
+//				System.out.println("#Controllers: " + controllerGenerator.getGenerated().size());
 				System.gc();
 				doo = false;
 			}catch(Exception e){
 				e.printStackTrace();
 				stats.addStat(Result.EXCEPTION);
-				System.out.println(stats.toString());
+//				System.out.println(stats.toString());
 			}
 		}
 		this.comparatorPool.dispose();

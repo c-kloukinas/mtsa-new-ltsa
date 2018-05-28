@@ -1,14 +1,7 @@
 package ltsa.lts;
-import java.awt.Color;
-import java.awt.Dimension;
-import java.awt.Font;
-import java.awt.FontMetrics;
-import java.awt.Graphics;
-import java.awt.Rectangle;
-import java.math.BigDecimal;
+import javax.swing.*;
+import java.awt.*;
 import java.util.BitSet;
-
-import javax.swing.JPanel;
 
 public class DrawMachine {
 
@@ -267,7 +260,7 @@ public class DrawMachine {
                 int [] ntrans = new int[m.maxStates+1]; //count transtions between 2 states
                 EventState p = m.states[i];
                 while (p!=null) {
-                    EventState tr = p;
+                        EventState tr = p;
                     String  event = m.alphabet[tr.event];
                     if (event.charAt(0)!='@')
                     while(tr!=null) {

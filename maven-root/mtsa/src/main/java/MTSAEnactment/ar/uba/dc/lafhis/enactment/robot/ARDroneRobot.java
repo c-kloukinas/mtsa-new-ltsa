@@ -39,18 +39,18 @@ public class ARDroneRobot<State, Action> extends RobotAdapter<State, Action>
 	protected void primitiveHandleTransitionEvent(TransitionEvent<Action> transitionEvent)
 			throws Exception {
 		if(transitionEvent.getAction().equals(takeoff)){
-			System.out.println("TAKE OFF");
+//			System.out.println("TAKE OFF");
 			drone.takeoff();
 			drone.hover(5000);
 		}else if(transitionEvent.getAction().equals(land)){
-			System.out.println("LAND");
+//			System.out.println("LAND");
 			drone.landing();
 			drone.wait(10000);
 		}else if(transitionEvent.getAction().equals(blink)){
-			System.out.println("BLINK");
+//			System.out.println("BLINK");
 			drone.blinkLED("RED");
 		}else if(transitionEvent.getAction().equals(read)){
-			System.out.println("READ");
+//			System.out.println("READ");
 			int times = 60;
 			tWin.text="";
 			while(times > 0 && !(tWin.text.equals("Tag 2") || tWin.text.equals("Tag 1") || tWin.text.equals("Tag 3"))
@@ -75,11 +75,11 @@ public class ARDroneRobot<State, Action> extends RobotAdapter<State, Action>
 			}
 			
 		}else if(transitionEvent.getAction().equals(readValue0)){
-			System.out.println("READ VALUE 0");
+//			System.out.println("READ VALUE 0");
 		}else if(transitionEvent.getAction().equals(readValue1)){
-			System.out.println("READ VALUE 1");
+//			System.out.println("READ VALUE 1");
 		}else if(transitionEvent.getAction().equals(readValue2)){
-			System.out.println("READ VALUE 2");
+//			System.out.println("READ VALUE 2");
 		}
 	}
     
@@ -114,7 +114,7 @@ public class ARDroneRobot<State, Action> extends RobotAdapter<State, Action>
 	
 	@Override
 	public void setUp() {
-		System.out.println("SET UP");
+//		System.out.println("SET UP");
 		if(pWin==null){
 			pWin = new PicWindow();
 		}else{
@@ -130,7 +130,7 @@ public class ARDroneRobot<State, Action> extends RobotAdapter<State, Action>
 	}
 	@Override
 	public void tearDown() {
-		System.out.println("TEAR DOWN");
+//		System.out.println("TEAR DOWN");
         drone.stop();
         pWin.setVisible(false);
         tWin.setVisible(false);

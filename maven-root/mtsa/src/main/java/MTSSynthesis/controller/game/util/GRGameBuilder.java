@@ -28,6 +28,17 @@ import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSSynthesis.controller.model.gr.concurrency.ConcurrencyLevel;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGoal;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import org.apache.commons.lang.Validate;
+
+import java.util.Collection;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
  * Builds a GR game.

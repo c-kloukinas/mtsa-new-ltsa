@@ -70,7 +70,7 @@ public abstract class Enactor<State, Action> extends TransitionDispatcher<Action
 	}
 	protected synchronized void addTransition(TransitionEvent<Action> transitionEvent)
 	{
-		System.out.println("Enactor (" + this.getName() + ") - add transition event: " + transitionEvent.getAction().toString());
+//		System.out.println("Enactor (" + this.getName() + ") - add transition event: " + transitionEvent.getAction().toString());
 		getTransitionsQueue().add(transitionEvent);
 	}
 	

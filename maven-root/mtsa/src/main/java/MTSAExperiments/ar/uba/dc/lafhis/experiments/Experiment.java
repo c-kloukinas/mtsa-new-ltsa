@@ -46,7 +46,7 @@ public abstract class Experiment implements JSONCompatible {
 		}
 		catch ( IOException e)
 		{
-			System.out.println("problem writing results");
+//			System.out.println("problem writing results");
 		}
 		finally
 		{

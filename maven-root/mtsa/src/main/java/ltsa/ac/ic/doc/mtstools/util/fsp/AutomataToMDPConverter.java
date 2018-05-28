@@ -1,19 +1,13 @@
 package ltsa.ac.ic.doc.mtstools.util.fsp;
 
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedList;
-import java.util.Map;
-import java.util.Queue;
 
+import MTSTools.ac.ic.doc.mtstools.model.impl.MDP;
 import ltsa.lts.CompactState;
 import ltsa.lts.EventState;
 import ltsa.lts.ProbabilisticEventState;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MDP;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.impl.ProbabilisticTransition;
+import ltsa.ui.HPWindow;
+
+import java.util.*;
 
 /**
 Very closely based on AutomataToMTSConverter
@@ -39,21 +33,7 @@ public class AutomataToMDPConverter
     return instance;
   }
 
-  public MTS<Long,String> convert(MDP mdp)
-  {
-    MTS<Long,String> res = new MTSImpl<Long,String>(mdp.getInitialState());
-    for (String a : mdp.getActions())
-      res.addAction(a);
-    for (long s : mdp.getStates())
-      res.addState(s);
-    for (long s : mdp.getStates())
-    {
-      for (ProbabilisticTransition t : mdp.getTransitionsFrom(s))
-        res.addTransition(s, t.getAction(), t.getTo(), TransitionType.REQUIRED);
-    }
-    return res;
-  }
-  
+
   public MDP convert(CompactState automata) {
     this.mdp = new MDP(modelConverterUtils.rank(automata.START()));
     
@@ -94,7 +74,7 @@ public class AutomataToMDPConverter
   
   private void printEverything(int s, EventState e)
   {
-    System.out.println("*"+s+"--"+indexToAction[e.getEvent()]+"-->"+e.getNext());
+//    System.out.println("*"+s+"--"+indexToAction[e.getEvent()]+"-->"+e.getNext());
     for (Object o : Collections.list(e.elements()))
       if (o != e)
         printEverything(s, (EventState) o);
@@ -120,9 +100,10 @@ public class AutomataToMDPConverter
     stateQueue.add(mdp.getInitialState());
     while(!stateQueue.isEmpty()) {
       long actualState = stateQueue.remove();
-      System.out.println("Processing "+actualState);
-      if (automaton.isAccepting((int) actualState))
+//      System.out.println("Processing "+actualState);
+      if (automaton.isAccepting((int) actualState)) {
         mdp.addStateLabel(actualState, "accepting");
+      }
       if (automaton.states[(int) actualState] != null)
       for (Object o : Collections.list(automaton.states[(int) actualState].elements()))
       {
@@ -131,6 +112,7 @@ public class AutomataToMDPConverter
         String action = indexToAction[ev.getEvent()];
         if (!mdp.getStates().contains(next))
         {
+
           mdp.addState(next);
           stateQueue.add(next);
         }
@@ -150,9 +132,9 @@ public class AutomataToMDPConverter
                   mdp.addState(next2);
                   stateQueue.add(next2);
                 }
-                System.out.println("adding "+actualState+" --"+action2+","+pev2.getProbability()+","+pev2.getBundle()+"--> "+next2);
+//                System.out.println("adding "+actualState+" --"+action2+","+pev2.getProbability()+","+pev2.getBundle()+"--> "+next2);
                 mdp.addTransition(actualState, action2, next2, pev2.getProbability().doubleValue(), pev2.getBundle());
-                
+
                 while (pev2.getBundleTransitions() != null) //catch the ones chained in .probTr that are ignored in the outer loop
                 {
                   pev2 = (ProbabilisticEventState) pev2.getBundleTransitions();
@@ -163,23 +145,23 @@ public class AutomataToMDPConverter
                     mdp.addState(next2);
                     stateQueue.add(next2);
                   }
-                  System.out.println("adding "+actualState+" --"+action2+","+pev2.getProbability()+","+pev2.getBundle()+"--> "+next2);
+//                  System.out.println("adding "+actualState+" --"+action2+","+pev2.getProbability()+","+pev2.getBundle()+"--> "+next2);
                   mdp.addTransition(actualState, action2, next2, pev2.getProbability().doubleValue(), pev2.getBundle());
                 }
               }
             }
-          System.out.println("adding "+actualState+" --"+action+","+pev.getProbability()+","+pev.getBundle()+"--> "+next);
+//          System.out.println("adding "+actualState+" --"+action+","+pev.getProbability()+","+pev.getBundle()+"--> "+next);
           mdp.addTransition(actualState, action, next, pev.getProbability().doubleValue(), pev.getBundle());
         }
         else
         {
-          System.out.println("adding "+actualState+" --"+action+"--> "+next);
+//          System.out.println("adding "+actualState+" --"+action+"--> "+next);
           mdp.addTransition(actualState, action, next);
         }
-        
+
         if (EventState.hasNonDet(ev))
         {
-          System.out.println(indexToAction[ev.getEvent()]+"-->"+ev.getNext()+" has nondet (mdpconverter)");
+//          System.out.println(indexToAction[ev.getEvent()]+"-->"+ev.getNext()+" has nondet (mdpconverter)");
           for (Object o2 : Collections.list(ev.elements()))
           {
             if (o2 != o)
@@ -191,13 +173,13 @@ public class AutomataToMDPConverter
                 mdp.addState(next2);
                 stateQueue.add(next2);
               }
-              System.out.println("adding "+actualState+" --"+indexToAction[ev2.getEvent()]+"--> "+next2);
+//              System.out.println("adding "+actualState+" --"+indexToAction[ev2.getEvent()]+"--> "+next2);
               mdp.addTransition(actualState, indexToAction[ev2.getEvent()], next2); //but if it's nondet+prob?
             }
           }
         }
         else
-          System.out.println(indexToAction[ev.getEvent()]+"-->"+ev.getNext()+" has NO nondet (mdpconverter)");
+          HPWindow.instance.ltsOutput.outln(indexToAction[ev.getEvent()]+"-->"+ev.getNext()+" has NO nondet (mdpconverter)");
       }
     }
   }

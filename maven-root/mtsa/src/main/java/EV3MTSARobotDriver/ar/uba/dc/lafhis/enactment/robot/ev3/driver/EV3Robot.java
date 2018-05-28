@@ -79,14 +79,14 @@ public class EV3Robot extends Robot{
 		NumberFormat formatter = NumberFormat.getCurrencyInstance();
 		
 		
-		System.out.println("Start test color");
+//		System.out.println("Start test color");
 		while (!escape.isDown()) {
 			double readColor = this.readColor();
-			System.out.println(formatter.format(readColor));
+//			System.out.println(formatter.format(readColor));
 			
 			Button.waitForAnyPress();
 		}
-		System.out.println("End test color");
+//		System.out.println("End test color");
 		
 	}
 	private double readColor()
@@ -142,9 +142,9 @@ public class EV3Robot extends Robot{
 			//this.getColorSensor().setFloodlight(Color.WHITE);			
 			
 			LCD.clear();
-			System.out.println("Warming up...");
-			System.out.println("Move robot between colors.");
-			System.out.println("Press ESCAPE when done");
+//			System.out.println("Warming up...");
+//			System.out.println("Move robot between colors.");
+//			System.out.println("Press ESCAPE when done");
 			double value = Double.NaN;
 			double minValue = 0;
 			double maxValue = 0;
@@ -171,7 +171,7 @@ public class EV3Robot extends Robot{
 				if (value != Float.NaN && value < minValue) minValue = value;
 				if (value != Float.NaN && value > maxValue) maxValue = value;
 				diffValue = Math.abs(minValue - maxValue);				
-				//System.out.println(value + " " + diffValue);
+//				//System.out.println(value + " " + diffValue);
 				Delay.msDelay(100);
 			}
 			//sensor.close();
@@ -179,11 +179,11 @@ public class EV3Robot extends Robot{
 			//Color del camino
 			LCD.clear();			
 			//LCD.drawString("Calibration",0,0,0);
-			System.out.println("Calibration");
+//			System.out.println("Calibration");
 			//LCD.drawString("Path Color",0,1,0);
-			System.out.println("Path color");			
+//			System.out.println("Path color");			
 			//LCD.drawString("<press>",0,2,0);
-			System.out.println("<press>");
+//			System.out.println("<press>");
 			//LCD.refresh();
 			Button.waitForAnyPress();
 			
@@ -195,15 +195,15 @@ public class EV3Robot extends Robot{
 			
 			
 			LCD.clear();
-			System.out.println("Color:");
-			System.out.println(String.valueOf(this.getPathColor()));
+//			System.out.println("Color:");
+//			System.out.println(String.valueOf(this.getPathColor()));
 			Button.waitForAnyPress();
 			
 			//Color fuera
 			LCD.clear();
-			System.out.println("Out of");
-			System.out.println("Path");
-			System.out.println("<press>");
+//			System.out.println("Out of");
+//			System.out.println("Path");
+//			System.out.println("<press>");
 			Button.waitForAnyPress();
 			
 			//outOfPathRGB = this.readRGBColor();			
@@ -211,29 +211,29 @@ public class EV3Robot extends Robot{
 			//this.setOutOfPath(1);
 			
 			LCD.clear();
-			System.out.println("Color");
-			System.out.println(String.valueOf(this.getOutOfPath()));
+//			System.out.println("Color");
+//			System.out.println(String.valueOf(this.getOutOfPath()));
 			Button.waitForAnyPress();	
 			
 			//Color Interseccion
 			LCD.clear();
-			System.out.println("Intersection");
-			System.out.println("<press>");
+//			System.out.println("Intersection");
+//			System.out.println("<press>");
 			Button.waitForAnyPress();
 			
 					
 			this.setIntersectionColor(this.readColor());
 			
 			LCD.clear();
-			System.out.println("Color:");
+//			System.out.println("Color:");
 			
-			System.out.println(String.valueOf(this.getIntersectionColor()));
+//			System.out.println(String.valueOf(this.getIntersectionColor()));
 			Button.waitForAnyPress();
 
 			LCD.clear();
-			System.out.println("Locate robot");
-			System.out.println("over");
-			System.out.println("intersection");			
+//			System.out.println("Locate robot");
+//			System.out.println("over");
+//			System.out.println("intersection");			
 			Button.waitForAnyPress();
 			
 			LCD.clear();
@@ -252,7 +252,7 @@ public class EV3Robot extends Robot{
 		//si el sensor detecta fuera de camino, finalizar notificando que se ha perdido
 		PathState currentState = calculatePathState(PathState.intersection);
 		
-		System.out.println("Curr Path: " + currentState.toString());
+//		System.out.println("Curr Path: " + currentState.toString());
 		
 		if (currentState == null || currentState == PathState.outside)
 		{
@@ -269,16 +269,16 @@ public class EV3Robot extends Robot{
 
 		//Espero que se encuentre en el path
 		currentState = calculatePathState(PathState.path);
-		System.out.println("PathState: " + currentState);
+//		System.out.println("PathState: " + currentState);
 		
 		if ( currentState != PathState.path )
 			if ( !tryToFind(PathState.path))
 				throw new RobotLostException();
 		
-		System.out.println("Follow Path");
+//		System.out.println("Follow Path");
 		followPath(false);
 
-		System.out.println("End Follow");
+//		System.out.println("End Follow");
 		this.getPilot().stop();
 		
 		if (calculatePathState(PathState.none)== PathState.outside)
@@ -391,10 +391,10 @@ public class EV3Robot extends Robot{
 		//colorLecturaRGB = new Color(red / 4, green / 4, blue / 4);  
 		//colorLecturaRaw = this.calculateRaw(colorLecturaRGB);
 		colorLectura = lecturas / cantLecturas;
-		//System.out.println("Path State for:");
-		//System.out.println(colorLectura);
+//		//System.out.println("Path State for:");
+//		//System.out.println(colorLectura);
 		lectura = decodeColor(prevState);			
-		//System.out.println(lectura);
+//		//System.out.println(lectura);
 		return lectura;
 	}
 	
@@ -518,7 +518,7 @@ public class EV3Robot extends Robot{
 	
 	private void exitIntersection()
 	{	
-		System.out.println("Exit intersection");
+//		System.out.println("Exit intersection");
 		 this.getLeftMotor().setSpeed((int) Math.round(this.getVelocidadMaxima() * 0.5));
 		 this.getRightMotor().setSpeed((int) Math.round(this.getVelocidadMaxima() * 0.5));
 
@@ -532,7 +532,7 @@ public class EV3Robot extends Robot{
 	
 	private void followPath(boolean reverse) throws RobotLostException
 	{
-		System.out.println("Start followPath");
+//		System.out.println("Start followPath");
 			///////////////////////////////////////////////////////////////////////////
 		//  Metodo para seguir la linea
 		// http://www.lejosconlego.com/2012/07/como-hacer-un-line-follower-seguir-la.html
@@ -555,13 +555,13 @@ public class EV3Robot extends Robot{
 	    boolean fueraDeCamino = false;	//control de fuera de camino
 	    long startTime = 0;		//para controlar el tiempo
 	    
-	    System.out.println("Tolerancia: " + getTolerancia());
+//	    System.out.println("Tolerancia: " + getTolerancia());
         offset  = (linea + suelo)/2;
-        System.out.println("Offset: " + offset);
+//        System.out.println("Offset: " + offset);
         kp = velMax/(suelo-offset);
-        System.out.println("Kp: " + kp);
+//        System.out.println("Kp: " + kp);
         
-        System.out.println("Path state: " + calculatePathState(PathState.none));
+//        System.out.println("Path state: " + calculatePathState(PathState.none));
 		if (!reverse) 
 		{
 			this.getLeftMotor().forward();
@@ -578,18 +578,18 @@ public class EV3Robot extends Robot{
 	   		
         	if (calculatePathState(PathState.none) == PathState.intersection) 
         		{
-        		System.out.println("Llego interseccion");
+//        		System.out.println("Llego interseccion");
         		break;
         		}
 	   		
            
 			//Utiliza ultimo valor leido
 			double lecturaRaw = this.colorLectura;
-			System.out.println("Lectura: " + formatter.format(lecturaRaw));
+//			System.out.println("Lectura: " + formatter.format(lecturaRaw));
 			error = lecturaRaw - offset;
-			//System.out.println("Error " + error);
+//			//System.out.println("Error " + error);
 			ajuste = kp * error;
-			//System.out.println("Ajuste: " + ajuste);
+//			//System.out.println("Ajuste: " + ajuste);
 			this.getLeftMotor().setSpeed((int) Math.round(velMax + ajuste));
 			this.getRightMotor().setSpeed((int) Math.round(velMax - ajuste));
 
@@ -602,12 +602,12 @@ public class EV3Robot extends Robot{
 				{
 					fueraDeCamino = true;
 					startTime = System.currentTimeMillis();
-					System.out.println("fuera de camino. comienza tiempo.");
+//					System.out.println("fuera de camino. comienza tiempo.");
 				} else
 				{
 					if (System.currentTimeMillis() - startTime > timeout)
 					{
-						System.out.println("Time out fuera de camino.");
+//						System.out.println("Time out fuera de camino.");
 						throw new RobotLostException();
 					}
 				} 
@@ -619,7 +619,7 @@ public class EV3Robot extends Robot{
 			
 			Delay.msDelay(50);
         }
-        System.out.println("Fin de ciclo");
+//        System.out.println("Fin de ciclo");
         this.getPilot().stop();
     }
 	
@@ -653,7 +653,7 @@ public class EV3Robot extends Robot{
 	}
 
 	/**
-	 * @param rgbProvider the rgbProvider to set
+	 * @param colorProvider the rgbProvider to set
 	 */
 	private void setColorProvider(SampleProvider colorProvider) {
 		this.colorProvider = colorProvider;
@@ -840,7 +840,7 @@ public class EV3Robot extends Robot{
 	}
 
 	/**
-	 * @param colorLecturaRaw the colorLecturaRaw to set
+	 * @param colorLectura the colorLecturaRaw to set
 	 */
 	private void setColorLectura(float colorLectura) {
 		this.colorLectura = colorLectura;

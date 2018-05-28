@@ -1,7 +1,5 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot.N6.utils;
 
-import sun.misc.Launcher; //TODO:may be removed in future versions of JAVA
-
 import java.io.File;
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -43,7 +41,7 @@ public class ReflectionUtils {
         name = name.replace('.','/');
         
         // Get a File object for the package
-        URL url = Launcher.class.getResource(name);
+        URL url = ReflectionUtils.class.getResource(name);
         File directory = new File(url.getFile());
         // New code
         // ======
