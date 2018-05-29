@@ -140,7 +140,7 @@ AFTER_RECONF = (A -> AFTER_RECONF).
 assert AnyAction = (confirmc.{enable,disable,happened} || cacc.{enable,disable,happened}|| checkc.{enable,disable,happened}
 					|| receive.{enable,disable,happened} || recca.{enable,disable,happened} || supportcaa.{enable,disable,happened} || 
 						close.{enable,disable,happened} || createc.{enable,disable,happened} || moneyorder.{enable,disable,happened} ||
-					exec || finished)
+					exec) // || finished)
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
 assert EmptyTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
 ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && BeginUpdate) -> (!startNewSpec W finished)) )
