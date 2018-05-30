@@ -54,44 +54,14 @@ public class MTSExplorer {
         return this.world.getAvailableActions();
     }
 
-    /*
-    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(LTSOutput output) {
-        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
-
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), new ArrayList<>());
-    }
-
-    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState(LTSOutput output) {
-        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
-
-        ExplorerControllerSynthesizer synthesizer = new ExplorerControllerSynthesizer();
-
-        return synthesizer.synthesizeGR(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), currentTrace);
-    }
-    */
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        /*
-        CompactState knowledgeComp = MTSToAutomataConverter.getInstance().convert(knowledgeComposition, "knowledge");
-        Vector<CompactState> vector = new Vector<CompactState>();
-        vector.add(knowledgeComp);
-        for(CompactState safetyMachine : safetyMachines)
-            vector.add(safetyMachine);
-        CompositeState compositeState = safety.compose();
-        compositeState.setCompositionType(Symbol.OR);
-        TransitionSystemDispatcher.applyComposition(compositeState, new EmptyLTSOuput());
-        knowledgeComposition = AutomataToMTSConverter.getInstance().convert(compositeState.getComposition());*/
-
-
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
-
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
-
-        if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {   //TODO: aca podria guardar el controlador desde el estado actual y ver como pasarselo a la estrategia
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
+        if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 this.explore();
@@ -203,6 +173,22 @@ public class MTSExplorer {
             res[i] = allStates[i].intValue();
         }
         return res;
+    }
+
+    public int getCurrentStateNumber(String machineName)
+    {
+        Long knowledgeState = this.knowledge.getCurrentState(machineName);
+        if(knowledgeState != null)
+            return knowledgeState.intValue();
+        else
+        {
+            Long worldState = this.world.getCurrentState(machineName);
+            if(worldState != null)
+                return worldState.intValue();
+            else
+                throw new RuntimeException("The machine name" + machineName + "does not correspond to any machine");
+        }
+
     }
 
     public void removeUnreachableStates() {

@@ -1,0 +1,69 @@
+//Ejemplo para arreglar problema de safety
+//En A no tendria que estar throwAway?
+set A = {cook, finishedCooking, cooking, moveToBelt, overHeated, whistle}
+set Controllable = {cook, moveToBelt, whistle, startBelt, throwAway}
+
+BISCOTTI = (whistle -> WHISTLING | startBelt -> BELT_STARTED),
+BELT_STARTED = (cook->COOKING),
+WHISTLING = (whistle -> WHISTLING | cook -> COOKING_WHISTLE),
+COOKING_WHISTLE = (cook -> OVERHEATED | cooking -> COOKING_WHISTLE | finishedCooking -> WHISTLING_B),
+WHISTLING_B = (whistle -> WHISTLING_B | cook -> COOKING_WHISTLE_B),
+COOKING_WHISTLE_B = (cook -> OVERHEATED | cooking -> COOKING_WHISTLE_B | finishedCooking -> throwAway -> WHISTLING),
+COOKING = (cooking->COOKING | finishedCooking->FINISHED | cook->OVERHEATED), 
+FINISHED = (cook->COOKING | moveToBelt->BELT_STARTED),  
+OVERHEATED = (overHeated->OVERHEATED).
+
+fluent F_Cooking = <cook, finishedCooking>
+fluent F_MoveToBelt = <moveToBelt, A\{moveToBelt}>
+fluent F_OverHeated = <overHeated, A\{overHeated}> 
+
+assert MOVE_TO_BELT = F_MoveToBelt
+assert TRUE = (F_MoveToBelt || !F_MoveToBelt)
+
+assert NotCooking = !F_Cooking
+
+SUCCESSFULLY_COOKED_TWICE = (cook->cook->moveToBelt->SUCCESSFULLY_COOKED_TWICE). 
+ltl_property NotOverHeated = [] (!(F_OverHeated))+{A}
+
+starenv ||TT = (SUCCESSFULLY_COOKED_TWICE || BISCOTTI || NotOverHeated).
+starenv ||BIS = BISCOTTI.
+
+//controllers
+controller ||C = (BISCOTTI)~{G1}.
+checkCompatibility ||Comp = (BISCOTTI)~{G1}.
+
+//Goals
+controllerSpec G1 = {
+       safety = {NotOverHeated, SUCCESSFULLY_COOKED_TWICE}
+       assumption = {NotCooking}
+       liveness = {MOVE_TO_BELT}
+       controllable = {Controllable}
+}
+
+||WORLD = BISCOTTI.
+
+MODEL = (whistle -> WHISTLING | startBelt -> BELT_STARTED),
+BELT_STARTED = (cook->COOKING),
+WHISTLING = (whistle -> WHISTLING | cook -> COOKING_WHISTLE),
+COOKING_WHISTLE = (cook -> OVERHEATED | cooking -> COOKING_WHISTLE | finishedCooking -> WHISTLING_B),
+WHISTLING_B = (whistle -> WHISTLING_B | cook -> COOKING_WHISTLE_B),
+COOKING_WHISTLE_B = (cook -> OVERHEATED | cooking -> COOKING_WHISTLE_B | finishedCooking -> throwAway -> WHISTLING),
+COOKING = (cooking->COOKING | finishedCooking->FINISHED | cook->OVERHEATED), 
+FINISHED = (cook->COOKING | moveToBelt?->BELT_STARTED),  
+OVERHEATED = (overHeated->OVERHEATED).
+
+/*
+MODEL = ({cook?, finishedCooking?, cooking?, moveToBelt?, overHeated?, whistle?, startBelt?, throwAway?}->MODEL).
+*/
+exploration EXPLORER = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {G1}
+}
+
+
+
+
+
+

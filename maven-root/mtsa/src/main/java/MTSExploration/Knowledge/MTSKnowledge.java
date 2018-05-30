@@ -66,11 +66,11 @@ public class MTSKnowledge {
         }
 
         for(int i = numOfMachines; i < machines.length; i++) {
-            System.out.println("ANTES DEL DEADLOCK FIX");
-            System.out.println(machines[i].toString());
+            //System.out.println("ANTES DEL DEADLOCK FIX");
+            //System.out.println(machines[i].toString());
             transformErrorIntoDeadlock(machines[i], alphabet);
-            System.out.println("DESPUES DEL DEADLOCK FIX");
-            System.out.println(machines[i].toString());
+            //System.out.println("DESPUES DEL DEADLOCK FIX");
+            //System.out.println(machines[i].toString());
         }
     }
 
@@ -113,19 +113,7 @@ public class MTSKnowledge {
                 }
 
             }
-            /*
-            Iterator<Pair<String, Long>> it = currentMachine.getTransitions(from, MTS.TransitionType.REQUIRED).iterator();
-            while(it.hasNext())
-            {
-                Pair<String, Long> transition = it.next();
-                if(transition.getSecond() == -1)
-                {
-                    currentMachine.addTransition(from, transition.getFirst(), newState, MTS.TransitionType.REQUIRED);
-                    currentMachine.removeTransition()
-                }
 
-            }
-            */
         }
 
     }
@@ -254,6 +242,14 @@ public class MTSKnowledge {
         return this.currentStates;
     }
 
+    public Long getCurrentState(String machineName) {
+        for(int i = 0; i < this.names.length; i++) {
+            if(this.names[i].equals(machineName))
+                return currentStates[i];
+        }
+        return null;
+    }
+
     public String[] getNames()
     {
         return this.names;
@@ -274,6 +270,8 @@ public class MTSKnowledge {
         }
         return executedActions;
     }
+
+
 
 
 

@@ -45,9 +45,14 @@ public class ExplorerSynthesis {
             Strategy<Long, Integer> strategy = allSolver.buildStrategy();
             Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = allSolver.getWorseRank();
             MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, goal.getLazyness());
-            result.removeUnreachableStates();
             MTS<Long, String> printable = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(result);
-            System.out.println("Inital state: " +  printable.getInitialState());
+            printable.removeUnreachableStates();
+            System.out.println("********************** MTS *********************");
+            System.out.println("Controllable actions: " + goal.getControllableActions().toString());
+            System.out.println("Initial state: " + mts.getInitialState());
+            System.out.println(mts.toString());
+            System.out.println("********************** CONTROLLER **************");
+            System.out.println("Initial state: " +  printable.getInitialState());
             System.out.println(printable.toString());
             return MTSControlProblemAnswer.ALL;
         }
@@ -63,8 +68,17 @@ public class ExplorerSynthesis {
 
         this.noneSolver = this.getGRGameSolver(plant, goal, output);
 
-        if (this.noneSolver.isWinning(plant.getInitialState()))
+        if (this.noneSolver.isWinning(plant.getInitialState())) {
+            noneSolver.buildStrategy();
+            Strategy<Long, Integer> strategy = noneSolver.buildStrategy();
+            Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = noneSolver.getWorseRank();
+            MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, goal.getLazyness());
+            result.removeUnreachableStates();
+            MTS<Long, String> printable = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(result);
+            System.out.println("Inital state: " +  printable.getInitialState());
+            System.out.println(printable.toString());
             return MTSControlProblemAnswer.SOME;
+        }
         return MTSControlProblemAnswer.NONE;
 
 

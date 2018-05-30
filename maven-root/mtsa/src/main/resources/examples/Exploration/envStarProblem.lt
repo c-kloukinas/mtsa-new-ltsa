@@ -1,0 +1,24 @@
+//Simple model to check envStar problem
+
+MODEL = (a?->MODEL)+{b}.
+//WORLD = (a->WORLD).
+set Controllable = {a, b}
+
+fluent F_A = <a, b> initially 0
+assert A = F_A
+
+controllerSpec GOAL = {
+       liveness = {A}
+       controllable = {Controllable}
+}
+
+controller ||C = (MODEL)~{GOAL}.
+/*
+exploration EXPLORER = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}
+*/
+

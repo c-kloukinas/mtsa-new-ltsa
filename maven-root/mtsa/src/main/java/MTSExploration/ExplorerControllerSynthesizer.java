@@ -20,7 +20,6 @@ public class ExplorerControllerSynthesizer {
 
 
     public static MTSControlProblemAnswer synthesizeGR(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output, ArrayList<String> currentTrace) {
-        //Solving the MTS control problem
 
         MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
 

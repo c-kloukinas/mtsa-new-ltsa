@@ -121,10 +121,15 @@ BUY = ([SRV].buyFail -> IDLE | [SRV].buySuccess -> IDLE).
 ||MODELCAR = SERVICEMODEL('car).
 //||MODELFLIGHT = SERVICEMODEL('flight).
 
+||MODELAGENCY = AGENCY.
+||MODELNETWORK = NETWORK.
+
+||WORLD = (CAR || AGENCY || NETWORK).
+||MODEL = (MODELCAR || MODELAGENCY || MODELNETWORK).
 
 exploration EXP = 
 {
-	environment = {CAR, /*FLIGHT,*/ AGENCY, NETWORK},
-	model = {MODELCAR, /*MODELFLIGHT,*/ AGENCY, NETWORK},
+	environment = {WORLD},
+	model = {MODEL},
 	goal = {G1}
 }

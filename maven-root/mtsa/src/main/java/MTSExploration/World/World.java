@@ -176,7 +176,7 @@ public class World {
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
     {
         Set<String> availableUncontrollableActions = getAvailableActions();
-
+        System.out.print("AVAILABLE ACTIONS: " + availableUncontrollableActions);
         availableUncontrollableActions.removeIf(a->this.controllableActions.contains(a));
 
         String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
@@ -192,6 +192,15 @@ public class World {
     public Long[] getCurrentStates()
     {
         return this.currentStates;
+    }
+
+    public Long getCurrentState(String machineName)
+    {
+        for(int i = 0; i < this.names.length; i++) {
+            if(this.names[i].equals(machineName))
+                return currentStates[i];
+        }
+        return null;
     }
 
     public Long getCurrentState(int machineIdx)

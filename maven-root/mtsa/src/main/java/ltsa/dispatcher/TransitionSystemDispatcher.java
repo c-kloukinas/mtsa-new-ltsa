@@ -1573,11 +1573,68 @@ public class TransitionSystemDispatcher {
             }
         } else {
             return solveMTSControlProblem(compositeState, goal, output, c);
+            /*
+            String name = compositeState.getName();
+
+            if (c.isNonDeterministic()) {
+                Diagnostics.fatal("The domain model [" + name + "] must be deterministic [FM-2012].");
+            }
+            // see "Controllability in Partial and Uncertain Environments"
+            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+
+            //TODO MAUREEN: here we should be using the optimised version of envStar,
+            MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(env);
+
+            MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
+                    .transform(envStar);
+
+            plant = ControllerUtils.embedFluents(plant, goal, output);
+
+            // Is it true that for all implementations of mts there exists an LTS controller?
+            output.outln("Checking whether all implementations are controllable.");
+            MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
+                    .synthesiseController(plant, goal);
+
+            if (synthesised != null) {
+                MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
+                        .transform(synthesised);
+                output.outln("All implementations can be controlled");
+                CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                        name);
+                controller.setMtsControlProblemAnswer("ALL");
+                return controller;
+            }
+
+            // Is it true that there is no implementation of mts for which there exists an LTS controller?
+            output.outln("Checking whether no implementation is controllable.");
+            Set<String> newActions = new HashSet<String>();
+            for (String action : envStar.getActions()) {
+                if (!env.getActions().contains(action)) {
+                    newActions.add(action);
+                }
+            }
+
+            goal.addAllControllableActions(newActions);
+            synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(plant, goal);
+
+            if (synthesised == null) {
+                output.outln("No implementation can be controlled");
+                return null;
+            } else {
+                output.outln("Some implementations can be controlled and some cannot.");
+                MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(synthesised);
+                CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController, name);
+                controller.setMtsControlProblemAnswer("SOME");
+                return controller;
+            }
+            */
+
         }
     }
 
     private static CompactState solveMTSControlProblem(CompositeState compositeState, GRControllerGoal<String> goal, LTSOutput output, CompactState c) {
         // Checking MTS control problem
+
         String name = compositeState.getName();
 
         if (c.isNonDeterministic()) {
@@ -1590,59 +1647,14 @@ public class TransitionSystemDispatcher {
 
         MTSControlProblem mtsControlProblem = new MTSControlProblemImpl();
 
-        CompactState controller = LTSToAutomataConverter.getInstance().convert(mtsControlProblem.solve(env, goal), name);
+        MTS<Long, String> controller = mtsControlProblem.solve(env, goal, output);
 
-        return controller;
-        /*
-        //TODO MAUREEN: here we should be using the optimised version of envStar,
-        // see "Controllability in Partial and Uncertain Environments"
-        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(env);
+        if(controller != null)
+            return MTSToAutomataConverter.getInstance().convert(controller, name);
+        return null;
 
-        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
-                .transform(envStar);
-
-        plant = ControllerUtils.embedFluents(plant, goal, output);
-
-        // Is it true that for all implementations of mts there exists an LTS controller?
-        output.outln("Checking whether all implementations are controllable.");
-        MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
-                .synthesiseController(plant, goal);
-
-        if (synthesised != null) {
-            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
-                    .transform(synthesised);
-            output.outln("All implementations can be controlled");
-            CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                    name);
-            controller.setMtsControlProblemAnswer("ALL");
-            return controller;
-        }
-
-        // Is it true that there is no implementation of mts for which there exists an LTS controller?
-        output.outln("Checking whether no implementation is controllable.");
-        Set<String> newActions = new HashSet<String>();
-        for (String action : envStar.getActions()) {
-            if (!env.getActions().contains(action)) {
-                newActions.add(action);
-            }
-        }
-
-        goal.addAllControllableActions(newActions);
-        synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(plant, goal);
-
-        if (synthesised == null) {
-            output.outln("No implementation can be controlled");
-            return null;
-        } else {
-            output.outln(
-                    "Some implementations can be controlled and some cannot.");
-            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(synthesised);
-            CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController, name);
-            controller.setMtsControlProblemAnswer("SOME");
-            return controller;
-        }
-        */
     }
+
 
     public static CompactState synthesiseGRNoText(CompositeState compositeState, GRControllerGoal<String> goal,
                                                   LTSOutput output) {

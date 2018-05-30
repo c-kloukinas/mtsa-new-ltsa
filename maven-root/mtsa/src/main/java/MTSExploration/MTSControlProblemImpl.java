@@ -6,9 +6,11 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.EmptyLTSOuput;
+import ltsa.lts.LTSOutput;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -16,27 +18,23 @@ import java.util.Set;
 public class MTSControlProblemImpl implements MTSControlProblem{
     //Cambie envStar.getActions por plant.getActions, nunca vi que tuvieran distinto alfabeto
     @Override
-    public LTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal)
+    public MTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output)
     {
         MTS<Long, String> plant = getPlant(mts, goal);
 
         // Is it true that for all implementations of mts there exists an LTS controller?
         //output.outln("Checking whether all implementations are controllable.");
 
-        LTS<Long, String> allController = this.solveAllProblem(plant, goal);
+        MTS<Long, String> allController = this.solveAllProblem(plant, goal, output);
 
 
         if (allController != null) {
             return allController;
         }
 
-        LTS<Long, String> noneController = this.solveNoneProblem(plant, goal);
+        MTS<Long, String> noneController = this.solveNoneProblem(plant, goal, output);
 
-        if (noneController != null){
-            return noneController;
-        }
-        else
-            return null;
+        return noneController;
     }
 
     @Override
@@ -50,25 +48,25 @@ public class MTSControlProblemImpl implements MTSControlProblem{
     }
 
     @Override
-    public LTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal) {
+    public MTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
         //asumo que mts es plant
-
+        output.outln("Checking whether all implementations are controllable.");
         MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
                 .synthesiseController(mts, goal);
 
         if (synthesised != null) {
-            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
+            output.outln("All implementations can be controlled");
+            return new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
                     .transform(synthesised);
-            return (LTS<Long, String>) plainController;
         }
         else
             return null;
     }
 
     @Override
-    public LTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal) {
+    public MTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
         //asumo que mts es plant
-
+        output.outln("Checking whether no implementation is controllable.");
         Set<String> newActions = new HashSet<String>();
         for (String action : mts.getActions()) {
             if (!mts.getActions().contains(action)) {
@@ -80,12 +78,12 @@ public class MTSControlProblemImpl implements MTSControlProblem{
         MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(mts, goal);
 
         if (synthesised == null) {
-            //output.outln("No implementation can be controlled");
+            output.outln("No implementation can be controlled");
             return null;
         } else {
-            MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
+            output.outln("Some implementations can be controlled and some cannot.");
+            return new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
                     .transform(synthesised);
-            return (LTS<Long, String>) plainController;
         }
     }
 }

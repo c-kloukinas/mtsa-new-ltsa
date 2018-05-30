@@ -10,11 +10,11 @@ import java.util.List;
 
 public interface MTSControlProblem {
 
-    LTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal);
+    MTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output);
 
-    LTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal);
+    MTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output);
 
-    LTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal);
+    MTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output);
 
     MTS<Long, String> getPlant(MTS<Long, String> mts, GRControllerGoal<String> goal);
 

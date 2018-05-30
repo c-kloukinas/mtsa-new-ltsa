@@ -24,6 +24,9 @@ public class LTSToAutomataConverter
 
     public CompactState convert(LTS<Long, String> lts, String name)
     {
+        if(lts == null)
+            return null;
+
         this.compactState = new CompactState();
 
         Set<Long> ltsStates = lts.getStates();

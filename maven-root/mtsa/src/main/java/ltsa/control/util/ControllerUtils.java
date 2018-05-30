@@ -221,7 +221,8 @@ public class ControllerUtils {
 
 				PowerSet<String> ps = new PowerSet<String>(BinaryRelationUtils.getDomain(maybes));
 				for (Set<String> set : ps) {
-					if (reqs.isEmpty() && set.isEmpty()) continue;
+					//TODO: VER SI COMENTANDO ESTA LINEA SE RESUELVE EL PROBLEMA
+					//if (reqs.isEmpty() && set.isEmpty()) continue;
 					String action = set.toString();
 //					if (action.contains("[")) {
 //						action = action.replace("[", "_");

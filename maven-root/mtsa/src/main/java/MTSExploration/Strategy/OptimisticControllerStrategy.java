@@ -32,7 +32,6 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
 
     public Set<String> chooseControllableActions(MTSExplorer explorer) {
 
-
         Set<String> chosenActions = new HashSet<>(getControllerActions(explorer.getCurrentTrace()));
         chosenActions.removeIf(action -> !goal.getControllableActions().contains(action));
         return chosenActions;
