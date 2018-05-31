@@ -101,6 +101,8 @@ public class UpdatingControllersUtils {
 																ControllerGoalDefinition oldGoalDef,
 																ControllerGoalDefinition newGoalDef, Set<String>
 																	controllableSet) {
+		Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> happenedActions = getHappenedActions(controllableSet);
+
 		GRControllerGoal<String> grcg = new GRControllerGoal<String>();
 
 		grcg.setNonBlocking(updContDef.isNonblocking());
@@ -111,10 +113,32 @@ public class UpdatingControllersUtils {
 		addFluentAndGuarantee(grcg, involvedFluents, STOP_OLD_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, START_NEW_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, RECONFIGURE);
+		addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
 		addFailures(grcg, involvedFluents, oldGoalDef);
 		addFailures(grcg, involvedFluents, newGoalDef);
 		grcg.addAllFluents(involvedFluents);
 		return grcg;
+	}
+
+	private static Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> getHappenedActions(Set<String> controllableSet) {
+
+		Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> result = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
+		for (String action: controllableSet) {
+			if (action.endsWith("enable")){
+				String[] actionSplited = action.split("\\.");
+				result.add(new SingleSymbol(actionSplited[0]+".happened"));
+			}
+		}
+		return result;
+	}
+
+	private static Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> stringsToSymbol(Set<String> nonControllableStrings) {
+
+		Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> nonControllableSymbols = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
+		for (String action: nonControllableStrings) {
+			nonControllableSymbols.add(new SingleSymbol(action));
+		}
+		return nonControllableSymbols;
 	}
 
 	public static ControllerGoalDefinition generateSafetyGoalDef(UpdatingControllersDefinition updContDef,
@@ -138,6 +162,19 @@ public class UpdatingControllersUtils {
 		ControllerGoalDefinition.addDefinition(cgd.getNameString(), cgd);
 		AssertDefinition.compileAll(output); // this is for filling the fac attribute in constraints added before
 		return cgd;
+	}
+
+	private static void addExecGuarantee(GRControllerGoal<String> grcg, Set<Fluent> fluents, Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> happenedActions) {
+		Fluent execFluent = createExecFluent(happenedActions);
+		fluents.add(execFluent);
+		grcg.addGuarantee(new FluentPropositionalVariable(execFluent));
+	}
+
+	private static Fluent createExecFluent(Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> happenedActions) {
+		Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiatingActions = new HashSet<MTSSynthesis.ar.dc.uba.model.language.Symbol>();
+		initiatingActions.add(new SingleSymbol("exec"));
+
+		return new FluentImpl("ExecFluent", initiatingActions, happenedActions, false);
 	}
 
 	/**

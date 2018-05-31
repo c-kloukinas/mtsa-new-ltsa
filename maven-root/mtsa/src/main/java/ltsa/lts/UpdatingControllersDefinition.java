@@ -1,5 +1,6 @@
 package ltsa.lts;
 
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControlConstants;
