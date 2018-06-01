@@ -61,7 +61,7 @@ public class MapSetBinaryRelation<E1, E2> extends AbstractSet<Pair<E1,E2>> imple
 		return result;
 	}
 
-	protected Set<E2> createSet() {
+	private Set<E2> createSet() {
 		try {
 			final Set<E2> set = this.setClass.newInstance();
 			return new AbstractSet<E2>() {

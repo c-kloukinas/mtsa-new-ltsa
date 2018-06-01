@@ -24,7 +24,7 @@ public class EventState {
 		this.next = next;
 	}
 
-	public Enumeration elements() {
+	public Enumeration<EventState> elements() {
 		return new EventStateEnumerator(this);
 	}
 

@@ -10,11 +10,16 @@ import MTSSynthesis.controller.NondetControlProblem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.game.model.RankFunction;
+import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.commons.relations.UniversalBinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
 import MTSTools.ac.ic.doc.mtstools.model.*;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
@@ -31,6 +36,7 @@ import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControlStackSynthesiser;
 import ltsa.control.util.ControlConstants;
 import ltsa.control.util.ControllerUtils;
+import ltsa.dispatcher.ControllerUtilWTBG.IntRank;
 import ltsa.lts.*;
 import ltsa.lts.Minimiser;
 import ltsa.lts.distribution.DistributionDefinition;
@@ -351,6 +357,7 @@ public class TransitionSystemDispatcher {
         long initialTime = System.currentTimeMillis();
         MDP lastMachine;
         lastMachine = AutomataToMDPConverter.getInstance().convert(toCompose.machines.get(0));
+        
         if (toCompose.machines.size() >= 2) {
             for (int i = 1; i < toCompose.machines.size(); i++) {
                 MDP mdp1 = lastMachine;
@@ -361,7 +368,12 @@ public class TransitionSystemDispatcher {
                 // with a better class hierarchy this shouldn't be needed
                 MTS<Long, String> mts1 = MDPToAutomataConverter.getInstance().convert(mdp1);
                 MTS<Long, String> mts2 = MDPToAutomataConverter.getInstance().convert(mdp2);
-                BinaryRelation<Long, Long> simulation = new LTSSimulationSemantics().getLargestRelation(mts1, mts2);
+                LTSSimulationSemantics ltsSimulationSemantics = new LTSSimulationSemantics();
+                
+                MapSetBinaryRelation<Long, Long> reachPair = new MapSetBinaryRelation<Long, Long>();
+				MDP.composeAbstraction(mdp1, mdp2, new UniversalBinaryRelation<Long, Long>(mts1.getStates(), mts2.getStates()), reachPair); // Approximate PAS by building composition and checking reachable pairs
+                
+				BinaryRelation<Long, Long> simulation = ltsSimulationSemantics.getLargestRelation(mts1, mts2,reachPair);
                 if (simulation.size() == 0)
                     ltsOutput.outln("WARNING: simulation is empty");
 
@@ -369,7 +381,7 @@ public class TransitionSystemDispatcher {
                 // AssertDefinition.compile(ltsOutput, "MDPGOAL");
 
 //                //System.out.println("Name of *A* is " + toCompose.machines.get(i).name); //
-                MDP composed = MDP.composeAbstraction(mdp1, mdp2, simulation); // MDP.compose(mdp1,
+                MDP composed = MDP.composeAbstraction(mdp1, mdp2, simulation, reachPair); // MDP.compose(mdp1,
                 // mdp2);//
 //                //System.out.println("\n" + composed);
                 lastMachine = composed;
@@ -378,7 +390,9 @@ public class TransitionSystemDispatcher {
         } else {
             toCompose.composition = toCompose.machines.get(0);
         }
-        lastMachine.writePrismFile(toCompose.name + ".nm", toCompose.name);
+        
+        MDP renumber = lastMachine.renumber();
+		renumber.writePrismFile(toCompose.name + ".nm", toCompose.name);
 
         ltsOutput.outln("MDPs composed in " + (System.currentTimeMillis() - initialTime) + "ms.\n");
     }
@@ -1478,8 +1492,27 @@ public class TransitionSystemDispatcher {
 
         boolean isMTS = MTSUtils.isMTSRepresentation(c);
 
+      //*****************
+        //calculo de worst time between goals -- temporal
+        MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c);
+		MTS<Long, String> abstraction = ControllerUtils.embedFluents(convert, goal, output);
+        GRGoal<Long> grGoal = new GRGameBuilder<Long,String>().buildGRGoal(abstraction, goal);
+        Set<Long> goalStates = grGoal.getGuarantees().iterator().next().getStateSet(); //esto anda porque para modelo de distancia hacemos buchi, es decir tenemos un solo guarantee.
+        
+		//        Map<Long, Integer> rankFunction = new HashMap<>();
+//        for (Long state : goalStates) {
+//			rankFunction.put(state, 0);
+//		}
+        IntRank worstTimeBetweenGoals = new ControllerUtilWTBG().worstTimeBetweenGoals2(abstraction, goalStates, output);
+     //   new LongestPathWithoutGoals(abstraction, goalStates, output).longestDistance();
+        
+//        ControllerUtilWTBG wtbg = new ControllerUtilWTBG(abstraction, goalStates);
+ //       wtbg.printTrace(output);
+        
+        //*****************
+        
         if (!isMTS && (c.isNonDeterministic() || c.hasTau())) {
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+            MTS<Long, String> env = convert;
 
             if (c.hasTau()) {
                 output.outln("Solving the partial observability control problem.");
@@ -1546,7 +1579,7 @@ public class TransitionSystemDispatcher {
             // LTSControlProblem
             output.outln("Solving the LTS control problem.");
 
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+            MTS<Long, String> env = convert;
             MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
             ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
@@ -1581,7 +1614,7 @@ public class TransitionSystemDispatcher {
 
             output.outln("Solving the MTS control problem.");
 
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+            MTS<Long, String> env = convert;
 
             MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(env);
 

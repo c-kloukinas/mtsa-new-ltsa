@@ -36,11 +36,10 @@ class FixedPointRelationConstructor implements RelationConstructor {
 		this.logger = Logger.getLogger(this.getClass().getCanonicalName());
 	}
 
-	public <S1, S2, A> BinaryRelation<S1, S2> getLargestRelation(MTS<S1, A> mts1, MTS<S2, A> mts2) {
-
+	
+	public <S1, S2, A> BinaryRelation<S1, S2> getLargestRelation(MTS<S1, A> mts1, MTS<S2, A> mts2, BinaryRelation<S1,S2> initialRelation) {
 		Simulation<?> sim = this.getSimulation();		
-		BinaryRelation<S1, S2> result = new UniversalBinaryRelation<S1, S2>(mts1.getStates(), mts2.getStates());
-		
+		BinaryRelation<S1, S2> result = initialRelation;
 
 		int oldSize, size = result.size();
 		do {
@@ -53,6 +52,10 @@ class FixedPointRelationConstructor implements RelationConstructor {
 		this.logger.info("R=" + result.toString());
 				
 		return result;
+	}
+	
+	public <S1, S2, A> BinaryRelation<S1, S2> getLargestRelation(MTS<S1, A> mts1, MTS<S2, A> mts2) {
+		return this.getLargestRelation(mts1, mts2, new UniversalBinaryRelation<S1, S2>(mts1.getStates(), mts2.getStates()));
 	}
 
 	protected Simulation<?> getSimulation() {

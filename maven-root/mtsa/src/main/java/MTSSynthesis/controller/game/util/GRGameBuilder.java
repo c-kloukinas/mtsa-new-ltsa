@@ -19,6 +19,8 @@ import MTSSynthesis.controller.model.gr.concurrency.GRCGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
+import ltsa.control.util.ControllerUtils;
+
 import org.apache.commons.lang.Validate;
 
 import java.util.Collection;
@@ -43,20 +45,26 @@ public class GRGameBuilder<State, Action> {
 	 * 
 	 */
 	public GRGame<State> buildGRGameFrom(MTS<State, Action> mts, GRControllerGoal<Action> goal) {
-		this.validateActions(mts, goal); 
-		
-		Assumptions<State> assumptions = new Assumptions<State>();
-		Guarantees<State> guarantees = new Guarantees<State>();
-		Set<State> failures = new HashSet<State>();
-		FluentStateValuation<State> valuation = buildGoalComponents(mts, goal, assumptions, guarantees, failures);
-		
-		
-		GRGoal<State> grGoal = new GRGoal<State>(guarantees, assumptions, failures,  goal.isPermissive());
+		GRGoal<State> grGoal = buildGRGoal(mts, goal);
 		Set<State> initialStates = new HashSet<State>();
 		initialStates.add(mts.getInitialState());			
 		GRGame<State> game = new GRGame<State>(initialStates, mts.getStates(), grGoal);
 		this.initialiseSuccessors(mts, goal, game);
 		return game;
+	}
+
+
+	public GRGoal<State> buildGRGoal(MTS<State, Action> mts, GRControllerGoal<Action> goal) {
+		this.validateActions(mts, goal); 
+		
+		Assumptions<State> assumptions = new Assumptions<State>();
+		Guarantees<State> guarantees = new Guarantees<State>();
+		Set<State> failures = new HashSet<State>();
+		this.buildGoalComponents(mts, goal, assumptions, guarantees, failures);
+		
+		
+		GRGoal<State> grGoal = new GRGoal<State>(guarantees, assumptions, failures,  goal.isPermissive());
+		return grGoal;
 	}
 	
 	

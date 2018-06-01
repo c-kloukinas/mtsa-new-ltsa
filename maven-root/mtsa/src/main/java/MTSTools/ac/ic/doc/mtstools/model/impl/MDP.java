@@ -20,6 +20,7 @@ Daniel Sykes 2014
 public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<Long, String> {
     private Map<Long, HashSet<ProbabilisticTransition>> transitions = new HashMap<Long, HashSet<ProbabilisticTransition>>();
     private Map<String, Vector<Long>> stateLabels = new HashMap<String, Vector<Long>>();
+    private static Queue<Task> queue;
 
     public MDP(Long initialState) {
         super(initialState);
@@ -112,7 +113,7 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
     }
 
     public List<String> getLabels(Long state) {
-        System.out.println("Looking for labels on " + state);
+//        System.out.println("Looking for labels on " + state);
         List<String> labels = new Vector<String>();
         for (String label : stateLabels.keySet())
             if (stateLabels.get(label).contains(state))
@@ -196,37 +197,71 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
 
     private static final long exceptionState = Long.MAX_VALUE;
     private static BinaryRelation<Long, Long> simulation;
+	private static BinaryRelation<Long, Long> reachablePairs;
 
-    public static MDP composeAbstraction(MDP r, MDP a, BinaryRelation<Long, Long> simul) {
+    public static MDP composeAbstraction(MDP r, MDP a, BinaryRelation<Long, Long> simul, BinaryRelation<Long, Long> reachPair) {
         visited = new Vector<Long>();
         simulation = simul;
-        composition = new MDP(compositionStateNumber(r, r.getInitialState(), a.getInitialState()));
+        Long rState = r.getInitialState();
+		Long aState = a.getInitialState();
+		composition = new MDP(compositionStateNumber(r, rState, aState));
+        queue = new LinkedList<Task>();
+        reachablePairs = reachPair;
         // composition.addTransition(exceptionState, "tau", exceptionState); //removed
         // 25/4/2014
-        System.out.println("Sim rel: " + simul);
+        //System.out.println("Sim rel: " + simul);
         if (simul.size() == 0)
             System.out.println("WARNING: simulation empty");
-        composeAbstractionStates(r, a, r.getInitialState(), a.getInitialState());
+        addToQueue(r, a, rState, aState);
+        while (!queue.isEmpty()) {
+        		composeAbstractionStates(queue.poll());
+        }
         return composition;
     }
 
-    private static void composeAbstractionStates(MDP r, MDP a, long state1, long state2) {
+	private static void addToQueue(MDP r, MDP a, Long rState, Long aState) {
+		reachablePairs.addPair(rState, aState);
+		queue.add(new Task(r, a, rState, aState));
+	}
+
+    private static class Task {
+
+		private MDP r;
+		private MDP a;
+		private Long s1;
+		private Long s2;
+
+		public Task(MDP r, MDP a, Long s1, Long s2) {
+			this.r =r;
+			this.a=a;
+			this.s1 = s1;
+			this.s2 = s2;
+		}
+    		
+    }
+    
+    private static void composeAbstractionStates(Task task) {
         /*
          * if (!simulation.contains(new Pair<Long,Long>(state1, state2)) && state2 !=
          * exceptionState) //latter part added 25/4/2014 {
          * System.out.println("("+state1+","+state2+") NOT IN SIMREL"); return; }
          */
         // System.out.println(state2 == exceptionState);
+    		MDP r = task.r;
+    		MDP a = task.a;
+    		long state1 = task.s1;
+    		long state2 = task.s2;
+    		
         long stateC = compositionStateNumber(r, state1, state2);
         if (visited.contains(stateC))
             return;
         visited.add(stateC);
         composition.addState(stateC);
 
-        List<ProbabilisticTransition> processed = new Vector<ProbabilisticTransition>();
+        List<ProbabilisticTransition> processed = new ArrayList<ProbabilisticTransition>();
         for (ProbabilisticTransition t : r.getTransitionsFrom(state1)) {
-            System.out.println("state (" + state1 + "," + state2 + ") got a " + t.getAction()
-                    + " transition, looking for bundle " + t.getBundle());
+            //System.out.println("state (" + state1 + "," + state2 + ") got a " + t.getAction()
+            //        + " transition, looking for bundle " + t.getBundle());
             if (!processed.contains(t)) {
                 // find the bundle
                 List<ProbabilisticTransition> bundle = new Vector<ProbabilisticTransition>();
@@ -235,12 +270,12 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
                         bundle.add(t2);
                 processed.addAll(bundle);
 
-                System.out.println("bundle size is " + bundle.size());
+                //System.out.println("bundle size is " + bundle.size());
 
                 // find all the matching A states
-                Map<ProbabilisticTransition, Vector<Long>> aStates = new HashMap<ProbabilisticTransition, Vector<Long>>();
+                Map<ProbabilisticTransition, ArrayList<Long>> aStates = new HashMap<ProbabilisticTransition, ArrayList<Long>>();
                 for (ProbabilisticTransition t2 : bundle) {
-                    aStates.put(t2, new Vector<Long>());
+                    aStates.put(t2, new ArrayList<Long>());
                     for (Pair<String, Long> t3 : a.getTransitions(state2))
                         if (t2.getAction().equals(t3.getFirst())
                                 && simulation.contains(new Pair<Long, Long>(t2.getTo(), t3.getSecond()))
@@ -376,12 +411,12 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
     }
 
     private static void composeAbstractionStates_replicateBundle(MDP r, MDP a, long stateC, long state2,
-                                                                 List<ProbabilisticTransition> bundle, Map<ProbabilisticTransition, Vector<Long>> aStates) {
+                                                                 List<ProbabilisticTransition> bundle, Map<ProbabilisticTransition, ArrayList<Long>> aStates) {
         composeAbstractionStates_replicateBundle(r, a, stateC, state2, bundle, aStates, new long[bundle.size()], 0);
     }
 
     private static void composeAbstractionStates_replicateBundle(MDP r, MDP a, long stateC, long state2,
-                                                                 List<ProbabilisticTransition> bundle, Map<ProbabilisticTransition, Vector<Long>> aStates, long assignment[],
+                                                                 List<ProbabilisticTransition> bundle, Map<ProbabilisticTransition, ArrayList<Long>> aStates, long assignment[],
                                                                  int index) {
         // there will be less than [aStates.size()]^[bundle.size()] bundles (now that
         // each slot has different set of filling options)
@@ -396,8 +431,8 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
             }
         } else // filled, can add the bundle and recurse back into main method
         {
-            System.out.println("state " + stateC + " ASSIGNMENT OF A-STATES IN THIS BUNDLE " + bundle.get(0).getBundle()
-                    + " IS " + Arrays.toString(assignment));
+            //System.out.println("state " + stateC + " ASSIGNMENT OF A-STATES IN THIS BUNDLE " + bundle.get(0).getBundle()
+             //       + " IS " + Arrays.toString(assignment));
             int bundleID = nextBundleID(); // have to keep local var due to recursions
             for (int i = 0; i < bundle.size(); i++) {
                 ProbabilisticTransition t = bundle.get(i);
@@ -408,11 +443,12 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
                     for (String label : a.getLabels(state2)) // copy labels over only if destination is not an exception
                         composition.addStateLabel(stateC, label);
 
-                System.out.println(" adding " + stateC + " -" + t.getAction() + "-> (" + t.getTo() + "," + next + ")");
+                //System.out.println(" adding " + stateC + " -" + t.getAction() + "-> (" + t.getTo() + "," + next + ")");
                 composition.addTransition(stateC, t.getAction(), nextC, t.getProbability(), bundleID);
                 if (next == exceptionState)
                     composition.addStateLabel(nextC, "exception");
-                composeAbstractionStates(r, a, t.getTo(), next); // depth first
+                //composeAbstractionStates(r, a, t.getTo(), next); // depth first REMOVED TO Eliminate recursion
+                addToQueue(r, a, t.getTo(), next);
             }
         }
     }
@@ -423,7 +459,7 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
     public static MDP composeEnactment(MDP r, MDP a, List<String> controlledActions) {
         visited = new Vector<Long>();
         composition = new MDP(compositionStateNumber(r, r.getInitialState(), a.getInitialState()));
-        composeEnactmentStates(r, a, r.getInitialState(), a.getInitialState(), controlledActions);
+        composeEnactmentStates(r, a, r.getInitialState(), a.getInitialState(), controlledActions); //(ACA)
         return composition;
     }
 
@@ -551,7 +587,7 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
             writer.println("endrewards");
             writer.close();
         } catch (IOException e) {
-            e.printStackTrace();
+            throw new RuntimeException(e);
         }
     }
 

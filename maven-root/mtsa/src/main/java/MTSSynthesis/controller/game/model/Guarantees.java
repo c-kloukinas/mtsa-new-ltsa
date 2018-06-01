@@ -4,6 +4,7 @@ import java.util.Iterator;
 import java.util.LinkedList;
 import java.util.List;
 
+//this class should be refactored to inherit from an common interface with Assumptions. 
 public class Guarantees<State> implements Iterable<Guarantee<State>> {
 	List<Guarantee<State>> list;
 	

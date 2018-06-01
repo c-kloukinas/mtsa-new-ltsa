@@ -52,6 +52,10 @@ public class BaseSemanticsByRelation implements ImplementationNotion, Refinement
 			.getLargestRelation(mts1, mts2).contains(Pair.create(state1, state2));
 	}
 
+	public <S1, S2, A> BinaryRelation<S1, S2> getLargestRelation(MTS<S1, A> m, MTS<S2, A> n, BinaryRelation<S1,S2> initialRelation) {
+		return this.getRelationConstructor().getLargestRelation(m, n);
+	}
+	
 	public <S1, S2, A> BinaryRelation<S1, S2> getLargestRelation(MTS<S1, A> m, MTS<S2, A> n) {
 		return this.getRelationConstructor().getLargestRelation(m, n);
 	}
