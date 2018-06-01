@@ -1,0 +1,258 @@
+//Travel agency example with safety machines defined with stop
+
+//Da all sin ejecutar nada: tiene sentido? si no se implementaran reserve ni buy, como podria ser satisfacible?
+
+
+set AvailableServices = {car, flight}//, hotel}
+set Agency = {agency.req, agency.resp}
+set ControllableC1 = {AvailableServices.{buy, query, reserve, reset}}
+set Controllable = {{ControllableC1}, agency.resp}
+set FailureSet = {AvailableServices.{queryFail, reserveFail, buyFail}}
+set Uncontrollable = {FailureSet, AvailableServices.{querySuccess, reserveSuccess, buySuccess}}
+set A = {Controllable, Uncontrollable, Agency}
+
+
+//Environment model
+SERVICE(SRV='car) = IDLE,
+IDLE = ([SRV].query -> ( [SRV].queryFail -> IDLE | [SRV].querySuccess -> RESULTSET) ),
+RESULTSET = ([SRV].reset -> IDLE | [SRV].reserve -> ([SRV].reserveFail -> IDLE | [SRV].reserveSuccess -> RESERVED)),
+RESERVED = ([SRV].buy -> ([SRV].buyFail -> IDLE | [SRV].buySuccess -> IDLE) ).
+
+||SERVICES = (forall[srv:AvailableServices] SERVICE(srv)).
+
+AGENCY = (agency.idle-> AGENCY | agency.req->agency.resp->AGENCY).
+
+||ENV = (forall[srv:AvailableServices] SERVICE(srv) || AGENCY || NETWORK).
+
+
+NETWORK = YES, 
+YES = ({Controllable,Uncontrollable} -> YES | noNetwork -> NO),
+NO = (yesNetwork -> NOP), 
+NOP = ({Controllable,Uncontrollable} -> YES).
+
+
+//fluent definitions
+fluent F_AgencyReq = <agency.resp, A\{agency.resp}>
+fluent F_Failures = <FailureSet, A\{FailureSet}>
+fluent F_Reserved[srv:AvailableServices] = <[srv].reserveSuccess, {[srv].buySuccess, [srv].buyFail}> //{agency.req, [srv].buyFail}
+fluent F_PendingReq = <agency.req, agency.resp>
+
+
+fluent F_NETWORK = <yesNetwork, noNetwork>
+assert A_NETWORK = F_NETWORK
+
+//assertions
+assert Failures = F_Failures
+assert UsrResp = F_AgencyReq
+assert AssumptionOnRequests = F_PendingReq
+
+
+assert AllReserved = forall[srv:AvailableServices](F_Reserved[srv])
+
+//Defined controllerSpecs
+controllerSpec G1 = {
+       failure = {Failures}
+       assumption = {AssumptionOnRequests, A_NETWORK}
+       liveness = {UsrResp}
+       controllable = {Controllable}
+}
+
+
+||CAR = SERVICE('car).
+||FLIGHT = SERVICE('flight).
+
+SERVICEMODEL(SRV='car) = IDLE,
+IDLE = ([SRV].query -> ( [SRV].queryFail -> IDLE | [SRV].querySuccess -> RESULTSET) ),
+RESULTSET = ([SRV].reset -> IDLE | [SRV].reserve? -> ([SRV].reserveFail -> IDLE | [SRV].reserveSuccess -> RESERVED) | [SRV].buy? -> BUY),
+RESERVED = ([SRV].buy -> BUY ),
+BUY = ([SRV].buyFail -> IDLE | [SRV].buySuccess -> IDLE).
+
+||MODELCAR = SERVICEMODEL('car).
+||MODELFLIGHT = SERVICEMODEL('flight).
+
+
+ResetImpliesQueryingFailure = Q0,
+	Q0	= ({car, flight}.reset -> STOP
+		  |{agency.{req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess}} -> Q0
+		  |car.queryFail -> Q1
+		  |flight.queryFail -> Q2),
+	Q1	= (car.query -> Q0
+		  |{agency.{req, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q1
+		  |flight.queryFail -> Q3),
+	Q2	= (flight.query -> Q0
+		  |{agency.{req, resp}, car.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |car.queryFail -> Q3),
+	Q3	= (flight.query -> Q1
+		  |car.query -> Q2
+		  |{agency.{req, resp}, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q3).
+
+
+
+ReserveBeforeBuy = Q0,
+	Q0	= ({car, flight}.buy -> STOP
+		  |{agency.{req, resp}, {car, flight}.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q0
+		  |car.reserveSuccess -> Q1
+		  |car.buySuccess -> Q2
+		  |flight.reserveSuccess -> Q3
+		  |flight.buySuccess -> Q4),
+	Q1	= ({car, flight}.buy -> STOP
+		  |car.buyFail -> Q0
+		  |{agency.{req, resp}, car.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q1
+		  |car.buySuccess -> Q2
+		  |flight.reserveSuccess -> Q5
+		  |flight.buySuccess -> Q6),
+	Q2	= ({car, flight}.buy -> STOP
+		  |agency.req -> Q0
+		  |{agency.resp, car.{buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q2
+		  |car.reserveSuccess -> Q7
+		  |flight.reserveSuccess -> Q8
+		  |flight.buySuccess -> Q9),
+	Q3	= ({car, flight}.buy -> STOP
+		  |flight.buyFail -> Q0
+		  |{agency.{req, resp}, car.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q3
+		  |flight.buySuccess -> Q4
+		  |car.reserveSuccess -> Q5
+		  |car.buySuccess -> Q8),
+	Q4	= ({car, flight}.buy -> STOP
+		  |agency.req -> Q0
+		  |{agency.resp, car.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q4
+		  |car.reserveSuccess -> Q6
+		  |car.buySuccess -> Q9
+		  |flight.reserveSuccess -> Q10),
+	Q5	= (flight.buyFail -> Q1
+		  |car.buyFail -> Q3
+		  |{agency.{req, resp}, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q5
+		  |flight.buySuccess -> Q6
+		  |car.buySuccess -> Q8),
+	Q6	= (agency.req -> Q1
+		  |car.buyFail -> Q4
+		  |{agency.resp, car.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q6
+		  |car.buySuccess -> Q9
+		  |flight.reserveSuccess -> Q11),
+	Q7	= ({car, flight}.buy -> STOP
+		  |agency.req -> Q1
+		  |car.{buyFail, buySuccess} -> Q2
+		  |{agency.resp, car.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q7
+		  |flight.reserveSuccess -> Q12
+		  |flight.buySuccess -> Q13),
+	Q8	= (flight.buyFail -> Q2
+		  |agency.req -> Q3
+		  |{agency.resp, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q8
+		  |flight.buySuccess -> Q9
+		  |car.reserveSuccess -> Q12),
+	Q9	= (agency.req -> Q0
+		  |{agency.resp, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q9
+		  |car.reserveSuccess -> Q13
+		  |flight.reserveSuccess -> Q14),
+	Q10	= ({car, flight}.buy -> STOP
+		  |agency.req -> Q3
+		  |flight.{buyFail, buySuccess} -> Q4
+		  |{agency.resp, car.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q10
+		  |car.reserveSuccess -> Q11
+		  |car.buySuccess -> Q14),
+	Q11	= (agency.req -> Q5
+		  |flight.{buyFail, buySuccess} -> Q6
+		  |car.buyFail -> Q10
+		  |{agency.resp, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q11
+		  |car.buySuccess -> Q14),
+	Q12	= (agency.req -> Q5
+		  |flight.buyFail -> Q7
+		  |car.{buyFail, buySuccess} -> Q8
+		  |{agency.resp, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q12
+		  |flight.buySuccess -> Q13),
+	Q13	= (agency.req -> Q1
+		  |car.{buyFail, buySuccess} -> Q9
+		  |{agency.resp, car.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q13
+		  |flight.reserveSuccess -> Q15),
+	Q14	= (agency.req -> Q3
+		  |flight.{buyFail, buySuccess} -> Q9
+		  |{agency.resp, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q14
+		  |car.reserveSuccess -> Q15),
+	Q15	= (agency.req -> Q5
+		  |flight.{buyFail, buySuccess} -> Q13
+		  |car.{buyFail, buySuccess} -> Q14
+		  |{agency.resp, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q15).
+
+ServiceQueryImpliesUsrReq = Q0,
+	Q0	= ({car, flight}.query -> STOP
+		  |{agency.resp, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q0
+		  |agency.req -> Q1),
+	Q1	= (agency.resp -> Q0
+		  |{agency.req, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q1).
+
+QueryImpliesNotBought = Q0,
+	Q0	= ({agency.{req, resp}, {car, flight}.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q0
+		  |car.buySuccess -> Q1
+		  |flight.buySuccess -> Q2),
+	Q1	= (car.query -> STOP
+		  |agency.req -> Q0
+		  |{agency.resp, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q1
+		  |flight.buySuccess -> Q3),
+	Q2	= (flight.query -> STOP
+		  |agency.req -> Q0
+		  |{agency.resp, car.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |car.buySuccess -> Q3),
+	Q3	= ({car, flight}.query -> STOP
+		  |agency.req -> Q0
+		  |{agency.resp, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q3).
+
+
+QueryImpliesNoResetting = Q0,
+	Q0	= ({agency.{req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q0
+		  |car.queryFail -> Q1
+		  |flight.queryFail -> Q2),
+	Q1	= (flight.query -> STOP
+		  |car.query -> Q0
+		  |{agency.{req, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q1
+		  |flight.queryFail -> Q3),
+	Q2	= (car.query -> STOP
+		  |flight.query -> Q0
+		  |{agency.{req, resp}, car.{buy, buyFail, buySuccess, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |car.queryFail -> Q3),
+	Q3	= ({car, flight}.query -> STOP
+		  |{agency.{req, resp}, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q3).
+
+UsrRspImpliesAllBought = Q0,
+	Q0	= (agency.resp -> STOP
+		  |{agency.req, {car, flight}.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q0
+		  |car.buySuccess -> Q1
+		  |flight.buySuccess -> Q2),
+	Q1	= (agency.resp -> STOP
+		  |agency.req -> Q0
+		  |{car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q1
+		  |flight.buySuccess -> Q3),
+	Q2	= (agency.resp -> STOP
+		  |agency.req -> Q0
+		  |{car.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |car.buySuccess -> Q3),
+	Q3	= (agency.req -> Q0
+		  |{agency.resp, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q3).
+
+SuccessfulyFoundBeforeReserve = Q0,
+	Q0	= ({car, flight}.reserve -> STOP
+		  |{agency.{req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, reserveFail, reserveSuccess, reset}} -> Q0
+		  |car.querySuccess -> Q1
+		  |flight.querySuccess -> Q2),
+	Q1	= ({car, flight}.reserve -> STOP
+		  |car.{buyFail, reserveFail, reset} -> Q0
+		  |{agency.{req, resp}, car.{buy, buySuccess, query, queryFail, querySuccess, reserveSuccess}, flight.{buy, buyFail, buySuccess, query, queryFail, reserveFail, reserveSuccess, reset}} -> Q1
+		  |flight.querySuccess -> Q3),
+	Q2	= ({car, flight}.reserve -> STOP
+		  |flight.{buyFail, reserveFail, reset} -> Q0
+		  |{agency.{req, resp}, car.{buy, buyFail, buySuccess, query, queryFail, reserveFail, reserveSuccess, reset}, flight.{buy, buySuccess, query, queryFail, querySuccess, reserveSuccess}} -> Q2
+		  |car.querySuccess -> Q3),
+	Q3	= (flight.{buyFail, reserveFail, reset} -> Q1
+		  |car.{buyFail, reserveFail, reset} -> Q2
+		  |{agency.{req, resp}, {car, flight}.{buy, buySuccess, query, queryFail, querySuccess, reserve, reserveSuccess}} -> Q3).
+
+exploration EXP = 
+{
+	environment = {CAR, FLIGHT, AGENCY, NETWORK, ResetImpliesQueryingFailure, ReserveBeforeBuy, ServiceQueryImpliesUsrReq, QueryImpliesNotBought, QueryImpliesNoResetting, UsrRspImpliesAllBought, SuccessfulyFoundBeforeReserve},
+	model = {MODELCAR, MODELFLIGHT, AGENCY, NETWORK, ResetImpliesQueryingFailure, ReserveBeforeBuy, ServiceQueryImpliesUsrReq, QueryImpliesNotBought, QueryImpliesNoResetting, UsrRspImpliesAllBought, SuccessfulyFoundBeforeReserve},
+	goal = {G1}
+}
+
+
+
+
+

@@ -65,11 +65,12 @@ public class MTSControlProblemImpl implements MTSControlProblem{
 
     @Override
     public MTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
-        //asumo que mts es plant
+        //Tuve que cambiar la manera de agregar acciones nuevas porque aca no tengo el mts original
+        //La idea es que ahora todas las que representen conjuntos de acciones que se implementan sean controlables
         output.outln("Checking whether no implementation is controllable.");
         Set<String> newActions = new HashSet<String>();
         for (String action : mts.getActions()) {
-            if (!mts.getActions().contains(action)) {
+            if (action.contains("[")) {
                 newActions.add(action);
             }
         }

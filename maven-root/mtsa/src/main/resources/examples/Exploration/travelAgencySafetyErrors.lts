@@ -245,12 +245,18 @@ SuccessfulyFoundBeforeReserve = Q0,
 
 ||M_ResetImpliesQueryingFailure = ResetImpliesQueryingFailure.
 ||M_ReserveBeforeBuy = ReserveBeforeBuy.
-||M_ServiceQueryImpliesUsrReq = ServiceQueryImpliesUsrReq
+||M_ServiceQueryImpliesUsrReq = ServiceQueryImpliesUsrReq.
+||M_QueryImpliesNotBought = QueryImpliesNotBought.
+||M_QueryImpliesNoResetting = QueryImpliesNoResetting.
+||M_UsrRspImpliesAllBought = UsrRspImpliesAllBought.
+||M_SuccessfulyFoundBeforeReserve = SuccessfulyFoundBeforeReserve.
+||MODELAGENCY = AGENCY.
+||MODELNETWORK = NETWORK.
 
 exploration EXP = 
 {
 	environment = {CAR, FLIGHT, AGENCY, NETWORK, ResetImpliesQueryingFailure, ReserveBeforeBuy, ServiceQueryImpliesUsrReq, QueryImpliesNotBought, QueryImpliesNoResetting, UsrRspImpliesAllBought, SuccessfulyFoundBeforeReserve},
-	model = {MODELCAR, MODELFLIGHT, AGENCY, NETWORK, ResetImpliesQueryingFailure, ReserveBeforeBuy, ServiceQueryImpliesUsrReq, QueryImpliesNotBought, QueryImpliesNoResetting, UsrRspImpliesAllBought, SuccessfulyFoundBeforeReserve},
+	model = {MODELCAR, MODELFLIGHT, MODELAGENCY, MODELNETWORK, M_ResetImpliesQueryingFailure, M_ReserveBeforeBuy, M_ServiceQueryImpliesUsrReq, M_QueryImpliesNotBought, M_QueryImpliesNoResetting, M_UsrRspImpliesAllBought, M_SuccessfulyFoundBeforeReserve},
 	goal = {G1}
 }
 

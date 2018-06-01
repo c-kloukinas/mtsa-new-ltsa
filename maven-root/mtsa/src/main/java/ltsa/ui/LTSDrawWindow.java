@@ -124,6 +124,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 
 	public void setCurrentState(int[] currentStateNumbers)
 	{
+
 		this.prevEvent = Arrays.copyOf(currentStateNumbers, currentStateNumbers.length + 2);
 		this.lastEvent = Arrays.copyOf(currentStateNumbers, currentStateNumbers.length + 2);
 
@@ -134,6 +135,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		this.lastEvent[lastEvent.length - 1] = 0;
 
 		this.lastName = "";
+
 	}
 
 	// ------------------------------------------------------------------------

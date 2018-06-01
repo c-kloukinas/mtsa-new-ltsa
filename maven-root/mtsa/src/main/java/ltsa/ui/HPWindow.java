@@ -2147,7 +2147,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         //safety machines will be those from numOfMachines index until numOfMachines + numOfSafetyMachines - 1
         int safetyIndex = numOfMachines;
-        while(safetyIndex < numOfMachines + numOfSafetyMachines - 1) {
+        while(safetyIndex < numOfMachines + numOfSafetyMachines) {
             for (int i = 0; i < current.machines.size(); i++) {
                 boolean isSafety = true;
                 for (String name : knowledge_names) {
@@ -2206,40 +2206,17 @@ public class HPWindow extends JFrame implements Runnable {
             throw new UnsupportedOperationException("Primero hay que explorar");
 
         Integer steps_count = getStepsCount();
+        if(steps_count == 0)
+            throw new UnsupportedOperationException("La cantidad de pasos tiene que ser mayor a 0");
 
-        /*
-        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.solveMTSControlProblemFromInitialState(new EmptyLTSOuput());
-        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
-        {
-            MTSControlProblemAnswer answerFromCurrentState = this.mtsExplorer.solveMTSControlProblemFromCurrentState(new EmptyLTSOuput());
-            if(MTSControlProblemAnswer.NONE.equals(answerFromCurrentState) || MTSControlProblemAnswer.ALL.equals(answerFromCurrentState))
-            {
-                mtsExplorer.reset();
-                this.ltsOutput.outln("Reset. The answer to the MTS control problem from the current state is " + answerFromCurrentState);
-                drawExplorationMachines();
-            }
-            else
-            {
-                this.mtsExplorer.explore();
-                exploration_print();
-            }
-            steps_count--;
-        }
-
-        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
-            this.ltsOutput.outln("All implementations can be controlled");
-        else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
-            this.ltsOutput.outln("There is no controller for model for the given setting");
-        return answerFromInitialState;
-        */
-
-
-        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
-        {
+        MTSControlProblemAnswer answerFromInitialState;
+        do {
+            answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
             exploration_print();
             steps_count--;
         }
+        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState));
+
         if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
             this.ltsOutput.outln("All implementations can be controlled");
         else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
@@ -2247,11 +2224,8 @@ public class HPWindow extends JFrame implements Runnable {
 
         return answerFromInitialState;
 
-
-
     }
 
-    //TODO: es un poco hack la implementacion de manualExplorationStep, pensar si hay algo mejor que se pueda hacer
     private void exploration_selecting_actions()
     {
         if (this.mtsExplorer == null)
@@ -2315,7 +2289,6 @@ public class HPWindow extends JFrame implements Runnable {
         MTS[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
         String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();
 
-        //Knowledge machines y world machines tienen el mismo tamaño
         for (int i = 0; i < knowledge_machines.length; i++)
         {
             for (int j = 0; j < current.machines.size(); j++)
@@ -2328,12 +2301,13 @@ public class HPWindow extends JFrame implements Runnable {
                 }
             }
         }
+
         int[] currentStateNumbers = new int[current.machines.size()];
         for(int i = 0; i < current.machines.size(); i++)
             currentStateNumbers[i] = mtsExplorer.getCurrentStateNumber(current.machines.get(i).getName());
         postState(current);
-        draws.setCurrentState(currentStateNumbers);
-        layouts.setCurrentState(currentStateNumbers);
+        draws.setCurrentState(mtsExplorer.getCurrentStateNumbers());
+        layouts.setCurrentState(mtsExplorer.getCurrentStateNumbers());
     }
 
     private void exploration_print()
