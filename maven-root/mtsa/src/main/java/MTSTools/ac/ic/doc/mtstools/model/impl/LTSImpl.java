@@ -19,29 +19,29 @@ public class LTSImpl<State, Action>
 
 	public LTSImpl(State initialState) {
 		super(initialState);
-	}	
-	
+	}
 
-	public boolean addState(State state) {		
-		if (super.addState(state)) {
-			this.getInternalTransitions().put(state,this.newRelation());
+
+	public boolean addState(State state) {
+		if(super.addState(state)) {
+			this.getInternalTransitions().put(state, this.newRelation());
 			return true;
 		}
 		return false;
 	}
 
 	protected Map<State, BinaryRelation<Action, State>> getInternalTransitions() {
-		if (this.transitions == null) {
+		if(this.transitions == null) {
 			this.transitions = new HashMap<State, BinaryRelation<Action, State>>();
 		}
 		return this.transitions;
 	}
 
 	public boolean addTransition(State from, Action label, State to) {
-		this.validateNewTransition(from,label,to);
+		this.validateNewTransition(from, label, to);
 		return this.getTransitions(from).addPair(label, to);
 	}
-	
+
 	public Map<State, BinaryRelation<Action, State>> getTransitions() {
 		return Collections.unmodifiableMap(this.transitions);
 	}
@@ -53,7 +53,7 @@ public class LTSImpl<State, Action>
 	public boolean removeTransition(State from, Action label, State to) {
 		return this.transitions.get(from).removePair(label, to);
 	}
-	
+
 
 	protected BinaryRelation<Action, State> getTransitionsFrom(State state) {
 		return getTransitions(state);
@@ -61,7 +61,7 @@ public class LTSImpl<State, Action>
 
 	public void removeAction(Action action) {
 		for (State state : getStates()) {
-			for (State stateTo: getTransitionsFrom(state).getImage(action)) {
+			for (State stateTo : getTransitionsFrom(state).getImage(action)) {
 				removeTransition(state, action, stateTo);
 			}
 		}
@@ -78,53 +78,71 @@ public class LTSImpl<State, Action>
 		Hashtable dict = new Hashtable();
 		int i = 0;
 		String stateName = "";
-		
-		for(State state : getStates()){
+
+		for (State state : getStates()) {
 			i++;
-			if(i == 1){
+			if(i == 1) {
 				stateName = "M";
-			}else{
-				stateName = String.format("E_%d",i);
-			}			
+			} else {
+				stateName = String.format("E_%d", i);
+			}
 			dict.put(state, stateName);
 		}
-		
+
 		String result = "";
 		String stateValues = "";
 		i = 0;
 		int j = 0;
 		boolean firstState = true;
 		boolean firstAction = true;
-		for(State state : getStates()){
+		for (State state : getStates()) {
 			i++;
-			if(firstState){
+			if(firstState) {
 				stateName = "M";
 				firstState = false;
-			}else{
+			} else {
 				result += ",\n";
-				stateName = String.format("E_%d",i);
+				stateName = String.format("E_%d", i);
 			}
-			
+
 			stateValues = "";
 			firstAction = true;
 			j = 0;
-			for (Pair<Action, State> transition: getTransitionsFrom(state)) {
+			for (Pair<Action, State> transition : getTransitionsFrom(state)) {
 				j++;
-				if(firstAction){
+				if(firstAction) {
 					firstAction = false;
-				}else{
+				} else {
 					stateValues += " | ";
 				}
-				try{
-					stateValues += String.format("%s -> %s", (String)transition.getFirst(), dict.get(transition.getSecond()));
-				}catch(Exception e){
+				try {
+					stateValues += String.format("%s -> %s", (String) transition.getFirst(), dict.get(transition.getSecond()));
+				} catch (Exception e) {
 					stateValues += String.format("action_%d -> %s", j, dict.get(transition.getSecond()));
 				}
 			}
 			result += String.format("%s = (%s)", stateName, stateValues);
-			
+
 		}
 		result += ".\n";
 		return result;
 	}
+
+
+	public void changeState(State oldState, State newState) {
+		if(!this.getStates().contains(oldState))
+			return;
+
+		this.addState(newState);
+		for (State from : this.getStates()) {
+			for (Pair<Action, State> transition : this.getTransitions(from)) {
+				if(transition == oldState) {
+					this.removeTransition(from, transition.getFirst(), transition.getSecond());
+					this.addTransition(from, transition.getFirst(), newState);
+				}
+			}
+		}
+		this.removeInternalState(oldState);
+	}
+
 }

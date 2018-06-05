@@ -2198,29 +2198,32 @@ public class HPWindow extends JFrame implements Runnable {
 
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
-        drawExplorationMachines();
+        printExecutedActionAndCurrentState();
     }
 
     private MTSControlProblemAnswer exploration_step() {
         if (this.mtsExplorer == null)
-            throw new UnsupportedOperationException("Primero hay que explorar");
+            exploration();
 
         Integer steps_count = getStepsCount();
         if(steps_count == 0)
-            throw new UnsupportedOperationException("La cantidad de pasos tiene que ser mayor a 0");
+            throw new UnsupportedOperationException("Step count should be greater than zero");
 
-        MTSControlProblemAnswer answerFromInitialState;
-        do {
+        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
+        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
+        {
             answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
             exploration_print();
             steps_count--;
-        }
-        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState));
 
-        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
+        }
+
+        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState)) {
             this.ltsOutput.outln("All implementations can be controlled");
-        else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
+        }
+        else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState)){
             this.ltsOutput.outln("There is no controller for model for the given setting");
+        }
 
         return answerFromInitialState;
 
@@ -2229,7 +2232,7 @@ public class HPWindow extends JFrame implements Runnable {
     private void exploration_selecting_actions()
     {
         if (this.mtsExplorer == null)
-            throw new UnsupportedOperationException("Primero hay que explorar");
+            exploration();
 
         MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.manualExplorationStep(this.ltsOutput, this);
 
@@ -2266,8 +2269,10 @@ public class HPWindow extends JFrame implements Runnable {
         String currentStates = "[";
         Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
         String action = mtsExplorer.getLastExecutedAction();
+        /*
         if(action.equals(""))
             return;
+        */
         while (action.length() < 10)
             action = action + " ";
 
@@ -2281,7 +2286,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         this.ltsOutput.outln( action + " ->   " + currentStates);
     }
-    //FIXME: cambiar para arreglar problema de desfasaje de estados en maquinas de safety
+
     private void drawExplorationMachines()
     {
         //Update knowledge machines in current
@@ -2306,8 +2311,8 @@ public class HPWindow extends JFrame implements Runnable {
         for(int i = 0; i < current.machines.size(); i++)
             currentStateNumbers[i] = mtsExplorer.getCurrentStateNumber(current.machines.get(i).getName());
         postState(current);
-        draws.setCurrentState(mtsExplorer.getCurrentStateNumbers());
-        layouts.setCurrentState(mtsExplorer.getCurrentStateNumbers());
+        draws.setCurrentState(currentStateNumbers);
+        layouts.setCurrentState(currentStateNumbers);
     }
 
     private void exploration_print()

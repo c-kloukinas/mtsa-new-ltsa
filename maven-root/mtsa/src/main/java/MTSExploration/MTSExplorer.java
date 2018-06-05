@@ -79,7 +79,7 @@ public class MTSExplorer {
 
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
 
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();

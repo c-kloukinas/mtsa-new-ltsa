@@ -5,6 +5,7 @@ import java.util.Map;
 import java.util.Set;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
@@ -67,4 +68,9 @@ public class LTSAdapter<State, Action> implements LTS<State, Action> {
   {
     mts.setInitialState(state);
   }
+
+  @Override
+  public void changeState(State oldState, State newState) {mts.changeState(oldState, newState);}
+
+
 }

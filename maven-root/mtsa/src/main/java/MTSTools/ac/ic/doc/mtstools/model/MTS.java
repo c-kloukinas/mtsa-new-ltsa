@@ -18,6 +18,8 @@ public interface MTS<State, Action> extends TransitionSystem<State, Action>{
 	public boolean removeTransition(State from, Action label, State to, TransitionType type);
 	public boolean removePossible(State from, Action label, State to);
 	public boolean removeRequired(State from, Action label, State to);
+
+	void changeState(State oldState, State newState);
 	
 //	public Set<State> getReachableStatesBy(State state, TransitionType transitionType);
 	

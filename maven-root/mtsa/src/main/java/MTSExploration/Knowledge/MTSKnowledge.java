@@ -1,11 +1,13 @@
 package MTSExploration.Knowledge;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 
+import javax.websocket.Decoder;
 import java.util.*;
 
 
@@ -76,6 +78,7 @@ public class MTSKnowledge {
 
     /**
      * Transforms safety machines into deadlocking machines (no error state)
+     * currentMachine has to be MTSImpl because I need the method changeState
      * @param currentMachine
      * @param alphabet
      */
@@ -95,26 +98,13 @@ public class MTSKnowledge {
             }
         }
 
-        //Agrego un nuevo estado que va a reemplazar al -1
-        Long newState = (long)currentMachine.getStates().size();
-        currentMachine.addState(newState);
-
-
-        //Tengo que buscar todas las transiciones que me llevan al estado -1 (no hay transiciones maybe)
-        for(Long from : currentMachine.getStates())
-        {
-
-            for(Pair<String, Long> transition : currentMachine.getTransitions(from, MTS.TransitionType.REQUIRED))
-            {
-                if(transition.getSecond() == -1)
-                {
-                    currentMachine.addTransition(from, transition.getFirst(), newState, MTS.TransitionType.REQUIRED);
-                    currentMachine.removeTransition(from, transition.getFirst(), transition.getSecond(), MTS.TransitionType.REQUIRED);
-                }
-
-            }
-
-        }
+        int numOfStates = currentMachine.getStates().size();
+        Long newState = 0L;
+        while(currentMachine.getStates().contains(newState))
+            newState++;
+        //Si no habia estado -1, newState va a ser igual a numOfStates y por lo tanto no va a ser agregado
+        if(newState < numOfStates)
+            currentMachine.changeState(-1L, newState);
 
     }
 
@@ -270,9 +260,5 @@ public class MTSKnowledge {
         }
         return executedActions;
     }
-
-
-
-
 
 }

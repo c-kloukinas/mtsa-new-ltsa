@@ -1,6 +1,6 @@
 //Ejemplo para arreglar problema de safety
 //En A no tendria que estar throwAway?
-set A = {cook, finishedCooking, cooking, moveToBelt, overHeated, whistle}
+set A = {cook, finishedCooking, cooking, moveToBelt, overHeated, whistle, throwAway}
 set Controllable = {cook, moveToBelt, whistle, startBelt, throwAway}
 
 BISCOTTI = (whistle -> WHISTLING | startBelt -> BELT_STARTED),
@@ -45,7 +45,7 @@ controllerSpec G1 = {
 MODEL = (whistle -> WHISTLING | startBelt -> BELT_STARTED),
 BELT_STARTED = (cook->COOKING),
 WHISTLING = (whistle -> WHISTLING | cook -> COOKING_WHISTLE),
-COOKING_WHISTLE = (cook -> OVERHEATED | cooking -> COOKING_WHISTLE | finishedCooking -> WHISTLING_B),
+COOKING_WHISTLE = (cook? -> OVERHEATED | cooking -> COOKING_WHISTLE | finishedCooking -> WHISTLING_B),
 WHISTLING_B = (whistle -> WHISTLING_B | cook -> COOKING_WHISTLE_B),
 COOKING_WHISTLE_B = (cook -> OVERHEATED | cooking -> COOKING_WHISTLE_B | finishedCooking -> throwAway -> WHISTLING),
 COOKING = (cooking->COOKING | finishedCooking->FINISHED | cook->OVERHEATED), 

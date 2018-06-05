@@ -48,8 +48,13 @@ public class World {
 
     }
 
-    private void transformErrorIntoDeadlock(LTS<Long, String> currentMachine, Set<String> alphabet)
-    {
+    /**
+     * This method transforms safety machines into deadlocking machines
+     * I need them to be LTSImpl to use method changeState
+     * @param currentMachine
+     * @param alphabet
+     */
+    private void transformErrorIntoDeadlock(LTS<Long, String> currentMachine, Set<String> alphabet) {
         Set<String> missingActions = new HashSet<>(alphabet);
         missingActions.removeIf(a->currentMachine.getActions().contains(a));
 
@@ -63,6 +68,15 @@ public class World {
                 }
             }
         }
+
+        int numOfStates = currentMachine.getStates().size();
+        Long newState = 0L;
+        while(currentMachine.getStates().contains(newState))
+            newState++;
+        //Si no habia estado -1, newState va a ser igual a numOfStates y por lo tanto no va a ser agregado
+        if(newState < numOfStates)
+            currentMachine.changeState(-1L, newState);
+
     }
 
     public Set<String> getAvailableActions(int machineNumber) {
@@ -80,8 +94,7 @@ public class World {
 
     public String[] getNames() { return this.names; }
 
-    public void execute(String action)
-    {
+    public void execute(String action) {
         for(int i=0; i < machines.length; i++)
             execute(action, i);
     }
@@ -91,8 +104,7 @@ public class World {
      * Assumes the action is available
      * @param action
      */
-    public void execute(String action, int machineIdx)
-    {
+    public void execute(String action, int machineIdx) {
         Long currentState = this.currentStates[machineIdx];
         LTS<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitions = machine.getTransitions(currentState);

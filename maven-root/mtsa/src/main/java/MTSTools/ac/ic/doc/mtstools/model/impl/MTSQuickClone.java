@@ -6,6 +6,7 @@ import java.util.Map;
 import MTSTools.ac.ic.doc.commons.collections.HierarchicalMap;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 public class MTSQuickClone<State, Action> extends MTSImpl<State, Action> {
@@ -46,6 +47,6 @@ public class MTSQuickClone<State, Action> extends MTSImpl<State, Action> {
 	public void deepClone(State state) {
 		this.getTransitionsForInternalUpdate(state, TransitionType.REQUIRED);
 	}
-	
+
 
 }
