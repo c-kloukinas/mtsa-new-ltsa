@@ -113,20 +113,10 @@ PUT_PACKAGE = ({mn?,ms?}->MOVING_WITHOUT_PACKAGE | getPackage?->GETTING_PACKAGE 
 MOVING_WITHOUT_PACKAGE = ({pos1?, pos2?, pos3?, pos4?}->PUT_PACKAGE)+{mw, me}.
 
 
-/*
-set Maybe_Positions = {pos1?, pos2?, pos3?, pos4?}
-set Maybe_Controlled = {mn?, ms?, me?, mw?, getPackage?, putPackage?}
-set Maybe_Uncontrolled = {Maybe_Positions, getPackageFailed?, getPackageOk?, openDoor?, closeDoor?}
-set Maybe_A = {Maybe_Controlled, Maybe_Uncontrolled}
-
-MODEL_TOPOLOGY = (Maybe_A->MODEL_TOPOLOGY).
-*/
-||MODEL_ROBOT_RESTRICTION = ROBOT_RESTRICTION.
-
 
 exploration EXP = 
 {
-	environment = {DOOR, ARM, ROBOT, TOPOLOGY, ROBOT_RESTRICTION},
-	model = {MODEL_DOOR, MODEL_ARM, MODEL_ROBOT, MODEL_TOPOLOGY, MODEL_ROBOT_RESTRICTION},
+	environment = {DOOR, ARM, ROBOT, TOPOLOGY},
+	model = {MODEL_DOOR, MODEL_ARM, MODEL_ROBOT, MODEL_TOPOLOGY},
 	goal = {GOAL}
 }
