@@ -5,6 +5,7 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.Transition;
 
+import java.util.HashSet;
 import java.util.Set;
 
 public class MTSModel {
@@ -12,12 +13,45 @@ public class MTSModel {
     private MTS<Long, String>[] machines;
     private Long[] currentStates;
 
-    public MTSModel(MTS<Long, String>[] machines)
+    public MTSModel(MTS<Long, String>[] machines, int idxSafety)
     {
         this.machines = machines;
         this.currentStates = new Long[machines.length];
-        for(int i=0; i < machines.length; i++)
+        Set<String> alphabet = new HashSet<>();
+        for(int i=0; i < machines.length; i++) {
+            Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
+            alphabet.addAll(machineAlphabet);
             currentStates[i] = machines[i].getInitialState();
+        }
+
+        for(int i = idxSafety; i < machines.length; i++)
+            transformSafetyMachine(machines[i], alphabet);
+
+    }
+
+    private void transformSafetyMachine(MTS<Long, String> currentMachine, Set<String> alphabet)
+    {
+        Set<String> missingActions = new HashSet<>(alphabet);
+        missingActions.removeIf(a->currentMachine.getActions().contains(a));
+
+        currentMachine.addActions(missingActions);
+
+        for(Long state: currentMachine.getStates())
+        {
+            if(state != -1 ) {
+                for(String action : missingActions) {
+                    currentMachine.addTransition(state, action, state, MTS.TransitionType.REQUIRED);
+                }
+            }
+        }
+
+        int numOfStates = currentMachine.getStates().size();
+        Long newState = 0L;
+        while(currentMachine.getStates().contains(newState))
+            newState++;
+        //Si no habia estado -1, newState va a ser igual a numOfStates y por lo tanto no va a ser agregado
+        if(newState < numOfStates)
+            currentMachine.changeState(-1L, newState);
 
     }
 

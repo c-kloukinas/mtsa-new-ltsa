@@ -54,8 +54,6 @@ public class MTSExplorer {
         return this.world.getAvailableActions();
     }
 
-
-
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 

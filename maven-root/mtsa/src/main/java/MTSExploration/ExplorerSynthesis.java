@@ -47,13 +47,6 @@ public class ExplorerSynthesis {
             MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, goal.getLazyness());
             MTS<Long, String> printable = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(result);
             printable.removeUnreachableStates();
-            System.out.println("********************** MTS *********************");
-            System.out.println("Controllable actions: " + goal.getControllableActions().toString());
-            System.out.println("Initial state: " + mts.getInitialState());
-            System.out.println(mts.toString());
-            System.out.println("********************** CONTROLLER **************");
-            System.out.println("Initial state: " +  printable.getInitialState());
-            System.out.println(printable.toString());
             return MTSControlProblemAnswer.ALL;
         }
 
@@ -75,8 +68,7 @@ public class ExplorerSynthesis {
             MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, goal.getLazyness());
             result.removeUnreachableStates();
             MTS<Long, String> printable = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(result);
-            System.out.println("Inital state: " +  printable.getInitialState());
-            System.out.println(printable.toString());
+            printable.removeUnreachableStates();
             return MTSControlProblemAnswer.SOME;
         }
         return MTSControlProblemAnswer.NONE;

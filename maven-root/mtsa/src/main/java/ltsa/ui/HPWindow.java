@@ -2179,7 +2179,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         MTSKnowledge knowledge = new MTSKnowledge(knowledge_machines, knowledge_names, world.getInitialStates(), numOfMachines);
 
-        MTSModel model = new MTSModel(model_machines);
+        MTSModel model = new MTSModel(model_machines, numOfMachines);
         //necesito que environmentActions represente solamente una lista de trazas globales de acciones controlables
         //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
@@ -2198,31 +2198,33 @@ public class HPWindow extends JFrame implements Runnable {
 
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
-        printExecutedActionAndCurrentState();
+        exploration_print();
     }
 
     private MTSControlProblemAnswer exploration_step() {
         if (this.mtsExplorer == null)
             exploration();
 
-        Integer steps_count = getStepsCount();
-        if(steps_count == 0)
+        Integer stepsCount = getStepsCount();
+        if(stepsCount <= 0)
             throw new UnsupportedOperationException("Step count should be greater than zero");
 
-        MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-        while(steps_count>0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState))
-        {
+
+        MTSControlProblemAnswer answerFromInitialState = MTSControlProblemAnswer.SOME;
+
+        while( stepsCount > 0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState) ) {
             answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-            exploration_print();
-            steps_count--;
+            if(MTSControlProblemAnswer.ALL.equals(answerFromInitialState)) {
+                this.ltsOutput.outln("All implementations can be controlled");
+            }
+            else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState)){
+                this.ltsOutput.outln("No implementation can be controlled");
+            }
+            else{
+                exploration_print();
+            }
+            stepsCount--;
 
-        }
-
-        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState)) {
-            this.ltsOutput.outln("All implementations can be controlled");
-        }
-        else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState)){
-            this.ltsOutput.outln("There is no controller for model for the given setting");
         }
 
         return answerFromInitialState;

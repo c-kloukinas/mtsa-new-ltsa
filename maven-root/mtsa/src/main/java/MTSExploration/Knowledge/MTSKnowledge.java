@@ -21,7 +21,7 @@ public class MTSKnowledge {
     private Long[] initialStates;
 
 
-    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates, int numOfMachines)
+    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates, int idxSafety)
     {
 
         this.machines = machines;
@@ -67,10 +67,10 @@ public class MTSKnowledge {
             alphabet.addAll(machineAlphabet);
         }
 
-        for(int i = numOfMachines; i < machines.length; i++) {
+        for(int i = idxSafety; i < machines.length; i++) {
             //System.out.println("ANTES DEL DEADLOCK FIX");
             //System.out.println(machines[i].toString());
-            transformErrorIntoDeadlock(machines[i], alphabet);
+            transformSafetyMachine(machines[i], alphabet);
             //System.out.println("DESPUES DEL DEADLOCK FIX");
             //System.out.println(machines[i].toString());
         }
@@ -78,11 +78,10 @@ public class MTSKnowledge {
 
     /**
      * Transforms safety machines into deadlocking machines (no error state)
-     * currentMachine has to be MTSImpl because I need the method changeState
      * @param currentMachine
      * @param alphabet
      */
-    private void transformErrorIntoDeadlock(MTS<Long, String> currentMachine, Set<String> alphabet)
+    private void transformSafetyMachine(MTS<Long, String> currentMachine, Set<String> alphabet)
     {
         Set<String> missingActions = new HashSet<>(alphabet);
         missingActions.removeIf(a->currentMachine.getActions().contains(a));

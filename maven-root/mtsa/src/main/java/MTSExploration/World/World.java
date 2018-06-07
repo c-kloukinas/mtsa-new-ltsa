@@ -14,7 +14,6 @@ public class World {
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
-    private int numOfMachines;
 
 
     /**
@@ -22,9 +21,9 @@ public class World {
      * @param machines
      * @param names
      * @param controllableActions
-     * @param numOfMachines represents the amount of non-safety machines
+     * @param safetyIdx represents the start of safety machines
      */
-    public World(LTS<Long, String>[] machines, String[] names, Set<String> controllableActions, int numOfMachines)
+    public World(LTS<Long, String>[] machines, String[] names, Set<String> controllableActions, int safetyIdx)
     {
         Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
@@ -40,11 +39,10 @@ public class World {
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
-        this.numOfMachines = numOfMachines;
 
 
-        for(int i = numOfMachines; i < machines.length; i++ )
-            transformErrorIntoDeadlock(machines[i], alphabet);
+        for(int i = safetyIdx; i < machines.length; i++ )
+            transformSafetyMachine(machines[i], alphabet);
 
     }
 
@@ -54,7 +52,7 @@ public class World {
      * @param currentMachine
      * @param alphabet
      */
-    private void transformErrorIntoDeadlock(LTS<Long, String> currentMachine, Set<String> alphabet) {
+    private void transformSafetyMachine(LTS<Long, String> currentMachine, Set<String> alphabet) {
         Set<String> missingActions = new HashSet<>(alphabet);
         missingActions.removeIf(a->currentMachine.getActions().contains(a));
 
