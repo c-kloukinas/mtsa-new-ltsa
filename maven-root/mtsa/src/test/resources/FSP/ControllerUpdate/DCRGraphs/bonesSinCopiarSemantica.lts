@@ -1,17 +1,19 @@
 set Events = {st,po,wka,co,rfoodo,eat,pay,fp,fg}
-set Actions = {Events.enable,Events.disable,Events.happened}
-set A = {Actions, exec, finished}
+set Actions = {Events.disable,Events.happened}
+set A = {Actions, exec, finished, enableAll}
 set UncA = {Events.happened}
 set ControllableActions = {A\UncA}
 
 //ENVIRONMENT
-ENABLEMENT = DISABLE,
-DISABLE = (enable -> ENABLE),
-ENABLE = (disable -> DISABLE | happened -> ENABLE).
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
 
-EXECUTION = (exec -> Events.happened -> EXECUTION | Events.{enable,disable} -> EXECUTION | finished -> EXECUTION).
+EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION | 
+			Events.disable -> EXECUTION | 
+			finished -> EXECUTION).
 
-||Environment = (Events:ENABLEMENT || EXECUTION).
+||Environment = (Events:ENABLEMENT/{enableAll/Events.enableAll} || EXECUTION).
 
 // GOALS
 fluent StHappened = <st.happened, finished>
@@ -50,18 +52,18 @@ ltl_property EatBeforePay		= [](pay.happened -> EatHappened)
 //ltl_property RfulloBeforePay	= [](pay.happened -> RfulloHappened)
 
 // Exclusions
-fluent StEnabled = <st.enable, st.disable>
-fluent PoEnabled = <po.enable, po.disable>
-fluent WkaEnabled = <wka.enable, wka.disable>
-fluent RfoodoEnabled = <rfoodo.enable, rfoodo.disable>
-fluent CoEnabled = <co.enable, co.disable>
-fluent FpEnabled = <fp.enable, fp.disable>
-fluent FgEnabled = <fg.enable, fg.disable>
-//fluent RdoEnabled = <rdo.enable, rdo.disable>
-//fluent SdEnabled = <sd.enable, sd.disable>
-//fluent RfulloEnabled = <rfullo.enable, rfullo.disable>
-fluent EatEnabled = <eat.enable, eat.disable>
-fluent PayEnabled = <pay.enable, pay.disable>
+fluent StEnabled = <enableAll, st.disable>
+fluent PoEnabled = <enableAll, po.disable>
+fluent WkaEnabled = <enableAll, wka.disable>
+fluent RfoodoEnabled = <enableAll, rfoodo.disable>
+fluent CoEnabled = <enableAll, co.disable>
+fluent FpEnabled = <enableAll, fp.disable>
+fluent FgEnabled = <enableAll, fg.disable>
+//fluent RdoEnabled = <enableAll, rdo.disable>
+//fluent SdEnabled = <enableAll, sd.disable>
+//fluent RfulloEnabled = <enableAll, rfullo.disable>
+fluent EatEnabled = <enableAll, eat.disable>
+fluent PayEnabled = <enableAll, pay.disable>
 fluent OldMustFinish = <pay.happened, finished>
 fluent PaidThisTurn = <pay.happened,exec>
 ltl_property StHappensOnce = []((StHappened && StEnabled) -> !exec)
@@ -78,11 +80,13 @@ ltl_property ServingPhaseHappensOnce = []((FgHappened && (FgEnabled || FpEnabled
 ltl_property EatHappensOnce = []((EatHappened && EatEnabled) -> !exec)
 ltl_property PayHappensOnce = []((PayHappened && PayEnabled) -> !exec)
 
-ltl_property OldFinishedPolicy 	= [](/*(OldMustFinish -> !{Events.{enable,disable}}) && */(finished -> PaidThisTurn))
+ltl_property OldFinishedPolicy 	= []((OldMustFinish -> !exec) && (finished -> PaidThisTurn))
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
+fluent Exec = <exec, Events.happened>
 controllerSpec EatThenPay = {
+	liveness = {Exec}
     safety = {StBeforeWka, StBeforePo, 
 			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
 			FgBeforeEat, EatBeforePay,
@@ -94,10 +98,9 @@ controllerSpec EatThenPay = {
 }
 
 controller ||Bones = Environment~{EatThenPay}.
-||BonesController = (Bones || Environment).//@{Events.happened}.
+minimal ||BonesController = (Bones || Environment)@{Events.happened}.
 
-||AUX = BonesController\{rfoodo.disable}.
-||OldController = AUX.
+deterministic ||BonesHidedController = BonesController.
 
 OLD_DESIRED = (st.happened -> S0),
 S0 = (po.happened -> ORDERED | wka.happened -> S0),
@@ -111,16 +114,14 @@ S3 = (fp.happened -> S3 | fg.happened -> eat.happened -> pay.happened -> OLD_DES
 
 //DRINKS = (rdo.happened -> sd.happened -> rfullo.happened -> DRINKS).
 
-property ||P_OLD_DESIRED = OLD_DESIRED.
-
-||CHECK_OLD = (OldController || P_OLD_DESIRED).
+||CHECK_OLD = (BonesController || OLD_DESIRED).
 
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 fluent NewMustFinish = <eat.happened,finished>
 fluent AteThisTurn = <eat.happened,exec>
 
 ltl_property PayBeforeOrdering = [](st.happened -> PayHappened)
-ltl_property NewFinishedPolicy = [](/*(NewMustFinish -> !{Events.{enable,disable}}) && */(finished -> AteThisTurn))
+ltl_property NewFinishedPolicy = []((NewMustFinish -> !exec) && (finished -> AteThisTurn))
 
 controllerSpec PayThenEat = {
     safety = {PayBeforeOrdering, StBeforeWka, StBeforePo, 
@@ -134,10 +135,9 @@ controllerSpec PayThenEat = {
 }
 
 controller ||BonesPayThenEat = Environment~{PayThenEat}.
-||BonesNewController = (BonesPayThenEat || Environment)@{Events.happened}.
+minimal ||BonesNewController = (BonesPayThenEat || Environment).//@{Events.happened}.
 
-||AUX2 = BonesNewController\{rfoodo.disable}.
-||NewController = AUX2.
+//deterministic ||AUX = BonesNewController.
 
 NEW_DESIRED = (pay.happened -> st.happened -> S0),
 S0 = (po.happened -> ORDERED | wka.happened -> S0),
@@ -149,9 +149,9 @@ ORDERED = (rfoodo.happened -> co.happened -> APPROVE),
 APPROVE = (fp.happened -> S3),
 S3 = (fp.happened -> S3 | fg.happened -> eat.happened -> NEW_DESIRED).
 
-property ||P_NEW_DESIRED = NEW_DESIRED.
+//property ||PPP = NEW_DESIRED.
 
-||CHECK_NEW = (NewController || P_NEW_DESIRED).
+//||CHECK_NEW = (AUX || NEW_DESIRED).
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
@@ -160,25 +160,27 @@ fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-//ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 //Mapping Environment
 BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
 AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-//assert AnyAction = (pm.enable || pm.disable || pm.happened || s.enable || s.disable || s.happened || dt.enable || dt.disable || 
-//						dt.happened || gm.enable || gm.disable || gm.happened || empty_set || exec)
-//ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property KEEP_OLD_SPEC = []((StHappened && beginUpdate) -> !startNewSpec)
+assert AnyAction = (st.{disable,happened} || po.{disable,happened}|| wka.{disable,happened} || enableAll
+					|| co.{disable,happened} || rfoodo.{disable,happened} || eat.{disable,happened} || 
+				pay.{disable,happened} || fp.{disable,happened} || fg.{disable,happened} || exec)
+
+ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
+ltl_property KEEP_OLD_SPEC = [](EmptyTransition && ((StHappened && beginUpdate) -> !startNewSpec))
 
 updatingController UpdCont = {
-    oldController = BonesController,
+    oldController = BonesHidedController,
     mapping = MappingEnvironment,
     oldGoal = EatThenPay, 
     newGoal = PayThenEat,
 //	T = True is executed if no transition requirement is set
-//	transition = KEEP_OLD_SPEC,
+	transition = KEEP_OLD_SPEC,
 	nonblocking
 }
 

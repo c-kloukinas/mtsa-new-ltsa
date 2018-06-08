@@ -137,13 +137,13 @@ AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-assert AnyAction = (confirmc.{enable,disable,happened} || cacc.{enable,disable,happened}|| checkc.{enable,disable,happened}
-					|| receive.{enable,disable,happened} || recca.{enable,disable,happened} || supportcaa.{enable,disable,happened} || 
-				close.{enable,disable,happened} || createc.{enable,disable,happened} || moneyorder.{enable,disable,happened} || exec)
+assert AnyAction = (confirmc.{disable,happened} || cacc.{disable,happened}|| checkc.{disable,happened} || enableAll
+					|| receive.{disable,happened} || recca.{disable,happened} || supportcaa.{disable,happened} || 
+				close.{disable,happened} || createc.{disable,happened} || moneyorder.{disable,happened} || exec)
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
 assert EmptyTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && BeginUpdate) -> (!startNewSpec W finished)) )
+ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && beginUpdate) -> !startNewSpec) )
 
 updatingController UpdCont = {
     oldController = InsuranceProcess,
@@ -151,8 +151,8 @@ updatingController UpdCont = {
     oldGoal = CreateAndCallAgent, 
     newGoal = CreateThenCall,
 //	T = True is executed if no transition requirement is set
-//	transition = Restart,
-	transition = NoTransition,
+//	transition = Restart, 
+	transition = NoTransition, // este controlador luego de rec y cacc me deja loopeando en rec. 69K estados
 	nonblocking
 }
 
