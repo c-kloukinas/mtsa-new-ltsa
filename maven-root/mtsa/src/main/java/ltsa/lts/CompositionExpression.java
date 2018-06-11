@@ -11,6 +11,8 @@ import ltsa.lts.chart.util.TriggeredScenarioTransformationException;
 import ltsa.lts.distribution.DistributionDefinition;
 import ltsa.lts.ltl.AssertDefinition;
 import ltsa.lts.util.MTSUtils;
+import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
+
 import org.apache.commons.lang.Validate;
 
 import java.util.*;
@@ -239,6 +241,7 @@ public class CompositionExpression {
                 // assert (cs.getCompositionType() != -1);
                 CompositeState toCompose = cs.clone();
                 TransitionSystemDispatcher.applyComposition(toCompose, output);
+                checkUpdatingController(toCompose);
                 flatmachines.addElement(toCompose.getComposition());
                 // } else {
                 // for (Enumeration ee = cs.machines.elements();
@@ -326,6 +329,14 @@ public class CompositionExpression {
         }
         c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));
         return c;
+    }
+
+    private void checkUpdatingController(CompositeState toCompose) {
+        if (toCompose instanceof UpdatingControllerCompositeState) {
+            if (((UpdatingControllerCompositeState) toCompose).isFailedController()) {
+                toCompose.setComposition(null);
+            }
+        }
     }
 
     private void buildAndSetGoal(CompositeState c) {

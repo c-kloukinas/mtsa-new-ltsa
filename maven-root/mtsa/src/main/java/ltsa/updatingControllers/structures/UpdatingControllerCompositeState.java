@@ -20,6 +20,7 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	private ControllerGoalDefinition updateSafetyGoals;
 	private GRControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
+	private boolean failedController = false;
 
 	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState mapping, CompositeState newEnvironment,
 						ControllerGoalDefinition safetyGoals, GRControllerGoal<String> updateGRGoal, String name) {
@@ -90,4 +91,11 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return clone;
 	}
 
+	public boolean isFailedController() {
+		return failedController;
+	}
+
+	public void setFailedController(boolean failedController) {
+		this.failedController = failedController;
+	}
 }

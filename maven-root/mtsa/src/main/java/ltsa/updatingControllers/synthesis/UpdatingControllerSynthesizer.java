@@ -71,6 +71,7 @@ public class UpdatingControllerSynthesizer {
 
         if (uccs.getComposition() == null) {
             uccs.setComposition(safetyComposition.getComposition());
+            uccs.setFailedController(true);
         }
 
         UpdatingControllersUtils.ACTION_FLUENTS_FOR_UPDATE.clear();

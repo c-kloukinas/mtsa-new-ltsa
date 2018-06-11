@@ -51,10 +51,7 @@ public class UpdateGraphGenerator {
 				UpdatingControllerCompositeState updateController = (UpdatingControllerCompositeState) comp
 						.continueCompilation(updateSpec.getName().getName());
 				TransitionSystemDispatcher.applyComposition(updateController, output);
-				if (updateController.getComposition().getName().endsWith(ControlConstants.NO_CONTROLLER)) {
-					throw new LTSException("Graph could not be generated because controller " + name + " could " +
-							"not be generated");
-				}
+				validateUpdateControlller(updateController);
 				updateController.minimise(output);
 				updateController.minimiseOldController(output);
 				UpdateTransition transition = buildTransition(updateController);
@@ -184,5 +181,13 @@ public class UpdateGraphGenerator {
 			}
 		}
 		return symbolGraph;
+	}
+
+	private void validateUpdateControlller(UpdatingControllerCompositeState updateController) {
+		if (updateController.isFailedController()) {
+			String cause = String.format("Graph could not be generated because controller %s could not be generated",
+					updateController.getComposition().getName());
+			throw new LTSException(cause);
+		}
 	}
 }

@@ -150,6 +150,9 @@ public class UpdateGraphWindow extends JFrame implements ExceptionHandler {
                     } catch (ParseException | LTSException | IllegalStateException e) {
                         output.outln(e.getMessage());
                         e.printStackTrace();
+                    } catch (Exception e) {
+                        console.append(e.getMessage());
+                        e.printStackTrace();
                     }
                     tabs.setSelectedIndex(0);
                 }
