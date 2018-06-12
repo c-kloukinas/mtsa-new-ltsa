@@ -1,6 +1,7 @@
 package ltsa.dispatcher;
 
 import MTSExploration.MTSControlProblem;
+import MTSExploration.MTSControlProblemAnswer;
 import MTSExploration.MTSControlProblemImpl;
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
@@ -1647,10 +1648,31 @@ public class TransitionSystemDispatcher {
 
         MTSControlProblem mtsControlProblem = new MTSControlProblemImpl();
 
-        MTS<Long, String> controller = mtsControlProblem.solve(env, goal, output);
+        //En vez de llamar a solve directamente hago estos pasos por compatibilidad con la version de exploracion vieja
+        MTS<Long, String> controller; //= mtsControlProblem.solve(env, goal, output);
+        String answer;
 
-        if(controller != null)
-            return MTSToAutomataConverter.getInstance().convert(controller, name);
+        MTS<Long, String> plant = mtsControlProblem.getPlant(env, goal);
+
+        MTS<Long, String> allController = mtsControlProblem.solveAllProblem(plant, goal, output);
+
+        if (allController != null) {
+            controller = allController;
+            answer = "ALL";
+        }
+        else{
+            controller = mtsControlProblem.solveNoneProblem(plant, goal, output);
+            if(controller == null)
+                answer = "NONE";
+            else
+                answer = "SOME";
+        }
+
+        if(controller != null){
+            CompactState cont = MTSToAutomataConverter.getInstance().convert(controller, name);
+            cont.setMtsControlProblemAnswer(answer);
+            return cont;
+        }
         return null;
 
     }

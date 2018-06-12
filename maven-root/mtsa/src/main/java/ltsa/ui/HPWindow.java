@@ -2275,8 +2275,7 @@ public class HPWindow extends JFrame implements Runnable {
         if(action.equals(""))
             return;
         */
-        while (action.length() < 10)
-            action = action + " ";
+        action = String.format("%-22s", action);
 
         for(int i = 0; i < knowledgeStates.length; i++)
         {

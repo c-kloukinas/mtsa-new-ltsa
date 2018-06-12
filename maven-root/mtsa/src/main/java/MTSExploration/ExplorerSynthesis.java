@@ -153,8 +153,6 @@ public class ExplorerSynthesis {
             for (Iterator<Pair<String, StrategyState<Long, Integer>>> iterator = transitions.iterator(); iterator.hasNext(); )
                 actions.add(iterator.next().getFirst());
         }
-
-        System.out.println(actions.toString());
         return actions;
 
     }

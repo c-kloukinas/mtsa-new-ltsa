@@ -25,13 +25,6 @@ assert NotCooking = !F_Cooking
 SUCCESSFULLY_COOKED_TWICE = (cook->cook->moveToBelt->SUCCESSFULLY_COOKED_TWICE). 
 ltl_property NotOverHeated = [] (!(F_OverHeated))+{A}
 
-starenv ||TT = (SUCCESSFULLY_COOKED_TWICE || BISCOTTI || NotOverHeated).
-starenv ||BIS = BISCOTTI.
-
-//controllers
-controller ||C = (BISCOTTI)~{G1}.
-checkCompatibility ||Comp = (BISCOTTI)~{G1}.
-
 //Goals
 controllerSpec G1 = {
        safety = {NotOverHeated, SUCCESSFULLY_COOKED_TWICE}

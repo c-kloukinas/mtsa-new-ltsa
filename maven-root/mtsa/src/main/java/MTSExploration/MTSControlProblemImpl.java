@@ -74,9 +74,9 @@ public class MTSControlProblemImpl implements MTSControlProblem{
                 newActions.add(action);
             }
         }
-
-        goal.addAllControllableActions(newActions);
-        MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(mts, goal);
+        GRControllerGoal<String> newGoal = goal.copy();
+        newGoal.addAllControllableActions(newActions);
+        MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(mts, newGoal);
 
         if (synthesised == null) {
             output.outln("No implementation can be controlled");

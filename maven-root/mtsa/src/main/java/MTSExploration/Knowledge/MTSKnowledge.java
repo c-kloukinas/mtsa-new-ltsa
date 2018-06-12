@@ -250,13 +250,12 @@ public class MTSKnowledge {
      * Returns the set containing all of the executed actions from the current states of all machines
      * @return
      */
+    //TODO: QUIERO CAMBIAR ESTE METODO QUE SEA EQUIVALENTE AL DE WORLD (UNA ACCION NO FUE EJECUTADA SI NO FUE EJECUTADA DESDE ALGUN ESTADO)
     public Set<String> getExecutedActionsFromCurrentState()
     {
         Set<String> executedActions = new HashSet<>();
         for(int i = 0; i < machines.length; i++)
-        {
             executedActions.addAll(actionKnowledge.getExecutedActions(i, currentStates[i]));
-        }
         return executedActions;
     }
 

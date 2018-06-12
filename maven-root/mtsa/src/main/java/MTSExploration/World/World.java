@@ -1,9 +1,9 @@
 package MTSExploration.World;
 
+import MTSExploration.Knowledge.ActionKnowledge;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 import java.util.*;
 
@@ -14,6 +14,7 @@ public class World {
     private Random random;
     private String[] names;
     private Set<String> controllableActions;
+    private ActionKnowledge actionKnowledge;
 
 
     /**
@@ -39,6 +40,7 @@ public class World {
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
+        this.actionKnowledge = new ActionKnowledge(machines.length);
 
 
         for(int i = safetyIdx; i < machines.length; i++ )
@@ -77,6 +79,34 @@ public class World {
 
     }
 
+    public Set<String> getAvailableActions()
+    {
+        Map<Integer, Set<String>> availableActionsByMachine = new HashMap<>();
+        for(int i = 0; i < machines.length; i++)
+            availableActionsByMachine.put(i, getAvailableActions(i));
+
+        Set<String> availableActions = new HashSet<>();
+        for(int i=0; i < this.machines.length; i++)
+        {
+            availableActions.addAll(availableActionsByMachine.get(i));
+        }
+
+        for (Iterator<String> it = availableActions.iterator(); it.hasNext();)
+        {
+            String action = it.next();
+            for(int i=0; i < this.machines.length; i++)
+            {
+                if(inAlphabet(i, action) && !availableActionsByMachine.get(i).contains(action))
+                {
+                    it.remove();
+                    break;
+                }
+            }
+        }
+
+        return availableActions;
+    }
+
     public Set<String> getAvailableActions(int machineNumber) {
         BinaryRelation<String, Long> transitionsFromCurrentState = machines[machineNumber].getTransitions(currentStates[machineNumber]);
         Set<String> availableActions = new HashSet<>();
@@ -94,7 +124,10 @@ public class World {
 
     public void execute(String action) {
         for(int i=0; i < machines.length; i++)
-            execute(action, i);
+        {
+            execute(i, action);
+            actionKnowledge.addExecutedAction(i, currentStates[i], action);
+        }
     }
 
 
@@ -102,7 +135,7 @@ public class World {
      * Assumes the action is available
      * @param action
      */
-    public void execute(String action, int machineIdx) {
+    public void execute(int machineIdx, String action) {
         Long currentState = this.currentStates[machineIdx];
         LTS<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitions = machine.getTransitions(currentState);
@@ -114,52 +147,24 @@ public class World {
         }
     }
 
-    public Set<String> getAvailableActions()
-    {
-        ArrayList<Set<String>> availableActionsByMachine = new ArrayList<>();
-        for(int i = 0; i < machines.length; i++)
-            availableActionsByMachine.add(i, getAvailableActions(i));
-
-        Set<String> availableActions = new HashSet<>();
-        for(int i=0; i < this.machines.length; i++)
-        {
-            availableActions.addAll(availableActionsByMachine.get(i));
-        }
-
-        for (Iterator<String> it = availableActions.iterator(); it.hasNext();)
-        {
-            String action = it.next();
-            for(int i=0; i < this.machines.length; i++)
-            {
-                if(inAlphabet(action, i) && !availableActionsByMachine.get(i).contains(action))
-                {
-                    it.remove();
-                    break;
-                }
-            }
-        }
-
-        return availableActions;
-
-    }
     /**
      * Decides if it is the turn of the controller or the environment.
      * @return
      */
-    public boolean controllersTurn(Set<String> controllableActions, Set<String> uncontrollableActions)
+    private boolean controllersTurn(Set<String> controllableActions, Set<String> uncontrollableActions)
     {
         if(!controllableActions.isEmpty() && !uncontrollableActions.isEmpty())
             return random.nextBoolean();
-        else if(!controllableActions.isEmpty() && uncontrollableActions.isEmpty())
+        else if(!controllableActions.isEmpty())
             return true;
-        else if(controllableActions.isEmpty() && !uncontrollableActions.isEmpty())
+        else if(!uncontrollableActions.isEmpty())
             return false;
         else
             throw new RuntimeException("No available actions for execution");
     }
 
 
-    public String chooseAction(Set<String> controllableActions, Set<String> uncontrollableActions)
+    private String chooseAction(Set<String> controllableActions, Set<String> uncontrollableActions)
     {
         if(controllersTurn(controllableActions, uncontrollableActions))
         {
@@ -178,23 +183,63 @@ public class World {
                 iterator.next();
             }
             return iterator.next();
+
         }
     }
 
+    /**
+     * Returns true if any actions were filtered
+     * @param uncontrollableActions
+     * @return
+     */
+    private boolean filterExecutedUncontrollableActions(Set<String> uncontrollableActions)
+    {
+        Set<String> allExecutedActions = new HashSet<>();
+        for(int i = 0; i < machines.length; i++)
+            allExecutedActions.addAll(this.actionKnowledge.getExecutedActions(i, currentStates[i]));
 
+        //An action counts as executed when it has been executed from the current state in all machines
+        for (Iterator<String> it = allExecutedActions.iterator(); it.hasNext();)
+        {
+            String action = it.next();
+            for(int i=0; i < this.machines.length; i++)
+            {
+                if(inAlphabet(i, action) && !this.actionKnowledge.getExecutedActions(i, currentStates[i]).contains(action))
+                {
+                    it.remove();
+                    break;
+                }
+            }
+        }
+
+        return uncontrollableActions.removeAll(allExecutedActions);
+    }
 
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
     {
         Set<String> availableUncontrollableActions = getAvailableActions();
-        System.out.print("AVAILABLE ACTIONS: " + availableUncontrollableActions);
         availableUncontrollableActions.removeIf(a->this.controllableActions.contains(a));
+
+        System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
+        System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
+        //If we are in a mixed state and we haven't executed all uncontrollable actions,
+        //we yield the turn to the world
+        if(!availableUncontrollableActions.isEmpty() && !chosenControllableActions.isEmpty())
+        {
+            if(filterExecutedUncontrollableActions(availableUncontrollableActions))
+                    chosenControllableActions = new HashSet<>();
+        }
+
+        System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
+        System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
+        System.out.println("");
 
         String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
         execute(chosenAction);
         return chosenAction;
     }
 
-    public boolean inAlphabet(String action, int machineIdx)
+    public boolean inAlphabet(int machineIdx, String action)
     {
         return machines[machineIdx].getActions().contains(action);
     }

@@ -1,7 +1,6 @@
+//This example shouldn't be necessary since now safety works
+
 //Travel agency example with safety machines defined with stop
-
-//Da all sin ejecutar nada: tiene sentido? si no se implementaran reserve ni buy, como podria ser satisfacible?
-
 
 set AvailableServices = {car, flight}//, hotel}
 set Agency = {agency.req, agency.resp}

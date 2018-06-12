@@ -1,7 +1,5 @@
 //Ejemplo para testear estrategia del controlador optimista
 
-
-//Hay algun problema con safety aca
 MODEL = START,
 START = (c1->C1 | c2->C2),
 C1 = ({c3?, c4?, g?, accionMala?}->C1),

@@ -3,7 +3,6 @@ set Agency = {agency.req, agency.resp}
 set ControllableC1 = {AvailableServices.{buy, query, reserve, reset}}
 set Controllable = {{ControllableC1}, agency.resp}
 set FailureSet = {AvailableServices.{queryFail, reserveFail, buyFail}}
-//set FailureSet = {FailureSetPrime\{car.queryFail}}
 set Uncontrollable = {FailureSet, AvailableServices.{querySuccess, reserveSuccess, buySuccess}}
 set A = {Controllable, Uncontrollable, Agency}
 
@@ -14,12 +13,7 @@ IDLE = ([SRV].query -> ( [SRV].queryFail -> IDLE | [SRV].querySuccess -> RESULTS
 RESULTSET = ([SRV].reset -> IDLE | [SRV].reserve -> ([SRV].reserveFail -> IDLE | [SRV].reserveSuccess -> RESERVED)),
 RESERVED = ([SRV].buy -> ([SRV].buyFail -> IDLE | [SRV].buySuccess -> IDLE) ).
 
-||SERVICES = (forall[srv:AvailableServices] SERVICE(srv)).
-
 AGENCY = (agency.idle-> AGENCY | agency.req->agency.resp->AGENCY).
-
-||ENV = (forall[srv:AvailableServices] SERVICE(srv) || AGENCY || NETWORK).
-
 
 NETWORK = YES, 
 YES = ({Controllable,Uncontrollable} -> YES | noNetwork -> NO),
@@ -31,7 +25,6 @@ NOP = ({Controllable,Uncontrollable} -> YES).
 fluent F_UsrReq = <agency.req, A\{agency.req}>
 fluent F_AgencyReq = <agency.resp, A\{agency.resp}>
 fluent F_Failures = <FailureSet, A\{FailureSet}>
-//DESDE ACA 
 fluent F_Reserved[srv:AvailableServices] = <[srv].reserveSuccess, {[srv].buySuccess, [srv].buyFail}> //{agency.req, [srv].buyFail}
 fluent F_BuySuccessfully[srv:AvailableServices] = <[srv].buySuccess, A\{[srv].buySuccess}>
 fluent F_Query[srv:AvailableServices] = <[srv].query, A\{[srv].query}>
@@ -83,11 +76,6 @@ assert Resetting = exists[srv1:AvailableServices][srv2:AvailableServices] (F_Que
 
 ltl_property QueryImpliesNoResetting = [](forall[srv:AvailableServices]
 										(F_Query[srv] -> (!Resetting)))
-/*
-//Controller specifications
-controller ||C = ENV~{G1}.
-checkCompatibility ||Compatible = ENV~{G1}.
-*/
 
 //Defined controllerSpecs
 controllerSpec G1 = {
@@ -100,12 +88,6 @@ controllerSpec G1 = {
        liveness = {UsrResp}
        controllable = {Controllable}
 }
-
-/*
-||System = (C || ENV).
-||Plant = (ENV||ReserveBeforeBuy || UsrRspImpliesAllBought||ServiceQueryImpliesUsrReq||QueryImpliesNotBought||
-ResetImpliesQueryingFailure||QueryImpliesNoResetting).
-*/
 
 
 ||CAR = SERVICE('car).

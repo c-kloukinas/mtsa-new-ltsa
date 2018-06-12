@@ -19,20 +19,19 @@ set Alphabet = {Controllable}
 fluent F_G = <g, Alphabet\{g}> initially 0
 assert A_G = F_G
 
-S = Q0,
-	Q0	= (accionMala -> STOP
-		  |{c1, c2, g} -> Q0).
+fluent F_accionMala = <accionMala, Alphabet\{accionMala}> initially 0
+ltl_property S = [](!F_accionMala)
 
-||ENV = (WORLD || S).
 
 controllerSpec GOAL = {
+	safety = {S}
 	liveness = {A_G}
 	controllable = {Controllable}
 }
 
 exploration EXP = 
 {
-	environment = {ENV},
+	environment = {WORLD},
 	model = {MODEL},
 	goal = {GOAL}
 }
