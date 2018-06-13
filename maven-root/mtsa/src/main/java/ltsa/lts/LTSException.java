@@ -5,7 +5,8 @@ public class LTSException extends RuntimeException {
     public Object marker;
 
     public LTSException (String errorMsg) {
-	    super (errorMsg);
+	    //TODO: vir esto no sirve mas usar los errores internos del reduction handler
+        super (errorMsg);
 	    this.marker = null;
     }
 
