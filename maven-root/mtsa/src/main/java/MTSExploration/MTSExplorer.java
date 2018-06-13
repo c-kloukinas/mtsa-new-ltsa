@@ -99,8 +99,7 @@ public class MTSExplorer {
     }
 
 
-    public void explore()
-    {
+    public void explore() {
         Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this);
 
         String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);

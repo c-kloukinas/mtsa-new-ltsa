@@ -20,7 +20,19 @@ public class NewActionStrategy extends ExplorationStrategy{
         this.knowledge = knowledge;
     }
 
+
+    //Changes were made because an action is considered not executed when it hasnt been executed in at least one state
     public Set<String> chooseControllableActions(MTSExplorer explorer) {
+
+        Set<String> unexecutedActions = this.knowledge.getUnexecutedActions();
+        Set<String> availableControllableActions = explorer.getAvailableControllableActions();
+        unexecutedActions.retainAll(availableControllableActions);
+        if(unexecutedActions.isEmpty())
+            return availableControllableActions;
+        else
+            return unexecutedActions;
+
+        /*
         Set<String> executedActions = this.knowledge.getExecutedActionsFromCurrentState();
 
         Set<String> availableControllableActions = explorer.getAvailableControllableActions();
@@ -31,6 +43,8 @@ public class NewActionStrategy extends ExplorationStrategy{
             return notYetExecuted;
         else
             return availableControllableActions;
+
+        */
     }
 
 

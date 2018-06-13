@@ -29,18 +29,19 @@ public class World {
         Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
         currentStates = new Long[machines.length];
+        this.actionKnowledge = new ActionKnowledge(machines.length);
+
         for(int i = 0; i < machines.length; i++)
         {
             this.machines[i] = machines[i];
             currentStates[i] = 0L;
             Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
             alphabet.addAll(machineAlphabet);
-
+            actionKnowledge.setUnexecutedActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
         }
         this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
-        this.actionKnowledge = new ActionKnowledge(machines.length);
 
 
         for(int i = safetyIdx; i < machines.length; i++ )
@@ -125,9 +126,11 @@ public class World {
     public void execute(String action) {
         for(int i=0; i < machines.length; i++)
         {
-            execute(i, action);
             actionKnowledge.addExecutedAction(i, currentStates[i], action);
+            execute(i, action);
+            actionKnowledge.setUnexecutedActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
         }
+
     }
 
 
@@ -194,34 +197,32 @@ public class World {
      */
     private boolean filterExecutedUncontrollableActions(Set<String> uncontrollableActions)
     {
-        Set<String> allExecutedActions = new HashSet<>();
+        Set<String> remainingActions = new HashSet<>();
         for(int i = 0; i < machines.length; i++)
-            allExecutedActions.addAll(this.actionKnowledge.getExecutedActions(i, currentStates[i]));
+            remainingActions.addAll(actionKnowledge.getUnexecutedActions(i, currentStates[i]));
 
-        //An action counts as executed when it has been executed from the current state in all machines
-        for (Iterator<String> it = allExecutedActions.iterator(); it.hasNext();)
-        {
-            String action = it.next();
-            for(int i=0; i < this.machines.length; i++)
-            {
-                if(inAlphabet(i, action) && !this.actionKnowledge.getExecutedActions(i, currentStates[i]).contains(action))
-                {
-                    it.remove();
-                    break;
-                }
+        System.out.println("REMAINING ACTIONS BEFORE RETAIN ALL" + remainingActions.toString());
+        //We should only filter actions when some of them havent been executed
+        for(String unexecutedAction : remainingActions) {
+            if(uncontrollableActions.contains(unexecutedAction)) {
+                uncontrollableActions.retainAll(remainingActions);
+                System.out.println("REMAINING ACTIONS AFTER RETAINALL");
+                return true;
             }
         }
 
-        return uncontrollableActions.removeAll(allExecutedActions);
+        return false;
     }
 
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
     {
         Set<String> availableUncontrollableActions = getAvailableActions();
-        availableUncontrollableActions.removeIf(a->this.controllableActions.contains(a));
-
+        availableUncontrollableActions.removeAll(this.controllableActions);
+        /*
         System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
         System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
+        */
+
         //If we are in a mixed state and we haven't executed all uncontrollable actions,
         //we yield the turn to the world
         if(!availableUncontrollableActions.isEmpty() && !chosenControllableActions.isEmpty())
@@ -229,11 +230,12 @@ public class World {
             if(filterExecutedUncontrollableActions(availableUncontrollableActions))
                     chosenControllableActions = new HashSet<>();
         }
+        /*
 
         System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
         System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
         System.out.println("");
-
+        */
         String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
         execute(chosenAction);
         return chosenAction;

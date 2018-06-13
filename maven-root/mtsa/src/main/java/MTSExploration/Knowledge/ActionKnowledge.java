@@ -2,6 +2,7 @@ package MTSExploration.Knowledge;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 
 import java.util.*;
 
@@ -9,25 +10,57 @@ public class ActionKnowledge {
 
     //TODO: IDEA, QUE PASA SI TENGO UN DICCIONARIO CON LAS ACCIONES EJECUTADAS, Y OTRO CON LAS QUE ME FALTAN?
     //PODRIA CALCULAR DESDE ACA LO QUE TENGA QUE VER CON LAS ACCIONES QUE FALTA EJECUTAR
-    //SI TUVIERA EL ALFABETO DE LAS MAQUINAS PODRIA AHORRARME LOS CALCULOS DESDE WORLD Y KNOWLEDGE
 
     //For each machine, we have a binary relation where a state is associated with a set of executed actions from said state
-    private Map<Integer, BinaryRelation<Long, String>> executedActions;
+    private Map<Integer, Map<Long, Set<String>>> executedActions;
+    private Map<Integer, Map<Long, Set<String>>> unexecutedActions;
 
-    public ActionKnowledge(int numberOfMachines)
+    public ActionKnowledge(int numOfMachines)
     {
-        executedActions = new HashMap<>();
-        for(int i=0; i < numberOfMachines; i++)
-            executedActions.put(i, new MapSetBinaryRelation<>());
+        this.executedActions = new HashMap<>();
+        this.unexecutedActions = new HashMap<>();
+        for(int i=0; i < numOfMachines; i++) {
+            executedActions.put(i, new HashMap<>());
+            unexecutedActions.put(i, new HashMap<>());
+        }
     }
+
     public void addExecutedAction(int machineIdx, Long state, String action)
     {
-        executedActions.get(machineIdx).addPair(state, action);
+        if(!this.executedActions.get(machineIdx).containsKey(state))
+            throw new RuntimeException("Executed actions have not been properly updated");
+        else if(!this.unexecutedActions.get(machineIdx).containsKey(state))
+            throw new RuntimeException("Unexecuted actions have not been properly updated");
+        this.executedActions.get(machineIdx).get(state).add(action);
+        this.unexecutedActions.get(machineIdx).get(state).remove(action);
     }
 
-    public Set<String> getExecutedActions(int machineIdx, Long state)
-    {
-        return executedActions.get(machineIdx).getImage(state);
+    public Set<String> getExecutedActions(int machineIdx, Long state) {
+        return executedActions.get(machineIdx).get(state);
     }
+
+    public Set<String> getUnexecutedActions(int machineIdx, Long state) {
+        return unexecutedActions.get(machineIdx).get(state);
+    }
+
+    /**
+     * When we see a state for the first time, we set remaining actions as all the available actions from that state,
+     * and executed actions as an empty set
+     */
+    public void setUnexecutedActions(int machineIdx, Long state, BinaryRelation<String, Long> transitions) {
+        this.executedActions.get(machineIdx).put(state, new HashSet<>());
+
+        Set<String> unexecuted = new HashSet<>();
+        for(Pair<String, Long> pair : transitions)
+            unexecuted.add(pair.getFirst());
+
+        this.unexecutedActions.get(machineIdx).put(state, unexecuted);
+    }
+
+    public void setUnexecutedActions(int machineIdx, Long state, Set<String> unexecuted) {
+        this.executedActions.get(machineIdx).put(state, new HashSet<>());
+        this.unexecutedActions.get(machineIdx).put(state, unexecuted);
+    }
+
 
 }

@@ -107,21 +107,24 @@ public class MTSKnowledge {
 
     }
 
-    public void updateCurrentStateActions(int machineNumber, Set<String> worldActions)
+    /**
+     * Only gets call when a new state is created
+     * @param machineIdx
+     * @param worldActions
+     */
+    public void updateCurrentStateActions(int machineIdx, Set<String> worldActions)
     {
         //Assuming world actions are the actions available in the corresponding world machine
-        MTS<Long, String> machine = this.machines[machineNumber];
-        Long currentState = this.currentStates[machineNumber];
+        MTS<Long, String> machine = this.machines[machineIdx];
+        Long currentState = this.currentStates[machineIdx];
 
         //Assuming the world is an implementation of the model, all of the required transitions should be included in worldActions
         Iterator<Pair<String, Long>> requiredIterator = machine.getTransitions(currentState, MTS.TransitionType.REQUIRED).iterator();
         while( requiredIterator.hasNext() )
         {
             String action = requiredIterator.next().getFirst();
-            if(!worldActions.contains(action))
-            {
-                //throw new RuntimeException("WORLD ISN'T AN IMPLEMENTATION OF MTS. WORLD ACTIONS: " + worldActions + "REQUIRED TRANSITIONS" + machine.getTransitions(currentState, MTS.TransitionType.REQUIRED));
-
+            if(!worldActions.contains(action)) {
+                throw new RuntimeException("WORLD ISN'T AN IMPLEMENTATION OF MTS. WORLD ACTIONS: " + worldActions + "REQUIRED TRANSITIONS" + machine.getTransitions(currentState, MTS.TransitionType.REQUIRED));
             }
         }
 
@@ -136,6 +139,8 @@ public class MTSKnowledge {
             else
                 machine.addRequired(currentState, action, to);
         }
+        actionKnowledge.setUnexecutedActions(machineIdx, currentStates[machineIdx], worldActions);
+
     }
 
     /**
@@ -246,17 +251,18 @@ public class MTSKnowledge {
 
     public MTS[] getMachines() { return this.machines; }
 
+
     /**
-     * Returns the set containing all of the executed actions from the current states of all machines
+     * Returns the actions that haven't been executed in at least one state
      * @return
      */
-    //TODO: QUIERO CAMBIAR ESTE METODO QUE SEA EQUIVALENTE AL DE WORLD (UNA ACCION NO FUE EJECUTADA SI NO FUE EJECUTADA DESDE ALGUN ESTADO)
-    public Set<String> getExecutedActionsFromCurrentState()
+    public Set<String> getUnexecutedActions()
     {
-        Set<String> executedActions = new HashSet<>();
+        Set<String> unexecutedActions = new HashSet<>();
         for(int i = 0; i < machines.length; i++)
-            executedActions.addAll(actionKnowledge.getExecutedActions(i, currentStates[i]));
-        return executedActions;
+            unexecutedActions.addAll(actionKnowledge.getUnexecutedActions(i, currentStates[i]));
+        return unexecutedActions;
     }
+
 
 }
