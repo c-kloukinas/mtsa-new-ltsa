@@ -6,6 +6,7 @@ import ltsa.lts.*;
 
 import java.math.BigDecimal;
 import java.util.Hashtable;
+import java.util.Stack;
 import java.util.Vector;
 
 import static ltsa.parser.RuleConstants.*;
@@ -34,6 +35,7 @@ public class ReductionHandler {
         int left;
         int right;
         int token;
+        Range r;
         //LabelSet ls;
         String name;
         Variable value;
@@ -94,11 +96,11 @@ public class ReductionHandler {
                 name = reduction.get(1).getData().toString(); //Symbol...
                 object = reduction.get(3).asReduction().getValue().asObject();
                 return makeLabelSet(name, object, vectorAction); //creo que no hace falta devolver nada aca (idem const)
-            case RULE_SET_LBRACE_RBRACE:
             case RULE_EXP4_LPAREN_RPAREN:
                 object = reduction.get(1).asReduction().getValue();
                 value = (Variable) object;
                 return value;
+            case RULE_EXP4_IDENT:
             case RULE_LABEL_IDENT:
                 name = reduction.get(0).asString();
                 value = new Variable(new ActionName(name));
@@ -150,6 +152,7 @@ public class ReductionHandler {
                 ch.action = (ActionLabels) reduction.get(0).asReduction().getValue().asObject();
                 //ch.stateExpr = (StateExpr) reduction.get(1).asReduction().getValue().asObject();
                 return new Variable(ch);
+            case RULE_EXP4_UPPERIDENT:
             case RULE_LTSSTATELABEL_UPPERIDENT:
                 Symbol symbol = new Symbol(123, reduction.get(0).getData().toString());
                 return new Variable(symbol);
@@ -204,6 +207,23 @@ public class ReductionHandler {
                             "Duplicate process definition: " + name, name);
                 }
                 return new Variable(pe);
+            case RULE_RANGEDEF_RANGE_UPPERIDENT_EQ:
+                name = reduction.get(1).getData().toString();
+                r = (Range) reduction.get(3).asReduction().getValue().asObject();
+
+                if (Range.ranges.put(name, r) != null) {
+                    Diagnostics.fatal("duplicate range definition: " + name, name);
+                }
+                break;
+            case RULE_RANGE_DOTDOT:
+                BigDecimal exp1 = reduction.get(0).asReduction().getValue().asNumber();
+                BigDecimal exp2 = reduction.get(2).asReduction().getValue().asNumber();
+                r = new Range();
+                r.low = new Stack();
+                r.low.push(new Symbol(123, exp1));
+                r.high = new Stack();
+                r.high.push(new Symbol(123, exp2));
+                return (new Variable(r));
             default:
                 return new Variable(null);
             //return new Variable(reduction.getValue());
