@@ -48,6 +48,13 @@ public class ActionKnowledge {
      * and executed actions as an empty set
      */
     public void setUnexecutedActions(int machineIdx, Long state, BinaryRelation<String, Long> transitions) {
+        if(this.executedActions.get(machineIdx).containsKey(state) && this.unexecutedActions.get(machineIdx).containsKey(state))
+            return;
+        else if(this.executedActions.get(machineIdx).containsKey(state))
+            throw new RuntimeException("An action has been executed from state " + state + "but remaining actions had not been set");
+        else if(this.unexecutedActions.get(machineIdx).containsKey(state))
+            throw new RuntimeException("Unexecuted actions were set in state " + state + "but not executed actions");
+
         this.executedActions.get(machineIdx).put(state, new HashSet<>());
 
         Set<String> unexecuted = new HashSet<>();
@@ -58,6 +65,13 @@ public class ActionKnowledge {
     }
 
     public void setUnexecutedActions(int machineIdx, Long state, Set<String> unexecuted) {
+        if(this.executedActions.get(machineIdx).containsKey(state) && this.unexecutedActions.get(machineIdx).containsKey(state))
+            return;
+        else if(this.executedActions.get(machineIdx).containsKey(state))
+            throw new RuntimeException("An action has been executed from state " + state + "but remaining actions had not been set");
+        else if(this.unexecutedActions.get(machineIdx).containsKey(state))
+            throw new RuntimeException("Unexecuted actions were set in state " + state + "but not executed actions");
+
         this.executedActions.get(machineIdx).put(state, new HashSet<>());
         this.unexecutedActions.get(machineIdx).put(state, unexecuted);
     }

@@ -115,6 +115,4 @@ public class UnmodifiableMTS<State, Action> implements MTS<State, Action> {
 	throw new UnsupportedOperationException();
 	}
 
-	@Override
-	public void changeState(State oldState, State newState) { throw new UnsupportedOperationException();}
 }

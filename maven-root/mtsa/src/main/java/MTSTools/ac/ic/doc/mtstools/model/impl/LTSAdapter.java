@@ -69,8 +69,4 @@ public class LTSAdapter<State, Action> implements LTS<State, Action> {
     mts.setInitialState(state);
   }
 
-  @Override
-  public void changeState(State oldState, State newState) {mts.changeState(oldState, newState);}
-
-
 }

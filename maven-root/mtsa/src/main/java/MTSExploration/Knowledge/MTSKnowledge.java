@@ -1,5 +1,6 @@
 package MTSExploration.Knowledge;
 
+import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -19,7 +20,6 @@ public class MTSKnowledge {
     private String[] names;
     private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
-
 
     public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates, int idxSafety)
     {
@@ -67,48 +67,16 @@ public class MTSKnowledge {
             alphabet.addAll(machineAlphabet);
         }
 
+        SafetyMachineConverter converter = SafetyMachineConverter.getInstance();
         for(int i = idxSafety; i < machines.length; i++) {
-            //System.out.println("ANTES DEL DEADLOCK FIX");
-            //System.out.println(machines[i].toString());
-            transformSafetyMachine(machines[i], alphabet);
-            //System.out.println("DESPUES DEL DEADLOCK FIX");
-            //System.out.println(machines[i].toString());
-        }
-    }
-
-    /**
-     * Transforms safety machines into deadlocking machines (no error state)
-     * @param currentMachine
-     * @param alphabet
-     */
-    private void transformSafetyMachine(MTS<Long, String> currentMachine, Set<String> alphabet)
-    {
-        Set<String> missingActions = new HashSet<>(alphabet);
-        missingActions.removeIf(a->currentMachine.getActions().contains(a));
-
-        currentMachine.addActions(missingActions);
-
-        for(Long state: currentMachine.getStates())
-        {
-            if(state != -1 ) {
-                for(String action : missingActions) {
-                    currentMachine.addTransition(state, action, state, MTS.TransitionType.REQUIRED);
-                }
-            }
+            this.machines[i] = converter.convert(this.machines[i], alphabet);
         }
 
-        int numOfStates = currentMachine.getStates().size();
-        Long newState = 0L;
-        while(currentMachine.getStates().contains(newState))
-            newState++;
-        //Si no habia estado -1, newState va a ser igual a numOfStates y por lo tanto no va a ser agregado
-        if(newState < numOfStates)
-            currentMachine.changeState(-1L, newState);
 
     }
 
     /**
-     * Only gets call when a new state is created
+     * Only called when a new state is created
      * @param machineIdx
      * @param worldActions
      */

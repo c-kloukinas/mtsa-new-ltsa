@@ -1,6 +1,7 @@
 package MTSExploration;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.Transition;
@@ -24,34 +25,9 @@ public class MTSModel {
             currentStates[i] = machines[i].getInitialState();
         }
 
+        SafetyMachineConverter converter = SafetyMachineConverter.getInstance();
         for(int i = idxSafety; i < machines.length; i++)
-            transformSafetyMachine(machines[i], alphabet);
-
-    }
-
-    private void transformSafetyMachine(MTS<Long, String> currentMachine, Set<String> alphabet)
-    {
-        Set<String> missingActions = new HashSet<>(alphabet);
-        missingActions.removeIf(a->currentMachine.getActions().contains(a));
-
-        currentMachine.addActions(missingActions);
-
-        for(Long state: currentMachine.getStates())
-        {
-            if(state != -1 ) {
-                for(String action : missingActions) {
-                    currentMachine.addTransition(state, action, state, MTS.TransitionType.REQUIRED);
-                }
-            }
-        }
-
-        int numOfStates = currentMachine.getStates().size();
-        Long newState = 0L;
-        while(currentMachine.getStates().contains(newState))
-            newState++;
-        //Si no habia estado -1, newState va a ser igual a numOfStates y por lo tanto no va a ser agregado
-        if(newState < numOfStates)
-            currentMachine.changeState(-1L, newState);
+            this.machines[i] = converter.convert(this.machines[i], alphabet);
 
     }
 

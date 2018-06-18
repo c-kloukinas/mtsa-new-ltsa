@@ -19,9 +19,7 @@ public interface MTS<State, Action> extends TransitionSystem<State, Action>{
 	public boolean removePossible(State from, Action label, State to);
 	public boolean removeRequired(State from, Action label, State to);
 
-	void changeState(State oldState, State newState);
-	
-//	public Set<State> getReachableStatesBy(State state, TransitionType transitionType);
+	//	public Set<State> getReachableStatesBy(State state, TransitionType transitionType);
 	
 	public enum TransitionType {
 		REQUIRED {

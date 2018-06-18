@@ -1,9 +1,11 @@
 package MTSExploration.World;
 
 import MTSExploration.Knowledge.ActionKnowledge;
+import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 import java.util.*;
 
@@ -43,40 +45,9 @@ public class World {
         this.names = names;
         this.controllableActions = controllableActions;
 
-
+        SafetyMachineConverter converter = SafetyMachineConverter.getInstance();
         for(int i = safetyIdx; i < machines.length; i++ )
-            transformSafetyMachine(machines[i], alphabet);
-
-    }
-
-    /**
-     * This method transforms safety machines into deadlocking machines
-     * I need them to be LTSImpl to use method changeState
-     * @param currentMachine
-     * @param alphabet
-     */
-    private void transformSafetyMachine(LTS<Long, String> currentMachine, Set<String> alphabet) {
-        Set<String> missingActions = new HashSet<>(alphabet);
-        missingActions.removeIf(a->currentMachine.getActions().contains(a));
-
-        currentMachine.addActions(missingActions);
-
-        for(Long state: currentMachine.getStates())
-        {
-            if(state != -1 ) {
-                for(String action : missingActions) {
-                    currentMachine.addTransition(state, action, state);
-                }
-            }
-        }
-
-        int numOfStates = currentMachine.getStates().size();
-        Long newState = 0L;
-        while(currentMachine.getStates().contains(newState))
-            newState++;
-        //Si no habia estado -1, newState va a ser igual a numOfStates y por lo tanto no va a ser agregado
-        if(newState < numOfStates)
-            currentMachine.changeState(-1L, newState);
+            this.machines[i] = converter.convert(this.machines[i], alphabet);
 
     }
 
@@ -190,52 +161,46 @@ public class World {
         }
     }
 
-    /**
-     * Returns true if any actions were filtered
-     * @param uncontrollableActions
-     * @return
-     */
-    private boolean filterExecutedUncontrollableActions(Set<String> uncontrollableActions)
-    {
-        Set<String> remainingActions = new HashSet<>();
-        for(int i = 0; i < machines.length; i++)
-            remainingActions.addAll(actionKnowledge.getUnexecutedActions(i, currentStates[i]));
 
-        System.out.println("REMAINING ACTIONS BEFORE RETAIN ALL" + remainingActions.toString());
-        //We should only filter actions when some of them havent been executed
-        for(String unexecutedAction : remainingActions) {
-            if(uncontrollableActions.contains(unexecutedAction)) {
-                uncontrollableActions.retainAll(remainingActions);
-                System.out.println("REMAINING ACTIONS AFTER RETAINALL");
-                return true;
+    private void filterActions(Set<String> chosenControllableActions, Set<String> uncontrollableActions){
+        Set<String> remainingActions = new HashSet<>();
+        boolean filter = false;
+        for(int i = 0; i < machines.length; i++) {
+            Set<String> unexecutedActions = actionKnowledge.getUnexecutedActions(i, currentStates[i]);
+            remainingActions.addAll(unexecutedActions);
+
+            for (String unexecutedAction : unexecutedActions) {
+                if(uncontrollableActions.contains(unexecutedAction)) {
+                    System.out.println("MACHINE "+ i + " STATE " + currentStates[i] + " ACTION " + unexecutedAction );
+                    //There are uncontrollable actions that haven't been executed yet
+                    filter = true;
+                    if(!uncontrollableActions.isEmpty() && !chosenControllableActions.isEmpty()) {
+                        chosenControllableActions.retainAll(new HashSet<>());
+                    }
+                }
             }
         }
 
-        return false;
+        if(filter)
+            uncontrollableActions.retainAll(remainingActions);
     }
 
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
     {
         Set<String> availableUncontrollableActions = getAvailableActions();
         availableUncontrollableActions.removeAll(this.controllableActions);
-        /*
+
+
         System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
         System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-        */
 
-        //If we are in a mixed state and we haven't executed all uncontrollable actions,
-        //we yield the turn to the world
-        if(!availableUncontrollableActions.isEmpty() && !chosenControllableActions.isEmpty())
-        {
-            if(filterExecutedUncontrollableActions(availableUncontrollableActions))
-                    chosenControllableActions = new HashSet<>();
-        }
-        /*
+        filterActions(chosenControllableActions, availableUncontrollableActions);
 
         System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
         System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-        System.out.println("");
-        */
+        System.out.println("------------------------------------------------------------------------------");
+
+
         String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
         execute(chosenAction);
         return chosenAction;

@@ -129,20 +129,4 @@ public class LTSImpl<State, Action>
 	}
 
 
-	public void changeState(State oldState, State newState) {
-		if(!this.getStates().contains(oldState))
-			return;
-
-		this.addState(newState);
-		for (State from : this.getStates()) {
-			for (Pair<Action, State> transition : this.getTransitions(from)) {
-				if(transition == oldState) {
-					this.removeTransition(from, transition.getFirst(), transition.getSecond());
-					this.addTransition(from, transition.getFirst(), newState);
-				}
-			}
-		}
-		this.removeInternalState(oldState);
-	}
-
 }

@@ -1,0 +1,37 @@
+//Ejemplo estados mixtos
+
+
+WORLD = START,
+START = (c1-> C | u1->U1 | u2->U2),
+U1 = (g->U1),
+U2 = (g->U2),
+C = (c2->c3->c4->c5->g->C).
+
+MODEL = ({u1?, u2?, g?, c1?, c2?, c3?, c4?, c5?}->MODEL).
+
+set Uncontrollable = {u1, u2}
+set Actions = {Uncontrollable, g, c1, c2, c3, c4, c5}
+set Controllable = {g, c1, c2, c3, c4, c5}
+
+fluent F_U1 = <u1, Actions\{u1}>
+assert A_U1 = F_U1
+
+fluent F_U2 = <u2, Actions\{u2}>
+assert A_U2 = F_U2
+
+fluent F_G = <g, Actions\{g}>
+assert A_G = F_G
+
+
+controllerSpec GOAL = {
+assumption = {A_U1, A_U2}
+liveness = {A_G}
+controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

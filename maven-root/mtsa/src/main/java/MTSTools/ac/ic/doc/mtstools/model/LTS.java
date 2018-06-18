@@ -10,5 +10,4 @@ public interface LTS<State, Action> extends TransitionSystem<State, Action> {
 	public abstract BinaryRelation<Action, State> getTransitions(State state);
 	public boolean addTransition(State from, Action label, State to);
 	public boolean removeTransition(State from, Action label, State to);
-	public void changeState(State oldState, State newState);
 }

@@ -4,7 +4,6 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 import java.io.FileWriter;
 import java.io.IOException;
@@ -604,5 +603,4 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
     }
 
 
-    public void changeState(Long oldState, Long newState){throw new UnsupportedOperationException();}
 }

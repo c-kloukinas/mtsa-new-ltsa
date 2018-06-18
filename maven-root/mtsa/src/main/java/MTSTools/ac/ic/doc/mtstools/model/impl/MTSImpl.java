@@ -2,7 +2,6 @@ package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import java.util.*;
 
-import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import org.apache.commons.lang.Validate;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
@@ -216,30 +215,6 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		clone.setTransitionsByType(this.getTransitionsByType().clone());
 		return clone;
 	}
-
-	@Override
-	public void changeState(State oldState, State newState) {
-
-		if(!this.getStates().contains(oldState))
-			return;
-
-		this.addState(newState);
-		for(State from : this.getStates())
-		{
-			for(Pair<Action, State> transition : this.getTransitions(from, MTS.TransitionType.POSSIBLE))
-			{
-				if(transition.getSecond() == oldState)
-				{
-					this.removeTransition(from, transition.getFirst(), transition.getSecond(), MTS.TransitionType.POSSIBLE);
-					this.addTransition(from, transition.getFirst(), newState, MTS.TransitionType.POSSIBLE);
-				}
-
-			}
-
-		}
-		this.removeInternalState(oldState);
-	}
-
 
 
 }
