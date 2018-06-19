@@ -116,13 +116,25 @@ public class ReductionHandler {
                 vectorAction.addElement(a);
                 value = new Variable(vectorAction);
                 return value;
+            case RULE_LTSTRACELABEL:
+            case RULE_LTSTRACE:
+                ChoiceElement choice3 = new ChoiceElement();
+                choice3.action = (ActionLabels) reduction.get(0).asReduction().getValue().asObject();
+                return new Variable(choice3);
             case RULE_LABELS:
                 object = reduction.get(3).asReduction().getValue().asObject();
                 vectorAction.addElement((ActionLabels) object);
                 return new Variable(vectorAction);
             case RULE_LTSSTATES_COMMA:
-                vectorSD.addElement((StateDefn) reduction.get(0).asReduction().getValue().asObject());
-                vectorSD.addElement((StateDefn) reduction.get(2).asReduction().getValue().asObject());
+                Object first = reduction.get(0).asReduction().getValue().asObject();
+                StateDefn second = (StateDefn) reduction.get(2).asReduction().getValue().asObject();
+                if (first instanceof Vector) {
+                    ((Vector) first).add(second);
+                    vectorSD = (Vector<StateDefn>) first;
+                } else {
+                    vectorSD.addElement((StateDefn) first);
+                    vectorSD.addElement(second);
+                }
                 return new Variable(vectorSD);
             case RULE_LTSSTATES:
                 vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
@@ -132,14 +144,20 @@ public class ReductionHandler {
                 //el nombre deberia ser tomar el primero y usar ese nombre
                 ProcessSpec p = new ProcessSpec(); //no entra nunca
                 break;
+            case RULE_LTSTRANSITIONS:
+                Vector<ChoiceElement> vectorChoice = new Vector<ChoiceElement>();
+                vectorChoice.addElement((ChoiceElement) reduction.get(0).asReduction().getValue().asObject());
+                StateExpr stateExpr = new StateExpr();
+                stateExpr.choices = vectorChoice;
+                return new Variable(stateExpr);
             case RULE_LTSSTATE_EQ_LPAREN_RPAREN:
                 //stateDefns
                 StateDefn stateDef = new StateDefn();
                 stateDef.name = (Symbol) reduction.get(0).asReduction().getValue().asObject();
-                Vector<ChoiceElement> vectorChoice = new Vector<ChoiceElement>();
-                vectorChoice.addElement((ChoiceElement) reduction.get(3).asReduction().getValue().asObject());
+
                 stateDef.stateExpr = new StateExpr();
-                stateDef.stateExpr.choices = vectorChoice;
+                stateDef.stateExpr.choices = (Vector<ChoiceElement>) reduction.get(3).asReduction().getValue().asObject();
+
                 return new Variable(stateDef);
             case RULE_LTSSTATE_EQ:
                 name = reduction.get(1).asString();
@@ -148,10 +166,15 @@ public class ReductionHandler {
                 reduction.get(0).asReduction().getValue();
                 break;
             case RULE_LTSSIMPLETRACELABEL:
+                Object res = reduction.get(0).asReduction().getValue().asObject();
+                ActionExpr actionExpr = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
+                if (actionExpr != null) {
+                    ((ActionName) res).addFollower(actionExpr);
+                }
                 ChoiceElement ch = new ChoiceElement();
-                ch.action = (ActionLabels) reduction.get(0).asReduction().getValue().asObject();
-                //ch.stateExpr = (StateExpr) reduction.get(1).asReduction().getValue().asObject();
+                ch.action = (ActionName) res;
                 return new Variable(ch);
+
             case RULE_EXP4_UPPERIDENT:
             case RULE_LTSSTATELABEL_UPPERIDENT:
                 Symbol symbol = new Symbol(123, reduction.get(0).getData().toString());
@@ -166,8 +189,9 @@ public class ReductionHandler {
                 } else {
                     choice.stateExpr = se;
                 }
-
-                return new Variable(choice);
+                Vector<Object> result = new Vector<>();
+                result.addElement(choice);
+                return new Variable(result);
 
             case RULE_LTSTRACE_MINUSGT:
                 StateExpr se2 = new StateExpr();
@@ -224,6 +248,20 @@ public class ReductionHandler {
                 r.high = new Stack();
                 r.high.push(new Symbol(123, exp2));
                 return (new Variable(r));
+            case RULE_LTSTRANSITIONS_PIPE:
+                Vector firstv = (Vector) reduction.get(0).asReduction().getValue().asObject();
+                Vector secondv = (Vector) reduction.get(2).asReduction().getValue().asObject();
+                stateExpr = new StateExpr();
+                stateExpr.choices = new Vector<>();
+                stateExpr.choices.addAll(firstv);
+                stateExpr.choices.addAll(secondv);
+                return new Variable(stateExpr.choices);
+            case RULE_INDEX_LBRACKET_RBRACKET:
+                BigDecimal exp = reduction.get(1).asReduction().getValue().asNumber();
+                Stack stack = new Stack();
+                stack.push(new Symbol(123, exp));
+                a = new ActionExpr(stack);
+                return new Variable(a);
             default:
                 return new Variable(null);
             //return new Variable(reduction.getValue());
