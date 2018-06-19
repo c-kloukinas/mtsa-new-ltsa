@@ -8,9 +8,6 @@ import java.util.*;
 
 public class ActionKnowledge {
 
-    //TODO: IDEA, QUE PASA SI TENGO UN DICCIONARIO CON LAS ACCIONES EJECUTADAS, Y OTRO CON LAS QUE ME FALTAN?
-    //PODRIA CALCULAR DESDE ACA LO QUE TENGA QUE VER CON LAS ACCIONES QUE FALTA EJECUTAR
-
     //For each machine, we have a binary relation where a state is associated with a set of executed actions from said state
     private Map<Integer, Map<Long, Set<String>>> executedActions;
     private Map<Integer, Map<Long, Set<String>>> unexecutedActions;

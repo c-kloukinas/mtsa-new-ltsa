@@ -234,7 +234,7 @@ public class MTSExplorerTest {
         for(int i = 0; i < knowledge_machines.length; i++)
             model_machines[i] = knowledge_machines[i].copy();
 
-        MTSModel model = new MTSModel(model_machines);
+        MTSModel model = new MTSModel(model_machines, model_machines.length);
 
         /*
         exploration PUENTE_CON_SALIDA = {
@@ -268,7 +268,7 @@ public class MTSExplorerTest {
         for(int i = 0; i < knowledge_machines.length; i++)
             model_machines[i] = knowledge_machines[i].copy();
 
-        MTSModel model = new MTSModel(model_machines);
+        MTSModel model = new MTSModel(model_machines, model_machines.length);
 
         MTSExplorer explorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 
@@ -329,7 +329,7 @@ public class MTSExplorerTest {
         for(int i = 0; i < knowledge_machines.length; i++)
             model_machines[i] = knowledge_machines[i].copy();
 
-        MTSModel model = new MTSModel(model_machines);
+        MTSModel model = new MTSModel(model_machines, model_machines.length);
 
         MTSExplorer explorer = new MTSExplorer(world, knowledge, goal, model, strategy);
 

@@ -23,13 +23,6 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
         this.goal = goal;
     }
 
-    public Set<String> getControllerActions(List<String> currentTrace) {
-        MTS<Long, String> composedMTS = this.knowledge.composeFromInitialState();
-        ExplorerSynthesis synthesizer = new ExplorerSynthesis();
-        Set<String> actions = synthesizer.getControllerActions(composedMTS, this.goal.copy(), currentTrace);
-        return actions;
-    }
-
     public Set<String> chooseControllableActions(MTSExplorer explorer) {
 
         Set<String> chosenActions = new HashSet<>(getControllerActions(explorer.getCurrentTrace()));
@@ -37,5 +30,11 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
         return chosenActions;
     }
 
+
+    private Set<String> getControllerActions(List<String> currentTrace) {
+        MTS<Long, String> composedMTS = this.knowledge.composeFromInitialState();
+        ExplorerSynthesis synthesizer = new ExplorerSynthesis();
+        return synthesizer.getControllerActions(composedMTS, this.goal.copy(), currentTrace);
+    }
 
 }

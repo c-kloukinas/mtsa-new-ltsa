@@ -76,6 +76,7 @@ public class ExplorerSynthesis {
 
     }
 
+    //FIXME: por que static?
     public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace) {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         Long currentState = plant.getInitialState();
@@ -145,13 +146,12 @@ public class ExplorerSynthesis {
         HashSet<String> actions = new HashSet<>();
 
         BinaryRelation<String, StrategyState<Long, Integer>> bracketTransitions = synthesized.getTransitions(state, MTS.TransitionType.REQUIRED);
-        for (Iterator<Pair<String, StrategyState<Long, Integer>>> itTransitions = bracketTransitions.iterator(); itTransitions.hasNext(); ) {
-            Pair<String, StrategyState<Long, Integer>> pair = itTransitions.next();
+        for(Pair<String, StrategyState<Long, Integer>> pair : bracketTransitions) {
             StrategyState<Long, Integer> intermediateState = pair.getSecond();
             BinaryRelation<String, StrategyState<Long, Integer>> transitions = synthesized.getTransitions(intermediateState, MTS.TransitionType.REQUIRED);
 
-            for (Iterator<Pair<String, StrategyState<Long, Integer>>> iterator = transitions.iterator(); iterator.hasNext(); )
-                actions.add(iterator.next().getFirst());
+            for(Pair<String, StrategyState<Long, Integer>> transition : transitions)
+                actions.add(transition.getFirst());
         }
         return actions;
 

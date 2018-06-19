@@ -2214,15 +2214,12 @@ public class HPWindow extends JFrame implements Runnable {
 
         while( stepsCount > 0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState) ) {
             answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-            if(MTSControlProblemAnswer.ALL.equals(answerFromInitialState)) {
+            if(MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
                 this.ltsOutput.outln("All implementations can be controlled");
-            }
-            else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState)){
+            else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
                 this.ltsOutput.outln("No implementation can be controlled");
-            }
-            else{
+            else
                 exploration_print();
-            }
             stepsCount--;
 
         }
