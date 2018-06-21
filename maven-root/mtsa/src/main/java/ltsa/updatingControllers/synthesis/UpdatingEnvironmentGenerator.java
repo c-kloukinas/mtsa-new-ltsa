@@ -21,7 +21,7 @@ public class UpdatingEnvironmentGenerator {
         this.oldController = oldController;
         this.mapping = mapping;
 
-        updEnv = new UpdatingEnvironment(oldController);
+        updEnv = new UpdatingEnvironment(oldController, mapping);
         mappingToUpdEnv = new HashMap<Long, Long>();
 
 	}

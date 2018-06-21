@@ -1,16 +1,21 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
+import java.util.Collection;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Iterator;
+import java.util.LinkedList;
+import java.util.Map;
+import java.util.Queue;
+import java.util.Set;
+
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.TransitionSystem;
-import ltsa.control.util.ControllerUtils;
-import ltsa.updatingControllers.synthesis.UpdatingControllerSynthesizer;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.lang.Validate;
-
-import java.util.*;
 
 /**
  * Created by lnahabedian on 31/08/16.
@@ -23,12 +28,13 @@ public class UpdatingEnvironment implements TransitionSystem<Long,String> {
     private Long initialState;
     private Long lastState;
 
-    public UpdatingEnvironment(MTS<Long, String> automaton) {
+    public UpdatingEnvironment(MTS<Long, String> oldController, MTS<Long, String> mapping) {
 
-        initialState = automaton.getInitialState();
-        states = new HashSet<Long>(automaton.getStates());
-        actions = new HashSet<>(automaton.getActions());
-        transitions = automaton.getTransitions(MTS.TransitionType.REQUIRED);
+        initialState = oldController.getInitialState();
+        states = new HashSet<>(oldController.getStates());
+        actions = new HashSet<>(oldController.getActions());
+        actions.addAll(mapping.getActions());
+        transitions = oldController.getTransitions(MTS.TransitionType.REQUIRED);
         lastState = new Long(Collections.max(states));
     }
 
@@ -153,13 +159,6 @@ public class UpdatingEnvironment implements TransitionSystem<Long,String> {
 
     public Map<Long,BinaryRelation<String,Long>> getTransitions() {
         return transitions;
-    }
-
-    public UpdatingEnvironment copy() {
-
-        MTS<Long, String> automata = UpdatingControllerSynthesizer.UpdateEnvironment2MTS(this);
-        return new UpdatingEnvironment(automata);
-
     }
 
     public Long newState() {
