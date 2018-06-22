@@ -1491,23 +1491,24 @@ public class TransitionSystemDispatcher {
         long initialTime = System.currentTimeMillis();
 
         boolean isMTS = MTSUtils.isMTSRepresentation(c);
+      MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c);
 
-      //*****************
-        //calculo de worst time between goals -- temporal
-        MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c);
-		MTS<Long, String> abstraction = ControllerUtils.embedFluents(convert, goal, output);
-        GRGoal<Long> grGoal = new GRGameBuilder<Long,String>().buildGRGoal(abstraction, goal);
-        Set<Long> goalStates = grGoal.getGuarantees().iterator().next().getStateSet(); //esto anda porque para modelo de distancia hacemos buchi, es decir tenemos un solo guarantee.
-        
-		//        Map<Long, Integer> rankFunction = new HashMap<>();
-//        for (Long state : goalStates) {
-//			rankFunction.put(state, 0);
-//		}
-        IntRank worstTimeBetweenGoals = new ControllerUtilWTBG().worstTimeBetweenGoals2(abstraction, goalStates, output);
-     //   new LongestPathWithoutGoals(abstraction, goalStates, output).longestDistance();
-        
-//        ControllerUtilWTBG wtbg = new ControllerUtilWTBG(abstraction, goalStates);
- //       wtbg.printTrace(output);
+//      //*****************
+//        //calculo de worst time between goals -- temporal
+//        MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c);
+//		MTS<Long, String> abstraction = ControllerUtils.embedFluents(convert, goal, output);
+//        GRGoal<Long> grGoal = new GRGameBuilder<Long,String>().buildGRGoal(abstraction, goal);
+//        Set<Long> goalStates = grGoal.getGuarantees().iterator().next().getStateSet(); //esto anda porque para modelo de distancia hacemos buchi, es decir tenemos un solo guarantee.
+//        
+//		//        Map<Long, Integer> rankFunction = new HashMap<>();
+////        for (Long state : goalStates) {
+////			rankFunction.put(state, 0);
+////		}
+//        IntRank worstTimeBetweenGoals = new ControllerUtilWTBG().worstTimeBetweenGoals2(abstraction, goalStates, output);
+//     //   new LongestPathWithoutGoals(abstraction, goalStates, output).longestDistance();
+//        
+////        ControllerUtilWTBG wtbg = new ControllerUtilWTBG(abstraction, goalStates);
+// //       wtbg.printTrace(output);
         
         //*****************
         

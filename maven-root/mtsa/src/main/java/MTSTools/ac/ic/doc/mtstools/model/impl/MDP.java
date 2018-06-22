@@ -105,7 +105,7 @@ public class MDP extends AbstractTransitionSystem<Long, String> implements LTS<L
     }
 
     public void addStateLabel(Long state, String label) {
-        System.out.println("Adding label " + state + " " + label);
+//        System.out.println("Adding label " + state + " " + label);
         if (!stateLabels.containsKey(label))
             stateLabels.put(label, new Vector<Long>());
         if (!stateLabels.get(label).contains(state))
