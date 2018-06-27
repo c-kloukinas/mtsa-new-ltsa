@@ -177,7 +177,7 @@ public class ReductionHandler {
 
             case RULE_EXP4_UPPERIDENT:
             case RULE_LTSSTATELABEL_UPPERIDENT:
-                Symbol symbol = new Symbol(123, reduction.get(0).getData().toString());
+                Symbol symbol = new Symbol(123, reduction.get(0).getData().toString()); //reduction.get(1).asReduction().getValue().asDouble()
                 return new Variable(symbol);
             case RULE_LTSTRANSITION_MINUSGT:
                 StateExpr se = new StateExpr();
@@ -262,6 +262,9 @@ public class ReductionHandler {
                 stack.push(new Symbol(123, exp));
                 a = new ActionExpr(stack);
                 return new Variable(a);
+            case RULE_INDEXES:
+                actionExpr = (ActionExpr) reduction.get(0).asReduction().getValue().asObject();
+                return new Variable(actionExpr);
             default:
                 return new Variable(null);
             //return new Variable(reduction.getValue());
