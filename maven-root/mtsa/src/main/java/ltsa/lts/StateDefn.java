@@ -5,7 +5,7 @@ import java.util.Hashtable;
 public class StateDefn extends Declaration {
     public Symbol name;
     boolean accept = false;
-    ActionLabels range;  //use label with no name
+    public ActionLabels range;  //use label with no name
     public StateExpr stateExpr;
 
     private void check_put(String s, StateMachine m) {

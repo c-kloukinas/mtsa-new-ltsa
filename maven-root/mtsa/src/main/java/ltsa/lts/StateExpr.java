@@ -10,7 +10,7 @@ public class StateExpr extends Declaration {
     //if name !=null then no choices
     Vector<SeqProcessRef> processes;
     public Symbol name;
-    Vector expr; //vector of expressions stacks, one for each subscript
+    public Vector expr; //vector of expressions stacks, one for each subscript
     ActionLabels actions;
     public Vector<ChoiceElement> choices;
     Stack boolexpr;

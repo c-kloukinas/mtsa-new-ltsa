@@ -1913,7 +1913,7 @@ public class HPWindow extends JFrame implements Runnable {
         GOLDParser parser = null;
 
         try {
-            parser = new GOLDParser(
+             parser = new GOLDParser(
                     new FileInputStream(getClass().getClassLoader().getResource("mtsa.egt").getPath()),   // compiled grammar table
                     "ltsa",                               // rule handler package (fully qualified package)
                     true);
@@ -2854,7 +2854,7 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     /**
-     * Updates the various display windows and animators with the given
+         * Updates the various display windows and animators with the given
      * machines.
      */
     public void newMachines(java.util.List<CompactState> machines) {

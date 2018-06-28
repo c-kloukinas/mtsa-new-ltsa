@@ -153,8 +153,11 @@ public class ReductionHandler {
             case RULE_LTSSTATE_EQ_LPAREN_RPAREN:
                 //stateDefns
                 StateDefn stateDef = new StateDefn();
-                stateDef.name = (Symbol) reduction.get(0).asReduction().getValue().asObject();
-
+                Reduction currentReduction = (Reduction) reduction.get(0).asReduction().getValue().asObject();
+                Symbol symbol0 = new Symbol(123, currentReduction.get(0).getData().toString());
+                ActionExpr actionExprExpr = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
+                stateDef.name = symbol0;
+                stateDef.range = actionExprExpr;
                 stateDef.stateExpr = new StateExpr();
                 stateDef.stateExpr.choices = (Vector<ChoiceElement>) reduction.get(3).asReduction().getValue().asObject();
 
@@ -167,21 +170,34 @@ public class ReductionHandler {
                 break;
             case RULE_LTSSIMPLETRACELABEL:
                 Object res = reduction.get(0).asReduction().getValue().asObject();
-                ActionExpr actionExpr = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
-                if (actionExpr != null) {
-                    ((ActionName) res).addFollower(actionExpr);
+                ActionExpr actionExpr1 = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
+                if (actionExpr1 != null) {
+                    ((ActionName) res).addFollower(actionExpr1);
                 }
                 ChoiceElement ch = new ChoiceElement();
                 ch.action = (ActionName) res;
                 return new Variable(ch);
 
             case RULE_EXP4_UPPERIDENT:
+                //Symbol symbol = new Symbol(123, reduction.get(0).getData().toString()); //reduction.get(1).asReduction().getValue().asDouble()
+                return new Variable(reduction);
             case RULE_LTSSTATELABEL_UPPERIDENT:
-                Symbol symbol = new Symbol(123, reduction.get(0).getData().toString()); //reduction.get(1).asReduction().getValue().asDouble()
-                return new Variable(symbol);
+//                symbol = new Symbol(123, reduction.get(0).getData().toString());
+//                actionExpr = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
+//                StateDefn stateDefnRes = new StateDefn();
+//                stateDefnRes.name = symbol;
+//                stateDefnRes.range = actionExpr;
+                return new Variable(reduction);
             case RULE_LTSTRANSITION_MINUSGT:
                 StateExpr se = new StateExpr();
-                se.name = (Symbol) reduction.get(3).asReduction().getValue().asObject();
+                currentReduction = (Reduction) reduction.get(3).asReduction().getValue().asObject();
+                Symbol symbol2 = new Symbol(123, currentReduction.get(0).getData().toString());
+                se.name = symbol2;
+                ActionExpr semi = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
+                if (semi != null){
+                    se.expr = semi.expr;
+                }
+
                 ChoiceElement choice = ((ChoiceElement) reduction.get(1).asReduction().getValue().asObject());
 
                 if (choice.stateExpr != null) {
@@ -259,11 +275,11 @@ public class ReductionHandler {
             case RULE_INDEX_LBRACKET_RBRACKET:
                 BigDecimal exp = reduction.get(1).asReduction().getValue().asNumber();
                 Stack stack = new Stack();
-                stack.push(new Symbol(123, exp));
+                stack.push(new Symbol(125, exp));
                 a = new ActionExpr(stack);
                 return new Variable(a);
             case RULE_INDEXES:
-                actionExpr = (ActionExpr) reduction.get(0).asReduction().getValue().asObject();
+                ActionExpr actionExpr = (ActionExpr) reduction.get(0).asReduction().getValue().asObject();
                 return new Variable(actionExpr);
             default:
                 return new Variable(null);

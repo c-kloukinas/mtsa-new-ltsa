@@ -7,7 +7,7 @@ import java.util.Stack;
  */
 public class ActionExpr extends ActionLabels {
 
-	protected Stack expr;
+	public Stack expr;
 
 	public ActionExpr(Stack expr) {
 		this.expr = expr;
