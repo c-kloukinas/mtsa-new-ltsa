@@ -194,8 +194,9 @@ public class ReductionHandler {
                 Symbol symbol2 = new Symbol(123, currentReduction.get(0).getData().toString());
                 se.name = symbol2;
                 ActionExpr semi = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
-                if (semi != null){
-                    se.expr = semi.expr;
+                if (semi != null) {
+                    se.expr = new Vector();
+                    se.expr.add(semi.expr);
                 }
 
                 ChoiceElement choice = ((ChoiceElement) reduction.get(1).asReduction().getValue().asObject());
