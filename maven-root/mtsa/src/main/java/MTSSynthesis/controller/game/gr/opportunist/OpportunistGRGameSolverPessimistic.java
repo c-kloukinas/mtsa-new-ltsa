@@ -17,7 +17,7 @@ public class OpportunistGRGameSolverPessimistic<S> extends OpportunistGRGameSolv
         if(this.getGame().getControllableSuccessors(state).size()<= 0)
             return;
 
-        S minState = worstGoal.getMinimumState(this.getGame().getControllableSuccessors(state), rankMayIncrease, nextMemoryToConsider, this);
+        S minState = worstGoal.getMinimumStateImproved(this.getGame().getControllableSuccessors(state), bestGoal, rankMayIncrease, nextMemoryToConsider, this);
 
         if(worstGoal.isInfinite(minState))
             return;

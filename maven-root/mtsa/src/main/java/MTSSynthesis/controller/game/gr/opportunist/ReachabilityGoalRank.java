@@ -71,6 +71,21 @@ public class ReachabilityGoalRank<S> {
         return new ReachabilityGoal(infinityGoal, infinityPath);
     }
 
+    public boolean isInfiniteByUncontrollableSuccessors(Set<S> states) {
+        boolean infinite = false;
+        for(S succ : states)
+            infinite = infinite || isInfinite(succ);
+
+        return infinite;
+    }
+    public boolean isInfiniteByControllableSuccessors(Set<S> states) {
+        boolean infinite = true;
+        for(S succ : states)
+            infinite = infinite && isInfinite(succ);
+
+        return infinite;
+    }
+
     public S getMinimumState(Set<S> states, boolean rankMayIncrease, int nextMemoryToConsider, OpportunistGRGameSolver solver) {
         S minState = states.iterator().next();
         ReachabilityGoal minValue = getInfinityValue();
@@ -92,18 +107,39 @@ public class ReachabilityGoalRank<S> {
             }
         return minState;
     }
-    public boolean isInfiniteByUncontrollableSuccessors(Set<S> states) {
-        boolean infinite = false;
-        for(S succ : states)
-            infinite = infinite || isInfinite(succ);
 
-        return infinite;
-    }
-    public boolean isInfiniteByControllableSuccessors(Set<S> states) {
-        boolean infinite = true;
-        for(S succ : states)
-            infinite = infinite && isInfinite(succ);
+    public S getMinimumStateImproved(Set<S> states,ReachabilityGoalRank<S> secondRank, boolean rankMayIncrease, int nextMemoryToConsider, OpportunistGRGameSolver solver) {
+        S minState = states.iterator().next();
+        ReachabilityGoal minValue = getInfinityValue();
+        for (S succ : states) {
+            if (getGoal(succ) < minValue.getGoal()) {
+                minValue = getValue(succ);
+                minState = succ;
+            } else if (getGoal(succ).equals(minValue.getGoal())) {
 
-        return infinite;
+                if (secondRank.getGoal(succ) < secondRank.getGoal(minState)) {
+                    minValue = getValue(succ);
+                    minState = succ;
+                } else if (secondRank.getGoal(succ).equals(secondRank.getGoal(minState))) {
+
+                    if (getPath(succ) < minValue.getPath()) {
+                        minValue = getValue(succ);
+                        minState = succ;
+                    } else if (getPath(succ).equals(minValue.getPath())) {
+                        if (secondRank.getPath(succ) < secondRank.getPath(minState)) {
+                            minValue = getValue(succ);
+                            minState = succ;
+                        } else if (secondRank.getPath(succ).equals(secondRank.getPath(minState))) {
+                            StrategyState<S, Integer> target = new StrategyState<>(minState, nextMemoryToConsider);
+                            if (solver.isBetterThan(target, new StrategyState<>(succ, nextMemoryToConsider), rankMayIncrease)) {
+                                minState = succ;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return minState;
     }
+
 }
