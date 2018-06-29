@@ -89,7 +89,7 @@ S14 = (close.happened -> finished -> OLD_DESIRED | {confirmc,checkc,cacc,receive
 ltl_property CreatecBeforeCacc = [](cacc.happened -> CreatecHappened)
 
 controllerSpec CreateThenCall = {
-	liveness = {Exec}
+//	liveness = {Exec}
     safety = {ReceiveBeforeCreatec, CreatecBeforeCacc, 
 			ReccaBeforeMoneyorder,	CaccBeforeCheckc, CheckcBeforeConfirmc, 
 			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
@@ -128,7 +128,7 @@ fluent InTransition = <stopOldSpec, startNewSpec>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
-fluent BeginUpdate = <beginUpdate, startNewSpec>
+fluent BeginUpdate = <beginUpdate, finished>
 
 //ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 //Mapping Environment
@@ -143,7 +143,7 @@ assert AnyAction = (confirmc.{disable,happened} || cacc.{disable,happened}|| che
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
 assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property Restart = []( (EmptyTransition) && ((CaccHappened && !CreatecHappened && BeginUpdate) -> !startNewSpec) )
+ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && BeginUpdate) -> !startNewSpec) )
 
 updatingController UpdCont = {
     oldController = InsuranceProcess,

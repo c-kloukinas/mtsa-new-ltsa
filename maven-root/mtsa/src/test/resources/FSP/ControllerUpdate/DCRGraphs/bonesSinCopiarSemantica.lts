@@ -159,6 +159,7 @@ fluent InTransition = <stopOldSpec, startNewSpec>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
+fluent BeginUpdate = <beginUpdate, finished>
 
 //Mapping Environment
 BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
@@ -171,8 +172,8 @@ assert AnyAction = (st.{disable,happened} || po.{disable,happened}|| wka.{disabl
 				pay.{disable,happened} || fp.{disable,happened} || fg.{disable,happened} || exec)
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-ltl_property KEEP_OLD_SPEC = [](EmptyTransition && ((StHappened && beginUpdate) -> !startNewSpec))
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property KEEP_OLD_SPEC = [](EmptyTransition && (StHappened -> !startNewSpec))
 
 updatingController UpdCont = {
     oldController = BonesController,
