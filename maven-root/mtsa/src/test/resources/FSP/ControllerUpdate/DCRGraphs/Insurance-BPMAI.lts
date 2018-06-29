@@ -51,7 +51,7 @@ ltl_property FinishedPolicy 		= []((finished -> CloseThisTurn) && (MustFinish ->
 fluent Exec = <exec, Events.happened>
 
 controllerSpec CreateAndCallAgent = {
-	liveness = {Exec}
+//	liveness = {Exec}
     safety = {ReceiveBeforeCacc, ReceiveBeforeCreatec, CreatecBeforeRecca,
 			ReccaBeforeMoneyorder,	CaccBeforeCheckc, CheckcBeforeConfirmc, 
 			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
@@ -62,7 +62,7 @@ controllerSpec CreateAndCallAgent = {
 }
 
 controller ||Insurance = Environment~{CreateAndCallAgent}.
-deterministic ||InsuranceProcess = (Insurance || Environment)@{Events.happened,finished}.
+||InsuranceProcess = (Insurance || Environment).//@{Events.happened,finished}.
 
 ||InsuranceController = InsuranceProcess.
 
@@ -142,8 +142,8 @@ assert AnyAction = (confirmc.{disable,happened} || cacc.{disable,happened}|| che
 				close.{disable,happened} || createc.{disable,happened} || moneyorder.{disable,happened} || exec)
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-assert EmptyTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && beginUpdate) -> !startNewSpec) )
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property Restart = []( (EmptyTransition) && ((CaccHappened && !CreatecHappened && BeginUpdate) -> !startNewSpec) )
 
 updatingController UpdCont = {
     oldController = InsuranceProcess,
@@ -151,8 +151,8 @@ updatingController UpdCont = {
     oldGoal = CreateAndCallAgent, 
     newGoal = CreateThenCall,
 //	T = True is executed if no transition requirement is set
-//	transition = Restart, 
-	transition = NoTransition, // este controlador luego de rec y cacc me deja loopeando en rec. 69K estados
+	transition = Restart, 
+//	transition = NoTransition, // este controlador luego de rec y cacc me deja loopeando en rec. 69K estados
 	nonblocking
 }
 

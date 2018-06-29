@@ -86,7 +86,7 @@ ltl_property OldFinishedPolicy 	= []((OldMustFinish -> !exec) && (finished -> Pa
 
 fluent Exec = <exec, Events.happened>
 controllerSpec EatThenPay = {
-	liveness = {Exec}
+//	liveness = {Exec}
     safety = {StBeforeWka, StBeforePo, 
 			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
 			FgBeforeEat, EatBeforePay,
@@ -98,7 +98,7 @@ controllerSpec EatThenPay = {
 }
 
 controller ||Bones = Environment~{EatThenPay}.
-minimal ||BonesController = (Bones || Environment)@{Events.happened}.
+minimal ||BonesController = (Bones || Environment).//@{Events.happened}.
 
 deterministic ||BonesHidedController = BonesController.
 
@@ -175,12 +175,12 @@ assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finis
 ltl_property KEEP_OLD_SPEC = [](EmptyTransition && ((StHappened && beginUpdate) -> !startNewSpec))
 
 updatingController UpdCont = {
-    oldController = BonesHidedController,
+    oldController = BonesController,
     mapping = MappingEnvironment,
     oldGoal = EatThenPay, 
     newGoal = PayThenEat,
 //	T = True is executed if no transition requirement is set
-	transition = KEEP_OLD_SPEC,
+	transition = NoTransition,
 	nonblocking
 }
 
