@@ -101,10 +101,10 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 
 fluent StartN = <startNewSpec, adjustGF1>
 
-ltl_property T_Empty = ((StopOldSpec && !StartNewSpec) -> (!AnyAction))
+ltl_property T_Empty = []((StopOldSpec && !StartNewSpec) -> (!AnyAction))
 assert AnyAction = (validateTOR || validateDSD1 || validateQA || validateGF1 || reviewTOR || reviewDSD1 || readyTOR || readyDSD1)
 
-ltl_property T = ((StopOldSpec && TORDone) -> (!cancelGF1 && !approveGF1 && !startNewSpec))
+ltl_property T_Resubmit_documents = []((StopOldSpec && TORDone) -> (!cancelGF1 && !approveGF1 && !startNewSpec))
 
 
 updatingController UpdCont = {
@@ -114,7 +114,7 @@ updatingController UpdCont = {
     newGoal = NewSpec,
     // T = True is executed if no transition requirement is set
 //	transition = T_Empty,
-	transition = T,
+//	transition = T_Resubmit_documents,
 	nonblocking
 
 }

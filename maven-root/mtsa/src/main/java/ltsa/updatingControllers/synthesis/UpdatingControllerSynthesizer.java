@@ -35,24 +35,28 @@ public class UpdatingControllerSynthesizer {
 
         long tStart = System.currentTimeMillis();
 
-        solveControlProblem(uccs, updEnvGenerator.getUpdEnv(), output);
+        solveControlProblem(uccs, updEnvGenerator.getUpdEnv(), output, tStart);
 
         long tEnd = System.currentTimeMillis();
         long tDelta = tEnd - tStart;
-        output.outln("DCU built in: " + tDelta +"ms");
+        output.outln("DCU built in: " + tDelta +" ms");
 
 	}
 
-	private static void solveControlProblem(UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output) {
+	private static void solveControlProblem(UpdatingControllerCompositeState uccs, UpdatingEnvironment updEnv, LTSOutput output, long tStart) {
 
         CompactState E_u = buildUpdEnvWithUncontrollables(uccs.getUpdateGRGoal().getControllableActions(), updEnv);
 
-        output.outln("Environment states:"+ updEnv.getStates().size());
         output.outln("Solving safety goals for the controller synthesis");
 
         CompositeState safetyComposition = UpdatingControllerSafetySynthesizer.synthesizeSafety(uccs, E_u, output);
 
-        output.outln("Environment states after safety: "+ (safetyComposition.getComposition().states.length -1));
+        output.outln("Environment states:"+ updEnv.getStates().size());
+        output.outln("Environment states after safety: "+ (safetyComposition.getComposition().states.length));
+        long tEnd = System.currentTimeMillis();
+        long tDelta = tEnd - tStart;
+        output.outln("Safety DCU built in: " + tDelta +" ms");
+
 
         Vector<CompactState> vec = new Vector<CompactState>();
         //vec.addAll(safetyComposition.machines);

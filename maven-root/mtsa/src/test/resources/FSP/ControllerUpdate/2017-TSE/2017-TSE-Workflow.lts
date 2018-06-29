@@ -97,7 +97,7 @@ fluent Reconfigure = <reconfigure, beginUpdate>
 assert AnyAction = (initInventory || initCredit || endInventory || endCredit || eval || endShipping || endBilling 
 							|| initShipping || initBilling || archive || rollback || orderEntry || approve || reject)
 
-ltl_property NO_TP = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property NO_TP = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
 
 
 updatingController UpdCont = { 
@@ -105,7 +105,7 @@ updatingController UpdCont = {
 	mapping = MappingEnvironment,
     oldGoal = ConcurrentSpec,
     newGoal = SequentialSpec,
-//	transition = NO_TP,
+	transition = NO_TP,
     nonblocking
 }
 
