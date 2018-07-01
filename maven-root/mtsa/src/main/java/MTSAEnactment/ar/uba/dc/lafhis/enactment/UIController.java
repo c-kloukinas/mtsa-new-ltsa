@@ -48,6 +48,19 @@ public class UIController<State, Action> extends BaseController<State, Action> {
 		super.setUp();
 		//this.addTransitionEventListener(this);
 		this.setReactItSelf(true);
+		if (this.uiControllerGui != null) {
+			this.uiControllerGui.clearActionsHistory();
+			try {
+				this.takeNextAction();
+			} catch (Exception e) {
+				e.printStackTrace();
+			}
+			this.updateInterface();
+		} else {
+			this.uiControllerGui = new UIControllerGui();
+			this.uiControllerGui.setTitle(this.getName());
+		}
+		this.uiControllerGui.setVisible(true);
 	}
 	
 	@Override
@@ -85,12 +98,6 @@ public class UIController<State, Action> extends BaseController<State, Action> {
 
 	private void updateInterface()
 	{
-		if (this.uiControllerGui == null) 
-		{
-			this.uiControllerGui = new UIControllerGui();
-			this.uiControllerGui.setTitle(this.getName());
-		}
-		
 		this.uiControllerGui.removeActions();
 		
 		for (Action action : this.optControllableActions)

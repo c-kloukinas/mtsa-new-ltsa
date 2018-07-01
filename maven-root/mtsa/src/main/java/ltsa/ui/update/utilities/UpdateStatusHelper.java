@@ -41,4 +41,8 @@ public class UpdateStatusHelper {
 			nextStatus();
 		}
 	}
+
+	public void reset() {
+		this.currentStatusIndex = UPDATE_NOT_STARTED;
+	}
 }

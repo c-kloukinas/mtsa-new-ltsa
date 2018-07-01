@@ -140,4 +140,10 @@ public class UIControllerGui extends JFrame {
 		panelUnControllable.revalidate();
 		this.repaint();
 	}
+
+	public void clearActionsHistory() {
+		if (textArea != null && textArea.getDocument().getLength() > 0) {
+			textArea.replaceRange("", 0, textArea.getDocument().getLength() - 1);
+		}
+	}
 }

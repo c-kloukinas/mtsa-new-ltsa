@@ -43,9 +43,9 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 	private final Set<String> controllableActions;
 	private UpdateTransition updateTransition;
 	private ExceptionHandler exceptionHandler;
-	private List<String> takenTransitions = new ArrayList<>();
+	private List<String> takenTransitions;
 	private Logger logger = Logger.getLogger(getClass().getName());
-	private boolean wasNotUpdatableBefore = false;
+	private boolean wasNotUpdatableBefore;
 
 	public UpdateGraphBidirectionalManager(SchedulerFactory<Long, String> schedulerFactory, UpdateGraphGUI graphGUI) {
 		this.schedFactory = schedulerFactory;
@@ -83,9 +83,13 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 		//Start UIcontroller with the machine in the initial node
 		UpdateNode initialNode = event.getInitialNode();
 		LTS<Long, String> c$$e = LTSUtils.toLts(initialNode.getController$environment());
+
+		if (this.scheduler != null) {
+			this.scheduler.stop();
+		}
 		try {
 			this.scheduler = schedFactory.getScheduler("UI Controller", c$$e, initialNode.getControllableActions());
-			this.scheduler.setUp();
+			reset();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -181,5 +185,15 @@ public class UpdateGraphBidirectionalManager implements ITransitionEventListener
 
 	public void setExceptionHandler(ExceptionHandler exceptionHandler) {
 		this.exceptionHandler = exceptionHandler;
+	}
+
+	private void reset() {
+		this.scheduler.setUp();
+		this.takenTransitions = new ArrayList<>();
+		this.wasNotUpdatableBefore = false;
+		this.lastUpdateTransition = null;
+		this.updateTransition = null;
+		this.controllableActions.clear();
+		updateStatusHelper.reset();
 	}
 }

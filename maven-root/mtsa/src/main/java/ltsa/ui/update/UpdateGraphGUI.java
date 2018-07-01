@@ -37,7 +37,7 @@ import static ltsa.ui.update.utilities.NonEditableGraphView.UNREACHABLE_STYLE;
 public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher {
 
 	public static final double DEFAULT_DIAMETER = 100;
-	private final NonEditableGraphView graph = new NonEditableGraphView();
+	private NonEditableGraphView graph;
 	private final Set<UpdateGraphEventListener> eventListeners = new HashSet<UpdateGraphEventListener>();
 	private boolean updating = false;
 	private mxGraphComponent graphComponent;
@@ -50,10 +50,7 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 	private ExceptionHandler exceptionHandler;
 
 	public UpdateGraphGUI() {
-		super();
 		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
-		this.graph.setModel(new mxGraphModel());
-		this.graph.setDefaultStyle();
 		super.repaint();
 	}
 
@@ -63,7 +60,7 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 			super.remove(graphComponent);
 			super.repaint();
 		}
-		this.graphComponent = new mxGraphComponent(this.graph);
+		reset();
 		this.updateGraph = updateGraph;
 		this.buildGraphUI(updateGraph, this.graph, this.graphComponent);
 		super.add(graphComponent);
@@ -256,5 +253,15 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 
 	public void setExceptionHandler(ExceptionHandler exceptionHandler) {
 		this.exceptionHandler = exceptionHandler;
+	}
+
+	private void reset() {
+		this.graph = new NonEditableGraphView();
+		this.graph.setModel(new mxGraphModel());
+		this.graph.setDefaultStyle();
+		this.graphComponent = new mxGraphComponent(this.graph);
+		this.updating = false;
+		this.nextCell = null;
+		this.nextNode = null;
 	}
 }
