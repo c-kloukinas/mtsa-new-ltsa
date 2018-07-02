@@ -4,8 +4,10 @@ import MTSSynthesis.ar.dc.uba.util.ConcurrentSetQueue;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import ltsa.MultiCore.ComputerOptions;
 import org.apache.commons.io.FileUtils;
+import org.apache.commons.lang.Validate;
 
 import java.io.*;
+import java.lang.reflect.Array;
 import java.text.SimpleDateFormat;
 import java.util.*;
 import java.util.concurrent.ExecutorService;
@@ -46,10 +48,14 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
     void buildLockSystem() {
+        Set<S> states = this.getGame().getStates();
+
         for (S state :
                 this.getGame().getStates()) {
-            ComputerOptions.getInstance().rankStatesLock.put(state, new ReentrantLock(true));
+            final ReentrantLock lock = new ReentrantLock(true);
+          ComputerOptions.getInstance().rankStatesLock.put(state, lock);
         }
+
     }
 
     @Override

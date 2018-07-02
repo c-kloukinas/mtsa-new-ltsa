@@ -27,9 +27,9 @@ public abstract class AbstractRankFunction<State> implements RankFunction<State>
 
     @Override
     public void setRank(State state, Rank rank) {
+        ComputerOptions.getInstance().rankStatesLock.get(state).lock();
         try{
             //TODO: while (not compareAndSet(...) && my_value > current_value) {}
-            ComputerOptions.getInstance().rankStatesLock.get(state).lock();
             if (rank.compareTo(this.getRank(state)) > 0) {
                 this.getRank(state).set(rank);
             }
