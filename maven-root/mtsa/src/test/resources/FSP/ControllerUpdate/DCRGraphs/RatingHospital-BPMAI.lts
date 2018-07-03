@@ -1,17 +1,19 @@
 set Events = {ip, file, askExpert, addExpert, review, sendE, receiveE, forward, payExpert,report}
-set Actions = {Events.enable,Events.disable,Events.happened}
-set A = {Actions, exec, finished}
+set Actions = {Events.disable,Events.happened}
+set A = {Actions, exec, finished, enableAll}
 set UncA = {Events.happened}
 set ControllableActions = {A\UncA}
 
 //ENVIRONMENT
-ENABLEMENT = DISABLE,
-DISABLE = (enable -> ENABLE),
-ENABLE = (disable -> DISABLE | happened -> ENABLE).
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
 
-EXECUTION = (exec -> Events.happened -> EXECUTION | Events.{enable,disable} -> EXECUTION | finished -> EXECUTION).
+EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION | 
+			Events.disable -> EXECUTION | 
+			finished -> EXECUTION).
 
-||Environment = (Events:ENABLEMENT || EXECUTION).
+||Environment = (Events:ENABLEMENT/{enableAll/Events.enableAll} || EXECUTION).
 
 // GOALS
 fluent IpHappened = <ip.happened, finished>
@@ -52,17 +54,7 @@ fluent ReportHappenedThisTurn 		= <report.happened, ip.happened>
 ltl_property FinishedPolicy 		= [](finished -> (PayExpertHappenedThisTurn && ReportHappenedThisTurn))
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
-/*
-fluent Exec_0 = <exec, Events.happened>
-fluent Exec_1 = <exec, {file, askExpert, review, sendE, receiveE, forward, payExpert,report}.happened>
-fluent Exec_2 = <exec, {askExpert, review, sendE, receiveE, forward, payExpert,report}.happened>
-fluent Exec_3 = <exec, {review, sendE, receiveE, forward, payExpert,report}.happened>
-fluent Exec_4 = <exec, {sendE, receiveE, forward, payExpert,report}.happened>
-fluent Exec_5 = <exec, {receiveE, forward, payExpert,report}.happened>
-fluent Exec_6 = <exec, {forward, payExpert,report}.happened>
-fluent Exec_7 = <exec, {payExpert,report}.happened>
-fluent Exec_8 = <exec, report.happened>
-*/
+
 fluent Finished = <finished, Events.happened>
 controllerSpec RateNoCancellation = {
 	liveness = {Finished}
@@ -77,28 +69,23 @@ controller ||RatingHospital = Environment~{RateNoCancellation}.
 ||RatingProcess = (RatingHospital || Environment).//@{Events.happened,finished}.
 
 ||RatingController = RatingProcess.
-/*
-OLD_DESIRED = (receive.happened -> S1),
-S1 = (cacc.happened -> S3 | createc.happened -> S2 | receive.happened -> S1),
-S2 = (cacc.happened -> S4  | receive.happened -> S2 ),
-S3 = (createc.happened -> S4 | checkc.happened -> S5 | {cacc,receive}.happened -> S3 ),
-S4 = (checkc.happened -> S7 | {cacc,receive}.happened -> S4 ),
-S5 = (createc.happened -> S7 | confirmc.happened -> S6 | {checkc,cacc,receive}.happened -> S5 ),
-S6 = (createc.happened -> S8 | supportcaa.happened -> S9 | {confirmc,checkc,cacc,receive}.happened -> S6 ),
-S7 = (confirmc.happened -> S8 | {checkc,cacc,receive}.happened -> S7 ),
-S8 = (recca.happened -> S11 | supportcaa.happened -> S10 | {confirmc,checkc,cacc,receive}.happened -> S8),
-S9 = (createc.happened -> S10 | {confirmc,checkc,cacc,receive,supportcaa}.happened -> S9),
-S10 = (recca.happened -> S12 | {confirmc,checkc,cacc,receive,supportcaa}.happened -> S10),
-S11 = (moneyorder.happened -> S13 | supportcaa.happened -> S12 | {confirmc,checkc,cacc,receive,recca}.happened -> S11),
-S12 = (moneyorder.happened -> S14 | {confirmc,checkc,cacc,receive,recca,supportcaa}.happened -> S12),
-S13 = (supportcaa.happened -> S14 | {confirmc,checkc,cacc,receive,recca}.happened -> S13),
-S14 = (close.happened -> S15 | {confirmc,checkc,cacc,receive,recca,supportcaa}.happened -> S14),
-S15 = (finished -> OLD_DESIRED | {finished,{confirmc,checkc,cacc,receive,recca,supportcaa,close}.happened} -> S15).
+
+OLD_DESIRED = (ip.happened -> S1),
+S1 = (ip.happened -> S1 | askExpert.happened -> S2),
+S2 = (ip.happened -> S2  | review.happened -> S3 ),
+S3 = (sendE.happened -> S4 | {ip,review}.happened -> S3 ),
+S4 = (receiveE.happened -> S5 | {ip,review,sendE}.happened -> S4 ),
+S5 = (forward.happened -> S6 | {ip,review,sendE,receiveE}.happened -> S5 ),
+S6 = (file.happened -> S7 | payExpert.happened -> S8 | {ip,review,sendE,receiveE,forward}.happened -> S6),
+S7 = (payExpert.happened -> S9 | report.happened -> S10 | {ip,review,sendE,receiveE,forward,file}.happened -> S7 ),
+S8 = (file.happened -> S9 | {ip,review,sendE,receiveE,forward,report}.happened -> S8),
+S9 = (report.happened -> S10 | {ip,review,sendE,receiveE,forward,file,report}.happened -> S9),
+S10 = (finished -> OLD_DESIRED | {finished,{ip,review,sendE,receiveE,forward,file,report}.happened} -> S10).
 
 ||P_OLD_DESIRED = OLD_DESIRED.
 
 ||CHECK_OLD = (InsuranceProcess || P_OLD_DESIRED).
-
+/*
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
 
