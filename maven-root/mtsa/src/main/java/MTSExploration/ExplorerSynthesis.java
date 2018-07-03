@@ -145,6 +145,7 @@ public class ExplorerSynthesis {
         //En este punto estoy en el estado deseado
         HashSet<String> actions = new HashSet<>();
 
+        //Va a haber muchas transiciones con corchetes, no solamente la []
         BinaryRelation<String, StrategyState<Long, Integer>> bracketTransitions = synthesized.getTransitions(state, MTS.TransitionType.REQUIRED);
         for(Pair<String, StrategyState<Long, Integer>> pair : bracketTransitions) {
             StrategyState<Long, Integer> intermediateState = pair.getSecond();

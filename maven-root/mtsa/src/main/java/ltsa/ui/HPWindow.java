@@ -5,7 +5,6 @@ package ltsa.ui;
 import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.Strategy.ExplorationStrategy;
-import MTSExploration.Strategy.NewActionStrategy;
 import MTSExploration.Strategy.OptimisticControllerStrategy;
 import MTSExploration.Strategy.TraceStrategy;
 import MTSExploration.World.*;
@@ -64,7 +63,6 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
-import java.util.Timer;
 
 public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";

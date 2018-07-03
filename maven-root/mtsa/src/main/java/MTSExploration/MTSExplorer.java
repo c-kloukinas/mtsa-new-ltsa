@@ -36,7 +36,6 @@ public class MTSExplorer {
         this.knowledge = knowledge;
         this.model = model;
         this.strategy = strategy;
-        updateAvailableActions();
         this.lastVisitedStates = knowledge.getCurrentStates();
         this.currentTrace = new ArrayList<>();
     }
@@ -98,16 +97,21 @@ public class MTSExplorer {
         currentTrace.clear();
     }
 
-
+    //TODO: podria agregarle un bool que me diga si se ejecuto una accion o no, para evitar recalcular solves
     public void explore() {
         Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this);
 
+        //Si no se ejecuto ninguna accion entonces tengo un subconjunto de acciones que noe stan implementadas
         String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);
 
-        refineKnowledge(executedAction);
-
-        this.currentTrace.add(executedAction);
-        this.lastVisitedStates = knowledge.getCurrentStates();
+        if(executedAction == null)
+            refineKnowledge(chosenControllableActions);
+        else
+        {
+            refineKnowledge(executedAction);
+            this.currentTrace.add(executedAction);
+            this.lastVisitedStates = knowledge.getCurrentStates();
+        }
     }
 
     /**
@@ -124,28 +128,28 @@ public class MTSExplorer {
      * Executes the specified action in the model to get the corresponding state. It then executes it in knowledge, creating a new state if necessary.
      * If a new state was created, available actions from that state are updated.
      *
-     * @param action
+     * @param executedAction
      */
-    public void refineKnowledge(String action) {
+    public void refineKnowledge(String executedAction) {
         for (int i = 0; i < knowledge.getMachines().length; i++) {
-            if (model.inAlphabet(action, i)) {
+            if (model.inAlphabet(executedAction, i)) {
                 //If the action is not in the model's alphabet, it shouldn't be in the knowledge's alphabet
-                model.execute(action, i);
+                model.execute(executedAction, i);
                 BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
                 BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
                 Long worldState = this.world.getCurrentState(i);
-                boolean newStateCreated = knowledge.execute(action, i, worldState, maybeTransitions, requiredTransitions);
+                boolean newStateCreated = knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
                 if (newStateCreated)
-                    knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
+                    knowledge.updateCurrentStateActions(i);
             }
         }
     }
 
-    public void updateAvailableActions() {
-        for (int i = 0; i < knowledge.getMachines().length; i++) {
-            knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
-        }
+    public void refineKnowledge(Set<String> notImplementedActions) {
+        for(int i = 0; i < knowledge.getMachines().length; i++)
+            knowledge.updateCurrentStateActions(i, notImplementedActions);
     }
+
 
     /**
      * Used to print out the current states of all machines

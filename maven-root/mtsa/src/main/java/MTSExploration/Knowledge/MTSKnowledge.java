@@ -18,7 +18,6 @@ public class MTSKnowledge {
     private Long[] currentStates;
     private StateMapping stateMapping;
     private String[] names;
-    private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
 
     public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates, int idxSafety)
@@ -29,7 +28,6 @@ public class MTSKnowledge {
         //Maps knowledge states to view states to be able to represent cycles correctly
         this.stateMapping = new StateMapping(machines.length);
         this.names = names;
-        this.actionKnowledge = new ActionKnowledge(machines.length);
         this.initialStates = new Long[machines.length];
 
         Set<String> alphabet = new HashSet<>();
@@ -72,29 +70,17 @@ public class MTSKnowledge {
             this.machines[i] = converter.convert(this.machines[i], alphabet);
         }
 
-
     }
 
     /**
      * Only called when a new state is created
      * @param machineIdx
-     * @param worldActions
      */
-    public void updateCurrentStateActions(int machineIdx, Set<String> worldActions)
+    public void updateCurrentStateActions(int machineIdx)
     {
         //Assuming world actions are the actions available in the corresponding world machine
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
-
-        //Assuming the world is an implementation of the model, all of the required transitions should be included in worldActions
-        Iterator<Pair<String, Long>> requiredIterator = machine.getTransitions(currentState, MTS.TransitionType.REQUIRED).iterator();
-        while( requiredIterator.hasNext() )
-        {
-            String action = requiredIterator.next().getFirst();
-            if(!worldActions.contains(action)) {
-                throw new RuntimeException("WORLD ISN'T AN IMPLEMENTATION OF MTS. WORLD ACTIONS: " + worldActions + "REQUIRED TRANSITIONS" + machine.getTransitions(currentState, MTS.TransitionType.REQUIRED));
-            }
-        }
 
         Iterator<Pair<String, Long>> maybeIterator = machine.getTransitions(currentState, MTS.TransitionType.MAYBE).iterator();
         while( maybeIterator.hasNext() )
@@ -102,12 +88,30 @@ public class MTSKnowledge {
             Pair<String, Long> pair = maybeIterator.next();
             String action = pair.getFirst();
             Long to = pair.getSecond();
-            if(!worldActions.contains(action))
-                machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE);
-            else
-                machine.addRequired(currentState, action, to);
+            machine.addTransition(currentState, action, to, MTS.TransitionType.MAYBE);
         }
-        actionKnowledge.setUnexecutedActions(machineIdx, currentStates[machineIdx], worldActions);
+
+    }
+
+    /**
+     * Only called when no action has been executed
+     * @param machineIdx
+     */
+    public void updateCurrentStateActions(int machineIdx, Set<String> notImplementedActions)
+    {
+        //Assuming world actions are the actions available in the corresponding world machine
+        MTS<Long, String> machine = this.machines[machineIdx];
+        Long currentState = this.currentStates[machineIdx];
+
+        Iterator<Pair<String, Long>> maybeIterator = machine.getTransitions(currentState, MTS.TransitionType.MAYBE).iterator();
+        while( maybeIterator.hasNext() )
+        {
+            Pair<String, Long> pair = maybeIterator.next();
+            String action = pair.getFirst();
+            Long to = pair.getSecond();
+            if(notImplementedActions.contains(action))
+                machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE);
+        }
 
     }
 
@@ -119,7 +123,8 @@ public class MTSKnowledge {
         Long fromState = this.currentStates[machineIdx];
         MTS<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitionsFromState = machine.getTransitions(fromState, MTS.TransitionType.POSSIBLE);
-        Set<Long> oldStates = transitionsFromState.getImage(action);
+
+        Set<Long> oldToStates = transitionsFromState.getImage(action);
 
         Long newState;
         boolean newStateCreated = false;
@@ -157,13 +162,11 @@ public class MTSKnowledge {
 
         }
         //We need to delete the transition that led to the "cloud"
-        for (Long oldState : oldStates)
+        for (Long oldState : oldToStates)
             machine.removePossible(fromState, action, oldState);
 
         //We need to add the transition that leads from fromState to newState
         machine.addRequired(fromState, action, newState);
-        //We also need to mark this action as executed
-        this.actionKnowledge.addExecutedAction(machineIdx, fromState, action);
         return newStateCreated;
     }
 
@@ -218,19 +221,6 @@ public class MTSKnowledge {
     }
 
     public MTS[] getMachines() { return this.machines; }
-
-
-    /**
-     * Returns the actions that haven't been executed in at least one state
-     * @return
-     */
-    public Set<String> getUnexecutedActions()
-    {
-        Set<String> unexecutedActions = new HashSet<>();
-        for(int i = 0; i < machines.length; i++)
-            unexecutedActions.addAll(actionKnowledge.getUnexecutedActions(i, currentStates[i]));
-        return unexecutedActions;
-    }
 
 
 }

@@ -95,6 +95,9 @@ public class World {
     public String[] getNames() { return this.names; }
 
     public void execute(String action) {
+        if(action == null)
+            return;
+
         for(int i=0; i < machines.length; i++)
         {
             actionKnowledge.addExecutedAction(i, currentStates[i], action);
@@ -134,12 +137,15 @@ public class World {
         else if(!uncontrollableActions.isEmpty())
             return false;
         else
-            throw new RuntimeException("No available actions for execution");
+            return true;
     }
 
 
     private String chooseAction(Set<String> controllableActions, Set<String> uncontrollableActions)
     {
+        if(controllableActions.isEmpty() && uncontrollableActions.isEmpty())
+            return null;
+
         if(controllersTurn(controllableActions, uncontrollableActions))
         {
             int idx = random.nextInt(controllableActions.size());
@@ -161,47 +167,20 @@ public class World {
         }
     }
 
-
-    private void filterActions(Set<String> chosenControllableActions, Set<String> uncontrollableActions){
-        Set<String> remainingActions = new HashSet<>();
-        boolean filter = false;
-        for(int i = 0; i < machines.length; i++) {
-            Set<String> unexecutedActions = actionKnowledge.getUnexecutedActions(i, currentStates[i]);
-            remainingActions.addAll(unexecutedActions);
-
-            for (String unexecutedAction : unexecutedActions) {
-                if(uncontrollableActions.contains(unexecutedAction)) {
-                    System.out.println("MACHINE "+ i + " STATE " + currentStates[i] + " ACTION " + unexecutedAction );
-                    //There are uncontrollable actions that haven't been executed yet
-                    filter = true;
-                    if(!uncontrollableActions.isEmpty() && !chosenControllableActions.isEmpty()) {
-                        chosenControllableActions.retainAll(new HashSet<>());
-                    }
-                }
-            }
-        }
-
-        if(filter)
-            uncontrollableActions.retainAll(remainingActions);
-    }
-
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
     {
-        Set<String> availableUncontrollableActions = getAvailableActions();
+        Set<String> availableActions = getAvailableActions();
+        Set<String> availableUncontrollableActions = new HashSet<>(availableActions);
         availableUncontrollableActions.removeAll(this.controllableActions);
 
+        Set<String> availableControllableActions = new HashSet<>(availableActions);
+        availableControllableActions.retainAll(this.controllableActions);
 
-        System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
-        System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-
-        filterActions(chosenControllableActions, availableUncontrollableActions);
-
-        System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
-        System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-        System.out.println("------------------------------------------------------------------------------");
+        //chooseAction should use the intersection between the chosen actions and the available ones
+        availableControllableActions.retainAll(chosenControllableActions);
 
 
-        String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
+        String chosenAction = chooseAction(availableControllableActions, availableUncontrollableActions);
         execute(chosenAction);
         return chosenAction;
     }

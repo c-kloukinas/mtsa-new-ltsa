@@ -1,0 +1,19 @@
+WORLD = (a->b->WORLD).
+MODEL = ({a?, b?}->MODEL).
+
+
+set Controllable = {a,b}
+fluent F_B = <b, Controllable\{b}>
+assert A_B = F_B
+
+controllerSpec GOAL = {
+liveness = {A_B}
+controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}
