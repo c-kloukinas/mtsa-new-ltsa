@@ -15,10 +15,7 @@ import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 import org.apache.commons.lang.ArrayUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 public class MTSExplorer {
 
@@ -29,6 +26,8 @@ public class MTSExplorer {
     private GRControllerGoal<String> goal;
     private ArrayList<String> currentTrace;
     private Long[] lastVisitedStates;
+    private String lastExecutedAction;
+    private Set<String> chosenActions;
 
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
         this.goal = goal;
@@ -36,8 +35,11 @@ public class MTSExplorer {
         this.knowledge = knowledge;
         this.model = model;
         this.strategy = strategy;
+
         this.lastVisitedStates = knowledge.getCurrentStates();
         this.currentTrace = new ArrayList<>();
+        this.lastExecutedAction = "";
+        this.chosenActions = new HashSet<>();
     }
 
 
@@ -100,16 +102,18 @@ public class MTSExplorer {
     //TODO: podria agregarle un bool que me diga si se ejecuto una accion o no, para evitar recalcular solves
     public void explore() {
         Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this);
-
-        //Si no se ejecuto ninguna accion entonces tengo un subconjunto de acciones que noe stan implementadas
+        this.chosenActions = chosenControllableActions;
+        //Si no se ejecuto ninguna accion entonces tengo un subconjunto de acciones que no estan implementadas
         String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);
 
-        if(executedAction == null)
+        if(executedAction == null){
             refineKnowledge(chosenControllableActions);
-        else
-        {
+            this.lastExecutedAction = "";
+        }
+        else {
             refineKnowledge(executedAction);
             this.currentTrace.add(executedAction);
+            this.lastExecutedAction = executedAction;
             this.lastVisitedStates = knowledge.getCurrentStates();
         }
     }
@@ -149,21 +153,7 @@ public class MTSExplorer {
         for(int i = 0; i < knowledge.getMachines().length; i++)
             knowledge.updateCurrentStateActions(i, notImplementedActions);
     }
-
-
-    /**
-     * Used to print out the current states of all machines
-     *
-     * @return
-     */
-    public int[] getCurrentStateNumbers() {
-        Long[] allStates = (Long[]) ArrayUtils.addAll(this.world.getCurrentStates(), this.knowledge.getCurrentStates());
-        int[] res = new int[allStates.length];
-        for (int i = 0; i < res.length; i++) {
-            res[i] = allStates[i].intValue();
-        }
-        return res;
-    }
+    
 
     public int getCurrentStateNumber(String machineName)
     {
@@ -180,24 +170,15 @@ public class MTSExplorer {
         }
 
     }
-
-    public void removeUnreachableStates() {
-        this.knowledge.removeUnreachableStates();
-    }
-
-    public String getLastExecutedAction() {
-        if (currentTrace.isEmpty())
-            return "";
-        else
-            return currentTrace.get(currentTrace.size() - 1);
-    }
+    
+    public String getLastExecutedAction() { return this.lastExecutedAction; }
 
     public Long[] getLastVisitedStates() {
-        return lastVisitedStates;
+        return this.lastVisitedStates;
     }
 
     public List<String> getCurrentTrace() {
-        return currentTrace;
+        return this.currentTrace;
     }
 
     public Set<String> getAvailableControllableActions() {
@@ -205,4 +186,7 @@ public class MTSExplorer {
         availableControllableActions.removeIf(action -> !goal.getControllableActions().contains(action));
         return availableControllableActions;
     }
+    
+    public Set<String> getChosenActions() { return this.chosenActions;}
+
 }

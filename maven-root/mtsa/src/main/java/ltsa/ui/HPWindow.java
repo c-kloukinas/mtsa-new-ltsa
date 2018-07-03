@@ -2265,12 +2265,19 @@ public class HPWindow extends JFrame implements Runnable {
     {
         String currentStates = "[";
         Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
-        String action = mtsExplorer.getLastExecutedAction();
-        /*
-        if(action.equals(""))
-            return;
-        */
-        action = String.format("%-22s", action);
+        String action = "";
+
+        String executedAction = mtsExplorer.getLastExecutedAction();
+        Set<String> chosenActions = mtsExplorer.getChosenActions();
+
+        if(!chosenActions.isEmpty() && !executedAction.isEmpty())
+            action = chosenActions.toString() + ", " + executedAction;
+        else if(chosenActions.isEmpty() && !executedAction.isEmpty())
+            action = executedAction;
+        else if(!chosenActions.isEmpty())
+            action = chosenActions.toString();
+
+        action = String.format("%-40s", action);
 
         for(int i = 0; i < knowledgeStates.length; i++)
         {
