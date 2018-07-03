@@ -62,7 +62,7 @@ controllerSpec CreateAndCallAgent = {
 }
 
 controller ||Insurance = Environment~{CreateAndCallAgent}.
-deterministic ||InsuranceProcess = (Insurance || Environment)@{Events.happened,finished}.
+||InsuranceProcess = (Insurance || Environment).//@{Events.happened,finished}.
 
 ||InsuranceController = InsuranceProcess.
 
