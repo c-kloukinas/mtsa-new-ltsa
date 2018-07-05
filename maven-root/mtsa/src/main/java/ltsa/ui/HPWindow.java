@@ -485,16 +485,16 @@ public class HPWindow extends JFrame implements Runnable {
         mb.add(option);
         setWarnings = new JCheckBoxMenuItem("Display warning messages");
         setWarnings.addActionListener(opt);
-        option.add(setWarnings);
         setWarnings.setSelected(true);
+        option.add(setWarnings);
         setWarningsAreErrors = new JCheckBoxMenuItem("Treat warnings as errors");
         setWarningsAreErrors.addActionListener(opt);
-        option.add(setWarningsAreErrors);
         setWarningsAreErrors.setSelected(false);
+        option.add(setWarningsAreErrors);
         setFair = new JCheckBoxMenuItem("Fair Choice for LTL check");
         setFair.addActionListener(opt);
-        option.add(setFair);
         setFair.setSelected(false);
+        option.add(setFair);
 
         ProgressCheck.strongFairFlag = setFair.isSelected();
 
@@ -2027,6 +2027,7 @@ public class HPWindow extends JFrame implements Runnable {
             layouts.setCurrentState(current_states);
         }
     }
+
 
     // ------------------------------------------------------------------------
     private boolean checkReplay(Animator a) {

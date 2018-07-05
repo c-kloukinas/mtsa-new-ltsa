@@ -5,6 +5,7 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import ltsa.MultiCore.ComputerOptions;
 import org.apache.commons.io.FileUtils;
 
+import javax.swing.*;
 import java.io.*;
 import java.text.SimpleDateFormat;
 import java.util.*;
@@ -66,28 +67,30 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
         long initialTime = System.currentTimeMillis();
-        log(processed.get(), initialTime);
+        log(initialTime);
 
 
         Queue<StrategyState<S, M>> pending = new ConcurrentSetQueue<>(getGameStates().size(), nThreads);
 
 
         this.initialise(pending);
-        String size = pending.size() + ";";
 
-        if (nThreads > 1) {
-            parallelRankingSolving(nThreads, pending);
-        } else {
-            sequentialRankingSolving(pending);
-        }
-
+        synthesis(nThreads, pending);
 
         long finalTime = System.currentTimeMillis();
 
         long totalTime = finalTime - initialTime;
 
-        log(processed.get(), finalTime);
+        log(totalTime);
 
+    }
+
+    private void synthesis(int nThreads, Queue<StrategyState<S, M>> pending) {
+        if (nThreads > 1) {
+            parallelRankingSolving(nThreads, pending);
+        } else {
+            sequentialRankingSolving(pending);
+        }
     }
 
 
@@ -130,16 +133,18 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
     private void sequentialRankingSolving(Queue<StrategyState<S, M>> pending) {
         RankBasedGameSolverWorker<S, M> sequentialWorker = new RankBasedGameSolverWorker<S, M>(pending, this);
+
         while (!pending.isEmpty()) {
             sequentialWorker.consume();
         }
+
         gameSolved = true;
     }
 
 
-    private long log(long processed, long time) {
+    private long log(long time) {
         if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
-            Logger.getAnonymousLogger().log(Level.SEVERE, "processed: [" + processed + "]");
+            Logger.getAnonymousLogger().log(Level.INFO, "Synthesis time: "+ time);
             time = System.currentTimeMillis();
         }
         return time;
@@ -150,12 +155,11 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
      */
     public Set<S> getWinningStates() {
         Set<S> winning = new HashSet<S>();
-        if (!isGameSolved()) {
-            this.solveGame();
-        }
-        for (S state : this.getGameStates()) {
-            if (isWinning(state)) {
-                winning.add(state);
+        if (isGameSolved()) {
+            for (S state : this.getGameStates()) {
+                if (isWinning(state)) {
+                    winning.add(state);
+                }
             }
         }
         return winning;

@@ -1,9 +1,7 @@
 package MTSSynthesis.controller.game.model;
 
 import MTSSynthesis.controller.game.gr.StrategyState;
-import ltsa.MultiCore.ComputerOptions;
 
-import java.nio.file.FileSystemNotFoundException;
 import java.util.Queue;
 import java.util.concurrent.Phaser;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -16,18 +14,14 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     private RankBasedGameSolver<S, M> rankBasedGameSolver;
     private AtomicBoolean waitingElement;
     private Phaser allFinish;
-    private final long allowedTimeToRun = ComputerOptions.getInstance().getMinutesTimeOut() * 60000;
-    private long startTime;
 
 
     public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> q, RankBasedGameSolver<S, M> rb, AtomicInteger r, AtomicBoolean we, Phaser af) {
         pendingQueue = q;
         rankBasedGameSolver = rb;
-//        running = r;
         allFinish = af;
         allFinish.register();
         waitingElement = we;
-        startTime = System.currentTimeMillis();
     }
 
     public RankBasedGameSolverWorker(Queue<StrategyState<S, M>> pending, RankBasedGameSolver<S, M> smRankBasedGameSolver) {
@@ -36,15 +30,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
     }
 
     public void run() {
-
         while (waitingElement.get()) {
-            synchronized (pendingQueue) {
-                long time = (System.currentTimeMillis() - startTime);
-                if (time > allowedTimeToRun) {
-//                    System.out.println("Me dio timeout");
-                    break;
-                }
-            }
 
             if (pendingQueue.isEmpty()) {
                 allFinish.arriveAndDeregister();
@@ -59,6 +45,7 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
                 allFinish.register();
             } else {
                 consume();
+
                 synchronized (waitingElement) {
                     waitingElement.notifyAll();
                 }
@@ -74,7 +61,6 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
         StrategyState<S, M> state;
 
         state = pendingQueue.poll();
-
 
 
         if (state == null) {
@@ -103,7 +89,6 @@ public class RankBasedGameSolverWorker<S, M> implements Runnable {
 
 
         if (bestRank.compareTo(rankBasedGameSolver.getRank(state)) <= 0) {
-
             return;
         }
 
