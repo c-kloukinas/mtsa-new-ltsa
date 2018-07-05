@@ -1,0 +1,55 @@
+//Puente compuesto
+
+//WORLD
+
+MAPA = M1, 
+M1 = (este -> M2 | esperar -> M1),
+M2 = (este -> M3 | oeste -> M1 | esperar -> M2),
+M3 = (este -> M4 | oeste -> M2 | esperar -> M3),
+M4 = (este -> M5 | oeste -> M3 | esperar -> M4),
+M5 = (este -> M6 | oeste -> M4 | esperar -> M5),
+M6 = (este -> M7 | oeste  -> M5 | esperar -> M6),
+M7 = (cruzar -> M8 | oeste -> M6 | esperar -> M7),
+M8 = (este -> M9 | cruzar -> M7 | esperar -> M8),
+M9 = (oeste -> M8 | esperar -> M9).
+
+PUENTE = PUENTE_CERRADO,
+PUENTE_CERRADO = (abrir -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO),
+PUENTE_ABIERTO = (abrir -> PUENTE_ABIERTO | cruzar -> PUENTE_ABIERTO | cerrar -> PUENTE_CERRADO).
+
+TURNOS = TURNO_CONTROLABLE,
+TURNO_CONTROLABLE = ({este, oeste, cruzar, esperar} -> TURNO_NO_CONTROLABLE),
+TURNO_NO_CONTROLABLE = ({abrir, cerrar}->TURNO_CONTROLABLE).
+
+//MODEL
+
+MTS_MAPA = ({este?, cruzar?, oeste?, esperar?} -> MTS_MAPA).
+
+MTS_PUENTE = (abrir? -> MTS_PUENTE_ABIERTO | cerrar?->MTS_PUENTE),
+MTS_PUENTE_ABIERTO = (cerrar?->MTS_PUENTE | cruzar? -> MTS_PUENTE_ABIERTO | abrir?->MTS_PUENTE_ABIERTO).
+
+MTS_TURNOS = MTS_TURNO_CONTROLABLE,
+MTS_TURNO_CONTROLABLE = ({este?, oeste?, cruzar?, esperar?} -> MTS_TURNO_NO_CONTROLABLE),
+MTS_TURNO_NO_CONTROLABLE = ({abrir?, cerrar?}->MTS_TURNO_CONTROLABLE).
+
+set Controllable_puente = {este, oeste, cruzar, esperar}
+fluent F_Cruzar = <cruzar, Controllable_puente\{cruzar}>
+assert A_Cruzar = F_Cruzar
+fluent F_Abrir = <abrir, cerrar>
+assert A_Abrir = F_Abrir
+
+controllerSpec GOAL_PUENTE = {
+assumption = {A_Abrir}
+liveness = {A_Cruzar}
+controllable = {Controllable_puente}
+}
+
+
+||WORLD = (MAPA || PUENTE || TURNOS).
+||MODEL = (MTS_MAPA || MTS_PUENTE || MTS_TURNOS).
+
+exploration PUENTE_CON_SALIDA = {
+environment = {WORLD},
+model = {MODEL},
+goal = {GOAL_PUENTE}
+}

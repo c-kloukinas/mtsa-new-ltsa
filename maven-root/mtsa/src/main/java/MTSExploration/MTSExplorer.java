@@ -149,6 +149,8 @@ public class MTSExplorer {
         }
     }
 
+    //FIXME: EL PROBLEMA CON ESTO ES QUE SI UNA ACCION NO SE PUDO EJECUTAR EN LA MAQUINA I POR EL ESTADO DE OTRA MAQUINA J,
+    //FIXME: SE BORRA TANTO DE I COMO DE J... (la idea es que no esta disponible en el estado de la composicion)
     public void refineKnowledge(Set<String> notImplementedActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
             knowledge.updateCurrentStateActions(i, notImplementedActions);

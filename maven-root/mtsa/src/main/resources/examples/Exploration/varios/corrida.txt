@@ -1,0 +1,463 @@
+Explorer: EXP
+Compiled: SERVICE(car)
+Compiled: SERVICE(flight)
+Compiled: AGENCY
+Compiled: NETWORK
+Compiled: SERVICEMODEL(car)
+Compiled: SERVICEMODEL(flight)
+Compiled: AGENCY
+Compiled: NETWORK
+Composition:
+CAR = CAR.SERVICE(car)
+State Space:
+ 6 = 2 ** 3
+Composing...
+-- States: 6 Transitions: 10 Memory used: 34678K
+Composed in 96ms
+Composition:
+FLIGHT = FLIGHT.SERVICE(flight)
+State Space:
+ 6 = 2 ** 3
+Composing...
+-- States: 6 Transitions: 10 Memory used: 30965K
+Composed in 40ms
+Converting MTSs from MODELCAR
+Composing MTSs from MODELCAR
+MTSs composed in 10ms.
+
+Converting MTSs from MODELFLIGHT
+Composing MTSs from MODELFLIGHT
+MTSs composed in 1ms.
+
+Composition:
+MODELAGENCY = MODELAGENCY.AGENCY
+State Space:
+ 2 = 2 ** 1
+Composing...
+-- States: 2 Transitions: 3 Memory used: 32103K
+Composed in 56ms
+Composition:
+MODELNETWORK = MODELNETWORK.NETWORK
+State Space:
+ 3 = 2 ** 2
+Composing...
+-- States: 3 Transitions: 44 Memory used: 32099K
+Composed in 25ms
+Formula !ReserveBeforeBuy = (true U (((!F_Reserved.flight & !F_BoughtSuccessfully.flight) & F_TryToBuy.flight) | (((!F_Reserved.car & !F_BoughtSuccessfully.car) & F_TryToBuy.flight) | ((F_TryToBuy.car & (!F_Reserved.flight & !F_BoughtSuccessfully.flight)) | (F_TryToBuy.car & (!F_Reserved.car & !F_BoughtSuccessfully.car))))))
+GBA 2 states 6 transitions
+Buchi automata:
+ReserveBeforeBuy = S0,
+S1@ =(true -> S1),
+S0 =(!F_BoughtSuccessfully.car&!F_Reserved.car&F_TryToBuy.flight -> S1 |!F_BoughtSuccessfully.flight&!F_Reserved.flight&F_TryToBuy.flight -> S1 |true -> S0 |F_TryToBuy.car&!F_BoughtSuccessfully.car&!F_Reserved.car -> S1 |F_TryToBuy.car&!F_BoughtSuccessfully.flight&!F_Reserved.flight -> S1).
+Composition:
+ReserveBeforeBuy = F_TryToBuy.car || F_BoughtSuccessfully.car || F_Reserved.car || F_BoughtSuccessfully.flight || F_Reserved.flight || F_TryToBuy.flight || SYNC || ReserveBeforeBuy
+State Space:
+ 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 = 2 ** 8
+Composing...
+-- States: 192 Transitions: 2318 Memory used: 32528K
+Composed in 38ms
+After Tau elimination = 96 state
+Tau reduction ON
+ReserveBeforeBuy minimising....
+Minimised States: 17 in 13ms
+make DFA(ReserveBeforeBuy)
+DFA(ReserveBeforeBuy) has 16 states.
+Tau reduction ON
+ReserveBeforeBuy minimising....
+Minimised States: 16 in 0ms
+Formula !UsrRspImpliesAllBought = (true U (F_AgencyReq & (!F_BoughtSuccessfully.flight | !F_BoughtSuccessfully.car)))
+GBA 2 states 4 transitions
+Buchi automata:
+UsrRspImpliesAllBought = S0,
+S1@ =(true -> S1),
+S0 =(true -> S0 |F_AgencyReq&!F_BoughtSuccessfully.car -> S1 |F_AgencyReq&!F_BoughtSuccessfully.flight -> S1).
+Composition:
+UsrRspImpliesAllBought = F_AgencyReq || F_BoughtSuccessfully.car || F_BoughtSuccessfully.flight || SYNC || UsrRspImpliesAllBought
+State Space:
+ 2 * 2 * 2 * 2 * 2 = 2 ** 5
+Composing...
+-- States: 32 Transitions: 387 Memory used: 32783K
+Composed in 38ms
+After Tau elimination = 16 state
+Tau reduction ON
+UsrRspImpliesAllBought minimising....
+Minimised States: 5 in 1ms
+make DFA(UsrRspImpliesAllBought)
+DFA(UsrRspImpliesAllBought) has 4 states.
+Tau reduction ON
+UsrRspImpliesAllBought minimising....
+Minimised States: 4 in 0ms
+Formula !ServiceQueryImpliesUsrReq = (true U ((F_Query.car | F_Query.flight) & !F_PendingReq))
+GBA 2 states 4 transitions
+Buchi automata:
+ServiceQueryImpliesUsrReq = S0,
+S1@ =(true -> S1),
+S0 =(true -> S0 |F_Query.car&!F_PendingReq -> S1 |F_Query.flight&!F_PendingReq -> S1).
+Composition:
+ServiceQueryImpliesUsrReq = F_Query.car || F_Query.flight || F_PendingReq || SYNC || ServiceQueryImpliesUsrReq
+State Space:
+ 2 * 2 * 2 * 2 * 2 = 2 ** 5
+Composing...
+-- States: 24 Transitions: 290 Memory used: 32669K
+Composed in 31ms
+After Tau elimination = 12 state
+Tau reduction ON
+ServiceQueryImpliesUsrReq minimising...
+Minimised States: 3 in 0ms
+make DFA(ServiceQueryImpliesUsrReq)
+DFA(ServiceQueryImpliesUsrReq) has 2 states.
+Tau reduction ON
+ServiceQueryImpliesUsrReq minimising...
+Minimised States: 2 in 0ms
+Formula !QueryImpliesNotBought = (true U ((F_Query.flight & F_BoughtSuccessfully.flight) | (F_Query.car & F_BoughtSuccessfully.car)))
+GBA 2 states 4 transitions
+Buchi automata:
+QueryImpliesNotBought = S0,
+S1@ =(true -> S1),
+S0 =(true -> S0 |F_Query.car&F_BoughtSuccessfully.car -> S1 |F_Query.flight&F_BoughtSuccessfully.flight -> S1).
+Composition:
+QueryImpliesNotBought = F_Query.car || F_BoughtSuccessfully.car || F_Query.flight || F_BoughtSuccessfully.flight || SYNC || QueryImpliesNotBought
+State Space:
+ 2 * 2 * 2 * 2 * 2 * 2 = 2 ** 6
+Composing...
+-- States: 48 Transitions: 580 Memory used: 32714K
+Composed in 28ms
+After Tau elimination = 24 state
+Tau reduction ON
+QueryImpliesNotBought minimising...
+Minimised States: 5 in 1ms
+make DFA(QueryImpliesNotBought)
+DFA(QueryImpliesNotBought) has 4 states.
+Tau reduction ON
+QueryImpliesNotBought minimising...
+Minimised States: 4 in 0ms
+Formula !SuccessfulyFoundBeforeReserve = (true U ((!F_SuccessfullyFound.flight & F_TryToReserve.flight) | ((!F_SuccessfullyFound.car & F_TryToReserve.flight) | ((F_TryToReserve.car & !F_SuccessfullyFound.flight) | (F_TryToReserve.car & !F_SuccessfullyFound.car)))))
+GBA 2 states 6 transitions
+Buchi automata:
+SuccessfulyFoundBeforeReserve = S0,
+S1@ =(true -> S1),
+S0 =(!F_SuccessfullyFound.car&F_TryToReserve.flight -> S1 |!F_SuccessfullyFound.flight&F_TryToReserve.flight -> S1 |true -> S0 |F_TryToReserve.car&!F_SuccessfullyFound.car -> S1 |F_TryToReserve.car&!F_SuccessfullyFound.flight -> S1).
+Composition:
+SuccessfulyFoundBeforeReserve = F_TryToReserve.car || F_SuccessfullyFound.car || F_SuccessfullyFound.flight || F_TryToReserve.flight || SYNC || SuccessfulyFoundBeforeReserve
+State Space:
+ 2 * 2 * 2 * 2 * 2 * 2 = 2 ** 6
+Composing...
+-- States: 48 Transitions: 582 Memory used: 32811K
+Composed in 27ms
+After Tau elimination = 24 state
+Tau reduction ON
+SuccessfulyFoundBeforeReserve minimising....
+Minimised States: 5 in 1ms
+make DFA(SuccessfulyFoundBeforeReserve)
+DFA(SuccessfulyFoundBeforeReserve) has 4 states.
+Tau reduction ON
+SuccessfulyFoundBeforeReserve minimising....
+Minimised States: 4 in 0ms
+Formula !ResetImpliesQueryingFailure = (true U (((!F_QueryFailed.flight & F_Reset.flight) & (!F_QueryFailed.car & F_Reset.flight)) | ((F_Reset.car & !F_QueryFailed.flight) & (F_Reset.car & !F_QueryFailed.car))))
+GBA 2 states 4 transitions
+Buchi automata:
+ResetImpliesQueryingFailure = S0,
+S1@ =(true -> S1),
+S0 =(!F_QueryFailed.car&!F_QueryFailed.flight&F_Reset.flight -> S1 |true -> S0 |F_Reset.car&!F_QueryFailed.car&!F_QueryFailed.flight -> S1).
+Composition:
+ResetImpliesQueryingFailure = F_Reset.car || F_QueryFailed.car || F_QueryFailed.flight || F_Reset.flight || SYNC || ResetImpliesQueryingFailure
+State Space:
+ 2 * 2 * 2 * 2 * 2 * 2 = 2 ** 6
+Composing...
+-- States: 48 Transitions: 578 Memory used: 32867K
+Composed in 33ms
+After Tau elimination = 24 state
+Tau reduction ON
+ResetImpliesQueryingFailure minimising....
+Minimised States: 5 in 0ms
+make DFA(ResetImpliesQueryingFailure)
+DFA(ResetImpliesQueryingFailure) has 4 states.
+Tau reduction ON
+ResetImpliesQueryingFailure minimising...
+Minimised States: 4 in 0ms
+Formula !QueryImpliesNoResetting = (true U ((((((F_QueryFailed.car & F_Querying.car) | (F_QueryFailed.car & F_Querying.flight)) | (F_Querying.car & F_QueryFailed.flight)) | (F_Querying.flight & F_QueryFailed.flight)) & F_Query.flight) | (F_Query.car & ((((F_QueryFailed.car & F_Querying.car) | (F_QueryFailed.car & F_Querying.flight)) | (F_Querying.car & F_QueryFailed.flight)) | (F_Querying.flight & F_QueryFailed.flight)))))
+GBA 2 states 10 transitions
+Buchi automata:
+QueryImpliesNoResetting = S0,
+S1@ =(true -> S1),
+S0 =(true -> S0 |F_Query.car&F_QueryFailed.car&F_Querying.car -> S1 |F_Query.car&F_QueryFailed.car&F_Querying.flight -> S1 |F_Query.car&F_Querying.car&F_QueryFailed.flight -> S1 |F_Query.car&F_Querying.flight&F_QueryFailed.flight -> S1 |F_QueryFailed.car&F_Querying.car&F_Query.flight -> S1 |F_QueryFailed.car&F_Querying.flight&F_Query.flight -> S1 |F_Querying.car&F_QueryFailed.flight&F_Query.flight -> S1 |F_Querying.flight&F_QueryFailed.flight&F_Query.flight -> S1).
+Composition:
+QueryImpliesNoResetting = F_Query.car || F_QueryFailed.car || F_Querying.car || F_Querying.flight || F_QueryFailed.flight || F_Query.flight || SYNC || QueryImpliesNoResetting
+State Space:
+ 2 * 2 * 2 * 2 * 2 * 2 * 2 * 2 = 2 ** 8
+Composing...
+-- States: 60 Transitions: 722 Memory used: 33128K
+Composed in 31ms
+After Tau elimination = 30 state
+Tau reduction ON
+QueryImpliesNoResetting minimising...
+Minimised States: 5 in 1ms
+make DFA(QueryImpliesNoResetting)
+DFA(QueryImpliesNoResetting) has 4 states.
+Tau reduction ON
+QueryImpliesNoResetting minimising...
+Minimised States: 4 in 0ms
+           ->   [6, 6, 2, 3, 5, 3, 17, 5, 5, 5, 5]
+agency.req ->   [6, 6, 3, 3, 5, 4, 17, 5, 5, 5, 5]
+flight.query ->   [6, 7, 3, 3, 5, 4, 17, 5, 5, 5, 5]
+noNetwork  ->   [6, 7, 3, 4, 5, 4, 17, 5, 5, 5, 5]
+yesNetwork ->   [6, 7, 3, 5, 5, 4, 17, 5, 5, 5, 5]
+flight.queryFail ->   [6, 6, 3, 3, 5, 4, 17, 6, 5, 6, 5]
+flight.query ->   [6, 7, 3, 3, 5, 4, 17, 5, 5, 5, 5]
+flight.querySuccess ->   [6, 8, 3, 3, 5, 4, 17, 5, 6, 5, 5]
+noNetwork  ->   [6, 8, 3, 4, 5, 4, 17, 5, 6, 5, 5]
+yesNetwork ->   [6, 8, 3, 5, 5, 4, 17, 5, 6, 5, 5]
+car.query  ->   [7, 8, 3, 3, 5, 4, 17, 5, 6, 5, 5]
+noNetwork  ->   [7, 8, 3, 4, 5, 4, 17, 5, 6, 5, 5]
+yesNetwork ->   [7, 8, 3, 5, 5, 4, 17, 5, 6, 5, 5]
+car.querySuccess ->   [8, 8, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+noNetwork  ->   [8, 8, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [8, 8, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+flight.reserve ->   [8, 9, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.reserve ->   [9, 9, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.reserveFail ->   [6, 9, 3, 3, 5, 4, 17, 5, 6, 5, 5]
+flight.reserveSuccess ->   [6, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+noNetwork  ->   [7, 10, 3, 4, 5, 4, 18, 5, 6, 5, 5]
+yesNetwork ->   [7, 10, 3, 5, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+noNetwork  ->   [6, 10, 3, 4, 5, 4, 18, 7, 6, 7, 5]
+yesNetwork ->   [6, 10, 3, 5, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.querySuccess ->   [8, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+noNetwork  ->   [8, 10, 3, 4, 5, 4, 18, 5, 7, 5, 5]
+yesNetwork ->   [8, 10, 3, 5, 5, 4, 18, 5, 7, 5, 5]
+car.reserve ->   [9, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+car.reserveFail ->   [6, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+noNetwork  ->   [6, 10, 3, 4, 5, 4, 18, 5, 6, 5, 5]
+yesNetwork ->   [6, 10, 3, 5, 5, 4, 18, 5, 6, 5, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+noNetwork  ->   [6, 10, 3, 4, 5, 4, 18, 7, 6, 7, 5]
+yesNetwork ->   [6, 10, 3, 5, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+noNetwork  ->   [6, 10, 3, 4, 5, 4, 18, 7, 6, 7, 5]
+yesNetwork ->   [6, 10, 3, 5, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.querySuccess ->   [8, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+car.reserve ->   [9, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+noNetwork  ->   [9, 10, 3, 4, 5, 4, 18, 5, 7, 5, 5]
+yesNetwork ->   [9, 10, 3, 5, 5, 4, 18, 5, 7, 5, 5]
+car.reserveFail ->   [6, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+noNetwork  ->   [6, 10, 3, 4, 5, 4, 18, 5, 6, 5, 5]
+yesNetwork ->   [6, 10, 3, 5, 5, 4, 18, 5, 6, 5, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.querySuccess ->   [8, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+noNetwork  ->   [8, 10, 3, 4, 5, 4, 18, 5, 7, 5, 5]
+yesNetwork ->   [8, 10, 3, 5, 5, 4, 18, 5, 7, 5, 5]
+car.reserve ->   [9, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+car.reserveFail ->   [6, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.queryFail ->   [6, 10, 3, 3, 5, 4, 18, 7, 6, 7, 5]
+car.query  ->   [7, 10, 3, 3, 5, 4, 18, 5, 6, 5, 5]
+car.querySuccess ->   [8, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+car.reserve ->   [9, 10, 3, 3, 5, 4, 18, 5, 7, 5, 5]
+noNetwork  ->   [9, 10, 3, 4, 5, 4, 18, 5, 7, 5, 5]
+yesNetwork ->   [9, 10, 3, 5, 5, 4, 18, 5, 7, 5, 5]
+car.reserveSuccess ->   [10, 10, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+noNetwork  ->   [10, 10, 3, 4, 5, 4, 19, 5, 7, 5, 5]
+yesNetwork ->   [10, 10, 3, 5, 5, 4, 19, 5, 7, 5, 5]
+car.buy    ->   [11, 10, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+car.buySuccess ->   [6, 10, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+noNetwork  ->   [6, 10, 3, 4, 6, 4, 20, 5, 7, 5, 6]
+yesNetwork ->   [6, 10, 3, 5, 6, 4, 20, 5, 7, 5, 6]
+flight.buy ->   [6, 11, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+flight.buySuccess ->   [6, 6, 3, 3, 7, 4, 21, 5, 7, 5, 7]
+noNetwork  ->   [6, 6, 3, 4, 7, 4, 21, 5, 7, 5, 7]
+yesNetwork ->   [6, 6, 3, 5, 7, 4, 21, 5, 7, 5, 7]
+agency.resp ->   [6, 6, 2, 3, 7, 3, 21, 5, 7, 5, 7]
+noNetwork  ->   [6, 6, 2, 4, 7, 3, 21, 5, 7, 5, 7]
+agency.idle ->   [6, 6, 2, 4, 7, 3, 21, 5, 7, 5, 7]
+agency.req ->   [6, 6, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [6, 6, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+car.query  ->   [7, 6, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+noNetwork  ->   [7, 6, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [7, 6, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+car.queryFail ->   [6, 6, 3, 3, 5, 4, 17, 7, 7, 7, 5]
+noNetwork  ->   [6, 6, 3, 4, 5, 4, 17, 7, 7, 7, 5]
+yesNetwork ->   [6, 6, 3, 5, 5, 4, 17, 7, 7, 7, 5]
+car.query  ->   [7, 6, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.querySuccess ->   [8, 6, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+noNetwork  ->   [8, 6, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [8, 6, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+flight.query ->   [8, 7, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.reserve ->   [9, 7, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+flight.querySuccess ->   [9, 8, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+flight.reserve ->   [9, 9, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.reserveSuccess ->   [10, 9, 3, 3, 5, 4, 22, 5, 7, 5, 5]
+noNetwork  ->   [10, 9, 3, 4, 5, 4, 22, 5, 7, 5, 5]
+yesNetwork ->   [10, 9, 3, 5, 5, 4, 22, 5, 7, 5, 5]
+flight.reserveSuccess ->   [10, 10, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+car.buy    ->   [11, 10, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+flight.buy ->   [11, 11, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+flight.buyFail ->   [11, 6, 3, 3, 5, 4, 22, 5, 8, 5, 5]
+flight.query ->   [11, 7, 3, 3, 5, 4, 22, 5, 8, 5, 5]
+flight.queryFail ->   [11, 6, 3, 3, 5, 4, 22, 6, 8, 6, 5]
+car.buySuccess ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 9, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 9, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 8, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 8, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 9, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 9, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveSuccess ->   [6, 10, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+flight.buy ->   [6, 11, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+flight.buyFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 7, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 7, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 8, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 8, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 9, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 9, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveSuccess ->   [6, 10, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+noNetwork  ->   [6, 10, 3, 4, 6, 4, 20, 5, 7, 5, 6]
+yesNetwork ->   [6, 10, 3, 5, 6, 4, 20, 5, 7, 5, 6]
+flight.buy ->   [6, 11, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+noNetwork  ->   [6, 11, 3, 4, 6, 4, 20, 5, 7, 5, 6]
+yesNetwork ->   [6, 11, 3, 5, 6, 4, 20, 5, 7, 5, 6]
+flight.buySuccess ->   [6, 6, 3, 3, 7, 4, 21, 5, 7, 5, 7]
+agency.resp ->   [6, 6, 2, 3, 7, 3, 21, 5, 7, 5, 7]
+noNetwork  ->   [6, 6, 2, 4, 7, 3, 21, 5, 7, 5, 7]
+agency.req ->   [6, 6, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [6, 6, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+flight.query ->   [6, 7, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+noNetwork  ->   [6, 7, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [6, 7, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+flight.querySuccess ->   [6, 8, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+noNetwork  ->   [6, 8, 3, 4, 5, 4, 17, 5, 7, 5, 5]
+yesNetwork ->   [6, 8, 3, 5, 5, 4, 17, 5, 7, 5, 5]
+car.query  ->   [7, 8, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.queryFail ->   [6, 8, 3, 3, 5, 4, 17, 7, 7, 7, 5]
+noNetwork  ->   [6, 8, 3, 4, 5, 4, 17, 7, 7, 7, 5]
+yesNetwork ->   [6, 8, 3, 5, 5, 4, 17, 7, 7, 7, 5]
+flight.reserve ->   [6, 9, 3, 3, 5, 4, 17, 7, 7, 7, 5]
+car.query  ->   [7, 9, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.querySuccess ->   [8, 9, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+car.reserve ->   [9, 9, 3, 3, 5, 4, 17, 5, 7, 5, 5]
+flight.reserveFail ->   [9, 6, 3, 3, 5, 4, 17, 5, 8, 5, 5]
+flight.query ->   [9, 7, 3, 3, 5, 4, 17, 5, 8, 5, 5]
+car.reserveSuccess ->   [10, 7, 3, 3, 5, 4, 22, 5, 8, 5, 5]
+flight.querySuccess ->   [10, 8, 3, 3, 5, 4, 22, 5, 7, 5, 5]
+noNetwork  ->   [10, 8, 3, 4, 5, 4, 22, 5, 7, 5, 5]
+yesNetwork ->   [10, 8, 3, 5, 5, 4, 22, 5, 7, 5, 5]
+flight.reserve ->   [10, 9, 3, 3, 5, 4, 22, 5, 7, 5, 5]
+flight.reserveSuccess ->   [10, 10, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+car.buy    ->   [11, 10, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+flight.buy ->   [11, 11, 3, 3, 5, 4, 19, 5, 7, 5, 5]
+flight.buyFail ->   [11, 6, 3, 3, 5, 4, 22, 5, 8, 5, 5]
+car.buySuccess ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 7, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 7, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 7, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 7, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 6, 8, 6, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 8, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 8, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveSuccess ->   [6, 10, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+noNetwork  ->   [6, 10, 3, 4, 6, 4, 20, 5, 7, 5, 6]
+yesNetwork ->   [6, 10, 3, 5, 6, 4, 20, 5, 7, 5, 6]
+flight.buy ->   [6, 11, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+flight.buyFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 7, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 7, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 6, 8, 6, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 6, 8, 6, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+noNetwork  ->   [6, 6, 3, 4, 6, 4, 23, 6, 8, 6, 6]
+yesNetwork ->   [6, 6, 3, 5, 6, 4, 23, 6, 8, 6, 6]
+flight.query ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  ->   [6, 7, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork ->   [6, 7, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.querySuccess ->   [6, 8, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+noNetwork  ->   [6, 8, 3, 4, 6, 4, 23, 5, 7, 5, 6]
+yesNetwork ->   [6, 8, 3, 5, 6, 4, 23, 5, 7, 5, 6]
+flight.reserve ->   [6, 9, 3, 3, 6, 4, 23, 5, 7, 5, 6]
+flight.reserveSuccess ->   [6, 10, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+noNetwork  ->   [6, 10, 3, 4, 6, 4, 20, 5, 7, 5, 6]
+yesNetwork ->   [6, 10, 3, 5, 6, 4, 20, 5, 7, 5, 6]
+flight.buy ->   [6, 11, 3, 3, 6, 4, 20, 5, 7, 5, 6]
+flight.buyFail ->   [6, 6, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork        ->   [6, 6, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork       ->   [6, 6, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.query     ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]
+noNetwork  		 ->   [6, 7, 3, 4, 6, 4, 23, 5, 8, 5, 6]
+yesNetwork 		 ->   [6, 7, 3, 5, 6, 4, 23, 5, 8, 5, 6]
+flight.queryFail ->   [6, 6, 3, 3, 6, 4, 23, 6, 8, 6, 6]
+noNetwork  		 ->   [6, 6, 3, 4, 6, 4, 23, 6, 8, 6, 6]
+yesNetwork 		 ->   [6, 6, 3, 5, 6, 4, 23, 6, 8, 6, 6]
+flight.query 	 ->   [6, 7, 3, 3, 6, 4, 23, 5, 8, 5, 6]

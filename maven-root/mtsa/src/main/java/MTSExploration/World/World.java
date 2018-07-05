@@ -179,7 +179,7 @@ public class World {
         //chooseAction should use the intersection between the chosen actions and the available ones
         availableControllableActions.retainAll(chosenControllableActions);
 
-
+        System.out.println(availableControllableActions.toString());
         String chosenAction = chooseAction(availableControllableActions, availableUncontrollableActions);
         execute(chosenAction);
         return chosenAction;
