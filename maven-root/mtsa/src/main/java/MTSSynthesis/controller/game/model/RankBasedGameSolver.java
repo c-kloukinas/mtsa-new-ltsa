@@ -21,7 +21,7 @@ import java.util.logging.Logger;
 
 public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
-    protected static final long TIME_TO_LOG = 15000;
+    protected static final long TIME_TO_LOG = 60000;
     private boolean gameSolved;
 
 
@@ -67,7 +67,7 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
         long initialTime = System.currentTimeMillis();
-        log(initialTime);
+        //log(initialTime);
 
 
         Queue<StrategyState<S, M>> pending = new ConcurrentSetQueue<>(getGameStates().size(), nThreads);
@@ -143,11 +143,8 @@ public abstract class RankBasedGameSolver<S, M> implements GameSolver<S, M> {
 
 
     private long log(long time) {
-        if ((System.currentTimeMillis() - time) > TIME_TO_LOG) {
-            Logger.getAnonymousLogger().log(Level.INFO, "Synthesis time: "+ time);
-            time = System.currentTimeMillis();
-        }
-        return time;
+            Logger.getAnonymousLogger().log(Level.FINER, "Synthesis time: " + time + " milliseconds.");
+            return time;
     }
 
     /* (non-Javadoc)
