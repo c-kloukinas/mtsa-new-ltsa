@@ -20,5 +20,3 @@ pipelines:
 definitions:
   caches:
     m2repo: ~/.m2/repository
-
-    mvn -Dmaven.wagon.http.pool=false clean install
