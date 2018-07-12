@@ -126,7 +126,11 @@ public class ReductionHandler {
                 vectorAction.addElement((ActionLabels) object);
                 return new Variable(vectorAction);
             case RULE_LTSSTATES_COMMA:
-                Object first = reduction.get(0).asReduction().getValue().asObject();
+                Object first = new Vector<>();
+                Reduction firstLts = reduction.get(0).asReduction();
+                if (firstLts.getValue() != null) {
+                     first = firstLts.getValue().asObject();
+                }
                 StateDefn second = (StateDefn) reduction.get(2).asReduction().getValue().asObject();
                 if (first instanceof Vector) {
                     ((Vector) first).add(second);
