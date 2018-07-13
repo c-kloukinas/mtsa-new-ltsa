@@ -1494,7 +1494,7 @@ public class TransitionSystemDispatcher {
       MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c);
 
 //      //*****************
-//      ss  //calculo de worst time between goals -- temporal
+//       //calculo de worst time between goals -- temporal
 //        MTS<Long, String> convert = AutomataToMTSConverter.getInstance().convert(c);
 //		MTS<Long, String> abstraction = ControllerUtils.embedFluents(convert, goal, output);
 //        GRGoal<Long> grGoal = new GRGameBuilder<Long,String>().buildGRGoal(abstraction, goal);
