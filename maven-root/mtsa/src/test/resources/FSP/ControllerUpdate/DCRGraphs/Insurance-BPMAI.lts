@@ -51,7 +51,6 @@ ltl_property FinishedPolicy 		= []((finished -> CloseThisTurn) && (MustFinish ->
 fluent Exec = <exec, Events.happened>
 
 controllerSpec CreateAndCallAgent = {
-//	liveness = {Exec}
     safety = {ReceiveBeforeCacc, ReceiveBeforeCreatec, CreatecBeforeRecca,
 			ReccaBeforeMoneyorder,	CaccBeforeCheckc, CheckcBeforeConfirmc, 
 			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
@@ -89,7 +88,6 @@ S14 = (close.happened -> finished -> OLD_DESIRED | {confirmc,checkc,cacc,receive
 ltl_property CreatecBeforeCacc = [](cacc.happened -> CreatecHappened)
 
 controllerSpec CreateThenCall = {
-//	liveness = {Exec}
     safety = {ReceiveBeforeCreatec, CreatecBeforeCacc, 
 			ReccaBeforeMoneyorder,	CaccBeforeCheckc, CheckcBeforeConfirmc, 
 			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
@@ -128,7 +126,6 @@ fluent InTransition = <stopOldSpec, startNewSpec>
 fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
-fluent BeginUpdate = <beginUpdate, finished>
 
 //ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 //Mapping Environment
@@ -137,13 +134,13 @@ AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-assert AnyAction = (confirmc.{disable,happened} || cacc.{disable,happened}|| checkc.{disable,happened} || enableAll
-					|| receive.{disable,happened} || recca.{disable,happened} || supportcaa.{disable,happened} || 
-				close.{disable,happened} || createc.{disable,happened} || moneyorder.{disable,happened} || exec)
+assert AnyAction = (confirmc.disable || cacc.disable|| checkc.disable || enableAll
+					|| receive.disable || recca.disable || supportcaa.disable || 
+				close.disable || createc.disable || moneyorder.disable || exec)
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && BeginUpdate) -> !startNewSpec) )
+assert OnlyFinishedOnTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+ltl_property ForceFinished = ([](OnlyFinishedOnTransition))// && (!startNewSpec W finished) )
 
 updatingController UpdCont = {
     oldController = InsuranceProcess,
@@ -151,7 +148,7 @@ updatingController UpdCont = {
     oldGoal = CreateAndCallAgent, 
     newGoal = CreateThenCall,
 //	T = True is executed if no transition requirement is set
-	transition = Restart, 
+	transition = ForceFinished, 
 //	transition = NoTransition, // este controlador luego de rec y cacc me deja loopeando en rec. 69K estados
 	nonblocking
 }

@@ -86,7 +86,6 @@ ltl_property OldFinishedPolicy 	= []((OldMustFinish -> !exec) && (finished -> Pa
 
 fluent Exec = <exec, Events.happened>
 controllerSpec EatThenPay = {
-//	liveness = {Exec}
     safety = {StBeforeWka, StBeforePo, 
 			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
 			FgBeforeEat, EatBeforePay,
@@ -121,7 +120,7 @@ fluent NewMustFinish = <eat.happened,finished>
 fluent AteThisTurn = <eat.happened,exec>
 
 ltl_property PayBeforeOrdering = [](st.happened -> PayHappened)
-ltl_property NewFinishedPolicy = []((NewMustFinish -> !exec) && (finished -> AteThisTurn))
+ltl_property NewFinishedPolicy = [](NewMustFinish -> !exec)
 
 controllerSpec PayThenEat = {
     safety = {PayBeforeOrdering, StBeforeWka, StBeforePo, 
@@ -167,13 +166,14 @@ AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-assert AnyAction = (st.{disable,happened} || po.{disable,happened}|| wka.{disable,happened} || enableAll
-					|| co.{disable,happened} || rfoodo.{disable,happened} || eat.{disable,happened} || 
-				pay.{disable,happened} || fp.{disable,happened} || fg.{disable,happened} || exec)
+assert AnyAction = (st.disable || po.disable|| wka.disable
+					|| co.disable || rfoodo.disable|| eat.disable || 
+				pay.disable || fp.disable || fg.disable || exec)
 
-ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
+assert OnlyFinishedOnTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction))
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
 ltl_property KEEP_OLD_SPEC = [](EmptyTransition && (StHappened -> !startNewSpec))
+ltl_property FORCE_FINISHED = [](OnlyFinishedOnTransition && (StHappened -> !startNewSpec))
 
 updatingController UpdCont = {
     oldController = BonesController,
@@ -181,7 +181,8 @@ updatingController UpdCont = {
     oldGoal = EatThenPay, 
     newGoal = PayThenEat,
 //	T = True is executed if no transition requirement is set
-	transition = NoTransition,
+	transition = KEEP_OLD_SPEC,
+	transition = FORCE_FINISHED,
 	nonblocking
 }
 
