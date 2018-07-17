@@ -1,4 +1,4 @@
-set Events = {ip, file, askExpert, addExpert, review, sendE, receiveE, forward, payExpert,report}
+set Events = {ip, file, askExpert, review, sendE, receiveE, forward, pay,report}
 set Actions = {Events.disable,Events.happened}
 set A = {Actions, exec, finished, enableAll}
 set UncA = {Events.happened}
@@ -19,12 +19,11 @@ EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION |
 fluent IpHappened = <ip.happened, finished>
 fluent FileHappened = <file.happened, finished>
 fluent AskExpertHappened = <askExpert.happened, finished>
-fluent AddExpertHappened = <addExpert.happened, finished>
 fluent ReviewHappened = <review.happened, finished>
 fluent SendEHappened = <sendE.happened, finished>
 fluent ReceiveEHappened = <receiveE.happened, finished>
 fluent ForwardHappened = <forward.happened, finished>
-fluent PayExpertHappened = <payExpert.happened, finished>
+fluent PayHappened = <pay.happened, finished>
 fluent ReportHappened = <report.happened, finished>
 
 ltl_property IpBeforeAskExpert			= [](askExpert.happened -> IpHappened)
@@ -34,41 +33,38 @@ ltl_property FileBeforeReport			= [](report.happened -> FileHappened)
 ltl_property AskExpertBeforeReceiveE	= [](receiveE.happened -> AskExpertHappened)
 ltl_property AskExpertBeforeReview		= [](review.happened -> AskExpertHappened)
 ltl_property ReceiveEBeforeForward		= [](forward.happened -> ReceiveEHappened)
-ltl_property ForwardBeforePayExpert		= [](payExpert.happened -> ForwardHappened)
+ltl_property ForwardBeforePay			= [](pay.happened -> ForwardHappened)
 
 ltl_property ReviewBeforeSendE			= [](sendE.happened -> ReviewHappened)
 ltl_property SendEBeforeReceiveE		= [](receiveE.happened -> SendEHappened)
 ltl_property ForwardBeforeFile			= [](file.happened -> ForwardHappened)
 
-ltl_property NeverAddExpert				= [](!addExpert.happened)
-//ltl_property AskExpertBeforeAddExpert	= [](addExpert.happened -> AskExpertHappened)
-
 // Exclusions
-//fluent CreatecEnabled = <createc.enable, createc.disable>
-//fluent MoneyorderEnabled = <moneyorder.enable, moneyorder.disable>
-//ltl_property AddExpert 	= []((CreatecHappened && CreatecEnabled) -> !exec)
-//ltl_property MoneyorderHappensOnce 	= []((MoneyorderHappened && MoneyorderEnabled) -> !exec)
+fluent AskExpertEnabled = <enableAll, askExpert.disable>
+ltl_property AskExpertHappenedOnce 	= []((AskExpertHappened && AskExpertEnabled) -> !exec)
 
-fluent PayExpertHappenedThisTurn 	= <payExpert.happened, ip.happened>
-fluent ReportHappenedThisTurn 		= <report.happened, ip.happened>
-ltl_property FinishedPolicy 		= [](finished -> (PayExpertHappenedThisTurn && ReportHappenedThisTurn))
+fluent PayHappened_ = <pay.happened, ip.happened>
+fluent ReportHappened_ = <report.happened, ip.happened>
+ltl_property FinishedPolicy 		= []( (finished -> (PayHappened_ && ReportHappened_)) &&
+										 ((PayHappened || ReportHappened) -> !(AnyAction)) )
+assert AnyAction = ({Actions, exec, finished, enableAll})
 
 // ---------------------------------OLD CONTROLLER------------------------------------------------------
 
 fluent Finished = <finished, Events.happened>
 controllerSpec RateNoCancellation = {
-	liveness = {Finished}
     safety = {IpBeforeAskExpert, IpBeforeFile, FileBeforeReport,
-			AskExpertBeforeReceiveE, ReceiveEBeforeForward, ForwardBeforePayExpert, AskExpertBeforeReview,
+			AskExpertBeforeReceiveE, AskExpertBeforeReview, ReceiveEBeforeForward, ForwardBeforePay,
 			ReviewBeforeSendE, SendEBeforeReceiveE, ForwardBeforeFile, 
-			NeverAddExpert, FinishedPolicy}
+			AskExpertHappenedOnce, FinishedPolicy}
     controllable = {ControllableActions}
 }
 
 controller ||RatingHospital = Environment~{RateNoCancellation}.
-||RatingProcess = (RatingHospital || Environment).//@{Events.happened,finished}.
+minimal ||RatingProcess = (RatingHospital || Environment)@{Events.happened,finished}.
 
-||RatingController = RatingProcess.
+deterministic ||RatingController = RatingProcess.
+||AUX = RatingController.
 
 OLD_DESIRED = (ip.happened -> S1),
 S1 = (ip.happened -> S1 | askExpert.happened -> S2),
@@ -76,15 +72,16 @@ S2 = (ip.happened -> S2  | review.happened -> S3 ),
 S3 = (sendE.happened -> S4 | {ip,review}.happened -> S3 ),
 S4 = (receiveE.happened -> S5 | {ip,review,sendE}.happened -> S4 ),
 S5 = (forward.happened -> S6 | {ip,review,sendE,receiveE}.happened -> S5 ),
-S6 = (file.happened -> S7 | payExpert.happened -> S8 | {ip,review,sendE,receiveE,forward}.happened -> S6),
-S7 = (payExpert.happened -> S9 | report.happened -> S10 | {ip,review,sendE,receiveE,forward,file}.happened -> S7 ),
-S8 = (file.happened -> S9 | {ip,review,sendE,receiveE,forward,report}.happened -> S8),
-S9 = (report.happened -> S10 | {ip,review,sendE,receiveE,forward,file,report}.happened -> S9),
-S10 = (finished -> OLD_DESIRED | {finished,{ip,review,sendE,receiveE,forward,file,report}.happened} -> S10).
+S6 = (file.happened -> S7 | pay.happened -> S8 | {ip,review,sendE,receiveE,forward}.happened -> S6),
+S7 = (pay.happened -> S9 | report.happened -> S10 | {ip,review,sendE,receiveE,forward,file}.happened -> S7 ),
+S8 = (file.happened -> S9 | {review,sendE,receiveE,forward,pay}.happened -> S8),
+S9 = (report.happened -> S11 | {review,sendE,receiveE,forward,file,pay}.happened -> S9),
+S10 = (pay.happened -> S11 | {review,sendE,receiveE,forward,file,report}.happened -> S10),
+S11 = (finished -> OLD_DESIRED | finished -> S11).
 
-||P_OLD_DESIRED = OLD_DESIRED.
+property||P_OLD_DESIRED = OLD_DESIRED.
 
-||CHECK_OLD = (InsuranceProcess || P_OLD_DESIRED).
+||CHECK_OLD = (AUX || P_OLD_DESIRED).
 /*
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 

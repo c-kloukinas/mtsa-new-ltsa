@@ -1,4 +1,4 @@
-set Events = {receive, cacc, checkc, createc, confirmc, recca, supportcaa, moneyorder, close}
+set Events = {receive, cacc, /*checkc,*/ createc, confirmc, recca, supportcaa, moneyorder, close}
 set Actions = {Events.disable,Events.happened}
 set A = {Actions, exec, finished, enableAll}
 set UncA = {Events.happened}
@@ -18,7 +18,7 @@ EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION |
 // GOALS
 fluent ReceiveHappened = <receive.happened, finished>
 fluent CaccHappened = <cacc.happened, finished>
-fluent CheckcHappened = <checkc.happened, finished>
+//fluent CheckcHappened = <checkc.happened, finished>
 fluent CreatecHappened = <createc.happened, finished>
 fluent ConfirmcHappened = <confirmc.happened, finished>
 fluent ReccaHappened = <recca.happened, finished>
@@ -30,8 +30,9 @@ ltl_property ReceiveBeforeCacc		= [](cacc.happened -> ReceiveHappened)
 ltl_property ReceiveBeforeCreatec	= [](createc.happened -> ReceiveHappened)
 ltl_property CreatecBeforeRecca		= [](recca.happened -> CreatecHappened)
 ltl_property ReccaBeforeMoneyorder	= [](moneyorder.happened -> ReccaHappened)
-ltl_property CaccBeforeCheckc		= [](checkc.happened -> CaccHappened)
-ltl_property CheckcBeforeConfirmc	= [](confirmc.happened -> CheckcHappened)
+//ltl_property CaccBeforeCheckc		= [](checkc.happened -> CaccHappened)
+//ltl_property CheckcBeforeConfirmc	= [](confirmc.happened -> CheckcHappened)
+ltl_property CaccBeforeConfirmc		= [](confirmc.happened -> CaccHappened)
 ltl_property ConfirmcBeforeSupportcaa= [](supportcaa.happened -> ConfirmcHappened)
 ltl_property ConfirmcBeforeRecca	= [](recca.happened -> ConfirmcHappened)
 ltl_property SupportcaaBeforeClose	= [](close.happened -> SupportcaaHappened)
@@ -52,7 +53,7 @@ fluent Exec = <exec, Events.happened>
 
 controllerSpec CreateAndCallAgent = {
     safety = {ReceiveBeforeCacc, ReceiveBeforeCreatec, CreatecBeforeRecca,
-			ReccaBeforeMoneyorder,	CaccBeforeCheckc, CheckcBeforeConfirmc, 
+			ReccaBeforeMoneyorder,	CaccBeforeConfirmc, 
 			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
 			SupportcaaBeforeClose, MoneyorderBeforeClose,
 			CreatecHappensOnce, MoneyorderHappensOnce,
@@ -63,33 +64,37 @@ controllerSpec CreateAndCallAgent = {
 controller ||Insurance = Environment~{CreateAndCallAgent}.
 ||InsuranceProcess = (Insurance || Environment).//@{Events.happened,finished}.
 
-||InsuranceController = InsuranceProcess.
+/*
+minimal ||InsuranceController = InsuranceProcess.
+deterministic ||Aux = InsuranceController.
+||Aux1 = Aux.
 
 OLD_DESIRED = (receive.happened -> S1),
 S1 = (cacc.happened -> S3 | createc.happened -> S2 | receive.happened -> S1),
 S2 = (cacc.happened -> S4  | receive.happened -> S2 ),
-S3 = (createc.happened -> S4 | checkc.happened -> S5 | {cacc,receive}.happened -> S3 ),
-S4 = (checkc.happened -> S7 | {cacc,receive}.happened -> S4 ),
-S5 = (createc.happened -> S7 | confirmc.happened -> S6 | {checkc,cacc,receive}.happened -> S5 ),
-S6 = (createc.happened -> S8 | supportcaa.happened -> S9 | {confirmc,checkc,cacc,receive}.happened -> S6 ),
-S7 = (confirmc.happened -> S8 | {checkc,cacc,receive}.happened -> S7 ),
-S8 = (recca.happened -> S11 | supportcaa.happened -> S10 | {confirmc,checkc,cacc,receive}.happened -> S8),
-S9 = (createc.happened -> S10 | {confirmc,checkc,cacc,receive,supportcaa}.happened -> S9),
-S10 = (recca.happened -> S12 | {confirmc,checkc,cacc,receive,supportcaa}.happened -> S10),
-S11 = (moneyorder.happened -> S13 | supportcaa.happened -> S12 | {confirmc,checkc,cacc,receive,recca}.happened -> S11),
-S12 = (moneyorder.happened -> S14 | {confirmc,checkc,cacc,receive,recca,supportcaa}.happened -> S12),
-S13 = (supportcaa.happened -> S14 | {confirmc,checkc,cacc,receive,recca}.happened -> S13),
-S14 = (close.happened -> finished -> OLD_DESIRED | {confirmc,checkc,cacc,receive,recca,supportcaa}.happened -> S14).
+S3 = (createc.happened -> S4 | confirmc.happened -> S5 | {cacc,receive}.happened -> S3 ),
+S4 = (confirmc.happened -> S7 | {cacc,receive}.happened -> S4 ),
+S5 = (createc.happened -> S7 | supportcaa.happened -> S9 | {confirmc,cacc,receive}.happened -> S5 ),
+S7 = (recca.happened -> S11 | supportcaa.happened -> S10 | {confirmc,cacc,receive}.happened -> S7),
+S9 = (createc.happened -> S10 | {confirmc,cacc,receive,supportcaa}.happened -> S9),
+S10 = (recca.happened -> S12 | {confirmc,cacc,receive,supportcaa}.happened -> S10),
+S11 = (moneyorder.happened -> S13 | supportcaa.happened -> S12 | {confirmc,cacc,receive,recca}.happened -> S11),
+S12 = (moneyorder.happened -> S14 | {confirmc,cacc,receive,recca,supportcaa}.happened -> S12),
+S13 = (supportcaa.happened -> S14 | {confirmc,cacc,receive,recca}.happened -> S13),
+S14 = (close.happened -> End | {confirmc,cacc,receive,recca,supportcaa}.happened -> S14),
+End = (finished -> OLD_DESIRED | finished -> End).
 
-||CHECK_OLD = (InsuranceController || OLD_DESIRED).
+property ||PEPE = OLD_DESIRED.
 
+||CHECK_OLD = (Aux1 || PEPE).
+*/
 // ---------------------------------NEW CONTROLLER------------------------------------------------------
 
-ltl_property CreatecBeforeCacc = [](cacc.happened -> CreatecHappened)
+ltl_property CreatecBeforeCacc = []((cacc.happened -> CreatecHappened) && (CaccHappened -> !createc.happened))
 
 controllerSpec CreateThenCall = {
-    safety = {ReceiveBeforeCreatec, CreatecBeforeCacc, 
-			ReccaBeforeMoneyorder,	CaccBeforeCheckc, CheckcBeforeConfirmc, 
+    safety = {ReceiveBeforeCreatec, CreatecBeforeCacc, CreatecBeforeRecca,
+			ReccaBeforeMoneyorder,	CaccBeforeConfirmc, 
 			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
 			SupportcaaBeforeClose, MoneyorderBeforeClose,
 			CreatecHappensOnce, MoneyorderHappensOnce,
@@ -100,25 +105,31 @@ controllerSpec CreateThenCall = {
 controller ||InsuranceNew = Environment~{CreateThenCall}.
 deterministic ||InsuranceProcessNew = (InsuranceNew || Environment)@{Events.happened,finished}.
 
-||InsuranceNewController = InsuranceProcessNew.
+
+minimal ||InsuranceNewController = InsuranceProcessNew.
+||AX = InsuranceNewController.
 
 NEW_DESIRED = (receive.happened -> S1),
 S1 = (createc.happened -> S2 | receive.happened -> S1),
 S2 = (cacc.happened -> S4  | receive.happened -> S2 ),
 //S3 = (createc.happened -> S4 | checkc.happened -> S5 | {cacc,receive}.happened -> S3 ),
-S4 = (checkc.happened -> S7 | {cacc,receive}.happened -> S4 ),
+S4 = (confirmc.happened -> S8 | {cacc,receive}.happened -> S4 ),
 //S5 = (createc.happened -> S7 | confirmc.happened -> S6 | {checkc,cacc,receive}.happened -> S5 ),
 //S6 = (createc.happened -> S8 | supportcaa.happened -> S9 | {confirmc,checkc,cacc,receive}.happened -> S6 ),
-S7 = (confirmc.happened -> S8 | {checkc,cacc,receive}.happened -> S7 ),
-S8 = (recca.happened -> S11 | supportcaa.happened -> S10 | {confirmc,checkc,cacc,receive}.happened -> S8),
+//S7 = (confirmc.happened -> S8 | {checkc,cacc,receive}.happened -> S7 ),
+S8 = (recca.happened -> S11 | supportcaa.happened -> S10 | {confirmc,cacc,receive}.happened -> S8),
 //S9 = (createc.happened -> S10 | {confirmc,checkc,cacc,receive,supportcaa}.happened -> S9),
-S10 = (recca.happened -> S12 | {confirmc,checkc,cacc,receive,supportcaa}.happened -> S10),
-S11 = (moneyorder.happened -> S13 | supportcaa.happened -> S12 | {confirmc,checkc,cacc,receive,recca}.happened -> S11),
-S12 = (moneyorder.happened -> S14 | {confirmc,checkc,cacc,receive,recca,supportcaa}.happened -> S12),
-S13 = (supportcaa.happened -> S14 | {confirmc,checkc,cacc,receive,recca}.happened -> S13),
-S14 = (close.happened -> finished -> NEW_DESIRED | {confirmc,checkc,cacc,receive,recca,supportcaa}.happened -> S14).
+S10 = (recca.happened -> S12 | {confirmc,cacc,receive,supportcaa}.happened -> S10),
+S11 = (moneyorder.happened -> S13 | supportcaa.happened -> S12 | {confirmc,cacc,receive,recca}.happened -> S11),
+S12 = (moneyorder.happened -> S14 | {confirmc,cacc,receive,recca,supportcaa}.happened -> S12),
+S13 = (supportcaa.happened -> S14 | {confirmc,cacc,receive,recca}.happened -> S13),
+S14 = (close.happened -> End | {confirmc,cacc,receive,recca,supportcaa}.happened -> S14),
+End = (finished -> NEW_DESIRED | finished -> End).
 
-||CHECK_NEW = (InsuranceNewController || NEW_DESIRED).
+property ||PEPEP = NEW_DESIRED.
+
+||CHECK_NEW = (AX || PEPEP).
+
 
 // ---------------------------UPDATING CONTROLLER SPEC-----------------------------
 //Updating controller fluents
@@ -127,20 +138,20 @@ fluent StopOldSpec = <stopOldSpec, beginUpdate>
 fluent StartNewSpec= <startNewSpec, beginUpdate>
 fluent Reconfigure = <reconfigure, beginUpdate>
 
-//ltl_property LeavesPumpOn = ((StopOldSpec && PumpOff) -> (!StartNewSpec))
 //Mapping Environment
 BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
 AFTER_RECONF = (A -> AFTER_RECONF).
 
 ||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-assert AnyAction = (confirmc.disable || cacc.disable|| checkc.disable || enableAll
-					|| receive.disable || recca.disable || supportcaa.disable || 
+assert AnyAction = (confirmc.disable || cacc.disable|| receive.disable 
+					 || recca.disable || supportcaa.disable || enableAll || 
 				close.disable || createc.disable || moneyorder.disable || exec)
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-assert OnlyFinishedOnTransition = ((StopOldSpec && !StartNewSpec) -> !AnyAction)
-ltl_property ForceFinished = ([](OnlyFinishedOnTransition))// && (!startNewSpec W finished) )
+assert OnlyFinishedOnTransition = ( ((StopOldSpec && !StartNewSpec) -> !AnyAction) && ((!StopOldSpec && StartNewSpec) -> !AnyAction) )
+ltl_property ForceFinished = ([](OnlyFinishedOnTransition) && 
+						[]( (StopOldSpec -> (!startNewSpec W finished)) && (StartNewSpec -> (!stopOldSpec W finished))) )
 
 updatingController UpdCont = {
     oldController = InsuranceProcess,
