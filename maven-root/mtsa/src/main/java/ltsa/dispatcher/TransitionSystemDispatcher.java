@@ -4,6 +4,10 @@ import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
+import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
+import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.HeuristicControllerSynthesiser;
 import MTSSynthesis.controller.NondetControlProblem;
@@ -561,6 +565,80 @@ public class TransitionSystemDispatcher {
         }
         // return lts;
     }
+    
+    public static void hcs(CompositeState compositeState, final LTSOutput output) {
+		GRControllerGoal<String> goal = compositeState.goal;
+		
+		if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+			output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+			return;
+		}
+		if (goal.getGuarantees().size() > 1) {
+			output.outln("Multiple liveness requirements are not supported by the heuristic analysis.");
+			return;
+		}
+		if (goal.getAssumptions().size() > 1) {
+			output.outln("Multiple assumptions are not supported by the heuristic analysis.");
+			return;
+		}
+		
+		List<String> names = new ArrayList<String>();
+		List<LTS<Long, String>> ltss = new ArrayList<LTS<Long, String>>();
+		Set<String> actions = new HashSet<>();
+		for (CompactState automata : compositeState.getMachines()) {
+			names.add(automata.getName());
+			LTS<Long, String> lts = new LTSAdapter<Long, String>(
+				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+			actions.addAll(lts.getActions());
+			ltss.add(lts);
+		}
+	
+		names.add("Goal");
+		FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+		LTS<Long,String> formulaLTS;
+		if (!goal.getGuarantees().isEmpty()) {
+			formulaLTS = ftm.translate(goal.getAssumptions(), goal.getGuarantees());
+		} else {
+			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
+			for (String action : actions)
+				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
+			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+		}
+		ltss.add(formulaLTS);
+		
+		DirectedControllerSynthesis<Long,String> dcs = new DirectedControllerSynthesis<Long,String>();
+		output.outln("***********************************************************************************");
+		output.outln("Synthesizing controller by DCS...");
+		@SuppressWarnings("rawtypes")
+		final DirectedControllerSynthesis.Statistics statistics = dcs.getStatistics();
+		new Thread() {	
+			public void run() {
+				try {
+					int expanded = 0;
+					Thread.sleep(5000);
+					while (statistics.isRunning()) {
+						if (expanded < statistics.getExpanded()) {
+							output.outln(statistics.toLive());
+							expanded = statistics.getExpanded();
+						}
+						Thread.sleep(5000);
+					}
+				} catch (InterruptedException e) {}
+			}
+		}.start();
+		
+		LTS<Long,String> controller = dcs.synthesize(
+			names, ltss, goal.getControllableActions(), goal.isReachability(), goal.isNonBlocking());
+		if (controller != null) {
+			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
+				new MTSAdapter<Long, String>(controller), compositeState.getName()));
+			output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
+			output.outln(statistics.toString());
+		} else {
+			output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+			output.outln(statistics.toString());
+		}
+	}
 
     public static boolean isLTSRefinement(CompactState refines, CompactState refined, LTSOutput output) {
         LTSSimulationSemantics ss = new LTSSimulationSemantics(); // previously

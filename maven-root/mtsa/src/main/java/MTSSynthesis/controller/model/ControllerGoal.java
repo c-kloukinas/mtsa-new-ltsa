@@ -48,5 +48,7 @@ public interface ControllerGoal<Action> {
 	public abstract void addFault(Formula adaptFormulaAndCreateFluents);
 
 	public abstract void addAllFluentsInFaults(Set<Fluent> fluentsInFaults);
+	
+	public abstract void setMarking(Set<Action> marking);
 
 }

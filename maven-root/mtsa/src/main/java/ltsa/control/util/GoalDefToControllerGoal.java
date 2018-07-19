@@ -34,6 +34,7 @@ public class GoalDefToControllerGoal {
         if(goalDef.isTestLatency()){
             result.setTestLatency(goalDef.getMaxSchedulers(), goalDef.getMaxControllers());
         }
+        buildHeuristicActionSets(result, goalDef);
 		return result;
 	}
 
@@ -41,13 +42,24 @@ public class GoalDefToControllerGoal {
 	private void buildControllableActionSet(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
 
 		Hashtable<?, ?> constants = LabelSet.getConstants();
-		Symbol controllableActionSet = goalDef.getControllableActionSet();
-		LabelSet labelSet = (LabelSet) constants.get(controllableActionSet.toString());
-		if (labelSet==null) {
-			Diagnostics.fatal("Controllable actions set not defined.");
+		Vector<String> actions = goalDef.getControllableActionSet();
+		if (actions == null) {
+			if (goalDef.getMarkingDefinitions().isEmpty())
+				Diagnostics.fatal("Controllable actions set not defined.");
+			else
+				actions = new Vector<String>();
 		}
-		Vector<String> actions = labelSet.getActions(null);
 		goal.addAllControllableActions(new HashSet<String>(actions));
+	}
+	
+	private void buildHeuristicActionSets(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
+		Hashtable<?, ?> constants = LabelSet.getConstants();
+		
+		Vector<String> reachDefinitions = goalDef.getMarkingDefinitions();
+		Set<String> reach = new HashSet<String>();
+		goal.setMarking(reach);
+		if (reachDefinitions != null)
+			reach.addAll(reachDefinitions);
 	}
 
 	private void buildSubGoals(ControllerGoal<String> result, ControllerGoalDefinition goalDef) {

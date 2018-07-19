@@ -27,6 +27,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	private Integer maxControllers;
 	private Integer maxSchedulers;
 	private boolean reachability;
+	private Set<Action> marking;
 	
 	
 	public GRControllerGoal() {
@@ -42,7 +43,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
-
+		this.marking = new HashSet<Action>();
 	}
 	
 	@Override
@@ -61,6 +62,7 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 		clone.maxControllers = this.maxControllers;
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
+		clone.marking = this.marking;
 		return clone;
 	}
 	
@@ -244,6 +246,14 @@ public class GRControllerGoal<Action> implements ControllerGoal<Action>,Cloneabl
 	
 	public void setLazyness(Integer lazyness) {
 		this.lazyness = lazyness;
+	}
+	
+	public void setMarking(Set<Action> marking) {
+		this.marking = marking;
+	}
+	
+	public Set<Action> getMarking() {
+		return marking;
 	}
 
 	public GRControllerGoal<String> copy()

@@ -3,6 +3,7 @@ package ltsa.control;
 import java.util.ArrayList;
 import java.util.Hashtable;
 import java.util.List;
+import java.util.Vector;
 
 import ltsa.lts.Diagnostics;
 import ltsa.lts.Symbol;
@@ -11,7 +12,7 @@ import org.apache.commons.lang.Validate;
 
 public class ControllerGoalDefinition {
 	private Symbol name;
-	private Symbol controllableActionSet;
+	private Vector<String> controllableActionSet;
 	private List<Symbol> safetyDefinitions;
 	private List<Symbol> assumeDefinitions;
 	private List<Symbol> guaranteeDefinitions;
@@ -27,6 +28,7 @@ public class ControllerGoalDefinition {
 	private boolean reachability;
 	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
+	private Vector<String> markingDefinitions;
 	//TODO should remove test_PARALLEL from here. Already in MTSA
 	private int parallel;
 
@@ -172,6 +174,10 @@ public class ControllerGoalDefinition {
 			return true;
 		}
 	}
+	
+	public Vector<String> getMarkingDefinitions() {
+		return markingDefinitions;
+	}
 
 	public List<Symbol> getAssumeDefinitions() {
 		return assumeDefinitions;
@@ -204,12 +210,16 @@ public class ControllerGoalDefinition {
 	public void setActivityDefinitions(List<Symbol> activityDefinitions) {
 		this.activityDefinitions = activityDefinitions;
 	}
+	
+	public void setMarkingDefinitions(Vector<String> markingDefinitions) {
+		this.markingDefinitions = markingDefinitions;
+	}
 
-	public Symbol getControllableActionSet() {
+	public Vector<String> getControllableActionSet() {
 		return controllableActionSet;
 	}
 
-	public void setControllableActionSet(Symbol controllable) {
+	public void setControllableActionSet(Vector<String> controllable) {
 		this.controllableActionSet = controllable;
 	}
 

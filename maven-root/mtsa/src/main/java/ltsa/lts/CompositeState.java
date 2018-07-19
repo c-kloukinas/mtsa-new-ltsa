@@ -40,6 +40,7 @@ public class CompositeState{
 	public boolean makeMDP = false;
 	public boolean makeEnactment = false;
 	public boolean makeControlStack = false;
+	public boolean isHeuristic = false;
 	public Vector<String> actionsToErrorSet;
 	
 	public Hashtable<String,Object> controlStackEnvironments;
@@ -205,7 +206,10 @@ public class CompositeState{
         	TransitionSystemDispatcher.synthesiseControlStack(this, output);
         	applyHiding();
         }
-        
+        if (isHeuristic) {
+        	TransitionSystemDispatcher.hcs(this, output);
+        	applyHiding();
+        }
         /*if (isProperty) //removed in merge ***
         {
           TransitionSystemDispatcher.makeProperty(this, output);
@@ -568,6 +572,7 @@ public class CompositeState{
     c.controlStackEnvironments = controlStackEnvironments;
     c.controlStackSpecificTier = controlStackSpecificTier;
     c.isProbabilistic= isProbabilistic;
+    c.isHeuristic = isHeuristic;
 	  return c;
 	}
 	

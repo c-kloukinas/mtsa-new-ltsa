@@ -21,4 +21,8 @@ public class NotFormula implements Formula {
 	public String toString() {
 		return "!" + this.formula.toString();
 	}
+	
+	public Formula getFormula() {
+		return formula;
+	}
 }

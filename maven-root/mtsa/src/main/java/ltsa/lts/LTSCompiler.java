@@ -512,6 +512,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.MDP || current.kind == Symbol.STARENV
                         || current.kind == Symbol.PLANT || current.kind == Symbol.CONTROLLED_DET
                         || current.kind == Symbol.SYNC_CONTROLLER
+                        || current.kind == Symbol.HEURISTIC
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -535,6 +536,7 @@ public class LTSCompiler {
                     boolean makeStarEnv = false;
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
+                    boolean isHeuristic = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -606,6 +608,10 @@ public class LTSCompiler {
                         isMDP = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.HEURISTIC) {
+    					isHeuristic = true;
+    					next_symbol();
+    				}
                     if (current.kind == Symbol.ENACTMENT) {
                         isEnactment = true;
                         next_symbol();
@@ -675,6 +681,7 @@ public class LTSCompiler {
                         c.isStarEnv = makeStarEnv;
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
+                        c.isHeuristic = isHeuristic;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
@@ -2147,7 +2154,9 @@ public class LTSCompiler {
         expectLeftCurly();
         next_symbol();
         while ((current.kind != Symbol.RCURLY)) {
-            if (current.kind == Symbol.PERMISSIVE) {
+        	if (current.kind == Symbol.MARKING) {
+        		goal.setMarkingDefinitions(this.parseActionSet());
+        	} else if (current.kind == Symbol.PERMISSIVE) {
                 goal.setPermissive();
                 next_symbol();
             } else if (current.kind == Symbol.SAFETY) {
@@ -2183,7 +2192,8 @@ public class LTSCompiler {
                 goal.setMaxSchedulers(value.getFirst());
                 goal.setMaxControllers(value.getSecond());
             } else if (current.kind == Symbol.CONTROLLABLE) {
-                this.parseControllableActionSet(goal);
+            	goal.setControllableActionSet(this.parseActionSet());
+                //this.parseControllableActionSet(goal);
             } else
                 error("Controller symbol expected");
 
@@ -2340,21 +2350,21 @@ public class LTSCompiler {
         return value;
     }
 
-    private void parseControllableActionSet(ControllerGoalDefinition goal) {
-        current_is(Symbol.CONTROLLABLE, "controllable action set expected");
-        next_symbol();
-
-        current_is(Symbol.BECOMES, "= expected for controllable action set");
-        expectLeftCurly();
-        next_symbol();
-
-        current_is(Symbol.UPPERIDENT, "action set identifier expected");
-        goal.setControllableActionSet(current);
-        next_symbol();
-
-        current_is(Symbol.RCURLY, "} expected");
-        next_symbol();
-    }
+//    private void parseControllableActionSet(ControllerGoalDefinition goal) {
+//        current_is(Symbol.CONTROLLABLE, "controllable action set expected");
+//        next_symbol();
+//
+//        current_is(Symbol.BECOMES, "= expected for controllable action set");
+//        expectLeftCurly();
+//        next_symbol();
+//
+//        current_is(Symbol.UPPERIDENT, "action set identifier expected");
+//        goal.setControllableActionSet(current);
+//        next_symbol();
+//
+//        current_is(Symbol.RCURLY, "} expected");
+//        next_symbol();
+//    }
 
     private List<List<Symbol>> listsOfComponentsNotEmpty() {
         List<List<Symbol>> listOfDefinitions = new ArrayList<>();
@@ -2402,6 +2412,13 @@ public class LTSCompiler {
 
         return listOfDefinitions;
     }
+    
+	private Vector<String> parseActionSet() {
+		expectBecomes();
+		next_symbol();
+		Vector<String> actions = labelSet().getActions(null);
+		return actions;
+	}
 
     private List<Symbol> controllerSubGoal() {
         expectBecomes();
