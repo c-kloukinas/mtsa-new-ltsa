@@ -44,25 +44,7 @@
 
         </server>
 
-        <server>
 
-            <id>central</id>
-            <configuration>
-                <releases>
-                    <enabled>true</enabled>
-                    <updatePolicy>weekly</updatePolicy>
-                </releases>
-                <snapshots>
-                    <enabled>true</enabled>
-                    <updatePolicy>weekly</updatePolicy>
-                </snapshots>
-                <httpConfiguration>
-                    <put>
-                        <readTimeout>240000</readTimeout> <!-- milliseconds -->
-                    </put>
-                </httpConfiguration>
-            </configuration>
-      </server>
 
     </servers>
 
