@@ -129,7 +129,7 @@ public class ReductionHandler {
                 Object first = new Vector<>();
                 Reduction firstLts = reduction.get(0).asReduction();
                 if (firstLts.getValue() != null) {
-                     first = firstLts.getValue().asObject();
+                    first = firstLts.getValue().asObject();
                 }
                 StateDefn second = (StateDefn) reduction.get(2).asReduction().getValue().asObject();
                 if (first instanceof Vector) {
@@ -169,13 +169,29 @@ public class ReductionHandler {
             case RULE_LTSSTATE_EQ:
                 Reduction firstLTS = (Reduction) reduction.get(0).asReduction().getValue().asObject();
                 Reduction secondLTS = (Reduction) reduction.get(2).asReduction().getValue().asObject();
+
                 stateDef = new StateDefn();
+
                 currentReduction = firstLTS;
                 symbol0 = new Symbol(123, currentReduction.get(0).getData().toString());
                 actionExprExpr = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
                 stateDef.name = symbol0;
                 stateDef.range = actionExprExpr;
-                break;
+
+                stateDef.stateExpr = new StateExpr();
+
+                currentReduction = secondLTS;
+                symbol0 = new Symbol(123, currentReduction.get(0).getData().toString());
+                stateDef.stateExpr.name = symbol0;
+                ActionExpr semi = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
+
+                if (semi != null) {
+                    stateDef.stateExpr.expr = new Vector();
+                    stateDef.stateExpr.expr.add(semi.expr);
+                }
+
+                return new Variable(stateDef);
+
             case RULE_LABEL:
                 reduction.get(0).asReduction().getValue();
                 break;
@@ -204,7 +220,7 @@ public class ReductionHandler {
                 currentReduction = (Reduction) reduction.get(3).asReduction().getValue().asObject();
                 Symbol symbol2 = new Symbol(123, currentReduction.get(0).getData().toString());
                 se.name = symbol2;
-                ActionExpr semi = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
+                semi = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
                 if (semi != null) {
                     se.expr = new Vector();
                     se.expr.add(semi.expr);
