@@ -167,7 +167,14 @@ public class ReductionHandler {
 
                 return new Variable(stateDef);
             case RULE_LTSSTATE_EQ:
-                name = reduction.get(1).asString();
+                Reduction firstLTS = (Reduction) reduction.get(0).asReduction().getValue().asObject();
+                Reduction secondLTS = (Reduction) reduction.get(2).asReduction().getValue().asObject();
+                stateDef = new StateDefn();
+                currentReduction = firstLTS;
+                symbol0 = new Symbol(123, currentReduction.get(0).getData().toString());
+                actionExprExpr = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
+                stateDef.name = symbol0;
+                stateDef.range = actionExprExpr;
                 break;
             case RULE_LABEL:
                 reduction.get(0).asReduction().getValue();
