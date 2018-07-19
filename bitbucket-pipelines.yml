@@ -11,7 +11,7 @@ pipelines:
       - step:
           caches:
             - maven
-            - m2repo
+            - rootrepo
           script: # Modify the commands below to build your repository.
             - cd maven-root/mtsa
             - mvn clean -U
@@ -20,4 +20,4 @@ pipelines:
             - curl -X POST "https://${BB_AUTH_STRING}@api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads" --form files=@"/root/.m2/repository/mtsa/mtsa/1.0-SNAPSHOT/mtsa-1.0-SNAPSHOT.jar"
 definitions:
   caches:
-    m2repo: ~/.m2/repository
+    rootrepo: /root/.m2/repository
