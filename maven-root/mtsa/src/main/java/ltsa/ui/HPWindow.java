@@ -2223,7 +2223,6 @@ public class HPWindow extends JFrame implements Runnable {
             stepsCount--;
 
         }
-
         return answerFromInitialState;
 
     }
@@ -2321,9 +2320,12 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void exploration_continue() {
+        long start = System.currentTimeMillis();
         MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
         while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer))
             mtsControlProblemAnswer = exploration_step();
+        double total = (System.currentTimeMillis() - start)/(double)3600000;
+        this.ltsOutput.outln("Tiempo trascurrido en horas: " + total);
     }
 
 

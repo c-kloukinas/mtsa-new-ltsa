@@ -22,6 +22,7 @@ import java.util.Vector;
 
 public class MTSExplorer {
 
+
     private World world;
     private MTSKnowledge knowledge;
     private MTSModel model;
@@ -29,6 +30,9 @@ public class MTSExplorer {
     private GRControllerGoal<String> goal;
     private ArrayList<String> currentTrace;
     private Long[] lastVisitedStates;
+
+    public static final String ANSI_RED = "\u001B[31m";
+    public static final String ANSI_RESET = "\u001B[0m";
 
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
         this.goal = goal;
@@ -56,7 +60,7 @@ public class MTSExplorer {
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
-
+        System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
@@ -127,6 +131,7 @@ public class MTSExplorer {
      * @param action
      */
     public void refineKnowledge(String action) {
+        ArrayList<String> printList = new ArrayList<>();
         for (int i = 0; i < knowledge.getMachines().length; i++) {
             if (model.inAlphabet(action, i)) {
                 //If the action is not in the model's alphabet, it shouldn't be in the knowledge's alphabet
@@ -136,9 +141,17 @@ public class MTSExplorer {
                 Long worldState = this.world.getCurrentState(i);
                 boolean newStateCreated = knowledge.execute(action, i, worldState, maybeTransitions, requiredTransitions);
                 if (newStateCreated)
+                {
+                    printList.add(ANSI_RED + "new" + ANSI_RESET);
                     knowledge.updateCurrentStateActions(i, world.getAvailableActions(i));
+                }
+                else
+                    printList.add("old");
             }
+            else
+                printList.add("old");
         }
+        System.out.println("Current states: " + printList);
     }
 
     public void updateAvailableActions() {

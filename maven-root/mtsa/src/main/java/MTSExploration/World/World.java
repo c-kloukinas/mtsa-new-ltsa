@@ -161,6 +161,26 @@ public class World {
         }
     }
 
+    public String chooseAndExecuteAction(Set<String> chosenControllableActions)
+    {
+        Set<String> availableUncontrollableActions = getAvailableActions();
+        availableUncontrollableActions.removeAll(this.controllableActions);
+
+        /*
+        System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
+        System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
+        */
+        filterActions(chosenControllableActions, availableUncontrollableActions);
+        /*
+        System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
+        System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
+        System.out.println("------------------------------------------------------------------------------");
+        */
+
+        String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
+        execute(chosenAction);
+        return chosenAction;
+    }
 
     private void filterActions(Set<String> chosenControllableActions, Set<String> uncontrollableActions){
         Set<String> remainingActions = new HashSet<>();
@@ -171,7 +191,7 @@ public class World {
 
             for (String unexecutedAction : unexecutedActions) {
                 if(uncontrollableActions.contains(unexecutedAction)) {
-                    System.out.println("MACHINE "+ i + " STATE " + currentStates[i] + " ACTION " + unexecutedAction );
+                    //System.out.println("MACHINE "+ i + " STATE " + currentStates[i] + " ACTION " + unexecutedAction );
                     //There are uncontrollable actions that haven't been executed yet
                     filter = true;
                     if(!uncontrollableActions.isEmpty() && !chosenControllableActions.isEmpty()) {
@@ -183,27 +203,6 @@ public class World {
 
         if(filter)
             uncontrollableActions.retainAll(remainingActions);
-    }
-
-    public String chooseAndExecuteAction(Set<String> chosenControllableActions)
-    {
-        Set<String> availableUncontrollableActions = getAvailableActions();
-        availableUncontrollableActions.removeAll(this.controllableActions);
-
-
-        System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
-        System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-
-        filterActions(chosenControllableActions, availableUncontrollableActions);
-
-        System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
-        System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-        System.out.println("------------------------------------------------------------------------------");
-
-
-        String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
-        execute(chosenAction);
-        return chosenAction;
     }
 
     public boolean inAlphabet(int machineIdx, String action)

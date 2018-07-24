@@ -155,6 +155,7 @@ public class MTSKnowledge {
             this.stateMapping.add(machineIdx, newState, worldState);
             newStateCreated = true;
 
+
         }
         //We need to delete the transition that led to the "cloud"
         for (Long oldState : oldStates)
