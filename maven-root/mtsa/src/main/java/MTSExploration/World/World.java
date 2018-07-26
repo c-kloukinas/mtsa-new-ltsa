@@ -18,6 +18,11 @@ public class World {
     private Set<String> controllableActions;
     private ActionKnowledge actionKnowledge;
 
+    public static final String ANSI_RESET = "\u001B[0m";
+    public static final String ANSI_BLACK = "\u001B[30m";
+    public static final String ANSI_RED = "\u001B[31m";
+    public static final String ANSI_GREEN = "\u001B[32m";
+    public static final String ANSI_YELLOW = "\u001B[33m";
 
     /**
      * Creates a world
@@ -166,27 +171,36 @@ public class World {
         Set<String> availableUncontrollableActions = getAvailableActions();
         availableUncontrollableActions.removeAll(this.controllableActions);
 
-        /*
-        System.out.println("CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
-        System.out.println("UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-        */
         filterActions(chosenControllableActions, availableUncontrollableActions);
-        /*
-        System.out.println("FILTERED CONTROLLABLE ACTIONS: " + chosenControllableActions.toString());
-        System.out.println("FILTERED UNCONTROLLABLE ACTIONS: " + availableUncontrollableActions.toString());
-        System.out.println("------------------------------------------------------------------------------");
-        */
+
 
         String chosenAction = chooseAction(chosenControllableActions, availableUncontrollableActions);
+
+        Set<String> unexecutedActions = new HashSet<>();
+        boolean newAction = false;
+        ArrayList<String> newInMachines = new ArrayList<>();
+        for(int i = 0; i < this.machines.length; i++){
+            if(this.actionKnowledge.getUnexecutedActions(i, this.currentStates[i]).contains(chosenAction))
+            {
+                newAction = true;
+                newInMachines.add(this.names[i]);
+
+            }
+        }
+        if(newAction)
+            System.out.println(ANSI_GREEN + "new action" + ANSI_RESET + " in machine(s): " + newInMachines);
+        else
+            System.out.println("old action");
         execute(chosenAction);
+
         return chosenAction;
     }
 
     private void filterActions(Set<String> chosenControllableActions, Set<String> uncontrollableActions){
         Set<String> remainingActions = new HashSet<>();
         boolean filter = false;
-        for(int i = 0; i < machines.length; i++) {
-            Set<String> unexecutedActions = actionKnowledge.getUnexecutedActions(i, currentStates[i]);
+        for(int i = 0; i < this.machines.length; i++) {
+            Set<String> unexecutedActions = this.actionKnowledge.getUnexecutedActions(i, this.currentStates[i]);
             remainingActions.addAll(unexecutedActions);
 
             for (String unexecutedAction : unexecutedActions) {
