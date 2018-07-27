@@ -1780,9 +1780,15 @@ public class TransitionSystemDispatcher {
 		conditionStringBuilder.append("'room_" + room + "', ");
 		unlessStringBuilder.append("'room_" + (room+1) % 2 + "', ");
 
-		addElementsConditions(conditionStringBuilder, unlessStringBuilder, "left", observation[4]);
-		addElementsConditions(conditionStringBuilder, unlessStringBuilder, "forward", observation[5]);
-		addElementsConditions(conditionStringBuilder, unlessStringBuilder, "right", observation[6]);
+
+		//Only looks forward
+		if(observation.length == 5){
+            addElementsConditions(conditionStringBuilder, unlessStringBuilder, "forward", observation[4]);
+        }else{
+            addElementsConditions(conditionStringBuilder, unlessStringBuilder, "left", observation[4]);
+            addElementsConditions(conditionStringBuilder, unlessStringBuilder, "forward", observation[5]);
+            addElementsConditions(conditionStringBuilder, unlessStringBuilder, "right", observation[6]);
+        }
 
 		return new Pair(new String(conditionStringBuilder.delete(conditionStringBuilder.length() - 2, conditionStringBuilder.length() - 1)),
 						new String(unlessStringBuilder.delete(unlessStringBuilder.length() - 2, unlessStringBuilder.length() - 1)));
