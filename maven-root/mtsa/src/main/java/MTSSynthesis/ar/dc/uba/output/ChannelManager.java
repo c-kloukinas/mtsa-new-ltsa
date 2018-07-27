@@ -1,5 +1,6 @@
 package MTSSynthesis.ar.dc.uba.output;
 
+import MTSSynthesis.controller.gr.time.Mode;
 import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
@@ -22,14 +23,14 @@ public class ChannelManager implements LTSOutput, Closeable{
 
     private ChannelManager(){}
 
-    private static boolean batch = false;
+    private static Mode mode = Mode.NORMAL;
 
-    public void batchMode(){
-        batch = true;
+    public void setMode(Mode mode){
+        this.mode = mode;
     }
 
-    public boolean isBatch(){
-        return batch;
+    public Mode getMode(){
+        return mode;
     }
 
     public static ChannelManager getInstance() {
@@ -88,6 +89,20 @@ public class ChannelManager implements LTSOutput, Closeable{
     public void setUpOutput(MessageType type, LTSOutput output){
         outputs.add(output);
         channels.get(type).add(output);
+    }
+
+    public void replaceOutput(MessageType type, LTSOutput output) throws IOException{
+        this.removeAll(type);
+        this.setUpOutput(type,output);
+    }
+    private void removeAll(MessageType type) throws IOException {
+        for(LTSOutput old_output: channels.get(type)){
+            if (old_output instanceof Closeable){
+                ((Closeable) old_output).close();
+            }
+            outputs.remove(old_output);
+        }
+        channels.get(type).clear();
     }
 
     public void close() throws IOException{

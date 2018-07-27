@@ -1,19 +1,13 @@
 package ltsa.dispatcher;
 
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.Collections;
-import java.util.HashMap;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 import java.util.Map.Entry;
-import java.util.Set;
-import java.util.Vector;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import MTSSynthesis.ar.dc.uba.output.MessageType;
+import MTSSynthesis.controller.gr.time.GymElement;
+import MTSSynthesis.controller.gr.time.Mode;
 import MTSSynthesis.controller.gr.time.utils.LatencyUtils;
 import ltsa.lts.Analyser;
 import ltsa.lts.CompactState;
@@ -1574,8 +1568,10 @@ public class TransitionSystemDispatcher {
 	}
 	
 	public static void synthesiseGR(CompositeState compositeState, LTSOutput output) {
-		if(ChannelManager.getInstance().isBatch()){
+		if(ChannelManager.getInstance().getMode().equals(Mode.BATCH)){
 			doFullLatencyTest(compositeState,output);
+		}else if(ChannelManager.getInstance().getMode().equals(Mode.TRANSLATE)){
+			translateToMonitorFormat(compositeState,output);
 		}else{
 			CompactState composition = compositeState.getComposition();
 			if (composition != null) {
@@ -1686,6 +1682,127 @@ public class TransitionSystemDispatcher {
 	}
 
 
+	public static void translateToMonitorFormat(CompositeState compositeState, LTSOutput output){
+		GRControllerGoal<String> goal = compositeState.goal;
+		CompactState composedEnvironment =  compositeState.composition;
+		boolean isMTS = MTSUtils.isMTSRepresentation(composedEnvironment);
+		HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
+
+		if(!isMTS){
+			MTS<Long, String> composedEnv = AutomataToMTSConverter.getInstance().convert(composedEnvironment);
+			MTS<Long, String> plant = ControllerUtils.embedFluents(composedEnv, goal, output);
+			ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
+			MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
+			GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+			MTS<Long, String> controller = transformer.transform(synthesised);
+			if(goal.isReachability()){
+				controller = synthesiser.applyReachabilityPruning(controller, goal);
+			}
+
+			//Minimise
+			CompactState compactState = MTSToAutomataConverter.getInstance().convert(controller, compositeState.getName(), isMTS);
+			compactState = minimise(compactState, output);
+		 	controller = AutomataToMTSConverter.getInstance().convert(compactState);
+
+		 	//Translate to Monitor
+			StringBuffer states = new StringBuffer();
+			StringBuffer transitions = new StringBuffer();
+			states.append("[\n");
+			transitions.append("[\n");
+			for(Long state : controller.getStates()){
+				states.append("{ 'name' : 'S" + state + "'},\n");
+				for(Pair<String,Long> transition: controller.getTransitions(state,TransitionType.REQUIRED)){
+					String trans = translateTransition(state, transition.getFirst(),transition.getSecond());
+					transitions.append(trans);
+				}
+			}
+			states.delete(states.length()-2,states.length()-1);
+			transitions.delete(transitions.length()-2,transitions.length()-1);
+			states.append("]\n");
+			transitions.append("]\n");
+
+			ChannelManager.getInstance().out(MessageType.STATES, states.toString());
+			ChannelManager.getInstance().out(MessageType.TRANSITIONS, transitions.toString());
+		}else{
+			throw new RuntimeException("The Full Latency Test is not created to evaluate MTSs.");
+		}
+	}
+
+	private static String translateTransition(Long src, String action, Long dst) {
+		StringBuilder sbuf = new StringBuilder();
+		Formatter fmt = new Formatter(sbuf);
+
+		String[] actionParts = action.split("\\.");
+
+		String label = actionParts[0];
+		Pair<String,String> condition = parseCondition(actionParts);
+
+		String transition = "\t{'trigger': '%s',\n" +
+				"\t  'source': 'S%d',\n" +
+				"\t  'dest': 'S%d',\n" +
+				"\t  'conditions': [%s],\n" +
+				"\t  'unless': [%s]},\n";
+		fmt.format(transition, label ,src,dst,condition.getFirst(),condition.getSecond());
+		return sbuf.toString();
+	}
+
+
+	/*** observation.[LightStatus].[DoorStatus].[RoomStatus].[Elements].[Elements].[Elements]}
+	 - LightStatus = (LightOff = 0, LightOn = 1)
+	 - DoorStatus = (DoorClose = 0, DoorOpen = 1)
+	 - RoomStatus = (0,1)
+	 - Elements = GymElement
+	 ***/
+	private static Pair<String, String> parseCondition(String[] observation){
+		if(observation.length <= 1){
+			return new Pair("","");
+		}
+		StringBuilder conditionStringBuilder = new StringBuilder();
+		StringBuilder unlessStringBuilder = new StringBuilder();
+
+		if(observation[1].equals("1")){
+			conditionStringBuilder.append("'light_on', ");
+			unlessStringBuilder.append("'light_off', ");
+		}else{
+			conditionStringBuilder.append("'light_off', ");
+			unlessStringBuilder.append("'light_on', ");
+		}
+
+		if(observation[2].equals("1")){
+			conditionStringBuilder.append("'door_open', ");
+			unlessStringBuilder.append("'door_close', ");
+		}else{
+			conditionStringBuilder.append("'door_close', ");
+			unlessStringBuilder.append("'door_open', ");
+		}
+
+		Integer room = Integer.parseInt(observation[3]);
+		conditionStringBuilder.append("'room_" + room + "', ");
+		unlessStringBuilder.append("'room_" + (room+1) % 2 + "', ");
+
+		addElementsConditions(conditionStringBuilder, unlessStringBuilder, "left", observation[4]);
+		addElementsConditions(conditionStringBuilder, unlessStringBuilder, "forward", observation[5]);
+		addElementsConditions(conditionStringBuilder, unlessStringBuilder, "right", observation[6]);
+
+		return new Pair(new String(conditionStringBuilder.delete(conditionStringBuilder.length() - 2, conditionStringBuilder.length() - 1)),
+						new String(unlessStringBuilder.delete(unlessStringBuilder.length() - 2, unlessStringBuilder.length() - 1)));
+	}
+
+	private static void addElementsConditions(StringBuilder conditionStringBuilder, StringBuilder unlessStringBuilder, String direction, String elementId) {
+		GymElement gymElement = GymElement.getValue(Integer.parseInt(elementId));
+
+		if(gymElement != null){
+			String label = String.valueOf(gymElement.getLabel());
+			conditionStringBuilder.append("'"+label + "_"+ direction + "', ");
+		}
+		for(GymElement otherElement : GymElement.values()){
+			if(!otherElement.equals(gymElement)){
+				unlessStringBuilder.append("'"+otherElement.getLabel() + "_"+ direction + "', ");
+			}
+		}
+	}
+
+
 	public static void doFullLatencyTest(CompositeState compositeState, LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
 		CompactState composedEnvironment =  compositeState.composition;
@@ -1714,8 +1831,10 @@ public class TransitionSystemDispatcher {
 			MTS<Long, String> universalController = transformer.transform(universalStrategy);
 			Long transformUniversalToMTS = System.nanoTime() - start;
 
+			calculateNumberOfTransitions(universalController, goal);
 			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(transformGRToMTS) + ",");
 			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(transformUniversalToMTS) + ",");
+
 
 			HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
 			MTS<Long, String> env = composedEnv; //AutomataToMTSConverter.getInstance().convert(e);
@@ -1741,12 +1860,14 @@ public class TransitionSystemDispatcher {
 
 			ChannelManager.getInstance().out( MessageType.TIMELOG," - , - ,");
 
-			goal.setHeuristicType(Heuristic.BEST);
-            start = System.nanoTime();
-			MTS<Long, String> bestController = synthesiser.applyHeuristics(universalController, env, goal);
-			Long bestUniversal = System.nanoTime() - start;
-			ChannelManager.getInstance().out( MessageType.TIMELOG, bestController.getStates().size() + ",");
-			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(bestUniversal) + ",");
+
+
+//			goal.setHeuristicType(Heuristic.BEST);
+//            start = System.nanoTime();
+//			MTS<Long, String> bestController = synthesiser.applyHeuristics(universalController, env, goal);
+//			Long bestUniversal = System.nanoTime() - start;
+//			ChannelManager.getInstance().out( MessageType.TIMELOG, bestController.getStates().size() + ",");
+//			ChannelManager.getInstance().out( MessageType.TIMELOG, LatencyUtils.toSeconds(bestUniversal) + ",");
 
 
 //            LatencyTester<Long,String> latencyTesterA = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
@@ -1761,15 +1882,15 @@ public class TransitionSystemDispatcher {
 //            ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation vs Universal");
 //            latencyTesterC.run();
 
+//
+//          ChannelManager.getInstance().outln(MessageType.REPORT, "Metric-based");
+//			LatencyTester<Long,String> latencyTester = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+//			latencyTester.run();
 
-            ChannelManager.getInstance().outln(MessageType.REPORT, "Metric-based");
-			LatencyTester<Long,String> latencyTester = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(bestController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
-			latencyTester.run();
 
-
-			ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation");
-			LatencyTester<Long,String> latencyTesterApprox = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
-			latencyTesterApprox.run();
+//			ChannelManager.getInstance().outln(MessageType.REPORT, "Approximation");
+//			LatencyTester<Long,String> latencyTesterApprox = new LatencyTester<>(goal, new LTSAdapter<>(env,TransitionType.REQUIRED),new LTSAdapter<>(approximatedController,TransitionType.REQUIRED),new LTSAdapter<>(universalController,TransitionType.REQUIRED));
+//			latencyTesterApprox.run();
 
 
 		}else{
@@ -1778,7 +1899,42 @@ public class TransitionSystemDispatcher {
 
 	}
 
+	private static void calculateNumberOfTransitions(MTS<Long, String> universalController, GRControllerGoal<String> goal) {
 
+		Set<String> controllable = goal.getControllableActions();
+    	Set<String> ends = new HashSet<>();
+    	Set<String> starts = new HashSet<>();
+    	for(Fluent fluent : goal.getActivityFluents()){
+    		for (MTSSynthesis.ar.dc.uba.model.language.Symbol label: fluent.getInitiatingActions()){
+    			starts.add(String.valueOf(label));
+			}
+			for (MTSSynthesis.ar.dc.uba.model.language.Symbol label: fluent.getTerminatingActions()){
+				ends.add(String.valueOf(label));
+			}
+		}
+
+		Integer totalEnds = 0;
+		Integer totalStarts = 0;
+		Integer totalControllable = 0;
+		Integer totalUncontrollable = 0;
+    	for(Long state : universalController.getStates()){
+			for(Pair<String, Long> transition: universalController.getTransitions(state,TransitionType.REQUIRED)){
+				String label = transition.getFirst();
+				if(ends.contains(label)){
+					totalEnds+=1;
+				}else if(starts.contains(label)){
+					totalStarts+=1;
+				}else if(controllable.contains(label)){
+					totalControllable+=1;
+				}else{
+					totalUncontrollable+=1;
+				}
+			}
+		}
+
+		ChannelManager.getInstance().out( MessageType.TIMELOG, totalEnds + "," + totalStarts + "," + totalControllable + "," + totalUncontrollable + ",");
+
+	}
 
 
 	//ToDani: este metodo deberia ser synthesise y resolver que control problem hay que aplicar.
