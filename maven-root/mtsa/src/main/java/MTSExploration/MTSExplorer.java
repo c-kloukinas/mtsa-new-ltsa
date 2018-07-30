@@ -15,10 +15,7 @@ import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 import org.apache.commons.lang.ArrayUtils;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 public class MTSExplorer {
 
@@ -50,7 +47,7 @@ public class MTSExplorer {
         return this.knowledge.getMachines();
     }
 
-    public String[] getKnowledgeNames() {
+    public Map<String, Integer> getKnowledgeNames() {
         return this.knowledge.getNames();
     }
 
@@ -60,6 +57,7 @@ public class MTSExplorer {
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+
         System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
@@ -72,6 +70,7 @@ public class MTSExplorer {
                 output.outln("Reset. Answer from current state is: " + answerFromCurrentState);
             }
         }
+
         return answerFromInitialState;
     }
 

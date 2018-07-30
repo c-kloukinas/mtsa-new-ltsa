@@ -5,7 +5,10 @@ import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.*;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.util.LTSUtils;
 
 import java.util.*;
 

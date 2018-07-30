@@ -17,11 +17,11 @@ public class MTSKnowledge {
     private MTSImpl<Long, String>[] machines;
     private Long[] currentStates;
     private StateMapping stateMapping;
-    private String[] names;
+    private Map<String, Integer> names;
     private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
 
-    public MTSKnowledge(MTSImpl<Long, String>[] machines, String[] names, Long[] worldInitialStates, int idxSafety)
+    public MTSKnowledge(MTSImpl<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety)
     {
 
         this.machines = machines;
@@ -206,14 +206,13 @@ public class MTSKnowledge {
     }
 
     public Long getCurrentState(String machineName) {
-        for(int i = 0; i < this.names.length; i++) {
-            if(this.names[i].equals(machineName))
-                return currentStates[i];
-        }
+        Integer idx = names.get(machineName);
+        if(idx != null)
+            return currentStates[idx];
         return null;
     }
 
-    public String[] getNames()
+    public Map<String, Integer> getNames()
     {
         return this.names;
     }
