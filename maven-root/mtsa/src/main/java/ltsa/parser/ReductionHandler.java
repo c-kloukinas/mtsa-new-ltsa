@@ -116,6 +116,17 @@ public class ReductionHandler {
                 vectorAction.addElement(a);
                 value = new Variable(vectorAction);
                 return value;
+            case RULE_SET_UPPERIDENT:
+                Object set = reduction.get(0).asReduction().getValue().asObject();
+                break;
+            case RULE_LABEL_DOT_IDENT:
+                Object label = reduction.get(0).asReduction().getValue().asObject();
+                Object ident = reduction.get(2).asReduction().getValue().asObject();
+                break;
+            case RULE_LABELS_DOT:
+                label = reduction.get(0).asReduction().getValue().asObject();
+                set = reduction.get(2).asReduction().getValue().asObject();
+                break;
             case RULE_LTSTRACELABEL:
             case RULE_LTSTRACE:
                 ChoiceElement choice3 = new ChoiceElement();
