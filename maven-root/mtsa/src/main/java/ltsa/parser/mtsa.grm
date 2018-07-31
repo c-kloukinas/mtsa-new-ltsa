@@ -53,9 +53,11 @@ String = '"' ( {String Chars} | '\' {Printable} )* '"'
              
 <Label> ::= Ident
          | <Set>
+         | <Label> '.' Ident 
          
 <Labels> ::= <Labels> ',' <Label>
           | <Label>
+          | <Label> '.' <Set>
 
 <Import> ::= 'import' UpperIdent '=' String
 
