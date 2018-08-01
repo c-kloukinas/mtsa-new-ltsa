@@ -85,11 +85,29 @@ public class ReductionHandler {
                 value = reduction.get(3).asReduction().getValue();
                 constantDefinition(name, value);
                 break;
+            case RULE_SET_LBRACE_RBRACE:
+                return reduction.get(1).asReduction().getValue();
+            case RULE_LABELS_DOT:
+                Vector<ActionName> leftSet = (Vector) reduction.get(0).asReduction().getValue().asObject();
+                Vector<String> rightSet = ((LabelSet) reduction.get(2).asReduction().getValue().asObject()).getActions(null);
+
+                String res;
+                Vector resultVector = new Vector();
+                ActionName aName = null;
+                for (ActionName first : leftSet) {
+                    for (String second : rightSet) {
+                        res = first.name + '.' + second;
+                        aName = new ActionName(res);
+                        resultVector.add(aName);
+                    }
+                }
+                Variable variable = new Variable(resultVector);
+                return variable;
             case RULE_SETEXP_BACKSLASH:
                 //creo q esto es solo para procesos
-                Object leftSet = reduction.get(0).asReduction().getValue().asObject();
-                Object rightSet = reduction.get(2).asReduction().getValue().asObject();
-                ActionSetExpr ae = new ActionSetExpr((LabelSet) leftSet, (LabelSet) rightSet);
+                Object leftSet1 = reduction.get(0).asReduction().getValue().asObject();
+                Object rightSet2 = reduction.get(2).asReduction().getValue().asObject();
+                ActionSetExpr ae = new ActionSetExpr((LabelSet) leftSet1, (LabelSet) rightSet2);
                 ae.initialise();
                 return new Variable(ae);
             case RULE_SETDEF_SET_UPPERIDENT_EQ:
@@ -116,17 +134,14 @@ public class ReductionHandler {
                 vectorAction.addElement(a);
                 value = new Variable(vectorAction);
                 return value;
-            case RULE_SET_UPPERIDENT:
-                Object set = reduction.get(0).asReduction().getValue().asObject();
-                break;
             case RULE_LABEL_DOT_IDENT:
-                Object label = reduction.get(0).asReduction().getValue().asObject();
+                Object labelIdent = reduction.get(0).asReduction().getValue().asObject();
                 Object ident = reduction.get(2).asReduction().getValue().asObject();
                 break;
-            case RULE_LABELS_DOT:
-                label = reduction.get(0).asReduction().getValue().asObject();
-                set = reduction.get(2).asReduction().getValue().asObject();
-                break;
+            case RULE_SET_UPPERIDENT:
+                String setName = reduction.get(0).getData().toString();
+                LabelSet labelSet = (LabelSet) LabelSet.getConstants().get(setName);
+                return new Variable(labelSet);
             case RULE_LTSTRACELABEL:
             case RULE_LTSTRACE:
                 ChoiceElement choice3 = new ChoiceElement();
@@ -207,13 +222,13 @@ public class ReductionHandler {
                 reduction.get(0).asReduction().getValue();
                 break;
             case RULE_LTSSIMPLETRACELABEL:
-                Object res = reduction.get(0).asReduction().getValue().asObject();
+                Object res1 = reduction.get(0).asReduction().getValue().asObject();
                 ActionExpr actionExpr1 = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
                 if (actionExpr1 != null) {
-                    ((ActionName) res).addFollower(actionExpr1);
+                    ((ActionName) res1).addFollower(actionExpr1);
                 }
                 ChoiceElement ch = new ChoiceElement();
-                ch.action = (ActionName) res;
+                ch.action = (ActionName) res1;
                 return new Variable(ch);
 
             case RULE_EXP4_UPPERIDENT:
