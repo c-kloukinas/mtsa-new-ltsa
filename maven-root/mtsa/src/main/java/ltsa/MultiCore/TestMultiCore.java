@@ -23,21 +23,19 @@ public class TestMultiCore {
         CmdLineParser cmdParser = new CmdLineParser();
         CmdLineParser.Option fileInput = cmdParser.addStringOption('f', "file");
         CmdLineParser.Option directoryInput = cmdParser.addStringOption('d', "directory");
-        CmdLineParser.Option workerInput = cmdParser.addIntegerOption('w', "worker");
 
         if (args.length > 0) {
             try {
                 cmdParser.parse(args);
 
-                Integer worker = (int) cmdParser.getOptionValue(workerInput, new Integer(1));
                 File file = new File(String.valueOf(cmdParser.getOptionValue(fileInput)));
                 File directory = new File(String.valueOf(cmdParser.getOptionValue(directoryInput)));
 
 
                 if (directory != null && directory.exists() && directory.isDirectory()) {
-                    iterateDirectory(directory, worker);
+                    iterateDirectory(directory);
                 } else if (file != null && file.exists()) {
-                    buildControllerWithNWorkers(file, worker);
+                    buildControllerWithNWorkers(file);
                 }
 
             } catch (CmdLineParser.OptionException e) {
@@ -50,9 +48,7 @@ public class TestMultiCore {
         }
     }
 
-    private static void buildControllerWithNWorkers(File inputFile, int worker) {
-        ComputerOptions.getInstance().setAllowedThreads(worker);
-
+    private static void buildControllerWithNWorkers(File inputFile) {
 
         FileInput inputLTS;
         try {
@@ -62,10 +58,12 @@ public class TestMultiCore {
             return;
         }
         try {
-            CompositeState cs = MTSCompiler.getInstance().compileComposite("UPDATE_CONTROLLER", inputLTS, new StandardOutput());
-            FileOutput file = new FileOutput();
+            FileOutput file = new FileOutput("transitions."+inputFile.getName());
+            FileOutput outputFile = new FileOutput("output."+inputFile.getName());
+            CompositeState cs = MTSCompiler.getInstance().compileComposite("UPDATE_CONTROLLER", inputLTS, outputFile);
             new PrintTransitions(cs.getComposition()).print(file);
             file.close();
+            outputFile.close();
         } catch (IOException e) {
             e.printStackTrace();
         }
@@ -73,11 +71,11 @@ public class TestMultiCore {
     }
 
 
-    private static void iterateDirectory(File inputDirectory, int worker) {
+    private static void iterateDirectory(File inputDirectory) {
         for (File fileEntry : inputDirectory.listFiles()) {
             String filename = fileEntry.getName();
             if (fileEntry.isFile() && fileEntry.exists() && FilenameUtils.isExtension(filename, "lts")) {
-                buildControllerWithNWorkers(fileEntry, worker);
+                buildControllerWithNWorkers(fileEntry);
             }
         }
     }
@@ -91,7 +89,7 @@ public class TestMultiCore {
                 "\t(--file | -f) LTSFile: Specify the file .lts\n" +
                 "\t(--directory | -d) Specify a directory with some .lts files\n" +
                 "\t(--worker | -w) <NUMBER_OF_WORKERS> : Specify number of Workers to calculate game rank, default 1.\n";
-//        System.out.print(usage);
+        System.out.print(usage);
     }
 
 

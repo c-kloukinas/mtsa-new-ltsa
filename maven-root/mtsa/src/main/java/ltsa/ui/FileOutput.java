@@ -12,9 +12,10 @@ import java.io.UnsupportedEncodingException;
  */
 public class FileOutput implements LTSOutput {
 
-    private PrintWriter writer = new PrintWriter("outputMultiCore.txt", "UTF-8");
+    private PrintWriter writer;
 
-    public FileOutput() throws FileNotFoundException, UnsupportedEncodingException {
+    public FileOutput(String filename) throws FileNotFoundException, UnsupportedEncodingException {
+        writer = new PrintWriter(filename, "UTF-8");
     }
 
     public void out(String s) {

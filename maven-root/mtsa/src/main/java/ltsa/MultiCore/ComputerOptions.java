@@ -16,7 +16,7 @@ public class ComputerOptions {
     private static ComputerOptions instance = null;
 
     //Timeout for ranking stabilization
-    static final long minutesTimeOut = 30;
+    static final long minutesTimeOut = 99999999;
 
     private int allowedThreads = Runtime.getRuntime().availableProcessors();
 
