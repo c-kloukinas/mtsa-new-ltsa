@@ -65,6 +65,7 @@ import java.net.URL;
 import java.util.*;
 import java.util.List;
 import java.util.Timer;
+import java.util.concurrent.TimeUnit;
 
 public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
@@ -2322,12 +2323,21 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void exploration_continue() {
-        long start = System.currentTimeMillis();
+        double start = System.currentTimeMillis();
         MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
         while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer))
             mtsControlProblemAnswer = exploration_step();
-        double total = (System.currentTimeMillis() - start)/(double)60000;
-        this.ltsOutput.outln("Tiempo trascurrido en minutos: " + total);
+
+        //TODO: cambiar esto
+        double total = System.currentTimeMillis() - start;
+        double dminutes = total/(60*1000);
+        double fractionalPartOfMinutes = dminutes % 1;
+        double integralPartOfMinutes = dminutes - fractionalPartOfMinutes;
+
+        double dseconds = (total - integralPartOfMinutes*60000)/1000;
+        double fractionalPartOfSeconds = dseconds % 1;
+        double integralPartOfSeconds = dseconds - fractionalPartOfSeconds;
+        this.ltsOutput.outln("Tiempo trascurrido: " + integralPartOfMinutes + " minutos " + integralPartOfSeconds + " segundos.");
     }
 
 
