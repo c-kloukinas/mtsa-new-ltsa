@@ -1,387 +1,196 @@
-// ---------------------------ENVIRONMENTS-----------------------------
-const A = 21
-range Alph = 1..A
-set From = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dga,fd,a,da,fp,fg}
-set To = {st,po,rdo,pd,sd,laat,wka,co,rfoodo,rfullo,eat,pay,igao,imdp,pp,dga,fd,a,da,fp,fg}
-//set Guest = {st,dt}
-//set Doctor = {pm,s}
-//set ControllableActions = {{To}.enable,{To}.disable}
+set Events = {st,po,wka,co,rfoodo,eat,pay,fp,fg}
+set Actions = {Events.disable,Events.happened}
+set A = {Actions, exec, finished, enableAll}
+set UncA = {Events.happened}
+set ControllableActions = {A\UncA}
 
-// ['to].action['from]
+//ENVIRONMENT
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
 
+EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION | 
+			Events.disable -> EXECUTION | 
+			finished -> EXECUTION).
 
-set Values = {{To}.executed[0..1][From], {To}.in[From], {To}.out[From], {To}.required[0..1][From]}
-set Setters = {{To}.remove[From], {To}.add[From], {To}.add_req[From]}
-set AExec = {{To}.exec}
-set AEnds = {{To}.disable}
-set AChecks = {{To}.enable}
+||Environment = (Events:ENABLEMENT/{enableAll/Events.enableAll} || EXECUTION).
 
-set FromSTValues = {{To}.executed[0..1]['st], {To}.in['st], {To}.out['st], {To}.required[0..1]['st]}
-set FromPOValues = {{To}.executed[0..1]['po], {To}.in['po], {To}.out['po], {To}.required[0..1]['po]}
-set FromRDOValues = {{To}.executed[0..1]['rdo], {To}.in['rdo], {To}.out['rdo], {To}.required[0..1]['rdo]}
-set FromPDValues = {{To}.executed[0..1]['pd], {To}.in['pd], {To}.out['pd], {To}.required[0..1]['pd]}
-set FromSDValues = {{To}.executed[0..1]['sd], {To}.in['sd], {To}.out['sd], {To}.required[0..1]['sd]}
-set FromLAATValues = {{To}.executed[0..1]['laat], {To}.in['laat], {To}.out['laat], {To}.required[0..1]['laat]}
-set FromWKAValues = {{To}.executed[0..1]['wka], {To}.in['wka], {To}.out['wka], {To}.required[0..1]['wka]}
-set FromCOValues = {{To}.executed[0..1]['co], {To}.in['co], {To}.out['co], {To}.required[0..1]['co]}
-set FromRFOODOValues = {{To}.executed[0..1]['rfoodo], {To}.in['rfoodo], {To}.out['rfoodo], {To}.required[0..1]['rfoodo]}
-set FromRFULLOValues = {{To}.executed[0..1]['rfullo], {To}.in['rfullo], {To}.out['rfullo], {To}.required[0..1]['rfullo]}
-set FromEATValues = {{To}.executed[0..1]['eat], {To}.in['eat], {To}.out['eat], {To}.required[0..1]['eat]}
-set FromPAYValues = {{To}.executed[0..1]['pay], {To}.in['pay], {To}.out['pay], {To}.required[0..1]['pay]}
-set FromIGAOValues = {{To}.executed[0..1]['igao], {To}.in['igao], {To}.out['igao], {To}.required[0..1]['igao]}
-set FromIMDPValues = {{To}.executed[0..1]['imdp], {To}.in['imdp], {To}.out['imdp], {To}.required[0..1]['imdp]}
-set FromPPValues = {{To}.executed[0..1]['pp], {To}.in['pp], {To}.out['pp], {To}.required[0..1]['pp]}
-set FromDGAValues = {{To}.executed[0..1]['dga], {To}.in['dga], {To}.out['dga], {To}.required[0..1]['dga]}
-set FromFDValues = {{To}.executed[0..1]['fd], {To}.in['fd], {To}.out['fd], {To}.required[0..1]['fd]}
-set FromAValues = {{To}.executed[0..1]['a], {To}.in['a], {To}.out['a], {To}.required[0..1]['a]}
-set FromDAValues = {{To}.executed[0..1]['da], {To}.in['da], {To}.out['da], {To}.required[0..1]['da]}
-set FromFPValues = {{To}.executed[0..1]['fp], {To}.in['fp], {To}.out['fp], {To}.required[0..1]['fp]}
-set FromFGValues = {{To}.executed[0..1]['fg], {To}.in['fg], {To}.out['fg], {To}.required[0..1]['fg]}
+// GOALS
+fluent StHappened = <st.happened, finished>
+fluent PoHappened = <po.happened, finished>
+//fluent RdoHappened = <rdo.happened, finished>
+//fluent PdHappened = <pd.happened, finished>
+//fluent SdHappened = <sd.happened, finished>
+fluent WkaHappened = <wka.happened, finished>
+fluent CoHappened = <co.happened, finished>
+fluent RfoodoHappened = <rfoodo.happened, finished>
+//fluent RfulloHappened = <rfullo.happened, finished>
+fluent EatHappened = <eat.happened, finished>
+fluent PayHappened = <pay.happened, finished>
+fluent FpHappened = <fp.happened, finished>
+fluent FgHappened = <fg.happened, finished>
 
+ltl_property StBeforeWka 		= [](wka.happened -> StHappened)
+//ltl_property WkaBeforeLaat 	= [](laat.happened -> WkaHappened)
+ltl_property StBeforePo 		= [](po.happened -> StHappened)
 
-set FromSTSetters = {{To}.remove['st], {To}.add['st], {To}.add_req['st]}
-set FromPOSetters = {{To}.remove['po], {To}.add['po], {To}.add_req['po]}
-set FromRDOSetters = {{To}.remove['rdo], {To}.add['rdo], {To}.add_req['rdo]}
-set FromPDSetters = {{To}.remove['pd], {To}.add['pd], {To}.add_req['pd]}
-set FromSDSetters = {{To}.remove['sd], {To}.add['sd], {To}.add_req['sd]}
-set FromLAATSetters = {{To}.remove['laat], {To}.add['laat], {To}.add_req['laat]}
-set FromWKASetters = {{To}.remove['wka], {To}.add['wka], {To}.add_req['wka]}
-set FromCOSetters = {{To}.remove['co], {To}.add['co],  {To}.add_req['co]}
-set FromRFOODOSetters = {{To}.remove['rfoodo], {To}.add['rfoodo], {To}.add_req['rfoodo]}
-set FromRFULLOSetters = {{To}.remove['rfullo], {To}.add['rfullo], {To}.add_req['rfullo]}
-set FromEATSetters = {{To}.remove['eat], {To}.add['eat], {To}.add_req['eat]}
-set FromPAYSetters = {{To}.remove['pay], {To}.add['pay],  {To}.add_req['pay]}
-set FromIGAOSetters = {{To}.remove['igao], {To}.add['igao], {To}.add_req['igao]}
-set FromIMDPSetters = {{To}.remove['imdp], {To}.add['imdp], {To}.add_req['imdp]}
-set FromPPSetters = {{To}.remove['pp], {To}.add['pp], {To}.add_req['pp]}
-set FromDGASetters = {{To}.remove['dga], {To}.add['dga], {To}.add_req['dga]}
-set FromFDSetters = {{To}.remove['fd], {To}.add['fd], {To}.add_req['fd]}
-set FromASetters = {{To}.remove['a], {To}.add['a], {To}.add_req['a]}
-set FromDASetters = {{To}.remove['da], {To}.add['da], {To}.add_req['da]}
-set FromFPSetters = {{To}.remove['fp], {To}.add['fp], {To}.add_req['fp]}
-set FromFGSetters = {{To}.remove['fg], {To}.add['fg], {To}.add_req['fg]}
+//ltl_property PoBeforeRdo 		= [](rdo.happened -> PoHappened)
+//ltl_property RdoBeforePd 		= [](pd.happened -> RdoHappened)
+//ltl_property PdBeforeSd 		= [](sd.happened -> PdHappened)
+//ltl_property RdoBeforeSd 		= [](sd.happened -> RdoHappened)
+//ltl_property SdBeforeRfullo	= [](rfullo.happened -> SdHappened)
 
+ltl_property PoBeforeRfoodo 	= [](rfoodo.happened -> PoHappened)
+ltl_property RfoodoBeforeCo		= [](co.happened -> RfoodoHappened)
+ltl_property CoBeforeFp			= [](fp.happened -> CoHappened)
+ltl_property FpBeforeFg			= [](fg.happened -> FpHappened)
+//ltl_property FgBeforeRfullo		= [](rfullo.happened -> FgHappened)
+ltl_property FgBeforeEat		= [](eat.happened -> FgHappened)
 
-//Environments
+//ltl_property RfulloBeforeEat	= [](eat.happened -> RfulloHappened)
+ltl_property EatBeforePay		= [](pay.happened -> EatHappened)
+//ltl_property RfulloBeforePay	= [](pay.happened -> RfulloHappened)
 
-NOT_EXECUTED = (executed[0][From] -> NOT_EXECUTED 
-	| exec -> EXECUTED),
-EXECUTED = ({executed[1][From],exec} -> EXECUTED).
+// Exclusions
+fluent StEnabled = <enableAll, st.disable>
+fluent PoEnabled = <enableAll, po.disable>
+fluent WkaEnabled = <enableAll, wka.disable>
+fluent RfoodoEnabled = <enableAll, rfoodo.disable>
+fluent CoEnabled = <enableAll, co.disable>
+fluent FpEnabled = <enableAll, fp.disable>
+fluent FgEnabled = <enableAll, fg.disable>
+//fluent RdoEnabled = <enableAll, rdo.disable>
+//fluent SdEnabled = <enableAll, sd.disable>
+//fluent RfulloEnabled = <enableAll, rfullo.disable>
+fluent EatEnabled = <enableAll, eat.disable>
+fluent PayEnabled = <enableAll, pay.disable>
+fluent OldMustFinish = <pay.happened, finished>
+fluent PaidThisTurn = <pay.happened,exec>
+ltl_property StHappensOnce = []((StHappened && StEnabled) -> !exec)
+ltl_property OrderingPhaseHappensOnce = []((PoHappened && (PoEnabled || WkaEnabled)) -> !exec)
 
-IN = (remove[From] -> OUT 
-	| {in[From],add[From]} -> IN),
-OUT = ({out[From],remove[From]} -> OUT 
-	| add[From] -> IN).
+//ltl_property RdoHappensOnce = []((RdoHappened && RdoEnabled) -> !exec)
+//ltl_property DrinksPhaseHappensOnce = []((SdHappened && (SdEnabled)) -> !exec)
 
-NOT_REQ = ({required[0][From],exec} -> NOT_REQ 
-	| add_req[From] -> REQ),
-REQ = (exec -> NOT_REQ 
-	| {add_req[From],required[1][From]} -> REQ).
+ltl_property RfoodoHappensOnce = []((RfoodoHappened && RfoodoEnabled) -> !exec)
+ltl_property CoHappensOnce = []((CoHappened && CoEnabled) -> !exec)
+ltl_property ServingPhaseHappensOnce = []((FgHappened && (FgEnabled || FpEnabled)) -> !exec)
 
-ST_PROP = (st.enable -> CHECKING),
-CHECKING = (st.in['st] -> ST_EXECUTE
-	| st.out['st] -> st.disable -> ST_PROP),
-ST_EXECUTE = (po.add_req['st] -> st.remove['st] -> st.exec -> ST_PROP)+
-										{FromSTValues,FromSTSetters}.
+//ltl_property RfulloHappensOnce = []((RfulloHappened && RfulloEnabled) -> !exec)
+ltl_property EatHappensOnce = []((EatHappened && EatEnabled) -> !exec)
+ltl_property PayHappensOnce = []((PayHappened && PayEnabled) -> !exec)
 
-PO_PROP = (po.enable -> CHECKING),
-CHECKING = (po.in['po] -> CHECK1
-	| po.out['po] -> po.disable -> PO_PROP),
-CHECK1 = (st.in['po] -> CHECK2
-	| st.out['po] -> PO_EXECUTE),
-CHECK2 = (st.executed[1]['po] -> PO_EXECUTE
-	| st.executed[0]['po] -> po.disable -> PO_PROP),
-PO_EXECUTE = (rdo.add_req['po] -> rfoodo.add_req['po] -> st.remove['po] -> wka.remove['po] -> laat.remove['po] -> po.remove['po] -> po.exec -> PO_PROP)+
-										{FromPOValues,FromPOSetters}.
+ltl_property OldFinishedPolicy 	= []((OldMustFinish -> !exec) && (finished -> PaidThisTurn))
 
-RDO_PROP = (rdo.enable -> CHECKING),
-CHECKING = (rdo.in['rdo] -> CHECK1
-	| rdo.out['rdo] -> rdo.disable -> RDO_PROP),
-CHECK1 = (po.in['rdo] -> CHECK2
-	| po.out['rdo] -> RDO_EXECUTE),
-CHECK2 = (po.executed[1]['rdo] -> RDO_EXECUTE
-	| po.executed[0]['rdo] -> rdo.disable -> RDO_PROP),
-RDO_EXECUTE = (pd.add_req['rdo] -> rdo.remove['rdo] -> rdo.exec -> RDO_PROP)+
-										{FromRDOValues,FromRDOSetters}.
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
 
-PD_PROP = (pd.enable -> CHECKING),
-CHECKING = (pd.in['pd] -> CHECK1
-	| pd.out['pd] -> pd.disable -> PD_PROP),
-CHECK1 = (rdo.in['pd] -> CHECK2
-	| rdo.out['pd] -> PD_EXECUTE),
-CHECK2 = (rdo.executed[1]['pd] -> PD_EXECUTE
-	| rdo.executed[0]['pd] -> pd.disable -> PD_PROP),
-PD_EXECUTE = (sd.add_req['pd] -> pd.exec -> PD_PROP)+
-										{FromPDValues,FromPDSetters}.
+fluent Exec = <exec, Events.happened>
+controllerSpec EatThenPay = {
+    safety = {StBeforeWka, StBeforePo, 
+			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
+			FgBeforeEat, EatBeforePay,
+			StHappensOnce, OrderingPhaseHappensOnce,
+			RfoodoHappensOnce, CoHappensOnce, ServingPhaseHappensOnce,
+			EatHappensOnce, PayHappensOnce,
+			OldFinishedPolicy}
+    controllable = {ControllableActions}
+}
 
-SD_PROP = (sd.enable -> CHECKING),
-CHECKING = (sd.in['sd] -> CHECK1
-	| sd.out['sd] -> sd.disable -> SD_PROP),
-CHECK1 = (pd.in['sd] -> CHECK2
-	| pd.out['sd] -> SD_EXECUTE),
-CHECK2 = (pd.executed[1]['sd] -> SD_EXECUTE
-	| pd.executed[0] -> sd.disable -> SD_PROP),
-SD_EXECUTE = (rfullo.add_req['sd] -> rdo.remove['sd] -> pd.remove['sd] -> sd.remove['sd] -> sd.exec -> SD_PROP)+
-										{FromSDValues,FromSDSetters}.
+controller ||Bones = Environment~{EatThenPay}.
+minimal ||BonesController = (Bones || Environment).//@{Events.happened}.
 
-LAAT_PROP = (laat.enable -> CHECKING),
-CHECKING = (laat.in['laat] -> CHECK1
-	| laat.out['laat] -> laat.disable -> LAAT_PROP),
-CHECK1 = (wka.in['laat] -> CHECK2
-	| wka.out['laat] -> LAAT_EXECUTE),
-CHECK2 = (wka.executed[1]['laat] -> LAAT_EXECUTE
-	| wka.executed[0]['laat] -> laat.disable -> LAAT_PROP),
-LAAT_EXECUTE = (laat.exec -> LAAT_PROP)+
-										{FromLAATValues,FromLAATSetters}.
+deterministic ||BonesHidedController = BonesController.
 
-WKA_PROP = (wka.enable -> CHECKING),
-CHECKING = (wka.in['wka] -> CHECK1
-	| wka.out['wka] -> wka.disable -> WKA_PROP),
-CHECK1 = (st.in['wka] -> CHECK2
-	| st.out['wka] -> WKA_EXECUTE),
-CHECK2 = (st.executed[1]['wka] -> WKA_EXECUTE
-	| st.executed[0]['wka] -> wka.disable -> WKA_PROP),
-WKA_EXECUTE = (wka.exec -> WKA_PROP)+
-										{FromWKAValues,FromWKASetters}.
+OLD_DESIRED = (st.happened -> S0),
+S0 = (po.happened -> ORDERED | wka.happened -> S0),
+ORDERED = (rfoodo.happened -> co.happened -> APPROVE),
+//PREPARE = (imdp.happened -> S1),
+//S1 = (igao.happened -> pp.happened -> S2 | imdp.happened -> S1), 
+//S2 = (dga.happened -> fd.happened -> CHECK | pp.happened -> S2),
+//CHECK = (da.happened -> PREPARE | a.happened -> APPROVE), 
+APPROVE = (fp.happened -> S3),
+S3 = (fp.happened -> S3 | fg.happened -> eat.happened -> pay.happened -> OLD_DESIRED).
 
-RFULLO_PROP = (rfullo.enable -> CHECKING),
-CHECKING = (rfullo.in['rfullo] -> CHECK1
-	| rfullo.out['rfullo] -> rfullo.disable -> RFULLO_PROP),
-CHECK1 = (sd.in['rfullo] -> CHECK2
-	| sd.out['rfullo] -> CHECK3),
-CHECK2 = (sd.executed[1]['rfullo] -> CHECK3
-	| sd.executed[0]['rfullo] -> rfullo.disable -> RFULLO_PROP),
-CHECK3 = (fg.in['rfullo] -> CHECK4
-	| fg.out['rfullo] -> RFULLO_EXECUTE),
-CHECK4 = (fg.executed[1]['rfullo] -> RFULLO_EXECUTE
-	| fg.executed[0]['rfullo] -> rfullo.disable -> RFULLO_PROP),
-RFULLO_EXECUTE = (eat.add_req['rfullo] -> rfullo.remove['rfullo] -> rfullo.exec -> RFULLO_PROP)+
-										{FromRFULLOValues,FromRFULLOSetters}.
+//DRINKS = (rdo.happened -> sd.happened -> rfullo.happened -> DRINKS).
 
-EAT_PROP = (eat.enable -> CHECKING),
-CHECKING = (eat.in['eat] -> CHECK1
-	| eat.out['eat] -> eat.disable -> EAT_PROP),
-CHECK1 = (rfullo.in['eat] -> CHECK2
-	| rfullo.out['eat] -> EAT_EXECUTE),
-CHECK2 = (rfullo.executed[1]['eat] -> EAT_EXECUTE
-	| rfullo.executed[0]['eat] -> eat.disable -> EAT_PROP),
-EAT_EXECUTE = (pay.add_req['eat] -> eat.remove['eat] -> eat.exec -> EAT_PROP)+
-										{FromEATValues,FromEATSetters}.
+||CHECK_OLD = (BonesController || OLD_DESIRED).
 
-PAY_PROP = (pay.enable -> CHECKING),
-CHECKING = (pay.in['pay] -> CHECK1
-	| pay.out['pay] -> pay.disable -> PAY_PROP),
-CHECK1 = (eat.in['pay] -> CHECK2
-	| eat.out['pay] -> PAY_EXECUTE),
-CHECK2 = (eat.executed[1]['pay] -> PAY_EXECUTE
-	| eat.executed[0]['pay] -> pay.disable -> PAY_PROP),
-PAY_EXECUTE = (pay.remove['pay] -> pay.exec -> PAY_PROP)+
-										{FromPAYValues,FromPAYSetters}.
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+fluent NewMustFinish = <eat.happened,finished>
+fluent AteThisTurn = <eat.happened,exec>
 
-CO_PROP = (co.enable -> CHECKING),
-CHECKING = (co.in['co] -> CHECK1
-	| co.out['co] -> co.disable -> CO_PROP),
-CHECK1 = (rfoodo.in['co] -> CHECK2
-	| rfoodo.out['co] -> CO_EXECUTE),
-CHECK2 = (rfoodo.executed[1]['co] -> CO_EXECUTE
-	| rfoodo.executed[0]['co] -> co.disable -> CO_PROP),
-CO_EXECUTE = (fp.add_req['co] -> co.remove['co] -> co.exec -> CO_PROP)+
-										{FromCOValues,FromCOSetters}.
+ltl_property PayBeforeOrdering = [](st.happened -> PayHappened)
+ltl_property NewFinishedPolicy = [](NewMustFinish -> !exec)
 
-RFOODO_PROP = (rfoodo.enable -> CHECKING),
-CHECKING = (rfoodo.in['rfoodo] -> CHECK1
-	| rfoodo.out['rfoodo] -> rfoodo.disable -> RFOODO_PROP),
-CHECK1 = (po.in['rfoodo] -> CHECK2
-	| po.out['rfoodo] -> RFOODO_EXECUTE),
-CHECK2 = (po.executed[1]['rfoodo] -> RFOODO_EXECUTE
-	| po.executed[0]['rfoodo] -> rfoodo.disable -> RFOODO_PROP),
-RFOODO_EXECUTE = (co.add_req['rfoodo] -> rfoodo.remove['rfoodo] -> rfoodo.exec -> RFOODO_PROP)+
-										{FromRFOODOValues,FromRFOODOSetters}.
+controllerSpec PayThenEat = {
+    safety = {PayBeforeOrdering, StBeforeWka, StBeforePo, 
+			PoBeforeRfoodo,	RfoodoBeforeCo, CoBeforeFp, FpBeforeFg, 
+			FgBeforeEat,
+			StHappensOnce, OrderingPhaseHappensOnce,
+			RfoodoHappensOnce, CoHappensOnce, ServingPhaseHappensOnce,
+			EatHappensOnce, PayHappensOnce,
+			NewFinishedPolicy}
+    controllable = {ControllableActions}
+}
 
+controller ||BonesPayThenEat = Environment~{PayThenEat}.
+minimal ||BonesNewController = (BonesPayThenEat || Environment).//@{Events.happened}.
 
-FP_PROP = (fp.enable -> CHECKING),
-CHECKING = (fp.in['fp] -> CHECK1
-	| fp.out['fp] -> fp.disable -> FP_PROP),
-CHECK1 = (a.in['fp] -> CHECK2
-	| a.out['fp] -> CHECK_MILESTONE_A),
-CHECK2 = (a.executed[1]['fp] -> CHECK_MILESTONE_A
-	| a.executed[0]['fp] -> fp.disable -> FP_PROP),
-CHECK_MILESTONE_A = (a.in['fp] -> CHECK_MILESTONE_A2
-	| a.out['fp] -> CHECK_MILESTONE_B),
-CHECK_MILESTONE_A2 = (a.required[0]['fp] -> CHECK_MILESTONE_B
-	| a.required[1]['fp] -> fp.disable -> FP_PROP),
-CHECK_MILESTONE_B = (fd.in['fp] -> CHECK_MILESTONE_B2
-	| fd.out['fp] -> FP_EXECUTE),
-CHECK_MILESTONE_B2 = (fd.required[0]['fp] -> FP_EXECUTE
-	| fd.required[1]['fp] -> fp.disable -> FP_PROP),
-FP_EXECUTE = (fg.add_req['fp] ->  fp.exec -> FP_PROP)+
-										{FromFPValues,FromFPSetters}.
+//deterministic ||AUX = BonesNewController.
 
-FG_PROP = (fg.enable -> CHECKING),
-CHECKING = (fg.in['fg] -> CHECK1
-	| fg.out['fg] -> fg.disable -> FG_PROP),
-CHECK1 = (fp.in['fg] -> CHECK2
-	| fp.out['fg] -> FG_EXECUTE),
-CHECK2 = (fp.executed[1]['fg] -> FG_EXECUTE
-	| fp.executed[0]['fg] -> fg.disable -> FG_PROP),
-FG_EXECUTE = (rfullo.add_req['fg] -> fp.remove['fg] -> fg.remove['fg] -> fg.exec -> FG_PROP)+
-										{FromFGValues,FromFGSetters}.
+NEW_DESIRED = (pay.happened -> st.happened -> S0),
+S0 = (po.happened -> ORDERED | wka.happened -> S0),
+ORDERED = (rfoodo.happened -> co.happened -> APPROVE),
+//PREPARE = (imdp.happened -> S1),
+//S1 = (igao.happened -> pp.happened -> S2 | imdp.happened -> S1), 
+//S2 = (dga.happened -> fd.happened -> CHECK | pp.happened -> S2),
+//CHECK = (da.happened -> PREPARE | a.happened -> APPROVE), 
+APPROVE = (fp.happened -> S3),
+S3 = (fp.happened -> S3 | fg.happened -> eat.happened -> NEW_DESIRED).
 
+//property ||PPP = NEW_DESIRED.
 
+//||CHECK_NEW = (AUX || NEW_DESIRED).
 
-IGAO_PROP = (igao.enable -> CHECKING),
-CHECKING = (igao.in['igao] -> CHECK1
-	| igao.out['igao] -> igao.disable -> IGAO_PROP),
-CHECK1 = (imdp.in['igao] -> CHECK2
-	| imdp.out['igao] -> CHECK_MILESTONE),
-CHECK2 = (imdp.executed[1]['igao] -> CHECK_MILESTONE
-	| imdp.executed[0]['igao] -> igao.disable -> IGAO_PROP),
-CHECK_MILESTONE = (imdp.in['igao] -> CHECK_MILESTONE_2
-	| imdp.out['igao] -> IGAO_EXECUTE),
-CHECK_MILESTONE_2 = (imdp.required[0]['igao] -> IGAO_EXECUTE
-	| imdp.required[1]['igao] -> igao.disable -> IGAO_PROP),
-IGAO_EXECUTE = (igao.remove['igao] -> imdp.remove['igao] -> igao.exec -> IGAO_PROP)+
-										{FromIGAOValues,FromIGAOSetters}.
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+fluent BeginUpdate = <beginUpdate, finished>
 
-IMDP_PROP = (imdp.enable -> CHECKING),
-CHECKING = (imdp.in['imdp] -> CHECK1
-	| imdp.out['imdp] -> imdp.disable -> IMDP_PROP),
-CHECK1 = (co.in['imdp] -> CHECK2
-	| co.out['imdp] -> IMDP_EXECUTE),
-CHECK2 = (co.executed[1]['imdp] -> IMDP_EXECUTE
-	| co.executed[0]['imdp] -> imdp.disable -> IMDP_PROP),
-IMDP_EXECUTE = (imdp.exec -> IMDP_PROP)+
-										{FromIMDPValues,FromIMDPSetters}.
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
 
+||MappingEnvironment = (Environment || BEFORE_RECONF).
 
-PP_PROP = (pp.enable -> CHECKING),
-CHECKING = (pp.in['pp] -> CHECK1
-	| pp.out['pp] -> pp.disable -> PP_PROP),
-CHECK1 = (igao.in['pp] -> CHECK2
-	| igao.out['pp] -> CHECK_MILESTONE),
-CHECK2 = (igao.executed[1]['pp] -> CHECK_MILESTONE
-	| igao.executed[0]['pp] -> pp.disable -> PP_PROP),
-CHECK_MILESTONE = (igao.in['pp] -> CHECK_MILESTONE_2
-	| igao.out['pp] -> PP_EXECUTE),
-CHECK_MILESTONE_2 = (igao.required[0]['pp] -> PP_EXECUTE
-	| igao.required[1]['pp] -> pp.disable -> PP_PROP),
-PP_EXECUTE = (pp.exec -> PP_PROP)+
-										{FromPPValues,FromPPSetters}.
+assert AnyAction = (st.disable || po.disable|| wka.disable || co.disable || rfoodo.disable || 
+			eat.disable || pay.disable || fp.disable || fg.disable || exec)
 
+assert OnlyFinishedOnTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction))
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
+ltl_property KEEP_OLD_SPEC = [](EmptyTransition && (StHappened -> !startNewSpec))
+ltl_property FORCE_FINISHED = [](OnlyFinishedOnTransition && (StHappened -> !startNewSpec))
 
-DGA_PROP = (dga.enable -> CHECKING),
-CHECKING = (dga.in['dga] -> CHECK1
-	| dga.out['dga] -> dga.disable -> DGA_PROP),
-CHECK1 = (pp.in['dga] -> CHECK2
-	| pp.out['dga] -> CHECK_MILESTONE),
-CHECK2 = (pp.executed[1]['dga] -> CHECK_MILESTONE
-	| pp.executed[0]['dga] -> dga.disable -> DGA_PROP),
-CHECK_MILESTONE = (pp.in['dga] -> CHECK_MILESTONE_2
-	| pp.out['dga] -> DGA_EXECUTE),
-CHECK_MILESTONE_2 = (pp.required[0]['dga] -> DGA_EXECUTE
-	| pp.required[1]['dga] -> dga.disable -> DGA_PROP),
-DGA_EXECUTE = (dga.remove['dga] -> pp.remove['dga] -> dga.exec -> DGA_PROP)+
-										{FromDGAValues,FromDGASetters}.
+updatingController UpdCont = {
+    oldController = BonesController,
+    mapping = MappingEnvironment,
+    oldGoal = EatThenPay, 
+    newGoal = PayThenEat,
+//	T = True is executed if no transition requirement is set
+	transition = KEEP_OLD_SPEC,
+	transition = FORCE_FINISHED,
+	nonblocking
+}
 
-FD_PROP = (fd.enable -> CHECKING),
-CHECKING = (fd.in['fd] -> CHECK1
-	| fd.out['fd] -> fd.disable -> FD_PROP),
-CHECK1 = (dga.in['fd] -> CHECK2
-	| dga.out['fd] -> CHECK_MILESTONE),
-CHECK2 = (dga.executed[1]['fd] -> CHECK_MILESTONE
-	| dga.executed[0]['fd] -> fd.disable -> FD_PROP),
-CHECK_MILESTONE = (dga.in['fd] -> CHECK_MILESTONE_2
-	| dga.out['fd] -> FD_EXECUTE),
-CHECK_MILESTONE_2 = (dga.required[0]['fd] -> FD_EXECUTE
-	| dga.required[1]['fd] -> fd.disable -> FD_PROP),
-FD_EXECUTE = (fd.remove['fd] -> da.add['fd] -> a.add['fd] -> fd.exec -> FD_PROP)+
-										{FromFDValues,FromFDSetters}.
+||UPDATE_CONTROLLER = (UpdCont).
 
+// ---------------------------TEST AND RESULTS-----------------------------
+//assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
+//assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUEST)
 
-DA_PROP = (da.enable -> CHECKING),
-CHECKING = (da.in['da] -> CHECK1
-	| da.out['da] -> da.disable -> DA_PROP),
-CHECK1 = (fd.in['da] -> CHECK2
-	| fd.out['da] -> DA_EXECUTE),
-CHECK2 = (fd.executed[1]['da] -> DA_EXECUTE
-	| fd.executed[0]['da] -> da.disable -> DA_PROP),
-DA_EXECUTE = (a.remove['da] -> da.remove['da] -> igao.add['da] -> imdp.add['da] -> pp.add['da] -> dga.add['da] -> fd.add['da] ->
-			 igao.add_req['da] -> imdp.add_req['da] -> pp.add_req['da] -> dga.add_req['da] -> fd.add_req['da] -> da.exec -> DA_PROP)+
-													{FromDAValues,FromDASetters}.
-
-A_PROP = (a.enable -> CHECKING),
-CHECKING = (a.in['a] -> CHECK1
-	| a.out['a] -> a.disable -> A_PROP),
-CHECK1 = (fd.in['a] -> CHECK2
-	| fd.out['a] -> A_EXECUTE),
-CHECK2 = (fd.executed[1]['a] -> A_EXECUTE
-	| fd.executed[0]['a] -> a.disable -> A_PROP),
-A_EXECUTE = (a.remove['a] -> da.remove['a] -> fp.add_req['a] -> a.exec -> A_PROP)+
-													{FromAValues,FromASetters}.
-
-
-CHECK = (enable[i:Alph] -> CHECKING[i]),
-CHECKING[i:Alph] = (disable[i] -> CHECK | exec[i] -> CHECK)/
-			{st.enable/enable[1], st.disable/disable[1], st.exec/exec[1],
-			po.enable/enable[2], po.disable/disable[2], po.exec/exec[2],
-			rdo.enable/enable[3], rdo.disable/disable[3], rdo.exec/exec[3],
-			pd.enable/enable[4], pd.disable/disable[4], pd.exec/exec[4],
-			sd.enable/enable[5], sd.disable/disable[5], sd.exec/exec[5],
-			laat.enable/enable[6], laat.disable/disable[6], laat.exec/exec[6],
-			wka.enable/enable[7], wka.disable/disable[7], wka.exec/exec[7],
-			rfullo.enable/enable[8], rfullo.disable/disable[8], rfullo.exec/exec[8],
-			eat.enable/enable[9], eat.disable/disable[9], eat.exec/exec[9],
-			pay.enable/enable[10], pay.disable/disable[10], pay.exec/exec[10],
-			co.enable/enable[11], co.disable/disable[11], co.exec/exec[11],
-			rfoodo.enable/enable[12], rfoodo.disable/disable[12], rfoodo.exec/exec[12],
-			imdp.enable/enable[13], imdp.disable/disable[13], imdp.exec/exec[13],
-			igao.enable/enable[14], igao.disable/disable[14], igao.exec/exec[14],
-			pp.enable/enable[15], pp.disable/disable[15], pp.exec/exec[15],
-			dga.enable/enable[16], dga.disable/disable[16], dga.exec/exec[16],
-			fd.enable/enable[17], fd.disable/disable[17], fd.exec/exec[17],
-			a.enable/enable[18], a.disable/disable[18], a.exec/exec[18],
-			da.enable/enable[19], da.disable/disable[19], da.exec/exec[19],
-			fp.enable/enable[20], fp.disable/disable[20], fp.exec/exec[20],
-			fg.enable/enable[21], fg.disable/disable[21], fg.exec/exec[21]}.
-
-
-||Bones = (ST_PROP || PO_PROP || WKA_PROP || LAAT_PROP ||FG_PROP || RDO_PROP || RFOODO_PROP || EAT_PROP || PD_PROP || PAY_PROP 
-			|| RFULLO_PROP || FP_PROP || CO_PROP || SD_PROP || IGAO_PROP  || IMDP_PROP  
-			|| PP_PROP || DGA_PROP || FD_PROP || A_PROP || DA_PROP || CHECK 
-			|| To:NOT_EXECUTED || To:IN || To:NOT_REQ).
-
-minimal ||MinimalBones = Bones\{Values, Setters,pd.executed[0]}.
-
-
-// ------------------------------------  TEST  -----------------------------------//
-
-ORDERING = (st.exec -> S0),
-S0 = (po.exec -> END | wka.exec -> S1),
-S1 = (laat.exec -> S2 | wka.exec -> S1 | po.exec -> END),
-S2 = (laat.exec -> S2 | wka.exec -> S2 | po.exec -> END).
-
-DRINKS = (rdo.exec -> pd.exec -> S0),
-S0 = (pd.exec -> S0 | sd.exec -> END).
-
-FOOD = (rfoodo.exec -> co.exec -> PREPARE),
-PREPARE = (imdp.exec -> S1),
-S1 = (igao.exec -> pp.exec -> S2 | imdp.exec -> S1), 
-S2 = (dga.exec -> fd.exec -> CHECK | pp.exec -> S2),
-CHECK = (da.exec -> PREPARE | a.exec -> APPROVE), 
-APPROVE = (fp.exec -> S3),
-S3 = (fp.exec -> S3 | fg.exec -> END).
-
-EATING = (rfullo.exec -> eat.exec -> pay.exec -> END).
-
-
-property ||DESIRED1 = ORDERING.
-property ||DESIRED2 = DRINKS.
-property ||DESIRED3 = FOOD.
-property ||DESIRED4 = EATING.
-
-fluent DrinksFinished = <sd.exec,pay.exec>
-fluent FoodFinished = <fg.exec,pay.exec>
-
-assert EATING_WHEN_DRINKS_AND_FOOD_SERVED = [](rfullo.exec -> (DrinksFinished && FoodFinished))
-
-||Compare = (DESIRED1 || DESIRED2 || DESIRED3 || DESIRED4 || Bones ).
+//assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+//assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+//assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))

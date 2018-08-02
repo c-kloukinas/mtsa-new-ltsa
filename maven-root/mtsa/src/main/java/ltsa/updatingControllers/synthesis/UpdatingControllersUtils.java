@@ -113,7 +113,7 @@ public class UpdatingControllersUtils {
 		addFluentAndGuarantee(grcg, involvedFluents, STOP_OLD_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, START_NEW_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, RECONFIGURE);
-		//addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
+		addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
 		addFailures(grcg, involvedFluents, oldGoalDef);
 		addFailures(grcg, involvedFluents, newGoalDef);
 		grcg.addAllFluents(involvedFluents);

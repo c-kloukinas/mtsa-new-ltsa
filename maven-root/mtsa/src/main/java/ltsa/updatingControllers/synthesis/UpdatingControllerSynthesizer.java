@@ -1,5 +1,6 @@
 package ltsa.updatingControllers.synthesis;
 
+import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
@@ -15,8 +16,11 @@ import ltsa.control.util.ControllerUtils;
 import ltsa.lts.*;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
+import ltsa.ui.FileOutput;
+import ltsa.ui.StandardOutput;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
 
+import java.io.IOException;
 import java.util.*;
 
 /**
