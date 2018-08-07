@@ -88,16 +88,24 @@ public class ReductionHandler {
                 constantDefinition(name, value);
                 break;
             case RULE_SET_LBRACE_RBRACE:
-                return reduction.get(1).asReduction().getValue();
+                Vector<ActionName> leftSet = new Vector<>();
+                Token result = reduction.get(1);
+                switch (result.asString()) {
+                    case "[Ident]":
+                        leftSet.add((ActionName)result.asReduction().getValue().asObject());
+                        return new Variable(leftSet);
+                    default:
+                        return result.asReduction().getValue();
+                }
             case RULE_LABELS_DOT:
                 Token leftObject = reduction.get(0);
-                Vector<ActionName> leftSet = new Vector<>();
+                Vector<ActionName> leftSetAN = new Vector<>();
                 switch (leftObject.asString()) {
                     case "[Ident]":
-                        leftSet.add((ActionName)leftObject.asReduction().getValue().asObject());
+                        leftSetAN.add((ActionName)leftObject.asReduction().getValue().asObject());
                         break;
                     default:
-                        leftSet = (Vector) reduction.get(0).asReduction().getValue().asObject();
+                        leftSetAN = (Vector) reduction.get(0).asReduction().getValue().asObject();
                 }
 
                 Vector<ActionName> rightSet = (Vector) reduction.get(2).asReduction().getValue().asObject();
@@ -105,7 +113,7 @@ public class ReductionHandler {
                 String res;
                 Vector resultVector = new Vector();
                 ActionName aName = null;
-                for (ActionName first : leftSet) {
+                for (ActionName first : leftSetAN) {
                     for (ActionName second : rightSet) {
                         res = first.name + '.' + second.name;
                         aName = new ActionName(res);
@@ -154,11 +162,11 @@ public class ReductionHandler {
             case RULE_SET_UPPERIDENT:
                 String setName = reduction.get(0).getData().toString();
                 LabelSet labelSet = (LabelSet) LabelSet.getConstants().get(setName);
-                Vector<ActionName> result = new Vector<>();
+                Vector<ActionName> resultVA = new Vector<>();
                 for (String label : labelSet.getActions(null)) {
-                    result.add(new ActionName(label));
+                    resultVA.add(new ActionName(label));
                 }
-                return new Variable(result);
+                return new Variable(resultVA);
             case RULE_LTSTRACELABEL:
             case RULE_LTSTRACE:
                 ChoiceElement choice3 = new ChoiceElement();
