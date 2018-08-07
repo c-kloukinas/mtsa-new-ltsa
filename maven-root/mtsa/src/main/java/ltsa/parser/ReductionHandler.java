@@ -88,7 +88,7 @@ public class ReductionHandler {
             case RULE_SET_LBRACE_RBRACE:
                 return reduction.get(1).asReduction().getValue();
             case RULE_LABELS_DOT:
-                Vector<ActionName> leftSet = (Vector) reduction.get(0).asReduction().getValue().asObject();
+                Vector<ActionName> leftSet = (Vector) reduction.get(0).asReduction().getValue().asObject(); //Aca puede venir solo 1 actionName, sin vector y tambien otro set {A}
                 Vector<String> rightSet = ((LabelSet) reduction.get(2).asReduction().getValue().asObject()).getActions(null);
 
                 String res;
@@ -136,8 +136,10 @@ public class ReductionHandler {
                 return value;
             case RULE_LABEL_DOT_IDENT:
                 Object labelIdent = reduction.get(0).asReduction().getValue().asObject();
-                Object ident = reduction.get(2).asReduction().getValue().asObject();
-                break;
+                Object ident = reduction.get(2).asString();
+                res = ((ActionName) labelIdent).name + '.' + ident;
+                aName = new ActionName(res);
+                return new Variable(aName);
             case RULE_SET_UPPERIDENT:
                 String setName = reduction.get(0).getData().toString();
                 LabelSet labelSet = (LabelSet) LabelSet.getConstants().get(setName);
