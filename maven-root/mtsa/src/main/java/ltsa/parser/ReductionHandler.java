@@ -1,9 +1,11 @@
 package ltsa.parser;
 
 import com.creativewidgetworks.goldparser.engine.Reduction;
+import com.creativewidgetworks.goldparser.engine.Token;
 import com.creativewidgetworks.goldparser.parser.Variable;
 import ltsa.lts.*;
 
+import javax.swing.*;
 import java.math.BigDecimal;
 import java.util.Hashtable;
 import java.util.Stack;
@@ -88,15 +90,24 @@ public class ReductionHandler {
             case RULE_SET_LBRACE_RBRACE:
                 return reduction.get(1).asReduction().getValue();
             case RULE_LABELS_DOT:
-                Vector<ActionName> leftSet = (Vector) reduction.get(0).asReduction().getValue().asObject(); //Aca puede venir solo 1 actionName, sin vector y tambien otro set {A}
-                Vector<String> rightSet = ((LabelSet) reduction.get(2).asReduction().getValue().asObject()).getActions(null);
+                Token leftObject = reduction.get(0);
+                Vector<ActionName> leftSet = new Vector<>();
+                switch (leftObject.asString()) {
+                    case "[Ident]":
+                        leftSet.add((ActionName)leftObject.asReduction().getValue().asObject());
+                        break;
+                    default:
+                        leftSet = (Vector) reduction.get(0).asReduction().getValue().asObject();
+                }
+
+                Vector<ActionName> rightSet = (Vector) reduction.get(2).asReduction().getValue().asObject();
 
                 String res;
                 Vector resultVector = new Vector();
                 ActionName aName = null;
                 for (ActionName first : leftSet) {
-                    for (String second : rightSet) {
-                        res = first.name + '.' + second;
+                    for (ActionName second : rightSet) {
+                        res = first.name + '.' + second.name;
                         aName = new ActionName(res);
                         resultVector.add(aName);
                     }
@@ -143,7 +154,11 @@ public class ReductionHandler {
             case RULE_SET_UPPERIDENT:
                 String setName = reduction.get(0).getData().toString();
                 LabelSet labelSet = (LabelSet) LabelSet.getConstants().get(setName);
-                return new Variable(labelSet);
+                Vector<ActionName> result = new Vector<>();
+                for (String label : labelSet.getActions(null)) {
+                    result.add(new ActionName(label));
+                }
+                return new Variable(result);
             case RULE_LTSTRACELABEL:
             case RULE_LTSTRACE:
                 ChoiceElement choice3 = new ChoiceElement();
@@ -261,9 +276,9 @@ public class ReductionHandler {
                 } else {
                     choice.stateExpr = se;
                 }
-                Vector<Object> result = new Vector<>();
-                result.addElement(choice);
-                return new Variable(result);
+                Vector<Object> resultV = new Vector<>();
+                resultV.addElement(choice);
+                return new Variable(resultV);
 
             case RULE_LTSTRACE_MINUSGT:
                 StateExpr se2 = new StateExpr();
