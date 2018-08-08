@@ -2095,6 +2095,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         ExplorerDefinition explorerDefinition = explorerDefinitions.get(choice);
 
+        current.machines.sort(Comparator.comparing(CompactState::getName));
         //Creates the goal
         GRControllerGoal<String> goal = current.goal;
         HashSet<String> controllableActions = new HashSet<>(0);
@@ -2116,7 +2117,7 @@ public class HPWindow extends JFrame implements Runnable {
         //We need them to have separate copies of the machines, as knowledge will update them and model will not
         MTSImpl<Long, String>[] knowledge_machines = new MTSImpl[numOfMachines + numOfSafetyMachines];
         MTS<Long, String>[] model_machines = new MTS[numOfMachines + numOfSafetyMachines];
-        String[] knowledge_names = new String[numOfMachines + numOfSafetyMachines];
+        Map<String, Integer> knowledge_names = new HashMap<>();
         int machineIdx = 0;
         while(machineIdx < numOfMachines) {
             for (int j = 0; j < current.machines.size(); j++) {
@@ -2135,7 +2136,7 @@ public class HPWindow extends JFrame implements Runnable {
                 if(explorerDefinition.getModel().get(machineIdx).getName().equals(current.machines.elementAt(j).getName())) {
                     model_machines[machineIdx] = mtsConverter.convert(current.machines.elementAt(j));
                     knowledge_machines[machineIdx] = (MTSImpl<Long, String>) mtsConverter.convert(current.machines.elementAt(j));
-                    knowledge_names[machineIdx] = current.machines.elementAt(j).getName();
+                    knowledge_names.put(current.machines.elementAt(j).getName(), machineIdx);
                     machineIdx++;
                     break;
                 }
@@ -2148,7 +2149,7 @@ public class HPWindow extends JFrame implements Runnable {
         while(safetyIndex < numOfMachines + numOfSafetyMachines) {
             for (int i = 0; i < current.machines.size(); i++) {
                 boolean isSafety = true;
-                for (String name : knowledge_names) {
+                for (String name : knowledge_names.keySet()) {
                     if(current.machines.elementAt(i).getName().equals(name)) {
                         isSafety = false;
                         break;
@@ -2163,7 +2164,7 @@ public class HPWindow extends JFrame implements Runnable {
                 if(isSafety) {
                     CompactState machine = current.machines.elementAt(i);
                     knowledge_machines[safetyIndex] = (MTSImpl<Long, String>) mtsConverter.convert(machine);
-                    knowledge_names[safetyIndex] = machine.getName();
+                    knowledge_names.put(machine.getName(), safetyIndex);
                     world_machines[safetyIndex] = new LTSAdapter<>(mtsConverter.convert(machine), MTS.TransitionType.REQUIRED);
                     model_machines[safetyIndex] = mtsConverter.convert(machine);
                     world_names[safetyIndex] = machine.getName();
@@ -2221,7 +2222,6 @@ public class HPWindow extends JFrame implements Runnable {
             stepsCount--;
 
         }
-
         return answerFromInitialState;
 
     }
@@ -2288,25 +2288,25 @@ public class HPWindow extends JFrame implements Runnable {
         this.ltsOutput.outln( action + " ->   " + currentStates);
     }
 
+    //TODO: rehacer esto es horrible
     private void drawExplorationMachines()
     {
         //Update knowledge machines in current
+
         MTSToAutomataConverter mtsToAutomataConverter = MTSToAutomataConverter.getInstance();
         MTS[] knowledge_machines = this.mtsExplorer.getKnowledgeMachines();
-        String[] knowledge_names = this.mtsExplorer.getKnowledgeNames();
+        Map<String, Integer> knowledge_names = this.mtsExplorer.getKnowledgeNames();
 
-        for (int i = 0; i < knowledge_machines.length; i++)
+        for (int j = 0; j < current.machines.size(); j++)
         {
-            for (int j = 0; j < current.machines.size(); j++)
+            Integer idx = knowledge_names.get(current.machines.get(j).getName());
+            if(idx != null)
             {
-                if (knowledge_names[i].equals(current.machines.elementAt(j).getName()))
-                {
-                    CompactState c = mtsToAutomataConverter.convert(knowledge_machines[i], knowledge_names[i]);
-                    current.machines.setElementAt(c, j);
-                    break;
-                }
+                CompactState c = mtsToAutomataConverter.convert(knowledge_machines[idx], current.machines.get(j).getName());
+                current.machines.setElementAt(c, j);
             }
         }
+
 
         int[] currentStateNumbers = new int[current.machines.size()];
         for(int i = 0; i < current.machines.size(); i++)
@@ -2314,6 +2314,7 @@ public class HPWindow extends JFrame implements Runnable {
         postState(current);
         draws.setCurrentState(currentStateNumbers);
         layouts.setCurrentState(currentStateNumbers);
+
     }
 
     private void exploration_print()
@@ -2324,9 +2325,21 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void exploration_continue() {
+        double start = System.currentTimeMillis();
         MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
         while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer))
             mtsControlProblemAnswer = exploration_step();
+
+        //TODO: cambiar esto
+        double total = System.currentTimeMillis() - start;
+        double dminutes = total/(60*1000);
+        double fractionalPartOfMinutes = dminutes % 1;
+        double integralPartOfMinutes = dminutes - fractionalPartOfMinutes;
+
+        double dseconds = (total - integralPartOfMinutes*60000)/1000;
+        double fractionalPartOfSeconds = dseconds % 1;
+        double integralPartOfSeconds = dseconds - fractionalPartOfSeconds;
+        this.ltsOutput.outln("Tiempo trascurrido: " + integralPartOfMinutes + " minutos " + integralPartOfSeconds + " segundos.");
     }
 
 

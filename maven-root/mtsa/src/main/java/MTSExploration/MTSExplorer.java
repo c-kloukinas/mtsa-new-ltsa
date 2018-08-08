@@ -29,6 +29,9 @@ public class MTSExplorer {
     private String lastExecutedAction;
     private Set<String> chosenActions;
 
+    public static final String ANSI_RED = "\u001B[31m";
+    public static final String ANSI_RESET = "\u001B[0m";
+
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
         this.goal = goal;
         this.world = world;
@@ -47,7 +50,7 @@ public class MTSExplorer {
         return this.knowledge.getMachines();
     }
 
-    public String[] getKnowledgeNames() {
+    public Map<String, Integer> getKnowledgeNames() {
         return this.knowledge.getNames();
     }
 
@@ -58,8 +61,9 @@ public class MTSExplorer {
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
+        System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
@@ -69,6 +73,7 @@ public class MTSExplorer {
                 output.outln("Reset. Answer from current state is: " + answerFromCurrentState);
             }
         }
+
         return answerFromInitialState;
     }
 
@@ -135,6 +140,7 @@ public class MTSExplorer {
      * @param executedAction
      */
     public void refineKnowledge(String executedAction) {
+        ArrayList<String> printList = new ArrayList<>();
         for (int i = 0; i < knowledge.getMachines().length; i++) {
             if (model.inAlphabet(executedAction, i)) {
                 //If the action is not in the model's alphabet, it shouldn't be in the knowledge's alphabet
@@ -144,13 +150,20 @@ public class MTSExplorer {
                 Long worldState = this.world.getCurrentState(i);
                 boolean newStateCreated = knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
                 if (newStateCreated)
+                {
+                    printList.add(ANSI_RED + "new" + ANSI_RESET);
                     knowledge.updateCurrentStateActions(i);
+                }
+                else
+                    printList.add("old");
             }
+            else
+                printList.add("old");
         }
+        System.out.println("Current states: " + printList);
     }
 
-    //FIXME: EL PROBLEMA CON ESTO ES QUE SI UNA ACCION NO SE PUDO EJECUTAR EN LA MAQUINA I POR EL ESTADO DE OTRA MAQUINA J,
-    //FIXME: SE BORRA TANTO DE I COMO DE J... (la idea es que no esta disponible en el estado de la composicion)
+    //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
     public void refineKnowledge(Set<String> notImplementedActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
             knowledge.updateCurrentStateActions(i, notImplementedActions);
