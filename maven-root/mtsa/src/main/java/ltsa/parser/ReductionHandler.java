@@ -248,17 +248,19 @@ public class ReductionHandler {
                 break;
             case RULE_LTSSIMPLETRACELABEL:
                 Object res1 = reduction.get(0).asReduction().getValue().asObject();
-                ActionExpr actionExpr1 = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
-                if (actionExpr1 != null) {
-                    ((ActionName) res1).addFollower(actionExpr1);
-                }
+                ((ActionName) res1).addFollower(((ActionRange)reduction.get(1).asReduction().getValue().asObject()));
+                //ActionExpr actionExpr1 = (ActionExpr) reduction.get(1).asReduction().getValue().asObject(); //todo: puede recibir un actioNRange
+//                if (actionExpr1 != null) {
+//                    ((ActionName) res1).addFollower(actionExpr1);
+//                }
                 ChoiceElement ch = new ChoiceElement();
                 ch.action = (ActionName) res1;
                 return new Variable(ch);
 
             case RULE_EXP4_UPPERIDENT:
-                //Symbol symbol = new Symbol(123, reduction.get(0).getData().toString()); //reduction.get(1).asReduction().getValue().asDouble()
-                return new Variable(reduction);
+                Symbol symbol = new Symbol(123, reduction.get(0).getData().toString()); //reduction.get(1).asReduction().getValue().asDouble()
+                ActionRange range = new ActionRange((Range) Range.ranges.get(symbol.toString()));
+                return new Variable(range);
             case RULE_LTSSTATELABEL_UPPERIDENT:
 //                symbol = new Symbol(123, reduction.get(0).getData().toString());
 //                actionExpr = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
@@ -339,9 +341,9 @@ public class ReductionHandler {
                 BigDecimal exp2 = reduction.get(2).asReduction().getValue().asNumber();
                 r = new Range();
                 r.low = new Stack();
-                r.low.push(new Symbol(123, exp1));
+                r.low.push(new Symbol(125, exp1));
                 r.high = new Stack();
-                r.high.push(new Symbol(123, exp2));
+                r.high.push(new Symbol(125, exp2));
                 return (new Variable(r));
             case RULE_LTSTRANSITIONS_PIPE:
                 Vector firstv = (Vector) reduction.get(0).asReduction().getValue().asObject();
@@ -352,14 +354,20 @@ public class ReductionHandler {
                 stateExpr.choices.addAll(secondv);
                 return new Variable(stateExpr.choices);
             case RULE_INDEX_LBRACKET_RBRACKET:
-                BigDecimal exp = reduction.get(1).asReduction().getValue().asNumber();
                 Stack stack = new Stack();
+                value = reduction.get(1).asReduction().getValue();
+                obj = reduction.get(1).asReduction().getValue().asObject();
+                if (obj!=null){
+                    return value;
+                }
+                BigDecimal exp = value.asNumber();
                 stack.push(new Symbol(125, exp));
                 a = new ActionExpr(stack);
                 return new Variable(a);
             case RULE_INDEXES:
-                ActionExpr actionExpr = (ActionExpr) reduction.get(0).asReduction().getValue().asObject();
-                return new Variable(actionExpr);
+                //ActionExpr actionExpr = (ActionExpr) reduction.get(0).asReduction().getValue().asObject();
+                //return new Variable(actionExpr);
+                return reduction.get(0).asReduction().getValue();
             default:
                 return new Variable(null);
             //return new Variable(reduction.getValue());
