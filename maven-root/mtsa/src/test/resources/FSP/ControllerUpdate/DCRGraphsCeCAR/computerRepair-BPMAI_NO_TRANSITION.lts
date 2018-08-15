@@ -1,0 +1,209 @@
+set Events = {receiveC,checkC,sendCosts,accept,refuse,repairS,repairH,testSOk,testHOk,testSNOk,testHNOk}
+set Actions = {Events.disable,Events.happened}
+set A = {Actions, exec, finished, enableAll}
+set UncA = {Events.happened}
+set ControllableActions = {A\UncA}
+
+//ENVIRONMENT
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
+
+EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION | 
+			Events.disable -> EXECUTION | 
+			finished -> EXECUTION).
+
+||Environment = (Events:ENABLEMENT/{enableAll/Events.enableAll} || EXECUTION).
+
+// GOALS
+fluent ReceiveCHappened = <receiveC.happened, finished>
+fluent CheckCHappened = <checkC.happened, finished>
+fluent SendCostsHappened = <sendCosts.happened, finished>
+fluent AcceptHappened = <accept.happened, finished>
+fluent RefuseHappened = <refuse.happened, finished>
+fluent RepairSHappened = <repairS.happened, {testSNOk.happened, finished}>
+fluent RepairHHappened = <repairH.happened, {testHNOk.happened, finished}>
+fluent TestSOkHappened = <testSOk.happened, finished>
+fluent TestHOkHappened = <testHOk.happened, finished>
+fluent TestSNOkHappened = <testSNOk.happened, finished>
+fluent TestHNOkHappened = <testHNOk.happened, finished>
+
+fluent ReceiveCEnabled = <enableAll, receiveC.disable>
+fluent CheckCEnabled = <enableAll, checkC.disable>
+fluent SendCostsEnabled = <enableAll, sendCosts.disable>
+fluent AcceptEnabled = <enableAll, accept.disable>
+fluent RefuseEnabled = <enableAll, refuse.disable>
+fluent RepairSEnabled = <enableAll, repairS.disable>
+fluent RepairHEnabled = <enableAll, repairH.disable>
+fluent TestSOkEnabled = <enableAll, testSOk.disable>
+fluent TestHOkEnabled = <enableAll, testHOk.disable>
+fluent TestSNOkEnabled = <enableAll, testSNOk.disable>
+fluent TestHNOkEnabled = <enableAll, testHNOk.disable>
+
+//ltl_properties
+ltl_property ReceiveCBeforeCheckC 	= [](checkC.happened -> ReceiveCHappened)
+ltl_property CheckCBeforeSendCosts 	= [](sendCosts.happened -> CheckCHappened)
+ltl_property SendCostsBeforeAccept 	= [](accept.happened -> SendCostsHappened)
+ltl_property SendCostsBeforeRefuse 	= [](refuse.happened -> (SendCostsHappened && !AcceptHappened) )
+ltl_property AcceptBeforeRepairs 	= []({repairS,repairH}.happened -> AcceptHappened)
+
+fluent RepairSHappenedPrima = <repairS.happened, finished>
+fluent RepairHHappenedPrima = <repairH.happened, finished>
+ltl_property RepairSBeforeTestResponse 	= []( (testSOk.happened -> RepairSHappened) && (testSNOk.happened -> (RepairSHappenedPrima && !TestSOkHappened)) )
+ltl_property RepairHBeforeTestResponse 	= []( (testHOk.happened -> RepairHHappened) && (testHNOk.happened -> (RepairHHappenedPrima && !TestHOkHappened)) )
+
+// Exclusions
+ltl_property ReceiveCHappensOnce = []((ReceiveCHappened && ReceiveCEnabled) -> !exec)
+ltl_property CheckCHappensOnce = []((CheckCHappened && CheckCEnabled) -> !exec)
+ltl_property SendCostsHappensOnce = []((SendCostsHappened && SendCostsEnabled) -> !exec)
+ltl_property AcceptHappensOnce = []((AcceptHappened && AcceptEnabled) -> !exec)
+ltl_property RefuseHappensOnce = []((RefuseHappened && RefuseEnabled) -> !exec)
+ltl_property RepairSHappensOnce = []((RepairSHappened && RepairSEnabled) -> !exec)
+ltl_property RepairHHappensOnce = []((RepairHHappened && RepairHEnabled) -> !exec)
+ltl_property TestHOkHappensOnce = []((TestHOkHappened && TestHOkEnabled) -> !exec)
+ltl_property TestSOkHappensOnce = []((TestSOkHappened && TestSOkEnabled) -> !exec)
+
+fluent TestSOkHappenedThisTurn 	= <testSOk.happened, exec>
+fluent TestHOkHappenedThisTurn 	= <testHOk.happened, exec>
+fluent TestSOkHappenedThisRun 	= <testSOk.happened, receiveC.happened>
+fluent TestHOkHappenedThisRun 	= <testHOk.happened, receiveC.happened>
+fluent RefuseHappenedThisRun	= <refuse.happened, receiveC.happened>
+ltl_property OldFinishedPolicy 	= []( (RefuseHappened -> !exec) &&
+					((TestSOkHappened && TestHOkHappened) -> !exec) &&
+				 (finished -> ( (TestSOkHappenedThisRun && TestHOkHappenedThisTurn) || 
+								(TestSOkHappenedThisTurn && TestHOkHappenedThisRun) || 
+									RefuseHappenedThisRun ) )
+								)
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+
+fluent Exec = <exec, Events.happened>
+controllerSpec ParallelHandS = {
+    safety = {ReceiveCBeforeCheckC, CheckCBeforeSendCosts, SendCostsBeforeAccept, SendCostsBeforeRefuse, AcceptBeforeRepairs,
+			RepairSBeforeTestResponse, RepairHBeforeTestResponse,
+
+			ReceiveCHappensOnce, CheckCHappensOnce, SendCostsHappensOnce, AcceptHappensOnce,
+			RefuseHappensOnce, RepairSHappensOnce, RepairHHappensOnce, TestHOkHappensOnce,
+			TestSOkHappensOnce,
+			OldFinishedPolicy}
+    controllable = {ControllableActions}
+}
+
+controller ||CRS = Environment~{ParallelHandS}.
+||CRSController = (CRS || Environment).//@{Events.happened,finished}.
+
+/*
+deterministic ||CRSHidedController = CRSController. 
+
+BUDGET_PROPOSAL = S0,
+S0 = (receiveC.happened -> S1),
+S1 = (checkC.happened -> S2),
+S2 = (sendCosts.happened -> S3),
+S3 = (refuse.happened -> TOEND | accept.happened -> TOEND),
+TOEND = (finished -> BUDGET_PROPOSAL | finished -> TOEND).
+
+REPAIRING_SOFTWARE = (accept.happened -> S4 | finished -> REPAIRING_SOFTWARE),
+S4 = (repairS.happened -> S5),
+S5 = (testSOk.happened -> TOEND | testSNOk.happened -> S6),
+S6 = (repairS.happened -> S5 | testSNOk.happened -> S6),
+TOEND = (finished -> REPAIRING_SOFTWARE | finished -> TOEND).
+
+REPAIRING_HARDWARE = (accept.happened -> S4 | finished -> REPAIRING_HARDWARE),
+S4 = (repairH.happened -> S5),
+S5 = (testHOk.happened -> TOEND | testHNOk.happened -> S6),
+S6 = (repairH.happened -> S5 | testHNOk.happened -> S6),
+TOEND = (finished -> REPAIRING_HARDWARE | finished -> TOEND).
+
+property ||OLD_DESIRED = (BUDGET_PROPOSAL || REPAIRING_SOFTWARE || REPAIRING_HARDWARE ).
+
+
+||CHECK_OLD = (CRSHidedController || OLD_DESIRED).
+*/
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+ltl_property NewFinishedPolicy 	= []( (RefuseHappened -> !exec) &&
+									(TestSOkHappened -> !exec) &&
+				 (finished -> (TestSOkHappenedThisTurn || RefuseHappenedThisRun) )
+									)
+
+ltl_property RepairHBeforeS = [](repairS.happened -> TestHOkHappened)
+
+
+controllerSpec FirstHThenS = {
+    safety = {ReceiveCBeforeCheckC, CheckCBeforeSendCosts, SendCostsBeforeAccept, SendCostsBeforeRefuse, AcceptBeforeRepairs,
+			RepairSBeforeTestResponse, RepairHBeforeTestResponse, RepairHBeforeS,
+
+			ReceiveCHappensOnce, CheckCHappensOnce, SendCostsHappensOnce, AcceptHappensOnce,
+			RefuseHappensOnce, RepairSHappensOnce, RepairHHappensOnce, TestHOkHappensOnce,
+			TestSOkHappensOnce,
+			NewFinishedPolicy}
+    controllable = {ControllableActions}
+}
+
+controller ||CRSFirstH = Environment~{FirstHThenS}.
+||CRSFirstHController = (CRSFirstH || Environment).//@{Events.happened,finished}.
+/*
+property ||AUX = CRSFirstHController .
+
+NEW_DESIRED = S0,
+S0 = (receiveC.happened -> S1),
+S1 = (checkC.happened -> S2),
+S2 = (sendCosts.happened -> S3),
+S3 = (refuse.happened -> TOEND | accept.happened -> REPAIRING_HARDWARE),
+REPAIRING_HARDWARE = (repairH.happened -> S4),
+S4 = (testHOk.happened -> REPAIRING_SOFTWARE | testHNOk.happened -> S5),
+S5 = (repairH.happened -> S4 | testHNOk.happened -> S5),
+REPAIRING_SOFTWARE = (repairS.happened -> S6),
+S6 = (testSOk.happened -> TOEND | testSNOk.happened -> S7),
+S7 = (repairS.happened -> S6 | testSNOk.happened -> S7),
+TOEND = (finished -> NEW_DESIRED | finished -> TOEND).
+
+
+ ||PPP = NEW_DESIRED.
+
+||CHECK_NEW = (AUX || PPP).
+*/
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+fluent BeginUpdate = <beginUpdate, finished>
+
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
+
+||MappingEnvironment = (Environment || BEFORE_RECONF).
+
+assert AnyAction = (receiveC.disable || checkC.disable|| sendCosts.disable || accept.disable || testHNOk.disable || 
+			testSNOk.disable || refuse.disable || repairS.disable || testHOk.disable || testSOk.disable || repairH.disable || exec || enableAll)
+
+assert OnlyFinishedOnTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction))
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
+ltl_property EMPTY = EmptyTransition
+ltl_property NO_UPDATE_IF_SOFTWARE_REPAIRED = [](EmptyTransition && (TestSOkHappened -> !startNewSpec))
+ltl_property FORCE_FINISHED = [](OnlyFinishedOnTransition && (TestSOkHappened -> !startNewSpec))
+
+updatingController UpdCont = {
+    oldController = CRSController,
+    mapping = MappingEnvironment,
+    oldGoal = ParallelHandS, 
+    newGoal = FirstHThenS,
+//	T = True is executed if no transition requirement is set
+	transition = EMPTY,
+//	transition = NO_UPDATE_IF_SOFTWARE_REPAIRED,
+//	transition = FORCE_FINISHED,
+	nonblocking
+}
+
+||UPDATE_CONTROLLER = (UpdCont).
+
+// ---------------------------TEST AND RESULTS-----------------------------
+//assert S_OLD = (PROCEDURE_WHILE_STOPPED && MAINTEINANCE_GUARANTEED && PROCEDURE_IF_REQUEST && PUMP_OFF_ONLY_OK_NOT_PENDING)
+//assert S_NEW = (NEVER_STOP && MAINTEINANCE_GUARANTEED_NEW && PROCEDURE_IF_REQUEST)
+
+//assert TEST_FORMULA1 = [](!StopOldSpec -> S_OLD)
+//assert TEST_FORMULA2 = [](StartNewSpec -> S_NEW)
+//assert TEST_FORMULA3 = [](beginUpdate -> (<>stopOldSpec && <>startNewSpec && <>reconfigure))
+

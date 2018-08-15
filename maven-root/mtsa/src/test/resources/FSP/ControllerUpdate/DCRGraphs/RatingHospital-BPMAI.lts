@@ -141,8 +141,6 @@ AFTER_RECONF = (A -> AFTER_RECONF).
 assert AnyAction = ({Events.disable} || {Events.happened} || enableAll || exec)
 
 ltl_property NoTransition = []((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
-assert EmptyTransition = []((StopOldSpec && !StartNewSpec) -> !AnyAction)
-//ltl_property Restart = [](EmptyTransition && ((CaccHappened && !CreatecHappened && BeginUpdate) -> (!startNewSpec W finished)) )
 
 updatingController UpdCont = {
     oldController = RatingProcess,

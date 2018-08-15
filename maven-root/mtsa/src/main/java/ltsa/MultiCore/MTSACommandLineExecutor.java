@@ -6,8 +6,8 @@ import ltsa.lts.CompositeState;
 import ltsa.lts.FileInput;
 import ltsa.lts.PrintTransitions;
 import ltsa.ui.FileOutput;
-import ltsa.ui.StandardOutput;
 import org.apache.commons.io.FilenameUtils;
+import org.apache.commons.lang.StringUtils;
 
 import java.io.File;
 import java.io.IOException;
@@ -15,14 +15,14 @@ import java.io.IOException;
 /**
  * Created by Virginia Brassesco on 11/2/16.
  */
-public class TestMultiCore {
-
+public class MTSACommandLineExecutor {
 
     public static void main(String[] args) {
 
         CmdLineParser cmdParser = new CmdLineParser();
         CmdLineParser.Option fileInput = cmdParser.addStringOption('f', "file");
         CmdLineParser.Option directoryInput = cmdParser.addStringOption('d', "directory");
+        CmdLineParser.Option modelName = cmdParser.addStringOption('m', "model");
 
         if (args.length > 0) {
             try {
@@ -31,11 +31,14 @@ public class TestMultiCore {
                 File file = new File(String.valueOf(cmdParser.getOptionValue(fileInput)));
                 File directory = new File(String.valueOf(cmdParser.getOptionValue(directoryInput)));
 
+                String modelToCompose = String.valueOf(cmdParser.getOptionValue(modelName));
 
-                if (directory != null && directory.exists() && directory.isDirectory()) {
-                    iterateDirectory(directory);
-                } else if (file != null && file.exists()) {
-                    buildControllerWithNWorkers(file);
+                String model = StringUtils.defaultIfEmpty(modelToCompose, "C");
+
+                if (directory.exists() && directory.isDirectory()) {
+                    iterateDirectory(directory, model);
+                } else if (file.exists()) {
+                    buildControllerWithNWorkers(file, model);
                 }
 
             } catch (CmdLineParser.OptionException e) {
@@ -48,7 +51,7 @@ public class TestMultiCore {
         }
     }
 
-    private static void buildControllerWithNWorkers(File inputFile) {
+    private static void buildControllerWithNWorkers(File inputFile, String model) {
 
         FileInput inputLTS;
         try {
@@ -60,7 +63,7 @@ public class TestMultiCore {
         try {
             FileOutput file = new FileOutput("transitions."+inputFile.getName());
             FileOutput outputFile = new FileOutput("output."+inputFile.getName());
-            CompositeState cs = MTSCompiler.getInstance().compileComposite("UPDATE_CONTROLLER", inputLTS, outputFile);
+            CompositeState cs = MTSCompiler.getInstance().compileComposite(model, inputLTS, outputFile);
             new PrintTransitions(cs.getComposition()).print(file);
             file.close();
             outputFile.close();
@@ -70,16 +73,14 @@ public class TestMultiCore {
 
     }
 
-
-    private static void iterateDirectory(File inputDirectory) {
+    private static void iterateDirectory(File inputDirectory, String model) {
         for (File fileEntry : inputDirectory.listFiles()) {
             String filename = fileEntry.getName();
             if (fileEntry.isFile() && fileEntry.exists() && FilenameUtils.isExtension(filename, "lts")) {
-                buildControllerWithNWorkers(fileEntry);
+                buildControllerWithNWorkers(fileEntry, model);
             }
         }
     }
-
 
     private static void showUsage() {
         String usage = "Test Multi Core usage:\n\t" +
@@ -91,7 +92,6 @@ public class TestMultiCore {
                 "\t(--worker | -w) <NUMBER_OF_WORKERS> : Specify number of Workers to calculate game rank, default 1.\n";
         System.out.print(usage);
     }
-
 
 }
 
