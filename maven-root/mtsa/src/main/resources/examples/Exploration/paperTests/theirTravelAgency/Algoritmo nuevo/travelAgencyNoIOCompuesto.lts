@@ -1,0 +1,80 @@
+//Travel Agency No I/O Compuesto
+
+set Controllable = {findTripO, confirmTripO, selectFlight, selectHotel, selectCar, makeReservation}
+set Alphabet = 	   {findTripI, confirmTripI, Controllable}
+
+
+set EUAlphabet = {selectFlight, selectHotel, selectCar, makeReservation}
+
+US = (findTripI -> findTripO -> confirmTripI -> confirmTripO -> US).
+
+
+EUF = (selectFlight -> makeReservation-> EUF).
+
+EUH = (selectHotel -> makeReservation -> EUH).
+
+EUC = (selectCar -> makeReservation -> EUC).
+||EU = (EUF||EUH||EUC).
+
+fluent F_FindTripI = <findTripI, findTripO>
+fluent F_FindTripO = <findTripO, findTripI>
+
+fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
+fluent F_ConfirmTripO = <confirmTripO, confirmTripI>
+
+
+fluent F_SelectFlight = <selectFlight, EUAlphabet\{selectFlight}>
+fluent F_SelectHotel = <selectHotel, EUAlphabet\{selectHotel}>
+fluent F_SelectCar = <selectCar, EUAlphabet\{selectCar}>
+
+fluent F_MakeReservation = <makeReservation, EUAlphabet\{makeReservation}>
+
+ltl_property FindTripOAfterSelectFlight = [](F_FindTripO -> F_SelectFlight)
+ltl_property FindTripOAfterSelectHotel = [](F_FindTripO -> F_SelectHotel)
+ltl_property FindTripOAfterSelectCar = [](F_FindTripO -> F_SelectCar)
+
+ltl_property FindTripIBeforeSelectFlight = [](F_SelectFlight -> F_FindTripI)
+ltl_property FindTripIBeforeSelectHotel = [](F_SelectHotel -> F_FindTripI)
+ltl_property FindTripIBeforeSelectCar = [](F_SelectCar -> F_FindTripI)
+
+ltl_property BookFlightBeforeCar = [](F_SelectCar -> F_SelectFlight)
+
+ltl_property ConfirmTripOAfterMakeReservation = [](F_ConfirmTripO -> F_MakeReservation)
+
+ltl_property ConfirmTripIBeforeMakeReservation = [](F_MakeReservation -> F_ConfirmTripI)
+
+
+controllerSpec G = {
+       safety = {ConfirmTripOAfterMakeReservation, ConfirmTripIBeforeMakeReservation,
+				FindTripOAfterSelectFlight, FindTripOAfterSelectHotel, FindTripOAfterSelectCar,
+				FindTripIBeforeSelectFlight, FindTripIBeforeSelectHotel, FindTripIBeforeSelectCar, 
+				BookFlightBeforeCar}
+       controllable = {Controllable}
+}
+
+SELECTFLIGHT = (selectFlight?->SELECTFLIGHT).
+
+SELECTHOTEL = (selectHotel?->SELECTHOTEL).
+
+SELECTCAR = (selectCar?->SELECTCAR).
+
+MAKERESERVATION = (makeReservation?-> MAKERESERVATION).
+
+||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
+
+
+FINDTRIP = (findTripI? -> findTripO? -> FINDTRIP).
+
+CONFIRMTRIP = (confirmTripI? -> confirmTripO? -> CONFIRMTRIP).
+
+||MODELUS = (FINDTRIP || CONFIRMTRIP). 
+
+||WORLD = (EU || US).
+||MODEL = (MODELUS || MODELEU).
+
+exploration EXP = {
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {G}
+}
+

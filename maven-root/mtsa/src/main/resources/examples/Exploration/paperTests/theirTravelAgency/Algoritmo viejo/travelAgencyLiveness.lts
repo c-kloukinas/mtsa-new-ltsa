@@ -1,0 +1,127 @@
+set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
+set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
+
+US = (findTripI -> findTripO -> confirmTripI -> confirmTripO -> US).
+
+
+EUF = (selectFlightI -> selectFlightO -> makeReservationI -> makeReservationO -> EUF).
+
+EUH = (selectHotelI -> selectHotelO -> makeReservationI -> makeReservationO -> EUH).
+
+EUC = (selectCarI -> selectCarO -> makeReservationI -> makeReservationO -> EUC).
+||EU = (EUF||EUH||EUC).
+
+fluent F_FindTripI = <findTripI, findTripO>
+fluent F_FindTripO = <findTripO, findTripI>
+
+fluent F_SelectFlightI = <selectFlightI, selectFlightO> //podria definir select flight O como la negacion de este no??
+fluent F_SelectHotelI = <selectHotelI, selectHotelO>
+fluent F_SelectCarI = <selectCarI, selectCarO>
+
+fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
+fluent F_ConfirmTripO = <confirmTripO, confirmTripI>
+
+fluent F_MakeReservationI = <makeReservationI, makeReservationO>
+fluent F_MakeReservationO = <makeReservationO, makeReservationI>
+
+fluent F_SelectFlightO = <selectFlightO, selectFlightI>
+fluent F_SelectHotelO = <selectHotelO, selectHotelI>
+fluent F_SelectCarO = <selectCarO, selectCarI>
+
+fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
+assert USInControl = F_USInControl
+
+ltl_property FindTripOAfterSelectFlightO = [](F_FindTripO -> F_SelectFlightO)
+ltl_property FindTripOAfterSelectHotelO = [](F_FindTripO -> F_SelectHotelO)
+ltl_property FindTripOAfterSelectCarO = [](F_FindTripO -> F_SelectCarO)
+
+ltl_property FindTripIBeforeSelectFlightI = [](F_SelectFlightI -> F_FindTripI)
+ltl_property FindTripIBeforeSelectHotelI = [](F_SelectHotelI -> F_FindTripI)
+ltl_property FindTripIBeforeSelectCarI = [](F_SelectCarI -> F_FindTripI)
+
+ltl_property BookFlightBeforeCar = [](F_SelectCarI -> F_SelectFlightO)
+//Cambios nuestros
+
+//La idea es que confirmTripO sea el paso final, es decir solo confirmo una vez que fue confirmada la reserva en EU
+
+ltl_property ConfirmTripOAfterMakeReservationO = [](F_ConfirmTripO -> F_MakeReservationO)
+
+ltl_property ConfirmTripIBeforeMakeReservationI = [](F_MakeReservationI -> F_ConfirmTripI)
+
+controllerSpec G = {
+       	safety = {ConfirmTripOAfterMakeReservationO, ConfirmTripIBeforeMakeReservationI,
+				FindTripOAfterSelectFlightO, FindTripOAfterSelectHotelO, FindTripOAfterSelectCarO,
+				FindTripIBeforeSelectFlightI, FindTripIBeforeSelectHotelI, FindTripIBeforeSelectCarI, 
+				BookFlightBeforeCar}
+		liveness = {USInControl}
+       	controllable = {Controllable}
+}
+
+||ENV = (EU||US).
+
+SELECTFLIGHT = (selectFlightI?->selectFlightO?->SELECTFLIGHT).
+
+SELECTHOTEL = (selectHotelI? -> selectHotelO?->SELECTHOTEL).
+
+SELECTCAR = (selectCarI? -> selectCarO?->SELECTCAR).
+
+MAKERESERVATION = (makeReservationI? -> makeReservationO?->MAKERESERVATION).
+
+||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
+
+
+FINDTRIP = (findTripI?->findTripO?->FINDTRIP).
+
+CONFIRMTRIP = (confirmTripI?->confirmTripO?->CONFIRMTRIP).
+
+||MODELUS = (FINDTRIP || CONFIRMTRIP). 
+
+exploration EXP = {
+	environment = {US, EU},
+	model = {MODELUS, MODELEU},
+	goal = {G}
+}
+
+/*
+                       ->   [4, 16, 4, 4, 4, 4, 4, 4, 4, 4, 4]
+Environment states: 6029
+Game states: 6631
+findTripI              ->   [5, 16, 4, 4, 4, 5, 5, 5, 4, 4, 4]
+Environment states: 2662
+Game states: 3264
+selectHotelI           ->   [5, 17, 4, 4, 4, 5, 5, 6, 4, 4, 4]
+Environment states: 2757
+Game states: 3359
+selectHotelO           ->   [5, 18, 4, 4, 4, 5, 5, 5, 4, 4, 5]
+Environment states: 2806
+Game states: 3408
+selectFlightI          ->   [5, 19, 4, 4, 4, 5, 6, 5, 4, 4, 5]
+Environment states: 2974
+Game states: 3576
+selectFlightO          ->   [5, 20, 5, 4, 4, 5, 5, 5, 4, 5, 5]
+Environment states: 3470
+Game states: 4072
+selectCarI             ->   [5, 21, 6, 4, 4, 6, 5, 5, 4, 5, 5]
+Environment states: 4061
+Game states: 4663
+selectCarO             ->   [5, 22, 5, 4, 4, 5, 5, 5, 5, 5, 5]
+Environment states: 6004
+Game states: 6611
+findTripO              ->   [6, 22, 5, 4, 4, 4, 4, 4, 6, 6, 6]
+Environment states: 18032
+Game states: 20031
+confirmTripI           ->   [7, 22, 5, 5, 4, 4, 4, 4, 6, 6, 6]
+Environment states: 15568
+Game states: 17030
+makeReservationI       ->   [7, 23, 5, 6, 4, 4, 4, 4, 6, 6, 6]
+Environment states: 16271
+Game states: 17733
+makeReservationO       ->   [7, 16, 5, 5, 5, 4, 4, 4, 6, 6, 6]
+Environment states: 18199
+Game states: 19753
+confirmTripO           ->   [4, 16, 5, 4, 6, 4, 4, 4, 6, 6, 6]
+Environment states: 10067
+Game states: 10067
+All implementations can be controlled
+Tiempo trascurrido en minutos: 0.7531666666666667
+*/

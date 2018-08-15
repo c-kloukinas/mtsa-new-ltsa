@@ -1,0 +1,105 @@
+C2_A = START,
+START = (getTokenI->getTokenO->AUTHENTICATED | getWeatherI->getWeatherO->START | selectCamera->SELECTED_CAMERA | getForecastI->getForecastO->FORECAST),
+FORECAST = (getForecastI->getForecastO->FORECAST | exitI->exitO->START),
+SELECTED_CAMERA = (selectCamera->SELECTED_CAMERA | getVideoI->getVideoO->START),
+AUTHENTICATED = (moveWithTokenI->MOVINGI),
+MOVINGI = (moveWithTokenO->MOVINGO | exitI->exitO->START | selectCamera->AUTHENTICATED_SELECTED_CAMERA), 
+MOVINGO = (moveWithTokenI->MOVINGI | exitI->exitO->START | selectCamera->AUTHENTICATED_SELECTED_CAMERA),
+AUTHENTICATED_SELECTED_CAMERA = (selectCamera->AUTHENTICATED_SELECTED_CAMERA | getVideoI->getVideoO->AUTHENTICATED_STREAM),
+AUTHENTICATED_STREAM = (moveWithTokenI->MOVINGI | exitI->exitO->START).
+
+WEATHER_SERVICE = START,
+START = (getTemperature->getHumidity->getWind->FORECAST | getForecast->FORECAST),
+FORECAST = (getForecast->FORECAST | getTemp->getHumidity->getWind->FORECAST).
+
+
+UAV = START,
+START = 			(getIdentifier->takeOff->IN_AIR),
+IN_AIR = 			(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED),
+MOVING = 			(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED),
+SELECTED_CAMERA = 	(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | getStream->STREAMING),
+STREAMING = 		(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED | {zoomIn, zoomOut}->STREAMING),
+LANDED = 			(quit->START).
+
+
+//Las acciones de C2 son las que recibo, y las que envio son las de UAV y WEATHER SERVICE
+set ControllableC2 = 	{getForecastI, getWeatherI, getTokenI, moveWithTokenI, selectCamera, getVideoI, exitI}
+set UncontrollableC2 = 	{getForecastO, getWeatherO, getTokenO, moveWithTokenO, getVideoO, exitO}
+set UncontrollableWeather = {getTemperature, getHumidity, getWind, getForecast}
+set UncontrollableUAV = {getIdentifier, takeOff, moveWithIdentifier, chooseCamera, getStream, zoomIn, zoomOut, land, quit}
+
+set ControllableMediator = {UncontrollableWeather, UncontrollableUAV}
+
+
+
+
+property Authentication = (getToken->getIdentifier->Authentication).
+
+property Forecast = (getForecastOp->getForecast->Forecast).
+
+property Move = (moveWithToken->moveWithIdentifier->Move).
+
+property VideoStreaming = (getVideo->getStream->VideoStreaming).
+
+property Camera = (selectCamera->chooseCamera->Camera).
+
+property Finish = (quit->exit->Finish).
+
+property Weather = (getWeather->getTemperature->getHumidity->getWind->Weather).
+
+
+
+/*
+//Me habla C2 y yo le hablo a weather service y UAV
+
+fluent F_Token = <getToken, exit>
+fluent F_Identifier = <getIdentifier, quit>
+
+ltl_property Authentication = [](F_Identifier -> F_Token)
+
+fluent F_GetForecast = <getForecast, UncontrollableWeather\{getForecast}>
+fluent F_GetForecastOp = <getForeCasOp, exit>
+
+ltl_property Forecast = [](F_GetForecast->F_GetForecastOp)
+
+fluent F_MoveWithToken = <moveWithToken, exit>
+fluent F_MoveWithIdentifier = <moveWithIdentifier, land>
+
+ltl_property Move = [](F_MoveWithIdentifier-> F_MoveWithToken)
+
+fluent F_GetVideo = <getVideo, ControllableC2\{getVideo}>
+fluent F_GetStream = <getStream, {chooseCamera, moveWithIdentifier, land}>
+
+ltl_property VideoStreaming = [](F_GetStream->F_GetVideo)
+
+fluent F_SelectCamera = <selectCamera, ControllableC2\{selectCamera}>
+fluent F_ChooseCamera = <chooseCamera, UnControllableUAV\{chooseCamera}>
+
+ltl_property Camera = [](F_ChooseCamera -> F_SelectCamera)
+
+fluent F_Exit = <exit, ControllableC2\{exit}>
+fluent F_Quit = <quit, UncontrollableUAV\{quit}>
+
+ltl_property Finish = [](F_Exit-> F_Quit)
+
+fluent F_GetWeather = <getWeather, ControllableC2\{getWeather}>
+fluent F_GetTemperature = <getTemperature, getForecast>
+fluent F_GetHumidity = <getHumidity, getForecast>
+fluent F_GetWind = <getWind, getForecast>
+
+assert GetThree = (F_GetTemperature && F_GetHumidity && F_GetWind)
+
+ltl_property Weather = [](GetThree->F_GetWeather)
+*/
+
+||ENV = (C2_A || WEATHER_SERVICE || UAV).
+
+controllerSpec Goal = 
+{
+	safety = {Authentication, Forecast, Move, VideoStreaming, Camera, Finish, Weather}
+	controllable = {ControllableMediator}
+}
+
+controller ||Mediator = (ENV)~{Goal}. 
+
+//Modelar Input y Output
