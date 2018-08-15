@@ -164,15 +164,17 @@ public class MTSExplorer {
     }
 
     //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
-    public void refineKnowledge(Set<String> notImplementedActions) {
+    public void refineKnowledge(Set<String> notImplementedControllableActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
-            knowledge.updateCurrentStateActions(i, notImplementedActions);
+            knowledge.updateCurrentStateActions(i, notImplementedControllableActions, this.goal.getControllableActions());
     }
     
 
     public int getCurrentStateNumber(String machineName)
     {
         Long knowledgeState = this.knowledge.getCurrentState(machineName);
+        //Si knowledgeState y worldState son los dos distintos de null, la maquina se llama igual.
+        // Esto pasa para todas las de safety, entonces solo retorno el del knowledge
         if(knowledgeState != null)
             return knowledgeState.intValue();
         else

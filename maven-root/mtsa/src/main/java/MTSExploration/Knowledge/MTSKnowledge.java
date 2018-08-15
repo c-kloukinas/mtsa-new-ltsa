@@ -94,10 +94,10 @@ public class MTSKnowledge {
     }
 
     /**
-     * Only called when no action has been executed
+     * Only called when no action has been executed. Deletes all controllable actions that were chosen, and also the uncontrollable ones
      * @param machineIdx
      */
-    public void updateCurrentStateActions(int machineIdx, Set<String> notImplementedActions)
+    public void updateCurrentStateActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions)
     {
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
@@ -108,7 +108,7 @@ public class MTSKnowledge {
             Pair<String, Long> pair = maybeIterator.next();
             String action = pair.getFirst();
             Long to = pair.getSecond();
-            if(notImplementedActions.contains(action))
+            if(notImplementedControllableActions.contains(action) || !controllableActions.contains(action))
                 machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE);
         }
 

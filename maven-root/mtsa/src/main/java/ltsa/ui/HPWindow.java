@@ -2263,10 +2263,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void printExecutedActionAndCurrentState()
     {
-        String currentStates = "[";
-        Long[] knowledgeStates = mtsExplorer.getLastVisitedStates();
         String action;
-
         String executedAction = mtsExplorer.getLastExecutedAction();
         Set<String> chosenActions = mtsExplorer.getChosenActions();
 
@@ -2277,18 +2274,13 @@ public class HPWindow extends JFrame implements Runnable {
 
         action = String.format("%-40s", action);
 
-        for(int i = 0; i < knowledgeStates.length; i++)
-        {
-            currentStates+= knowledgeStates[i].toString();
-            if(i==knowledgeStates.length-1)
-                currentStates+="]";
-            else
-                currentStates+=", ";
-        }
-        this.ltsOutput.outln( action + " ->   " + currentStates);
+        ArrayList<Long> currentStates = new ArrayList<>();
+        for(CompactState m: current.machines)
+            currentStates.add((long)mtsExplorer.getCurrentStateNumber(m.name));
+
+        this.ltsOutput.outln( action + " -> " + currentStates.toString());
     }
 
-    //TODO: rehacer esto es horrible
     private void drawExplorationMachines()
     {
         //Update knowledge machines in current
@@ -2330,7 +2322,6 @@ public class HPWindow extends JFrame implements Runnable {
         while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer))
             mtsControlProblemAnswer = exploration_step();
 
-        //TODO: cambiar esto
         double total = System.currentTimeMillis() - start;
         double dminutes = total/(60*1000);
         double fractionalPartOfMinutes = dminutes % 1;
