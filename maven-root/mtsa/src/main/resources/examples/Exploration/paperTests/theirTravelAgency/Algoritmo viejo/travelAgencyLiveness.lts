@@ -19,14 +19,14 @@ fluent F_SelectHotelI = <selectHotelI, selectHotelO>
 fluent F_SelectCarI = <selectCarI, selectCarO>
 
 fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
-fluent F_ConfirmTripO = <confirmTripO, confirmTripI>
+fluent F_ConfirmTripO = <confirmTripO, findTripI>
 
 fluent F_MakeReservationI = <makeReservationI, makeReservationO>
-fluent F_MakeReservationO = <makeReservationO, makeReservationI>
+fluent F_MakeReservationO = <makeReservationO, findTripI>
 
-fluent F_SelectFlightO = <selectFlightO, selectFlightI>
-fluent F_SelectHotelO = <selectHotelO, selectHotelI>
-fluent F_SelectCarO = <selectCarO, selectCarI>
+fluent F_SelectFlightO = <selectFlightO, findTripI>
+fluent F_SelectHotelO = <selectHotelO, findTripI>
+fluent F_SelectCarO = <selectCarO, findTripI>
 
 fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
 assert USInControl = F_USInControl

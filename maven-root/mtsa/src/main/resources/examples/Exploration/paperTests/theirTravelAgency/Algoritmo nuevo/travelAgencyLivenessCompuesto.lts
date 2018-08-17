@@ -61,13 +61,13 @@ controllerSpec G = {
 }
 
 
-SELECTFLIGHT = (selectFlightI?->selectFlightO?->SELECTFLIGHT).
+SELECTFLIGHT = (selectFlightI? -> selectFlightO? -> SELECTFLIGHT).
 
-SELECTHOTEL = (selectHotelI? -> selectHotelO?->SELECTHOTEL).
+SELECTHOTEL = (selectHotelI? -> selectHotelO? -> SELECTHOTEL).
 
-SELECTCAR = (selectCarI? -> selectCarO?->SELECTCAR).
+SELECTCAR = (selectCarI? -> selectCarO? -> SELECTCAR).
 
-MAKERESERVATION = (makeReservationI? -> makeReservationO?->MAKERESERVATION).
+MAKERESERVATION = (makeReservationI? -> makeReservationO? -> MAKERESERVATION).
 
 ||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
 

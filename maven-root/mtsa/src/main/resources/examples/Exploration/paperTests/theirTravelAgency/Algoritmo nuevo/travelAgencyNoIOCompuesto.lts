@@ -20,7 +20,7 @@ fluent F_FindTripI = <findTripI, findTripO>
 fluent F_FindTripO = <findTripO, findTripI>
 
 fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
-fluent F_ConfirmTripO = <confirmTripO, confirmTripI>
+fluent F_ConfirmTripO = <confirmTripO, findTripI>
 
 
 fluent F_SelectFlight = <selectFlight, EUAlphabet\{selectFlight}>
