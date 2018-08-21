@@ -305,14 +305,33 @@ public class ReductionHandler {
 
                 return new Variable(choice);
             case RULE_COMPOSITIONKIND:
+            case RULE_COMPOSITIONKIND_CLOUSURE:
+            case RULE_COMPOSITIONKIND_ABSTRACT:
+            case RULE_COMPOSITIONKIND_DETERMINISTIC:
+            case RULE_COMPOSITIONKIND_MINIMAL:
+            case RULE_COMPOSITIONKIND_COMPOSE:
+            case RULE_COMPOSITIONKIND_PROPERTY:
+            case RULE_COMPOSITIONKIND_OPTIMISTIC:
+            case RULE_COMPOSITIONKIND_PESSIMISTIC:
+            case RULE_COMPOSITIONKIND_COMPONENT:
+            case RULE_COMPOSITIONKIND_CONTROLLER:
+            case RULE_COMPOSITIONKIND_STARENV:
+            case RULE_COMPOSITIONKIND_PLANT:
+            case RULE_COMPOSITIONKIND_CHECKCOMPATIBILITY:
+            case RULE_COMPOSITIONKIND_PROBABILISTIC:
+            case RULE_COMPOSITIONKIND_MDP:
                 String kind = "";
                 if (reduction.size() > 0) {
-                    kind = reduction.get(0).asReduction().getValue().asString();
+                    kind = reduction.get(0).getData().toString();
                 }
                 return new Variable(kind);
+            case RULE_COMPOSITION_PIPEPIPE_UPPERIDENT_EQ_LPAREN_RPAREN:
+                name = reduction.get(1).getData().toString();
+                Object obj = reduction.get(4).asReduction().getValue().asObject(); // todo: RULE_COMPOSITIONEXP_PIPEPIPE
+                break;
             case RULE_COMPOSITIONDEF_DOT:
                 ProcessSpec pe = new ProcessSpec();
-                Object obj = reduction.get(1).asReduction().getValue().asObject();
+                obj = reduction.get(1).asReduction().getValue().asObject();
 
                 if (obj instanceof Vector) {
                     pe.stateDefns = (Vector<StateDefn>) reduction.get(1).asReduction().getValue().asObject();
