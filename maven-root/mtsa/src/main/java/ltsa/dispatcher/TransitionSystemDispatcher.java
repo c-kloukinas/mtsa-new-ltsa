@@ -342,7 +342,7 @@ public class TransitionSystemDispatcher {
             mdpComposeAbstraction(compositeState, ltsOutput);
         } else if (compositeState.makeEnactment) {
             mdpComposeEnactment(compositeState, compositeState.enactmentControlled, ltsOutput);
-        } else {
+        } else if (!compositeState.isHeuristic) {
             compositeState.compose(ltsOutput);
         }
     }
