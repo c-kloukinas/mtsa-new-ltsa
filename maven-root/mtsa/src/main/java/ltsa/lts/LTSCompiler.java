@@ -1064,7 +1064,15 @@ public class LTSCompiler {
 		Symbol temp = current;
 		expectBecomes();
 		next_symbol();
-		LabelSet ls = new LabelSet(temp, setValue());
+		Vector<ActionLabels> actions = setValue();
+		if(current.kind == Symbol.WHEN){
+			next_symbol();
+			Stack guard = new Stack<Symbol>();
+			expression(guard);
+			new LabelSet(temp, actions,guard);
+		}else{
+			new LabelSet(temp, actions);
+		}
 		push_symbol();
 	}
 

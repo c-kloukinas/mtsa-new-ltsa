@@ -9,6 +9,8 @@ public abstract class ActionLabels {
 
 	protected ActionLabels follower; // next part of compound label
 
+	protected Stack guard;
+
 	public void addFollower(ActionLabels f) {
 		follower = f;
 	}
