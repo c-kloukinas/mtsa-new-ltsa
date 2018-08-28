@@ -4,6 +4,7 @@ import com.creativewidgetworks.goldparser.engine.Reduction;
 import com.creativewidgetworks.goldparser.engine.Token;
 import com.creativewidgetworks.goldparser.parser.Variable;
 import ltsa.lts.*;
+import ltsa.lts.util.LTSUtils;
 
 import javax.swing.*;
 import java.math.BigDecimal;
@@ -92,7 +93,7 @@ public class ReductionHandler {
                 Token result = reduction.get(1);
                 switch (result.asString()) {
                     case "[Ident]":
-                        leftSet.add((ActionName)result.asReduction().getValue().asObject());
+                        leftSet.add((ActionName) result.asReduction().getValue().asObject());
                         return new Variable(leftSet);
                     default:
                         return result.asReduction().getValue();
@@ -102,7 +103,7 @@ public class ReductionHandler {
                 Vector<ActionName> leftSetAN = new Vector<>();
                 switch (leftObject.asString()) {
                     case "[Ident]":
-                        leftSetAN.add((ActionName)leftObject.asReduction().getValue().asObject());
+                        leftSetAN.add((ActionName) leftObject.asReduction().getValue().asObject());
                         break;
                     default:
                         leftSetAN = (Vector) reduction.get(0).asReduction().getValue().asObject();
@@ -195,10 +196,23 @@ public class ReductionHandler {
                 vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
                 return new Variable(vectorSD);
             case RULE_COMPOSITION:
-                //asigno el vector a la variable stateDefns
-                //el nombre deberia ser tomar el primero y usar ese nombre
-                ProcessSpec p = new ProcessSpec(); //no entra nunca
-                break;
+                ProcessSpec pe = new ProcessSpec();
+                Object obj = reduction.get(1).asReduction().getValue().asObject();
+
+                if (obj instanceof Vector) {
+                    pe.stateDefns = (Vector<StateDefn>) reduction.get(1).asReduction().getValue().asObject();
+                } else {
+                    vectorSD.clear();
+                    vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
+                    pe.stateDefns = vectorSD;
+                }
+
+                name = pe.getname();
+                if (_ps.put(name, pe) != null) {
+                    Diagnostics.fatal(
+                            "Duplicate process definition: " + name, name);
+                }
+                return new Variable(pe);
             case RULE_LTSTRANSITIONS:
                 Vector<ChoiceElement> vectorChoice = new Vector<ChoiceElement>();
                 vectorChoice.addElement((ChoiceElement) reduction.get(0).asReduction().getValue().asObject());
@@ -248,7 +262,7 @@ public class ReductionHandler {
                 break;
             case RULE_LTSSIMPLETRACELABEL:
                 Object res1 = reduction.get(0).asReduction().getValue().asObject();
-                ((ActionName) res1).addFollower(((ActionRange)reduction.get(1).asReduction().getValue().asObject()));
+                ((ActionName) res1).addFollower(((ActionRange) reduction.get(1).asReduction().getValue().asObject()));
                 //ActionExpr actionExpr1 = (ActionExpr) reduction.get(1).asReduction().getValue().asObject(); //todo: puede recibir un actioNRange
 //                if (actionExpr1 != null) {
 //                    ((ActionName) res1).addFollower(actionExpr1);
@@ -327,26 +341,36 @@ public class ReductionHandler {
                 return new Variable(kind);
             case RULE_COMPOSITION_PIPEPIPE_UPPERIDENT_EQ_LPAREN_RPAREN:
                 name = reduction.get(1).getData().toString();
-                Object obj = reduction.get(4).asReduction().getValue().asObject(); // todo: RULE_COMPOSITIONEXP_PIPEPIPE
-                break;
+                obj = reduction.get(4).asReduction().getValue().asObject();
+                CompositionExpression c = new CompositionExpression();
+                c.setName(new Symbol(123, name));
+                CompositeBody b = new CompositeBody();
+                b.procRefs = (Vector<CompositeBody>) obj;
+                c.body = b;
+                if (_cs.put(name, c) != null) {
+                    Diagnostics.fatal("duplicate composite definition: " + name, name);
+                }
+                return new Variable(c);
+            case RULE_COMPOSITIONEXP_PIPEPIPE:
+                Vector<CompositeBody> vector = new Vector<CompositeBody>();
+                obj = reduction.get(0).asReduction().getValue().asObject();
+                Object obj2 = reduction.get(2).asReduction().getValue().asObject();
+                //asumo que los dos son singleton para empezar
+                b = new CompositeBody();
+                b.singleton = (ProcessRef) obj;
+                vector.add(b);
+                b = new CompositeBody();
+                b.singleton = (ProcessRef) obj2;
+                vector.add(b);
+                return new Variable(vector);
+            case RULE_COMPOSITIONEXP2_UPPERIDENT:
+                name = reduction.get(0).getData().toString();
+                ProcessRef processRef = new ProcessRef();
+                processRef.name = new Symbol(123, name);
+                return new Variable(processRef);
             case RULE_COMPOSITIONDEF_DOT:
-                ProcessSpec pe = new ProcessSpec();
-                obj = reduction.get(1).asReduction().getValue().asObject();
-
-                if (obj instanceof Vector) {
-                    pe.stateDefns = (Vector<StateDefn>) reduction.get(1).asReduction().getValue().asObject();
-                } else {
-                    vectorSD.clear();
-                    vectorSD.addElement((StateDefn) reduction.get(1).asReduction().getValue().asObject());
-                    pe.stateDefns = vectorSD;
-                }
-
-                name = pe.getname();
-                if (_ps.put(name, pe) != null) {
-                    Diagnostics.fatal(
-                            "Duplicate process definition: " + name, name);
-                }
-                return new Variable(pe);
+                //aca tiene el nombre adelante, hay q agarrar el composite q viene y asignarle true en los kind q me llegan
+                return reduction.get(1).asReduction().getValue();
             case RULE_RANGEDEF_RANGE_UPPERIDENT_EQ:
                 name = reduction.get(1).getData().toString();
                 r = (Range) reduction.get(3).asReduction().getValue().asObject();
@@ -376,7 +400,7 @@ public class ReductionHandler {
                 Stack stack = new Stack();
                 value = reduction.get(1).asReduction().getValue();
                 obj = reduction.get(1).asReduction().getValue().asObject();
-                if (obj!=null){
+                if (obj != null) {
                     return value;
                 }
                 BigDecimal exp = value.asNumber();
@@ -475,6 +499,5 @@ public class ReductionHandler {
 
 
     }
-
 }
 

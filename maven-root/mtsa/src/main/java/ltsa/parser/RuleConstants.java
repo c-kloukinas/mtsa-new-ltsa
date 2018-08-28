@@ -96,7 +96,7 @@ public interface RuleConstants {
     final int RULE_COMPOSITIONKIND_PROBABILISTIC = 92;  // <Composition Kind> ::= probabilistic
     final int RULE_COMPOSITIONKIND_MDP = 93;  // <Composition Kind> ::= mdp
     final int RULE_COMPOSITIONKIND = 94;  // <Composition Kind> ::=
-    final int RULE_COMPOSITION = 95;  // <Composition> ::= <Lts States>
+    final int RULE_COMPOSITION = 95;  // <Composition> ::= <Lts States> //TODO: o son stateDef o son compositions Falta regla upperident de
     final int RULE_COMPOSITION_PIPEPIPE_UPPERIDENT_EQ_LPAREN_RPAREN = 96;  // <Composition> ::= '||' UpperIdent '=' '(' <Composition Exp> ')' <Composition Suffix>
     final int RULE_COMPOSITIONSUFFIX_TILDE_LBRACE_UPPERIDENT_RBRACE = 97;  // <Composition Suffix> ::= '~' '{' UpperIdent '}'
     final int RULE_COMPOSITIONSUFFIX_AT = 98;  // <Composition Suffix> ::= '@' <Set>
