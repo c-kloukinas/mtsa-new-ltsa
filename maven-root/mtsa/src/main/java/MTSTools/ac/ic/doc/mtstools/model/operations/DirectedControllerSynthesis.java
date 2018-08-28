@@ -106,6 +106,9 @@ public class DirectedControllerSynthesis<State, Action> {
 	/** Set of states in a loop. */
 	private Set<Compostate> loop;
 	
+	/** Set of states in a CCC. */
+	private Set<Compostate> ccc;
+	
 	/** Set of ancestor states with remaining options. */
 	private Set<Compostate> unsettled;
 	
@@ -186,6 +189,7 @@ public class DirectedControllerSynthesis<State, Action> {
 		visited = new HashSet<>();
 		marked = new HashSet<>();
 		loop = new HashSet<>();
+		ccc = new HashSet<>();
 		unsettled = new HashSet<>();
 		dag = new BidirectionalMap<>();
 		ancestorStates = new ArrayList<>();
@@ -437,6 +441,7 @@ public class DirectedControllerSynthesis<State, Action> {
 	private void clearLoopDetection() {
 		dag.clear();
 		loop.clear();
+		ccc.clear();
 		marked.clear();
 		unsettled.clear();
 	}
@@ -445,8 +450,8 @@ public class DirectedControllerSynthesis<State, Action> {
 	/** Returns a map representing a DAG from parent to child.
 	 *  The child state in a terminal node indicates a loop. */
 	private void buildAncestorsDAG(Compostate child, Compostate parent) {
-		ancestorStates.add(parent);
-		visited.add(parent);
+		ancestorStates.add(child);
+		visited.add(child);
 		for (int i = 0; i < ancestorStates.size(); ++i) {
 			Compostate state = ancestorStates.get(i);
 			for (Pair<HAction,Compostate> predecesor : state.getParents()) {
@@ -480,6 +485,28 @@ public class DirectedControllerSynthesis<State, Action> {
 			}
 		}
 		ancestorStates.clear();
+		if (loop.contains(parent))
+			gatherCCC(parent, child);
+	}
+	
+	
+	/** Gathers the states in a CCC. */
+	private void gatherCCC(Compostate parent, Compostate child) {
+		for (Compostate state : loop) {
+			ccc.add(state);
+			for (Compostate s : dag.getV(state)) {
+				if (!loop.contains(s) && ccc.add(s))
+					ancestorStates.add(state);
+			}
+		}
+		for (int i = 0; i < ancestorStates.size(); ++i) {
+			Compostate state = ancestorStates.get(i);
+			for (Compostate s : dag.getV(state)) {
+				if (ccc.add(s))
+					ancestorStates.add(s);
+			}
+		}
+		ancestorStates.clear();		
 	}
 	
 	
@@ -709,23 +736,23 @@ public class DirectedControllerSynthesis<State, Action> {
 		Set<Pair<HAction,Compostate>> transitions = new HashSet<>();
 		while (!descendants.isEmpty()) {
 			Compostate successor = descendants.remove();
-			if (successor.isControlled() && successor.getDistance() != 1) {
-				BinaryRelationImpl.RelPair<HAction,Compostate> best =
-					new BinaryRelationImpl.RelPair<>();
-				int distance = INF;
-				Status goal = Status.WEAK;
-				for (Pair<HAction,Compostate> transition : successor.getChildren()) {
-					Compostate child = transition.getSecond();
-					if (!isGoal(child) && !isUnsettled(child))
-						continue;
-					int update = transition.getSecond().getDistance();
-					Status status = successor.getStatus();
-					if (goal.precedence > status.precedence || distance >= update) {
-						goal = status;
-						distance = update;
-						best.copy(transition);
-					}
+			BinaryRelationImpl.RelPair<HAction,Compostate> best =
+				new BinaryRelationImpl.RelPair<>();
+			int distance = INF;
+			Status goal = Status.WEAK;
+			for (Pair<HAction,Compostate> transition : successor.getChildren()) {
+				Compostate child = transition.getSecond();
+				if (!isGoal(child) && !isUnsettled(child))
+					continue;
+				int update = transition.getSecond().getDistance();
+				Status status = successor.getStatus();
+				if (goal.precedence > status.precedence || distance >= update) {
+					goal = status;
+					distance = update;
+					best.copy(transition);
 				}
+			}
+			if (successor.isControlled() && successor.getDistance() != 1) {
 				if (best.getFirst() != null) {
 					if (best.getSecond().isStatus(Status.WEAK)) { // if best is WEAK we add all transitions with the best estimate
 						for (Pair<HAction,Compostate> transition : successor.getChildren()) {
@@ -740,15 +767,16 @@ public class DirectedControllerSynthesis<State, Action> {
 				}
 			} else {
 				for (Pair<HAction, Compostate> transition : successor.getChildren()) { // add all uncontrollable actions
-					Compostate child = transition.getSecond();
 					HAction action = transition.getFirst();
+					Compostate child = transition.getSecond();
 					if (child.isStatus(Status.NONE) || isError(child) || (!nonblocking && child.isStatus(Status.WEAK))) {
 						if (!action.isControllable())
 							return null;
 						else
 							continue;
 					}
-					transitions.add(new Pair<>(transition.getFirst(), child));
+					if (!action.isControllable() || transition.equals(best))
+						transitions.add(new Pair<>(action, child));
 				}
 			}
 			if (!reachability && transitions.isEmpty()) // with a liveness goal I should never add a deadlock to the solution...
@@ -2033,13 +2061,12 @@ public class DirectedControllerSynthesis<State, Action> {
 		public boolean addRecommendation(HAction action, HEstimate estimate) {
 			boolean uncontrollableAction = !action.isControllable();
 			if (controlled) { // may not work with lists of recommendations 
-				if (uncontrollableAction) {
+				if (uncontrollableAction)
 					controlled = false;
-				}
 			}
-			if ((controlled || uncontrollableAction) && !estimate.isConflict()) // update recommendation
+			if (!estimate.isConflict()) // update recommendation
 				recommendations.add(new Recommendation(this, action, estimate));
-			boolean error = !controlled && uncontrollableAction && estimate.isConflict();
+			boolean error = uncontrollableAction && estimate.isConflict();
 			if (error) // an uncontrollable state with at least one INF estimate is an automatic error
 				recommendations.clear();
 			return error;
@@ -2110,7 +2137,7 @@ public class DirectedControllerSynthesis<State, Action> {
 				Compostate child = transition.getSecond();
 				if (child.isStatus(Status.ERROR))
 					continue;
-				if (child.isStatus(Status.STRONG) || child.isStatus(Status.WEAK) || loop.contains(child)) {
+				if (child.isStatus(Status.STRONG) || child.isStatus(Status.WEAK) || ccc.contains(child)) {
 					if (action.isControllable())
 						controllableGoals++;
 				} else {
