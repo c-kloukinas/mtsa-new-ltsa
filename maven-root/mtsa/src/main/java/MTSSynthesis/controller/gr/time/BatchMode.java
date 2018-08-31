@@ -3,6 +3,7 @@ import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
 import MTSSynthesis.ar.dc.uba.output.ChannelManager;
 import MTSSynthesis.ar.dc.uba.output.TextFile;
 import MTSSynthesis.ar.dc.uba.output.MessageType;
+import com.google.zxing.common.StringUtils;
 import jargs.gnu.CmdLineParser;
 import ltsa.ui.FileInput;
 
@@ -64,16 +65,24 @@ public class BatchMode {
                     }
                 }
 
-                myChanelManager.setMode(Mode.TRANSLATE);
+                myChanelManager.setMode(Mode.TRANSLATE_PYTHON);
 
-                try{
+                try {
                     String prefixName = canonicalPath + "/";
 
-                    if (myChanelManager.getMode().equals(Mode.TRANSLATE)){
+                    if (myChanelManager.getMode().equals(Mode.TRANSLATE_MONITOR)) {
                         for (File fileEntry : input.listFiles()) {
                             String filename = fileEntry.getName();
                             if (fileEntry.isFile() && fileEntry.exists() && isExtension(filename, "lts")) {
-                                initializeTranslateChannels(myChanelManager, canonicalPath, filename.replace(".lts",""));
+                                initializeTranslateMonitorsChannels(myChanelManager, canonicalPath, filename.replace(".lts", ""));
+                                buildControllerWithNWorkers(fileEntry);
+                            }
+                        }
+                    } else if (myChanelManager.getMode().equals(Mode.TRANSLATE_PYTHON)){
+                        for (File fileEntry : input.listFiles()) {
+                            String filename = fileEntry.getName();
+                            if (fileEntry.isFile() && fileEntry.exists() && isExtension(filename, "lts")) {
+                                initializeTranslatePythonChannels(myChanelManager, canonicalPath, filename.replace(".lts", ""));
                                 buildControllerWithNWorkers(fileEntry);
                             }
                         }
@@ -129,13 +138,19 @@ public class BatchMode {
                 "Transitions Removed, Best on Universal States, Best on Universal, All Universal Schedules, #Controllers, All Universal Schedules 1c, #Controllers 1c, All Best Schedules, #Best Controllers, Evaluation (all controllers) Time, ");
     }
 
-    private static void initializeTranslateChannels(ChannelManager myChanelManager, String canonicalPath, String prefix) throws IOException {
+    private static void initializeTranslateMonitorsChannels(ChannelManager myChanelManager, String canonicalPath, String prefix) throws IOException {
         String prefixName = canonicalPath.replace("mtsa_models","state_machines") + "/" + prefix;
         TextFile transitions = new TextFile(prefixName + "_transitions.txt");
         TextFile states = new TextFile(prefixName + "_states.txt");
         myChanelManager.replaceOutput(MessageType.TRANSITIONS, transitions);
         myChanelManager.replaceOutput(MessageType.STATES,states);
 
+    }
+
+    private static void initializeTranslatePythonChannels(ChannelManager myChanelManager, String canonicalPath, String prefix) throws IOException {
+        String prefixName = canonicalPath.replace("mtsa_models","python_models") + "/" + prefix;
+        TextFile output_py = new TextFile(prefixName + ".py");
+        myChanelManager.replaceOutput(MessageType.PYTHON, output_py);
     }
 
     private static void buildControllerWithNWorkers(File inputFile) {

@@ -1568,10 +1568,12 @@ public class TransitionSystemDispatcher {
 	}
 	
 	public static void synthesiseGR(CompositeState compositeState, LTSOutput output) {
-		if(ChannelManager.getInstance().getMode().equals(Mode.BATCH)){
-			doFullLatencyTest(compositeState,output);
-		}else if(ChannelManager.getInstance().getMode().equals(Mode.TRANSLATE)){
-			translateToMonitorFormat(compositeState,output);
+		if (ChannelManager.getInstance().getMode().equals(Mode.BATCH)) {
+			doFullLatencyTest(compositeState, output);
+		} else if (ChannelManager.getInstance().getMode().equals(Mode.TRANSLATE_MONITOR)) {
+			translateToMonitorFormat(compositeState, output);
+		} else if (ChannelManager.getInstance().getMode().equals(Mode.TRANSLATE_PYTHON)){
+			translateEnvironmentAndControllerToPython(compositeState, output);
 		}else{
 			CompactState composition = compositeState.getComposition();
 			if (composition != null) {
@@ -1679,6 +1681,151 @@ public class TransitionSystemDispatcher {
 		}else{
 			throw new RuntimeException("It is not possible to get the universal controller to a problem with no solution.");
 		}
+	}
+
+	public static void translateEnvironmentAndControllerToPython(CompositeState compositeState, LTSOutput output){
+		GRControllerGoal<String> goal = compositeState.goal;
+		CompactState composedEnvironment =  compositeState.composition;
+		boolean isMTS = MTSUtils.isMTSRepresentation(composedEnvironment);
+		HeuristicControllerSynthesiser<Long,String> synthesiser = new HeuristicControllerSynthesiser<Long, String>();
+
+		if(!isMTS){
+			MTS<Long, String> composedEnv = AutomataToMTSConverter.getInstance().convert(composedEnvironment);
+			MTS<Long, String> plant = ControllerUtils.embedFluents(composedEnv, goal, output);
+			ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
+			MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
+			GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+			MTS<Long, String> controller = transformer.transform(synthesised);
+
+			LatencyUtils<Long,String> utils = new LatencyUtils<>();
+
+
+			if(goal.isReachability()){
+				controller = synthesiser.applyReachabilityPruning(controller, goal);
+			}
+
+
+			//Minimise
+			CompactState compactState = MTSToAutomataConverter.getInstance().convert(controller, compositeState.getName(), isMTS);
+			compactState = minimise(compactState, output);
+			controller = AutomataToMTSConverter.getInstance().convert(compactState);
+
+			Set<Long> goalStates = utils.getFinalStates(goal,new LTSAdapter<Long, String>(controller,TransitionType.REQUIRED));
+
+			//Translate LTS to Python dictionary (controller and environment.
+			//Define the set of activities for the environment.
+			//Define the set of controllable actions.
+			//activity_lts = (transitions,alphabet,initial,activities)
+			//lts = (transitions, alphabet, initial)
+			//activities (e.g.:{'A1':('s1',{'e1'})})
+
+			//Translate LTSs to Python
+			//Environment
+			String environment_py = translateLTStoPythonDictionary(plant);
+			ChannelManager.getInstance().out(MessageType.PYTHON, environment_py);
+			String environment_alphabet_py = translateActionSet(plant.getActions());
+			ChannelManager.getInstance().out(MessageType.PYTHON, environment_alphabet_py);
+			ChannelManager.getInstance().out(MessageType.PYTHON, String.valueOf(plant.getInitialState())+"\n" );
+			String activities_py = translateActivitiesToPython(goal.getActivityFluents());
+			ChannelManager.getInstance().out(MessageType.PYTHON, activities_py);
+			//Controller
+			String controller_py = translateLTStoPythonDictionary(controller);
+			ChannelManager.getInstance().out(MessageType.PYTHON, controller_py);
+			String controller_alphabet_py = translateActionSet(plant.getActions());
+			ChannelManager.getInstance().out(MessageType.PYTHON, controller_alphabet_py);
+			ChannelManager.getInstance().out(MessageType.PYTHON, String.valueOf(controller.getInitialState())+"\n");
+			String goal_states_py = translateStatesSet(goalStates);
+			ChannelManager.getInstance().out(MessageType.PYTHON, goal_states_py);
+			//Controllable Action
+			String controllable_py = translateActionSet(goal.getControllableActions());
+			ChannelManager.getInstance().out(MessageType.PYTHON, controllable_py);
+
+		}else{
+			throw new RuntimeException("This was not created to evaluate MTSs.");
+		}
+	}
+
+	private static String translateActivitiesToPython(Set<Fluent> activityFluents) {
+		StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.append("{");
+		Formatter fmt = new Formatter(stringBuilder);
+		if(!activityFluents.isEmpty()){
+			for(Fluent activity : activityFluents){
+				String python_activity = "'%s' : ( ";
+				fmt.format(python_activity, activity.getName());
+				translateActionSet(activity.getInitiatingActions(),stringBuilder, fmt, activity);
+				stringBuilder.append(",");
+				stringBuilder.append("{");
+				translateActionSet(activity.getTerminatingActions(),stringBuilder, fmt, activity);
+				stringBuilder.append("}");
+				stringBuilder.append("), ");
+			}
+			stringBuilder.delete(stringBuilder.length()-2,stringBuilder.length()-1);
+		}
+		stringBuilder.append("}\n");
+		return stringBuilder.toString();
+
+	}
+
+	private static void translateActionSet(Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> symbols, StringBuilder stringBuilder, Formatter fmt, Fluent activity) {
+		if(!activity.getInitiatingActions().isEmpty()){
+            for(MTSSynthesis.ar.dc.uba.model.language.Symbol action: symbols){
+                String action_py = "'%s', ";
+                fmt.format(action_py,String.valueOf(action));
+            }
+            stringBuilder.delete(stringBuilder.length()-2,stringBuilder.length()-1);
+        }
+	}
+
+	private static String translateActionSet(Set<String> actions) {
+		StringBuilder stringBuilder = new StringBuilder();
+		Formatter fmt = new Formatter(stringBuilder);
+		stringBuilder.append("{");
+		if(!actions.isEmpty()){
+			for(String action: actions){
+				String action_py = "'%s', ";
+				fmt.format(action_py,action);
+			}
+			stringBuilder.delete(stringBuilder.length()-2,stringBuilder.length()-1);
+		}
+		stringBuilder.append("}\n");
+		return stringBuilder.toString();
+	}
+
+	private static String translateStatesSet(Set<Long> states) {
+		StringBuilder stringBuilder = new StringBuilder();
+		Formatter fmt = new Formatter(stringBuilder);
+		stringBuilder.append("{");
+		if(!states.isEmpty()){
+			for(Long state: states){
+				String state_py = "%d, ";
+				fmt.format(state_py, state);
+			}
+			stringBuilder.delete(stringBuilder.length()-2,stringBuilder.length()-1);
+		}
+		stringBuilder.append("}\n");
+		return stringBuilder.toString();
+	}
+
+	private static String translateLTStoPythonDictionary(MTS<Long, String> lts) {
+		StringBuilder stringBuilder = new StringBuilder();
+		stringBuilder.append("{");
+		Formatter fmt = new Formatter(stringBuilder);
+		for(Long state : lts.getStates()){
+            String python_state_entry = "%d : {";
+            fmt.format(python_state_entry, state);
+            if(!lts.getTransitions(state, TransitionType.REQUIRED).isEmpty()){
+                for(Pair<String,Long> transition: lts.getTransitions(state, TransitionType.REQUIRED)){
+                    String python_transition_entry = "'%s': %d, ";
+                    fmt.format(python_transition_entry,transition.getFirst(),transition.getSecond());
+                }
+                stringBuilder.delete(stringBuilder.length()-2,stringBuilder.length()-1);
+            }
+            stringBuilder.append("}, ");
+        }
+		stringBuilder.delete(stringBuilder.length()-2,stringBuilder.length()-1);
+		stringBuilder.append("}\n");
+		return stringBuilder.toString();
 	}
 
 
