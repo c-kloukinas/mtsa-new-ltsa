@@ -472,14 +472,10 @@ public class DirectedControllerSynthesis<State, Action> {
 	 *  Additionally gathers the marked states in the loop. */
 	private void gatherLoopStates(Compostate parent, Compostate child) {
 		ancestorStates.add(child);
-		if (parent.marked/*isMarked()*/)
-			marked.add(parent);
 		loop.add(child);
 		for (int i = 0; i < ancestorStates.size(); ++i) {
 			Compostate state = ancestorStates.get(i);
 			for (Compostate s : dag.getK(state)) {
-				if (s.marked/*isMarked()*/)
-					marked.add(s);
 				if (loop.add(s))
 					ancestorStates.add(s);
 			}
@@ -494,6 +490,8 @@ public class DirectedControllerSynthesis<State, Action> {
 	private void gatherCCC(Compostate parent, Compostate child) {
 		for (Compostate state : loop) {
 			ccc.add(state);
+			if (state.marked)
+				marked.add(state);
 			for (Compostate s : dag.getV(state)) {
 				if (!loop.contains(s) && ccc.add(s))
 					ancestorStates.add(state);
@@ -501,6 +499,8 @@ public class DirectedControllerSynthesis<State, Action> {
 		}
 		for (int i = 0; i < ancestorStates.size(); ++i) {
 			Compostate state = ancestorStates.get(i);
+			if (state.marked)
+				marked.add(state);
 			for (Compostate s : dag.getV(state)) {
 				if (ccc.add(s))
 					ancestorStates.add(s);
@@ -512,7 +512,7 @@ public class DirectedControllerSynthesis<State, Action> {
 	
 	/** Gathers unsettled states in the detected loop. */
 	private void gatherUnsettledStates() {
-		for (Compostate s : loop)
+		for (Compostate s : ccc)
 			if (!s.isSettled())
 				unsettled.add(s);
 	}
@@ -675,8 +675,8 @@ public class DirectedControllerSynthesis<State, Action> {
 	
 	/** Marks a given state as unsettled. */
 	private void setUnsettled(Compostate compostate) {
-		compostate.setStatus(Status.WEAK);
-		setFinal(compostate);
+		//compostate.setStatus(Status.WEAK);
+		//setFinal(compostate);
 	}
 	
 	
@@ -1225,6 +1225,8 @@ public class DirectedControllerSynthesis<State, Action> {
 			for (int lts = 0; lts < ltssSize; ++lts) {
 				HState s = buildHState(lts, compostate.getStates().get(lts));
 				for (HAction l : compostate.getTransitions()) {
+					if (!selected.contains(lts))
+						estimates.get(l).set(lts, HDist.zero);
 					if (!ltss.get(lts).getActions().contains(l.getAction()) || s.isSelfLoop(l)) {
 						HDist lDist = estimates.get(l).get(lts);
 						if (lDist.compareTo(HDist.chasm) == 0)
