@@ -472,17 +472,20 @@ public class DirectedControllerSynthesis<State, Action> {
 	 *  Additionally gathers the marked states in the loop. */
 	private void gatherLoopStates(Compostate parent, Compostate child) {
 		ancestorStates.add(child);
-		loop.add(child);
 		for (int i = 0; i < ancestorStates.size(); ++i) {
 			Compostate state = ancestorStates.get(i);
 			for (Compostate s : dag.getK(state)) {
+				if (s.marked)
+					marked.add(s);
 				if (loop.add(s))
 					ancestorStates.add(s);
 			}
 		}
 		ancestorStates.clear();
-		if (loop.contains(parent))
+		if (!marked.isEmpty() && loop.contains(child))
 			gatherCCC(parent, child);
+		else
+			marked.clear();
 	}
 	
 	
@@ -490,17 +493,10 @@ public class DirectedControllerSynthesis<State, Action> {
 	private void gatherCCC(Compostate parent, Compostate child) {
 		for (Compostate state : loop) {
 			ccc.add(state);
-			if (state.marked)
-				marked.add(state);
-			for (Compostate s : dag.getV(state)) {
-				if (!loop.contains(s) && ccc.add(s))
-					ancestorStates.add(state);
-			}
+			ancestorStates.add(state);
 		}
 		for (int i = 0; i < ancestorStates.size(); ++i) {
 			Compostate state = ancestorStates.get(i);
-			if (state.marked)
-				marked.add(state);
 			for (Compostate s : dag.getV(state)) {
 				if (ccc.add(s))
 					ancestorStates.add(s);
