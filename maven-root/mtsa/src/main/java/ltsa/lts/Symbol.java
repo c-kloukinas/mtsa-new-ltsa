@@ -268,6 +268,10 @@ public class Symbol {
 			return "def";
 		case FOREACH:
 			return "foreach";
+		case HEURISTIC:
+			return "heuristic";
+		case MARKING:
+			return "marking";
 		case BOOLEAN_TYPE:
 			return "boolean";
 		case DOUBLE_TYPE:
@@ -504,13 +508,6 @@ public class Symbol {
 	public static final int SYSTEM_MODEL = 2502;
 	public static final int OUTPUT_FILE_NAME = 2503;
 
-	// Exploration
-	public static final int EXPLORATION = 3300;
-	public static final int EXPLORATION_ENVIRONMENT = 3301;
-	public static final int EXPLORATION_MODEL = 3302;
-	public static final int EXPLORATION_GOAL = 3303;
-	public static final int EXPLORATION_ENVIRONMENT_ACTIONS = 3304;
-
 	//ControllerSynthesis
 	public static final int CONTROLLER = 3000;
 	public static final int GOAL = 3001;
@@ -551,7 +548,18 @@ public class Symbol {
 	public static final int GRAPH_UPDATE = 3211;
 	public static final int GRAPH_INITIAL_STATE = 3212;
 	public static final int GRAPH_TRANSITIONS = 3213;
+	
+	// Exploration
+	public static final int EXPLORATION = 3300;
+	public static final int EXPLORATION_ENVIRONMENT = 3301;
+	public static final int EXPLORATION_MODEL = 3302;
+	public static final int EXPLORATION_GOAL = 3303;
+	public static final int EXPLORATION_ENVIRONMENT_ACTIONS = 3304;
 
+	// Heuristic control synthesis
+	public static final int HEURISTIC = 3400;
+	public static final int MARKING = 3401;
+	
 	// _______________________________________________________________________________________
 	// Expression symbols
 
@@ -681,6 +689,8 @@ public class Symbol {
 		blueSymbols.add(GRAPH_INITIAL_STATE);
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
+		blueSymbols.add(HEURISTIC);
+		blueSymbols.add(MARKING);
 		blueSymbols.add(ENACTMENT);
 	}
 

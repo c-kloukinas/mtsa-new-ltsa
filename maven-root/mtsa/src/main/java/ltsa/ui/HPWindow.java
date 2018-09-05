@@ -505,16 +505,16 @@ public class HPWindow extends JFrame implements Runnable {
         mb.add(option);
         setWarnings = new JCheckBoxMenuItem("Display warning messages");
         setWarnings.addActionListener(opt);
-        option.add(setWarnings);
         setWarnings.setSelected(true);
+        option.add(setWarnings);
         setWarningsAreErrors = new JCheckBoxMenuItem("Treat warnings as errors");
         setWarningsAreErrors.addActionListener(opt);
-        option.add(setWarningsAreErrors);
         setWarningsAreErrors.setSelected(false);
+        option.add(setWarningsAreErrors);
         setFair = new JCheckBoxMenuItem("Fair Choice for LTL check");
         setFair.addActionListener(opt);
-        option.add(setFair);
         setFair.setSelected(false);
+        option.add(setFair);
 
         ProgressCheck.strongFairFlag = setFair.isSelected();
 
@@ -566,10 +566,10 @@ public class HPWindow extends JFrame implements Runnable {
         setObsEquiv.addActionListener(opt);
         option.add(setObsEquiv);
         setObsEquiv.setSelected(true);
-        setReduction = new JCheckBoxMenuItem("Enable Tau Reduction");
+        setReduction = new JCheckBoxMenuItem("Enable Tau Reduction (Breaks bisimulation)");
         setReduction.addActionListener(opt);
         option.add(setReduction);
-        setReduction.setSelected(true);
+        setReduction.setSelected(false);
         supertrace_options = new JMenuItem("Set Supertrace parameters");
         supertrace_options.addActionListener(new SuperTraceOptionListener());
         option.add(supertrace_options);
@@ -1211,31 +1211,46 @@ public class HPWindow extends JFrame implements Runnable {
     private void exportFile() {
         String message = "Export as Aldebaran format (.aut) to:";
         FileDialog fd = new FileDialog(this, message, FileDialog.SAVE);
-        if (current == null || current.composition == null) {
-            JOptionPane.showMessageDialog(this,
-                    "No target composition to export");
-            return;
-        }
-        String fname = current.composition.name;
-        fd.setFile(fname + ".aut");
-        fd.setDirectory(currentDirectory);
-        fd.setVisible(true);
-        String sn;
-        if ((sn = fd.getFile()) != null)
-            try {
-                int i = sn.indexOf('.', 0);
-                sn = sn.substring(0, i) + ".aut";
-                File file = new File(fd.getDirectory(), sn);
-                FileOutputStream fout = new FileOutputStream(file);
-                // now convert the FileOutputStream into a PrintStream
-                PrintStream myOutput = new PrintStream(fout);
-                current.composition.printAUT(myOutput);
-                myOutput.close();
-                fout.close();
-                ltsOutput.outln("Exported to: " + fd.getDirectory() + file);
-            } catch (IOException e) {
-                ltsOutput.outln("Error exporting file: " + e);
-            }
+        if (current == null || (!current.isHeuristic && current.composition == null)) {
+			JOptionPane.showMessageDialog(this,
+					"No target composition to export");
+			return;
+		}
+        String fname = current.composition == null ? current.name : current.composition.name;
+		String extension = current.isHeuristic ? ".xml" : ".aut";
+		fd.setFile(fname + extension);
+		fd.setDirectory(currentDirectory);
+		fd.setVisible(true);
+		String sn;
+		if ((sn = fd.getFile()) != null)
+			try {
+				int i = sn.indexOf('.', 0);
+				if (i == -1)
+					sn += extension;
+				else
+					extension = sn.substring(i,sn.length());
+				File file = new File(fd.getDirectory(), sn);
+				FileOutputStream fout = new FileOutputStream(file);
+				// now convert the FileOutputStream into a PrintStream
+				PrintStream myOutput = new PrintStream(fout);
+				AbstractTranslator translator = null;
+				switch (extension) {
+					case ".xml":   translator = new XMLTranslator(); break;
+					case ".smv":   translator = new SMVTranslator(); break;
+					case ".slugs": translator = new SlugsTranslator(); break;
+					case ".py":    translator = new CTLPYTranslator(); break;
+					case ".pddl":  translator = new PDDLTranslator(); break;
+				}
+				if (translator != null)
+					translator.translate(current, myOutput);
+				else
+					current.composition.printAUT(myOutput);
+				myOutput.close();
+				fout.close();
+				ltsOutput.outln("Exported to: " + fd.getDirectory() + file);
+			} catch (IOException e) {
+				ltsOutput.outln("Error exporting file: " + e);
+			}
     }
 
     // ------------------------------------------------------------------------
@@ -2069,6 +2084,7 @@ public class HPWindow extends JFrame implements Runnable {
             layouts.setCurrentState(current_states);
         }
     }
+
 
     // ------------------------------------------------------------------------
     private boolean checkReplay(Animator a) {

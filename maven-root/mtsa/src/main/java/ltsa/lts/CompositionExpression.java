@@ -181,6 +181,7 @@ public class CompositionExpression {
     boolean isPlant = false;
     boolean isControlledDet = false;
     boolean makeControlStack = false;
+    boolean isHeuristic = false;
     public Symbol goal;
     public Vector<Symbol> controlStackEnvironments;
     public Symbol enactmentControlled;
@@ -233,19 +234,23 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                // if (MTSUtils.isMTSRepresentation(cs)) {
-                // MTSA always works with the composed model.
-                // There is no On-The-Fly model checking algorithm for MTSs yet
-                // assert (cs.getCompositionType() != -1);
-                CompositeState toCompose = cs.clone();
-                TransitionSystemDispatcher.applyComposition(toCompose, output);
-                flatmachines.addElement(toCompose.getComposition());
-                // } else {
-                // for (Enumeration ee = cs.machines.elements();
-                // ee.hasMoreElements();) {
-                // flatmachines.addElement(ee.nextElement());
-                // }
-                // }
+                if (isHeuristic) { // avoid computing the parallel composition in heuristic analysis
+					flatmachines.addAll(cs.getMachines());
+				} else {
+	                // if (MTSUtils.isMTSRepresentation(cs)) {
+	                // MTSA always works with the composed model.
+	                // There is no On-The-Fly model checking algorithm for MTSs yet
+	                // assert (cs.getCompositionType() != -1);
+	                CompositeState toCompose = cs.clone();
+	                TransitionSystemDispatcher.applyComposition(toCompose, output);
+	                flatmachines.addElement(toCompose.getComposition());
+	                // } else {
+	                // for (Enumeration ee = cs.machines.elements();
+	                // ee.hasMoreElements();) {
+	                // flatmachines.addElement(ee.nextElement());
+	                // }
+	                // }
+				}
 
             }
         }
@@ -313,6 +318,7 @@ public class CompositionExpression {
         c.isPlant = isPlant;
         c.isControlledDet = isControlledDet;
         c.makeControlStack = makeControlStack;
+        c.isHeuristic = isHeuristic;
         c.setCompositionType(compositionType);
         c.setMakeComponent(makeComponent);
         if (makeProperty) {
@@ -321,7 +327,7 @@ public class CompositionExpression {
             c.actionsToErrorSet = this.computeAlphabet(actionsToErrorSet);
         }
         if (c.makeController || c.checkCompatible || c.isPlant
-                || c.isControlledDet || c.makeSyncController) {
+                || c.isControlledDet || c.makeSyncController || c.isHeuristic) {
             this.buildAndSetGoal(c);
         }
         c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));

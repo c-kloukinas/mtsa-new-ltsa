@@ -8,7 +8,14 @@
         <server>
             <id>freehep-releases</id>
             <configuration>
-
+                <snapshots>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </snapshots>
+                <releases>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </releases>
                 <httpConfiguration>
                     <put>
                         <readTimeout>240000</readTimeout> <!-- milliseconds -->
@@ -20,7 +27,14 @@
         <server>
             <id>central-main</id>
             <configuration>
-
+                <snapshots>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </snapshots>
+                <releases>
+                    <enabled>true</enabled>
+                    <updatePolicy>weekly</updatePolicy>
+                </releases>
                 <httpConfiguration>
                     <put>
                         <readTimeout>240000</readTimeout> <!-- milliseconds -->
@@ -30,17 +44,7 @@
 
         </server>
 
-        <server>
 
-            <id>central</id>
-            <configuration>
-                <httpConfiguration>
-                    <put>
-                        <readTimeout>240000</readTimeout> <!-- milliseconds -->
-                    </put>
-                </httpConfiguration>
-            </configuration>
-      </server>
 
     </servers>
 

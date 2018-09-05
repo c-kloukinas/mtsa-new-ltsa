@@ -28,4 +28,9 @@ public class FluentPropositionalVariable implements Formula, PropositionalVariab
 	public String toString() {
 		return this.getName();
 	}
+	
+	public Fluent getFluent() {
+		return fluent;
+	}
+	
 }
