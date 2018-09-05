@@ -23,11 +23,11 @@ fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
 fluent F_ConfirmTripO = <confirmTripO, findTripI>
 
 
-fluent F_SelectFlight = <selectFlight, EUAlphabet\{selectFlight}>
-fluent F_SelectHotel = <selectHotel, EUAlphabet\{selectHotel}>
-fluent F_SelectCar = <selectCar, EUAlphabet\{selectCar}>
+fluent F_SelectFlight = <selectFlight, findTripI>
+fluent F_SelectHotel = <selectHotel, findTripI>
+fluent F_SelectCar = <selectCar, findTripI>
 
-fluent F_MakeReservation = <makeReservation, EUAlphabet\{makeReservation}>
+fluent F_MakeReservation = <makeReservation, findTripI>
 
 ltl_property FindTripOAfterSelectFlight = [](F_FindTripO -> F_SelectFlight)
 ltl_property FindTripOAfterSelectHotel = [](F_FindTripO -> F_SelectHotel)

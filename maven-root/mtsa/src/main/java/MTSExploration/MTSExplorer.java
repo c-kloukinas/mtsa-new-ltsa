@@ -102,6 +102,8 @@ public class MTSExplorer {
         this.model.reset();
         this.world.reset();
         currentTrace.clear();
+        this.lastExecutedAction = "";
+        this.chosenActions = new HashSet<>();
     }
 
     //TODO: podria agregarle un bool que me diga si se ejecuto una accion o no, para evitar recalcular solves

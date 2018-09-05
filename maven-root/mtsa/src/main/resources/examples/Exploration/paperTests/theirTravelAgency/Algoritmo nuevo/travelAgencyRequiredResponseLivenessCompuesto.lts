@@ -62,7 +62,7 @@ SELECTHOTEL = (selectHotelI? -> selectHotelO -> SELECTHOTEL).
 
 SELECTCAR = (selectCarI? -> selectCarO -> SELECTCAR).
 
-MAKERESERVATION = (makeReservationI? -> makeReservationO? -> MAKERESERVATION).
+MAKERESERVATION = (makeReservationI? -> makeReservationO -> MAKERESERVATION).
 
 ||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
 

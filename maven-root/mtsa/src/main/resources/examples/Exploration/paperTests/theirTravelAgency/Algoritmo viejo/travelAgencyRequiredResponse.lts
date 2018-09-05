@@ -1,0 +1,80 @@
+set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
+set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
+
+US = (findTripI -> findTripO -> confirmTripI -> confirmTripO -> US).
+
+
+EUF = (selectFlightI -> selectFlightO -> makeReservationI -> makeReservationO -> EUF).
+
+EUH = (selectHotelI -> selectHotelO -> makeReservationI -> makeReservationO -> EUH).
+
+EUC = (selectCarI -> selectCarO -> makeReservationI -> makeReservationO -> EUC).
+||EU = (EUF||EUH||EUC).
+
+fluent F_FindTripI = <findTripI, findTripO>
+fluent F_FindTripO = <findTripO, findTripI>
+
+fluent F_SelectFlightI = <selectFlightI, selectFlightO> //podria definir select flight O como la negacion de este no??
+fluent F_SelectHotelI = <selectHotelI, selectHotelO>
+fluent F_SelectCarI = <selectCarI, selectCarO>
+
+fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
+fluent F_ConfirmTripO = <confirmTripO, findTripI>
+
+fluent F_MakeReservationI = <makeReservationI, makeReservationO>
+fluent F_MakeReservationO = <makeReservationO, findTripI>
+
+fluent F_SelectFlightO = <selectFlightO, findTripI>
+fluent F_SelectHotelO = <selectHotelO, findTripI>
+fluent F_SelectCarO = <selectCarO, findTripI>
+
+ltl_property FindTripOAfterSelectFlightO = [](F_FindTripO -> F_SelectFlightO)
+ltl_property FindTripOAfterSelectHotelO = [](F_FindTripO -> F_SelectHotelO)
+ltl_property FindTripOAfterSelectCarO = [](F_FindTripO -> F_SelectCarO)
+
+ltl_property FindTripIBeforeSelectFlightI = [](F_SelectFlightI -> F_FindTripI)
+ltl_property FindTripIBeforeSelectHotelI = [](F_SelectHotelI -> F_FindTripI)
+ltl_property FindTripIBeforeSelectCarI = [](F_SelectCarI -> F_FindTripI)
+
+ltl_property BookFlightBeforeCar = [](F_SelectCarI -> F_SelectFlightO)
+
+ltl_property ConfirmTripOAfterMakeReservationO = [](F_ConfirmTripO -> F_MakeReservationO)
+
+ltl_property ConfirmTripIBeforeMakeReservationI = [](F_MakeReservationI -> F_ConfirmTripI)
+
+fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
+assert USInControl = F_USInControl
+
+
+controllerSpec G = {
+       safety = {ConfirmTripOAfterMakeReservationO, ConfirmTripIBeforeMakeReservationI,
+				FindTripOAfterSelectFlightO, FindTripOAfterSelectHotelO, FindTripOAfterSelectCarO,
+				FindTripIBeforeSelectFlightI, FindTripIBeforeSelectHotelI, FindTripIBeforeSelectCarI, 
+				BookFlightBeforeCar}
+       controllable = {Controllable}
+}
+
+SELECTFLIGHT = (selectFlightI? -> selectFlightO -> SELECTFLIGHT).
+
+SELECTHOTEL = (selectHotelI? -> selectHotelO -> SELECTHOTEL).
+
+SELECTCAR = (selectCarI? -> selectCarO -> SELECTCAR).
+
+MAKERESERVATION = (makeReservationI? -> makeReservationO -> MAKERESERVATION).
+
+||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
+
+
+FINDTRIP = (findTripI? -> findTripO -> FINDTRIP).
+
+CONFIRMTRIP = (confirmTripI? -> confirmTripO -> CONFIRMTRIP).
+
+||MODELUS = (FINDTRIP || CONFIRMTRIP). 
+
+
+exploration EXP = {
+	environment = {US, EU},
+	model = {MODELUS, MODELEU},
+	goal = {G}
+}
+

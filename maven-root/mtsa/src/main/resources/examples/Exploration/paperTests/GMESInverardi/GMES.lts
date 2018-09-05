@@ -1,16 +1,25 @@
 C2_A = START,
-START = (getTokenI->getTokenO->AUTHENTICATED | getWeatherI->getWeatherO->START | selectCamera->SELECTED_CAMERA | getForecastI->getForecastO->FORECAST),
-FORECAST = (getForecastI->getForecastO->FORECAST | exitI->exitO->START),
-SELECTED_CAMERA = (selectCamera->SELECTED_CAMERA | getVideoI->getVideoO->START),
-AUTHENTICATED = (moveWithTokenI->MOVINGI),
-MOVINGI = (moveWithTokenO->MOVINGO | exitI->exitO->START | selectCamera->AUTHENTICATED_SELECTED_CAMERA), 
-MOVINGO = (moveWithTokenI->MOVINGI | exitI->exitO->START | selectCamera->AUTHENTICATED_SELECTED_CAMERA),
-AUTHENTICATED_SELECTED_CAMERA = (selectCamera->AUTHENTICATED_SELECTED_CAMERA | getVideoI->getVideoO->AUTHENTICATED_STREAM),
-AUTHENTICATED_STREAM = (moveWithTokenI->MOVINGI | exitI->exitO->START).
+START = 				(getTokenI->getTokenO->AUTHENTICATED | 
+			 		 	 getWeatherI->getWeatherO->START |
+			 		 	 //selectCameraI->selectCameraO->SELECTED_CAMERA | 
+			 		 	 getForecastI->getForecastO->FORECAST),
+FORECAST = 				(getForecastI->getForecastO->FORECAST | 
+			 		 	 exitOp->START),
+SELECTED_CAMERA = 		(selectCameraI->selectCameraO->SELECTED_CAMERA | 
+					 	 getVideoI->getVideoO->START),
+AUTHENTICATED = 		(moveWithTokenI->moveWithTokenO->MOVING),
+MOVING = 				(moveWithTokenI->moveWithTokenO->MOVING | 
+					 	 exitI->exitO->START | 
+					 	 selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA),
+AUTH_SELECTED_CAMERA = 	(selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA | 
+						 getVideoI->getVideoO->AUTH_STREAM),
+AUTH_STREAM =		   	(moveWithTokenI->moveWithTokenO->MOVING | 
+						 exitI->exitO->START | 
+						 selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA).
+
 
 WEATHER_SERVICE = START,
-START = (getTemperature->getHumidity->getWind->FORECAST | getForecast->FORECAST),
-FORECAST = (getForecast->FORECAST | getTemp->getHumidity->getWind->FORECAST).
+START = (getTemperature->getHumidity->getWind-> START | getForecast->START).
 
 
 UAV = START,
@@ -23,83 +32,370 @@ LANDED = 			(quit->START).
 
 
 //Las acciones de C2 son las que recibo, y las que envio son las de UAV y WEATHER SERVICE
-set ControllableC2 = 	{getForecastI, getWeatherI, getTokenI, moveWithTokenI, selectCamera, getVideoI, exitI}
-set UncontrollableC2 = 	{getForecastO, getWeatherO, getTokenO, moveWithTokenO, getVideoO, exitO}
+set ControllableC2 = 	{getForecastI, getWeatherI, getTokenI, moveWithTokenI, selectCameraI, getVideoI, exitI, exitOp}
+set UncontrollableC2 = 	{getForecastO, getWeatherO, getTokenO, moveWithTokenO, selectCameraO, getVideoO, exitO}
 set UncontrollableWeather = {getTemperature, getHumidity, getWind, getForecast}
 set UncontrollableUAV = {getIdentifier, takeOff, moveWithIdentifier, chooseCamera, getStream, zoomIn, zoomOut, land, quit}
 
-set ControllableMediator = {UncontrollableWeather, UncontrollableUAV}
+set Alphabet = {ControllableC2, UncontrollableC2, UncontrollableWeather, UncontrollableUAV}
+
+set ControllableMediator = {UncontrollableC2, UncontrollableWeather, UncontrollableUAV}
 
 
 
-
-property Authentication = (getToken->getIdentifier->Authentication).
-
-property Forecast = (getForecastOp->getForecast->Forecast).
-
-property Move = (moveWithToken->moveWithIdentifier->Move).
-
-property VideoStreaming = (getVideo->getStream->VideoStreaming).
-
-property Camera = (selectCamera->chooseCamera->Camera).
-
-property Finish = (quit->exit->Finish).
-
-property Weather = (getWeather->getTemperature->getHumidity->getWind->Weather).
-
-
-
-/*
 //Me habla C2 y yo le hablo a weather service y UAV
+//Estructura general: accion de UAV o Weather -> processing (<I, O>) y la otra es X(O) -> <accion de UAV o Weather, O>
 
-fluent F_Token = <getToken, exit>
-fluent F_Identifier = <getIdentifier, quit>
+fluent F_TokenI = <getTokenI, Alphabet\{getTokenI}>
+assert TokenI = F_TokenI
+fluent F_TokenO = <getTokenO, Alphabet\{getTokenO}>
+fluent F_Identifier = <getIdentifier, Alphabet\{getIdentifier}>
 
-ltl_property Authentication = [](F_Identifier -> F_Token)
+fluent F_ProcessingToken = <getTokenI, getTokenO>
+fluent F_IdentifierProcessed = <getIdentifier, getTokenO>
 
-fluent F_GetForecast = <getForecast, UncontrollableWeather\{getForecast}>
-fluent F_GetForecastOp = <getForeCasOp, exit>
+ltl_property Authentication = []((F_Identifier->F_ProcessingToken) && (X(F_TokenO)->F_IdentifierProcessed))
 
-ltl_property Forecast = [](F_GetForecast->F_GetForecastOp)
 
-fluent F_MoveWithToken = <moveWithToken, exit>
-fluent F_MoveWithIdentifier = <moveWithIdentifier, land>
+fluent F_GetForecast = <getForecast, Alphabet\{getForecast}>
+fluent F_GetForecastI = <getForecastI, Alphabet\{getForecastI}>
+assert GetForecastI = F_GetForecastI
+fluent F_GetForecastO = <getForecastO, Alphabet\{getForecastO}>
 
-ltl_property Move = [](F_MoveWithIdentifier-> F_MoveWithToken)
+fluent F_ProcessingForecast = <getForecastI, getForecastO>
+fluent F_ForecastProcessed = <getForecast, getForecastO>
 
-fluent F_GetVideo = <getVideo, ControllableC2\{getVideo}>
-fluent F_GetStream = <getStream, {chooseCamera, moveWithIdentifier, land}>
+ltl_property Forecast = []((F_GetForecast -> F_ProcessingForecast) && (X(F_GetForecastO) -> F_ForecastProcessed))
 
-ltl_property VideoStreaming = [](F_GetStream->F_GetVideo)
 
-fluent F_SelectCamera = <selectCamera, ControllableC2\{selectCamera}>
-fluent F_ChooseCamera = <chooseCamera, UnControllableUAV\{chooseCamera}>
+//fluent F_MoveWithTokenI = <moveWithTokenI, Alphabet\{moveWithTokenI}>
+fluent F_MoveWithTokenO = <moveWithTokenO, Alphabet\{moveWithTokenO}>
+fluent F_MoveWithIdentifier = <moveWithIdentifier, Alphabet\{moveWithIdentifier}>
 
-ltl_property Camera = [](F_ChooseCamera -> F_SelectCamera)
+fluent F_ProcessingMoveWithToken = <moveWithTokenI, moveWithTokenO>
+fluent F_MoveWithIdentifierProcessed = <moveWithIdentifier, moveWithTokenO>
 
-fluent F_Exit = <exit, ControllableC2\{exit}>
-fluent F_Quit = <quit, UncontrollableUAV\{quit}>
+ltl_property Move = []((F_MoveWithIdentifier -> F_ProcessingMoveWithToken) && (X(F_MoveWithTokenO) -> F_MoveWithIdentifierProcessed))
 
-ltl_property Finish = [](F_Exit-> F_Quit)
 
-fluent F_GetWeather = <getWeather, ControllableC2\{getWeather}>
-fluent F_GetTemperature = <getTemperature, getForecast>
-fluent F_GetHumidity = <getHumidity, getForecast>
-fluent F_GetWind = <getWind, getForecast>
+//fluent F_GetVideoI = <getVideoI, Alphabet\{getVideoI}>
+fluent F_GetVideoO = <getVideoO, Alphabet\{getVideoO}>
+fluent F_GetStream = <getStream, Alphabet\{getStream, zoomIn, zoomOut}>
 
-assert GetThree = (F_GetTemperature && F_GetHumidity && F_GetWind)
+fluent F_ProcessingVideo = <getVideoI, getVideoO>
+fluent F_GetStreamProcessed = <getStream, getVideoO>
 
-ltl_property Weather = [](GetThree->F_GetWeather)
-*/
+ltl_property VideoStreaming = []((F_GetStream -> F_ProcessingVideo) && (X(F_GetVideoO) -> F_GetStreamProcessed))
 
-||ENV = (C2_A || WEATHER_SERVICE || UAV).
+
+fluent F_SelectCameraO = <selectCameraO, Alphabet\{selectCameraO}>
+fluent F_ChooseCamera = <chooseCamera, Alphabet\{chooseCamera}>
+
+fluent F_ProcessingSelectCamera = <selectCameraI, selectCameraO>
+fluent F_ChooseCameraProcessed = <chooseCamera, selectCameraO>
+
+ltl_property Camera = []((F_ChooseCamera -> F_ProcessingSelectCamera) && (X(F_SelectCameraO) -> F_ChooseCameraProcessed))
+
+
+//fluent F_ExitI = <exitI, Alphabet\{exitI}>
+fluent F_ExitO = <exitO, Alphabet\{exitO}>
+fluent F_Quit = <quit, Alphabet\{quit}>
+
+fluent F_ProcessingExit = <exitI, exitO>
+fluent F_QuitProcessed = <quit, exitO>
+
+ltl_property Finish = []((F_Quit -> F_ProcessingExit) && (X(F_ExitO) -> F_QuitProcessed))
+
+
+fluent F_WeatherI = <getWeatherI, Alphabet\{getWeatherI}>
+assert WeatherI = F_WeatherI
+fluent F_WeatherO = <getWeatherO, Alphabet\{getWeatherO}> 
+fluent F_Temperature = <getTemperature, getWeatherO>
+fluent F_Humidity = <getHumidity, getWeatherO>
+fluent F_Wind = <getWind, getWeatherO>
+
+fluent F_ProcessingWeather = <getWeatherI, getWeatherO>
+fluent F_TempProcessed = <getTemperature, getWeatherO>
+fluent F_HumProcessed = <getHumidity, getWeatherO>
+fluent F_WindProcessed = <getWind, getWeatherO>
+
+ltl_property Weather = []((F_Temperature -> F_ProcessingWeather) && (F_Humidity -> F_ProcessingWeather) && (F_Wind -> F_ProcessingWeather) && (X(F_WeatherO)->(F_TempProcessed && F_HumProcessed && F_WindProcessed)))
+
+fluent F_TakeOff = <takeOff, Alphabet\{takeOff}>
+
+ltl_property TakeOff = [](F_TakeOff -> F_ProcessingMoveWithToken)
+
+
+fluent F_Land = <land, Alphabet\{land}>
+
+ltl_property Land = [](F_Land -> F_ProcessingExit)
+
+fluent C2InControl = <UncontrollableC2, ControllableC2>
 
 controllerSpec Goal = 
 {
-	safety = {Authentication, Forecast, Move, VideoStreaming, Camera, Finish, Weather}
+	safety = {Authentication, Forecast, Move, VideoStreaming, Camera, Finish, Weather, TakeOff, Land}
 	controllable = {ControllableMediator}
 }
 
-controller ||Mediator = (ENV)~{Goal}. 
+controller ||Mediator = (C2_A || WEATHER_SERVICE || UAV)~{Goal}.
 
-//Modelar Input y Output
+//Ejemplo con solo C2 con maybes, y solamente las I.
+//Con safety encontraba solucion enseguida, con liveness tarda mucho. Usa 90-95% del CPU y 6 GB de memoria en el ultimo tramo.
+MODEL_C2_A = START,
+START = 				(getTokenI?->getTokenO->AUTHENTICATED | 
+			 		 	 getWeatherI?->getWeatherO->START | 
+			 		 	 getForecastI?->getForecastO->FORECAST),
+FORECAST = 				(getForecastI?->getForecastO->FORECAST | 
+			 		 	 exitOp?->START),
+SELECTED_CAMERA = 		(selectCameraI?->selectCameraO->SELECTED_CAMERA | 
+					 	 getVideoI?->getVideoO->START),
+AUTHENTICATED = 		(moveWithTokenI?->moveWithTokenO->MOVING),
+MOVING = 				(moveWithTokenI?->moveWithTokenO->MOVING | 
+					 	 exitI?->exitO->START | 
+					 	 selectCameraI?->selectCameraO->AUTH_SELECTED_CAMERA),
+AUTH_SELECTED_CAMERA = 	(selectCameraI?->selectCameraO->AUTH_SELECTED_CAMERA | 
+						 getVideoI?->getVideoO->AUTH_STREAM),
+AUTH_STREAM =		   	(moveWithTokenI?->moveWithTokenO->MOVING | 
+						 exitI?->exitO->START | 
+						 selectCameraI?->selectCameraO->AUTH_SELECTED_CAMERA).
+
+MODEL_WEATHER_SERVICE = START,
+START = (getTemperature->getHumidity->getWind-> START | getForecast->START).
+
+MODEL_UAV = START,
+START = 			(getIdentifier->takeOff->IN_AIR),
+IN_AIR = 			(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED),
+MOVING = 			(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED),
+SELECTED_CAMERA = 	(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | getStream->STREAMING),
+STREAMING = 		(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED | {zoomIn, zoomOut}->STREAMING),
+LANDED = 			(quit->START).
+
+//Las máquinas separadas deberían funcionar porque no comparten acciones
+exploration EXP = {
+	environment = {C2_A, WEATHER_SERVICE, UAV},
+	model = {MODEL_C2_A, MODEL_WEATHER_SERVICE, MODEL_UAV},
+	goal = {Goal}
+}
+
+
+//NO TENGO IDEA DE QUE PASO ACA
+/*
+[]                                       -> [5, 0, 5, 5, 5, 3, 19, 7, 3, 5, 3, 0, 5, 0, 11]
+Environment states: 866
+Game states: 889
+[], getForecastI                         -> [6, 16, 6, 6, 6, 3, 20, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 868
+Game states: 891
+[getForecast], getForecast               -> [6, 16, 6, 6, 7, 3, 20, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 939
+Game states: 973
+[getForecastO], getForecastO             -> [6, 17, 6, 6, 8, 3, 21, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 962
+Game states: 996
+[], exitOp                               -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 972
+Game states: 1006
+[], getForecastI                         -> [6, 16, 6, 6, 6, 3, 20, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 983
+Game states: 1017
+[getForecast], getForecast               -> [6, 16, 6, 6, 7, 3, 20, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 983
+Game states: 1017
+[getForecastO], getForecastO             -> [6, 17, 6, 6, 8, 3, 21, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 983
+Game states: 1017
+[], exitOp                               -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 983
+Game states: 1017
+[], getTokenI                            -> [7, 2, 6, 6, 8, 3, 22, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 993
+Game states: 1027
+[getIdentifier], getIdentifier           -> [8, 2, 6, 6, 8, 3, 22, 8, 3, 6, 3, 1, 6, 0, 12]
+Environment states: 1081
+Game states: 1116
+[getTokenO], getTokenO                   -> [6, 3, 6, 6, 8, 3, 23, 8, 3, 6, 3, 1, 6, 0, 12]
+Environment states: 1101
+Game states: 1136
+[], moveWithTokenI                       -> [6, 4, 6, 6, 8, 3, 24, 8, 3, 7, 4, 1, 6, 0, 12]
+Environment states: 1121
+Game states: 1156
+[takeOff], takeOff                       -> [6, 4, 6, 6, 8, 3, 24, 9, 3, 7, 4, 2, 6, 0, 12]
+Environment states: 1159
+Game states: 1194
+[moveWithIdentifier], moveWithIdentifier -> [6, 4, 6, 6, 8, 3, 24, 10, 3, 8, 4, 6, 6, 0, 12]
+Environment states: 1285
+Game states: 1320
+[moveWithTokenO], moveWithTokenO         -> [6, 5, 6, 6, 8, 3, 25, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 1452
+Game states: 1487
+[], moveWithTokenI                       -> [6, 6, 6, 6, 8, 3, 26, 10, 3, 7, 4, 6, 6, 0, 12]
+Environment states: 1460
+Game states: 1495
+[moveWithIdentifier], moveWithIdentifier -> [6, 6, 6, 6, 8, 3, 26, 10, 3, 8, 4, 6, 6, 0, 12]
+Environment states: 1433
+Game states: 1468
+[moveWithTokenO], moveWithTokenO         -> [6, 5, 6, 6, 8, 3, 25, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 1418
+Game states: 1453
+[], exitI                                -> [6, 15, 6, 7, 8, 4, 27, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 1443
+Game states: 1478
+[land], land                             -> [6, 15, 6, 7, 8, 4, 27, 11, 3, 6, 3, 3, 6, 0, 12]
+Environment states: 1517
+Game states: 1552
+[quit], quit                             -> [6, 15, 6, 8, 8, 4, 27, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 1644
+Game states: 1690
+[exitO], exitO                           -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 1811
+Game states: 1923
+[], getWeatherI                          -> [6, 1, 6, 6, 8, 3, 28, 7, 3, 6, 3, 0, 6, 0, 13]
+Environment states: 1853
+Game states: 1960
+[getTemperature], getTemperature         -> [6, 1, 6, 6, 8, 3, 28, 7, 4, 6, 3, 0, 6, 1, 14]
+Environment states: 2040
+Game states: 2157
+[getHumidity], getHumidity               -> [6, 1, 6, 6, 8, 3, 28, 7, 5, 6, 3, 0, 6, 2, 15]
+Environment states: 2072
+Game states: 2189
+[getWind], getWind                       -> [6, 1, 6, 6, 8, 3, 28, 7, 3, 6, 3, 0, 6, 0, 16]
+Environment states: 1930
+Game states: 2035
+[getWeatherO], getWeatherO               -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], getTokenI                            -> [7, 2, 6, 6, 8, 3, 22, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[getIdentifier], getIdentifier           -> [8, 2, 6, 6, 8, 3, 22, 8, 3, 6, 3, 1, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[getTokenO], getTokenO                   -> [6, 3, 6, 6, 8, 3, 23, 8, 3, 6, 3, 1, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], moveWithTokenI                       -> [6, 4, 6, 6, 8, 3, 24, 8, 3, 7, 4, 1, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[takeOff], takeOff                       -> [6, 4, 6, 6, 8, 3, 24, 9, 3, 7, 4, 2, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[moveWithIdentifier], moveWithIdentifier -> [6, 4, 6, 6, 8, 3, 24, 10, 3, 8, 4, 6, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[moveWithTokenO], moveWithTokenO         -> [6, 5, 6, 6, 8, 3, 25, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], exitI                                -> [6, 15, 6, 7, 8, 4, 27, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[land], land                             -> [6, 15, 6, 7, 8, 4, 27, 11, 3, 6, 3, 3, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[quit], quit                             -> [6, 15, 6, 8, 8, 4, 27, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[exitO], exitO                           -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], getWeatherI                          -> [6, 1, 6, 6, 8, 3, 28, 7, 3, 6, 3, 0, 6, 0, 13]
+Environment states: 3628
+Game states: 3777
+[getTemperature], getTemperature         -> [6, 1, 6, 6, 8, 3, 28, 7, 4, 6, 3, 0, 6, 1, 14]
+Environment states: 3628
+Game states: 3777
+[getHumidity], getHumidity               -> [6, 1, 6, 6, 8, 3, 28, 7, 5, 6, 3, 0, 6, 2, 15]
+Environment states: 3628
+Game states: 3777
+[getWind], getWind                       -> [6, 1, 6, 6, 8, 3, 28, 7, 3, 6, 3, 0, 6, 0, 16]
+Environment states: 3628
+Game states: 3777
+[getWeatherO], getWeatherO               -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], getWeatherI                          -> [6, 1, 6, 6, 8, 3, 28, 7, 3, 6, 3, 0, 6, 0, 13]
+Environment states: 3628
+Game states: 3777
+[getTemperature], getTemperature         -> [6, 1, 6, 6, 8, 3, 28, 7, 4, 6, 3, 0, 6, 1, 14]
+Environment states: 3628
+Game states: 3777
+[getHumidity], getHumidity               -> [6, 1, 6, 6, 8, 3, 28, 7, 5, 6, 3, 0, 6, 2, 15]
+Environment states: 3628
+Game states: 3777
+[getWind], getWind                       -> [6, 1, 6, 6, 8, 3, 28, 7, 3, 6, 3, 0, 6, 0, 16]
+Environment states: 3628
+Game states: 3777
+[getWeatherO], getWeatherO               -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], getTokenI                            -> [7, 2, 6, 6, 8, 3, 22, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[getIdentifier], getIdentifier           -> [8, 2, 6, 6, 8, 3, 22, 8, 3, 6, 3, 1, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[getTokenO], getTokenO                   -> [6, 3, 6, 6, 8, 3, 23, 8, 3, 6, 3, 1, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], moveWithTokenI                       -> [6, 4, 6, 6, 8, 3, 24, 8, 3, 7, 4, 1, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[takeOff], takeOff                       -> [6, 4, 6, 6, 8, 3, 24, 9, 3, 7, 4, 2, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[moveWithIdentifier], moveWithIdentifier -> [6, 4, 6, 6, 8, 3, 24, 10, 3, 8, 4, 6, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[moveWithTokenO], moveWithTokenO         -> [6, 5, 6, 6, 8, 3, 25, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 3628
+Game states: 3777
+[], selectCameraI                        -> [6, 7, 7, 6, 8, 3, 29, 10, 3, 6, 3, 6, 6, 0, 12]
+Environment states: 3785
+Game states: 3934
+[chooseCamera], chooseCamera             -> [6, 7, 8, 6, 8, 3, 29, 12, 3, 6, 3, 4, 6, 0, 12]
+Environment states: 4217
+Game states: 4366
+[selectCameraO], selectCameraO           -> [6, 8, 6, 6, 8, 3, 30, 12, 3, 6, 3, 4, 6, 0, 12]
+Environment states: 5134
+Game states: 5283
+[], selectCameraI                        -> [6, 9, 7, 6, 8, 3, 31, 12, 3, 6, 3, 4, 6, 0, 12]
+Environment states: 5292
+Game states: 5441
+[chooseCamera], chooseCamera             -> [6, 9, 8, 6, 8, 3, 31, 12, 3, 6, 3, 4, 6, 0, 12]
+Environment states: 5012
+Game states: 5161
+[selectCameraO], selectCameraO           -> [6, 8, 6, 6, 8, 3, 30, 12, 3, 6, 3, 4, 6, 0, 12]
+Environment states: 5012
+Game states: 5161
+[], getVideoI                            -> [6, 10, 6, 6, 8, 3, 32, 12, 3, 6, 3, 4, 7, 0, 12]
+Environment states: 5271
+Game states: 5420
+[getStream], getStream                   -> [6, 10, 6, 6, 8, 3, 32, 13, 3, 6, 3, 5, 8, 0, 12]
+Environment states: 5871
+Game states: 6020
+[getVideoO], getVideoO                   -> [6, 11, 6, 6, 8, 3, 33, 13, 3, 6, 3, 5, 6, 0, 12]
+Environment states: 12474
+Game states: 12811
+[zoomIn, zoomOut], zoomIn                -> [6, 11, 6, 6, 8, 3, 33, 13, 3, 6, 3, 5, 6, 0, 12]
+Environment states: 36694
+Game states: 37933
+[zoomIn, zoomOut], zoomOut               -> [6, 11, 6, 6, 8, 3, 33, 13, 3, 6, 3, 5, 6, 0, 12]
+Environment states: 36635
+Game states: 37874
+[zoomIn, zoomOut], zoomIn                -> [6, 11, 6, 6, 8, 3, 33, 13, 3, 6, 3, 5, 6, 0, 12]
+Environment states: 36635
+Game states: 37874
+[zoomIn, zoomOut], exitI                 -> [6, 14, 6, 7, 8, 4, 34, 13, 3, 6, 3, 5, 6, 0, 12]
+Environment states: 37509
+Game states: 38748
+[land], land                             -> [6, 14, 6, 7, 8, 4, 34, 11, 3, 6, 3, 3, 6, 0, 12]
+Environment states: 51345
+Game states: 53211
+[quit], quit                             -> [6, 14, 6, 8, 8, 4, 34, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 51345
+Game states: 53211
+[exitO], exitO                           -> [6, 0, 6, 6, 8, 3, 19, 7, 3, 6, 3, 0, 6, 0, 12]
+Environment states: 61484
+Game states: 63578
+**** Runtime Exception: java.lang.IllegalArgumentException: State: 32782 must have a better rank than state: 32781
+*/
