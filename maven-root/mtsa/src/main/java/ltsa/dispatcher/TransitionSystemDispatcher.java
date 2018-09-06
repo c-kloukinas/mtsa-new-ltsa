@@ -1699,11 +1699,7 @@ public class TransitionSystemDispatcher {
 
 			LatencyUtils<Long,String> utils = new LatencyUtils<>();
 
-
-			if(goal.isReachability()){
-				controller = synthesiser.applyReachabilityPruning(controller, goal);
-			}
-
+            controller = synthesiser.applyReachabilityPruning(controller, goal);
 
 			//Minimise
 			CompactState compactState = MTSToAutomataConverter.getInstance().convert(controller, compositeState.getName(), isMTS);
@@ -1721,7 +1717,7 @@ public class TransitionSystemDispatcher {
 
 			//Translate LTSs to Python
 			//Environment
-			String environment_py = translateLTStoPythonDictionary(plant);
+			String environment_py = translateLTStoPythonDictionary(composedEnv);
 			ChannelManager.getInstance().out(MessageType.PYTHON, environment_py);
 			String environment_alphabet_py = translateActionSet(plant.getActions());
 			ChannelManager.getInstance().out(MessageType.PYTHON, environment_alphabet_py);
@@ -1753,8 +1749,10 @@ public class TransitionSystemDispatcher {
 			for(Fluent activity : activityFluents){
 				String python_activity = "'%s' : ( ";
 				fmt.format(python_activity, activity.getName());
-				translateActionSet(activity.getInitiatingActions(),stringBuilder, fmt, activity);
-				stringBuilder.append(",");
+                stringBuilder.append("{");
+                translateActionSet(activity.getInitiatingActions(),stringBuilder, fmt, activity);
+                stringBuilder.append("}");
+                stringBuilder.append(",");
 				stringBuilder.append("{");
 				translateActionSet(activity.getTerminatingActions(),stringBuilder, fmt, activity);
 				stringBuilder.append("}");
