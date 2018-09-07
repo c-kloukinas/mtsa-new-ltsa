@@ -137,6 +137,7 @@ fluent C2InControl = <UncontrollableC2, ControllableC2>
 controllerSpec Goal = 
 {
 	safety = {Authentication, Forecast, Move, VideoStreaming, Camera, Finish, Weather, TakeOff, Land}
+	liveness = {C2InControl}
 	controllable = {ControllableMediator}
 }
 

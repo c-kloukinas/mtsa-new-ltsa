@@ -1,0 +1,60 @@
+Controlador para GMES 
+
+Process:
+	Mediator
+States:
+	39
+Transitions:
+	Mediator = Q0,
+	Q0	= (getTokenI -> Q14
+		  |getWeatherI -> Q23
+		  |getForecastI -> Q30),
+	Q1	= (moveWithIdentifier -> Q24),
+	Q2	= (moveWithTokenI -> Q25),
+	Q3	= (moveWithIdentifier -> Q26),
+	Q4	= (chooseCamera -> Q27),
+	Q5	= (getTokenI -> Q14
+		  |getWeatherI -> Q23
+		  |getForecastI -> Q30),
+	Q6	= (getStream -> Q12),
+	Q7	= (getHumidity -> Q11),
+	Q8	= (land -> Q13),
+	Q9	= (getTokenI -> Q14
+		  |getWeatherI -> Q23
+		  |getForecastI -> Q30),
+	Q10	= (land -> Q15),
+	Q11	= (getWind -> Q35),
+	Q12	= (getVideoO -> Q33),
+	Q13	= (quit -> Q34),
+	Q14	= (getIdentifier -> Q36),
+	Q15	= (quit -> Q37),
+	Q16	= (moveWithTokenO -> Q38),
+	Q17	= (getForecastO -> Q20),
+	Q18	= (chooseCamera -> Q21),
+	Q19	= (chooseCamera -> Q22),
+	Q20	= (exitOp -> Q5
+		  |getForecastI -> Q28),
+	Q21	= (selectCameraO -> Q31),
+	Q22	= (selectCameraO -> Q31),
+	Q23	= (getTemperature -> Q7),
+	Q24	= (moveWithTokenO -> Q38),
+	Q25	= (takeOff -> Q29),
+	Q26	= (moveWithTokenO -> Q38),
+	Q27	= (selectCameraO -> Q31),
+	Q28	= (getForecast -> Q32),
+	Q29	= (moveWithIdentifier -> Q16),
+	Q30	= (getForecast -> Q17),
+	Q31	= (getVideoI -> Q6
+		  |selectCameraI -> Q18),
+	Q32	= (getForecastO -> Q20),
+	Q33	= (moveWithTokenI -> Q1
+		  |exitI -> Q8
+		  |selectCameraI -> Q19
+		  |{zoomIn, zoomOut} -> Q33),
+	Q34	= (exitO -> Q9),
+	Q35	= (getWeatherO -> Q9),
+	Q36	= (getTokenO -> Q2),
+	Q37	= (exitO -> Q9),
+	Q38	= (moveWithTokenI -> Q3
+		  |selectCameraI -> Q4
+		  |exitI -> Q10).

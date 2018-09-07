@@ -17,39 +17,38 @@ EUC = (selectCar -> makeReservation -> EUC).
 ||EU = (EUF||EUH||EUC).
 
 fluent F_FindTripI = <findTripI, findTripO>
-fluent F_FindTripO = <findTripO, findTripI>
+fluent F_FindTripO = <findTripO, Alphabet\{findTripO}>
 
-fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
-fluent F_ConfirmTripO = <confirmTripO, findTripI>
+fluent F_ConfirmTripI = <confirmTripI, Alphabet\{confirmTripI}>
+fluent F_ConfirmTripO = <confirmTripO, Alphabet\{confirmTripO}>
 
 
-fluent F_SelectFlight = <selectFlight, findTripI>
-fluent F_SelectHotel = <selectHotel, findTripI>
-fluent F_SelectCar = <selectCar, findTripI>
+fluent F_SelectFlight = <selectFlight, findTripO>
+fluent F_SelectHotel = <selectHotel, findTripO>
+fluent F_SelectCar = <selectCar, findTripO>
 
-fluent F_MakeReservation = <makeReservation, findTripI>
+fluent F_MakeReservation = <makeReservation, Alphabet\{makeReservation}>
 
-ltl_property FindTripOAfterSelectFlight = [](F_FindTripO -> F_SelectFlight)
-ltl_property FindTripOAfterSelectHotel = [](F_FindTripO -> F_SelectHotel)
-ltl_property FindTripOAfterSelectCar = [](F_FindTripO -> F_SelectCar)
+ltl_property FindTripOAfterSelects = [](X(F_FindTripO) -> (F_SelectFlight && F_SelectHotel && F_SelectCar))
 
 ltl_property FindTripIBeforeSelectFlight = [](F_SelectFlight -> F_FindTripI)
 ltl_property FindTripIBeforeSelectHotel = [](F_SelectHotel -> F_FindTripI)
 ltl_property FindTripIBeforeSelectCar = [](F_SelectCar -> F_FindTripI)
 
+//Quizas lo podria escribir como !(F_SelectFlight || F_SelectHotel || F_SelectCar) W F_FindTripI
+
 ltl_property BookFlightBeforeCar = [](F_SelectCar -> F_SelectFlight)
 
-ltl_property ConfirmTripOAfterMakeReservation = [](F_ConfirmTripO -> F_MakeReservation)
+fluent F_ProcessingConfirm = <confirmTripI, confirmTripO>
+fluent F_MakeReservationProcessed = <makeReservation, confirmTripO>
 
-ltl_property ConfirmTripIBeforeMakeReservation = [](F_MakeReservation -> F_ConfirmTripI)
-
+ltl_property Confirm = []((F_MakeReservation->F_ProcessingConfirm) && (X(F_ConfirmTripO)->F_MakeReservationProcessed))
 
 controllerSpec G = {
-       safety = {ConfirmTripOAfterMakeReservation, ConfirmTripIBeforeMakeReservation,
-				FindTripOAfterSelectFlight, FindTripOAfterSelectHotel, FindTripOAfterSelectCar,
+       	safety = {Confirm, FindTripOAfterSelects,
 				FindTripIBeforeSelectFlight, FindTripIBeforeSelectHotel, FindTripIBeforeSelectCar, 
 				BookFlightBeforeCar}
-       controllable = {Controllable}
+       	controllable = {Controllable}
 }
 
 SELECTFLIGHT = (selectFlight?->SELECTFLIGHT).

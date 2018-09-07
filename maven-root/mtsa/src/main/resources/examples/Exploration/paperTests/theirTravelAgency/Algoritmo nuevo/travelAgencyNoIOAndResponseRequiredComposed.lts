@@ -1,4 +1,4 @@
-// Travel agency EU actions without I/O and US responses as required. Composed and with liveness.
+// Travel agency EU actions without I/O and US responses as required.
 
 set Controllable = {findTripO, confirmTripO, selectFlight, selectHotel, selectCar, makeReservation}
 set Alphabet = 	   {findTripI, confirmTripI, Controllable}
@@ -34,16 +34,18 @@ ltl_property FindTripOAfterSelects = [](X(F_FindTripO) -> (F_SelectFlight && F_S
 ltl_property FindTripIBeforeSelectFlight = [](F_SelectFlight -> F_FindTripI)
 ltl_property FindTripIBeforeSelectHotel = [](F_SelectHotel -> F_FindTripI)
 ltl_property FindTripIBeforeSelectCar = [](F_SelectCar -> F_FindTripI)
+
 //Quizas lo podria escribir como !(F_SelectFlight || F_SelectHotel || F_SelectCar) W F_FindTripI
 
 ltl_property BookFlightBeforeCar = [](F_SelectCar -> F_SelectFlight)
 
-ltl_property ConfirmTripOAfterMakeReservation = [](F_MakeReservation->X(F_ConfirmTripO))
+fluent F_ProcessingConfirm = <confirmTripI, confirmTripO>
+fluent F_MakeReservationProcessed = <makeReservation, confirmTripO>
 
-ltl_property ConfirmTripIBeforeMakeReservation = [](F_ConfirmTripI->X(F_MakeReservation))
+ltl_property Confirm = []((F_MakeReservation->F_ProcessingConfirm) && (X(F_ConfirmTripO)->F_MakeReservationProcessed))
 
 controllerSpec G = {
-       	safety = {ConfirmTripOAfterMakeReservation, ConfirmTripIBeforeMakeReservation, FindTripOAfterSelects,
+       	safety = {Confirm, FindTripOAfterSelects,
 				FindTripIBeforeSelectFlight, FindTripIBeforeSelectHotel, FindTripIBeforeSelectCar, 
 				BookFlightBeforeCar}
        	controllable = {Controllable}

@@ -81,7 +81,7 @@ public class ExplorerSynthesis {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         Long currentState = plant.getInitialState();
         for (Iterator<String> traceIterator = currentTrace.iterator(); traceIterator.hasNext(); ) {
-            //El primer paso es ver la transicion con corchetes. Deberia ser [] porque ya no hay acciones maybe
+            //No importa por cuál transición me mueva, dado que todas implementan las acciones de la traza. Elijo moverme por la []
             BinaryRelation<String, Long> implementingTransitions = plant.getTransitions(currentState, MTS.TransitionType.REQUIRED);
             Set<Long> implementingStates = implementingTransitions.getImage("[]");
 

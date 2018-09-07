@@ -99,7 +99,8 @@ controllerSpec GOAL = {
 
 MODEL_DOOR = (openDoor->closeDoor->MODEL_DOOR).
 
-MODEL_ARM = (getPackage->TRY), TRY = (getPackageOk->putPackage->MODEL_ARM | getPackageFailed->MODEL_ARM).
+MODEL_ARM = (getPackage->TRY), 
+TRY = (getPackageOk->putPackage->MODEL_ARM | getPackageFailed->MODEL_ARM).
 
 MODEL_ROBOT = ({mn, ms, me, mw}->MODEL_ROBOT).
 

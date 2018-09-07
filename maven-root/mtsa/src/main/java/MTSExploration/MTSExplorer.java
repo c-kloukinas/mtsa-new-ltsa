@@ -6,14 +6,8 @@ import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
-import org.apache.commons.lang.ArrayUtils;
 
 import java.util.*;
 
@@ -150,11 +144,12 @@ public class MTSExplorer {
                 BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
                 BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
                 Long worldState = this.world.getCurrentState(i);
+                knowledge.isNewAction(i, executedAction);
                 boolean newStateCreated = knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
                 if (newStateCreated)
                 {
                     printList.add(ANSI_RED + "new" + ANSI_RESET);
-                    knowledge.updateCurrentStateActions(i);
+                    //knowledge.updateCurrentStateActions(i);
                 }
                 else
                     printList.add("old");
@@ -168,7 +163,7 @@ public class MTSExplorer {
     //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
     public void refineKnowledge(Set<String> notImplementedControllableActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
-            knowledge.updateCurrentStateActions(i, notImplementedControllableActions, this.goal.getControllableActions());
+            knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions());
     }
     
 

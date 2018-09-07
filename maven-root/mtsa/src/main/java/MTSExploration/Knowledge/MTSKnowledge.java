@@ -18,6 +18,7 @@ public class MTSKnowledge {
     private Long[] currentStates;
     private StateMapping stateMapping;
     private Map<String, Integer> names;
+    private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
 
     public MTSKnowledge(MTSImpl<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety)
@@ -28,6 +29,8 @@ public class MTSKnowledge {
         //Maps knowledge states to view states to be able to represent cycles correctly
         this.stateMapping = new StateMapping(machines.length);
         this.names = names;
+        //Action knowledge will only be used for debugging purposes: delete afterwards. It should be useful to understand when a new action has been executed
+        this.actionKnowledge = new ActionKnowledge(machines.length);
         this.initialStates = new Long[machines.length];
 
         Set<String> alphabet = new HashSet<>();
@@ -43,21 +46,25 @@ public class MTSKnowledge {
             BinaryRelation<String, Long> requiredTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.REQUIRED);
             BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.MAYBE);
 
+            Set<String> allActions = new HashSet<>();
             for(Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator(); requiredIterator.hasNext();)
             {
                 Pair<String, Long> transition = requiredIterator.next();
                 currentMachine.addRequired(currentState, transition.getFirst(), transition.getSecond());
+                allActions.add(transition.getFirst());
             }
 
             for(Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator(); maybeIterator.hasNext();)
             {
                 Pair<String, Long> transition = maybeIterator.next();
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
+                allActions.add(transition.getFirst());
             }
             stateMapping.add(i, currentState, worldInitialStates[i]);
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
 
+            actionKnowledge.setUnexecutedActions(i, currentState, allActions);
             //This is so that reset can be done correctly
             initialStates[i] = currentState;
 
@@ -72,13 +79,13 @@ public class MTSKnowledge {
 
     }
 
+    //I don't think this method is necessary anymore
     /**
      * Only called when a new state is created
      * @param machineIdx
      */
     public void updateCurrentStateActions(int machineIdx)
     {
-        //Assuming world actions are the actions available in the corresponding world machine
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
 
@@ -90,14 +97,13 @@ public class MTSKnowledge {
             Long to = pair.getSecond();
             machine.addTransition(currentState, action, to, MTS.TransitionType.MAYBE);
         }
-
     }
 
     /**
      * Only called when no action has been executed. Deletes all controllable actions that were chosen, and also the uncontrollable ones
      * @param machineIdx
      */
-    public void updateCurrentStateActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions)
+    public void deleteActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions)
     {
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
@@ -111,7 +117,9 @@ public class MTSKnowledge {
             if(notImplementedControllableActions.contains(action) || !controllableActions.contains(action))
                 machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE);
         }
-
+        Set<String> prevUnexecutedActions = actionKnowledge.getUnexecutedActions(machineIdx, currentState);
+        prevUnexecutedActions.removeAll(notImplementedControllableActions);
+        actionKnowledge.setUnexecutedActions(machineIdx, currentState, prevUnexecutedActions);
     }
 
     /**
@@ -142,21 +150,24 @@ public class MTSKnowledge {
             machine.addState(newState);
             this.currentStates[machineIdx] = newState;
             //Create transitions for new state
-
+            Set<String> allActions = new HashSet<>();
             for (Pair<String, Long> maybeTransition : maybeTransitions) {
                 String maybeAction = maybeTransition.getFirst();
                 Long toState = maybeTransition.getSecond();
                 machine.addPossible(newState, maybeAction, toState);
+                allActions.add(maybeAction);
             }
 
             for (Pair<String, Long> requiredTransition : requiredTransitions) {
                 String requiredAction = requiredTransition.getFirst();
                 Long toState = requiredTransition.getSecond();
                 machine.addRequired(newState, requiredAction, toState);
+                allActions.add(requiredAction);
             }
 
             //We need to add the mapping of the worldState to this new knowledge state
             this.stateMapping.add(machineIdx, newState, worldState);
+            actionKnowledge.setUnexecutedActions(machineIdx, newState, allActions);
             newStateCreated = true;
 
         }
@@ -166,7 +177,14 @@ public class MTSKnowledge {
 
         //We need to add the transition that leads from fromState to newState
         machine.addRequired(fromState, action, newState);
+        this.actionKnowledge.addExecutedAction(machineIdx, fromState, action);
         return newStateCreated;
+    }
+
+    public void isNewAction(int machineIdx, String action)
+    {
+        if(!actionKnowledge.getExecutedActions(machineIdx, currentStates[machineIdx]).contains(action))
+            System.out.println("\u001B[32m" + action + " is a new action for machine " + machineIdx + "\u001B[0m");
     }
 
     public MTS<Long, String> composeFromInitialState()
