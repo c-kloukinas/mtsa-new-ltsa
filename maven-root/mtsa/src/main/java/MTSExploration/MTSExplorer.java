@@ -84,7 +84,7 @@ public class MTSExplorer {
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 hpWindow.exploration_selecting_actions_step();
             else {
-                reset();
+                this.reset();
                 output.outln("Reset. Answer from current state is:" + answerFromCurrentState);
             }
         }
@@ -95,7 +95,7 @@ public class MTSExplorer {
         this.knowledge.reset();
         this.model.reset();
         this.world.reset();
-        currentTrace.clear();
+        this.currentTrace.clear();
         this.lastExecutedAction = "";
         this.chosenActions = new HashSet<>();
     }
@@ -127,6 +127,9 @@ public class MTSExplorer {
         refineKnowledge(action);
         this.currentTrace.add(action);
         this.lastVisitedStates = knowledge.getCurrentStates();
+        this.chosenActions = new HashSet<>();
+        this.chosenActions.add(action);
+        this.lastExecutedAction = action;
     }
 
     /**
@@ -149,7 +152,7 @@ public class MTSExplorer {
                 if (newStateCreated)
                 {
                     printList.add(ANSI_RED + "new" + ANSI_RESET);
-                    //knowledge.updateCurrentStateActions(i);
+                    //knowledge.updateCurrentStateActions(i); // since we don't know the world's available actions any more, this method does nothing now
                 }
                 else
                     printList.add("old");

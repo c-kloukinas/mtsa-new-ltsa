@@ -1,0 +1,170 @@
+//Robot package compuesto (con safety en el controller spec)
+
+
+//Exploration robot package
+
+set Moves = {n, s, q}
+const NORTH = 'n
+const SOUTH = 's
+const STOPPED = 'q
+
+set Positions = {pos1, pos2, pos3, pos4}
+set Controlled = {mn, ms, me, mw, getPackage, putPackage}
+set Uncontrolled = {Positions, getPackageFailed, getPackageOk, openDoor, closeDoor}
+set A = {Controlled, Uncontrolled}
+
+fluent F_Pos1 = <pos1, Positions\{pos1}>
+fluent F_Pos4 = <pos4, Positions\{pos4}>
+
+fluent F_GetPackageOk = <getPackageOk, A\{getPackageOk}>
+fluent F_DoorOpen = <openDoor, closeDoor>
+fluent F_TryToGetPackage = <getPackage, getPackageOk>
+fluent F_PutPackage = <putPackage, A\{putPackage}>
+
+assert GetPackageOk = F_GetPackageOk
+assert DoorOpen = F_DoorOpen
+assert TryToGetPackage = F_TryToGetPackage
+
+assert ASSUME_ON_BALL = (GetPackageOk || !TryToGetPackage)
+assert ASSUME_ON_DOOR = DoorOpen
+assert Pos1AndPackageLoaded = (F_Pos1 && F_GetPackageOk)
+assert Pos4AndPackageUnloaded = (F_Pos4 && F_PutPackage)
+assert Pos1 = (F_Pos1)
+assert PackageUnloaded = (F_PutPackage)
+
+assert G = (F_Pos4 && F_PutPackage)
+
+ROBOT_RESTRICTION = (pos1->ROBOT_D[1][0][0][STOPPED]),
+ROBOT_D[pos:1..4][doorOpen:0..1][packageOn:0..1][moving:Moves] = (
+	  when(doorOpen==0)								openDoor -> ROBOT_D[pos][1][packageOn][moving]
+	| when(moving==STOPPED)&&(pos==1)&&(packageOn==1)	mn -> ROBOT_D[pos][doorOpen][packageOn][NORTH]
+	| when(moving==STOPPED)&&(pos==1)&&(packageOn==0) 	getPackage->TRY_GET_BALL[pos][doorOpen][packageOn][moving]
+	| when(moving==STOPPED)&&(pos!=4)&&(pos!=1)		mn -> ROBOT_D[pos][doorOpen][packageOn][NORTH]
+	| when(moving==STOPPED)&&(pos==4)&&(packageOn==0)	ms -> ROBOT_D[pos][doorOpen][packageOn][SOUTH]
+	| when(moving==STOPPED)&&(pos!=1)&&(pos!=4)		ms -> ROBOT_D[pos][doorOpen][packageOn][SOUTH]
+	| when(pos==1)&&(moving==NORTH) 				pos2->ROBOT_D[2][doorOpen][packageOn][STOPPED]
+	| when(pos==2)&&(doorOpen==1)&&(moving==NORTH)	pos3->closeDoor->ROBOT_D[3][0][packageOn][STOPPED]
+	| when(pos==2)&&(doorOpen==0)&&(moving==NORTH)	pos2->ROBOT_D[2][doorOpen][packageOn][STOPPED]
+	| when(pos==2)&&(moving==SOUTH)					pos1->ROBOT_D[1][doorOpen][packageOn][STOPPED] 
+	| when(pos==3)&&(moving==NORTH)					pos4->ROBOT_D[4][doorOpen][packageOn][STOPPED]
+	| when(pos==3)&&(doorOpen==1)&&(moving==SOUTH)	pos2->closeDoor->ROBOT_D[2][0][packageOn][STOPPED]
+	| when(pos==3)&&(doorOpen==0)&&(moving==SOUTH)	pos3->ROBOT_D[3][doorOpen][packageOn][STOPPED]
+//	| when(pos==4)&&(packageOn==1)&&(moving==STOPPED)	putPackage->ROBOT_D[pos][doorOpen][0][moving]
+	| when(packageOn==1)								putPackage->ROBOT_D[pos][doorOpen][0][moving]
+	| when(pos==4)&&(moving==SOUTH)&&(packageOn==0)	pos3->ROBOT_D[3][doorOpen][packageOn][STOPPED]), 
+TRY_GET_BALL[pos:1..4][doorOpen:0..1][packageOn:0..1][moving:Moves] = 
+													(getPackageOk->ROBOT_D[pos][doorOpen][1][moving] 
+													| getPackageFailed->ROBOT_D[pos][doorOpen][0][moving])+{me,mw}. 
+controllerSpec GOAL = {
+	assumption = {ASSUME_ON_BALL, ASSUME_ON_DOOR}
+	safety = {ROBOT_RESTRICTION}
+	liveness = {G}
+	controllable = {Controlled}
+}
+
+MODEL = Q13,
+	Q0	= (pos1 -> Q1),
+	Q1	= (getPackage -> Q2
+		  |openDoor? -> Q3),
+	Q2	= (getPackageFailed -> Q1
+		  |getPackageOk -> Q4),
+	Q3	= (closeDoor? -> Q1
+		  |getPackage -> Q5),
+	Q4	= ({mn?, ms?} -> Q6
+		  |putPackage? -> Q7
+		  |openDoor? -> Q8),
+	Q5	= (getPackageFailed -> Q3
+		  |getPackageOk -> Q8),
+	Q6	= ({pos1?, pos2?, pos3?, pos4?} -> Q4),
+	Q7	= (getPackage? -> Q2
+		  |{mn?, ms?} -> Q9
+		  |openDoor? -> Q10),
+	Q8	= (closeDoor? -> Q4
+		  |putPackage? -> Q10
+		  |{mn?, ms?} -> Q11),
+	Q9	= ({pos1?, pos2?, pos3?, pos4?} -> Q7),
+	Q10	= (getPackage? -> Q5
+		  |closeDoor? -> Q7
+		  |{mn?, ms?} -> Q12),
+	Q11	= ({pos1?, pos2?, pos3?, pos4?} -> Q8),
+	Q12	= ({pos1?, pos2?, pos3?, pos4?} -> Q10),
+	Q13	= (pos1 -> Q14),
+	Q14	= (getPackage -> Q15
+		  |openDoor -> Q16),
+	Q15	= (getPackageFailed -> Q14
+		  |getPackageOk -> Q40),
+	Q16	= (closeDoor? -> Q1
+		  |getPackage -> Q17),
+	Q17	= (getPackageFailed -> Q16
+		  |getPackageOk -> Q18),
+	Q18	= (ms? -> Q11
+		  |mn -> Q19),
+	Q19	= ({pos1?, pos3?, pos4?} -> Q8
+		  |pos2 -> Q20),
+	Q20	= (ms? -> Q11
+		  |mn -> Q21),
+	Q21	= ({pos1?, pos2?, pos4?} -> Q8
+		  |pos3 -> Q22),
+	Q22	= (putPackage? -> Q10
+		  |{mn?, ms?} -> Q11
+		  |closeDoor -> Q23),
+	Q23	= (ms? -> Q6
+		  |putPackage? -> Q7
+		  |openDoor -> Q24
+		  |mn -> Q41),
+	Q24	= (closeDoor? -> Q4
+		  |putPackage? -> Q10
+		  |ms? -> Q11
+		  |mn -> Q25),
+	Q25	= ({pos1?, pos2?, pos3?} -> Q8
+		  |pos4 -> Q26),
+	Q26	= (closeDoor? -> Q4
+		  |{mn?, ms?} -> Q11
+		  |putPackage -> Q27),
+	Q27	= (getPackage? -> Q5
+		  |closeDoor? -> Q7
+		  |mn? -> Q12
+		  |ms -> Q28),
+	Q28	= ({pos1?, pos2?, pos4?} -> Q10
+		  |pos3 -> Q29),
+	Q29	= (getPackage? -> Q5
+		  |closeDoor? -> Q7
+		  |ms -> Q30
+		  |mn -> Q38),
+	Q30	= ({pos1?, pos3?, pos4?} -> Q10
+		  |pos2 -> Q31),
+	Q31	= (getPackage? -> Q5
+		  |{mn?, ms?} -> Q12
+		  |closeDoor -> Q32),
+	Q32	= (getPackage? -> Q2
+		  |mn? -> Q9
+		  |openDoor -> Q33
+		  |ms -> Q39),
+	Q33	= (getPackage? -> Q5
+		  |closeDoor? -> Q7
+		  |mn -> Q34
+		  |ms -> Q42),
+	Q34	= ({pos1?, pos2?, pos4?} -> Q10
+		  |pos3 -> Q35),
+	Q35	= (getPackage? -> Q5
+		  |{mn?, ms?} -> Q12
+		  |closeDoor -> Q36),
+	Q36	= (getPackage? -> Q2
+		  |ms? -> Q9
+		  |openDoor -> Q29
+		  |mn -> Q37),
+	Q37	= ({pos1?, pos2?, pos3?, pos4?} -> Q7
+		  |openDoor -> Q38),
+	Q38	= ({pos1?, pos2?, pos3?, pos4?} -> Q7),
+	Q39	= ({pos2?, pos3?, pos4?} -> Q7
+		  |pos1 -> Q14),
+	Q40	= ({mn?, ms?} -> Q6
+		  |putPackage? -> Q7
+		  |openDoor -> Q18),
+	Q41	= ({pos1?, pos2?, pos3?, pos4?} -> Q4
+		  |openDoor -> Q25),
+	Q42	= ({pos2?, pos3?, pos4?} -> Q10
+		  |pos1 -> Q16).
+
+
+controller ||C = (MODEL)~{GOAL}.
