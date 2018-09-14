@@ -107,9 +107,9 @@ MODEL_TOPOLOGY = (pos1->POS1_NO_PACKAGE),
 POS1_NO_PACKAGE = (getPackage->GETTING_PACKAGE | {openDoor?, closeDoor?}->POS1_NO_PACKAGE),
 GETTING_PACKAGE = (getPackageFailed->POS1_NO_PACKAGE | getPackageOk->GOT_PACKAGE),
 GOT_PACKAGE = ({mn?, ms?}->MOVING_WITH_PACKAGE | putPackage?->PUT_PACKAGE | {openDoor?, closeDoor?}-> GOT_PACKAGE),
-MOVING_WITH_PACKAGE = ({pos1?, pos2?, pos3?, pos4?} -> GOT_PACKAGE),
+MOVING_WITH_PACKAGE = ({pos1?, pos2?, pos3?, pos4?} -> GOT_PACKAGE | {openDoor?, closeDoor?}->MOVING_WITH_PACKAGE),
 PUT_PACKAGE = ({mn?,ms?}->MOVING_WITHOUT_PACKAGE | getPackage?->GETTING_PACKAGE | {openDoor?, closeDoor?}->PUT_PACKAGE),
-MOVING_WITHOUT_PACKAGE = ({pos1?, pos2?, pos3?, pos4?}->PUT_PACKAGE)+{mw, me}.
+MOVING_WITHOUT_PACKAGE = ({pos1?, pos2?, pos3?, pos4?}->PUT_PACKAGE | | {openDoor?, closeDoor?}-> MOVING_WITHOUT_PACKAGE)+{me, mw}.
 
 
 
