@@ -39,12 +39,27 @@ public class MTSControlProblemImpl implements MTSControlProblem{
 
     @Override
     public MTS<Long, String> getPlant(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
+        throw new UnsupportedOperationException("Method to be deleted. " +
+                "There is no single plant in the optimised implementation of MTSControl. " +
+                "It depends if   its all or none.");
+//        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
+//
+//        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
+//                .transform(envStar);
+//
+//        return ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+    }
 
-        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
-                .transform(envStar);
+    @Override
+    public MTS<Long, String> getAllPlant(MTS<Long, String> mts, GRControllerGoal<String> goal) {
+//        MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
+//
+//        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
+//                .transform(envStar);
+//
+//        return ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+        return null;
 
-        return ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
     }
 
     @Override

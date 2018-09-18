@@ -10,7 +10,6 @@ import java.util.concurrent.CompletionService;
 import java.util.concurrent.ExecutionException;
 import java.util.concurrent.ExecutorCompletionService;
 import java.util.concurrent.Future;
-import java.util.logging.Logger;
 
 import org.apache.commons.collections15.Predicate;
 
@@ -29,11 +28,9 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 class FixedPointRelationConstructor implements RelationConstructor {
 
 	private Simulation<?> simulation;
-	private Logger logger;
 
 	public FixedPointRelationConstructor(Simulation<?> simulation) {
 		this.simulation = simulation;
-		this.logger = Logger.getLogger(this.getClass().getCanonicalName());
 	}
 
 	public <S1, S2, A> BinaryRelation<S1, S2> getLargestRelation(MTS<S1, A> mts1, MTS<S2, A> mts2) {
@@ -50,8 +47,6 @@ class FixedPointRelationConstructor implements RelationConstructor {
 			size = result.size();
 		} while (oldSize != size);
 
-		this.logger.info("R=" + result.toString());
-				
 		return result;
 	}
 

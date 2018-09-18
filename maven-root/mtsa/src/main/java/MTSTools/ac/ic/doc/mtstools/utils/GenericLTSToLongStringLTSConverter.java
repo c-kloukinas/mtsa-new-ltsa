@@ -11,7 +11,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 
 /**
- * This class converts a generic LTS into a LTS<Long,String>. It was created in order to 
+ * This class converts a generic LTS into a LTS<Long,String>. It was created in order to
  * adapt generic LTS into LTS<Long,String> since some MTSA functions handle only this kind of LTSs.
  * The actions are transformed using the toString() method, and the states are numbered from 0 starting
  * from the initial state.
