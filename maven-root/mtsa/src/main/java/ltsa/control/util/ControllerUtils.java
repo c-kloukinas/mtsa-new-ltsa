@@ -215,12 +215,12 @@ public class ControllerUtils {
 //		Adds transitions
 		for (Long next : mts.getStates()) {
 			if (!mts.getTransitions(next, POSSIBLE).isEmpty()) {
-				Pair<Long, Set<String>> state = Pair.create(next, (Set<String>) null);
+				Pair<Long, Set<String>> state = Pair.create(next, null);
 
 				BinaryRelation<String, Long> maybes = mts.getTransitions(next, MAYBE);
 				BinaryRelation<String, Long> reqs = mts.getTransitions(next, REQUIRED);
 
-				PowerSet<String> ps = new PowerSet<String>(BinaryRelationUtils.getDomain(maybes));
+				PowerSet<String> ps = new PowerSet<>(BinaryRelationUtils.getDomain(maybes));
 				for (Set<String> set : ps) {
 					//TODO: VER SI COMENTANDO ESTA LINEA SE RESUELVE EL PROBLEMA
 					//if (reqs.isEmpty() && set.isEmpty()) continue;
@@ -392,12 +392,13 @@ public class ControllerUtils {
 	}
 
 	public static MTS<Pair<Long, String>, String> generateAllPlantModel(MTS<Long, String> mts, Set<String> controllableActions) {
-		MTS<Pair<Long, String>, String> result = new MTSImpl<Pair<Long, String>, String>(Pair.create(mts.getInitialState(), null));
+		MTS<Pair<Long, String>, String> result = new MTSImpl<>(Pair.create(mts.getInitialState(), null));
 		result.addActions(mts.getActions());
 
 //		Adds transitions
 		for (Long next : mts.getStates()) {
 			if (mts.getTransitions(next, REQUIRED).isEmpty()) {
+
 				continue;
 			}
 
@@ -407,19 +408,20 @@ public class ControllerUtils {
 			//compute the set of all uncontrollable possible transitions.
 			BinaryRelation<String, Long> possible = mts.getTransitions(next, POSSIBLE);
 			BinaryRelation<String, Long> uncontrollablePossible = new MapSetBinaryRelation<>();
-			BinaryRelation<String, Long> controllablePossible = new MapSetBinaryRelation<>();
 			BinaryRelation<String, Long> controllableRequired = new MapSetBinaryRelation<>();
-			BinaryRelation<String, Long> controllableMaybe = new MapSetBinaryRelation<>();
+//			BinaryRelation<String, Long> controllablePossible = new MapSetBinaryRelation<>();
+//			BinaryRelation<String, Long> controllableMaybe = new MapSetBinaryRelation<>();
 
 			for (Pair<String, Long> possibleTransition : possible) {
 				String possibleAction = possibleTransition.getFirst();
 				if (controllableActions.contains(possibleAction)) {
-					controllablePossible.add(possibleTransition);
+//					controllablePossible.add(possibleTransition);
 					if (reqs.contains(possibleTransition)) {
 						controllableRequired.add(possibleTransition);
-					} else {
-						controllableMaybe.add(possibleTransition);
 					}
+//					else {
+//						controllableMaybe.add(possibleTransition);
+//					}
 				} else {
 					uncontrollablePossible.add(possibleTransition);
 				}
@@ -429,52 +431,24 @@ public class ControllerUtils {
 			Pair<Long, String> from = Pair.create(next, null);
 
 			//add a state for each uncontrollable action in the original model
-			for (Pair<String, Long> uncontrollableTransition : uncontrollablePossible) {
-
-				String action = "[" + uncontrollableTransition.getFirst()+ "]";
-				result.addAction(action);
-				Pair<Long, String> to = Pair.create(next, action);
-				result.addState(to);
-				result.addRequired(from, action, to);
-				Pair<Long, String> realTo = Pair.create(uncontrollableTransition.getSecond(), null);
-				result.addState(realTo);
-				result.addRequired(to,uncontrollableTransition.getFirst(), realTo);
-
-
-				//adds controllable actions help exploration
-				BinaryRelation<String, Long> controllableIt;
-				if (controllableRequired.size()==reqs.size()) {
-					controllableIt = controllableMaybe;
-				} else {
-					controllableIt = controllablePossible;
-				}
-
-				for(Pair<String, Long> controllable : controllableIt) {
-					realTo = Pair.create(controllable.getSecond(), null);
-					result.addState(realTo);
-					result.addRequired(to,controllable.getFirst(), realTo);
-				}
-			}
+			Pair<Long, String> intermediateState = addIntermediateState(from, uncontrollablePossible, result);
+			addRequiredTransitions(intermediateState, uncontrollablePossible, result);
 
 			if (controllableRequired.size()==reqs.size()) {
 				//All required transitions are controllable.
-
 				//add a state for each controllable required action in the original model
-				for (Pair<String, Long> controllableTransition : controllableRequired) {
-
-					String action = "[" + controllableTransition.getFirst()+ "]";
-					result.addAction(action);
-					Pair<Long, String> to = Pair.create(next, action);
-					result.addState(to);
-					result.addRequired(from, action, to);
-					Pair<Long, String> realTo = Pair.create(controllableTransition.getSecond(), null);
-                    result.addState(realTo);
-					result.addRequired(to,controllableTransition.getFirst(), realTo);
+				for (Pair<String, Long> aTransition : controllableRequired) {
+					BinaryRelation<String, Long> temp = new MapSetBinaryRelation<>();
+					temp.add(aTransition);
+					intermediateState = addIntermediateState(from, uncontrollablePossible, result);
+					addRequiredTransitions(intermediateState, uncontrollablePossible, result);
 				}
 			}
 		}
 		return result;
 	}
+
+
 
 	public static MTS<Pair<Long, String>, String> generateNonePlantModel(MTS<Long, String> mts, Set<String> controllableActions) {
 		MTS<Pair<Long, String>, String> result = new MTSImpl<>(Pair.create(mts.getInitialState(), null));
@@ -503,14 +477,11 @@ public class ControllerUtils {
 					}
 				}
 			}
-			//TODO adding controllable transitions to help exploration is still pending.
 			Pair<Long, String> from = Pair.create(current, null);
 
 			if (!uncontrollableRequired.isEmpty()) {
 				Pair<Long, String> intermediateState = addIntermediateState(from, uncontrollableRequired, result);
-				addRequiredTransitions(intermediateState, uncontrollableRequired,result);
-				addRequiredTransitions(intermediateState, controllablePossible, result);
-
+				addRequiredTransitions(intermediateState, uncontrollableRequired, result);
 			} else {
                 Pair<Long, String> intermediateState;
 			    if (!controllablePossible.isEmpty()) {
@@ -545,6 +516,17 @@ public class ControllerUtils {
 		mts.addRequired(from, action, intermediateState);
 		return intermediateState;
 	}
+
+//	private static void addIntermediateStateTemp(MTS<Pair<Long, String>, String> result, Long next, Pair<Long, String> from, Pair<String, Long> transitions) {
+//		String action = "[" + transitions.getFirst() + "]";
+//		result.addAction(action);
+//		Pair<Long, String> to = Pair.create(next, action);
+//		result.addState(to);
+//		result.addRequired(from, action, to);
+//		Pair<Long, String> realTo = Pair.create(transitions.getSecond(), null);
+//		result.addState(realTo);
+//		result.addRequired(to, transitions.getFirst(), realTo);
+//	}
 
 	private static Set<String> getDomain(BinaryRelation<String, Long> transitions) {
 		Set<String> result = new HashSet<>();

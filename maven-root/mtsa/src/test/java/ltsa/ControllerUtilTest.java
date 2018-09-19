@@ -1,6 +1,7 @@
 package ltsa;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSimulationSemantics;
@@ -152,7 +153,7 @@ public class ControllerUtilTest {
     }
 
     @Test
-    public void testNoRequiredTransition() {
+    public void testCaseAllNoRequiredTransition() {
         MTS<Long, String> mts = new MTSImpl<>(0L);
         mts.addState(1L);
         mts.addState(2L);
@@ -175,7 +176,7 @@ public class ControllerUtilTest {
     }
 
     @Test
-    public void testSingleControllableRequired() {
+    public void testCaseAllSingleControllableRequired() {
         MTS<Long, String> mts = new MTSImpl<>(0L);
         mts.addState(1L);
         mts.addState(2L);
@@ -226,7 +227,8 @@ public class ControllerUtilTest {
     }
 
     @Test
-    public void testSingleUncontrollableRequired() {
+    public void testCaseAllSingleUncontrollableRequired() {
+
         MTS<Long, String> mts = new MTSImpl<>(0L);
         mts.addState(1L);
         mts.addState(2L);
@@ -246,38 +248,29 @@ public class ControllerUtilTest {
         MTS<Pair<Long, String>, String> result = ControllerUtils.generateAllPlantModel(mts, controllableActions);
         System.out.println(result);
 
-        Pair<Long, String> null0 = Pair.create(0L, null);
+        Pair<Long, String> s0null = Pair.create(0L, null);
 
-        MTS<Pair<Long, String>, String> expected = new MTSImpl<Pair<Long, String>, String>(null0);
+        MTS<Pair<Long, String>, String> expected = new MTSImpl<Pair<Long, String>, String>(s0null);
 
-        Pair<Long, String> null1 = Pair.create(1L, null);
-        Pair<Long, String> null2 = Pair.create(2L, null);
-        Pair<Long, String> null3 = Pair.create(3L, null);
-        Pair<Long, String> null4 = Pair.create(4L, null);
-        expected.addState(null1);
-        expected.addState(null2);
-        expected.addState(null3);
-        expected.addState(null4);
+        Pair<Long, String> s1null = Pair.create(1L, null);
+        Pair<Long, String> s2null = Pair.create(2L, null);
+        Pair<Long, String> s3null = Pair.create(3L, null);
+        expected.addState(s1null);
+        expected.addState(s2null);
+        expected.addState(s3null);
         expected.addAction("u1");
         expected.addAction("u2");
         expected.addAction("c");
-        String lu1 = "[u1]";
-        String lu2 = "[u2]";
-        expected.addAction(lu1);
-        expected.addAction(lu2);
+        String lu1u2 = "[u1, u2]";
+        expected.addAction(lu1u2);
 
-        Pair<Long, String> u0 = Pair.create(0L, lu1);
-        Pair<Long, String> u20 = Pair.create(0L, lu2);
-        expected.addState(u0);
-        expected.addState(u20);
-        expected.addRequired(null0, lu1, u0);
-        expected.addRequired(null0, lu2, u20);
+        Pair<Long, String> s0u1u2 = Pair.create(0L, lu1u2);
+        expected.addState(s0u1u2);
+        expected.addRequired(s0null, lu1u2, s0u1u2);
 
-        expected.addRequired(u0, "u1", null1);
-        expected.addRequired(u0, "u1", null2);
-        expected.addRequired(u0, "c", null4);
-        expected.addRequired(u20, "c", null4);
-        expected.addRequired(u20, "u2", null3);
+        expected.addRequired(s0u1u2, "u1", s1null);
+        expected.addRequired(s0u1u2, "u1", s2null);
+        expected.addRequired(s0u1u2, "u2", s3null);
 
         this.assertBisimilar(result, expected);
     }
