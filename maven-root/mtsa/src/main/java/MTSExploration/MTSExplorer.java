@@ -54,7 +54,6 @@ public class MTSExplorer {
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
-
         System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), output, this.currentTrace);

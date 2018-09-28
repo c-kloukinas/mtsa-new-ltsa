@@ -5,8 +5,11 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.CompositionRuleApplier;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSMultipleComposer;
+import ltsa.control.util.ControllerUtils;
 
 import javax.websocket.Decoder;
 import java.util.*;
@@ -14,14 +17,14 @@ import java.util.*;
 
 public class MTSKnowledge {
 
-    private MTSImpl<Long, String>[] machines;
+    private MTS<Long, String>[] machines;
     private Long[] currentStates;
     private StateMapping stateMapping;
     private Map<String, Integer> names;
     private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
 
-    public MTSKnowledge(MTSImpl<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety)
+    public MTSKnowledge(MTS<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety)
     {
 
         this.machines = machines;
@@ -189,18 +192,54 @@ public class MTSKnowledge {
 
     public MTS<Long, String> composeFromInitialState()
     {
+        /*
+        List<MTS<Long, String>> toCompose = new ArrayList<MTS<Long, String>>();
+        for (MTS<Long, String> machine: machines) {
+           MTS<Long, String> clone = this.copy(machine);
+           toCompose.add(clone);
+        }
+        for(int i=0; i < toCompose.size(); i++)
+            toCompose.get(i).setInitialState(initialStates[i]);
+
+        CompositionRuleApplier compositionRuleApplier = new CompositionRuleApplier();
+        return new MTSMultipleComposer<Long, String>(compositionRuleApplier).compose(toCompose);
+        */
+
         MTSComposer composer = new MTSComposer();
         List<MTS<Long, String>> collection = new ArrayList<>();
 
-        for (MTSImpl<Long, String> machine: machines)
-            collection.add(machine.copy());
+        for (MTS<Long, String> machine: machines)
+            collection.add(this.copy(machine));
 
         for(int i=0; i < collection.size(); i++)
             collection.get(i).setInitialState(initialStates[i]);
 
         return composer.compose(collection);
+
     }
 
+    //Hice este metodo aca asi eliminaba tener que pedir el tipo MTSImpl
+    public MTS<Long, String> copy(MTS<Long, String> machine)
+    {
+        Collection<String> actions = new HashSet<>(machine.getActions());
+        Collection<Long> states = new HashSet<>(machine.getStates());
+        MTS<Long, String> clone = new MTSImpl(machine.getInitialState());
+        clone.addActions(actions);
+        clone.addStates(states);
+        Map<Long, BinaryRelation<String, Long>> mapMaybe = machine.getTransitions(MTS.TransitionType.MAYBE);
+        Map<Long, BinaryRelation<String, Long>> mapRequired = machine.getTransitions(MTS.TransitionType.REQUIRED);
+        for(Long state : mapMaybe.keySet()) {
+            for (Pair<String, Long> maybeTransition : mapMaybe.get(state)) {
+                clone.addTransition(state, maybeTransition.getFirst(), maybeTransition.getSecond(), MTS.TransitionType.MAYBE);
+            }
+        }
+        for(Long state : mapRequired.keySet()) {
+            for (Pair<String, Long> requiredTransition : mapRequired.get(state)){
+                clone.addTransition(state, requiredTransition.getFirst(), requiredTransition.getSecond(), MTS.TransitionType.REQUIRED);
+            }
+        }
+        return clone;
+    }
 
     public void removeUnreachableStates()
     {

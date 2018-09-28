@@ -203,6 +203,7 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		}
 	}
 
+	/*
 	public MTSImpl<State, Action> copy()
 	{
 		//Esto me genera distintos conjuntos, pero ambas maquinas van a apuntar a los mismos objetos adentro
@@ -212,9 +213,9 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 		MTSImpl<State, Action> clone = new MTSImpl(this.getInitialState());
 		clone.addActions(actions);
 		clone.addStates(states);
-		clone.setTransitionsByType(this.getTransitionsByType().clone());
+		clone.setTransitionsByType(this.getTransitionsByType());
 		return clone;
 	}
-
+	*/
 
 }
