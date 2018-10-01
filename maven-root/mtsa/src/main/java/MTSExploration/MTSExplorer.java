@@ -99,7 +99,6 @@ public class MTSExplorer {
         this.chosenActions = new HashSet<>();
     }
 
-    //TODO: podria agregarle un bool que me diga si se ejecuto una accion o no, para evitar recalcular solves
     public void explore() {
         Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this);
         this.chosenActions = chosenControllableActions;

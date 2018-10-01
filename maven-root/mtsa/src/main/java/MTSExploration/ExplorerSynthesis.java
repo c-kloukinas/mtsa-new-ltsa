@@ -107,8 +107,9 @@ public class ExplorerSynthesis {
         return new PerfectInfoGRGameSolver<Long>(allGame, allSystem);
     }
 
-    //TODO: agregar chequeo por si no se resolvio el juego antes
     public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
+        if(allSolver == null || noneSolver == null)
+            throw new RuntimeException("El método solveMTSControlProblemFromCurrentState sólo debe ser llamado después de solveMTSControlProblemFromInitialState");
 
         if (allSolver.isWinning(currentState))
             return MTSControlProblemAnswer.ALL;

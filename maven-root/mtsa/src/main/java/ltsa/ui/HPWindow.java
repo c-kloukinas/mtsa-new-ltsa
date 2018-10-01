@@ -2125,7 +2125,6 @@ public class HPWindow extends JFrame implements Runnable {
         explorerDefinition.getView().sort(Comparator.comparing(Symbol::getName));
         explorerDefinition.getModel().sort(Comparator.comparing(Symbol::getName));
 
-        //TODO: arreglar como recorro current machines
         //Creating the world components
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
         String[] worldNames = new String[numOfMachines + numOfSafetyMachines];
@@ -2197,13 +2196,13 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void checkWorldRefinesModel(LTS[] world, MTS[] model, String[] worldNames)
     {
-        WeakSimulationSemantics weakSimulationSemantics = new WeakSimulationSemantics(
-                Collections.emptySet());
+        Refinement refinement = SemanticType.STRONG.getRefinement();
+
 
         StringBuilder stringBuilder = new StringBuilder();
         for(int i=0; i < world.length; i++) //Ya se chequea antes que tengan la misma cantidad de maquinas
-        {//FIXME: no se si esta chequeando bien, no reconoce el caso de robotPackage
-            if(!weakSimulationSemantics.isAnImplementation(model[i], world[i])) {
+        {
+            if(!refinement.isARefinement(model[i], new MTSAdapter<Long, String>(world[i]))) {
                 stringBuilder.append(worldNames[i]);
                 stringBuilder.append(" does not refine its corresponding model \n");
             }

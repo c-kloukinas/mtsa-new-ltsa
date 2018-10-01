@@ -222,7 +222,7 @@ public class ControllerUtils {
 
 				PowerSet<String> ps = new PowerSet<>(BinaryRelationUtils.getDomain(maybes));
 				for (Set<String> set : ps) {
-					//TODO: VER SI COMENTANDO ESTA LINEA SE RESUELVE EL PROBLEMA
+					//Esta linea hacia que no se generara la string [] en caso de que no hubiera acciones disponibles
 					//if (reqs.isEmpty() && set.isEmpty()) continue;
 					String action = set.toString();
 //					if (action.contains("[")) {
@@ -410,7 +410,7 @@ public class ControllerUtils {
 			BinaryRelation<String, Long> uncontrollablePossible = new MapSetBinaryRelation<>();
 			BinaryRelation<String, Long> controllableRequired = new MapSetBinaryRelation<>();
 //			BinaryRelation<String, Long> controllablePossible = new MapSetBinaryRelation<>();
-//			BinaryRelation<String, Long> controllableMaybe = new MapSetBinaryRelation<>();
+			BinaryRelation<String, Long> controllableMaybe = new MapSetBinaryRelation<>();
 
 			for (Pair<String, Long> possibleTransition : possible) {
 				String possibleAction = possibleTransition.getFirst();
@@ -419,9 +419,9 @@ public class ControllerUtils {
 					if (reqs.contains(possibleTransition)) {
 						controllableRequired.add(possibleTransition);
 					}
-//					else {
-//						controllableMaybe.add(possibleTransition);
-//					}
+					else {
+						controllableMaybe.add(possibleTransition);
+					}
 				} else {
 					uncontrollablePossible.add(possibleTransition);
 				}
@@ -437,11 +437,19 @@ public class ControllerUtils {
 			if (controllableRequired.size()==reqs.size()) {
 				//All required transitions are controllable.
 				//add a state for each controllable required action in the original model
+				//If there are any non deterministic transitions we need to add those too
 				for (Pair<String, Long> aTransition : controllableRequired) {
 					BinaryRelation<String, Long> temp = new MapSetBinaryRelation<>();
 					temp.add(aTransition);
-					intermediateState = addIntermediateState(from, uncontrollablePossible, result);
-					addRequiredTransitions(intermediateState, uncontrollablePossible, result);
+					intermediateState = addIntermediateState(from, temp, result);
+					addRequiredTransitions(intermediateState, temp, result);
+					Set<Long> states = controllableMaybe.getImage(aTransition.getFirst());
+					BinaryRelation<String, Long> nonDet = new MapSetBinaryRelation<>();
+					for(Long state : states)
+						nonDet.addPair(aTransition.getFirst(), state);
+					addRequiredTransitions(intermediateState, nonDet, result);
+
+
 				}
 			}
 		}
