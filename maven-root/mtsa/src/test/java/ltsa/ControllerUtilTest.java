@@ -20,7 +20,7 @@ import static org.junit.Assert.assertTrue;
 public class ControllerUtilTest {
 
     @Test
-    public void testGeneratePlantNoneCaseWithSomeUncontrollableRequired() {
+    public void testCaseNoneSomeUncontrollableRequired() {
         Set<String> controllable = new HashSet<>();
         controllable.add("c1");
         controllable.add("c2");
@@ -52,15 +52,11 @@ public class ControllerUtilTest {
         Pair<Long, String> null0 = Pair.create(0L, null);
         Pair<Long, String> null1 = Pair.create(1L, null);
         Pair<Long, String> null2 = Pair.create(2L, null);
-        Pair<Long, String> null4 = Pair.create(4L, null);
-        Pair<Long, String> null5 = Pair.create(5L, null);
 
         MTS<Pair<Long, String>, String> expected = new MTSImpl(null0);
 
         expected.addState(null1);
         expected.addState(null2);
-        expected.addState(null4);
-        expected.addState(null5);
         expected.addActions(controllable);
         expected.addActions(uncontrollable);
         String lu1u2 = uncontrollable.toString();
@@ -73,13 +69,11 @@ public class ControllerUtilTest {
 
         expected.addRequired(su1u2, "u1", null1);
         expected.addRequired(su1u2, "u2", null2);
-        expected.addRequired(su1u2, "c1", null4);
-        expected.addRequired(su1u2, "c2", null5);
         this.assertBisimilar(result, expected);
     }
 
     @Test
-    public void testGeneratePlantNoneCaseWithNoUncontrollableRequired() {
+    public void testCaseNoneNoUncontrollableRequired() {
         Set<String> controllable = new HashSet<>();
         controllable.add("c2");
         controllable.add("c1");
@@ -153,23 +147,166 @@ public class ControllerUtilTest {
     }
 
     @Test
+    public void caseNoneSomeControllableRequired() {
+        Set<String> controllable = new HashSet<>();
+        controllable.add("c2");
+        controllable.add("c1");
+
+        Set<String> uncontrollable = new HashSet<>();
+        uncontrollable.add("u1");
+
+        MTS<Long, String> mts = new MTSImpl<>(0L);
+        mts.addState(1L);
+        mts.addState(2L);
+        mts.addState(3L);
+        mts.addActions(controllable);
+        mts.addActions(uncontrollable);
+        mts.addRequired(0L, "c1", 1L);
+        mts.addPossible(0L, "u1", 2L);
+        mts.addPossible(0L, "c2", 3L);
+
+
+        MTS<Pair<Long, String>, String> result = ControllerUtils.generateNonePlantModel(mts, controllable);
+
+        //Expected
+        Pair<Long, String> s0null = Pair.create(0L, null);
+        Pair<Long, String> s1null = Pair.create(1L, null);
+        Pair<Long, String> s2null = Pair.create(2L, null);
+        Pair<Long, String> s3null = Pair.create(3L, null);
+
+        MTS<Pair<Long, String>, String> expected = new MTSImpl(s0null);
+
+        Set<String> newActions = new HashSet<>();
+        String lc1c2 = "[c1, c2]";
+        String lu1 = "[u1]";
+        newActions.add(lu1);
+        newActions.add(lc1c2);
+        expected.addActions(newActions);
+
+        expected.addState(s0null);
+        expected.addState(s1null);
+        expected.addState(s2null);
+        expected.addState(s3null);
+        expected.addActions(controllable);
+        expected.addActions(uncontrollable);
+
+        expected.addAction(lc1c2);
+        Pair<Long, String> sc1 = Pair.create(0L, lc1c2);
+        expected.addState(sc1);
+        expected.addRequired(s0null, lc1c2, sc1);
+
+        expected.addAction(lu1);
+        Pair<Long, String> su1 = Pair.create(0L, lu1);
+        expected.addState(su1);
+        expected.addRequired(s0null, lu1, su1);
+
+        expected.addRequired(sc1, "c1", s1null);
+        expected.addRequired(su1, "u1", s2null);
+        expected.addRequired(sc1, "c2", s3null);
+
+        this.assertBisimilar(result, expected);
+    }
+
+   @Test
+    public void caseNoneNoRequired() {
+        Set<String> controllable = new HashSet<>();
+        controllable.add("c1");
+        controllable.add("c2");
+
+        Set<String> uncontrollable = new HashSet<>();
+        uncontrollable.add("u1");
+        uncontrollable.add("u2");
+
+        MTS<Long, String> mts = new MTSImpl<>(0L);
+        mts.addState(1L);
+        mts.addState(2L);
+        mts.addState(3L);
+        mts.addState(4L);
+        mts.addActions(controllable);
+        mts.addActions(uncontrollable);
+        mts.addPossible(0L, "c1", 1L);
+        mts.addPossible(0L, "c2", 2L);
+        mts.addPossible(0L, "u1", 3L);
+        mts.addPossible(0L, "u2", 4L);
+
+
+        MTS<Pair<Long, String>, String> result = ControllerUtils.generateNonePlantModel(mts, controllable);
+
+        //Expected
+       Pair<Long, String> s0null = Pair.create(0L, null);
+       Pair<Long, String> s1null = Pair.create(1L, null);
+       Pair<Long, String> s2null = Pair.create(2L, null);
+       Pair<Long, String> s3null = Pair.create(3L, null);
+       Pair<Long, String> s4null = Pair.create(4L, null);
+
+       MTS<Pair<Long, String>, String> expected = new MTSImpl(s0null);
+
+        Set<String> newActions = new HashSet<>();
+        String lc1c2 = "[c1, c2]";
+        String lu1 = "[u1]";
+        String lu2 = "[u2]";
+
+        newActions.add(lc1c2);
+        newActions.add(lu2);
+        newActions.add(lu1);
+        expected.addActions(newActions);
+
+        expected.addState(s1null);
+        expected.addState(s2null);
+        expected.addState(s3null);
+        expected.addState(s4null);
+        expected.addActions(controllable);
+        expected.addActions(uncontrollable);
+
+        expected.addAction(lc1c2);
+        Pair<Long, String> sc1c2 = Pair.create(0L, lc1c2);
+        expected.addState(sc1c2);
+        expected.addRequired(s0null, lc1c2, sc1c2);
+
+        expected.addAction(lu2);
+        Pair<Long, String> su2 = Pair.create(0L, lu2);
+        expected.addState(su2);
+        expected.addRequired(s0null, lu2, su2);
+
+        expected.addAction(lu1);
+        Pair<Long, String> su1 = Pair.create(0L, lu1);
+        expected.addState(su1);
+        expected.addRequired(s0null, lu1, su1);
+
+        expected.addRequired(sc1c2, "c1", s1null);
+        expected.addRequired(sc1c2, "c2", s2null);
+        expected.addRequired(su1, "u1", s3null);
+        expected.addRequired(su2, "u2", s4null);
+
+        this.assertBisimilar(result, expected);
+    }
+
+    @Test
     public void testCaseAllNoRequiredTransition() {
         MTS<Long, String> mts = new MTSImpl<>(0L);
         mts.addState(1L);
         mts.addState(2L);
         mts.addState(3L);
+        mts.addState(4L);
+        mts.addState(5L);
         mts.addAction("u1");
-        mts.addAction("c");
-        mts.addPossible(0L, "c", 1L);
-        mts.addPossible(0L, "u1", 2L);
-        mts.addPossible(0L, "c", 3L);
+        mts.addAction("c1");
+        mts.addAction("u2");
+        mts.addAction("c2");
+        mts.addPossible(0L, "c1", 1L);
+        mts.addPossible(0L, "u2", 2L);
+        mts.addPossible(0L, "u1", 3L);
+        mts.addPossible(0L, "u2", 4L);
+        mts.addPossible(0L, "c1", 5L);
 
         Set<String> controllableActions = new HashSet<>();
-        controllableActions.add("c");
+        controllableActions.add("c1");
+        controllableActions.add("c2");
 
         MTS<Pair<Long, String>, String> result = ControllerUtils.generateAllPlantModel(mts, controllableActions);
 
-        MTS<Pair<Long, String>, String> expected = new MTSImpl<>(Pair.create(0L, null));
+        Pair<Long, String> s0null = Pair.create(0L, null);
+        MTS<Pair<Long, String>, String> expected = new MTSImpl<>(s0null);
         expected.addActions(mts.getActions());
 
         this.assertBisimilar(result, expected);
@@ -181,47 +318,52 @@ public class ControllerUtilTest {
         mts.addState(1L);
         mts.addState(2L);
         mts.addState(3L);
+        mts.addState(4L);
         mts.addAction("u1");
+        mts.addAction("u2");
         mts.addAction("c");
         mts.addRequired(0L, "c", 1L);
         mts.addPossible(0L, "u1", 2L);
         mts.addPossible(0L, "c", 3L);
+        mts.addPossible(0L, "u2", 4L);
 
         Set<String> controllableActions = new HashSet<>();
         controllableActions.add("c");
 
         MTS<Pair<Long, String>, String> result = ControllerUtils.generateAllPlantModel(mts, controllableActions);
 
-        Pair<Long, String> null0 = Pair.create(0L, null);
+        Pair<Long, String> s0null = Pair.create(0L, null);
 
-        MTS<Pair<Long, String>, String> expected = new MTSImpl<Pair<Long, String>, String>(null0);
+        MTS<Pair<Long, String>, String> expected = new MTSImpl<>(s0null);
 
-        Pair<Long, String> null1 = Pair.create(1L, null);
-        Pair<Long, String> null2 = Pair.create(2L, null);
-        Pair<Long, String> null3 = Pair.create(3L, null);
-        expected.addState(null1);
-        expected.addState(null2);
-        expected.addState(null3);
+        Pair<Long, String> s1null = Pair.create(1L, null);
+        Pair<Long, String> s2null = Pair.create(2L, null);
+        Pair<Long, String> s3null = Pair.create(3L, null);
+        Pair<Long, String> s4null = Pair.create(4L, null);
+        expected.addState(s1null);
+        expected.addState(s2null);
+        expected.addState(s3null);
+        expected.addState(s4null);
         expected.addAction("u1");
+        expected.addAction("u2");
         expected.addAction("c");
-        String lu1 = "[u1]";
+        String lu1u2 = "[u1, u2]";
         String lc = "[c]";
-        expected.addAction(lu1);
+        expected.addAction(lu1u2);
         expected.addAction(lc);
 
-        Pair<Long, String> u0 = Pair.create(0L, lu1);
-        Pair<Long, String> c0 = Pair.create(0L, lc);
-        expected.addState(u0);
-        expected.addState(c0);
-        expected.addRequired(null0, lu1, u0);
-        expected.addRequired(null0, lc, c0);
+        Pair<Long, String> s0u1u2 = Pair.create(0L, lu1u2);
+        Pair<Long, String> s0c = Pair.create(0L, lc);
+        expected.addState(s0u1u2);
+        expected.addState(s0c);
+        expected.addRequired(s0null, lu1u2, s0u1u2);
+        expected.addRequired(s0null, lc, s0c);
 
-        expected.addRequired(u0, "u1", null2);
+        expected.addRequired(s0u1u2, "u1", s2null);
+        expected.addRequired(s0u1u2, "u2", s4null);
 
-        expected.addRequired(c0, "c", null1);
-        expected.addRequired(c0, "c", null3);
-        expected.addRequired(u0, "c", null1);
-        expected.addRequired(u0, "c", null3);
+        expected.addRequired(s0c, "c", s1null);
+        expected.addRequired(s0c, "c", s3null);
 
         this.assertBisimilar(result, expected);
     }
