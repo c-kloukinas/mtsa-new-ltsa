@@ -1730,16 +1730,15 @@ public class TransitionSystemDispatcher {
         MTS<Long, String> controller; //= mtsControlProblem.solve(env, goal, output);
         String answer;
 
-        MTS<Long, String> plant = mtsControlProblem.getPlant(env, goal);
 
-        MTS<Long, String> allController = mtsControlProblem.solveAllProblem(plant, goal, output);
+        MTS<Long, String> allController = mtsControlProblem.solveAllProblem(env, goal, output);
 
         if (allController != null) {
             controller = allController;
             answer = "ALL";
         }
         else{
-            controller = mtsControlProblem.solveNoneProblem(plant, goal, output);
+            controller = mtsControlProblem.solveNoneProblem(env, goal, output);
             if(controller == null)
                 answer = "NONE";
             else

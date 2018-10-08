@@ -18,6 +18,7 @@ import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
+import org.apache.xerces.impl.xpath.regex.RegularExpression;
 
 import java.lang.reflect.Array;
 import java.util.*;
@@ -27,67 +28,22 @@ public class MTSControlProblemForExploration {
 
     private GRGameSolver<Long> allSolver;
     private GRGameSolver<Long> noneSolver;
-    private Long currentState;
+    private Long allCurrentState;
+    private Long noneCurrentState;
 
 
+    private MTSControlProblemAnswer solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+        MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateNonePlantModel(mts, goal.getControllableActions());
 
-    public MTS<Long, String> getPlant(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
+        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
 
-        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>().transform(envStar);
+        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
 
-        return ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
-    }
+        this.noneCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
 
-
-    public MTSControlProblemAnswer solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-        this.noneSolver = this.getGRGameSolver(mts, goal);
-
-        if (this.noneSolver.isWinning(mts.getInitialState())) {
-            return MTSControlProblemAnswer.SOME;
-        }
-        else
-            return MTSControlProblemAnswer.NONE;
-    }
-
-
-    public MTSControlProblemAnswer solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-        this.allSolver = this.getGRGameSolver(mts, goal);
-
-        this.allSolver.solveGame();
-        if (allSolver.isWinning(mts.getInitialState())) {
-            return MTSControlProblemAnswer.ALL;
-        }
-        else
-            return null;
-    }
-
-    //Que tal si hago que solve llame a solve from inital state si el juego no fue inicializado y solve from current state si si lo fue?
-    //Sigo necesitando currentTrace, o sea tendria que conocer al explorador
-
-    public MTSControlProblemAnswer solve(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-        MTSControlProblemAnswer answer;
-        if((allSolver == null) && (noneSolver == null) && (currentState == null)) {
-            List<String> currentTrace  = new ArrayList<>();/* = askForCurrentTrace();*/
-            answer = solveMTSControlProblemFromInitialState(mts, goal, currentTrace);
-        }
-        else {
-            answer = solveMTSControlProblemFromCurrentState();
-        }
-        return answer;
-    }
-
-    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
-
-        MTS<Long, String> plant = getPlant(mts, goal);
-        currentState = this.getCurrentStateInPlant(plant, currentTrace);
-
-        MTSControlProblemAnswer allAnswer = solveAllProblem(plant, goal);
-        if(allAnswer != null)
-            return allAnswer;
-
+        //Las acciones [] pasan a ser controlables
         Set<String> newActions = new HashSet<String>();
-        for (String action : plant.getActions()) {
+        for (String action : env.getActions()) {
             if (!mts.getActions().contains(action)) {
                 newActions.add(action);
             }
@@ -95,16 +51,52 @@ public class MTSControlProblemForExploration {
 
         goal.addAllControllableActions(newActions);
 
-        return solveNoneProblem(plant, goal);
+        this.noneSolver = this.getGRGameSolver(env, goal);
+
+        if (this.noneSolver.isWinning(env.getInitialState())) {
+            return MTSControlProblemAnswer.SOME;
+        }
+        else
+            return MTSControlProblemAnswer.NONE;
+    }
+
+
+    private MTSControlProblemAnswer solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+        MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
+
+        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
+
+        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+
+        this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
+
+        this.allSolver = this.getGRGameSolver(env, goal);
+
+        this.allSolver.solveGame();
+        if (allSolver.isWinning(env.getInitialState())) {
+            return MTSControlProblemAnswer.ALL;
+        }
+        else
+            return null;
+    }
+
+
+    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+
+        MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goal, currentTrace);
+        if(allAnswer != null)
+            return allAnswer;
+
+        return this.solveNoneProblem(mts, goal, currentTrace);
 
     }
 
     public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
-        if (allSolver.isWinning(currentState)) {
+        if (allSolver.isWinning(allCurrentState)) {
             return MTSControlProblemAnswer.ALL;
         }
         else {
-            if (noneSolver.isWinning(currentState))
+            if (noneSolver.isWinning(noneCurrentState))
                 return MTSControlProblemAnswer.SOME;
             else
                 return MTSControlProblemAnswer.NONE;
@@ -112,21 +104,30 @@ public class MTSControlProblemForExploration {
 
     }
 
+    //FIXME: La hice public para testearla.
     public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace) {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         Long currentState = plant.getInitialState();
         for (Iterator<String> traceIterator = currentTrace.iterator(); traceIterator.hasNext(); ) {
-            //El primer paso es ver la transicion con corchetes. Deberia ser [] porque ya no hay acciones maybe
+            String currentAction = traceIterator.next();
+            //Deberia moverme por cualquier transicion que contenga la accion actual
             BinaryRelation<String, Long> implementingTransitions = plant.getTransitions(currentState, MTS.TransitionType.REQUIRED);
-            Set<Long> implementingStates = implementingTransitions.getImage("[]");
-
+            //Me gustaria conseguir la primera transicion que contenga la accion
+            Set<Long> implementingStates = new HashSet<>();
+            for(Pair<String, Long> transition : implementingTransitions) {
+                //TODO: improve this and test it!!
+                //La idea es que regex matchee toda la string
+                String regex = "\\[(" + currentAction + "(, (\\w)+)*|((\\w)+(, (\\w)+)*), " + currentAction +"|((\\w)+, )+" + currentAction + "(, (\\w)+)+)\\]";
+                if(transition.getFirst().matches(regex));
+                    implementingStates.add(transition.getSecond());
+            }
 
             //Tiene que ser un solo estado porque la maquina es deterministica
             for (Iterator<Long> implementingStateIterator = implementingStates.iterator(); implementingStateIterator.hasNext(); ) {
                 //Ahora este estado tiene transiciones con etiquetas normales
                 //Busco la transicion que corresponde a la traza
                 BinaryRelation<String, Long> transitions = plant.getTransitions(implementingStateIterator.next(), MTS.TransitionType.REQUIRED);
-                Set<Long> states = transitions.getImage(traceIterator.next());
+                Set<Long> states = transitions.getImage(currentAction);
 
                 //De nuevo, es un solo estado
                 for (Iterator<Long> stateIterator = states.iterator(); stateIterator.hasNext(); )

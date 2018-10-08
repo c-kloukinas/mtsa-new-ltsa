@@ -20,54 +20,30 @@ public class MTSControlProblemImpl implements MTSControlProblem{
     @Override
     public MTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output)
     {
-        MTS<Long, String> plant = getPlant(mts, goal);
-
         // Is it true that for all implementations of mts there exists an LTS controller?
         //output.outln("Checking whether all implementations are controllable.");
 
-        MTS<Long, String> allController = this.solveAllProblem(plant, goal, output);
+        MTS<Long, String> allController = this.solveAllProblem(mts, goal, output);
 
 
         if (allController != null) {
             return allController;
         }
 
-        MTS<Long, String> noneController = this.solveNoneProblem(plant, goal, output);
-
-        return noneController;
-    }
-
-    @Override
-    public MTS<Long, String> getPlant(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-        throw new UnsupportedOperationException("Method to be deleted. " +
-                "There is no single plant in the optimised implementation of MTSControl. " +
-                "It depends if   its all or none.");
-//        MTS<Pair<Long, Set<String>>, String> envStar = ControllerUtils.generateStarredEnvModel(mts);
-//
-//        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
-//                .transform(envStar);
-//
-//        return ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
-    }
-
-    @Override
-    public MTS<Long, String> getAllPlant(MTS<Long, String> mts, GRControllerGoal<String> goal) {
-//        MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
-//
-//        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, Set<String>>, String>()
-//                .transform(envStar);
-//
-//        return ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
-        return null;
-
+        return this.solveNoneProblem(mts, goal, output);
     }
 
     @Override
     public MTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
-        //asumo que mts es plant
+        MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
+
+        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
+
+        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+
         output.outln("Checking whether all implementations are controllable.");
         MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
-                .synthesiseController(mts, goal);
+                .synthesiseController(env, goal);
 
         if (synthesised != null) {
             output.outln("All implementations can be controlled");
@@ -82,13 +58,21 @@ public class MTSControlProblemImpl implements MTSControlProblem{
     public MTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
         //Tuve que cambiar la manera de agregar acciones nuevas porque aca no tengo el mts original
         //La idea es que ahora todas las que representen conjuntos de acciones que se implementan sean controlables
-        output.outln("Checking whether no implementation is controllable.");
+
+        MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateNonePlantModel(mts, goal.getControllableActions());
+
+        MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
+
+        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+
+        //Las acciones [] pasan a ser controlables
         Set<String> newActions = new HashSet<String>();
-        for (String action : mts.getActions()) {
-            if (action.contains("[")) {
+        for (String action : env.getActions()) {
+            if (!mts.getActions().contains(action)) {
                 newActions.add(action);
             }
         }
+        output.outln("Checking whether no implementation is controllable.");
         GRControllerGoal<String> newGoal = goal.copy();
         newGoal.addAllControllableActions(newActions);
         MTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>().synthesiseController(mts, newGoal);

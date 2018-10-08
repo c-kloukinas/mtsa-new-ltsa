@@ -16,9 +16,5 @@ public interface MTSControlProblem {
 
     MTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output);
 
-    MTS<Long, String> getPlant(MTS<Long, String> mts, GRControllerGoal<String> goal);
-
-    MTS<Long, String> getAllPlant(MTS<Long, String> mts, GRControllerGoal<String> goal);
-
 
 }

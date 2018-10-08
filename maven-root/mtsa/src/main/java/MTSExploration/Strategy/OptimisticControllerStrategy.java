@@ -2,7 +2,6 @@ package MTSExploration.Strategy;
 
 import MTSExploration.ExplorerSynthesis;
 import MTSExploration.Knowledge.MTSKnowledge;
-import MTSExploration.ExplorerControllerSynthesizer;
 import MTSExploration.MTSExplorer;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;

@@ -399,7 +399,6 @@ public class ControllerUtils {
 //		Adds transitions
         for (Long current : mts.getStates()) {
             if (mts.getTransitions(current, REQUIRED).isEmpty()) {
-
                 continue;
             }
 
@@ -427,7 +426,7 @@ public class ControllerUtils {
 
 
             Pair<Long, String> from = Pair.create(current, null);
-
+            result.addState(from);
             //add a state for all uncontrollable actions in the original model
             Pair<Long, String> intermediateState = addIntermediateState(from, uncontrollablePossible, result);
             addRequiredTransitions(intermediateState, uncontrollablePossible, result);
@@ -488,7 +487,7 @@ public class ControllerUtils {
                 }
             }
             Pair<Long, String> from = Pair.create(current, null);
-
+            result.addState(from);
             if (!uncontrollableRequired.isEmpty()) {
                 Pair<Long, String> intermediateState = addIntermediateState(from, uncontrollableRequired, result);
                 addRequiredTransitions(intermediateState, uncontrollableRequired, result);
