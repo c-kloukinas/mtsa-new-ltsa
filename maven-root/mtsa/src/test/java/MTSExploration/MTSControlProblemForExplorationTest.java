@@ -4,16 +4,21 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSimulationSemantics;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.control.util.ControllerUtils;
 
+import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.ui.StandardOutput;
 import org.junit.Test;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 public class MTSControlProblemForExplorationTest {
 
@@ -38,7 +43,6 @@ public class MTSControlProblemForExplorationTest {
         mts.addRequired(0L, "u1", 1L);
         mts.addRequired(0L, "u2", 2L);
         mts.addRequired(0L, "c2", 5L);
-        mts.addPossible(0L, "u2", 3L);
         mts.addPossible(0L, "c1", 4L);
 
         Set<String> controllableActions = new HashSet<>();
@@ -71,17 +75,14 @@ public class MTSControlProblemForExplorationTest {
         expected.addRequired(su1u2, "u2", null2);
 
         MTS<Long, String> expectedPlant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(expected);
-        BinaryRelation<String, Long> bracketTransitions =expectedPlant.getTransitions(expectedPlant.getInitialState(), MTS.TransitionType.REQUIRED);
-        Set<Long> states = bracketTransitions.getImage(lu1u2);
-        Set<Long> expectedCurrentStates = new HashSet<>();
-        for(Long state : states) {
-            BinaryRelation<String, Long> implementingTransitions = expectedPlant.getTransitions(state, MTS.TransitionType.REQUIRED);
-            expectedCurrentStates = implementingTransitions.getImage("u1");
-        }
+
+        Set<Long> expectedCurrentStates = this.getCurrentState(expectedPlant, "u1", lu1u2);
 
         ArrayList<String> trace = new ArrayList<>();
         trace.add("u1");
 
+        this.assertBisimilar(result, expected);
+        this.assertBisimilar2(plant, expectedPlant);
         Long currentState = MTSControlProblemForExploration.getCurrentStateInPlant(plant, trace);
         Set<Long> currentStates = new HashSet<>();
         currentStates.add(currentState);
@@ -159,21 +160,73 @@ public class MTSControlProblemForExplorationTest {
         expected.addRequired(su2, "u2", null5);
 
         MTS<Long, String> expectedPlant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(expected);
-        BinaryRelation<String, Long> bracketTransitions =expectedPlant.getTransitions(expectedPlant.getInitialState(), MTS.TransitionType.REQUIRED);
-        Set<Long> states = bracketTransitions.getImage(lc1c2);
-        Set<Long> expectedCurrentStates = new HashSet<>();
-        for(Long state : states) {
-            BinaryRelation<String, Long> implementingTransitions = expectedPlant.getTransitions(state, MTS.TransitionType.REQUIRED);
-            expectedCurrentStates = implementingTransitions.getImage("c1");
-        }
+        Set<Long> expectedCurrentStates = this.getCurrentState(expectedPlant, "c1", lc1c2);
 
         ArrayList<String> trace = new ArrayList<>();
         trace.add("c1");
-
+        this.assertBisimilar(expected, result);
+        this.assertBisimilar2(expectedPlant, plant);
         Long currentState = MTSControlProblemForExploration.getCurrentStateInPlant(plant, trace);
         Set<Long> currentStates = new HashSet<>();
         currentStates.add(currentState);
         assertEquals(currentStates, expectedCurrentStates);
     }
 
+
+
+    private Set<Long> getCurrentState(MTS<Long, String> expectedPlant, String action, String bracketAction)
+    {
+        BinaryRelation<String, Long> bracketTransitions = expectedPlant.getTransitions(expectedPlant.getInitialState(), MTS.TransitionType.REQUIRED);
+        Set<Long> states = bracketTransitions.getImage(bracketAction);
+        Set<Long> expectedCurrentStates = new HashSet<>();
+        for(Long state : states) {
+            BinaryRelation<String, Long> implementingTransitions = expectedPlant.getTransitions(state, MTS.TransitionType.REQUIRED);
+            expectedCurrentStates.addAll(implementingTransitions.getImage(action));
+        }
+        return expectedCurrentStates;
+    }
+
+    private void assertBisimilar(MTS<Pair<Long, String>, String> result, MTS<Pair<Long, String>, String> expected) {
+        WeakSimulationSemantics weakSimulationSemantics = new WeakSimulationSemantics(
+                Collections.emptySet());
+
+        assertEquals(expected.getStates(), result.getStates());
+        assertEquals(expected.getActions(), result.getActions());
+
+        // Check LTS simulation through MTS refinement.
+        boolean oneWay = TransitionSystemDispatcher.isRefinement(
+                result, " result ",
+                expected, " expected ",
+                weakSimulationSemantics,
+                new StandardOutput());
+        boolean theOtherWay = TransitionSystemDispatcher.isRefinement(
+                expected, " expected ",
+                result, " result ",
+                weakSimulationSemantics,
+                new StandardOutput());
+
+        assertTrue(oneWay && theOtherWay);
+    }
+
+    private void assertBisimilar2(MTS<Long, String> result, MTS<Long, String> expected) {
+        WeakSimulationSemantics weakSimulationSemantics = new WeakSimulationSemantics(
+                Collections.emptySet());
+
+        assertEquals(expected.getStates(), result.getStates());
+        assertEquals(expected.getActions(), result.getActions());
+
+        // Check LTS simulation through MTS refinement.
+        boolean oneWay = TransitionSystemDispatcher.isRefinement(
+                result, " result ",
+                expected, " expected ",
+                weakSimulationSemantics,
+                new StandardOutput());
+        boolean theOtherWay = TransitionSystemDispatcher.isRefinement(
+                expected, " expected ",
+                result, " result ",
+                weakSimulationSemantics,
+                new StandardOutput());
+
+        assertTrue(oneWay && theOtherWay);
+    }
 }

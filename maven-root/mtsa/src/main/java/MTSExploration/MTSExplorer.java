@@ -75,9 +75,10 @@ public class MTSExplorer {
     public MTSControlProblemAnswer manualExplorationStep(LTSOutput output, HPWindow hpWindow) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
 
-        ExplorerSynthesis synthesizer = new ExplorerSynthesis();
+        //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
+        MTSControlProblemForExploration synthesizer = new MTSControlProblemForExploration();
 
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), new EmptyLTSOuput(), this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), this.currentTrace);
 
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
@@ -100,7 +101,7 @@ public class MTSExplorer {
         this.chosenActions = new HashSet<>();
     }
 
-    public void explore() {
+    private void explore() {
         Set<String> chosenControllableActions = this.strategy.chooseControllableActions(this);
         this.chosenActions = chosenControllableActions;
         //Si no se ejecuto ninguna accion entonces tengo un subconjunto de acciones que no estan implementadas
@@ -137,7 +138,7 @@ public class MTSExplorer {
      *
      * @param executedAction
      */
-    public void refineKnowledge(String executedAction) {
+    private void refineKnowledge(String executedAction) {
         ArrayList<String> printList = new ArrayList<>();
         for (int i = 0; i < knowledge.getMachines().length; i++) {
             if (model.inAlphabet(executedAction, i)) {
@@ -163,7 +164,7 @@ public class MTSExplorer {
     }
 
     //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
-    public void refineKnowledge(Set<String> notImplementedControllableActions) {
+    private void refineKnowledge(Set<String> notImplementedControllableActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
             knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions());
     }

@@ -1,5 +1,6 @@
 package MTSExploration;
 
+import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.game.gr.GRGameSolver;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
@@ -108,8 +109,7 @@ public class MTSControlProblemForExploration {
     public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace) {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         Long currentState = plant.getInitialState();
-        for (Iterator<String> traceIterator = currentTrace.iterator(); traceIterator.hasNext(); ) {
-            String currentAction = traceIterator.next();
+        for (String currentAction : currentTrace) {
             //Deberia moverme por cualquier transicion que contenga la accion actual
             BinaryRelation<String, Long> implementingTransitions = plant.getTransitions(currentState, MTS.TransitionType.REQUIRED);
             //Me gustaria conseguir la primera transicion que contenga la accion
@@ -123,15 +123,15 @@ public class MTSControlProblemForExploration {
             }
 
             //Tiene que ser un solo estado porque la maquina es deterministica
-            for (Iterator<Long> implementingStateIterator = implementingStates.iterator(); implementingStateIterator.hasNext(); ) {
+            for (Long state : implementingStates) {
                 //Ahora este estado tiene transiciones con etiquetas normales
                 //Busco la transicion que corresponde a la traza
-                BinaryRelation<String, Long> transitions = plant.getTransitions(implementingStateIterator.next(), MTS.TransitionType.REQUIRED);
+                BinaryRelation<String, Long> transitions = plant.getTransitions(state, MTS.TransitionType.REQUIRED);
                 Set<Long> states = transitions.getImage(currentAction);
 
                 //De nuevo, es un solo estado
-                for (Iterator<Long> stateIterator = states.iterator(); stateIterator.hasNext(); )
-                    currentState = stateIterator.next();
+                for (Long curState : states)
+                    currentState = curState;
             }
         }
         return currentState;
@@ -141,6 +141,33 @@ public class MTSControlProblemForExploration {
         GRGame<Long> allGame = new GRGameBuilder<Long, String>().buildGRGameFrom(plant, goal);
         GRRankSystem<Long> allSystem = new GRRankSystem<Long>(allGame.getStates(), allGame.getGoal().getGuarantees(), allGame.getGoal().getAssumptions(), allGame.getGoal().getFailures());
         return new PerfectInfoGRGameSolver<Long>(allGame, allSystem);
+    }
+
+    //FIXME: tira null pointer, revisar
+    public Set<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+
+        Strategy<Long, Integer> strategy = this.noneSolver.buildStrategy();
+        Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = this.noneSolver.getWorseRank();
+        MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(mts, strategy, worseRank, goal.getLazyness(), this.noneCurrentState);
+
+        result.removeUnreachableStates();
+
+        StrategyState<Long, Integer> state = result.getInitialState();
+
+        //En este punto estoy en el estado deseado
+        HashSet<String> actions = new HashSet<>();
+
+        //Va a haber muchas transiciones con corchetes, no solamente la []
+        BinaryRelation<String, StrategyState<Long, Integer>> bracketTransitions = result.getTransitions(state, MTS.TransitionType.REQUIRED);
+        for(Pair<String, StrategyState<Long, Integer>> pair : bracketTransitions) {
+            StrategyState<Long, Integer> intermediateState = pair.getSecond();
+            BinaryRelation<String, StrategyState<Long, Integer>> transitions = result.getTransitions(intermediateState, MTS.TransitionType.REQUIRED);
+
+            for(Pair<String, StrategyState<Long, Integer>> transition : transitions)
+                actions.add(transition.getFirst());
+        }
+        return actions;
+
     }
 
 }

@@ -2,6 +2,7 @@ package MTSExploration.Strategy;
 
 import MTSExploration.ExplorerSynthesis;
 import MTSExploration.Knowledge.MTSKnowledge;
+import MTSExploration.MTSControlProblemForExploration;
 import MTSExploration.MTSExplorer;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -33,6 +34,7 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
     private Set<String> getControllerActions(List<String> currentTrace) {
         MTS<Long, String> composedMTS = this.knowledge.composeFromInitialState();
         ExplorerSynthesis synthesizer = new ExplorerSynthesis();
+        //MTSControlProblemForExploration synthesizer = new MTSControlProblemForExploration();
         return synthesizer.getControllerActions(composedMTS, this.goal.copy(), currentTrace);
     }
 

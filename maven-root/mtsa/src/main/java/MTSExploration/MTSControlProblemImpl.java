@@ -72,6 +72,7 @@ public class MTSControlProblemImpl implements MTSControlProblem{
                 newActions.add(action);
             }
         }
+
         output.outln("Checking whether no implementation is controllable.");
         GRControllerGoal<String> newGoal = goal.copy();
         newGoal.addAllControllableActions(newActions);
