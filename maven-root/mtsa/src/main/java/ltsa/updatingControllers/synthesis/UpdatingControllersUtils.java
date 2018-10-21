@@ -113,11 +113,17 @@ public class UpdatingControllersUtils {
 		addFluentAndGuarantee(grcg, involvedFluents, STOP_OLD_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, START_NEW_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, RECONFIGURE);
-		addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
+		if (isWorkflow(happenedActions)) {
+			addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
+		}
 		addFailures(grcg, involvedFluents, oldGoalDef);
 		addFailures(grcg, involvedFluents, newGoalDef);
 		grcg.addAllFluents(involvedFluents);
 		return grcg;
+	}
+
+	private static boolean isWorkflow(Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> happenedActions) {
+		return happenedActions != null && !happenedActions.isEmpty();
 	}
 
 	private static Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> getHappenedActions(Set<String> controllableSet) {
