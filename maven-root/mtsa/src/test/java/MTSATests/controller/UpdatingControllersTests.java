@@ -130,12 +130,12 @@ public class UpdatingControllersTests {
     }
 
 
-    //TODO FIX @Test(dataProvider = "graphGenerator")
+    @Test(dataProvider = "graphGenerator")
     public void graphGenerator_producesCorrectGraph(String fileName) throws IOException, ParseException {
         LTSInput input = LTSTestHelper.getInstance().getLtsInput(fileName + ext);
         LTSCompiler compiler = LTSCompiler.getCompiler(input);
         compiler.compile();
-        UpdateGraph updateGraph = new UpdateGraphGenerator().generateGraph("Graph", compiler, new StandardOutput());
+        UpdateGraph updateGraph = new UpdateGraphGenerator().generateGraph("Graph_color", compiler, new StandardOutput());
 
         assertNotNull(updateGraph.getInitialState());
         assertNotNull(updateGraph.getInitialState().getController$environment());

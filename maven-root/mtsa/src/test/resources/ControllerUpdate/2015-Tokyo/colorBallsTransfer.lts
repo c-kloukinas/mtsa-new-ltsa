@@ -697,8 +697,8 @@ controllerSpec SPECIFICATION_3 = {
 controller ||CONTROLLER_3 = ENVIRONMENT_3~{SPECIFICATION_3}.
 ||CONTROLLER_ENVIRONMENT_3 = (CONTROLLER_3||ENVIRONMENT_3).
 
-//fluent StopOldSpec = <stopOldSpec, beginUpdate>
-//fluent StartNewSpec = <startNewSpec, beginUpdate>
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec = <startNewSpec, beginUpdate>
 
 fluent GoRight_a1 = <go[RIGHT],Alphabet1\{go[RIGHT]}>
 fluent GoRight_a2 = <go[RIGHT],Alphabet2\{go[RIGHT]}>
