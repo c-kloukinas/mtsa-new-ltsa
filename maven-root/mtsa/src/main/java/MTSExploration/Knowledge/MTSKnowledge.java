@@ -24,6 +24,9 @@ public class MTSKnowledge {
     private ActionKnowledge actionKnowledge;
     private Long[] initialStates;
 
+    public static final String ANSI_GREEN = "\u001B[32m";
+    public static final String ANSI_RESET = "\u001B[0m";
+
     public MTSKnowledge(MTS<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety)
     {
 
@@ -106,23 +109,28 @@ public class MTSKnowledge {
      * Only called when no action has been executed. Deletes all controllable actions that were chosen, and also the uncontrollable ones
      * @param machineIdx
      */
-    public void deleteActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions)
+    public boolean deleteActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions)
     {
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
+        boolean removedFromMachine = false;
+        boolean removedFromActionKnowledge = false;
 
-        Iterator<Pair<String, Long>> maybeIterator = machine.getTransitions(currentState, MTS.TransitionType.MAYBE).iterator();
-        while( maybeIterator.hasNext() )
+        for(Pair<String, Long> pair : machine.getTransitions(currentState, MTS.TransitionType.MAYBE))
         {
-            Pair<String, Long> pair = maybeIterator.next();
             String action = pair.getFirst();
             Long to = pair.getSecond();
             if(notImplementedControllableActions.contains(action) || !controllableActions.contains(action))
-                machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE);
+                if(machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE))
+                    removedFromMachine = true;
         }
+
         Set<String> prevUnexecutedActions = actionKnowledge.getUnexecutedActions(machineIdx, currentState);
-        prevUnexecutedActions.removeAll(notImplementedControllableActions);
+        removedFromActionKnowledge = prevUnexecutedActions.removeAll(notImplementedControllableActions);
         actionKnowledge.setUnexecutedActions(machineIdx, currentState, prevUnexecutedActions);
+        if(removedFromActionKnowledge != removedFromMachine)
+            throw new RuntimeException("Actions " + notImplementedControllableActions.toString() + " were removed from machine " + machineIdx + " but not from its action knowledge or viceversa");
+        return removedFromActionKnowledge;
     }
 
     /**
@@ -184,10 +192,13 @@ public class MTSKnowledge {
         return newStateCreated;
     }
 
-    public void isNewAction(int machineIdx, String action)
+    public boolean isNewAction(int machineIdx, String action)
     {
-        if(!actionKnowledge.getExecutedActions(machineIdx, currentStates[machineIdx]).contains(action))
-            System.out.println("\u001B[32m" + action + " is a new action for machine " + machineIdx + "\u001B[0m");
+        if(!actionKnowledge.getExecutedActions(machineIdx, currentStates[machineIdx]).contains(action)) {
+            System.out.println(ANSI_GREEN + action + " is a new action for machine " + machineIdx + ANSI_RESET);
+            return true;
+        }
+        return false;
     }
 
     public MTS<Long, String> composeFromInitialState()

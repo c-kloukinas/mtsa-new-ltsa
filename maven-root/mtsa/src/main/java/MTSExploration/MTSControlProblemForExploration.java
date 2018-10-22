@@ -31,16 +31,20 @@ public class MTSControlProblemForExploration {
     private GRGameSolver<Long> noneSolver;
     private Long allCurrentState;
     private Long noneCurrentState;
+    private MTS<Long, String> currentController;
+    private MTSControlProblemAnswer currentAnswerFromInitialState;
+    private Long currentControllerState;
 
 
-    private MTSControlProblemAnswer solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+    private MTSControlProblemAnswer solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, LTSOutput output) {
         MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateNonePlantModel(mts, goal.getControllableActions());
 
         MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
 
-        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
         this.noneCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
+
 
         //Las acciones [] pasan a ser controlables
         Set<String> newActions = new HashSet<String>();
@@ -61,44 +65,63 @@ public class MTSControlProblemForExploration {
             return MTSControlProblemAnswer.NONE;
     }
 
-
-    private MTSControlProblemAnswer solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+    private MTSControlProblemAnswer solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, LTSOutput output) {
         MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
 
         MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
 
-        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, new EmptyLTSOuput());
+        MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
         this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
 
         this.allSolver = this.getGRGameSolver(env, goal);
 
         this.allSolver.solveGame();
-        if (allSolver.isWinning(env.getInitialState())) {
+        if(allSolver.isWinning(env.getInitialState())) {
             return MTSControlProblemAnswer.ALL;
         }
         else
             return null;
     }
 
-
-    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
-
-        MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goal, currentTrace);
-        if(allAnswer != null)
-            return allAnswer;
-
-        return this.solveNoneProblem(mts, goal, currentTrace);
-
+    private MTS<Long, String> getController(MTS<Long, String> env, GRGameSolver<Long> solver, GRControllerGoal<String> goal)
+    {
+        Strategy<Long, Integer> strategy = solver.buildStrategy();
+        Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = solver.getWorseRank();
+        MTS<StrategyState<Long, Integer>, String> controllerStrategy = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(env, strategy, worseRank, goal.getLazyness());
+        controllerStrategy.removeUnreachableStates();
+        MTS<Long, String> controller = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(controllerStrategy);
+        controller.removeUnreachableStates();
+        return controller;
     }
 
-    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
-        if (allSolver.isWinning(allCurrentState)) {
+    public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, boolean refined, LTSOutput output) {
+        if(refined) {
+            GRControllerGoal<String> goalCopy = goal.copy();
+            MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goalCopy, currentTrace, output);
+            if(allAnswer != null)
+                this.currentAnswerFromInitialState = allAnswer;
+            else
+                this.currentAnswerFromInitialState = this.solveNoneProblem(mts, goalCopy, currentTrace, output);
+        }
+
+        return this.currentAnswerFromInitialState;
+    }
+
+    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState(MTS<Long, String> env, GRControllerGoal<String> goal) {
+        //Si no aprendi nada nuevo deberian estar allSolver y noneSolver del paso anterior
+        GRControllerGoal<String> goalCopy = goal.copy();
+        if (this.allSolver.isWinning(this.allCurrentState)) {
+            this.currentController = this.getController(env, this.allSolver, goalCopy);
+            this.currentControllerState = this.allCurrentState;
             return MTSControlProblemAnswer.ALL;
         }
         else {
-            if (noneSolver.isWinning(noneCurrentState))
+            if (this.noneSolver.isWinning(this.noneCurrentState)) {
+                this.currentController = this.getController(env, this.noneSolver, goalCopy);
+                this.currentControllerState = this.noneCurrentState;
                 return MTSControlProblemAnswer.SOME;
+            }
             else
                 return MTSControlProblemAnswer.NONE;
         }
@@ -115,13 +138,11 @@ public class MTSControlProblemForExploration {
             //Me gustaria conseguir la primera transicion que contenga la accion
             Set<Long> implementingStates = new HashSet<>();
             for(Pair<String, Long> transition : implementingTransitions) {
-                //TODO: improve this and test it!!
                 //La idea es que regex matchee toda la string
                 String regex = "\\[(" + currentAction + "(, (\\w)+)*|((\\w)+(, (\\w)+)*), " + currentAction +"|((\\w)+, )+" + currentAction + "(, (\\w)+)+)\\]";
                 if(transition.getFirst().matches(regex));
                     implementingStates.add(transition.getSecond());
             }
-
             //Tiene que ser un solo estado porque la maquina es deterministica
             for (Long state : implementingStates) {
                 //Ahora este estado tiene transiciones con etiquetas normales
@@ -143,31 +164,23 @@ public class MTSControlProblemForExploration {
         return new PerfectInfoGRGameSolver<Long>(allGame, allSystem);
     }
 
-    //FIXME: tira null pointer, revisar
-    public Set<String> getControllerActions(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace) {
+    public Set<String> getControllerActions() {
+        //Deberia siempre usar el cacheado, total ya fue refrescado
 
-        Strategy<Long, Integer> strategy = this.noneSolver.buildStrategy();
-        Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = this.noneSolver.getWorseRank();
-        MTS<StrategyState<Long, Integer>, String> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(mts, strategy, worseRank, goal.getLazyness(), this.noneCurrentState);
-
-        result.removeUnreachableStates();
-
-        StrategyState<Long, Integer> state = result.getInitialState();
-
-        //En este punto estoy en el estado deseado
         HashSet<String> actions = new HashSet<>();
 
-        //Va a haber muchas transiciones con corchetes, no solamente la []
-        BinaryRelation<String, StrategyState<Long, Integer>> bracketTransitions = result.getTransitions(state, MTS.TransitionType.REQUIRED);
-        for(Pair<String, StrategyState<Long, Integer>> pair : bracketTransitions) {
-            StrategyState<Long, Integer> intermediateState = pair.getSecond();
-            BinaryRelation<String, StrategyState<Long, Integer>> transitions = result.getTransitions(intermediateState, MTS.TransitionType.REQUIRED);
-
-            for(Pair<String, StrategyState<Long, Integer>> transition : transitions)
-                actions.add(transition.getFirst());
+        BinaryRelation<String, Long> transitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.REQUIRED);
+        for(Pair<String, Long> transition : transitions) {
+            actions.add(transition.getFirst());
         }
         return actions;
+    }
 
+    public void updateController(String executedAction)
+    {
+        BinaryRelation<String, Long> transitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.POSSIBLE);
+        for(Long state : transitions.getImage(executedAction)) //there should be only one element (deterministic machine)
+            this.currentControllerState = state;
     }
 
 }

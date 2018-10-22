@@ -5,13 +5,19 @@ import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 
 import java.util.*;
 
+
 public class MTSExplorer {
+
+    public static final String ANSI_RED = "\u001B[31m";
+    public static final String ANSI_GREEN = "\u001B[32m";
+    public static final String ANSI_RESET = "\u001B[0m";
 
     private World world;
     private MTSKnowledge knowledge;
@@ -22,9 +28,9 @@ public class MTSExplorer {
     private Long[] lastVisitedStates;
     private String lastExecutedAction;
     private Set<String> chosenActions;
+    private MTSControlProblemForExploration synthesizer;
+    private boolean refined;
 
-    public static final String ANSI_RED = "\u001B[31m";
-    public static final String ANSI_RESET = "\u001B[0m";
 
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
         this.goal = goal;
@@ -37,6 +43,8 @@ public class MTSExplorer {
         this.currentTrace = new ArrayList<>();
         this.lastExecutedAction = "";
         this.chosenActions = new HashSet<>();
+        this.synthesizer = new MTSControlProblemForExploration();
+        this.refined = true;
     }
 
 
@@ -52,14 +60,19 @@ public class MTSExplorer {
         return this.world.getAvailableActions();
     }
 
+    public MTSControlProblemForExploration getSynthesizer() {
+        return this.synthesizer;
+    }
+
+
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
         System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
-        MTSControlProblemForExploration synthesizer = new MTSControlProblemForExploration();
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), this.currentTrace);
+
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal, this.currentTrace, refined, output);
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
-            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
+            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal);
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 this.explore();
             else {
@@ -71,6 +84,7 @@ public class MTSExplorer {
         return answerFromInitialState;
     }
 
+
     //TODO: esta mal que me pasen hp window por parametro?
     public MTSControlProblemAnswer manualExplorationStep(LTSOutput output, HPWindow hpWindow) {
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
@@ -78,10 +92,10 @@ public class MTSExplorer {
         //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
         MTSControlProblemForExploration synthesizer = new MTSControlProblemForExploration();
 
-        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), this.currentTrace);
+        MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), this.currentTrace, this.refined, output);
 
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
-            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
+            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal);
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 hpWindow.exploration_selecting_actions_step();
             else {
@@ -108,11 +122,11 @@ public class MTSExplorer {
         String executedAction = this.world.chooseAndExecuteAction(chosenControllableActions);
 
         if(executedAction == null){
-            refineKnowledge(chosenControllableActions);
+            this.refineKnowledge(chosenControllableActions);
             this.lastExecutedAction = "";
         }
         else {
-            refineKnowledge(executedAction);
+            this.refineKnowledge(executedAction);
             this.currentTrace.add(executedAction);
             this.lastExecutedAction = executedAction;
             this.lastVisitedStates = knowledge.getCurrentStates();
@@ -147,15 +161,16 @@ public class MTSExplorer {
                 BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
                 BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
                 Long worldState = this.world.getCurrentState(i);
-                knowledge.isNewAction(i, executedAction);
+                boolean isNewAction = knowledge.isNewAction(i, executedAction);
                 boolean newStateCreated = knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
                 if (newStateCreated)
                 {
-                    printList.add(ANSI_RED + "new" + ANSI_RESET);
-                    //knowledge.updateCurrentStateActions(i); // since we don't know the world's available actions any more, this method does nothing now
+                    printList.add(ANSI_GREEN + "new" + ANSI_RESET);
                 }
-                else
+                else if(isNewAction)
                     printList.add("old");
+
+                this.refined = this.updateController(isNewAction, newStateCreated, executedAction);
             }
             else
                 printList.add("old");
@@ -166,9 +181,21 @@ public class MTSExplorer {
     //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
     private void refineKnowledge(Set<String> notImplementedControllableActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
-            knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions());
+            if(knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions()))
+                refined = true; //If any machine removed an action then i learned something from this step
     }
-    
+
+    //TODO: quizas en vez de levantar el flag, habria que llamar directamente a la nueva sintesis desde aca
+    private boolean updateController(boolean isNewAction, boolean newStateCreated, String executedAction)
+    {
+        if(isNewAction || newStateCreated)
+            return true;
+        else {
+            //I need to execute the action in the controller
+            this.synthesizer.updateController(executedAction);
+            return false;
+        }
+    }
 
     public int getCurrentStateNumber(String machineName)
     {

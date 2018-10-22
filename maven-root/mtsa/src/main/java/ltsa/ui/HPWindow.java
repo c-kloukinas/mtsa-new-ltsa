@@ -2314,7 +2314,8 @@ public class HPWindow extends JFrame implements Runnable {
         int[] currentStateNumbers = new int[current.machines.size()];
         for(int i = 0; i < current.machines.size(); i++)
             currentStateNumbers[i] = mtsExplorer.getCurrentStateNumber(current.machines.get(i).getName());
-        postState(current);
+        postState(current); //TODO: estaria bueno lograr que se imprima la misma maquina con cambio de estado, sin borrarse
+        //TODO: parece tener que ver con el LTS kind INVALID
         draws.setCurrentState(currentStateNumbers);
         layouts.setCurrentState(currentStateNumbers);
 
