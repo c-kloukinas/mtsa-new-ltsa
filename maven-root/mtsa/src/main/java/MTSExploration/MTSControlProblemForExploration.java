@@ -59,6 +59,7 @@ public class MTSControlProblemForExploration {
         this.noneSolver = this.getGRGameSolver(env, goal);
 
         if (this.noneSolver.isWinning(env.getInitialState())) {
+            this.currentController = this.getController(env, this.allSolver, goal);
             return MTSControlProblemAnswer.SOME;
         }
         else
@@ -78,6 +79,7 @@ public class MTSControlProblemForExploration {
 
         this.allSolver.solveGame();
         if(allSolver.isWinning(env.getInitialState())) {
+            this.currentController = this.getController(env, this.allSolver, goal);
             return MTSControlProblemAnswer.ALL;
         }
         else
@@ -95,6 +97,7 @@ public class MTSControlProblemForExploration {
         return controller;
     }
 
+    //Lo cacheo aca porque necesito muchas cosas
     public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, boolean refined, LTSOutput output) {
         if(refined) {
             GRControllerGoal<String> goalCopy = goal.copy();
@@ -108,17 +111,14 @@ public class MTSControlProblemForExploration {
         return this.currentAnswerFromInitialState;
     }
 
-    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState(MTS<Long, String> env, GRControllerGoal<String> goal) {
+    public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
         //Si no aprendi nada nuevo deberian estar allSolver y noneSolver del paso anterior
-        GRControllerGoal<String> goalCopy = goal.copy();
         if (this.allSolver.isWinning(this.allCurrentState)) {
-            this.currentController = this.getController(env, this.allSolver, goalCopy);
             this.currentControllerState = this.allCurrentState;
             return MTSControlProblemAnswer.ALL;
         }
         else {
             if (this.noneSolver.isWinning(this.noneCurrentState)) {
-                this.currentController = this.getController(env, this.noneSolver, goalCopy);
                 this.currentControllerState = this.noneCurrentState;
                 return MTSControlProblemAnswer.SOME;
             }
@@ -169,9 +169,14 @@ public class MTSControlProblemForExploration {
 
         HashSet<String> actions = new HashSet<>();
 
-        BinaryRelation<String, Long> transitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.REQUIRED);
-        for(Pair<String, Long> transition : transitions) {
-            actions.add(transition.getFirst());
+        //Va a haber muchas transiciones con corchetes, no solamente la []
+        BinaryRelation<String, Long> bracketTransitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.REQUIRED);
+        for (Pair<String, Long> bracketTransition : bracketTransitions) {
+            Long intermediateState = bracketTransition.getSecond();
+            BinaryRelation<String, Long> transitions = this.currentController.getTransitions(intermediateState, MTS.TransitionType.REQUIRED);
+
+            for (Pair<String, Long> transition : transitions)
+                actions.add(transition.getFirst());
         }
         return actions;
     }

@@ -72,7 +72,7 @@ public class MTSExplorer {
 
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal, this.currentTrace, refined, output);
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
-            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal);
+            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 this.explore();
             else {
@@ -95,7 +95,7 @@ public class MTSExplorer {
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), this.currentTrace, this.refined, output);
 
         if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
-            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState(knowledgeComposition, this.goal);
+            MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
             if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
                 hpWindow.exploration_selecting_actions_step();
             else {
