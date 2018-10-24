@@ -130,7 +130,15 @@ class FixedPointRelationConstructor implements RelationConstructor {
 				ExecutorServiceFactory.getExecutorService());
 
 		try {
+<<<<<<< HEAD
 			int max = 1000;
+=======
+			int max = originalRelation.size()/20;
+			System.out.println("*********************************");
+			System.out.println("MAX = " + max);
+			System.out.println("*********************************");
+
+>>>>>>> 50043627cc52cf781a5065061570549073ddc5f1
 			Set<Pair<S1, S2>> pairs = new HashSet<>();
 			PredicateCollable<Pair<S1, S2>> task = null;
 			int total = originalRelation.size();
