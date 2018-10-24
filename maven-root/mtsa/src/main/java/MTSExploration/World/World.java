@@ -5,7 +5,6 @@ import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 
 import java.util.*;
 
@@ -39,7 +38,7 @@ public class World {
             currentStates[i] = 0L;
             Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
             alphabet.addAll(machineAlphabet);
-            actionKnowledge.setUnexecutedActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
+            actionKnowledge.setRemainingActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
         }
         this.random = new Random();
         this.names = names;
@@ -102,7 +101,7 @@ public class World {
         {
             actionKnowledge.addExecutedAction(i, currentStates[i], action);
             execute(i, action);
-            actionKnowledge.setUnexecutedActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
+            actionKnowledge.setRemainingActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
         }
 
     }

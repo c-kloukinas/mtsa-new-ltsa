@@ -2,16 +2,11 @@ package MTSExploration.Knowledge;
 
 import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.MapSetBinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.CompositionRuleApplier;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSMultipleComposer;
-import ltsa.control.util.ControllerUtils;
 
-import javax.websocket.Decoder;
 import java.util.*;
 
 
@@ -70,7 +65,7 @@ public class MTSKnowledge {
             //At this point, the current state is a copy of the model's first state and it is mapped to the world's first state
             //When exploration begins, its transitions will be updated to match those of the world's corresponding state
 
-            actionKnowledge.setUnexecutedActions(i, currentState, allActions);
+            actionKnowledge.setRemainingActions(i, currentState, allActions);
             //This is so that reset can be done correctly
             initialStates[i] = currentState;
 
@@ -113,24 +108,20 @@ public class MTSKnowledge {
     {
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
-        boolean removedFromMachine = false;
-        boolean removedFromActionKnowledge = false;
+        boolean removed = false;
 
         for(Pair<String, Long> pair : machine.getTransitions(currentState, MTS.TransitionType.MAYBE))
         {
             String action = pair.getFirst();
             Long to = pair.getSecond();
             if(notImplementedControllableActions.contains(action) || !controllableActions.contains(action))
-                if(machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE))
-                    removedFromMachine = true;
+                if(machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE)) {
+                    actionKnowledge.removeAction(machineIdx, currentState, action);
+                    removed = true;
+                }
         }
 
-        Set<String> prevUnexecutedActions = actionKnowledge.getUnexecutedActions(machineIdx, currentState);
-        removedFromActionKnowledge = prevUnexecutedActions.removeAll(notImplementedControllableActions);
-        actionKnowledge.setUnexecutedActions(machineIdx, currentState, prevUnexecutedActions);
-        if(removedFromActionKnowledge != removedFromMachine)
-            throw new RuntimeException("Actions " + notImplementedControllableActions.toString() + " were removed from machine " + machineIdx + " but not from its action knowledge or viceversa");
-        return removedFromActionKnowledge;
+        return removed;
     }
 
     /**
@@ -178,7 +169,7 @@ public class MTSKnowledge {
 
             //We need to add the mapping of the worldState to this new knowledge state
             this.stateMapping.add(machineIdx, newState, worldState);
-            actionKnowledge.setUnexecutedActions(machineIdx, newState, allActions);
+            actionKnowledge.setRemainingActions(machineIdx, newState, allActions);
             newStateCreated = true;
 
         }

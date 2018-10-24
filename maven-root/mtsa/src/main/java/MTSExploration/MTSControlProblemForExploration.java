@@ -59,7 +59,7 @@ public class MTSControlProblemForExploration {
         this.noneSolver = this.getGRGameSolver(env, goal);
 
         if (this.noneSolver.isWinning(env.getInitialState())) {
-            this.currentController = this.getController(env, this.allSolver, goal);
+            this.currentController = this.getController(env, this.noneSolver, goal);
             return MTSControlProblemAnswer.SOME;
         }
         else
@@ -91,7 +91,7 @@ public class MTSControlProblemForExploration {
         Strategy<Long, Integer> strategy = solver.buildStrategy();
         Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = solver.getWorseRank();
         MTS<StrategyState<Long, Integer>, String> controllerStrategy = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(env, strategy, worseRank, goal.getLazyness());
-        controllerStrategy.removeUnreachableStates();
+        controllerStrategy.removeUnreachableStates(); //creo que los removeUnreachableStates generan problemas con el falso initial state3
         MTS<Long, String> controller = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(controllerStrategy);
         controller.removeUnreachableStates();
         return controller;
