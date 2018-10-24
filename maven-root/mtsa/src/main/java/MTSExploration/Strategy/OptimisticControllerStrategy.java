@@ -25,15 +25,10 @@ public class OptimisticControllerStrategy extends ExplorationStrategy{
 
     public Set<String> chooseControllableActions(MTSExplorer explorer) {
 
-        Set<String> chosenActions = new HashSet<>(getControllerActions(explorer.getSynthesizer()));
+        MTSControlProblemForExploration synthesizer = explorer.getSynthesizer();
+        Set<String> chosenActions = new HashSet<>(synthesizer.getControllerActions());
         chosenActions.retainAll(goal.getControllableActions());
         return chosenActions;
-    }
-
-
-    private Set<String> getControllerActions(MTSControlProblemForExploration synthesizer) {
-        //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
-        return synthesizer.getControllerActions();
     }
 
 }

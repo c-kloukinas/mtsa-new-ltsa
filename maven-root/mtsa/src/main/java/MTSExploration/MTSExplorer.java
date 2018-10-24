@@ -5,7 +5,6 @@ import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
@@ -154,6 +153,7 @@ public class MTSExplorer {
      */
     private void refineKnowledge(String executedAction) {
         ArrayList<String> printList = new ArrayList<>();
+        boolean learnedSomethingNew = false;
         for (int i = 0; i < knowledge.getMachines().length; i++) {
             if (model.inAlphabet(executedAction, i)) {
                 //If the action is not in the model's alphabet, it shouldn't be in the knowledge's alphabet
@@ -167,14 +167,18 @@ public class MTSExplorer {
                 {
                     printList.add(ANSI_GREEN + "new" + ANSI_RESET);
                 }
-                else if(isNewAction)
+                else
                     printList.add("old");
 
-                this.refined = this.updateController(isNewAction, newStateCreated, executedAction);
+                if(isNewAction || newStateCreated)
+                    learnedSomethingNew = true;
             }
             else
                 printList.add("old");
         }
+        this.refined = learnedSomethingNew;
+        if(!refined)
+            this.synthesizer.executeInController(executedAction);
         System.out.println("Current states: " + printList);
     }
 
@@ -185,17 +189,6 @@ public class MTSExplorer {
                 refined = true; //If any machine removed an action then i learned something from this step
     }
 
-    //TODO: quizas en vez de levantar el flag, habria que llamar directamente a la nueva sintesis desde aca
-    private boolean updateController(boolean isNewAction, boolean newStateCreated, String executedAction)
-    {
-        if(isNewAction || newStateCreated)
-            return true;
-        else {
-            //I need to execute the action in the controller
-            this.synthesizer.updateController(executedAction);
-            return false;
-        }
-    }
 
     public int getCurrentStateNumber(String machineName)
     {

@@ -1,6 +1,5 @@
 package MTSExploration;
 
-import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.game.gr.GRGameSolver;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
@@ -12,16 +11,11 @@ import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.utils.GenericLTSToLongStringLTSConverter;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
-import org.apache.xerces.impl.xpath.regex.RegularExpression;
 
-import java.lang.reflect.Array;
 import java.util.*;
 
 //TODO: volver a pensar o borrar todo
@@ -43,7 +37,7 @@ public class MTSControlProblemForExploration {
 
         MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
-        this.noneCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
+        this.noneCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace, env.getInitialState());
 
 
         //Las acciones [] pasan a ser controlables
@@ -60,6 +54,7 @@ public class MTSControlProblemForExploration {
 
         if (this.noneSolver.isWinning(env.getInitialState())) {
             this.currentController = this.getController(env, this.noneSolver, goal);
+            this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace, this.currentController.getInitialState() );
             return MTSControlProblemAnswer.SOME;
         }
         else
@@ -73,13 +68,14 @@ public class MTSControlProblemForExploration {
 
         MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
-        this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
+        this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace, env.getInitialState() );
 
         this.allSolver = this.getGRGameSolver(env, goal);
 
         this.allSolver.solveGame();
         if(allSolver.isWinning(env.getInitialState())) {
             this.currentController = this.getController(env, this.allSolver, goal);
+            this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace, this.currentController.getInitialState());
             return MTSControlProblemAnswer.ALL;
         }
         else
@@ -114,12 +110,10 @@ public class MTSControlProblemForExploration {
     public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
         //Si no aprendi nada nuevo deberian estar allSolver y noneSolver del paso anterior
         if (this.allSolver.isWinning(this.allCurrentState)) {
-            this.currentControllerState = this.allCurrentState;
             return MTSControlProblemAnswer.ALL;
         }
         else {
             if (this.noneSolver.isWinning(this.noneCurrentState)) {
-                this.currentControllerState = this.noneCurrentState;
                 return MTSControlProblemAnswer.SOME;
             }
             else
@@ -129,9 +123,9 @@ public class MTSControlProblemForExploration {
     }
 
     //FIXME: La hice public para testearla.
-    public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace) {
+    public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace, Long initialState) {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
-        Long currentState = plant.getInitialState();
+        Long currentState = initialState;
         for (String currentAction : currentTrace) {
             //Deberia moverme por cualquier transicion que contenga la accion actual
             BinaryRelation<String, Long> implementingTransitions = plant.getTransitions(currentState, MTS.TransitionType.REQUIRED);
@@ -161,11 +155,12 @@ public class MTSControlProblemForExploration {
     private GRGameSolver<Long> getGRGameSolver(MTS<Long, String> plant, GRControllerGoal<String> goal) {
         GRGame<Long> allGame = new GRGameBuilder<Long, String>().buildGRGameFrom(plant, goal);
         GRRankSystem<Long> allSystem = new GRRankSystem<Long>(allGame.getStates(), allGame.getGoal().getGuarantees(), allGame.getGoal().getAssumptions(), allGame.getGoal().getFailures());
-        return new PerfectInfoGRGameSolver<Long>(allGame, allSystem);
+        return new PerfectInfoGRGameSolver<>(allGame, allSystem);
     }
 
     public Set<String> getControllerActions() {
-        //Deberia siempre usar el cacheado, total ya fue refrescado
+
+        //El estado actual en el controlador no es el mismo que en la planta
 
         HashSet<String> actions = new HashSet<>();
 
@@ -181,11 +176,11 @@ public class MTSControlProblemForExploration {
         return actions;
     }
 
-    public void updateController(String executedAction)
+    public void executeInController(String executedAction)
     {
-        BinaryRelation<String, Long> transitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.POSSIBLE);
-        for(Long state : transitions.getImage(executedAction)) //there should be only one element (deterministic machine)
-            this.currentControllerState = state;
+        List<String> trace = new ArrayList<>();
+        trace.add(executedAction);
+        this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, trace, this.currentControllerState);
     }
 
 }
