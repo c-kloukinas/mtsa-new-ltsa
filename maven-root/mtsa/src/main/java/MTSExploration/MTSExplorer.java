@@ -177,7 +177,7 @@ public class MTSExplorer {
                 printList.add("old");
         }
         this.refined = learnedSomethingNew;
-        if(!refined)
+        if(!this.refined)
             this.synthesizer.executeInController(executedAction);
         System.out.println("Current states: " + printList);
     }
@@ -186,7 +186,7 @@ public class MTSExplorer {
     private void refineKnowledge(Set<String> notImplementedControllableActions) {
         for(int i = 0; i < knowledge.getMachines().length; i++)
             if(knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions()))
-                refined = true; //If any machine removed an action then i learned something from this step
+                this.refined = true; //If any machine removed an action then i learned something from this step
     }
 
 

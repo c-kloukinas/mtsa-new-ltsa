@@ -83,7 +83,7 @@ public class MTSControlProblemForExplorationTest {
 
         this.assertBisimilar(result, expected);
         this.assertBisimilar2(plant, expectedPlant);
-        Long currentState = MTSControlProblemForExploration.getCurrentStateInPlant(plant, trace, plant.getInitialState());
+        Long currentState = MTSControlProblemForExploration.getCurrentStateInPlant(plant, trace);
         Set<Long> currentStates = new HashSet<>();
         currentStates.add(currentState);
         assertEquals(currentStates, expectedCurrentStates);
@@ -166,7 +166,7 @@ public class MTSControlProblemForExplorationTest {
         trace.add("c1");
         this.assertBisimilar(expected, result);
         this.assertBisimilar2(expectedPlant, plant);
-        Long currentState = MTSControlProblemForExploration.getCurrentStateInPlant(plant, trace, plant.getInitialState());
+        Long currentState = MTSControlProblemForExploration.getCurrentStateInPlant(plant, trace);
         Set<Long> currentStates = new HashSet<>();
         currentStates.add(currentState);
         assertEquals(currentStates, expectedCurrentStates);

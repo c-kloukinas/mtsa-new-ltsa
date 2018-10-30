@@ -37,7 +37,7 @@ public class MTSControlProblemForExploration {
 
         MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
-        this.noneCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace, env.getInitialState());
+        this.noneCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
 
 
         //Las acciones [] pasan a ser controlables
@@ -54,7 +54,7 @@ public class MTSControlProblemForExploration {
 
         if (this.noneSolver.isWinning(env.getInitialState())) {
             this.currentController = this.getController(env, this.noneSolver, goal);
-            this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace, this.currentController.getInitialState() );
+            this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace);
             return MTSControlProblemAnswer.SOME;
         }
         else
@@ -68,14 +68,14 @@ public class MTSControlProblemForExploration {
 
         MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
-        this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace, env.getInitialState() );
+        this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
 
         this.allSolver = this.getGRGameSolver(env, goal);
 
         this.allSolver.solveGame();
         if(allSolver.isWinning(env.getInitialState())) {
             this.currentController = this.getController(env, this.allSolver, goal);
-            this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace, this.currentController.getInitialState());
+            this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace);
             return MTSControlProblemAnswer.ALL;
         }
         else
@@ -123,19 +123,33 @@ public class MTSControlProblemForExploration {
     }
 
     //FIXME: La hice public para testearla.
-    public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace, Long initialState) {
+    public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace) {
         //Esto lo tengo que hacer porque no tengo plant en la otra funcion
-        Long currentState = initialState;
+        Long currentState = plant.getInitialState();
         for (String currentAction : currentTrace) {
+
+            String regex = "\\[" + currentAction + "\\]|\\[" + currentAction + ", .*\\]|\\[.*, " + currentAction + ", .*\\]|\\[.*, " + currentAction + "\\]";
             //Deberia moverme por cualquier transicion que contenga la accion actual
             BinaryRelation<String, Long> implementingTransitions = plant.getTransitions(currentState, MTS.TransitionType.REQUIRED);
             //Me gustaria conseguir la primera transicion que contenga la accion
             Set<Long> implementingStates = new HashSet<>();
             for(Pair<String, Long> transition : implementingTransitions) {
                 //La idea es que regex matchee toda la string
-                String regex = "\\[(" + currentAction + "(, (\\w)+)*|((\\w)+(, (\\w)+)*), " + currentAction +"|((\\w)+, )+" + currentAction + "(, (\\w)+)+)\\]";
-                if(transition.getFirst().matches(regex));
+                if(transition.getFirst().matches(regex))
                     implementingStates.add(transition.getSecond());
+            }
+            //Chequeo de error
+            if(implementingStates.isEmpty())
+            {
+                StringBuilder errorMessage = new StringBuilder();
+                errorMessage.append("No encontre ninguna transicion en: \n");
+                for(Pair<String, Long> transition : implementingTransitions){
+                    errorMessage.append(transition.getFirst());
+                    errorMessage.append("\n");
+                }
+                errorMessage.append("que matchee con: ");
+                errorMessage.append(regex);
+                throw new RuntimeException(errorMessage.toString());
             }
             //Tiene que ser un solo estado porque la maquina es deterministica
             for (Long state : implementingStates) {
@@ -160,8 +174,6 @@ public class MTSControlProblemForExploration {
 
     public Set<String> getControllerActions() {
 
-        //El estado actual en el controlador no es el mismo que en la planta
-
         HashSet<String> actions = new HashSet<>();
 
         //Va a haber muchas transiciones con corchetes, no solamente la []
@@ -176,11 +188,40 @@ public class MTSControlProblemForExploration {
         return actions;
     }
 
-    public void executeInController(String executedAction)
-    {
-        List<String> trace = new ArrayList<>();
-        trace.add(executedAction);
-        this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, trace, this.currentControllerState);
+    public void executeInController(String executedAction) {
+        String regex = "\\[" + executedAction + "\\]|\\[" + executedAction + ", .*\\]|\\[.*, " + executedAction + ", .*\\]|\\[.*, " + executedAction + "\\]";
+        BinaryRelation<String, Long> implementingTransitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.REQUIRED);
+        //Me gustaria conseguir la primera transicion que contenga la accion
+        Set<Long> implementingStates = new HashSet<>();
+        for(Pair<String, Long> transition : implementingTransitions) {
+            //La idea es que regex matchee toda la string
+            if(transition.getFirst().matches(regex))
+                implementingStates.add(transition.getSecond());
+        }
+        //Chequeo de error
+        if(implementingStates.isEmpty())
+        {
+            StringBuilder errorMessage = new StringBuilder();
+            errorMessage.append("No encontre ninguna transicion ejecutando en el controlador: \n");
+            for(Pair<String, Long> transition : implementingTransitions){
+                errorMessage.append(transition.getFirst());
+                errorMessage.append("\n");
+            }
+            errorMessage.append("que matchee con: ");
+            errorMessage.append(regex);
+            throw new RuntimeException(errorMessage.toString());
+        }
+
+        //Tiene que ser un solo estado porque la maquina es deterministica
+        for (Long state : implementingStates) {
+            //Ahora este estado tiene transiciones con etiquetas normales
+            BinaryRelation<String, Long> transitions = this.currentController.getTransitions(state, MTS.TransitionType.REQUIRED);
+            Set<Long> states = transitions.getImage(executedAction);
+
+            //De nuevo, es un solo estado
+            for (Long curState : states)
+                this.currentControllerState = curState;
+        }
     }
 
 }
