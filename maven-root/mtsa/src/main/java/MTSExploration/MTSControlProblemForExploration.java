@@ -138,19 +138,9 @@ public class MTSControlProblemForExploration {
                 if(transition.getFirst().matches(regex))
                     implementingStates.add(transition.getSecond());
             }
+            checkMatch(implementingStates, implementingTransitions, regex);
             //Chequeo de error
-            if(implementingStates.isEmpty())
-            {
-                StringBuilder errorMessage = new StringBuilder();
-                errorMessage.append("No encontre ninguna transicion en: \n");
-                for(Pair<String, Long> transition : implementingTransitions){
-                    errorMessage.append(transition.getFirst());
-                    errorMessage.append("\n");
-                }
-                errorMessage.append("que matchee con: ");
-                errorMessage.append(regex);
-                throw new RuntimeException(errorMessage.toString());
-            }
+
             //Tiene que ser un solo estado porque la maquina es deterministica
             for (Long state : implementingStates) {
                 //Ahora este estado tiene transiciones con etiquetas normales
@@ -161,11 +151,28 @@ public class MTSControlProblemForExploration {
                 //De nuevo, es un solo estado
                 for (Long curState : states)
                     currentState = curState;
+                checkMatch(states, transitions, currentAction);
+
             }
         }
         return currentState;
     }
 
+    private static void checkMatch(Set<Long> states, BinaryRelation<String, Long> transitions, String regex)
+    {
+        if(states.isEmpty())
+        {
+            StringBuilder errorMessage = new StringBuilder();
+            errorMessage.append("No encontre ninguna transicion en: \n");
+            for(Pair<String, Long> transition : transitions){
+                errorMessage.append(transition.getFirst());
+                errorMessage.append("\n");
+            }
+            errorMessage.append("que matchee con: ");
+            errorMessage.append(regex);
+            throw new RuntimeException(errorMessage.toString());
+        }
+    }
     private GRGameSolver<Long> getGRGameSolver(MTS<Long, String> plant, GRControllerGoal<String> goal) {
         GRGame<Long> allGame = new GRGameBuilder<Long, String>().buildGRGameFrom(plant, goal);
         GRRankSystem<Long> allSystem = new GRRankSystem<Long>(allGame.getStates(), allGame.getGoal().getGuarantees(), allGame.getGoal().getAssumptions(), allGame.getGoal().getFailures());
@@ -199,18 +206,8 @@ public class MTSControlProblemForExploration {
                 implementingStates.add(transition.getSecond());
         }
         //Chequeo de error
-        if(implementingStates.isEmpty())
-        {
-            StringBuilder errorMessage = new StringBuilder();
-            errorMessage.append("No encontre ninguna transicion ejecutando en el controlador: \n");
-            for(Pair<String, Long> transition : implementingTransitions){
-                errorMessage.append(transition.getFirst());
-                errorMessage.append("\n");
-            }
-            errorMessage.append("que matchee con: ");
-            errorMessage.append(regex);
-            throw new RuntimeException(errorMessage.toString());
-        }
+        checkMatch(implementingStates, implementingTransitions, regex);
+
 
         //Tiene que ser un solo estado porque la maquina es deterministica
         for (Long state : implementingStates) {
@@ -221,6 +218,7 @@ public class MTSControlProblemForExploration {
             //De nuevo, es un solo estado
             for (Long curState : states)
                 this.currentControllerState = curState;
+            checkMatch(states, transitions, executedAction);
         }
     }
 

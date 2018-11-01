@@ -40,7 +40,7 @@ public class World {
             alphabet.addAll(machineAlphabet);
             actionKnowledge.setRemainingActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
         }
-        this.random = new Random();
+        this.random = new Random(1);
         this.names = names;
         this.controllableActions = controllableActions;
 
