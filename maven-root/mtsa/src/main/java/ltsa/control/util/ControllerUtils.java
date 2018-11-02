@@ -435,6 +435,20 @@ public class ControllerUtils {
                 Pair<Long, String> intermediateState = addIntermediateState(from, uncontrollablePossible, result);
                 addRequiredTransitions(intermediateState, uncontrollablePossible, result);
             }
+            //Cambio para prevenir problema de ejecucion de traza
+            if (!requiredTransitions.isEmpty()) {
+                //All required transitions are controllable.
+                //add a state for each controllable required action in the original model
+                result.addState(from);
+                for (Pair<String, Long> aTransition : requiredTransitions) {
+                    BinaryRelation<String, Long> toAdd = new MapSetBinaryRelation<>();
+                    addNondetTrasitions(aTransition, possible, toAdd);
+                    Pair<Long, String> intermediateState = addIntermediateState(from, toAdd, result);
+                    addRequiredTransitions(intermediateState, toAdd, result);
+                }
+            }
+
+            /*
             if (controllableRequired.size() == requiredTransitions.size()) {
                 //All required transitions are controllable.
                 //add a state for each controllable required action in the original model
@@ -446,6 +460,8 @@ public class ControllerUtils {
                     addRequiredTransitions(intermediateState, toAdd, result);
                 }
             }
+            */
+
         }
         return result;
     }
@@ -491,17 +507,27 @@ public class ControllerUtils {
                     }
                 }
             }
-            //TODO: revisar estos cambios
+            //TODO: revisar estos cambios.
             //no agregar el from vale cuando todas las transiciones empiezan viniendo desde el initial state.
             //para nuestros casos con un falso initial state las cosas se complican
             Pair<Long, String> from = Pair.create(current, null);
+
+            /*
             if (!uncontrollableRequired.isEmpty()) {
                 result.addState(from);
                 Pair<Long, String> intermediateState = addIntermediateState(from, uncontrollableRequired, result);
                 addRequiredTransitions(intermediateState, uncontrollableRequired, result);
-            } else {
-//                if (!controllableRequired.isEmpty()) {
-
+            }
+            */
+            //Cambio para poder recorrer la maquina
+            if(!uncontrollableRequired.isEmpty())
+            {
+                //Agrega todas las requeridas
+                result.addState(from);
+                Pair<Long, String> intermediateState = addIntermediateState(from, reqs, result);
+                addRequiredTransitions(intermediateState, reqs, result);
+            }
+            else {
                 if (!controllablePossible.isEmpty()) {
                     result.addState(from);
                     Pair<Long, String> intermediateState = addIntermediateState(from, controllablePossible, result);
