@@ -7,7 +7,9 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
+import MTSTools.ac.ic.doc.mtstools.utils.MTSUtils;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
@@ -20,6 +22,10 @@ public class MTSControlProblemImpl implements MTSControlProblem{
     @Override
     public MTS<Long, String> solve(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output)
     {
+        if (new IsDeterministicMTSPredicate<Long, String>(MTS.TransitionType.POSSIBLE).evaluate(mts)) {
+            throw new RuntimeException("non deterministic mts control is not implemented yet.");
+        }
+
         // Is it true that for all implementations of mts there exists an LTS controller?
         //output.outln("Checking whether all implementations are controllable.");
 
@@ -35,6 +41,10 @@ public class MTSControlProblemImpl implements MTSControlProblem{
 
     @Override
     public MTS<Long, String> solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
+
+        if (new IsDeterministicMTSPredicate<Long, String>(MTS.TransitionType.POSSIBLE).evaluate(mts)) {
+            throw new RuntimeException("non deterministic mts control is not implemented yet.");
+        }
         MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
 
         MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
@@ -58,6 +68,10 @@ public class MTSControlProblemImpl implements MTSControlProblem{
     public MTS<Long, String> solveNoneProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, LTSOutput output) {
         //Tuve que cambiar la manera de agregar acciones nuevas porque aca no tengo el mts original
         //La idea es que ahora todas las que representen conjuntos de acciones que se implementan sean controlables
+
+        if (new IsDeterministicMTSPredicate<Long, String>(MTS.TransitionType.POSSIBLE).evaluate(mts)) {
+            throw new RuntimeException("non deterministic mts control is not implemented yet.");
+        }
 
         MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateNonePlantModel(mts, goal.getControllableActions());
 
