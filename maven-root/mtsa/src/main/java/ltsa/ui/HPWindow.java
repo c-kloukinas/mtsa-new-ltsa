@@ -61,6 +61,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.List;
+import java.util.concurrent.TimeUnit;
 
 public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
@@ -2274,22 +2275,10 @@ public class HPWindow extends JFrame implements Runnable {
 
     private void printExecutedActionAndCurrentState()
     {
-        String action;
-        String executedAction = mtsExplorer.getLastExecutedAction();
-        Set<String> chosenActions = mtsExplorer.getChosenActions();
-
-        if(!executedAction.isEmpty())
-            action = chosenActions.toString() + ", " + executedAction;
-        else
-            action = chosenActions.toString();
-
-        action = String.format("%-40s", action);
-
-        ArrayList<Long> currentStates = new ArrayList<>();
+        ArrayList<String> orderedNames = new ArrayList<>();
         for(CompactState m: current.machines)
-            currentStates.add((long)mtsExplorer.getCurrentStateNumber(m.name));
-
-        this.ltsOutput.outln( action + " -> " + currentStates.toString());
+            orderedNames.add(m.name);
+        mtsExplorer.printExecutedActionAndCurrentState(this.ltsOutput, orderedNames);
     }
 
     private void drawExplorationMachines()
@@ -2313,7 +2302,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         int[] currentStateNumbers = new int[current.machines.size()];
         for(int i = 0; i < current.machines.size(); i++)
-            currentStateNumbers[i] = mtsExplorer.getCurrentStateNumber(current.machines.get(i).getName());
+            currentStateNumbers[i] = (int) mtsExplorer.getCurrentStateNumber(current.machines.get(i).getName());
         postState(current); //TODO: estaria bueno lograr que se imprima la misma maquina con cambio de estado, sin borrarse
         //TODO: parece tener que ver con el LTS kind INVALID
         draws.setCurrentState(currentStateNumbers);
@@ -2329,20 +2318,39 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void exploration_continue() {
-        double start = System.currentTimeMillis();
-        MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
-        while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer))
-            mtsControlProblemAnswer = exploration_step();
+        long start = System.currentTimeMillis();
+        try {
 
-        double total = System.currentTimeMillis() - start;
-        double dminutes = total/(60*1000);
-        double fractionalPartOfMinutes = dminutes % 1;
-        double integralPartOfMinutes = dminutes - fractionalPartOfMinutes;
+            MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
+            while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer)) {
+                mtsControlProblemAnswer = exploration_step();
+            }
+            explorationFinalPrint(start);
+        }
+        catch(Throwable e)
+        {
+            explorationFinalPrint(start);
+        }
+    }
 
-        double dseconds = (total - integralPartOfMinutes*60000)/1000;
-        double fractionalPartOfSeconds = dseconds % 1;
-        double integralPartOfSeconds = dseconds - fractionalPartOfSeconds;
-        this.ltsOutput.outln("Tiempo trascurrido: " + integralPartOfMinutes + " minutos " + integralPartOfSeconds + " segundos.");
+    private void explorationFinalPrint(long start){
+        long total = System.currentTimeMillis() - start;
+        long seconds = TimeUnit.MILLISECONDS.toSeconds(total);
+        if(seconds > 60)
+            seconds = seconds % 60;
+        long minutes = TimeUnit.MILLISECONDS.toMinutes(total);
+        if(minutes > 60)
+            minutes = minutes % 60;
+        long hours = TimeUnit.MILLISECONDS.toHours(total);
+        StringBuilder builder = new StringBuilder();
+        builder.append("Total time: ");
+        if(hours > 0)
+            builder.append(hours + " horas");
+        if(minutes > 0)
+            builder.append(minutes + " minutos");
+        builder.append(seconds + " segundos ");
+        this.ltsOutput.outln(builder.toString());
+        this.mtsExplorer.finalPrint(this.ltsOutput);
     }
 
 

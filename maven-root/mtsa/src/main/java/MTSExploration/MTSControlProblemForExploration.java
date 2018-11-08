@@ -28,9 +28,7 @@ public class MTSControlProblemForExploration {
     private Long noneCurrentState;
     private MTS<Long, String> currentController;
     private MTSControlProblemAnswer currentAnswerFromInitialState;
-    private Long currentControllerState;
 
-    //Lo cacheo aca porque necesito muchas cosas
     public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, boolean refined, LTSOutput output) {
         if(refined) {
             GRControllerGoal<String> goalCopy = goal.copy();
@@ -73,9 +71,6 @@ public class MTSControlProblemForExploration {
         this.allSolver.solveGame();
         if(allSolver.isWinning(env.getInitialState())) {
             this.currentController = this.getController(env, this.allSolver, goal, this.allCurrentState);
-            //No necesitariamos el current state del contoller proque siempre seria el primero
-
-            //this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace);
             return MTSControlProblemAnswer.ALL;
         }
         else
@@ -106,8 +101,6 @@ public class MTSControlProblemForExploration {
 
         if (this.noneSolver.isWinning(env.getInitialState())) {
             this.currentController = this.getController(env, this.noneSolver, goal, this.noneCurrentState);
-            //No necesitariamos el current state del contoller proque siempre seria el primero
-            //this.currentControllerState = MTSControlProblemForExploration.getCurrentStateInPlant(this.currentController, currentTrace);
             return MTSControlProblemAnswer.SOME;
         }
         else
@@ -115,14 +108,20 @@ public class MTSControlProblemForExploration {
     }
 
 
-    //PRUEBO CONSTRUIR EL CONTROLADOR DESDE EL ESTADO ACTUAL
-
+    /**
+     * Construcs controller from current state
+     * @param env
+     * @param solver
+     * @param goal
+     * @param currentState
+     * @return
+     */
     private MTS<Long, String> getController(MTS<Long, String> env, GRGameSolver<Long> solver, GRControllerGoal<String> goal, Long currentState)
     {
         Strategy<Long, Integer> strategy = solver.buildStrategy();
         Set<Pair<StrategyState<Long, Integer>, StrategyState<Long, Integer>>> worseRank = solver.getWorseRank();
         MTS<StrategyState<Long, Integer>, String> controllerStrategy = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(env, strategy, worseRank, goal.getLazyness(), currentState);
-        controllerStrategy.removeUnreachableStates(); //creo que los removeUnreachableStates generan problemas con el falso initial state3
+        controllerStrategy.removeUnreachableStates();
         MTS<Long, String> controller = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>().transform(controllerStrategy);
         controller.removeUnreachableStates();
         return controller;
@@ -138,9 +137,6 @@ public class MTSControlProblemForExploration {
     public Set<String> getControllerActions() {
 
         HashSet<String> actions = new HashSet<>();
-
-        //Va a haber muchas transiciones con corchetes, no solamente la []
-        //BinaryRelation<String, Long> bracketTransitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.REQUIRED);
         //El estado actual es el inicial del controlador
         BinaryRelation<String, Long> bracketTransitions = this.currentController.getTransitions(this.currentController.getInitialState(), MTS.TransitionType.REQUIRED);
         for (Pair<String, Long> bracketTransition : bracketTransitions) {
@@ -155,7 +151,6 @@ public class MTSControlProblemForExploration {
 
     //FIXME: La hice public para testearla.
     public static Long getCurrentStateInPlant(MTS<Long, String> plant, List<String> currentTrace) {
-        //Esto lo tengo que hacer porque no tengo plant en la otra funcion
         Long currentState = plant.getInitialState();
         for (String currentAction : currentTrace) {
 
@@ -181,7 +176,6 @@ public class MTSControlProblemForExploration {
 
     public void executeInController(String executedAction) {
         String regex = createRegex(executedAction);
-        //BinaryRelation<String, Long> implementingTransitions = this.currentController.getTransitions(this.currentControllerState, MTS.TransitionType.REQUIRED);
         //El current state es el inicial del controlador
         BinaryRelation<String, Long> implementingTransitions = this.currentController.getTransitions(
                 this.currentController.getInitialState(), MTS.TransitionType.REQUIRED);
@@ -197,13 +191,24 @@ public class MTSControlProblemForExploration {
             //De nuevo, es un solo estado
             for (Long curState : states)
                 this.currentController.setInitialState(curState);
-                //this.currentControllerState = curState;
         }
     }
 
     private static String createRegex(String action)
     {
-        return "\\[" + action + "\\]|\\[" + action + ", .*\\]|\\[.*, " + action + ", .*\\]|\\[.*, " + action + "\\]";
+        StringBuilder builder = new StringBuilder();
+        builder.append("\\[");
+        builder.append(action);
+        builder.append("\\]|\\[");
+        builder.append(action);
+        builder.append(", .*\\]|\\[.*, ");
+        builder.append(action);
+        builder.append(", .*\\]|\\[.*, ");
+        builder.append(action);
+        builder.append("\\]");
+        return builder.toString();
+
+        //return "\\[" + action + "\\]|\\[" + action + ", .*\\]|\\[.*, " + action + ", .*\\]|\\[.*, " + action + "\\]";
     }
 
     private static Set<Long> getImage(BinaryRelation<String, Long> transitions, String regex)

@@ -24,11 +24,13 @@ public class MTSExplorer {
     private ExplorationStrategy strategy;
     private GRControllerGoal<String> goal;
     private ArrayList<String> currentTrace;
-    private Long[] lastVisitedStates;
     private String lastExecutedAction;
     private Set<String> chosenActions;
     private MTSControlProblemForExploration synthesizer;
     private boolean refined;
+
+    private long iterationCount;
+    private long lastRefinement;
 
 
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
@@ -38,12 +40,13 @@ public class MTSExplorer {
         this.model = model;
         this.strategy = strategy;
 
-        this.lastVisitedStates = knowledge.getCurrentStates();
         this.currentTrace = new ArrayList<>();
         this.lastExecutedAction = "";
         this.chosenActions = new HashSet<>();
         this.synthesizer = new MTSControlProblemForExploration();
         this.refined = true;
+        this.iterationCount = 0;
+        this.lastRefinement = 0;
     }
 
 
@@ -65,6 +68,7 @@ public class MTSExplorer {
 
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
+        iterationCount++;
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
         System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
@@ -86,8 +90,8 @@ public class MTSExplorer {
 
     //TODO: esta mal que me pasen hp window por parametro?
     public MTSControlProblemAnswer manualExplorationStep(LTSOutput output, HPWindow hpWindow) {
+        iterationCount++;
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
-
         //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
         MTSControlProblemForExploration synthesizer = new MTSControlProblemForExploration();
 
@@ -128,7 +132,6 @@ public class MTSExplorer {
             this.refineKnowledge(executedAction);
             this.currentTrace.add(executedAction);
             this.lastExecutedAction = executedAction;
-            this.lastVisitedStates = knowledge.getCurrentStates();
         }
     }
 
@@ -139,7 +142,6 @@ public class MTSExplorer {
         world.execute(action);
         refineKnowledge(action);
         this.currentTrace.add(action);
-        this.lastVisitedStates = knowledge.getCurrentStates();
         this.chosenActions = new HashSet<>();
         this.chosenActions.add(action);
         this.lastExecutedAction = action;
@@ -179,6 +181,8 @@ public class MTSExplorer {
         this.refined = learnedSomethingNew;
         if(!this.refined)
             this.synthesizer.executeInController(executedAction);
+        else
+            this.lastRefinement = this.iterationCount;
         System.out.println("Current states: " + printList);
     }
 
@@ -190,40 +194,50 @@ public class MTSExplorer {
     }
 
 
-    public int getCurrentStateNumber(String machineName)
+    public long getCurrentStateNumber(String machineName)
     {
         Long knowledgeState = this.knowledge.getCurrentState(machineName);
         //Si knowledgeState y worldState son los dos distintos de null, la maquina se llama igual.
         // Esto pasa para todas las de safety, entonces solo retorno el del knowledge
         if(knowledgeState != null)
-            return knowledgeState.intValue();
+            return knowledgeState;
         else
         {
             Long worldState = this.world.getCurrentState(machineName);
             if(worldState != null)
-                return worldState.intValue();
+                return worldState;
             else
                 throw new RuntimeException("The machine name" + machineName + "does not correspond to any machine");
         }
 
     }
-    
-    public String getLastExecutedAction() { return this.lastExecutedAction; }
 
-    public Long[] getLastVisitedStates() {
-        return this.lastVisitedStates;
-    }
-
-    public List<String> getCurrentTrace() {
-        return this.currentTrace;
-    }
 
     public Set<String> getAvailableControllableActions() {
         Set<String> availableControllableActions = this.world.getAvailableActions();
         availableControllableActions.removeIf(action -> !goal.getControllableActions().contains(action));
         return availableControllableActions;
     }
-    
-    public Set<String> getChosenActions() { return this.chosenActions;}
 
+    public void printExecutedActionAndCurrentState(LTSOutput output, List<String> orderedNames)
+    {
+        String action;
+        if(!this.lastExecutedAction.isEmpty())
+            action = chosenActions.toString() + ", " + this.lastExecutedAction;
+        else
+            action = chosenActions.toString();
+
+        action = String.format("%-40s", action);
+        ArrayList<Long> currentStates = new ArrayList<>();
+        for(String name : orderedNames)
+            currentStates.add(this.getCurrentStateNumber(name));
+
+        output.outln( action + " -> " + currentStates.toString());
+    }
+
+    public void finalPrint(LTSOutput output)
+    {
+        output.outln("Iteration count: " + iterationCount);
+        output.outln("Last refinement was in iteration n°: " + lastRefinement);
+    }
 }
