@@ -5,6 +5,7 @@ import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import ltsa.lts.LTSOutput;
 
 import java.util.*;
 
@@ -13,7 +14,7 @@ public class World {
     private LTS<Long, String>[] machines;
     private Long[] currentStates;
     private Random random;
-    private String[] names;
+    private Map<String, Integer> names;
     private Set<String> controllableActions;
     private ActionKnowledge actionKnowledge;
 
@@ -25,7 +26,7 @@ public class World {
      * @param controllableActions
      * @param safetyIdx represents the start of safety machines
      */
-    public World(LTS<Long, String>[] machines, String[] names, Set<String> controllableActions, int safetyIdx)
+    public World(LTS<Long, String>[] machines, Map<String, Integer> names, Set<String> controllableActions, int safetyIdx)
     {
         Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
@@ -38,7 +39,10 @@ public class World {
             currentStates[i] = 0L;
             Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
             alphabet.addAll(machineAlphabet);
-            actionKnowledge.setRemainingActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
+            //En el mundo necesitamos que todos los estados esten mapeados en actionknowledge. Si no los estados no visitados nos van a tirar error
+            //Podriamos hacer esto en la inicializacion de actionKnowledge aunque creo que haria mucho gasto de espacio cuando se use para knowledge
+            for(Long state : machines[i].getStates())
+                actionKnowledge.setRemainingActions(i, state, machines[i].getTransitions(state));
         }
         this.random = new Random(1);
         this.names = names;
@@ -89,9 +93,6 @@ public class World {
         }
         return availableActions;
     }
-
-
-    public String[] getNames() { return this.names; }
 
     public void execute(String action) {
         if(action == null)
@@ -188,17 +189,10 @@ public class World {
         return machines[machineIdx].getActions().contains(action);
     }
 
-    public Long[] getCurrentStates()
-    {
-        return this.currentStates;
-    }
+    public Long getCurrentState(String machineName) {
 
-    public Long getCurrentState(String machineName)
-    {
-        for(int i = 0; i < this.names.length; i++) {
-            if(this.names[i].equals(machineName))
-                return currentStates[i];
-        }
+        if(this.names.containsKey(machineName))
+            return currentStates[this.names.get(machineName)];
         return null;
     }
 
@@ -212,8 +206,7 @@ public class World {
         return this.machines;
     }
 
-    public void reset()
-    {
+    public void reset() {
         for(int i = 0; i < this.machines.length; i++)
             this.currentStates[i] = this.machines[i].getInitialState();
     }
@@ -221,5 +214,30 @@ public class World {
     public Long[] getInitialStates()
     {
         return this.currentStates;
+    }
+
+    public void printCoverage(LTSOutput output, List<String> orderedNames){
+
+        for(String name : orderedNames)
+        {
+            if(this.names.containsKey(name)) { //orderedNames contains all machines, so we need to check if they are World machines
+                int idx = this.names.get(name);
+                int machine_total_executed_actions = 0;
+                int machine_total_remaining_actions = 0;
+                int machine_states_visited = 0; //We count a state as visited if an action has been executed from it
+                for(Long state : this.machines[idx].getStates())
+                {
+                    int state_executed_actions = this.actionKnowledge.getExecutedActions(idx, state).size();
+                    machine_total_executed_actions += state_executed_actions;
+                    machine_total_remaining_actions += this.actionKnowledge.getRemainingActions(idx, state).size();
+                    if(state_executed_actions > 0)
+                        machine_states_visited +=1;
+                }
+                int machine_total_actions = machine_total_executed_actions + machine_total_remaining_actions;
+                double actionPercentage = (machine_total_executed_actions*100)/machine_total_actions;
+                double statePercentage = (machine_states_visited*100)/(this.machines[idx].getStates().size());
+                output.outln(actionPercentage + "% of " + name + "'s actions have been executed, and " + statePercentage + "% of its states have been visited.");
+            }
+        }
     }
 }

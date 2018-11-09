@@ -1,4 +1,5 @@
-//No se queda sin memoria, hace un ciclo entero (y más) pero parece que va a tardar mucho en terminar de explorar
+***************************** NO ESTA TERMINADO ******************************
+
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
 set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
 

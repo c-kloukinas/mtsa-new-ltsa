@@ -43,7 +43,6 @@ public class ActionKnowledge {
         return remainingActions.get(machineIdx).get(state);
     }
 
-    //TODO: reviar estos metodos y pensar si getOrDefault no podria ayudar
     /**
      * When we see a state for the first time, we set remaining actions as all the available actions from that state,
      * and executed actions as an empty set

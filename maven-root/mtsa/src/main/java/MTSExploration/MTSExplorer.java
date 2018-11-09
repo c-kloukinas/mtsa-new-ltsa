@@ -235,9 +235,10 @@ public class MTSExplorer {
         output.outln( action + " -> " + currentStates.toString());
     }
 
-    public void finalPrint(LTSOutput output)
+    public void finalPrint(LTSOutput output, List<String> orderedNames)
     {
         output.outln("Iteration count: " + iterationCount);
         output.outln("Last refinement was in iteration n°: " + lastRefinement);
+        this.world.printCoverage(output, orderedNames);
     }
 }

@@ -1,5 +1,8 @@
 //Travel agency liveness compuesto
 
+
+***************************** NO ESTA TERMINADO ******************************
+
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
 set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
 

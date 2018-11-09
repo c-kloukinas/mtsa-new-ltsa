@@ -35,8 +35,6 @@ ltl_property FindTripIBeforeSelectFlight = [](F_SelectFlight -> F_FindTripI)
 ltl_property FindTripIBeforeSelectHotel = [](F_SelectHotel -> F_FindTripI)
 ltl_property FindTripIBeforeSelectCar = [](F_SelectCar -> F_FindTripI)
 
-//Quizas lo podria escribir como !(F_SelectFlight || F_SelectHotel || F_SelectCar) W F_FindTripI
-
 ltl_property BookFlightBeforeCar = [](F_SelectCar -> F_SelectFlight)
 
 fluent F_ProcessingConfirm = <confirmTripI, confirmTripO>

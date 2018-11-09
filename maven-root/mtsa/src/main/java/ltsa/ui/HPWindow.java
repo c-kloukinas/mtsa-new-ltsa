@@ -2128,7 +2128,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         //Creating the world components
         AutomataToMTSConverter mtsConverter = AutomataToMTSConverter.getInstance();
-        String[] worldNames = new String[numOfMachines + numOfSafetyMachines];
+        Map<String, Integer> worldNames = new HashMap<>();
         LTS<Long, String>[] worldMachines = new LTS[numOfMachines + numOfSafetyMachines];
         //The initial knowledge machines are the model ones
         //We need them to have separate copies of the machines, as knowledge will update them and model will not
@@ -2147,7 +2147,7 @@ public class HPWindow extends JFrame implements Runnable {
             // y lo mismo para model
             if(worldIdx < worldSize && explorerDefinition.getView().get(worldIdx).getName().equals(name)) {
                 worldMachines[worldIdx] = new LTSAdapter<>(mtsConverter.convert(machine), MTS.TransitionType.REQUIRED);
-                worldNames[worldIdx] = name;
+                worldNames.put(name, worldIdx);
                 worldIdx++;
             }
             else if(modelIdx < modelSize && explorerDefinition.getModel().get(modelIdx).getName().equals(name)){
@@ -2161,7 +2161,7 @@ public class HPWindow extends JFrame implements Runnable {
                 knowledgeNames.put(name, safetyIndex);
                 worldMachines[safetyIndex] = new LTSAdapter<>(mtsConverter.convert(machine), MTS.TransitionType.REQUIRED);
                 modelMachines[safetyIndex] = mtsConverter.convert(machine);
-                worldNames[safetyIndex] = name;
+                worldNames.put(name, safetyIndex);
                 safetyIndex++;
             }
             else
@@ -2195,16 +2195,17 @@ public class HPWindow extends JFrame implements Runnable {
         exploration_print();
     }
 
-    private void checkWorldRefinesModel(LTS[] world, MTS[] model, String[] worldNames)
+    private void checkWorldRefinesModel(LTS[] world, MTS[] model, Map<String, Integer> worldNames)
     {
         Refinement refinement = SemanticType.STRONG.getRefinement();
 
 
         StringBuilder stringBuilder = new StringBuilder();
-        for(int i=0; i < world.length; i++) //Ya se chequea antes que tengan la misma cantidad de maquinas
+        for(String name : worldNames.keySet())
         {
-            if(!refinement.isARefinement(model[i], new MTSAdapter<Long, String>(world[i]))) {
-                stringBuilder.append(worldNames[i]);
+            Integer index = worldNames.get(name);
+            if(!refinement.isARefinement(model[index], new MTSAdapter<Long, String>(world[index]))) {
+                stringBuilder.append(name);
                 stringBuilder.append(" does not refine its corresponding model \n");
             }
         }
@@ -2345,12 +2346,15 @@ public class HPWindow extends JFrame implements Runnable {
         StringBuilder builder = new StringBuilder();
         builder.append("Total time: ");
         if(hours > 0)
-            builder.append(hours + " horas");
+            builder.append(hours + " hours");
         if(minutes > 0)
-            builder.append(minutes + " minutos");
-        builder.append(seconds + " segundos ");
+            builder.append(minutes + " minutes");
+        builder.append(seconds + " seconds.");
         this.ltsOutput.outln(builder.toString());
-        this.mtsExplorer.finalPrint(this.ltsOutput);
+        List<String> orderedNames = new ArrayList<>();
+        for(int i = 0; i < current.machines.size(); i++)
+            orderedNames.add(current.machines.get(i).name);
+        this.mtsExplorer.finalPrint(this.ltsOutput, orderedNames);
     }
 
 

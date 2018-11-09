@@ -1,5 +1,7 @@
 //Travel Agency Curl Compuesto (paper) -> No alcanza la memoria
 
+
+***************************** NO ESTA TERMINADO ******************************
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
 set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
 
@@ -13,44 +15,49 @@ EUH = (selectHotelI -> selectHotelO -> makeReservationI -> makeReservationO -> E
 EUC = (selectCarI -> selectCarO -> makeReservationI -> makeReservationO -> EUC).
 ||EU = (EUF||EUH||EUC).
 
+
+//Estructura general: 
+
+//EUI -> <USI, USO>
+//USO-> <EUO, USO>
+//EUO -> EUI
+accion de UAV o Weather -> processing (<I, O>) y la otra es X(O) -> <accion de UAV o Weather, O>
+
+
 fluent F_FindTripI = <findTripI, findTripO>
-fluent F_FindTripO = <findTripO, findTripI>
+fluent F_FindTripO = <findTripO, Alphabet\{findTripO}>
 
-fluent F_SelectFlightI = <selectFlightI, selectFlightO> //podria definir select flight O como la negacion de este no??
-fluent F_SelectHotelI = <selectHotelI, selectHotelO>
-fluent F_SelectCarI = <selectCarI, selectCarO>
+fluent F_ConfirmTripI = <confirmTripI, Alphabet\{confirmTripI}>
+fluent F_ConfirmTripO = <confirmTripO, Alphabet\{confirmTripO}>
 
-fluent F_ConfirmTripI = <confirmTripI, confirmTripO>
-fluent F_ConfirmTripO = <confirmTripO, findTripI>
 
-fluent F_MakeReservationI = <makeReservationI, makeReservationO>
-fluent F_MakeReservationO = <makeReservationO, findTripI>
+fluent F_SelectFlight = <selectFlight, findTripO>
+fluent F_SelectHotel = <selectHotel, findTripO>
+fluent F_SelectCar = <selectCar, findTripO>
 
-fluent F_SelectFlightO = <selectFlightO, findTripI>
-fluent F_SelectHotelO = <selectHotelO, findTripI>
-fluent F_SelectCarO = <selectCarO, findTripI>
 
-ltl_property FindTripOAfterSelectFlightO = [](F_FindTripO -> F_SelectFlightO)
-ltl_property FindTripOAfterSelectHotelO = [](F_FindTripO -> F_SelectHotelO)
-ltl_property FindTripOAfterSelectCarO = [](F_FindTripO -> F_SelectCarO)
+ltl_property FindTripIBeforeSelectFlight = [](F_SelectFlight -> F_FindTripI)
+ltl_property FindTripIBeforeSelectHotel = [](F_SelectHotel -> F_FindTripI)
+ltl_property FindTripIBeforeSelectCar = [](F_SelectCar -> F_FindTripI)
 
-ltl_property FindTripIBeforeSelectFlightI = [](F_SelectFlightI -> F_FindTripI)
-ltl_property FindTripIBeforeSelectHotelI = [](F_SelectHotelI -> F_FindTripI)
-ltl_property FindTripIBeforeSelectCarI = [](F_SelectCarI -> F_FindTripI)
+fluent F_MakeReservation = <makeReservation, Alphabet\{makeReservation}>
 
-ltl_property BookFlightBeforeCar = [](F_SelectCarI -> F_SelectFlightO)
 
-ltl_property ConfirmTripOAfterMakeReservationO = [](F_ConfirmTripO -> F_MakeReservationO)
+ltl_property FindTripOAfterSelects = [](X(F_FindTripO) -> (F_SelectFlight && F_SelectHotel && F_SelectCar))
 
-ltl_property ConfirmTripIBeforeMakeReservationI = [](F_MakeReservationI -> F_ConfirmTripI)
 
+ltl_property BookFlightBeforeCar = [](F_SelectCar -> F_SelectFlight)
+
+fluent F_ProcessingConfirm = <confirmTripI, confirmTripO>
+fluent F_MakeReservationProcessed = <makeReservation, confirmTripO>
+
+ltl_property Confirm = []((F_MakeReservation->F_ProcessingConfirm) && (X(F_ConfirmTripO)->F_MakeReservationProcessed))
 
 controllerSpec G = {
-       safety = {ConfirmTripOAfterMakeReservationO, ConfirmTripIBeforeMakeReservationI,
-				FindTripOAfterSelectFlightO, FindTripOAfterSelectHotelO, FindTripOAfterSelectCarO,
-				FindTripIBeforeSelectFlightI, FindTripIBeforeSelectHotelI, FindTripIBeforeSelectCarI, 
+       	safety = {Confirm, FindTripOAfterSelects,
+				FindTripIBeforeSelectFlight, FindTripIBeforeSelectHotel, FindTripIBeforeSelectCar, 
 				BookFlightBeforeCar}
-       controllable = {Controllable}
+       	controllable = {Controllable}
 }
 
 ||WORLD = (EU||US).

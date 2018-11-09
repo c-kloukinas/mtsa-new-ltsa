@@ -1,3 +1,6 @@
+***************************** NO ESTA TERMINADO ******************************
+
+
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
 set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
 
@@ -10,6 +13,7 @@ EUH = (selectHotelI -> selectHotelO -> makeReservationI -> makeReservationO -> E
 
 EUC = (selectCarI -> selectCarO -> makeReservationI -> makeReservationO -> EUC).
 ||EU = (EUF||EUH||EUC).
+
 
 fluent F_FindTripI = <findTripI, findTripO>
 fluent F_FindTripO = <findTripO, findTripI>
