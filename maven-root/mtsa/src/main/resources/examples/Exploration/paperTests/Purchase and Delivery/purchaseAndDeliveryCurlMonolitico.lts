@@ -72,7 +72,7 @@ MODEL_USER = ({usrReq?, offerRcvd?, usrAck?, respOk?, usrNack?}->MODEL_USER).
 
 exploration EXP =
 {
-	environment = {USER, SHIPPER, PRODUCER},
-	model = {MODEL_USER, MODEL_SHIPPER, MODEL_PRODUCER},
+	environment = {ENV},
+	model = {MODEL},
 	goal = {G1}
 }

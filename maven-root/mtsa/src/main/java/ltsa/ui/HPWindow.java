@@ -2187,7 +2187,7 @@ public class HPWindow extends JFrame implements Runnable {
             strategy = new TraceStrategy(trace);
         }
         else
-            strategy = new OptimisticControllerStrategy(knowledge, goal);
+            strategy = new OptimisticControllerStrategy(goal);
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
         // Hace falta hacer esto porque las maquinas fueron modificadas y la referencia no se actualizo (repasar esto de java)
         this.checkWorldRefinesModel(world.getMachines(), knowledge.getMachines(), worldNames);
@@ -2327,34 +2327,32 @@ public class HPWindow extends JFrame implements Runnable {
                 mtsControlProblemAnswer = exploration_step();
             }
             explorationFinalPrint(start);
+            explorationFileOutput(start);
         }
         catch(Throwable e)
         {
             explorationFinalPrint(start);
+            explorationFileOutput(start);
         }
     }
 
     private void explorationFinalPrint(long start){
-        long total = System.currentTimeMillis() - start;
-        long seconds = TimeUnit.MILLISECONDS.toSeconds(total);
-        if(seconds > 60)
-            seconds = seconds % 60;
-        long minutes = TimeUnit.MILLISECONDS.toMinutes(total);
-        if(minutes > 60)
-            minutes = minutes % 60;
-        long hours = TimeUnit.MILLISECONDS.toHours(total);
-        StringBuilder builder = new StringBuilder();
-        builder.append("Total time: ");
-        if(hours > 0)
-            builder.append(hours + " hours");
-        if(minutes > 0)
-            builder.append(minutes + " minutes");
-        builder.append(seconds + " seconds.");
-        this.ltsOutput.outln(builder.toString());
         List<String> orderedNames = new ArrayList<>();
         for(int i = 0; i < current.machines.size(); i++)
             orderedNames.add(current.machines.get(i).name);
-        this.mtsExplorer.finalPrint(this.ltsOutput, orderedNames);
+        this.mtsExplorer.finalPrint(this.ltsOutput, orderedNames, start);
+    }
+
+    private void explorationFileOutput(long start){
+        //private final static String fileType = "*.lts";
+        //private String openFile = fileType;
+        //public String currentDirectory;
+        //private String savedText = "";
+        List<String> orderedNames = new ArrayList<>();
+        for(int i = 0; i < current.machines.size(); i++)
+            orderedNames.add(current.machines.get(i).name);
+        this.mtsExplorer.writeCSVFile(orderedNames, start, this.current.name);
+
     }
 
 

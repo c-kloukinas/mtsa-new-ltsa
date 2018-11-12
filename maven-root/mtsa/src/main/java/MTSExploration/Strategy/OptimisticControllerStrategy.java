@@ -15,11 +15,9 @@ import java.util.Set;
 
 public class OptimisticControllerStrategy extends ExplorationStrategy{
 
-    private MTSKnowledge knowledge;
     private GRControllerGoal<String> goal;
 
-    public OptimisticControllerStrategy(MTSKnowledge knowledge, GRControllerGoal<String> goal) {
-        this.knowledge = knowledge;
+    public OptimisticControllerStrategy(GRControllerGoal<String> goal) {
         this.goal = goal;
     }
 

@@ -6,10 +6,14 @@ import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import com.opencsv.CSVWriter;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 
+import java.io.FileWriter;
+import java.io.IOException;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 
 
 public class MTSExplorer {
@@ -24,13 +28,19 @@ public class MTSExplorer {
     private ExplorationStrategy strategy;
     private GRControllerGoal<String> goal;
     private ArrayList<String> currentTrace;
-    private String lastExecutedAction;
-    private Set<String> chosenActions;
     private MTSControlProblemForExploration synthesizer;
     private boolean refined;
 
+    //Refactorizar en un objeto que se ocupe del output?
+    private String lastExecutedAction;
+    private Set<String> chosenActions;
     private long iterationCount;
+    private long resetCount;
+    private long lastReset;
+    private long lastResetTime;
+    private long refinementCount;
     private long lastRefinement;
+    private long lastRefinementTime;
 
 
     public MTSExplorer(World world, MTSKnowledge knowledge, GRControllerGoal<String> goal, MTSModel model, ExplorationStrategy strategy) {
@@ -47,6 +57,10 @@ public class MTSExplorer {
         this.refined = true;
         this.iterationCount = 0;
         this.lastRefinement = 0;
+        this.lastRefinementTime = System.currentTimeMillis();
+        this.resetCount = 0;
+        this.lastReset = -1;
+        this.lastResetTime = -1;
     }
 
 
@@ -116,6 +130,10 @@ public class MTSExplorer {
         this.currentTrace.clear();
         this.lastExecutedAction = "";
         this.chosenActions = new HashSet<>();
+        this.lastReset = iterationCount;
+        this.lastResetTime = System.currentTimeMillis();
+        this.resetCount++;
+
     }
 
     private void explore() {
@@ -181,8 +199,11 @@ public class MTSExplorer {
         this.refined = learnedSomethingNew;
         if(!this.refined)
             this.synthesizer.executeInController(executedAction);
-        else
+        else {
             this.lastRefinement = this.iterationCount;
+            this.lastRefinementTime = System.currentTimeMillis();
+            this.refinementCount++;
+        }
         System.out.println("Current states: " + printList);
     }
 
@@ -235,10 +256,81 @@ public class MTSExplorer {
         output.outln( action + " -> " + currentStates.toString());
     }
 
-    public void finalPrint(LTSOutput output, List<String> orderedNames)
+    public void finalPrint(LTSOutput output, List<String> orderedNames, long startTime)
     {
+        long total = System.currentTimeMillis() - startTime;
+        String totalTimeString = getTimeString(total);
+        output.outln("Total time: " + totalTimeString);
         output.outln("Iteration count: " + iterationCount);
-        output.outln("Last refinement was in iteration n°: " + lastRefinement);
+        output.outln("There were " + refinementCount + " refinements in total.");
+        output.outln("Last refinement was on iteration n°: " + lastRefinement);
+        String refinementTimeString = getTimeString(this.lastRefinementTime - startTime);
+        output.outln("Last refinement was at " + refinementTimeString);
+        output.outln("There were " + resetCount + " resets in total.");
+        if(resetCount > 0) {
+            output.outln("Last reset was on iteration n°: " + lastReset);
+            String resetTimeString = getTimeString(this.lastResetTime - startTime);
+            output.outln("Last reset was at " + resetTimeString);
+        }
         this.world.printCoverage(output, orderedNames);
+    }
+
+    private String getTimeString(long time) {
+        long seconds = TimeUnit.MILLISECONDS.toSeconds(time);
+        if(seconds > 60)
+            seconds = seconds % 60;
+        long minutes = TimeUnit.MILLISECONDS.toMinutes(time);
+        if(minutes > 60)
+            minutes = minutes % 60;
+        long hours = TimeUnit.MILLISECONDS.toHours(time);
+        StringBuilder builder = new StringBuilder();
+        if(hours > 0) {
+            builder.append(hours).append(" hours");
+        }
+        if(minutes > 0) {
+            builder.append(minutes).append(" minutes");
+        }
+        builder.append(seconds).append(" seconds.");
+        return builder.toString();
+    }
+
+
+    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName){
+        //this.world.printCoverage(output, orderedNames);
+        // create FileWriter object with file as parameter
+        try (FileWriter pw = new FileWriter("F:\\" + explorerName + ".csv", true)) {
+            // create CSVWriter object filewriter object as parameter
+            try (CSVWriter writer = new CSVWriter(pw)) {
+
+                //Por ahroa no imprimo el coverage
+                // adding header to csv
+                String[] header = {"Name", "Total time", "Iteration count", "Total refinements", "Last refinement iteration",
+                        "Last refinement time", "Total resets", "Last reset iteration", "Last reset time"};
+                writer.writeNext(header);
+                String totalTimeString = getTimeString(System.currentTimeMillis() - startTime);
+                String iterationCountString = String.valueOf(this.iterationCount);
+                String refinementCountString = String.valueOf(this.refinementCount);
+                String lastRefinementString = String.valueOf(this.lastRefinement - startTime);
+                String lastRefinementTimeString = getTimeString(this.lastRefinementTime - startTime);
+                String resetCountString = String.valueOf(this.resetCount);
+                String lastResetString = String.valueOf(this.lastReset);
+                String lastResetTimeString = String.valueOf(this.lastResetTime - startTime);
+
+                // add data to csv
+                String[] run = {explorerName, totalTimeString, iterationCountString, refinementCountString, lastRefinementString,
+                        lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString};
+                writer.writeNext(run);
+
+                // closing writer connection
+                //writer.close();
+            }
+            //pw.close();
+        }
+        catch(IOException e)
+        {
+            e.printStackTrace();
+            System.out.println("Error escribiendo archivo csv" + explorerName);
+        }
+
     }
 }

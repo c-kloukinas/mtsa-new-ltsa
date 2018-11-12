@@ -39,19 +39,21 @@ public class World {
             currentStates[i] = 0L;
             Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
             alphabet.addAll(machineAlphabet);
-            //En el mundo necesitamos que todos los estados esten mapeados en actionknowledge. Si no los estados no visitados nos van a tirar error
-            //Podriamos hacer esto en la inicializacion de actionKnowledge aunque creo que haria mucho gasto de espacio cuando se use para knowledge
-            for(Long state : machines[i].getStates())
-                actionKnowledge.setRemainingActions(i, state, machines[i].getTransitions(state));
         }
-        this.random = new Random(1);
+        this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
 
         SafetyMachineConverter converter = SafetyMachineConverter.getInstance();
         for(int i = safetyIdx; i < machines.length; i++ )
             this.machines[i] = converter.convert(this.machines[i], alphabet);
-
+        //En el mundo necesitamos que todos los estados esten mapeados en actionknowledge. Si no los estados no visitados nos van a tirar error
+        //Podriamos hacer esto en la inicializacion de actionKnowledge aunque creo que haria mucho gasto de espacio cuando se use para knowledge
+        for(int i = 0; i < this.machines.length; i++) {
+            for (Long state : this.machines[i].getStates()) {
+                actionKnowledge.setRemainingActions(i, state, this.machines[i].getTransitions(state));
+            }
+        }
     }
 
     public Set<String> getAvailableActions()
@@ -240,4 +242,6 @@ public class World {
             }
         }
     }
+
+
 }

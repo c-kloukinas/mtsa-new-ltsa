@@ -105,7 +105,7 @@ MODEL = (AMaybe -> MODEL).
 
 ||WORLD = (DOOR || ARM || ROBOT || TOPOLOGY).
 
-exploration EXP = 
+exploration ROBOT_CURL = 
 {
 	environment = {WORLD},
 	model = {MODEL},

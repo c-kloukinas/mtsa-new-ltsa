@@ -260,11 +260,6 @@ public class MTSKnowledge {
             currentStates[i] = initialStates[i];
     }
 
-    public Long[] getCurrentStates()
-    {
-        return this.currentStates;
-    }
-
     public Long getCurrentState(String machineName) {
         Integer idx = names.get(machineName);
         if(idx != null)

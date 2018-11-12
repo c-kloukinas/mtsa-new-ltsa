@@ -24,7 +24,7 @@ public class ActionKnowledge {
     public void addExecutedAction(int machineIdx, Long state, String action)
     {
         if(!this.executedActions.get(machineIdx).containsKey(state))
-            throw new RuntimeException("Executed actions have not been properly updated");
+            throw new RuntimeException("Executed actions have not been properly updated for machine " + machineIdx + " state " + state );
         else if(!this.remainingActions.get(machineIdx).containsKey(state))
             throw new RuntimeException("Unexecuted actions have not been properly updated");
         this.executedActions.get(machineIdx).get(state).add(action);
@@ -33,7 +33,7 @@ public class ActionKnowledge {
 
     public Set<String> getExecutedActions(int machineIdx, Long state) {
         if(!this.executedActions.get(machineIdx).containsKey(state))
-            throw new RuntimeException("Executed actions have not been properly updated");
+            throw new RuntimeException("Executed actions have not been properly updated for machine " + machineIdx + " state " + state);
         return executedActions.get(machineIdx).get(state);
     }
 
