@@ -1,0 +1,167 @@
+Explorer: ROBOT_CURL
+Compiled: DOOR
+Compiled: ARM
+Compiled: ROBOT
+Compiled: TOPOLOGY
+Compiled: MODEL
+Composition:
+WORLD = WORLD.DOOR || WORLD.ARM || WORLD.ROBOT || WORLD.TOPOLOGY
+State Space:
+ 2 * 3 * 1 * 45 = 2 ** 9
+Composing...
+  potential DEADLOCK
+-- States: 45 Transitions: 74 Memory used: 40094K
+Composed in 104ms
+[]                                       -> [1, 43, 0]
+Environment states: 1
+Game states: 1
+Environment states: 106
+Game states: 121
+[], pos1                                 -> [2, 44, 1]
+Environment states: 3
+Game states: 3
+Environment states: 109
+Game states: 124
+[getPackage], getPackage                 -> [3, 45, 2]
+Environment states: 7
+Game states: 7
+Environment states: 112
+Game states: 127
+[], getPackageFailed                     -> [2, 44, 1]
+Environment states: 10
+Game states: 14
+Environment states: 111
+Game states: 129
+[getPackage], getPackage                 -> [3, 45, 2]
+[], getPackageOk                         -> [4, 46, 3]
+Environment states: 11
+Game states: 15
+Environment states: 114
+Game states: 132
+[mn], openDoor                           -> [5, 47, 42]
+Environment states: 13
+Game states: 17
+Environment states: 115
+Game states: 133
+[mn], mn                                 -> [6, 48, 41]
+Environment states: 15
+Game states: 19
+Environment states: 117
+Game states: 135
+[], pos2                                 -> [7, 49, 40]
+Environment states: 17
+Game states: 21
+Environment states: 119
+Game states: 137
+[mn], mn                                 -> [8, 50, 9]
+Environment states: 19
+Game states: 23
+Environment states: 121
+Game states: 139
+[], pos3                                 -> [9, 51, 10]
+Environment states: 21
+Game states: 25
+Environment states: 123
+Game states: 141
+[], closeDoor                            -> [10, 52, 11]
+Environment states: 23
+Game states: 27
+Environment states: 126
+Game states: 144
+[mn, ms], openDoor                       -> [11, 53, 39]
+Environment states: 25
+Game states: 29
+Environment states: 127
+Game states: 145
+[mn], mn                                 -> [12, 54, 38]
+Environment states: 27
+Game states: 31
+Environment states: 129
+Game states: 147
+[], pos4                                 -> [13, 55, 37]
+Environment states: 29
+Game states: 33
+Environment states: 131
+Game states: 149
+[putPackage], putPackage                 -> [14, 56, 36]
+Environment states: 31
+Game states: 35
+Environment states: 133
+Game states: 151
+[ms], ms                                 -> [15, 57, 35]
+Environment states: 33
+Game states: 37
+Environment states: 135
+Game states: 153
+[], pos3                                 -> [16, 58, 34]
+Environment states: 35
+Game states: 39
+Environment states: 137
+Game states: 155
+[ms], ms                                 -> [17, 59, 23]
+Environment states: 37
+Game states: 41
+Environment states: 139
+Game states: 157
+[], pos2                                 -> [18, 60, 24]
+Environment states: 39
+Game states: 43
+Environment states: 141
+Game states: 159
+[], closeDoor                            -> [19, 61, 25]
+Environment states: 41
+Game states: 45
+Environment states: 144
+Game states: 162
+[mn, ms], openDoor                       -> [20, 62, 31]
+Environment states: 43
+Game states: 47
+Environment states: 145
+Game states: 163
+[ms], ms                                 -> [21, 63, 27]
+Environment states: 45
+Game states: 49
+Environment states: 147
+Game states: 165
+[], pos1                                 -> [22, 64, 43]
+Environment states: 47
+Game states: 51
+Environment states: 149
+Game states: 167
+[getPackage], getPackage                 -> [23, 65, 44]
+Environment states: 49
+Game states: 53
+Environment states: 152
+Game states: 170
+[], getPackageFailed                     -> [22, 64, 43]
+Environment states: 52
+Game states: 58
+Environment states: 151
+Game states: 171
+[getPackage], getPackage                 -> [23, 65, 44]
+[], getPackageOk                         -> [5, 47, 42]
+Environment states: 52
+Game states: 60
+Environment states: 151
+Game states: 173
+Reset. Answer from current state is: ALL
+[]                                       -> [1, 43, 0]
+Environment states: 52
+Game states: 60
+Environment states: 151
+Game states: 173
+[], pos1                                 -> [2, 44, 1]
+[], openDoor                             -> [22, 64, 43]
+Environment states: 51
+Game states: 58
+All implementations can be controlled
+Total time: 2 seconds.
+Iteration count: 31
+There were 26 refinements in total.
+Last refinement was on iteration n°: 30
+Last refinement was at 2 seconds.
+There were 1 resets in total.
+Last reset was on iteration n°: 28
+Last reset was at 2 seconds.
+36.0% of ROBOT_RESTRICTION's actions have been executed, and 53.0% of its states have been visited.
+35.0% of WORLD's actions have been executed, and 51.0% of its states have been visited.
