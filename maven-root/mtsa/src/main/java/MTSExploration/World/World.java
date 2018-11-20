@@ -238,9 +238,13 @@ public class World {
                         machine_states_visited +=1;
                 }
                 int machine_total_actions = machine_total_executed_actions + machine_total_remaining_actions;
-                double actionPercentage = (machine_total_executed_actions*100)/machine_total_actions;
-                double statePercentage = (machine_states_visited*100)/(this.machines[idx].getStates().size());
-                output.outln(actionPercentage + "% of " + name + "'s actions have been executed, and " + statePercentage + "% of its states have been visited.");
+                double actionPercentage = machine_total_executed_actions*100 /(double)machine_total_actions;
+                double statePercentage = machine_states_visited*100 /(double)(this.machines[idx].getStates().size());
+                DecimalFormat df = new DecimalFormat("#.##");
+                df.setRoundingMode(RoundingMode.DOWN);
+                String actionString = df.format(actionPercentage);
+                String stateString = df.format(statePercentage);
+                output.outln(actionString + "% of " + name + "'s actions have been executed, and " + stateString + "% of its states have been visited.");
             }
         }
     }

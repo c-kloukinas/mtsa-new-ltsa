@@ -287,10 +287,10 @@ public class MTSExplorer {
         long hours = TimeUnit.MILLISECONDS.toHours(time);
         StringBuilder builder = new StringBuilder();
         if(hours > 0) {
-            builder.append(hours).append(" hours");
+            builder.append(hours).append(" hours ");
         }
         if(minutes > 0) {
-            builder.append(minutes).append(" minutes");
+            builder.append(minutes).append(" minutes ");
         }
         builder.append(seconds).append(" seconds.");
         return builder.toString();
@@ -300,44 +300,52 @@ public class MTSExplorer {
     public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName){
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
-        File file = new File(System.getProperty("user.home"), "Desktop/"+ explorerName + ".csv");
-        try (FileWriter pw = new FileWriter(file, true)) {
-            // create CSVWriter object filewriter object as parameter
-            try (CSVWriter writer = new CSVWriter(pw)) {
-
-                //Por ahroa no imprimo el coverage
-                // adding header to csv
-                //FIXME: Lo que quiero es que se escriba solo la primera vez que corro el test
-                if (!file.exists())
-                {
-                    String[] header = {"Name", "Total time", "Iteration count", "Total refinements", "Last refinement iteration", "Last refinement time", "Total resets", "Last reset iteration", "Last reset time", "Coverages"};
-                    writer.writeNext(header);
-                }
-                String totalTimeString = getTimeString(System.currentTimeMillis() - startTime);
-                String iterationCountString = String.valueOf(this.iterationCount);
-                String refinementCountString = String.valueOf(this.refinementCount);
-                String lastRefinementString = String.valueOf(this.lastRefinement);
-                String lastRefinementTimeString = getTimeString(this.lastRefinementTime - startTime);
-                String resetCountString = String.valueOf(this.resetCount);
-                String lastResetString = String.valueOf(this.lastReset);
-                String lastResetTimeString = String.valueOf(this.lastResetTime - startTime);
-                String coverages = this.world.getCoverages(orderedNames);
-
-                // add data to csv
-                String[] run = {explorerName, totalTimeString, iterationCountString, refinementCountString, lastRefinementString,
-                        lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString, coverages};
-                writer.writeNext(run);
-
-                // closing writer connection
-                writer.flush();
-                //writer.close();
+        String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/Results/" + explorerName + ".csv";
+        File file = new File(filename);
+        boolean writeHeader = false;
+        if (!file.exists())
+        {
+            writeHeader = true;
+        }
+        CSVWriter writer = null;
+        // create CSVWriter object filewriter object as parameter
+        try{
+            writer = new CSVWriter(new FileWriter(file, true));
+            //Por ahroa no imprimo el coverage
+            // adding header to csv
+            if(writeHeader){
+                String[] header = {"Name", "Total time", "Iteration count", "Total refinements", "Last refinement iteration", "Last refinement time", "Total resets", "Last reset iteration", "Last reset time", "Coverages"};
+                writer.writeNext(header);
             }
-            //pw.close();
+            String totalTimeString = String.valueOf(System.currentTimeMillis() - startTime);
+            String iterationCountString = String.valueOf(this.iterationCount);
+            String refinementCountString = String.valueOf(this.refinementCount);
+            String lastRefinementString = String.valueOf(this.lastRefinement);
+            String lastRefinementTimeString = String.valueOf(this.lastRefinementTime - startTime);
+            String resetCountString = String.valueOf(this.resetCount);
+            String lastResetString = String.valueOf(this.lastReset);
+            String lastResetTimeString = String.valueOf(this.lastResetTime - startTime);
+            String coverages = this.world.getCoverages(orderedNames);
+
+            // add data to csv
+            String[] run = {explorerName, totalTimeString, iterationCountString, refinementCountString, lastRefinementString,
+                    lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString, coverages};
+            writer.writeNext(run);
         }
         catch(IOException e)
         {
             e.printStackTrace();
-            System.out.println("Error escribiendo archivo csv" + explorerName);
+            System.out.println("Error escribiendo archivo csv " + explorerName);
+        }
+        finally {
+            if(writer != null)
+                try {
+                    writer.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    System.out.println("Error cerrando archivo csv " + explorerName);
+                }
+
         }
 
     }

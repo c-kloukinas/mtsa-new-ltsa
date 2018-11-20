@@ -96,7 +96,7 @@ TOOLS_AVAIL = (put[t:Toolset][C].hola? -> get[t][C].hola? -> TOOLS_AVAIL
 
 ||MODEL = (MODEL_RAW_PRODUCTS || MODEL_TOOLS || MODEL_ARM).
 
-exploration EXP = {
+exploration PRODUCTION_CELL = {
 	environment = {ENV},
 	model = {MODEL},
 	goal = {Objective}
