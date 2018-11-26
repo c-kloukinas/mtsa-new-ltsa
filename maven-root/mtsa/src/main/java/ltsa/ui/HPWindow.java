@@ -2199,7 +2199,6 @@ public class HPWindow extends JFrame implements Runnable {
     {
         Refinement refinement = SemanticType.STRONG.getRefinement();
 
-
         StringBuilder stringBuilder = new StringBuilder();
         for(String name : worldNames.keySet())
         {
@@ -2224,7 +2223,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         MTSControlProblemAnswer answerFromInitialState = MTSControlProblemAnswer.SOME;
 
-        while( stepsCount > 0 && MTSControlProblemAnswer.SOME.equals(answerFromInitialState) ) {
+        while( stepsCount > 0 && !MTSControlProblemAnswer.NONE.equals(answerFromInitialState) ) {
             answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
             if(MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
                 this.ltsOutput.outln("All implementations can be controlled");
@@ -2323,7 +2322,7 @@ public class HPWindow extends JFrame implements Runnable {
         try {
 
             MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
-            while (MTSControlProblemAnswer.SOME.equals(mtsControlProblemAnswer)) {
+            while (!MTSControlProblemAnswer.NONE.equals(mtsControlProblemAnswer)) {
                 mtsControlProblemAnswer = exploration_step();
             }
             explorationFinalPrint(start);

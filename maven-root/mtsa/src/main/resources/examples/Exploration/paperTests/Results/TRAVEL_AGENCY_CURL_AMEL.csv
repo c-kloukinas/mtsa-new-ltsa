@@ -1,2 +1,3 @@
 "Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
 "TRAVEL_AGENCY_CURL_AMEL","329133","5861","171","5058","298625","3","2800","188170","{FindTrip=(36.74,69.56), BookFlightBeforeCar=(87.5,66.66), Confirm=(46.66,66.66), WORLD=(36.6,63.39)}"
+"TRAVEL_AGENCY_CURL_AMEL","201456","3632","137","2453","157605","1","613","48249","{FindTrip=(28.4,69.56), BookFlightBeforeCar=(83.33,66.66), Confirm=(45,66.66), WORLD=(33.63,63.39)}"

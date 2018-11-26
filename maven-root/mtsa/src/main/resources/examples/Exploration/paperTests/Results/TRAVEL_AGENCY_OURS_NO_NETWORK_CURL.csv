@@ -1,0 +1,2 @@
+"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+"TRAVEL_AGENCY_OURS_NO_NETWORK_CURL","35398801","54062","86","1427","9979917","0","-1","-1542896660593","{QueryImpliesNoResetting=(33.69,60), SuccessfulyFoundBeforeReserve=(48.91,80), UsrRspImpliesAllBought=(46.73,80), ReserveBeforeBuy=(14.94,52.94), ResetImpliesQueryingFailure=(33.69,60), WORLD=(15.22,36.11), QueryImpliesNotBought=(46.73,80), ServiceQueryImpliesUsrReq=(50,66.66)}"

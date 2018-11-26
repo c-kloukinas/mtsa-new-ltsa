@@ -42,7 +42,7 @@ public class World {
             Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
             alphabet.addAll(machineAlphabet);
         }
-        this.random = new Random();
+        this.random = new Random(1);
         this.names = names;
         this.controllableActions = controllableActions;
 

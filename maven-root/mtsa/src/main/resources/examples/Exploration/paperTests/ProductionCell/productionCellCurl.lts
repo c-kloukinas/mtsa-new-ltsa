@@ -82,13 +82,19 @@ PICKED_UP[e:ProductTypesSet] = (put[t:Toolset][e].hola -> IDLE
 
 ||ENV = ( RAW_PRODUCTS || TOOLS || ARM).
 
-||MODEL_ARM = ({[e:ProductTypesSet].getInTray?, get[t:Toolset][e:ProductTypesSet].hola?, put[t:Toolset][e:ProductTypesSet].hola?, [e:ProductTypesSet].putOutTray?} -> MODEL_ARM).
+set ArmActions = {[e:ProductTypesSet].getInTray?, get[t:Toolset][e:ProductTypesSet].hola?, put[t:Toolset][e:ProductTypesSet].hola?, [e:ProductTypesSet].putOutTray?}
 
-MODEL_TOOL(T='any) = ({put[T][e:ProductTypesSet].hola?, get[T][e:ProductTypesSet].hola?} -> MODEL_TOOL). 
+||MODEL_ARM = ( ArmActions -> MODEL_ARM).
+
+set ToolActions = {put[T][e:ProductTypesSet].hola?, get[T][e:ProductTypesSet].hola?}
+
+MODEL_TOOL(T='any) = ( ToolActions -> MODEL_TOOL). 
 
 ||MODEL_TOOLS = (forall[t:Toolset] MODEL_TOOL(t)).
 
-MODEL_RAW_PRODUCT(C=1) = ([C].{inTray?, getInTray?, idle?, putOutTray?}->MODEL_RAW_PRODUCT | {put[t:Toolset][C].hola?, get[t:Toolset][C].hola?} ->MODEL_RAW_PRODUCT).
+set ProductActions = {inTray?, getInTray?, idle?, putOutTray?}->MODEL_RAW_PRODUCT | {put[t:Toolset][C].hola?, get[t:Toolset][C].hola?}
+
+MODEL_RAW_PRODUCT(C=1) = ([C].ProductActions ->MODEL_RAW_PRODUCT).
 
 ||MODEL_RAW_PRODUCTS = forall[p:ProductTypesSet] MODEL_RAW_PRODUCT(p).
 

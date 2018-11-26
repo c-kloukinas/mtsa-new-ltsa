@@ -139,10 +139,7 @@ controllerSpec Goal =
 	controllable = {ControllableMediator}
 }
 
-controller ||Mediator = (C2_A || WEATHER_SERVICE || UAV)~{Goal}.
-
 //Ejemplo con solo C2 con maybes, y solamente las I.
-//Con safety encontraba solucion enseguida, con liveness tarda mucho. Usa 90-95% del CPU y 6 GB de memoria en el ultimo tramo.
 MODEL_C2_A = START,
 START = 				(getTokenI?->getTokenO->AUTHENTICATED | 
 			 		 	 getWeatherI?->getWeatherO->START | 
@@ -173,7 +170,7 @@ STREAMING = 		(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land
 LANDED = 			(quit->START).
 
 //Las máquinas separadas deberían funcionar porque no comparten acciones
-exploration EXP = {
+exploration GMES = {
 	environment = {C2_A, WEATHER_SERVICE, UAV},
 	model = {MODEL_C2_A, MODEL_WEATHER_SERVICE, MODEL_UAV},
 	goal = {Goal}

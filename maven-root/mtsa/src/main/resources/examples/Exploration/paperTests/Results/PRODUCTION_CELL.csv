@@ -1,2 +1,3 @@
 "Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
 "PRODUCTION_CELL","4538","1741","19","107","790","0","-1","-1542731038247","{PRODUCT_PROCESS=(19.79,62.5), ENV=(52.77,71.42)}"
+"PRODUCTION_CELL","4956","1472","16","45","1192","0","-1","-1542999790127","{PRODUCT_PROCESS=(16.66,56.25), ENV=(44.44,64.28)}"

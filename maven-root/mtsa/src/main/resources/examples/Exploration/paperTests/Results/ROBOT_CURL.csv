@@ -1,2 +1,3 @@
 "Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
 "ROBOT_CURL","7876","1646","34","154","2834","0","-1","-1542379250499","{ROBOT_RESTRICTION=(47.88,67.44), WORLD=(45.94,64.44)}"
+"ROBOT_CURL","7220","1446","36","82","2619","0","-1","-1542895207965","{ROBOT_RESTRICTION=(50.7,67.44), WORLD=(48.64,64.44)}"

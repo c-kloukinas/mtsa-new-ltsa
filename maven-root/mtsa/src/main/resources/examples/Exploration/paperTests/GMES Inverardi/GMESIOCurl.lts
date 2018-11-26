@@ -133,6 +133,7 @@ set UncontrollableWeatherMaybe = {getTemperature?, getHumidity?, getWind?, getFo
 set UncontrollableUAVMaybe = {getIdentifier?, takeOff?, moveWithIdentifier?, chooseCamera?, getStream?, zoomIn?, zoomOut?, land?, quit?}
 set C2Maybe = {ControllableC2Maybe, UncontrollableC2Maybe}
 
+
 MODEL_C2_A = 	(getForecastI?->GET_FORECAST | 
 				getWeatherI?->GET_WEATHER | 
 				getTokenI?->GET_TOKEN |  
@@ -142,19 +143,19 @@ MODEL_C2_A = 	(getForecastI?->GET_FORECAST |
 				exitI?->EXIT | 
 				exitOp?->MODEL_C2_A),
 GET_FORECAST = 	(getForecastO?->MODEL_C2_A | 
-				C2Maybe\{getForecastO?, getForecastI}->GET_FORECAST),
+				C2Maybe\{getForecastO?}->GET_FORECAST),
 GET_WEATHER = 	(getWeatherO?->MODEL_C2_A | 
-				C2Maybe\{getWeatherO?, getWeatherI}->GET_WEATHER),
+				C2Maybe\{getWeatherO?}->GET_WEATHER),
 GET_TOKEN = 	(getTokenO?->MODEL_C2_A | 
-				C2Maybe\{getTokenO?, getTokenI}->GET_TOKEN),
+				C2Maybe\{getTokenO?}->GET_TOKEN),
 MOVE_WITH_TOKEN = (moveWithTokenO?->MODEL_C2_A | 
-				C2Maybe\{moveWithTokenO?, moveWithTokenI}->MOVE_WITH_TOKEN),
+				C2Maybe\{moveWithTokenO?}->MOVE_WITH_TOKEN),
 SELECT_CAMERA = (getWeatherO?->MODEL_C2_A | 
-				C2Maybe\{getWeatherO?, getWeatherI}->SELECT_CAMERA),
+				C2Maybe\{getWeatherO?}->SELECT_CAMERA),
 GET_VIDEO = 	(getVideoO?->MODEL_C2_A | 
-				C2Maybe\{getVideoO?, getVideoI}->GET_VIDEO),
+				C2Maybe\{getVideoO?}->GET_VIDEO),
 EXIT = 			(exitO?->MODEL_C2_A | 
-				C2Maybe\{exitO?, exitI}->EXIT).
+				C2Maybe\{exitO?}->EXIT).
 
 MODEL_WEATHER_SERVICE = (UncontrollableWeatherMaybe->MODEL_WEATHER_SERVICE).
 

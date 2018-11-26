@@ -1,6 +1,4 @@
-//GMES donde lo unico que se es que si hay una maybe de C2, entonces la O esta requerida
-
-
+//GMES CHEQUEO ALL Y CHEQUEO DE VIABILIDAD
 
 C2_A = START,
 START = 				(getTokenI->getTokenO->AUTHENTICATED | 
@@ -143,18 +141,14 @@ controllerSpec Goal =
 	controllable = {ControllableMediator}
 }
 
-MODEL_C2_A = START,
-START = (getTokenI?->getTokenO->START | getWeatherI?->getWeatherO->START | getForecastI?->getForecastO->START | exitOp?->START | selectCameraI?->selectCameraO->START | getVideoI?->getVideoO->START | moveWithTokenI?->moveWithTokenO->START | exitI?->exitO->START).
-
-MODEL_WEATHER_SERVICE = START,
-START = ({getTemperature?, getHumidity?, getWind?, getForecast?}->START).
-
-MODEL_UAV = START,
-START = ({getIdentifier?, takeOff?, moveWithIdentifier?, chooseCamera?, land?, getStream?, zoomIn?, zoomOut?, quit?}->START).			
+||MODEL_C2_A = C2_A.
+||MODEL_WEATHER_SERVICE  = WEATHER_SERVICE.
+||MODEL_UAV = UAV.
 
 //Las máquinas separadas deberían funcionar porque no comparten acciones
-exploration EXP = {
+exploration GMES = {
 	environment = {C2_A, WEATHER_SERVICE, UAV},
 	model = {MODEL_C2_A, MODEL_WEATHER_SERVICE, MODEL_UAV},
 	goal = {Goal}
 }
+

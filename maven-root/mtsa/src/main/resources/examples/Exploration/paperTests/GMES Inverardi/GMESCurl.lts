@@ -153,7 +153,7 @@ MODEL_WEATHER_SERVICE = (UncontrollableWeatherMaybe->MODEL_WEATHER_SERVICE).
 MODEL_UAV = (UncontrollableUAVMaybe->MODEL_UAV).
 
 //Las máquinas separadas deberían funcionar porque no comparten acciones
-exploration EXP = {
+exploration GMES_CURL = {
 	environment = {C2_A, WEATHER_SERVICE, UAV},
 	model = {MODEL_C2_A, MODEL_WEATHER_SERVICE, MODEL_UAV},
 	goal = {Goal}

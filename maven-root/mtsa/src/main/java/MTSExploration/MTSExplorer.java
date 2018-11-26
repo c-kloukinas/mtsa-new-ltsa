@@ -5,7 +5,6 @@ import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import com.opencsv.CSVWriter;
 import ltsa.lts.*;
@@ -16,6 +15,11 @@ import java.io.FileWriter;
 import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
+
+import static MTSExploration.MTSControlProblemAnswer.SOME;
+import static MTSExploration.MTSControlProblemAnswer.ALL;
+import static MTSExploration.MTSControlProblemAnswer.NONE;
+
 
 
 public class MTSExplorer {
@@ -90,13 +94,13 @@ public class MTSExplorer {
         //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
 
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal, this.currentTrace, refined, output);
-        if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
+        if (SOME.equals(answerFromInitialState)) {
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
-            if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
+            if (!NONE.equals(answerFromCurrentState))
                 this.explore();
             else {
                 this.reset();
-                output.outln("Reset. Answer from current state is: " + answerFromCurrentState);
+                output.outln("Reset. Answer from current state is none.");
             }
         }
 
@@ -113,13 +117,13 @@ public class MTSExplorer {
 
         MTSControlProblemAnswer answerFromInitialState = synthesizer.solveMTSControlProblemFromInitialState(knowledgeComposition, this.goal.copy(), this.currentTrace, this.refined, output);
 
-        if (MTSControlProblemAnswer.SOME.equals(answerFromInitialState)) {
+        if (SOME.equals(answerFromInitialState)) {
             MTSControlProblemAnswer answerFromCurrentState = synthesizer.solveMTSControlProblemFromCurrentState();
-            if (MTSControlProblemAnswer.SOME.equals(answerFromCurrentState))
+            if (!NONE.equals(answerFromCurrentState))
                 hpWindow.exploration_selecting_actions_step();
             else {
                 this.reset();
-                output.outln("Reset. Answer from current state is:" + answerFromCurrentState);
+                output.outln("Reset. Answer from current state is none");
             }
         }
         return answerFromInitialState;
@@ -185,8 +189,7 @@ public class MTSExplorer {
                 Long worldState = this.world.getCurrentState(i);
                 boolean isNewAction = knowledge.isNewAction(i, executedAction);
                 boolean newStateCreated = knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
-                if (newStateCreated)
-                {
+                if (newStateCreated) {
                     printList.add(ANSI_GREEN + "new" + ANSI_RESET);
                 }
                 else
@@ -345,7 +348,6 @@ public class MTSExplorer {
                     e.printStackTrace();
                     System.out.println("Error cerrando archivo csv " + explorerName);
                 }
-
         }
 
     }

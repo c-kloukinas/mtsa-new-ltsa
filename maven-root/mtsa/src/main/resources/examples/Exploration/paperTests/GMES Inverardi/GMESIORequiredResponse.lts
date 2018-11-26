@@ -1,0 +1,166 @@
+//GMES donde lo unico que se es que si hay una maybe de C2, entonces la O esta requerida
+
+
+
+C2_A = START,
+START = 				(getTokenI->getTokenO->AUTHENTICATED | 
+			 		 	 getWeatherI->getWeatherO->START |
+			 		 	 //selectCameraI->selectCameraO->SELECTED_CAMERA | 
+			 		 	 getForecastI->getForecastO->FORECAST),
+FORECAST = 				(getForecastI->getForecastO->FORECAST | 
+			 		 	 exitOp->START),
+SELECTED_CAMERA = 		(selectCameraI->selectCameraO->SELECTED_CAMERA | 
+					 	 getVideoI->getVideoO->START),
+AUTHENTICATED = 		(moveWithTokenI->moveWithTokenO->MOVING),
+MOVING = 				(moveWithTokenI->moveWithTokenO->MOVING | 
+					 	 exitI->exitO->START | 
+					 	 selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA),
+AUTH_SELECTED_CAMERA = 	(selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA | 
+						 getVideoI->getVideoO->AUTH_STREAM),
+AUTH_STREAM =		   	(moveWithTokenI->moveWithTokenO->MOVING | 
+						 exitI->exitO->START | 
+						 selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA).
+
+
+WEATHER_SERVICE = START,
+START = (getTemperature->getHumidity->getWind-> START | getForecast->START).
+
+
+UAV = START,
+START = 			(getIdentifier->takeOff->IN_AIR),
+IN_AIR = 			(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED),
+MOVING = 			(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED),
+SELECTED_CAMERA = 	(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | getStream->STREAMING),
+STREAMING = 		(moveWithIdentifier->MOVING | chooseCamera->SELECTED_CAMERA | land->LANDED | {zoomIn, zoomOut}->STREAMING),
+LANDED = 			(quit->START).
+
+
+//Las acciones de C2 son las que recibo, y las que envio son las de UAV y WEATHER SERVICE
+set ControllableC2 = 	{getForecastI, getWeatherI, getTokenI, moveWithTokenI, selectCameraI, getVideoI, exitI, exitOp}
+set UncontrollableC2 = 	{getForecastO, getWeatherO, getTokenO, moveWithTokenO, selectCameraO, getVideoO, exitO}
+set UncontrollableWeather = {getTemperature, getHumidity, getWind, getForecast}
+set UncontrollableUAV = {getIdentifier, takeOff, moveWithIdentifier, chooseCamera, getStream, zoomIn, zoomOut, land, quit}
+
+set Alphabet = {ControllableC2, UncontrollableC2, UncontrollableWeather, UncontrollableUAV}
+
+set ControllableMediator = {UncontrollableC2, UncontrollableWeather, UncontrollableUAV}
+
+
+
+//Me habla C2 y yo le hablo a weather service y UAV
+//Estructura general: accion de UAV o Weather -> processing (<I, O>) y la otra es X(O) -> <accion de UAV o Weather, O>
+
+fluent F_TokenI = <getTokenI, Alphabet\{getTokenI}>
+assert TokenI = F_TokenI
+fluent F_TokenO = <getTokenO, Alphabet\{getTokenO}>
+fluent F_Identifier = <getIdentifier, Alphabet\{getIdentifier}>
+
+fluent F_ProcessingToken = <getTokenI, getTokenO>
+fluent F_IdentifierProcessed = <getIdentifier, getTokenO>
+
+ltl_property Authentication = []((F_Identifier->F_ProcessingToken) && (X(F_TokenO)->F_IdentifierProcessed))
+
+
+fluent F_GetForecast = <getForecast, Alphabet\{getForecast}>
+fluent F_GetForecastI = <getForecastI, Alphabet\{getForecastI}>
+assert GetForecastI = F_GetForecastI
+fluent F_GetForecastO = <getForecastO, Alphabet\{getForecastO}>
+
+fluent F_ProcessingForecast = <getForecastI, getForecastO>
+fluent F_ForecastProcessed = <getForecast, getForecastO>
+
+ltl_property Forecast = []((F_GetForecast -> F_ProcessingForecast) && (X(F_GetForecastO) -> F_ForecastProcessed))
+
+
+//fluent F_MoveWithTokenI = <moveWithTokenI, Alphabet\{moveWithTokenI}>
+fluent F_MoveWithTokenO = <moveWithTokenO, Alphabet\{moveWithTokenO}>
+fluent F_MoveWithIdentifier = <moveWithIdentifier, Alphabet\{moveWithIdentifier}>
+
+fluent F_ProcessingMoveWithToken = <moveWithTokenI, moveWithTokenO>
+fluent F_MoveWithIdentifierProcessed = <moveWithIdentifier, moveWithTokenO>
+
+ltl_property Move = []((F_MoveWithIdentifier -> F_ProcessingMoveWithToken) && (X(F_MoveWithTokenO) -> F_MoveWithIdentifierProcessed))
+
+
+//fluent F_GetVideoI = <getVideoI, Alphabet\{getVideoI}>
+fluent F_GetVideoO = <getVideoO, Alphabet\{getVideoO}>
+fluent F_GetStream = <getStream, Alphabet\{getStream, zoomIn, zoomOut}>
+
+fluent F_ProcessingVideo = <getVideoI, getVideoO>
+fluent F_GetStreamProcessed = <getStream, getVideoO>
+
+ltl_property VideoStreaming = []((F_GetStream -> F_ProcessingVideo) && (X(F_GetVideoO) -> F_GetStreamProcessed))
+
+
+fluent F_SelectCameraO = <selectCameraO, Alphabet\{selectCameraO}>
+fluent F_ChooseCamera = <chooseCamera, Alphabet\{chooseCamera}>
+
+fluent F_ProcessingSelectCamera = <selectCameraI, selectCameraO>
+fluent F_ChooseCameraProcessed = <chooseCamera, selectCameraO>
+
+ltl_property Camera = []((F_ChooseCamera -> F_ProcessingSelectCamera) && (X(F_SelectCameraO) -> F_ChooseCameraProcessed))
+
+
+//fluent F_ExitI = <exitI, Alphabet\{exitI}>
+fluent F_ExitO = <exitO, Alphabet\{exitO}>
+fluent F_Quit = <quit, Alphabet\{quit}>
+
+fluent F_ProcessingExit = <exitI, exitO>
+fluent F_QuitProcessed = <quit, exitO>
+
+ltl_property Finish = []((F_Quit -> F_ProcessingExit) && (X(F_ExitO) -> F_QuitProcessed))
+
+
+fluent F_WeatherI = <getWeatherI, Alphabet\{getWeatherI}>
+assert WeatherI = F_WeatherI
+fluent F_WeatherO = <getWeatherO, Alphabet\{getWeatherO}> 
+fluent F_Temperature = <getTemperature, getWeatherO>
+fluent F_Humidity = <getHumidity, getWeatherO>
+fluent F_Wind = <getWind, getWeatherO>
+
+fluent F_ProcessingWeather = <getWeatherI, getWeatherO>
+fluent F_TempProcessed = <getTemperature, getWeatherO>
+fluent F_HumProcessed = <getHumidity, getWeatherO>
+fluent F_WindProcessed = <getWind, getWeatherO>
+
+ltl_property Weather = []((F_Temperature -> F_ProcessingWeather) && (F_Humidity -> F_ProcessingWeather) && (F_Wind -> F_ProcessingWeather) && (X(F_WeatherO)->(F_TempProcessed && F_HumProcessed && F_WindProcessed)))
+
+fluent F_TakeOff = <takeOff, Alphabet\{takeOff}>
+
+ltl_property TakeOff = [](F_TakeOff -> F_ProcessingMoveWithToken)
+
+
+fluent F_Land = <land, Alphabet\{land}>
+
+ltl_property Land = [](F_Land -> F_ProcessingExit)
+
+fluent C2InControl = <UncontrollableC2, ControllableC2>
+
+controllerSpec Goal = 
+{
+	safety = {Authentication, Forecast, Move, VideoStreaming, Camera, Finish, Weather, TakeOff, Land}
+	liveness = {C2InControl}
+	controllable = {ControllableMediator}
+}
+
+set ControllableC2Maybe = {getForecastI?, getWeatherI?, getTokenI?, moveWithTokenI?, selectCameraI?, getVideoI?, exitI?, exitOp?}
+set UncontrollableC2Maybe = {getForecastO?, getWeatherO?, getTokenO?, moveWithTokenO?, selectCameraO?, getVideoO?, exitO?}
+set UncontrollableWeatherMaybe = {getTemperature?, getHumidity?, getWind?, getForecast?}
+set UncontrollableUAVMaybe = {getIdentifier?, takeOff?, moveWithIdentifier?, chooseCamera?, getStream?, zoomIn?, zoomOut?, land?, quit?}
+set C2Maybe = {ControllableC2Maybe, UncontrollableC2Maybe}
+
+MODEL_C2_A = START,
+START = (getTokenI?->getTokenO->START | getWeatherI?->getWeatherO->START | getForecastI?->getForecastO->START | exitOp?->START | selectCameraI?->selectCameraO->START | getVideoI?->getVideoO->START | moveWithTokenI?->moveWithTokenO->START | exitI?->exitO->START).
+
+MODEL_WEATHER_SERVICE = START,
+START = (UncontrollableWeatherMaybe->START).
+
+MODEL_UAV = START,
+START = (UncontrollableUAVMaybe->START).			
+
+//Las máquinas separadas deberían funcionar porque no comparten acciones
+exploration GMES_IO_REQUIRED_RESPONSE = {
+	environment = {C2_A, WEATHER_SERVICE, UAV},
+	model = {MODEL_C2_A, MODEL_WEATHER_SERVICE, MODEL_UAV},
+	goal = {Goal}
+}
