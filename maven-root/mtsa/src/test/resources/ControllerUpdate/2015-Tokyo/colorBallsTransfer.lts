@@ -219,17 +219,17 @@ PICKING_Y_3 = (
     reconfigure -> PICKING_ON_1
 ),
 
-COLOR_1 = (
+COLOR_OFF_1 = (
 	pick -> PICKING_1
 ),
 PICKING_1 = (
-	{pickSuccess, pickFailure} -> COLOR_1
+	{pickSuccess, pickFailure} -> COLOR_OFF_1
 ),
 COLOR_ON_1 = (
 	pick -> PICKING_ON_1
 ),
 PICKING_ON_1 = (
-	{pickSuccess, pickFailure} -> COLOR_1
+	{pickSuccess, pickFailure} -> COLOR_ON_1
 ).
 
 
