@@ -52,7 +52,7 @@ public class UpdateGraphWindow extends JFrame implements ExceptionHandler {
         this.rootPanel.add(tabs, BorderLayout.CENTER);
 
         super.getContentPane().add(rootPanel, BorderLayout.CENTER);
-        super.setSize(800, 600);
+        super.setSize(1200, 800);
         super.setLocationRelativeTo(null);
 
         super.addWindowListener(new UpdateGraphWindowListener(running, graphGUI));

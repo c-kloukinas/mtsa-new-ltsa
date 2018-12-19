@@ -51,6 +51,7 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 
 	public UpdateGraphGUI() {
 		setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
+		this.setSize(1100, 1100);
 		super.repaint();
 	}
 
