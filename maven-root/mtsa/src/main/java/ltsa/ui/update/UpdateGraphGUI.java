@@ -37,6 +37,9 @@ import static ltsa.ui.update.utilities.NonEditableGraphView.UNREACHABLE_STYLE;
 public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher {
 
 	public static final double DEFAULT_DIAMETER = 100;
+	private static final double RADIUS = 200;
+	private static final double MIDDLE_X = 400;
+	private static final double MIDDLE_Y = 350;
 	private NonEditableGraphView graph;
 	private final Set<UpdateGraphEventListener> eventListeners = new HashSet<UpdateGraphEventListener>();
 	private boolean updating = false;
@@ -73,7 +76,6 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 		if (updateGraph != null) {
 			this.updateNodeToViewNode = this.insertNodes(graph, updateGraph);
 			this.insertEdges(graph, updateGraph);
-			this.setLayout(graph);
 			this.addNodeClickHandler(graphComponent, graph, updateGraph);
 			graphComponent.refresh();
 			graphComponent.repaint();
@@ -81,22 +83,18 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 	}
 
 	private BidiMap<UpdateNode, Object> insertNodes(NonEditableGraphView graph, UpdateGraph updGraph) {
-		double x = DEFAULT_DIAMETER, y = DEFAULT_DIAMETER;
+		double currentAngle = 0.0;
+		double angleIncrement = Math.toRadians(360.0 / updGraph.getVertexCount());
 		Object defaultParent = graph.getDefaultParent();
 		BidiMap<UpdateNode, Object> updateNodeToViewNode = new DualHashBidiMap<UpdateNode, Object>();
 		String style;
 		this.currentNode = updGraph.getInitialState();
 		for (UpdateNode node : updGraph.getVertices()) {
 			style = this.getStyle(node, this.currentNode, updGraph);
+			currentAngle += angleIncrement;
 			graph.getModel().beginUpdate();
-			Object viewNode = graph.insertVertex(defaultParent, node.getGoalName(), node.getGoalName(), x, y,
-				DEFAULT_DIAMETER, DEFAULT_DIAMETER, style);
+			Object viewNode = placeNextNode(graph, defaultParent, style, node, currentAngle);
 			graph.getModel().endUpdate();
-			x += 1.5 * DEFAULT_DIAMETER;
-			if (x > 1000) {
-				x = DEFAULT_DIAMETER;
-				y += 1.5 * DEFAULT_DIAMETER;
-			}
 			updateNodeToViewNode.put(node, viewNode);
 		}
 		this.currentCell = updateNodeToViewNode.get(currentNode);
@@ -116,6 +114,13 @@ public class UpdateGraphGUI extends JPanel implements UpdateGraphEventDispatcher
 			graph.insertEdge(defaultParent, b.toString(), b.toString(), fromNode, toNode);
 			graph.getModel().endUpdate();
 		}
+	}
+
+	private Object placeNextNode(NonEditableGraphView graph, Object defaultParent, String style, UpdateNode node, double nextAngle) {
+		double x = Math.sin(nextAngle) * RADIUS + MIDDLE_X;
+		double y = MIDDLE_Y - Math.cos(nextAngle) * RADIUS;
+		return graph.insertVertex(defaultParent, node.getGoalName(), node.getGoalName(), x, y,
+				DEFAULT_DIAMETER, DEFAULT_DIAMETER, style);
 	}
 
 	private void addNodeClickHandler(final mxGraphComponent graphComponent, final NonEditableGraphView graph, final
