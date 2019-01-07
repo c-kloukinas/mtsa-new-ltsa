@@ -2320,7 +2320,6 @@ public class HPWindow extends JFrame implements Runnable {
     private void exploration_continue() {
         long start = System.currentTimeMillis();
         try {
-
             MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
             while (!MTSControlProblemAnswer.NONE.equals(mtsControlProblemAnswer)) {
                 mtsControlProblemAnswer = exploration_step();
@@ -2330,6 +2329,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         catch(Throwable e)
         {
+            e.printStackTrace();
             explorationFinalPrint(start);
             explorationFileOutput(start);
         }

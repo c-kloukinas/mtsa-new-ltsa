@@ -3,8 +3,10 @@ package MTSExploration.World;
 import MTSExploration.Knowledge.ActionKnowledge;
 import MTSExploration.SafetyMachineConverter;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.LTSOutput;
 
 import java.math.RoundingMode;
@@ -20,6 +22,12 @@ public class World {
     private Set<String> controllableActions;
     private ActionKnowledge actionKnowledge;
 
+    private static final String ANSI_RED = "\u001B[31m";
+    private static final String ANSI_GREEN = "\u001B[32m";
+    private static final String ANSI_RESET = "\u001B[0m";
+    private static final String ANSI_BOLD_UNDERLINED = "\033[0;1m";
+
+
 
     /**
      * Creates a world
@@ -28,53 +36,45 @@ public class World {
      * @param controllableActions
      * @param safetyIdx represents the start of safety machines
      */
-    public World(LTS<Long, String>[] machines, Map<String, Integer> names, Set<String> controllableActions, int safetyIdx)
-    {
+    public World(LTS<Long, String>[] machines, Map<String, Integer> names, Set<String> controllableActions, int safetyIdx) {
         Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
         currentStates = new Long[machines.length];
-        this.actionKnowledge = new ActionKnowledge(machines.length);
 
-        for(int i = 0; i < machines.length; i++)
-        {
+        for(int i = 0; i < machines.length; i++) {
             this.machines[i] = machines[i];
             currentStates[i] = 0L;
             Set<String> machineAlphabet = new HashSet<>(machines[i].getActions());
             alphabet.addAll(machineAlphabet);
         }
-        this.random = new Random(1);
+        this.random = new Random();
         this.names = names;
         this.controllableActions = controllableActions;
 
         SafetyMachineConverter converter = SafetyMachineConverter.getInstance();
         for(int i = safetyIdx; i < machines.length; i++ )
             this.machines[i] = converter.convert(this.machines[i], alphabet);
-        //En el mundo necesitamos que todos los estados esten mapeados en actionknowledge. Si no los estados no visitados nos van a tirar error
-        //Podriamos hacer esto en la inicializacion de actionKnowledge aunque creo que haria mucho gasto de espacio cuando se use para knowledge
-        for(int i = 0; i < this.machines.length; i++) {
-            for (Long state : this.machines[i].getStates()) {
-                actionKnowledge.setRemainingActions(i, state, this.machines[i].getTransitions(state));
-            }
-        }
+
+        Map<Integer, Set<Long>> statesToInitialize = new HashMap<>();
+        for(int i=0; i < this.machines.length; i++)
+            statesToInitialize.put(i, this.machines[i].getStates());
+        System.out.println(statesToInitialize.toString());
+        this.actionKnowledge = new ActionKnowledge(this.machines, statesToInitialize);
+
     }
 
-    public Set<String> getAvailableActions()
-    {
+    public Set<String> getAvailableActions() {
         Map<Integer, Set<String>> availableActionsByMachine = new HashMap<>();
         for(int i = 0; i < machines.length; i++)
             availableActionsByMachine.put(i, getAvailableActions(i));
 
         Set<String> availableActions = new HashSet<>();
         for(int i=0; i < this.machines.length; i++)
-        {
             availableActions.addAll(availableActionsByMachine.get(i));
-        }
 
-        for (Iterator<String> it = availableActions.iterator(); it.hasNext();)
-        {
+        for (Iterator<String> it = availableActions.iterator(); it.hasNext();) {
             String action = it.next();
-            for(int i=0; i < this.machines.length; i++)
-            {
+            for(int i=0; i < this.machines.length; i++) {
                 if(inAlphabet(i, action) && !availableActionsByMachine.get(i).contains(action))
                 {
                     it.remove();
@@ -86,13 +86,12 @@ public class World {
         return availableActions;
     }
 
-    public Set<String> getAvailableActions(int machineNumber) {
+    private Set<String> getAvailableActions(int machineNumber) {
         BinaryRelation<String, Long> transitionsFromCurrentState = machines[machineNumber].getTransitions(currentStates[machineNumber]);
         Set<String> availableActions = new HashSet<>();
 
-        for (Iterator<Pair<String, Long>> iterator = transitionsFromCurrentState.iterator(); iterator.hasNext();)
-        {
-            String action = iterator.next().getFirst();
+        for (Pair<String, Long> aTransitionsFromCurrentState : transitionsFromCurrentState) {
+            String action = aTransitionsFromCurrentState.getFirst();
             availableActions.add(action);
         }
         return availableActions;
@@ -102,11 +101,9 @@ public class World {
         if(action == null)
             return;
 
-        for(int i=0; i < machines.length; i++)
-        {
-            actionKnowledge.addExecutedAction(i, currentStates[i], action);
+        for(int i=0; i < this.machines.length; i++) {
+            this.actionKnowledge.addExecutedAction(i, currentStates[i], action);
             execute(i, action);
-            actionKnowledge.setRemainingActions(i, currentStates[i], machines[i].getTransitions(currentStates[i]));
         }
 
     }
@@ -161,6 +158,19 @@ public class World {
         }
         else
         {
+            //****************************************************************************************************
+            //Implemento ejecucion de acciones no controlables que aun no han sido ejecutadas
+            /*
+            Set<String> remainingActions = new HashSet<>();
+            for(int i = 0; i < this.machines.length; i++)
+                remainingActions.addAll(this.actionKnowledge.getRemainingActions(i, this.currentStates[i]));
+
+            Set<String> remainingUncontrollable = new HashSet<>(uncontrollableActions);
+            remainingUncontrollable.retainAll(remainingActions);
+            if(!remainingUncontrollable.isEmpty())
+                uncontrollableActions = remainingUncontrollable;
+            */
+            //****************************************************************************************************
             int idx = random.nextInt(uncontrollableActions.size());
             Iterator<String> iterator = uncontrollableActions.iterator();
             for (int i = 0; i < idx; i++) {
@@ -188,7 +198,7 @@ public class World {
         return chosenAction;
     }
 
-    public boolean inAlphabet(int machineIdx, String action)
+    private boolean inAlphabet(int machineIdx, String action)
     {
         return machines[machineIdx].getActions().contains(action);
     }
@@ -245,6 +255,43 @@ public class World {
                 String actionString = df.format(actionPercentage);
                 String stateString = df.format(statePercentage);
                 output.outln(actionString + "% of " + name + "'s actions have been executed, and " + stateString + "% of its states have been visited.");
+            }
+        }
+    }
+
+    public void printRemainingActions(LTSOutput output, List<String> orderedNames){
+
+        for(String name : orderedNames)
+        {
+            if(this.names.containsKey(name)) { //orderedNames contains all machines, so we need to check if they are World machines
+                int idx = this.names.get(name);
+                System.out.println(ANSI_BOLD_UNDERLINED + name + ANSI_RESET);
+                for(Long state : this.machines[idx].getStates())
+                {
+                    Set<String> remaining = this.actionKnowledge.getRemainingActions(idx, state);
+                    if(!remaining.isEmpty()){
+                        BinaryRelation<String, Long> transitions = this.machines[idx].getTransitions(state);
+                        transitions.removeIf(t->!remaining.contains(t.getFirst()));
+
+                        System.out.println("State " + state);
+                        System.out.println(transitions.toString());
+                        System.out.println();
+                        /*
+                        BinaryRelation<String, Long> controllableTransitions = new BinaryRelationImpl<>();
+                        controllableTransitions.addAll(transitions);
+                        BinaryRelation<String, Long> uncontrollableTransitions = new BinaryRelationImpl<>();
+                        uncontrollableTransitions.addAll(transitions);
+
+                        controllableTransitions.removeIf(t->!this.controllableActions.contains(t.getFirst()));
+                        uncontrollableTransitions.removeIf(t->this.controllableActions.contains(t.getFirst()));
+
+                        System.out.println();
+                        System.out.println(ANSI_GREEN + controllableTransitions.toString() + ANSI_RESET);
+                        System.out.println(ANSI_RED + uncontrollableTransitions.toString() + ANSI_RESET);
+                        System.out.println();
+                        */
+                    }
+                }
             }
         }
     }

@@ -1,0 +1,5 @@
+"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+"PRODUCTION_CELL_CURL","15461","4619","24","84","2237","2","56","1954","{PRODUCT_PROCESS=(25,62.5), ENV=(66.66,71.42)}"
+"PRODUCTION_CELL_CURL","7173","1853","23","57","1781","2","40","1565","{PRODUCT_PROCESS=(23.95,62.5), ENV=(63.88,71.42)}"
+"PRODUCTION_CELL_CURL","7924","2278","18","37","1409","2","31","1306","{PRODUCT_PROCESS=(18.75,50), ENV=(50,57.14)}"
+"PRODUCTION_CELL_CURL","21947","7178","17","41","1351","2","29","1208","{PRODUCT_PROCESS=(17.7,50), ENV=(47.22,57.14)}"

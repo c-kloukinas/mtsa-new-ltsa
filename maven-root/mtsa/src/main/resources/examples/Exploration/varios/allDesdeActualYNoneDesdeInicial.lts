@@ -1,0 +1,37 @@
+//Ejemplo que encontraba error con logica de "buscar controlador desde el estado actual"
+
+WORLD = START,
+START = (u1->U1 | u2->U2),
+U1 = (g->U1),
+U2 = (x->U2).
+
+MODEL = ({u1?, u2?, g?, x?}->MODEL).
+
+set Actions = {u1, u2, g, x}
+set Controllable = {g}
+
+fluent F_U1 = <u1, Actions\{u1}>
+assert A_U1 = F_U1
+
+fluent F_U2 = <u2, Actions\{u2}>
+assert A_U2 = F_U2
+
+fluent F_G = <g, Actions\{g}>
+assert A_G = F_G
+
+fluent F_X = <x, Actions\{x}>
+ltl_property NOT_X = [](!F_X)
+
+controllerSpec GOAL = {
+assumption = {A_U1, A_U2}
+safety = {NOT_X}
+liveness = {A_G}
+controllable = {Controllable}
+}
+
+exploration EXP = 
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {GOAL}
+}

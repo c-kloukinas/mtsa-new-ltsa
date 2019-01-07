@@ -1,0 +1,436 @@
+//PROBLEMA GMES_CURL
+
+Process:
+	Authentication
+States:
+	9
+Transitions:
+	Authentication = Q0,
+	Q0	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getStream, getTemperature, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getTokenI -> Q2
+		  |getIdentifier -> Q4),
+	Q1	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getStream, getTemperature, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getTokenI -> Q2
+		  |{getIdentifier, getTokenO} -> Q4),
+	Q2	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getIdentifier -> Q3
+		  |getTokenO -> Q4),
+	Q3	= (getTokenO -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3),
+	Q4	= STOP,
+	Q5	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getStream, getTemperature, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getIdentifier -> Q4
+		  |getTokenI -> Q6),
+	Q6	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getTokenO -> Q4
+		  |getIdentifier -> Q7),
+	Q7	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3
+		  |getTokenO -> Q8),
+	Q8	= ({chooseCamera, getHumidity, getStream, getTemperature, getVideoI, getVideoO, getWeatherO, getWind, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q1
+		  |getTokenI -> Q2
+		  |{getIdentifier, getTokenO} -> Q4
+		  |{exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, takeOff} -> Q8).
+
+
+Process:
+	C2_A
+States:
+	19
+Transitions:
+	C2_A = Q0,
+	Q0	= (getWeatherI -> Q1
+		  |getTokenI -> Q2
+		  |getForecastI -> Q16),
+	Q1	= (getWeatherO -> Q0),
+	Q2	= (getTokenO -> Q3),
+	Q3	= (moveWithTokenI -> Q4),
+	Q4	= (moveWithTokenO -> Q5),
+	Q5	= (moveWithTokenI -> Q6
+		  |selectCameraI -> Q7
+		  |exitI -> Q15),
+	Q6	= (moveWithTokenO -> Q5),
+	Q7	= (selectCameraO -> Q8),
+	Q8	= (selectCameraI -> Q9
+		  |getVideoI -> Q10),
+	Q9	= (selectCameraO -> Q8),
+	Q10	= (getVideoO -> Q11),
+	Q11	= (moveWithTokenI -> Q12
+		  |selectCameraI -> Q13
+		  |exitI -> Q14),
+	Q12	= (moveWithTokenO -> Q5),
+	Q13	= (selectCameraO -> Q8),
+	Q14	= (exitO -> Q0),
+	Q15	= (exitO -> Q0),
+	Q16	= (getForecastO -> Q17),
+	Q17	= (exitOp -> Q0
+		  |getForecastI -> Q18),
+	Q18	= (getForecastO -> Q17).
+
+
+Process:
+	Camera
+States:
+	7
+Transitions:
+	Camera = Q0,
+	Q0	= ({exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |selectCameraI -> Q2
+		  |chooseCamera -> Q4),
+	Q1	= ({exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, takeOff, zoomIn, zoomOut} -> Q1
+		  |selectCameraI -> Q2
+		  |{chooseCamera, selectCameraO} -> Q4),
+	Q2	= ({exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, takeOff, zoomIn, zoomOut} -> Q2
+		  |chooseCamera -> Q3
+		  |selectCameraO -> Q4),
+	Q3	= (selectCameraO -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, takeOff, zoomIn, zoomOut} -> Q3),
+	Q4	= STOP,
+	Q5	= ({exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |selectCameraI -> Q2
+		  |chooseCamera -> Q4
+		  |getTokenI -> Q6),
+	Q6	= ({getHumidity, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherO, getWind, zoomIn, zoomOut} -> Q1
+		  |selectCameraI -> Q2
+		  |{chooseCamera, selectCameraO} -> Q4
+		  |{exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, takeOff} -> Q6).
+
+Process:
+	Finish
+States:
+	9
+Transitions:
+	Finish = Q0,
+	Q0	= ({chooseCamera, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |exitI -> Q2
+		  |quit -> Q4),
+	Q1	= ({chooseCamera, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |exitI -> Q2
+		  |{exitO, quit} -> Q4),
+	Q2	= ({chooseCamera, exitI, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |quit -> Q3
+		  |exitO -> Q4),
+	Q3	= (exitO -> Q1
+		  |{chooseCamera, exitI, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3),
+	Q4	= STOP,
+	Q5	= ({chooseCamera, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |exitI -> Q2
+		  |quit -> Q4
+		  |getTokenI -> Q6),
+	Q6	= ({chooseCamera, getHumidity, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherO, getWind, land, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q1
+		  |{exitO, quit} -> Q4
+		  |{exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenO, getWeatherI, moveWithIdentifier, moveWithTokenI, moveWithTokenO, takeOff} -> Q6
+		  |exitI -> Q7),
+	Q7	= ({chooseCamera, exitI, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, moveWithIdentifier, moveWithTokenI, moveWithTokenO, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |exitO -> Q4
+		  |land -> Q7
+		  |quit -> Q8),
+	Q8	= ({chooseCamera, exitI, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3
+		  |exitO -> Q6).
+
+Process:
+	Forecast
+States:
+	9
+Transitions:
+	Forecast = Q0,
+	Q0	= (getForecastI -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getForecast -> Q4),
+	Q1	= ({chooseCamera, exitI, exitO, exitOp, getForecastI, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getForecast -> Q3
+		  |getForecastO -> Q4),
+	Q2	= (getForecastI -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |{getForecast, getForecastO} -> Q4),
+	Q3	= (getForecastO -> Q2
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3),
+	Q4	= STOP,
+	Q5	= (getForecastI -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getForecast -> Q4
+		  |getTokenI -> Q6),
+	Q6	= ({chooseCamera, getHumidity, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherO, getWind, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q2
+		  |{getForecast, getForecastO} -> Q4
+		  |{exitI, exitO, exitOp, getIdentifier, getTokenO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, takeOff} -> Q6
+		  |getForecastI -> Q7),
+	Q7	= ({chooseCamera, exitI, exitO, exitOp, getForecastI, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getForecastO -> Q4
+		  |getForecast -> Q8),
+	Q8	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3
+		  |getForecastO -> Q6).
+
+Process:
+	Land
+States:
+	5
+Transitions:
+	Land = Q0,
+	Q0	= ({chooseCamera, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q0
+		  |exitI -> Q1
+		  |land -> Q2),
+	Q1	= (exitO -> Q0
+		  |{chooseCamera, exitI, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1),
+	Q2	= STOP,
+	Q3	= ({chooseCamera, exitO, getHumidity, getStream, getTemperature, getVideoI, getVideoO, getWeatherO, getWind, quit, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q0
+		  |land -> Q2
+		  |{exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenI, getTokenO, getWeatherI, moveWithIdentifier, moveWithTokenI, moveWithTokenO, takeOff} -> Q3
+		  |exitI -> Q4),
+	Q4	= ({chooseCamera, exitI, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, moveWithIdentifier, moveWithTokenI, moveWithTokenO, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |exitO -> Q3
+		  |{land, quit} -> Q4).
+
+
+Process:
+	MODEL_C2_A
+States:
+	11
+Transitions:
+	MODEL_C2_A = Q0,
+	Q0	= ({exitI?, exitO?, exitOp?, getForecastI?, getForecastO?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0),
+	Q1	= ({exitI?, exitO?, exitOp?, getForecastO?, getTokenO?, getVideoI?, getVideoO?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |getTokenI -> Q2
+		  |getForecastI -> Q7
+		  |getWeatherI -> Q10),
+	Q2	= ({exitI?, exitO?, exitOp?, getForecastI?, getForecastO?, getTokenI?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |getTokenO -> Q3),
+	Q3	= ({exitI?, exitO?, exitOp?, getForecastI?, getForecastO?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |moveWithTokenI -> Q4),
+	Q4	= ({exitO?, getForecastO?, getTokenO?, getVideoO?, getWeatherO?, selectCameraO?} -> Q0
+		  |moveWithTokenO -> Q5),
+	Q5	= ({exitO?, exitOp?, getForecastI?, getForecastO?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |exitI -> Q6),
+	Q6	= ({getForecastO?, getTokenO?, getVideoO?, getWeatherO?, moveWithTokenO?, selectCameraO?} -> Q0
+		  |exitO -> Q1),
+	Q7	= ({exitI?, exitO?, exitOp?, getForecastI?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |getForecastO -> Q8),
+	Q8	= ({exitI?, exitO?, getForecastO?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |exitOp -> Q1
+		  |getForecastI -> Q9),
+	Q9	= ({exitI?, exitO?, exitOp?, getForecastI?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0
+		  |getForecastO -> Q8),
+	Q10	= ({exitI?, exitO?, exitOp?, getForecastI?, getForecastO?, getTokenI?, getTokenO?, getVideoI?, getVideoO?, getWeatherI?, getWeatherO?, moveWithTokenI?, moveWithTokenO?, selectCameraI?, selectCameraO?} -> Q0).
+
+Process:
+	MODEL_UAV
+States:
+	6
+Transitions:
+	MODEL_UAV = Q0,
+	Q0	= ({chooseCamera?, getIdentifier?, getStream?, land?, moveWithIdentifier?, quit?, takeOff?, zoomIn?, zoomOut?} -> Q0),
+	Q1	= ({chooseCamera?, getStream?, land?, moveWithIdentifier?, quit?, takeOff?, zoomIn?, zoomOut?} -> Q0
+		  |getIdentifier -> Q2),
+	Q2	= ({chooseCamera?, getIdentifier?, getStream?, land?, quit?, zoomIn?, zoomOut?} -> Q0
+		  |takeOff -> Q3),
+	Q3	= ({chooseCamera?, getIdentifier?, getStream?, land?, quit?, takeOff?, zoomIn?, zoomOut?} -> Q0
+		  |moveWithIdentifier -> Q4),
+	Q4	= ({chooseCamera?, getIdentifier?, getStream?, moveWithIdentifier?, takeOff?, zoomIn?, zoomOut?} -> Q0
+		  |land -> Q5),
+	Q5	= ({chooseCamera?, getIdentifier?, getStream?, land?, moveWithIdentifier?, takeOff?, zoomIn?, zoomOut?} -> Q0
+		  |quit -> Q1).
+
+Process:
+	MODEL_WEATHER_SERVICE
+States:
+	2
+Transitions:
+	MODEL_WEATHER_SERVICE = Q0,
+	Q0	= ({getForecast?, getHumidity?, getTemperature?, getWind?} -> Q0),
+	Q1	= ({getHumidity?, getTemperature?, getWind?} -> Q0
+		  |getForecast -> Q1).
+
+Process:
+	Move
+States:
+	9
+Transitions:
+	Move = Q0,
+	Q0	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |moveWithTokenI -> Q2
+		  |moveWithIdentifier -> Q4),
+	Q1	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |moveWithTokenI -> Q2
+		  |{moveWithIdentifier, moveWithTokenO} -> Q4),
+	Q2	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithTokenI, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |moveWithIdentifier -> Q3
+		  |moveWithTokenO -> Q4),
+	Q3	= (moveWithTokenO -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3),
+	Q4	= STOP,
+	Q5	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |moveWithTokenI -> Q2
+		  |moveWithIdentifier -> Q4
+		  |getTokenI -> Q6),
+	Q6	= ({chooseCamera, getHumidity, getStream, getTemperature, getTokenI, getVideoI, getVideoO, getWeatherO, getWind, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |{moveWithIdentifier, moveWithTokenO} -> Q4
+		  |{exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenO, getWeatherI, land, quit} -> Q6
+		  |moveWithTokenI -> Q7),
+	Q7	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithTokenI, quit, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q2
+		  |moveWithTokenO -> Q4
+		  |takeOff -> Q7
+		  |moveWithIdentifier -> Q8),
+	Q8	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3
+		  |moveWithTokenO -> Q6).
+
+Process:
+	TakeOff
+States:
+	5
+Transitions:
+	TakeOff = Q0,
+	Q0	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenO, quit, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q0
+		  |moveWithTokenI -> Q1
+		  |takeOff -> Q2),
+	Q1	= (moveWithTokenO -> Q0
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1),
+	Q2	= STOP,
+	Q3	= ({chooseCamera, getHumidity, getStream, getTemperature, getVideoI, getVideoO, getWeatherO, getWind, moveWithIdentifier, moveWithTokenO, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q0
+		  |takeOff -> Q2
+		  |{exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenI, getTokenO, getWeatherI, land, quit} -> Q3
+		  |moveWithTokenI -> Q4),
+	Q4	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithTokenI, quit, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q1
+		  |moveWithTokenO -> Q3
+		  |{moveWithIdentifier, takeOff} -> Q4).
+
+
+Process:
+	UAV
+States:
+	7
+Transitions:
+	UAV = Q0,
+	Q0	= (getIdentifier -> Q1),
+	Q1	= (takeOff -> Q2),
+	Q2	= (land -> Q3
+		  |chooseCamera -> Q4
+		  |moveWithIdentifier -> Q6),
+	Q3	= (quit -> Q0),
+	Q4	= (chooseCamera -> Q4
+		  |getStream -> Q5
+		  |moveWithIdentifier -> Q6),
+	Q5	= (land -> Q3
+		  |chooseCamera -> Q4
+		  |{zoomIn, zoomOut} -> Q5
+		  |moveWithIdentifier -> Q6),
+	Q6	= (land -> Q3
+		  |chooseCamera -> Q4
+		  |moveWithIdentifier -> Q6).
+
+
+
+Process:
+	VideoStreaming
+States:
+	7
+Transitions:
+	VideoStreaming = Q0,
+	Q0	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getTemperature, getTokenI, getTokenO, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getVideoI -> Q2
+		  |getStream -> Q4),
+	Q1	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getTemperature, getTokenI, getTokenO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getVideoI -> Q2
+		  |{getStream, getVideoO} -> Q4),
+	Q2	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getTemperature, getTokenI, getTokenO, getVideoI, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getStream -> Q3
+		  |getVideoO -> Q4),
+	Q3	= (getVideoO -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3),
+	Q4	= STOP,
+	Q5	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getTemperature, getTokenO, getVideoO, getWeatherI, getWeatherO, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getVideoI -> Q2
+		  |getStream -> Q4
+		  |getTokenI -> Q6),
+	Q6	= ({chooseCamera, getHumidity, getTemperature, getTokenI, getWeatherO, getWind, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q1
+		  |getVideoI -> Q2
+		  |{getStream, getVideoO} -> Q4
+		  |{exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, takeOff} -> Q6).
+
+
+Process:
+	WEATHER_SERVICE
+States:
+	3
+Transitions:
+	WEATHER_SERVICE = Q0,
+	Q0	= (getForecast -> Q0
+		  |getTemperature -> Q1),
+	Q1	= (getHumidity -> Q2),
+	Q2	= (getWind -> Q0).
+
+
+Process:
+	Weather
+States:
+	14
+Transitions:
+	Weather = Q0,
+	Q0	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherO, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getWeatherI -> Q2
+		  |{getHumidity, getTemperature, getWind} -> Q10),
+	Q1	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getWeatherI -> Q2
+		  |{getHumidity, getTemperature, getWeatherO, getWind} -> Q10),
+	Q2	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getTemperature -> Q3
+		  |getHumidity -> Q4
+		  |getWind -> Q5
+		  |getWeatherO -> Q10),
+	Q3	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q3
+		  |getHumidity -> Q6
+		  |getWind -> Q7
+		  |getWeatherO -> Q10),
+	Q4	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q4
+		  |getTemperature -> Q6
+		  |getWind -> Q8
+		  |getWeatherO -> Q10),
+	Q5	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q5
+		  |getTemperature -> Q7
+		  |getHumidity -> Q8
+		  |getWeatherO -> Q10),
+	Q6	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q6
+		  |getWind -> Q9
+		  |getWeatherO -> Q10),
+	Q7	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q7
+		  |getHumidity -> Q9
+		  |getWeatherO -> Q10),
+	Q8	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q8
+		  |getTemperature -> Q9
+		  |getWeatherO -> Q10),
+	Q9	= (getWeatherO -> Q1
+		  |{chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getHumidity, getIdentifier, getStream, getTemperature, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, getWind, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q9),
+	Q10	= STOP,
+	Q11	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTokenO, getVideoI, getVideoO, getWeatherO, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q1
+		  |getWeatherI -> Q2
+		  |{getHumidity, getTemperature, getWind} -> Q10
+		  |getTokenI -> Q12),
+	Q12	= ({chooseCamera, getStream, getTokenI, getVideoI, getVideoO, selectCameraI, selectCameraO, zoomIn, zoomOut} -> Q1
+		  |{getHumidity, getTemperature, getWeatherO, getWind} -> Q10
+		  |{exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getTokenO, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, takeOff} -> Q12
+		  |getWeatherI -> Q13),
+	Q13	= ({chooseCamera, exitI, exitO, exitOp, getForecast, getForecastI, getForecastO, getIdentifier, getStream, getTokenI, getTokenO, getVideoI, getVideoO, getWeatherI, land, moveWithIdentifier, moveWithTokenI, moveWithTokenO, quit, selectCameraI, selectCameraO, takeOff, zoomIn, zoomOut} -> Q2
+		  |getTemperature -> Q3
+		  |getHumidity -> Q4
+		  |getWind -> Q5
+		  |getWeatherO -> Q10).
+
+
+// current states [8, 1, 6, 6, 6, 3, 10, 1, 1, 6, 3, 0, 6, 0, 13]
+/*
+Total time: 2 hours 7 minutes 7 seconds.
+Iteration count: 25
+There were 18 refinements in total.
+Last refinement was on iteration n°: 24
+Last refinement was at 1 hours 51 minutes 5 seconds.
+There were 0 resets in total.
+14.28% of Authentication's actions have been executed, and 80% of its states have been visited.
+55.88% of C2_A's actions have been executed, and 47.36% of its states have been visited.
+14.28% of Camera's actions have been executed, and 40% of its states have been visited.
+14.28% of Finish's actions have been executed, and 80% of its states have been visited.
+14.28% of Forecast's actions have been executed, and 80% of its states have been visited.
+28.57% of Land's actions have been executed, and 66.66% of its states have been visited.
+14.28% of Move's actions have been executed, and 80% of its states have been visited.
+28.57% of TakeOff's actions have been executed, and 66.66% of its states have been visited.
+57.14% of UAV's actions have been executed, and 71.42% of its states have been visited.
+14.28% of VideoStreaming's actions have been executed, and 40% of its states have been visited.
+84.21% of WEATHER_SERVICE's actions have been executed, and 33.33% of its states have been visited.
+5.71% of Weather's actions have been executed, and 18.18% of its states have been visited.
+*/

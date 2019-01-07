@@ -122,7 +122,7 @@ M_CWS = (login?->loginOk?->M_CWS | logout?->logoutOk?->M_CWS | getBook?->gotBook
 ||MODEL_CWS = (cws:M_CWS).
 
 //MODEL_PAY, MODEL_LIB Y MODEL_CWS no comparten acciones asi que pueden ir por separado
-exploration EXP =
+exploration BOOKSTORE_IO =
 {
 	environment = {PAY, LIB, CWS},
 	model = {MODEL_PAY, MODEL_LIB, MODEL_CWS},
