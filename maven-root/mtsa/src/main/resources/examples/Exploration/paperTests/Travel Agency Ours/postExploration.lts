@@ -1,0 +1,1459 @@
+//Resultado post exploracion de travel agency:
+
+Process:
+	MODEL
+States:
+	79
+Transitions:
+	MODEL = Q0,
+	Q0	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0),
+	Q1	= ({agency.resp?, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |agency.idle -> Q1
+		  |noNetwork -> Q2
+		  |agency.req -> Q32),
+	Q2	= ({agency.resp?, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |agency.idle -> Q2
+		  |agency.req -> Q3
+		  |yesNetwork -> Q62),
+	Q3	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q4),
+	Q4	= ({car, flight}.buy? -> Q0
+		  |agency.resp -> Q1
+		  |car.query -> Q5
+		  |flight.query -> Q33),
+	Q5	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.querySuccess -> Q6
+		  |car.queryFail -> Q32
+		  |noNetwork -> Q64),
+	Q6	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q7),
+	Q7	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q8),
+	Q8	= ({agency.resp?, car.buy?, flight.{buy?, reset?}} -> Q0
+		  |flight.query -> Q9
+		  |car.reset -> Q32
+		  |car.reserve -> Q63),
+	Q9	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |flight.queryFail -> Q6
+		  |flight.querySuccess -> Q10
+		  |noNetwork -> Q68),
+	Q10	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q11),
+	Q11	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q12),
+	Q12	= ({agency.resp?, {car, flight}.{buy?, reset?}} -> Q0
+		  |flight.reserve -> Q13
+		  |car.reserve -> Q42),
+	Q13	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, yesNetwork?} -> Q0
+		  |flight.reserveFail -> Q6
+		  |noNetwork -> Q14
+		  |flight.reserveSuccess -> Q16),
+	Q14	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q15),
+	Q15	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.reserveFail -> Q6
+		  |flight.reserveSuccess -> Q16),
+	Q16	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q17),
+	Q17	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q18),
+	Q18	= ({agency.resp?, {car, flight}.{buy?, reset?}} -> Q0
+		  |car.reserve -> Q19),
+	Q19	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.reserveSuccess -> Q20
+		  |car.reserveFail -> Q55
+		  |noNetwork -> Q75),
+	Q20	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q21),
+	Q21	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q22),
+	Q22	= ({agency.resp?, {car, flight}.reset?} -> Q0
+		  |flight.buy -> Q23
+		  |car.buy -> Q54),
+	Q23	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q24
+		  |flight.{buyFail, buySuccess} -> Q26),
+	Q24	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q25),
+	Q25	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.{buyFail, buySuccess} -> Q26),
+	Q26	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q27),
+	Q27	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q28),
+	Q28	= (agency.resp? -> Q0
+		  |car.buy -> Q29
+		  |flight.query -> Q49),
+	Q29	= ({agency.{idle?, req?, resp?}, car.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q30
+		  |car.{buyFail, buySuccess} -> Q32),
+	Q30	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q31),
+	Q31	= ({agency.{idle?, req?, resp?}, car.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.{buyFail, buySuccess} -> Q32),
+	Q32	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q3),
+	Q33	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |flight.queryFail -> Q32
+		  |noNetwork -> Q34
+		  |flight.querySuccess -> Q36),
+	Q34	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q35),
+	Q35	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.queryFail -> Q32
+		  |flight.querySuccess -> Q36),
+	Q36	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q37),
+	Q37	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q38),
+	Q38	= ({agency.resp?, car.{buy?, reset?}, flight.buy?} -> Q0
+		  |flight.reset -> Q32
+		  |car.query -> Q39
+		  |flight.reserve -> Q59),
+	Q39	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.querySuccess -> Q10
+		  |car.queryFail -> Q36
+		  |noNetwork -> Q40),
+	Q40	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q41),
+	Q41	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.querySuccess -> Q10
+		  |car.queryFail -> Q36),
+	Q42	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.reserveFail -> Q36
+		  |noNetwork -> Q43
+		  |car.reserveSuccess -> Q45),
+	Q43	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q44),
+	Q44	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.reserveFail -> Q36
+		  |car.reserveSuccess -> Q45),
+	Q45	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q46),
+	Q46	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q47),
+	Q47	= ({agency.resp?, {car, flight}.{buy?, reset?}} -> Q0
+		  |flight.reserve -> Q48),
+	Q48	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, yesNetwork?} -> Q0
+		  |flight.reserveSuccess -> Q20
+		  |flight.reserveFail -> Q26
+		  |noNetwork -> Q52),
+	Q49	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |flight.queryFail -> Q26
+		  |flight.querySuccess -> Q45
+		  |noNetwork -> Q50),
+	Q50	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q51),
+	Q51	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.queryFail -> Q26
+		  |flight.querySuccess -> Q45),
+	Q52	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q53),
+	Q53	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.reserveSuccess -> Q20
+		  |flight.reserveFail -> Q26),
+	Q54	= ({agency.{idle?, req?, resp?}, car.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.{buyFail, buySuccess} -> Q55
+		  |noNetwork -> Q73),
+	Q55	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |noNetwork -> Q56),
+	Q56	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q57),
+	Q57	= (agency.resp? -> Q0
+		  |flight.buy -> Q58
+		  |car.query -> Q70),
+	Q58	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |flight.{buyFail, buySuccess} -> Q32
+		  |noNetwork -> Q77),
+	Q59	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, yesNetwork?} -> Q0
+		  |flight.reserveFail -> Q32
+		  |flight.reserveSuccess -> Q55
+		  |noNetwork -> Q60),
+	Q60	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q61),
+	Q61	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.reserveFail -> Q32
+		  |flight.reserveSuccess -> Q55),
+	Q62	= ({agency.resp?, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |agency.req -> Q4
+		  |agency.idle -> Q62),
+	Q63	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.reserveSuccess -> Q26
+		  |car.reserveFail -> Q32
+		  |noNetwork -> Q66),
+	Q64	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q65),
+	Q65	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.querySuccess -> Q6
+		  |car.queryFail -> Q32),
+	Q66	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q67),
+	Q67	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.reserveSuccess -> Q26
+		  |car.reserveFail -> Q32),
+	Q68	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q69),
+	Q69	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.queryFail -> Q6
+		  |flight.querySuccess -> Q10),
+	Q70	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, yesNetwork?} -> Q0
+		  |car.querySuccess -> Q16
+		  |car.queryFail -> Q55
+		  |noNetwork -> Q71),
+	Q71	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q72),
+	Q72	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.querySuccess -> Q16
+		  |car.queryFail -> Q55),
+	Q73	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q74),
+	Q74	= ({agency.{idle?, req?, resp?}, car.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.{buyFail, buySuccess} -> Q55),
+	Q75	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q76),
+	Q76	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reset?}, flight.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |car.reserveSuccess -> Q20
+		  |car.reserveFail -> Q55),
+	Q77	= ({agency.{idle?, req?, resp?}, {car, flight}.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, noNetwork?} -> Q0
+		  |yesNetwork -> Q78),
+	Q78	= ({agency.{idle?, req?, resp?}, car.{buy?, buyFail?, buySuccess?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, flight.{buy?, query?, queryFail?, querySuccess?, reserve?, reserveFail?, reserveSuccess?, reset?}, {noNetwork?, yesNetwork?}} -> Q0
+		  |flight.{buyFail, buySuccess} -> Q32).
+
+
+		  Process:
+	QueryImpliesNoResetting
+States:
+	8
+Transitions:
+	QueryImpliesNoResetting = Q0,
+	Q0	= ({agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q0
+		  |car.queryFail -> Q1
+		  |flight.queryFail -> Q2),
+	Q1	= (car.query -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q1
+		  |flight.queryFail -> Q3
+		  |flight.query -> Q4),
+	Q2	= (flight.query -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q2
+		  |car.queryFail -> Q3
+		  |car.query -> Q4),
+	Q3	= ({agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q3
+		  |{car, flight}.query -> Q4),
+	Q4	= STOP,
+	Q5	= ({car, flight}.reset -> Q0
+		  |{agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q5
+		  |flight.queryFail -> Q6
+		  |car.queryFail -> Q7),
+	Q6	= ({agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, querySuccess}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |car.queryFail -> Q3
+		  |car.query -> Q4
+		  |flight.query -> Q5
+		  |{car.{reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q6),
+	Q7	= ({agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, querySuccess}} -> Q1
+		  |flight.queryFail -> Q3
+		  |flight.query -> Q4
+		  |car.query -> Q5
+		  |{flight.{reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q7).
+
+
+Process:
+	QueryImpliesNotBought
+States:
+	9
+Transitions:
+	QueryImpliesNotBought = Q0,
+	Q0	= ({agency.{idle, req, resp}, {car, flight}.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q0
+		  |car.buySuccess -> Q1
+		  |flight.buySuccess -> Q2),
+	Q1	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q1
+		  |flight.buySuccess -> Q3
+		  |car.query -> Q4),
+	Q2	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q2
+		  |car.buySuccess -> Q3
+		  |flight.query -> Q4),
+	Q3	= (agency.req -> Q0
+		  |{agency.{idle, resp}, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q3
+		  |{car, flight}.query -> Q4),
+	Q4	= STOP,
+	Q5	= (agency.resp -> Q0
+		  |{agency.{idle, req}, {car, flight}.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q5
+		  |flight.buySuccess -> Q6
+		  |car.buySuccess -> Q8),
+	Q6	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.reset, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |flight.query -> Q4
+		  |{car.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q6
+		  |car.buySuccess -> Q7),
+	Q7	= ({car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset} -> Q3
+		  |{car, flight}.query -> Q4
+		  |agency.req -> Q5
+		  |{agency.{idle, resp}, {noNetwork, yesNetwork}} -> Q7),
+	Q8	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.reset} -> Q1
+		  |car.query -> Q4
+		  |flight.buySuccess -> Q7
+		  |{flight.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q8).
+
+
+Process:
+	ReserveBeforeBuy
+States:
+	26
+Transitions:
+	ReserveBeforeBuy = Q0,
+	Q0	= ({agency.{idle, req, resp}, {car, flight}.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q0
+		  |car.reserveSuccess -> Q1
+		  |car.buySuccess -> Q2
+		  |flight.reserveSuccess -> Q3
+		  |flight.buySuccess -> Q4
+		  |{car, flight}.buy -> Q16),
+	Q1	= (car.buyFail -> Q0
+		  |{agency.{idle, req, resp}, car.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q1
+		  |car.buySuccess -> Q2
+		  |flight.reserveSuccess -> Q5
+		  |flight.buySuccess -> Q6
+		  |{car, flight}.buy -> Q16),
+	Q2	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q2
+		  |car.reserveSuccess -> Q7
+		  |flight.reserveSuccess -> Q8
+		  |flight.buySuccess -> Q9
+		  |{car, flight}.buy -> Q16),
+	Q3	= (flight.buyFail -> Q0
+		  |{agency.{idle, req, resp}, car.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q3
+		  |flight.buySuccess -> Q4
+		  |car.reserveSuccess -> Q5
+		  |car.buySuccess -> Q8
+		  |{car, flight}.buy -> Q16),
+	Q4	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q4
+		  |car.reserveSuccess -> Q6
+		  |car.buySuccess -> Q9
+		  |flight.reserveSuccess -> Q10
+		  |{car, flight}.buy -> Q16),
+	Q5	= (flight.buyFail -> Q1
+		  |car.buyFail -> Q3
+		  |{agency.{idle, req, resp}, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q5
+		  |flight.buySuccess -> Q6
+		  |car.buySuccess -> Q8),
+	Q6	= (agency.req -> Q1
+		  |car.buyFail -> Q4
+		  |{agency.{idle, resp}, car.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q6
+		  |car.buySuccess -> Q9
+		  |flight.reserveSuccess -> Q11),
+	Q7	= (agency.req -> Q1
+		  |car.{buyFail, buySuccess} -> Q2
+		  |{agency.{idle, resp}, car.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q7
+		  |flight.reserveSuccess -> Q12
+		  |flight.buySuccess -> Q13
+		  |{car, flight}.buy -> Q16),
+	Q8	= (flight.buyFail -> Q2
+		  |agency.req -> Q3
+		  |{agency.{idle, resp}, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q8
+		  |flight.buySuccess -> Q9
+		  |car.reserveSuccess -> Q12),
+	Q9	= (agency.req -> Q0
+		  |{agency.{idle, resp}, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q9
+		  |car.reserveSuccess -> Q13
+		  |flight.reserveSuccess -> Q14),
+	Q10	= (agency.req -> Q3
+		  |flight.{buyFail, buySuccess} -> Q4
+		  |{agency.{idle, resp}, car.{buyFail, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q10
+		  |car.reserveSuccess -> Q11
+		  |car.buySuccess -> Q14
+		  |{car, flight}.buy -> Q16),
+	Q11	= (agency.req -> Q5
+		  |flight.{buyFail, buySuccess} -> Q6
+		  |car.buyFail -> Q10
+		  |{agency.{idle, resp}, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q11
+		  |car.buySuccess -> Q14),
+	Q12	= (agency.req -> Q5
+		  |flight.buyFail -> Q7
+		  |car.{buyFail, buySuccess} -> Q8
+		  |{agency.{idle, resp}, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q12
+		  |flight.buySuccess -> Q13),
+	Q13	= (agency.req -> Q1
+		  |car.{buyFail, buySuccess} -> Q9
+		  |{agency.{idle, resp}, car.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q13
+		  |flight.reserveSuccess -> Q15),
+	Q14	= (agency.req -> Q3
+		  |flight.{buyFail, buySuccess} -> Q9
+		  |{agency.{idle, resp}, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q14
+		  |car.reserveSuccess -> Q15),
+	Q15	= (agency.req -> Q5
+		  |flight.{buyFail, buySuccess} -> Q13
+		  |car.{buyFail, buySuccess} -> Q14
+		  |{agency.{idle, resp}, {car, flight}.{buy, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q15),
+	Q16	= STOP,
+	Q17	= ({agency.resp, {car, flight}.buyFail} -> Q0
+		  |car.buySuccess -> Q2
+		  |flight.buySuccess -> Q4
+		  |{car, flight}.buy -> Q16
+		  |{agency.{idle, req}, {car, flight}.{query, queryFail, querySuccess, reserve, reserveFail, reset}, {noNetwork, yesNetwork}} -> Q17
+		  |flight.reserveSuccess -> Q18
+		  |car.reserveSuccess -> Q22),
+	Q18	= (flight.buyFail -> Q0
+		  |{agency.{idle, req, resp}, car.{buyFail, reset}, flight.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q3
+		  |flight.buySuccess -> Q4
+		  |car.buySuccess -> Q8
+		  |{car, flight}.buy -> Q16
+		  |{car.{query, queryFail, querySuccess, reserve, reserveFail}, {noNetwork, yesNetwork}} -> Q18
+		  |car.reserveSuccess -> Q19),
+	Q19	= ({agency.{idle, req, resp}, {car, flight}.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q5
+		  |car.buyFail -> Q18
+		  |{{car, flight}.buy, {noNetwork, yesNetwork}} -> Q19
+		  |flight.buySuccess -> Q20
+		  |flight.buyFail -> Q22
+		  |car.buySuccess -> Q23),
+	Q20	= (agency.req -> Q1
+		  |{agency.{idle, resp}, car.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q6
+		  |flight.reserveSuccess -> Q11
+		  |{car.buy, {noNetwork, yesNetwork}} -> Q20
+		  |car.buySuccess -> Q21
+		  |car.buyFail -> Q25),
+	Q21	= ({car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset} -> Q9
+		  |car.reserveSuccess -> Q13
+		  |flight.reserveSuccess -> Q14
+		  |agency.req -> Q17
+		  |{agency.{idle, resp}, {noNetwork, yesNetwork}} -> Q21),
+	Q22	= (car.buyFail -> Q0
+		  |{agency.{idle, req, resp}, car.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buyFail, reset}} -> Q1
+		  |car.buySuccess -> Q2
+		  |flight.buySuccess -> Q6
+		  |{car, flight}.buy -> Q16
+		  |flight.reserveSuccess -> Q19
+		  |{flight.{query, queryFail, querySuccess, reserve, reserveFail}, {noNetwork, yesNetwork}} -> Q22),
+	Q23	= (agency.req -> Q3
+		  |{agency.{idle, resp}, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q8
+		  |car.reserveSuccess -> Q12
+		  |flight.buySuccess -> Q21
+		  |{flight.buy, {noNetwork, yesNetwork}} -> Q23
+		  |flight.buyFail -> Q24),
+	Q24	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}, flight.{buyFail, reset}} -> Q2
+		  |car.reserveSuccess -> Q7
+		  |flight.buySuccess -> Q9
+		  |{car, flight}.buy -> Q16
+		  |flight.reserveSuccess -> Q23
+		  |{flight.{query, queryFail, querySuccess, reserve, reserveFail}, {noNetwork, yesNetwork}} -> Q24),
+	Q25	= (agency.req -> Q0
+		  |{agency.{idle, resp}, car.{buyFail, reset}, flight.{buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reset}} -> Q4
+		  |car.buySuccess -> Q9
+		  |flight.reserveSuccess -> Q10
+		  |{car, flight}.buy -> Q16
+		  |car.reserveSuccess -> Q20
+		  |{car.{query, queryFail, querySuccess, reserve, reserveFail}, {noNetwork, yesNetwork}} -> Q25).
+
+
+Process:
+	ResetImpliesQueryingFailure
+States:
+	8
+Transitions:
+	ResetImpliesQueryingFailure = Q0,
+	Q0	= ({agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q0
+		  |car.queryFail -> Q1
+		  |flight.queryFail -> Q2
+		  |{car, flight}.reset -> Q4),
+	Q1	= (car.query -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q1
+		  |flight.queryFail -> Q3),
+	Q2	= (flight.query -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q2
+		  |car.queryFail -> Q3),
+	Q3	= (flight.query -> Q1
+		  |car.query -> Q2
+		  |{agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q3),
+	Q4	= STOP,
+	Q5	= ({car, flight}.reset -> Q4
+		  |{agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q5
+		  |flight.queryFail -> Q6
+		  |car.queryFail -> Q7),
+	Q6	= ({agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, query, querySuccess}, flight.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |car.queryFail -> Q3
+		  |flight.query -> Q5
+		  |{car.{reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q6),
+	Q7	= ({agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, querySuccess}} -> Q1
+		  |flight.queryFail -> Q3
+		  |car.query -> Q5
+		  |{flight.{reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q7).
+
+
+Process:
+	ServiceQueryImpliesUsrReq
+States:
+	5
+Transitions:
+	ServiceQueryImpliesUsrReq = Q0,
+	Q0	= ({agency.{idle, resp}, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q0
+		  |agency.req -> Q1
+		  |{car, flight}.query -> Q2),
+	Q1	= (agency.resp -> Q0
+		  |{agency.{idle, req}, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q1),
+	Q2	= STOP,
+	Q3	= ({agency.resp, {car, flight}.{buy, buyFail, buySuccess, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q0
+		  |{car, flight}.query -> Q2
+		  |{agency.idle, {noNetwork, yesNetwork}} -> Q3
+		  |agency.req -> Q4),
+	Q4	= (agency.{idle, req} -> Q1
+		  |agency.resp -> Q3
+		  |{{car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q4).
+
+Process:
+	SuccessfulyFoundBeforeReserve
+States:
+	9
+Transitions:
+	SuccessfulyFoundBeforeReserve = Q0,
+	Q0	= ({agency.{idle, req, resp}, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q0
+		  |car.querySuccess -> Q1
+		  |flight.querySuccess -> Q2
+		  |{car, flight}.reserve -> Q4),
+	Q1	= (car.{buyFail, reserveFail, reset} -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buySuccess, query, queryFail, querySuccess, reserveSuccess}, flight.{buy, buyFail, buySuccess, query, queryFail, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q1
+		  |flight.querySuccess -> Q3
+		  |{car, flight}.reserve -> Q4),
+	Q2	= (flight.{buyFail, reserveFail, reset} -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, query, queryFail, reserveFail, reserveSuccess, reset}, flight.{buy, buySuccess, query, queryFail, querySuccess, reserveSuccess}, {noNetwork, yesNetwork}} -> Q2
+		  |car.querySuccess -> Q3
+		  |{car, flight}.reserve -> Q4),
+	Q3	= (flight.{buyFail, reserveFail, reset} -> Q1
+		  |car.{buyFail, reserveFail, reset} -> Q2
+		  |{agency.{idle, req, resp}, {car, flight}.{buy, buySuccess, query, queryFail, querySuccess, reserve, reserveSuccess}, {noNetwork, yesNetwork}} -> Q3),
+	Q4	= STOP,
+	Q5	= ({agency.resp, {car, flight}.{buy, buyFail, buySuccess, reserveFail, reserveSuccess, reset}} -> Q0
+		  |{car, flight}.reserve -> Q4
+		  |{agency.{idle, req}, {car, flight}.{query, queryFail}, {noNetwork, yesNetwork}} -> Q5
+		  |car.querySuccess -> Q6
+		  |flight.querySuccess -> Q8),
+	Q6	= (car.{buyFail, reserveFail} -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buySuccess, reserveSuccess}, flight.{buy, buyFail, buySuccess, reserveFail, reserveSuccess, reset}} -> Q1
+		  |{car, flight}.reserve -> Q4
+		  |car.reset -> Q5
+		  |{car.{query, queryFail, querySuccess}, flight.{query, queryFail}, {noNetwork, yesNetwork}} -> Q6
+		  |flight.querySuccess -> Q7),
+	Q7	= (flight.{buyFail, reserveFail, reset} -> Q6
+		  |{agency.{idle, req, resp}, {car, flight}.{buy, buySuccess, query, queryFail, querySuccess, reserve, reserveSuccess}, {noNetwork, yesNetwork}} -> Q7
+		  |car.{buyFail, reserveFail, reset} -> Q8),
+	Q8	= (flight.{buyFail, reserveFail} -> Q0
+		  |{agency.{idle, req, resp}, car.{buy, buyFail, buySuccess, reserveFail, reserveSuccess, reset}, flight.{buy, buySuccess, reserveSuccess}} -> Q2
+		  |{car, flight}.reserve -> Q4
+		  |flight.reset -> Q5
+		  |car.querySuccess -> Q7
+		  |{car.{query, queryFail}, flight.{query, queryFail, querySuccess}, {noNetwork, yesNetwork}} -> Q8).
+
+
+Process:
+	UsrRspImpliesAllBought
+States:
+	9
+Transitions:
+	UsrRspImpliesAllBought = Q0,
+	Q0	= ({agency.{idle, req}, {car, flight}.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q0
+		  |car.buySuccess -> Q1
+		  |flight.buySuccess -> Q2
+		  |agency.resp -> Q4),
+	Q1	= (agency.req -> Q0
+		  |{agency.idle, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q1
+		  |flight.buySuccess -> Q3
+		  |agency.resp -> Q4),
+	Q2	= (agency.req -> Q0
+		  |{agency.idle, car.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q2
+		  |car.buySuccess -> Q3
+		  |agency.resp -> Q4),
+	Q3	= (agency.req -> Q0
+		  |{agency.{idle, resp}, {car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q3),
+	Q4	= STOP,
+	Q5	= (agency.resp -> Q4
+		  |{agency.{idle, req}, {car, flight}.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, {noNetwork, yesNetwork}} -> Q5
+		  |flight.buySuccess -> Q6
+		  |car.buySuccess -> Q8),
+	Q6	= (agency.req -> Q0
+		  |{agency.idle, car.reset, flight.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}} -> Q2
+		  |agency.resp -> Q4
+		  |{car.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q6
+		  |car.buySuccess -> Q7),
+	Q7	= ({car, flight}.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset} -> Q3
+		  |agency.req -> Q5
+		  |{agency.{idle, resp}, {noNetwork, yesNetwork}} -> Q7),
+	Q8	= (agency.req -> Q0
+		  |{agency.idle, car.{buy, buyFail, buySuccess, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess, reset}, flight.reset} -> Q1
+		  |agency.resp -> Q4
+		  |flight.buySuccess -> Q7
+		  |{flight.{buy, buyFail, query, queryFail, querySuccess, reserve, reserveFail, reserveSuccess}, {noNetwork, yesNetwork}} -> Q8).
+
+
+Process:
+	WORLD
+States:
+	216
+Transitions:
+	WORLD = Q0,
+	Q0	= (agency.idle -> Q0
+		  |noNetwork -> Q1
+		  |agency.req -> Q209
+		  |flight.query -> Q210
+		  |car.query -> Q213),
+	Q1	= (agency.idle -> Q1
+		  |yesNetwork -> Q2
+		  |agency.req -> Q208),
+	Q2	= (agency.idle -> Q2
+		  |agency.req -> Q3
+		  |flight.query -> Q210
+		  |car.query -> Q213),
+	Q3	= (agency.resp -> Q0
+		  |flight.query -> Q4
+		  |car.query -> Q205),
+	Q4	= (noNetwork -> Q5
+		  |flight.querySuccess -> Q7
+		  |car.query -> Q199
+		  |flight.queryFail -> Q209
+		  |agency.resp -> Q210),
+	Q5	= (yesNetwork -> Q6),
+	Q6	= (flight.querySuccess -> Q7
+		  |car.query -> Q199
+		  |flight.queryFail -> Q209
+		  |agency.resp -> Q210),
+	Q7	= (noNetwork -> Q8
+		  |agency.resp -> Q10
+		  |flight.reserve -> Q197
+		  |car.query -> Q198
+		  |flight.reset -> Q209),
+	Q8	= (yesNetwork -> Q9),
+	Q9	= (agency.resp -> Q10
+		  |flight.reserve -> Q197
+		  |car.query -> Q198
+		  |flight.reset -> Q209),
+	Q10	= (flight.reset -> Q0
+		  |agency.req -> Q7
+		  |agency.idle -> Q10
+		  |noNetwork -> Q11
+		  |flight.reserve -> Q13
+		  |car.query -> Q192),
+	Q11	= (agency.req -> Q8
+		  |agency.idle -> Q11
+		  |yesNetwork -> Q12),
+	Q12	= (flight.reset -> Q0
+		  |agency.req -> Q9
+		  |agency.idle -> Q12
+		  |flight.reserve -> Q13
+		  |car.query -> Q192),
+	Q13	= (flight.reserveFail -> Q0
+		  |agency.idle -> Q13
+		  |noNetwork -> Q14
+		  |flight.reserveSuccess -> Q186
+		  |car.query -> Q189
+		  |agency.req -> Q197),
+	Q14	= (agency.idle -> Q14
+		  |yesNetwork -> Q15
+		  |agency.req -> Q185),
+	Q15	= (flight.reserveFail -> Q0
+		  |agency.idle -> Q15
+		  |agency.req -> Q16
+		  |flight.reserveSuccess -> Q186
+		  |car.query -> Q189),
+	Q16	= (agency.resp -> Q13
+		  |flight.reserveSuccess -> Q17
+		  |car.query -> Q182
+		  |flight.reserveFail -> Q209),
+	Q17	= (noNetwork -> Q18
+		  |flight.buy -> Q20
+		  |car.query -> Q176
+		  |agency.resp -> Q186),
+	Q18	= (yesNetwork -> Q19),
+	Q19	= (flight.buy -> Q20
+		  |car.query -> Q176
+		  |agency.resp -> Q186),
+	Q20	= (noNetwork -> Q21
+		  |agency.resp -> Q23
+		  |car.query -> Q175
+		  |flight.{buyFail, buySuccess} -> Q209),
+	Q21	= (yesNetwork -> Q22),
+	Q22	= (agency.resp -> Q23
+		  |car.query -> Q175
+		  |flight.{buyFail, buySuccess} -> Q209),
+	Q23	= (flight.{buyFail, buySuccess} -> Q0
+		  |agency.req -> Q20
+		  |agency.idle -> Q23
+		  |noNetwork -> Q24
+		  |car.query -> Q26),
+	Q24	= (agency.req -> Q21
+		  |agency.idle -> Q24
+		  |yesNetwork -> Q25),
+	Q25	= (flight.{buyFail, buySuccess} -> Q0
+		  |agency.req -> Q22
+		  |agency.idle -> Q25
+		  |car.query -> Q26),
+	Q26	= (car.queryFail -> Q23
+		  |agency.idle -> Q26
+		  |noNetwork -> Q27
+		  |car.querySuccess -> Q172
+		  |agency.req -> Q175
+		  |flight.{buyFail, buySuccess} -> Q213),
+	Q27	= (agency.idle -> Q27
+		  |yesNetwork -> Q28
+		  |agency.req -> Q171),
+	Q28	= (car.queryFail -> Q23
+		  |agency.idle -> Q28
+		  |agency.req -> Q29
+		  |car.querySuccess -> Q172
+		  |flight.{buyFail, buySuccess} -> Q213),
+	Q29	= (car.queryFail -> Q20
+		  |agency.resp -> Q26
+		  |car.querySuccess -> Q30
+		  |flight.{buyFail, buySuccess} -> Q205),
+	Q30	= (car.reset -> Q20
+		  |noNetwork -> Q31
+		  |flight.{buyFail, buySuccess} -> Q33
+		  |car.reserve -> Q170
+		  |agency.resp -> Q172),
+	Q31	= (yesNetwork -> Q32),
+	Q32	= (car.reset -> Q20
+		  |flight.{buyFail, buySuccess} -> Q33
+		  |car.reserve -> Q170
+		  |agency.resp -> Q172),
+	Q33	= (noNetwork -> Q34
+		  |agency.resp -> Q36
+		  |flight.query -> Q168
+		  |car.reserve -> Q169
+		  |car.reset -> Q209),
+	Q34	= (yesNetwork -> Q35),
+	Q35	= (agency.resp -> Q36
+		  |flight.query -> Q168
+		  |car.reserve -> Q169
+		  |car.reset -> Q209),
+	Q36	= (car.reset -> Q0
+		  |agency.req -> Q33
+		  |agency.idle -> Q36
+		  |noNetwork -> Q37
+		  |flight.query -> Q39
+		  |car.reserve -> Q163),
+	Q37	= (agency.req -> Q34
+		  |agency.idle -> Q37
+		  |yesNetwork -> Q38),
+	Q38	= (car.reset -> Q0
+		  |agency.req -> Q35
+		  |agency.idle -> Q38
+		  |flight.query -> Q39
+		  |car.reserve -> Q163),
+	Q39	= (flight.queryFail -> Q36
+		  |agency.idle -> Q39
+		  |noNetwork -> Q40
+		  |flight.querySuccess -> Q157
+		  |car.reserve -> Q160
+		  |agency.req -> Q168
+		  |car.reset -> Q210),
+	Q40	= (agency.idle -> Q40
+		  |yesNetwork -> Q41
+		  |agency.req -> Q156),
+	Q41	= (flight.queryFail -> Q36
+		  |agency.idle -> Q41
+		  |agency.req -> Q42
+		  |flight.querySuccess -> Q157
+		  |car.reserve -> Q160
+		  |car.reset -> Q210),
+	Q42	= (car.reset -> Q4
+		  |flight.queryFail -> Q33
+		  |agency.resp -> Q39
+		  |flight.querySuccess -> Q43
+		  |car.reserve -> Q153),
+	Q43	= (car.reset -> Q7
+		  |flight.reset -> Q33
+		  |noNetwork -> Q44
+		  |flight.reserve -> Q46
+		  |car.reserve -> Q147
+		  |agency.resp -> Q157),
+	Q44	= (yesNetwork -> Q45),
+	Q45	= (car.reset -> Q7
+		  |flight.reset -> Q33
+		  |flight.reserve -> Q46
+		  |car.reserve -> Q147
+		  |agency.resp -> Q157),
+	Q46	= (flight.reserveFail -> Q33
+		  |noNetwork -> Q47
+		  |agency.resp -> Q49
+		  |flight.reserveSuccess -> Q145
+		  |car.reserve -> Q146
+		  |car.reset -> Q197),
+	Q47	= (yesNetwork -> Q48),
+	Q48	= (flight.reserveFail -> Q33
+		  |agency.resp -> Q49
+		  |flight.reserveSuccess -> Q145
+		  |car.reserve -> Q146
+		  |car.reset -> Q197),
+	Q49	= (car.reset -> Q13
+		  |flight.reserveFail -> Q36
+		  |agency.req -> Q46
+		  |agency.idle -> Q49
+		  |noNetwork -> Q50
+		  |flight.reserveSuccess -> Q52
+		  |car.reserve -> Q140),
+	Q50	= (agency.req -> Q47
+		  |agency.idle -> Q50
+		  |yesNetwork -> Q51),
+	Q51	= (car.reset -> Q13
+		  |flight.reserveFail -> Q36
+		  |agency.req -> Q48
+		  |agency.idle -> Q51
+		  |flight.reserveSuccess -> Q52
+		  |car.reserve -> Q140),
+	Q52	= (agency.idle -> Q52
+		  |noNetwork -> Q53
+		  |car.reserve -> Q132
+		  |agency.req -> Q145
+		  |flight.buy -> Q172
+		  |car.reset -> Q186),
+	Q53	= (agency.idle -> Q53
+		  |yesNetwork -> Q54
+		  |agency.req -> Q131),
+	Q54	= (agency.idle -> Q54
+		  |agency.req -> Q55
+		  |car.reserve -> Q132
+		  |flight.buy -> Q172
+		  |car.reset -> Q186),
+	Q55	= (car.reset -> Q17
+		  |flight.buy -> Q30
+		  |agency.resp -> Q52
+		  |car.reserve -> Q56),
+	Q56	= (car.reserveFail -> Q17
+		  |noNetwork -> Q57
+		  |car.reserveSuccess -> Q59
+		  |agency.resp -> Q132
+		  |flight.buy -> Q170),
+	Q57	= (yesNetwork -> Q58),
+	Q58	= (car.reserveFail -> Q17
+		  |car.reserveSuccess -> Q59
+		  |agency.resp -> Q132
+		  |flight.buy -> Q170),
+	Q59	= (noNetwork -> Q60
+		  |agency.resp -> Q62
+		  |flight.buy -> Q129
+		  |car.buy -> Q130),
+	Q60	= (yesNetwork -> Q61),
+	Q61	= (agency.resp -> Q62
+		  |flight.buy -> Q129
+		  |car.buy -> Q130),
+	Q62	= (agency.req -> Q59
+		  |agency.idle -> Q62
+		  |noNetwork -> Q63
+		  |flight.buy -> Q65
+		  |car.buy -> Q124),
+	Q63	= (agency.req -> Q60
+		  |agency.idle -> Q63
+		  |yesNetwork -> Q64),
+	Q64	= (agency.req -> Q61
+		  |agency.idle -> Q64
+		  |flight.buy -> Q65
+		  |car.buy -> Q124),
+	Q65	= (agency.idle -> Q65
+		  |noNetwork -> Q66
+		  |flight.{buyFail, buySuccess} -> Q118
+		  |car.buy -> Q121
+		  |agency.req -> Q129),
+	Q66	= (agency.idle -> Q66
+		  |yesNetwork -> Q67
+		  |agency.req -> Q117),
+	Q67	= (agency.idle -> Q67
+		  |agency.req -> Q68
+		  |flight.{buyFail, buySuccess} -> Q118
+		  |car.buy -> Q121),
+	Q68	= (agency.resp -> Q65
+		  |flight.{buyFail, buySuccess} -> Q69
+		  |car.buy -> Q114),
+	Q69	= (noNetwork -> Q70
+		  |flight.query -> Q72
+		  |car.buy -> Q113
+		  |agency.resp -> Q118),
+	Q70	= (yesNetwork -> Q71),
+	Q71	= (flight.query -> Q72
+		  |car.buy -> Q113
+		  |agency.resp -> Q118),
+	Q72	= (flight.queryFail -> Q69
+		  |noNetwork -> Q73
+		  |agency.resp -> Q75
+		  |flight.querySuccess -> Q111
+		  |car.buy -> Q112),
+	Q73	= (yesNetwork -> Q74),
+	Q74	= (flight.queryFail -> Q69
+		  |agency.resp -> Q75
+		  |flight.querySuccess -> Q111
+		  |car.buy -> Q112),
+	Q75	= (agency.req -> Q72
+		  |agency.idle -> Q75
+		  |noNetwork -> Q76
+		  |flight.querySuccess -> Q78
+		  |car.buy -> Q106
+		  |flight.queryFail -> Q118),
+	Q76	= (agency.req -> Q73
+		  |agency.idle -> Q76
+		  |yesNetwork -> Q77),
+	Q77	= (agency.req -> Q74
+		  |agency.idle -> Q77
+		  |flight.querySuccess -> Q78
+		  |car.buy -> Q106
+		  |flight.queryFail -> Q118),
+	Q78	= (agency.idle -> Q78
+		  |noNetwork -> Q79
+		  |flight.reserve -> Q100
+		  |car.buy -> Q103
+		  |agency.req -> Q111
+		  |flight.reset -> Q118),
+	Q79	= (agency.idle -> Q79
+		  |yesNetwork -> Q80
+		  |agency.req -> Q99),
+	Q80	= (agency.idle -> Q80
+		  |agency.req -> Q81
+		  |flight.reserve -> Q100
+		  |car.buy -> Q103
+		  |flight.reset -> Q118),
+	Q81	= (flight.reset -> Q69
+		  |agency.resp -> Q78
+		  |flight.reserve -> Q82
+		  |car.buy -> Q96),
+	Q82	= (flight.reserveSuccess -> Q59
+		  |flight.reserveFail -> Q69
+		  |noNetwork -> Q83
+		  |car.buy -> Q85
+		  |agency.resp -> Q100),
+	Q83	= (yesNetwork -> Q84),
+	Q84	= (flight.reserveSuccess -> Q59
+		  |flight.reserveFail -> Q69
+		  |car.buy -> Q85
+		  |agency.resp -> Q100),
+	Q85	= (noNetwork -> Q86
+		  |agency.resp -> Q88
+		  |flight.reserveFail -> Q113
+		  |flight.reserveSuccess -> Q130
+		  |car.{buyFail, buySuccess} -> Q197),
+	Q86	= (yesNetwork -> Q87),
+	Q87	= (agency.resp -> Q88
+		  |flight.reserveFail -> Q113
+		  |flight.reserveSuccess -> Q130
+		  |car.{buyFail, buySuccess} -> Q197),
+	Q88	= (car.{buyFail, buySuccess} -> Q13
+		  |agency.req -> Q85
+		  |agency.idle -> Q88
+		  |noNetwork -> Q89
+		  |flight.reserveFail -> Q91
+		  |flight.reserveSuccess -> Q124),
+	Q89	= (agency.req -> Q86
+		  |agency.idle -> Q89
+		  |yesNetwork -> Q90),
+	Q90	= (car.{buyFail, buySuccess} -> Q13
+		  |agency.req -> Q87
+		  |agency.idle -> Q90
+		  |flight.reserveFail -> Q91
+		  |flight.reserveSuccess -> Q124),
+	Q91	= (car.{buyFail, buySuccess} -> Q0
+		  |agency.idle -> Q91
+		  |noNetwork -> Q92
+		  |flight.query -> Q106
+		  |agency.req -> Q113),
+	Q92	= (agency.idle -> Q92
+		  |yesNetwork -> Q93
+		  |agency.req -> Q95),
+	Q93	= (car.{buyFail, buySuccess} -> Q0
+		  |agency.idle -> Q93
+		  |agency.req -> Q94
+		  |flight.query -> Q106),
+	Q94	= (agency.resp -> Q91
+		  |flight.query -> Q112
+		  |car.{buyFail, buySuccess} -> Q209),
+	Q95	= (yesNetwork -> Q94),
+	Q96	= (car.{buyFail, buySuccess} -> Q7
+		  |flight.reserve -> Q85
+		  |noNetwork -> Q97
+		  |agency.resp -> Q103
+		  |flight.reset -> Q113),
+	Q97	= (yesNetwork -> Q98),
+	Q98	= (car.{buyFail, buySuccess} -> Q7
+		  |flight.reserve -> Q85
+		  |agency.resp -> Q103
+		  |flight.reset -> Q113),
+	Q99	= (yesNetwork -> Q81),
+	Q100	= (flight.reserveSuccess -> Q62
+		  |agency.req -> Q82
+		  |car.buy -> Q88
+		  |agency.idle -> Q100
+		  |noNetwork -> Q101
+		  |flight.reserveFail -> Q118),
+	Q101	= (agency.req -> Q83
+		  |agency.idle -> Q101
+		  |yesNetwork -> Q102),
+	Q102	= (flight.reserveSuccess -> Q62
+		  |agency.req -> Q84
+		  |car.buy -> Q88
+		  |agency.idle -> Q102
+		  |flight.reserveFail -> Q118),
+	Q103	= (car.{buyFail, buySuccess} -> Q10
+		  |flight.reserve -> Q88
+		  |flight.reset -> Q91
+		  |agency.req -> Q96
+		  |agency.idle -> Q103
+		  |noNetwork -> Q104),
+	Q104	= (agency.req -> Q97
+		  |agency.idle -> Q104
+		  |yesNetwork -> Q105),
+	Q105	= (car.{buyFail, buySuccess} -> Q10
+		  |flight.reserve -> Q88
+		  |flight.reset -> Q91
+		  |agency.req -> Q98
+		  |agency.idle -> Q105),
+	Q106	= (flight.queryFail -> Q91
+		  |flight.querySuccess -> Q103
+		  |agency.idle -> Q106
+		  |noNetwork -> Q107
+		  |agency.req -> Q112
+		  |car.{buyFail, buySuccess} -> Q210),
+	Q107	= (agency.idle -> Q107
+		  |yesNetwork -> Q108
+		  |agency.req -> Q110),
+	Q108	= (flight.queryFail -> Q91
+		  |flight.querySuccess -> Q103
+		  |agency.idle -> Q108
+		  |agency.req -> Q109
+		  |car.{buyFail, buySuccess} -> Q210),
+	Q109	= (car.{buyFail, buySuccess} -> Q4
+		  |flight.querySuccess -> Q96
+		  |agency.resp -> Q106
+		  |flight.queryFail -> Q113),
+	Q110	= (yesNetwork -> Q109),
+	Q111	= (flight.reset -> Q69
+		  |agency.resp -> Q78
+		  |flight.reserve -> Q82
+		  |car.buy -> Q96
+		  |noNetwork -> Q99),
+	Q112	= (car.{buyFail, buySuccess} -> Q4
+		  |flight.querySuccess -> Q96
+		  |agency.resp -> Q106
+		  |noNetwork -> Q110
+		  |flight.queryFail -> Q113),
+	Q113	= (agency.resp -> Q91
+		  |noNetwork -> Q95
+		  |flight.query -> Q112
+		  |car.{buyFail, buySuccess} -> Q209),
+	Q114	= (car.{buyFail, buySuccess} -> Q20
+		  |flight.{buyFail, buySuccess} -> Q113
+		  |noNetwork -> Q115
+		  |agency.resp -> Q121),
+	Q115	= (yesNetwork -> Q116),
+	Q116	= (car.{buyFail, buySuccess} -> Q20
+		  |flight.{buyFail, buySuccess} -> Q113
+		  |agency.resp -> Q121),
+	Q117	= (yesNetwork -> Q68),
+	Q118	= (agency.req -> Q69
+		  |flight.query -> Q75
+		  |car.buy -> Q91
+		  |agency.idle -> Q118
+		  |noNetwork -> Q119),
+	Q119	= (agency.req -> Q70
+		  |agency.idle -> Q119
+		  |yesNetwork -> Q120),
+	Q120	= (agency.req -> Q71
+		  |flight.query -> Q75
+		  |car.buy -> Q91
+		  |agency.idle -> Q120),
+	Q121	= (car.{buyFail, buySuccess} -> Q23
+		  |flight.{buyFail, buySuccess} -> Q91
+		  |agency.req -> Q114
+		  |agency.idle -> Q121
+		  |noNetwork -> Q122),
+	Q122	= (agency.req -> Q115
+		  |agency.idle -> Q122
+		  |yesNetwork -> Q123),
+	Q123	= (car.{buyFail, buySuccess} -> Q23
+		  |flight.{buyFail, buySuccess} -> Q91
+		  |agency.req -> Q116
+		  |agency.idle -> Q123),
+	Q124	= (flight.buy -> Q121
+		  |agency.idle -> Q124
+		  |noNetwork -> Q125
+		  |agency.req -> Q130
+		  |car.{buyFail, buySuccess} -> Q186),
+	Q125	= (agency.idle -> Q125
+		  |yesNetwork -> Q126
+		  |agency.req -> Q128),
+	Q126	= (flight.buy -> Q121
+		  |agency.idle -> Q126
+		  |agency.req -> Q127
+		  |car.{buyFail, buySuccess} -> Q186),
+	Q127	= (car.{buyFail, buySuccess} -> Q17
+		  |flight.buy -> Q114
+		  |agency.resp -> Q124),
+	Q128	= (yesNetwork -> Q127),
+	Q129	= (agency.resp -> Q65
+		  |flight.{buyFail, buySuccess} -> Q69
+		  |car.buy -> Q114
+		  |noNetwork -> Q117),
+	Q130	= (car.{buyFail, buySuccess} -> Q17
+		  |flight.buy -> Q114
+		  |agency.resp -> Q124
+		  |noNetwork -> Q128),
+	Q131	= (yesNetwork -> Q55),
+	Q132	= (agency.req -> Q56
+		  |car.reserveSuccess -> Q62
+		  |agency.idle -> Q132
+		  |noNetwork -> Q133
+		  |flight.buy -> Q135
+		  |car.reserveFail -> Q186),
+	Q133	= (agency.req -> Q57
+		  |agency.idle -> Q133
+		  |yesNetwork -> Q134),
+	Q134	= (agency.req -> Q58
+		  |car.reserveSuccess -> Q62
+		  |agency.idle -> Q134
+		  |flight.buy -> Q135
+		  |car.reserveFail -> Q186),
+	Q135	= (car.reserveFail -> Q23
+		  |car.reserveSuccess -> Q65
+		  |agency.idle -> Q135
+		  |noNetwork -> Q136
+		  |flight.{buyFail, buySuccess} -> Q163
+		  |agency.req -> Q170),
+	Q136	= (agency.idle -> Q136
+		  |yesNetwork -> Q137
+		  |agency.req -> Q139),
+	Q137	= (car.reserveFail -> Q23
+		  |car.reserveSuccess -> Q65
+		  |agency.idle -> Q137
+		  |agency.req -> Q138
+		  |flight.{buyFail, buySuccess} -> Q163),
+	Q138	= (car.reserveFail -> Q20
+		  |car.reserveSuccess -> Q129
+		  |agency.resp -> Q135
+		  |flight.{buyFail, buySuccess} -> Q169),
+	Q139	= (yesNetwork -> Q138),
+	Q140	= (car.reserveFail -> Q13
+		  |car.reserveSuccess -> Q100
+		  |flight.reserveSuccess -> Q132
+		  |agency.idle -> Q140
+		  |noNetwork -> Q141
+		  |agency.req -> Q146
+		  |flight.reserveFail -> Q163),
+	Q141	= (agency.idle -> Q141
+		  |yesNetwork -> Q142
+		  |agency.req -> Q144),
+	Q142	= (car.reserveFail -> Q13
+		  |car.reserveSuccess -> Q100
+		  |flight.reserveSuccess -> Q132
+		  |agency.idle -> Q142
+		  |agency.req -> Q143
+		  |flight.reserveFail -> Q163),
+	Q143	= (flight.reserveSuccess -> Q56
+		  |car.reserveSuccess -> Q82
+		  |agency.resp -> Q140
+		  |flight.reserveFail -> Q169
+		  |car.reserveFail -> Q197),
+	Q144	= (yesNetwork -> Q143),
+	Q145	= (car.reset -> Q17
+		  |flight.buy -> Q30
+		  |agency.resp -> Q52
+		  |car.reserve -> Q56
+		  |noNetwork -> Q131),
+	Q146	= (flight.reserveSuccess -> Q56
+		  |car.reserveSuccess -> Q82
+		  |agency.resp -> Q140
+		  |noNetwork -> Q144
+		  |flight.reserveFail -> Q169
+		  |car.reserveFail -> Q197),
+	Q147	= (car.reserveFail -> Q7
+		  |car.reserveSuccess -> Q111
+		  |flight.reserve -> Q146
+		  |noNetwork -> Q148
+		  |agency.resp -> Q150
+		  |flight.reset -> Q169),
+	Q148	= (yesNetwork -> Q149),
+	Q149	= (car.reserveFail -> Q7
+		  |car.reserveSuccess -> Q111
+		  |flight.reserve -> Q146
+		  |agency.resp -> Q150
+		  |flight.reset -> Q169),
+	Q150	= (car.reserveFail -> Q10
+		  |car.reserveSuccess -> Q78
+		  |flight.reserve -> Q140
+		  |agency.req -> Q147
+		  |agency.idle -> Q150
+		  |noNetwork -> Q151
+		  |flight.reset -> Q163),
+	Q151	= (agency.req -> Q148
+		  |agency.idle -> Q151
+		  |yesNetwork -> Q152),
+	Q152	= (car.reserveFail -> Q10
+		  |car.reserveSuccess -> Q78
+		  |flight.reserve -> Q140
+		  |agency.req -> Q149
+		  |agency.idle -> Q152
+		  |flight.reset -> Q163),
+	Q153	= (car.reserveFail -> Q4
+		  |car.reserveSuccess -> Q72
+		  |flight.querySuccess -> Q147
+		  |noNetwork -> Q154
+		  |agency.resp -> Q160
+		  |flight.queryFail -> Q169),
+	Q154	= (yesNetwork -> Q155),
+	Q155	= (car.reserveFail -> Q4
+		  |car.reserveSuccess -> Q72
+		  |flight.querySuccess -> Q147
+		  |agency.resp -> Q160
+		  |flight.queryFail -> Q169),
+	Q156	= (yesNetwork -> Q42),
+	Q157	= (car.reset -> Q10
+		  |flight.reset -> Q36
+		  |agency.req -> Q43
+		  |flight.reserve -> Q49
+		  |car.reserve -> Q150
+		  |agency.idle -> Q157
+		  |noNetwork -> Q158),
+	Q158	= (agency.req -> Q44
+		  |agency.idle -> Q158
+		  |yesNetwork -> Q159),
+	Q159	= (car.reset -> Q10
+		  |flight.reset -> Q36
+		  |agency.req -> Q45
+		  |flight.reserve -> Q49
+		  |car.reserve -> Q150
+		  |agency.idle -> Q159),
+	Q160	= (car.reserveSuccess -> Q75
+		  |flight.querySuccess -> Q150
+		  |agency.req -> Q153
+		  |agency.idle -> Q160
+		  |noNetwork -> Q161
+		  |flight.queryFail -> Q163
+		  |car.reserveFail -> Q210),
+	Q161	= (agency.req -> Q154
+		  |agency.idle -> Q161
+		  |yesNetwork -> Q162),
+	Q162	= (car.reserveSuccess -> Q75
+		  |flight.querySuccess -> Q150
+		  |agency.req -> Q155
+		  |agency.idle -> Q162
+		  |flight.queryFail -> Q163
+		  |car.reserveFail -> Q210),
+	Q163	= (car.reserveFail -> Q0
+		  |car.reserveSuccess -> Q118
+		  |flight.query -> Q160
+		  |agency.idle -> Q163
+		  |noNetwork -> Q164
+		  |agency.req -> Q169),
+	Q164	= (agency.idle -> Q164
+		  |yesNetwork -> Q165
+		  |agency.req -> Q167),
+	Q165	= (car.reserveFail -> Q0
+		  |car.reserveSuccess -> Q118
+		  |flight.query -> Q160
+		  |agency.idle -> Q165
+		  |agency.req -> Q166),
+	Q166	= (car.reserveSuccess -> Q69
+		  |flight.query -> Q153
+		  |agency.resp -> Q163
+		  |car.reserveFail -> Q209),
+	Q167	= (yesNetwork -> Q166),
+	Q168	= (car.reset -> Q4
+		  |flight.queryFail -> Q33
+		  |agency.resp -> Q39
+		  |flight.querySuccess -> Q43
+		  |car.reserve -> Q153
+		  |noNetwork -> Q156),
+	Q169	= (car.reserveSuccess -> Q69
+		  |flight.query -> Q153
+		  |agency.resp -> Q163
+		  |noNetwork -> Q167
+		  |car.reserveFail -> Q209),
+	Q170	= (car.reserveFail -> Q20
+		  |car.reserveSuccess -> Q129
+		  |agency.resp -> Q135
+		  |noNetwork -> Q139
+		  |flight.{buyFail, buySuccess} -> Q169),
+	Q171	= (yesNetwork -> Q29),
+	Q172	= (car.reset -> Q23
+		  |agency.req -> Q30
+		  |flight.{buyFail, buySuccess} -> Q36
+		  |car.reserve -> Q135
+		  |agency.idle -> Q172
+		  |noNetwork -> Q173),
+	Q173	= (agency.req -> Q31
+		  |agency.idle -> Q173
+		  |yesNetwork -> Q174),
+	Q174	= (car.reset -> Q23
+		  |agency.req -> Q32
+		  |flight.{buyFail, buySuccess} -> Q36
+		  |car.reserve -> Q135
+		  |agency.idle -> Q174),
+	Q175	= (car.queryFail -> Q20
+		  |agency.resp -> Q26
+		  |car.querySuccess -> Q30
+		  |noNetwork -> Q171
+		  |flight.{buyFail, buySuccess} -> Q205),
+	Q176	= (car.queryFail -> Q17
+		  |car.querySuccess -> Q145
+		  |flight.buy -> Q175
+		  |noNetwork -> Q177
+		  |agency.resp -> Q179),
+	Q177	= (yesNetwork -> Q178),
+	Q178	= (car.queryFail -> Q17
+		  |car.querySuccess -> Q145
+		  |flight.buy -> Q175
+		  |agency.resp -> Q179),
+	Q179	= (flight.buy -> Q26
+		  |car.querySuccess -> Q52
+		  |agency.req -> Q176
+		  |agency.idle -> Q179
+		  |noNetwork -> Q180
+		  |car.queryFail -> Q186),
+	Q180	= (agency.req -> Q177
+		  |agency.idle -> Q180
+		  |yesNetwork -> Q181),
+	Q181	= (flight.buy -> Q26
+		  |car.querySuccess -> Q52
+		  |agency.req -> Q178
+		  |agency.idle -> Q181
+		  |car.queryFail -> Q186),
+	Q182	= (car.querySuccess -> Q46
+		  |flight.reserveSuccess -> Q176
+		  |noNetwork -> Q183
+		  |agency.resp -> Q189
+		  |car.queryFail -> Q197
+		  |flight.reserveFail -> Q205),
+	Q183	= (yesNetwork -> Q184),
+	Q184	= (car.querySuccess -> Q46
+		  |flight.reserveSuccess -> Q176
+		  |agency.resp -> Q189
+		  |car.queryFail -> Q197
+		  |flight.reserveFail -> Q205),
+	Q185	= (yesNetwork -> Q16),
+	Q186	= (agency.req -> Q17
+		  |flight.buy -> Q23
+		  |car.query -> Q179
+		  |agency.idle -> Q186
+		  |noNetwork -> Q187),
+	Q187	= (agency.req -> Q18
+		  |agency.idle -> Q187
+		  |yesNetwork -> Q188),
+	Q188	= (agency.req -> Q19
+		  |flight.buy -> Q23
+		  |car.query -> Q179
+		  |agency.idle -> Q188),
+	Q189	= (car.queryFail -> Q13
+		  |car.querySuccess -> Q49
+		  |flight.reserveSuccess -> Q179
+		  |agency.req -> Q182
+		  |agency.idle -> Q189
+		  |noNetwork -> Q190
+		  |flight.reserveFail -> Q213),
+	Q190	= (agency.req -> Q183
+		  |agency.idle -> Q190
+		  |yesNetwork -> Q191),
+	Q191	= (car.queryFail -> Q13
+		  |car.querySuccess -> Q49
+		  |flight.reserveSuccess -> Q179
+		  |agency.req -> Q184
+		  |agency.idle -> Q191
+		  |flight.reserveFail -> Q213),
+	Q192	= (car.queryFail -> Q10
+		  |car.querySuccess -> Q157
+		  |flight.reserve -> Q189
+		  |agency.idle -> Q192
+		  |noNetwork -> Q193
+		  |agency.req -> Q198
+		  |flight.reset -> Q213),
+	Q193	= (agency.idle -> Q193
+		  |yesNetwork -> Q194
+		  |agency.req -> Q196),
+	Q194	= (car.queryFail -> Q10
+		  |car.querySuccess -> Q157
+		  |flight.reserve -> Q189
+		  |agency.idle -> Q194
+		  |agency.req -> Q195
+		  |flight.reset -> Q213),
+	Q195	= (car.queryFail -> Q7
+		  |car.querySuccess -> Q43
+		  |flight.reserve -> Q182
+		  |agency.resp -> Q192
+		  |flight.reset -> Q205),
+	Q196	= (yesNetwork -> Q195),
+	Q197	= (agency.resp -> Q13
+		  |flight.reserveSuccess -> Q17
+		  |car.query -> Q182
+		  |noNetwork -> Q185
+		  |flight.reserveFail -> Q209),
+	Q198	= (car.queryFail -> Q7
+		  |car.querySuccess -> Q43
+		  |flight.reserve -> Q182
+		  |agency.resp -> Q192
+		  |noNetwork -> Q196
+		  |flight.reset -> Q205),
+	Q199	= (car.queryFail -> Q4
+		  |car.querySuccess -> Q168
+		  |flight.querySuccess -> Q198
+		  |noNetwork -> Q200
+		  |agency.resp -> Q202
+		  |flight.queryFail -> Q205),
+	Q200	= (yesNetwork -> Q201),
+	Q201	= (car.queryFail -> Q4
+		  |car.querySuccess -> Q168
+		  |flight.querySuccess -> Q198
+		  |agency.resp -> Q202
+		  |flight.queryFail -> Q205),
+	Q202	= (car.querySuccess -> Q39
+		  |flight.querySuccess -> Q192
+		  |agency.req -> Q199
+		  |agency.idle -> Q202
+		  |noNetwork -> Q203
+		  |car.queryFail -> Q210
+		  |flight.queryFail -> Q213),
+	Q203	= (agency.req -> Q200
+		  |agency.idle -> Q203
+		  |yesNetwork -> Q204),
+	Q204	= (car.querySuccess -> Q39
+		  |flight.querySuccess -> Q192
+		  |agency.req -> Q201
+		  |agency.idle -> Q204
+		  |car.queryFail -> Q210
+		  |flight.queryFail -> Q213),
+	Q205	= (car.querySuccess -> Q33
+		  |flight.query -> Q199
+		  |noNetwork -> Q206
+		  |car.queryFail -> Q209
+		  |agency.resp -> Q213),
+	Q206	= (yesNetwork -> Q207),
+	Q207	= (car.querySuccess -> Q33
+		  |flight.query -> Q199
+		  |car.queryFail -> Q209
+		  |agency.resp -> Q213),
+	Q208	= (yesNetwork -> Q3),
+	Q209	= (agency.resp -> Q0
+		  |flight.query -> Q4
+		  |car.query -> Q205
+		  |noNetwork -> Q208),
+	Q210	= (flight.queryFail -> Q0
+		  |agency.req -> Q4
+		  |flight.querySuccess -> Q10
+		  |car.query -> Q202
+		  |agency.idle -> Q210
+		  |noNetwork -> Q211),
+	Q211	= (agency.req -> Q5
+		  |agency.idle -> Q211
+		  |yesNetwork -> Q212),
+	Q212	= (flight.queryFail -> Q0
+		  |agency.req -> Q6
+		  |flight.querySuccess -> Q10
+		  |car.query -> Q202
+		  |agency.idle -> Q212),
+	Q213	= (car.queryFail -> Q0
+		  |car.querySuccess -> Q36
+		  |flight.query -> Q202
+		  |agency.req -> Q205
+		  |agency.idle -> Q213
+		  |noNetwork -> Q214),
+	Q214	= (agency.req -> Q206
+		  |agency.idle -> Q214
+		  |yesNetwork -> Q215),
+	Q215	= (car.queryFail -> Q0
+		  |car.querySuccess -> Q36
+		  |flight.query -> Q202
+		  |agency.req -> Q207
+		  |agency.idle -> Q215).
+
+//ESTADOS ACTUALES -> [29, 5, 6, 20, 5, 4, 7, 6, 113]

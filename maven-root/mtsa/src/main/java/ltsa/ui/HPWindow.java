@@ -63,6 +63,10 @@ import java.util.*;
 import java.util.List;
 import java.util.concurrent.TimeUnit;
 
+import static MTSExploration.MTSControlProblemAnswer.ALL;
+import static MTSExploration.MTSControlProblemAnswer.CORTE;
+import static MTSExploration.MTSControlProblemAnswer.SOME;
+
 public class HPWindow extends JFrame implements Runnable {
     private static final String VERSION = " j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
@@ -2221,14 +2225,20 @@ public class HPWindow extends JFrame implements Runnable {
             throw new UnsupportedOperationException("Step count should be greater than zero");
 
 
-        MTSControlProblemAnswer answerFromInitialState = MTSControlProblemAnswer.SOME;
+        MTSControlProblemAnswer answerFromInitialState = SOME;
 
-        while( stepsCount > 0 && !MTSControlProblemAnswer.NONE.equals(answerFromInitialState) ) {
+        while( stepsCount > 0
+                && SOME.equals(answerFromInitialState)
+                ) {
             answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-            if(MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
+            if(ALL.equals(answerFromInitialState))
                 this.ltsOutput.outln("All implementations can be controlled");
             else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
                 this.ltsOutput.outln("No implementation can be controlled");
+            if(CORTE.equals(answerFromInitialState))
+            {
+                this.ltsOutput.outln("Cut criteria has been reached");
+            }
             else
                 exploration_print();
             stepsCount--;
@@ -2245,7 +2255,7 @@ public class HPWindow extends JFrame implements Runnable {
 
         MTSControlProblemAnswer answerFromInitialState = this.mtsExplorer.manualExplorationStep(this.ltsOutput, this);
 
-        if (MTSControlProblemAnswer.ALL.equals(answerFromInitialState))
+        if (ALL.equals(answerFromInitialState))
             ltsOutput.outln("All implementations can be controlled");
         else if (MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
             ltsOutput.outln("There is no controller for model for the given setting");
@@ -2320,7 +2330,6 @@ public class HPWindow extends JFrame implements Runnable {
     private void exploration_continue() {
         long start = System.currentTimeMillis();
         try {
-
             MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
             while (!MTSControlProblemAnswer.NONE.equals(mtsControlProblemAnswer)) {
                 mtsControlProblemAnswer = exploration_step();
@@ -2330,6 +2339,7 @@ public class HPWindow extends JFrame implements Runnable {
         }
         catch(Throwable e)
         {
+            e.printStackTrace();
             explorationFinalPrint(start);
             explorationFileOutput(start);
         }

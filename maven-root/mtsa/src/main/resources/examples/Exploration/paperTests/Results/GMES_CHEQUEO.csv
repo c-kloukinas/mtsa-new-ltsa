@@ -1,0 +1,2 @@
+"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+"GMES_CHEQUEO","10349","137","0","0","-1465","0","-1","-1543334319767","{Weather=(10,54.54), Move=(25,80), WEATHER_SERVICE=(100,100), Authentication=(25,80), Forecast=(25,80), Camera=(25,80), UAV=(87.5,100), TakeOff=(48.21,66.66), Finish=(25,80), C2_A=(95.45,94.73), Land=(48.21,66.66), VideoStreaming=(25,80)}"

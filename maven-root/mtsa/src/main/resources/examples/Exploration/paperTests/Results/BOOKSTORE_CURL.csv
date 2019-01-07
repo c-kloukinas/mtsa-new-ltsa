@@ -1,0 +1,2 @@
+"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+"EXP","202520424","66865","19","93","842883","0","-1","-1544206548787","{GotBookOnlyIfPaid=(63.15,66.66), GetBookProcess=(50,66.66), PAYMENT=(50,66.66), LIB=(100,100), CWSLogOutOk=(34.21,80), Logins=(50,66.66), SearchIfLoggedIn=(15.13,55.55), PAY=(100,100), Logouts=(50,66.66), CWSLogInOk=(30.26,80), CWS=(100,100)}"

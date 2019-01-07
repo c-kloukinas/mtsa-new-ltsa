@@ -2,6 +2,8 @@ package MTSExploration.Knowledge;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
 
 import java.util.*;
 
@@ -18,6 +20,20 @@ public class ActionKnowledge {
         for(int i=0; i < numOfMachines; i++) {
             executedActions.put(i, new HashMap<>());
             remainingActions.put(i, new HashMap<>());
+        }
+    }
+
+    //seria equivalente a la inicializacion que se hace en world, y para knowledge pasaria el conjunto vacio
+    public ActionKnowledge(LTS<Long, String>[] machines, Map<Integer, Set<Long>> statesToInitialize)
+    {
+        this.executedActions = new HashMap<>();
+        this.remainingActions = new HashMap<>();
+        for(Integer i=0; i < machines.length; i++) {
+            executedActions.put(i, new HashMap<>());
+            remainingActions.put(i, new HashMap<>());
+            //for each machine, initialize given states
+            for(Long state : statesToInitialize.get(i))
+                setRemainingActions(i, state, machines[i].getTransitions(state));
         }
     }
 

@@ -133,32 +133,6 @@ set UncontrollableWeatherMaybe = {getTemperature?, getHumidity?, getWind?, getFo
 set UncontrollableUAVMaybe = {getIdentifier?, takeOff?, moveWithIdentifier?, chooseCamera?, getStream?, zoomIn?, zoomOut?, land?, quit?}
 set C2Maybe = {ControllableC2Maybe, UncontrollableC2Maybe}
 
-//C2 no refina este modelo:
-/*
-MODEL_C2_A = 	(getForecastI?->GET_FORECAST |
-				getWeatherI?->GET_WEATHER |
-				getTokenI?->GET_TOKEN |
-				moveWithTokenI?->MOVE_WITH_TOKEN |
-				selectCameraI?->SELECT_CAMERA |
-				getVideoI?->GET_VIDEO |
-				exitI?->EXIT |
-				exitOp?->MODEL_C2_A),
-GET_FORECAST = 	(getForecastO->MODEL_C2_A | 
-				C2Maybe\{getForecastO?}->GET_FORECAST),
-GET_WEATHER = 	(getWeatherO->MODEL_C2_A | 
-				C2Maybe\{getWeatherO?}->GET_WEATHER),
-GET_TOKEN = 	(getTokenO->MODEL_C2_A | 
-				C2Maybe\{getTokenO?}->GET_TOKEN),
-MOVE_WITH_TOKEN = (moveWithTokenO->MODEL_C2_A | 
-				C2Maybe\{moveWithTokenO?}->MOVE_WITH_TOKEN),
-SELECT_CAMERA = (getWeatherO->MODEL_C2_A | 
-				C2Maybe\{getWeatherO?}->SELECT_CAMERA),
-GET_VIDEO = 	(getVideoO->MODEL_C2_A | 
-				C2Maybe\{getVideoO?}->GET_VIDEO),
-EXIT = 			(exitO->MODEL_C2_A | 
-				C2Maybe\{exitO?}->EXIT).
-*/
-
 MODEL_C2_A = START,
 START = 	(getTokenI?->getTokenO?->START | 
 			getWeatherI?->getWeatherO?->START | 

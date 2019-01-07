@@ -1,5 +1,5 @@
 package MTSExploration;
 
 public enum MTSControlProblemAnswer {
-    ALL, SOME, NONE;
+    ALL, SOME, NONE, CORTE;
 }

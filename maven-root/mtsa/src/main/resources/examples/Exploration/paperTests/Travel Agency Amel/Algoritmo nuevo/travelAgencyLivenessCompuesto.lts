@@ -1,7 +1,4 @@
-//Travel agency liveness compuesto
-
-
-***************************** NO ESTA TERMINADO ******************************
+//Travel Agency Curl Compuesto (paper)
 
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
 set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
@@ -23,7 +20,9 @@ EUC = (selectCarI -> selectCarO -> makeReservationI -> makeReservationO -> EUC).
 //X(USO)-> <EUO, USO>
 //accion de UAV o Weather -> processing (<I, O>) y la otra es X(O) -> <accion de UAV o Weather, O>
 
-
+fluent F_SelectFlightI = <selectFlightI, Alphabet\{selectFlightI}> //Revisar, quizas cambiar estos
+fluent F_SelectHotelI = <selectHotelI, Alphabet\{selectHotelI}>
+fluent F_SelectCarI = <selectCarI, Alphabet\{selectCarI}>
 fluent F_FindTripO = <findTripO, Alphabet\{findTripO}>
 fluent F_SelectFlightO = <selectFlightO, findTripO>
 fluent F_SelectHotelO = <selectHotelO, findTripO>
@@ -43,7 +42,7 @@ ltl_property BookFlightBeforeCar = [](F_SelectCarI -> F_SelectFlightO)
 fluent F_ConfirmTripI = <confirmTripI, Alphabet\{confirmTripI}>
 fluent F_ConfirmTripO = <confirmTripO, Alphabet\{confirmTripO}>
 
-fluent F_MakeReservationI = <makeReservationI, Alphabet\{makeReservation}>
+fluent F_MakeReservationI = <makeReservationI, Alphabet\{makeReservationI}>
 
 fluent F_ProcessingConfirm = <confirmTripI, confirmTripO>
 fluent F_MakeReservationProcessed = <makeReservationO, confirmTripO>
@@ -51,34 +50,24 @@ fluent F_MakeReservationProcessed = <makeReservationO, confirmTripO>
 ltl_property Confirm = []((F_MakeReservationI->F_ProcessingConfirm) && 
 							(X(F_ConfirmTripO)->F_MakeReservationProcessed))
 
+fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
+assert USInControl = F_USInControl
+
+
 controllerSpec G = {
-       	safety = {Confirm, BookFlightBeforeCar, FindTrip}
+       	safety = {Confirm, FindTrip, BookFlightBeforeCar}
 		liveness = {USInControl}
        	controllable = {Controllable}
 }
 
+||WORLD = (EU||US).
 
-SELECTFLIGHT = (selectFlightI? -> selectFlightO? -> SELECTFLIGHT).
+MODELEU = ({selectFlightI?, selectHotelI?, selectCarI?, selectFlightO?, selectHotelO?, selectCarO?, makeReservationI?, makeReservationO?}->MODELEU).
+MODELUS = ({findTripO?, confirmTripO?, findTripI?, confirmTripI?}->MODELUS).
 
-SELECTHOTEL = (selectHotelI? -> selectHotelO? -> SELECTHOTEL).
-
-SELECTCAR = (selectCarI? -> selectCarO? -> SELECTCAR).
-
-MAKERESERVATION = (makeReservationI? -> makeReservationO? -> MAKERESERVATION).
-
-||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
-
-
-FINDTRIP = (findTripI?->findTripO?->FINDTRIP).
-
-CONFIRMTRIP = (confirmTripI?->confirmTripO?->CONFIRMTRIP).
-
-||MODELUS = (FINDTRIP || CONFIRMTRIP). 
-
-||WORLD = (EU || US).
 ||MODEL = (MODELUS || MODELEU).
 
-exploration EXP = {
+exploration TRAVEL_AGENCY_CURL_AMEL = {
 	environment = {WORLD},
 	model = {MODEL},
 	goal = {G}

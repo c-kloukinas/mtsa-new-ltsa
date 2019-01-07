@@ -19,7 +19,6 @@ import ltsa.lts.LTSOutput;
 import javax.websocket.Decoder;
 import java.util.*;
 
-//TODO: volver a pensar o borrar todo
 public class MTSControlProblemForExploration {
 
     private GRGameSolver<Long> allSolver;
@@ -32,10 +31,10 @@ public class MTSControlProblemForExploration {
     public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, boolean refined, LTSOutput output) {
         if(refined) {
             GRControllerGoal<String> goalCopy = goal.copy();
-            MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goalCopy, currentTrace, output);
-            if(allAnswer != null)
-                this.currentAnswerFromInitialState = allAnswer;
-            else
+            //MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goalCopy, currentTrace, output);
+            //if(allAnswer != null)
+            //    this.currentAnswerFromInitialState = allAnswer;
+            //else
                 this.currentAnswerFromInitialState = this.solveNoneProblem(mts, goalCopy, currentTrace, output);
         }
 
@@ -44,16 +43,16 @@ public class MTSControlProblemForExploration {
 
     public MTSControlProblemAnswer solveMTSControlProblemFromCurrentState() {
         //Si no aprendi nada nuevo deberian estar allSolver y noneSolver del paso anterior
-        if (this.allSolver.isWinning(this.allCurrentState)) {
-            return MTSControlProblemAnswer.ALL;
-        }
-        else {
+        //if (this.allSolver.isWinning(this.allCurrentState)) {
+        //    return MTSControlProblemAnswer.ALL;
+        //}
+        //else {
             if (this.noneSolver.isWinning(this.noneCurrentState)) {
                 return MTSControlProblemAnswer.SOME;
             }
             else
                 return MTSControlProblemAnswer.NONE;
-        }
+        //}
 
     }
 
@@ -194,33 +193,20 @@ public class MTSControlProblemForExploration {
         }
     }
 
-    private static String createRegex(String action)
-    {
-        StringBuilder builder = new StringBuilder();
-        builder.append("\\[");
-        builder.append(action);
-        builder.append("\\]|\\[");
-        builder.append(action);
-        builder.append(", .*\\]|\\[.*, ");
-        builder.append(action);
-        builder.append(", .*\\]|\\[.*, ");
-        builder.append(action);
-        builder.append("\\]");
-        return builder.toString();
-
-        //return "\\[" + action + "\\]|\\[" + action + ", .*\\]|\\[.*, " + action + ", .*\\]|\\[.*, " + action + "\\]";
+    private static String createRegex(String action) {
+        return "\\[" + action + "\\]|\\[" + action + ", .*\\]|\\[.*, " + action + ", .*\\]|\\[.*, " + action + "\\]";
     }
 
-    private static Set<Long> getImage(BinaryRelation<String, Long> transitions, String regex)
-    {
+    private static Set<Long> getImage(BinaryRelation<String, Long> transitions, String regex) {
         Set<Long> states = new HashSet<>();
         for(Pair<String, Long> transition : transitions) {
             if(transition.getFirst().matches(regex)) {
+                //con encontrar la primera basta, deberian llevar todas al mismo estado porque es deterministica
                 states.add(transition.getSecond());
+                break;
             }
         }
-        if(states.isEmpty())
-        {
+        if(states.isEmpty()) {
             StringBuilder errorMessage = new StringBuilder();
             errorMessage.append("No encontre ninguna transicion en: \n");
             for(Pair<String, Long> transition : transitions){

@@ -22,8 +22,7 @@ public class MTSKnowledge {
     public static final String ANSI_GREEN = "\u001B[32m";
     public static final String ANSI_RESET = "\u001B[0m";
 
-    public MTSKnowledge(MTS<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety)
-    {
+    public MTSKnowledge(MTS<Long, String>[] machines, Map<String, Integer> names, Long[] worldInitialStates, int idxSafety) {
 
         this.machines = machines;
         this.currentStates = new Long[machines.length];
@@ -35,8 +34,7 @@ public class MTSKnowledge {
         this.initialStates = new Long[machines.length];
 
         Set<String> alphabet = new HashSet<>();
-        for (int i = 0; i < machines.length; i++)
-        {
+        for (int i = 0; i < machines.length; i++) {
             MTS<Long, String> currentMachine = this.machines[i];
             //Adding a new state and setting it as the current one
             currentMachine.addState((long) currentMachine.getStates().size());
@@ -48,16 +46,12 @@ public class MTSKnowledge {
             BinaryRelation<String, Long> maybeTransitions = currentMachine.getTransitions(currentMachine.getInitialState(), MTS.TransitionType.MAYBE);
 
             Set<String> allActions = new HashSet<>();
-            for(Iterator<Pair<String, Long>> requiredIterator = requiredTransitions.iterator(); requiredIterator.hasNext();)
-            {
-                Pair<String, Long> transition = requiredIterator.next();
+            for (Pair<String, Long> transition : requiredTransitions) {
                 currentMachine.addRequired(currentState, transition.getFirst(), transition.getSecond());
                 allActions.add(transition.getFirst());
             }
 
-            for(Iterator<Pair<String, Long>> maybeIterator = maybeTransitions.iterator(); maybeIterator.hasNext();)
-            {
-                Pair<String, Long> transition = maybeIterator.next();
+            for (Pair<String, Long> transition : maybeTransitions) {
                 currentMachine.addPossible(currentState, transition.getFirst(), transition.getSecond());
                 allActions.add(transition.getFirst());
             }
@@ -80,55 +74,27 @@ public class MTSKnowledge {
 
     }
 
-    //I don't think this method is necessary anymore
-    /**
-     * Only called when a new state is created
-     * @param machineIdx
-     */
-    public void updateCurrentStateActions(int machineIdx)
-    {
-        MTS<Long, String> machine = this.machines[machineIdx];
-        Long currentState = this.currentStates[machineIdx];
-
-        Iterator<Pair<String, Long>> maybeIterator = machine.getTransitions(currentState, MTS.TransitionType.MAYBE).iterator();
-        while( maybeIterator.hasNext() )
-        {
-            Pair<String, Long> pair = maybeIterator.next();
-            String action = pair.getFirst();
-            Long to = pair.getSecond();
-            machine.addTransition(currentState, action, to, MTS.TransitionType.MAYBE);
-        }
-    }
-
     /**
      * Only called when no action has been executed. Deletes all controllable actions that were chosen, and also the uncontrollable ones
      * @param machineIdx
      */
-    public boolean deleteActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions)
-    {
+    public void deleteActions(int machineIdx, Set<String> notImplementedControllableActions, Set<String> controllableActions) {
         MTS<Long, String> machine = this.machines[machineIdx];
         Long currentState = this.currentStates[machineIdx];
-        boolean removed = false;
-
-        for(Pair<String, Long> pair : machine.getTransitions(currentState, MTS.TransitionType.MAYBE))
-        {
+        for(Pair<String, Long> pair : machine.getTransitions(currentState, MTS.TransitionType.MAYBE)) {
             String action = pair.getFirst();
             Long to = pair.getSecond();
             if(notImplementedControllableActions.contains(action) || !controllableActions.contains(action))
                 if(machine.removeTransition(currentState, action, to, MTS.TransitionType.MAYBE)) {
                     actionKnowledge.removeAction(machineIdx, currentState, action);
-                    removed = true;
                 }
         }
-
-        return removed;
     }
 
     /**
      * Returns true if a new state was created
      */
-    public boolean execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions)
-    {
+    public boolean execute(String action, int machineIdx, Long worldState, BinaryRelation<String, Long> maybeTransitions, BinaryRelation<String, Long> requiredTransitions) {
         Long fromState = this.currentStates[machineIdx];
         MTS<Long, String> machine = this.machines[machineIdx];
         BinaryRelation<String, Long> transitionsFromState = machine.getTransitions(fromState, MTS.TransitionType.POSSIBLE);
@@ -138,13 +104,11 @@ public class MTSKnowledge {
         Long newState;
         boolean newStateCreated = false;
         Long knowledgeState = this.stateMapping.getKnowledgeState(machineIdx, worldState);
-        if(knowledgeState != null)
-        {
+        if(knowledgeState != null) {
             currentStates[machineIdx] = knowledgeState;
             newState = knowledgeState;
         }
-        else
-        {
+        else {
             //There is no mapping for the specified world state, so we need to create a new knowledge state
             //as a copy of the corresponding model state
             //States are numbered, so the new one corresponds to the current size of the states set
@@ -183,17 +147,24 @@ public class MTSKnowledge {
         return newStateCreated;
     }
 
-    public boolean isNewAction(int machineIdx, String action)
-    {
-        if(!actionKnowledge.getExecutedActions(machineIdx, currentStates[machineIdx]).contains(action)) {
-            System.out.println(ANSI_GREEN + action + " is a new action for machine " + machineIdx + ANSI_RESET);
+    public boolean isMaybeAction(int machineIdx, String action) {
+        String name = "";
+        for(Map.Entry<String, Integer> par : this.names.entrySet()) {
+            if(par.getValue().equals(machineIdx)){
+                name = par.getKey();
+                break;
+            }
+        }
+        BinaryRelation<String, Long> transitions = this.machines[machineIdx].getTransitions(currentStates[machineIdx], MTS.TransitionType.MAYBE);
+        Set<Long> toStates = transitions.getImage(action);
+        if(!toStates.isEmpty()){
+            System.out.println(ANSI_GREEN + action + " is a new action for machine: " + name + ANSI_RESET);
             return true;
         }
         return false;
     }
 
-    public MTS<Long, String> composeFromInitialState()
-    {
+    public MTS<Long, String> composeFromInitialState() {
         /*
         List<MTS<Long, String>> toCompose = new ArrayList<MTS<Long, String>>();
         for (MTS<Long, String> machine: machines) {
@@ -221,8 +192,7 @@ public class MTSKnowledge {
     }
 
     //Hice este metodo aca asi eliminaba tener que pedir el tipo MTSImpl
-    public MTS<Long, String> copy(MTS<Long, String> machine)
-    {
+    public MTS<Long, String> copy(MTS<Long, String> machine) {
         Collection<String> actions = new HashSet<>(machine.getActions());
         Collection<Long> states = new HashSet<>(machine.getStates());
         MTS<Long, String> clone = new MTSImpl(machine.getInitialState());
@@ -243,8 +213,7 @@ public class MTSKnowledge {
         return clone;
     }
 
-    public void removeUnreachableStates()
-    {
+    public void removeUnreachableStates() {
         for(int i = 0; i < machines.length; i++)
         {
             machines[i].setInitialState(initialStates[i]);
@@ -254,8 +223,7 @@ public class MTSKnowledge {
 
     }
 
-    public void reset()
-    {
+    public void reset() {
         for(int i = 0; i < machines.length; i++)
             currentStates[i] = initialStates[i];
     }

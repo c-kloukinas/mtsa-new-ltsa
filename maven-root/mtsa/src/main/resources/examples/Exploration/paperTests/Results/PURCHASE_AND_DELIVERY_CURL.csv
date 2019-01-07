@@ -1,2 +1,1 @@
 "Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"PURCHASE_AND_DELIVERY_CURL","4092","835","10","12","725","0","-1","-1542731653713","{NoInfoReqBeforeUsrReq=(40.9,66.66), ENV=(8.54,25), ShipAndProdReqImpliesACK=(27.27,50), OfferRcvdImpliesInfoAvailable=(22.72,60)}"

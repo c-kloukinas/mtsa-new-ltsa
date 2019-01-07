@@ -1,2 +1,0 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"GMES_IO_REQUIRED_RESPONSE","1397665","122","42","121","1162537","0","-1","-1542932360803","{Weather=(10.35,54.54), Move=(25.89,80), WEATHER_SERVICE=(100,100), Authentication=(25.89,80), Forecast=(25.89,80), Camera=(25.89,80), UAV=(90,100), TakeOff=(50,66.66), Finish=(25.89,80), C2_A=(93.47,94.73), Land=(50,66.66), VideoStreaming=(25.89,80)}"

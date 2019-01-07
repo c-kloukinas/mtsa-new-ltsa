@@ -16,17 +16,13 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
+import static MTSExploration.MTSControlProblemAnswer.CORTE;
 import static MTSExploration.MTSControlProblemAnswer.SOME;
-import static MTSExploration.MTSControlProblemAnswer.ALL;
 import static MTSExploration.MTSControlProblemAnswer.NONE;
 
 
 
 public class MTSExplorer {
-
-    public static final String ANSI_RED = "\u001B[31m";
-    public static final String ANSI_GREEN = "\u001B[32m";
-    public static final String ANSI_RESET = "\u001B[0m";
 
     private World world;
     private MTSKnowledge knowledge;
@@ -88,7 +84,9 @@ public class MTSExplorer {
 
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
-        iterationCount++;
+        if(this.iterationCount/this.lastRefinement > 10)
+            return CORTE;
+        this.iterationCount++;
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
         System.out.println("Number of states in current Knowledge: " + knowledgeComposition.getStates().size());
         //ExplorerSynthesis synthesizer = new ExplorerSynthesis();
@@ -178,7 +176,6 @@ public class MTSExplorer {
      * @param executedAction
      */
     private void refineKnowledge(String executedAction) {
-        ArrayList<String> printList = new ArrayList<>();
         boolean learnedSomethingNew = false;
         for (int i = 0; i < knowledge.getMachines().length; i++) {
             if (model.inAlphabet(executedAction, i)) {
@@ -187,19 +184,12 @@ public class MTSExplorer {
                 BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
                 BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
                 Long worldState = this.world.getCurrentState(i);
-                boolean isNewAction = knowledge.isNewAction(i, executedAction);
-                boolean newStateCreated = knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
-                if (newStateCreated) {
-                    printList.add(ANSI_GREEN + "new" + ANSI_RESET);
-                }
-                else
-                    printList.add("old");
-
-                if(isNewAction || newStateCreated)
+                if(knowledge.isMaybeAction(i, executedAction)) {
                     learnedSomethingNew = true;
+                }
+                knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
+
             }
-            else
-                printList.add("old");
         }
         this.refined = learnedSomethingNew;
         if(!this.refined)
@@ -209,19 +199,17 @@ public class MTSExplorer {
             this.lastRefinementTime = System.currentTimeMillis();
             this.refinementCount++;
         }
-        System.out.println("Current states: " + printList);
     }
 
     //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
     private void refineKnowledge(Set<String> notImplementedControllableActions) {
-        for(int i = 0; i < knowledge.getMachines().length; i++)
-            if(knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions()))
-                this.refined = true; //If any machine removed an action then i learned something from this step
+        for(int i = 0; i < this.knowledge.getMachines().length; i++)
+            this.knowledge.deleteActions(i, notImplementedControllableActions, this.goal.getControllableActions());
+        this.refined = true;
     }
 
 
-    public long getCurrentStateNumber(String machineName)
-    {
+    public long getCurrentStateNumber(String machineName) {
         Long knowledgeState = this.knowledge.getCurrentState(machineName);
         //Si knowledgeState y worldState son los dos distintos de null, la maquina se llama igual.
         // Esto pasa para todas las de safety, entonces solo retorno el del knowledge
@@ -261,8 +249,7 @@ public class MTSExplorer {
         output.outln( action + " -> " + currentStates.toString());
     }
 
-    public void finalPrint(LTSOutput output, List<String> orderedNames, long startTime)
-    {
+    public void finalPrint(LTSOutput output, List<String> orderedNames, long startTime) {
         long total = System.currentTimeMillis() - startTime;
         String totalTimeString = getTimeString(total);
         output.outln("Total time: " + totalTimeString);
@@ -278,6 +265,7 @@ public class MTSExplorer {
             output.outln("Last reset was at " + resetTimeString);
         }
         this.world.printCoverage(output, orderedNames);
+        this.world.printRemainingActions(output, orderedNames);
     }
 
     private String getTimeString(long time) {
@@ -303,7 +291,7 @@ public class MTSExplorer {
     public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName){
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
-        String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/Results/" + explorerName + ".csv";
+        String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/ResultsConCorte/" + explorerName + ".csv";
         File file = new File(filename);
         boolean writeHeader = false;
         if (!file.exists())

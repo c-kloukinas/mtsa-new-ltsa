@@ -1,3 +1,2 @@
 "Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"EXP","296","4","2","3","264","0","-1","-1543243348714","{NOT_X=(50,50), WORLD=(50,66.66)}"
-"EXP","7739","332","2","3","263","0","-1","-1543243437968","{NOT_X=(50,50), WORLD=(50,66.66)}"
+"EXP","4282233","2677","19","54","96061","0","-1","-1544804085337","{GotBookOnlyIfPaid=(63.15,66.66), GetBookProcess=(50,66.66), PAYMENT=(50,66.66), LIB=(100,100), CWSLogOutOk=(34.21,80), Logins=(50,66.66), SearchIfLoggedIn=(15.13,55.55), PAY=(100,100), Logouts=(50,66.66), CWSLogInOk=(30.26,80), CWS=(100,100)}"

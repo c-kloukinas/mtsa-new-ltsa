@@ -6,11 +6,11 @@ set Toolset = {oven}//drill,oven,press}
 set ProductsTypeA = {{a}.[ProductCount]}
 set ProductsTypeB = {{b}.[ProductCount]}
 set ProductTypesSet = {ProductsTypeA, ProductsTypeB}
-set BlankAlpha = {[ProductTypesSet].{idle, inTray, getInTray, putOutTray}, {put}.Toolset.[ProductTypesSet].hola}
-set ArmAlpha = { [ProductTypesSet].{getInTray, putOutTray}, {put, get}.Toolset.[ProductTypesSet].hola }
-set ToolsAlpha  = { {put,/*process,*/get}.Toolset.[ProductTypesSet].hola }
+set BlankAlpha = {[ProductTypesSet].{idle, inTray, getInTray, putOutTray}, Toolset.[ProductTypesSet].put}
+set ArmAlpha = {[ProductTypesSet].{getInTray, putOutTray}, Toolset.[ProductTypesSet].{put, get}}
+set ToolsAlpha  = { Toolset.[ProductTypesSet].{put,/*process,*/get}}
 set Alphabet = {ArmAlpha, ToolsAlpha, BlankAlpha}
-set ControllableActions = {[ProductTypesSet].{getInTray,putOutTray}, {put,get}.Toolset.[ProductTypesSet].hola}
+set ControllableActions = {[ProductTypesSet].{getInTray,putOutTray}, Toolset.[ProductTypesSet].{put,get}}
 set UncontrollableActions = {Alphabet\ControllableActions}
 set PriorityActions = {UncontrollableActions\{[ProductTypesSet].{idle}}}
 //DEFINED FLUENTS 
@@ -44,7 +44,7 @@ controllerSpec Objective = {
 
 //ENVIRONMENT MODEL
 INIT_PRODUCT(C=1) = ([C].inTray -> [C].getInTray -> END).
-TRY_TOOL(T='any, C=1) = (put[T][C].hola -> END).
+TRY_TOOL(T='any, C=1) = ([T][C].put -> END).
 FINISH_PRODUCT(C=1) = ([C].putOutTray -> END).
 
 PRODUCT_A(C=1)= INIT_PRODUCT(C);
@@ -65,40 +65,37 @@ compose ||PRODUCT_PROCESS = (forall[a:ProductsTypeA] PRODUCT_A(a) || forall[b:Pr
 
 RAW_PRODUCT(C=1) = ([C].inTray -> [C].getInTray -> TOOLS_AVAIL 
 					| [C].idle -> RAW_PRODUCT),
-TOOLS_AVAIL = (put[t:Toolset][C].hola -> get[t][C].hola -> TOOLS_AVAIL 
+TOOLS_AVAIL = ([t:Toolset][C].put -> [t][C].get -> TOOLS_AVAIL 
 				| [C].putOutTray -> RAW_PRODUCT).
 
 ||RAW_PRODUCTS = forall[p:ProductTypesSet] RAW_PRODUCT(p).
 
-TOOL(T='any) = (put[T][e:ProductTypesSet].hola -> /*process[T][e] -> #*/get[T][e].hola -> TOOL). 
+TOOL(T='any) = ([T][e:ProductTypesSet].put -> /*process[T][e] -> #*/[T][e].get -> TOOL). 
 
 ||TOOLS = (forall[t:Toolset] TOOL(t)).
 
 ARM = IDLE,
 IDLE = ([e:ProductTypesSet].getInTray -> PICKED_UP[e]
-		| get[t:Toolset][e:ProductTypesSet].hola -> PICKED_UP[e]),
-PICKED_UP[e:ProductTypesSet] = (put[t:Toolset][e].hola -> IDLE
+		| [t:Toolset][e:ProductTypesSet].get -> PICKED_UP[e]),
+PICKED_UP[e:ProductTypesSet] = ([t:Toolset][e].put -> IDLE
                | [e].putOutTray -> IDLE).
 
 ||ENV = ( RAW_PRODUCTS || TOOLS || ARM).
 
-set ArmActions = {[e:ProductTypesSet].getInTray?, get[t:Toolset][e:ProductTypesSet].hola?, put[t:Toolset][e:ProductTypesSet].hola?, [e:ProductTypesSet].putOutTray?}
 
-||MODEL_ARM = ( ArmActions -> MODEL_ARM).
+MODEL_ARM = ( {[e:ProductTypesSet].getInTray?, [t:Toolset][e:ProductTypesSet].get?, [t:Toolset][e:ProductTypesSet].put?, [e:ProductTypesSet].putOutTray?} -> MODEL_ARM).
 
-set ToolActions = {put[T][e:ProductTypesSet].hola?, get[T][e:ProductTypesSet].hola?}
-
-MODEL_TOOL(T='any) = ( ToolActions -> MODEL_TOOL). 
+MODEL_TOOL(T='any) = ({[T][e:ProductTypesSet].put?, [T][e:ProductTypesSet].get?}-> MODEL_TOOL). 
 
 ||MODEL_TOOLS = (forall[t:Toolset] MODEL_TOOL(t)).
 
-set ProductActions = {inTray?, getInTray?, idle?, putOutTray?}->MODEL_RAW_PRODUCT | {put[t:Toolset][C].hola?, get[t:Toolset][C].hola?}
-
-MODEL_RAW_PRODUCT(C=1) = ([C].ProductActions ->MODEL_RAW_PRODUCT).
+MODEL_RAW_PRODUCT(C=1) = ({[C].inTray?, [C].getInTray?, [C].idle?, [t:Toolset][C].put?, [t:Toolset][C].get?, [C].putOutTray?}->MODEL_RAW_PRODUCT).
 
 ||MODEL_RAW_PRODUCTS = forall[p:ProductTypesSet] MODEL_RAW_PRODUCT(p).
 
 ||MODEL = (MODEL_RAW_PRODUCTS || MODEL_TOOLS || MODEL_ARM).
+
+
 
 exploration PRODUCTION_CELL_CURL = {
 	environment = {ENV},
