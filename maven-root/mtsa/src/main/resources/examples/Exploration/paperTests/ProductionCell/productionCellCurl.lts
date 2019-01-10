@@ -2,7 +2,7 @@
 const N = 1
 range ProductCount = 1..N
 set ProductTypes = {a, b}
-set Toolset = {oven}//drill,oven,press}
+set Toolset = {drill,oven,press}
 set ProductsTypeA = {{a}.[ProductCount]}
 set ProductsTypeB = {{b}.[ProductCount]}
 set ProductTypesSet = {ProductsTypeA, ProductsTypeB}
@@ -49,19 +49,19 @@ FINISH_PRODUCT(C=1) = ([C].putOutTray -> END).
 
 PRODUCT_A(C=1)= INIT_PRODUCT(C);
 				TRY_TOOL('oven,C);
-//				TRY_TOOL('drill,C);
-//				TRY_TOOL('press,C);
+				TRY_TOOL('drill,C);
+				TRY_TOOL('press,C);
 				FINISH_PRODUCT(C);
 				PRODUCT_A.
 
 PRODUCT_B(C=N/2+1)= INIT_PRODUCT(C);
-//					TRY_TOOL('drill,C);
-//					TRY_TOOL('press,C);
+					TRY_TOOL('drill,C);
+					TRY_TOOL('press,C);
 					TRY_TOOL('oven,C);
 					FINISH_PRODUCT(C);
 					PRODUCT_B.
 
-compose ||PRODUCT_PROCESS = (forall[a:ProductsTypeA] PRODUCT_A(a) || forall[b:ProductsTypeB] PRODUCT_B(b)).
+property ||PRODUCT_PROCESS = (forall[a:ProductsTypeA] PRODUCT_A(a) || forall[b:ProductsTypeB] PRODUCT_B(b)).
 
 RAW_PRODUCT(C=1) = ([C].inTray -> [C].getInTray -> TOOLS_AVAIL 
 					| [C].idle -> RAW_PRODUCT),

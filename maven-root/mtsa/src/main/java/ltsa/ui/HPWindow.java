@@ -2227,18 +2227,12 @@ public class HPWindow extends JFrame implements Runnable {
 
         MTSControlProblemAnswer answerFromInitialState = SOME;
 
-        while( stepsCount > 0
-                && SOME.equals(answerFromInitialState)
-                ) {
+        while( stepsCount > 0 && SOME.equals(answerFromInitialState)) {
             answerFromInitialState = this.mtsExplorer.explorationStep(this.ltsOutput);
-            if(ALL.equals(answerFromInitialState))
-                this.ltsOutput.outln("All implementations can be controlled");
-            else if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
+            if(MTSControlProblemAnswer.NONE.equals(answerFromInitialState))
                 this.ltsOutput.outln("No implementation can be controlled");
-            if(CORTE.equals(answerFromInitialState))
-            {
+            else if(CORTE.equals(answerFromInitialState))
                 this.ltsOutput.outln("Cut criteria has been reached");
-            }
             else
                 exploration_print();
             stepsCount--;
@@ -2331,17 +2325,15 @@ public class HPWindow extends JFrame implements Runnable {
         long start = System.currentTimeMillis();
         try {
             MTSControlProblemAnswer mtsControlProblemAnswer = exploration_step();
-            while (!MTSControlProblemAnswer.NONE.equals(mtsControlProblemAnswer)) {
+            while (SOME.equals(mtsControlProblemAnswer)) {
                 mtsControlProblemAnswer = exploration_step();
             }
+            //TODO: add all check
             explorationFinalPrint(start);
             explorationFileOutput(start);
         }
-        catch(Throwable e)
-        {
+        catch(Throwable e) {
             e.printStackTrace();
-            explorationFinalPrint(start);
-            explorationFileOutput(start);
         }
     }
 

@@ -68,7 +68,7 @@ TRY_GET_BALL[pos:1..4][doorOpen:0..1][packageOn:0..1][moving:Moves] =
 ||ENV = (DOOR || ARM || ROBOT || TOPOLOGY).
 
 
-ROBOT_RESTRICTION = (pos1->ROBOT_D[1][0][0][STOPPED]),
+property ROBOT_RESTRICTION = (pos1->ROBOT_D[1][0][0][STOPPED]),
 ROBOT_D[pos:1..4][doorOpen:0..1][packageOn:0..1][moving:Moves] = (
 	  when(doorOpen==0)								openDoor -> ROBOT_D[pos][1][packageOn][moving]
 	| when(moving==STOPPED)&&(pos==1)&&(packageOn==1)	mn -> ROBOT_D[pos][doorOpen][packageOn][NORTH]

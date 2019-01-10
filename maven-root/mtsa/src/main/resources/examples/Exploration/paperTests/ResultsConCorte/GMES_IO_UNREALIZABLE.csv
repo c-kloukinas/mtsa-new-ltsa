@@ -1,0 +1,2 @@
+"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+"GMES_IO_UNREALIZABLE","60053","79","22","50","28571","5","72","51943","{WEATHER_SERVICE=(100,100), UAV=(60.6,55.55), C2_A=(59.45,52.63)}"

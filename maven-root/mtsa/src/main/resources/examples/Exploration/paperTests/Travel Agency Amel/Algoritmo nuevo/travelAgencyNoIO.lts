@@ -1,4 +1,4 @@
-// Travel agency EU actions without I/O and US responses as required. Composed and with liveness.
+//Travel Agency No I/O Compuesto
 
 set Controllable = {findTripO, confirmTripO, selectFlight, selectHotel, selectCar, makeReservation}
 set Alphabet = 	   {findTripI, confirmTripI, Controllable}
@@ -22,7 +22,6 @@ fluent F_FindTripO = <findTripO, Alphabet\{findTripO}>
 fluent F_ConfirmTripI = <confirmTripI, Alphabet\{confirmTripI}>
 fluent F_ConfirmTripO = <confirmTripO, Alphabet\{confirmTripO}>
 
-
 fluent F_SelectFlight = <selectFlight, findTripO>
 fluent F_SelectHotel = <selectHotel, findTripO>
 fluent F_SelectCar = <selectCar, findTripO>
@@ -37,12 +36,6 @@ ltl_property FindTripIBeforeSelectCar = [](F_SelectCar -> F_FindTripI)
 
 ltl_property BookFlightBeforeCar = [](F_SelectCar -> F_SelectFlight)
 
-/*
-ltl_property ConfirmTripOAfterMakeReservation = [](X(F_ConfirmTripO) -> F_MakeReservation)
-
-ltl_property ConfirmTripIBeforeMakeReservation = [](X(F_MakeReservation)-> F_ConfirmTripI)
-*/
-
 fluent F_ProcessingConfirm = <confirmTripI, confirmTripO>
 fluent F_MakeReservationProcessed = <makeReservation, confirmTripO>
 
@@ -50,7 +43,6 @@ ltl_property Confirm = []((F_MakeReservation->F_ProcessingConfirm) && (X(F_Confi
 
 fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
 assert USInControl = F_USInControl
-
 
 controllerSpec G = {
        	safety = {Confirm, FindTripOAfterSelects,
@@ -60,19 +52,29 @@ controllerSpec G = {
        	controllable = {Controllable}
 }
 
-MODELEU = ({selectFlight?, selectHotel?, selectCar?, makeReservation?}->MODELEU).
+SELECTFLIGHT = (selectFlight?->SELECTFLIGHT).
 
-FINDTRIP = (findTripI? -> findTripO -> FINDTRIP).
+SELECTHOTEL = (selectHotel?->SELECTHOTEL).
 
-CONFIRMTRIP = (confirmTripI? -> confirmTripO -> CONFIRMTRIP).
+SELECTCAR = (selectCar?->SELECTCAR).
+
+MAKERESERVATION = (makeReservation?-> MAKERESERVATION).
+
+||MODELEU = (SELECTFLIGHT || SELECTHOTEL || SELECTCAR || MAKERESERVATION).
+
+
+FINDTRIP = (findTripI? -> findTripO? -> FINDTRIP).
+
+CONFIRMTRIP = (confirmTripI? -> confirmTripO? -> CONFIRMTRIP).
 
 ||MODELUS = (FINDTRIP || CONFIRMTRIP). 
 
 ||WORLD = (EU || US).
 ||MODEL = (MODELUS || MODELEU).
 
-exploration EXP = {
+exploration TRAVEL_AGENCY_NO_IO_AMEL = {
 	environment = {WORLD},
 	model = {MODEL},
 	goal = {G}
 }
+

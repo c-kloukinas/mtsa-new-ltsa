@@ -16,8 +16,6 @@ USER = (usrReq->REQUESTED),
 REQUESTED = (offerRcvd->ACK_NACK),
 ACK_NACK = (usrAck->respOk->USER | usrNack->USER).
 
-
-
 //fluents definition
 fluent F_RespOk = <respOk, A\{respOk}>
 fluent F_ShipInfoReq = <shipInfoReq, A\{shipInfoReq}>
@@ -70,7 +68,7 @@ MODEL_USER = ({usrReq?, offerRcvd?, usrAck?, respOk?, usrNack?}->MODEL_USER).
 
 
 
-exploration EXP =
+exploration PURCHASE_AND_DELIVERY_CURL =
 {
 	environment = {ENV},
 	model = {MODEL},

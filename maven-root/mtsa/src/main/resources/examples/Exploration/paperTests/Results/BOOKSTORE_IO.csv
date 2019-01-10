@@ -1,1 +1,4 @@
 "Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+"BOOKSTORE_IO","37509959","24280","19","102","46263","0","-1","-1546883898855","{GotBookOnlyIfPaid=(63.15,66.66), GetBookProcess=(50,66.66), PAYMENT=(50,66.66), LIB=(100,100), CWSLogOutOk=(34.21,80), Logins=(50,66.66), SearchIfLoggedIn=(15.13,55.55), PAY=(100,100), Logouts=(50,66.66), CWSLogInOk=(30.26,80), CWS=(100,100)}"
+"BOOKSTORE_IO","33073269","21353","19","40","24670","0","-1","-1546921449858","{GotBookOnlyIfPaid=(63.15,66.66), GetBookProcess=(50,66.66), PAYMENT=(50,66.66), LIB=(100,100), CWSLogOutOk=(34.21,80), Logins=(50,66.66), SearchIfLoggedIn=(15.13,55.55), PAY=(100,100), Logouts=(50,66.66), CWSLogInOk=(30.26,80), CWS=(100,100)}"
+"POST CAMBIOS","","","","","","","","",""

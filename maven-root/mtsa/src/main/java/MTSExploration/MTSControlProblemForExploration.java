@@ -21,9 +21,7 @@ import java.util.*;
 
 public class MTSControlProblemForExploration {
 
-    private GRGameSolver<Long> allSolver;
     private GRGameSolver<Long> noneSolver;
-    private Long allCurrentState;
     private Long noneCurrentState;
     private MTS<Long, String> currentController;
     private MTSControlProblemAnswer currentAnswerFromInitialState;
@@ -56,20 +54,17 @@ public class MTSControlProblemForExploration {
 
     }
 
-    private MTSControlProblemAnswer solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, LTSOutput output) {
+    public MTSControlProblemAnswer solveAllProblem(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, LTSOutput output) {
         MTS<Pair<Long, String>, String> envStar = ControllerUtils.generateAllPlantModel(mts, goal.getControllableActions());
 
         MTS<Long, String> plant = new GenericMTSToLongStringMTSConverter<Pair<Long, String>, String>().transform(envStar);
 
         MTS<Long, String> env = ControllerUtils.embedFluents(plant, goal, output);
 
-        this.allCurrentState = MTSControlProblemForExploration.getCurrentStateInPlant(env, currentTrace);
+        GRGameSolver<Long> allSolver = this.getGRGameSolver(env, goal);
 
-        this.allSolver = this.getGRGameSolver(env, goal);
-
-        this.allSolver.solveGame();
+        allSolver.solveGame();
         if(allSolver.isWinning(env.getInitialState())) {
-            this.currentController = this.getController(env, this.allSolver, goal, this.allCurrentState);
             return MTSControlProblemAnswer.ALL;
         }
         else

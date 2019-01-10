@@ -16,10 +16,7 @@ import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
-import static MTSExploration.MTSControlProblemAnswer.CORTE;
-import static MTSExploration.MTSControlProblemAnswer.SOME;
-import static MTSExploration.MTSControlProblemAnswer.NONE;
-
+import static MTSExploration.MTSControlProblemAnswer.*;
 
 
 public class MTSExplorer {
@@ -84,7 +81,7 @@ public class MTSExplorer {
 
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
-        if(this.iterationCount/this.lastRefinement > 10)
+        if(lastRefinement > 0 && this.iterationCount/this.lastRefinement > 10)
             return CORTE;
         this.iterationCount++;
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
@@ -266,6 +263,12 @@ public class MTSExplorer {
         }
         this.world.printCoverage(output, orderedNames);
         this.world.printRemainingActions(output, orderedNames);
+
+        //ALL check
+        MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();
+        MTSControlProblemAnswer answer = this.getSynthesizer().solveAllProblem(knowledgeComposition, this.goal.copy(), this.currentTrace, new EmptyLTSOuput());
+        if(answer != null)
+            output.outln(" All implementations can be controlled.");
     }
 
     private String getTimeString(long time) {
@@ -305,7 +308,8 @@ public class MTSExplorer {
             //Por ahroa no imprimo el coverage
             // adding header to csv
             if(writeHeader){
-                String[] header = {"Name", "Total time", "Iteration count", "Total refinements", "Last refinement iteration", "Last refinement time", "Total resets", "Last reset iteration", "Last reset time", "Coverages"};
+                String[] header = {"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration",
+                        "LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"};
                 writer.writeNext(header);
             }
             String totalTimeString = String.valueOf(System.currentTimeMillis() - startTime);
@@ -314,14 +318,24 @@ public class MTSExplorer {
             String lastRefinementString = String.valueOf(this.lastRefinement);
             String lastRefinementTimeString = String.valueOf(this.lastRefinementTime - startTime);
             String resetCountString = String.valueOf(this.resetCount);
-            String lastResetString = String.valueOf(this.lastReset);
-            String lastResetTimeString = String.valueOf(this.lastResetTime - startTime);
+            String lastResetString;
+            String lastResetTimeString;
+            if(this.resetCount == 0) {
+                lastResetString = "-";
+                lastResetTimeString = "-";
+            }
+            else {
+                lastResetString = String.valueOf(this.lastReset);
+                lastResetTimeString = String.valueOf(this.lastResetTime - startTime);
+            }
+
             String coverages = this.world.getCoverages(orderedNames);
 
+            explorerName = "\\" + explorerName.replaceAll("_", "");
             // add data to csv
             String[] run = {explorerName, totalTimeString, iterationCountString, refinementCountString, lastRefinementString,
                     lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString, coverages};
-            writer.writeNext(run);
+            writer.writeNext(run, false);
         }
         catch(IOException e)
         {

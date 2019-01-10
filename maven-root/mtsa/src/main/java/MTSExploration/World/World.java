@@ -21,6 +21,7 @@ public class World {
     private Map<String, Integer> names;
     private Set<String> controllableActions;
     private ActionKnowledge actionKnowledge;
+    private int safetyIndex;
 
     private static final String ANSI_RED = "\u001B[31m";
     private static final String ANSI_GREEN = "\u001B[32m";
@@ -40,6 +41,7 @@ public class World {
         Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
         currentStates = new Long[machines.length];
+        this.safetyIndex = safetyIdx;
 
         for(int i = 0; i < machines.length; i++) {
             this.machines[i] = machines[i];
@@ -230,12 +232,15 @@ public class World {
         return this.currentStates;
     }
 
+    //TODO: refactor operations printCoverage and getCoverages
     public void printCoverage(LTSOutput output, List<String> orderedNames){
 
         for(String name : orderedNames)
         {
             if(this.names.containsKey(name)) { //orderedNames contains all machines, so we need to check if they are World machines
                 int idx = this.names.get(name);
+                if(idx >= safetyIndex) //No quiero el coverage de las maquinas de safety
+                    continue;
                 int machine_total_executed_actions = 0;
                 int machine_total_remaining_actions = 0;
                 int machine_states_visited = 0; //We count a state as visited if an action has been executed from it
@@ -259,12 +264,46 @@ public class World {
         }
     }
 
+    public String getCoverages(List<String> orderedNames)
+    {
+        Map<String, Pair<String, String>> map = new HashMap<>();
+        for(String name : orderedNames)
+        {
+            if(this.names.containsKey(name)) { //orderedNames contains all machines, so we need to check if they are World machines
+                int idx = this.names.get(name);
+                if(idx >= safetyIndex) //No quiero el coverage de las maquinas de safety
+                    continue;
+                int machine_total_executed_actions = 0;
+                int machine_total_remaining_actions = 0;
+                int machine_states_visited = 0; //We count a state as visited if an action has been executed from it
+                for(Long state : this.machines[idx].getStates())
+                {
+                    int state_executed_actions = this.actionKnowledge.getExecutedActions(idx, state).size();
+                    machine_total_executed_actions += state_executed_actions;
+                    machine_total_remaining_actions += this.actionKnowledge.getRemainingActions(idx, state).size();
+                    if(state_executed_actions > 0)
+                        machine_states_visited +=1;
+                }
+                int machine_total_actions = machine_total_executed_actions + machine_total_remaining_actions;
+                double actionPercentage = machine_total_executed_actions*100 /(double)machine_total_actions;
+                double statePercentage = machine_states_visited*100 /(double)(this.machines[idx].getStates().size());
+                DecimalFormat df = new DecimalFormat("#.##");
+                df.setRoundingMode(RoundingMode.DOWN);
+                String actionString = df.format(actionPercentage);
+                String stateString = df.format(statePercentage);
+                map.put(name, new Pair<>(actionString, stateString));
+            }
+        }
+        return map.toString();
+    }
     public void printRemainingActions(LTSOutput output, List<String> orderedNames){
 
         for(String name : orderedNames)
         {
             if(this.names.containsKey(name)) { //orderedNames contains all machines, so we need to check if they are World machines
                 int idx = this.names.get(name);
+                if(idx >= safetyIndex) //No quiero el coverage de las maquinas de safety
+                    continue;
                 System.out.println(ANSI_BOLD_UNDERLINED + name + ANSI_RESET);
                 for(Long state : this.machines[idx].getStates())
                 {
@@ -296,36 +335,7 @@ public class World {
         }
     }
 
-    public String getCoverages(List<String> orderedNames)
-    {
-        Map<String, Pair<String, String>> map = new HashMap<>();
-        for(String name : orderedNames)
-        {
-            if(this.names.containsKey(name)) { //orderedNames contains all machines, so we need to check if they are World machines
-                int idx = this.names.get(name);
-                int machine_total_executed_actions = 0;
-                int machine_total_remaining_actions = 0;
-                int machine_states_visited = 0; //We count a state as visited if an action has been executed from it
-                for(Long state : this.machines[idx].getStates())
-                {
-                    int state_executed_actions = this.actionKnowledge.getExecutedActions(idx, state).size();
-                    machine_total_executed_actions += state_executed_actions;
-                    machine_total_remaining_actions += this.actionKnowledge.getRemainingActions(idx, state).size();
-                    if(state_executed_actions > 0)
-                        machine_states_visited +=1;
-                }
-                int machine_total_actions = machine_total_executed_actions + machine_total_remaining_actions;
-                double actionPercentage = machine_total_executed_actions*100 /(double)machine_total_actions;
-                double statePercentage = machine_states_visited*100 /(double)(this.machines[idx].getStates().size());
-                DecimalFormat df = new DecimalFormat("#.##");
-                df.setRoundingMode(RoundingMode.DOWN);
-                String actionString = df.format(actionPercentage);
-                String stateString = df.format(statePercentage);
-                map.put(name, new Pair<>(actionString, stateString));
-            }
-        }
-        return map.toString();
-    }
+
 
 
 }

@@ -1,16 +1,20 @@
-//Travel Agency Curl Compuesto (paper)
+//Travel agency curl unrealizable
 
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
-set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
+set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, timeoutFlight, timeoutHotel, timeoutCar, Controllable}
 
 US = (findTripI -> findTripO -> confirmTripI -> confirmTripO -> US).
 
 
-EUF = (selectFlightI -> selectFlightO -> makeReservationI -> makeReservationO -> EUF).
+EUF = (selectFlightI -> selectFlightO -> TIMEOUT_F),
+TIMEOUT_F = (timeoutFlight->EUF | makeReservationI -> makeReservationO -> EUF).
 
-EUH = (selectHotelI -> selectHotelO -> makeReservationI -> makeReservationO -> EUH).
+EUH = (selectHotelI -> selectHotelO -> TIMEOUT_H),
+TIMEOUT_H = (timeoutHotel->EUH | makeReservationI -> makeReservationO -> EUH).
 
-EUC = (selectCarI -> selectCarO -> makeReservationI -> makeReservationO -> EUC).
+EUC = (selectCarI -> selectCarO -> TIMEOUT_C),
+TIMEOUT_C = (timeoutCar->EUC | makeReservationI -> makeReservationO -> EUC).
+
 ||EU = (EUF||EUH||EUC).
 
 
@@ -50,19 +54,23 @@ fluent F_MakeReservationProcessed = <makeReservationO, confirmTripO>
 ltl_property Confirm = []((F_MakeReservationI->F_ProcessingConfirm) && 
 							(X(F_ConfirmTripO)->F_MakeReservationProcessed))
 
+fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
+assert USInControl = F_USInControl
+
 controllerSpec G = {
        	safety = {Confirm, FindTrip, BookFlightBeforeCar}
+       	liveness = {USInControl}
        	controllable = {Controllable}
 }
 
 ||WORLD = (EU||US).
 
-MODELEU = ({selectFlightI?, selectHotelI?, selectCarI?, selectFlightO?, selectHotelO?, selectCarO?, makeReservationI?, makeReservationO?}->MODELEU).
+MODELEU = ({selectFlightI?, selectHotelI?, selectCarI?, selectFlightO?, selectHotelO?, selectCarO?, makeReservationI?, makeReservationO?, timeoutFlight?, timeoutCar?, timeoutHotel?}->MODELEU).
 MODELUS = ({findTripO?, confirmTripO?, findTripI?, confirmTripI?}->MODELUS).
 
 ||MODEL = (MODELUS || MODELEU).
 
-exploration TRAVEL_AGENCY_CURL_AMEL = {
+exploration TRAVEL_AGENCY_CURL_UNREALIZABLE_AMEL = {
 	environment = {WORLD},
 	model = {MODEL},
 	goal = {G}

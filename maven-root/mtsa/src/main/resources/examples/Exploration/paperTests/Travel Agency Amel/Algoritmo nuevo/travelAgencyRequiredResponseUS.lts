@@ -1,5 +1,6 @@
 ***************************** NO ESTA TERMINADO ******************************
 
+// travel agency required response y liveness compuesto 
 set Controllable = {findTripO, confirmTripO, selectFlightI, selectHotelI, selectCarI, makeReservationI}
 set Alphabet = 	   {findTripI, confirmTripI, selectFlightO, selectHotelO, selectCarO, makeReservationO, Controllable}
 
@@ -44,6 +45,9 @@ ltl_property ConfirmTripOAfterMakeReservationO = [](F_ConfirmTripO -> F_MakeRese
 
 ltl_property ConfirmTripIBeforeMakeReservationI = [](F_MakeReservationI -> F_ConfirmTripI)
 
+fluent F_USInControl = <{findTripO, confirmTripO}, {findTripI, confirmTripI}> initially 1
+assert USInControl = F_USInControl
+
 
 controllerSpec G = {
        safety = {ConfirmTripOAfterMakeReservationO, ConfirmTripIBeforeMakeReservationI,
@@ -51,6 +55,7 @@ controllerSpec G = {
 				FindTripIBeforeSelectFlightI, FindTripIBeforeSelectHotelI, FindTripIBeforeSelectCarI, 
 				BookFlightBeforeCar}
        controllable = {Controllable}
+       liveness = {USInControl}
 }
 
 SELECTFLIGHT = (selectFlightI? -> selectFlightO? -> SELECTFLIGHT).
@@ -74,7 +79,7 @@ CONFIRMTRIP = (confirmTripI? -> confirmTripO -> CONFIRMTRIP).
 ||WORLD = (US || EU).
 ||MODEL = (MODELUS || MODELEU).
 
-exploration EXP = {
+exploration TRAVEL_AGENCY_RESPONSE_REQUIRED_US_AMEL = {
 	environment = {WORLD},
 	model = {MODEL},
 	goal = {G}

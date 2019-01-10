@@ -61,7 +61,7 @@ PRODUCT_B(C=N/2+1)= INIT_PRODUCT(C);
 					FINISH_PRODUCT(C);
 					PRODUCT_B.
 
-compose ||PRODUCT_PROCESS = (forall[a:ProductsTypeA] PRODUCT_A(a) || forall[b:ProductsTypeB] PRODUCT_B(b)).
+property ||PRODUCT_PROCESS = (forall[a:ProductsTypeA] PRODUCT_A(a) || forall[b:ProductsTypeB] PRODUCT_B(b)).
 
 RAW_PRODUCT(C=1) = ([C].inTray -> [C].getInTray -> TOOLS_AVAIL 
 					| [C].idle -> RAW_PRODUCT),
