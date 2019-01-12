@@ -1,2 +1,2 @@
-"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration","LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
 \PRODUCTIONCELLCURLUNREALIZABLE,5158,160,49,159,5121,7,158,5086,"{ENV=(53.26,78.12)}"

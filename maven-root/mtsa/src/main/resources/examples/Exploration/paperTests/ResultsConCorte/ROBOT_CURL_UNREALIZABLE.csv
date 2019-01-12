@@ -1,2 +1,2 @@
-"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration","LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
 \ROBOTCURLUNREALIZABLE,1393,12,9,11,1378,1,7,1069,"{WORLD=(9.67,17.77)}"

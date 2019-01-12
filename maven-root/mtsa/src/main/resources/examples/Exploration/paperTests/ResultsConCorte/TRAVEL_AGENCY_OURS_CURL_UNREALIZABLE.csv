@@ -1,2 +1,2 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
 \TRAVELAGENCYOURSCURLUNREALIZABLE,61262,16,9,15,60348,1,10,47672,"{WORLD=(0.98,3.24)}"
