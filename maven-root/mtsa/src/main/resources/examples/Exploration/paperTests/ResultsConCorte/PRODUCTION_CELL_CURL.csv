@@ -1,2 +1,2 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"PRODUCTION_CELL_CURL","24357","1991","48","181","13763","6","180","13399","{ENV=(52.17,71.87)}"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
+\PRODUCTIONCELLCURL,24357,1991,48,181,13763,6,180,13399,"{ENV=(52.17,71.87)}"

@@ -1,2 +1,3 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"BOOKSTORE_IO","882628","539","19","49","60844","0","-1","-1547053617211","{LIB=(100,100), PAY=(100,100), CWS=(100,100)}"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
+\BOOKSTOREIO,882628,539,19,49,60844,0,-,-,"{LIB=(100,100), PAY=(100,100), CWS=(100,100)}"
+\BOOKSTOREIO,889352,495,19,45,103399,0,-,-,"{LIB=(100,100), PAY=(100,100), CWS=(100,100)}"

@@ -1,4 +1,4 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"BOOKSTORE_IO_UNREALIZABLE","12899","35","16","24","9001","1","15","5884","{LIB=(94.44,100), PAY=(94.44,100), CWS=(94.11,100)}"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
+\BOOKSTOREIOUNREALIZABLE,12899,35,16,24,9001,1,15,5884,"{LIB=(94.44,100), PAY=(94.44,100), CWS=(94.11,100)}"
 \BOOKSTOREIOUNREALIZABLE,34189,76,15,71,31031,1,72,31811,"{LIB=(93.75,100), PAY=(93.75,100), CWS=(88.23,80)}"
 \BOOKSTOREIOUNREALIZABLE,26827,55,17,49,24025,1,33,16779,"{LIB=(100,100), PAY=(95,100), CWS=(94.44,100)}"

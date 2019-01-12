@@ -1,2 +1,2 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"PURCHASE_AND_DELIVERY_CURL_UNREALIZABLE","1947","41","18","36","1839","0","-1","-1547051892336","{ENV=(14.28,33.33)}"
+Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
+\PURCHASEANDDELIVERYCURLUNREALIZABLE,1947,41,18,36,1839,0,-,-,"{ENV=(14.28,33.33)}"
