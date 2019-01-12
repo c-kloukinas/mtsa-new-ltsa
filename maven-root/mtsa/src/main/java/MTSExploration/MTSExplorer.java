@@ -310,7 +310,7 @@ public class MTSExplorer {
             if(writeHeader){
                 String[] header = {"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration",
                         "LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"};
-                writer.writeNext(header);
+                writer.writeNext(header, false);
             }
             String totalTimeString = String.valueOf(System.currentTimeMillis() - startTime);
             String iterationCountString = String.valueOf(this.iterationCount);

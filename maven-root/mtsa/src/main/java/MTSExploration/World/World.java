@@ -160,7 +160,6 @@ public class World {
         }
         else
         {
-            //****************************************************************************************************
             //Implemento ejecucion de acciones no controlables que aun no han sido ejecutadas
             /*
             Set<String> remainingActions = new HashSet<>();
@@ -172,7 +171,6 @@ public class World {
             if(!remainingUncontrollable.isEmpty())
                 uncontrollableActions = remainingUncontrollable;
             */
-            //****************************************************************************************************
             int idx = random.nextInt(uncontrollableActions.size());
             Iterator<String> iterator = uncontrollableActions.iterator();
             for (int i = 0; i < idx; i++) {

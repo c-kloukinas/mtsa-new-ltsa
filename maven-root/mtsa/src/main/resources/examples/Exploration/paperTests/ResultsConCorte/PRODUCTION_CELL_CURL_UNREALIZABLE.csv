@@ -1,2 +1,2 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"PRODUCTION_CELL_CURL_UNREALIZABLE","5158","160","49","159","5121","7","158","5086","{ENV=(53.26,78.12)}"
+"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration","LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"
+\PRODUCTIONCELLCURLUNREALIZABLE,5158,160,49,159,5121,7,158,5086,"{ENV=(53.26,78.12)}"

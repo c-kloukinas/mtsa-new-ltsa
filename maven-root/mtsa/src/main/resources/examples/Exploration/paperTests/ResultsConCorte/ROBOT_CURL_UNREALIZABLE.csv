@@ -1,2 +1,2 @@
-"Name","Total time","Iteration count","Total refinements","Last refinement iteration","Last refinement time","Total resets","Last reset iteration","Last reset time","Coverages"
-"ROBOT_CURL_UNREALIZABLE","1393","12","9","11","1378","1","7","1069","{WORLD=(9.67,17.77)}"
+"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration","LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"
+\ROBOTCURLUNREALIZABLE,1393,12,9,11,1378,1,7,1069,"{WORLD=(9.67,17.77)}"
