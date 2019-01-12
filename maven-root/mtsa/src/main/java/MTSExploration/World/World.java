@@ -162,7 +162,7 @@ public class World {
         {
             //****************************************************************************************************
             //Implemento ejecucion de acciones no controlables que aun no han sido ejecutadas
-            /*
+
             Set<String> remainingActions = new HashSet<>();
             for(int i = 0; i < this.machines.length; i++)
                 remainingActions.addAll(this.actionKnowledge.getRemainingActions(i, this.currentStates[i]));
@@ -171,7 +171,7 @@ public class World {
             remainingUncontrollable.retainAll(remainingActions);
             if(!remainingUncontrollable.isEmpty())
                 uncontrollableActions = remainingUncontrollable;
-            */
+
             //****************************************************************************************************
             int idx = random.nextInt(uncontrollableActions.size());
             Iterator<String> iterator = uncontrollableActions.iterator();
