@@ -1,0 +1,2 @@
+Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
+\PRODUCTIONCELLCURL,177,11,1,1,83,0,-,-,"{ENV=(1.08,3.12)}"

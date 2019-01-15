@@ -29,11 +29,11 @@ public class ActionKnowledge {
         this.executedActions = new HashMap<>();
         this.remainingActions = new HashMap<>();
         for(Integer i=0; i < machines.length; i++) {
-            executedActions.put(i, new HashMap<>());
-            remainingActions.put(i, new HashMap<>());
+            this.executedActions.put(i, new HashMap<>());
+            this.remainingActions.put(i, new HashMap<>());
             //for each machine, initialize given states
             for(Long state : statesToInitialize.get(i))
-                setRemainingActions(i, state, machines[i].getTransitions(state));
+                this.setRemainingActions(i, state, machines[i].getTransitions(state));
         }
     }
 
