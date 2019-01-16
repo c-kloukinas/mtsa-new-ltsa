@@ -1,2 +1,2 @@
-Name, TotalTime, IterationCount, TotalRefinements, LastRefinementIteration,LastRefinementTime, TotalResets, LastResetIteration, LastResetTime, Coverages
+Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \TRAVELAGENCYCURLUNREALIZABLEAMEL,14040,49,40,48,13006,2,47,12431,"{WORLD=(9,25)}"
