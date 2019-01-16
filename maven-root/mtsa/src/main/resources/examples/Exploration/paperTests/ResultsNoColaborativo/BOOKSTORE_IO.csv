@@ -1,0 +1,2 @@
+Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
+\BOOKSTOREIO,30330,121,11,11,6730,0,-,-,"{LIB=(78.57,100), PAY=(84.61,100), CWS=(78.57,80)}"
