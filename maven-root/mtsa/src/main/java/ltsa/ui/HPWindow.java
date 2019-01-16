@@ -1894,7 +1894,7 @@ public class HPWindow extends JFrame implements Runnable {
         ltsOutput.clearOutput();
         resetInput();
         testGoldParser(cs, ps, ex);
-//        testOriginalParser(cs, ps, ex);
+        //testOriginalParser(cs, ps, ex);
     }
 
     private void testOriginalParser(Hashtable cs, Hashtable ps, Hashtable ex) {

@@ -12,6 +12,7 @@ import java.util.Hashtable;
 import java.util.Stack;
 import java.util.Vector;
 
+import static ltsa.lts.Expression.constants;
 import static ltsa.parser.RuleConstants.*;
 
 public class ReductionHandler {
@@ -140,20 +141,20 @@ public class ReductionHandler {
                 return value;
             case RULE_EXP4_IDENT:
             case RULE_LABEL_IDENT:
-                name = reduction.get(0).asString();
-                value = new Variable(new ActionName(name));
-                return value;
+                ActionName actionLabel = new ActionName(reduction.get(0).asString());
+                Vector<ActionName> vec = new Vector<ActionName>();
+                vec.addElement(actionLabel);
+                return new Variable(vec);
             case RULE_LABELS_COMMA:
                 object = reduction.get(0).asReduction().getValue().asObject();
-                ActionLabels a = (ActionLabels) reduction.get(2).asReduction().getValue().asObject();
-                if (object instanceof Vector) {
+                Object siguientes = reduction.get(2).asReduction().getValue().asObject();
+                if(((Vector)object).size() == 1){
                     vectorAction = ((Vector) object);
-                } else {
-                    vectorAction.addElement((ActionLabels) object);
+                }else{
+                    vectorAction.addAll((Vector)object);
                 }
-                vectorAction.addElement(a);
-                value = new Variable(vectorAction);
-                return value;
+                vectorAction.addAll((Vector)siguientes);
+                return new Variable(vectorAction);
             case RULE_LABEL_DOT_IDENT:
                 Object labelIdent = reduction.get(0).asReduction().getValue().asObject();
                 Object ident = reduction.get(2).asString();
@@ -261,20 +262,42 @@ public class ReductionHandler {
                 reduction.get(0).asReduction().getValue();
                 break;
             case RULE_LTSSIMPLETRACELABEL:
-                Object res1 = reduction.get(0).asReduction().getValue().asObject();
-                ((ActionName) res1).addFollower(((ActionRange) reduction.get(1).asReduction().getValue().asObject()));
+                /*
+                StateDefn stateDef = new StateDefn();
+                Reduction currentReduction = (Reduction) reduction.get(0).asReduction().getValue().asObject();
+                Symbol symbol0 = new Symbol(123, currentReduction.get(0).getData().toString());
+                ActionExpr actionExprExpr = ((ActionExpr) currentReduction.get(1).asReduction().getValue().asObject());
+                stateDef.name = symbol0;
+                stateDef.range = actionExprExpr;
+                stateDef.stateExpr = new StateExpr();
+                stateDef.stateExpr.choices = (Vector<ChoiceElement>) reduction.get(3).asReduction().getValue().asObject();
+                 */
+
+/*
+
                 //ActionExpr actionExpr1 = (ActionExpr) reduction.get(1).asReduction().getValue().asObject(); //todo: puede recibir un actioNRange
 //                if (actionExpr1 != null) {
 //                    ((ActionName) res1).addFollower(actionExpr1);
 //                }
-                ChoiceElement ch = new ChoiceElement();
-                ch.action = (ActionName) res1;
-                return new Variable(ch);
+
+*/
+                Vector<ChoiceElement> choices = new Vector<>();
+                Object label = reduction.get(0).asReduction().getValue().asObject();
+                for(int i = 0; i < ((Vector)label).size(); i++){
+                    ((ActionName) ((Vector)label).get(i)).addFollower(((ActionRange) reduction.get(1).asReduction().getValue().asObject()));
+                    ChoiceElement ch = new ChoiceElement();
+                    ch.action = (ActionName) ((Vector)label).get(i);
+                    choices.addElement(ch);
+                }
+
+                return new Variable(choices);
 
             case RULE_EXP4_UPPERIDENT:
                 Symbol symbol = new Symbol(123, reduction.get(0).getData().toString()); //reduction.get(1).asReduction().getValue().asDouble()
-                ActionRange range = new ActionRange((Range) Range.ranges.get(symbol.toString()));
-                return new Variable(range);
+                //ActionRange range = new ActionRange((Range) Range.ranges.get(symbol.toString()));
+                //return new Variable(range);
+                return new Variable(symbol);
+
             case RULE_LTSSTATELABEL_UPPERIDENT:
 //                symbol = new Symbol(123, reduction.get(0).getData().toString());
 //                actionExpr = (ActionExpr) reduction.get(1).asReduction().getValue().asObject();
@@ -293,23 +316,44 @@ public class ReductionHandler {
                     se.expr.add(semi.expr);
                 }
 
+                /*
                 ChoiceElement choice = ((ChoiceElement) reduction.get(1).asReduction().getValue().asObject());
 
                 if (choice.stateExpr != null) {
                     assignName(choice, se);
                 } else {
                     choice.stateExpr = se;
+                }*/
+
+                Vector<ChoiceElement> vectorChoices = (Vector)reduction.get(1).asReduction().getValue().asObject();
+                for(int i = 0; i < vectorChoices.size(); i++){
+                    if (vectorChoices.get(i).stateExpr != null) {
+                        assignName(vectorChoices.get(i), se);
+                    } else {
+                        vectorChoices.get(i).stateExpr = se;
+                    }
                 }
-                Vector<Object> resultV = new Vector<>();
-                resultV.addElement(choice);
-                return new Variable(resultV);
+
+                return new Variable(vectorChoices);
+
+                //Vector<Object> resultV = new Vector<>();
+                //resultV.addElement(choice);
+                //return new Variable(resultV);
 
             case RULE_LTSTRACE_MINUSGT:
                 StateExpr se2 = new StateExpr();
                 se2.choices = new Vector<ChoiceElement>();
-                ChoiceElement choice2 = (ChoiceElement) reduction.get(2).asReduction().getValue().asObject();
-                se2.choices.addElement(choice2);
-                choice = (ChoiceElement) reduction.get(0).asReduction().getValue().asObject();
+                Object choice2 = reduction.get(2).asReduction().getValue().asObject();
+                //if(choice2 instanceof ChoiceElement){
+                  //  se2.choices.addElement((ChoiceElement)choice2);
+                //}else{
+                    for(int i = 0; i < ((Vector)choice2).size(); i++){
+                        se2.choices.addElement((ChoiceElement)((Vector)choice2).get(i));
+                    }
+                //}
+
+
+                /*choice = (ChoiceElement) reduction.get(0).asReduction().getValue().asObject();
 
                 if (choice.stateExpr == null) {
                     choice.stateExpr = se2;
@@ -317,7 +361,18 @@ public class ReductionHandler {
                     choice.stateExpr.choices.iterator().next().stateExpr = se2;
                 }
 
-                return new Variable(choice);
+                return new Variable(choice);*/
+                Vector<ChoiceElement> vectorChoic = (Vector)reduction.get(0).asReduction().getValue().asObject();
+
+                for(int i = 0; i < vectorChoic.size(); i++){
+                    if (vectorChoic.get(i).stateExpr == null) {
+                        vectorChoic.get(i).stateExpr = se2;
+                    } else {
+                        vectorChoic.get(i).stateExpr.choices.iterator().next().stateExpr = se2;
+                    }
+                }
+
+                return new Variable(vectorChoic);
             case RULE_COMPOSITIONKIND:
             case RULE_COMPOSITIONKIND_CLOUSURE:
             case RULE_COMPOSITIONKIND_ABSTRACT:
@@ -380,8 +435,9 @@ public class ReductionHandler {
                 }
                 break;
             case RULE_RANGE_DOTDOT:
-                BigDecimal exp1 = reduction.get(0).asReduction().getValue().asNumber();
-                BigDecimal exp2 = reduction.get(2).asReduction().getValue().asNumber();
+                BigDecimal exp1 = objectToBigDecimal(reduction.get(0).asReduction().getValue().asObject());
+                BigDecimal exp2 = objectToBigDecimal(reduction.get(2).asReduction().getValue().asObject());
+
                 r = new Range();
                 r.low = new Stack();
                 r.low.push(new Symbol(125, exp1));
@@ -405,7 +461,7 @@ public class ReductionHandler {
                 }
                 BigDecimal exp = value.asNumber();
                 stack.push(new Symbol(125, exp));
-                a = new ActionExpr(stack);
+                ActionExpr a = new ActionExpr(stack);
                 return new Variable(a);
             case RULE_INDEXES:
                 //ActionExpr actionExpr = (ActionExpr) reduction.get(0).asReduction().getValue().asObject();
@@ -499,5 +555,16 @@ public class ReductionHandler {
 
 
     }
+
+    private static BigDecimal objectToBigDecimal(Object o){
+        if(o instanceof BigDecimal) {
+            return (BigDecimal)o;
+        }else{
+            //case symbol
+            return new BigDecimal(Expression.constants.get(o.toString()).toString());
+        }
+    }
+
+
 }
 

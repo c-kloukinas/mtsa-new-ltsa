@@ -5,7 +5,7 @@ import java.util.Hashtable;
 import java.util.Stack;
 import java.util.Vector;
 
-public abstract class ActionLabels {
+public abstract class  ActionLabels {
 
 	protected ActionLabels follower; // next part of compound label
 
