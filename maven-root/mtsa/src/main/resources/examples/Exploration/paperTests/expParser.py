@@ -6,9 +6,10 @@ def leer_tabla(path):
 	df_con_corte = pandas.DataFrame(columns=["Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration", 
 		"LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"])
 	for filepath in glob.iglob(path):
-		df = pandas.read_csv(filepath, names=["Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration", 
-			"LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"])
-		df = df.iloc[1:]
+		df = pandas.read_csv(filepath)
+		#Aca faltaria recuperar el nombre
+		df = df.mean(axis=0)
+
 		df_con_corte = df_con_corte.append(df, ignore_index=True)
 	df_con_corte.sort_values(by=["Name"], inplace=True)
 	return df_con_corte
@@ -23,7 +24,7 @@ def leer_tablas():
 
 def escribir_tabla_unificada(filename, dataframe):
 	with open(filename, mode='w') as csv_file:
-		dataframe.to_csv(filename)
+		dataframe.to_csv(filename, index=False)
 
 
 def escribir_tablas_unificadas(df, df_col, df_no_col):
