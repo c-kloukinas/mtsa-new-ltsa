@@ -1,0 +1,3 @@
+Manifest-Version: 1.0
+Main-Class: MTSSynthesis.controller.gr.time.BatchMode
+Bundle-Description: This is an export of the MTSA with some optional parameters for the latency evaluation, but it can be used to process any folder or lts files.

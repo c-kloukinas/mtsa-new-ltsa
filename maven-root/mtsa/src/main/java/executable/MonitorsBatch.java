@@ -10,6 +10,7 @@ import ltsa.ui.FileInput;
 
 import java.io.File;
 import java.io.IOException;
+import java.net.URISyntaxException;
 import java.text.SimpleDateFormat;
 import java.util.Calendar;
 
@@ -36,15 +37,18 @@ public class MonitorsBatch {
                 cmdParser.parse(args);
 
                 File output = new File(String.valueOf(cmdParser.getOptionValue(outputDirectory)));
-                File input = new File(String.valueOf(cmdParser.getOptionValue(fileInput)));
+                String inputName = String.valueOf(cmdParser.getOptionValue(fileInput));
+                File input = new File(inputName);
                 String canonicalPath = "";
 
                 ChannelManager myChanelManager = ChannelManager.getInstance();
 
+
                 if(input == null)
                     return;
                 else if(!input.exists()){
-                    myChanelManager.outln(NOT_EXIST);
+                        myChanelManager.outln(NOT_EXIST);
+                        return;
                 }
 
                 if(output.exists()){
@@ -56,20 +60,23 @@ public class MonitorsBatch {
                 }else{//Use the same directory as the input.
                     try {
                         canonicalPath = input.getCanonicalPath();
+                        if (input.isFile()){
+                            canonicalPath = canonicalPath.replaceAll(input.getName(),"");
+                        }
                     } catch (IOException e) {
-                        myChanelManager.outln(NOT_EXIST);
+                        myChanelManager.outln("Cannot obtain output directory from input.");
                     }
                 }
 
                 //This is used later in Transition System Dispatcher to execute a particular method (not very elegant)
-                myChanelManager.setMode(Mode.TRANSLATE_PYTHON);
+                myChanelManager.setMode(Mode.TRANSLATE_MONITOR);
 
                 try {
-                    for (File fileEntry : input.listFiles()) {
-                        String filename = fileEntry.getName();
-                        if (fileEntry.isFile() && fileEntry.exists() && isExtension(filename, "lts")) {
-                            initializeTranslateMonitorsChannels(myChanelManager, canonicalPath, filename.replace(".lts", ""));
-                            buildControllerWithNWorkers(fileEntry);
+                    if (input.isFile()){
+                        processFile(canonicalPath, myChanelManager, input);
+                    }else if (input.isDirectory()){
+                        for (File fileEntry : input.listFiles()) {
+                            processFile(canonicalPath, myChanelManager, fileEntry);
                         }
                     }
                 } catch (IOException e) {
@@ -88,6 +95,14 @@ public class MonitorsBatch {
         } else {
             showUsage();
             System.exit(0);
+        }
+    }
+
+    private static void processFile(String canonicalPath, ChannelManager myChanelManager, File fileEntry) throws IOException {
+        String filename = fileEntry.getName();
+        if (fileEntry.isFile() && fileEntry.exists() && isExtension(filename, "lts")) {
+            initializeTranslateMonitorsChannels(myChanelManager, canonicalPath, filename.replace(".lts", ""));
+            buildControllerWithNWorkers(fileEntry);
         }
     }
 
@@ -127,7 +142,7 @@ public class MonitorsBatch {
     }
 
     private static void showUsage() {
-        String usage = "Latency Evaluation usage:\n\t" +
+        String usage = "MTSA - Monitors Batch usage:\n\t" +
                 "Log with results will be written to the current directory or specified output directory.\n" +
                 "BatchMode --input LTSFile|Directory\n\n" +
                 "Available options:\n\n" +

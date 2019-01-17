@@ -176,7 +176,7 @@ public class GoalDefToControllerGoal {
 
 		}
 
-		machines.addAll(safetyOneInstanceOfActivity);
+//		machines.addAll(safetyOneInstanceOfActivity);
 
 		result.addAllFluents(involvedFluents);
 
