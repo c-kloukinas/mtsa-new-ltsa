@@ -1,2 +1,3 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \PURCHASEANDDELIVERYCURL,1256,154,10,14,426,0,-,-,"{ENV=(8.54,25)}"
+\PURCHASEANDDELIVERYCURL,1666,121,10,11,645,0,-,-,"{ENV=(8.54,25)}"
