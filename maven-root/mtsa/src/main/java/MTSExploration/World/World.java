@@ -7,8 +7,14 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSComposer;
+import com.opencsv.CSVWriter;
 import ltsa.lts.LTSOutput;
 
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
 import java.math.RoundingMode;
 import java.text.DecimalFormat;
 import java.util.*;
@@ -333,7 +339,23 @@ public class World {
         }
     }
 
+    public MTS<Long, String> worldComposition(boolean safetyIncluded) {
+        MTSComposer composer = new MTSComposer();
+        List<MTS<Long, String>> collection = new ArrayList<>();
+        int idx;
+        if(safetyIncluded)
+            idx = this.machines.length;
+        else
+            idx = this.safetyIndex;
+        for(int i = 0; i < idx; i++)
+        {
+            //World machines
+            collection.add(new MTSAdapter<>(this.machines[i]));
+        }
+        MTS<Long, String> worldComposition = composer.compose(collection);
 
+        return worldComposition;
+    }
 
 
 }

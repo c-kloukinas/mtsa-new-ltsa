@@ -5,7 +5,9 @@ import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.World.World;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import com.opencsv.CSVWriter;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
@@ -291,23 +293,22 @@ public class MTSExplorer {
     }
 
 
-    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName){
+    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName) {
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
         String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/ResultsConCorte/" + explorerName + ".csv";
         File file = new File(filename);
         boolean writeHeader = false;
-        if (!file.exists())
-        {
+        if (!file.exists()) {
             writeHeader = true;
         }
         CSVWriter writer = null;
         // create CSVWriter object filewriter object as parameter
-        try{
+        try {
             writer = new CSVWriter(new FileWriter(file, true));
             //Por ahroa no imprimo el coverage
             // adding header to csv
-            if(writeHeader){
+            if (writeHeader) {
                 String[] header = {"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration",
                         "LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"};
                 writer.writeNext(header, false);
@@ -320,11 +321,10 @@ public class MTSExplorer {
             String resetCountString = String.valueOf(this.resetCount);
             String lastResetString;
             String lastResetTimeString;
-            if(this.resetCount == 0) {
+            if (this.resetCount == 0) {
                 lastResetString = "-";
                 lastResetTimeString = "-";
-            }
-            else {
+            } else {
                 lastResetString = String.valueOf(this.lastReset);
                 lastResetTimeString = String.valueOf(this.lastResetTime - startTime);
             }
@@ -336,14 +336,11 @@ public class MTSExplorer {
             String[] run = {explorerName, totalTimeString, iterationCountString, refinementCountString, lastRefinementString,
                     lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString, coverages};
             writer.writeNext(run, false);
-        }
-        catch(IOException e)
-        {
+        } catch (IOException e) {
             e.printStackTrace();
             System.out.println("Error escribiendo archivo csv " + explorerName);
-        }
-        finally {
-            if(writer != null)
+        } finally {
+            if (writer != null)
                 try {
                     writer.close();
                 } catch (IOException e) {
@@ -351,6 +348,69 @@ public class MTSExplorer {
                     System.out.println("Error cerrando archivo csv " + explorerName);
                 }
         }
+
+    }
+
+    public void writeWorldData(String explorerName, LTSOutput output){
+        String filename = "C:/Users/Maureen/IdeaProjects/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/worldData.csv";
+        File file = new File(filename);
+        boolean writeHeader = false;
+        if (!file.exists()) {
+            writeHeader = true;
+        }
+        CSVWriter writer = null;
+        // create CSVWriter object filewriter object as parameter
+        try{
+            writer = new CSVWriter(new FileWriter(file, true));
+            if(writeHeader){
+                String[] header = {"Name", "#States", "#Transitions", "#StatesW||Safety", "#TransitionsW||Safety",
+                        "#StatesGameW||Safety"};
+                writer.writeNext(header, false);
+            }
+
+            MTS<Long, String> worldComposition = this.world.worldComposition(false);
+            MTS<Long, String> worldAndSafetyComposition = this.world.worldComposition(true);
+
+
+            Map<Long, BinaryRelation<String, Long>> transitions = worldComposition.getTransitions(MTS.TransitionType.REQUIRED);
+            Integer numTransitions = 0;
+            for (Map.Entry<Long, BinaryRelation<String, Long>> transitionsByState: transitions.entrySet()) {
+                numTransitions += transitionsByState.getValue().size();
+            }
+
+            Map<Long, BinaryRelation<String, Long>> transitionsSafety = worldAndSafetyComposition.getTransitions(MTS.TransitionType.REQUIRED);
+            Integer numSafetyTransitions = 0;
+            for (Map.Entry<Long, BinaryRelation<String, Long>> transitionsByState: transitionsSafety.entrySet()) {
+                numSafetyTransitions += transitionsByState.getValue().size();
+            }
+            String numStates = String.valueOf(worldComposition.getStates().size());
+            String stringNumTransitions = String.valueOf(numTransitions);
+            String numStatesWorldAndSafety = String.valueOf(worldAndSafetyComposition.getStates().size());
+
+
+            String numTransitionsWorldAndSafety = String.valueOf(numSafetyTransitions);
+
+            this.synthesizer.solveMTSControlProblemFromInitialState(worldAndSafetyComposition, this.goal, this.currentTrace, true, output);
+            explorerName = "\\" + explorerName.replaceAll("_", "");
+            // add data to csv
+            String[] run = {explorerName, numStates, stringNumTransitions, numStatesWorldAndSafety, numTransitionsWorldAndSafety};
+            writer.writeNext(run, false);
+        }
+        catch(IOException e)
+        {
+            e.printStackTrace();
+            System.out.println("Error escribiendo archivo worldData.csv");
+        }
+        finally {
+            if(writer != null)
+                try {
+                    writer.close();
+                } catch (IOException e) {
+                    e.printStackTrace();
+                    System.out.println("Error cerrando worldData.csv");
+                }
+        }
+
 
     }
 }
