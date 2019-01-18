@@ -1,14 +1,59 @@
 import csv
 import pandas
 import glob
-
+import re
+from ast import literal_eval
 def leer_tabla(path):
 	df_con_corte = pandas.DataFrame(columns=["Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration", 
 		"LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"])
 	for filepath in glob.iglob(path):
+		#Estoy dentro de un caso de estudio
 		df = pandas.read_csv(filepath)
 		#Aca faltaria recuperar el nombre
+		coverages = df["Coverages"]
+		nombre = df["Name"].iloc[0]
+		corridas = len(coverages)
+		promedio_estados_por_maquina = []
+		promedio_transiciones_por_maquina = []
+		#Coverages tiene todas las corridas de un caso de test
+		for coverage in coverages:
+			#Coverage es una sola corrida (puede tener varias maquinas)
+			print(coverage)
+			lista_coberturas = re.findall(r'\(\d+.?\d*,\d+.?\d*\)', coverage)
+			indice = 0
+			for string_cobertura in lista_coberturas:
+				(cobertura_transiciones, cobertura_estados) = literal_eval(string_cobertura)
+				try:
+					promedio_estados_por_maquina[indice] += cobertura_estados
+					promedio_transiciones_por_maquina[indice] += cobertura_transiciones
+				except IndexError:
+					promedio_estados_por_maquina.append(cobertura_estados)
+					promedio_transiciones_por_maquina.append(cobertura_transiciones)
+				indice+=1
+
+		#Tengo en cada posicion la suma de todas las coberturas de una maquina
+		for i in range(len(promedio_estados_por_maquina)):
+			promedio_estados_por_maquina[i] = promedio_estados_por_maquina[i]/corridas
+			promedio_transiciones_por_maquina[i] = promedio_transiciones_por_maquina[i]/corridas
+
+		coverages_promedio = []
+		for i in range(len(promedio_estados_por_maquina)):
+			coverages_promedio.append((promedio_transiciones_por_maquina[i], promedio_estados_por_maquina[i]))
+		print("Promedios")
+		print(coverages_promedio)
+
+		#Podria haber problemas al reemplazar en la string pero no creo que pise valores correctos
+		un_coverage = coverages.iloc[0]
+		una_lista_coberturas = re.findall(r'\(\d+(\.\d+)?,\d+(\.\d+)?\)', coverage)
+		indice = 0
+		for string_cobertura in lista_coberturas:
+			un_coverage.replace(string_cobertura, str(coverages_promedio[indice]))
+			indice+=1
+
 		df = df.mean(axis=0)
+		#Ahora es una sola linea
+		df["Name"] = nombre
+		df["Coverages"] = un_coverage
 
 		df_con_corte = df_con_corte.append(df, ignore_index=True)
 	df_con_corte.sort_values(by=["Name"], inplace=True)

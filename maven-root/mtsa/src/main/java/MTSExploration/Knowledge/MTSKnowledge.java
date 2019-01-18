@@ -213,16 +213,6 @@ public class MTSKnowledge {
         return clone;
     }
 
-    public void removeUnreachableStates() {
-        for(int i = 0; i < machines.length; i++)
-        {
-            machines[i].setInitialState(initialStates[i]);
-            machines[i].removeUnreachableStates();
-            currentStates[i] = currentStates[i] - initialStates[i];
-        }
-
-    }
-
     public void reset() {
         for(int i = 0; i < machines.length; i++)
             currentStates[i] = initialStates[i];

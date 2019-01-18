@@ -2196,6 +2196,7 @@ public class HPWindow extends JFrame implements Runnable {
         // Hace falta hacer esto porque las maquinas fueron modificadas y la referencia no se actualizo (repasar esto de java)
         this.checkWorldRefinesModel(world.getMachines(), knowledge.getMachines(), worldNames);
 
+        this.mtsExplorer.writeWorldData(this.current.name, this.ltsOutput);
         exploration_print();
     }
 
