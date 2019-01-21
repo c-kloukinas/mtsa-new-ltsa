@@ -1,2 +1,3 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \GMESIOUNREALIZABLE,3972,55,5,5,723,0,-,-,"{WEATHER_SERVICE=(83.33,100), UAV=(20.83,11.11), C2_A=(16.66,10.52)}"
+\GMESIOUNREALIZABLE,3133,66,5,6,583,0,-,-,"{WEATHER_SERVICE=(50,33.33), UAV=(13.63,11.11), C2_A=(20.68,21.05)}"
