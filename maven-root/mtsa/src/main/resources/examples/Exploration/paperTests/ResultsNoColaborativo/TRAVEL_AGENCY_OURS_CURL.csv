@@ -1,2 +1,3 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \TRAVELAGENCYOURSCURL,503221,1331,34,121,388903,0,-,-,"{WORLD=(3.72,12.96)}"
+\TRAVELAGENCYOURSCURL,105135,132,8,12,86264,0,-,-,"{WORLD=(0.87,3.24)}"
