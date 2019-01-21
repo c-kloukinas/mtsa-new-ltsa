@@ -1,2 +1,3 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \GMESIO,12549510,1188,45,108,737308,0,-,-,"{WEATHER_SERVICE=(100,100), UAV=(92.68,100), C2_A=(100,100)}"
+\GMESIO,10624727,968,45,88,664143,0,-,-,"{WEATHER_SERVICE=(100,100), UAV=(92.68,100), C2_A=(100,100)}"
