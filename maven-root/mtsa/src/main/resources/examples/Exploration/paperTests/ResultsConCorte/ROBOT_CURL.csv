@@ -1,3 +1,4 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \ROBOTCURL,8034,682,32,62,4867,0,-,-,"{WORLD=(43.24,62.22)}"
 \ROBOTCURL,17238,2277,37,207,3666,0,-,-,"{WORLD=(50,64.44)}"
+\ROBOTCURL,13381,1320,33,120,5557,0,-,-,"{WORLD=(44.59,62.22)}"

@@ -4,6 +4,7 @@ import glob
 import re
 from ast import literal_eval
 def leer_tabla(path):
+	print(path)
 	df_con_corte = pandas.DataFrame(columns=["Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration", 
 		"LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"])
 	for filepath in glob.iglob(path):
@@ -41,19 +42,29 @@ def leer_tabla(path):
 			coverages_promedio.append((promedio_transiciones_por_maquina[i], promedio_estados_por_maquina[i]))
 		print("Promedios")
 		print(coverages_promedio)
-
 		#Podria haber problemas al reemplazar en la string pero no creo que pise valores correctos
 		un_coverage = coverages.iloc[0]
-		una_lista_coberturas = re.findall(r'\(\d+(\.\d+)?,\d+(\.\d+)?\)', coverage)
+
+		nombres_maquinas = re.findall(r'\w+=', coverage)
+		print("Nombres maquinas")
+		print(nombres_maquinas)
+		coverage_nuevo = ["{"]
 		indice = 0
-		for string_cobertura in lista_coberturas:
-			un_coverage.replace(string_cobertura, str(coverages_promedio[indice]))
+		for nombre_maquina in nombres_maquinas:
+			coverage_nuevo.append(nombre_maquina)
+			coverage_nuevo.append(str(coverages_promedio[indice]))
+			coverage_nuevo.append(",")
 			indice+=1
 
+		del coverage_nuevo[-1]
+		coverage_nuevo.append("}")
+
+		print("Coverage nuevo")
+		print(coverage_nuevo)
 		df = df.mean(axis=0)
 		#Ahora es una sola linea
 		df["Name"] = nombre
-		df["Coverages"] = un_coverage
+		df["Coverages"] = "".join(coverage_nuevo)
 
 		df_con_corte = df_con_corte.append(df, ignore_index=True)
 	df_con_corte.sort_values(by=["Name"], inplace=True)
