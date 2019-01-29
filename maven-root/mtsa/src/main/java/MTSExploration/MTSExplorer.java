@@ -189,9 +189,6 @@ public class MTSExplorer {
             }
         }
         this.refined = learnedSomethingNew;
-        if(!this.refined)
-            this.synthesizer.executeInController(executedAction);
-        else {
             this.lastRefinement = this.iterationCount;
             this.lastRefinementTime = System.currentTimeMillis();
             this.refinementCount++;
@@ -224,8 +221,12 @@ public class MTSExplorer {
     }
 
 
+    /**
+     * This method now returns what actions are possible from the current state (maybe and required)
+     * @return
+     */
     public Set<String> getAvailableControllableActions() {
-        Set<String> availableControllableActions = this.world.getAvailableActions();
+        Set<String> availableControllableActions = this.knowledge.getAvailableActions();
         availableControllableActions.removeIf(action -> !goal.getControllableActions().contains(action));
         return availableControllableActions;
     }
@@ -294,7 +295,7 @@ public class MTSExplorer {
     public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName){
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
-        String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/ResultsRandomStrategy/" + explorerName + ".csv";
+        String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/ResultsNoColaborativo/" + explorerName + ".csv";
         File file = new File(filename);
         boolean writeHeader = false;
         if (!file.exists())

@@ -243,4 +243,44 @@ public class MTSKnowledge {
     public MTS[] getMachines() { return this.machines; }
 
 
+
+    private boolean inAlphabet(int machineIdx, String action)
+    {
+        return machines[machineIdx].getActions().contains(action);
+    }
+
+    public Set<String> getAvailableActions() {
+        Map<Integer, Set<String>> availableActionsByMachine = new HashMap<>();
+        for(int i = 0; i < machines.length; i++)
+            availableActionsByMachine.put(i, getAvailableActions(i));
+
+        Set<String> availableActions = new HashSet<>();
+        for(int i=0; i < this.machines.length; i++)
+            availableActions.addAll(availableActionsByMachine.get(i));
+
+        for (Iterator<String> it = availableActions.iterator(); it.hasNext();) {
+            String action = it.next();
+            for(int i=0; i < this.machines.length; i++) {
+                if(inAlphabet(i, action) && !availableActionsByMachine.get(i).contains(action))
+                {
+                    it.remove();
+                    break;
+                }
+            }
+        }
+
+        return availableActions;
+    }
+
+    private Set<String> getAvailableActions(int machineNumber) {
+        BinaryRelation<String, Long> transitionsFromCurrentState = machines[machineNumber].getTransitions(currentStates[machineNumber], MTS.TransitionType.POSSIBLE);
+        Set<String> availableActions = new HashSet<>();
+
+        for (Pair<String, Long> aTransitionsFromCurrentState : transitionsFromCurrentState) {
+            String action = aTransitionsFromCurrentState.getFirst();
+            availableActions.add(action);
+        }
+        return availableActions;
+    }
+
 }

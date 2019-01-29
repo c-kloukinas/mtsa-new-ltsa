@@ -16,19 +16,9 @@ public class RandomStrategy extends ExplorationStrategy{
 
     @Override
     public Set<String> chooseControllableActions(MTSExplorer mtsExplorer) {
-        int idx = random.nextInt();
-        Set<String> controllableActions = mtsExplorer.getAvailableControllableActions();
 
-        int i = 0;
-        for(String controllableAction : controllableActions) {
-            if(i == idx) {
-                Set<String> res = new HashSet<>();
-                res.add(controllableAction);
-                return res;
-            }
-            i++;
-        }
-        return new HashSet<>();
+        Set<String> controllableActions = mtsExplorer.getAvailableControllableActions();
+        return controllableActions;
     }
 
 }
