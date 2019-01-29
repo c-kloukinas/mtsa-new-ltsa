@@ -1,3 +1,4 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \BOOKSTOREIOUNREALIZABLE,78366,55,19,54,71327,0,-,-,"{LIB=(100,100), PAY=(100,100), CWS=(100,100)}"
 \BOOKSTOREIOUNREALIZABLE,89266,55,19,54,83031,0,-,-,"{LIB=(100,100), PAY=(100,100), CWS=(100,100)}"
+\BOOKSTOREIOUNREALIZABLE,48351,32,15,27,39227,1,28,41460,"{LIB=(94.11,100), PAY=(93.75,100), CWS=(88.23,80)}"

@@ -1,3 +1,4 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \PRODUCTIONCELLCURL,18890,1617,57,147,9070,5,95,6286,"{ENV=(61.95,87.5)}"
 \PRODUCTIONCELLCURL,22492,1826,61,166,11646,5,168,11910,"{ENV=(66.3,90.62)}"
+\PRODUCTIONCELLCURL,146908,2288,62,208,130948,6,159,112237,"{ENV=(67.39,87.5)}"
