@@ -6,6 +6,7 @@ import MTSExploration.*;
 import MTSExploration.Knowledge.MTSKnowledge;
 import MTSExploration.Strategy.ExplorationStrategy;
 import MTSExploration.Strategy.OptimisticControllerStrategy;
+import MTSExploration.Strategy.RandomStrategy;
 import MTSExploration.Strategy.TraceStrategy;
 import MTSExploration.World.*;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
@@ -2181,17 +2182,7 @@ public class HPWindow extends JFrame implements Runnable {
         //TODO: hacerme mi propio "explorationDefinition" que tenga en cuenta los cambios
         List<List<Symbol>> environmentActions = explorerDefinition.getEnvironmentActions();
 
-        ExplorationStrategy strategy;
-        if(environmentActions != null)
-        {
-            int size = environmentActions.get(0).size();
-            String[] trace = new String[size];
-            for (int j = 0; j < size; j++)
-                trace[j] = environmentActions.get(0).get(j).toString();
-            strategy = new TraceStrategy(trace);
-        }
-        else
-            strategy = new OptimisticControllerStrategy(goal);
+        ExplorationStrategy strategy = new RandomStrategy();
         this.mtsExplorer = new MTSExplorer(world, knowledge, goal, model, strategy);
         // Hace falta hacer esto porque las maquinas fueron modificadas y la referencia no se actualizo (repasar esto de java)
         this.checkWorldRefinesModel(world.getMachines(), knowledge.getMachines(), worldNames);
