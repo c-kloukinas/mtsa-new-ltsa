@@ -291,7 +291,7 @@ public class MTSExplorer {
     }
 
 
-    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName){
+    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName, MTSControlProblemAnswer answer){
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
         String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/ResultsColaborativoConCorte/" + explorerName + ".csv";
@@ -331,10 +331,18 @@ public class MTSExplorer {
 
             String coverages = this.world.getCoverages(orderedNames);
 
+            String cut;
+            if(answer.equals(MTSControlProblemAnswer.SOME))
+                cut = "SOME";
+            else if(answer.equals(MTSControlProblemAnswer.CORTE))
+                cut = "CUT";
+            else
+                throw new RuntimeException("Answer is not SOME or CUT");
+
             explorerName = "\\" + explorerName.replaceAll("_", "");
             // add data to csv
             String[] run = {explorerName, totalTimeString, iterationCountString, refinementCountString, lastRefinementString,
-                    lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString, coverages};
+                    lastRefinementTimeString, resetCountString, lastResetString, lastResetTimeString, coverages, cut};
             writer.writeNext(run, false);
         }
         catch(IOException e)
