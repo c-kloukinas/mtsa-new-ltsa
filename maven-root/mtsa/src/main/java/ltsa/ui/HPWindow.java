@@ -2330,7 +2330,7 @@ public class HPWindow extends JFrame implements Runnable {
             }
             //TODO: add all check
             explorationFinalPrint(start);
-            explorationFileOutput(start);
+            explorationFileOutput(start, mtsControlProblemAnswer);
         }
         catch(Throwable e) {
             e.printStackTrace();
@@ -2344,7 +2344,7 @@ public class HPWindow extends JFrame implements Runnable {
         this.mtsExplorer.finalPrint(this.ltsOutput, orderedNames, start);
     }
 
-    private void explorationFileOutput(long start){
+    private void explorationFileOutput(long start, MTSControlProblemAnswer answer){
         //private final static String fileType = "*.lts";
         //private String openFile = fileType;
         //public String currentDirectory;
@@ -2352,7 +2352,7 @@ public class HPWindow extends JFrame implements Runnable {
         List<String> orderedNames = new ArrayList<>();
         for(int i = 0; i < current.machines.size(); i++)
             orderedNames.add(current.machines.get(i).name);
-        this.mtsExplorer.writeCSVFile(orderedNames, start, this.current.name);
+        this.mtsExplorer.writeCSVFile(orderedNames, start, this.current.name, answer);
 
     }
 
