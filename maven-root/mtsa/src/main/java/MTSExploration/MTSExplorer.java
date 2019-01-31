@@ -332,12 +332,12 @@ public class MTSExplorer {
 
             String coverages = this.world.getCoverages(orderedNames);
             String cut;
-            if(answer.equals(MTSControlProblemAnswer.SOME))
-                cut = "SOME";
+            if(answer.equals(MTSControlProblemAnswer.NONE))
+                cut = "NONE";
             else if(answer.equals(MTSControlProblemAnswer.CORTE))
                 cut = "CUT";
             else
-                throw new RuntimeException("Answer is not SOME or CUT");
+                throw new RuntimeException("Answer is not NONE or CUT");
 
             explorerName = "\\" + explorerName.replaceAll("_", "");
             // add data to csv
