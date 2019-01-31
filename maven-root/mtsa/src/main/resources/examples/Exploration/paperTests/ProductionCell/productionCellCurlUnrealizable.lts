@@ -39,7 +39,7 @@ checkCompatibility ||Compatible = (ENV)~{Objective}.
 //DEFINED GOALS 
 controllerSpec Objective = {
 	safety = {PRODUCT_PROCESS}
-	assumption = {ASSUME_ON_A1, ASSUME_ON_B1}//ASSUME_ON_A1, ASSUME_ON_B1, ASSUME_ON_A2, ASSUME_ON_B2}
+	assumption = {ASSUME_ON_A1/*, ASSUME_ON_B1*/}//ASSUME_ON_A1, ASSUME_ON_B1, ASSUME_ON_A2, ASSUME_ON_B2}
 	liveness = {GOAL_FOR_A, GOAL_FOR_B}
 	controllable = {ControllableActions}
 }
