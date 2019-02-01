@@ -151,6 +151,17 @@ public class World {
 
         if(controllersTurn(controllableActions, uncontrollableActions))
         {
+            Set<String> executedActions = new HashSet<>();
+            for(int i = 0; i < this.machines.length; i++)
+                executedActions.addAll(this.actionKnowledge.getExecutedActions(i, this.currentStates[i]));
+
+            Set<String> executedControllable = new HashSet<>(controllableActions);
+            executedControllable.retainAll(executedActions);
+            //If any controllable actions have been executed, then those are selected
+            if(!executedControllable.isEmpty())
+                controllableActions = executedControllable;
+
+            //Otherwise a random one is selected
             int idx = random.nextInt(controllableActions.size());
             Iterator<String> iterator = controllableActions.iterator();
             for (int i = 0; i < idx; i++) {
@@ -160,6 +171,18 @@ public class World {
         }
         else
         {
+
+            Set<String> executedActions = new HashSet<>();
+            for(int i = 0; i < this.machines.length; i++)
+                executedActions.addAll(this.actionKnowledge.getExecutedActions(i, this.currentStates[i]));
+
+            Set<String> executedUncontrollable = new HashSet<>(uncontrollableActions);
+            executedUncontrollable.retainAll(executedActions);
+            //If any uncontrollable actions have been executed, then those are selected
+            if(!executedUncontrollable.isEmpty())
+                uncontrollableActions = executedUncontrollable;
+
+            //Otherwise a random one is selected
             int idx = random.nextInt(uncontrollableActions.size());
             Iterator<String> iterator = uncontrollableActions.iterator();
             for (int i = 0; i < idx; i++) {
