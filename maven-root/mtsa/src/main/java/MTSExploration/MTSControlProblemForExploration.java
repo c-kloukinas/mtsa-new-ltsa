@@ -26,15 +26,16 @@ public class MTSControlProblemForExploration {
     private MTS<Long, String> currentController;
     private MTSControlProblemAnswer currentAnswerFromInitialState;
 
+    //Control problem always needs to be solved since we can't assume the action that was executed is in the
+    //current state of the last controller
     public MTSControlProblemAnswer solveMTSControlProblemFromInitialState(MTS<Long, String> mts, GRControllerGoal<String> goal, List<String> currentTrace, boolean refined, LTSOutput output) {
-        if(refined) {
-            GRControllerGoal<String> goalCopy = goal.copy();
-            //MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goalCopy, currentTrace, output);
-            //if(allAnswer != null)
-            //    this.currentAnswerFromInitialState = allAnswer;
-            //else
-                this.currentAnswerFromInitialState = this.solveNoneProblem(mts, goalCopy, currentTrace, output);
-        }
+
+        GRControllerGoal<String> goalCopy = goal.copy();
+        //MTSControlProblemAnswer allAnswer = this.solveAllProblem(mts, goalCopy, currentTrace, output);
+        //if(allAnswer != null)
+        //    this.currentAnswerFromInitialState = allAnswer;
+        //else
+        this.currentAnswerFromInitialState = this.solveNoneProblem(mts, goalCopy, currentTrace, output);
 
         return this.currentAnswerFromInitialState;
     }

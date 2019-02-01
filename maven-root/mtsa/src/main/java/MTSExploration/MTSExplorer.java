@@ -173,6 +173,7 @@ public class MTSExplorer {
      * @param executedAction
      */
     private void refineKnowledge(String executedAction) {
+        boolean learnedSomethingNew = false;
         for (int i = 0; i < knowledge.getMachines().length; i++) {
             if (model.inAlphabet(executedAction, i)) {
                 //If the action is not in the model's alphabet, it shouldn't be in the knowledge's alphabet
@@ -180,16 +181,20 @@ public class MTSExplorer {
                 BinaryRelation<String, Long> maybeTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.MAYBE);
                 BinaryRelation<String, Long> requiredTransitions = model.getCurrentStateTransitions(i, MTS.TransitionType.REQUIRED);
                 Long worldState = this.world.getCurrentState(i);
+                if(knowledge.isMaybeAction(i, executedAction)) {
+                    learnedSomethingNew = true;
+                }
                 knowledge.execute(executedAction, i, worldState, maybeTransitions, requiredTransitions);
 
             }
         }
-        //For this case we take refined as true always so that no caching is done
-        //This is to prevent issues with updating the controller
-        this.refined = true;
-        this.lastRefinement = this.iterationCount;
-        this.lastRefinementTime = System.currentTimeMillis();
-        this.refinementCount++;
+        this.refined = learnedSomethingNew;
+        if(this.refined){
+            this.lastRefinement = this.iterationCount;
+            this.lastRefinementTime = System.currentTimeMillis();
+            this.refinementCount++;
+        }
+        //If i didn't refine nothing is done since the controller shouldn't be used
     }
 
     //Esto no funciona para mas de una maquina, que una accion no este disponible en la composicion no implica que no este en las maquinas
