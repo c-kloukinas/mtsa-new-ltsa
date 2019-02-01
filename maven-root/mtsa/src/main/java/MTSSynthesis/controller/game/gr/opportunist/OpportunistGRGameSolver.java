@@ -22,7 +22,7 @@ public class OpportunistGRGameSolver<S> extends PerfectInfoGRGameSolver<S> {
     private List<String> outputSolve;
 
     //region Auxiliary variables
-    private int actualGoal = 0;
+    public int actualGoal = 0;
     private Set<Integer> reachableGoals;
     //endregion
 
@@ -77,7 +77,7 @@ public class OpportunistGRGameSolver<S> extends PerfectInfoGRGameSolver<S> {
             //Take the goal with highest priority that can be solved in this moment
             for(actualGoal = 0; actualGoal < getGame().getGoals().size(); actualGoal++)
                 if(isWinningByGoal(state)) {
-                    reachableGoals.add(actualGoal);
+                    //reachableGoals.add(actualGoal);
                     break;
                 }
 
@@ -102,6 +102,14 @@ public class OpportunistGRGameSolver<S> extends PerfectInfoGRGameSolver<S> {
                 result.addSuccessors(source, successors);
             }
 
+        }
+
+        for (StrategyState<S, Integer> state : result.getStates()) {
+            for (actualGoal = 0; actualGoal < getGame().getGoals().size(); actualGoal++)
+                if (isWinningByGoal(state.getState())) {
+                    reachableGoals.add(actualGoal);
+                    break;
+                }
         }
 
         return  result;
@@ -407,7 +415,7 @@ public class OpportunistGRGameSolver<S> extends PerfectInfoGRGameSolver<S> {
     //endregion
 
     //region Auxiliary functions
-    private boolean isWinningByGoal(S state) {
+    public boolean isWinningByGoal(S state) {
         if (!isGameSolved()) {
             this.solveGame();
         }
@@ -451,6 +459,9 @@ public class OpportunistGRGameSolver<S> extends PerfectInfoGRGameSolver<S> {
         if(newValue == -1)
             return false;
 
+        if(worstGoal.isDefined(state) && worstGoal.getPath(state) == 0 && worstGoal.getGoal(state) < newValue)
+            return false;
+
         if(worstGoal.isDefined(state) && worstGoal.getGoal(state).equals(newValue) && worstGoal.getPath(state) <= path)
             return false;
 
@@ -468,7 +479,7 @@ public class OpportunistGRGameSolver<S> extends PerfectInfoGRGameSolver<S> {
                 bestGoal.setState(state, newValue,0);
     }
     private boolean updateBestRank(S state, Integer newValue, Integer path){
-        if(bestGoal.isDefined(state) && bestGoal.getGoal(state) >= newValue &&  bestGoal.getPath(state) < path)
+        if(bestGoal.isDefined(state) && bestGoal.getGoal(state).equals(newValue) &&  bestGoal.getPath(state) <= path)
             return false;
 
         if(bestGoal.isDefined(state) && bestGoal.getGoal(state)  <= newValue)
