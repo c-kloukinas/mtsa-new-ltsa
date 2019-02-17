@@ -1,0 +1,35 @@
+set Alphabet = {usrReq, queryBook, list, select, abort, notAvailable,
+                available, deliver, waitAndHold, ready}
+set AlphabetMaybe = {usrReq?, queryBook?, list?, select?, abort?, notAvailable?,
+                available?, deliver?,  waitAndHold?, ready?}
+set Controllable = {queryBook, select, abort, waitAndHold}
+
+
+fluent F_USR_REQ = <usrReq, Alphabet\{usrReq}>
+fluent F_DELIVER = <deliver, Alphabet\{deliver}>
+
+assert A_USR_REQ = F_USR_REQ
+assert A_DELIVER = F_DELIVER
+
+WORLD = START,
+START = (usrReq-> USR_REQ),
+USR_REQ =(queryBook->list->select->SELECTED | abort->START),
+SELECTED = (notAvailable-> USR_REQ | available->deliver->START)+{waitAndHold, ready}.
+
+
+ltl_property S = [](F_USR_REQ->X(!F_USR_REQ W F_DELIVER))
+
+controllerSpec G = {
+       safety = {S}
+       assumption = {A_USR_REQ}
+       controllable = {Controllable}
+}
+
+MODEL = (AlphabetMaybe->MODEL).
+
+exploration BOOKSTORE_A =
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {G}
+}
