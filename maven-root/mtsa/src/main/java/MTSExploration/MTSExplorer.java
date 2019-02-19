@@ -294,11 +294,10 @@ public class MTSExplorer {
     public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName, MTSControlProblemAnswer answer){
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
-        String filename = System.getProperty("user.home") + "/git/mtsa/maven-root/mtsa/src/main/resources/examples/Exploration/paperTests/ResultsColaborativoConCorte/" + explorerName + ".csv";
+        String filename = "C:\\Users\\Otro\\IdeaProjects\\mtsa\\maven-root\\mtsa\\src\\main\\resources\\examples\\Exploration\\paperTests\\ResultsColaborativoConCorte\\" + explorerName + ".csv";
         File file = new File(filename);
         boolean writeHeader = false;
-        if (!file.exists())
-        {
+        if (!file.exists()) {
             writeHeader = true;
         }
         CSVWriter writer = null;

@@ -9,7 +9,7 @@ SELECTED_CAMERA = 		(selectCameraI->selectCameraO->SELECTED_CAMERA |
 					 	 getVideoI->getVideoO->START),
 AUTHENTICATED = 		(moveWithTokenI->moveWithTokenO->MOVING),
 MOVING = 				(moveWithTokenI->moveWithTokenO->MOVING | 
-					 	 exitI->exitO->START | 
+					 	 exitI->exitO->START |
 					 	 selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA),
 AUTH_SELECTED_CAMERA = 	(selectCameraI->selectCameraO->AUTH_SELECTED_CAMERA | 
 						 getVideoI->getVideoO->AUTH_STREAM),
