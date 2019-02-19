@@ -81,7 +81,7 @@ public class MTSExplorer {
 
 
     public MTSControlProblemAnswer explorationStep(LTSOutput output) {
-        if(lastRefinement > 0 && this.iterationCount/this.lastRefinement > 10)
+        if(lastRefinement > 0 && this.iterationCount/this.lastRefinement > 10 || this.iterationCount > 160276)
             return CORTE;
         this.iterationCount++;
         MTS<Long, String> knowledgeComposition = this.knowledge.composeFromInitialState();

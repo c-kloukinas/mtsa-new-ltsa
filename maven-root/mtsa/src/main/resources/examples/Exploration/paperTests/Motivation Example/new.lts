@@ -1,0 +1,35 @@
+set Alphabet = {usrReq, queryBook, list, select, abort, notAvailable,
+                available, deliver, waitAndHold, ready}
+set AlphabetMaybe = {usrReq?, queryBook?, list?, select?, abort?, notAvailable?,
+                available?, deliver?,  waitAndHold?, ready?}
+set Controllable = {queryBook, select, abort, waitAndHold}
+fluent F_USR_REQ = <usrReq, Alphabet\{usrReq}>
+fluent F_DELIVER = <deliver, Alphabet\{deliver}>
+fluent Requested = <usrReq, {deliver, abort}>
+assert A_USR_REQ = (!usrReq)
+assert A_DELIVER = F_DELIVER
+SERVICE =(queryBook->list->select->SELECTED),
+SELECTED = (notAvailable -> SERVICE | available->deliver->SERVICE)+{waitAndHold, ready}.
+USER = (usrReq -> REQUESTED),
+REQUESTED = ({deliver, abort}-> USER).
+||WORLD = (SERVICE || USER).
+ltl_property OneQueryPerRequest = [](queryBook->X(!queryBook W deliver))
+ltl_property NoAbortIfNoRequest = []((abort || deliver) -> X((!abort && !deliver) W usrReq))
+ltl_property EveryRequestIsEventuallyDelivered = [](usrReq->X(!abort W deliver))
+//ltl_property S2 = ([] !abort && [] usrReq -> X deliver)
+
+controllerSpec G = {
+       safety = {OneQueryPerRequest,NoAbortIfNoRequest,EveryRequestIsEventuallyDelivered}
+       assumption = {}
+       liveness = {A_DELIVER}
+       controllable = {Controllable}
+}
+
+MODEL = (AlphabetMaybe->MODEL).
+
+exploration BOOKSTORE_A =
+{
+	environment = {WORLD},
+	model = {MODEL},
+	goal = {G}
+}
