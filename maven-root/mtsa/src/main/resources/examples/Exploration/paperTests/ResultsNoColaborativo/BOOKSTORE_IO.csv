@@ -1,3 +1,7 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \BOOKSTOREIO,30330,121,11,11,6730,0,-,-,"{LIB=(78.57,100), PAY=(84.61,100), CWS=(78.57,80)}"
 \BOOKSTOREIO,15007,77,7,7,5017,0,-,-,"{LIB=(58.33,60), PAY=(63.63,66.66), CWS=(70,80)}"
+\BOOKSTOREIO,14667,77,7,7,4910,0,-,-,"{LIB=(58.33,60), PAY=(63.63,66.66), CWS=(70,80)}",CUT
+\BOOKSTOREIO,17465,88,8,8,5287,0,-,-,"{LIB=(62.5,40), PAY=(76.92,66.66), CWS=(80,80)}",CUT
+\BOOKSTOREIO,17580,88,8,8,5412,0,-,-,"{LIB=(62.5,40), PAY=(76.92,66.66), CWS=(80,80)}",CUT
+\BOOKSTOREIO,17846,99,9,9,4353,0,-,-,"{LIB=(75,100), PAY=(69.23,66.66), CWS=(75,80)}",CUT

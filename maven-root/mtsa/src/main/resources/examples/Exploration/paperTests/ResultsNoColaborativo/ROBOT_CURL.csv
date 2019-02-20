@@ -1,3 +1,7 @@
 Name,TotalTime,IterationCount,TotalRefinements,LastRefinementIteration,LastRefinementTime,TotalResets,LastResetIteration,LastResetTime,Coverages
 \ROBOTCURL,8785,847,38,77,3249,0,-,-,"{WORLD=(51.35,71.11)}"
 \ROBOTCURL,7699,902,37,82,2744,0,-,-,"{WORLD=(50,66.66)}"
+\ROBOTCURL,1146,44,4,4,811,0,-,-,"{WORLD=(5.4,8.88)}",CUT
+\ROBOTCURL,39147,4840,43,440,8162,0,-,-,"{WORLD=(58.1,77.77)}",CUT
+\ROBOTCURL,37096,4917,38,447,7348,0,-,-,"{WORLD=(51.35,68.88)}",CUT
+\ROBOTCURL,8380,682,35,62,4156,0,-,-,"{WORLD=(47.29,66.66)}",CUT
