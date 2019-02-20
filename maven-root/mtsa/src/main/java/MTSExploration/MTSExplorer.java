@@ -308,7 +308,7 @@ public class MTSExplorer {
             // adding header to csv
             if(writeHeader){
                 String[] header = {"Name", "TotalTime", "IterationCount", "TotalRefinements", "LastRefinementIteration",
-                        "LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages"};
+                        "LastRefinementTime", "TotalResets", "LastResetIteration", "LastResetTime", "Coverages", "Cut"};
                 writer.writeNext(header, false);
             }
             String totalTimeString = String.valueOf(System.currentTimeMillis() - startTime);
