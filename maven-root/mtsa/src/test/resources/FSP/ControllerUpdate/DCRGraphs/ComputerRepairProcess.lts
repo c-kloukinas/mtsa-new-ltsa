@@ -1,0 +1,160 @@
+// -----------------------------COMMENTS-------------------------------
+
+// - To synthesize current business process, select in the dropdown menu
+// the "OldWorkflow" label, and then press the compose button.
+// - To synthesize new business process, select in the dropdown menu
+// the "NewWorkflow" label, and then press the compose button.
+// - To execute the solution for business process reconfiguration 
+// select in the dropdown menu the "UPDATE_CONTROLLER" label, and then 
+// press the compose button.
+// This solution has events enableAll and *.disable events
+// - To execute the solution for business process reconfiguration
+// hiding these events, select HIDDEN_UPDATE_CONTROLLER in the dropdown menu.
+// - In the section of UPDATING CONTROLLER SPEC, in this file, you can spec
+// different transition requeriments presented in the paper.
+// - After any composition, you can animate obtained controller by 
+// pressing the blue A in the top bar
+
+// ---------------------------ENVIRONMENTS-----------------------------
+set Activities = {receiveC,cAnalysis,costNOk,sendCosts,accept,refuse,repairS,repairH,nError,aRepair}
+set Events = {Activities.disable,Activities.happened}
+set A = {Events, exec, enableAll, finished}
+set UncA = {Activities.happened}
+set ControllableActions = {A\UncA}
+
+//ENVIRONMENT
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
+
+EXECUTION = (exec -> Activities.happened -> enableAll -> EXECUTION | 
+			Activities.disable -> EXECUTION).
+
+FINISHED = END+{finished}.
+
+ORDER = (receiveC.disable -> ORDER1 | sendCosts.disable -> ORDER2 | refuse.disable -> ORDER3 
+			| accept.disable -> ORDER4 | repairS.disable -> ORDER5 | repairH.disable -> ORDER6 
+			| nError.disable -> ORDER7 | cAnalysis.disable -> ORDER8 | costNOk.disable -> ORDER9
+			| aRepair.disable -> EXEC | {exec,finished} -> ORDER),
+ORDER1 = (sendCosts.disable -> ORDER2 | refuse.disable -> ORDER3 | accept.disable -> ORDER4
+			 | repairS.disable -> ORDER5 | repairH.disable -> ORDER6 | nError.disable -> ORDER7
+			 | cAnalysis.disable -> ORDER8 | costNOk.disable -> ORDER9
+			 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER2 = (refuse.disable -> ORDER3 | accept.disable -> ORDER4 | repairS.disable -> ORDER5 
+			 | repairH.disable -> ORDER6 | nError.disable -> ORDER7 | cAnalysis.disable -> ORDER8 
+			 | costNOk.disable -> ORDER9 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER3 = (accept.disable -> ORDER4 | repairS.disable -> ORDER5 | repairH.disable -> ORDER6 | nError.disable -> ORDER7
+			 | cAnalysis.disable -> ORDER8 | costNOk.disable -> ORDER9 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER4 = (repairS.disable -> ORDER5 | repairH.disable -> ORDER6 | nError.disable -> ORDER7 | cAnalysis.disable -> ORDER8 
+			 | costNOk.disable -> ORDER9 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER5 = (repairH.disable -> ORDER6 | nError.disable -> ORDER7 | cAnalysis.disable -> ORDER8 | costNOk.disable -> ORDER9 
+			 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER6 = (nError.disable -> ORDER7 | cAnalysis.disable -> ORDER8 | costNOk.disable -> ORDER9 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER7 = (cAnalysis.disable -> ORDER8 | costNOk.disable -> ORDER9 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER8 = (costNOk.disable -> ORDER9 | aRepair.disable -> EXEC | exec -> ORDER),
+ORDER9 = (aRepair.disable -> EXEC | exec -> ORDER),
+EXEC = (exec -> ORDER).
+
+
+||Environment = (Activities:ENABLEMENT/{enableAll/Activities.enableAll} || EXECUTION || FINISHED || ORDER).
+
+// ---------------------------REQUIREMENTS-----------------------------
+fluent ReceiveCHappened 	= <receiveC.happened, finished>
+fluent SendCostsHappened	= <sendCosts.happened, finished>
+fluent AcceptHappened 		= <accept.happened, finished>
+fluent RefuseHappened 		= <refuse.happened, finished>
+fluent RepairSHappened 		= <repairS.happened, finished>
+fluent RepairHHappened 		= <repairH.happened, finished>
+fluent NErrorHappened 		= <nError.happened, finished>
+fluent ARepairHappened 		= <aRepair.happened, finished>
+fluent CAnalysisHappened	= <cAnalysis.happened, finished>
+fluent CostNOkHappened		= <costNOk.happened, finished>
+
+//ltl_properties
+ltl_property ReceiveCBeforeSendCosts 	= [](sendCosts.happened -> ReceiveCHappened)// && !AcceptHappened))
+ltl_property SendCostsBeforeAccept 	= [](accept.happened -> (SendCostsHappened && !RefuseHappened))
+ltl_property SendCostsBeforeRefuse 	= [](refuse.happened -> (SendCostsHappened && !AcceptHappened))
+ltl_property AcceptBeforeRepairS 	= [](repairS.happened -> AcceptHappened)
+ltl_property AcceptBeforeRepairH 	= [](repairH.happened -> AcceptHappened)
+ltl_property RepairsBeforeNError 	= [](nError.happened -> (RepairSHappened && RepairHHappened && !ARepairHappened))
+ltl_property RepairsBeforeARepair 	= [](aRepair.happened -> (RepairSHappened && RepairHHappened && !NErrorHappened))
+ltl_property NoCheckWithSupervisor	= [](!cAnalysis.happened && !costNOk.happened)
+
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+controllerSpec NoSupervisor = {
+    safety = {ReceiveCBeforeSendCosts, 
+			SendCostsBeforeAccept, SendCostsBeforeRefuse, 
+			AcceptBeforeRepairS, AcceptBeforeRepairH,
+			RepairsBeforeNError, RepairsBeforeARepair,
+			NoCheckWithSupervisor}
+    controllable = {ControllableActions}
+}
+
+controller ||CRS = Environment~{NoSupervisor}.
+||NoHideOldWorkflow = (CRS || Environment).
+minimal ||CRSController = (CRS || Environment)@{Activities.happened}.
+deterministic ||DetCRSController = CRSController.
+||OldWorkflow = DetCRSController.
+
+
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+ltl_property ReceiveCBeforeCAnalysis	= [](cAnalysis.happened -> ReceiveCHappened)
+ltl_property CAnalysisBeforeCostOk		= [](sendCosts.happened -> (CAnalysisHappened && !CostNOkHappened))
+ltl_property CAnalysisBeforeCostNOk		= [](costNOk.happened -> (CAnalysisHappened && !SendCostsHappened))
+
+controllerSpec WithSupervisor = {
+    safety = {ReceiveCBeforeSendCosts, 
+			SendCostsBeforeAccept, SendCostsBeforeRefuse, 
+			AcceptBeforeRepairS, AcceptBeforeRepairH,
+			RepairsBeforeNError, RepairsBeforeARepair,
+			ReceiveCBeforeCAnalysis, CAnalysisBeforeCostOk, CAnalysisBeforeCostNOk}
+    controllable = {ControllableActions}
+}
+
+controller ||CRSFirstH = Environment~{WithSupervisor}.
+||NoHideNewWorkflow = (CRSFirstH || Environment).
+minimal ||CRSFirstHController = (CRSFirstH || Environment)@{Activities.happened}.
+deterministic ||CRSHIDED = CRSFirstHController.
+||NewWorkflow = CRSHIDED.
+
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+fluent BeginUpdate = <beginUpdate, finished>
+
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
+
+||MappingEnvironment = (Environment || BEFORE_RECONF).
+
+assert Happens = {Activities}.happened
+assert EventsNoCAnalysis = ({receiveC,sendCosts,costNOk,accept,refuse,repairS,repairH,nError,aRepair}.happened 
+					|| exec || enableAll || {receiveC,sendCosts,costNOk,accept,refuse,repairS,repairH,nError,aRepair}.disable)
+
+assert OnlyFinishedOnTransition = ((StopOldSpec && !StartNewSpec) -> !Happens)
+assert EmptyTransition = ((StopOldSpec && !StartNewSpec) -> !Happens)
+ltl_property EMPTY = []EmptyTransition
+ltl_property T_C = []( (stopOldSpec && !RepairSHappened && !RepairHHappened) -> 
+					(!EventsNoCAnalysis W (CAnalysisHappened /*&& (SendCostsHappened || CostNOkHappened)*/ && startNewSpec))
+					)
+
+updatingController UpdCont = {
+    oldController = NoHideOldWorkflow,
+    mapping = MappingEnvironment,
+    oldGoal = NoSupervisor, 
+    newGoal = WithSupervisor,
+//	T = True is executed if no transition requirement is set
+	transition = EMPTY,
+//	transition = T_C,
+	nonblocking
+}
+||UPDATE_CONTROLLER = UpdCont.
+
+minimal ||RESULT = UpdCont@{beginUpdate, stopOldSpec, startNewSpec, Activities.happened}.
+deterministic||DetRESULT = RESULT.
+||HIDDEN_UPDATE_CONTROLLER = DetRESULT.

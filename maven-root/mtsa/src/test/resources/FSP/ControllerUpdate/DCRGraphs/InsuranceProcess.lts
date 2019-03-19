@@ -1,0 +1,158 @@
+// -----------------------------COMMENTS-------------------------------
+
+// - To synthesize current business process, select in the dropdown menu
+// the "OldWorkflow" label, and then press the compose button.
+// - To synthesize new business process, select in the dropdown menu
+// the "NewWorkflow" label, and then press the compose button.
+// - To execute the solution for business process reconfiguration 
+// select in the dropdown menu the "UPDATE_CONTROLLER" label, and then 
+// press the compose button.
+// This solution has events enableAll and *.disable events
+// - To execute the solution for business process reconfiguration
+// hiding these events, select HIDDEN_UPDATE_CONTROLLER in the dropdown menu.
+// - In the section of UPDATING CONTROLLER SPEC, in this file, you can spec
+// different transition requeriments presented in the paper.
+// - After any composition, you can animate obtained controller by 
+// pressing the blue A in the top bar
+
+// ---------------------------ENVIRONMENTS-----------------------------
+set Events = {receive, cacc, createc, confirmc, recca, supportcaa, close}
+set Actions = {Events.disable,Events.happened}
+set A = {Actions, exec, finished, enableAll}
+set UncA = {Events.happened}
+set ControllableActions = {A\UncA}
+
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
+
+EXECUTION = (exec -> Events.happened -> enableAll -> EXECUTION | 
+			Events.disable -> EXECUTION | 
+			finished -> EXECUTION).
+
+
+ORDER = (receive.disable -> ORDER1 | cacc.disable -> ORDER2 | createc.disable -> ORDER3 
+			| confirmc.disable -> ORDER4 | recca.disable -> ORDER5 | supportcaa.disable -> ORDER6 
+			| close.disable -> EXEC | {exec,finished} -> ORDER),
+ORDER1 = (cacc.disable -> ORDER2 | createc.disable -> ORDER3 | confirmc.disable -> ORDER4
+			 | recca.disable -> ORDER5 | supportcaa.disable -> ORDER6 | close.disable -> EXEC | exec -> ORDER),
+ORDER2 = (createc.disable -> ORDER3 | confirmc.disable -> ORDER4 | recca.disable -> ORDER5 
+			 | supportcaa.disable -> ORDER6 | close.disable -> EXEC | exec -> ORDER),
+ORDER3 = (confirmc.disable -> ORDER4 | recca.disable -> ORDER5 | supportcaa.disable -> ORDER6 | close.disable -> EXEC
+			 | exec -> ORDER),
+ORDER4 = (recca.disable -> ORDER5 | supportcaa.disable -> ORDER6 | close.disable -> EXEC | exec -> ORDER),
+ORDER5 = (supportcaa.disable -> ORDER6 | close.disable -> EXEC | exec -> ORDER),
+ORDER6 = (close.disable -> EXEC | exec -> ORDER),
+EXEC = (exec -> ORDER).
+
+
+||Environment = (Events:ENABLEMENT/{enableAll/Events.enableAll} || EXECUTION || ORDER).
+
+// ---------------------------REQUIREMENTS-----------------------------
+fluent ReceiveHappened = <receive.happened, finished>
+fluent CaccHappened = <cacc.happened, finished>
+fluent CreatecHappened = <createc.happened, finished>
+fluent ConfirmcHappened = <confirmc.happened, finished>
+fluent ReccaHappened = <recca.happened, finished>
+fluent SupportcaaHappened = <supportcaa.happened, finished>
+fluent CloseHappened = <close.happened, finished>
+
+fluent ReceiveEnabled = <enableAll, receive.disable>
+fluent CaccEnabled = <enableAll, cacc.disable>
+fluent CreatecEnabled = <enableAll, createc.disable>
+fluent ConfirmcEnabled = <enableAll, confirmc.disable>
+fluent ReccaEnabled = <enableAll, recca.disable>
+fluent SupportcaaEnabled = <enableAll, supportcaa.disable>
+fluent CloseEnabled = <enableAll, close.disable>
+
+// GOALS
+ltl_property ReceiveBeforeCacc		 = [](cacc.happened -> ReceiveHappened)
+ltl_property ReceiveBeforeCreatec	 = [](createc.happened -> ReceiveHappened)
+ltl_property CreatecBeforeRecca		 = [](recca.happened -> CreatecHappened)
+ltl_property CaccBeforeConfirmc		 = [](confirmc.happened -> CaccHappened)
+ltl_property ConfirmcBeforeSupportcaa= [](supportcaa.happened -> ConfirmcHappened)
+ltl_property ConfirmcBeforeRecca	 = [](recca.happened -> ConfirmcHappened)
+ltl_property SupportcaaAndReccaBeforeClose	 = [](close.happened -> (SupportcaaHappened && ReccaHappened))
+ltl_property NoKill					= [](!finished)
+
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+
+controllerSpec CreateAndCallAgent = {
+    safety = {ReceiveBeforeCacc, ReceiveBeforeCreatec, 
+			CreatecBeforeRecca,	CaccBeforeConfirmc, 
+			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
+			SupportcaaAndReccaBeforeClose,
+			NoKill}
+    controllable = {ControllableActions}
+}
+
+controller ||Insurance = Environment~{CreateAndCallAgent}.
+||NoHideOldWorkflow = (Insurance || Environment).
+minimal ||InsuranceProcess = (Insurance || Environment)@{Events.happened,finished}.
+deterministic ||DetIP = InsuranceProcess.
+||OldWorkflow = DetIP.
+
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+
+ltl_property CreatecBeforeCacc = []((cacc.happened -> CreatecHappened) && (CaccHappened -> !createc.happened))
+ltl_property KillAll 			= [](finished -> [](!{Events}.happened))
+
+controllerSpec CreateThenCall = {
+    safety = {ReceiveBeforeCacc, ReceiveBeforeCreatec, CreatecBeforeCacc,
+			CreatecBeforeRecca,	CaccBeforeConfirmc, 
+			ConfirmcBeforeSupportcaa, ConfirmcBeforeRecca,
+			SupportcaaAndReccaBeforeClose,
+			KillAll,
+//			NoKill
+// FOR EMPTY TRANSITION REQUIREMENT SET NoKill BUT NOT KillAll
+// FOR ForceKill TRANSITION REQUIREMENT SET KillAll BUT NOT NoKill
+			}
+    controllable = {ControllableActions}
+}
+
+controller ||InsuranceNew = Environment~{CreateThenCall}.
+||NoHideNewWorkflow = (InsuranceNew || Environment).
+minimal ||InsuranceProcessNew = (InsuranceNew || Environment)@{Events.happened,finished}.
+deterministic ||DetNewIP = InsuranceProcessNew.
+||NewWorkflow = DetNewIP.
+
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent BeginUpdate = <beginUpdate, startNewSpec>
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
+
+||MappingEnvironment = (Environment || BEFORE_RECONF).
+
+assert AnyAction = ({Events}.happened || exec || {Events}.disable || enableAll)
+
+assert NoTransition = []( (StopOldSpec && !StartNewSpec) -> !(AnyAction || finished)  )
+ltl_property EMPTY = NoTransition
+assert ED = (enableAll || {Events}.disable)
+ltl_property ForceKill = (NoTransition && [](
+		(startNewSpec && CaccHappened && !CreatecHappened) -> (!ED W finished)  
+								) )
+
+updatingController UpdCont = {
+    oldController = NoHideOldWorkflow,
+    mapping = MappingEnvironment,
+    oldGoal = CreateAndCallAgent, 
+    newGoal = CreateThenCall,
+//	T = True is executed if no transition requirement is set
+//	transition = ForceKill, 
+	transition = EMPTY,
+	nonblocking
+}
+||UPDATE_CONTROLLER = UpdCont.
+
+minimal ||RESULT = UpdCont@{beginUpdate, stopOldSpec, startNewSpec, Events.happened}.
+deterministic||DetRESULT = RESULT/{stopOldReq/stopOldSpec,startNewReq/startNewSpec,beginReconf/beginUpdate}.
+||HIDDEN_UPDATE_CONTROLLER = DetRESULT.
+

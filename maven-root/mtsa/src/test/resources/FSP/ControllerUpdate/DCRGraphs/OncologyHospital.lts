@@ -1,0 +1,156 @@
+// -----------------------------COMMENTS-------------------------------
+
+// - To synthesize current business process, select in the dropdown menu
+// the "OldWorkflow" label, and then press the compose button.
+// - To synthesize new business process, select in the dropdown menu
+// the "NewWorkflow" label, and then press the compose button.
+// - To execute the solution for business process reconfiguration 
+// select in the dropdown menu the "UPDATE_CONTROLLER" label, and then 
+// press the compose button.
+// This solution has events enableAll and *.disable events
+// - To execute the solution for business process reconfiguration
+// hiding these events, select HIDDEN_UPDATE_CONTROLLER in the dropdown menu.
+// - In the section of UPDATING CONTROLLER SPEC, in this file, you can spec
+// different transition requeriments presented in the paper.
+// - After any composition, you can animate obtained controller by 
+// pressing the blue A in the top bar
+
+// ---------------------------ENVIRONMENTS-----------------------------
+set OldActivities = {pm, s, dt, gm}
+set OldActions = {OldActivities.disable,OldActivities.happened}
+set OldA = {OldActions, exec, finished, enableAll}
+set OldUncA = {OldActivities.happened}
+set OldControllableActions = {OldA\OldUncA}
+
+set NewActivities = {OldActivities, rt, et}
+set NewActions = {NewActivities.disable,NewActivities.happened}
+set NewA = {NewActions, exec, finished, enableAll}
+set NewUncA = {NewActivities.happened}
+set NewControllableActions = {NewA\NewUncA}
+
+//ENVIRONMENT
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
+
+OLD_EXECUTION = (exec -> OldActivities.happened -> enableAll -> OLD_EXECUTION | 
+			OldActivities.disable -> OLD_EXECUTION | 
+			finished -> OLD_EXECUTION).
+
+NEW_EXECUTION = (exec -> NewActivities.happened -> enableAll -> NEW_EXECUTION | 
+			NewActivities.disable -> NEW_EXECUTION | 
+			finished -> NEW_EXECUTION).
+
+||OldEnvironment = (OldActivities:ENABLEMENT/{enableAll/OldActivities.enableAll} || OLD_EXECUTION).
+||NewEnvironment = (NewActivities:ENABLEMENT/{enableAll/NewActivities.enableAll} || NEW_EXECUTION).
+
+// FLUENTS
+fluent PmHappened = <pm.happened, finished>
+fluent SHappened = <s.happened, finished>
+fluent DtHappened = <dt.happened, finished>
+fluent GmHappened = <gm.happened, finished>
+fluent RtHappened = <rt.happened, finished>
+fluent EtHappened = <et.happened, finished>
+
+fluent PmEnabled = <enableAll, pm.disable>
+fluent SEnabled = <enableAll, s.disable>
+fluent DtEnabled = <enableAll, dt.disable>
+fluent GmEnabled = <enableAll, gm.disable>
+fluent RtEnabled = <enableAll, rt.disable>
+fluent EtEnabled = <enableAll, et.disable>
+
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+// GOALS
+//Conditions
+ltl_property PmBeforeS	 = [](s.happened -> PmHappened)
+ltl_property SBeforeGm	 = [](gm.happened -> SHappened)
+ltl_property SBeforeDt	 = [](dt.happened -> SHappened)
+
+//Exclusion / Inclusion
+fluent NotTrusting = <dt.happened,s.happened>
+fluent GivingMedicine = <gm.happened,s.happened>
+ltl_property DtExcludeGm 	 = [](NotTrusting -> !gm.happened)
+ltl_property GmExcludeDt 	 = [](GivingMedicine -> !dt.happened)
+
+fluent GmHappenedThisTurn = <gm.happened,exec>
+ltl_property FinishedPolicy 	= [](finished -> GmHappenedThisTurn)
+
+
+controllerSpec Safe = {
+    safety = {PmBeforeS, SBeforeGm, SBeforeDt, DtExcludeGm, GmExcludeDt, FinishedPolicy}
+    controllable = {OldControllableActions}
+}
+
+controller ||Hospital = OldEnvironment~{Safe}.
+||NoHideOldWorkflow = (Hospital || OldEnvironment).
+minimal ||HospitalController = (Hospital || OldEnvironment)@{OldActivities.happened}.
+deterministic ||DetHospitalController = HospitalController.
+||OldWorkflow = DetHospitalController.
+
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+//Conditions
+ltl_property RtBeforeEt = [](et.happened -> RtHappened)
+
+//Milestone
+fluent TestReceived = <rt.happened, et.happened>
+ltl_property IfRtNoPmUntilEt = [](TestReceived -> !pm.happened)
+
+controllerSpec Extended = {
+    safety = {PmBeforeS, SBeforeGm, SBeforeDt, DtExcludeGm, GmExcludeDt, FinishedPolicy,
+				RtBeforeEt, IfRtNoPmUntilEt}
+    controllable = {NewControllableActions}
+}
+
+controller ||LiveHospital = NewEnvironment~{Extended}.
+||NoHideNewWorkflow = (LiveHospital || NewEnvironment).
+minimal ||LiveHospitalController = (LiveHospital || NewEnvironment)@{NewActivities.happened}.
+deterministic ||Det_LiveHospitalController = LiveHospitalController.
+||NewWorkflow = Det_LiveHospitalController.
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent BeginUpdate = <beginUpdate, finished>
+fluent InTransition = <stopOldSpec, startNewSpec> 
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+fluent Exec = <exec, NewActivities.happened>
+
+//Mapping Environment
+MAPPING = (exec -> EXECUTING | OldActivities.disable -> MAPPING | finished -> MAPPING | reconfigure -> MAPPING_N),
+EXECUTING = (OldActivities.happened -> HAPPENED | reconfigure -> EXECUTING_N),
+HAPPENED = (enableAll -> MAPPING | reconfigure -> HAPPENED_N),
+
+MAPPING_N = (exec -> EXECUTING_N | NewActivities.disable -> MAPPING_N | finished -> MAPPING_N),
+EXECUTING_N = (NewActivities.happened -> HAPPENED_N),
+HAPPENED_N = (enableAll -> MAPPING_N).
+
+||MappingEnvironment = (NewActivities:ENABLEMENT/{enableAll/NewActivities.enableAll} || MAPPING).
+
+assert EventsNoFinished = ({pm,s,dt,gm,rt,et}.disable || enableAll || exec || {pm,s,dt,gm,rt,et}.happened)
+
+ltl_property EMPTY = EmptyTransition
+assert EmptyTransition = []( (StopOldSpec && !StartNewSpec) -> !(EventsNoFinished || finished) )
+ltl_property Th = ([](startNewSpec -> StopOldSpec) && [](stopOldSpec -> ((!startNewSpec && !HappenedNoET) W et.happened)) )
+assert HappenedNoET = ({pm,s,dt,gm,rt}.happened)
+ltl_property T_hPrime = ([]EmptyTransition && []( (DtHappened && !GmHappened) -> !stopOldSpec) )
+
+
+updatingController UpdCont = {
+    oldController = HospitalController,
+    mapping = MappingEnvironment,
+    oldGoal = Safe, 
+    newGoal = Extended,
+//	T = True is executed if no transition requirement is set
+//	transition = EMPTY,
+//	transition = Th,
+	transition = T_hPrime, 
+	nonblocking
+}
+
+||UPDATE_CONTROLLER = UpdCont.
+
+minimal ||UpdateHospital = UpdCont@{NewActivities.happened,beginUpdate,stopOldSpec,startNewSpec}.
+deterministic ||Det_UpdateHospital = UpdateHospital/{pm/pm.happened,s/s.happened,dt/dt.happened,gm/gm.happened,rt/rt.happened,et/et.happened,stopOldReq/stopOldSpec,startNewReq/startNewSpec,beginReconf/beginUpdate}.
+||HIDDEN_UPDATE_CONTROLLER = Det_UpdateHospital.
+

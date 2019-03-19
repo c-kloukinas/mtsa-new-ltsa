@@ -1,0 +1,155 @@
+// -----------------------------COMMENTS-------------------------------
+
+// - To synthesize current business process, select in the dropdown menu
+// the "OldWorkflow" label, and then press the compose button.
+// - To synthesize new business process, select in the dropdown menu
+// the "NewWorkflow" label, and then press the compose button.
+// - To execute the solution for business process reconfiguration 
+// select in the dropdown menu the "UPDATE_CONTROLLER" label, and then 
+// press the compose button.
+// This solution has events enableAll and *.disable events
+// - To execute the solution for business process reconfiguration
+// hiding these events, select HIDDEN_UPDATE_CONTROLLER in the dropdown menu.
+// - In the section of UPDATING CONTROLLER SPEC, in this file, you can spec
+// different transition requeriments presented in the paper.
+// - After any composition, you can animate obtained controller by 
+// pressing the blue A in the top bar
+
+// ---------------------------ENVIRONMENTS-----------------------------
+set Activities = {ip, file, askExpert, addExpert, review, sendE, receiveE, forward, pay,report}
+set Actions = {Activities.disable,Activities.happened}
+set A = {Actions, exec, finished, enableAll}
+set UncA = {Activities.happened}
+set ControllableActions = {A\UncA}
+
+ENABLEMENT = ENABLE,
+DISABLE = (enableAll -> ENABLE),
+ENABLE = (disable -> DISABLE | {enableAll,happened} -> ENABLE).
+
+EXECUTION = (exec -> Activities.happened -> enableAll -> EXECUTION | 
+			Activities.disable -> EXECUTION | 
+			finished -> EXECUTION).
+
+FINISHED = END+{finished}.
+
+ORDER = (ip.disable -> ORDER1 | file.disable -> ORDER2 | askExpert.disable -> ORDER3 | addExpert.disable -> ORDER4 
+			| review.disable -> ORDER5 | sendE.disable -> ORDER6 | receiveE.disable -> ORDER7 
+			| forward.disable -> ORDER8 | pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER1 = (file.disable -> ORDER2 | askExpert.disable -> ORDER3 | addExpert.disable -> ORDER4 | review.disable -> ORDER5 
+			| sendE.disable -> ORDER6 | receiveE.disable -> ORDER7 | forward.disable -> ORDER8 | pay.disable -> ORDER9
+			| report.disable -> EXEC | {exec} -> ORDER),
+ORDER2 = (askExpert.disable -> ORDER3 | addExpert.disable -> ORDER4 | review.disable -> ORDER5 | sendE.disable -> ORDER6 
+			| receiveE.disable -> ORDER7 | forward.disable -> ORDER8 | pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER3 = (addExpert.disable -> ORDER4 | review.disable -> ORDER5 | sendE.disable -> ORDER6  | receiveE.disable -> ORDER7 
+			| forward.disable -> ORDER8 | pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER4 = (review.disable -> ORDER5 | sendE.disable -> ORDER6  | receiveE.disable -> ORDER7 | forward.disable -> ORDER8 
+			| pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER5 = (sendE.disable -> ORDER6  | receiveE.disable -> ORDER7 | forward.disable -> ORDER8 | pay.disable -> ORDER9 
+			| report.disable -> EXEC | {exec} -> ORDER),
+ORDER6 = (receiveE.disable -> ORDER7 | forward.disable -> ORDER8 | pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER7 = (forward.disable -> ORDER8 | pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER8 = (pay.disable -> ORDER9 | report.disable -> EXEC | {exec} -> ORDER),
+ORDER9 = (report.disable -> EXEC | {exec} -> ORDER),
+EXEC = (exec -> ORDER).
+
+||Environment = (Activities:ENABLEMENT/{enableAll/Activities.enableAll} || EXECUTION || ORDER || FINISHED).
+
+// ---------------------------REQUIREMENTS-----------------------------
+fluent IpHappened = <ip.happened, finished>
+fluent FileHappened = <file.happened, finished>
+fluent AskExpertHappened = <askExpert.happened, finished>
+fluent ReviewHappened = <review.happened, {finished, addExpert.happened}>
+fluent SendEHappened = <sendE.happened, {finished, addExpert.happened}>
+fluent ReceiveEHappened = <receiveE.happened, finished>
+fluent ForwardHappened = <forward.happened, finished>
+fluent PayHappened = <pay.happened, finished>
+fluent ReportHappened = <report.happened, finished>
+
+ltl_property IpBeforeAskExpert		= [](askExpert.happened -> IpHappened)
+ltl_property IpBeforeFile			= [](file.happened -> IpHappened)
+ltl_property FileBeforeReport		= [](report.happened -> FileHappened)
+
+ltl_property AskExpertBeforeReceiveE= [](receiveE.happened -> AskExpertHappened)
+ltl_property AskExpertBeforeReview	= [](review.happened -> AskExpertHappened)
+ltl_property ReceiveEBeforeForward	= [](forward.happened -> ReceiveEHappened)
+ltl_property DoNotPay				= [](!pay.happened)
+
+ltl_property ReviewBeforeSendE		= [](sendE.happened -> ReviewHappened)
+ltl_property SendEBeforeReceiveE	= [](receiveE.happened -> SendEHappened)
+ltl_property ForwardBeforeFile		= [](file.happened -> ForwardHappened)
+
+// Exclusions
+fluent AskExpertEnabled = <enableAll, askExpert.disable>
+ltl_property AskExpertHappenedOnce 	= []((AskExpertHappened && AskExpertEnabled) -> !exec)
+ltl_property AddExpertConstraint 	= [](addExpert.happened -> (AskExpertHappened && !ReceiveEHappened))
+
+// ---------------------------------OLD CONTROLLER------------------------------------------------------
+controllerSpec ReviewsForFree = {
+    safety = {IpBeforeAskExpert, IpBeforeFile, FileBeforeReport,
+			AskExpertBeforeReceiveE, AskExpertBeforeReview, ReceiveEBeforeForward, DoNotPay,
+			ReviewBeforeSendE, SendEBeforeReceiveE, ForwardBeforeFile, 
+			AskExpertHappenedOnce, AddExpertConstraint}
+    controllable = {ControllableActions}
+}
+
+controller ||RatingHospital = Environment~{ReviewsForFree}.
+||NoHideOldWorkflow = (RatingHospital || Environment).
+minimal ||DoctorAssessment = (RatingHospital || Environment)@{Activities.happened}.
+deterministic ||DA = DoctorAssessment.
+||OldWorkflow = DA.
+
+
+// ---------------------------------NEW CONTROLLER------------------------------------------------------
+ltl_property ForwardBeforePay	= [](pay.happened -> ForwardHappened)
+
+controllerSpec PaidReviews = {
+    safety = {IpBeforeAskExpert, IpBeforeFile, FileBeforeReport,
+			AskExpertBeforeReceiveE, AskExpertBeforeReview, ReceiveEBeforeForward, ForwardBeforePay,
+			ReviewBeforeSendE, SendEBeforeReceiveE, ForwardBeforeFile, 
+			AskExpertHappenedOnce, AddExpertConstraint}
+    controllable = {ControllableActions}
+}
+controller ||RatingHospitalNew = Environment~{PaidReviews}.
+||NoHideNewWorkflow = (RatingHospitalNew || Environment).
+minimal ||DoctorAssessmentNew = (RatingHospitalNew || Environment)@{Activities.happened}.
+deterministic ||DetNewDA = DoctorAssessmentNew.
+||NewWorkflow = DetNewDA.
+
+// ---------------------------UPDATING CONTROLLER SPEC-----------------------------
+//Updating controller fluents
+fluent StopOldSpec = <stopOldSpec, beginUpdate>
+fluent StartNewSpec= <startNewSpec, beginUpdate>
+fluent Reconfigure = <reconfigure, beginUpdate>
+fluent BeginUpdate = <beginUpdate, startNewSpec>
+
+//Mapping Environment
+BEFORE_RECONF = (reconfigure -> AFTER_RECONF | A -> BEFORE_RECONF),
+AFTER_RECONF = (A -> AFTER_RECONF).
+||MappingEnvironment = (Environment || BEFORE_RECONF).
+
+assert AnyAction = ({Activities.disable} || {Activities.happened} || enableAll || exec)
+
+ltl_property EMPTY = []NoTransition
+assert NoTransition = ((StopOldSpec && !StartNewSpec) -> !(AnyAction || finished))
+ltl_property T_D = ([]((startNewSpec && ReceiveEHappened) -> []!pay.happened) && []NoTransition)
+
+
+updatingController UpdCont = {
+    oldController = NoHideOldWorkflow,
+    mapping = MappingEnvironment,
+    oldGoal = PaidReviews, 
+    newGoal = PaidReviews,
+//	T = True is executed if no transition requirement is set
+	transition = EMPTY,
+//	transition = T_D,
+	nonblocking
+}
+
+||UPDATE_CONTROLLER = (UpdCont).
+
+minimal ||RESULT = UpdCont@{Activities.happened,stopOldSpec,startNewSpec,beginUpdate}.
+deterministic ||Det_UpdateDoctorAssessment = RESULT/{stopOldReq/stopOldSpec,startNewReq/startNewSpec,beginReconf/beginUpdate}.
+||HIDDEN_UPDATE_CONTROLLER = Det_UpdateDoctorAssessment.
+
+
+
