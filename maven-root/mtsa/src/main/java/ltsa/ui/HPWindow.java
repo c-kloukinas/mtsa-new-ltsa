@@ -335,8 +335,7 @@ public class HPWindow extends JFrame implements Runnable {
         input.setEditorKit(new ColoredEditorKit());
 
         input.setFont(FIXED);
-        //Dipi, only for viva
-        //input.setFont(BIG);
+        input.setFont(BIG);
         input.setBackground(Color.white);
         input.getDocument().addUndoableEditListener(undoHandler);
         undo.setLimit(100); // set maximum undo edits
