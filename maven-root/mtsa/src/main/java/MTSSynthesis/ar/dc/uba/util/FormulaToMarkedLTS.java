@@ -50,7 +50,7 @@ public class FormulaToMarkedLTS {
 	
 	/** Returns the LTL representing a given formula. */
 	public MarkedLTSImpl<Long, String> translate(Formula formula) {
-		MarkedLTSImpl<Long, String> result = null;
+		MarkedLTSImpl<Long, String> result;
 
 		if (formula instanceof FluentPropositionalVariable) {
 			result = fluent(((FluentPropositionalVariable) formula).getFluent());
@@ -63,9 +63,9 @@ public class FormulaToMarkedLTS {
 			OrFormula orFormula = (OrFormula) formula;
 			result = binary(BinaryOperation.OR, orFormula.getLeftFormula(), orFormula.getRightFormula());
 		} else if (formula == Formula.FALSE_FORMULA) {
-			result = new MarkedLTSImpl<Long, String>(0L);
+			result = new MarkedLTSImpl<>(0L);
 		} else if (formula == Formula.TRUE_FORMULA) {
-			result = new MarkedLTSImpl<Long, String>(0L);
+			result = new MarkedLTSImpl<>(0L);
 			result.mark(0L);
 		} else {
 			throw new RuntimeException("Invalid formula " + formula);

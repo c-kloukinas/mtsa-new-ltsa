@@ -29,13 +29,15 @@ public class WordUtilsTest {
 		
 		// The desired result
 		Set<Word> desiredResult = new HashSet<Word>();
-		Collections.addAll(desiredResult, this.parseWord(""), this.parseWord("c"), this.parseWord("turnOff|c"), this
+		Collections.addAll(desiredResult, this.parseWord(""),
+				this.parseWord("c"), this.parseWord("turnOff|c"), this
 				.parseWord("turnOn|turnOff|c"));
 		
 		assertEquals(this.getWordUtils().suffixes(originalWord), desiredResult);
 		
 		// The original word remains unmodified
-		assertEquals("the original was modified!",originalWord, this.parseWord(wordStr));
+		assertEquals("the original was modified!",originalWord,
+				this.parseWord(wordStr));
 	}
 	
 	/**
@@ -47,13 +49,15 @@ public class WordUtilsTest {
 		
 		// The desired result
 		Set<Word> desiredResult = new HashSet<Word>();
-		Collections.addAll(desiredResult, this.parseWord(""), this.parseWord("goUp"), this.parseWord("goUp|move"), this
+		Collections.addAll(desiredResult, this.parseWord(""),
+				this.parseWord("goUp"), this.parseWord("goUp|move"), this
 				.parseWord("goUp|move|gogo"), this.parseWord("goUp|move|gogo|rico"));
 		
 		assertEquals(this.getWordUtils().preffixes(originalWord), desiredResult);
 		
 		// The original word remains unmodified
-		assertEquals("the original was modified!",originalWord, this.parseWord(wordStr));
+		assertEquals("the original was modified!",originalWord,
+				this.parseWord(wordStr));
 	}
 	
 	/**

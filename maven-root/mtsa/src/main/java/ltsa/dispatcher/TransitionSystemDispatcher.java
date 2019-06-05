@@ -582,12 +582,12 @@ public class TransitionSystemDispatcher {
 			return;
 		}
 		
-		List<String> names = new ArrayList<String>();
-		List<LTS<Long, String>> ltss = new ArrayList<LTS<Long, String>>();
+		List<String> names = new ArrayList<>();
+		List<LTS<Long, String>> ltss = new ArrayList<>();
 		Set<String> actions = new HashSet<>();
 		for (CompactState automata : compositeState.getMachines()) {
 			names.add(automata.getName());
-			LTS<Long, String> lts = new LTSAdapter<Long, String>(
+			LTS<Long, String> lts = new LTSAdapter<>(
 				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
 			actions.addAll(lts.getActions());
 			ltss.add(lts);
@@ -606,7 +606,7 @@ public class TransitionSystemDispatcher {
 		}
 		ltss.add(formulaLTS);
 		
-		DirectedControllerSynthesis<Long,String> dcs = new DirectedControllerSynthesis<Long,String>();
+		DirectedControllerSynthesis<Long,String> dcs = new DirectedControllerSynthesis<>();
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
