@@ -520,13 +520,7 @@ public class DirectedControllerSynthesis<State, Action> {
         if (visitedStates.add(initial)){
             for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
                 if(!visitedStates.contains(parent)){
-                    LinkedList<Set<Compostate>> allLoopsFromParent = recursiveGatherLoop(parent, visitedStates);
-
-                    for (Set<Compostate> innerLoop: allLoopsFromParent) {
-                        innerLoop.add(initial);
-                    }
-
-                    allLoops.addAll(allLoopsFromParent);
+                    allLoops.addAll(recursiveGatherLoop(parent, visitedStates));
                 } else{
                     allLoops.add(visitedStates);
                 }
@@ -2215,24 +2209,6 @@ public class DirectedControllerSynthesis<State, Action> {
             }
             return uncontrollableLive > 0 || (controllableGoals == 0 && controllableLive > 0);
         }
-
-        public Set<Compostate> getLiveChildren(){
-            Set<Compostate> liveChildren = new HashSet<>();
-
-            for (Pair<HAction,Compostate> transition : getChildren()) {
-                HAction action = transition.getFirst();
-                Compostate child = transition.getSecond();
-
-                if (child.isStatus(Status.ERROR))
-                    continue;
-                if (!(child.isStatus(Status.STRONG) || child.isStatus(Status.WEAK) || ccc.contains(child))) {
-                    if (!action.isControllable())
-                        liveChildren.add(child);
-                }
-            }
-            return liveChildren;
-        }
-
 
         /** Returns whether this state has been settled (i.e., no live child or uncontrollable recommendations). */
         public boolean isSettled() {
