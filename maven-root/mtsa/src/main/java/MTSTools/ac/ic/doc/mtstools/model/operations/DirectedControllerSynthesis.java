@@ -11,8 +11,6 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
-import com.google.common.collect.ImmutableList;
-import uk.ac.ic.doc.scenebeans.Null;
 
 import java.util.*;
 import java.util.Map.Entry;
@@ -350,8 +348,6 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        child.from.addFirst(parent);
-
         if (reachability) { // for reachability it is enough to get to a goal once
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 propagate(Status.STRONG, child, recommendation.getAction(), parent);
@@ -360,7 +356,7 @@ public class DirectedControllerSynthesis<State, Action> {
             } else if (child.marked/*isMarked()*/) { // if we reach a marked state we propagate a goal
                 if (nonblocking) {
                     buildAncestorsDAG(child, parent); // if nonblocking we might need to close weak loops
-                    gatherLoopStates(parent, child);
+                    checkAllLoopsForMCCC(child, recommendation, parent);
                 }
                 setGoal(child, 0);
                 propagate(Status.STRONG, child, recommendation.getAction(), parent);
@@ -370,9 +366,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 if (child.isEvaluated())
                     buildAncestorsDAG(child, parent);
                 if (!dag.getK(child).isEmpty()) { // if closing a loop (not on a goal) propagate unsettled
-                    gatherLoopStates(parent, child);
-                    propagate(Status.WEAK, child, recommendation.getAction(), parent);
-                    clearLoopDetection();
+                    checkAllLoopsForMCCC(child, recommendation, parent);
                 } else { // otherwise we keep exploring
                     if (!child.isEvaluated())
                         abstraction.eval(child);
@@ -396,20 +390,9 @@ public class DirectedControllerSynthesis<State, Action> {
                 if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
                     buildAncestorsDAG(child, parent);
                 if (!dag.getK(child).isEmpty()) { // if we closed a loop
-                    gatherLoopStates(parent, child);
-                    if (marked.isEmpty()) { // if there is no marked state then the loop is weak
-                        propagate(Status.WEAK, child, recommendation.getAction(), parent);
-                        gatherUnsettledStates();
-                        reopenUnsettled();
-                    } else {
-                        buildCCC();
-                        if (ccc.isEmpty())
-                            reopenUnsettled();
-                        else
-                            propagateGoalFromMarked();
-                    }
-                    clearLoopDetection();
-                    child.from.pop();
+
+                    checkAllLoopsForMCCC(child, recommendation, parent);
+
                 } else { // otherwise we keep exploring
                     if (child.getTransitions().isEmpty()) { // a deadlock
                         setError(child);
@@ -427,6 +410,64 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
         }
+    }
+
+    private void checkAllLoopsForMCCC(Compostate child, Recommendation recommendation, Compostate parent) {
+        LinkedList<Set<Compostate>> allLoops = powerSet(gatherAllLoopsStates(child));
+
+        for (Set<Compostate> currentLoop:allLoops) {
+            loop = currentLoop;
+            gatherMarked(); //Dani's way
+
+            System.out.println(currentLoop);
+
+            if (!marked.isEmpty()) {
+                buildCCC();
+                if (!ccc.isEmpty()) {
+                    propagateGoalFromMarked();
+                    break;
+                }
+            }
+        }
+
+        //si todos fallan entonces deberíamos propagar WEAK desde... todos los loops? y reabrir estados unsettled
+        if (ccc.isEmpty()) { // if there is no marked state then the loop is weak
+            for (Set<Compostate> currentLoop:allLoops) {
+                loop = currentLoop;
+
+                propagate(Status.WEAK, child, recommendation.getAction(), parent);
+                gatherUnsettledStates();
+                reopenUnsettled();
+            }
+        }
+        clearLoopDetection();
+    }
+
+    private void gatherMarked() {
+        marked.clear();
+        for (Compostate s:loop) {
+            if(s.marked){
+                marked.add(s);
+            }
+        }
+    }
+
+    public <T> LinkedList<Set<T>> powerSet(LinkedList<Set<T>> originalList) {
+        LinkedList<Set<T>> sets = new LinkedList<>();
+        if (originalList.isEmpty()) {
+            sets.add(new HashSet<>());
+            return sets;
+        }
+        Set<T> head = originalList.get(0);
+        LinkedList<Set<T>> rest = new LinkedList<>(originalList.subList(1, originalList.size()));
+        for (Set<T> set : powerSet(rest)) {
+            Set<T> newSet = new HashSet<>();
+            newSet.addAll(head);
+            newSet.addAll(set);
+            sets.add(set);
+            sets.add(newSet);
+        }
+        return sets;
     }
 
     /** Clears internal data used for efficient loop detection. */
@@ -452,7 +493,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     //quizas no porque como empieza en el parent, si no le faltaría el primer coso
                     continue;
                 dag.put(state, predState);
-                if (visited.add(predState) && state != child)  // FIXME: Stop the DAG on child leaves
+                if (visited.add(predState))
                     ancestorStates.add(predState);
             }
         }
@@ -460,28 +501,52 @@ public class DirectedControllerSynthesis<State, Action> {
         ancestorStates.clear();
     }
 
-    /** Gathers the states enclosed by a loop over parent and child states.
-     *  Additionally gathers the marked states in the loop. */
-    private void gatherLoopStates(Compostate parent, Compostate child) {
-        Compostate state = child;
-        while (state != null && loop.add(state)){
-            if (state.marked)
-                marked.add(state);
-            state = state.from.peek();
+    private LinkedList<Set<Compostate>> gatherAllLoopsStates(Compostate initial){
+        LinkedList<Set<Compostate>> allLoops = new LinkedList<>();
+
+        for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
+            Set<Compostate> visitedStates = new HashSet<>();
+            visitedStates.add(initial);
+
+            allLoops.addAll(recursiveGatherLoop(parent, visitedStates));
         }
+
+        return allLoops;
+    }
+
+    private LinkedList<Set<Compostate>> recursiveGatherLoop(Compostate initial, Set<Compostate> visitedStates){
+        LinkedList<Set<Compostate>> allLoops = new LinkedList<>();
+
+        visitedStates.add(initial);
+
+        for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
+            if(!visitedStates.contains(parent)){
+                LinkedList<Set<Compostate>> allLoopsFromParent = recursiveGatherLoop(parent, visitedStates);
+
+                for (Set<Compostate> innerLoop: allLoopsFromParent) {
+                    innerLoop.add(initial);
+                }
+
+                allLoops.addAll(allLoopsFromParent);
+            } else{
+                allLoops.add(visitedStates);
+            }
+        }
+
+        return allLoops;
     }
 
     private void buildCCC() {
-        ccc.clear();// por ahi no hace falta
-        //antes de hacer gatherUnsettledStates hay que ponerle estado de WEAK a todos los del loop que estamos mirando
-        //para que no aparezcan como liveChild
-        for (Compostate state:loop) {
-            state.setStatus(Status.WEAK);
-        }
+        ccc.clear();
+        ccc.addAll(loop);
+
+        unsettled.clear();
         gatherUnsettledStates();
+
         if (unsettled.isEmpty()){ // no unsettled means the loop is a controllably connected component
-            ccc.addAll(loop);
             expandCCC();
+        }else{
+            ccc.clear();
         }
     }
 
@@ -1915,8 +1980,6 @@ public class DirectedControllerSynthesis<State, Action> {
         /** Stores target states (i.e., already visited marked states) to reach from this state. */
         private List<Set<State>> targets = emptyList();
 
-        public LinkedList<Compostate> from;
-
 
         /** Constructor for a Composed State. */
         public Compostate(List<State> states) {
@@ -1934,7 +1997,6 @@ public class DirectedControllerSynthesis<State, Action> {
                 marked &= defaultTargets.get(lts).contains(states.get(lts));
             this.marked = marked;
             this.transitions = buildTransitions();
-            this.from = new LinkedList<>();
         }
 
 
@@ -2150,6 +2212,23 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
             return uncontrollableLive > 0 || (controllableGoals == 0 && controllableLive > 0);
+        }
+
+        public Set<Compostate> getLiveChildren(){
+            Set<Compostate> liveChildren = new HashSet<>();
+
+            for (Pair<HAction,Compostate> transition : getChildren()) {
+                HAction action = transition.getFirst();
+                Compostate child = transition.getSecond();
+
+                if (child.isStatus(Status.ERROR))
+                    continue;
+                if (!(child.isStatus(Status.STRONG) || child.isStatus(Status.WEAK) || ccc.contains(child))) {
+                    if (!action.isControllable())
+                        liveChildren.add(child);
+                }
+            }
+            return liveChildren;
         }
 
 
