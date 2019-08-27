@@ -517,20 +517,22 @@ public class DirectedControllerSynthesis<State, Action> {
     private LinkedList<Set<Compostate>> recursiveGatherLoop(Compostate initial, Set<Compostate> visitedStates){
         LinkedList<Set<Compostate>> allLoops = new LinkedList<>();
 
-        visitedStates.add(initial);
+        if (visitedStates.add(initial)){
+            for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
+                if(!visitedStates.contains(parent)){
+                    LinkedList<Set<Compostate>> allLoopsFromParent = recursiveGatherLoop(parent, visitedStates);
 
-        for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
-            if(!visitedStates.contains(parent)){
-                LinkedList<Set<Compostate>> allLoopsFromParent = recursiveGatherLoop(parent, visitedStates);
+                    for (Set<Compostate> innerLoop: allLoopsFromParent) {
+                        innerLoop.add(initial);
+                    }
 
-                for (Set<Compostate> innerLoop: allLoopsFromParent) {
-                    innerLoop.add(initial);
+                    allLoops.addAll(allLoopsFromParent);
+                } else{
+                    allLoops.add(visitedStates);
                 }
-
-                allLoops.addAll(allLoopsFromParent);
-            } else{
-                allLoops.add(visitedStates);
             }
+        } else{ //self loops
+            allLoops.add(visitedStates);
         }
 
         return allLoops;
