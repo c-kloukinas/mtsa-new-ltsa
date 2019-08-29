@@ -474,9 +474,13 @@ public class DirectedControllerSynthesis<State, Action> {
         ancestorStates.add(compostate);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
-            if (state.isStatus(Status.ERROR) || state.isStatus(Status.STRONG) ||
-                    state.hasValidUncontrollableRecommendation())
+            if (state.isStatus(Status.ERROR) || state.isStatus(Status.STRONG)){
                 continue;
+            }
+            if(state.hasValidUncontrollableRecommendation()){
+                unsettled.add(state);
+                continue;
+            }
             if (ccc.add(state)) {
                 for (Pair<HAction,Compostate> predecesor : state.getParents()) {
                     Compostate predState = predecesor.getSecond();
