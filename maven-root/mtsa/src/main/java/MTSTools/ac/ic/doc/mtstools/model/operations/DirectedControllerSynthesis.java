@@ -91,6 +91,8 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Set of states in a CCC. */
     private Set<Compostate> ccc;
 
+    private Set<Compostate> all;
+
     /** Set of ancestor states with remaining options. */
     private Set<Compostate> unsettled;
 
@@ -171,6 +173,7 @@ public class DirectedControllerSynthesis<State, Action> {
         visited = new HashSet<>();
         marked = new HashSet<>();
         ccc = new HashSet<>();
+        all = new HashSet<>();
         unsettled = new HashSet<>();
         dag = new BidirectionalMap<>();
         ancestorStates = new ArrayList<>();
@@ -195,6 +198,10 @@ public class DirectedControllerSynthesis<State, Action> {
                 doEval();
                 doOpen();
             }
+        }
+
+        for (Compostate c:all) {
+            System.out.println(c.toString() + " status: " + c.status);
         }
 
         statistics.end();
@@ -268,6 +275,7 @@ public class DirectedControllerSynthesis<State, Action> {
         Compostate compostate = open.remove();
         if (compostate.isLive())
             abstraction.eval(compostate);
+        all.add(compostate);
         evaluated.add(compostate);
     }
 
@@ -449,6 +457,24 @@ public class DirectedControllerSynthesis<State, Action> {
         ancestorStates.clear();
     }
 
+    private void buildChildrenDAG(Compostate child, Compostate parent) {
+        ancestorStates.add(child);
+        visited.add(child);
+        for (int i = 0; i < ancestorStates.size(); ++i) {
+            Compostate state = ancestorStates.get(i);
+            for (Pair<HAction,Compostate> sucesor: state.getChildren()) {
+                Compostate sucState = sucesor.getSecond();
+                if (sucState.isStatus(Status.ERROR))
+                    continue;
+                dag.put(state, sucState);
+                if (visited.add(sucState) && state != parent)
+                    ancestorStates.add(sucState);
+            }
+        }
+        visited.clear();
+        ancestorStates.clear();
+    }
+
 
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
@@ -559,6 +585,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Pair<Status,BinaryRelation<HAction,Compostate>> pair = ancestorTransitions.pop();
             Status status = pair.getFirst();
             BinaryRelation<HAction,Compostate> parents = pair.getSecond();
+
             propagation: for (Pair<HAction,Compostate> predecesor : parents) {
                 HAction predAction = predecesor.getFirst();
                 Compostate predState = predecesor.getSecond();
@@ -594,7 +621,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     case STRONG:
                         if (predState.hasValidUncontrollableRecommendation()) {
                             predState.open();
-                        } else if (!predState.hasLiveChild()) {
+                        } else if (!predState.hasUncontrollableErrorChild()) {
                             setGoal(predState, predAction);
                             if (visited.add(predState))
                                 addAncestors(predState, Status.STRONG);
@@ -2172,6 +2199,29 @@ public class DirectedControllerSynthesis<State, Action> {
             for (Pair<HAction,Compostate> transition : getChildren()) {
                 if (result = transition.getSecond().status == status)
                     break;
+            }
+            return result;
+        }
+
+        /** Returns whether this state has a child through an uncontrollable with ERROR status. */
+        public boolean hasUncontrollableErrorChild() {
+            boolean result = false;
+            for (Pair<HAction,Compostate> transition : getChildren()) {
+
+                if(!transition.getFirst().isControllable() ){
+                    if(transition.getSecond().status == Status.ERROR){
+                        result = true;
+                        break;
+                    }else if (transition.getSecond().status == Status.NONE){
+
+                        Compostate child = transition.getSecond();
+                        buildChildrenDAG(child, this);
+                        if(!dag.getV(this).isEmpty()){
+                            result = true;
+                            break;
+                        }
+                    }
+                }
             }
             return result;
         }
