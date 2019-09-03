@@ -344,7 +344,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        System.out.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        //System.out.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (reachability) { // for reachability it is enough to get to a goal once
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 propagate(Status.STRONG, child, recommendation.getAction(), parent);
@@ -380,6 +380,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         } else { // for live controllers we need to close a loop
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
+                gatherCCC(parent);
                 propagate(Status.STRONG, child, recommendation.getAction(), parent);
             } else if (isError(child)) { // if we reach a state known to be an error propagate an error
                 propagate(Status.ERROR, child, recommendation.getAction(), parent);
@@ -611,17 +612,17 @@ public class DirectedControllerSynthesis<State, Action> {
                             predState.open();
                         }
                         else if (!hasValidRecommendation || !uncontrollableRecommendation) {
-                            if (!predState.hasLiveChild()) {
-                                if (hasGoalChild) {
-                                    setGoal(predState, predAction);
-                                    if (visited.add(predState))
-                                        addAncestors(predState, Status.STRONG);
-                                } else {
-                                    setUnsettled(predState);
-                                    if (visited.add(predState))
-                                        addAncestors(predState, Status.WEAK);
-                                }
+                            //if (!predState.hasLiveChild()) { //Dani propone no hacer este chequeo en mail 2/9
+                            if (hasGoalChild) {
+                                setGoal(predState, predAction);
+                                if (visited.add(predState))
+                                    addAncestors(predState, Status.STRONG);
+                            } else {
+                                setUnsettled(predState);
+                                if (visited.add(predState))
+                                    addAncestors(predState, Status.WEAK);
                             }
+                            //}
                         }
                         break;
                 }
