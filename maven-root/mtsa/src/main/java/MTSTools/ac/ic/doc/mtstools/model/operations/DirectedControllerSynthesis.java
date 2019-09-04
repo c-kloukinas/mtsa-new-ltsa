@@ -475,7 +475,7 @@ public class DirectedControllerSynthesis<State, Action> {
         ancestorStates.add(compostate);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
-            if (state.isStatus(Status.ERROR) || state.isStatus(Status.STRONG)){
+            if (state.isStatus(Status.ERROR)){
                 continue;
             }
             if(state.hasValidUncontrollableRecommendation()){
