@@ -15,15 +15,14 @@ import java.io.IOException;
 import java.util.List;
 
 import static MTSTools.ac.ic.doc.mtstools.model.SemanticType.STRONG;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
-/**
- * Created by mbrassesco on 6/28/17.
- */
 @RunWith(Parameterized.class)
 public class TestNoControllableFSPs {
-    private static final String resourceFolder = "./NoControllableFPSs";
 
+    private static final String RESOURCE_FOLDER = "./NoControllableFSPs";
+    private static final String FSP_NAME = "C";
     private File ltsFile;
 
 
@@ -35,22 +34,27 @@ public class TestNoControllableFSPs {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        List<File> allFiles = LTSTestsUtils.getFiles(resourceFolder);
+        List<File> allFiles = LTSTestsUtils.getFiles(RESOURCE_FOLDER);
         return allFiles;
     }
 
 
     @Test
-    public void testNoControllableFSPs() throws Exception {
+    public void testControllability() throws Exception {
+
         FileInput lts = new FileInput(ltsFile);
         LTSOutput output = new TestLTSOuput();
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");
         compiled.compile();
 
-        CompositeState compositeStateC = compiled.continueCompilation("C");
+        CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
-        //there's no controller for this lts and that is expected
-        assertTrue(compositeStateC.composition == null);
+        boolean isControllable = compositeStateC.composition != null;
+        assertFalse("The FSP is not controllable", isControllable);
+
     }
+
 }
+
+
