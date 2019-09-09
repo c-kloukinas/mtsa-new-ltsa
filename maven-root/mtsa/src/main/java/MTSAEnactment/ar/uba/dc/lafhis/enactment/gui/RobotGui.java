@@ -13,8 +13,6 @@ import javax.swing.*;
 import org.jfree.ui.action.ActionConcentrator;
 import org.jfree.ui.tabbedui.VerticalLayout;
 
-import com.sun.corba.se.impl.encoding.CodeSetConversion.BTCConverter;
-import com.sun.corba.se.spi.orbutil.fsm.ActionBase;
 
 
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
