@@ -206,7 +206,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Indicates whether the exploration should continue or not. */
     private boolean checkContinue() {
-        return initial.isStatus(Status.NONE) || (nonblocking && initial.isStatus(Status.WEAK) && initial.hasValidRecommendation());
+        return initial.isStatus(Status.NONE);
     }
 
 
@@ -344,7 +344,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        //System.out.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (reachability) { // for reachability it is enough to get to a goal once
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 propagate(Status.STRONG, child, recommendation.getAction(), parent);
@@ -364,7 +364,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     buildAncestorsDAG(child, parent);
                 if (!dag.getK(child).isEmpty()) { // if closing a loop (not on a goal) propagate unsettled
                     gatherLoopStates(parent, child);
-                    propagate(Status.WEAK, child, recommendation.getAction(), parent);
+                    propagate(Status.NONE, child, recommendation.getAction(), parent);
                     clearLoopDetection();
                 } else { // otherwise we keep exploring
                     if (!child.isEvaluated())
@@ -390,7 +390,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 if (!dag.getK(child).isEmpty()) { // if we closed a loop
                     gatherLoopStates(parent, child);
                     if (marked.isEmpty()) { // if there is no marked state then the loop is weak
-                        propagate(Status.WEAK, child, recommendation.getAction(), parent);
+                        propagate(Status.NONE, child, recommendation.getAction(), parent);
                     } else {
                         gatherCCC(parent); // if the loop contains a marked state try to build a marked CCC
                         if (ccc.isEmpty())
@@ -510,13 +510,6 @@ public class DirectedControllerSynthesis<State, Action> {
         ancestorStates.clear();
     }
 
-//  /** Gathers unsettled states in the detected loop. */
-//  private void gatherUnsettledStates() { // This logic was moved to gatherCCC.
-//      for (Compostate s : ccc)
-//          if (!s.isSettled())
-//              unsettled.add(s);
-//  }
-
 
     /** Triggers the propagation of a goal from marked states found. */
     private void propagateGoalFromMarked() {
@@ -564,8 +557,6 @@ public class DirectedControllerSynthesis<State, Action> {
                 Compostate predState = predecesor.getSecond();
                 if (predState.isStatus(Status.ERROR))
                     continue propagation;
-                if (!nonblocking && status == Status.WEAK)
-                    status = Status.ERROR; // @see Compostate.clear(), we allow reopening a weak state marked as error to ensure correctness.
                 switch (status) {
                     case ERROR:
                         if (predAction.isControllable()) {
@@ -574,10 +565,6 @@ public class DirectedControllerSynthesis<State, Action> {
                             } else if (predState.hasStatusChild(Status.STRONG)) {
                                 if (visited.add(predState))
                                     addAncestors(predState, Status.STRONG);
-                            } else if (predState.hasStatusChild(Status.WEAK)) {
-                                setUnsettled(predState);
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.WEAK);
                             } else if (!predState.hasLiveChild()) {
                                 setError(predState);
                                 if (visited.add(predState))
@@ -599,12 +586,11 @@ public class DirectedControllerSynthesis<State, Action> {
                             if (visited.add(predState))
                                 addAncestors(predState, Status.STRONG);
                         } else { // Do not stop the propagation, let it continue as WEAK to reopen states.
-                            setUnsettled(predState);
                             if (visited.add(predState))
-                                addAncestors(predState, Status.WEAK);
+                                addAncestors(predState, Status.NONE);
                         }
                         break;
-                    case WEAK:
+                    case NONE:
                         boolean hasValidRecommendation = predState.hasValidRecommendation();
                         boolean uncontrollableRecommendation = hasValidRecommendation && predState.hasValidUncontrollableRecommendation();
                         boolean hasGoalChild = predState.hasStatusChild(Status.STRONG);
@@ -612,17 +598,14 @@ public class DirectedControllerSynthesis<State, Action> {
                             predState.open();
                         }
                         else if (!hasValidRecommendation || !uncontrollableRecommendation) {
-                            //if (!predState.hasLiveChild()) { //Dani propone no hacer este chequeo en mail 2/9
                             if (hasGoalChild) {
                                 setGoal(predState, predAction);
                                 if (visited.add(predState))
                                     addAncestors(predState, Status.STRONG);
                             } else {
-                                setUnsettled(predState);
                                 if (visited.add(predState))
-                                    addAncestors(predState, Status.WEAK);
+                                    addAncestors(predState, Status.NONE);
                             }
-                            //}
                         }
                         break;
                 }
@@ -678,19 +661,6 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
 
-    /** Marks a given state as unsettled. */
-    private void setUnsettled(Compostate compostate) {
-        //compostate.setStatus(Status.WEAK);
-        //setFinal(compostate);
-    }
-
-
-    /** Returns whether an state is unsettled or not. */
-    private boolean isUnsettled(Compostate compostate) {
-        return compostate.isStatus(Status.WEAK);
-    }
-
-
     /** Marks a given state as final, closing it and releasing some resources. */
     private void setFinal(Compostate compostate) {
         compostate.close();
@@ -708,14 +678,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Compostate parent = descendants.remove();
             for (Pair<HAction,Compostate> transition : parent.getChildren()) {
                 Compostate child = transition.getSecond();
-                if (isUnsettled(child)) {
-                    if (nonblocking) // if strong discard weak states (this requires to greedily go for strong goals).
-                        buildAncestorsDAG(child, parent);
-                    if (!dag.keySet().contains(child)) // !isAncestor(child, parent)
-                        propagate(Status.ERROR, child, transition.getFirst(), parent);
-                    clearLoopDetection();
-                }
-                else if (child.getStatus() != Status.NONE && visited.add(child))
+                if (child.getStatus() != Status.NONE && visited.add(child))
                     descendants.add(child);
             }
         }
@@ -747,8 +710,6 @@ public class DirectedControllerSynthesis<State, Action> {
             Status goal = Status.WEAK;
             for (Pair<HAction,Compostate> transition : successor.getChildren()) {
                 Compostate child = transition.getSecond();
-                if (!isGoal(child) && !isUnsettled(child))
-                    continue;
                 int update = transition.getSecond().getDistance();
                 Status status = successor.getStatus();
                 if (goal.precedence > status.precedence || distance >= update) {
@@ -759,22 +720,13 @@ public class DirectedControllerSynthesis<State, Action> {
             }
             if (successor.isControlled() && successor.getDistance() != 1) {
                 if (best.getFirst() != null) {
-                    if (best.getSecond().isStatus(Status.WEAK)) { // if best is WEAK we add all transitions with the best estimate
-                        for (Pair<HAction,Compostate> transition : successor.getChildren()) {
-                            int transitionDistance = transition.getSecond().getDistance();
-                            Status status = successor.getStatus();
-                            if (status == Status.WEAK && transitionDistance == distance)
-                                transitions.add(transition);
-                        }
-                    } else {
-                        transitions.add(best); // only add the best controllable action if STRONG
-                    }
+                    transitions.add(best);
                 }
             } else {
                 for (Pair<HAction, Compostate> transition : successor.getChildren()) { // add all uncontrollable actions
                     HAction action = transition.getFirst();
                     Compostate child = transition.getSecond();
-                    if (child.isStatus(Status.NONE) || isError(child) || (!nonblocking && child.isStatus(Status.WEAK))) {
+                    if (child.isStatus(Status.NONE) || isError(child)){
                         if (!action.isControllable())
                             return null;
                         else
@@ -2031,6 +1983,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
+            System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
@@ -2135,6 +2088,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
         /** Returns whether this state has a child still open for exploration. */
+        //esto es muy similar al extendsCCC.
         public boolean hasLiveChild() {
             int controllableGoals = 0;
             int controllableLive = 0;
@@ -2144,10 +2098,11 @@ public class DirectedControllerSynthesis<State, Action> {
                 Compostate child = transition.getSecond();
                 if (child.isStatus(Status.ERROR))
                     continue;
-                if (child.isStatus(Status.STRONG) || child.isStatus(Status.WEAK) || ccc.contains(child)) {
+                if (child.isStatus(Status.STRONG) || ccc.contains(child)) {
                     if (action.isControllable())
                         controllableGoals++;
                 } else {
+                    //aca solo llegan acciones que no nos gustan, que se van del ccc y no a un strong.
                     if (action.isControllable()) {
                         controllableLive++;
                     } else {
