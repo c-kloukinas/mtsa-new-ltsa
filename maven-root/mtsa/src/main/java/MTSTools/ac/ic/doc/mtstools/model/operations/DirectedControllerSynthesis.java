@@ -117,8 +117,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private static enum Status {
         ERROR(-1, "ERROR"),
         NONE(0, "NONE"),
-        STRONG(1, "STRONG"),
-        WEAK(2, "WEAK");
+        STRONG(1, "STRONG");
         private final int precedence;
         private final String name;
         private Status(int p, String n) {
@@ -344,7 +343,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (reachability) { // for reachability it is enough to get to a goal once
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 propagate(Status.STRONG, child, recommendation.getAction(), parent);
@@ -585,7 +584,7 @@ public class DirectedControllerSynthesis<State, Action> {
                             setGoal(predState, predAction);
                             if (visited.add(predState))
                                 addAncestors(predState, Status.STRONG);
-                        } else { // Do not stop the propagation, let it continue as WEAK to reopen states.
+                        } else { // Do not stop the propagation, let it continue as NONE to reopen states.
                             if (visited.add(predState))
                                 addAncestors(predState, Status.NONE);
                         }
@@ -707,7 +706,7 @@ public class DirectedControllerSynthesis<State, Action> {
             BinaryRelationImpl.RelPair<HAction,Compostate> best =
                     new BinaryRelationImpl.RelPair<>();
             int distance = INF;
-            Status goal = Status.WEAK;
+            Status goal = Status.NONE;
             for (Pair<HAction,Compostate> transition : successor.getChildren()) {
                 Compostate child = transition.getSecond();
                 int update = transition.getSecond().getDistance();
@@ -1983,7 +1982,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
+            //System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
