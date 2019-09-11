@@ -70,9 +70,6 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Queue of open states, the most promising state should be expanded first. */
     private Queue<Compostate> open;
 
-    /** Queue of states evaluated with the heuristic yet to be expanded.*/
-    private Queue<Compostate> evaluated;
-
     /** Cache of states mapped from their basic components. */
     private Map<List<State>,Compostate> compostates;
 
@@ -162,7 +159,6 @@ public class DirectedControllerSynthesis<State, Action> {
         statistics.start();
 
         open = new PriorityQueue<>();
-        evaluated = new LinkedList<>();
 
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
@@ -187,17 +183,21 @@ public class DirectedControllerSynthesis<State, Action> {
         initial = buildInitialState();
         initial.open();
 
-        while (checkContinue()) {
-            if (open.isEmpty()) {
-                setError(initial);
-            } else {
-                doEval();
-                doOpen();
-            }
+        while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
+            Compostate next = open.remove();
+            evaluate(next);
+            doOpen(next);
         }
 
         statistics.end();
-        LTS<Long,Action> result = buildController();
+
+        LTS<Long,Action> result;
+
+        if(isGoal(initial)){
+            result = buildController();
+        } else {
+            result = null;
+        }
 
         return result;
     }
@@ -253,7 +253,7 @@ public class DirectedControllerSynthesis<State, Action> {
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
         Compostate result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-        if (result.marked/*isMarked()*/)
+        if (result.marked)
             result.addTargets(result);
         result.setDepth(0);
         return result;
@@ -261,11 +261,9 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
     /** Evaluates through the heuristic the next state to be opened (if necessary). */
-    private void doEval() {
-        Compostate compostate = open.remove();
+    private void evaluate(Compostate compostate) {
         if (compostate.isLive())
             abstraction.eval(compostate);
-        evaluated.add(compostate);
     }
 
 
@@ -277,8 +275,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  This avoids a DFS type of search. On the other hand, uncontrollable
      *  states are never left opened since all its children need to be explored
      *  eventually, thus a DFS to a failure is used instead. */
-    private void doOpen() {
-        Compostate compostate = evaluated.remove();
+    private void doOpen(Compostate compostate) {
         if (!compostate.isLive() || compostate.getStates() == null)
             return;
         compostate.inOpen = false;
@@ -303,6 +300,18 @@ public class DirectedControllerSynthesis<State, Action> {
      *  Internally this populates the transitions and expanded lists. */
     private void expand(Compostate compostate, Recommendation recommendation) {
         HAction action = recommendation.getAction();
+        Compostate childCompostate = buildCompostate(getChildStates(compostate, action));
+        compostate.addChild(action, childCompostate);
+        childCompostate.addParent(action, compostate);
+
+        childCompostate.setTargets(compostate.getTargets());
+        if (childCompostate.marked)
+            childCompostate.addTargets(childCompostate);
+
+        open(compostate, recommendation, childCompostate);
+    }
+
+    private List<State> getChildStates(Compostate compostate, HAction action) {
         List<State> parentStates = compostate.getStates();
         int size = parentStates.size();
         for (int i = 0; i < size; ++i) {
@@ -311,7 +320,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
                     System.err.println("Invalid action: " + action);
-                    return; // do not expand an state through an invalid action
+                    return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
             }
@@ -321,15 +330,7 @@ public class DirectedControllerSynthesis<State, Action> {
         for (Set<State> singleton : transitions) // Note: Cartesian product for non-deterministic systems
             childStates.add(singleton.iterator().next());
         transitions.clear();
-        Compostate child = buildCompostate(childStates);
-        compostate.addChild(action, child);
-        child.addParent(action, compostate);
-
-        child.setTargets(compostate.getTargets());
-        if (child.marked/*isMarked()*/)
-            child.addTargets(child);
-
-        open(compostate, recommendation, child);
+        return childStates;
     }
 
 
@@ -368,24 +369,28 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
         } else { // for live controllers we need to close a loop
-            if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
+            if (isError(child)) { // if we reach a state known to be an error propagate an error
+                propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
+
+            } else if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 gatherCCC(parent);
                 propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
-            } else if (isError(child)) { // if we reach a state known to be an error propagate an error
-                propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
+
             } else {
                 if(closingALoop(child, parent)){
                     gatherLoopStates(child);
-                    if (marked.isEmpty()) { // if there is no marked state then the loop is weak
+                    if (marked.isEmpty()) { // if there is no marked state then the loop will not be marked
                         propagateStatusFrom(Status.NONE, child, recommendation.getAction(), parent);
                     } else {
                         gatherCCC(parent); // if the loop contains a marked state try to build a marked CCC
-                        if (ccc.isEmpty())
-                            reopenUnsettled();
-                        else
+                        if (!ccc.isEmpty()){
                             propagateGoalFromMarked();
+                        } else {
+                            reopenUnsettled();
+                        }
                     }
                     clearLoopDetection();
+
                 } else { // otherwise we keep exploring
                     if (child.isDeadlock()) {
                         setError(child);
@@ -450,18 +455,19 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
+        Set<Compostate> loop = new HashSet<>();
         ancestorStates.add(child);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
             for (Compostate s : dag.getK(state)) {
                 if (s.marked)
                     marked.add(s);
-                if (ccc.add(s))
+                if (loop.add(s))
                     ancestorStates.add(s);
             }
         }
         ancestorStates.clear();
-        if (!ccc.contains(child)) // Check this is an actual loop.
+        if (!loop.contains(child)) // Check this is an actual loop.
             marked.clear();
     }
 
@@ -662,34 +668,11 @@ public class DirectedControllerSynthesis<State, Action> {
         compostate.clearRecommendations();
     }
 
-
-    /** Removes events leading to unsettled states that do not close a loop.
-     *  This might uncover that the problem has no solution. */
-    private void filterUnsettled() {
-        descendants.add(initial);
-        Set<Compostate> visited = new HashSet<>();
-        visited.add(initial);
-        while (!descendants.isEmpty()) {
-            Compostate parent = descendants.remove();
-            for (Pair<HAction,Compostate> transition : parent.getChildren()) {
-                Compostate child = transition.getSecond();
-                if (child.getStatus() != Status.NONE && visited.add(child))
-                    descendants.add(child);
-            }
-        }
-    }
-
-
     /** After the synthesis procedure this method builds a controller in the
      *  form of an LTS by starting in the initial state and following all the
      *  non-closed descendants. If there is no controller for the given
      *  environment this method returns null. */
     private LTS<Long, Action> buildController() {
-        if (!isGoal(initial))
-            return null;
-        filterUnsettled();
-        if (isError(initial))
-            return null;
         long i = 0;
         LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
         Map<Compostate, Long> ids = new HashMap<>();
