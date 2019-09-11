@@ -23,10 +23,10 @@ import static java.util.Collections.*;
 public class DirectedControllerSynthesis<State, Action> {
 
     /** Constant used to represent an infinite distance to the goal. */
-    public static final int INF = Integer.MAX_VALUE;
+    private static final int INF = Integer.MAX_VALUE;
 
     /** Constant used to represent an undefined distance to the goal. */
-    public static final int UNDEF = -1;
+    private static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
     public static AbstractionMode mode = AbstractionMode.Ready;
@@ -114,7 +114,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
     /** This enum contains the possible status for a state. */
-    private static enum Status {
+    private enum Status {
         ERROR(-1, "ERROR"),
         NONE(0, "NONE"),
         STRONG(1, "STRONG");
@@ -134,7 +134,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** This method starts the directed synthesis of a controller.
      *  @param names, the names of the LTSs (for debugging).
      *  @param ltss, a list of MarkedLTSs that compose the environment.
-     *  @param controllalbe, the set of controllable actions.
+     *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
      *  @param nonblocking, a boolean indicating whether to consider the nonblocking requirement.
      *  @return the controller for the environment in the form of an LTS that
@@ -202,12 +202,10 @@ public class DirectedControllerSynthesis<State, Action> {
         return result;
     }
 
-
     /** Indicates whether the exploration should continue or not. */
     private boolean checkContinue() {
         return initial.isStatus(Status.NONE);
     }
-
 
     /** Returns a list of marked states per LTS. */
     private List<Set<State>> buildDefaultTargets() {
@@ -346,50 +344,40 @@ public class DirectedControllerSynthesis<State, Action> {
         //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (reachability) { // for reachability it is enough to get to a goal once
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
-                propagate(Status.STRONG, child, recommendation.getAction(), parent);
+                propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
             } else if (isError(child)) { // if we reach a state known to be an error propagate an error
-                propagate(Status.ERROR, parent, recommendation.getAction(), child);
+                propagateStatusFrom(Status.ERROR, parent, recommendation.getAction(), child);
             } else if (child.marked/*isMarked()*/) { // if we reach a marked state we propagate a goal
                 if (nonblocking) {
                     buildAncestorsDAG(child, parent); // if nonblocking we might need to close weak loops
-                    gatherLoopStates(parent, child);
+                    gatherLoopStates(child);
                 }
-                setGoal(child, 0);
-                propagate(Status.STRONG, child, recommendation.getAction(), parent);
+                setDistanceToGoal(child, 0);
+                propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
                 if (nonblocking)
                     clearLoopDetection();
             } else {
                 if (child.isEvaluated())
                     buildAncestorsDAG(child, parent);
                 if (!dag.getK(child).isEmpty()) { // if closing a loop (not on a goal) propagate unsettled
-                    gatherLoopStates(parent, child);
-                    propagate(Status.NONE, child, recommendation.getAction(), parent);
+                    gatherLoopStates(child);
+                    propagateStatusFrom(Status.NONE, child, recommendation.getAction(), parent);
                     clearLoopDetection();
                 } else { // otherwise we keep exploring
-                    if (!child.isEvaluated())
-                        abstraction.eval(child);
-                    if (child.hasValidRecommendation()) {
-                        child.open();
-                    } else if (!child.hasStatusChild(Status.NONE)) {
-                        setError(child);
-                        propagate(Status.ERROR, child, recommendation.getAction(), parent);
-                    }
+                    expandChild(parent, recommendation, child);
                 }
             }
-
         } else { // for live controllers we need to close a loop
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 gatherCCC(parent);
-                propagate(Status.STRONG, child, recommendation.getAction(), parent);
+                propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
             } else if (isError(child)) { // if we reach a state known to be an error propagate an error
-                propagate(Status.ERROR, child, recommendation.getAction(), parent);
+                propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
             } else {
-                if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
-                    buildAncestorsDAG(child, parent);
-                if (!dag.getK(child).isEmpty()) { // if we closed a loop
-                    gatherLoopStates(parent, child);
+                if(closingALoop(child, parent)){
+                    gatherLoopStates(child);
                     if (marked.isEmpty()) { // if there is no marked state then the loop is weak
-                        propagate(Status.NONE, child, recommendation.getAction(), parent);
+                        propagateStatusFrom(Status.NONE, child, recommendation.getAction(), parent);
                     } else {
                         gatherCCC(parent); // if the loop contains a marked state try to build a marked CCC
                         if (ccc.isEmpty())
@@ -399,23 +387,33 @@ public class DirectedControllerSynthesis<State, Action> {
                     }
                     clearLoopDetection();
                 } else { // otherwise we keep exploring
-                    if (child.getTransitions().isEmpty()) { // a deadlock
+                    if (child.isDeadlock()) {
                         setError(child);
-                        propagate(Status.ERROR, child, recommendation.getAction(), parent);
+                        propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
                     } else if (!child.isLive()) {
-                        if (!child.isEvaluated())
-                            abstraction.eval(child);
-                        if (child.hasValidRecommendation()) {
-                            child.open();
-                        } else if (!child.hasStatusChild(Status.NONE)) {
-                            setError(child);
-                            propagate(Status.ERROR, child, recommendation.getAction(), parent);
-                        }
+                        expandChild(parent, recommendation, child);
                     }
                 }
             }
         }
 
+    }
+
+    private boolean closingALoop(Compostate child, Compostate parent) {
+        if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
+            buildAncestorsDAG(child, parent);
+        return !dag.getK(child).isEmpty(); // if we closed a loop
+    }
+
+    private void expandChild(Compostate parent, Recommendation recommendation, Compostate child) {
+        if (!child.isEvaluated())
+            abstraction.eval(child);
+        if (child.hasValidRecommendation()) {
+            child.open();
+        } else if (!child.hasStatusChild(Status.NONE)) {
+            setError(child);
+            propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
+        }
     }
 
 
@@ -451,7 +449,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
-    private void gatherLoopStates(Compostate parent, Compostate child) {
+    private void gatherLoopStates(Compostate child) {
         ancestorStates.add(child);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
@@ -513,7 +511,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Triggers the propagation of a goal from marked states found. */
     private void propagateGoalFromMarked() {
         for (Compostate state : marked) {
-            setGoal(state, 0);
+            setDistanceToGoal(state, 0);
             visited.add(state);
             addAncestors(state, Status.STRONG);
         }
@@ -531,9 +529,8 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
     /** Given an ancestor relation (action,parent) from a child known
-     *  this method propagates a status information back to its ancestors.
-     *  @see propagate() */
-    private void propagate(Status status, Compostate child, HAction action, Compostate parent) {
+     *  this method propagates a status information back to its ancestors. */
+    private void propagateStatusFrom(Status status, Compostate child, HAction action, Compostate parent) {
         BinaryRelation<HAction, Compostate> heir = new BinaryRelationImpl<>();
         heir.addPair(action, parent);
         ancestorTransitions.add(Pair.create(status, heir));
@@ -551,11 +548,11 @@ public class DirectedControllerSynthesis<State, Action> {
             Pair<Status,BinaryRelation<HAction,Compostate>> pair = ancestorTransitions.pop();
             Status status = pair.getFirst();
             BinaryRelation<HAction,Compostate> parents = pair.getSecond();
-            propagation: for (Pair<HAction,Compostate> predecesor : parents) {
-                HAction predAction = predecesor.getFirst();
-                Compostate predState = predecesor.getSecond();
+            for (Pair<HAction, Compostate> predecessor : parents) {
+                HAction predAction = predecessor.getFirst();
+                Compostate predState = predecessor.getSecond();
                 if (predState.isStatus(Status.ERROR))
-                    continue propagation;
+                    continue;
                 switch (status) {
                     case ERROR:
                         if (predAction.isControllable()) {
@@ -595,8 +592,7 @@ public class DirectedControllerSynthesis<State, Action> {
                         boolean hasGoalChild = predState.hasStatusChild(Status.STRONG);
                         if (hasValidRecommendation && (uncontrollableRecommendation || !hasGoalChild)) {
                             predState.open();
-                        }
-                        else if (!hasValidRecommendation || !uncontrollableRecommendation) {
+                        } else {
                             if (hasGoalChild) {
                                 setGoal(predState, predAction);
                                 if (visited.add(predState))
@@ -647,12 +643,12 @@ public class DirectedControllerSynthesis<State, Action> {
         int distance = compostate.getChildDistance(action);
         if (distance < INF)
             distance++;
-        setGoal(compostate, distance);
+        setDistanceToGoal(compostate, distance);
     }
 
 
     /** Marks a given state as a goal. */
-    private void setGoal(Compostate compostate, int distance) {
+    private void setDistanceToGoal(Compostate compostate, int distance) {
         compostate.setStatus(Status.STRONG);
         if (distance < compostate.getDistance())
             compostate.setDistance(distance);
@@ -967,7 +963,7 @@ public class DirectedControllerSynthesis<State, Action> {
         @Override
         public boolean equals(Object obj) {
             boolean result = false;
-            if (obj != null && obj instanceof DirectedControllerSynthesis.HState) {
+            if (obj instanceof DirectedControllerSynthesis.HState) {
                 @SuppressWarnings("unchecked")
                 HState other = (HState)obj;
                 result = this.lts == other.lts &&
@@ -1217,7 +1213,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Returns the minimum distance from the valid transitions from a given state. */
         private Integer minDist(HState source, Set<HAction> labels) {
-            Integer result = INF;
+            int result = INF;
             for (HAction action : labels)
                 result = Math.min(result, dist(source, action));
             return result;
@@ -1634,7 +1630,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
         /** Computes for each state in each LTS which other states can reach and in how many steps. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> computeReachableStates() {
+        private void computeReachableStates() {
             Map<HState, Map<HState, Set<HAction>>> oneStepReachableStates = new InitMap<>(HashMap.class);
             Map<HState, Set<Pair<HAction,HState>>> lastStates = new InitMap<>(HashSet.class);
             Map<HState, Set<Pair<HAction,HState>>> nextStates = new InitMap<>(HashSet.class);
@@ -1691,12 +1687,11 @@ public class DirectedControllerSynthesis<State, Action> {
                 ++i;
             }
 
-            return manyStepsReachableStates;
         }
 
 
         /** Computes for each state in each LTS which other *marked* states can reach and in how many steps. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> computeMarkedReachableStates() {
+        private void computeMarkedReachableStates() {
             for (HState source : manyStepsReachableStates.keySet()) {
                 Map<HState, Map<HAction, Integer>> markedStatesFromSource = markedReachableStates.get(source);
                 Map<HState, Map<HAction, Integer>> reachableStatesFromSource = manyStepsReachableStates.get(source);
@@ -1705,12 +1700,11 @@ public class DirectedControllerSynthesis<State, Action> {
                         markedStatesFromSource.put(destination, reachableStatesFromSource.get(destination));
                 }
             }
-            return markedReachableStates;
         }
 
 
         /** Computes for each state in each LTS which actions can be reached and in how many steps. */
-        private Map<HState, Map<HAction, Map<HAction, Integer>>> computeReachableActions() {
+        private void computeReachableActions() {
             for (int lts = 0; lts < ltssSize; ++lts) {
                 for (State state : ltss.get(lts).getStates()) { // this loop populates the reachable action with the LTSs' transition relations (one step)
                     HState source = buildHState(lts, state);
@@ -1743,7 +1737,6 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
 
-            return manyStepsReachableActions;
         }
 
     }
@@ -1931,6 +1924,10 @@ public class DirectedControllerSynthesis<State, Action> {
          *  a valid ranking of recommendations. */
         public boolean isEvaluated() {
             return recommendations != null;
+        }
+
+        public boolean isDeadlock(){
+            return getTransitions().isEmpty();
         }
 
 
