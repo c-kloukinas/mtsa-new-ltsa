@@ -202,11 +202,6 @@ public class DirectedControllerSynthesis<State, Action> {
         return result;
     }
 
-    /** Indicates whether the exploration should continue or not. */
-    private boolean checkContinue() {
-        return initial.isStatus(Status.NONE);
-    }
-
     /** Returns a list of marked states per LTS. */
     private List<Set<State>> buildDefaultTargets() {
         List<Set<State>> result = new ArrayList<>();
@@ -486,10 +481,10 @@ public class DirectedControllerSynthesis<State, Action> {
                 continue;
             }
             if (ccc.add(state)) {
-                for (Pair<HAction,Compostate> predecesor : state.getParents()) {
-                    Compostate predState = predecesor.getSecond();
+                for (Pair<HAction,Compostate> predecessor : state.getParents()) {
+                    Compostate predState = predecessor.getSecond();
                     if (!ccc.contains(predState))
-                        ancestorStates.add(predecesor.getSecond());
+                        ancestorStates.add(predecessor.getSecond());
                 }
                 if (!state.isSettled()) // Collect potential unsettled state while building the ccc.
                     unsettled.add(state);
@@ -503,8 +498,8 @@ public class DirectedControllerSynthesis<State, Action> {
                 unsettled.remove(state);
             } else {
                 ccc.remove(state); // Remove from the ccc the unsettled states.
-                for (Pair<HAction,Compostate> predecesor : state.getParents()) {
-                    Compostate predState = predecesor.getSecond();
+                for (Pair<HAction,Compostate> predecessor : state.getParents()) {
+                    Compostate predState = predecessor.getSecond();
                     if (ccc.contains(predState) && unsettled.add(predState))
                         ancestorStates.add(predState);
                 }
@@ -554,6 +549,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Pair<Status,BinaryRelation<HAction,Compostate>> pair = ancestorTransitions.pop();
             Status status = pair.getFirst();
             BinaryRelation<HAction,Compostate> parents = pair.getSecond();
+
             for (Pair<HAction, Compostate> predecessor : parents) {
                 HAction predAction = predecessor.getFirst();
                 Compostate predState = predecessor.getSecond();
