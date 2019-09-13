@@ -276,10 +276,10 @@ public class DirectedControllerSynthesis<State, Action> {
         compostate.inOpen = false;
         if (!compostate.hasValidRecommendation()) {
             if (isError(compostate) || compostate.getChildren().isEmpty()) {
-                addAncestors(compostate, Status.ERROR);
+                addAncestorTransitions(compostate, Status.ERROR);
                 propagate();
             } else if (isGoal(compostate)) {
-                addAncestors(compostate, Status.STRONG);
+                addAncestorTransitions(compostate, Status.STRONG);
                 propagate();
             }
         } else {
@@ -363,7 +363,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     expandChild(parent, recommendation, child);
                 }
             }
-        } else { // for live controllers we need to close a loop
+        } else { //*** for live controllers we need to close a loop ***
             if (isError(child)) { // if we reach a state known to be an error propagate an error
                 propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
 
@@ -450,7 +450,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
-        Set<Compostate> loop = new HashSet<>();
+        Set<Compostate> loop = new HashSet<>(); //fixme: ojo por ahí esto es raro que pueda ser local porque en hasLiveChild chequea contra el ccc
         ancestorStates.add(child);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
@@ -514,7 +514,7 @@ public class DirectedControllerSynthesis<State, Action> {
         for (Compostate state : marked) {
             setDistanceToGoal(state, 0);
             visited.add(state);
-            addAncestors(state, Status.STRONG);
+            addAncestorTransitions(state, Status.STRONG);
         }
         propagate();
     }
@@ -535,8 +535,6 @@ public class DirectedControllerSynthesis<State, Action> {
         BinaryRelation<HAction, Compostate> heir = new BinaryRelationImpl<>();
         heir.addPair(action, parent);
         ancestorTransitions.add(Pair.create(status, heir));
-        if (status == Status.ERROR)
-            child.removeParent(action, parent);
         propagate();
     }
 
@@ -553,55 +551,53 @@ public class DirectedControllerSynthesis<State, Action> {
             for (Pair<HAction, Compostate> predecessor : parents) {
                 HAction predAction = predecessor.getFirst();
                 Compostate predState = predecessor.getSecond();
+
                 if (predState.isStatus(Status.ERROR))
                     continue;
+
                 switch (status) {
                     case ERROR:
                         if (predAction.isControllable()) {
                             if (predState.hasValidRecommendation()) {
                                 predState.open();
                             } else if (predState.hasStatusChild(Status.STRONG)) {
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.STRONG);
+                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.STRONG);
                             } else if (!predState.hasLiveChild()) {
                                 setError(predState);
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.ERROR);
+                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.ERROR);
                                 predState.clear();
                             }
                         } else {
                             setError(predState);
-                            if (visited.add(predState))
-                                addAncestors(predState, Status.ERROR);
+                            addAncestorTransitionsIfNotAlreadyVisited(predState, Status.ERROR);
                             predState.clear();
                         }
                         break;
+
                     case STRONG:
                         if (predState.hasValidUncontrollableRecommendation()) {
                             predState.open();
                         } else if (!predState.hasLiveChild()) {
                             setGoal(predState, predAction);
-                            if (visited.add(predState))
-                                addAncestors(predState, Status.STRONG);
+                            addAncestorTransitionsIfNotAlreadyVisited(predState, Status.STRONG);
                         } else { // Do not stop the propagation, let it continue as NONE to reopen states.
-                            if (visited.add(predState))
-                                addAncestors(predState, Status.NONE);
+                            addAncestorTransitionsIfNotAlreadyVisited(predState, Status.NONE);
                         }
                         break;
+
                     case NONE:
                         boolean hasValidRecommendation = predState.hasValidRecommendation();
-                        boolean uncontrollableRecommendation = hasValidRecommendation && predState.hasValidUncontrollableRecommendation();
+                        boolean validRecommendationIsUncontrollable = hasValidRecommendation && predState.hasValidUncontrollableRecommendation();
                         boolean hasGoalChild = predState.hasStatusChild(Status.STRONG);
-                        if (hasValidRecommendation && (uncontrollableRecommendation || !hasGoalChild)) {
+
+                        if (hasValidRecommendation && (validRecommendationIsUncontrollable || !hasGoalChild)) {
                             predState.open();
                         } else {
                             if (hasGoalChild) {
                                 setGoal(predState, predAction);
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.STRONG);
+                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.STRONG);
                             } else {
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.NONE);
+                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.NONE);
                             }
                         }
                         break;
@@ -612,13 +608,20 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
 
+    private void addAncestorTransitionsIfNotAlreadyVisited(Compostate predState, Status status) {
+        if (visited.add(predState))
+            addAncestorTransitions(predState, status);
+    }
+
+
     /** Adds the parents of a given state to the ancestor list (used during
      *  goal and error propagation). */
-    private void addAncestors(Compostate compostate, Status status) {
+    private void addAncestorTransitions(Compostate compostate, Status status) {
         BinaryRelation<HAction,Compostate> parents = compostate.getParents();
         if (parents != null)
             ancestorTransitions.add(Pair.create(status, parents));
     }
+
 
 
     /** Returns whether a given state is an error or not. */
@@ -684,7 +687,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Status goal = Status.NONE;
             for (Pair<HAction,Compostate> transition : successor.getChildren()) {
                 Compostate child = transition.getSecond();
-                int update = transition.getSecond().getDistance();
+                int update = child.getDistance();
                 Status status = successor.getStatus();
                 if (goal.precedence > status.precedence || distance >= update) {
                     goal = status;
