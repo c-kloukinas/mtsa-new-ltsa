@@ -82,6 +82,9 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Set of visited during iteration. */
     private Set<Compostate> visited;
 
+    /** Set of already propagated States to Compostates */
+    private Set<Pair<Compostate, Status> > alreadyPropagated;
+
     /** Set of gathered marked states. */
     private Set<Compostate> marked;
 
@@ -162,6 +165,7 @@ public class DirectedControllerSynthesis<State, Action> {
         transitions = new ArrayDeque<>(ltss.size());
         ancestorTransitions = new ArrayDeque<>();
         visited = new HashSet<>();
+        alreadyPropagated = new HashSet<>();
         marked = new HashSet<>();
         ccc = new HashSet<>();
         unsettled = new HashSet<>();
@@ -177,6 +181,7 @@ public class DirectedControllerSynthesis<State, Action> {
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+
 
         initial = buildInitialState();
         initial.open();
@@ -366,7 +371,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
 
             } else if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
-                gatherCCC(parent);
+                gatherCCC(child);
                 propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
 
             } else {
@@ -507,7 +512,7 @@ public class DirectedControllerSynthesis<State, Action> {
         //out some states, maybe now it doesn't have a marked event. We check that.
         boolean isStillMarked = false;
         for (Compostate state : ccc) {
-            if (state.marked){
+            if (state.marked || isGoal(state)){
                 isStillMarked = true;
                 break;
             }
@@ -569,15 +574,15 @@ public class DirectedControllerSynthesis<State, Action> {
                             if (predState.hasValidRecommendation()) {
                                 predState.open();
                             } else if (predState.hasStatusChild(Status.STRONG)) {
-                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.STRONG);
+                                addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.STRONG);
                             } else if (!predState.hasLiveChild()) {
                                 setError(predState);
-                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.ERROR);
+                                addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.ERROR);
                                 predState.clear();
                             }
                         } else {
                             setError(predState);
-                            addAncestorTransitionsIfNotAlreadyVisited(predState, Status.ERROR);
+                            addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.ERROR);
                             predState.clear();
                         }
                         break;
@@ -587,9 +592,9 @@ public class DirectedControllerSynthesis<State, Action> {
                             predState.open();
                         } else if (!predState.hasLiveChild()) {
                             setGoal(predState, predAction);
-                            addAncestorTransitionsIfNotAlreadyVisited(predState, Status.STRONG);
+                            addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.STRONG);
                         } else { // Do not stop the propagation, let it continue as NONE to reopen states.
-                            addAncestorTransitionsIfNotAlreadyVisited(predState, Status.NONE);
+                            addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.NONE);
                         }
                         break;
 
@@ -603,21 +608,21 @@ public class DirectedControllerSynthesis<State, Action> {
                         } else {
                             if (hasGoalChild) {
                                 setGoal(predState, predAction);
-                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.STRONG);
+                                addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.STRONG);
                             } else {
-                                addAncestorTransitionsIfNotAlreadyVisited(predState, Status.NONE);
+                                addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.NONE);
                             }
                         }
                         break;
                 }
             }
         }
-        visited.clear();
+        alreadyPropagated.clear();
     }
 
 
-    private void addAncestorTransitionsIfNotAlreadyVisited(Compostate predState, Status status) {
-        if (visited.add(predState))
+    private void addAncestorTransitionsIfNotAlreadyTriedPropagating(Compostate predState, Status status) {
+        if (alreadyPropagated.add(Pair.create(predState,status)))
             addAncestorTransitions(predState, status);
     }
 
@@ -1283,7 +1288,6 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
     }
-
 
     /** This class implements the Ready Abstraction (RA). */
     private class ReadyAbstraction extends Abstraction {
