@@ -180,8 +180,9 @@ public class DirectedControllerSynthesis<State, Action> {
 
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
+        //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-
+        //abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -1288,6 +1289,34 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
     }
+
+    private class DebuggingAbstraction extends Abstraction {
+        /** This is a mock Abstraction, we only want to make the compostates usable
+         * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
+         * Everything else the other Abstractions have, we are omitting it here*/
+        public DebuggingAbstraction(){
+
+        }
+
+        @Override
+        public void eval(Compostate compostate) {
+            //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
+            if (!compostate.isEvaluated()) {
+                compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
+                for (HAction action : compostate.getTransitions()) {
+                    //the estimates are the first char of the action name, so it is easy to order them!
+                    int priorityOfAction = action.toString().charAt(0);
+                    HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
+                    compostate.addRecommendation(action, estimate);
+                }
+                compostate.rankRecommendations();
+
+                //We still have to give a way in the FSPs to enable or disable the DebuggingAbstraction
+                compostate.initRecommendations(); //initializing recommendit and recommendation, necesary for compostates
+            }
+        }
+    }
+
 
     /** This class implements the Ready Abstraction (RA). */
     private class ReadyAbstraction extends Abstraction {
