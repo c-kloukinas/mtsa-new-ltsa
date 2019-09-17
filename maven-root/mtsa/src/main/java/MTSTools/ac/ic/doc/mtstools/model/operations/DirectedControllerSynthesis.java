@@ -146,8 +146,6 @@ public class DirectedControllerSynthesis<State, Action> {
             boolean reachability,
             boolean nonblocking)
     {
-        if (mode == AbstractionMode.Dummy)
-            return (LTS<Long,Action>)ltss.get(0);
 
         this.ltss = ltss;
         this.ltssSize = ltss.size();
@@ -505,6 +503,16 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
         }
+        //theoretically by now we have in ccc a controllably closed component. The problem is, since we took
+        //out some states, maybe now it doesn't have a marked event. We check that.
+        boolean isStillMarked = false;
+        for (Compostate state : ccc) {
+            if (state.marked){
+                isStillMarked = true;
+                break;
+            }
+        }
+        if (!isStillMarked) ccc.clear();
         ancestorStates.clear();
     }
 
@@ -967,7 +975,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** This enum lists the available abstractions. */
     public enum AbstractionMode {
-        Monotonic, Ready, Dummy;
+        Monotonic, Ready;
     }
 
 
@@ -1809,7 +1817,7 @@ public class DirectedControllerSynthesis<State, Action> {
         /** The estimated distance to the goal from this state. */
         private HEstimate estimate;
 
-        /** Indicates whether this state is unsettled (2) a goal (1) or an error (-1) or not yet known (0). */
+        /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
         private Status status;
 
         /** The real distance to the goal state from this state. */
