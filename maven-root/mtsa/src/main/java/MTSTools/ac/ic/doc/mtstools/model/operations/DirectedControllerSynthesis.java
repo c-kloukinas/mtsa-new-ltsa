@@ -16,6 +16,7 @@ import java.util.*;
 import java.util.Map.Entry;
 
 import static java.util.Collections.*;
+import static org.junit.Assert.assertTrue;
 
 
 /** This class contains the logic to synthesize a controller for
@@ -69,6 +70,9 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Queue of open states, the most promising state should be expanded first. */
     private Queue<Compostate> open;
+
+    /** Para testear. */
+    private Set<Compostate> testCompletitud;
 
     /** Cache of states mapped from their basic components. */
     private Map<List<State>,Compostate> compostates;
@@ -161,6 +165,8 @@ public class DirectedControllerSynthesis<State, Action> {
 
         open = new PriorityQueue<>();
 
+        testCompletitud = new HashSet<>();
+
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
         ancestorTransitions = new ArrayDeque<>();
@@ -181,8 +187,8 @@ public class DirectedControllerSynthesis<State, Action> {
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+//        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -201,6 +207,13 @@ public class DirectedControllerSynthesis<State, Action> {
             result = buildController();
         } else {
             result = null;
+            if (!testCompletitud.isEmpty()){
+                for (Compostate compostate: testCompletitud) {
+                    System.out.println("compostate "+ compostate);
+                    System.out.println("    hasValidRecommendation "+ compostate.hasValidRecommendation());
+                }
+            }
+            assertTrue("quedan estados por explorar D:", testCompletitud.isEmpty());
         }
 
         return result;
@@ -261,7 +274,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Evaluates through the heuristic the next state to be opened (if necessary). */
     private void evaluate(Compostate compostate) {
-        if (compostate.isLive())
+        if (compostate.isLive()) //FIXME PONER UN ASSERT
             abstraction.eval(compostate);
     }
 
@@ -275,10 +288,10 @@ public class DirectedControllerSynthesis<State, Action> {
      *  states are never left opened since all its children need to be explored
      *  eventually, thus a DFS to a failure is used instead. */
     private void doOpen(Compostate compostate) {
-        if (!compostate.isLive() || compostate.getStates() == null)
+        if (!compostate.isLive() || compostate.getStates() == null) //fixme poner otro assert
             return;
         compostate.inOpen = false;
-        if (!compostate.hasValidRecommendation()) {
+        if (!compostate.hasValidRecommendation()) { //fixme poner otro assert
             if (isError(compostate) || compostate.getChildren().isEmpty()) {
                 addAncestorTransitions(compostate, Status.ERROR);
                 propagate();
@@ -391,7 +404,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     clearLoopDetection();
 
                 } else { // otherwise we keep exploring
-                    if (child.isDeadlock()) {
+                    if (child.isDeadlock()) { //fixme mover a l:384
                         setError(child);
                         propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
                     } else if (!child.isLive()) {
@@ -490,8 +503,8 @@ public class DirectedControllerSynthesis<State, Action> {
                     if (!ccc.contains(predState))
                         ancestorStates.add(predecessor.getSecond());
                 }
-                if (!state.isSettled()) // Collect potential unsettled state while building the ccc.
-                    unsettled.add(state);
+                if (state.hasLiveChild()) // Collect potential unsettled state while building the ccc.
+                    unsettled.add(state); //fixme agregar estos a otra variable, no unsettled y recorrer eso, quizas
             }
         }
         ancestorStates.clear();
@@ -546,6 +559,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Given an ancestor relation (action,parent) from a child known
      *  this method propagates a status information back to its ancestors. */
     private void propagateStatusFrom(Status status, Compostate child, HAction action, Compostate parent) {
+        assertTrue((status == Status.ERROR && isError(child)) || child.isStatus(status));
         BinaryRelation<HAction, Compostate> heir = new BinaryRelationImpl<>();
         heir.addPair(action, parent);
         ancestorTransitions.add(Pair.create(status, heir));
@@ -2002,6 +2016,11 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
+            /** test completitud */
+            if (status == Status.ERROR || status == Status.STRONG){
+                testCompletitud.remove(this);
+            }
+
             //System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
@@ -2054,7 +2073,11 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Returns whether the iterator points to a valid recommendation. */
         public boolean hasValidRecommendation() {
-            return /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
+            boolean has = /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
+            if (!has){
+                testCompletitud.remove(this);
+            }
+            return has;
         }
 
 
@@ -2108,7 +2131,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Returns whether this state has a child still open for exploration. */
         //esto es muy similar al extendsCCC.
-        public boolean hasLiveChild() {
+        public boolean hasLiveChild() { //fixme ver de cambiar el nombre y la logica
             int controllableGoals = 0;
             int controllableLive = 0;
             int uncontrollableLive = 0;
@@ -2158,6 +2181,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!inOpen) {
                 if (inOpen = !hasStatusChild(Status.NONE)) {
                     result = open.add(this);
+                    testCompletitud.add(this);
                 } else { // we are reopening a state, thus we reestablish it's children instead
                     for (Pair<HAction,Compostate> transition : getChildren()) {
                         Compostate child = transition.getSecond();
@@ -2166,6 +2190,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     }
                     if (inOpen = (!result || isControlled()))
                         result = open.add(this);
+                        testCompletitud.add(this);
                 }
             }
             return result;
