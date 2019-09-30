@@ -11,9 +11,11 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
+import com.google.common.collect.Sets;
 
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import static java.util.Collections.*;
 import static org.junit.Assert.assertTrue;
@@ -187,7 +189,7 @@ public class DirectedControllerSynthesis<State, Action> {
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-//        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
         abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
@@ -208,9 +210,10 @@ public class DirectedControllerSynthesis<State, Action> {
         } else {
             result = null;
             if (!testCompletitud.isEmpty()){
-                for (Compostate compostate: testCompletitud) {
+                Set<Compostate> theOnesLeft = new HashSet<>(testCompletitud);
+                for (Compostate compostate: theOnesLeft) {
                     System.out.println("compostate "+ compostate);
-                    System.out.println("    hasValidRecommendation "+ compostate.hasValidRecommendation());
+                    System.out.println("    hasValidRecommendation "+ compostate.hasValidRecommendation()); //esto daba un error porque modificaba el testCompletitud que se esta recorriendo
                 }
             }
             assertTrue("quedan estados por explorar D:", testCompletitud.isEmpty());
@@ -354,7 +357,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (reachability) { // for reachability it is enough to get to a goal once
             if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
                 propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
@@ -390,7 +393,9 @@ public class DirectedControllerSynthesis<State, Action> {
 
             } else {
                 if(closingALoop(child, parent)){
-                    gatherLoopStates(child);
+                    //FIXME lo que se cambia para usar allLoops o la versión mas rápida pero menos confiable
+                    //gatherLoopStates(child);
+                    checkAllLoopsForMarked(child);
                     if (marked.isEmpty()) { // if there is no marked state then the loop will not be marked
                         propagateStatusFrom(Status.NONE, child, recommendation.getAction(), parent);
                     } else {
@@ -433,6 +438,35 @@ public class DirectedControllerSynthesis<State, Action> {
         }
     }
 
+    // Generic function to merge multiple sets in Java
+    public static<T> Set<T> combine(Set<Set<T>> sets)
+    {
+        Set<T> collection = new HashSet<>();
+        for (Set<T> subset: sets) {
+            collection.addAll(subset);
+        }
+
+        return collection;
+    }
+
+    private void checkAllLoopsForMarked(Compostate child) {
+        Set<Set<Set<Compostate>>> allLoops = Sets.powerSet(gatherAllLoopsStates(child));
+        Set<Compostate> loop;
+
+        for (Set<Set<Compostate>> currentLoopInSets:allLoops) {
+            loop = combine(currentLoopInSets);
+            gatherMarked(loop);
+        }
+    }
+
+    private void gatherMarked(Set<Compostate> loop) {
+        marked.clear();
+        for (Compostate s:loop) {
+            if(s.marked){
+                marked.add(s);
+            }
+        }
+    }
 
     /** Clears internal data used for efficient loop detection. */
     private void clearLoopDetection() {
@@ -463,7 +497,36 @@ public class DirectedControllerSynthesis<State, Action> {
         ancestorStates.clear();
     }
 
+    private Set<Set<Compostate>> gatherAllLoopsStates(Compostate initial){
+        Set<Set<Compostate>> allLoops = new HashSet<>();
 
+        for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
+            Set<Compostate> visitedStates = new HashSet<>();
+            visitedStates.add(initial);
+
+            allLoops.addAll(recursiveGatherLoop(parent, visitedStates));
+        }
+
+        return allLoops;
+    }
+
+    private LinkedList<Set<Compostate>> recursiveGatherLoop(Compostate initial, Set<Compostate> visitedStates){
+        LinkedList<Set<Compostate>> allLoops = new LinkedList<>();
+
+        if (visitedStates.add(initial)){
+            for (Compostate parent : dag.getV(initial)) {//dag.getK == getChildrenOf ---- dag.getV == getParentsOf
+                if(!visitedStates.contains(parent)){
+                    allLoops.addAll(recursiveGatherLoop(parent, visitedStates));
+                } else{
+                    allLoops.add(visitedStates);
+                }
+            }
+        } else{ //self loops
+            allLoops.add(visitedStates);
+        }
+
+        return allLoops;
+    }
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
@@ -486,6 +549,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Gathers ancestor states as a proposal for a CCC together with unsettled states. */
     private void gatherCCC(Compostate compostate) {
+        System.err.println("tried gathering a CCC with " + compostate.toString());
         ccc.clear();
         ancestorStates.add(compostate);
         for (int i = 0; i < ancestorStates.size(); ++i) {
@@ -531,7 +595,11 @@ public class DirectedControllerSynthesis<State, Action> {
                 break;
             }
         }
-        if (!isStillMarked) ccc.clear();
+        if (!isStillMarked){
+            ccc.clear();
+            System.err.println("    we took the marked out of the CCC");
+        }
+        if (ccc.isEmpty()) System.err.println("    the CCC resulted empty");
         ancestorStates.clear();
     }
 
@@ -579,7 +647,7 @@ public class DirectedControllerSynthesis<State, Action> {
             for (Pair<HAction, Compostate> predecessor : parents) {
                 HAction predAction = predecessor.getFirst();
                 Compostate predState = predecessor.getSecond();
-
+                System.err.println("propagating " + status + " to " +  predState.toString() + " through " + predAction.toString());
                 if (predState.isStatus(Status.ERROR))
                     continue;
 
@@ -1318,8 +1386,10 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!compostate.isEvaluated()) {
                 compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
                 for (HAction action : compostate.getTransitions()) {
-                    //the estimates are the first char of the action name, so it is easy to order them!
-                    int priorityOfAction = action.toString().charAt(0);
+                    //the estimates are the first 3 chars of the action name, so it is easy to order them!
+                    String characters = action.toString();
+                    //fixme I'm giving equal prority to the chars, should take order into account
+                    int priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
                     HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
                     compostate.addRecommendation(action, estimate);
                 }
@@ -2021,7 +2091,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 testCompletitud.remove(this);
             }
 
-            //System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
+            System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }

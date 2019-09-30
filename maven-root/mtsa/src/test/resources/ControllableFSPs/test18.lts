@@ -1,7 +1,7 @@
 Ejemplo = A2,
 A2 = (c2m -> Malo | c2b -> Bueno),
-Malo = (ml -> Livelock),
-Livelock = (ll -> Livelock),
+Malo = (mll -> Livelock),
+Livelock = (lll -> Livelock),
 Bueno = (ub2 -> A2 | umbueno -> Bueno).
 
 ||Plant = Ejemplo.
