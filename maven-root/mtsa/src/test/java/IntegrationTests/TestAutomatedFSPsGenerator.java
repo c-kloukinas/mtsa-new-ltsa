@@ -57,7 +57,7 @@ public class TestAutomatedFSPsGenerator {
 
         String mutationLTS = mutator.generate();
         LTSInputString mutation1 = new LTSInputString(mutationLTS);
-        System.out.print(mutationLTS);
+        System.out.println(mutationLTS);
 
         LTSCompiler compiled = new LTSCompiler(mutation1, output, ".");
         compiled.compile();

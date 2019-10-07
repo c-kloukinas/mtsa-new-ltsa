@@ -12,6 +12,7 @@ import org.junit.runners.Parameterized;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static MTSTools.ac.ic.doc.mtstools.model.SemanticType.STRONG;
@@ -21,7 +22,7 @@ import static org.junit.Assert.assertTrue;
 @RunWith(Parameterized.class)
 public class TestNoControllableFSPs {
 
-    private static final String RESOURCE_FOLDER = "./NoControllableFSPs";
+    private static final ArrayList<String> RESOURCE_FOLDERS = ["./NoControllableFSPs","./GeneratedNoControllableFSPs"];
     private static final String FSP_NAME = "C";
     private File ltsFile;
 
@@ -34,7 +35,11 @@ public class TestNoControllableFSPs {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        List<File> allFiles = LTSTestsUtils.getFiles(RESOURCE_FOLDER);
+        List<File> allFiles = new ArrayList<>();
+
+        for (String folder: RESOURCE_FOLDERS) {
+            allFiles.addAll(LTSTestsUtils.getFiles(RESOURCE_FOLDER));
+        }
         return allFiles;
     }
 

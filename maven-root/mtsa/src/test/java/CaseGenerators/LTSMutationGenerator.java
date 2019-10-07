@@ -14,6 +14,7 @@ public class LTSMutationGenerator {
     private ArrayList<Symbol> parsedLTS;
     private ArrayList<MUTATION> mutations;
     private HashMap<Integer, ArrayList<Symbol>> values;
+    private String destDir;
 
     private static final String EXPECTED_NAME = "ExpectedC";
     private static final String FSP_NAME = "C";
@@ -28,6 +29,13 @@ public class LTSMutationGenerator {
     public LTSMutationGenerator(LTSInput srcLts, ArrayList<MUTATION> mutations) {
         this.src = srcLts;
         this.mutations = mutations;
+        parse(this.src);
+    }
+
+    public LTSMutationGenerator(LTSInput srcLts, ArrayList<MUTATION> mutations, String destDir) {
+        this.src = srcLts;
+        this.mutations = mutations;
+        this.destDir = destDir;
         parse(this.src);
     }
 
