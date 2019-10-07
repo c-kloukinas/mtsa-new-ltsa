@@ -22,7 +22,7 @@ import static org.junit.Assert.assertTrue;
 @RunWith(Parameterized.class)
 public class TestNoControllableFSPs {
 
-    private static final ArrayList<String> RESOURCE_FOLDERS = ["./NoControllableFSPs","./GeneratedNoControllableFSPs"];
+    private static final String[] RESOURCE_FOLDERS = new String[]{"./NoControllableFSPs","./GeneratedNoControllableFSPs"};
     private static final String FSP_NAME = "C";
     private File ltsFile;
 
@@ -38,7 +38,7 @@ public class TestNoControllableFSPs {
         List<File> allFiles = new ArrayList<>();
 
         for (String folder: RESOURCE_FOLDERS) {
-            allFiles.addAll(LTSTestsUtils.getFiles(RESOURCE_FOLDER));
+            allFiles.addAll(LTSTestsUtils.getFiles(folder));
         }
         return allFiles;
     }
