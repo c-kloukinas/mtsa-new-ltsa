@@ -394,8 +394,8 @@ public class DirectedControllerSynthesis<State, Action> {
             } else {
                 if(closingALoop(child, parent)){
                     //FIXME lo que se cambia para usar allLoops o la versión mas rápida pero menos confiable
-                    //gatherLoopStates(child);
-                    checkAllLoopsForMarked(child);
+                    gatherLoopStates(child);
+                    //checkAllLoopsForMarked(child);
                     if (marked.isEmpty()) { // if there is no marked state then the loop will not be marked
                         propagateStatusFrom(Status.NONE, child, recommendation.getAction(), parent);
                     } else {
@@ -599,7 +599,11 @@ public class DirectedControllerSynthesis<State, Action> {
             ccc.clear();
             System.err.println("    we took the marked out of the CCC");
         }
-        if (ccc.isEmpty()) System.err.println("    the CCC resulted empty");
+        if (ccc.isEmpty()){
+            System.err.println("    the CCC resulted empty");
+        }else{
+            System.err.println("    the was constructed succesfully");
+        }
         ancestorStates.clear();
     }
 
@@ -1389,15 +1393,39 @@ public class DirectedControllerSynthesis<State, Action> {
                     //the estimates are the first 3 chars of the action name, so it is easy to order them!
                     String characters = action.toString();
                     //fixme I'm giving equal prority to the chars, should take order into account
-                    int priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
+                    int priorityOfAction = characters.charAt(0);// + characters.charAt(1) + characters.charAt(2);
                     HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
                     compostate.addRecommendation(action, estimate);
                 }
-                compostate.rankRecommendations();
+                //compostate.rankRecommendations(); //we dont use the regular rankRecommendations because the ranker is
+                //smarter than what we want.
+                if (!compostate.recommendations.isEmpty()) {
+                    sort(compostate.recommendations, new DebuggingRanker());
+                }
 
                 //We still have to give a way in the FSPs to enable or disable the DebuggingAbstraction
                 compostate.initRecommendations(); //initializing recommendit and recommendation, necesary for compostates
             }
+        }
+
+        /** Ranker that doesnt care if the action is controllable or not, it only returns lexicografical order. */
+        private class DebuggingRanker implements Comparator<Recommendation> {
+
+            /** Compares two recommendations for ranking purposes.
+             *  Returns:
+             *   -1 if r1 is smaller than r2;
+             *    0 if r1 and r2 are equal; and
+             *    1 if r1 is greater than r2. */
+            @Override
+            public int compare(Recommendation r1, Recommendation r2) {
+                int c1 = r1.getAction().isControllable() ? 1 : 0;
+                int c2 = r2.getAction().isControllable() ? 1 : 0;
+                int result = c1 - c2;
+                if (result == 0)
+                    result = r1.compareTo(r2);
+                return result;
+            }
+
         }
     }
 
