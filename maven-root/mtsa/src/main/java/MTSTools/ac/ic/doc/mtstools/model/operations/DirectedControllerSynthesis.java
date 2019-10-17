@@ -530,7 +530,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
-        Set<Compostate> loop = new HashSet<>(); //fixme: ojo por ahí esto es raro que pueda ser local porque en hasLiveChild chequea contra el ccc
+        Set<Compostate> loop = new HashSet<>(); //fixme: ojo por ahí esto es raro que pueda ser local porque en cannotControllablyStayInCCCOrGoals chequea contra el ccc
         ancestorStates.add(child);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
@@ -567,7 +567,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     if (!ccc.contains(predState))
                         ancestorStates.add(predecessor.getSecond());
                 }
-                if (state.hasLiveChild()) // Collect potential unsettled state while building the ccc.
+                if (state.cannotControllablyStayInCCCOrGoals()) // Collect potential unsettled state while building the ccc.
                     unsettled.add(state); //fixme agregar estos a otra variable, no unsettled y recorrer eso, quizas
             }
         }
@@ -591,6 +591,8 @@ public class DirectedControllerSynthesis<State, Action> {
         boolean isStillMarked = false;
         for (Compostate state : ccc) {
             if (state.marked || isGoal(state)){
+                //FIXME MARKED YA EXISTE, ES UN CJTO QUE ESTABA ANTES, PUEDO RECORRER ESE Y VER SI ESTA EN EL CCC
+                //porque falta chequear que el marked estaba en un loop.
                 isStillMarked = true;
                 break;
             }
@@ -662,7 +664,7 @@ public class DirectedControllerSynthesis<State, Action> {
                                 predState.open();
                             } else if (predState.hasStatusChild(Status.STRONG)) {
                                 addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.STRONG);
-                            } else if (!predState.hasLiveChild()) {
+                            } else if (!predState.cannotControllablyStayInCCCOrGoals()) {
                                 setError(predState);
                                 addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.ERROR);
                                 predState.clear();
@@ -677,7 +679,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     case STRONG:
                         if (predState.hasValidUncontrollableRecommendation()) {
                             predState.open();
-                        } else if (!predState.hasLiveChild()) {
+                        } else if (!predState.cannotControllablyStayInCCCOrGoals()) {
                             setGoal(predState, predAction);
                             addAncestorTransitionsIfNotAlreadyTriedPropagating(predState, Status.STRONG);
                         } else { // Do not stop the propagation, let it continue as NONE to reopen states.
@@ -2227,37 +2229,35 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
 
-        /** Returns whether this state has a child still open for exploration. */
-        //esto es muy similar al extendsCCC.
-        public boolean hasLiveChild() { //fixme ver de cambiar el nombre y la logica
-            int controllableGoals = 0;
-            int controllableLive = 0;
-            int uncontrollableLive = 0;
+        /** Returns whether this state has a child still open for exploration that escapes from the CCC or goals */
+        public boolean cannotControllablyStayInCCCOrGoals() { 
+            Boolean hasAChildInCCCOrGoal = false;
+            Boolean hasControllableUnknown = false;
+            Boolean hasUncontrollableUnknown = false;
             for (Pair<HAction,Compostate> transition : getChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
                 if (child.isStatus(Status.ERROR))
                     continue;
                 if (child.isStatus(Status.STRONG) || ccc.contains(child)) {
-                    if (action.isControllable())
-                        controllableGoals++;
+                        hasAChildInCCCOrGoal=true;
                 } else {
                     //aca solo llegan acciones que no nos gustan, que se van del ccc y no a un strong.
                     if (action.isControllable()) {
-                        controllableLive++;
+                        hasControllableUnknown=true;
                     } else {
-                        uncontrollableLive++;
+                        hasUncontrollableUnknown=true;
                         break;
                     }
                 }
             }
-            return uncontrollableLive > 0 || (controllableGoals == 0 && controllableLive > 0);
+            return hasUncontrollableUnknown || ((!hasAChildInCCCOrGoal) && hasControllableUnknown);
         }
 
 
         /** Returns whether this state has been settled (i.e., no live child or uncontrollable recommendations). */
         public boolean isSettled() {
-            return !hasValidUncontrollableRecommendation() && !hasLiveChild();
+            return !hasValidUncontrollableRecommendation() && !cannotControllablyStayInCCCOrGoals();
         }
 
 
