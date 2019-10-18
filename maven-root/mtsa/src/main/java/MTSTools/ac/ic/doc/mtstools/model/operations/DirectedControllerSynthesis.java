@@ -530,7 +530,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
-        Set<Compostate> loop = new HashSet<>(); //fixme: ojo por ahí esto es raro que pueda ser local porque en cannotControllablyStayInCCCOrGoals chequea contra el ccc
+        Set<Compostate> loop = new HashSet<>();
         ancestorStates.add(child);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
@@ -593,6 +593,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (state.marked || isGoal(state)){
                 //FIXME MARKED YA EXISTE, ES UN CJTO QUE ESTABA ANTES, PUEDO RECORRER ESE Y VER SI ESTA EN EL CCC
                 //porque falta chequear que el marked estaba en un loop.
+                //FIXME, ojo esto no tiene sentido cuando se llamo a gatherCCC por un STRONG en vez de un loop. En ese caso chequear si esta "child"
                 isStillMarked = true;
                 break;
             }
@@ -806,17 +807,25 @@ public class DirectedControllerSynthesis<State, Action> {
                     HAction action = transition.getFirst();
                     Compostate child = transition.getSecond();
                     if (child.isStatus(Status.NONE) || isError(child)){
-                        if (!action.isControllable())
+                        if (!action.isControllable()) {
+                            System.err.println("buildController shouldn't be responsible for checking if there is a controller," +
+                                    "this is only an extra debbug check");
+                            assertTrue(false);
                             return null;
-                        else
+                        }else {
                             continue;
+                        }
                     }
                     if (!action.isControllable() || transition.equals(best))
                         transitions.add(new Pair<>(action, child));
                 }
             }
-            if (!reachability && transitions.isEmpty()) // with a liveness goal I should never add a deadlock to the solution...
+            if (!reachability && transitions.isEmpty()) { // with a liveness goal I should never add a deadlock to the solution...
+                System.err.println("buildController shouldn't be responsible for checking if there is a controller," +
+                        "this is only an extra debbug check");
+                assertTrue(false);
                 return null;
+            }
             for (Pair<HAction,Compostate> transition : transitions) {
                 Action action = transition.getFirst().getAction();
                 Compostate child = transition.getSecond();
@@ -1392,9 +1401,8 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!compostate.isEvaluated()) {
                 compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
                 for (HAction action : compostate.getTransitions()) {
-                    //the estimates are the first 3 chars of the action name, so it is easy to order them!
+                    //the estimates are the first 1 or 3 chars of the action name, so it is easy to order them!
                     String characters = action.toString();
-                    //fixme I'm giving equal prority to the chars, should take order into account
                     int priorityOfAction = characters.charAt(0);// + characters.charAt(1) + characters.charAt(2);
                     HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
                     compostate.addRecommendation(action, estimate);
@@ -2230,7 +2238,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
         /** Returns whether this state has a child still open for exploration that escapes from the CCC or goals */
-        public boolean cannotControllablyStayInCCCOrGoals() { 
+        public boolean cannotControllablyStayInCCCOrGoals() {
             Boolean hasAChildInCCCOrGoal = false;
             Boolean hasControllableUnknown = false;
             Boolean hasUncontrollableUnknown = false;
