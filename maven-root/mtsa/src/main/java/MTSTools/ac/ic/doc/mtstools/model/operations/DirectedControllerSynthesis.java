@@ -388,7 +388,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
 
             } else if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
-                gatherCCC(child);
+                gatherCCC(child, new HashSet<>(Arrays.asList(child)));
                 propagateStatusFrom(Status.STRONG, child, recommendation.getAction(), parent);
 
             } else {
@@ -399,7 +399,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     if (marked.isEmpty()) { // if there is no marked state then the loop will not be marked
                         propagateStatusFrom(Status.NONE, child, recommendation.getAction(), parent);
                     } else {
-                        gatherCCC(parent); // if the loop contains a marked state try to build a marked CCC
+                        gatherCCC(parent, marked); // if the loop contains a marked state try to build a marked CCC
                         if (!ccc.isEmpty()){
                             propagateGoalFromMarked();
                         } else {
@@ -546,9 +546,36 @@ public class DirectedControllerSynthesis<State, Action> {
             marked.clear();
     }
 
+    /** checks if the target is part of a loop inside of the CCC */
+    private boolean isPartOfLoopInCCC(Compostate target){
+        Set<Compostate> viewed = new HashSet<>();
+        viewed.add(target);
+        List<Compostate> childs = new ArrayList<>();
+        for (Pair<HAction,Compostate> transition : target.getChildren()) {
+            Compostate child = transition.getSecond();
+            if(ccc.contains(child)){
+                childs.add(child);
+            }
+        }
+        for (int i = 0; i < childs.size(); ++i) {
+            Compostate state = childs.get(i);
+            if(state == target){
+                return true;
+            }
+            if(viewed.add(state)){
+                for (Pair<HAction,Compostate> transition : state.getChildren()){
+                    Compostate child = transition.getSecond();
+                    if(ccc.contains(child)){
+                        childs.add(child);
+                    }
+                }
+            }
+        }
+        return false;
+    }
 
     /** Gathers ancestor states as a proposal for a CCC together with unsettled states. */
-    private void gatherCCC(Compostate compostate) {
+    private void gatherCCC(Compostate compostate, Set<Compostate> target) {
         System.err.println("tried gathering a CCC with " + compostate.toString());
         ccc.clear();
         ancestorStates.add(compostate);
@@ -587,16 +614,16 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
         }
-        //theoretically by now we have in ccc a controllably closed component. The problem is, since we took
-        //out some states, maybe now it doesn't have a marked event. We check that.
+        //by now ccc is a controllably closed component. The problem is, since we took
+        //out some states, maybe now it doesn't have the marked states from the original loop
+        // or the original child state. We check that.
         boolean isStillMarked = false;
-        for (Compostate state : ccc) {
-            if (state.marked || isGoal(state)){
-                //FIXME MARKED YA EXISTE, ES UN CJTO QUE ESTABA ANTES, PUEDO RECORRER ESE Y VER SI ESTA EN EL CCC
-                //porque falta chequear que el marked estaba en un loop.
-                //FIXME, ojo esto no tiene sentido cuando se llamo a gatherCCC por un STRONG en vez de un loop. En ese caso chequear si esta "child"
-                isStillMarked = true;
-                break;
+        for (Compostate s : target) {
+            if (ccc.contains(s)){
+                if(isGoal(s) || isPartOfLoopInCCC(s)){
+                    isStillMarked = true;
+                    break;
+                }
             }
         }
         if (!isStillMarked){
@@ -607,7 +634,7 @@ public class DirectedControllerSynthesis<State, Action> {
             unsettled.addAll(potentialProblems);
             System.err.println("    the CCC resulted empty");
         }else{
-            System.err.println("    the was constructed succesfully");
+            System.err.println("    that was constructed successfully with states: " + ccc.toString());
         }
         ancestorStates.clear();
     }

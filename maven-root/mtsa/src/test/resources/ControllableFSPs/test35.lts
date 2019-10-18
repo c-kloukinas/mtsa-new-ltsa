@@ -10,7 +10,7 @@ A6 = (j -> A6).
 ||Plant = Ejemplo.
 
 controllerSpec Goal = {
-  controllable = {e}
+  controllable = {e,a,i}
   marking = {a,h,i,j}
   nonblocking
 }
