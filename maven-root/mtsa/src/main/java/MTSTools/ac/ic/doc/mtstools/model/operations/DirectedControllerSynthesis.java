@@ -552,6 +552,7 @@ public class DirectedControllerSynthesis<State, Action> {
         System.err.println("tried gathering a CCC with " + compostate.toString());
         ccc.clear();
         ancestorStates.add(compostate);
+        Set<Compostate> potentialProblems = new HashSet<>();
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
             if (state.isStatus(Status.ERROR)){
@@ -568,20 +569,20 @@ public class DirectedControllerSynthesis<State, Action> {
                         ancestorStates.add(predecessor.getSecond());
                 }
                 if (state.cannotControllablyStayInCCCOrGoals()) // Collect potential unsettled state while building the ccc.
-                    unsettled.add(state); //fixme agregar estos a otra variable, no unsettled y recorrer eso, quizas
+                    potentialProblems.add(state);
             }
         }
         ancestorStates.clear();
-        ancestorStates.addAll(unsettled); // Revisit potentially unsettled states.
+        ancestorStates.addAll(potentialProblems); // Revisit potentially unsettled states.
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
             if (state.isSettled()) {
-                unsettled.remove(state);
+                potentialProblems.remove(state);
             } else {
                 ccc.remove(state); // Remove from the ccc the unsettled states.
                 for (Pair<HAction,Compostate> predecessor : state.getParents()) {
                     Compostate predState = predecessor.getSecond();
-                    if (ccc.contains(predState) && unsettled.add(predState))
+                    if (ccc.contains(predState) && potentialProblems.add(predState))
                         ancestorStates.add(predState);
                 }
             }
@@ -603,6 +604,7 @@ public class DirectedControllerSynthesis<State, Action> {
             System.err.println("    we took the marked out of the CCC");
         }
         if (ccc.isEmpty()){
+            unsettled.addAll(potentialProblems);
             System.err.println("    the CCC resulted empty");
         }else{
             System.err.println("    the was constructed succesfully");
