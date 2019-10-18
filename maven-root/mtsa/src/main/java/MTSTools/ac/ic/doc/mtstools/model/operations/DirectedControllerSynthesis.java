@@ -549,24 +549,18 @@ public class DirectedControllerSynthesis<State, Action> {
     /** checks if the target is part of a loop inside of the CCC */
     private boolean isPartOfLoopInCCC(Compostate target){
         Set<Compostate> viewed = new HashSet<>();
-        viewed.add(target);
-        List<Compostate> childs = new ArrayList<>();
-        for (Pair<HAction,Compostate> transition : target.getChildren()) {
-            Compostate child = transition.getSecond();
-            if(ccc.contains(child)){
-                childs.add(child);
-            }
-        }
-        for (int i = 0; i < childs.size(); ++i) {
-            Compostate state = childs.get(i);
-            if(state == target){
+        List<Compostate> children = new ArrayList<>();
+        children.add(target);
+
+        for (int i = 0; i < children.size(); ++i) {
+            Compostate state = children.get(i);
+            if(state == target && i!=0){
                 return true;
             }
             if(viewed.add(state)){
-                for (Pair<HAction,Compostate> transition : state.getChildren()){
-                    Compostate child = transition.getSecond();
+                for (Compostate child : state.getChildrenCompostates()){
                     if(ccc.contains(child)){
-                        childs.add(child);
+                        children.add(child);
                     }
                 }
             }
@@ -2391,6 +2385,16 @@ public class DirectedControllerSynthesis<State, Action> {
             return children;
         }
 
+        /** Returns all children of this state. */
+        public List<Compostate> getChildrenCompostates() {
+            List<Compostate> childrenCompostates = new ArrayList<>();
+            for (Pair<HAction,Compostate> transition : children){
+                Compostate child = transition.getSecond();
+                childrenCompostates.add(child);
+            }
+            return childrenCompostates;
+        }
+
 
         /** Returns the distance to the goal of a child of this compostate following a given action. */
         public int getChildDistance(HAction action) {
@@ -2420,7 +2424,6 @@ public class DirectedControllerSynthesis<State, Action> {
         public BinaryRelation<HAction,Compostate> getParents() {
             return parents;
         }
-
 
         /** Compares two composed states by their estimated distance to a goal by (<=). */
         @Override
