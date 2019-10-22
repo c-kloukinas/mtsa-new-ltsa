@@ -19,6 +19,7 @@ import java.util.Set;
 
 import static java.util.Collections.*;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 
 /** This class contains the logic to synthesize a controller for
@@ -833,7 +834,7 @@ public class DirectedControllerSynthesis<State, Action> {
                         if (!action.isControllable()) {
                             System.err.println("buildController shouldn't be responsible for checking if there is a controller," +
                                     "this is only an extra debbug check");
-                            assertTrue(false);
+                            fail();
                             return null;
                         }else {
                             continue;
@@ -846,7 +847,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!reachability && transitions.isEmpty()) { // with a liveness goal I should never add a deadlock to the solution...
                 System.err.println("buildController shouldn't be responsible for checking if there is a controller," +
                         "this is only an extra debbug check");
-                assertTrue(false);
+                fail();
                 return null;
             }
             for (Pair<HAction,Compostate> transition : transitions) {
