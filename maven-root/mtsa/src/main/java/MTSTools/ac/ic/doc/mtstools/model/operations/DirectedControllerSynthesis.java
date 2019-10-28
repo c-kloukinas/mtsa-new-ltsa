@@ -594,6 +594,8 @@ public class DirectedControllerSynthesis<State, Action> {
                     potentialProblems.add(state);
             }
         }
+
+        //remove problematic states from ccc, and check its parents
         ancestorStates.clear();
         ancestorStates.addAll(potentialProblems); // Revisit potentially unsettled states.
         for (int i = 0; i < ancestorStates.size(); ++i) {
@@ -609,18 +611,62 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
         }
-        //by now ccc is a controllably closed component. The problem is, since we took
-        //out some states, maybe now it doesn't have the marked states from the original loop
-        // or the original child state. We check that.
-        boolean isStillMarked = false;
+        unsettled.addAll(potentialProblems);
+
+        //gather ancestors of targets inside ccc
+        Set<Compostate> targetAncestors = new HashSet<>();
         for (Compostate s : target) {
-            if (ccc.contains(s)){
-                if(isGoal(s) || isPartOfLoopInCCC(s)){
-                    isStillMarked = true;
-                    break;
+            visited.clear();
+            ancestorStates.clear();
+            ancestorStates.add(s);
+            visited.add(s);
+            for (int i = 0; i < ancestorStates.size(); ++i) {
+                Compostate state = ancestorStates.get(i);
+                for (Pair<HAction,Compostate> predecessor : state.getParents()) {
+                    Compostate predState = predecessor.getSecond();
+
+                    if (ccc.contains(predState)){
+                        targetAncestors.add(predState);
+
+                        if (visited.add(predState))
+                            ancestorStates.add(predState);
+                    }
+
                 }
             }
+            visited.clear();
+            ancestorStates.clear();
         }
+
+        potentialProblems.clear();
+        for (Compostate c : ccc){
+            if(!targetAncestors.contains(c)){
+                potentialProblems.add(c);
+            }
+        }
+
+        ancestorStates.clear();
+        ancestorStates.addAll(potentialProblems);
+        for (int i = 0; i < ancestorStates.size(); ++i) {
+            Compostate state = ancestorStates.get(i);
+            ccc.remove(state);
+            for (Pair<HAction,Compostate> predecessor : state.getParents()) {
+                Compostate predState = predecessor.getSecond();
+                if (ccc.contains(predState) && potentialProblems.add(predState))
+                    ancestorStates.add(predState);
+            }
+        }
+        unsettled.addAll(potentialProblems);
+
+
+        boolean isStillMarked = true;
+        for (Compostate s : target) {
+            if (!ccc.contains(s)){
+                isStillMarked = false;
+                break;
+            }
+        }
+
         if (!isStillMarked){
             ccc.clear();
             System.err.println("    we took the marked out of the CCC");
