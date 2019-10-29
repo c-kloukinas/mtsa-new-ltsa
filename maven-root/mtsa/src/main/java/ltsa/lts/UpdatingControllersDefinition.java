@@ -1,6 +1,5 @@
 package ltsa.lts;
 
-import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.control.util.ControlConstants;
@@ -15,8 +14,9 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 	private Symbol oldController;
 	private Symbol mapping;
 	private Symbol newEnvironment;
-	private Symbol oldGoal;
-	private Symbol newGoal;
+	private Symbol safetyOldGoal;
+	private Symbol safetyNewGoal;
+	private List<Symbol> livenessNewGoal;
 	private List<Symbol> transitionGoals;
 	private Boolean nonblocking;
 
@@ -58,15 +58,15 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		}
 
 
-		// GOAL
-		ControllerGoalDefinition oldGoalDef = ControllerGoalDefinition.getDefinition(this.getOldGoal());
-		ControllerGoalDefinition newGoalDef = ControllerGoalDefinition.getDefinition(this.getNewGoal());
-		Set<String> controllableSet = this.generateUpdatingControllableActions(oldGoalDef, newGoalDef);
+		// GOALS
+		ControllerGoalDefinition safetyOldGoalDef = ControllerGoalDefinition.getDefinition(this.getSafetyOldGoal());
+		ControllerGoalDefinition safetyNewGoalDef = ControllerGoalDefinition.getDefinition(this.getSafetyNewGoal());
+		Set<String> controllableSet = this.generateUpdatingControllableActions(safetyOldGoalDef, safetyNewGoalDef);
 		Symbol controllableSetSymbol = LTSCompiler.saveControllableSet(controllableSet, this.getName().getName());
-		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(this, oldGoalDef, newGoalDef,
+		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(this, safetyOldGoalDef, safetyNewGoalDef, this.getLivenessNewGoal(),
 			controllableSet);
-		ControllerGoalDefinition safetyGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, oldGoalDef,
-			newGoalDef, controllableSetSymbol, output);
+		ControllerGoalDefinition safetyGoal = UpdatingControllersUtils.generateSafetyGoalDef(this, safetyOldGoalDef,
+			safetyNewGoalDef, controllableSetSymbol, output);
 
 
 
@@ -107,9 +107,11 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		this.transitionGoals.add(safety);
 	}
 
-	public void setNewGoal(Symbol newGoal) {this.newGoal = newGoal; }
+	public void setSafetyNewGoal(Symbol newGoal) {this.safetyNewGoal = newGoal; }
 
-	public void setOldGoal(Symbol oldGoal) { this.oldGoal = oldGoal; }
+	public void setLivenessNewGoal(List<Symbol> livenessNewGoal) {this.livenessNewGoal = livenessNewGoal; }
+
+	public void setSafetyOldGoal(Symbol oldGoal) { this.safetyOldGoal = oldGoal; }
 
 	public void setNonblocking() {this.nonblocking = true; }
 
@@ -129,12 +131,16 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 
 	public List<Symbol> getTransitionGoals() { return transitionGoals; }
 
-	public Symbol getNewGoal() {
-		return newGoal;
+	public Symbol getSafetyNewGoal() {
+		return safetyNewGoal;
 	}
 
-	public Symbol getOldGoal() {
-		return oldGoal;
+	public List<Symbol> getLivenessNewGoal() {
+		return livenessNewGoal;
+	}
+
+	public Symbol getSafetyOldGoal() {
+		return safetyOldGoal;
 	}
 
 	public Boolean isNonblocking() {return nonblocking; }

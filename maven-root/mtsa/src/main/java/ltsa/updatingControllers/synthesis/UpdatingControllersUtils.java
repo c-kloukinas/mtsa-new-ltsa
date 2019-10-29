@@ -8,7 +8,6 @@ import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
-import com.google.common.collect.Sets;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
@@ -33,6 +32,9 @@ import ltsa.lts.UpdatingControllersDefinition;
 import ltsa.lts.UpdatingControllersGoalsMaker;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
+import ltsa.lts.ltl.Formula;
+import ltsa.lts.ltl.FormulaFactory;
+import ltsa.lts.ltl.PredicateDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 
 import static ltsa.updatingControllers.UpdateConstants.BEGIN_UPDATE;
@@ -99,9 +101,9 @@ public class UpdatingControllersUtils {
 
 	public static GRControllerGoal<String> generateGRUpdateGoal(UpdatingControllersDefinition updContDef,
 																ControllerGoalDefinition oldGoalDef,
-																ControllerGoalDefinition newGoalDef, Set<String>
-																	controllableSet) {
-		Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> happenedActions = getHappenedActions(controllableSet);
+																ControllerGoalDefinition newGoalDef, List<Symbol> livenessNewGoals,
+																Set<String> controllableSet) {
+		//Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> happenedActions = getHappenedActions(controllableSet);
 
 		GRControllerGoal<String> grcg = new GRControllerGoal<String>();
 
@@ -113,7 +115,24 @@ public class UpdatingControllersUtils {
 		addFluentAndGuarantee(grcg, involvedFluents, STOP_OLD_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, START_NEW_SPEC);
 		addFluentAndGuarantee(grcg, involvedFluents, RECONFIGURE);
-		addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
+
+		for (ltsa.lts.Symbol guaranteeDefinition : livenessNewGoals) {
+			AssertDefinition def = AssertDefinition.getDefinition(guaranteeDefinition.getName());
+			if (def!=null){
+				grcg.addGuarantee(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), involvedFluents));
+			} else {
+				PredicateDefinition fdef = PredicateDefinition.get(guaranteeDefinition.getName());
+				if (fdef != null)
+					grcg.addGuarantee(FormulaUtils.adaptFormulaAndCreateFluents(new FormulaFactory().make
+							(guaranteeDefinition), involvedFluents));
+				else
+					//Diagnostics.fatal("Assertion not defined [" + guaranteeDefinition.getName() + "].");
+					Diagnostics.fatal("Fluent/assertion not defined [" + guaranteeDefinition.getName() + "].");
+			}
+		}
+
+		//addUpdateEventsAsAConjuntionGuarantee(grcg, involvedFluents);
+		//addExecGuarantee(grcg, involvedFluents, happenedActions); // this is only for workflows (with enables, disables, happeneds and exec)
 		addFailures(grcg, involvedFluents, oldGoalDef);
 		addFailures(grcg, involvedFluents, newGoalDef);
 		grcg.addAllFluents(involvedFluents);
@@ -146,12 +165,12 @@ public class UpdatingControllersUtils {
 																 ControllerGoalDefinition newGoalDef, Symbol
 																	 controllableSetSymbol, LTSOutput output) {
 		ControllerGoalDefinition cgd = new ControllerGoalDefinition(updContDef.getName());
-		cgd.addAssumeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.BEGIN_UPDATE)); //is this useless?we use the assumption in GR not here
-		cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME)); //is this useless? we use Guarantee in GR not here
-		cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.START_NEW_SPEC_FLUENT_NAME)); //besides the symbol redirects to nothing.
-		cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.RECONFIGURE_FLUENT_NAME));
-		addFailures(cgd, oldGoalDef); //same here, failures are for liveness right?
-		addFailures(cgd, newGoalDef);
+		//cgd.addAssumeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.BEGIN_UPDATE)); //is this useless?we use the assumption in GR not here
+		//cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.STOP_OLD_SPEC_FLUENT_NAME)); //is this useless? we use Guarantee in GR not here
+		//cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.START_NEW_SPEC_FLUENT_NAME)); //besides the symbol redirects to nothing.
+		//cgd.addGuaranteeDefinition(new Symbol(Symbol.UPPERIDENT, UpdateConstants.RECONFIGURE_FLUENT_NAME));
+		//addFailures(cgd, oldGoalDef); //same here, failures are for liveness right?
+		//addFailures(cgd, newGoalDef);
 
 		cgd.setControllableActionSet(controllableSetSymbol);
 		cgd.setNonBlocking(updContDef.isNonblocking());
@@ -251,6 +270,14 @@ public class UpdatingControllersUtils {
 		FluentPropositionalVariable fluentPropositionalVariable = generateAndAddFluent(fluents, action);
 		grcg.addGuarantee(fluentPropositionalVariable);
 	}
+
+//	private static void addUpdateEventsAsAConjuntionGuarantee(GRControllerGoal<String> grcg, Set<Fluent> fluents) {
+//		FluentPropositionalVariable fpvStopOldSpec = generateAndAddFluent(fluents, STOP_OLD_SPEC);
+//		FluentPropositionalVariable fpvStartNewSpec = generateAndAddFluent(fluents, START_NEW_SPEC);
+//		FluentPropositionalVariable fpvReconfigure = generateAndAddFluent(fluents, RECONFIGURE);
+//		//Symbol and = new Symbol(Symbol.AND);
+//		grcg.addGuarantee(fluentPropositionalVariable);
+//	}
 
 	/**
 	 * @param fluents

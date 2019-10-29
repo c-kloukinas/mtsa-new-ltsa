@@ -96,9 +96,10 @@ public class SymbolTable {
         addSymbols("oldController", Symbol.OLD_CONTROLLER);
         addSymbols("mapping", Symbol.MAPPING);
         addSymbols("newEnvironment", Symbol.NEW_ENVIRONMENT);
-        addSymbols("oldGoal", Symbol.OLD_GOAL);
-        addSymbols("newGoal", Symbol.NEW_GOAL);
+        addSymbols("safetyOldGoal", Symbol.SAFETY_OLD_GOAL);
+        addSymbols("safetyNewGoal", Symbol.SAFETY_NEW_GOAL);
         addSymbols("transition", Symbol.TRANSITION);
+        addSymbols("livenessNewGoal", Symbol.LIVENESS_NEW_GOAL);
 
 
         addSymbols("graphUpdate", Symbol.GRAPH_UPDATE);

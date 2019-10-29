@@ -232,12 +232,14 @@ public class Symbol {
 			return "old controller";
 		case MAPPING:
 			return "mapping";
-			case NEW_ENVIRONMENT:
-				return "new environment";
-		case OLD_GOAL:
-			return "old goal";
-		case NEW_GOAL:
-			return "new goal";
+		case NEW_ENVIRONMENT:
+			return "new environment";
+		case SAFETY_OLD_GOAL:
+			return "safety old goal";
+		case SAFETY_NEW_GOAL:
+			return "safety new goal";
+		case LIVENESS_NEW_GOAL:
+			return "liveness new goal";
 		case TRANSITION:
 			return "transition";
 		case GRAPH_UPDATE:
@@ -546,9 +548,10 @@ public class Symbol {
 	public static final int OLD_CONTROLLER = 3201;
 	public static final int MAPPING = 3202;
 	public static final int NEW_ENVIRONMENT = 3204;
-	public static final int OLD_GOAL = 3205;
-	public static final int NEW_GOAL = 3206;
+	public static final int SAFETY_OLD_GOAL = 3205;
+	public static final int SAFETY_NEW_GOAL = 3206;
 	public static final int TRANSITION = 3207; //transition T
+	public static final int LIVENESS_NEW_GOAL = 3208;
 
 	//public static final int UPDATE_FLUENTS = 3208;
 	public static final int GRAPH_UPDATE = 3211;
@@ -677,9 +680,10 @@ public class Symbol {
 		blueSymbols.add(TEST_LATENCY);
 		blueSymbols.add(OLD_CONTROLLER);
 		blueSymbols.add(NEW_ENVIRONMENT);
-		blueSymbols.add(OLD_GOAL);
-		blueSymbols.add(NEW_GOAL);
+		blueSymbols.add(SAFETY_OLD_GOAL);
+		blueSymbols.add(SAFETY_NEW_GOAL);
 		blueSymbols.add(TRANSITION);
+		blueSymbols.add(LIVENESS_NEW_GOAL);
 		blueSymbols.add(MAPPING);
 		blueSymbols.add(GRAPH_UPDATE);
 		blueSymbols.add(GRAPH_INITIAL_STATE);

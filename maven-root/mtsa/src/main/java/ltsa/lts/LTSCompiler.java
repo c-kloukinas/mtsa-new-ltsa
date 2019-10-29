@@ -2263,29 +2263,33 @@ public class LTSCompiler {
             next_symbol();
         }
 
-        if (current.kind == Symbol.NEW_ENVIRONMENT) {
-            ucDefinition.setNewEnvironment(this.controllerSubUpdateController());
-            current_is(Symbol.COMMA, ", expected");
-            next_symbol();
-        }
+//        NOT NEEDED SINCE NEW ENVIRONMENT IS IN THE MAPPING
+//        if (current.kind == Symbol.NEW_ENVIRONMENT) {
+//            ucDefinition.setNewEnvironment(this.controllerSubUpdateController());
+//            current_is(Symbol.COMMA, ", expected");
+//            next_symbol();
+//        }
 
-        if (current.kind == Symbol.OLD_GOAL) {
+        if (current.kind == Symbol.SAFETY_OLD_GOAL) {
             this.expectBecomes();
             next_symbol();
-            current_is(Symbol.UPPERIDENT, "old goal identifier expected");
-            ucDefinition.setOldGoal(current);
+            current_is(Symbol.UPPERIDENT, "old safety goal identifier expected");
+            ucDefinition.setSafetyOldGoal(current);
             next_symbol();
             current_is(Symbol.COMMA, ", expected");
             next_symbol();
         }
-        if (current.kind == Symbol.NEW_GOAL) {
+        if (current.kind == Symbol.SAFETY_NEW_GOAL) {
             this.expectBecomes();
             next_symbol();
-            current_is(Symbol.UPPERIDENT, "new goal identifier expected");
-            ucDefinition.setNewGoal(current);
+            current_is(Symbol.UPPERIDENT, "new safety goal identifier expected");
+            ucDefinition.setSafetyNewGoal(current);
             next_symbol();
             current_is(Symbol.COMMA, ", expected");
             next_symbol();
+        }
+        if (current.kind == Symbol.LIVENESS_NEW_GOAL) {
+            ucDefinition.setLivenessNewGoal(this.controllerSubGoal());
         }
         if (current.kind == Symbol.TRANSITION) {
             this.expectBecomes();

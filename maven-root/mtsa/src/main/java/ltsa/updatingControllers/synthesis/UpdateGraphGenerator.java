@@ -8,8 +8,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.logging.Logger;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSTools.ac.ic.doc.mtstools.model.GraphWithInitialNode;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.ControllerUpdateMTS;
@@ -121,7 +119,7 @@ public class UpdateGraphGenerator {
 	}
 
 	private UpdateNode buildFromNode(UpdatingControllersDefinition spe, UpdatingControllerCompositeState uccs) {
-		String goalName = spe.getOldGoal().toString();
+		String goalName = spe.getSafetyOldGoal().toString();
 		return buildNode(uccs.getOldController(), uccs.getControllableActions(), goalName);
 	}
 
@@ -130,7 +128,7 @@ public class UpdateGraphGenerator {
 		//If this node is a final one, then we don't need to generate the controller since it will run the marked Cu.
 		//However, we do need at least the new environment to map the states when cutting down the Cu to C'.
 		MTS<Long, String> newController = uccs.getNewEnvironment();
-		String goalName = spec.getNewGoal().toString();
+		String goalName = spec.getSafetyNewGoal().toString();
 		return buildNode(newController, uccs.getControllableActions(), goalName);
 	}
 
@@ -176,8 +174,8 @@ public class UpdateGraphGenerator {
 		GraphWithInitialNode<Symbol, String> symbolGraph = new GraphWithInitialNode<>();
 		for (Symbol controllerSpecSymbol : transitions) {
 			UpdatingControllersDefinition updateSpec = getUpdateControllerSpec(controllerSpecSymbol);
-			final Symbol oldGoal = updateSpec.getOldGoal();
-			final Symbol newGoal = updateSpec.getNewGoal();
+			final Symbol oldGoal = updateSpec.getSafetyOldGoal();
+			final Symbol newGoal = updateSpec.getSafetyNewGoal();
 			symbolGraph.addEdge(oldGoal.getName() + newGoal.getName(), oldGoal, newGoal);
 			if (initialProblem.equals(controllerSpecSymbol)) {
 				symbolGraph.setInitialState(oldGoal);
