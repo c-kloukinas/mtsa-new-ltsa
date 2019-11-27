@@ -73,9 +73,6 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Queue of open states, the most promising state should be expanded first. */
     private Queue<Compostate> open;
 
-    /** Para testear. */
-    private Set<Compostate> testCompletitud;
-
     /** Cache of states mapped from their basic components. */
     private Map<List<State>,Compostate> compostates;
 
@@ -163,8 +160,6 @@ public class DirectedControllerSynthesis<State, Action> {
 
         open = new PriorityQueue<>();
 
-        testCompletitud = new HashSet<>();
-
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
         visited = new HashSet<>();
@@ -203,14 +198,6 @@ public class DirectedControllerSynthesis<State, Action> {
             result = buildController();
         } else {
             result = null;
-            if (!testCompletitud.isEmpty()){
-                Set<Compostate> theOnesLeft = new HashSet<>(testCompletitud);
-                for (Compostate compostate: theOnesLeft) {
-                    System.out.println("compostate "+ compostate);
-                    System.out.println("    hasValidRecommendation "+ compostate.hasValidRecommendation()); //esto daba un error porque modificaba el testCompletitud que se esta recorriendo
-                }
-            }
-            assertTrue("quedan estados por explorar D:", testCompletitud.isEmpty());
         }
 
         return result;
@@ -392,10 +379,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private void gatherGoal() {
         Set<Compostate> c = descendantsUpToGoalOrError();
-        Set<Compostate> previous_c = new HashSet<>();
+        int previous_size = 0;
 
-        while(!previous_c.equals(c)){
-            previous_c = c;
+        while(previous_size != c.size()){
+            previous_size = c.size();
 
             //sacar los que son forzados a irse
             Set<Compostate> finalC = c; //todo cambiar esto para que no tenga que hacer una copia, re denso
@@ -419,11 +406,11 @@ public class DirectedControllerSynthesis<State, Action> {
     private void propagateGoal(Set<Compostate> newGoals) {
         Set<Compostate> ancestors = ancestorsUpToGoalOrError(newGoals);
 
-        Set<Compostate> c = ancestors;
-        Set<Compostate> previous_c = new HashSet<>();
+        Set<Compostate> c = new HashSet<>(ancestors);
+        int previous_size = 0;
 
-        while(!previous_c.equals(c)) {
-            previous_c = c;
+        while(previous_size != c.size()) {
+            previous_size = c.size();
 
             //sacar los que son forzados a irse
             Set<Compostate> finalC = c; //todo cambiar esto para que no tenga que hacer una copia, re denso
@@ -449,7 +436,7 @@ public class DirectedControllerSynthesis<State, Action> {
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
 
-            if(state.recommendations.size()>0 || state.hasStatusChild(Status.GOAL)){
+            if(state.recommendation != null || state.hasStatusChild(Status.GOAL)){
                 existsAPathToNoneOrGoal = true;
                 break;
             }
@@ -462,6 +449,9 @@ public class DirectedControllerSynthesis<State, Action> {
         Set<Compostate> descendantsSet = descendantsUpToGoalOrError();
 
         if(!existsAPathToNoneOrGoal){
+            for(Compostate state: descendantsSet){
+                setError(state);
+            }
             propagateError(descendantsSet);
         } else{
             unsettled.addAll(descendantsSet); //todo es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
@@ -470,12 +460,12 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void propagateError(Set<Compostate> newErrors) { //fixme ver la demo si esto esta bien o no
-        Set<Compostate> ancestorsSet = ancestorsUpToGoalOrError(newErrors);
-        Set<Compostate> winners = ancestorsSet;
-        Set<Compostate> previous_winners = new HashSet<>();
+        Set<Compostate> ancestorsSet= ancestorsUpToGoalOrError(newErrors);
+        Set<Compostate> winners = new HashSet<>(ancestorsSet);
+        int previous_size = 0;
 
-        while(!previous_winners.equals(winners)) {
-            previous_winners = winners;
+        while(previous_size != winners.size()) { //fixme: alcanza solo viendo si el tamaño cambió?
+            previous_size = winners.size();
 
             winners.removeIf(this::forcedToError);
 
@@ -651,7 +641,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean forcedToError(Compostate state) {
         boolean allControllablesLeadToError = true;
-        boolean existsUncontrollableNotLeadingToError = false;
+        boolean existsOneLeadingToNoneOrGoal = false;
         for (Pair<HAction,Compostate> transition : state.getChildren()) {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
@@ -661,15 +651,14 @@ public class DirectedControllerSynthesis<State, Action> {
                     return true;
                 }
             }else{
+                existsOneLeadingToNoneOrGoal = true;
                 if(action.isControllable()){
                     allControllablesLeadToError = false;
-                } else{
-                    existsUncontrollableNotLeadingToError = true;
                 }
             }
         }
 
-        return allControllablesLeadToError && !existsUncontrollableNotLeadingToError;
+        return allControllablesLeadToError && !existsOneLeadingToNoneOrGoal;
     }
 
 //-----------------------------------------------
@@ -2358,7 +2347,6 @@ public class DirectedControllerSynthesis<State, Action> {
         public void setStatus(Status status) {
             /** test completitud */
             if (status == Status.ERROR || status == Status.GOAL){
-                testCompletitud.remove(this);
             }
 
             System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
@@ -2413,11 +2401,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Returns whether the iterator points to a valid recommendation. */
         public boolean hasValidRecommendation() {
-            boolean has = /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
-            if (!has){
-                testCompletitud.remove(this);
-            }
-            return has;
+            return /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
         }
 
 
@@ -2519,7 +2503,6 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!inOpen) {
                 if (inOpen = !hasStatusChild(Status.NONE)) {
                     result = open.add(this);
-                    testCompletitud.add(this);
                 } else { // we are reopening a state, thus we reestablish it's children instead
                     for (Pair<HAction,Compostate> transition : getChildren()) {
                         Compostate child = transition.getSecond();
@@ -2528,7 +2511,6 @@ public class DirectedControllerSynthesis<State, Action> {
                     }
                     if (inOpen = (!result || isControlled()))
                         result = open.add(this);
-                        testCompletitud.add(this);
                 }
             }
             return result;
