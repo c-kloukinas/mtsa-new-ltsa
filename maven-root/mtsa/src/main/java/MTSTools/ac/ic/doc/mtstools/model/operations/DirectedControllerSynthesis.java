@@ -591,6 +591,8 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
+        if(state.hasValidUncontrollableRecommendation()) return true;
+
         boolean existsOneThatStays = false;
         for (Pair<HAction,Compostate> transition : state.getChildren()) {
             HAction action = transition.getFirst();
