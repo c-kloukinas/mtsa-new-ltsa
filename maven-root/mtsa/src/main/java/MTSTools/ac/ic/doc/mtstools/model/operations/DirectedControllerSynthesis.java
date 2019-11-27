@@ -469,8 +469,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
             winners.removeIf(this::forcedToError);
 
-            Set<Compostate> targets = gatherWinningTargets(winners);
-            winners = getStatesThatCanReachTargets(winners, targets);
+            //TODO: SEGUIR POR ACA!! AL gatherTargetsWinningOrNone TENGO QUE MANDARLE LOS ANCESTORS-WINNERS, PORQUE QUIERO LOS QUE SE PUEDEN IR
+            //todo: A ALGO POSIBLEMENTE BUENO
+            Set<Compostate> targets = gatherTargetsWinningOrNone(ancestorsSet);
+            winners = getStatesThatCanReachTargets(winners, targets); //fixme winner tambien debería cambiar acá
         }
 
         for(Compostate state: ancestorsSet){
@@ -480,6 +482,37 @@ public class DirectedControllerSynthesis<State, Action> {
                 unsettled.add(state);
             }
         }
+    }
+
+    //fixme esta funcion y gatherWinningTargets son muy parecidas, se podrían unir
+    private Set<Compostate> gatherTargetsWinningOrNone(Set<Compostate> c) {
+        Set<Compostate> targets = new HashSet<>();
+        for(Compostate state : c){
+            goalChildren = new HashSet<>();
+            if(canForceGoalOrNoneOutsideSet(state, c)){
+                targets.addAll(goalChildren);
+            }
+        }
+        return targets;
+    }
+
+    //fixme esta funcion y canForceGoal son muy parecidas, se podrían unir
+    private boolean canForceGoalOrNoneOutsideSet(Compostate state, Set<Compostate> c) {
+        boolean allUncontrollableLeadToGoal = true;
+        boolean canReachGoal= false;
+        for (Pair<HAction,Compostate> transition : state.getChildren()) {
+            HAction action = transition.getFirst();
+            Compostate child = transition.getSecond();
+
+            if(child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
+                canReachGoal = true;
+                goalChildren.add(child); //todo: cambiar la forma de pasar esto
+            } else{
+                if (!action.isControllable()) allUncontrollableLeadToGoal = false;
+            }
+        }
+
+        return canReachGoal && allUncontrollableLeadToGoal;
     }
 
 
