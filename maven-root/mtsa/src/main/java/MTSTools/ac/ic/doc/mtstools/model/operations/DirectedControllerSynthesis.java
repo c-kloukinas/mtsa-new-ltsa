@@ -519,8 +519,8 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
         Set<Compostate> ancestorsSet = new HashSet<>();
-        ancestorStates.addAll(loop);
-        visited.addAll(loop);
+        ancestorStates.addAll(states);
+        visited.addAll(states);
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
 
@@ -626,16 +626,18 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private boolean canBeWinningLoop() {
-        boolean someCompostateInLoopCanForceGoal = false;
-        if(marked.isEmpty()){
-            for (Compostate state : loop) {
-                if(canForceGoal(state)){
-                    someCompostateInLoopCanForceGoal = true;
-                    break;
-                }
+
+        if(!marked.isEmpty()) {
+            return true;
+        }
+
+        for (Compostate state : loop) {
+            if(canForceGoal(state)){
+                return true;
             }
         }
-        return !marked.isEmpty() || someCompostateInLoopCanForceGoal;
+
+        return false;
     }
 
     private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
