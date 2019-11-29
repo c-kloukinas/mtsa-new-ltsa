@@ -363,15 +363,14 @@ public class DirectedControllerSynthesis<State, Action> {
             } else {
                 gatherError();
             }
-            reopenUnsettled(); //fixme ver si hace falta siempre
-            clearLoopDetection();
 
         } else { // otherwise we keep exploring
             if (!child.isLive()) {
                 expandChild(parent, recommendation, child);
             }
         }
-
+        reopenUnsettled(); //fixme ver si hace falta siempre
+        clearLoopDetection();
     }
 
     private void gatherGoal() {
