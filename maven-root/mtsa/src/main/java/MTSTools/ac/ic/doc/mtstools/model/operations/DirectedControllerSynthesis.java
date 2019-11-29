@@ -825,65 +825,29 @@ public class DirectedControllerSynthesis<State, Action> {
         LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
         Map<Compostate, Long> ids = new HashMap<>();
         ids.put(initial, i++);
-        descendants.add(initial);
-        result.addActions(alphabet.getActions()); // adds all the actions not just the reachable part
-        Set<Pair<HAction,Compostate>> transitions = new HashSet<>();
+
+        if(initial.isStatus(Status.GOAL)) {
+            result.addState(ids.get(initial));
+            descendants.add(initial);
+        }
+
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
-            BinaryRelationImpl.RelPair<HAction,Compostate> best =
-                    new BinaryRelationImpl.RelPair<>();
-//            int distance = INF;
-            Status goal = Status.NONE;
-            for (Pair<HAction,Compostate> transition : successor.getChildren()) {
-                Compostate child = transition.getSecond();
-                int update = child.getDistance();
-                Status status = successor.getStatus();
-                if (goal.precedence < status.precedence) { //fixme esto era: goal.precedence > status.precedence || distance >= update --> esto ahora no tiene sentido si el estado no tiene mayor precedencia ya que de pasar es ERROR
-                    goal = status;
-//                    distance = update;
-                    best.copy(transition);
-                }
-            }
-            if (successor.isControlled() && successor.getDistance() != 1) {
-                if (best.getFirst() != null) {
-                    transitions.add(best);
-                }
-            } else {
-                for (Pair<HAction, Compostate> transition : successor.getChildren()) { // add all uncontrollable actions
-                    HAction action = transition.getFirst();
-                    Compostate child = transition.getSecond();
-                    if (child.isStatus(Status.NONE) || isError(child)){
-                        if (!action.isControllable()) {
-                            System.err.println("buildController shouldn't be responsible for checking if there is a controller," +
-                                    "this is only an extra debbug check");
-                            fail();
-                            return null;
-                        }else {
-                            continue;
-                        }
-                    }
-                    if (!action.isControllable() || transition.equals(best))
-                        transitions.add(new Pair<>(action, child));
-                }
-            }
-            if (!reachability && transitions.isEmpty()) { // with a liveness goal I should never add a deadlock to the solution...
-                System.err.println("buildController shouldn't be responsible for checking if there is a controller," +
-                        "this is only an extra debbug check");
-                fail();
-                return null;
-            }
-            for (Pair<HAction,Compostate> transition : transitions) {
+            for (Pair<HAction, Compostate> transition : successor.getChildren()) {
                 Action action = transition.getFirst().getAction();
                 Compostate child = transition.getSecond();
-                if (!ids.containsKey(child)) {
-                    ids.put(child, i++);
-                    descendants.add(child);
-                    result.addState(ids.get(child));
+
+                if (child.isStatus(Status.GOAL)) {
+                    if (!ids.containsKey(child)) {
+                        ids.put(child, i++);
+                        descendants.add(child);
+                        result.addState(ids.get(child));
+                    }
+
+                    result.addAction(action);
+                    result.addTransition(ids.get(successor), action, ids.get(child));
                 }
-                //result.addAction(action); // I am already adding all the alphabet and not just the reachable part
-                result.addTransition(ids.get(successor), action, ids.get(child));
             }
-            transitions.clear();
         }
         statistics.setUsed(result.getStates().size());
         return result;
