@@ -659,7 +659,6 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private boolean canForceGoal(Compostate state) {
-        boolean allUncontrollableLeadToGoal = true;
         boolean canReachGoal= false;
         for (Pair<HAction,Compostate> transition : state.getChildren()) {
             HAction action = transition.getFirst();
@@ -669,16 +668,16 @@ public class DirectedControllerSynthesis<State, Action> {
                 canReachGoal = true;
                 goalChildren.add(child); //todo: cambiar la forma de pasar esto
             } else{
-                if (!action.isControllable()) allUncontrollableLeadToGoal = false;
+                if (!action.isControllable()) return false;
             }
         }
 
-        return canReachGoal && allUncontrollableLeadToGoal;
+        //at this point we know al uncontrollable lead to a Goal
+        return canReachGoal;
     }
 
     private boolean forcedToError(Compostate state) {
-        boolean allControllablesLeadToError = true;
-        boolean existsOneLeadingToNoneOrGoal = false;
+        boolean existsActionLeadingToNoneOrGoal = false;
         for (Pair<HAction,Compostate> transition : state.getChildren()) {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
@@ -688,14 +687,11 @@ public class DirectedControllerSynthesis<State, Action> {
                     return true;
                 }
             }else{
-                existsOneLeadingToNoneOrGoal = true;
-                if(action.isControllable()){
-                    allControllablesLeadToError = false;
-                }
+                existsActionLeadingToNoneOrGoal = true;
             }
         }
 
-        return allControllablesLeadToError && !existsOneLeadingToNoneOrGoal;
+        return !existsActionLeadingToNoneOrGoal;
     }
 
 //-----------------------------------------------
