@@ -489,11 +489,11 @@ public class DirectedControllerSynthesis<State, Action> {
     private Set<Compostate> gatherTargetsWinningOrNone(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c) {
-            if (state.isStatus(Status.GOAL)) {
+            if (state.isStatus(Status.GOAL) || state.recommendation != null) {
                 targets.add(state);
             }
 
-            for (Compostate child: state.getChildrenCompostates()) {
+            for (Compostate child : state.getChildrenCompostates()) {
                 if (child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
                     targets.add(child);
                 }
