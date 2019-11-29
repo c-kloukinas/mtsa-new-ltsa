@@ -349,13 +349,10 @@ public class DirectedControllerSynthesis<State, Action> {
         if (isError(child) && forcedToError(parent)) { // if we reach a state known to be an error propagate an error
             setError(parent);
             propagateError(newHashSet(parent));
-//                propagateStatusFrom(Status.ERROR, child, recommendation.getAction(), parent);
 
         } else if (isGoal(child) && canForceGoal(parent)) { // if we reach a state we already know is a goal we propagate a goal
             setGoal(parent, recommendation.getAction());
             propagateGoal(newHashSet(parent));
-//                gatherCCC(child, new HashSet<>(Arrays.asList(child)));
-//                propagateStatusFrom(Status.GOAL, child, recommendation.getAction(), parent);
 
         } else if(closingALoop(child, parent)){
 
@@ -378,7 +375,8 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void gatherGoal() {
-        Set<Compostate> c = descendantsUpToGoalOrError();
+        Set<Compostate> descendantsSet = descendantsUpToGoalOrError();
+        Set<Compostate> c = new HashSet<>(descendantsSet);
         int previous_size = 0;
 
         while(previous_size != c.size()){
@@ -396,8 +394,12 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         //marco todos los de c como goal
-        for(Compostate state: c){
-            setGoal(state, state.getPotenciallyGoodTransition());
+        for(Compostate state: descendantsSet){
+            if(c.contains(state)){
+                setGoal(state, state.getPotenciallyGoodTransition());
+            }else{
+                unsettled.add(state);
+            }
         }
 
         propagateGoal(c);
