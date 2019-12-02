@@ -1,5 +1,5 @@
 Ejemplo = Inic,
-Inic = (xuG -> G1 | auE1),
+Inic = (xuG -> G1 | aue -> E1),
 G1 = (yuG -> G2),
 G2 = (zuG -> G1),
 E1 = (buLoop -> E2 | dcError -> E3),
