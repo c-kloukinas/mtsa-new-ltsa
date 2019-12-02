@@ -277,13 +277,7 @@ public class DirectedControllerSynthesis<State, Action> {
         compostate.inOpen = false;
         if (!compostate.hasValidRecommendation()) { //fixme poner otro assert
             // fixme deberiamos poner un asser de que se cumple el inv en este caso
-//            if (isError(compostate) || compostate.getChildren().isEmpty()) {
-//                addAncestorTransitions(compostate, Status.ERROR);
-//                propagate();
-//            } else if (isGoal(compostate)) {
-//                addAncestorTransitions(compostate, Status.GOAL);
-//                propagate();
-//            }
+            if(isError(compostate)) setError(compostate);
         } else {
             Recommendation recommendation = compostate.nextRecommendation();
             expand(compostate, recommendation);
@@ -316,7 +310,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    System.err.println("Invalid action: " + action);
+//                    System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -344,7 +338,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+//        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         //*** for live controllers we need to close a loop ***
         if (isError(child) && forcedToError(parent)) { // if we reach a state known to be an error propagate an error
             setError(parent);
@@ -376,7 +370,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private void gatherGoal() {
         Set<Compostate> descendantsSet = descendantsUpToGoalOrError();
         Set<Compostate> c = new HashSet<>(descendantsSet);
-        System.err.println("we are gatheringGoals with c: " + c.toString());
+//        System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size()){
@@ -410,7 +404,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
-        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+//        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
@@ -434,7 +428,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private void gatherError() {
         ancestorStates.addAll(loop);
-        System.err.println("we are gatheringErrors with loop: " + loop.toString());
+//        System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
@@ -466,7 +460,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private void propagateError(Set<Compostate> newErrors) { //fixme ver la demo si esto esta bien o no
         Set<Compostate> ancestorsSet= ancestorsUpToGoalOrError(newErrors);
         Set<Compostate> winners = new HashSet<>(ancestorsSet);
-        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+//        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) { //fixme: alcanza solo viendo si el tamaño cambió?
@@ -708,7 +702,7 @@ public class DirectedControllerSynthesis<State, Action> {
             abstraction.eval(child);
         if (child.hasValidRecommendation()) {
             child.open();
-        } else if (!child.hasStatusChild(Status.NONE)) {
+        } else if (child.hasStatusChild(Status.NONE) && isError(child)) {
             fail("Compostate child era un error que no se marco como tal");
         }
     }
@@ -2138,7 +2132,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (status == Status.ERROR || status == Status.GOAL){
             }
 
-            System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
+//            System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
