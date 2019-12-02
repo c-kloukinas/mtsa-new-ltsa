@@ -511,7 +511,7 @@ public class DirectedControllerSynthesis<State, Action> {
             for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
                 Compostate ancestor = ancestorActionAndState.getSecond();
 
-                if (ancestor.isStatus(Status.ERROR) || ancestor.isStatus(Status.GOAL))
+                if (isError(ancestor) || ancestor.isStatus(Status.GOAL))
                     continue;
                 ancestorsSet.add(ancestor);
                 if (visited.add(ancestor))
@@ -534,7 +534,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
             for (Compostate descendant : state.getChildrenCompostates()) {
 
-                if (descendant.isStatus(Status.ERROR) || descendant.isStatus(Status.GOAL))
+                if (isError(descendant) || descendant.isStatus(Status.GOAL))
                     continue;
                 descendantsSet.add(descendant);
                 if (visited.add(descendant))
@@ -560,7 +560,7 @@ public class DirectedControllerSynthesis<State, Action> {
             for (Pair<HAction,Compostate> predecesorActionAndState : state.getParents()) {
                 Compostate parent = predecesorActionAndState.getSecond();
 
-                if (parent.isStatus(Status.ERROR) || parent.isStatus(Status.GOAL) || !c.contains(parent)) {
+                if (isError(parent) || parent.isStatus(Status.GOAL) || !c.contains(parent)) {
                     continue;
                 }
 
@@ -667,7 +667,7 @@ public class DirectedControllerSynthesis<State, Action> {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
-            if(child.isStatus(Status.ERROR)) {
+            if(isError(child)) {
                 if (!action.isControllable()) {
                     return true;
                 }
@@ -716,7 +716,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Compostate state = ancestorStates.get(i);
             for (Pair<HAction,Compostate> predecesor : state.getParents()) {
                 Compostate predState = predecesor.getSecond();
-                if (predState.isStatus(Status.ERROR)) //fixme hay que saltear los goals tmb?
+                if (isError(predState)) //fixme hay que saltear los goals tmb?
                     continue;
                 dag.put(state, predState);
                 if (visited.add(predState) && state != child) // Stop the DAG on child leaves
@@ -2234,7 +2234,7 @@ public class DirectedControllerSynthesis<State, Action> {
             for (Pair<HAction,Compostate> transition : getChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
-                if (child.isStatus(Status.ERROR))
+                if (isError(child))
                     continue;
                 if (child.isStatus(Status.GOAL) || ccc.contains(child)) {
                         hasAChildInCCCOrGoal=true;
