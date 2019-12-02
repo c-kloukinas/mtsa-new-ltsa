@@ -376,6 +376,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private void gatherGoal() {
         Set<Compostate> descendantsSet = descendantsUpToGoalOrError();
         Set<Compostate> c = new HashSet<>(descendantsSet);
+        System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size()){
@@ -409,6 +410,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
+        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
@@ -432,7 +434,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private void gatherError() {
         ancestorStates.addAll(loop);
-
+        System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
         for (int i = 0; i < ancestorStates.size(); ++i) {
             Compostate state = ancestorStates.get(i);
@@ -464,6 +466,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private void propagateError(Set<Compostate> newErrors) { //fixme ver la demo si esto esta bien o no
         Set<Compostate> ancestorsSet= ancestorsUpToGoalOrError(newErrors);
         Set<Compostate> winners = new HashSet<>(ancestorsSet);
+        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) { //fixme: alcanza solo viendo si el tamaño cambió?
@@ -587,22 +590,32 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> gatherMarkedOrCanForceGoalIn(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
-        for(Compostate state : c){
+        for(Compostate state : c) {
             if(state.marked || canForceGoal(state)){
                 targets.add(state);
+            }
+
+            for (Compostate child : state.getChildrenCompostates()) {
+                if(canForceGoal(child)){
+                    targets.add(child);
+                }
             }
         }
         return targets;
     }
 
     //todo: esta y gatherMarkedOrCanForceGoalIn se podrían juntar, ver como
-    private Set<Compostate> goalChildren; //fixme: sacar o si se sigue usando mover arriba
     private Set<Compostate> gatherWinningTargets(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c){
-            goalChildren = new HashSet<>();
-            if(canForceGoal(state)){
-                targets.addAll(goalChildren);
+            if(state.isStatus(Status.GOAL)){
+                targets.add(state);
+            }
+
+            for (Compostate child : state.getChildrenCompostates()) {
+                if(child.isStatus(Status.GOAL)){
+                    targets.add(child);
+                }
             }
         }
         return targets;
@@ -615,7 +628,7 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         for (Compostate state : loop) {
-            if(canForceGoal(state)){
+            if(state.hasStatusChild(Status.GOAL)){
                 return true;
             }
         }
@@ -645,13 +658,15 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean canForceGoal(Compostate state) {
         boolean canReachGoal= false;
+        if(state.isStatus(Status.GOAL)){
+            return true;
+        }
         for (Pair<HAction,Compostate> transition : state.getChildren()) {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
             if(child.isStatus(Status.GOAL)) {
                 canReachGoal = true;
-                goalChildren.add(child); //todo: cambiar la forma de pasar esto
             } else{
                 if (!action.isControllable()) return false;
             }
@@ -663,6 +678,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean forcedToError(Compostate state) {
         boolean existsActionLeadingToNoneOrGoal = false;
+        boolean fullyExplored = state.recommendation == null;
         for (Pair<HAction,Compostate> transition : state.getChildren()) {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
@@ -676,7 +692,7 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
-        return !existsActionLeadingToNoneOrGoal;
+        return !existsActionLeadingToNoneOrGoal && fullyExplored;
     }
 
 //-----------------------------------------------
