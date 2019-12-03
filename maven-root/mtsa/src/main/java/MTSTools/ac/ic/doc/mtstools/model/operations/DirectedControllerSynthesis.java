@@ -298,6 +298,8 @@ public class DirectedControllerSynthesis<State, Action> {
         childCompostate.setTargets(compostate.getTargets());
         if (childCompostate.marked)
             childCompostate.addTargets(childCompostate);
+        if (isError(childCompostate))
+            setError(childCompostate);
 
         open(compostate, recommendation, childCompostate);
     }
