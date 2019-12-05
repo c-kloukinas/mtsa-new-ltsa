@@ -1,17 +1,17 @@
 Ejemplo = A0,
-A0 = (a -> A1 | i -> A6),
-A1 = (b -> A2),
-A2 = (c -> A3 | e -> A4),
-A3 = (d -> A2),
-A4 = (h -> A1 | f -> A5),
-A5 = (g -> A5),
-A6 = (j -> A6).
+A0 = (a00 -> A1 | i00 -> A6),
+A1 = (b00 -> A2),
+A2 = (c00 -> A3 | e00 -> A4),
+A3 = (d00 -> A2),
+A4 = (h00 -> A1 | f00 -> A5),
+A5 = (g00 -> A5),
+A6 = (j00 -> A6).
 
 ||Plant = Ejemplo.
 
 controllerSpec Goal = {
-  controllable = {e,a,i}
-  marking = {a,h,i,j}
+  controllable = {e00,a00,i00}
+  marking = {a00,h00,i00,j00}
   nonblocking
 }
 

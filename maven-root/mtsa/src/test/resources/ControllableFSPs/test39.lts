@@ -1,7 +1,7 @@
 Ejemplo = Inic,
 Inic = (bcNoExplorado -> NoExp | auLoopInic -> Inic2),
 Inic2 = (cuLoopInic -> Inic | dcOtraRama -> Rama1),
-Rama1 = (eu -> Rama2),
+Rama1 = (eu0 -> Rama2),
 Rama2 = (fcE -> Error1),
 NoExp = (gcE -> Error1 | jcG -> Goal1),
 Error1 = (huE -> Error2),
