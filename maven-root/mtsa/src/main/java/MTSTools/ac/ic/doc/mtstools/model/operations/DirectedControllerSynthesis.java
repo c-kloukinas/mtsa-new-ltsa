@@ -370,8 +370,8 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void gatherGoal() {
-        Set<Compostate> descendantsSet = loop;
-        Set<Compostate> c = new HashSet<>(descendantsSet);
+        Set<Compostate> originalLoop = loop;
+        Set<Compostate> c = new HashSet<>(originalLoop);
         System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
@@ -383,14 +383,24 @@ public class DirectedControllerSynthesis<State, Action> {
             c.removeIf(state -> forcedByEnvironmentToLeave(state, finalC));
 
             //fixme hay que tener cuidado que marked sea el del loop?
-            Set<Compostate> targets = gatherMarkedOrCanForceGoalIn(c);
-            // esto es otro punto fijo, a menos que lo hagamos al reves: dag desde los targets y sacamos los estados que no estan ahí
-            c = getStatesThatCanReachTargets(c, targets);
+//            Set<Compostate> targets = gatherMarkedOrCanForceGoalIn(c);
+//            // esto es otro punto fijo, a menos que lo hagamos al reves: dag desde los targets y sacamos los estados que no estan ahí
+//            c = getStatesThatCanReachTargets(c, targets);
 
         }
 
+        for (Compostate state : c) { //fixme en realidad "performe" a ver si se puede hacer más performante
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                HAction action = transition.getFirst();
+                Compostate child = transition.getSecond();
+                if(c.contains(child)){
+                    state.setPotenciallyGoodTransition(action);
+                }
+            }
+        }
+
         //marco todos los de c como goal
-        for(Compostate state: descendantsSet){
+        for(Compostate state: originalLoop){
             if(c.contains(state)){
                 setGoal(state, state.getPotenciallyGoodTransition());
             }else{
