@@ -97,7 +97,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private BidirectionalMap<Compostate, Compostate> dag;
 
     /** List of ancestor states considered during the construction of the dag. */
-    private List<Compostate> ancestorStates;
+    private List<Compostate> auxiliarListStates;
 
     /** List of descendants of an state (used to close unnecessary descendants). */
     private Deque<Compostate> descendants;
@@ -167,7 +167,7 @@ public class DirectedControllerSynthesis<State, Action> {
         ccc = new HashSet<>();
         unsettled = new HashSet<>();
         dag = new BidirectionalMap<>();
-        ancestorStates = new ArrayList<>();
+        auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
 
         alphabet = new Alphabet();
@@ -429,24 +429,23 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void gatherError() {
-        ancestorStates.addAll(loop);
         System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
 
+        for (Compostate state: loop) {
             if(state.recommendation != null || state.hasStatusChild(Status.GOAL)){
                 existsAPathToNoneOrGoal = true;
                 break;
             }
-
-            if(visited.add(state)){
-                ancestorStates.addAll(state.getExploredChildrenCompostates());
+            for (Compostate child : state.getExploredChildrenCompostates()){ //hasChildNoneNotInLoop
+                if(child.isStatus(Status.NONE) && !loop.contains(child)){
+                    existsAPathToNoneOrGoal = true;
+                    break;
+                }
             }
         }
-        ancestorStates.clear();
 
-        Set<Compostate> descendantsSet = descendantsUpToGoalOrError();
+        Set<Compostate> descendantsSet = loop;
 
         if(!existsAPathToNoneOrGoal){
             for(Compostate state: descendantsSet){
@@ -456,7 +455,6 @@ public class DirectedControllerSynthesis<State, Action> {
         } else{
             unsettled.addAll(descendantsSet); //todo es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
         }
-
     }
 
     private void propagateError(Set<Compostate> newErrors) { //fixme ver la demo si esto esta bien o no
@@ -502,10 +500,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
         Set<Compostate> ancestorsSet = new HashSet<>();
-        ancestorStates.addAll(states);
+        auxiliarListStates.addAll(states);
         visited.addAll(states);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
 
             for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
                 Compostate ancestor = ancestorActionAndState.getSecond();
@@ -514,11 +512,11 @@ public class DirectedControllerSynthesis<State, Action> {
                     continue;
                 ancestorsSet.add(ancestor);
                 if (visited.add(ancestor))
-                    ancestorStates.add(ancestor);
+                    auxiliarListStates.add(ancestor);
             }
         }
         visited.clear();
-        ancestorStates.clear();
+        auxiliarListStates.clear();
 
         return ancestorsSet;
     }
@@ -526,10 +524,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> descendantsUpToGoalOrError() {
         Set<Compostate> descendantsSet = new HashSet<>();
-        ancestorStates.addAll(loop);
+        auxiliarListStates.addAll(loop);
         visited.addAll(loop);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
 
             for (Compostate descendant : state.getExploredChildrenCompostates()) {
 
@@ -537,11 +535,11 @@ public class DirectedControllerSynthesis<State, Action> {
                     continue;
                 descendantsSet.add(descendant);
                 if (visited.add(descendant))
-                    ancestorStates.add(descendant);
+                    auxiliarListStates.add(descendant);
             }
         }
         visited.clear();
-        ancestorStates.clear();
+        auxiliarListStates.clear();
 
         return descendantsSet;
 
@@ -723,10 +721,10 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Returns a map representing a DAG from parent to child.
      *  The child state in a terminal node indicates a loop. */
     private void buildAncestorsDAG(Compostate child, Compostate parent) {
-        ancestorStates.add(parent);
+        auxiliarListStates.add(parent);
         visited.add(parent);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
             for (Pair<HAction,Compostate> predecesor : state.getParents()) {
                 Compostate predState = predecesor.getSecond();
                 if (isError(predState)||isGoal(predState))
@@ -734,29 +732,29 @@ public class DirectedControllerSynthesis<State, Action> {
                 dag.put(state, predState);
                 //fixme esto se puede mejorar. lo cambiamos viendo si el loop era maximal!
                 if (visited.add(predState))// && state != child) // Stop the DAG on child leaves
-                    ancestorStates.add(predState);
+                    auxiliarListStates.add(predState);
             }
         }
         visited.clear();
-        ancestorStates.clear();
+        auxiliarListStates.clear();
     }
 
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
         loop = new HashSet<>();
-        ancestorStates.add(child);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
+        auxiliarListStates.add(child);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
             for (Compostate s : dag.getK(state)) {
                 if (s.marked)
                     marked.add(s);
                 if (loop.add(s)){
-                    ancestorStates.add(s);
+                    auxiliarListStates.add(s);
                 }
             }
         }
-        ancestorStates.clear();
+        auxiliarListStates.clear();
         if (!loop.contains(child)) // Check this is an actual loop.
             marked.clear();
     }
