@@ -379,17 +379,10 @@ public class DirectedControllerSynthesis<State, Action> {
             previous_size = c.size();
 
             //sacar los que son forzados a irse
-            Set<Compostate> finalC = c; //todo cambiar esto para que no tenga que hacer una copia, re denso
-            c.removeIf(state -> forcedByEnvironmentToLeave(state, finalC));
-
-            //fixme hay que tener cuidado que marked sea el del loop?
-//            Set<Compostate> targets = gatherMarkedOrCanForceGoalIn(c);
-//            // esto es otro punto fijo, a menos que lo hagamos al reves: dag desde los targets y sacamos los estados que no estan ahí
-//            c = getStatesThatCanReachTargets(c, targets);
-
+            c.removeIf(state -> forcedByEnvironmentToLeave(state, c));
         }
 
-        //fixme performe esto lo hice rapido pero hay que ver si usamos la global loop o siempre le pasamos un parametro
+        //fixme performe esto lo hice rapido pero podríamos ver si usamos la global loop o siempre le pasamos un parametro
         //we check that the final c is valid
         if(c.isEmpty() || !canBeWinningLoop(c)){
             unsettled.addAll(originalLoop);
@@ -418,6 +411,7 @@ public class DirectedControllerSynthesis<State, Action> {
         propagateGoal(c);
     }
 
+    //fixme esta deberíamos juntarla con la misma que no toma parámetro, ver si es mejor que las dos tomen parametro o ninguna
     private boolean canBeWinningLoop(Set<Compostate> c){
         for(Compostate s : c){
             if(s.marked)
@@ -445,9 +439,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
             //sacar los que son forzados a irse
             Set<Compostate> finalC = c; //todo cambiar esto para que no tenga que hacer una copia, re denso
+            //fixme podríamos usar un for(s:c) si no y listo, no se que tanto ganamos por hacerlo mas funcional en este caso.
             c.removeIf(state -> forcedByEnvironmentToLeave(state, finalC));
 
-            Set<Compostate> targets = gatherWinningTargets(c);
+            Set<Compostate> targets = gatherWinningTargetsForPropagateGoal(c);
             c = getStatesThatCanReachTargets(c, targets);
         }
 
@@ -463,29 +458,28 @@ public class DirectedControllerSynthesis<State, Action> {
     private void gatherError() {
         System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
+        Set<Compostate> originalLoop = loop;
 
         for (Compostate state: loop) {
-            if(state.recommendation != null || state.hasStatusChild(Status.GOAL)){
+            if(state.recommendation != null){
                 existsAPathToNoneOrGoal = true;
                 break;
             }
             for (Compostate child : state.getExploredChildrenCompostates()){ //hasChildNoneNotInLoop
-                if(child.isStatus(Status.NONE) && !loop.contains(child)){
+                if((child.isStatus(Status.NONE) && !loop.contains(child)) || child.isStatus(Status.GOAL)){
                     existsAPathToNoneOrGoal = true;
                     break;
                 }
             }
         }
 
-        Set<Compostate> descendantsSet = loop;
-
         if(!existsAPathToNoneOrGoal){
-            for(Compostate state: descendantsSet){
+            for(Compostate state: originalLoop){
                 setError(state);
             }
-            propagateError(descendantsSet);
+            propagateError(originalLoop);
         } else{
-            unsettled.addAll(descendantsSet); //todo es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
+            unsettled.addAll(originalLoop); //todo es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
         }
     }
 
@@ -495,12 +489,12 @@ public class DirectedControllerSynthesis<State, Action> {
         System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
-        while(previous_size != winners.size()) { //fixme: alcanza solo viendo si el tamaño cambió?
+        while(previous_size != winners.size()) {
             previous_size = winners.size();
 
             winners.removeIf(this::forcedToError);
 
-            Set<Compostate> targets = gatherTargetsWinningOrNone(ancestorsSet);
+            Set<Compostate> targets = gatherWinningTargetsForPropagateError(ancestorsSet);
             winners = getStatesThatCanReachTargets(winners, targets);
         }
 
@@ -513,8 +507,8 @@ public class DirectedControllerSynthesis<State, Action> {
         }
     }
 
-    //fixme esta funcion y gatherWinningTargets son muy parecidas, se podrían unir
-    private Set<Compostate> gatherTargetsWinningOrNone(Set<Compostate> c) {
+    //fixme esta funcion y gatherWinningTargetsForPropagateGoal son muy parecidas, se podrían unir
+    private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c) {
             if (state.isStatus(Status.GOAL) || state.recommendation != null) {
@@ -553,30 +547,6 @@ public class DirectedControllerSynthesis<State, Action> {
         return ancestorsSet;
     }
 
-
-    private Set<Compostate> descendantsUpToGoalOrError() {
-        Set<Compostate> descendantsSet = new HashSet<>();
-        auxiliarListStates.addAll(loop);
-        visited.addAll(loop);
-        for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-
-            for (Compostate descendant : state.getExploredChildrenCompostates()) {
-
-                if (isError(descendant) || descendant.isStatus(Status.GOAL))
-                    continue;
-                descendantsSet.add(descendant);
-                if (visited.add(descendant))
-                    auxiliarListStates.add(descendant);
-            }
-        }
-        visited.clear();
-        auxiliarListStates.clear();
-
-        return descendantsSet;
-
-    }
-
     //fixme para corroborar que puede alcanzar los objetivos hay que chequear que puede "forzarlos" no?
     private Set<Compostate> getStatesThatCanReachTargets(Set<Compostate> c, Set<Compostate> targets) {
         List<Compostate> ancestors = new ArrayList<>(targets);
@@ -613,25 +583,7 @@ public class DirectedControllerSynthesis<State, Action> {
         return canReach;
     }
 
-
-    private Set<Compostate> gatherMarkedOrCanForceGoalIn(Set<Compostate> c) {
-        Set<Compostate> targets = new HashSet<>();
-        for(Compostate state : c) {
-            if(state.marked || canForceGoal(state)){
-                targets.add(state);
-            }
-
-            for (Compostate child : state.getExploredChildrenCompostates()) {
-                if(canForceGoal(child)){
-                    targets.add(child);
-                }
-            }
-        }
-        return targets;
-    }
-
-    //todo: esta y gatherMarkedOrCanForceGoalIn se podrían juntar, ver como
-    private Set<Compostate> gatherWinningTargets(Set<Compostate> c) {
+    private Set<Compostate> gatherWinningTargetsForPropagateGoal(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c){
             if(state.isStatus(Status.GOAL)){
