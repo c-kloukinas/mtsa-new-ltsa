@@ -424,8 +424,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 return true;
         }
 
-        for (Compostate state : loop) {
-            //fixme OJO! en el pseudo es canForceGoal, no que tenga un hijo Goal. Cual esta bien?
+        for (Compostate state : c) {
             if(state.hasStatusChild(Status.GOAL)){
                 return true;
             }
@@ -655,7 +654,6 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         for (Compostate state : loop) {
-            //fixme OJO! en el pseudo es canForceGoal, no que tenga un hijo Goal. Cual esta bien?
             if(state.hasStatusChild(Status.GOAL)){
                 return true;
             }
