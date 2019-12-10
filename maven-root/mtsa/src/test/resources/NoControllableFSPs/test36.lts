@@ -1,11 +1,11 @@
 Ejemplo = I,
-I = (a00 -> Main1 | b00 -> Main2Marked),
-Main1 = (c00 -> Loop1 | g00 -> OutOfCCC),
-Main2Marked = (e00 -> Loop2 | k00 -> OutOfCCC),
-Loop1 = (d00 -> Main1),
-Loop2 = (f00 -> Main2Marked),
-OutOfCCC = (h00 -> Livelock | j00 -> Main1 | l00 -> Main2Marked),
-Livelock = (i00 -> Livelock).
+I = (a -> Main1 | b -> Main2Marked),
+Main1 = (c -> Loop1 | g -> OutOfCCC),
+Main2Marked = (e -> Loop2 | k -> OutOfCCC),
+Loop1 = (d -> Main1),
+Loop2 = (f -> Main2Marked),
+OutOfCCC = (h -> Livelock | j -> Main1 | l -> Main2Marked),
+Livelock = (i -> Livelock).
 
 ||Plant = Ejemplo.
 

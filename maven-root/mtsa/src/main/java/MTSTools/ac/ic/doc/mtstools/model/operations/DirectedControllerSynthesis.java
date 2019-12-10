@@ -1390,6 +1390,9 @@ public class DirectedControllerSynthesis<State, Action> {
                 for (HAction action : compostate.getTransitions()) {
                     //the estimates are the first 1 or 3 chars of the action name, so it is easy to order them!
                     String characters = action.toString();
+                    if(characters.length()<3){
+                        characters = characters.concat("00");
+                    }
                     int priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
                     HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
                     compostate.addRecommendation(action, estimate);
