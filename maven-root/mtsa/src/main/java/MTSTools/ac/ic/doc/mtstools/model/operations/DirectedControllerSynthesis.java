@@ -178,8 +178,8 @@ public class DirectedControllerSynthesis<State, Action> {
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -389,6 +389,13 @@ public class DirectedControllerSynthesis<State, Action> {
 
         }
 
+        //fixme performe esto lo hice rapido pero hay que ver si usamos la global loop o siempre le pasamos un parametro
+        //we check that the final c is valid
+        if(c.isEmpty() || !canBeWinningLoop(c)){
+            unsettled.addAll(originalLoop);
+            return;
+        }
+
         for (Compostate state : c) { //fixme en realidad "performe" a ver si se puede hacer más performante
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
                 HAction action = transition.getFirst();
@@ -409,6 +416,22 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         propagateGoal(c);
+    }
+
+    private boolean canBeWinningLoop(Set<Compostate> c){
+        for(Compostate s : c){
+            if(s.marked)
+                return true;
+        }
+
+        for (Compostate state : loop) {
+            //fixme OJO! en el pseudo es canForceGoal, no que tenga un hijo Goal. Cual esta bien?
+            if(state.hasStatusChild(Status.GOAL)){
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void propagateGoal(Set<Compostate> newGoals) {
@@ -633,7 +656,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         for (Compostate state : loop) {
             //fixme OJO! en el pseudo es canForceGoal, no que tenga un hijo Goal. Cual esta bien?
-            if(canForceGoal(state)){
+            if(state.hasStatusChild(Status.GOAL)){
                 return true;
             }
         }
