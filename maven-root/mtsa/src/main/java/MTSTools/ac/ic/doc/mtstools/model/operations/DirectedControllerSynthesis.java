@@ -437,21 +437,20 @@ public class DirectedControllerSynthesis<State, Action> {
         while(previous_size != c.size()) {
             previous_size = c.size();
 
-            //sacar los que son forzados a irse
-            Set<Compostate> finalC = c; //todo cambiar esto para que no tenga que hacer una copia, re denso
-            //fixme podríamos usar un for(s:c) si no y listo, no se que tanto ganamos por hacerlo mas funcional en este caso.
-            c.removeIf(state -> forcedByEnvironmentToLeave(state, finalC));
+            Set<Compostate> targetsAncestors = gatherWinningTargetsAncestorsForPropagateGoal(c);
 
-            Set<Compostate> targets = gatherWinningTargetsForPropagateGoal(c);
-            c = getStatesThatCanReachTargets(c, targets);
+            Iterator<Compostate> it = c.iterator();
+            while (it.hasNext()) {
+                Compostate state = it.next();
+                if(forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state)){ //sacar los que son forzados a irse ó no llegan a targets
+                    unsettled.add(state);
+                    it.remove();
+                }
+            }
         }
 
-        for(Compostate state: ancestors){
-            if(c.contains(state)){
-                setGoal(state, state.getPotenciallyGoodTransition());
-            }else{
-                unsettled.add(state); //fixme hacerlo mientras se recorre
-            }
+        for(Compostate state: c){
+            setGoal(state, state.getPotenciallyGoodTransition());
         }
     }
 
@@ -492,36 +491,19 @@ public class DirectedControllerSynthesis<State, Action> {
         while(previous_size != winners.size()) {
             previous_size = winners.size();
 
-            winners.removeIf(this::forcedToError);
+            Set<Compostate> targetsAncestors = gatherWinningTargetsForPropagateError(ancestorsSet);
 
-            Set<Compostate> targets = gatherWinningTargetsForPropagateError(ancestorsSet);
-            winners = getStatesThatCanReachTargets(winners, targets);
-        }
-
-        for(Compostate state: ancestorsSet){
-            if(!winners.contains(state)){
-                setError(state);
-            }else{
-                unsettled.add(state);
-            }
-        }
-    }
-
-    //fixme esta funcion y gatherWinningTargetsForPropagateGoal son muy parecidas, se podrían unir
-    private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
-        Set<Compostate> targets = new HashSet<>();
-        for(Compostate state : c) {
-            if (state.isStatus(Status.GOAL) || state.recommendation != null) {
-                targets.add(state);
-            }
-
-            for (Compostate child : state.getExploredChildrenCompostates()) {
-                if (child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
-                    targets.add(child);
+            Iterator<Compostate> it = winners.iterator();
+            while (it.hasNext()) {
+                Compostate state = it.next();
+                if(forcedToError(state) || !targetsAncestors.contains(state)){
+                    it.remove();
+                    setError(state);
                 }
             }
         }
-        return targets;
+
+        unsettled.addAll(winners);
     }
 
     private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
@@ -547,43 +529,24 @@ public class DirectedControllerSynthesis<State, Action> {
         return ancestorsSet;
     }
 
-    //fixme para corroborar que puede alcanzar los objetivos hay que chequear que puede "forzarlos" no?
-    private Set<Compostate> getStatesThatCanReachTargets(Set<Compostate> c, Set<Compostate> targets) {
-        List<Compostate> ancestors = new ArrayList<>(targets);
-        visited.addAll(targets);
+    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrían unir
+    private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
+        Set<Compostate> targets = new HashSet<>();
+        for(Compostate state : c) {
+            if (state.isStatus(Status.GOAL) || state.recommendation != null) {
+                targets.add(state);
+            }
 
-        //agarro los ancestros de todos los targets, no agrego los goals, errores y paro al salir de c
-        for (int i = 0; i < ancestors.size(); ++i) {
-            Compostate state = ancestors.get(i);
-
-            for (Pair<HAction,Compostate> predecesorActionAndState : state.getParents()) {
-                Compostate parent = predecesorActionAndState.getSecond();
-
-                if (isError(parent) || parent.isStatus(Status.GOAL) || !c.contains(parent)) {
-                    continue;
-                }
-
-                parent.setPotenciallyGoodTransition(predecesorActionAndState.getFirst()); //fixme no hay que chequear nada?
-
-                if (visited.add(parent)) {
-                    ancestors.add(parent);
+            for (Compostate child : state.getExploredChildrenCompostates()) {
+                if (child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
+                    targets.add(child);
                 }
             }
         }
-        visited.clear();
-
-        //me quedo solo con los estados de c que son ancestros de targets
-        Set<Compostate> canReach = new HashSet<>();
-        for(Compostate state : c){
-            if(ancestors.contains(state)){
-                canReach.add(state);
-            }
-        }
-
-        return canReach;
+        return gatherTargetAncestors(c, targets);
     }
 
-    private Set<Compostate> gatherWinningTargetsForPropagateGoal(Set<Compostate> c) {
+    private Set<Compostate> gatherWinningTargetsAncestorsForPropagateGoal(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c){
             if(state.isStatus(Status.GOAL)){
@@ -596,7 +559,34 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
         }
-        return targets;
+
+        return gatherTargetAncestors(c, targets);
+    }
+
+    private Set<Compostate> gatherTargetAncestors(Set<Compostate> c, Set<Compostate> targets) {
+        Set<Compostate> targetsAncestors = new HashSet<>(targets);
+
+        auxiliarListStates.addAll(targets);
+        //agarro los ancestros de todos los targets, no agrego los goals, errores y paro al salir de c
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+
+            for (Pair<HAction,Compostate> predecesorActionAndState : state.getParents()) {
+                Compostate parent = predecesorActionAndState.getSecond();
+
+                if (isError(parent) || parent.isStatus(Status.GOAL) || !c.contains(parent)) {
+                    continue;
+                }
+
+                parent.setPotenciallyGoodTransition(predecesorActionAndState.getFirst()); //fixme no hay que chequear nada?
+
+                if (targetsAncestors.add(parent)) {
+                    auxiliarListStates.add(parent);
+                }
+            }
+        }
+        auxiliarListStates.clear();
+        return targetsAncestors;
     }
 
     private boolean canBeWinningLoop() {
@@ -1390,10 +1380,10 @@ public class DirectedControllerSynthesis<State, Action> {
                 for (HAction action : compostate.getTransitions()) {
                     //the estimates are the first 1 or 3 chars of the action name, so it is easy to order them!
                     String characters = action.toString();
-                    if(characters.length()<3){
-                        characters = characters.concat("00");
+                    int priorityOfAction = characters.charAt(0);
+                    if(characters.length()>=3){
+                        priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
                     }
-                    int priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
                     HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
                     compostate.addRecommendation(action, estimate);
                 }
@@ -1418,12 +1408,7 @@ public class DirectedControllerSynthesis<State, Action> {
              *    1 if r1 is greater than r2. */
             @Override
             public int compare(Recommendation r1, Recommendation r2) {
-                int c1 = r1.getAction().isControllable() ? 1 : 0;
-                int c2 = r2.getAction().isControllable() ? 1 : 0;
-                int result = c1 - c2;
-                if (result == 0)
-                    result = r1.compareTo(r2);
-                return result;
+                return r1.compareTo(r2);
             }
 
         }
