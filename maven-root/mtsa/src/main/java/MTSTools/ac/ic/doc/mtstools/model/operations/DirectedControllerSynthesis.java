@@ -379,14 +379,26 @@ public class DirectedControllerSynthesis<State, Action> {
         while(previous_size != c.size()){
             previous_size = c.size();
 
-            //sacar los que son forzados a irse
             Iterator<Compostate> it = c.iterator();
             while (it.hasNext()) {
                 Compostate state = it.next();
+                //sacar los que son forzados a irse
                 if(forcedByEnvironmentToLeave(state, c)){
                     unsettled.add(state);
                     it.remove();
+                }else{
+                    //sacar a los que no llega nadie
+                    boolean hasParentInC = false;
+                    for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                        Compostate ancestor = ancestorActionAndState.getSecond();
+                        if(c.contains(ancestor)) hasParentInC = true;
+                    }
+                    if(!hasParentInC){
+                        unsettled.add(state);
+                        it.remove();
+                    }
                 }
+
             }
         }
 
@@ -700,7 +712,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Compostate state = auxiliarListStates.get(i);
             for (Pair<HAction,Compostate> predecesor : state.getParents()) {
                 Compostate predState = predecesor.getSecond();
-                if (isError(predState)||isGoal(predState))
+                if (predState!=child && (isError(predState)||isGoal(predState)))
                     continue;
                 dag.put(state, predState);
                 //fixme esto se puede mejorar. lo cambiamos viendo si el loop era maximal!
