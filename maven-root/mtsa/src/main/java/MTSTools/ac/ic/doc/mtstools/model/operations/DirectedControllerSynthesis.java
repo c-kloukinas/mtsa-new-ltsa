@@ -379,52 +379,35 @@ public class DirectedControllerSynthesis<State, Action> {
             previous_size = c.size();
 
             //sacar los que son forzados a irse
-            c.removeIf(state -> forcedByEnvironmentToLeave(state, c));
+            Iterator<Compostate> it = c.iterator();
+            while (it.hasNext()) {
+                Compostate state = it.next();
+                if(forcedByEnvironmentToLeave(state, c)){
+                    unsettled.add(state);
+                    it.remove();
+                }
+            }
         }
 
         //fixme performe esto lo hice rapido pero podríamos ver si usamos la global loop o siempre le pasamos un parametro
         //we check that the final c is valid
         if(c.isEmpty() || !canBeWinningLoop(c)){
-            unsettled.addAll(originalLoop);
+            unsettled.addAll(c);
             return;
         }
 
+        //marco todos los estados de c como goal
         for (Compostate state : c) { //fixme en realidad "performe" a ver si se puede hacer más performante
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
                 if(c.contains(child)){
-                    state.setPotenciallyGoodTransition(action);
+                    setGoal(state, action);
                 }
             }
         }
 
-        //marco todos los de c como goal
-        for(Compostate state: originalLoop){
-            if(c.contains(state)){
-                setGoal(state, state.getPotenciallyGoodTransition());
-            }else{
-                unsettled.add(state);
-            }
-        }
-
         propagateGoal(c);
-    }
-
-    //fixme esta deberíamos juntarla con la misma que no toma parámetro, ver si es mejor que las dos tomen parametro o ninguna
-    private boolean canBeWinningLoop(Set<Compostate> c){
-        for(Compostate s : c){
-            if(s.marked)
-                return true;
-        }
-
-        for (Compostate state : c) {
-            if(state.hasStatusChild(Status.GOAL)){
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private void propagateGoal(Set<Compostate> newGoals) {
@@ -504,6 +487,22 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         unsettled.addAll(winners);
+    }
+
+    //fixme esta deberíamos juntarla con la misma que no toma parámetro, ver si es mejor que las dos tomen parametro o ninguna
+    private boolean canBeWinningLoop(Set<Compostate> c){
+        for(Compostate s : c){
+            if(s.marked)
+                return true;
+        }
+
+        for (Compostate state : c) {
+            if(state.hasStatusChild(Status.GOAL)){
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
