@@ -365,6 +365,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 expandChild(parent, recommendation, child);
             }
         }
+        unsettled.add(parent);
         reopenUnsettled(); //fixme ver si hace falta siempre
         clearLoopDetection();
     }
