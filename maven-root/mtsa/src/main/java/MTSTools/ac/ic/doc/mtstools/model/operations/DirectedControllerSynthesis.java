@@ -17,7 +17,6 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 import static java.util.Collections.*;
-import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 
@@ -119,7 +118,7 @@ public class DirectedControllerSynthesis<State, Action> {
         GOAL(1, "GOAL");
         private final int precedence;
         private final String name;
-        private Status(int p, String n) {
+        Status(int p, String n) {
             precedence = p;
             name = n;
         }
@@ -178,8 +177,8 @@ public class DirectedControllerSynthesis<State, Action> {
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        abstraction = new DebuggingAbstraction();
+        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+//        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -272,11 +271,10 @@ public class DirectedControllerSynthesis<State, Action> {
      *  states are never left opened since all its exploredChildren need to be explored
      *  eventually, thus a DFS to a failure is used instead. */
     private void doOpen(Compostate compostate) {
-        if (!compostate.isLive() || compostate.getStates() == null) //fixme poner otro assert
+        if (!compostate.isLive() || compostate.getStates() == null)
             return;
         compostate.inOpen = false;
-        if (!compostate.hasValidRecommendation()) { //fixme poner otro assert
-            // fixme deberiamos poner un asser de que se cumple el inv en este caso
+        if (!compostate.hasValidRecommendation()) {
             if(isError(compostate)) setError(compostate);
         } else {
             Recommendation recommendation = compostate.nextRecommendation();
@@ -354,7 +352,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
             gatherLoopStates(child);
 
-            if (canBeWinningLoop()){
+            if (canBeWinningLoop(loop)){
                 gatherGoal();
             } else {
                 gatherError();
@@ -474,11 +472,11 @@ public class DirectedControllerSynthesis<State, Action> {
             }
             propagateError(originalLoop);
         } else{
-            unsettled.addAll(originalLoop); //todo es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
+            unsettled.addAll(originalLoop); //todo: es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
         }
     }
 
-    private void propagateError(Set<Compostate> newErrors) { //fixme ver la demo si esto esta bien o no
+    private void propagateError(Set<Compostate> newErrors) {
         Set<Compostate> ancestorsSet= ancestorsUpToGoalOrError(newErrors);
         Set<Compostate> winners = new HashSet<>(ancestorsSet);
         System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
@@ -502,17 +500,9 @@ public class DirectedControllerSynthesis<State, Action> {
         unsettled.addAll(winners);
     }
 
-    //fixme esta deberíamos juntarla con la misma que no toma parámetro, ver si es mejor que las dos tomen parametro o ninguna
     private boolean canBeWinningLoop(Set<Compostate> c){
-        for(Compostate s : c){
-            if(s.marked)
-                return true;
-        }
-
         for (Compostate state : c) {
-            if(state.hasStatusChild(Status.GOAL)){
-                return true;
-            }
+            if(state.hasStatusChild(Status.GOAL) || state.marked) return true;
         }
 
         return false;
@@ -562,7 +552,7 @@ public class DirectedControllerSynthesis<State, Action> {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c){
             if(state.isStatus(Status.GOAL)){
-                targets.add(state);
+                targets.add(state); //fixme a esto no se llega nunca porque c ya no contiene Goals
             }
 
             for (Compostate child : state.getExploredChildrenCompostates()) {
@@ -599,21 +589,6 @@ public class DirectedControllerSynthesis<State, Action> {
         }
         auxiliarListStates.clear();
         return targetsAncestors;
-    }
-
-    private boolean canBeWinningLoop() {
-
-        if(!marked.isEmpty()) {
-            return true;
-        }
-
-        for (Compostate state : loop) {
-            if(state.hasStatusChild(Status.GOAL)){
-                return true;
-            }
-        }
-
-        return false;
     }
 
     private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
@@ -740,8 +715,7 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
         auxiliarListStates.clear();
-        if (!loop.contains(child)) // Check this is an actual loop.
-            marked.clear();
+        assert loop.contains(child); // Check this is an actual loop.
     }
 
     /** Reopens unsettled state for further exploration. */
@@ -776,6 +750,7 @@ public class DirectedControllerSynthesis<State, Action> {
         int distance = compostate.getChildDistance(action);
         if (distance < INF)
             distance++;
+//        System.err.println(compostate.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(compostate, distance);
     }
 
@@ -2118,7 +2093,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (status == Status.ERROR || status == Status.GOAL){
             }
 
-            System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
+            System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
