@@ -340,13 +340,11 @@ public class DirectedControllerSynthesis<State, Action> {
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
         System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         //*** for live controllers we need to close a loop ***
-        if (isError(child) && forcedToError(parent)) { // if we reach a state known to be an error propagate an error
-            setError(parent);
-            propagateError(newHashSet(parent));
+        if (isError(child) ){
+            propagateError(newHashSet(child));
 
-        } else if (isGoal(child) && canForceGoal(parent)) { // if we reach a state we already know is a goal we propagate a goal
-            setGoal(parent, recommendation.getAction());
-            propagateGoal(newHashSet(parent));
+        } else if (isGoal(child) ){
+            propagateGoal(newHashSet(child));
 
         } else if(closingALoop(child, parent)){
 
