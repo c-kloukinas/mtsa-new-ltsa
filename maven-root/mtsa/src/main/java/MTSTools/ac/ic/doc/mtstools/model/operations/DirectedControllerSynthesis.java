@@ -623,7 +623,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if(child.isStatus(Status.GOAL)) {
                 canReachGoal = true;
             } else{
-                if (!action.isControllable()) return false;
+                if (!action.isControllable() && child!=state) return false;
             }
         }
 
