@@ -310,7 +310,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    System.err.println("Invalid action: " + action);
+                    //System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -338,7 +338,7 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         //*** for live controllers we need to close a loop ***
         if (isError(child) ){
             propagateError(newHashSet(child));
@@ -369,7 +369,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private void gatherGoal() {
         Set<Compostate> originalLoop = loop;
         Set<Compostate> c = new HashSet<>(originalLoop);
-        System.err.println("we are gatheringGoals with c: " + c.toString());
+        //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size()){
@@ -424,7 +424,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
-        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+        //System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
@@ -447,7 +447,7 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void gatherError() {
-        System.err.println("we are gatheringErrors with loop: " + loop.toString());
+        //System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
         Set<Compostate> originalLoop = loop;
 
@@ -477,7 +477,7 @@ public class DirectedControllerSynthesis<State, Action> {
     private void propagateError(Set<Compostate> newErrors) {
         Set<Compostate> ancestorsSet= ancestorsUpToGoalOrError(newErrors);
         Set<Compostate> winners = new HashSet<>(ancestorsSet);
-        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+        //System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) {
@@ -685,7 +685,7 @@ public class DirectedControllerSynthesis<State, Action> {
             Compostate state = auxiliarListStates.get(i);
             for (Pair<HAction,Compostate> predecesor : state.getParents()) {
                 Compostate predState = predecesor.getSecond();
-                if (predState!=child && (isError(predState)||isGoal(predState)))
+                if (isError(predState)||isGoal(predState))
                     continue;
                 dag.put(state, predState);
                 //fixme esto se puede mejorar. lo cambiamos viendo si el loop era maximal!
@@ -748,7 +748,7 @@ public class DirectedControllerSynthesis<State, Action> {
         int distance = compostate.getChildDistance(action);
         if (distance < INF)
             distance++;
-//        System.err.println(compostate.toString() + "marked as goal with distance " + distance);
+//        //System.err.println(compostate.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(compostate, distance);
     }
 
@@ -2091,7 +2091,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (status == Status.ERROR || status == Status.GOAL){
             }
 
-            System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
+            //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
