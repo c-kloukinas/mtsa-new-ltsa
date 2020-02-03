@@ -187,6 +187,11 @@ public class DirectedControllerSynthesis<State, Action> {
             Compostate next = open.remove();
             evaluate(next);
             doOpen(next);
+
+            //timeout
+            if(statistics.getElapsed() > 1800000){
+                fail("TIMEOUT!");
+            }
         }
 
         statistics.end();
@@ -2694,6 +2699,8 @@ public class DirectedControllerSynthesis<State, Action> {
         /** System wall clock in milliseconds at the end of the procedure. */
         private long ended;
 
+        private boolean isRunning = false;
+
 
         /** Increments the number of expended states. */
         public void incExpanded() {
@@ -2709,19 +2716,21 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Marks the start of the procedure to measure elapsed time. */
         public void start() {
+            isRunning = true;
             started = System.currentTimeMillis();
         }
 
 
         /** Marks the end of the procedure to measure elapsed time. */
         public void end() {
+            isRunning = false;
             ended = System.currentTimeMillis();
         }
 
 
         /** Indicates if the heuristic procedure is running. */
         public boolean isRunning() {
-            return ended == 0;
+            return isRunning;
         }
 
 
