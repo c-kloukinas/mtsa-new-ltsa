@@ -12,6 +12,7 @@ import java.io.UnsupportedEncodingException;
 import java.net.URL;
 import java.net.URLDecoder;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -162,6 +163,7 @@ public class LTSTestsUtils {
         } catch (UnsupportedEncodingException e) {
             return allFiles;
         }
+        Collections.sort(allFiles);
 
         return allFiles;
     }
