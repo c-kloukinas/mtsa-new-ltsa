@@ -81,13 +81,11 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Set of visited during iteration. */
     private Set<Compostate> visited;
 
-    /** Set of gathered marked states. */
-    private Set<Compostate> marked;
-
     /** Set of states in a CCC. */
     private Set<Compostate> ccc;
 
     private Set<Compostate> loop;
+    private Set<Compostate> probablyWinningStates;
 
     /** Set of ancestor states with remaining options. */
     private Set<Compostate> unsettled;
@@ -162,8 +160,9 @@ public class DirectedControllerSynthesis<State, Action> {
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
         visited = new HashSet<>();
-        marked = new HashSet<>();
         ccc = new HashSet<>();
+        loop = new HashSet<>();
+        probablyWinningStates = new HashSet<>();
         unsettled = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
@@ -355,7 +354,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
             gatherLoopStates(child);
 
-            if (canBeWinningLoop(loop)){
+            if (probablyWinningStates.size()>0){
                 gatherGoal();
             } else {
                 gatherError();
@@ -377,7 +376,7 @@ public class DirectedControllerSynthesis<State, Action> {
         //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
-        while(previous_size != c.size()){
+        while(previous_size != c.size() && probablyWinningStates.size() >0){
             previous_size = c.size();
 
             Iterator<Compostate> it = c.iterator();
@@ -386,6 +385,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 //sacar los que son forzados a irse
                 if(forcedByEnvironmentToLeave(state, c)){
                     unsettled.add(state);
+                    if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
                     it.remove();
                 }else{
                     //sacar a los que no llega nadie
@@ -396,6 +396,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     }
                     if(!hasParentInC){
                         unsettled.add(state);
+                        if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
                         it.remove();
                     }
                 }
@@ -405,23 +406,42 @@ public class DirectedControllerSynthesis<State, Action> {
 
         //fixme performe esto lo hice rapido pero podríamos ver si usamos la global loop o siempre le pasamos un parametro
         //we check that the final c is valid
-        if(c.isEmpty() || !canBeWinningLoop(c)){
+        if(c.isEmpty() || probablyWinningStates.size()<=0){
             unsettled.addAll(c);
             return;
         }
 
+        auxiliarListStates.clear();
+        auxiliarListStates.addAll(probablyWinningStates);
+        visited.addAll(probablyWinningStates);
+
+        Set<Compostate> mccc = new HashSet<>(probablyWinningStates);
+
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+            for (Pair<HAction,Compostate> predecesor : state.getParents()) {
+                Compostate predState = predecesor.getSecond();
+
+                if(c.contains(predState) && visited.add(predState)){
+                    mccc.add(predState);
+                    auxiliarListStates.add(predState);
+                }
+            }
+        }
+        auxiliarListStates.clear();
+
         //marco todos los estados de c como goal
-        for (Compostate state : c) { //fixme en realidad "performe" a ver si se puede hacer más performante
+        for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer más performante
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
-                if(c.contains(child)){
+                if(mccc.contains(child)){
                     setGoal(state, action);
                 }
             }
         }
 
-        propagateGoal(c);
+        propagateGoal(mccc);
     }
 
     private void propagateGoal(Set<Compostate> newGoals) {
@@ -505,7 +525,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean canBeWinningLoop(Set<Compostate> c){
         for (Compostate state : c) {
-            if(state.hasStatusChild(Status.GOAL) || state.marked) return true;
+            if(state.hasGoalChild() || state.marked) return true;
         }
 
         return false;
@@ -614,26 +634,6 @@ public class DirectedControllerSynthesis<State, Action> {
         return !existsOneThatStays;
     }
 
-    private boolean canForceGoal(Compostate state) {
-        boolean canReachGoal= false;
-        if(state.isStatus(Status.GOAL)){
-            return true;
-        }
-        for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
-            HAction action = transition.getFirst();
-            Compostate child = transition.getSecond();
-
-            if(child.isStatus(Status.GOAL)) {
-                canReachGoal = true;
-            } else{
-                if (!action.isControllable() && child!=state) return false;
-            }
-        }
-
-        //at this point we know al uncontrollable lead to a Goal
-        return canReachGoal;
-    }
-
     private boolean forcedToError(Compostate state) {
         boolean existsActionLeadingToNoneOrGoal = false;
         boolean fullyExplored = state.recommendation == null;
@@ -676,7 +676,6 @@ public class DirectedControllerSynthesis<State, Action> {
     private void clearLoopDetection() {
         dag.clear();
         ccc.clear();
-        marked.clear();
         unsettled.clear();
     }
 
@@ -705,15 +704,16 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
+        probablyWinningStates.clear();
         loop = new HashSet<>();
         auxiliarListStates.add(child);
+
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate state = auxiliarListStates.get(i);
-            for (Compostate s : dag.getK(state)) {
-                if (s.marked)
-                    marked.add(s);
-                if (loop.add(s)){
-                    auxiliarListStates.add(s);
+            for (Compostate successor : dag.getK(state)) {
+                if (loop.add(successor)){
+                    if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
+                    auxiliarListStates.add(successor);
                 }
             }
         }
@@ -738,7 +738,16 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Marks a given state as an error. */
     private void setError(Compostate compostate) {
         compostate.setStatus(Status.ERROR);
+        broadcastNewClosedChildToParents(compostate, Status.ERROR);
         setFinal(compostate);
+    }
+
+    private void broadcastNewClosedChildToParents(Compostate state, Status status) {
+        for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+            Compostate ancestor = ancestorActionAndState.getSecond();
+            if(status == Status.ERROR) ancestor.setHasErrorChild();
+            if(status == Status.GOAL) ancestor.setHasGoalChild();
+        }
     }
 
 
@@ -750,17 +759,17 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Marks a given state as a goal. */
     private void setGoal(Compostate compostate, HAction action) {
+        compostate.setStatus(Status.GOAL);
+        broadcastNewClosedChildToParents(compostate, Status.GOAL);
         int distance = compostate.getChildDistance(action);
-        if (distance < INF)
-            distance++;
-//        //System.err.println(compostate.toString() + "marked as goal with distance " + distance);
+        if (distance < INF) distance++;
+        //System.err.println(compostate.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(compostate, distance);
     }
 
 
     /** Marks a given state as a goal. */
     private void setDistanceToGoal(Compostate compostate, int distance) {
-        compostate.setStatus(Status.GOAL);
         if (distance < compostate.getDistance())
             compostate.setDistance(distance);
         setFinal(compostate);
@@ -1982,6 +1991,9 @@ public class DirectedControllerSynthesis<State, Action> {
         /** todo esto es para poder guardarme las transiciones a usar en setGoal sin tener pares state/action en gather */
         private HAction potenciallyGoodTransition;
 
+        private boolean hasGoalChild = false;
+        private boolean hasErrorChild = false;
+
 
         /** Constructor for a Composed State. */
         public Compostate(List<State> states) {
@@ -2092,10 +2104,6 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            /** test completitud */
-            if (status == Status.ERROR || status == Status.GOAL){
-            }
-
             //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
@@ -2202,9 +2210,9 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Returns whether this state has a child still open for exploration that escapes from the CCC or goals */
         public boolean cannotControllablyStayInCCCOrGoals() {
-            Boolean hasAChildInCCCOrGoal = false;
-            Boolean hasControllableUnknown = false;
-            Boolean hasUncontrollableUnknown = false;
+            boolean hasAChildInCCCOrGoal = false;
+            boolean hasControllableUnknown = false;
+            boolean hasUncontrollableUnknown = false;
             for (Pair<HAction,Compostate> transition : getExploredChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
@@ -2232,12 +2240,29 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
 
+        public boolean hasGoalChild(){
+            return hasGoalChild;
+        }
+
+        public void setHasGoalChild() {
+            this.hasGoalChild = true;
+        }
+
+
+        public boolean hasErrorChild(){
+            return hasErrorChild;
+        }
+
+        public void setHasErrorChild() {
+            this.hasErrorChild = true;
+        }
+
+
         /** Returns whether this state has a child with the given status. */
         public boolean hasStatusChild(Status status) {
             boolean result = false;
             for (Pair<HAction,Compostate> transition : getExploredChildren()) {
-                if (result = transition.getSecond().status == status)
-                    break;
+                if (result = transition.getSecond().status == status) break;
             }
             return result;
         }
