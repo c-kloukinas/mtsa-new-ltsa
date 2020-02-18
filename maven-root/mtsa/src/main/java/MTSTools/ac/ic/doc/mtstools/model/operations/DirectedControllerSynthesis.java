@@ -181,8 +181,11 @@ public class DirectedControllerSynthesis<State, Action> {
 
         initial = buildInitialState();
         initial.open();
+//        List<Integer> openSizes = new ArrayList<>();
 
         while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
+//            openSizes.add(open.size());
+
             Compostate next = open.remove();
             evaluate(next);
             doOpen(next);
@@ -194,6 +197,7 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         statistics.end();
+//        System.err.println("Max open size: " + max(openSizes));
 
         LTS<Long,Action> result;
 
@@ -365,7 +369,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 expandChild(parent, recommendation, child);
             }
         }
-        unsettled.add(parent);
+//        unsettled.add(parent);
         reopenUnsettled(); //fixme ver si hace falta siempre
         clearLoopDetection();
     }
