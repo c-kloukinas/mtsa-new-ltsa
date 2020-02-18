@@ -197,7 +197,7 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         statistics.end();
-        System.err.println("Max open size: " + max(openSizes));
+        //System.err.println("Max open size: " + max(openSizes));
 
         LTS<Long,Action> result;
 
@@ -349,10 +349,10 @@ public class DirectedControllerSynthesis<State, Action> {
         //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         //*** for live controllers we need to close a loop ***
         if (isError(child) ){
-            propagateError(newHashSet(child));
+            propagateError(newHashSet(child), newHashSet(parent));
 
         } else if (isGoal(child) ){
-            propagateGoal(newHashSet(child));
+            propagateGoal(newHashSet(child), newHashSet(parent));
 
         } else if(closingALoop(child, parent)){
 
@@ -440,11 +440,17 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
-        propagateGoal(mccc);
+        propagateGoal(mccc, null);
     }
 
-    private void propagateGoal(Set<Compostate> newGoals) {
-        Set<Compostate> ancestors = ancestorsUpToGoalOrError(newGoals);
+    private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newGoals);
+        }
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
@@ -490,22 +496,29 @@ public class DirectedControllerSynthesis<State, Action> {
             for(Compostate state: loop){
                 setError(state);
             }
-            propagateError(loop);
+            propagateError(loop, null);
         } else{
             unsettled.addAll(loop); //todo: es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
         }
     }
 
-    private void propagateError(Set<Compostate> newErrors) {
-        Set<Compostate> ancestorsSet= ancestorsUpToGoalOrError(newErrors);
-        Set<Compostate> winners = new HashSet<>(ancestorsSet);
+    private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newErrors);
+        }
+
+        Set<Compostate> winners = new HashSet<>(ancestors);
         //System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) {
             previous_size = winners.size();
 
-            Set<Compostate> targetsAncestors = gatherWinningTargetsForPropagateError(ancestorsSet);
+            Set<Compostate> targetsAncestors = gatherWinningTargetsForPropagateError(ancestors);
 
             Iterator<Compostate> it = winners.iterator();
             while (it.hasNext()) {
