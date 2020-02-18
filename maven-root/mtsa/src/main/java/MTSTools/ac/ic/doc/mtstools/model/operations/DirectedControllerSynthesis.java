@@ -86,6 +86,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> loop;
     private Set<Compostate> probablyWinningStates;
+    private Set<Compostate> olderProbablyWinningStates;
 
     /** Set of ancestor states with remaining options. */
     private Set<Compostate> unsettled;
@@ -163,6 +164,7 @@ public class DirectedControllerSynthesis<State, Action> {
         ccc = new HashSet<>();
         loop = new HashSet<>();
         probablyWinningStates = new HashSet<>();
+        olderProbablyWinningStates = new HashSet<>();
         unsettled = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
@@ -181,10 +183,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
         initial = buildInitialState();
         initial.open();
-        List<Integer> openSizes = new ArrayList<>();
+        Integer maxOpenSize = 0;
 
         while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
-            openSizes.add(open.size());
+            if(open.size()>maxOpenSize) maxOpenSize = open.size();
 
             Compostate next = open.remove();
             evaluate(next);
@@ -197,7 +199,7 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         statistics.end();
-        //System.err.println("Max open size: " + max(openSizes));
+        System.err.println("Max open size: " + maxOpenSize);
 
         LTS<Long,Action> result;
 
@@ -356,9 +358,23 @@ public class DirectedControllerSynthesis<State, Action> {
 
         } else if(closingALoop(child, parent)){
 
-            gatherLoopStates(child);
+            //boolean newLoopIsTheOldOne = false;
+            //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
+            //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
+            if(loop.contains(child) && loop.contains(parent)){
+                //newLoopIsTheOldOne = true;
+                probablyWinningStates.clear();
+                probablyWinningStates.addAll(olderProbablyWinningStates);
+            }else{
+                gatherLoopStates(child);
+                olderProbablyWinningStates.clear();
+                olderProbablyWinningStates.addAll(probablyWinningStates);
+            }
+            //System.err.println("gatherLoopSize: " + loop.size());
 
-            if (probablyWinningStates.size()>0){
+            //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
+            //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
+            if(probablyWinningStates.size()>0){
                 gatherGoal();
             } else {
                 gatherError();
