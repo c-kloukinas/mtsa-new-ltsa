@@ -404,7 +404,6 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
-        //fixme performe esto lo hice rapido pero podríamos ver si usamos la global loop o siempre le pasamos un parametro
         //we check that the final c is valid
         if(c.isEmpty() || probablyWinningStates.size()<=0){
             return;
@@ -461,13 +460,8 @@ public class DirectedControllerSynthesis<State, Action> {
 
             Set<Compostate> targetsAncestors = gatherWinningTargetsAncestorsForPropagateGoal(c);
 
-            Iterator<Compostate> it = c.iterator();
-            while (it.hasNext()) {
-                Compostate state = it.next();
-                if(forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state)){ //sacar los que son forzados a irse ó no llegan a targets
-                    it.remove();
-                }
-            }
+            //sacar los que son forzados a irse ó no llegan a targets
+            c.removeIf(state -> forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state));
         }
 
         for(Compostate state: c){
@@ -484,7 +478,9 @@ public class DirectedControllerSynthesis<State, Action> {
                 existsAPathToNoneOrGoal = true;
                 break;
             }
-            for (Compostate child : state.getExploredChildrenCompostates()){ //hasChildNoneNotInLoop
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) { //hasChildNoneNotInLoop
+                Compostate child = transition.getSecond();
+
                 if((child.isStatus(Status.NONE) && !loop.contains(child)) || child.isStatus(Status.GOAL)){
                     existsAPathToNoneOrGoal = true;
                     break;
@@ -532,14 +528,6 @@ public class DirectedControllerSynthesis<State, Action> {
 
     }
 
-    private boolean canBeWinningLoop(Set<Compostate> c){
-        for (Compostate state : c) {
-            if(state.hasGoalChild() || state.marked) return true;
-        }
-
-        return false;
-    }
-
     private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
         Set<Compostate> ancestorsSet = new HashSet<>();
         auxiliarListStates.addAll(states);
@@ -571,7 +559,9 @@ public class DirectedControllerSynthesis<State, Action> {
                 targets.add(state);
             }
 
-            for (Compostate child : state.getExploredChildrenCompostates()) {
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                Compostate child = transition.getSecond();
+
                 if (child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
                     targets.add(child);
                 }
@@ -587,7 +577,9 @@ public class DirectedControllerSynthesis<State, Action> {
                 targets.add(state); //fixme a esto no se llega nunca porque c ya no contiene Goals
             }
 
-            for (Compostate child : state.getExploredChildrenCompostates()) {
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                Compostate child = transition.getSecond();
+
                 if(child.isStatus(Status.GOAL)){
                     targets.add(child);
                 }
@@ -623,43 +615,45 @@ public class DirectedControllerSynthesis<State, Action> {
         return targetsAncestors;
     }
 
-    private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
+    private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) { //fixme comprobar que la lógica es correcta
         if(state.hasValidUncontrollableRecommendation()){
             unsettled.add(state);
             return true;
         }
-
         boolean existsOneThatStays = false;
-        for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
-            HAction action = transition.getFirst();
-            Compostate child = transition.getSecond();
-
-            if(!(targets.contains(child) || child.isStatus(Status.GOAL))) {
-                if (!action.isControllable()) {
-                    return true;
-                }
-            }else{
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+            if(!(targets.contains(child) || child.isStatus(Status.GOAL))){
+                return true;
+            } else{
                 existsOneThatStays = true;
             }
         }
 
-        return !existsOneThatStays;
+        if(existsOneThatStays) return false; //hay al menos una U que lo deja
+
+        for (Compostate child : state.getChildrenExploredThroughControllable()) {
+            if(targets.contains(child) || child.isStatus(Status.GOAL)) return false;
+        }
+
+        return true;
     }
 
-    private boolean forcedToError(Compostate state) {
+    private boolean forcedToError(Compostate state) { //fixme comprobar que la lógica es correcta
         boolean existsActionLeadingToNoneOrGoal = false;
         boolean fullyExplored = state.recommendation == null;
-        for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
-            HAction action = transition.getFirst();
-            Compostate child = transition.getSecond();
 
-            if(isError(child)) {
-                if (!action.isControllable()) {
-                    return true;
-                }
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()){
+            if(isError(child)){
+                return true;
             }else{
                 existsActionLeadingToNoneOrGoal = true;
             }
+        }
+
+        if(existsActionLeadingToNoneOrGoal) return false;
+
+        for (Compostate child : state.getChildrenExploredThroughControllable()){
+            if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
 
         return !existsActionLeadingToNoneOrGoal && fullyExplored;
@@ -1991,6 +1985,12 @@ public class DirectedControllerSynthesis<State, Action> {
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
 
+        /** Children states expanded through uncontrollable transitions. */
+        private final Set<Compostate> childrenExploredThroughUncontrollable;
+
+        /** Children states expanded through controllable transitions. */
+        private final Set<Compostate> childrenExploredThroughControllable;
+
         /** Parents that expanded into this state. */
         private final BinaryRelation<HAction, Compostate> parents;
 
@@ -2017,6 +2017,8 @@ public class DirectedControllerSynthesis<State, Action> {
             this.inOpen = false;
             this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
             this.exploredChildren = new BinaryRelationImpl<>();
+            this.childrenExploredThroughUncontrollable = new HashSet<>();
+            this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
             boolean marked = true;
             for (int lts = 0; marked && lts < ltssSize; ++lts)
@@ -2351,6 +2353,12 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Adds an expanded child to this state. */
         public void addChild(HAction action, Compostate child) {
+            if(action.isControllable()){
+                childrenExploredThroughControllable.add(child);
+            }else {
+                childrenExploredThroughUncontrollable.add(child);
+            }
+
             exploredChildren.addPair(action, child);
         }
 
@@ -2359,6 +2367,16 @@ public class DirectedControllerSynthesis<State, Action> {
         public BinaryRelation<HAction,Compostate> getExploredChildren() {
             return exploredChildren;
         }
+
+        public Set<Compostate> getChildrenExploredThroughUncontrollable() {
+            return childrenExploredThroughUncontrollable;
+        }
+
+        public Set<Compostate> getChildrenExploredThroughControllable() {
+            return childrenExploredThroughControllable;
+        }
+
+
 
         /** Returns all exploredChildren of this state. */
         public List<Compostate> getExploredChildrenCompostates() {
