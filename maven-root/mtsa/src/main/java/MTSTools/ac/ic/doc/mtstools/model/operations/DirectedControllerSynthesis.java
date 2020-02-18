@@ -181,10 +181,10 @@ public class DirectedControllerSynthesis<State, Action> {
 
         initial = buildInitialState();
         initial.open();
-//        List<Integer> openSizes = new ArrayList<>();
+        List<Integer> openSizes = new ArrayList<>();
 
         while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
-//            openSizes.add(open.size());
+            openSizes.add(open.size());
 
             Compostate next = open.remove();
             evaluate(next);
@@ -197,7 +197,7 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         statistics.end();
-//        System.err.println("Max open size: " + max(openSizes));
+        System.err.println("Max open size: " + max(openSizes));
 
         LTS<Long,Action> result;
 
@@ -369,14 +369,12 @@ public class DirectedControllerSynthesis<State, Action> {
                 expandChild(parent, recommendation, child);
             }
         }
-//        unsettled.add(parent);
         reopenUnsettled(); //fixme ver si hace falta siempre
         clearLoopDetection();
     }
 
     private void gatherGoal() {
-        Set<Compostate> originalLoop = loop;
-        Set<Compostate> c = new HashSet<>(originalLoop);
+        Set<Compostate> c = new HashSet<>(loop);
         //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
@@ -388,7 +386,6 @@ public class DirectedControllerSynthesis<State, Action> {
                 Compostate state = it.next();
                 //sacar los que son forzados a irse
                 if(forcedByEnvironmentToLeave(state, c)){
-                    unsettled.add(state);
                     if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
                     it.remove();
                 }else{
@@ -399,7 +396,6 @@ public class DirectedControllerSynthesis<State, Action> {
                         if(c.contains(ancestor)) hasParentInC = true;
                     }
                     if(!hasParentInC){
-                        unsettled.add(state);
                         if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
                         it.remove();
                     }
@@ -411,7 +407,6 @@ public class DirectedControllerSynthesis<State, Action> {
         //fixme performe esto lo hice rapido pero podríamos ver si usamos la global loop o siempre le pasamos un parametro
         //we check that the final c is valid
         if(c.isEmpty() || probablyWinningStates.size()<=0){
-            unsettled.addAll(c);
             return;
         }
 
@@ -464,7 +459,6 @@ public class DirectedControllerSynthesis<State, Action> {
             while (it.hasNext()) {
                 Compostate state = it.next();
                 if(forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state)){ //sacar los que son forzados a irse ó no llegan a targets
-                    unsettled.add(state);
                     it.remove();
                 }
             }
@@ -478,7 +472,6 @@ public class DirectedControllerSynthesis<State, Action> {
     private void gatherError() {
         //System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
-        Set<Compostate> originalLoop = loop;
 
         for (Compostate state: loop) {
             if(state.recommendation != null){
@@ -494,12 +487,12 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         if(!existsAPathToNoneOrGoal){
-            for(Compostate state: originalLoop){
+            for(Compostate state: loop){
                 setError(state);
             }
-            propagateError(originalLoop);
+            propagateError(loop);
         } else{
-            unsettled.addAll(originalLoop); //todo: es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
+            unsettled.addAll(loop); //todo: es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
         }
     }
 
@@ -524,7 +517,6 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
-        unsettled.addAll(winners);
     }
 
     private boolean canBeWinningLoop(Set<Compostate> c){
@@ -619,7 +611,10 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
-        if(state.hasValidUncontrollableRecommendation()) return true;
+        if(state.hasValidUncontrollableRecommendation()){
+            unsettled.add(state);
+            return true;
+        }
 
         boolean existsOneThatStays = false;
         for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
