@@ -183,7 +183,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         initial = buildInitialState();
         initial.open();
-        Integer maxOpenSize = 0;
+        int maxOpenSize = 0;
 
         while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
             if(open.size()>maxOpenSize) maxOpenSize = open.size();
