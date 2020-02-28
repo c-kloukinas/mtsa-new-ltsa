@@ -17,7 +17,7 @@ import java.util.Map.Entry;
 import java.util.Set;
 
 import static java.util.Collections.*;
-import static org.junit.Assert.fail;
+import static org.junit.Assert.*;
 
 
 /** This class contains the logic to synthesize a controller for
@@ -87,9 +87,6 @@ public class DirectedControllerSynthesis<State, Action> {
     private Set<Compostate> loop;
     private Set<Compostate> probablyWinningStates;
     private Set<Compostate> olderProbablyWinningStates;
-
-    /** Set of ancestor states with remaining options. */
-    private Set<Compostate> unsettled;
 
     /** Directed acyclic graph from a successor state to a precursor state. */
     private BidirectionalMap<Compostate, Compostate> dag;
@@ -165,7 +162,6 @@ public class DirectedControllerSynthesis<State, Action> {
         loop = new HashSet<>();
         probablyWinningStates = new HashSet<>();
         olderProbablyWinningStates = new HashSet<>();
-        unsettled = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
@@ -198,8 +194,11 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
+        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR));
+        //System.err.println("Initial state final status: " + initial.status);
+
         statistics.end();
-        System.err.println("Max open size: " + maxOpenSize);
+        //System.err.println("Max open size: " + maxOpenSize);
 
         LTS<Long,Action> result;
 
@@ -289,7 +288,7 @@ public class DirectedControllerSynthesis<State, Action> {
         } else {
             Recommendation recommendation = compostate.nextRecommendation();
             expand(compostate, recommendation);
-            if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate))
+            if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
                 compostate.open();
         }
     }
@@ -385,7 +384,6 @@ public class DirectedControllerSynthesis<State, Action> {
                 expandChild(parent, recommendation, child);
             }
         }
-        reopenUnsettled(); //fixme ver si hace falta siempre
         clearLoopDetection();
     }
 
@@ -510,7 +508,11 @@ public class DirectedControllerSynthesis<State, Action> {
             }
             propagateError(loop, null);
         } else{
-            unsettled.addAll(loop); //todo: es más performante no sacarlos de open hasta que se definan o sacar y poner como ahora?
+            for(Compostate state : loop){
+                if(state.hasValidRecommendation()){
+                    state.open();
+                }
+            }
         }
     }
 
@@ -539,6 +541,12 @@ public class DirectedControllerSynthesis<State, Action> {
                     it.remove();
                     setError(state);
                 }
+            }
+        }
+
+        for(Compostate state : winners){
+            if(state.hasValidRecommendation()){
+                state.open();
             }
         }
 
@@ -633,7 +641,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) { //fixme comprobar que la lógica es correcta
         if(state.hasValidUncontrollableRecommendation()){
-            unsettled.add(state);
+            state.open();
             return true;
         }
         boolean existsOneThatStays = false;
@@ -698,7 +706,6 @@ public class DirectedControllerSynthesis<State, Action> {
     private void clearLoopDetection() {
         dag.clear();
         ccc.clear();
-        unsettled.clear();
     }
 
 
@@ -741,14 +748,6 @@ public class DirectedControllerSynthesis<State, Action> {
         }
         auxiliarListStates.clear();
         assert loop.contains(child); // Check this is an actual loop.
-    }
-
-    /** Reopens unsettled state for further exploration. */
-    private void reopenUnsettled() {
-        for (Compostate state : unsettled) {
-            if (!state.inOpen && state.hasValidRecommendation())
-                state.open();
-        }
     }
 
     /** Returns whether a given state is an error or not. */
