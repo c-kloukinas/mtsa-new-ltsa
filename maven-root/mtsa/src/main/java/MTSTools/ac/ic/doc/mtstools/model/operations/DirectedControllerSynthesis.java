@@ -194,8 +194,7 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
-        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR));
-        //System.err.println("Initial state final status: " + initial.status);
+        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
 
         statistics.end();
         //System.err.println("Max open size: " + maxOpenSize);
@@ -647,6 +646,7 @@ public class DirectedControllerSynthesis<State, Action> {
         boolean existsOneThatStays = false;
         for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
             if(!(targets.contains(child) || child.isStatus(Status.GOAL))){
+                state.open();
                 return true;
             } else{
                 existsOneThatStays = true;
@@ -659,6 +659,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if(targets.contains(child) || child.isStatus(Status.GOAL)) return false;
         }
 
+        state.open();
         return true;
     }
 
@@ -674,11 +675,16 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
-        if(existsActionLeadingToNoneOrGoal) return false;
+        if(existsActionLeadingToNoneOrGoal){
+            state.open();
+            return false;
+        }
 
         for (Compostate child : state.getChildrenExploredThroughControllable()){
             if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
+
+        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) state.open();
 
         return !existsActionLeadingToNoneOrGoal && fullyExplored;
     }
