@@ -698,6 +698,7 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void expandChild(Compostate parent, Recommendation recommendation, Compostate child) {
+        if(isError(child)) setError(child);
         if (!child.isEvaluated())
             abstraction.eval(child);
         if (child.hasValidRecommendation()) {
@@ -758,7 +759,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Returns whether a given state is an error or not. */
     private boolean isError(Compostate compostate) {
-        return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
+        return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock() || compostate.recommendations==null;
     }
 
 
