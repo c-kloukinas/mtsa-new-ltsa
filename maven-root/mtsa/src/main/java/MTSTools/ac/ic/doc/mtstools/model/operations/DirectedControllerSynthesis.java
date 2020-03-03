@@ -304,6 +304,8 @@ public class DirectedControllerSynthesis<State, Action> {
         childCompostate.setTargets(compostate.getTargets());
         if (childCompostate.marked)
             childCompostate.addTargets(childCompostate);
+        if (!childCompostate.isEvaluated())
+            abstraction.eval(childCompostate);
         if (isError(childCompostate))
             setError(childCompostate);
 
@@ -698,13 +700,14 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void expandChild(Compostate parent, Recommendation recommendation, Compostate child) {
-        if(isError(child)) setError(child);
         if (!child.isEvaluated())
             abstraction.eval(child);
         if (child.hasValidRecommendation()) {
             child.open();
-        } else if (child.hasStatusChild(Status.NONE) && isError(child)) {
-            fail("Compostate child era un error que no se marco como tal");
+        }
+        if(isError(child)){
+            setError(child);
+            propagateError(newHashSet(child), newHashSet(parent));
         }
     }
 
@@ -759,7 +762,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** Returns whether a given state is an error or not. */
     private boolean isError(Compostate compostate) {
-        return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock() || compostate.recommendations==null;
+        return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
     }
 
 
@@ -2184,8 +2187,10 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!estimate.isConflict()) // update recommendation
                 recommendations.add(new Recommendation(this, action, estimate));
             boolean error = uncontrollableAction && estimate.isConflict();
-            if (error) // an uncontrollable state with at least one INF estimate is an automatic error
+            if (error){// an uncontrollable state with at least one INF estimate is an automatic error
                 recommendations.clear();
+                this.setStatus(Status.ERROR);
+            }
             return error;
         }
 
