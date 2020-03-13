@@ -27,10 +27,10 @@ public class HeuristicControllerSynthesiser<S,A>{
 		LTS<S,A> heuristicSolution = null;
 		ControlProblem<S,A> cp = null;
 
-		if(goal.getHeuristicType().equals(Heuristic.BEST) || goal.getHeuristicType().equals(Heuristic.BEST_ALL)){
+		if(goal.getHeuristicType().equals(Heuristic.NON_DOMINATED) || goal.getHeuristicType().equals(Heuristic.BEST_ALL)){
 			BetterLatencyControlProblem bcp = new BetterLatencyControlProblem<S,A>(perfectSolution,realEnvironment,goal);
 			cp = bcp;
-			if(goal.getHeuristicType().equals(Heuristic.BEST)){
+			if(goal.getHeuristicType().equals(Heuristic.NON_DOMINATED)){
 				heuristicSolution = cp.solve();
 			}else{
 				heuristicSolution = bcp.solveExhaustively();

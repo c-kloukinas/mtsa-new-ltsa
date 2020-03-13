@@ -1,0 +1,2342 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ArtifactsWorkspaceSettings">
+    <artifacts-to-build>
+      <artifact name="mtsa:jar" />
+    </artifacts-to-build>
+  </component>
+  <component name="ChangeListManager">
+    <list default="true" id="87138dcd-1d2d-4dcc-9153-7eface6ae0b4" name="Default" comment="Changes from merge.">
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/resources/PainterUpdateImg/MattedCar.xcf" afterPath="$PROJECT_DIR$/src/main/resources/PainterUpdateImg/MattedCar.xcf" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/HeuristicControllerSynthesiser.java" afterPath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/HeuristicControllerSynthesiser.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java" afterPath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/SchedulerByComparator.java" afterPath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/SchedulerByComparator.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/Heuristic.java" afterPath="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/Heuristic.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java" afterPath="$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/main/java/ltsa/lts/SymbolTable.java" afterPath="$PROJECT_DIR$/src/main/java/ltsa/lts/SymbolTable.java" />
+      <change type="MODIFICATION" beforePath="$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java" afterPath="$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java" />
+    </list>
+    <ignored path="$PROJECT_DIR$/target/" />
+    <option name="EXCLUDED_CONVERTED_TO_IGNORED" value="true" />
+    <option name="TRACKING_ENABLED" value="true" />
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="CoverageDataManager">
+    <SUITE FILE_PATH="coverage/mtsa$TestUniversalReachabilityController_removingBadStateAndNotReachingFinalState.coverage" NAME="TestUniversalReachabilityController.removingBadStateAndNotReachingFinalState Coverage Results" MODIFIED="1490343257942" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false">
+      <FILTER>MTSSynthesis.controller.game.reachability.*</FILTER>
+    </SUITE>
+    <SUITE FILE_PATH="coverage/mtsa$LatencyEvaluationRunner.coverage" NAME="LatencyEvaluationRunner Coverage Results" MODIFIED="1506329205035" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="idea" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false">
+      <FILTER>MTSSynthesis.controller.gr.time.*</FILTER>
+    </SUITE>
+  </component>
+  <component name="CreatePatchCommitExecutor">
+    <option name="PATCH_PATH" value="" />
+  </component>
+  <component name="DatabaseView">
+    <option name="GROUP_SCHEMA" value="true" />
+    <option name="GROUP_CONTENTS" value="false" />
+    <option name="SORT_POSITIONED" value="false" />
+    <option name="SHOW_TABLE_DETAILS" value="true" />
+    <option name="SHOW_EMPTY_GROUPS" value="false" />
+    <option name="AUTO_SCROLL_FROM_SOURCE" value="false" />
+  </component>
+  <component name="ExecutionTargetManager" SELECTED_TARGET="default_target" />
+  <component name="FavoritesManager">
+    <favorites_list name="mtsa" />
+  </component>
+  <component name="FileEditorManager">
+    <leaf SIDE_TABS_SIZE_LIMIT_KEY="300">
+      <file leaf-file-name="TransitionSystemDispatcher.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="185">
+              <caret line="48" column="45" lean-forward="false" selection-start-line="48" selection-start-column="45" selection-end-line="48" selection-end-column="45" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="MonitorsBatch.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="294">
+              <caret line="118" column="68" lean-forward="false" selection-start-line="118" selection-start-column="68" selection-end-line="118" selection-end-column="68" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="BatchMode.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/BatchMode.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="85">
+              <caret line="16" column="27" lean-forward="false" selection-start-line="16" selection-start-column="14" selection-end-line="16" selection-end-column="27" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="Symbol.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/lts/Symbol.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="166">
+              <caret line="526" column="49" lean-forward="true" selection-start-line="526" selection-start-column="49" selection-end-line="526" selection-end-column="49" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="Quantifier.class" pinned="false" current-in-tab="false">
+        <entry file="jar://$MAVEN_REPOSITORY$/com/microsoft/z3/1.0/z3-1.0.jar!/com/microsoft/z3/Quantifier.class">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="119">
+              <caret line="19" column="19" lean-forward="false" selection-start-line="19" selection-start-column="19" selection-end-line="19" selection-end-column="19" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="GamaComparator.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="-730">
+              <caret line="149" column="0" lean-forward="true" selection-start-line="149" selection-start-column="0" selection-end-line="149" selection-end-column="0" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="MySMT.java" pinned="false" current-in-tab="true">
+        <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/MySMT.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="246">
+              <caret line="52" column="42" lean-forward="false" selection-start-line="52" selection-start-column="34" selection-end-line="52" selection-end-column="42" />
+              <folding>
+                <element signature="imports" expanded="true" />
+              </folding>
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="SchedulerByComparator.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/SchedulerByComparator.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="191">
+              <caret line="121" column="22" lean-forward="false" selection-start-line="121" selection-start-column="18" selection-end-line="121" selection-end-column="25" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="TestGamaComparator.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="338">
+              <caret line="92" column="33" lean-forward="false" selection-start-line="92" selection-start-column="12" selection-end-line="92" selection-end-column="33" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+      <file leaf-file-name="HeuristicControllerSynthesiser.java" pinned="false" current-in-tab="false">
+        <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/HeuristicControllerSynthesiser.java">
+          <provider selected="true" editor-type-id="text-editor">
+            <state relative-caret-position="170">
+              <caret line="23" column="30" lean-forward="false" selection-start-line="23" selection-start-column="21" selection-end-line="23" selection-end-column="36" />
+              <folding />
+            </state>
+          </provider>
+        </entry>
+      </file>
+    </leaf>
+  </component>
+  <component name="FileTemplateManagerImpl">
+    <option name="RECENT_TEMPLATES">
+      <list>
+        <option value="Interface" />
+        <option value="Class" />
+        <option value="Enum" />
+      </list>
+    </option>
+  </component>
+  <component name="FindInProjectRecents">
+    <findStrings>
+      <find>monitor</find>
+      <find>translateToMo</find>
+      <find>activity</find>
+      <find>Symbol</find>
+      <find>test</find>
+      <find>plant</find>
+      <find>pyth</find>
+      <find>choices</find>
+      <find>Nmach</find>
+      <find>Monitor</find>
+      <find>Batch</find>
+      <find>COntrollable</find>
+      <find>HEURISTIC</find>
+      <find>doparse</find>
+      <find>Symbol.Reach</find>
+      <find>compara</find>
+      <find>doPare</find>
+      <find>HEURI</find>
+      <find>REACHA</find>
+      <find>GOAL</find>
+      <find>livenes</find>
+      <find>BEST</find>
+      <find>pers</find>
+      <find>algorithm</find>
+      <find>&quot;reachab</find>
+      <find>REACH</find>
+      <find>BEST_LATENCY</find>
+      <find>check(</find>
+      <find>compare</find>
+      <find>nonZ</find>
+    </findStrings>
+    <replaceStrings>
+      <replace>HistoryNode&lt;S&gt;</replace>
+      <replace>ContState</replace>
+      <replace>MockupUtils.parseSet</replace>
+      <replace>MockupUtils.parseStrategy</replace>
+    </replaceStrings>
+  </component>
+  <component name="Git.Settings">
+    <option name="PREVIOUS_COMMIT_AUTHORS">
+      <list>
+        <option value="Ezequiel Castellano &lt;ecastellano@nii.ac.jp&gt;" />
+      </list>
+    </option>
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
+  </component>
+  <component name="GradleLocalSettings">
+    <option name="externalProjectsViewState">
+      <projects_view />
+    </option>
+  </component>
+  <component name="IdeDocumentHistory">
+    <option name="CHANGED_PATHS">
+      <list>
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/control/ControlStackSynthesiser.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/ControllerSynthesisFacade.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/lts/CompositeState.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/LTSControllerSynthesiserImpl.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/LatencyTester.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/model/gr/TransientControlProblem.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/model/Arena.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/ControllerChoicesBuilder.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/ControllerComparator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/UniversalControllerBuilder.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/gr/concurrency/HeuristicPrunningGameSolver.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSTools/ac/ic/doc/commons/relations/MapSetBinaryRelation.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerGenerator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/LTSChoiceView.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/GenericChooser.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/LatencyEvaluator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/Choice.java" />
+        <option value="$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/utils/MockupUtils.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/utils/Mode.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/ar/dc/uba/output/ChannelManager.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/LatencyEvaluationRunner.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/utils/TransformToMonitorFormat.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/TransformToMonitorFormat.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/GymElement.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/ui/HPWindow.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/lts/Declaration.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/lts/ActionLabels.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/lts/LabelSet.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/ParallelComposer.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSTools/ac/ic/doc/mtstools/model/TransitionSystem.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/Generator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/StrategyIterator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerChoicesBuilder.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/Mode.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/ar/dc/uba/output/MessageType.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/BatchMode.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/control/util/GoalDefToControllerGoal.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/BetterLatencyControlProblem.java" />
+        <option value="$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java" />
+        <option value="$PROJECT_DIR$/pom.xml" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/ui/LTSABatch.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSAClient/ac/ic/doc/mtsa/MTSCompiler.java" />
+        <option value="$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/Heuristic.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/HeuristicControllerSynthesiser.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/lts/SymbolTable.java" />
+        <option value="$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/SchedulerByComparator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java" />
+        <option value="$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/MySMT.java" />
+      </list>
+    </option>
+  </component>
+  <component name="MavenProjectNavigator">
+    <treeState>
+      <PATH>
+        <PATH_ELEMENT>
+          <option name="myItemId" value="" />
+          <option name="myItemType" value="org.jetbrains.idea.maven.navigator.MavenProjectsStructure$RootNode" />
+        </PATH_ELEMENT>
+        <PATH_ELEMENT>
+          <option name="myItemId" value="mtsa" />
+          <option name="myItemType" value="org.jetbrains.idea.maven.navigator.MavenProjectsStructure$ProjectNode" />
+        </PATH_ELEMENT>
+      </PATH>
+    </treeState>
+  </component>
+  <component name="ProjectFrameBounds">
+    <option name="y" value="23" />
+    <option name="width" value="1680" />
+    <option name="height" value="1027" />
+  </component>
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true">
+    <ConfirmationsSetting value="1" id="Add" />
+  </component>
+  <component name="ProjectView">
+    <navigator currentView="ProjectPane" proportions="" version="1">
+      <flattenPackages />
+      <showMembers />
+      <showModules />
+      <showLibraryContents />
+      <hideEmptyPackages />
+      <abbreviatePackageNames />
+      <autoscrollToSource />
+      <autoscrollFromSource />
+      <sortByType />
+      <manualOrder />
+      <foldersAlwaysOnTop value="true" />
+    </navigator>
+    <panes>
+      <pane id="Scope">
+        <subPane subId="Project Files">
+          <PATH>
+            <PATH_ELEMENT USER_OBJECT="Root">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT USER_OBJECT="mtsa">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+          </PATH>
+          <PATH>
+            <PATH_ELEMENT USER_OBJECT="Root">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT USER_OBJECT="mtsa">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT USER_OBJECT="src">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+          </PATH>
+          <PATH>
+            <PATH_ELEMENT USER_OBJECT="Root">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT USER_OBJECT="mtsa">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT USER_OBJECT="src">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT USER_OBJECT="main">
+              <option name="myItemId" value="" />
+              <option name="myItemType" value="" />
+            </PATH_ELEMENT>
+          </PATH>
+        </subPane>
+      </pane>
+      <pane id="Scratches" />
+      <pane id="ProjectPane">
+        <subPane>
+          <PATH>
+            <PATH_ELEMENT>
+              <option name="myItemId" value="mtsa" />
+              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.ProjectViewProjectNode" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT>
+              <option name="myItemId" value="mtsa" />
+              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PsiDirectoryNode" />
+            </PATH_ELEMENT>
+          </PATH>
+        </subPane>
+      </pane>
+      <pane id="PackagesPane">
+        <subPane>
+          <PATH>
+            <PATH_ELEMENT>
+              <option name="myItemId" value="mtsa" />
+              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PackageViewProjectNode" />
+            </PATH_ELEMENT>
+            <PATH_ELEMENT>
+              <option name="myItemId" value="mtsa" />
+              <option name="myItemType" value="com.intellij.ide.projectView.impl.nodes.PackageViewModuleNode" />
+            </PATH_ELEMENT>
+          </PATH>
+        </subPane>
+      </pane>
+    </panes>
+  </component>
+  <component name="PropertiesComponent">
+    <property name="settings.editor.selected.configurable" value="reference.settingsdialog.IDE.editor.colors.Font" />
+    <property name="WebServerToolWindowFactoryState" value="false" />
+    <property name="aspect.path.notification.shown" value="true" />
+    <property name="SearchEverywhereHistoryKey" value="compareGammas&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.comparator.GamaComparator#compareGammas&#10;Universal &#9;PSI&#9;JAVA://com.microsoft.z3.Quantifier#IsUniversal&#10;TestLa&#9;PSI&#9;JAVA://ltsa.lts.Symbol#TEST_LATENCY&#10;BatchMode&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/BatchMode.java&#10;Batch&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/executable/MonitorsBatch.java&#10;heuristic&#9;PSI&#9;JAVA://MTSSynthesis.controller.game.gr.concurrency.HeuristicPrunningGameSolver&#10;&quot;heuristic&quot;&#9;null&#9;null&#10;gama&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java&#10;gamm&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/comparator/Gamma.java&#10;z3&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.comparator.GamaComparator#convertToZ3&#10;main&#9;PSI&#9;JAVA://RobotProtocolClient.robotProtocolClient.NXTClientProject#main&#10;BAtch&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/executable/MonitorsBatch.java&#10;LTSC&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/ltsa/lts/LTSCompiler.java&#10;doParse&#9;PSI&#9;JAVA://ltsa.lts.LTSCompiler#doparse&#10;marking&#9;PSI&#9;JAVA://sun.org.mozilla.javascript.internal.TokenStream#isMarkingComment&#10;Trans&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java&#10;nonDominate&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.model.BetterLatencyControlProblem#nonDominatedSetComparingAllControllers&#10;non&#9;PSI&#9;JAVA://MTSSynthesis.controller.NondetControlProblem&#10;GamaC&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java&#10;GoalTo&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/ltsa/control/util/GoalDefToControllerGoal.java&#10;BatchM&#9;RUN_CONFIGURATION&#9;BatchMode&#10;Transiti&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java&#10;SchedulerG&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerGenerator.java&#10;scheduler &#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.model.schedulers.EnvScheduler&#10;Contro&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/ControllerChooser.java&#10;unroll&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.UniversalControllerBuilder#unrollIntoDAG&#10;pom.xml&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/pom.xml&#10;Parall&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSTools/ac/ic/doc/mtstools/model/operations/ParallelComposer.java&#10;HPWin&#9;PSI&#9;JAVA://ltsa.ui.HPWindow&#10;import &#9;PSI&#9;JAVA://ltsa.lts.Symbol#IMPORT&#10;LatencyEV&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/LatencyEvaluationRunner.java&#10;Latency&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.LatencyEvaluationRunner&#10;LatencyTe&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.comparator.LatencyTester&#10;My&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/comparator/MySMT.java&#10;calculateGam&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.comparator.GamaComparator#calculateGamma&#10;GamA&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.comparator.GamaComparator&#10;ltsa-&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/resources/ltsa-context.xml&#10;Gama&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java&#10;TestGe&#9;PSI&#9;JAVA://MTSSynthesis.controller.game.time.TestChoicesGenerators&#10;LatencyEv&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/LatencyEvaluationRunner.java&#10;LTS&#9;PSI&#9;JAVA://MTSTools.ac.ic.doc.mtstools.model.LTS&#10;topSort&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.UniversalControllerBuilder#addTopologicalSortedToResult&#10;topological&#9;PSI&#9;JAVA://synoptic.algorithms.TopologicalSort&#10;Univers&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/UniversalControllerBuilder.java&#10;Skelet&#9;PSI&#9;JAVA://MTSSynthesis.controller.gr.time.model.schedulers.SkeletonBuilder&#10;Choice&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/ControllerChoicesBuilder.java&#10;Generator&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerGenerator.java&#10;Schedule&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerGenerator.java&#10;Transient&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/game/gr/concurrency/TransientGameSolver.java&#10;Be&#9;FILE&#9;file:///Users/ezecastellano/Projects/mtsa/maven-root/mtsa/src/main/java/MTSSynthesis/controller/gr/time/model/BetterLatencyControlProblem.java" />
+    <property name="extract.method.default.visibility" value="private" />
+    <property name="project.structure.last.edited" value="Artifacts" />
+    <property name="project.structure.proportion" value="0.15" />
+    <property name="project.structure.side.proportion" value="0.2" />
+  </component>
+  <component name="RecentsManager">
+    <key name="MoveFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/src/main/resources" />
+    </key>
+    <key name="CopyFile.RECENT_KEYS">
+      <recent name="$PROJECT_DIR$/out/artifacts/mtsa_jar" />
+      <recent name="$PROJECT_DIR$/out/artifacts" />
+      <recent name="$PROJECT_DIR$/target/classes/executable" />
+      <recent name="$PROJECT_DIR$/out/artifacts/mtsa_monitors_jar" />
+      <recent name="$PROJECT_DIR$/src/main/resources" />
+    </key>
+    <key name="CopyClassDialog.RECENTS_KEY">
+      <recent name="executable" />
+      <recent name="MTSSynthesis.controller.gr.time.utils" />
+    </key>
+    <key name="CreateClassDialog.RecentsKey">
+      <recent name="MTSSynthesis.controller.game.model" />
+    </key>
+  </component>
+  <component name="RunManager" selected="Maven.mtsa [exec:java] -D">
+    <configuration default="false" name="MonitorsBatch" type="Application" factoryName="Application" temporary="true" nameIsGenerated="true">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea">
+        <pattern>
+          <option name="PATTERN" value="executable.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="MAIN_CLASS_NAME" value="executable.MonitorsBatch" />
+      <option name="VM_PARAMETERS" value="" />
+      <option name="PROGRAM_PARAMETERS" value="-i  reachability_goal.lts" />
+      <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="ALTERNATIVE_JRE_PATH" value="1.7" />
+      <option name="ENABLE_SWING_INSPECTOR" value="false" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <module name="mtsa" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="false" name="TestGamaComparator" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea">
+        <pattern>
+          <option name="PATTERN" value="MTSSynthesis.controller.game.time.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <module name="mtsa" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="PACKAGE_NAME" value="MTSSynthesis.controller.game.time" />
+      <option name="MAIN_CLASS_NAME" value="MTSSynthesis.controller.game.time.TestGamaComparator" />
+      <option name="METHOD_NAME" value="testComparatorWithChoices" />
+      <option name="TEST_OBJECT" value="class" />
+      <option name="VM_PARAMETERS" value="-ea" />
+      <option name="PARAMETERS" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <option name="TEST_SEARCH_SCOPE">
+        <value defaultName="singleModule" />
+      </option>
+      <envs />
+      <patterns />
+      <method />
+    </configuration>
+    <configuration default="false" name="TestGamaComparator.testConcurrentLTStoTA" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea">
+        <pattern>
+          <option name="PATTERN" value="MTSSynthesis.controller.game.time.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <module name="mtsa" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="PACKAGE_NAME" value="MTSSynthesis.controller.game.time" />
+      <option name="MAIN_CLASS_NAME" value="MTSSynthesis.controller.game.time.TestGamaComparator" />
+      <option name="METHOD_NAME" value="testConcurrentLTStoTA" />
+      <option name="TEST_OBJECT" value="method" />
+      <option name="VM_PARAMETERS" value="-ea" />
+      <option name="PARAMETERS" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <option name="TEST_SEARCH_SCOPE">
+        <value defaultName="singleModule" />
+      </option>
+      <envs />
+      <patterns />
+      <method />
+    </configuration>
+    <configuration default="false" name="TestGamaComparator.testCalculateGammaOfOneActivityLTS" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea">
+        <pattern>
+          <option name="PATTERN" value="MTSSynthesis.controller.game.time.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <module name="mtsa" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="PACKAGE_NAME" value="MTSSynthesis.controller.game.time" />
+      <option name="MAIN_CLASS_NAME" value="MTSSynthesis.controller.game.time.TestGamaComparator" />
+      <option name="METHOD_NAME" value="testCalculateGammaOfOneActivityLTS" />
+      <option name="TEST_OBJECT" value="method" />
+      <option name="VM_PARAMETERS" value="-ea" />
+      <option name="PARAMETERS" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <option name="TEST_SEARCH_SCOPE">
+        <value defaultName="singleModule" />
+      </option>
+      <envs />
+      <patterns />
+      <method />
+    </configuration>
+    <configuration default="false" name="TestChoicesGenerators" type="JUnit" factoryName="JUnit" temporary="true" nameIsGenerated="true">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea">
+        <pattern>
+          <option name="PATTERN" value="MTSSynthesis.controller.game.time.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <module name="mtsa" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="PACKAGE_NAME" value="MTSSynthesis.controller.game.time" />
+      <option name="MAIN_CLASS_NAME" value="MTSSynthesis.controller.game.time.TestChoicesGenerators" />
+      <option name="METHOD_NAME" />
+      <option name="TEST_OBJECT" value="class" />
+      <option name="VM_PARAMETERS" value="-ea" />
+      <option name="PARAMETERS" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <option name="TEST_SEARCH_SCOPE">
+        <value defaultName="singleModule" />
+      </option>
+      <envs />
+      <patterns />
+      <method />
+    </configuration>
+    <configuration default="true" type="#com.intellij.j2meplugin.run.J2MEConfigurationType" factoryName="J2ME">
+      <module name="" />
+      <USER_OPTIONS />
+      <option name="TARGET_DEVICE_NAME" />
+      <option name="COMMAND_LINE_PARAMETERS" />
+      <option name="MAIN_CLASS_NAME" value="" />
+      <option name="JAD_NAME" value="" />
+      <option name="IS_CLASSES" value="false" />
+      <option name="IS_OTA" value="false" />
+      <option name="INSTALL" />
+      <option name="REMOVE" />
+      <option name="RUN" />
+      <option name="TRANSIENT" />
+      <option name="FORCE" />
+      <option name="TO_START" />
+      <option name="SELECTION" value="0" />
+      <method />
+    </configuration>
+    <configuration default="true" type="#org.jetbrains.idea.devkit.run.PluginConfigurationType" factoryName="Plugin">
+      <module name="" />
+      <option name="VM_PARAMETERS" value="-Xmx512m -Xms256m -XX:MaxPermSize=250m -ea" />
+      <option name="PROGRAM_PARAMETERS" />
+      <predefined_log_file id="idea.log" enabled="true" />
+      <method />
+    </configuration>
+    <configuration default="true" type="#org.osmorc.OsgiConfigurationType" factoryName="OSGi Bundles" vmParameters="" programParameters="" includeAllBundlesInClassPath="false" workingDir="" useAlternativeJre="false" alternativeJrePath="" frameworkStartLevel="1" defaultStartLevel="5" generateWorkingDir="false">
+      <framework instance="" />
+      <additionalProperties startConsole="true" />
+      <method />
+    </configuration>
+    <configuration default="true" type="AntRunConfiguration" factoryName="Ant Target">
+      <method />
+    </configuration>
+    <configuration default="true" type="Applet" factoryName="Applet">
+      <option name="HTML_USED" value="false" />
+      <option name="WIDTH" value="400" />
+      <option name="HEIGHT" value="300" />
+      <option name="POLICY_FILE" value="$APPLICATION_HOME_DIR$/bin/appletviewer.policy" />
+      <module />
+      <method />
+    </configuration>
+    <configuration default="true" type="Application" factoryName="Application">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <option name="MAIN_CLASS_NAME" value="" />
+      <option name="VM_PARAMETERS" value="" />
+      <option name="PROGRAM_PARAMETERS" value="" />
+      <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="ALTERNATIVE_JRE_PATH" value="1.7" />
+      <option name="ENABLE_SWING_INSPECTOR" value="false" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <module name="mtsa" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="CfmlUnitRunConfigurationType" factoryName="MXUnit" method="" path="" scope="Component" webpath="">
+      <method />
+    </configuration>
+    <configuration default="true" type="Cold Fusion runner description" factoryName="Cold Fusion" custom_browser="" web_path="">
+      <method />
+    </configuration>
+    <configuration default="true" type="CompoundRunConfigurationType" factoryName="Compound Run Configuration">
+      <method />
+    </configuration>
+    <configuration default="true" type="CucumberJavaRunConfigurationType" factoryName="Cucumber java">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <option name="myFilePath" />
+      <option name="GLUE" />
+      <option name="myNameFilter" />
+      <option name="myGeneratedName" />
+      <option name="MAIN_CLASS_NAME" />
+      <option name="VM_PARAMETERS" />
+      <option name="PROGRAM_PARAMETERS" />
+      <option name="WORKING_DIRECTORY" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="ENABLE_SWING_INSPECTOR" value="false" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <module name="" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="GradleRunConfiguration" factoryName="Gradle">
+      <ExternalSystemSettings>
+        <option name="executionName" />
+        <option name="externalProjectPath" />
+        <option name="externalSystemIdString" value="GRADLE" />
+        <option name="scriptParameters" />
+        <option name="taskDescriptions">
+          <list />
+        </option>
+        <option name="taskNames">
+          <list />
+        </option>
+        <option name="vmOptions" />
+      </ExternalSystemSettings>
+      <method />
+    </configuration>
+    <configuration default="true" type="GriffonRunConfigurationType" factoryName="Griffon">
+      <module name="" />
+      <setting name="vmparams" value="" />
+      <setting name="cmdLine" value="run-app" />
+      <setting name="depsClasspath" value="true" />
+      <setting name="passParentEnv" value="true" />
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <method />
+    </configuration>
+    <configuration default="true" type="GroovyScriptRunConfiguration" factoryName="Groovy">
+      <module name="" />
+      <setting name="path" value="" />
+      <setting name="vmparams" value="" />
+      <setting name="params" value="" />
+      <setting name="workDir" value="file://$PROJECT_DIR$" />
+      <setting name="debug" value="false" />
+      <method />
+    </configuration>
+    <configuration default="true" type="JUnit" factoryName="JUnit">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <module name="" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="PACKAGE_NAME" />
+      <option name="MAIN_CLASS_NAME" />
+      <option name="METHOD_NAME" />
+      <option name="TEST_OBJECT" value="class" />
+      <option name="VM_PARAMETERS" value="-ea" />
+      <option name="PARAMETERS" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <option name="TEST_SEARCH_SCOPE">
+        <value defaultName="singleModule" />
+      </option>
+      <envs />
+      <patterns />
+      <method />
+    </configuration>
+    <configuration default="true" type="JarApplication" factoryName="JAR Application">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="Java Scratch" factoryName="Java Scratch">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <option name="SCRATCH_FILE_ID" value="0" />
+      <option name="MAIN_CLASS_NAME" />
+      <option name="VM_PARAMETERS" />
+      <option name="PROGRAM_PARAMETERS" />
+      <option name="WORKING_DIRECTORY" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="ENABLE_SWING_INSPECTOR" value="false" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <module name="" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="JetRunConfigurationType" factoryName="Kotlin">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <option name="MAIN_CLASS_NAME" />
+      <option name="VM_PARAMETERS" />
+      <option name="PROGRAM_PARAMETERS" />
+      <option name="WORKING_DIRECTORY" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <module name="mtsa" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="K2JSConfigurationType" factoryName="Kotlin (JavaScript - experimental)">
+      <K2JSConfigurationSettings>
+        <option name="browserFamily" value="Chrome" />
+        <option name="generatedFilePath" value="$PROJECT_DIR$" />
+        <option name="pageToOpenFilePath" value="" />
+        <option name="shouldOpenInBrowserAfterTranslation" value="false" />
+      </K2JSConfigurationSettings>
+      <method />
+    </configuration>
+    <configuration default="true" type="KotlinStandaloneScriptRunConfigurationType" factoryName="Kotlin script">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <option name="filePath" />
+      <option name="vmParameters" />
+      <option name="alternativeJrePath" />
+      <option name="programParameters" />
+      <option name="passParentEnvs" value="true" />
+      <option name="workingDirectory" />
+      <option name="isAlternativeJrePathEnabled" value="false" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="MavenRunConfiguration" factoryName="Maven">
+      <MavenSettings>
+        <option name="myGeneralSettings" />
+        <option name="myRunnerSettings" />
+        <option name="myRunnerParameters">
+          <MavenRunnerParameters>
+            <option name="profiles">
+              <set />
+            </option>
+            <option name="goals">
+              <list />
+            </option>
+            <option name="profilesMap">
+              <map />
+            </option>
+            <option name="resolveToWorkspace" value="false" />
+            <option name="workingDirPath" value="" />
+          </MavenRunnerParameters>
+        </option>
+      </MavenSettings>
+      <method />
+    </configuration>
+    <configuration default="true" type="Remote" factoryName="Remote">
+      <option name="USE_SOCKET_TRANSPORT" value="true" />
+      <option name="SERVER_MODE" value="false" />
+      <option name="SHMEM_ADDRESS" value="javadebug" />
+      <option name="HOST" value="localhost" />
+      <option name="PORT" value="5005" />
+      <method />
+    </configuration>
+    <configuration default="true" type="ScalaScriptConsoleRunConfiguration" factoryName="Scala Console">
+      <module name="" />
+      <setting name="vmparams4" value="-Djline.terminal=NONE" />
+      <setting name="workingDirectory" value="$PROJECT_DIR$" />
+      <setting name="consoleArgs" value="-usejavacp" />
+      <method />
+    </configuration>
+    <configuration default="true" type="ScalaTestRunConfiguration" factoryName="ScalaTest">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <module name="" />
+      <setting name="path" value="" />
+      <setting name="package" value="" />
+      <setting name="vmparams" value="" />
+      <setting name="params" value="" />
+      <setting name="workingDirectory" value="" />
+      <setting name="searchForTest" value="Across module dependencies" />
+      <setting name="testName" value="" />
+      <setting name="testKind" value="Class" />
+      <setting name="showProgressMessages" value="true" />
+      <classRegexps />
+      <testRegexps />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="Specs2RunConfiguration" factoryName="Specs2">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <module name="" />
+      <setting name="path" value="" />
+      <setting name="package" value="" />
+      <setting name="vmparams" value="" />
+      <setting name="params" value="" />
+      <setting name="workingDirectory" value="" />
+      <setting name="searchForTest" value="Across module dependencies" />
+      <setting name="testName" value="" />
+      <setting name="testKind" value="Class" />
+      <setting name="showProgressMessages" value="true" />
+      <classRegexps />
+      <testRegexps />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <module name="" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="true" type="TestNG" factoryName="TestNG">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <module name="" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="false" />
+      <option name="ALTERNATIVE_JRE_PATH" />
+      <option name="SUITE_NAME" />
+      <option name="PACKAGE_NAME" />
+      <option name="MAIN_CLASS_NAME" />
+      <option name="METHOD_NAME" />
+      <option name="GROUP_NAME" />
+      <option name="TEST_OBJECT" value="CLASS" />
+      <option name="VM_PARAMETERS" value="-ea" />
+      <option name="PARAMETERS" />
+      <option name="WORKING_DIRECTORY" value="$MODULE_DIR$" />
+      <option name="OUTPUT_DIRECTORY" />
+      <option name="ANNOTATION_TYPE" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <option name="TEST_SEARCH_SCOPE">
+        <value defaultName="singleModule" />
+      </option>
+      <option name="USE_DEFAULT_REPORTERS" value="false" />
+      <option name="PROPERTIES_FILE" />
+      <envs />
+      <properties />
+      <listeners />
+      <method />
+    </configuration>
+    <configuration default="true" type="XSLT" factoryName="XSLT">
+      <option name="myOutputFile" />
+      <option name="myOpenOutputFile" value="false" />
+      <option name="myOpenInBrowser" value="false" />
+      <option name="mySmartErrorHandling" value="true" />
+      <option name="myRunnerPort" value="34873" />
+      <option name="myVmArguments" />
+      <option name="myWorkingDirectory" />
+      <option name="myModule" />
+      <option name="myJdk" />
+      <parameters />
+      <OutputType value="CONSOLE" save-to-file="false" />
+      <FileType name="XML" />
+      <JdkChoice value="FROM_MODULE" />
+      <method />
+    </configuration>
+    <configuration default="true" type="osgi.bnd.run" factoryName="Run Launcher">
+      <method />
+    </configuration>
+    <configuration default="true" type="osgi.bnd.run" factoryName="Test Launcher (JUnit)">
+      <method />
+    </configuration>
+    <configuration default="true" type="uTestRunConfiguration" factoryName="utest">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea" />
+      <module name="" />
+      <setting name="path" value="" />
+      <setting name="package" value="" />
+      <setting name="vmparams" value="" />
+      <setting name="params" value="" />
+      <setting name="workingDirectory" value="" />
+      <setting name="searchForTest" value="Across module dependencies" />
+      <setting name="testName" value="" />
+      <setting name="testKind" value="Class" />
+      <setting name="showProgressMessages" value="true" />
+      <classRegexps />
+      <testRegexps />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="false" name="BatchMode" type="Application" factoryName="Application" nameIsGenerated="true">
+      <extension name="coverage" enabled="false" merge="false" sample_coverage="true" runner="idea">
+        <pattern>
+          <option name="PATTERN" value="MTSSynthesis.controller.gr.time.*" />
+          <option name="ENABLED" value="true" />
+        </pattern>
+      </extension>
+      <option name="MAIN_CLASS_NAME" value="MTSSynthesis.controller.gr.time.BatchMode" />
+      <option name="VM_PARAMETERS" value="" />
+      <option name="PROGRAM_PARAMETERS" value="-i  $PROJECT_DIR$/out/artifacts/mtsa_monitors_jar/files " />
+      <option name="WORKING_DIRECTORY" value="file://$PROJECT_DIR$" />
+      <option name="ALTERNATIVE_JRE_PATH_ENABLED" value="true" />
+      <option name="ALTERNATIVE_JRE_PATH" value="1.7" />
+      <option name="ENABLE_SWING_INSPECTOR" value="false" />
+      <option name="ENV_VARIABLES" />
+      <option name="PASS_PARENT_ENVS" value="true" />
+      <module name="mtsa" />
+      <envs />
+      <method />
+    </configuration>
+    <configuration default="false" name="mtsa [exec:java] -D" type="MavenRunConfiguration" factoryName="Maven">
+      <MavenSettings>
+        <option name="myGeneralSettings" />
+        <option name="myRunnerSettings" />
+        <option name="myRunnerParameters">
+          <MavenRunnerParameters>
+            <option name="profiles">
+              <set />
+            </option>
+            <option name="goals">
+              <list>
+                <option value="exec:java" />
+                <option value="-D" />
+                <option value="exec.classpathScope=compile" />
+              </list>
+            </option>
+            <option name="profilesMap">
+              <map />
+            </option>
+            <option name="resolveToWorkspace" value="false" />
+            <option name="workingDirPath" value="$PROJECT_DIR$" />
+          </MavenRunnerParameters>
+        </option>
+      </MavenSettings>
+      <method>
+        <option name="Maven.BeforeRunTask" enabled="true" file="$PROJECT_DIR$/pom.xml" goal="compile" />
+      </method>
+    </configuration>
+    <list size="7">
+      <item index="0" class="java.lang.String" itemvalue="Application.BatchMode" />
+      <item index="1" class="java.lang.String" itemvalue="Maven.mtsa [exec:java] -D" />
+      <item index="2" class="java.lang.String" itemvalue="Application.MonitorsBatch" />
+      <item index="3" class="java.lang.String" itemvalue="JUnit.TestGamaComparator" />
+      <item index="4" class="java.lang.String" itemvalue="JUnit.TestGamaComparator.testConcurrentLTStoTA" />
+      <item index="5" class="java.lang.String" itemvalue="JUnit.TestGamaComparator.testCalculateGammaOfOneActivityLTS" />
+      <item index="6" class="java.lang.String" itemvalue="JUnit.TestChoicesGenerators" />
+    </list>
+    <recent_temporary>
+      <list size="5">
+        <item index="0" class="java.lang.String" itemvalue="Application.MonitorsBatch" />
+        <item index="1" class="java.lang.String" itemvalue="JUnit.TestChoicesGenerators" />
+        <item index="2" class="java.lang.String" itemvalue="JUnit.TestGamaComparator.testCalculateGammaOfOneActivityLTS" />
+        <item index="3" class="java.lang.String" itemvalue="JUnit.TestGamaComparator" />
+        <item index="4" class="java.lang.String" itemvalue="JUnit.TestGamaComparator.testConcurrentLTStoTA" />
+      </list>
+    </recent_temporary>
+  </component>
+  <component name="SbtLocalSettings">
+    <option name="externalProjectsViewState">
+      <projects_view />
+    </option>
+  </component>
+  <component name="ShelveChangesManager" show_recycled="false">
+    <option name="remove_strategy" value="false" />
+  </component>
+  <component name="SvnConfiguration">
+    <configuration />
+  </component>
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="87138dcd-1d2d-4dcc-9153-7eface6ae0b4" name="Default" comment="" />
+      <created>1484119211152</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1484119211152</updated>
+      <workItem from="1484119212747" duration="10906000" />
+      <workItem from="1484216653873" duration="7746000" />
+      <workItem from="1484531317669" duration="33256000" />
+      <workItem from="1484806268525" duration="9733000" />
+      <workItem from="1484818901084" duration="68881000" />
+      <workItem from="1485334328760" duration="74828000" />
+      <workItem from="1486366101538" duration="601000" />
+      <workItem from="1486606669247" duration="19857000" />
+      <workItem from="1487315002669" duration="5294000" />
+      <workItem from="1487661260804" duration="292000" />
+      <workItem from="1488185708160" duration="31028000" />
+      <workItem from="1488444316324" duration="245517000" />
+      <workItem from="1490750322824" duration="2597000" />
+      <workItem from="1490763849247" duration="3413000" />
+      <workItem from="1491457018279" duration="41608000" />
+      <workItem from="1492399496039" duration="20909000" />
+      <workItem from="1493096511926" duration="314000" />
+      <workItem from="1493629072087" duration="497000" />
+      <workItem from="1494221627965" duration="2000" />
+      <workItem from="1494298257573" duration="1815000" />
+      <workItem from="1496811975159" duration="51261000" />
+      <workItem from="1498010284015" duration="167659000" />
+      <workItem from="1500441235626" duration="26908000" />
+      <workItem from="1500529404370" duration="15706000" />
+      <workItem from="1500604068113" duration="6905000" />
+      <workItem from="1500622404732" duration="62308000" />
+      <workItem from="1501134047765" duration="31766000" />
+      <workItem from="1501464498201" duration="11316000" />
+      <workItem from="1501490978180" duration="12964000" />
+      <workItem from="1501581694750" duration="31333000" />
+      <workItem from="1501827783963" duration="187854000" />
+      <workItem from="1503032899619" duration="12799000" />
+      <workItem from="1503052852877" duration="165976000" />
+      <workItem from="1505461605568" duration="83062000" />
+      <workItem from="1508736417308" duration="71179000" />
+      <workItem from="1510707919471" duration="4316000" />
+      <workItem from="1510899433081" duration="24297000" />
+      <workItem from="1512367395631" duration="24298000" />
+      <workItem from="1513068247962" duration="1268000" />
+      <workItem from="1513327626364" duration="2861000" />
+      <workItem from="1513846129186" duration="5000" />
+      <workItem from="1513914869573" duration="4969000" />
+      <workItem from="1517224998858" duration="1745000" />
+      <workItem from="1517279021046" duration="2950000" />
+      <workItem from="1519025913718" duration="238000" />
+      <workItem from="1519448790674" duration="11000" />
+      <workItem from="1521098218916" duration="615000" />
+      <workItem from="1521175474281" duration="25902000" />
+      <workItem from="1521357893189" duration="466000" />
+      <workItem from="1521361817386" duration="1858000" />
+      <workItem from="1521364057252" duration="6050000" />
+      <workItem from="1521373787452" duration="272000" />
+      <workItem from="1521375642033" duration="3178000" />
+      <workItem from="1521558601990" duration="23000" />
+      <workItem from="1521788533013" duration="1833000" />
+      <workItem from="1526630180463" duration="296000" />
+      <workItem from="1529989102533" duration="39656000" />
+      <workItem from="1532584275374" duration="13245000" />
+      <workItem from="1533174054504" duration="1737000" />
+      <workItem from="1534224172701" duration="67186000" />
+      <workItem from="1535595288140" duration="2000" />
+      <workItem from="1535606858759" duration="19957000" />
+      <workItem from="1536729786625" duration="362000" />
+      <workItem from="1542079414244" duration="2311000" />
+      <workItem from="1542860903533" duration="421000" />
+      <workItem from="1544496286204" duration="4665000" />
+      <workItem from="1547632867006" duration="140000" />
+      <workItem from="1547633053427" duration="1513000" />
+      <workItem from="1547700930893" duration="10330000" />
+      <workItem from="1552477588031" duration="2042000" />
+      <workItem from="1556172000951" duration="823000" />
+      <workItem from="1562216972175" duration="2531000" />
+      <workItem from="1562228524630" duration="128000" />
+      <workItem from="1573003211103" duration="1296000" />
+      <workItem from="1580177078864" duration="15304000" />
+    </task>
+    <task id="LOCAL-00001" summary="Adding field outputs to solve duplicated lines when printing in all outputs.">
+      <created>1499852060828</created>
+      <option name="number" value="00001" />
+      <option name="presentableId" value="LOCAL-00001" />
+      <option name="project" value="LOCAL" />
+      <updated>1499852060828</updated>
+    </task>
+    <task id="LOCAL-00002" summary="Avoiding iterating all the states in each loop.">
+      <created>1499852113110</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1499852113110</updated>
+    </task>
+    <task id="LOCAL-00003" summary="Removing unreachable states in parallel composer.">
+      <created>1499854034812</created>
+      <option name="number" value="00003" />
+      <option name="presentableId" value="LOCAL-00003" />
+      <option name="project" value="LOCAL" />
+      <updated>1499854034812</updated>
+    </task>
+    <task id="LOCAL-00004" summary="Unifiying prunning environment function into Prunning Utilities.">
+      <created>1499928773061</created>
+      <option name="number" value="00004" />
+      <option name="presentableId" value="LOCAL-00004" />
+      <option name="project" value="LOCAL" />
+      <updated>1499928773061</updated>
+    </task>
+    <task id="LOCAL-00005" summary="Removing unused, complicated, and confusing class hierarchy in LatencyEvaluator.">
+      <created>1499931180174</created>
+      <option name="number" value="00005" />
+      <option name="presentableId" value="LOCAL-00005" />
+      <option name="project" value="LOCAL" />
+      <updated>1499931180174</updated>
+    </task>
+    <task id="LOCAL-00006" summary="Adding debug file option.">
+      <created>1499931224754</created>
+      <option name="number" value="00006" />
+      <option name="presentableId" value="LOCAL-00006" />
+      <option name="project" value="LOCAL" />
+      <updated>1499931224754</updated>
+    </task>
+    <task id="LOCAL-00007" summary="Various refactor and using ChanelManager in some parts of the code.">
+      <created>1500371619982</created>
+      <option name="number" value="00007" />
+      <option name="presentableId" value="LOCAL-00007" />
+      <option name="project" value="LOCAL" />
+      <updated>1500371619982</updated>
+    </task>
+    <task id="LOCAL-00008" summary="Removing unused class.">
+      <created>1500430552654</created>
+      <option name="number" value="00008" />
+      <option name="presentableId" value="LOCAL-00008" />
+      <option name="project" value="LOCAL" />
+      <updated>1500430552654</updated>
+    </task>
+    <task id="LOCAL-00009" summary="Making get initiating and terming of an acticity  public.">
+      <created>1500622716610</created>
+      <option name="number" value="00009" />
+      <option name="presentableId" value="LOCAL-00009" />
+      <option name="project" value="LOCAL" />
+      <updated>1500622716610</updated>
+    </task>
+    <task id="LOCAL-00010" summary="* Big refactor and bug fixing that includes:&#10; - Removing many unnecessary classes related to the generation of schedulers. &#10; - Unifying repeated behaviour.&#10; - Removing the code that was using the label of the events to categorize the actions between uncontrollable and end of event. &#10; - Fixing the categorization of the eventes taking into account the activity definitions, but leaving one ending event per activity. &#10; &#10;* Tests: &#10; - Tests for the generation of choices (SchedulerChoicesBuilder and ControllerChoicesBuilder)&#10; - Separating the mockup parsing functions into a new class. &#10; - Implementing mockup methods for LTSs, ActivityDefinitions, and Choices.">
+      <created>1500623408619</created>
+      <option name="number" value="00010" />
+      <option name="presentableId" value="LOCAL-00010" />
+      <option name="project" value="LOCAL" />
+      <updated>1500623408619</updated>
+    </task>
+    <task id="LOCAL-00011" summary="Changing system out to debug out">
+      <created>1500970324759</created>
+      <option name="number" value="00011" />
+      <option name="presentableId" value="LOCAL-00011" />
+      <option name="project" value="LOCAL" />
+      <updated>1500970324759</updated>
+    </task>
+    <task id="LOCAL-00012" summary="Comment about how were composed the states.">
+      <created>1500970403216</created>
+      <option name="number" value="00012" />
+      <option name="presentableId" value="LOCAL-00012" />
+      <option name="project" value="LOCAL" />
+      <updated>1500970403216</updated>
+    </task>
+    <task id="LOCAL-00013" summary="Description of the SchedulerGenerator class.">
+      <created>1500970509193</created>
+      <option name="number" value="00013" />
+      <option name="presentableId" value="LOCAL-00013" />
+      <option name="project" value="LOCAL" />
+      <updated>1500970509193</updated>
+    </task>
+    <task id="LOCAL-00014" summary="* Big refactor and bug fixing that includes:&#10;- Removing translators and simplifying the implementation under the assumption that we will always have a composition of the environment and the controller when comparing (i.e.: Pair&lt;S,S&gt;).&#10;- Reimplemeting the translation from LTS to pseudo-TA, and Gamma calculation given this new structure taking into account activity definitions in the complete process (there were parts that were still using the sActivity/eActivity pattern based on strings).&#10;- Encapsulation the parameter that was used to measure the end-to-end time in a structure with the gamma expression. &#10;* First iteration of tests for the comparison between controllers.">
+      <created>1503365559015</created>
+      <option name="number" value="00014" />
+      <option name="presentableId" value="LOCAL-00014" />
+      <option name="project" value="LOCAL" />
+      <updated>1503365559015</updated>
+    </task>
+    <task id="LOCAL-00015" summary="Fixing the imports affected by moving classes in the previous commit.">
+      <created>1503366803310</created>
+      <option name="number" value="00015" />
+      <option name="presentableId" value="LOCAL-00015" />
+      <option name="project" value="LOCAL" />
+      <updated>1503366803310</updated>
+    </task>
+    <task id="LOCAL-00016" summary="Adding a method that let us calculate the gamma of the full controller before being scheduled. &#10;">
+      <created>1503482217208</created>
+      <option name="number" value="00016" />
+      <option name="presentableId" value="LOCAL-00016" />
+      <option name="project" value="LOCAL" />
+      <updated>1503482217208</updated>
+    </task>
+    <task id="LOCAL-00017" summary="Refactoring some parts of the code into methods in GammaComparator.">
+      <created>1503482301571</created>
+      <option name="number" value="00017" />
+      <option name="presentableId" value="LOCAL-00017" />
+      <option name="project" value="LOCAL" />
+      <updated>1503482301571</updated>
+    </task>
+    <task id="LOCAL-00018" summary="Taking into account the running activities in the  initial state when doing the partial comparison in the better latency controller.">
+      <created>1503568927451</created>
+      <option name="number" value="00018" />
+      <option name="presentableId" value="LOCAL-00018" />
+      <option name="project" value="LOCAL" />
+      <updated>1503568927451</updated>
+    </task>
+    <task id="LOCAL-00019" summary="Refactoring the evaluate latency part of the code into a different method.">
+      <created>1503568995198</created>
+      <option name="number" value="00019" />
+      <option name="presentableId" value="LOCAL-00019" />
+      <option name="project" value="LOCAL" />
+      <updated>1503568995198</updated>
+    </task>
+    <task id="LOCAL-00020" summary="Re-initializing the results when interating all is true and refactoring of the getResults using the function defined in Result.class">
+      <created>1503913272071</created>
+      <option name="number" value="00020" />
+      <option name="presentableId" value="LOCAL-00020" />
+      <option name="project" value="LOCAL" />
+      <updated>1503913272071</updated>
+    </task>
+    <task id="LOCAL-00021" summary="Use the full comparison first and then the scheduled one.">
+      <created>1503913357751</created>
+      <option name="number" value="00021" />
+      <option name="presentableId" value="LOCAL-00021" />
+      <option name="project" value="LOCAL" />
+      <updated>1503913357751</updated>
+    </task>
+    <task id="LOCAL-00022" summary="Adding some methods for latency evaluation&#10;Adding a safety property for each activity that does not allow to execute an activity more than once until reaching a goal state.">
+      <created>1510109360747</created>
+      <option name="number" value="00022" />
+      <option name="presentableId" value="LOCAL-00022" />
+      <option name="project" value="LOCAL" />
+      <updated>1510109360747</updated>
+    </task>
+    <task id="LOCAL-00023" summary="Removed unused classes.">
+      <created>1510192401633</created>
+      <option name="number" value="00023" />
+      <option name="presentableId" value="LOCAL-00023" />
+      <option name="project" value="LOCAL" />
+      <updated>1510192401633</updated>
+    </task>
+    <task id="LOCAL-00024" summary="Removing unnecessary comment.">
+      <created>1513915208463</created>
+      <option name="number" value="00024" />
+      <option name="presentableId" value="LOCAL-00024" />
+      <option name="project" value="LOCAL" />
+      <updated>1513915208463</updated>
+    </task>
+    <task id="LOCAL-00025" summary="Changes in the definitions of how to generate schedulers.">
+      <created>1513935662027</created>
+      <option name="number" value="00025" />
+      <option name="presentableId" value="LOCAL-00025" />
+      <option name="project" value="LOCAL" />
+      <updated>1513935662028</updated>
+    </task>
+    <task id="LOCAL-00026" summary="Changes from merge.">
+      <created>1513935764758</created>
+      <option name="number" value="00026" />
+      <option name="presentableId" value="LOCAL-00026" />
+      <option name="project" value="LOCAL" />
+      <updated>1513935764758</updated>
+    </task>
+    <task id="LOCAL-00027" summary="Changing how to calculate the rank function of the heuristic.">
+      <created>1513935858927</created>
+      <option name="number" value="00027" />
+      <option name="presentableId" value="LOCAL-00027" />
+      <option name="project" value="LOCAL" />
+      <updated>1513935858927</updated>
+    </task>
+    <task id="LOCAL-00028" summary="Removing the limit of schedulers when comparing.">
+      <created>1513935942513</created>
+      <option name="number" value="00028" />
+      <option name="presentableId" value="LOCAL-00028" />
+      <option name="project" value="LOCAL" />
+      <updated>1513935942513</updated>
+    </task>
+    <task id="LOCAL-00029" summary="Adding some logs.">
+      <created>1513936040049</created>
+      <option name="number" value="00029" />
+      <option name="presentableId" value="LOCAL-00029" />
+      <option name="project" value="LOCAL" />
+      <updated>1513936040049</updated>
+    </task>
+    <task id="LOCAL-00030" summary="Keeping the state in the toString method when is not a collection.">
+      <created>1513936323378</created>
+      <option name="number" value="00030" />
+      <option name="presentableId" value="LOCAL-00030" />
+      <option name="project" value="LOCAL" />
+      <updated>1513936323378</updated>
+    </task>
+    <task id="LOCAL-00031" summary="Logging the values of the schedulers.">
+      <created>1513936379901</created>
+      <option name="number" value="00031" />
+      <option name="presentableId" value="LOCAL-00031" />
+      <option name="project" value="LOCAL" />
+      <updated>1513936379901</updated>
+    </task>
+    <task id="LOCAL-00032" summary="Logging some information when the plant is or is not a DAG.">
+      <created>1513936681960</created>
+      <option name="number" value="00032" />
+      <option name="presentableId" value="LOCAL-00032" />
+      <option name="project" value="LOCAL" />
+      <updated>1513936681961</updated>
+    </task>
+    <task id="LOCAL-00033" summary="When using the LTSChoiceView in the optimal solution, just compare the controllable choices instead of the uncontrollable ones that are supposed to be the same.">
+      <created>1513936825516</created>
+      <option name="number" value="00033" />
+      <option name="presentableId" value="LOCAL-00033" />
+      <option name="project" value="LOCAL" />
+      <updated>1513936825516</updated>
+    </task>
+    <task id="LOCAL-00034" summary="Adding also the uncontrollable actions in the initial state when making an View. &#10;If the uncontrollable actions are not enabled then the definition of scheduler does not work propertly.">
+      <created>1521215707791</created>
+      <option name="number" value="00034" />
+      <option name="presentableId" value="LOCAL-00034" />
+      <option name="project" value="LOCAL" />
+      <updated>1521215707791</updated>
+    </task>
+    <task id="LOCAL-00035" summary="Changing the internal structure of Choice to a list instead of a pair.">
+      <created>1521215738375</created>
+      <option name="number" value="00035" />
+      <option name="presentableId" value="LOCAL-00035" />
+      <option name="project" value="LOCAL" />
+      <updated>1521215738375</updated>
+    </task>
+    <task id="LOCAL-00036" summary="Change the condition to distinguish a controllable choice to something that makes sense.&#10;Before it was asuming that the it was a controllable choice if it didn't have alternatives. But a fully controllable state also doesn't have alternatives.">
+      <created>1521216313828</created>
+      <option name="number" value="00036" />
+      <option name="presentableId" value="LOCAL-00036" />
+      <option name="project" value="LOCAL" />
+      <updated>1521216313828</updated>
+    </task>
+    <task id="LOCAL-00037" summary="Removed unused method.">
+      <created>1521254536039</created>
+      <option name="number" value="00037" />
+      <option name="presentableId" value="LOCAL-00037" />
+      <option name="project" value="LOCAL" />
+      <updated>1521254536039</updated>
+    </task>
+    <task id="LOCAL-00038" summary="Removed unused code.">
+      <created>1521257541001</created>
+      <option name="number" value="00038" />
+      <option name="presentableId" value="LOCAL-00038" />
+      <option name="project" value="LOCAL" />
+      <updated>1521257541001</updated>
+    </task>
+    <task id="LOCAL-00039" summary="Changing the way schedulers work in the generation and application of controllable actions to be consistent with CDC18 submission. &#10;Adding information about the type of actions in the universal controller (uncontrollable, ends, start, controllable).">
+      <created>1521791727406</created>
+      <option name="number" value="00039" />
+      <option name="presentableId" value="LOCAL-00039" />
+      <option name="project" value="LOCAL" />
+      <updated>1521791727406</updated>
+    </task>
+    <task id="LOCAL-00040" summary="Updating Batch Mode to produce files in the GymGrid Monitor format.">
+      <created>1532684488323</created>
+      <option name="number" value="00040" />
+      <option name="presentableId" value="LOCAL-00040" />
+      <option name="project" value="LOCAL" />
+      <updated>1532684488323</updated>
+    </task>
+    <task id="LOCAL-00041" summary="Updating Batch Mode to produce files in the monitor format.&#10;">
+      <created>1532684588324</created>
+      <option name="number" value="00041" />
+      <option name="presentableId" value="LOCAL-00041" />
+      <option name="project" value="LOCAL" />
+      <updated>1532684588325</updated>
+    </task>
+    <task id="LOCAL-00042" summary="Taking into account the number of observations.">
+      <created>1532686130697</created>
+      <option name="number" value="00042" />
+      <option name="presentableId" value="LOCAL-00042" />
+      <option name="project" value="LOCAL" />
+      <updated>1532686130697</updated>
+    </task>
+    <task id="LOCAL-00043" summary="Adding conditions to label sets">
+      <created>1535096463947</created>
+      <option name="number" value="00043" />
+      <option name="presentableId" value="LOCAL-00043" />
+      <option name="project" value="LOCAL" />
+      <updated>1535096463947</updated>
+    </task>
+    <task id="LOCAL-00044" summary="First version of the code that exports the models from MTSA to Python">
+      <created>1535710502062</created>
+      <option name="number" value="00044" />
+      <option name="presentableId" value="LOCAL-00044" />
+      <option name="project" value="LOCAL" />
+      <updated>1535710502062</updated>
+    </task>
+    <task id="LOCAL-00045" summary="Changing the starts event of activities to set, and exporting just reachability controller.">
+      <created>1536228791640</created>
+      <option name="number" value="00045" />
+      <option name="presentableId" value="LOCAL-00045" />
+      <option name="project" value="LOCAL" />
+      <updated>1536228791640</updated>
+    </task>
+    <task id="LOCAL-00046" summary="Separated Batch File to parse to Monitors.">
+      <created>1547633592014</created>
+      <option name="number" value="00046" />
+      <option name="presentableId" value="LOCAL-00046" />
+      <option name="project" value="LOCAL" />
+      <updated>1547633592014</updated>
+    </task>
+    <option name="localTasksCounter" value="47" />
+    <servers />
+  </component>
+  <component name="TestHistory">
+    <history-entry file="TestChoicesGenerators - 2017.12.05 at 19h 34m 55s.xml">
+      <configuration name="TestChoicesGenerators" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestChoicesGenerators - 2017.12.05 at 19h 40m 28s.xml">
+      <configuration name="TestChoicesGenerators" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestChoicesGenerators - 2017.12.05 at 19h 41m 44s.xml">
+      <configuration name="TestChoicesGenerators" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testComparatorWithChoices - 2017.08.21 at 16h 19m 49s.xml">
+      <configuration name="TestGamaComparator.testComparatorWithChoices" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testComparatorWithChoices - 2017.08.21 at 16h 20m 00s.xml">
+      <configuration name="TestGamaComparator.testComparatorWithChoices" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testComparatorWithChoices - 2017.08.21 at 18h 37m 50s.xml">
+      <configuration name="TestGamaComparator.testComparatorWithChoices" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testComparatorWithChoices - 2017.08.21 at 18h 54m 49s.xml">
+      <configuration name="TestGamaComparator.testComparatorWithChoices" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testComparatorWithChoices - 2017.08.21 at 18h 55m 02s.xml">
+      <configuration name="TestGamaComparator.testComparatorWithChoices" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testConcurrentLTStoTA - 2017.08.21 at 18h 57m 36s.xml">
+      <configuration name="TestGamaComparator.testConcurrentLTStoTA" configurationId="JUnit" />
+    </history-entry>
+    <history-entry file="TestGamaComparator_testConcurrentLTStoTA - 2017.08.21 at 19h 10m 29s.xml">
+      <configuration name="TestGamaComparator.testConcurrentLTStoTA" configurationId="JUnit" />
+    </history-entry>
+  </component>
+  <component name="TimeTrackingManager">
+    <option name="totallyTimeSpent" value="1809190000" />
+  </component>
+  <component name="TodoView">
+    <todo-panel id="selected-file">
+      <is-autoscroll-to-source value="true" />
+    </todo-panel>
+    <todo-panel id="all">
+      <are-packages-shown value="true" />
+      <is-autoscroll-to-source value="true" />
+    </todo-panel>
+  </component>
+  <component name="ToolWindowManager">
+    <frame x="0" y="23" width="1680" height="1027" extended-state="6" />
+    <editor active="false" />
+    <layout>
+      <window_info id="Palette" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
+      <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32942432" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.506937" sideWeight="0.5929019" order="12" side_tool="false" content_ui="tabs" />
+      <window_info id="Palette&#9;" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="9" side_tool="false" content_ui="tabs" />
+      <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24634655" sideWeight="0.31993738" order="11" side_tool="false" content_ui="tabs" />
+      <window_info id="Maven Projects" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.1431801" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.23644578" sideWeight="0.5" order="8" side_tool="false" content_ui="tabs" />
+      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4578442" sideWeight="0.7249478" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Spring" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="9" side_tool="false" content_ui="tabs" />
+      <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32834226" sideWeight="0.5" order="10" side_tool="false" content_ui="tabs" />
+      <window_info id="Designer" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
+      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.2747253" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
+      <window_info id="Database" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="8" side_tool="false" content_ui="tabs" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.32123798" sideWeight="0.73903966" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24969475" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
+      <window_info id="UI Designer" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32962668" sideWeight="0.5" order="3" side_tool="true" content_ui="tabs" />
+      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.30569947" sideWeight="0.68006265" order="3" side_tool="false" content_ui="tabs" />
+      <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
+      <window_info id="Message" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
+      <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Analyze Dataflow to" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32957393" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
+      <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="5" side_tool="false" content_ui="combo" />
+      <window_info id="Dynamic Properties" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Documentation" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="FLOATING" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" x="2020" y="-71" width="2258" height="1217" />
+      <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Coverage" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.29692557" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
+    </layout>
+    <layout-to-restore>
+      <window_info id="Palette" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
+      <window_info id="Cvs" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="5" side_tool="false" content_ui="tabs" />
+      <window_info id="Message" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
+      <window_info id="Commander" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Event Log" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24634655" sideWeight="0.31993738" order="11" side_tool="false" content_ui="tabs" />
+      <window_info id="Maven Projects" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.1431801" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Analyze Dataflow to" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32957393" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" />
+      <window_info id="Designer" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="2" side_tool="false" content_ui="tabs" />
+      <window_info id="Hierarchy" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="5" side_tool="false" content_ui="combo" />
+      <window_info id="Database" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="8" side_tool="false" content_ui="tabs" />
+      <window_info id="Dynamic Properties" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Structure" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.24969475" sideWeight="0.5" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Ant Build" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.25" sideWeight="0.5" order="3" side_tool="false" content_ui="tabs" />
+      <window_info id="UI Designer" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Debug" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.30569947" sideWeight="0.68006265" order="3" side_tool="false" content_ui="tabs" />
+      <window_info id="TODO" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32942432" sideWeight="0.5" order="6" side_tool="false" content_ui="tabs" />
+      <window_info id="Messages" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.506937" sideWeight="0.5929019" order="12" side_tool="false" content_ui="tabs" />
+      <window_info id="Palette&#9;" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="9" side_tool="false" content_ui="tabs" />
+      <window_info id="Documentation" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="FLOATING" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="0" side_tool="false" content_ui="tabs" x="2020" y="-71" width="2258" height="1217" />
+      <window_info id="Inspection" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.4" sideWeight="0.5" order="7" side_tool="false" content_ui="tabs" />
+      <window_info id="Version Control" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.23644578" sideWeight="0.5" order="8" side_tool="false" content_ui="tabs" />
+      <window_info id="Run" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.4578442" sideWeight="0.7249478" order="4" side_tool="false" content_ui="tabs" />
+      <window_info id="Coverage" active="false" anchor="right" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.29692557" sideWeight="0.5" order="2" side_tool="true" content_ui="tabs" />
+      <window_info id="Spring" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.33" sideWeight="0.5" order="9" side_tool="false" content_ui="tabs" />
+      <window_info id="Terminal" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32834226" sideWeight="0.5" order="10" side_tool="false" content_ui="tabs" />
+      <window_info id="Project" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="true" show_stripe_button="true" weight="0.2747253" sideWeight="0.5" order="0" side_tool="false" content_ui="combo" />
+      <window_info id="Find" active="false" anchor="bottom" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32123798" sideWeight="0.73903966" order="1" side_tool="false" content_ui="tabs" />
+      <window_info id="Favorites" active="false" anchor="left" auto_hide="false" internal_type="DOCKED" type="DOCKED" visible="false" show_stripe_button="true" weight="0.32962668" sideWeight="0.5" order="3" side_tool="true" content_ui="tabs" />
+    </layout-to-restore>
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State>
+              <option name="RECENTLY_FILTERED_USER_GROUPS">
+                <collection />
+              </option>
+              <option name="RECENTLY_FILTERED_BRANCH_GROUPS">
+                <collection />
+              </option>
+            </State>
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+  <component name="VcsContentAnnotationSettings">
+    <option name="myLimit" value="2678400000" />
+  </component>
+  <component name="VcsManagerConfiguration">
+    <MESSAGE value="Removed unused classes." />
+    <MESSAGE value="Remove minor comment" />
+    <MESSAGE value="Removing unnecessary comment." />
+    <MESSAGE value="Changes in the definitions of how to generate schedulers." />
+    <MESSAGE value="Changing how to calculate the rank function of the heuristic." />
+    <MESSAGE value="Removing the limit of schedulers when comparing." />
+    <MESSAGE value="Adding some logs." />
+    <MESSAGE value="Keeping the state in the toString method when is not a collection." />
+    <MESSAGE value="Logging the values of the schedulers." />
+    <MESSAGE value="Logging some information when the plant is or is not a DAG." />
+    <MESSAGE value="When using the LTSChoiceView in the optimal solution, just compare the controllable choices instead of the uncontrollable ones that are supposed to be the same." />
+    <MESSAGE value="Adding also the uncontrollable actions in the initial state when making an View. &#10;If the uncontrollable actions are not enabled then the definition of scheduler does not work propertly." />
+    <MESSAGE value="Changing the internal structure of Choice to a list instead of a pair." />
+    <MESSAGE value="Change the condition to distinguish a controllable choice to something that makes sense.&#10;Before it was asuming that the it was a controllable choice if it didn't have alternatives. But a fully controllable state also doesn't have alternatives." />
+    <MESSAGE value="Removed unused method." />
+    <MESSAGE value="Removed unused code." />
+    <MESSAGE value="Changing the way schedulers work in the generation and application of controllable actions to be consistent with CDC18 submission. &#10;Adding information about the type of actions in the universal controller (uncontrollable, ends, start, controllable)." />
+    <MESSAGE value="Updating Batch Mode to produce files in the GymGrid Monitor format." />
+    <MESSAGE value="Changes from merge." />
+    <MESSAGE value="Updating Batch Mode to produce files in the monitor format.&#10;" />
+    <MESSAGE value="Taking into account the number of observations." />
+    <MESSAGE value="Adding conditions to label sets" />
+    <MESSAGE value="First version of the code that exports the models from MTSA to Python" />
+    <MESSAGE value="Changing the starts event of activities to set, and exporting just reachability controller." />
+    <MESSAGE value="Separated Batch File to parse to Monitors." />
+    <option name="LAST_COMMIT_MESSAGE" value="Separated Batch File to parse to Monitors." />
+  </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>200</line>
+          <properties />
+          <option name="timeStamp" value="256" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>32</line>
+          <properties />
+          <option name="timeStamp" value="276" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>370</line>
+          <properties />
+          <option name="timeStamp" value="278" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>350</line>
+          <properties />
+          <option name="timeStamp" value="288" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>170</line>
+          <properties />
+          <option name="timeStamp" value="291" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>386</line>
+          <properties />
+          <option name="timeStamp" value="295" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>42</line>
+          <properties />
+          <option name="timeStamp" value="301" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/reachability/TestUniversalReachabilityController.java</url>
+          <line>234</line>
+          <properties />
+          <option name="timeStamp" value="305" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/HeuristicControllerSynthesiser.java</url>
+          <line>29</line>
+          <properties />
+          <option name="timeStamp" value="335" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/LTSControllerSynthesiserImpl.java</url>
+          <line>40</line>
+          <properties />
+          <option name="timeStamp" value="346" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/util/GRGameBuilder.java</url>
+          <line>45</line>
+          <properties />
+          <option name="timeStamp" value="347" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>1563</line>
+          <properties />
+          <option name="timeStamp" value="348" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>2111</line>
+          <properties />
+          <option name="timeStamp" value="349" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java</url>
+          <line>2422</line>
+          <properties />
+          <option name="timeStamp" value="350" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/lts/ltl/PredicateDefinition.java</url>
+          <line>77</line>
+          <properties />
+          <option name="timeStamp" value="366" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>1615</line>
+          <properties />
+          <option name="timeStamp" value="369" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java</url>
+          <line>2204</line>
+          <properties />
+          <option name="timeStamp" value="385" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/ar/dc/uba/output/TextFile.java</url>
+          <line>43</line>
+          <properties />
+          <option name="timeStamp" value="399" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestChoicesGenerators.java</url>
+          <line>127</line>
+          <properties />
+          <option name="timeStamp" value="473" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestChoicesGenerators.java</url>
+          <line>90</line>
+          <properties />
+          <option name="timeStamp" value="478" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java</url>
+          <line>164</line>
+          <properties />
+          <option name="timeStamp" value="549" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java</url>
+          <line>123</line>
+          <properties />
+          <option name="timeStamp" value="567" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java</url>
+          <line>158</line>
+          <properties />
+          <option name="timeStamp" value="580" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java</url>
+          <line>91</line>
+          <properties />
+          <option name="timeStamp" value="619" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestChoicesGenerators.java</url>
+          <line>97</line>
+          <properties />
+          <option name="timeStamp" value="642" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/BetterLatencyControlProblem.java</url>
+          <line>75</line>
+          <properties />
+          <option name="timeStamp" value="706" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/BetterLatencyControlProblem.java</url>
+          <line>87</line>
+          <properties />
+          <option name="timeStamp" value="712" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/BetterLatencyControlProblem.java</url>
+          <line>95</line>
+          <properties />
+          <option name="timeStamp" value="752" />
+        </line-breakpoint>
+        <line-breakpoint type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/gr/concurrency/HeuristicPrunningGameSolver.java</url>
+          <line>213</line>
+          <properties />
+          <option name="timeStamp" value="759" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerGenerator.java</url>
+          <line>85</line>
+          <properties />
+          <option name="timeStamp" value="764" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>2027</line>
+          <properties />
+          <option name="timeStamp" value="769" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <condition expression="right==null" language="JAVA" />
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/MySMT.java</url>
+          <line>85</line>
+          <properties />
+          <option name="timeStamp" value="775" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>1962</line>
+          <properties />
+          <option name="timeStamp" value="776" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>2036</line>
+          <properties />
+          <option name="timeStamp" value="782" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>1835</line>
+          <properties />
+          <option name="timeStamp" value="798" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/BatchMode.java</url>
+          <line>74</line>
+          <properties />
+          <option name="timeStamp" value="806" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/NondetControlProblem.java</url>
+          <line>109</line>
+          <properties />
+          <option name="timeStamp" value="812" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java</url>
+          <line>377</line>
+          <properties />
+          <option name="timeStamp" value="819" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/control/util/GoalDefToControllerGoal.java</url>
+          <line>178</line>
+          <properties />
+          <option name="timeStamp" value="867" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <condition expression="myGamma==null || otherGamma ==null" language="JAVA" />
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/SchedulerByComparator.java</url>
+          <line>127</line>
+          <properties />
+          <option name="timeStamp" value="868" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <condition expression="calculated.get(a.getInitial()) == null" language="JAVA" />
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java</url>
+          <line>276</line>
+          <properties />
+          <option name="timeStamp" value="870" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <condition expression="pendings.isEmpty()" language="JAVA" />
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java</url>
+          <line>307</line>
+          <properties />
+          <option name="timeStamp" value="872" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/BatchMode.java</url>
+          <line>82</line>
+          <properties />
+          <option name="timeStamp" value="874" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>1570</line>
+          <properties />
+          <option name="timeStamp" value="875" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java</url>
+          <line>30</line>
+          <properties />
+          <option name="timeStamp" value="877" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java</url>
+          <line>71</line>
+          <properties />
+          <option name="timeStamp" value="878" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java</url>
+          <line>101</line>
+          <properties />
+          <option name="timeStamp" value="879" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java</url>
+          <line>61</line>
+          <properties />
+          <option name="timeStamp" value="881" />
+        </line-breakpoint>
+        <line-breakpoint enabled="true" type="java-line">
+          <url>file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java</url>
+          <line>1601</line>
+          <properties />
+          <option name="timeStamp" value="886" />
+        </line-breakpoint>
+      </breakpoints>
+      <breakpoints-dialog>
+        <breakpoints-dialog />
+      </breakpoints-dialog>
+      <option name="time" value="887" />
+    </breakpoint-manager>
+    <watches-manager>
+      <configuration name="JUnit">
+        <watch expression="a" />
+        <watch expression="a.transitions.values" />
+        <watch expression="((HashMap)automaton.transitions.values).entrySet().toArray()[0]" custom="java.util.HashMap" />
+        <watch expression="phi" />
+      </configuration>
+      <configuration name="Application">
+        <watch expression="cs" />
+        <watch expression="c" />
+        <watch expression="pendingGoal.safetyDefinitions" />
+        <watch expression="((HashMap.Entry)((HashMap)choices).entrySet().toArray()[11]).getKey()" custom="java.util.HashMap.Entry,java.util.HashMap" />
+        <watch expression="c" />
+        <watch expression="trans" />
+        <watch expression="channelmanager" language="JAVA" />
+        <watch expression="ChannelManager.getInstance().getMode()" language="JAVA" />
+        <watch expression="myChannelManager" language="JAVA" />
+        <watch expression="myChanelManager.getMode()" language="JAVA" />
+      </configuration>
+      <configuration name="MavenRunConfiguration">
+        <watch expression="controller1" />
+        <watch expression="((ActionName)((Vector)((LabelSet)this).labels).get(0)).locals" custom="ltsa.lts.LabelSet,ltsa.lts.ActionName,java.util.Vector" />
+        <watch expression="((LabelSet)this).labels" custom="ltsa.lts.LabelSet" />
+        <watch expression="this.this$0" custom="java.util.Enumeration" />
+        <watch expression="myGamma" />
+      </configuration>
+    </watches-manager>
+  </component>
+  <component name="antWorkspaceConfiguration">
+    <option name="IS_AUTOSCROLL_TO_SOURCE" value="false" />
+    <option name="FILTER_TARGETS" value="false" />
+  </component>
+  <component name="editorHistoryManager">
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/GenericChooser.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-836">
+          <caret line="18" column="22" lean-forward="false" selection-start-line="18" selection-start-column="22" selection-end-line="18" selection-end-column="22" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/EnvScheduler.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="68">
+          <caret line="6" column="13" lean-forward="false" selection-start-line="6" selection-start-column="13" selection-end-line="6" selection-end-column="13" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/StrategyIterator.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="306">
+          <caret line="22" column="42" lean-forward="false" selection-start-line="22" selection-start-column="42" selection-end-line="22" selection-end-column="42" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/ControllerChoicesBuilder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="204">
+          <caret line="16" column="13" lean-forward="false" selection-start-line="16" selection-start-column="13" selection-end-line="16" selection-end-column="13" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerChoicesBuilder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="475">
+          <caret line="63" column="27" lean-forward="false" selection-start-line="63" selection-start-column="20" selection-end-line="63" selection-end-column="27" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/Mode.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="102">
+          <caret line="6" column="53" lean-forward="false" selection-start-line="6" selection-start-column="53" selection-end-line="6" selection-end-column="53" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/ControllerChooser.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="153">
+          <caret line="9" column="16" lean-forward="true" selection-start-line="9" selection-start-column="16" selection-end-line="9" selection-end-column="16" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SchedulerGenerator.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="459">
+          <caret line="34" column="39" lean-forward="false" selection-start-line="34" selection-start-column="39" selection-end-line="34" selection-end-column="39" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSTools/ac/ic/doc/mtstools/model/TransitionSystem.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="119">
+          <caret line="8" column="16" lean-forward="false" selection-start-line="8" selection-start-column="16" selection-end-line="8" selection-end-column="16" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/LatencyTester.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-1261">
+          <caret line="25" column="11" lean-forward="false" selection-start-line="25" selection-start-column="11" selection-end-line="25" selection-end-column="11" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/control/util/ControllerUtils.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="200">
+          <caret line="154" column="36" lean-forward="false" selection-start-line="154" selection-start-column="36" selection-end-line="154" selection-end-column="36" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/utils/LatencyUtils.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="544">
+          <caret line="45" column="5" lean-forward="false" selection-start-line="45" selection-start-column="5" selection-end-line="45" selection-end-column="5" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="jar:///Library/Java/JavaVirtualMachines/jdk1.7.0_79.jdk/Contents/Home/src.zip!/java/io/FileWriter.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="847">
+          <caret line="106" column="0" lean-forward="false" selection-start-line="106" selection-start-column="0" selection-end-line="106" selection-end-column="0" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/ar/dc/uba/output/MessageType.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="102">
+          <caret line="6" column="90" lean-forward="false" selection-start-line="6" selection-start-column="84" selection-end-line="6" selection-end-column="90" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/gr/knowledge/KnowledgeGRGameSolver.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="541">
+          <caret line="211" column="36" lean-forward="false" selection-start-line="211" selection-start-column="36" selection-end-line="211" selection-end-column="36" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/NondetControlProblem.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="221">
+          <caret line="60" column="67" lean-forward="false" selection-start-line="60" selection-start-column="52" selection-end-line="60" selection-end-column="67" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="jar:///Library/Java/JavaVirtualMachines/jdk1.7.0_79.jdk/Contents/Home/src.zip!/java/util/Map.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="201">
+          <caret line="199" column="6" lean-forward="false" selection-start-line="199" selection-start-column="6" selection-end-line="199" selection-end-column="6" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/BetterLatencyControlProblem.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="6018">
+          <caret line="377" column="30" lean-forward="false" selection-start-line="377" selection-start-column="23" selection-end-line="377" selection-end-column="30" />
+          <folding>
+            <element signature="imports" expanded="false" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/control/util/GoalDefToControllerGoal.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="2669">
+          <caret line="178" column="2" lean-forward="false" selection-start-line="178" selection-start-column="2" selection-end-line="178" selection-end-column="2" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/KenjiExample.lts">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="340">
+          <caret line="20" column="0" lean-forward="false" selection-start-line="20" selection-start-column="0" selection-end-line="20" selection-end-column="0" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/graph1.lts">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="646">
+          <caret line="38" column="0" lean-forward="false" selection-start-line="38" selection-start-column="0" selection-end-line="42" selection-end-column="33" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/SolutionsChoicesBuilder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="847">
+          <caret line="69" column="30" lean-forward="false" selection-start-line="69" selection-start-column="11" selection-end-line="69" selection-end-column="30" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/schedulers/ChoicesBuilder.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="663">
+          <caret line="47" column="43" lean-forward="false" selection-start-line="47" selection-start-column="43" selection-end-line="47" selection-end-column="43" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/ui/LTSDrawWindow.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="17">
+          <caret line="285" column="22" lean-forward="false" selection-start-line="285" selection-start-column="20" selection-end-line="285" selection-end-column="22" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/ar/dc/uba/output/ChannelManager.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="119">
+          <caret line="15" column="13" lean-forward="false" selection-start-line="15" selection-start-column="13" selection-end-line="15" selection-end-column="13" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="jar:///Library/Java/JavaVirtualMachines/jdk1.7.0_79.jdk/Contents/Home/src.zip!/java/lang/Object.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="680">
+          <caret line="63" column="33" lean-forward="false" selection-start-line="63" selection-start-column="33" selection-end-line="63" selection-end-column="33" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/out/artifacts/mtsa_monitors_jar/files/reachability_goal.py" />
+    <entry file="file://$PROJECT_DIR$/pom.xml">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="306">
+          <caret line="18" column="24" lean-forward="false" selection-start-line="18" selection-start-column="24" selection-end-line="18" selection-end-column="24" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="jar:///Library/Java/JavaVirtualMachines/jdk1.7.0_79.jdk/Contents/Home/jre/lib/rt.jar!/sun/org/mozilla/javascript/internal/TokenStream.class">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="11254">
+          <caret line="689" column="25" lean-forward="true" selection-start-line="689" selection-start-column="25" selection-end-line="689" selection-end-column="25" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/RobotProtocolClient/robotProtocolClient/NXTClientProject.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="160">
+          <caret line="256" column="23" lean-forward="false" selection-start-line="256" selection-start-column="23" selection-end-line="256" selection-end-column="23" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/Gamma.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="255">
+          <caret line="17" column="36" lean-forward="true" selection-start-line="17" selection-start-column="36" selection-end-line="17" selection-end-column="36" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSAClient/ac/ic/doc/mtsa/MTSCompiler.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="136">
+          <caret line="20" column="60" lean-forward="true" selection-start-line="20" selection-start-column="60" selection-end-line="20" selection-end-column="60" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="jar:///Library/Java/JavaVirtualMachines/jdk1.7.0_79.jdk/Contents/Home/src.zip!/java/util/concurrent/Executor.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="472">
+          <caret line="139" column="9" lean-forward="false" selection-start-line="139" selection-start-column="9" selection-end-line="139" selection-end-column="9" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/ControllerComparator.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="2380">
+          <caret line="160" column="35" lean-forward="true" selection-start-line="160" selection-start-column="35" selection-end-line="160" selection-end-column="35" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/gr/concurrency/ConcurrencyGameSolver.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="68">
+          <caret line="10" column="31" lean-forward="false" selection-start-line="10" selection-start-column="13" selection-end-line="10" selection-end-column="34" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/ui/HPWindow.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="353">
+          <caret line="1964" column="19" lean-forward="false" selection-start-line="1964" selection-start-column="19" selection-end-line="1964" selection-end-column="19" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/model/Heuristic.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="153">
+          <caret line="9" column="0" lean-forward="false" selection-start-line="9" selection-start-column="0" selection-end-line="9" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/game/gr/concurrency/HeuristicPrunningGameSolver.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="68">
+          <caret line="15" column="39" lean-forward="false" selection-start-line="15" selection-start-column="22" selection-end-line="15" selection-end-column="49" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/lts/SymbolTable.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="160">
+          <caret line="83" column="47" lean-forward="false" selection-start-line="83" selection-start-column="47" selection-end-line="83" selection-end-column="47" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/lts/LTSCompiler.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="99">
+          <caret line="2154" column="64" lean-forward="true" selection-start-line="2154" selection-start-column="64" selection-end-line="2154" selection-end-column="64" />
+          <folding>
+            <element signature="e#2677#2678#0" expanded="true" />
+            <element signature="e#2720#2721#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/ui/LTSABatch.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="101">
+          <caret line="163" column="31" lean-forward="true" selection-start-line="163" selection-start-column="31" selection-end-line="163" selection-end-column="31" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/executable/MonitorsBatch.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="294">
+          <caret line="118" column="68" lean-forward="false" selection-start-line="118" selection-start-column="68" selection-end-line="118" selection-end-column="68" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/BatchMode.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="85">
+          <caret line="16" column="27" lean-forward="false" selection-start-line="16" selection-start-column="14" selection-end-line="16" selection-end-column="27" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/lts/Symbol.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="166">
+          <caret line="526" column="49" lean-forward="true" selection-start-line="526" selection-start-column="49" selection-end-line="526" selection-end-column="49" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="jar://$MAVEN_REPOSITORY$/com/microsoft/z3/1.0/z3-1.0.jar!/com/microsoft/z3/Quantifier.class">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="119">
+          <caret line="19" column="19" lean-forward="false" selection-start-line="19" selection-start-column="19" selection-end-line="19" selection-end-column="19" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/HeuristicControllerSynthesiser.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="170">
+          <caret line="23" column="30" lean-forward="false" selection-start-line="23" selection-start-column="21" selection-end-line="23" selection-end-column="36" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/ltsa/dispatcher/TransitionSystemDispatcher.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="185">
+          <caret line="48" column="45" lean-forward="false" selection-start-line="48" selection-start-column="45" selection-end-line="48" selection-end-column="45" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/SchedulerByComparator.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="191">
+          <caret line="121" column="22" lean-forward="false" selection-start-line="121" selection-start-column="18" selection-end-line="121" selection-end-column="25" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/test/java/MTSSynthesis/controller/game/time/TestGamaComparator.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="338">
+          <caret line="92" column="33" lean-forward="false" selection-start-line="92" selection-start-column="12" selection-end-line="92" selection-end-column="33" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/GamaComparator.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="-730">
+          <caret line="149" column="0" lean-forward="true" selection-start-line="149" selection-start-column="0" selection-end-line="149" selection-end-column="0" />
+          <folding />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/src/main/java/MTSSynthesis/controller/gr/time/comparator/MySMT.java">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="246">
+          <caret line="52" column="42" lean-forward="false" selection-start-line="52" selection-start-column="34" selection-end-line="52" selection-end-column="42" />
+          <folding>
+            <element signature="imports" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+  </component>
+  <component name="masterDetails">
+    <states>
+      <state key="ArtifactsStructureConfigurable.UI">
+        <settings>
+          <artifact-editor />
+          <last-edited>mtsa-latency:jar</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+                <option value="0.5" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+      <state key="FacetStructureConfigurable.UI">
+        <settings>
+          <last-edited>No facets are configured</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+      <state key="GlobalLibrariesConfigurable.UI">
+        <settings>
+          <last-edited>scala-sdk-2.12.2</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+      <state key="JdkListConfigurable.UI">
+        <settings>
+          <last-edited>1.7</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+      <state key="ModuleStructureConfigurable.UI">
+        <settings>
+          <last-edited>mtsa</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+                <option value="0.6" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+      <state key="ProjectJDKs.UI">
+        <settings>
+          <last-edited>1.7</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+      <state key="ProjectLibrariesConfigurable.UI">
+        <settings>
+          <last-edited>Maven: aopalliance:aopalliance:1.0</last-edited>
+          <splitter-proportions>
+            <option name="proportions">
+              <list>
+                <option value="0.2" />
+              </list>
+            </option>
+          </splitter-proportions>
+        </settings>
+      </state>
+    </states>
+  </component>
+</project>

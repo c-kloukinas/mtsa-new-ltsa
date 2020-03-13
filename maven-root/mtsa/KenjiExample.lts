@@ -1,0 +1,20 @@
+set Uncontrollable = {u1,u2}
+set Controllable = {c1}
+set Alphabet = {Controllable, Uncontrollable}
+
+M = (c1 -> S1),
+S1 = (u1 -> S2 | u2 -> M),
+S2 = (u1 -> S2).
+
+fluent EventU2 = <u2, Alphabet\{u2}>
+fluent EventU1 =  <u1, Alphabet\{u1}>
+
+
+controllerSpec G1 = {
+	//safety = {}
+	liveness = {EventU1}
+	//failure = {EventU2}
+	controllable = {Controllable}
+}
+
+||C = (M)~{G1}.

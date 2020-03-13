@@ -1,0 +1,76 @@
+range Locations = 0..4
+range Areas = 0..2
+range Robots = 0..1
+
+def Connected(location,area) = (location == 0 && area == 0 || 
+								location == 1 && area == 0 || 
+								location == 2 && area == 0 || location == 2 && area == 1 || 
+								location == 3 && area == 0 || location == 3 && area == 1 || location == 3 && area == 2 || 
+								location == 4 && area == 2 ) 
+
+set FlyFrom = {flyFrom[l:Locations].to[t:Locations].through[a:Areas]} when (t!=l && Connected(l,a) && Connected(t,a))
+set Start = {robot[Robots].{FlyFrom, senseLight}}
+set Ends = {robot[Robots].{red,green,arrive[Locations]}}
+set Controllable = {reach, Start}
+set Alphabet = {Controllable,Ends}
+
+set FlyArea0 = {flyFrom[l:Locations].to[t:Locations].through[0]} when (t!=l && Connected(l,0) && Connected(t,0))
+set FlyArea1 = {flyFrom[l:Locations].to[t:Locations].through[1]} when (t!=l && Connected(l,1) && Connected(t,1))
+set FlyArea2 = {flyFrom[l:Locations].to[t:Locations].through[2]} when (t!=l && Connected(l,2) && Connected(t,2))
+
+ROBOT(ID=0, LOC=0)  = FLYING[LOC],
+FLYING[l:Locations] = (foreach[t:Locations][a:Areas] when (t!=l && Connected(l,a) && Connected(t,a)) robot[ID].flyFrom[l].to[t].through[a] -> robot[ID].arrive[t] -> FLYING[t] |
+					   when (l==3 && t==0 && a==0) robot[ID].senseLight -> SENSING[l]), 
+SENSING[l:Locations] = (robot[ID].green -> FLYING[l] | robot[ID].red -> FLYING[l]).
+
+DUMMY = (reach -> WIN | {Start} -> DUMMY), 
+WIN = (reach -> WIN).	
+
+SENSE = (robot[1].senseLight -> reach -> WIN), 
+WIN = (reach -> WIN).
+
+||Environment = ((ROBOT(0,0)) ||(ROBOT(1,2)) || DUMMY || SENSE).
+
+//TODO: Put the precise set of actions or fix MTSA not to let choose actions that are in the fluent but not in the model. 
+fluent ArriveAt[r:Robots][l:Locations] = <robot[r].arrive[l], {robot[r].FlyFrom}>
+fluent GreenLight[r:Robots] = <robot[r].green, robot[r].senseLight> initially 0
+fluent RedLight[r:Robots] = <robot[r].red, robot[r].senseLight> initially 0
+fluent AtArea[r:Robots][a:Areas] = <robot[r].flyFrom[Locations].to[Locations].through[a], robot[r].arrive[Locations]>
+fluent SenseLight[r:Robots] = <robot[r].senseLight, {robot[r].red, robot[r].green} >
+
+fluent Reach = <reach, Alphabet\{reach}>
+
+
+fluent AtArea0[r:Robots]= <robot[r].FlyArea0, robot[r].arrive[Locations]>
+fluent AtArea1[r:Robots]= <robot[r].FlyArea1, robot[r].arrive[Locations]>
+fluent AtArea2[r:Robots]= <robot[r].FlyArea2, robot[r].arrive[Locations]>
+
+assert MissionRobot1 = ((ArriveAt[1][4] && GreenLight[1]) || (ArriveAt[1][3] && RedLight[1]))
+assert MissionRobot0 = (ArriveAt[0][1])
+
+assert Mission = (MissionRobot1 && MissionRobot0)
+
+ltl_property CheckTrafficLight = [](robot[1].flyFrom[3].to[4].through[2] -> GreenLight[1])
+
+ltl_property OneRobotAtArea0 = []!(AtArea0[0] && AtArea0[1])
+ltl_property OneRobotAtArea1 = []!(AtArea1[0] && AtArea1[1])
+ltl_property OneRobotAtArea2 = []!(AtArea2[0] && AtArea2[1])
+
+ltl_property ReachMission = [](reach -> Mission)
+
+ltl_property SenseOnlyOnce = [](robot[1].senseLight -> !(GreenLight[1] || RedLight[1]))
+
+assert Activities = (AtArea0[0] && AtArea0[1] && AtArea1[0] && AtArea1[1] && AtArea2[0] && AtArea2[1] && SenseLight[1] && SenseLight[0])
+
+controllerSpec Goal = {
+  controllable = {Controllable}
+  liveness = {Reach}
+  reachability
+  heuristic = BEST
+  activityDefinitions = {Activities}
+  safety = {CheckTrafficLight,OneRobotAtArea0,OneRobotAtArea2,OneRobotAtArea1,ReachMission, SenseOnlyOnce}
+}
+
+controller ||Controller = Environment~{Goal}.
+
+||Animated = (Controller).

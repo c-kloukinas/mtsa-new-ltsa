@@ -22,7 +22,7 @@ import java.util.Set;
  */
 public class SchedulerByComparator<S,A> implements Runnable {
 
-	ResultCounter ctr_stats; 
+	ResultCounter allResults;
 	Result ctr_res;
 	Set<Map<S, Integer>> skeletons;
 	ComparatorPool<A, S> comparatorPool;
@@ -41,7 +41,7 @@ public class SchedulerByComparator<S,A> implements Runnable {
 	Set<Fluent> activityFluents;
 	ActivityDefinitions<A> activityDefinitions;
 
-	public SchedulerByComparator(ResultCounter ctr_stats,
+	public SchedulerByComparator(ResultCounter allResults,
 								 Result ctr_res,
 								 Set<Map<S, Integer>> schedulers,
 								 SkeletonBuilder<S, A, Pair<S,S>> skeletonBuilder,
@@ -54,7 +54,7 @@ public class SchedulerByComparator<S,A> implements Runnable {
 								 Set<A> controllableActions,
 								 Set<Fluent> activityFluents,
 								 ActivityDefinitions<A> activityDefinitions) {
-		this.ctr_stats = ctr_stats;
+		this.allResults = allResults;
 		this.ctr_res = ctr_res;
 		this.skeletons = schedulers;
 		this.skeletonBuilder = skeletonBuilder;
@@ -79,7 +79,7 @@ public class SchedulerByComparator<S,A> implements Runnable {
 
 
 	public SchedulerByComparator(
-								 ResultCounter ctr_stats,
+								 ResultCounter allResults,
 								 Result ctr_res,	ComparatorPool<A,S> comparatorPool,
 								 LTS<Pair<S,S>, A> myController,
 								 Set<Pair<S,S>> myFinalStates,
@@ -89,7 +89,7 @@ public class SchedulerByComparator<S,A> implements Runnable {
 								 Set<A> controllableActions,
 								 Set<Fluent> activityFluents,
 								 ActivityDefinitions<A> activityDefinitions) {
-		this(ctr_stats,ctr_res,null,null, comparatorPool, myController, myFinalStates, otherController, otherFinalStates,id,controllableActions, activityFluents, activityDefinitions);
+		this(allResults,ctr_res,null,null, comparatorPool, myController, myFinalStates, otherController, otherFinalStates,id,controllableActions, activityFluents, activityDefinitions);
 	}
 
 
@@ -115,7 +115,7 @@ public class SchedulerByComparator<S,A> implements Runnable {
     public Result nonScheduledCompare(GamaComparator<A,S> comparator){
 		Gamma myGamma = comparator.calculateGamma(myController, myTimedAutomaton);
 		Gamma otherGamma = comparator.calculateGamma(otherController, otherTimedAutomaton);
-		Result res = comparator.compareControllers(myGamma,otherGamma);
+		Result res = comparator.compareGammas(myGamma,otherGamma);
 		return res;
 	}
 
@@ -125,11 +125,11 @@ public class SchedulerByComparator<S,A> implements Runnable {
 		LTS<Pair<S,S>, A> otherControllerScheduled = scheduler.applyTo(otherController);
 		Gamma myGamma = comparator.calculateGamma(myControllerScheduled, myTimedAutomaton);
 		Gamma otherGamma = comparator.calculateGamma(otherControllerScheduled, otherTimedAutomaton);
-		Result res = comparator.compareControllers(myGamma,otherGamma);
-		ctr_stats.addStat(res);
-		if(ctr_stats.contains(Result.INCOMPARABLES) || (ctr_stats.contains(Result.WORSE) && ctr_stats.contains(Result.BETTER))){
+		Result res = comparator.compareGammas(myGamma,otherGamma);
+		allResults.addStat(res);
+		if(allResults.contains(Result.INCOMPARABLES) || (allResults.contains(Result.WORSE) && allResults.contains(Result.BETTER))){
 			ctr_res = Result.INCOMPARABLES;
-			ctr_stats.addStat(Result.INCOMPARABLES);
+			allResults.addStat(Result.INCOMPARABLES);
 			ChannelManager.getInstance().outln(MessageType.TEMPORAL,scheduler.toString());
 		}
 		return ctr_res;

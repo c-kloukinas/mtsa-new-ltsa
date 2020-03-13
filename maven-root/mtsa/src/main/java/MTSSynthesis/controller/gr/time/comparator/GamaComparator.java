@@ -140,8 +140,7 @@ public class GamaComparator<A, S> {
 		}
 	}
 
-	public Result compareControllers(Gamma gamma1, Gamma gamma2){
-		try {
+	public Result compareGammas(Gamma gamma1, Gamma gamma2){
 			if(uses>limit){
 				smt.disposeContext();
 				this.boot(activityDefinitions, activityRelations);
@@ -197,16 +196,17 @@ public class GamaComparator<A, S> {
 					result = Result.BETTER;
 				}
 			}
+		try {
 
 			T2_GT_T1.Dispose();
 			T1_GT_T2.Dispose();
 
 			return result;
-			
+
 		} catch (Z3Exception e) {
 			e.printStackTrace();
 			return Result.EXCEPTION;
-		}		 
+		}
 	}
 
 

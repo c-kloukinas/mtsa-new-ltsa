@@ -64,7 +64,7 @@ public class TestGamaComparator {
         Gamma concurrentGama =comparator.calculateGamma(concurrentComposed, timedAutomataConcurrent);
         Gamma sequentialGama = comparator.calculateGamma(sequentialComposed, timedAutomataSequential);
 
-        Result result = comparator.compareControllers(concurrentGama, sequentialGama);
+        Result result = comparator.compareGammas(concurrentGama, sequentialGama);
 
         Assert.assertTrue(result.equals(expectedResult));
     }
@@ -129,7 +129,7 @@ public class TestGamaComparator {
 
         Gamma gamma = comparator.calculateGamma(sequentialComposed, timedAutomata);
 
-        Result res = comparator.compareControllers(gamma,gamma);
+        Result res = comparator.compareGammas(gamma,gamma);
 
         Assert.assertTrue(res.equals(Result.EQUALLYGOOD));
     }

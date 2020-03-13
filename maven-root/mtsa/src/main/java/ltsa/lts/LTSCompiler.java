@@ -2155,7 +2155,8 @@ public class LTSCompiler {
 			}else if(current.kind == Symbol.ACTIVITY_RELATIONS){
 				this.getActivityRelations(goal);
 			}else if (current.kind == Symbol.REACHABILITY) {
-				next_symbol();
+				goal.setGuaranteeDefinitions(this.controllerSubGoal());
+				//next_symbol();
 				goal.setReachability(true);
 			}else if (current.kind == Symbol.TEST_LATENCY) {
 				next_symbol();
@@ -2178,7 +2179,7 @@ public class LTSCompiler {
 		next_symbol();
 		Heuristic type;
 		if(current.kind == Symbol.BEST_LATENCY)
-			type =  Heuristic.BEST;
+			type =  Heuristic.NON_DOMINATED;
 		else if(current.kind == Symbol.MIN_NON_TRANSIENT)
 			type =  Heuristic.MIN_NT;
 		else if(current.kind == Symbol.MAX_CONCURRENCY)
@@ -2203,8 +2204,8 @@ public class LTSCompiler {
 		else{
 			error(			getArrayValuesAsString(SynthesisType.values()) + " expected after heuristic type definition");
 			type = null;
-		}
-		next_symbol();
+			}
+			next_symbol();
 		return type;
 	}
 

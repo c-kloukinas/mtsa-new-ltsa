@@ -85,10 +85,10 @@ public class SymbolTable {
 		keyword.put("activityDefinitions", Symbol.ACTIVITY_DEFINITIONS);
 		keyword.put ("test_latency", Symbol.TEST_LATENCY);
 		keyword.put("exceptionHandling", Symbol.EXCEPTION_HANDLING);
-		keyword.put("heuristic", Symbol.HEURISTIC_TYPE);
+		keyword.put("algorithm", Symbol.HEURISTIC_TYPE);
 		keyword.put(Heuristic.MIN_NT.toString(), Symbol.MIN_NON_TRANSIENT);
 		keyword.put(Heuristic.MAX_ACT.toString(), Symbol.MAX_CONCURRENCY);
-		keyword.put(Heuristic.BEST.toString(), Symbol.BEST_LATENCY);
+		keyword.put(Heuristic.NON_DOMINATED.toString(), Symbol.BEST_LATENCY);
 		keyword.put("synthesis", Symbol.SYNTHESIS_TYPE);
 		keyword.put(SynthesisType.UNIVERSAL_REACHABILITY.toString(), Symbol.UNIVERSAL_REACHABILITY);
 		keyword.put(SynthesisType.GR1.toString(), Symbol.GR1);

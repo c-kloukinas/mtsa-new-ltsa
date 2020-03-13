@@ -1,0 +1,107 @@
+set ControllableC = {a,b,c,d,e,g}
+set ControllableB = {ControllableC,x,y,z}
+set ControllableA = {ControllableB,f}
+
+set ControllableC2 = {a,b,c,d,g}
+set ControllableB2 = {ControllableC,y,z}
+set ControllableA2 = {ControllableC,y,z,f}
+
+GRAPH1 = (a -> ONE | b-> THREE), 
+ONE    = (b -> TWO), 
+TWO    = (z -> ONE | c-> FIVE | x-> TWO), 
+THREE  = (a -> FOUR),
+FOUR   = (y -> THREE | c -> FIVE),  
+FIVE   = (d -> SIX), 
+SIX    = (f -> SEVEN | e -> EIGHT),
+SEVEN  = (x -> SIX), 
+EIGHT  = (g -> EIGHT).
+
+fluent GOALA = <g, ControllableA\{g}>
+fluent GOALB = <g, ControllableB\{g}>
+fluent GOALC = <g, ControllableC\{g}>
+
+controllerSpec GA = {
+	liveness = {GOALA}
+	reachability
+	controllable = {ControllableA}
+}
+
+controllerSpec GB = {
+	liveness = {GOALB}
+	reachability
+	controllable = {ControllableB}
+}
+controllerSpec GC = {
+	liveness = {GOALC}
+	reachability
+	controllable = {ControllableC2}
+}
+controller || C5 = (GRAPH5)~{GB}.
+controller || C4 = (GRAPH4)~{GB}.
+controller || C3 = (GRAPH3)~{GB}.
+controller || C2 = (GRAPH2)~{GC}.
+controller || C1 = (GRAPH1)~{GA}.
+
+
+GRAPH2 = (a -> ONE), 
+ONE    = (b -> TWO | c -> THREE), 
+TWO    = (c -> FOUR), 
+THREE  = (b -> FOUR | d -> SIX), 
+FOUR   = (e -> THREE | d -> FIVE),
+FIVE   = (e -> SIX), 
+SIX    = (g -> SIX). 
+
+GRAPH3 = (a -> ONE), 
+ONE    = (b -> FIVE | c -> THREE), 
+TWO    = (y -> ONE  | x -> FIVE), 
+THREE  = (b -> FOUR), 
+FOUR   = (d -> FIVE | z -> THREE), 
+FIVE   = (e -> SIX  | c -> TWO), 
+SIX    = (g -> SIX).
+
+GRAPH4 = (a -> ONE), 
+ONE    = (b -> FIVE | c-> THREE), 
+TWO    = (y -> ONE | d -> FOUR | x-> FIVE), 
+THREE  = (b -> FOUR),
+FOUR   = (z -> THREE | d -> FIVE), 
+FIVE   = (c -> TWO | e -> SIX), 
+SIX    = (g -> SIX).
+
+GRAPH5 = (a -> ONE | d -> THREE), 
+ONE    = (b -> FIVE | c -> THREE), 
+TWO    = (y -> ONE  | x -> FIVE), 
+THREE  = (b -> FOUR), 
+FOUR   = (d -> FIVE | z -> THREE | e -> TWO), 
+FIVE   = (e -> SIX  | c -> TWO), 
+SIX    = (g -> SIX).
+
+
+SMALL = (a -> ONE | e -> THREE), 
+ONE   = (g -> GOAL | b -> THREE), 
+TWO   = (c -> ONE ), 
+THREE = (d -> TWO), 
+GOAL  = (g -> GOAL).
+
+
+SMALLII = (a1 -> ONE | a2 -> TWO),
+ONE = (a2 -> TWO | a3 -> THREE), 
+TWO = (a3 -> THREE | a1 -> ONE),
+THREE = (a4 -> GOAL), 
+GOAL = (g -> GOAL). 
+
+controller || SMALLC = (SMALL)~{GC}.
+
+set SIIControllable = {a1,a2,a3,a4,g}
+set SIIAlphabet = {SIIControllable}
+
+fluent GOALSII = <g, SIIAlphabet\{g}>
+
+controllerSpec GSII= {
+	liveness = {GOALSII}
+	reachability
+	controllable = {SIIControllable}
+}
+
+controller || SMALLCII = (SMALLII)~{GSII}.
+
+
