@@ -14,8 +14,10 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.Set;
 
 import static java.util.Collections.*;
+import static org.junit.Assert.*;
 
 
 /** This class contains the logic to synthesize a controller for
@@ -23,10 +25,10 @@ import static java.util.Collections.*;
 public class DirectedControllerSynthesis<State, Action> {
 
     /** Constant used to represent an infinite distance to the goal. */
-    public static final int INF = Integer.MAX_VALUE;
+    private static final int INF = Integer.MAX_VALUE;
 
     /** Constant used to represent an undefined distance to the goal. */
-    public static final int UNDEF = -1;
+    private static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
     public static AbstractionMode mode = AbstractionMode.Ready;
@@ -70,35 +72,27 @@ public class DirectedControllerSynthesis<State, Action> {
     /** Queue of open states, the most promising state should be expanded first. */
     private Queue<Compostate> open;
 
-    /** Queue of states evaluated with the heuristic yet to be expanded.*/
-    private Queue<Compostate> evaluated;
-
     /** Cache of states mapped from their basic components. */
     private Map<List<State>,Compostate> compostates;
 
     /** List of reachable states after a transition (used during expansion). */
     private Deque<Set<State>> transitions;
 
-    /** List of ancestors of an state (used during propagation). */
-    private Deque<Pair<Status,BinaryRelation<HAction,Compostate>>> ancestorTransitions;
-
     /** Set of visited during iteration. */
     private Set<Compostate> visited;
-
-    /** Set of gathered marked states. */
-    private Set<Compostate> marked;
 
     /** Set of states in a CCC. */
     private Set<Compostate> ccc;
 
-    /** Set of ancestor states with remaining options. */
-    private Set<Compostate> unsettled;
+    private Set<Compostate> loop;
+    private Set<Compostate> probablyWinningStates;
+    private Set<Compostate> olderProbablyWinningStates;
 
     /** Directed acyclic graph from a successor state to a precursor state. */
     private BidirectionalMap<Compostate, Compostate> dag;
 
     /** List of ancestor states considered during the construction of the dag. */
-    private List<Compostate> ancestorStates;
+    private List<Compostate> auxiliarListStates;
 
     /** List of descendants of an state (used to close unnecessary descendants). */
     private Deque<Compostate> descendants;
@@ -114,13 +108,13 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
     /** This enum contains the possible status for a state. */
-    private static enum Status {
+    private enum Status {
         ERROR(-1, "ERROR"),
         NONE(0, "NONE"),
-        STRONG(1, "STRONG");
+        GOAL(1, "GOAL");
         private final int precedence;
         private final String name;
-        private Status(int p, String n) {
+        Status(int p, String n) {
             precedence = p;
             name = n;
         }
@@ -134,7 +128,7 @@ public class DirectedControllerSynthesis<State, Action> {
     /** This method starts the directed synthesis of a controller.
      *  @param names, the names of the LTSs (for debugging).
      *  @param ltss, a list of MarkedLTSs that compose the environment.
-     *  @param controllalbe, the set of controllable actions.
+     *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
      *  @param nonblocking, a boolean indicating whether to consider the nonblocking requirement.
      *  @return the controller for the environment in the form of an LTS that
@@ -149,8 +143,6 @@ public class DirectedControllerSynthesis<State, Action> {
             boolean reachability,
             boolean nonblocking)
     {
-        if (mode == AbstractionMode.Dummy)
-            return (LTS<Long,Action>)ltss.get(0);
 
         this.ltss = ltss;
         this.ltssSize = ltss.size();
@@ -162,17 +154,16 @@ public class DirectedControllerSynthesis<State, Action> {
         statistics.start();
 
         open = new PriorityQueue<>();
-        evaluated = new LinkedList<>();
 
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
-        ancestorTransitions = new ArrayDeque<>();
         visited = new HashSet<>();
-        marked = new HashSet<>();
         ccc = new HashSet<>();
-        unsettled = new HashSet<>();
+        loop = new HashSet<>();
+        probablyWinningStates = new HashSet<>();
+        olderProbablyWinningStates = new HashSet<>();
         dag = new BidirectionalMap<>();
-        ancestorStates = new ArrayList<>();
+        auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
 
         alphabet = new Alphabet();
@@ -182,32 +173,42 @@ public class DirectedControllerSynthesis<State, Action> {
 
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
+        //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+//        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
+        int maxOpenSize = 0;
 
-        while (checkContinue()) {
-            if (open.isEmpty()) {
-                setError(initial);
-            } else {
-                doEval();
-                doOpen();
+        while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
+            if(open.size()>maxOpenSize) maxOpenSize = open.size();
+
+            Compostate next = open.remove();
+            evaluate(next);
+            doOpen(next);
+
+            //timeout
+            if(statistics.getElapsed() > 1800000){
+                fail("TIMEOUT!");
             }
         }
 
+        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
+
         statistics.end();
-        LTS<Long,Action> result = buildController();
+        //System.err.println("Max open size: " + maxOpenSize);
+
+        LTS<Long,Action> result;
+
+        if(isGoal(initial)){
+            result = buildController();
+        } else {
+            result = null;
+        }
 
         return result;
     }
-
-
-    /** Indicates whether the exploration should continue or not. */
-    private boolean checkContinue() {
-        return initial.isStatus(Status.NONE);
-    }
-
 
     /** Returns a list of marked states per LTS. */
     private List<Set<State>> buildDefaultTargets() {
@@ -255,7 +256,7 @@ public class DirectedControllerSynthesis<State, Action> {
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
         Compostate result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-        if (result.marked/*isMarked()*/)
+        if (result.marked)
             result.addTargets(result);
         result.setDepth(0);
         return result;
@@ -263,11 +264,9 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
     /** Evaluates through the heuristic the next state to be opened (if necessary). */
-    private void doEval() {
-        Compostate compostate = open.remove();
-        if (compostate.isLive())
+    private void evaluate(Compostate compostate) {
+        if (compostate.isLive()) //FIXME PONER UN ASSERT
             abstraction.eval(compostate);
-        evaluated.add(compostate);
     }
 
 
@@ -275,27 +274,20 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If no further recommendations are available the state is marked as an
      *  error, and the error is propagated to its ancestors.
      *  If the state is controllable and has further recommendations the parent
-     *  state is left open and competes with its children in the open queue.
+     *  state is left open and competes with its exploredChildren in the open queue.
      *  This avoids a DFS type of search. On the other hand, uncontrollable
-     *  states are never left opened since all its children need to be explored
+     *  states are never left opened since all its exploredChildren need to be explored
      *  eventually, thus a DFS to a failure is used instead. */
-    private void doOpen() {
-        Compostate compostate = evaluated.remove();
+    private void doOpen(Compostate compostate) {
         if (!compostate.isLive() || compostate.getStates() == null)
             return;
         compostate.inOpen = false;
         if (!compostate.hasValidRecommendation()) {
-            if (isError(compostate) || compostate.getChildren().isEmpty()) {
-                addAncestors(compostate, Status.ERROR);
-                propagate();
-            } else if (isGoal(compostate)) {
-                addAncestors(compostate, Status.STRONG);
-                propagate();
-            }
+            if(isError(compostate)) setError(compostate);
         } else {
             Recommendation recommendation = compostate.nextRecommendation();
             expand(compostate, recommendation);
-            if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate))
+            if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
                 compostate.open();
         }
     }
@@ -305,6 +297,22 @@ public class DirectedControllerSynthesis<State, Action> {
      *  Internally this populates the transitions and expanded lists. */
     private void expand(Compostate compostate, Recommendation recommendation) {
         HAction action = recommendation.getAction();
+        Compostate childCompostate = buildCompostate(getChildStates(compostate, action));
+        compostate.addChild(action, childCompostate);
+        childCompostate.addParent(action, compostate);
+
+        childCompostate.setTargets(compostate.getTargets());
+        if (childCompostate.marked)
+            childCompostate.addTargets(childCompostate);
+        if (!childCompostate.isEvaluated())
+            abstraction.eval(childCompostate);
+        if (isError(childCompostate))
+            setError(childCompostate);
+
+        open(compostate, recommendation, childCompostate);
+    }
+
+    private List<State> getChildStates(Compostate compostate, HAction action) {
         List<State> parentStates = compostate.getStates();
         int size = parentStates.size();
         for (int i = 0; i < size; ++i) {
@@ -312,8 +320,8 @@ public class DirectedControllerSynthesis<State, Action> {
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    System.err.println("Invalid action: " + action);
-                    return; // do not expand an state through an invalid action
+                    //System.err.println("Invalid action: " + action);
+                    return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
             }
@@ -323,17 +331,14 @@ public class DirectedControllerSynthesis<State, Action> {
         for (Set<State> singleton : transitions) // Note: Cartesian product for non-deterministic systems
             childStates.add(singleton.iterator().next());
         transitions.clear();
-        Compostate child = buildCompostate(childStates);
-        compostate.addChild(action, child);
-        child.addParent(action, compostate);
-
-        child.setTargets(compostate.getTargets());
-        if (child.marked/*isMarked()*/)
-            child.addTargets(child);
-
-        open(compostate, recommendation, child);
+        return childStates;
     }
 
+    private static <T> Set<T> newHashSet(T element) {
+        Set<T> set = new HashSet<>();
+        set.add(element);
+        return set;
+    }
 
     /** Opens a given child state following a recommendation from a parent.
      *  This method distinguishes between reachability and liveness.
@@ -344,78 +349,366 @@ public class DirectedControllerSynthesis<State, Action> {
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
         //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
-        if (reachability) { // for reachability it is enough to get to a goal once
-            if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
-                propagate(Status.STRONG, child, recommendation.getAction(), parent);
-            } else if (isError(child)) { // if we reach a state known to be an error propagate an error
-                propagate(Status.ERROR, parent, recommendation.getAction(), child);
-            } else if (child.marked/*isMarked()*/) { // if we reach a marked state we propagate a goal
-                if (nonblocking) {
-                    buildAncestorsDAG(child, parent); // if nonblocking we might need to close weak loops
-                    gatherLoopStates(parent, child);
-                }
-                setGoal(child, 0);
-                propagate(Status.STRONG, child, recommendation.getAction(), parent);
-                if (nonblocking)
-                    clearLoopDetection();
+        //*** for live controllers we need to close a loop ***
+        if (isError(child) ){
+            propagateError(newHashSet(child), newHashSet(parent));
+
+        } else if (isGoal(child) ){
+            propagateGoal(newHashSet(child), newHashSet(parent));
+
+        } else if(closingALoop(child, parent)){
+
+            //boolean newLoopIsTheOldOne = false;
+            //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
+            //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
+            if(loop.contains(child) && loop.contains(parent)){
+                //newLoopIsTheOldOne = true;
+                probablyWinningStates.clear();
+                probablyWinningStates.addAll(olderProbablyWinningStates);
+            }else{
+                gatherLoopStates(child);
+                olderProbablyWinningStates.clear();
+                olderProbablyWinningStates.addAll(probablyWinningStates);
+            }
+            //System.err.println("gatherLoopSize: " + loop.size());
+
+            //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
+            //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
+            if(probablyWinningStates.size()>0){
+                gatherGoal();
             } else {
-                if (child.isEvaluated())
-                    buildAncestorsDAG(child, parent);
-                if (!dag.getK(child).isEmpty()) { // if closing a loop (not on a goal) propagate unsettled
-                    gatherLoopStates(parent, child);
-                    propagate(Status.NONE, child, recommendation.getAction(), parent);
-                    clearLoopDetection();
-                } else { // otherwise we keep exploring
-                    if (!child.isEvaluated())
-                        abstraction.eval(child);
-                    if (child.hasValidRecommendation()) {
-                        child.open();
-                    } else if (!child.hasStatusChild(Status.NONE)) {
-                        setError(child);
-                        propagate(Status.ERROR, child, recommendation.getAction(), parent);
-                    }
-                }
+                gatherError();
             }
 
-        } else { // for live controllers we need to close a loop
-            if (isGoal(child)) { // if we reach a state we already know is a goal we propagate a goal
-                gatherCCC(parent);
-                propagate(Status.STRONG, child, recommendation.getAction(), parent);
-            } else if (isError(child)) { // if we reach a state known to be an error propagate an error
-                propagate(Status.ERROR, child, recommendation.getAction(), parent);
-            } else {
-                if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
-                    buildAncestorsDAG(child, parent);
-                if (!dag.getK(child).isEmpty()) { // if we closed a loop
-                    gatherLoopStates(parent, child);
-                    if (marked.isEmpty()) { // if there is no marked state then the loop is weak
-                        propagate(Status.NONE, child, recommendation.getAction(), parent);
-                    } else {
-                        gatherCCC(parent); // if the loop contains a marked state try to build a marked CCC
-                        if (ccc.isEmpty())
-                            reopenUnsettled();
-                        else
-                            propagateGoalFromMarked();
+        } else { // otherwise we keep exploring
+            if (!child.isLive()) {
+                expandChild(parent, recommendation, child);
+            }
+        }
+        clearLoopDetection();
+    }
+
+    private void gatherGoal() {
+        Set<Compostate> c = new HashSet<>(loop);
+        //System.err.println("we are gatheringGoals with c: " + c.toString());
+        int previous_size = 0;
+
+        while(previous_size != c.size() && probablyWinningStates.size() >0){
+            previous_size = c.size();
+
+            Iterator<Compostate> it = c.iterator();
+            while (it.hasNext()) {
+                Compostate state = it.next();
+                //sacar los que son forzados a irse
+                if(forcedByEnvironmentToLeave(state, c)){
+                    if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
+                    it.remove();
+                }else{
+                    //sacar a los que no llega nadie
+                    boolean hasParentInC = false;
+                    for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                        Compostate ancestor = ancestorActionAndState.getSecond();
+                        if(c.contains(ancestor)) hasParentInC = true;
                     }
-                    clearLoopDetection();
-                } else { // otherwise we keep exploring
-                    if (child.getTransitions().isEmpty()) { // a deadlock
-                        setError(child);
-                        propagate(Status.ERROR, child, recommendation.getAction(), parent);
-                    } else if (!child.isLive()) {
-                        if (!child.isEvaluated())
-                            abstraction.eval(child);
-                        if (child.hasValidRecommendation()) {
-                            child.open();
-                        } else if (!child.hasStatusChild(Status.NONE)) {
-                            setError(child);
-                            propagate(Status.ERROR, child, recommendation.getAction(), parent);
-                        }
+                    if(!hasParentInC){
+                        if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
+                        it.remove();
                     }
+                }
+
+            }
+        }
+
+        //we check that the final c is valid
+        if(c.isEmpty() || probablyWinningStates.size()<=0){
+            return;
+        }
+
+        auxiliarListStates.clear();
+        auxiliarListStates.addAll(probablyWinningStates);
+        visited.addAll(probablyWinningStates);
+
+        Set<Compostate> mccc = new HashSet<>(probablyWinningStates);
+
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+            for (Pair<HAction,Compostate> predecesor : state.getParents()) {
+                Compostate predState = predecesor.getSecond();
+
+                if(c.contains(predState) && visited.add(predState)){
+                    mccc.add(predState);
+                    auxiliarListStates.add(predState);
+                }
+            }
+        }
+        auxiliarListStates.clear();
+
+        //marco todos los estados de c como goal
+        for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer más performante
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                HAction action = transition.getFirst();
+                Compostate child = transition.getSecond();
+                if(mccc.contains(child)){
+                    setGoal(state, action);
                 }
             }
         }
 
+        propagateGoal(mccc, null);
+    }
+
+    private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newGoals);
+        }
+
+        Set<Compostate> c = new HashSet<>(ancestors);
+        int previous_size = 0;
+        //System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+
+        while(previous_size != c.size()) {
+            previous_size = c.size();
+
+            Set<Compostate> targetsAncestors = gatherWinningTargetsAncestorsForPropagateGoal(c);
+
+            //sacar los que son forzados a irse ó no llegan a targets
+            c.removeIf(state -> forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state));
+        }
+
+        for(Compostate state: c){
+            setGoal(state, state.getPotenciallyGoodTransition());
+        }
+    }
+
+    private void gatherError() {
+        //System.err.println("we are gatheringErrors with loop: " + loop.toString());
+        boolean existsAPathToNoneOrGoal = false;
+
+        for (Compostate state: loop) {
+            if(state.recommendation != null){
+                existsAPathToNoneOrGoal = true;
+                break;
+            }
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) { //hasChildNoneNotInLoop
+                Compostate child = transition.getSecond();
+
+                if((child.isStatus(Status.NONE) && !loop.contains(child)) || child.isStatus(Status.GOAL)){
+                    existsAPathToNoneOrGoal = true;
+                    break;
+                }
+            }
+        }
+
+        if(!existsAPathToNoneOrGoal){
+            for(Compostate state: loop){
+                setError(state);
+            }
+            propagateError(loop, null);
+        } else{
+            for(Compostate state : loop){
+                if(state.hasValidRecommendation()){
+                    state.open();
+                }
+            }
+        }
+    }
+
+    private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newErrors);
+        }
+
+        Set<Compostate> winners = new HashSet<>(ancestors);
+        //System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+        int previous_size = 0;
+
+        while(previous_size != winners.size()) {
+            previous_size = winners.size();
+
+            Set<Compostate> targetsAncestors = gatherWinningTargetsForPropagateError(ancestors);
+
+            Iterator<Compostate> it = winners.iterator();
+            while (it.hasNext()) {
+                Compostate state = it.next();
+                if(forcedToError(state) || !targetsAncestors.contains(state)){
+                    it.remove();
+                    setError(state);
+                }
+            }
+        }
+
+        for(Compostate state : winners){
+            if(state.hasValidRecommendation()){
+                state.open();
+            }
+        }
+
+    }
+
+    private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
+        Set<Compostate> ancestorsSet = new HashSet<>();
+        auxiliarListStates.addAll(states);
+        visited.addAll(states);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+
+            for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                Compostate ancestor = ancestorActionAndState.getSecond();
+
+                if (isError(ancestor) || ancestor.isStatus(Status.GOAL))
+                    continue;
+                ancestorsSet.add(ancestor);
+                if (visited.add(ancestor))
+                    auxiliarListStates.add(ancestor);
+            }
+        }
+        visited.clear();
+        auxiliarListStates.clear();
+
+        return ancestorsSet;
+    }
+
+    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrían unir
+    private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
+        Set<Compostate> targets = new HashSet<>();
+        for(Compostate state : c) {
+            if (state.isStatus(Status.GOAL) || state.recommendation != null) {
+                targets.add(state);
+            }
+
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                Compostate child = transition.getSecond();
+
+                if (child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
+                    targets.add(child);
+                }
+            }
+        }
+        return gatherTargetAncestors(c, targets);
+    }
+
+    private Set<Compostate> gatherWinningTargetsAncestorsForPropagateGoal(Set<Compostate> c) {
+        Set<Compostate> targets = new HashSet<>();
+        for(Compostate state : c){
+            if(state.isStatus(Status.GOAL)){
+                targets.add(state); //fixme a esto no se llega nunca porque c ya no contiene Goals
+            }
+
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                Compostate child = transition.getSecond();
+
+                if(child.isStatus(Status.GOAL)){
+                    targets.add(child);
+                }
+            }
+        }
+
+        return gatherTargetAncestors(c, targets);
+    }
+
+    private Set<Compostate> gatherTargetAncestors(Set<Compostate> c, Set<Compostate> targets) {
+        Set<Compostate> targetsAncestors = new HashSet<>(targets);
+
+        auxiliarListStates.addAll(targets);
+        //agarro los ancestros de todos los targets, no agrego los goals, errores y paro al salir de c
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+
+            for (Pair<HAction,Compostate> predecesorActionAndState : state.getParents()) {
+                Compostate parent = predecesorActionAndState.getSecond();
+
+                if (isError(parent) || parent.isStatus(Status.GOAL) || !c.contains(parent)) {
+                    continue;
+                }
+
+                parent.setPotenciallyGoodTransition(predecesorActionAndState.getFirst()); //fixme no hay que chequear nada?
+
+                if (targetsAncestors.add(parent)) {
+                    auxiliarListStates.add(parent);
+                }
+            }
+        }
+        auxiliarListStates.clear();
+        return targetsAncestors;
+    }
+
+    private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) { //fixme comprobar que la lógica es correcta
+        if(state.hasValidUncontrollableRecommendation()){
+            state.open();
+            return true;
+        }
+        boolean existsOneThatStays = false;
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+            if(!(targets.contains(child) || child.isStatus(Status.GOAL))){
+                state.open();
+                return true;
+            } else{
+                existsOneThatStays = true;
+            }
+        }
+
+        if(existsOneThatStays) return false; //hay al menos una U que lo deja
+
+        for (Compostate child : state.getChildrenExploredThroughControllable()) {
+            if(targets.contains(child) || child.isStatus(Status.GOAL)) return false;
+        }
+
+        state.open();
+        return true;
+    }
+
+    private boolean forcedToError(Compostate state) { //fixme comprobar que la lógica es correcta
+        boolean existsActionLeadingToNoneOrGoal = false;
+        boolean fullyExplored = state.recommendation == null;
+
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()){
+            if(isError(child)){
+                return true;
+            }else{
+                existsActionLeadingToNoneOrGoal = true;
+            }
+        }
+
+        if(existsActionLeadingToNoneOrGoal){
+            state.open();
+            return false;
+        }
+
+        for (Compostate child : state.getChildrenExploredThroughControllable()){
+            if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
+        }
+
+        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) state.open();
+
+        return !existsActionLeadingToNoneOrGoal && fullyExplored;
+    }
+
+//-----------------------------------------------
+
+    private boolean closingALoop(Compostate child, Compostate parent) {
+        if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
+            buildAncestorsDAG(child, parent);
+        return !dag.getK(child).isEmpty(); // if we closed a loop
+    }
+
+    private void expandChild(Compostate parent, Recommendation recommendation, Compostate child) {
+        if (!child.isEvaluated())
+            abstraction.eval(child);
+        if (child.hasValidRecommendation()) {
+            child.open();
+        }
+        if(isError(child)){
+            setError(child);
+            propagateError(newHashSet(child), newHashSet(parent));
+        }
     }
 
 
@@ -423,237 +716,91 @@ public class DirectedControllerSynthesis<State, Action> {
     private void clearLoopDetection() {
         dag.clear();
         ccc.clear();
-        marked.clear();
-        unsettled.clear();
     }
 
 
     /** Returns a map representing a DAG from parent to child.
      *  The child state in a terminal node indicates a loop. */
     private void buildAncestorsDAG(Compostate child, Compostate parent) {
-        ancestorStates.add(parent);
+        auxiliarListStates.add(parent);
         visited.add(parent);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
             for (Pair<HAction,Compostate> predecesor : state.getParents()) {
                 Compostate predState = predecesor.getSecond();
-                if (predState.isStatus(Status.ERROR))
+                if (isError(predState)||isGoal(predState))
                     continue;
                 dag.put(state, predState);
-                if (visited.add(predState) && state != child) // Stop the DAG on child leaves
-                    ancestorStates.add(predState);
+                //fixme esto se puede mejorar. lo cambiamos viendo si el loop era maximal!
+                if (visited.add(predState))// && state != child) // Stop the DAG on child leaves
+                    auxiliarListStates.add(predState);
             }
         }
         visited.clear();
-        ancestorStates.clear();
+        auxiliarListStates.clear();
     }
-
 
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
-    private void gatherLoopStates(Compostate parent, Compostate child) {
-        ancestorStates.add(child);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
-            for (Compostate s : dag.getK(state)) {
-                if (s.marked)
-                    marked.add(s);
-                if (ccc.add(s))
-                    ancestorStates.add(s);
-            }
-        }
-        ancestorStates.clear();
-        if (!ccc.contains(child)) // Check this is an actual loop.
-            marked.clear();
-    }
+    private void gatherLoopStates(Compostate child) {
+        probablyWinningStates.clear();
+        loop = new HashSet<>();
+        auxiliarListStates.add(child);
 
-
-    /** Gathers ancestor states as a proposal for a CCC together with unsettled states. */
-    private void gatherCCC(Compostate compostate) {
-        ccc.clear();
-        ancestorStates.add(compostate);
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
-            if (state.isStatus(Status.ERROR)){
-                continue;
-            }
-            if(state.hasValidUncontrollableRecommendation()){
-                unsettled.add(state);
-                continue;
-            }
-            if (ccc.add(state)) {
-                for (Pair<HAction,Compostate> predecesor : state.getParents()) {
-                    Compostate predState = predecesor.getSecond();
-                    if (!ccc.contains(predState))
-                        ancestorStates.add(predecesor.getSecond());
-                }
-                if (!state.isSettled()) // Collect potential unsettled state while building the ccc.
-                    unsettled.add(state);
-            }
-        }
-        ancestorStates.clear();
-        ancestorStates.addAll(unsettled); // Revisit potentially unsettled states.
-        for (int i = 0; i < ancestorStates.size(); ++i) {
-            Compostate state = ancestorStates.get(i);
-            if (state.isSettled()) {
-                unsettled.remove(state);
-            } else {
-                ccc.remove(state); // Remove from the ccc the unsettled states.
-                for (Pair<HAction,Compostate> predecesor : state.getParents()) {
-                    Compostate predState = predecesor.getSecond();
-                    if (ccc.contains(predState) && unsettled.add(predState))
-                        ancestorStates.add(predState);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+            for (Compostate successor : dag.getK(state)) {
+                if (loop.add(successor)){
+                    if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
+                    auxiliarListStates.add(successor);
                 }
             }
         }
-        ancestorStates.clear();
+        auxiliarListStates.clear();
+        assert loop.contains(child); // Check this is an actual loop.
     }
-
-
-    /** Triggers the propagation of a goal from marked states found. */
-    private void propagateGoalFromMarked() {
-        for (Compostate state : marked) {
-            setGoal(state, 0);
-            visited.add(state);
-            addAncestors(state, Status.STRONG);
-        }
-        propagate();
-    }
-
-
-    /** Reopens unsettled state for further exploration. */
-    private void reopenUnsettled() {
-        for (Compostate state : unsettled) {
-            if (!state.inOpen && state.hasValidRecommendation())
-                state.open();
-        }
-    }
-
-
-    /** Given an ancestor relation (action,parent) from a child known
-     *  this method propagates a status information back to its ancestors.
-     *  @see propagate() */
-    private void propagate(Status status, Compostate child, HAction action, Compostate parent) {
-        BinaryRelation<HAction, Compostate> heir = new BinaryRelationImpl<>();
-        heir.addPair(action, parent);
-        ancestorTransitions.add(Pair.create(status, heir));
-        if (status == Status.ERROR)
-            child.removeParent(action, parent);
-        propagate();
-    }
-
-
-    /** Given an ancestor relation in the ancestors internal list from a
-     *  state this method propagates this information back. */
-    @SuppressWarnings("incomplete-switch")
-    private void propagate() {
-        while (!ancestorTransitions.isEmpty()) {
-            Pair<Status,BinaryRelation<HAction,Compostate>> pair = ancestorTransitions.pop();
-            Status status = pair.getFirst();
-            BinaryRelation<HAction,Compostate> parents = pair.getSecond();
-            propagation: for (Pair<HAction,Compostate> predecesor : parents) {
-                HAction predAction = predecesor.getFirst();
-                Compostate predState = predecesor.getSecond();
-                if (predState.isStatus(Status.ERROR))
-                    continue propagation;
-                switch (status) {
-                    case ERROR:
-                        if (predAction.isControllable()) {
-                            if (predState.hasValidRecommendation()) {
-                                predState.open();
-                            } else if (predState.hasStatusChild(Status.STRONG)) {
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.STRONG);
-                            } else if (!predState.hasLiveChild()) {
-                                setError(predState);
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.ERROR);
-                                predState.clear();
-                            }
-                        } else {
-                            setError(predState);
-                            if (visited.add(predState))
-                                addAncestors(predState, Status.ERROR);
-                            predState.clear();
-                        }
-                        break;
-                    case STRONG:
-                        if (predState.hasValidUncontrollableRecommendation()) {
-                            predState.open();
-                        } else if (!predState.hasLiveChild()) {
-                            setGoal(predState, predAction);
-                            if (visited.add(predState))
-                                addAncestors(predState, Status.STRONG);
-                        } else { // Do not stop the propagation, let it continue as NONE to reopen states.
-                            if (visited.add(predState))
-                                addAncestors(predState, Status.NONE);
-                        }
-                        break;
-                    case NONE:
-                        boolean hasValidRecommendation = predState.hasValidRecommendation();
-                        boolean uncontrollableRecommendation = hasValidRecommendation && predState.hasValidUncontrollableRecommendation();
-                        boolean hasGoalChild = predState.hasStatusChild(Status.STRONG);
-                        if (hasValidRecommendation && (uncontrollableRecommendation || !hasGoalChild)) {
-                            predState.open();
-                        }
-                        else if (!hasValidRecommendation || !uncontrollableRecommendation) {
-                            if (hasGoalChild) {
-                                setGoal(predState, predAction);
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.STRONG);
-                            } else {
-                                if (visited.add(predState))
-                                    addAncestors(predState, Status.NONE);
-                            }
-                        }
-                        break;
-                }
-            }
-        }
-        visited.clear();
-    }
-
-
-    /** Adds the parents of a given state to the ancestor list (used during
-     *  goal and error propagation). */
-    private void addAncestors(Compostate compostate, Status status) {
-        BinaryRelation<HAction,Compostate> parents = compostate.getParents();
-        if (parents != null)
-            ancestorTransitions.add(Pair.create(status, parents));
-    }
-
 
     /** Returns whether a given state is an error or not. */
     private boolean isError(Compostate compostate) {
-        return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L);
+        return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
     }
 
 
     /** Marks a given state as an error. */
     private void setError(Compostate compostate) {
         compostate.setStatus(Status.ERROR);
+        broadcastNewClosedChildToParents(compostate, Status.ERROR);
         setFinal(compostate);
+    }
+
+    private void broadcastNewClosedChildToParents(Compostate state, Status status) {
+        for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+            Compostate ancestor = ancestorActionAndState.getSecond();
+            if(status == Status.ERROR) ancestor.setHasErrorChild();
+            if(status == Status.GOAL) ancestor.setHasGoalChild();
+        }
     }
 
 
     /** Returns whether a given state is a goal or not. */
     private boolean isGoal(Compostate compostate) {
-        return compostate.isStatus(Status.STRONG);
+        return compostate.isStatus(Status.GOAL);
     }
 
 
     /** Marks a given state as a goal. */
     private void setGoal(Compostate compostate, HAction action) {
+        compostate.setStatus(Status.GOAL);
+        broadcastNewClosedChildToParents(compostate, Status.GOAL);
         int distance = compostate.getChildDistance(action);
-        if (distance < INF)
-            distance++;
-        setGoal(compostate, distance);
+        if (distance < INF) distance++;
+        //System.err.println(compostate.toString() + "marked as goal with distance " + distance);
+        setDistanceToGoal(compostate, distance);
     }
 
 
     /** Marks a given state as a goal. */
-    private void setGoal(Compostate compostate, int distance) {
-        compostate.setStatus(Status.STRONG);
+    private void setDistanceToGoal(Compostate compostate, int distance) {
         if (distance < compostate.getDistance())
             compostate.setDistance(distance);
         setFinal(compostate);
@@ -666,89 +813,38 @@ public class DirectedControllerSynthesis<State, Action> {
         compostate.clearRecommendations();
     }
 
-
-    /** Removes events leading to unsettled states that do not close a loop.
-     *  This might uncover that the problem has no solution. */
-    private void filterUnsettled() {
-        descendants.add(initial);
-        Set<Compostate> visited = new HashSet<>();
-        visited.add(initial);
-        while (!descendants.isEmpty()) {
-            Compostate parent = descendants.remove();
-            for (Pair<HAction,Compostate> transition : parent.getChildren()) {
-                Compostate child = transition.getSecond();
-                if (child.getStatus() != Status.NONE && visited.add(child))
-                    descendants.add(child);
-            }
-        }
-    }
-
-
     /** After the synthesis procedure this method builds a controller in the
      *  form of an LTS by starting in the initial state and following all the
      *  non-closed descendants. If there is no controller for the given
      *  environment this method returns null. */
     private LTS<Long, Action> buildController() {
-        if (!isGoal(initial))
-            return null;
-        filterUnsettled();
-        if (isError(initial))
-            return null;
         long i = 0;
         LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
         Map<Compostate, Long> ids = new HashMap<>();
         ids.put(initial, i++);
-        descendants.add(initial);
-        result.addActions(alphabet.getActions()); // adds all the actions not just the reachable part
-        Set<Pair<HAction,Compostate>> transitions = new HashSet<>();
+
+        if(initial.isStatus(Status.GOAL)) {
+            result.addState(ids.get(initial));
+            descendants.add(initial);
+        }
+
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
-            BinaryRelationImpl.RelPair<HAction,Compostate> best =
-                    new BinaryRelationImpl.RelPair<>();
-            int distance = INF;
-            Status goal = Status.NONE;
-            for (Pair<HAction,Compostate> transition : successor.getChildren()) {
-                Compostate child = transition.getSecond();
-                int update = transition.getSecond().getDistance();
-                Status status = successor.getStatus();
-                if (goal.precedence > status.precedence || distance >= update) {
-                    goal = status;
-                    distance = update;
-                    best.copy(transition);
-                }
-            }
-            if (successor.isControlled() && successor.getDistance() != 1) {
-                if (best.getFirst() != null) {
-                    transitions.add(best);
-                }
-            } else {
-                for (Pair<HAction, Compostate> transition : successor.getChildren()) { // add all uncontrollable actions
-                    HAction action = transition.getFirst();
-                    Compostate child = transition.getSecond();
-                    if (child.isStatus(Status.NONE) || isError(child)){
-                        if (!action.isControllable())
-                            return null;
-                        else
-                            continue;
-                    }
-                    if (!action.isControllable() || transition.equals(best))
-                        transitions.add(new Pair<>(action, child));
-                }
-            }
-            if (!reachability && transitions.isEmpty()) // with a liveness goal I should never add a deadlock to the solution...
-                return null;
-            for (Pair<HAction,Compostate> transition : transitions) {
+            for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
                 Action action = transition.getFirst().getAction();
                 Compostate child = transition.getSecond();
-                if (!ids.containsKey(child)) {
-                    ids.put(child, i++);
-                    descendants.add(child);
-                    result.addState(ids.get(child));
+
+                if (child.isStatus(Status.GOAL)) {
+                    if (!ids.containsKey(child)) {
+                        ids.put(child, i++);
+                        descendants.add(child);
+                        result.addState(ids.get(child));
+                    }
+
+                    result.addAction(action);
+                    result.addTransition(ids.get(successor), action, ids.get(child));
                 }
-                //result.addAction(action); // I am already adding all the alphabet and not just the reachable part
-                result.addTransition(ids.get(successor), action, ids.get(child));
             }
-            transitions.clear();
         }
         statistics.setUsed(result.getStates().size());
         return result;
@@ -967,7 +1063,7 @@ public class DirectedControllerSynthesis<State, Action> {
         @Override
         public boolean equals(Object obj) {
             boolean result = false;
-            if (obj != null && obj instanceof DirectedControllerSynthesis.HState) {
+            if (obj instanceof DirectedControllerSynthesis.HState) {
                 @SuppressWarnings("unchecked")
                 HState other = (HState)obj;
                 result = this.lts == other.lts &&
@@ -989,7 +1085,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
     /** This enum lists the available abstractions. */
     public enum AbstractionMode {
-        Monotonic, Ready, Dummy;
+        Monotonic, Ready;
     }
 
 
@@ -1217,7 +1313,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Returns the minimum distance from the valid transitions from a given state. */
         private Integer minDist(HState source, Set<HAction> labels) {
-            Integer result = INF;
+            int result = INF;
             for (HAction action : labels)
                 result = Math.min(result, dist(source, action));
             return result;
@@ -1296,6 +1392,56 @@ public class DirectedControllerSynthesis<State, Action> {
             }
         }
 
+    }
+
+    private class DebuggingAbstraction extends Abstraction {
+        /** This is a mock Abstraction, we only want to make the compostates usable
+         * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
+         * Everything else the other Abstractions have, we are omitting it here*/
+        public DebuggingAbstraction(){
+
+        }
+
+        @Override
+        public void eval(Compostate compostate) {
+            //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
+            if (!compostate.isEvaluated()) {
+                compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
+                for (HAction action : compostate.getTransitions()) {
+                    //the estimates are the first 1 or 3 chars of the action name, so it is easy to order them!
+                    String characters = action.toString();
+                    int priorityOfAction = characters.charAt(0);
+                    if(characters.length()>=3){
+                        priorityOfAction = characters.charAt(0) + characters.charAt(1) + characters.charAt(2);
+                    }
+                    HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
+                    compostate.addRecommendation(action, estimate);
+                }
+                //compostate.rankRecommendations(); //we dont use the regular rankRecommendations because the ranker is
+                //smarter than what we want.
+                if (!compostate.recommendations.isEmpty()) {
+                    sort(compostate.recommendations, new DebuggingRanker());
+                }
+
+                //We still have to give a way in the FSPs to enable or disable the DebuggingAbstraction
+                compostate.initRecommendations(); //initializing recommendit and recommendation, necesary for compostates
+            }
+        }
+
+        /** Ranker that doesnt care if the action is controllable or not, it only returns lexicografical order. */
+        private class DebuggingRanker implements Comparator<Recommendation> {
+
+            /** Compares two recommendations for ranking purposes.
+             *  Returns:
+             *   -1 if r1 is smaller than r2;
+             *    0 if r1 and r2 are equal; and
+             *    1 if r1 is greater than r2. */
+            @Override
+            public int compare(Recommendation r1, Recommendation r2) {
+                return r1.compareTo(r2);
+            }
+
+        }
     }
 
 
@@ -1634,7 +1780,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
         /** Computes for each state in each LTS which other states can reach and in how many steps. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> computeReachableStates() {
+        private void computeReachableStates() {
             Map<HState, Map<HState, Set<HAction>>> oneStepReachableStates = new InitMap<>(HashMap.class);
             Map<HState, Set<Pair<HAction,HState>>> lastStates = new InitMap<>(HashSet.class);
             Map<HState, Set<Pair<HAction,HState>>> nextStates = new InitMap<>(HashSet.class);
@@ -1691,12 +1837,11 @@ public class DirectedControllerSynthesis<State, Action> {
                 ++i;
             }
 
-            return manyStepsReachableStates;
         }
 
 
         /** Computes for each state in each LTS which other *marked* states can reach and in how many steps. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> computeMarkedReachableStates() {
+        private void computeMarkedReachableStates() {
             for (HState source : manyStepsReachableStates.keySet()) {
                 Map<HState, Map<HAction, Integer>> markedStatesFromSource = markedReachableStates.get(source);
                 Map<HState, Map<HAction, Integer>> reachableStatesFromSource = manyStepsReachableStates.get(source);
@@ -1705,12 +1850,11 @@ public class DirectedControllerSynthesis<State, Action> {
                         markedStatesFromSource.put(destination, reachableStatesFromSource.get(destination));
                 }
             }
-            return markedReachableStates;
         }
 
 
         /** Computes for each state in each LTS which actions can be reached and in how many steps. */
-        private Map<HState, Map<HAction, Map<HAction, Integer>>> computeReachableActions() {
+        private void computeReachableActions() {
             for (int lts = 0; lts < ltssSize; ++lts) {
                 for (State state : ltss.get(lts).getStates()) { // this loop populates the reachable action with the LTSs' transition relations (one step)
                     HState source = buildHState(lts, state);
@@ -1743,7 +1887,6 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
             }
 
-            return manyStepsReachableActions;
         }
 
     }
@@ -1834,7 +1977,7 @@ public class DirectedControllerSynthesis<State, Action> {
         /** The estimated distance to the goal from this state. */
         private HEstimate estimate;
 
-        /** Indicates whether this state is unsettled (2) a goal (1) or an error (-1) or not yet known (0). */
+        /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
         private Status status;
 
         /** The real distance to the goal state from this state. */
@@ -1865,7 +2008,13 @@ public class DirectedControllerSynthesis<State, Action> {
         private final boolean marked;
 
         /** Children states expanded following a recommendation of this state. */
-        private final BinaryRelation<HAction, Compostate> children;
+        private final BinaryRelation<HAction, Compostate> exploredChildren;
+
+        /** Children states expanded through uncontrollable transitions. */
+        private final Set<Compostate> childrenExploredThroughUncontrollable;
+
+        /** Children states expanded through controllable transitions. */
+        private final Set<Compostate> childrenExploredThroughControllable;
 
         /** Parents that expanded into this state. */
         private final BinaryRelation<HAction, Compostate> parents;
@@ -1875,6 +2024,12 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Stores target states (i.e., already visited marked states) to reach from this state. */
         private List<Set<State>> targets = emptyList();
+
+        /** todo esto es para poder guardarme las transiciones a usar en setGoal sin tener pares state/action en gather */
+        private HAction potenciallyGoodTransition;
+
+        private boolean hasGoalChild = false;
+        private boolean hasErrorChild = false;
 
 
         /** Constructor for a Composed State. */
@@ -1886,7 +2041,9 @@ public class DirectedControllerSynthesis<State, Action> {
             this.live = false;
             this.inOpen = false;
             this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
-            this.children = new BinaryRelationImpl<>();
+            this.exploredChildren = new BinaryRelationImpl<>();
+            this.childrenExploredThroughUncontrollable = new HashSet<>();
+            this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
             boolean marked = true;
             for (int lts = 0; marked && lts < ltssSize; ++lts)
@@ -1931,6 +2088,10 @@ public class DirectedControllerSynthesis<State, Action> {
          *  a valid ranking of recommendations. */
         public boolean isEvaluated() {
             return recommendations != null;
+        }
+
+        public boolean isDeadlock(){
+            return getTransitions().isEmpty();
         }
 
 
@@ -1982,7 +2143,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            //System.err.println(this.toString() + "status was: " + this.status + "now is: " + status);
+            //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
@@ -2026,8 +2187,10 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!estimate.isConflict()) // update recommendation
                 recommendations.add(new Recommendation(this, action, estimate));
             boolean error = uncontrollableAction && estimate.isConflict();
-            if (error) // an uncontrollable state with at least one INF estimate is an automatic error
+            if (error){// an uncontrollable state with at least one INF estimate is an automatic error
                 recommendations.clear();
+                this.setStatus(Status.ERROR);
+            }
             return error;
         }
 
@@ -2086,46 +2249,61 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
 
-        /** Returns whether this state has a child still open for exploration. */
-        //esto es muy similar al extendsCCC.
-        public boolean hasLiveChild() {
-            int controllableGoals = 0;
-            int controllableLive = 0;
-            int uncontrollableLive = 0;
-            for (Pair<HAction,Compostate> transition : getChildren()) {
+        /** Returns whether this state has a child still open for exploration that escapes from the CCC or goals */
+        public boolean cannotControllablyStayInCCCOrGoals() {
+            boolean hasAChildInCCCOrGoal = false;
+            boolean hasControllableUnknown = false;
+            boolean hasUncontrollableUnknown = false;
+            for (Pair<HAction,Compostate> transition : getExploredChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
-                if (child.isStatus(Status.ERROR))
+                if (isError(child))
                     continue;
-                if (child.isStatus(Status.STRONG) || ccc.contains(child)) {
-                    if (action.isControllable())
-                        controllableGoals++;
+                if (child.isStatus(Status.GOAL) || ccc.contains(child)) {
+                        hasAChildInCCCOrGoal=true;
                 } else {
                     //aca solo llegan acciones que no nos gustan, que se van del ccc y no a un strong.
                     if (action.isControllable()) {
-                        controllableLive++;
+                        hasControllableUnknown=true;
                     } else {
-                        uncontrollableLive++;
+                        hasUncontrollableUnknown=true;
                         break;
                     }
                 }
             }
-            return uncontrollableLive > 0 || (controllableGoals == 0 && controllableLive > 0);
+            return hasUncontrollableUnknown || ((!hasAChildInCCCOrGoal) && hasControllableUnknown);
         }
 
 
         /** Returns whether this state has been settled (i.e., no live child or uncontrollable recommendations). */
         public boolean isSettled() {
-            return !hasValidUncontrollableRecommendation() && !hasLiveChild();
+            return !hasValidUncontrollableRecommendation() && !cannotControllablyStayInCCCOrGoals();
+        }
+
+
+        public boolean hasGoalChild(){
+            return hasGoalChild;
+        }
+
+        public void setHasGoalChild() {
+            this.hasGoalChild = true;
+        }
+
+
+        public boolean hasErrorChild(){
+            return hasErrorChild;
+        }
+
+        public void setHasErrorChild() {
+            this.hasErrorChild = true;
         }
 
 
         /** Returns whether this state has a child with the given status. */
         public boolean hasStatusChild(Status status) {
             boolean result = false;
-            for (Pair<HAction,Compostate> transition : getChildren()) {
-                if (result = transition.getSecond().status == status)
-                    break;
+            for (Pair<HAction,Compostate> transition : getExploredChildren()) {
+                if (result = transition.getSecond().status == status) break;
             }
             return result;
         }
@@ -2138,8 +2316,8 @@ public class DirectedControllerSynthesis<State, Action> {
             if (!inOpen) {
                 if (inOpen = !hasStatusChild(Status.NONE)) {
                     result = open.add(this);
-                } else { // we are reopening a state, thus we reestablish it's children instead
-                    for (Pair<HAction,Compostate> transition : getChildren()) {
+                } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
+                    for (Pair<HAction,Compostate> transition : getExploredChildren()) {
                         Compostate child = transition.getSecond();
                         if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
                             result |= child.open();
@@ -2202,20 +2380,46 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Adds an expanded child to this state. */
         public void addChild(HAction action, Compostate child) {
-            children.addPair(action, child);
+            if(action.isControllable()){
+                childrenExploredThroughControllable.add(child);
+            }else {
+                childrenExploredThroughUncontrollable.add(child);
+            }
+
+            exploredChildren.addPair(action, child);
         }
 
 
-        /** Returns all transition leading to children of this state. */
-        public BinaryRelation<HAction,Compostate> getChildren() {
-            return children;
+        /** Returns all transition leading to exploredChildren of this state. */
+        public BinaryRelation<HAction,Compostate> getExploredChildren() {
+            return exploredChildren;
+        }
+
+        public Set<Compostate> getChildrenExploredThroughUncontrollable() {
+            return childrenExploredThroughUncontrollable;
+        }
+
+        public Set<Compostate> getChildrenExploredThroughControllable() {
+            return childrenExploredThroughControllable;
+        }
+
+
+
+        /** Returns all exploredChildren of this state. */
+        public List<Compostate> getExploredChildrenCompostates() {
+            List<Compostate> childrenCompostates = new ArrayList<>();
+            for (Pair<HAction,Compostate> transition : exploredChildren){
+                Compostate child = transition.getSecond();
+                childrenCompostates.add(child);
+            }
+            return childrenCompostates;
         }
 
 
         /** Returns the distance to the goal of a child of this compostate following a given action. */
         public int getChildDistance(HAction action) {
-            int result = UNDEF; // children should never be empty or null
-            for (Compostate compostate : children.getImage(action)) { // Note: maximum of non-deterministic children
+            int result = UNDEF; // exploredChildren should never be empty or null
+            for (Compostate compostate : exploredChildren.getImage(action)) { // Note: maximum of non-deterministic exploredChildren
                 if (result < compostate.getDistance())
                     result = compostate.getDistance();
             }
@@ -2241,7 +2445,6 @@ public class DirectedControllerSynthesis<State, Action> {
             return parents;
         }
 
-
         /** Compares two composed states by their estimated distance to a goal by (<=). */
         @Override
         public int compareTo(Compostate o) {
@@ -2252,9 +2455,9 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
 
-        /** Clears the internal state removing parent and children. */
+        /** Clears the internal state removing parent and exploredChildren. */
         public void clear() {
-            children.clear();
+            exploredChildren.clear();
             if (!nonblocking) // this is a quick fix to allow reopening weak states marked as errors
                 compostates.remove(states);
         }
@@ -2266,6 +2469,13 @@ public class DirectedControllerSynthesis<State, Action> {
             return states.toString();
         }
 
+        public HAction getPotenciallyGoodTransition() {
+            return potenciallyGoodTransition;
+        }
+
+        public void setPotenciallyGoodTransition(HAction potenciallyGoodTransition) {
+            this.potenciallyGoodTransition = potenciallyGoodTransition;
+        }
     }
 
 
@@ -2571,6 +2781,8 @@ public class DirectedControllerSynthesis<State, Action> {
         /** System wall clock in milliseconds at the end of the procedure. */
         private long ended;
 
+        private boolean isRunning = false;
+
 
         /** Increments the number of expended states. */
         public void incExpanded() {
@@ -2586,19 +2798,21 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Marks the start of the procedure to measure elapsed time. */
         public void start() {
+            isRunning = true;
             started = System.currentTimeMillis();
         }
 
 
         /** Marks the end of the procedure to measure elapsed time. */
         public void end() {
+            isRunning = false;
             ended = System.currentTimeMillis();
         }
 
 
         /** Indicates if the heuristic procedure is running. */
         public boolean isRunning() {
-            return ended == 0;
+            return isRunning;
         }
 
 

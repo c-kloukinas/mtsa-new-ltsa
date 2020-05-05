@@ -51,6 +51,8 @@ import org.apache.commons.lang.Validate;
 import java.util.*;
 import java.util.Map.Entry;
 
+import static org.junit.Assert.fail;
+
 /**
  * This class consists exclusively of static methods that operate on or return
  * CompactState, CompositeState and MTS.
