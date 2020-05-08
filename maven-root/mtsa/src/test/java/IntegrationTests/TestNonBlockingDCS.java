@@ -12,22 +12,22 @@ import org.junit.runners.Parameterized;
 
 import java.io.File;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 
 import static MTSTools.ac.ic.doc.mtstools.model.SemanticType.STRONG;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 @RunWith(Parameterized.class)
-public class TestControllableFSPs {
+public class TestNonBlockingDCS {
 
-    private static final String RESOURCE_FOLDER = "ControllableFSPs";
-    private static final String EXPECTED_NAME = "ExpectedC";
+    private static final String[] RESOURCE_FOLDERS = {"NonBlocking/ControllableFSPs","NonBlocking/NoControllableFSPs"};
     private static final String FSP_NAME = "C";
-    private static final boolean VALIDATE_CONTROLLER = false;
     private File ltsFile;
 
 
-    public TestControllableFSPs(File getFile) {
+    public TestNonBlockingDCS(File getFile) {
         ltsFile = getFile;
 
     }
@@ -35,14 +35,17 @@ public class TestControllableFSPs {
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
-        List<File> allFiles = LTSTestsUtils.getFiles(RESOURCE_FOLDER);
+        List<File> allFiles = new ArrayList();
+        for (String resource_folder:RESOURCE_FOLDERS) {
+
+            allFiles.addAll(LTSTestsUtils.getFiles(resource_folder));
+        }
         return allFiles;
     }
 
 
     @Test
     public void testControllability() throws Exception {
-
         FileInput lts = new FileInput(ltsFile);
         LTSOutput output = new TestLTSOuput();
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");
@@ -52,22 +55,13 @@ public class TestControllableFSPs {
         TransitionSystemDispatcher.applyComposition(compositeStateC, output);
 
         boolean isControllable = compositeStateC.composition != null;
-        assertTrue("The FSP is controllable", isControllable);
 
-        List<String> compositesNames = compiled.getCompositesNames();
-
-        if (VALIDATE_CONTROLLER && compositesNames.contains(EXPECTED_NAME)) {
-            CompositeState compositeStateExp = compiled.continueCompilation(EXPECTED_NAME);
-            TransitionSystemDispatcher.applyComposition(compositeStateExp, output);
-
-            boolean areRefinement = TransitionSystemDispatcher
-                    .isRefinement(compositeStateC.composition,
-                            compositeStateExp.composition, STRONG, output);
-
-
-            assertTrue("The controller returned is VALID", areRefinement);
+        String parent = ltsFile.getParentFile().getName();
+        if (parent.equals("ControllableFSPs")){
+            assertTrue("The FSP is controllable", isControllable);
+        } else{
+            assertFalse("The FSP is not controllable", isControllable);
         }
-
     }
 
 }
