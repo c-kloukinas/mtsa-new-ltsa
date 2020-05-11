@@ -187,11 +187,6 @@ public class DirectedControllerSynthesis<State, Action> {
             Compostate next = open.remove();
             evaluate(next);
             doOpen(next);
-
-            //timeout
-            if(statistics.getElapsed() > 1800000){
-                fail("TIMEOUT!");
-            }
         }
 
         assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
@@ -348,46 +343,247 @@ public class DirectedControllerSynthesis<State, Action> {
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
-        //*** for live controllers we need to close a loop ***
-        if (isError(child) ){
-            propagateError(newHashSet(child), newHashSet(parent));
+        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        if (nonblocking){ //*** for live controllers we need to close a loop ***
+            if (isError(child) ){
+                propagateError(newHashSet(child), newHashSet(parent));
 
-        } else if (isGoal(child) ){
-            propagateGoal(newHashSet(child), newHashSet(parent));
+            } else if (isGoal(child) ){
+                propagateGoal(newHashSet(child), newHashSet(parent));
 
-        } else if(closingALoop(child, parent)){
+            } else if(closingALoop(child, parent)){
 
-            //boolean newLoopIsTheOldOne = false;
-            //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
-            //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
-            if(loop.contains(child) && loop.contains(parent)){
-                //newLoopIsTheOldOne = true;
-                probablyWinningStates.clear();
-                probablyWinningStates.addAll(olderProbablyWinningStates);
-            }else{
+                //boolean newLoopIsTheOldOne = false;
+                //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
+                //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
+                if(loop.contains(child) && loop.contains(parent)){
+                    //newLoopIsTheOldOne = true;
+                    probablyWinningStates.clear();
+                    probablyWinningStates.addAll(olderProbablyWinningStates);
+                }else{
+                    gatherLoopStates(child);
+                    olderProbablyWinningStates.clear();
+                    olderProbablyWinningStates.addAll(probablyWinningStates);
+                }
+                //System.err.println("gatherLoopSize: " + loop.size());
+
+                //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
+                //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
+                if(probablyWinningStates.size()>0){
+                    gatherGoal();
+                } else {
+                    gatherError();
+                }
+
+            } else { // otherwise we keep exploring
+                if (!child.isLive()) {
+                    expandChild(parent, recommendation, child);
+                }
+            }
+        } else { // Blocking
+            if (isError(child) ){
+                propagateErrorBlocking(newHashSet(child), newHashSet(parent));
+
+            } else if (isGoal(child) ){
+                propagateGoalBlocking(newHashSet(child), newHashSet(parent));
+
+            } else if(closingALoop(child, parent)){
                 gatherLoopStates(child);
-                olderProbablyWinningStates.clear();
-                olderProbablyWinningStates.addAll(probablyWinningStates);
-            }
-            //System.err.println("gatherLoopSize: " + loop.size());
+                Set<Compostate> c = gatherGoalBlocking();
 
-            //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
-            //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
-            if(probablyWinningStates.size()>0){
-                gatherGoal();
-            } else {
-                gatherError();
-            }
-
-        } else { // otherwise we keep exploring
-            if (!child.isLive()) {
-                expandChild(parent, recommendation, child);
+                if(c.size()==0){
+                    c = gatherErrorBlocking();
+                    propagateErrorBlocking(c, null);
+                }else{
+                    propagateGoalBlocking(c, null);
+                }
+            } else { // otherwise we keep exploring
+                if (!child.isLive()) {
+                    expandChild(parent, recommendation, child);
+                }
             }
         }
+
         clearLoopDetection();
     }
 
+    private Set<Compostate> playerCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
+        Set<Compostate> k = new HashSet<>(target);
+        Set<Compostate> lastAddedStates = new HashSet<>(target);
+        Set<Compostate> statesToCheck = new HashSet<>(target);
+
+        while(!lastAddedStates.isEmpty()){
+            lastAddedStates.clear();
+
+            for (Compostate state : statesToCheck) {
+                for (Pair<HAction,Compostate> parentActionAndState : state.getParents()) {
+                    HAction action = parentActionAndState.getFirst();
+                    Compostate v = parentActionAndState.getSecond();
+                    if(c.contains(v) && playerCanForce(v, k, allowNones)) {
+                        if (k.add(v)) lastAddedStates.add(v);
+                    }else{
+                        if(target.contains(v)) k.remove(v);
+                    }
+                }
+            }
+
+            statesToCheck.clear();
+            statesToCheck.addAll(lastAddedStates);
+        }
+
+        return k;
+    }
+
+    private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones) {
+        boolean result = true;
+
+        if(v.hasValidUncontrollableRecommendation()){
+            result= allowNones;
+            v.open();
+        } else {
+            for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
+                HAction action = transition.getFirst();
+                Compostate child = transition.getSecond();
+
+                if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
+                    if(child.isStatus(Status.NONE)){
+                        result &= allowNones;
+                    } else {
+                        result = false;
+                    }
+                }
+
+                if(!result) break; //con q exista una q se va ya esta
+            }
+        }
+
+        return result;
+    }
+
+    private Set<Compostate> ambientCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
+        Set<Compostate> k = new HashSet<>(target);
+        Set<Compostate> lastAddedStates = new HashSet<>(target);
+        Set<Compostate> statesToCheck = new HashSet<>(target);
+
+        while(!lastAddedStates.isEmpty()){
+            lastAddedStates.clear();
+
+            for (Compostate state : statesToCheck) {
+                for (Pair<HAction,Compostate> parentActionAndState : state.getParents()) {
+                    HAction action = parentActionAndState.getFirst();
+                    Compostate v = parentActionAndState.getSecond();
+                    if(c.contains(v) && ambientCanForce(v, k, allowNones)){
+                        k.add(v);
+                        if(k.add(v)) lastAddedStates.add(v);
+                    }
+                }
+            }
+
+            statesToCheck.clear();
+            statesToCheck.addAll(lastAddedStates);
+        }
+
+        return k;
+    }
+
+    private boolean ambientCanForce(Compostate v, Set<Compostate> k, boolean allowNones) {
+        boolean result = false;
+
+        for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
+            HAction action = transition.getFirst();
+            Compostate child = transition.getSecond();
+
+            if(k.contains(child) || child.isStatus(Status.ERROR)){
+                result = true;
+            }
+
+            if(child.isStatus(Status.NONE)){
+                result = allowNones;
+            }
+
+            if(result) break; //con q exista una q se queda ya esta
+        }
+
+        if(!result && v.hasValidUncontrollableRecommendation()){
+            result = allowNones;
+            v.open();
+        }
+
+        return result;
+    }
+
+    private Set<Compostate> gatherGoalBlocking() {
+        Set<Compostate> c = new HashSet<>(loop);
+        int previous_size = 0;
+
+        while(previous_size != c.size()) {
+            previous_size = c.size();
+            Set<Compostate> r = playerCanForceSet(c, probablyWinningStates, false); //todo ojo que probablyWinningStates incluye los q pueden llegar a GOAL
+            Set<Compostate> tr = new HashSet<>(c);
+            tr.removeAll(r);
+            Set<Compostate> w = ambientCanForceSet(c, tr, true);
+            c.removeAll(w);
+        }
+
+        for(Compostate state:c){
+            setGoal(state, null);
+        }
+
+        return c;
+    }
+
+
+    private void propagateGoalBlocking(Set<Compostate> newGoals, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newGoals);
+        }
+        Set<Compostate> c = playerCanForceSet(ancestors, newGoals, false);
+        for (Compostate state : c) {
+            setGoal(state, null);
+        }
+    }
+
+    private Set<Compostate> gatherErrorBlocking() {
+        Set<Compostate> c = new HashSet<>(loop);
+        Set<Compostate> p = new HashSet<>(c);
+        int previous_size = 0;
+
+        while(previous_size != c.size()) {
+            previous_size = c.size();
+            Set<Compostate> r = playerCanForceSet(c, probablyWinningStates, true); //todo ojo que probablyWinningStates incluye los q pueden llegar a GOAL
+            Set<Compostate> tr = new HashSet<>(c);
+            tr.removeAll(r);
+            Set<Compostate> w = ambientCanForceSet(c, tr, false);
+            c.removeAll(w);
+        }
+        p.removeAll(c);
+
+        for(Compostate state:p){
+            setError(state);
+        }
+
+        return p;
+    }
+
+    private void propagateErrorBlocking(Set<Compostate> newErrors, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newErrors);
+        }
+        Set<Compostate> p = ambientCanForceSet(ancestors, newErrors, false);
+        for (Compostate state : p) {
+            setError(state);
+        }
+    }
+
+    //-----------------------------------
     private void gatherGoal() {
         Set<Compostate> c = new HashSet<>(loop);
         //System.err.println("we are gatheringGoals with c: " + c.toString());
@@ -640,7 +836,7 @@ public class DirectedControllerSynthesis<State, Action> {
         return targetsAncestors;
     }
 
-    private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) { //fixme comprobar que la lógica es correcta
+    private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
         if(state.hasValidUncontrollableRecommendation()){
             state.open();
             return true;
@@ -665,7 +861,7 @@ public class DirectedControllerSynthesis<State, Action> {
         return true;
     }
 
-    private boolean forcedToError(Compostate state) { //fixme comprobar que la lógica es correcta
+    private boolean forcedToError(Compostate state) {
         boolean existsActionLeadingToNoneOrGoal = false;
         boolean fullyExplored = state.recommendation == null;
 
@@ -789,13 +985,24 @@ public class DirectedControllerSynthesis<State, Action> {
 
 
     /** Marks a given state as a goal. */
-    private void setGoal(Compostate compostate, HAction action) {
-        compostate.setStatus(Status.GOAL);
-        broadcastNewClosedChildToParents(compostate, Status.GOAL);
-        int distance = compostate.getChildDistance(action);
+    private void setGoal(Compostate state, HAction action) {
+        if(action == null){
+            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+                action = transition.getFirst();
+                Compostate child = transition.getSecond();
+
+                if(child.isStatus(Status.GOAL)) break; //fixme una mejor manera de hacer esto sin recorrer todo
+                //antes usaba state.potenciallyGoodTransition, ver de usar eso o hacer algo mejor todavia
+            }
+        }
+
+
+        state.setStatus(Status.GOAL);
+        broadcastNewClosedChildToParents(state, Status.GOAL);
+        int distance = state.getChildDistance(action);
         if (distance < INF) distance++;
         //System.err.println(compostate.toString() + "marked as goal with distance " + distance);
-        setDistanceToGoal(compostate, distance);
+        setDistanceToGoal(state, distance);
     }
 
 
@@ -2247,39 +2454,6 @@ public class DirectedControllerSynthesis<State, Action> {
         public boolean isLive() {
             return live;
         }
-
-
-        /** Returns whether this state has a child still open for exploration that escapes from the CCC or goals */
-        public boolean cannotControllablyStayInCCCOrGoals() {
-            boolean hasAChildInCCCOrGoal = false;
-            boolean hasControllableUnknown = false;
-            boolean hasUncontrollableUnknown = false;
-            for (Pair<HAction,Compostate> transition : getExploredChildren()) {
-                HAction action = transition.getFirst();
-                Compostate child = transition.getSecond();
-                if (isError(child))
-                    continue;
-                if (child.isStatus(Status.GOAL) || ccc.contains(child)) {
-                        hasAChildInCCCOrGoal=true;
-                } else {
-                    //aca solo llegan acciones que no nos gustan, que se van del ccc y no a un strong.
-                    if (action.isControllable()) {
-                        hasControllableUnknown=true;
-                    } else {
-                        hasUncontrollableUnknown=true;
-                        break;
-                    }
-                }
-            }
-            return hasUncontrollableUnknown || ((!hasAChildInCCCOrGoal) && hasControllableUnknown);
-        }
-
-
-        /** Returns whether this state has been settled (i.e., no live child or uncontrollable recommendations). */
-        public boolean isSettled() {
-            return !hasValidUncontrollableRecommendation() && !cannotControllablyStayInCCCOrGoals();
-        }
-
 
         public boolean hasGoalChild(){
             return hasGoalChild;
