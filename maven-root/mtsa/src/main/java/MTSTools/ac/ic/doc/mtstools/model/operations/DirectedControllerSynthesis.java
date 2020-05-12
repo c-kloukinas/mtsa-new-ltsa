@@ -473,7 +473,6 @@ public class DirectedControllerSynthesis<State, Action> {
                     HAction action = parentActionAndState.getFirst();
                     Compostate v = parentActionAndState.getSecond();
                     if(c.contains(v) && ambientCanForce(v, k, allowNones)){
-                        k.add(v);
                         if(k.add(v)) lastAddedStates.add(v);
                     }
                 }
@@ -488,21 +487,34 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean ambientCanForce(Compostate v, Set<Compostate> k, boolean allowNones) {
         boolean result = false;
+        boolean aControllableEscapesK = false;
 
         for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
-            if(k.contains(child) || child.isStatus(Status.ERROR)){
-                result = true;
+            if(!action.isControllable()){
+                if(k.contains(child) || child.isStatus(Status.ERROR)){
+                    result = true;
+                }
+
+                if(child.isStatus(Status.NONE)){
+                    result = allowNones;
+                }
+            }else{
+                if(k.contains(child) || child.isStatus(Status.ERROR)){
+                    aControllableEscapesK = true;
+                }
+
+                if(child.isStatus(Status.NONE)){
+                    aControllableEscapesK = allowNones;
+                }
             }
 
-            if(child.isStatus(Status.NONE)){
-                result = allowNones;
-            }
-
-            if(result) break; //con q exista una q se queda ya esta
+            if(result) break; //con q exista una no controlable q se queda ya esta
         }
+
+        if(!result && !aControllableEscapesK) result = true;
 
         if(!result && v.hasValidUncontrollableRecommendation()){
             result = allowNones;
