@@ -137,11 +137,11 @@ public class DirectedControllerSynthesis<State, Action> {
      *      uncontrollable actions. Or null if no such controller exists. */
     @SuppressWarnings("unchecked")
     public LTS<Long,Action> synthesize(
-            List<String> names,
-            List<LTS<State,Action>> ltss,
-            Set<Action> controllable,
-            boolean reachability,
-            boolean nonblocking)
+        List<String> names,
+        List<LTS<State,Action>> ltss,
+        Set<Action> controllable,
+        boolean reachability,
+        boolean nonblocking)
     {
 
         this.ltss = ltss;
@@ -192,7 +192,7 @@ public class DirectedControllerSynthesis<State, Action> {
         assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
 
         statistics.end();
-        //System.err.println("Max open size: " + maxOpenSize);
+        System.err.println("Max open size: " + maxOpenSize);
 
         LTS<Long,Action> result;
 
@@ -315,7 +315,7 @@ public class DirectedControllerSynthesis<State, Action> {
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    //System.err.println("Invalid action: " + action);
+                    System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -354,8 +354,8 @@ public class DirectedControllerSynthesis<State, Action> {
             } else if(closingALoop(child, parent)){
 
                 //boolean newLoopIsTheOldOne = false;
-                //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
-                //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
+                System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
+                System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
                 if(loop.contains(child) && loop.contains(parent)){
                     //newLoopIsTheOldOne = true;
                     probablyWinningStates.clear();
@@ -365,7 +365,7 @@ public class DirectedControllerSynthesis<State, Action> {
                     olderProbablyWinningStates.clear();
                     olderProbablyWinningStates.addAll(probablyWinningStates);
                 }
-                //System.err.println("gatherLoopSize: " + loop.size());
+                System.err.println("gatherLoopSize: " + loop.size());
 
                 //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
                 //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
@@ -409,8 +409,18 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> playerCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
         Set<Compostate> k = new HashSet<>(target);
-        Set<Compostate> lastAddedStates = new HashSet<>(target);
-        Set<Compostate> statesToCheck = new HashSet<>(target);
+        /*TODO FIXME esto es re ineficiente, pero queremos que lo que esta afuera de C tambien pueda ser target
+         *   quizas queda mejor si miramos si arriba para abajo en vez de abajo para arriba?*/
+        Set<Compostate> lastAddedStates;
+        Set<Compostate> statesToCheck;
+        if(target.isEmpty()) {
+            lastAddedStates = new HashSet<>(c);
+            statesToCheck = new HashSet<>(c);
+        }else{
+            lastAddedStates = new HashSet<>(target);
+            statesToCheck = new HashSet<>(target);
+        }
+        System.err.println("playerCanForceSet with c = " + c.toString() + "target = " + target.toString());
 
         while(!lastAddedStates.isEmpty()){
             lastAddedStates.clear();
@@ -419,10 +429,8 @@ public class DirectedControllerSynthesis<State, Action> {
                 for (Pair<HAction,Compostate> parentActionAndState : state.getParents()) {
                     HAction action = parentActionAndState.getFirst();
                     Compostate v = parentActionAndState.getSecond();
-                    if(c.contains(v) && playerCanForce(v, k, allowNones)) {
+                    if(c.contains(v) && playerCanForce(v, k, allowNones, c)) {
                         if (k.add(v)) lastAddedStates.add(v);
-                    }else{
-                        if(target.contains(v)) k.remove(v);
                     }
                 }
             }
@@ -434,36 +442,57 @@ public class DirectedControllerSynthesis<State, Action> {
         return k;
     }
 
-    private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones) {
+    private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean result = true;
+        boolean hasWayOfReachingNones = false;
+        boolean hasWayOfReachingK = false;
 
         if(v.hasValidUncontrollableRecommendation()){
             result= allowNones;
+            hasWayOfReachingNones = true;
             v.open();
-        } else {
-            for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
-                HAction action = transition.getFirst();
-                Compostate child = transition.getSecond();
-
-                if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
-                    if(child.isStatus(Status.NONE)){
-                        result &= allowNones;
-                    } else {
-                        result = false;
-                    }
-                }
-
-                if(!result) break; //con q exista una q se va ya esta
-            }
         }
+
+        for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
+            HAction action = transition.getFirst();
+            Compostate child = transition.getSecond();
+
+            if(k.contains(child)) hasWayOfReachingK = true;
+
+            if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
+                if(!c.contains(child) && child.isStatus(Status.NONE)){
+                    result &= allowNones;
+                    hasWayOfReachingNones = true;
+                } else {
+                    result = false;
+                }
+            }
+
+            if(!result) break; //con q exista una q se va ya esta
+        }
+
+        if (!hasWayOfReachingK && (!hasWayOfReachingNones || !allowNones)) result = false;
 
         return result;
     }
 
     private Set<Compostate> ambientCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
+
         Set<Compostate> k = new HashSet<>(target);
-        Set<Compostate> lastAddedStates = new HashSet<>(target);
-        Set<Compostate> statesToCheck = new HashSet<>(target);
+        /*TODO FIXME esto es re ineficiente, pero queremos que lo que esta afuera de C tambien pueda ser target
+         *   quizas queda mejor si miramos si arriba para abajo en vez de abajo para arriba?*/
+        Set<Compostate> lastAddedStates;
+        Set<Compostate> statesToCheck;
+        if(target.isEmpty()) {
+            lastAddedStates = new HashSet<>(c);
+            statesToCheck = new HashSet<>(c);
+        }else{
+            lastAddedStates = new HashSet<>(target);
+            statesToCheck = new HashSet<>(target);
+        }
+        System.err.println("ambientCanForceSet with c = " + c.toString() + "target = " + target.toString());
+
+
 
         while(!lastAddedStates.isEmpty()){
             lastAddedStates.clear();
@@ -472,7 +501,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 for (Pair<HAction,Compostate> parentActionAndState : state.getParents()) {
                     HAction action = parentActionAndState.getFirst();
                     Compostate v = parentActionAndState.getSecond();
-                    if(c.contains(v) && ambientCanForce(v, k, allowNones)){
+                    if(c.contains(v) && ambientCanForce(v, k, allowNones, c)){
                         if(k.add(v)) lastAddedStates.add(v);
                     }
                 }
@@ -485,7 +514,7 @@ public class DirectedControllerSynthesis<State, Action> {
         return k;
     }
 
-    private boolean ambientCanForce(Compostate v, Set<Compostate> k, boolean allowNones) {
+    private boolean ambientCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean result = false;
         boolean aControllableEscapesK = false;
 
@@ -493,31 +522,38 @@ public class DirectedControllerSynthesis<State, Action> {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
+            if(c.contains(child) && !k.contains(child) && child.isStatus(Status.NONE)) aControllableEscapesK = true;
+
             if(!action.isControllable()){
                 if(k.contains(child) || child.isStatus(Status.ERROR)){
                     result = true;
                 }
 
-                if(child.isStatus(Status.NONE)){
-                    result = allowNones;
+                if(!c.contains(child) && child.isStatus(Status.NONE)){
+                    result |= allowNones;
                 }
             }else{
-                if(k.contains(child) || child.isStatus(Status.ERROR)){
+                if(!k.contains(child) && !child.isStatus(Status.ERROR)){
                     aControllableEscapesK = true;
                 }
 
                 if(child.isStatus(Status.NONE)){
-                    aControllableEscapesK = allowNones;
+                    aControllableEscapesK |= allowNones;
                 }
             }
 
             if(result) break; //con q exista una no controlable q se queda ya esta
         }
 
+        if(!result && v.hasValidControllableRecommendation()){
+            aControllableEscapesK = true;
+            v.open();
+        }
+
         if(!result && !aControllableEscapesK) result = true;
 
         if(!result && v.hasValidUncontrollableRecommendation()){
-            result = allowNones;
+            result |= allowNones;
             v.open();
         }
 
@@ -526,17 +562,23 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private Set<Compostate> gatherGoalBlocking() {
         Set<Compostate> c = new HashSet<>(loop);
+        System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size()) {
+            System.err.println("c is: " + c.toString());
             previous_size = c.size();
             Set<Compostate> r = playerCanForceSet(c, probablyWinningStates, false); //todo ojo que probablyWinningStates incluye los q pueden llegar a GOAL
+            System.err.println("r is: " + r.toString());
             Set<Compostate> tr = new HashSet<>(c);
             tr.removeAll(r);
+            System.err.println("tr is: " + tr.toString());
             Set<Compostate> w = ambientCanForceSet(c, tr, true);
+            System.err.println("w is: " + w.toString());
             c.removeAll(w);
         }
 
+        System.err.println("newGoals: " + c.toString());
         for(Compostate state:c){
             setGoal(state, null);
         }
@@ -562,18 +604,24 @@ public class DirectedControllerSynthesis<State, Action> {
     private Set<Compostate> gatherErrorBlocking() {
         Set<Compostate> c = new HashSet<>(loop);
         Set<Compostate> p = new HashSet<>(c);
+        System.err.println("we are gatheringErrors with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size()) {
+            System.err.println("c is: " + c.toString());
             previous_size = c.size();
             Set<Compostate> r = playerCanForceSet(c, probablyWinningStates, true); //todo ojo que probablyWinningStates incluye los q pueden llegar a GOAL
+            System.err.println("r is: " + r.toString());
             Set<Compostate> tr = new HashSet<>(c);
             tr.removeAll(r);
+            System.err.println("tr is: " + tr.toString());
             Set<Compostate> w = ambientCanForceSet(c, tr, false);
+            System.err.println("w is: " + w.toString());
             c.removeAll(w);
         }
         p.removeAll(c);
 
+        System.err.println("newErrors: " + p.toString());
         for(Compostate state:p){
             setError(state);
         }
@@ -598,7 +646,7 @@ public class DirectedControllerSynthesis<State, Action> {
     //-----------------------------------
     private void gatherGoal() {
         Set<Compostate> c = new HashSet<>(loop);
-        //System.err.println("we are gatheringGoals with c: " + c.toString());
+        System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size() && probablyWinningStates.size() >0){
@@ -652,7 +700,7 @@ public class DirectedControllerSynthesis<State, Action> {
         auxiliarListStates.clear();
 
         //marco todos los estados de c como goal
-        for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer más performante
+        for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer mÃ¡s performante
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
@@ -676,14 +724,14 @@ public class DirectedControllerSynthesis<State, Action> {
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
-        //System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
 
             Set<Compostate> targetsAncestors = gatherWinningTargetsAncestorsForPropagateGoal(c);
 
-            //sacar los que son forzados a irse ó no llegan a targets
+            //sacar los que son forzados a irse Ã³ no llegan a targets
             c.removeIf(state -> forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state));
         }
 
@@ -693,7 +741,7 @@ public class DirectedControllerSynthesis<State, Action> {
     }
 
     private void gatherError() {
-        //System.err.println("we are gatheringErrors with loop: " + loop.toString());
+        System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
 
         for (Compostate state: loop) {
@@ -735,7 +783,7 @@ public class DirectedControllerSynthesis<State, Action> {
         }
 
         Set<Compostate> winners = new HashSet<>(ancestors);
-        //System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) {
@@ -784,7 +832,7 @@ public class DirectedControllerSynthesis<State, Action> {
         return ancestorsSet;
     }
 
-    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrían unir
+    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrÃ­an unir
     private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c) {
@@ -1013,7 +1061,7 @@ public class DirectedControllerSynthesis<State, Action> {
         broadcastNewClosedChildToParents(state, Status.GOAL);
         int distance = state.getChildDistance(action);
         if (distance < INF) distance++;
-        //System.err.println(compostate.toString() + "marked as goal with distance " + distance);
+        System.err.println(state.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(state, distance);
     }
 
@@ -1286,7 +1334,7 @@ public class DirectedControllerSynthesis<State, Action> {
                 @SuppressWarnings("unchecked")
                 HState other = (HState)obj;
                 result = this.lts == other.lts &&
-                        this.state.equals(other.state);
+                    this.state.equals(other.state);
             }
             return result;
         }
@@ -2362,7 +2410,7 @@ public class DirectedControllerSynthesis<State, Action> {
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
+            System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
@@ -2425,6 +2473,10 @@ public class DirectedControllerSynthesis<State, Action> {
             return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
         }
 
+        /** Returns whether the iterator points to a valid controllable recommendation. */
+        public boolean hasValidControllableRecommendation() { //strongly relies on recommendations being uncontrollable first and controllable last
+            return recommendation != null && recommendations.get(recommendations.size() - 1).getAction().isControllable();
+        }
 
         /** Advances the iterator to the next recommendation. */
         public Recommendation nextRecommendation() {
@@ -3034,15 +3086,15 @@ public class DirectedControllerSynthesis<State, Action> {
         @Override
         public String toString() {
             return  "Expanded: " + expanded + "\n" +
-                    "Used: " + used + "\n" +
-                    "Elapsed: " + (ended - started) + " ms\n";
+                "Used: " + used + "\n" +
+                "Elapsed: " + (ended - started) + " ms\n";
         }
 
 
         /** Returns a string with live statistics. */
         public String toLive() {
             return  "  " + expanded + " states expanded " +
-                    " (" + formatTime(getElapsed()) + ", " + formatMemory(getUsedMemory()) + ")";
+                " (" + formatTime(getElapsed()) + ", " + formatMemory(getUsedMemory()) + ")";
         }
 
 
