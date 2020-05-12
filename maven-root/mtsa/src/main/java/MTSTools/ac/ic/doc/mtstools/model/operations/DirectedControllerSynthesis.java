@@ -448,21 +448,21 @@ public class DirectedControllerSynthesis<State, Action> {
         if(v.hasValidUncontrollableRecommendation()){
             result= allowNones;
             v.open();
-        } else {
-            for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
-                HAction action = transition.getFirst();
-                Compostate child = transition.getSecond();
+        }
 
-                if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
-                    if(!c.contains(child) && child.isStatus(Status.NONE)){
-                        result &= allowNones;
-                    } else {
-                        result = false;
-                    }
+        for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
+            HAction action = transition.getFirst();
+            Compostate child = transition.getSecond();
+
+            if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
+                if(!c.contains(child) && child.isStatus(Status.NONE)){
+                    result &= allowNones;
+                } else {
+                    result = false;
                 }
-
-                if(!result) break; //con q exista una q se va ya esta
             }
+
+            if(!result) break; //con q exista una q se va ya esta
         }
 
         return result;
