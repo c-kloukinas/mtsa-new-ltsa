@@ -108,6 +108,7 @@ controllerSpec OldSpec = {
     safety = {P_BRAKE_DURING_LASTBRAKE, P_EBRAKE_DURING_ELASTBRAKE, P_NOT_CRASH, 
 			P_BRAKE_ONLY_IF_IM_NOT_ALLOWED, P_EBRAKE_ONLY_IF_IM_NOT_ALLOWED}
     controllable = {ControllableActionsOld}
+    nonblocking
 }
 
 controller ||OldController = OldEnvironment~{OldSpec}.
@@ -130,6 +131,7 @@ controllerSpec NewSpec = {
     safety = {P_BRAKE_DURING_LASTBRAKE, P_EBRAKE_DURING_ELASTBRAKE, P_NEW_NOT_CRASH, P_CHECK_STATUS_BEFORE_LAST_EMERGENCY_BRAKE,
 			P_BRAKE_IF_SOMETHING_BAD, P_EBRAKE_IF_SOMETHING_BAD, P_CHECK_STATUS_AFTER_APPROACHING_CROSSING}
     controllable = {ControllableActionsNew}
+    nonblocking
 }
 
 controller ||NewController = NewEnvironment~{NewSpec}.
