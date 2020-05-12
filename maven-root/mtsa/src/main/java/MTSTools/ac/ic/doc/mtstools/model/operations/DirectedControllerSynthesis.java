@@ -444,9 +444,12 @@ public class DirectedControllerSynthesis<State, Action> {
 
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean result = true;
+        boolean hasWayOfReachingNones = false;
+        boolean hasWayOfReachingK = false;
 
         if(v.hasValidUncontrollableRecommendation()){
             result= allowNones;
+            hasWayOfReachingNones = true;
             v.open();
         }
 
@@ -454,9 +457,12 @@ public class DirectedControllerSynthesis<State, Action> {
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
+            if(k.contains(child)) hasWayOfReachingK = true;
+
             if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
                 if(!c.contains(child) && child.isStatus(Status.NONE)){
                     result &= allowNones;
+                    hasWayOfReachingNones = true;
                 } else {
                     result = false;
                 }
@@ -464,6 +470,8 @@ public class DirectedControllerSynthesis<State, Action> {
 
             if(!result) break; //con q exista una q se va ya esta
         }
+
+        if (!hasWayOfReachingK && (!hasWayOfReachingNones || !allowNones)) result = false;
 
         return result;
     }
@@ -522,10 +530,10 @@ public class DirectedControllerSynthesis<State, Action> {
                 }
 
                 if(!c.contains(child) && child.isStatus(Status.NONE)){
-                    result = allowNones;
+                    result |= allowNones;
                 }
             }else{
-                if(k.contains(child) || child.isStatus(Status.ERROR)){
+                if(!k.contains(child) && !child.isStatus(Status.ERROR)){
                     aControllableEscapesK = true;
                 }
 
@@ -537,10 +545,15 @@ public class DirectedControllerSynthesis<State, Action> {
             if(result) break; //con q exista una no controlable q se queda ya esta
         }
 
+        if(!result && v.hasValidControllableRecommendation()){
+            aControllableEscapesK = true;
+            v.open();
+        }
+
         if(!result && !aControllableEscapesK) result = true;
 
         if(!result && v.hasValidUncontrollableRecommendation()){
-            result = allowNones;
+            result |= allowNones;
             v.open();
         }
 
@@ -2460,6 +2473,10 @@ public class DirectedControllerSynthesis<State, Action> {
             return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
         }
 
+        /** Returns whether the iterator points to a valid controllable recommendation. */
+        public boolean hasValidControllableRecommendation() { //strongly relies on recommendations being uncontrollable first and controllable last
+            return recommendation != null && recommendations.get(recommendations.size() - 1).getAction().isControllable();
+        }
 
         /** Advances the iterator to the next recommendation. */
         public Recommendation nextRecommendation() {
