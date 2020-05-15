@@ -37,6 +37,7 @@ public class SymbolTable {
         addSymbols("rigid", Symbol.RIGID);
         addSymbols("constraint", Symbol.CONSTRAINT);
         addSymbols("ltl_property", Symbol.LTLPROPERTY);
+        addSymbols("ltl_posta", Symbol.LTLPOSTA);
         addSymbols("initially", Symbol.INIT);
         addSymbols("optimistic", Symbol.OPTIMISTIC);
         addSymbols("pessimistic", Symbol.PESSIMISTIC);
