@@ -1,0 +1,20 @@
+Ejemplo = A0,
+A0 = (a -> A1),
+A1 = (c_1 -> Arriba | u_1 -> Abajo),
+Arriba = (u_2 -> Arriba),
+Abajo = (u_3 -> Abajo).
+
+fluent Arriba = <c_1, u_2> //si estoy arriba
+fluent Abajo = <a, c_1> //si voy para arriba ya perdi
+
+ltl_property SiempreLindo= [](!Arriba && Abajo) //quiero que siempre este arriba
+
+||Plant = Ejemplo.
+
+controllerSpec Goal = {
+safety = {SiempreLindo}
+controllable = {c_1}
+marking = {u_1, u_3}
+}
+
+heuristic ||DirectedController = Plant~{Goal}.
