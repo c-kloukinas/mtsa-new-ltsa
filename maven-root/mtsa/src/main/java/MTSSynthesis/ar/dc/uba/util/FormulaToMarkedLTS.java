@@ -1,10 +1,6 @@
 package MTSSynthesis.ar.dc.uba.util;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
@@ -130,6 +126,17 @@ public class FormulaToMarkedLTS {
 		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(states.get(initial));
 		result.addActions(left.getActions());
 		result.addActions(right.getActions());
+		for (MarkedLTSImpl<Long, String> halfLTS : Arrays.asList(left, right)){
+			for (String action : result.getActions()){
+				if(! halfLTS.getActions().contains(action)){
+					halfLTS.addAction(action);
+					for (Long state : halfLTS.getStates()){
+						halfLTS.addTransition(state,action,state);
+						//new labels don't modify fluent state but aren't deadlocks either
+					}
+				}
+			}
+		}
 
 		List<Pair<Long, Long>> pending = new ArrayList<>();
 		pending.add(initial);
