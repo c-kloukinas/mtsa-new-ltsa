@@ -126,44 +126,36 @@ public class FormulaToMarkedLTS {
 		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(states.get(initial));
 		result.addActions(left.getActions());
 		result.addActions(right.getActions());
-		for (MarkedLTSImpl<Long, String> halfLTS : Arrays.asList(left, right)){
-			for (String action : result.getActions()){
-				if(! halfLTS.getActions().contains(action)){
-					halfLTS.addAction(action);
-					for (Long state : halfLTS.getStates()){
-						halfLTS.addTransition(state,action,state);
-						//new labels don't modify fluent state but aren't deadlocks either
-					}
-				}
-			}
-		}
 
 		List<Pair<Long, Long>> pending = new ArrayList<>();
 		pending.add(initial);
 		while (!pending.isEmpty()) {
 			Pair<Long, Long> current = pending.remove(pending.size() - 1);
-			for (Pair<String, Long> transition : left.getTransitions(current.getFirst())) {
-				String label = transition.getFirst();
-				Long leftTarget = transition.getSecond();
+			for(String label : result.getActions()){
+				Set<Long> leftTargets = left.getTransitions(current.getFirst()).getImage(label);
+				if(leftTargets.isEmpty()) leftTargets.add(current.getFirst());
 				Set<Long> rightTargets = right.getTransitions(current.getSecond()).getImage(label);
-				for (Long rightTarget : rightTargets) {
-					Pair<Long, Long> child = Pair.create(leftTarget, rightTarget);
-					Long source = states.get(current);
-					Long target = states.get(child);
-					if (result.addState(target)) {
-						pending.add(child);
-						switch (op) {
-							case AND:
-								if (left.isMarked(leftTarget) && right.isMarked(rightTarget))
-									result.mark(target);
-								break;
-							case OR:
-								if (left.isMarked(leftTarget) || right.isMarked(rightTarget))
-									result.mark(target);
-								break;
+				if(rightTargets.isEmpty()) rightTargets.add(current.getSecond());
+				for(Long leftT : leftTargets){
+					for(Long rightT : rightTargets){
+						Pair<Long, Long> child = Pair.create(leftT, rightT);
+						Long source = states.get(current);
+						Long target = states.get(child);
+						if (result.addState(target)) {
+							pending.add(child);
+							switch (op) {
+								case AND:
+									if (left.isMarked(leftT) && right.isMarked(rightT))
+										result.mark(target);
+									break;
+								case OR:
+									if (left.isMarked(leftT) || right.isMarked(rightT))
+										result.mark(target);
+									break;
+							}
 						}
+						result.addTransition(source, label, target);
 					}
-					result.addTransition(source, label, target);
 				}
 			}
 		}
