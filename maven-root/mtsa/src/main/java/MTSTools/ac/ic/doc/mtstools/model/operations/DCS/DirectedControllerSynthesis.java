@@ -341,6 +341,10 @@ public abstract class DirectedControllerSynthesis<State, Action> {
      *  child is evaluated with the heuristic and opened. */
     protected abstract void open(Compostate parent, Recommendation recommendation, Compostate child);
 
+    protected abstract void propagateError(Set<Compostate> newErrors, Set<Compostate> parent);
+
+    protected abstract void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent);
+
     protected Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
         Set<Compostate> ancestorsSet = new HashSet<>();
         auxiliarListStates.addAll(states);
@@ -407,8 +411,6 @@ public abstract class DirectedControllerSynthesis<State, Action> {
             propagateError(newHashSet(child), newHashSet(parent));
         }
     }
-
-    protected abstract void propagateError(Set<Compostate> newErrors, Set<Compostate> parent);
 
     /** Clears internal data used for efficient loop detection. */
     protected void clearLoopDetection() {

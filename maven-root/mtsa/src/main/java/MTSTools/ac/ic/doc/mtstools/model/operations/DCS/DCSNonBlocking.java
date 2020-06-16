@@ -7,17 +7,6 @@ import java.util.Iterator;
 import java.util.Set;
 
 public class DCSNonBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
-    protected void expandChild(Compostate parent, Recommendation recommendation, Compostate child) {
-        if (!child.isEvaluated())
-            abstraction.eval(child);
-        if (child.hasValidRecommendation()) {
-            child.open();
-        }
-        if(isError(child)){
-            setError(child);
-            propagateError(newHashSet(child), newHashSet(parent));
-        }
-    }
 
     protected void open(Compostate parent, Recommendation recommendation, Compostate child) {
         //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
@@ -130,7 +119,7 @@ public class DCSNonBlocking<State, Action> extends DirectedControllerSynthesis<S
         propagateGoal(mccc, null);
     }
 
-    private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
+    protected void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
         Set<Compostate> ancestors;
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
