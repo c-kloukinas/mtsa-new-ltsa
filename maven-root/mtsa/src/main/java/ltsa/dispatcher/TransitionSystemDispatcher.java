@@ -24,6 +24,10 @@ import MTSTools.ac.ic.doc.mtstools.model.*;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DCSBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DCSGuarantees;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DCSNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -594,21 +598,28 @@ public class TransitionSystemDispatcher {
 			actions.addAll(lts.getActions());
 			ltss.add(lts);
 		}
-	
+
+        DirectedControllerSynthesis<Long,String> dcs;
 		names.add("Goal");
 		FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
 		LTS<Long,String> formulaLTS;
 		if (!goal.getGuarantees().isEmpty()) {
 			formulaLTS = ftm.translate(goal.getAssumptions(), goal.getGuarantees());
+            dcs = new DCSGuarantees<>();
 		} else {
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
 			for (String action : actions)
 				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
 			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+
+            if(goal.isNonBlocking()){
+                dcs = new DCSNonBlocking<>();
+            }else{
+                dcs = new DCSBlocking<>();
+            }
 		}
 		ltss.add(formulaLTS);
-		
-		DirectedControllerSynthesis<Long,String> dcs = new DirectedControllerSynthesis<>();
+
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
