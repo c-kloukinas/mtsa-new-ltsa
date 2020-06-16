@@ -75,7 +75,7 @@ public class FormulaToMarkedLTS {
 	/** Returns the LTS representing a single fluent. */
 	private MarkedLTSImpl<Long, String> fluent(Fluent fluent) {
 		boolean initial = fluent.isInitialValue();
-		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(initial ? 2L : 0L);
+		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(initial ? 1L : 0L);
 		result.addState(0L);
 		result.addState(1L);
 		result.getMarkedStates().add(1L);
@@ -88,13 +88,6 @@ public class FormulaToMarkedLTS {
 			result.addAction(s.toString());
 			result.addTransition(1L, s.toString(), 0L);
 			result.addTransition(0L, s.toString(), 0L);
-		}
-		if (initial) {
-			result.addState(2L);
-			for (Symbol s : fluent.getInitiatingActions())
-				result.addTransition(2L, s.toString(), 1L);
-			for (Symbol s : fluent.getTerminatingActions())
-				result.addTransition(2L, s.toString(), 0L);
 		}
 		return result;
 	}
@@ -126,6 +119,9 @@ public class FormulaToMarkedLTS {
 		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(states.get(initial));
 		result.addActions(left.getActions());
 		result.addActions(right.getActions());
+		if(left.isMarked(initial.getFirst()) && right.isMarked(initial.getSecond())) {
+			result.mark(states.get(initial));
+		}
 
 		List<Pair<Long, Long>> pending = new ArrayList<>();
 		pending.add(initial);
