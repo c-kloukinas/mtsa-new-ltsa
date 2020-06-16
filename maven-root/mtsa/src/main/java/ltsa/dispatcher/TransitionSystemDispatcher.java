@@ -599,26 +599,26 @@ public class TransitionSystemDispatcher {
 			ltss.add(lts);
 		}
 
-        DirectedControllerSynthesis<Long,String> dcs;
 		names.add("Goal");
 		FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
 		LTS<Long,String> formulaLTS;
+
 		if (!goal.getGuarantees().isEmpty()) {
 			formulaLTS = ftm.translate(goal.getAssumptions(), goal.getGuarantees());
-            dcs = new DCSGuarantees<>();
 		} else {
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
 			for (String action : actions)
 				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
 			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
-
-            if(goal.isNonBlocking()){
-                dcs = new DCSNonBlocking<>();
-            }else{
-                dcs = new DCSBlocking<>();
-            }
 		}
 		ltss.add(formulaLTS);
+
+        DirectedControllerSynthesis<Long,String> dcs;
+        if(goal.isNonBlocking()){
+            dcs = new DCSNonBlocking<>();
+        }else{
+            dcs = new DCSBlocking<>();
+        }
 
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
