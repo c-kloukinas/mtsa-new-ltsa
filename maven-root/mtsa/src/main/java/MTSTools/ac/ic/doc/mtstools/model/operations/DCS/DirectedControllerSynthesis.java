@@ -46,7 +46,8 @@ public abstract class DirectedControllerSynthesis<State, Action> {
     private boolean reachability = false;
 
     /** Indicates whether the procedure consider a non-blocking requirement (by default we consider a stronger goal). */
-    private boolean nonblocking = false;
+    /**replaced by DCS hierarchy structure*/
+    //private boolean nonblocking = false;
 
     /** Environment alphabet (implements perfect hashing for actions). */
     private Alphabet alphabet;
@@ -130,7 +131,6 @@ public abstract class DirectedControllerSynthesis<State, Action> {
      *  @param ltss, a list of MarkedLTSs that compose the environment.
      *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
-     *  @param nonblocking, a boolean indicating whether to consider the nonblocking requirement.
      *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
@@ -140,15 +140,13 @@ public abstract class DirectedControllerSynthesis<State, Action> {
             List<String> names,
             List<LTS<State,Action>> ltss,
             Set<Action> controllable,
-            boolean reachability,
-            boolean nonblocking)
+            boolean reachability)
     {
 
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
         this.reachability = reachability;
-        this.nonblocking = nonblocking;
 
         statistics.clear();
         statistics.start();
@@ -2139,15 +2137,6 @@ public abstract class DirectedControllerSynthesis<State, Action> {
                 result = this.depth - o.depth;
             return result;
         }
-
-
-        /** Clears the internal state removing parent and exploredChildren. */
-        public void clear() {
-            exploredChildren.clear();
-            if (!nonblocking) // this is a quick fix to allow reopening weak states marked as errors
-                compostates.remove(states);
-        }
-
 
         /** Returns the string representation of a composed state. */
         @Override

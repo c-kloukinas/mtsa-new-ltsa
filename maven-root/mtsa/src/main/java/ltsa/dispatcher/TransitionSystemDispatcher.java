@@ -640,7 +640,7 @@ public class TransitionSystemDispatcher {
 		}.start();
 		
 		LTS<Long,String> controller = dcs.synthesize(
-			names, ltss, goal.getControllableActions(), goal.isReachability(), goal.isNonBlocking());
+			names, ltss, goal.getControllableActions(), goal.isReachability());
 		if (controller != null) {
 			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
 				new MTSAdapter<Long, String>(controller), compositeState.getName()));
