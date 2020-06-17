@@ -578,10 +578,6 @@ public class TransitionSystemDispatcher {
 			output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
 			return;
 		}
-		if (goal.getGuarantees().size() > 1) {
-			output.outln("Multiple liveness requirements are not supported by the heuristic analysis.");
-			return;
-		}
 		if (goal.getAssumptions().size() > 1) {
 			output.outln("Multiple assumptions are not supported by the heuristic analysis.");
 			return;
