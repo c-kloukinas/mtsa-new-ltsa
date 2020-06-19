@@ -34,10 +34,13 @@ public abstract class DirectedControllerSynthesis<State, Action> {
     public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. */
-    private List<LTS<State,Action>> ltss;
+    protected List<LTS<State,Action>> ltss;
+
+    /** List of LTS that represent the guarantees. */
+    protected List<LTS<State,Action>> guarantees;
 
     /** The number of intervening LTSs. */
-    private int ltssSize;
+    protected int ltssSize;
 
     /** Set of controllable actions. */
     private Set<Action> controllable;
@@ -131,6 +134,7 @@ public abstract class DirectedControllerSynthesis<State, Action> {
      *  @param ltss, a list of MarkedLTSs that compose the environment.
      *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
+     *  @param guarantees, a list of LTS representing the LTL_formulae guarantees.
      *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
@@ -140,13 +144,15 @@ public abstract class DirectedControllerSynthesis<State, Action> {
             List<String> names,
             List<LTS<State,Action>> ltss,
             Set<Action> controllable,
-            boolean reachability)
+            boolean reachability,
+            List<LTS<State,Action>> guarantees)
     {
 
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
         this.reachability = reachability;
+        this.guarantees = guarantees;
 
         statistics.clear();
         statistics.start();
@@ -201,22 +207,7 @@ public abstract class DirectedControllerSynthesis<State, Action> {
     }
 
     /** Returns a list of marked states per LTS. */
-    private List<Set<State>> buildDefaultTargets() {
-        List<Set<State>> result = new ArrayList<>();
-        for (int i = 0; i < ltssSize; ++i) {
-            LTS<State,Action> lts = ltss.get(i);
-            Set<State> markedStates = new HashSet<>();
-            if (lts instanceof MarkedLTSImpl) {
-                markedStates.addAll(((MarkedLTSImpl<State,Action>)lts).getMarkedStates());
-            } else {
-                markedStates.addAll(lts.getStates());
-                markedStates.remove(-1L); // -1 is never marked since it is used to represent errors
-            }
-            result.add(markedStates);
-        }
-        return result;
-    }
-
+    protected abstract List<Set<State>> buildDefaultTargets();
 
     /** Returns the statistic information about the procedure. */
     public Statistics getStatistics() {

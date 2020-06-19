@@ -6,6 +6,7 @@ import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
@@ -597,16 +598,20 @@ public class TransitionSystemDispatcher {
 		names.add("Goal");
 		FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
 		LTS<Long,String> formulaLTS;
+        List<LTS<Long,String>> LTSformulas = new ArrayList<>();
 
 		if (!goal.getGuarantees().isEmpty()) {
-			formulaLTS = ftm.translate(goal.getAssumptions(), goal.getGuarantees());
+		    for(Formula g : goal.getGuarantees()){
+                formulaLTS = ftm.translate(goal.getAssumptions(), g);
+                LTSformulas.add(formulaLTS);
+            }
 		} else {
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
 			for (String action : actions)
 				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
 			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
-		}
-		ltss.add(formulaLTS);
+            ltss.add(formulaLTS);
+        }
 
         DirectedControllerSynthesis<Long,String> dcs;
         if(goal.isNonBlocking()){
@@ -636,7 +641,7 @@ public class TransitionSystemDispatcher {
 		}.start();
 		
 		LTS<Long,String> controller = dcs.synthesize(
-			names, ltss, goal.getControllableActions(), goal.isReachability());
+			names, ltss, goal.getControllableActions(), goal.isReachability(), LTSformulas);
 		if (controller != null) {
 			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
 				new MTSAdapter<Long, String>(controller), compositeState.getName()));

@@ -1,10 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.Set;
+import java.util.*;
 
 public class DCSNonBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
 
@@ -304,4 +304,20 @@ public class DCSNonBlocking<State, Action> extends DirectedControllerSynthesis<S
         return true;
     }
 
+    /** Returns a list of marked states per LTS. */
+    protected List<Set<State>> buildDefaultTargets() {
+        List<Set<State>> result = new ArrayList<>();
+        for (int i = 0; i < ltssSize; ++i) {
+            LTS<State,Action> lts = ltss.get(i);
+            Set<State> markedStates = new HashSet<>();
+            if (lts instanceof MarkedLTSImpl) {
+                markedStates.addAll(((MarkedLTSImpl<State,Action>)lts).getMarkedStates());
+            } else {
+                markedStates.addAll(lts.getStates());
+                markedStates.remove(-1L); // -1 is never marked since it is used to represent errors
+            }
+            result.add(markedStates);
+        }
+        return result;
+    }
 }

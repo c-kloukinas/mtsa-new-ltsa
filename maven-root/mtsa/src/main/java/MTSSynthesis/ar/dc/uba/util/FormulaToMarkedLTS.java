@@ -33,7 +33,12 @@ public class FormulaToMarkedLTS {
 		}
 		return translate(formula);
 	}
-	
+
+	public MarkedLTSImpl<Long, String> translate(List<Formula> assumptions, Formula guarantee) {
+		List<Formula> guarantees = new ArrayList<>();
+		guarantees.add(guarantee);
+		return translate(assumptions, guarantees);
+	}
 	
 	/** Returns the formula resulting from the conjunction of smaller formulas. */
 	private Formula conjunct(List<Formula> formulas) {

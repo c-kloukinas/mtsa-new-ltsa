@@ -1,9 +1,16 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 
+import java.util.ArrayList;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
+
+import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 public class DCSBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
 
@@ -276,5 +283,24 @@ public class DCSBlocking<State, Action> extends DirectedControllerSynthesis<Stat
         for (Compostate state : p) {
             setError(state);
         }
+    }
+
+    /** Returns a list of marked states per LTS. */
+    protected List<Set<State>> buildDefaultTargets() {
+        List<Set<State>> result = new ArrayList<>();
+        for (int i = 0; i < guarantees.size(); ++i) {
+            LTS<State,Action> lts = guarantees.get(i);
+            Set<State> markedStates = new HashSet<>();
+            if (lts instanceof MarkedLTSImpl) {
+                markedStates.addAll(((MarkedLTSImpl<State,Action>)lts).getMarkedStates());
+            } else {
+                //we should never enter here
+                fail("There was an LTS without marked states in guarantees");
+                markedStates.addAll(lts.getStates());
+                markedStates.remove(-1L); // -1 is never marked since it is used to represent errors
+            }
+            result.add(markedStates);
+        }
+        return result;
     }
 }
