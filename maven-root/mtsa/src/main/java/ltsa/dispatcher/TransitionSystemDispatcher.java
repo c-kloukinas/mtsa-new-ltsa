@@ -25,9 +25,10 @@ import MTSTools.ac.ic.doc.mtstools.model.*;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DCSBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DCSNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -615,15 +616,15 @@ public class TransitionSystemDispatcher {
 
         DirectedControllerSynthesis<Long,String> dcs;
         if(goal.isNonBlocking()){
-            dcs = new DCSNonBlocking<>();
+            dcs = new DirectedControllerSynthesisNonBlocking<>();
         }else{
-            dcs = new DCSBlocking<>();
+            dcs = new DirectedControllerSynthesisBlocking<>();
         }
 
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
-		final DirectedControllerSynthesis.Statistics statistics = dcs.getStatistics();
+		final Statistics statistics = dcs.getStatistics();
 		new Thread() {	
 			public void run() {
 				try {
