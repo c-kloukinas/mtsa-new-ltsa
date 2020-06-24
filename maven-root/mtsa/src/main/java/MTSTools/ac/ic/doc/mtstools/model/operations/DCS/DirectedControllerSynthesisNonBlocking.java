@@ -141,7 +141,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             List<LTS<State,Action>> ltss,
             Set<Action> controllable,
             boolean reachability,
-            List<LTS<Long,String>> guarantees)
+            List<LTS<State,Action>> guarantees)
     {
 
         this.ltss = ltss;

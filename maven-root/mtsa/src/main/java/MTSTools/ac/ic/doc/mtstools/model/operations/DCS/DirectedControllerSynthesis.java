@@ -12,7 +12,7 @@ public abstract class DirectedControllerSynthesis<State, Action> {
         List<LTS<State, Action>> ltss,
         Set<Action> controllable,
         boolean reachability,
-        List<LTS<Long,String>> LTSformulas);
+        List<LTS<State,Action>> LTSformulas);
 
     public abstract Statistics getStatistics();
 }

@@ -604,14 +604,15 @@ public class TransitionSystemDispatcher {
 		if (!goal.getGuarantees().isEmpty()) {
 		    for(Formula g : goal.getGuarantees()){
                 formulaLTS = ftm.translate(goal.getAssumptions(), g);
-                LTSformulas.add(formulaLTS);
+                LTSformulas.add(0,formulaLTS);
+                ltss.add(0,formulaLTS);
             }
 		} else {
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
 			for (String action : actions)
 				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
 			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
-            ltss.add(formulaLTS);
+            ltss.add(0,formulaLTS);
         }
 
         DirectedControllerSynthesis<Long,String> dcs;
