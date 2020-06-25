@@ -87,7 +87,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     //----------------***************
 
     private Set<Compostate> loop;
-    private Set<Compostate> probablyWinningStates;
 
     private List<LTS<State,Action>> guarantees;
 
@@ -165,7 +164,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         visited = new HashSet<>();
         ccc = new HashSet<>();
         loop = new HashSet<>();
-        probablyWinningStates = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
@@ -177,7 +175,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
-        //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
+        // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
 //        abstraction = new DebuggingAbstraction();
 
@@ -209,8 +207,15 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Returns a list of marked states per LTS. */
     private List<Set<State>> buildDefaultTargets() {
         List<Set<State>> result = new ArrayList<>();
-        for (LTS<State, Action> lts : guarantees) {
-            Set<State> markedStates = new HashSet<>(((MarkedLTSImpl<State, Action>) lts).getMarkedStates());
+        for (int i = 0; i < ltssSize; ++i) {
+            LTS<State,Action> lts = ltss.get(i);
+            Set<State> markedStates = new HashSet<>();
+            if (lts instanceof MarkedLTSImpl) {
+                markedStates.addAll(((MarkedLTSImpl<State,Action>)lts).getMarkedStates());
+            } else {
+                markedStates.addAll(lts.getStates());
+                markedStates.remove(-1L); // -1 is never marked since it is used to represent errors
+            }
             result.add(markedStates);
         }
         return result;
@@ -245,7 +250,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
         Compostate result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-        if (!result.markedByGuarantee.isEmpty())
+        if (result.markedByGuarantee.size()>(ltssSize-guarantees.size()))
             result.addTargets(result);
         result.setDepth(0);
         return result;
@@ -291,7 +296,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         childCompostate.addParent(action, compostate);
 
         childCompostate.setTargets(compostate.getTargets());
-        if (!childCompostate.markedByGuarantee.isEmpty())
+        if (childCompostate.markedByGuarantee.size()>(ltssSize-guarantees.size()))
             childCompostate.addTargets(childCompostate);
         if (!childCompostate.isEvaluated())
             abstraction.eval(childCompostate);
@@ -348,7 +353,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             gatherLoopStates(child);
             Set<Compostate> c;
 
-            if(probablyWinningStates.isEmpty()){
+            if(!canBeWinningLoop()){
                 c = gatherError();
                 propagateError(c, null);
             }else{
@@ -369,6 +374,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         clearLoopDetection();
+    }
+
+    private boolean canBeWinningLoop(){
+        Set<Integer> markedInLoop = new HashSet<>();
+        for(Compostate comp : loop){
+            markedInLoop.addAll(comp.markedByGuarantee);
+        }
+        return markedInLoop.size() == ltssSize;
     }
 
     private Set<Compostate> playerCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
@@ -529,6 +542,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
+        //TODO TEMPORARYYYYYYYYYYYYYYY
+        Set<Compostate> probablyWinningStates = new HashSet<>();
+        //TODO TEMPORARYYYYYYYYYYYYYYY
+
         while(previous_size != c.size()) {
             //System.err.println("c is: " + c.toString());
             previous_size = c.size();
@@ -570,6 +587,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         Set<Compostate> p = new HashSet<>(c);
         //System.err.println("we are gatheringErrors with c: " + c.toString());
         int previous_size = 0;
+
+        //TODO TEMPORARYYYYYYYYYYYYYYY
+        Set<Compostate> probablyWinningStates = new HashSet<>();
+        //TODO TEMPORARYYYYYYYYYYYYYYY
 
         while(previous_size != c.size()) {
             //System.err.println("c is: " + c.toString());
@@ -798,7 +819,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
-        probablyWinningStates.clear();
         loop = new HashSet<>();
         auxiliarListStates.add(child);
 
@@ -806,7 +826,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             Compostate state = auxiliarListStates.get(i);
             for (Compostate successor : dag.getK(state)) {
                 if (loop.add(successor)){
-                    if(successor.hasGoalChild() || !successor.markedByGuarantee.isEmpty()) probablyWinningStates.add(successor);
                     auxiliarListStates.add(successor);
                 }
             }
@@ -2075,7 +2094,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private boolean controlled;
 
         /** Indicates what guarantees the compostate fulfills */
-        private final List<Boolean> markedByGuarantee;
+        private final Set<Integer> markedByGuarantee;
 
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
@@ -2115,11 +2134,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughUncontrollable = new HashSet<>();
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
-            this.markedByGuarantee = new ArrayList<>();
-            for (int ltsID = 0; ltsID < guarantees.size(); ++ltsID)
-                //note that the first ltss are the marked ones
-                markedByGuarantee.add(defaultTargets.get(ltsID).contains(states.get(ltsID)));
-
+            this.markedByGuarantee = new HashSet<>();
+            for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
+                if (defaultTargets.get(ltsID).contains(states.get(ltsID))) {
+                    markedByGuarantee.add(ltsID);
+                }
+            }
 
             this.transitions = buildTransitions();
         }
