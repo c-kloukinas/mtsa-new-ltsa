@@ -89,6 +89,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Set<Compostate> loop;
 
     private List<LTS<State,Action>> guarantees;
+    private List<Set<Compostate>> composByGuarantee;
 
     //----------------***********
 
@@ -172,6 +173,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         base = new TransitionSet(alphabet);
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
+        composByGuarantee = new ArrayList<>();
+        for (int i = 0; i < guarantees.size(); i++) {
+            composByGuarantee.add(new HashSet<>());
+        }
 
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
@@ -538,33 +543,53 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private Set<Compostate> gatherGoal() {
-        Set<Compostate> c = new HashSet<>(loop);
-        //System.err.println("we are gatheringGoals with c: " + c.toString());
-        int previous_size = 0;
+        int n = guarantees.size();
 
-        //TODO TEMPORARYYYYYYYYYYYYYYY
-        Set<Compostate> probablyWinningStates = new HashSet<>();
-        //TODO TEMPORARYYYYYYYYYYYYYYY
+        List<Set<Compostate>> zs = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            zs.add(new HashSet<>(loop));
+        }
+        List<Integer> previous_sizes_z = new ArrayList<Integer>();
+        for (int i = 0; i < n; ++i) {
+            previous_sizes_z.add(0);
+        }
 
-        while(previous_size != c.size()) {
-            //System.err.println("c is: " + c.toString());
-            previous_size = c.size();
-            Set<Compostate> r = playerCanForceSet(c, probablyWinningStates, false); //todo ojo que probablyWinningStates incluye los q pueden llegar a GOAL
-            //System.err.println("r is: " + r.toString());
-            Set<Compostate> tr = new HashSet<>(c);
-            tr.removeAll(r);
-            //System.err.println("tr is: " + tr.toString());
-            Set<Compostate> w = ambientCanForceSet(c, tr, true);
-            //System.err.println("w is: " + w.toString());
-            c.removeAll(w);
+        while(diferentSizes(previous_sizes_z,zs)){
+            for(int j=0; j<n; ++j){
+                while(previous_sizes_z.get(j) != zs.get(j).size()) {
+                    Set<Compostate> y = new HashSet<>();
+                    int previous_size_y = 1;
+                    while(previous_size_y != y.size()) {
+                        Set<Compostate> coxY = playerCanForceSet(loop, y, false);
+                        y = new HashSet<>(composByGuarantee.get(j));
+                        Set<Compostate> coxZ = playerCanForceSet(loop, zs.get((j+1)%n), false);
+                        y.retainAll(coxZ);
+                        y.addAll(coxY);
+                    }
+                    zs.set(j,y);
+                    previous_sizes_z.set(j,y.size());
+                }
+            }
+        }
+
+        Set<Compostate> allZ = new HashSet<>();
+        for (Set<Compostate> zj : zs) {
+            allZ.addAll(zj);
         }
 
         //System.err.println("newGoals: " + c.toString());
-        for(Compostate state:c){
+        for(Compostate state:allZ){
             setGoal(state, null);
         }
 
-        return c;
+        return allZ;
+    }
+
+    private boolean diferentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
+        for (int i = 0; i < zs.size(); i++) {
+            if(previous_sizes_z.get(i) != zs.get(i).size()) return true;
+        }
+        return false;
     }
 
 
@@ -2138,6 +2163,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
                 if (defaultTargets.get(ltsID).contains(states.get(ltsID))) {
                     markedByGuarantee.add(ltsID);
+                    if(ltsID<guarantees.size()){//the first ltss are the marked ones
+                        composByGuarantee.get(ltsID).add(this);
+                    }
                 }
             }
 
