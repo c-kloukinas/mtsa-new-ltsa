@@ -607,6 +607,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
     }
 
+    /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> gatherError() {
         Set<Compostate> c = new HashSet<>(loop);
         Set<Compostate> p = new HashSet<>(c);
