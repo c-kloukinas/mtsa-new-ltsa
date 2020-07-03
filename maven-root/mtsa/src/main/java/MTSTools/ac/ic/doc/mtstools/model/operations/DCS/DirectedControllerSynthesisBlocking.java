@@ -91,6 +91,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private List<LTS<State,Action>> guarantees;
     private List<Set<Compostate>> composByGuarantee;
 
+    /** Ystrat[a][b][c] is the strategy used to reach guarantee "b" in loop "a" with distance "c"*/
+    private List<List<List<Set<Compostate>>>> Ystrats;
+
+    /** Used to identify each completely marked controlable loop. */
+    private int loopID;
     //----------------***********
 
     /** Directed acyclic graph from a successor state to a precursor state. */
@@ -174,9 +179,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
         composByGuarantee = new ArrayList<>();
+        Ystrats = new ArrayList<>();
+        Ystrats.set(0,new ArrayList<>());
         for (int i = 0; i < guarantees.size(); i++) {
             composByGuarantee.add(new HashSet<>());
+            Ystrats.get(0).set(i,new ArrayList<>());
         }
+        loopID = 1;
 
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
@@ -545,6 +554,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Set<Compostate> gatherGoal() {
         int n = guarantees.size();
 
+        Ystrats.add(new ArrayList<>());
+        for (int i = 0; i < guarantees.size(); i++) {
+            Ystrats.get(loopID).set(i,new ArrayList<>());
+        }
+
         List<Set<Compostate>> zs = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             zs.add(new HashSet<>(loop));
@@ -557,6 +571,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         while(diferentSizes(previous_sizes_z,zs)){
             for(int j=0; j<n; ++j){
                 while(previous_sizes_z.get(j) != zs.get(j).size()) {
+                    int r=1;
                     Set<Compostate> y = new HashSet<>();
                     int previous_size_y = 1;
                     while(previous_size_y != y.size()) {
@@ -565,6 +580,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         Set<Compostate> coxZ = playerCanForceSet(loop, zs.get((j+1)%n), false);
                         y.retainAll(coxZ);
                         y.addAll(coxY);
+
+                        if(Ystrats.get(loopID).get(j).size() > r){
+                            Ystrats.get(loopID).get(j).add(y);
+                        }else{
+                            Ystrats.get(loopID).get(j).set(r,y);
+                        }
+                        ++r;
                     }
                     zs.set(j,y);
                     previous_sizes_z.set(j,y.size());
@@ -580,6 +602,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //System.err.println("newGoals: " + c.toString());
         for(Compostate state:allZ){
             setGoal(state, null);
+        }
+
+        if(allZ.size()==0){
+            Ystrats.remove(loopID);
+        }else{
+            ++loopID;
         }
 
         return allZ;
