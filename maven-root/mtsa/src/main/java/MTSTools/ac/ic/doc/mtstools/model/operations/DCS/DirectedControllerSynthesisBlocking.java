@@ -180,10 +180,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         defaultTargets = buildDefaultTargets();
         composByGuarantee = new ArrayList<>();
         Ystrats = new ArrayList<>();
-        Ystrats.set(0,new ArrayList<>());
+        Ystrats.add(new ArrayList<>());
         for (int i = 0; i < guarantees.size(); i++) {
             composByGuarantee.add(new HashSet<>());
-            Ystrats.get(0).set(i,new ArrayList<>());
+            Ystrats.get(0).add(new ArrayList<>());
         }
         loopID = 1;
 
@@ -556,7 +556,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         Ystrats.add(new ArrayList<>());
         for (int i = 0; i < guarantees.size(); i++) {
-            Ystrats.get(loopID).set(i,new ArrayList<>());
+            Ystrats.get(loopID).add(i,new ArrayList<>());
         }
 
         List<Set<Compostate>> zs = new ArrayList<>(n);
@@ -582,9 +582,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         y.addAll(coxY);
 
                         if(Ystrats.get(loopID).get(j).size() > r){
-                            Ystrats.get(loopID).get(j).add(y);
-                        }else{
                             Ystrats.get(loopID).get(j).set(r,y);
+                        }else{
+                            Ystrats.get(loopID).get(j).add(y);
                         }
                         ++r;
                     }
