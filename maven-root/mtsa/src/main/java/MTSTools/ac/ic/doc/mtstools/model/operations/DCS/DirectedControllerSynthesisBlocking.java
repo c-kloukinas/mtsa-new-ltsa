@@ -81,9 +81,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Set of visited during iteration. */
     private Set<Compostate> visited;
 
-    /** Set of states in a CCC. */
-    private Set<Compostate> ccc;
-
     //----------------***************
 
     private Set<Compostate> loop;
@@ -168,7 +165,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
         visited = new HashSet<>();
-        ccc = new HashSet<>();
         loop = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
@@ -602,6 +598,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //System.err.println("newGoals: " + c.toString());
         for(Compostate state:allZ){
             setGoal(state, null);
+            state.setLoopID(loopID);
         }
 
         if(allZ.size()==0){
@@ -633,6 +630,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (Compostate state : c) {
             setGoal(state, null);
         }
+
+        //now that the propagation of goals finished, we set the correct "r" distance so the controller
+        //always reaches a winning loop for infinite traces.
+
     }
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
@@ -845,7 +846,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Clears internal data used for efficient loop detection. */
     private void clearLoopDetection() {
         dag.clear();
-        ccc.clear();
     }
 
 
@@ -2150,6 +2150,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Indicates what guarantees the compostate fulfills */
         private final Set<Integer> markedByGuarantee;
 
+        private Integer loopID;
+
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
 
@@ -2188,6 +2190,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughUncontrollable = new HashSet<>();
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
+            this.loopID = 0;
             this.markedByGuarantee = new HashSet<>();
             for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
                 if (defaultTargets.get(ltsID).contains(states.get(ltsID))) {
@@ -2303,6 +2306,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             return this.status == status;
         }
 
+        public void setLoopID(Integer loopID){
+            this.loopID = loopID;
+        }
+
+        public Integer getLoopID(){
+            return this.loopID;
+        }
 
         /** Sorts this state's recommendations in order to be iterated properly. */
         public Recommendation rankRecommendations() {
