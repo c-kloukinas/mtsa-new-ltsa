@@ -633,7 +633,58 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         //now that the propagation of goals finished, we set the correct "r" distance so the controller
         //always reaches a winning loop for infinite traces.
+        for (Compostate child : newGoals) {
+            for (Pair<HAction,Compostate> ancestorActionAndState : child.getParents()){
+                Compostate ancestor = ancestorActionAndState.getSecond();
+                if(ancestor.isStatus(Status.GOAL) && !newGoals.contains(ancestor)){
+                    auxiliarListStates.add(ancestor);
+                }
+            }
+        }
 
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+
+            boolean updatedR = updateR(state);
+            if(updatedR){
+                for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                    Compostate ancestor = ancestorActionAndState.getSecond();
+                    if(c.contains(ancestor)){
+                        auxiliarListStates.add(ancestor);
+                    }
+                }
+            }
+        }
+
+        visited.clear();
+        auxiliarListStates.clear();
+    }
+
+    private boolean updateR(Compostate state) {
+        boolean rta = false;
+        int maxUncontrollableDist = -1;
+        int minControllableDist = INF;
+        int rState = state.getStratDistance();
+
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+            int rChild = child.getStratDistance();
+            maxUncontrollableDist = Math.max(rChild, maxUncontrollableDist);
+        }
+
+        if(maxUncontrollableDist==-1){
+            for (Compostate child : state.getChildrenExploredThroughControllable()) {
+                int rChild = child.getStratDistance();
+                if(rChild == -1) continue;
+                minControllableDist = Math.min(rChild, maxUncontrollableDist);
+            }
+            rta = rState != minControllableDist;
+            state.setStratDistance(minControllableDist);
+        }else{
+            rta = rState != maxUncontrollableDist;
+            state.setStratDistance(maxUncontrollableDist);
+        }
+
+        return rta;
     }
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
@@ -2151,6 +2202,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private final Set<Integer> markedByGuarantee;
 
         private Integer loopID;
+        private Integer stratDistance;
 
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
@@ -2191,6 +2243,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
             this.loopID = 0;
+            this.stratDistance = -1;
             this.markedByGuarantee = new HashSet<>();
             for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
                 if (defaultTargets.get(ltsID).contains(states.get(ltsID))) {
@@ -2312,6 +2365,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         public Integer getLoopID(){
             return this.loopID;
+        }
+
+        public void setStratDistance(Integer stratDistance){
+            this.stratDistance = stratDistance;
+        }
+
+        public Integer getStratDistance(){
+            return this.stratDistance;
         }
 
         /** Sorts this state's recommendations in order to be iterated properly. */
