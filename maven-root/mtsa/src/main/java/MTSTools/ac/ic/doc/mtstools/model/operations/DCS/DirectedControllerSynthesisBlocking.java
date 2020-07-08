@@ -88,9 +88,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private List<LTS<State,Action>> guarantees;
     private List<Set<Compostate>> composByGuarantee;
 
-    /** Ystrat[a][b][c] is the strategy used to reach guarantee "b" in loop "a" with distance "c"*/
-    private List<List<List<Set<Compostate>>>> Ystrats;
-
     /** Used to identify each completely marked controlable loop. */
     private int loopID;
     //----------------***********
@@ -175,11 +172,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
         composByGuarantee = new ArrayList<>();
-        Ystrats = new ArrayList<>();
-        Ystrats.add(new ArrayList<>());
         for (int i = 0; i < guarantees.size(); i++) {
             composByGuarantee.add(new HashSet<>());
-            Ystrats.get(0).add(new ArrayList<>());
         }
         loopID = 1;
 
@@ -550,11 +544,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Set<Compostate> gatherGoal() {
         int n = guarantees.size();
 
-        Ystrats.add(new ArrayList<>());
-        for (int i = 0; i < guarantees.size(); i++) {
-            Ystrats.get(loopID).add(i,new ArrayList<>());
-        }
-
         List<Set<Compostate>> zs = new ArrayList<>(n);
         for (int i = 0; i < n; i++) {
             zs.add(new HashSet<>(loop));
@@ -577,13 +566,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         y.retainAll(coxZ);
                         y.addAll(coxY);
 
-                        if(Ystrats.get(loopID).get(j).size() > r){
-                            Ystrats.get(loopID).get(j).set(r,y);
-                        }else{
-                            Ystrats.get(loopID).get(j).add(y);
+                        for(Compostate s : y){
+                            s.setDistanceToValidGuarantees(j,r);
                         }
                         ++r;
                     }
+
+
                     zs.set(j,y);
                     previous_sizes_z.set(j,y.size());
                 }
@@ -601,9 +590,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             state.setLoopID(loopID);
         }
 
-        if(allZ.size()==0){
-            Ystrats.remove(loopID);
-        }else{
+        if(allZ.size()!=0){
             ++loopID;
         }
 
@@ -1024,21 +1011,62 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
-            for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
-                Action action = transition.getFirst().getAction();
-                Compostate child = transition.getSecond();
+            if(successor.getLoopID()==0){
+                //we are trying to reach a winning loop
+                for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
+                    HAction action = transition.getFirst();
+                    Compostate child = transition.getSecond();
 
-                if (child.isStatus(Status.GOAL)) {
-                    if (!ids.containsKey(child)) {
-                        ids.put(child, i++);
-                        descendants.add(child);
-                        result.addState(ids.get(child));
+                    boolean includeTransition = false;
+                    includeTransition = !action.isControllable();
+                    includeTransition |= child.getLoopID() != 0;
+                    includeTransition |= (child.getLoopID() == 0) && (child.getStratDistance()<successor.getStratDistance());
+
+                    if (includeTransition) {
+                        if (!ids.containsKey(child)) {
+                            ids.put(child, i++);
+                            descendants.add(child);
+                            result.addState(ids.get(child));
+                        }
+
+                        result.addAction(action.getAction());
+                        result.addTransition(ids.get(successor), action.getAction(), ids.get(child));
+                    }
+                }
+            }else{
+                //successor is already in a winning loop
+                int thisLoop = successor.getLoopID();
+                for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
+                    HAction action = transition.getFirst();
+                    Compostate child = transition.getSecond();
+
+                    boolean includeTransition = false;
+                    includeTransition = !action.isControllable();
+
+                    for (int j : successor.distanceToValidGuarantees.keySet()){
+                        if(successor.markedByGuarantee.contains(j)){
+                            //case where successor is marked
+                            includeTransition |= (child.getLoopID() == thisLoop);// && TODO COMPLETAR Sabiendo con que estrategia estamos viendo cada estado
+                        }else{
+                            //case where successor is not marked
+                            includeTransition |= (child.getLoopID() == thisLoop) &&
+                                    (child.distanceToValidGuarantees.get(j)<successor.distanceToValidGuarantees.get(j));
+                        }
                     }
 
-                    result.addAction(action);
-                    result.addTransition(ids.get(successor), action, ids.get(child));
+                    if (includeTransition) {
+                        if (!ids.containsKey(child)) {
+                            ids.put(child, i++);
+                            descendants.add(child);
+                            result.addState(ids.get(child));
+                        }
+
+                        result.addAction(action.getAction());
+                        result.addTransition(ids.get(successor), action.getAction(), ids.get(child));
+                    }
                 }
             }
+
         }
         statistics.setUsed(result.getStates().size());
         return result;
@@ -2199,10 +2227,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private boolean controlled;
 
         /** Indicates what guarantees the compostate fulfills */
-        private final Set<Integer> markedByGuarantee;
+        public final Set<Integer> markedByGuarantee;
 
         private Integer loopID;
         private Integer stratDistance;
+        public Map<Integer,Integer> distanceToValidGuarantees;
 
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
@@ -2242,6 +2271,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughUncontrollable = new HashSet<>();
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
+            this.distanceToValidGuarantees = new HashMap<>();
             this.loopID = 0;
             this.stratDistance = -1;
             this.markedByGuarantee = new HashSet<>();
@@ -2365,6 +2395,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         public Integer getLoopID(){
             return this.loopID;
+        }
+
+        public void setDistanceToValidGuarantees(Integer j, Integer r){
+            if(this.distanceToValidGuarantees.containsKey(j)){
+                if(distanceToValidGuarantees.get(j)>r) distanceToValidGuarantees.put(j,r);
+            }else{
+                this.distanceToValidGuarantees.put(j,r);
+            }
         }
 
         public void setStratDistance(Integer stratDistance){
