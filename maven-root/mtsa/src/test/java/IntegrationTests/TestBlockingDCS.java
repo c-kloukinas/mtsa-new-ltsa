@@ -20,7 +20,7 @@ import static org.junit.Assert.fail;
 public class TestBlockingDCS {
 
     private static final String[] RESOURCE_FOLDERS = {"Blocking/ControllableFSPs","Blocking/NoControllableFSPs"};
-    private static final String FSP_NAME = "C";
+    private static final String FSP_NAME = "DirectedController";
     private File ltsFile;
 
 
@@ -60,27 +60,29 @@ public class TestBlockingDCS {
             assertFalse("The FSP is not controllable", isControllable);
         }
 
-        //see TestAssertion.java
-        if (isControllable && !compositeStateC.name.contains("#")) {
+        // Check ltl property (see TestAssertion.java)
+        if (isControllable) {
             String asserted = "Check";
             CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
             CompositeState not_ltl_property = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
 
-            if (compositeStateC != null && ltlProperty != null) {
+            CompositeState sys = compiled.continueCompilation("Sys");
 
-                TransitionSystemDispatcher.checkFLTL(compositeStateC, ltlProperty,
-                        not_ltl_property, false, output);
+            if (ltlProperty != null) {
+
+                TransitionSystemDispatcher.checkFLTL(sys, not_ltl_property,
+                    ltlProperty, false, output);
                 String result = output.toString();
                 if (result.contains("No LTL Property violations detected")) {
-                    assertTrue(compositeStateC.getErrorTrace() == null || compositeStateC.getErrorTrace().isEmpty());
+                    assertTrue(sys.getErrorTrace() == null || sys.getErrorTrace().isEmpty());
                 }
 
                 if (result.contains("Trace to property violation in Check") || result.contains("Violation of LTL property")) {
-                    fail(compositeStateC.getErrorTrace().toString());
+                    fail(sys.getErrorTrace().toString());
                 }
 
                 if (result.contains("check safety")) {
-                    TransitionSystemDispatcher.checkSafety(compositeStateC, output);
+                    TransitionSystemDispatcher.checkSafety(sys, output);
                     fail(result);
                 }
 

@@ -22,5 +22,5 @@ controllerSpec Goal = {
 }
 
 heuristic ||DirectedController = Plant~{Goal}.
-assert Check = ([]<>S1 && []<>S1)
+assert Check = ([]<>S1 && []<>S2)
 ||Sys = (DirectedController || Plant).

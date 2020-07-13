@@ -346,7 +346,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));
 
