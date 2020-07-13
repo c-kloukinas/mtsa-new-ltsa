@@ -17,7 +17,7 @@ controllerSpec Goal = {
         controllable = {d, e}
 }
 
-controller ||DirectedController = Plant~{Goal}.
+heuristic ||DirectedController = Plant~{Goal}.
 
 assert Check = ([]<>F1 && []<>F2)
 
