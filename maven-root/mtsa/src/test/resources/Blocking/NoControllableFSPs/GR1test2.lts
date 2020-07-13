@@ -18,3 +18,6 @@ controllable = {a}
 }
 
 heuristic ||DirectedController = Plant~{Goal}.
+assert Check = ([]<>S1 && []<>S2)
+
+||Sys = (DirectedController || Plant).

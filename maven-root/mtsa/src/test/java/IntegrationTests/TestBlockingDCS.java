@@ -2,10 +2,8 @@ package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.CompositeState;
-import ltsa.lts.FileInput;
-import ltsa.lts.LTSCompiler;
-import ltsa.lts.LTSOutput;
+import ltsa.lts.*;
+import ltsa.lts.ltl.AssertDefinition;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.junit.runners.Parameterized;
@@ -15,8 +13,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
+import static org.junit.Assert.fail;
 
 @RunWith(Parameterized.class)
 public class TestBlockingDCS {
@@ -56,13 +54,41 @@ public class TestBlockingDCS {
         boolean isControllable = compositeStateC.composition != null;
 
         String parent = ltsFile.getParentFile().getName();
-        if (parent.equals("ControllableFSPs")){
+        if (parent.equals("ControllableFSPs")) {
             assertTrue("The FSP is controllable", isControllable);
-        } else{
+        } else {
             assertFalse("The FSP is not controllable", isControllable);
         }
-    }
 
+        //see TestAssertion.java
+        if (isControllable && !compositeStateC.name.contains("#")) {
+            String asserted = "Check";
+            CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
+            CompositeState not_ltl_property = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
+
+            if (compositeStateC != null && ltlProperty != null) {
+
+                TransitionSystemDispatcher.checkFLTL(compositeStateC, ltlProperty,
+                        not_ltl_property, false, output);
+                String result = output.toString();
+                if (result.contains("No LTL Property violations detected")) {
+                    assertTrue(compositeStateC.getErrorTrace() == null || compositeStateC.getErrorTrace().isEmpty());
+                }
+
+                if (result.contains("Trace to property violation in Check") || result.contains("Violation of LTL property")) {
+                    fail(compositeStateC.getErrorTrace().toString());
+                }
+
+                if (result.contains("check safety")) {
+                    TransitionSystemDispatcher.checkSafety(compositeStateC, output);
+                    fail(result);
+                }
+
+            } else {
+                fail("Check not present in lts.");
+            }
+        }
+    }
 }
 
 
