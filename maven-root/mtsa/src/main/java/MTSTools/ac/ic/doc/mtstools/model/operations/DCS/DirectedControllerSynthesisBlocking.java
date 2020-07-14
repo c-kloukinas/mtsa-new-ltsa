@@ -994,6 +994,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         compostate.clearRecommendations();
     }
 
+    private Pair<Compostate,Integer> cPair(Compostate c, Integer j){
+        return new Pair<>(c,j);
+    }
+
     /** After the synthesis procedure this method builds a controller in the
      *  form of an LTS by starting in the initial state and following all the
      *  non-closed descendants. If there is no controller for the given
@@ -1001,16 +1005,22 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private LTS<Long, Action> buildController() {
         long i = 0;
         LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
-        Map<Compostate, Long> ids = new HashMap<>();
-        ids.put(initial, i++);
+        //ids takes as a key a Compostate and a "j" the guarantee wich strategy we follow with this state.
+        //The same Compostate can be present with different strategies being represented with multiple states in the controller
+        Map<Pair<Compostate,Integer>, Long> ids = new HashMap<>();
+        ids.put(cPair(initial,0), i++);
+
+        Deque<Pair<Compostate,Integer>> controllerDescendants = new ArrayDeque();
 
         if(initial.isStatus(Status.GOAL)) {
-            result.addState(ids.get(initial));
-            descendants.add(initial);
+            result.addState(ids.get(cPair(initial,0)));
+            controllerDescendants.add(cPair(initial,0));
         }
 
-        while (!descendants.isEmpty()) {
-            Compostate successor = descendants.remove();
+        while (!controllerDescendants.isEmpty()) {
+            Pair<Compostate,Integer> pSucc = controllerDescendants.remove();
+            Compostate successor = pSucc.getFirst();
+            Integer j = pSucc.getSecond();
             if(successor.getLoopID()==0){
                 //we are trying to reach a winning loop
                 for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
@@ -1023,14 +1033,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     includeTransition |= (child.getLoopID() == 0) && (child.getStratDistance()<successor.getStratDistance());
 
                     if (includeTransition) {
-                        if (!ids.containsKey(child)) {
-                            ids.put(child, i++);
-                            descendants.add(child);
-                            result.addState(ids.get(child));
+                        if (!ids.containsKey(cPair(child,0))) {
+                            ids.put(cPair(child,0), i++);
+                            controllerDescendants.add(cPair(child,0));
+                            result.addState(ids.get(cPair(child,0)));
                         }
 
                         result.addAction(action.getAction());
-                        result.addTransition(ids.get(successor), action.getAction(), ids.get(child));
+                        result.addTransition(ids.get(cPair(successor,0)), action.getAction(), ids.get(cPair(child,0)));
                     }
                 }
             }else{
@@ -1043,26 +1053,27 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
 
-                    for (int j : successor.distanceToValidGuarantees.keySet()){
-                        if(successor.markedByGuarantee.contains(j)){
-                            //case where successor is marked
-                            includeTransition |= (child.getLoopID() == thisLoop);// && TODO COMPLETAR Sabiendo con que estrategia estamos viendo cada estado
-                        }else{
-                            //case where successor is not marked
-                            includeTransition |= (child.getLoopID() == thisLoop) &&
-                                    (child.distanceToValidGuarantees.get(j)<successor.distanceToValidGuarantees.get(j));
-                        }
+                    int childJ = j;
+                    if(successor.markedByGuarantee.contains(j)){
+                        //case where successor is marked
+                        includeTransition |= (child.getLoopID() == thisLoop) &&
+                                child.distanceToValidGuarantees.containsKey((j+1)%guarantees.size());
+                        childJ = (j+1)%guarantees.size();
+                    }else{
+                        //case where successor is not marked
+                        includeTransition |= (child.getLoopID() == thisLoop) && child.distanceToValidGuarantees.containsKey(j) &&
+                                (child.distanceToValidGuarantees.get(j)<successor.distanceToValidGuarantees.get(j));
                     }
 
                     if (includeTransition) {
-                        if (!ids.containsKey(child)) {
-                            ids.put(child, i++);
-                            descendants.add(child);
-                            result.addState(ids.get(child));
+                        if (!ids.containsKey(cPair(child,childJ))) {
+                            ids.put(cPair(child,childJ), i++);
+                            controllerDescendants.add(cPair(child,childJ));
+                            result.addState(ids.get(cPair(child,childJ)));
                         }
 
                         result.addAction(action.getAction());
-                        result.addTransition(ids.get(successor), action.getAction(), ids.get(child));
+                        result.addTransition(ids.get(cPair(successor,j)), action.getAction(), ids.get(cPair(child,childJ)));
                     }
                 }
             }
