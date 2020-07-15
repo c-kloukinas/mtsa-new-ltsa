@@ -64,14 +64,14 @@ public class TestBlockingDCS {
         if (isControllable) {
             String asserted = "Check";
             CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
-            CompositeState not_ltl_property = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
+            CompositeState not_ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);
 
             CompositeState sys = compiled.continueCompilation("Sys");
 
             if (ltlProperty != null) {
 
-                TransitionSystemDispatcher.checkFLTL(sys, not_ltl_property,
-                    ltlProperty, false, output);
+                TransitionSystemDispatcher.checkFLTL(sys, ltlProperty,
+                    not_ltlProperty, false, output);
                 String result = output.toString();
                 if (result.contains("No LTL Property violations detected")) {
                     assertTrue(sys.getErrorTrace() == null || sys.getErrorTrace().isEmpty());
