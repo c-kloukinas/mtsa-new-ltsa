@@ -560,6 +560,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     Set<Compostate> y = new HashSet<>();
                     int previous_size_y = 1;
                     while(previous_size_y != y.size()) {
+                        previous_size_y = y.size();
                         Set<Compostate> coxY = playerCanForceSet(loop, y, false);
                         y = new HashSet<>(composByGuarantee.get(j));
                         Set<Compostate> coxZ = playerCanForceSet(loop, zs.get((j+1)%n), false);
