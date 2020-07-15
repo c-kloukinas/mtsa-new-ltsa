@@ -2289,6 +2289,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
                 if (defaultTargets.get(ltsID).contains(states.get(ltsID))) {
                     markedByGuarantee.add(ltsID);
+                    setDistanceToValidGuarantees(ltsID,0);
                     if(ltsID<guarantees.size()){//the first ltss are the marked ones
                         composByGuarantee.get(ltsID).add(this);
                     }
