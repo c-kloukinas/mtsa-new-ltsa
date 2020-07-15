@@ -457,6 +457,15 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
+    private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
+        Set<Compostate> result = new HashSet<>();
+        for (Compostate state : c){
+            if (playerCanForce(state,target,allowNones,c)) result.add(state);
+        }
+
+        return result;
+    }
+
     private Set<Compostate> ambientCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
 
         Set<Compostate> k = new HashSet<>(target);
@@ -561,9 +570,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     int previous_size_y = 1;
                     while(previous_size_y != y.size()) {
                         previous_size_y = y.size();
-                        Set<Compostate> coxY = playerCanForceSet(loop, y, false);
+                        Set<Compostate> coxY = playerCanForceSetIn1Step(loop, y, false);
                         y = new HashSet<>(composByGuarantee.get(j));
-                        Set<Compostate> coxZ = playerCanForceSet(loop, zs.get((j+1)%n), false);
+                        Set<Compostate> coxZ = playerCanForceSetIn1Step(loop, zs.get((j+1)%n), false);
                         y.retainAll(coxZ);
                         y.addAll(coxY);
 
