@@ -551,6 +551,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private Set<Compostate> gatherGoal() {
+        System.err.println("we are gatheringGoals with c: " + loop.toString());
         int n = guarantees.size();
 
         List<Set<Compostate>> zs = new ArrayList<>(n);
@@ -594,7 +595,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             allZ.addAll(zj);
         }
 
-        //System.err.println("newGoals: " + c.toString());
+        System.err.println("newGoals: " + allZ.toString());
         for(Compostate state:allZ){
             setGoal(state, null);
             state.setLoopID(loopID);
@@ -689,7 +690,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> gatherError() {
         Set<Compostate> c = new HashSet<>(loop);
-        //System.err.println("we are gatheringErrors with c: " + c.toString());
+        System.err.println("we are gatheringErrors with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size()) {
@@ -697,7 +698,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             c.removeIf(state -> hasWayOut(state,c));
         }
 
-        //System.err.println("newErrors: " + p.toString());
+        System.err.println("newErrors: " + c.toString());
         for(Compostate state:c){
             setError(state);
         }
@@ -712,13 +713,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      * we could disable a controllable transition that stays in the loop after 1 lap. Otherwise
      * the ambient could keep us here for an infinite time.*/
     private boolean hasWayOut(Compostate state, Set<Compostate> c){
+        boolean hasUncontrollableOut = false;
+
         for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
             if(c.contains(child)){
                 return false;
+            }else{
+                hasUncontrollableOut = true; //we don't return true here bc there can still be one uncontrollable that stays
             }
         }
 
-        if(state.hasValidRecommendation()){
+        if(state.hasValidRecommendation() || hasUncontrollableOut){
             return true;
         }
 
