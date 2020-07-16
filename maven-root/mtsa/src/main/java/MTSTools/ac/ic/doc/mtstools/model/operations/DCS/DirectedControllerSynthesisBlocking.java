@@ -603,7 +603,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(allZ.size()!=0){
             ++loopID;
         }
-
+        for (Compostate state:loop){
+            if(!allZ.contains(state) && state.hasValidRecommendation()) state.open();
+        }
         return allZ;
     }
 
@@ -687,34 +689,46 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> gatherError() {
         Set<Compostate> c = new HashSet<>(loop);
-        Set<Compostate> p = new HashSet<>(c);
         //System.err.println("we are gatheringErrors with c: " + c.toString());
         int previous_size = 0;
 
-        //TODO TEMPORARYYYYYYYYYYYYYYY
-        Set<Compostate> probablyWinningStates = new HashSet<>();
-        //TODO TEMPORARYYYYYYYYYYYYYYY
-
         while(previous_size != c.size()) {
-            //System.err.println("c is: " + c.toString());
             previous_size = c.size();
-            Set<Compostate> r = playerCanForceSet(c, probablyWinningStates, true); //todo ojo que probablyWinningStates incluye los q pueden llegar a GOAL
-            //System.err.println("r is: " + r.toString());
-            Set<Compostate> tr = new HashSet<>(c);
-            tr.removeAll(r);
-            //System.err.println("tr is: " + tr.toString());
-            Set<Compostate> w = ambientCanForceSet(c, tr, false);
-            //System.err.println("w is: " + w.toString());
-            c.removeAll(w);
+            c.removeIf(state -> hasWayOut(state,c));
         }
-        p.removeAll(c);
 
         //System.err.println("newErrors: " + p.toString());
-        for(Compostate state:p){
+        for(Compostate state:c){
             setError(state);
         }
+        for (Compostate state:loop){
+            if(!c.contains(state) && state.hasValidRecommendation()) state.open();
+        }
 
-        return p;
+        return c;
+    }
+
+    /** Note that the logic of this function is seeing if having memory in our controller
+     * we could disable a controllable transition that stays in the loop after 1 lap. Otherwise
+     * the ambient could keep us here for an infinite time.*/
+    private boolean hasWayOut(Compostate state, Set<Compostate> c){
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+            if(c.contains(child)){
+                return false;
+            }
+        }
+
+        if(state.hasValidRecommendation()){
+            return true;
+        }
+
+        for (Compostate child : state.getChildrenExploredThroughControllable()) {
+            if(c.contains(child)){
+                return true;
+            }
+        }
+
+        return false;
     }
 
     private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
