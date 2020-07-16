@@ -828,6 +828,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
         Map<Compostate, Long> ids = new HashMap<>();
         ids.put(initial, i++);
+        result.addActions(alphabet.getActions());
 
         if(initial.isStatus(Status.GOAL)) {
             result.addState(ids.get(initial));
@@ -847,7 +848,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         result.addState(ids.get(child));
                     }
 
-                    result.addAction(action);
                     result.addTransition(ids.get(successor), action, ids.get(child));
                 }
             }

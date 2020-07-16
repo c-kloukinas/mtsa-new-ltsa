@@ -1022,6 +1022,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         Deque<Pair<Compostate,Integer>> controllerDescendants = new ArrayDeque();
 
+        result.addActions(alphabet.getActions());
+
         if(initial.isStatus(Status.GOAL)) {
             result.addState(ids.get(cPair(initial,0)));
             controllerDescendants.add(cPair(initial,0));
@@ -1049,7 +1051,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             result.addState(ids.get(cPair(child,0)));
                         }
 
-                        result.addAction(action.getAction());
                         result.addTransition(ids.get(cPair(successor,0)), action.getAction(), ids.get(cPair(child,0)));
                     }
                 }
@@ -1082,7 +1083,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             result.addState(ids.get(cPair(child,childJ)));
                         }
 
-                        result.addAction(action.getAction());
                         result.addTransition(ids.get(cPair(successor,j)), action.getAction(), ids.get(cPair(child,childJ)));
                     }
                 }
