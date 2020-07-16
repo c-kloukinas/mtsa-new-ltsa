@@ -723,7 +723,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         for (Compostate child : state.getChildrenExploredThroughControllable()) {
-            if(c.contains(child)){
+            if(!c.contains(child)){
                 return true;
             }
         }
