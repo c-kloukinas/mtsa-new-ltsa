@@ -2619,15 +2619,50 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             return transitions;
         }
 
+        /**manages addition of allowed actions in order to see special events like '*'
+         * @param i = index of lts of interest
+         * @param action = original HAction (can be a special one) */
+        private void addAllowedActions(int i, HAction action){
+            if(action.getAction().toString().equals("*")){
+                Set<Action> ltsActions = ltss.get(i).getActions();
+
+                Set<HAction> asterisk = new HashSet<>(alphabet.getHActions());
+                asterisk.removeIf(haction -> ltsActions.contains(haction.getAction()));
+
+                for(HAction haction : asterisk){
+                    allowed.add(i, haction);
+                }
+            }else{
+                allowed.add(i, action);
+            }
+        }
+
+        /**manages removal of allowed actions in order to see special events like '*'
+         * @param i = index of lts of interest
+         * @param action = original HAction (can be a special one) */
+        private void removedAllowedActions(int i, HAction action){
+            if(action.getAction().toString().equals("*")){
+                Set<Action> ltsActions = ltss.get(i).getActions();
+
+                Set<HAction> asterisk = new HashSet<>(alphabet.getHActions()); //TODO save the resulting sets in order to not calculate them all the time
+                asterisk.removeIf(haction -> ltsActions.contains(haction.getAction()));
+
+                for(HAction haction : asterisk){
+                    allowed.remove(i, haction);
+                }
+            }else{
+                allowed.remove(i, action);
+            }
+        }
+
 
         /** Initializes the set of actions enabled from this composed state. */
         private Set<HAction> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
-            Set<HAction> result = new HashSet<>();
             if (facilitators == null) {
                 for (int i = 0; i < states.size(); ++i) {
                     for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
                         HAction action = alphabet.getHAction(transition.getFirst());
-                        allowed.add(i, action);
+                        addAllowedActions(i, action);
                     }
                 }
             } else {
@@ -2635,16 +2670,16 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     if (!facilitators.get(i).equals(states.get(i)))
                         for (Pair<Action,State> transition : ltss.get(i).getTransitions(facilitators.get(i))) {
                             HAction action = alphabet.getHAction(transition.getFirst());
-                            allowed.remove(i, action); // remove old non-shared facilitators transitions
+                            removedAllowedActions(i, action); // remove old non-shared facilitators transitions
                         }
                 for (int i = 0; i < states.size(); ++i)
                     if (!facilitators.get(i).equals(states.get(i)))
                         for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
                             HAction action = alphabet.getHAction(transition.getFirst());
-                            allowed.add(i, action); // add new non-shared facilitators transitions
+                            addAllowedActions(i, action); // add new non-shared facilitators transitions
                         }
             }
-            result.addAll(allowed.getEnabled());
+            Set<HAction> result = new HashSet<>(allowed.getEnabled());
             facilitators = states;
             return result;
         }

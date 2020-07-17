@@ -601,13 +601,13 @@ public class TransitionSystemDispatcher {
 		LTS<Long,String> formulaLTS;
         List<LTS<Long,String>> LTSformulas = new ArrayList<>();
 
-		if (!goal.getGuarantees().isEmpty()) {
+		if (!goal.getGuarantees().isEmpty()) { // blocking
 		    for(Formula g : goal.getGuarantees()){
                 formulaLTS = ftm.translate(goal.getAssumptions(), g);
                 LTSformulas.add(0,formulaLTS);
                 ltss.add(0,formulaLTS);
             }
-		} else {
+		} else { // non blocking
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
 			for (String action : actions)
 				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
