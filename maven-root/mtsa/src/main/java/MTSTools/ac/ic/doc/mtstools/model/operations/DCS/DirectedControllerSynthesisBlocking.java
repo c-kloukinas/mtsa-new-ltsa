@@ -181,7 +181,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-//        abstraction = new DebuggingAbstraction();
+        //abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -565,7 +565,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         while(diferentSizes(previous_sizes_z,zs)){
             for(int j=0; j<n; ++j){
-                while(previous_sizes_z.get(j) != zs.get(j).size()) {
+                previous_sizes_z.set(j,zs.get(j).size());
+            }
+            for(int j=0; j<n; ++j){
                     int r=1;
                     Set<Compostate> y = new HashSet<>();
                     int previous_size_y = 1;
@@ -582,11 +584,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         }
                         ++r;
                     }
-
-
                     zs.set(j,y);
-                    previous_sizes_z.set(j,y.size());
-                }
             }
         }
 
@@ -620,6 +618,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
         Set<Compostate> ancestors;
+        System.err.println("we are propagatingGoals from: " + newGoals.toString());
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
             ancestors.addAll(parent);
@@ -630,6 +629,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (Compostate state : c) {
             setGoal(state, null);
         }
+        System.err.println("Propagated goal to: " + c.toString());
 
         //now that the propagation of goals finished, we set the correct "r" distance so the controller
         //always reaches a winning loop for infinite traces.
@@ -738,6 +738,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
         Set<Compostate> ancestors;
+        System.err.println("we are propagatingErrors from: " + newErrors.toString());
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
             ancestors.addAll(parent);
@@ -745,6 +746,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             ancestors = ancestorsUpToGoalOrError(newErrors);
         }
         Set<Compostate> p = ambientCanForceSet(ancestors, newErrors, false);
+        System.err.println("propagated Errors to: " + p.toString());
         for (Compostate state : p) {
             setError(state);
         }
