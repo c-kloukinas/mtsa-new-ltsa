@@ -357,7 +357,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             gatherLoopStates(child);
             Set<Compostate> c;
 
-            if(!canBeWinningLoop()){
+            if(!canBeWinningLoop(loop)){
                 c = gatherError();
                 propagateError(c, null);
             }else{
@@ -380,9 +380,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         clearLoopDetection();
     }
 
-    private boolean canBeWinningLoop(){
+    private boolean canBeWinningLoop(Set<Compostate> c){
         Set<Integer> markedInLoop = new HashSet<>();
-        for(Compostate comp : loop){
+        for(Compostate comp : c){
             markedInLoop.addAll(comp.markedByGuarantee);
         }
         return markedInLoop.size() == ltssSize;
@@ -695,8 +695,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         while(previous_size != c.size()) {
             previous_size = c.size();
-            c.removeIf(state -> hasWayOut(state,c));
+            c.removeIf(state -> hasControllableWayOut(state,c));
         }
+
+        if(canBeWinningLoop(c)) c.clear(); // todo hacer algo con mas logica que se fije si hay sub loops
 
         System.err.println("newErrors: " + c.toString());
         for(Compostate state:c){
@@ -712,7 +714,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Note that the logic of this function is seeing if having memory in our controller
      * we could disable a controllable transition that stays in the loop after 1 lap. Otherwise
      * the ambient could keep us here for an infinite time.*/
-    private boolean hasWayOut(Compostate state, Set<Compostate> c){
+    private boolean hasControllableWayOut(Compostate state, Set<Compostate> c){
         boolean hasUncontrollableOut = false;
 
         for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
