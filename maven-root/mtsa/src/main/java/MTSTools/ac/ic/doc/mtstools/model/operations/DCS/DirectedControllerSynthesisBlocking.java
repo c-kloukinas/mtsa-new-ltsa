@@ -358,12 +358,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             Set<Compostate> c;
 
             if(!canBeWinningLoop(loop)){
-                c = gatherError();
+                c = findNewErrors();
                 propagateError(c, null);
             }else{
-                c = gatherGoal();
+                c = findNewGoals();
                 if(c.size()==0){
-                    c = gatherError();
+                    c = findNewErrors();
                     propagateError(c, null);
                 }else{
                     propagateGoal(c, null);
@@ -549,7 +549,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
-    private Set<Compostate> gatherGoal() {
+    private Set<Compostate> findNewGoals() {
         System.err.println("we are gatheringGoals with c: " + loop.toString());
         int n = guarantees.size();
 
@@ -687,7 +687,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
-    private Set<Compostate> gatherError() {
+    private Set<Compostate> findNewErrors() {
         System.err.println("we are gatheringErrors with loop: " + loop.toString());
         int previous_size = 0;
 
