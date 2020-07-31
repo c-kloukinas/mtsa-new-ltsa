@@ -180,8 +180,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -362,7 +362,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 propagateError(c, null);
             }else{
                 c = gatherGoal();
-
                 if(c.size()==0){
                     c = gatherError();
                     propagateError(c, null);
@@ -689,26 +688,66 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> gatherError() {
-        Set<Compostate> c = new HashSet<>(loop);
-        System.err.println("we are gatheringErrors with c: " + c.toString());
+        System.err.println("we are gatheringErrors with loop: " + loop.toString());
         int previous_size = 0;
 
+        Set<Compostate> c = new HashSet<>(loop);
         while(previous_size != c.size()) {
             previous_size = c.size();
             c.removeIf(state -> hasControllableWayOut(state,c));
         }
 
-        if(canBeWinningLoop(c)) c.clear(); // todo hacer algo con mas logica que se fije si hay sub loops
+        Set<Compostate> trueErrors = c;
+        Set<Compostate> p=new HashSet<>(loop);
+        if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
+            int n = guarantees.size();
 
-        System.err.println("newErrors: " + c.toString());
-        for(Compostate state:c){
+            List<Set<Compostate>> zs = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                zs.add(new HashSet<>(loop));
+            }
+            List<Integer> previous_sizes_z = new ArrayList<Integer>();
+            for (int i = 0; i < n; ++i) {
+                previous_sizes_z.add(0);
+            }
+
+            while(diferentSizes(previous_sizes_z,zs)){
+                for(int j=0; j<n; ++j){
+                    previous_sizes_z.set(j,zs.get(j).size());
+                }
+                for(int j=0; j<n; ++j){
+                    Set<Compostate> y = new HashSet<>();
+                    int previous_size_y = 1;
+                    while(previous_size_y != y.size()) {
+                        previous_size_y = y.size();
+                        Set<Compostate> coxY = playerCanForceSetIn1Step(loop, y, true);
+                        y = new HashSet<>(composByGuarantee.get(j));
+                        Set<Compostate> coxZ = playerCanForceSetIn1Step(loop, zs.get((j+1)%n), true);
+                        y.retainAll(coxZ);
+                        y.addAll(coxY);
+                    }
+                    zs.set(j,y);
+                }
+            }
+
+            Set<Compostate> allZ = new HashSet<>();
+            for (Set<Compostate> zj : zs) {
+                allZ.addAll(zj);
+            }
+
+            p.removeAll(allZ);
+            trueErrors = p;
+        }
+
+        System.err.println("newErrors: " + trueErrors.toString());
+        for(Compostate state:trueErrors){
             setError(state);
         }
         for (Compostate state:loop){
-            if(!c.contains(state) && state.hasValidRecommendation()) state.open();
+            if(!trueErrors.contains(state) && state.hasValidRecommendation()) state.open();
         }
 
-        return c;
+        return trueErrors;
     }
 
     /** Note that the logic of this function is seeing if having memory in our controller
