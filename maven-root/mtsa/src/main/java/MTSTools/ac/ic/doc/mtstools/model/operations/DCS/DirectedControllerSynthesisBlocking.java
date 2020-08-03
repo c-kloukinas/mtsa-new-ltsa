@@ -786,11 +786,36 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }else{
             ancestors = ancestorsUpToGoalOrError(newErrors);
         }
-        Set<Compostate> p = ambientCanForceSet(ancestors, newErrors, false);
-        System.err.println("propagated Errors to: " + p.toString());
-        for (Compostate state : p) {
-            setError(state);
+
+        Set<Compostate> winners = new HashSet<>(ancestors);
+        int previous_size = 0;
+
+        while(previous_size != winners.size()) {
+            previous_size = winners.size();
+
+            Set<Compostate> targetsAncestors = gatherWinningTargetsForPropagateError(ancestors);
+
+            Iterator<Compostate> it = winners.iterator();
+            while (it.hasNext()) {
+                Compostate state = it.next();
+                if(forcedToError(state) || !targetsAncestors.contains(state)){
+                    it.remove();
+                    setError(state);
+                }
+            }
         }
+
+        for(Compostate state : winners){
+            if(state.hasValidRecommendation()){
+                state.open();
+            }
+        }
+
+//        Set<Compostate> p = ambientCanForceSet(ancestors, newErrors, false);
+//        System.err.println("propagated Errors to: " + p.toString());
+//        for (Compostate state : p) {
+//            setError(state);
+//        }
     }
 //------------------------
 
@@ -821,7 +846,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c) {
-            if (state.isStatus(Status.GOAL) || state.recommendation != null) {
+            if (state.isStatus(Status.GOAL) || state.hasValidRecommendation()) {
                 targets.add(state);
             }
 
