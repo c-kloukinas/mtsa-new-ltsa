@@ -811,12 +811,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 state.open();
             }
         }
-
-//        Set<Compostate> p = ambientCanForceSet(ancestors, newErrors, false);
-//        System.err.println("propagated Errors to: " + p.toString());
-//        for (Compostate state : p) {
-//            setError(state);
-//        }
     }
 //------------------------
 
@@ -855,76 +849,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
         return targets;
-    }
-
-    private Set<Compostate> gatherWinningTargetsAncestorsForPropagateGoal(Set<Compostate> c) {
-        Set<Compostate> targets = new HashSet<>();
-        for(Compostate state : c){
-            if(state.isStatus(Status.GOAL)){
-                targets.add(state); //fixme a esto no se llega nunca porque c ya no contiene Goals
-            }
-
-            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
-                Compostate child = transition.getSecond();
-
-                if(child.isStatus(Status.GOAL)){
-                    targets.add(child);
-                }
-            }
-        }
-
-        return gatherTargetAncestors(c, targets);
-    }
-
-    private Set<Compostate> gatherTargetAncestors(Set<Compostate> c, Set<Compostate> targets) {
-        Set<Compostate> targetsAncestors = new HashSet<>(targets);
-
-        auxiliarListStates.addAll(targets);
-        //agarro los ancestros de todos los targets, no agrego los goals, errores y paro al salir de c
-        for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-
-            for (Pair<HAction,Compostate> predecesorActionAndState : state.getParents()) {
-                Compostate parent = predecesorActionAndState.getSecond();
-
-                if (isError(parent) || parent.isStatus(Status.GOAL) || !c.contains(parent)) {
-                    continue;
-                }
-
-                parent.setPotenciallyGoodTransition(predecesorActionAndState.getFirst()); //fixme no hay que chequear nada?
-
-                if (targetsAncestors.add(parent)) {
-                    auxiliarListStates.add(parent);
-                }
-            }
-        }
-        auxiliarListStates.clear();
-        return targetsAncestors;
-    }
-
-    private boolean forcedByEnvironmentToLeave(Compostate state, Set<Compostate> targets) {
-        if(state.hasValidUncontrollableRecommendation()){
-            state.open();
-            return true;
-        }
-        boolean existsOneThatStays = false;
-        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
-            if(!(targets.contains(child) || child.isStatus(Status.GOAL))){
-                state.open();
-                return true;
-            } else{
-                existsOneThatStays = true;
-            }
-        }
-
-        if(existsOneThatStays) return false; //hay al menos una U que lo deja
-
-        for (Compostate child : state.getChildrenExploredThroughControllable()) {
-            if(targets.contains(child) || child.isStatus(Status.GOAL)) return false;
-        }
-
-        state.open();
-        return true;
     }
 
     private boolean forcedToError(Compostate state) {
