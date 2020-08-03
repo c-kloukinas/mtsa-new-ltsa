@@ -793,12 +793,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         while(previous_size != winners.size()) {
             previous_size = winners.size();
 
-            Set<Compostate> targetsAncestors = gatherWinningTargetsForPropagateError(ancestors);
+            Set<Compostate> goalsAtOneStep = getGoalsAtOneStep(winners);
+            Set<Compostate> playerCanForceOutside = playerCanForceSet(winners, goalsAtOneStep, true);
 
             Iterator<Compostate> it = winners.iterator();
             while (it.hasNext()) {
                 Compostate state = it.next();
-                if(forcedToError(state) || !targetsAncestors.contains(state)){
+                if(forcedToError(state) || !playerCanForceOutside.contains(state)){
                     it.remove();
                     setError(state);
                 }
@@ -842,23 +843,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return ancestorsSet;
     }
 
-    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrían unir
-    private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
+    private Set<Compostate> getGoalsAtOneStep(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c) {
-            if (state.isStatus(Status.GOAL) || state.hasValidRecommendation()) {
-                targets.add(state);
-            }
-
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
                 Compostate child = transition.getSecond();
 
-                if (child.isStatus(Status.GOAL) || (child.isStatus(Status.NONE) && !c.contains(child))) {
+                if (child.isStatus(Status.GOAL)){
                     targets.add(child);
                 }
             }
         }
-        return gatherTargetAncestors(c, targets);
+        return targets;
     }
 
     private Set<Compostate> gatherWinningTargetsAncestorsForPropagateGoal(Set<Compostate> c) {
