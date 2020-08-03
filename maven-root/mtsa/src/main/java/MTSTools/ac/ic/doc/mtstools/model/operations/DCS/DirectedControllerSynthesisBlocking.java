@@ -757,7 +757,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         boolean hasUncontrollableOut = false;
 
         for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
-            if(c.contains(child)){
+            if(c.contains(child) || child.isStatus(Status.ERROR)){
                 return false;
             }else{
                 hasUncontrollableOut = true; //we don't return true here bc there can still be one uncontrollable that stays
@@ -769,7 +769,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         for (Compostate child : state.getChildrenExploredThroughControllable()) {
-            if(!c.contains(child)){
+            if(!c.contains(child) && !child.isStatus(Status.ERROR)){
                 return true;
             }
         }
