@@ -787,26 +787,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             ancestors = ancestorsUpToGoalOrError(newErrors);
         }
 
-        Set<Compostate> winners = new HashSet<>(ancestors);
-        int previous_size = 0;
-
-        while(previous_size != winners.size()) {
-            previous_size = winners.size();
-
-            Set<Compostate> goalsAtOneStep = getGoalsAtOneStep(winners);
-            Set<Compostate> playerCanForceOutside = playerCanForceSet(winners, goalsAtOneStep, true);
-
-            Iterator<Compostate> it = winners.iterator();
-            while (it.hasNext()) {
-                Compostate state = it.next();
-                if(forcedToError(state) || !playerCanForceOutside.contains(state)){
-                    it.remove();
-                    setError(state);
-                }
-            }
+        Set<Compostate> goalsAtOneStep = getGoalsAtOneStep(ancestors);
+        Set<Compostate> playerCanForceOutside = playerCanForceSet(ancestors, goalsAtOneStep, true);
+        ancestors.removeAll(playerCanForceOutside);
+        for(Compostate s : ancestors){
+            setError(s);
         }
 
-        for(Compostate state : winners){
+        for(Compostate state : playerCanForceOutside){
             if(state.hasValidRecommendation()){
                 state.open();
             }
