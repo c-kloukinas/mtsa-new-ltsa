@@ -19,6 +19,9 @@ import static java.util.Collections.*;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 
 /** This class contains the logic to synthesize a controller for
  *  a deterministic environment using an informed search procedure. */
@@ -110,6 +113,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Statistic information about the procedure. */
     private Statistics statistics = new Statistics();
 
+    /** Logger */
+    private Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
+
 
     /** This enum contains the possible status for a state. */
     private enum Status {
@@ -147,6 +153,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             boolean reachability,
             List<LTS<State,Action>> guarantees)
     {
+
+        //Sets the minimum level required for messages to be logged, SEVERE > WARNING > INFO
+        logger.setLevel(Level.WARNING);
 
         this.ltss = ltss;
         this.guarantees = guarantees;
@@ -318,7 +327,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    System.err.println("Invalid action: " + action);
+                    logger.warning("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -346,7 +355,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        logger.info(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));
 
@@ -400,7 +409,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             lastAddedStates = new HashSet<>(target);
             statesToCheck = new HashSet<>(target);
         }
-        //System.err.println("playerCanForceSet with c = " + c.toString() + "target = " + target.toString());
+        logger.info("playerCanForceSet with c = " + c.toString() + "target = " + target.toString());
 
         while(!lastAddedStates.isEmpty()){
             lastAddedStates.clear();
@@ -479,9 +488,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             lastAddedStates = new HashSet<>(target);
             statesToCheck = new HashSet<>(target);
         }
-        //System.err.println("ambientCanForceSet with c = " + c.toString() + "target = " + target.toString());
-
-
+        logger.info("ambientCanForceSet with c = " + c.toString() + "target = " + target.toString());
 
         while(!lastAddedStates.isEmpty()){
             lastAddedStates.clear();
@@ -550,7 +557,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private Set<Compostate> findNewGoals() {
-        System.err.println("we are gatheringGoals with c: " + loop.toString());
+        logger.info("we are gatheringGoals with c: " + loop.toString());
         int n = guarantees.size();
 
         List<Set<Compostate>> zs = new ArrayList<>(n);
@@ -592,7 +599,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             allZ.addAll(zj);
         }
 
-        System.err.println("newGoals: " + allZ.toString());
+        logger.info("newGoals: " + allZ.toString());
         for(Compostate state:allZ){
             setGoal(state, null);
             state.setLoopID(loopID);
@@ -617,7 +624,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
         Set<Compostate> ancestors;
-        System.err.println("we are propagatingGoals from: " + newGoals.toString());
+        logger.info("we are propagatingGoals from: " + newGoals.toString());
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
             ancestors.addAll(parent);
@@ -628,7 +635,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (Compostate state : c) {
             setGoal(state, null);
         }
-        System.err.println("Propagated goal to: " + c.toString());
+        logger.info("Propagated goal to: " + c.toString());
 
         //now that the propagation of goals finished, we set the correct "r" distance so the controller
         //always reaches a winning loop for infinite traces.
@@ -688,7 +695,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> findNewErrors() {
-        System.err.println("we are gatheringErrors with loop: " + loop.toString());
+        logger.info("we are gatheringErrors with loop: " + loop.toString());
         int previous_size = 0;
 
         Set<Compostate> c = new HashSet<>(loop);
@@ -739,7 +746,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             trueErrors = p;
         }
 
-        System.err.println("newErrors: " + trueErrors.toString());
+        logger.info("newErrors: " + trueErrors.toString());
         for(Compostate state:trueErrors){
             setError(state);
         }
@@ -779,7 +786,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
         Set<Compostate> ancestors;
-        System.err.println("we are propagatingErrors from: " + newErrors.toString());
+        logger.info("we are propagatingErrors from: " + newErrors.toString());
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
             ancestors.addAll(parent);
@@ -980,7 +987,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         broadcastNewClosedChildToParents(state, Status.GOAL);
         int distance = state.getChildDistance(action);
         if (distance < INF) distance++;
-        //System.err.println(state.toString() + "marked as goal with distance " + distance);
+        logger.info(state.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(state, distance);
     }
 
@@ -2395,7 +2402,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
+            logger.info(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
