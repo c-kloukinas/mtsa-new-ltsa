@@ -388,9 +388,6 @@ public class LTSCompiler {
                 } else if (current.kind == Symbol.LTLPROPERTY) {
                     next_symbol();
                     assertDefinition(true, true);
-                } else if (current.kind == Symbol.LTLPOSTA) {
-                    next_symbol();
-                    assertDefinition(true, true);
                 } else if (current.kind == Symbol.PREDICATE) {
                     next_symbol();
                     predicateDefinition();

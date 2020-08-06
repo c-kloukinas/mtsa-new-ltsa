@@ -477,8 +477,7 @@ public class Symbol {
 	public static final int COMPONENT = 29;
 	public static final int DEF = 30;
 	public static final int FOREACH = 31;
-	public static final int LTLPOSTA = 32;
-	
+
 	public static final int OPTIMISTIC = 1000;
 	public static final int PESSIMISTIC = 1001;
 	public static final int PLUS_CR = 1002;
@@ -652,7 +651,6 @@ public class Symbol {
 		blueSymbols.add(FAULT);
 		blueSymbols.add(CHECK_COMPATIBILITY);
 		blueSymbols.add(LTLPROPERTY);
-		blueSymbols.add(LTLPOSTA);
 		blueSymbols.add(COMPONENT);
 		blueSymbols.add(U_TRIGGERED_SCENARIO);
 		blueSymbols.add(E_TRIGGERED_SCENARIO);
