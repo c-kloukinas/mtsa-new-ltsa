@@ -204,8 +204,6 @@ public class Symbol {
 			return "constraint";
 		case LTLPROPERTY:
 			return "ltl_property";
-		case LTLPOSTA:
-			return "ltl_posta";
 		case INIT:
 			return "initially";
 		case CONTROLLER:
