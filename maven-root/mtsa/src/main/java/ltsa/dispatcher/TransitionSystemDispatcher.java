@@ -588,14 +588,11 @@ public class TransitionSystemDispatcher {
 		List<String> names = new ArrayList<>();
 		List<LTS<Long, String>> ltss = new ArrayList<>();
 		Set<String> actions = new HashSet<>();
-		List<HashMap<Long, String>> ltssStateNames = new ArrayList<>();
-
 		for (CompactState automata : compositeState.getMachines()) {
 			names.add(automata.getName());
 			LTS<Long, String> lts = new LTSAdapter<>(
 				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
 			actions.addAll(lts.getActions());
-			ltssStateNames.add(automata.stateNames);
 			ltss.add(lts);
 		}
 
@@ -609,7 +606,6 @@ public class TransitionSystemDispatcher {
                 formulaLTS = ftm.translate(goal.getAssumptions(), g);
                 LTSformulas.add(0,formulaLTS);
                 ltss.add(0,formulaLTS);
-                ltssStateNames.add(0,new HashMap<>());
             }
 		} else { // non blocking
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
@@ -617,7 +613,6 @@ public class TransitionSystemDispatcher {
 				(goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
 			formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
             ltss.add(0,formulaLTS);
-            ltssStateNames.add(0,new HashMap<>());
         }
 
         DirectedControllerSynthesis<Long,String> dcs;
@@ -646,8 +641,6 @@ public class TransitionSystemDispatcher {
 				} catch (InterruptedException e) {}
 			}
 		}.start();
-
-		dcs.setLTSStateNames(ltssStateNames);
 		
 		LTS<Long,String> controller = dcs.synthesize(
 			names, ltss, goal.getControllableActions(), goal.isReachability(), LTSformulas);

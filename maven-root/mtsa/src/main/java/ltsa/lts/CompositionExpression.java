@@ -230,10 +230,8 @@ public class CompositionExpression {
         Vector<CompactState> flatmachines = new Vector<CompactState>();
         for (Object o : machines) { // machines contains a mixture of two
             // unrelated classes!
-            if (o instanceof CompactState){
-                ((CompactState) o).setStateNames(this.processes.get(((CompactState) o).name).stateDefns);
+            if (o instanceof CompactState)
                 flatmachines.addElement((CompactState) o);
-            }
             else {
                 CompositeState cs = (CompositeState) o;
                 if (isHeuristic) { // avoid computing the parallel composition in heuristic analysis

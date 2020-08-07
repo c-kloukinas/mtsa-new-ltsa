@@ -155,7 +155,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     {
 
         //Sets the minimum level required for messages to be logged, SEVERE > WARNING > INFO
-        logger.setLevel(Level.INFO);
+        logger.setLevel(Level.WARNING);
 
         this.ltss = ltss;
         this.guarantees = guarantees;
@@ -2754,14 +2754,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Returns the string representation of a composed state. */
         @Override
         public String toString() {
-            String name = "";
-            for(int i=0; i<ltss.size();i++){
-                State state = states.get(i);
-                HashMap<State, String> stateNames = ltssStateNames.get(i);
-                String stateName = stateNames.get(state)==null ? state.toString() : stateNames.get(state);
-                name += stateName + (i==ltss.size()-1 ? "" : '-');
-            }
-            return name;
+            return states.toString();
         }
 
         public HAction getPotenciallyGoodTransition() {

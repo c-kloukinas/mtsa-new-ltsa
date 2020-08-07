@@ -8,7 +8,6 @@ import java.util.*;
 
 public class CompactState implements Automata {
 
-    public HashMap<Long, String> stateNames;
     public String name;
     public int maxStates;
     public String[] alphabet;
@@ -20,14 +19,6 @@ public class CompactState implements Automata {
 
     public CompactState() {
     } // null constructor
-
-    public void setStateNames(Vector<StateDefn> stateDefs) {
-        stateNames = new HashMap<>();
-        for (int i =1; i<stateDefs.size();i++){ //skip process name
-            StateDefn stateDef = stateDefs.get(i);
-            stateNames.put((long) (i-1), stateDef.name.toString());
-        }
-    }
 
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence) {
         this.mtsControlProblemAnswer = "";
