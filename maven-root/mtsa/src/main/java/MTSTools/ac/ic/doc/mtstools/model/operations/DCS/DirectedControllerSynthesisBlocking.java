@@ -396,30 +396,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return markedInLoop.size() == ltssSize;
     }
 
-    private Set<Compostate> playerCanForceSet(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
-        Set<Compostate> k = new HashSet<>(target);
-        /*TODO FIXME esto es re ineficiente, pero queremos que lo que esta afuera de C tambien pueda ser target
-         *   quizas queda mejor si miramos si arriba para abajo en vez de abajo para arriba?*/
-        Set<Compostate> lastAddedStates;
-        Set<Compostate> statesToCheck;
-        if(target.isEmpty()) {
-            lastAddedStates = new HashSet<>(c);
-            statesToCheck = new HashSet<>(c);
-        }else{
-            lastAddedStates = new HashSet<>(target);
-            statesToCheck = new HashSet<>(target);
-        }
-        logger.info("playerCanForceSet with c = " + c.toString() + "target = " + target.toString());
+    private Set<Compostate> playerCanForceWin(Set<Compostate> c, boolean allowNones){
+        logger.info("playerCanForceSet with c = " + c.toString());
+        Set<Compostate> k = new HashSet<>();
+
+        Set<Compostate> lastAddedStates = new HashSet<>(c);;
+        Set<Compostate> statesToCheck = new HashSet<>(c);;
 
         while(!lastAddedStates.isEmpty()){
             lastAddedStates.clear();
 
             for (Compostate state : statesToCheck) {
-                for (Pair<HAction,Compostate> parentActionAndState : state.getParents()) {
-                    HAction action = parentActionAndState.getFirst();
-                    Compostate v = parentActionAndState.getSecond();
-                    if(c.contains(v) && playerCanForce(v, k, allowNones, c)) {
-                        if (k.add(v)) lastAddedStates.add(v);
+                for (Compostate child : state.getExploredChildrenCompostates()) {
+                    if(c.contains(child) && playerCanForce(child, k, allowNones, c)) {
+                        if (k.add(child)) lastAddedStates.add(child);
                     }
                 }
             }
@@ -431,13 +421,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return k;
     }
 
+    /**checks if the player can force any of set k, Goals or (if allowNones) any Nones outside of c */
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean result = true;
         boolean hasWayOfReachingNones = false;
         boolean hasWayOfReachingK = false;
 
         if(v.hasValidUncontrollableRecommendation()){
-            result= allowNones;
+            result = allowNones;
             hasWayOfReachingNones = true;
             v.open();
         }
@@ -614,84 +605,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return allZ;
     }
 
-    private boolean diferentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
-        for (int i = 0; i < zs.size(); i++) {
-            if(previous_sizes_z.get(i) != zs.get(i).size()) return true;
-        }
-        return false;
-    }
-
-
-    private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
-        Set<Compostate> ancestors;
-        logger.info("we are propagatingGoals from: " + newGoals.toString());
-        if(parent != null && parent.size()>0){
-            ancestors = ancestorsUpToGoalOrError(parent);
-            ancestors.addAll(parent);
-        }else{
-            ancestors = ancestorsUpToGoalOrError(newGoals);
-        }
-        Set<Compostate> c = playerCanForceSet(ancestors, newGoals, false);
-        for (Compostate state : c) {
-            setGoal(state, null);
-        }
-        logger.info("Propagated goal to: " + c.toString());
-
-        //now that the propagation of goals finished, we set the correct "r" distance so the controller
-        //always reaches a winning loop for infinite traces.
-        for (Compostate child : newGoals) {
-            for (Pair<HAction,Compostate> ancestorActionAndState : child.getParents()){
-                Compostate ancestor = ancestorActionAndState.getSecond();
-                if(ancestor.isStatus(Status.GOAL) && !newGoals.contains(ancestor)){
-                    auxiliarListStates.add(ancestor);
-                }
-            }
-        }
-
-        for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-
-            boolean updatedR = updateR(state);
-            if(updatedR){
-                for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
-                    Compostate ancestor = ancestorActionAndState.getSecond();
-                    if(c.contains(ancestor)){
-                        auxiliarListStates.add(ancestor);
-                    }
-                }
-            }
-        }
-
-        visited.clear();
-        auxiliarListStates.clear();
-    }
-
-    private boolean updateR(Compostate state) {
-        boolean rta = false;
-        int maxUncontrollableDist = -1;
-        int minControllableDist = INF;
-        int rState = state.getStratDistance();
-
-        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
-            int rChild = child.getStratDistance();
-            maxUncontrollableDist = Math.max(rChild, maxUncontrollableDist);
-        }
-
-        if(maxUncontrollableDist==-1){
-            for (Compostate child : state.getChildrenExploredThroughControllable()) {
-                int rChild = child.getStratDistance();
-                if(rChild == -1) continue;
-                minControllableDist = Math.min(rChild, maxUncontrollableDist);
-            }
-            rta = rState != minControllableDist;
-            state.setStratDistance(minControllableDist);
-        }else{
-            rta = rState != maxUncontrollableDist;
-            state.setStratDistance(maxUncontrollableDist);
-        }
-
-        return rta;
-    }
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> findNewErrors() {
@@ -757,6 +670,117 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return trueErrors;
     }
 
+    private boolean diferentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
+        for (int i = 0; i < zs.size(); i++) {
+            if(previous_sizes_z.get(i) != zs.get(i).size()) return true;
+        }
+        return false;
+    }
+
+
+    private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        logger.info("we are propagatingGoals from: " + newGoals.toString());
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newGoals);
+        }
+        Set<Compostate> c = playerCanForceWin(ancestors, false);
+        for (Compostate state : c) {
+            setGoal(state, null);
+        }
+
+        ancestors.removeAll(c);
+        for(Compostate state : ancestors){
+            if(state.hasValidRecommendation()){
+                state.open();
+            }
+        }
+
+        logger.info("Propagated goal to: " + c.toString());
+
+        //now that the propagation of goals finished, we set the correct "r" distance so the controller
+        //always reaches a winning loop for infinite traces.
+        for (Compostate child : newGoals) {
+            for (Pair<HAction,Compostate> ancestorActionAndState : child.getParents()){
+                Compostate ancestor = ancestorActionAndState.getSecond();
+                if(ancestor.isStatus(Status.GOAL) && !newGoals.contains(ancestor)){
+                    auxiliarListStates.add(ancestor);
+                }
+            }
+        }
+
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+
+            boolean updatedR = updateR(state);
+            if(updatedR){
+                for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                    Compostate ancestor = ancestorActionAndState.getSecond();
+                    if(c.contains(ancestor)){
+                        auxiliarListStates.add(ancestor);
+                    }
+                }
+            }
+        }
+
+        visited.clear();
+        auxiliarListStates.clear();
+    }
+
+
+    private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
+        Set<Compostate> ancestors;
+        logger.info("we are propagatingErrors from: " + newErrors.toString());
+        if(parent != null && parent.size()>0){
+            ancestors = ancestorsUpToGoalOrError(parent);
+            ancestors.addAll(parent);
+        }else{
+            ancestors = ancestorsUpToGoalOrError(newErrors);
+        }
+
+        Set<Compostate> playerCanForceOutside = playerCanForceWin(ancestors, true);
+        ancestors.removeAll(playerCanForceOutside);
+        for(Compostate s : ancestors){
+            setError(s);
+        }
+
+        for(Compostate state : playerCanForceOutside){
+            if(state.hasValidRecommendation()){
+                state.open();
+            }
+        }
+    }
+
+    private boolean updateR(Compostate state) {
+        boolean rta = false;
+        int maxUncontrollableDist = -1;
+        int minControllableDist = INF;
+        int rState = state.getStratDistance();
+
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+            int rChild = child.getStratDistance();
+            maxUncontrollableDist = Math.max(rChild, maxUncontrollableDist);
+        }
+
+        if(maxUncontrollableDist==-1){
+            for (Compostate child : state.getChildrenExploredThroughControllable()) {
+                int rChild = child.getStratDistance();
+                if(rChild == -1) continue;
+                minControllableDist = Math.min(rChild, maxUncontrollableDist);
+            }
+            rta = rState != minControllableDist;
+            state.setStratDistance(minControllableDist);
+        }else{
+            rta = rState != maxUncontrollableDist;
+            state.setStratDistance(maxUncontrollableDist);
+        }
+
+        return rta;
+    }
+
     /** Note that the logic of this function is seeing if having memory in our controller
      * we could disable a controllable transition that stays in the loop after 1 lap. Otherwise
      * the ambient could keep us here for an infinite time.*/
@@ -784,29 +808,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return false;
     }
 
-    private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
-        Set<Compostate> ancestors;
-        logger.info("we are propagatingErrors from: " + newErrors.toString());
-        if(parent != null && parent.size()>0){
-            ancestors = ancestorsUpToGoalOrError(parent);
-            ancestors.addAll(parent);
-        }else{
-            ancestors = ancestorsUpToGoalOrError(newErrors);
-        }
-
-        Set<Compostate> goalsAtOneStep = getGoalsAtOneStep(ancestors);
-        Set<Compostate> playerCanForceOutside = playerCanForceSet(ancestors, goalsAtOneStep, true);
-        ancestors.removeAll(playerCanForceOutside);
-        for(Compostate s : ancestors){
-            setError(s);
-        }
-
-        for(Compostate state : playerCanForceOutside){
-            if(state.hasValidRecommendation()){
-                state.open();
-            }
-        }
-    }
 //------------------------
 
     private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
