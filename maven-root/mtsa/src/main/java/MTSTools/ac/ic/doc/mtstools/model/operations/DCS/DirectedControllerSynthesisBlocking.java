@@ -155,7 +155,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     {
 
         //Sets the minimum level required for messages to be logged, SEVERE > WARNING > INFO
-        logger.setLevel(Level.WARNING);
+        logger.setLevel(Level.INFO);
 
         this.ltss = ltss;
         this.guarantees = guarantees;
@@ -189,8 +189,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        abstraction = new DebuggingAbstraction();
+        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        //abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -457,7 +457,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
-            if(k.contains(child)) hasWayOfReachingK = true;
+            if(k.contains(child) || child.isStatus(Status.GOAL)) hasWayOfReachingK = true;
 
             if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
                 if(!c.contains(child) && child.isStatus(Status.NONE)){
