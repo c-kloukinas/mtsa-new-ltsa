@@ -445,7 +445,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean result = true;
         boolean hasWayOfReachingNones = false;
-        boolean hasWayOfReachingK = false;
+        boolean hasWayOfReachingKOrGoal = false;
 
         if(v.hasValidUncontrollableRecommendation()){
             result = allowNones;
@@ -457,7 +457,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             HAction action = transition.getFirst();
             Compostate child = transition.getSecond();
 
-            if(k.contains(child) || child.isStatus(Status.GOAL)) hasWayOfReachingK = true;
+            if(k.contains(child) || child.isStatus(Status.GOAL)) hasWayOfReachingKOrGoal = true;
 
             if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
                 if(!c.contains(child) && child.isStatus(Status.NONE)){
@@ -471,7 +471,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if(!result) break; //con q exista una q se va ya esta
         }
 
-        if (!hasWayOfReachingK && (!hasWayOfReachingNones || !allowNones)) result = false;
+        if (!hasWayOfReachingKOrGoal && (!hasWayOfReachingNones || !allowNones)) result = false;
 
         return result;
     }
