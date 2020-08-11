@@ -400,23 +400,43 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         logger.info("playerCanForceSet with c = " + c.toString());
         Set<Compostate> k = new HashSet<>();
 
-        Set<Compostate> lastAddedStates = new HashSet<>(c);;
-        Set<Compostate> statesToCheck = new HashSet<>(c);;
+        int old_size = -1;
 
-        while(!lastAddedStates.isEmpty()){
-            lastAddedStates.clear();
+        while(old_size != k.size()){
+            old_size = k.size();
 
-            for (Compostate state : statesToCheck) {
-                for (Compostate child : state.getExploredChildrenCompostates()) {
-                    if(c.contains(child) && playerCanForce(child, k, allowNones, c)) {
-                        if (k.add(child)) lastAddedStates.add(child);
-                    }
+            for(Compostate state : c){
+                if(playerCanForce(state, k, allowNones, c)){
+                    k.add(state);
                 }
             }
-
-            statesToCheck.clear();
-            statesToCheck.addAll(lastAddedStates);
         }
+
+        Set<Compostate> toReopen = new HashSet<>(c);
+        toReopen.removeAll(k);
+        for(Compostate state : toReopen){
+            if(state.hasValidRecommendation()){
+                state.open();
+            }
+        }
+
+//        Set<Compostate> lastAddedStates = new HashSet<>(c);
+//        Set<Compostate> statesToCheck = new HashSet<>(c);
+//
+//        while(!lastAddedStates.isEmpty()){
+//            lastAddedStates.clear();
+//
+//            for (Compostate state : statesToCheck) {
+//                for (Compostate child : state.getExploredChildrenCompostates()) {
+//                    if(c.contains(child) && playerCanForce(child, k, allowNones, c)) {
+//                        if (k.add(child)) lastAddedStates.add(child);
+//                    }
+//                }
+//            }
+//
+//            statesToCheck.clear();
+//            statesToCheck.addAll(lastAddedStates);
+//        }
 
         return k;
     }
