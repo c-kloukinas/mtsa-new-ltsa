@@ -30,6 +30,8 @@ public class LogFormatter extends Formatter {
         StringBuilder builder = new StringBuilder();
 
         Level level = record.getLevel();
+        if(level.equals(Level.FINE)) builder.append(ANSI_GREEN);
+        if(level.equals(Level.CONFIG)) builder.append(ANSI_WHITE);
         if(level.equals(Level.INFO)) builder.append(ANSI_BLUE);
         if(level.equals(Level.WARNING)) builder.append(ANSI_YELLOW);
         if(level.equals(Level.SEVERE)) builder.append(ANSI_RED);
