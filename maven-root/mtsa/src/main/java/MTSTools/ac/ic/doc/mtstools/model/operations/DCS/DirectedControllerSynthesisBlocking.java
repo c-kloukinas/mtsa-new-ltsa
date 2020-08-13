@@ -19,6 +19,7 @@ import static java.util.Collections.*;
 import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
+import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -116,7 +117,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Logger */
     private Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
 
-
     /** This enum contains the possible status for a state. */
     private enum Status {
         ERROR(-1, "ERROR"),
@@ -154,9 +154,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             List<LTS<State,Action>> guarantees)
     {
 
+        //LOGGER
         //Sets the minimum level required for messages to be logged, SEVERE > WARNING > INFO
         logger.setLevel(Level.INFO);
+        //set logger formatter for more control over logs
+        logger.setUseParentHandlers(false);
+        ConsoleHandler handler = new ConsoleHandler();
+        LogFormatter formatter = new LogFormatter();
+        handler.setFormatter(formatter);
+        logger.addHandler(handler);
 
+        //
         this.ltss = ltss;
         this.guarantees = guarantees;
         this.ltssSize = ltss.size();
