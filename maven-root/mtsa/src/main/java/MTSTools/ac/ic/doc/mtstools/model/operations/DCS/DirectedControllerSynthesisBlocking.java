@@ -156,14 +156,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         //LOGGER
         //Sets the minimum level required for messages to be logged, SEVERE > WARNING > INFO > CONFIG > FINE
-        logger.setLevel(Level.FINE);
+        logger.setLevel(Level.SEVERE);
         //set logger formatter for more control over logs
         logger.setUseParentHandlers(false);
         ConsoleHandler handler = new ConsoleHandler();
         LogFormatter formatter = new LogFormatter();
         handler.setFormatter(formatter);
         logger.addHandler(handler);
-        handler.setLevel(Level.FINE);
+        handler.setLevel(Level.SEVERE);
 
         //
         this.ltss = ltss;
@@ -433,12 +433,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean hasControllableToNones = false;
         boolean hasUncontrollableToNones = false;
-        boolean hasUncontrollableToNonesInC = false;
 
-        boolean hasControllableToKOrGoal = false;
         boolean hasUncontrollableToKOrGoal = false;
-
-        boolean hasControllableToError = false;
 
         if(v.hasValidRecommendation()){
             if(v.hasValidUncontrollableRecommendation()){
@@ -453,33 +449,26 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 return false;
             }else{
                 if(k.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
-                if(!c.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNones = true;
-                if(c.contains(child) && !k.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNonesInC = true;
+                if(!c.contains(child) && child.isStatus(Status.NONE)){
+                    if(!allowNones) return false;
+                    hasUncontrollableToNones = true;
+                }
+                if(c.contains(child) && !k.contains(child) && child.isStatus(Status.NONE)) return false;
             }
         }
 
-        if(hasUncontrollableToNonesInC){
-            return false;
-        }else if(hasUncontrollableToNones){
-            return allowNones;
-        }else if(hasUncontrollableToKOrGoal){
+        if(hasUncontrollableToNones || hasUncontrollableToKOrGoal){
             return true;
         }
+
+        if(hasControllableToNones && allowNones) return true;
 
         for (Compostate child : v.getChildrenExploredThroughControllable()) {
-            if(child.isStatus(Status.ERROR)){
-                hasControllableToError = true;
-            }else{
-                if(k.contains(child) || child.isStatus(Status.GOAL)) hasControllableToKOrGoal = true;
-                if(!c.contains(child) && child.isStatus(Status.NONE)) hasControllableToNones = true;
-            }
+            if(k.contains(child) || child.isStatus(Status.GOAL)) return true;
+            if(!c.contains(child) && child.isStatus(Status.NONE) && allowNones) return true;
         }
 
-        if(hasControllableToKOrGoal || (hasControllableToNones && allowNones)){
-            return true;
-        }else{
-            return false;
-        }
+        return false;
     }
 
     private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
@@ -515,9 +504,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     int previous_size_y = 1;
                     while(previous_size_y != y.size()) {
                         previous_size_y = y.size();
-                        Set<Compostate> coxY = playerCanForceSetIn1Step(loop, y, false);
+                        Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, false);
                         y = new HashSet<>(composByGuarantee.get(j));
-                        Set<Compostate> coxZ = playerCanForceSetIn1Step(loop, zs.get((j+1)%n), false);
+                        Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), false);
                         y.retainAll(coxZ);
                         y.addAll(coxY);
 
@@ -585,9 +574,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     int previous_size_y = 1;
                     while(previous_size_y != y.size()) {
                         previous_size_y = y.size();
-                        Set<Compostate> coxY = playerCanForceSetIn1Step(loop, y, true);
+                        Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, true);
                         y = new HashSet<>(composByGuarantee.get(j));
-                        Set<Compostate> coxZ = playerCanForceSetIn1Step(loop, zs.get((j+1)%n), true);
+                        Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), true);
                         y.retainAll(coxZ);
                         y.addAll(coxY);
                     }
