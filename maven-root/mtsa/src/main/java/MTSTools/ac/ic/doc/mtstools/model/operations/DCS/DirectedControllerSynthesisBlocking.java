@@ -425,14 +425,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        logger.info("playerCanForceWin with allowNones=" + allowNones + "and c = " + c.toString() + "\n is = " + k.toString());
+        logger.info("playerCanForceWin with allowNones = " + allowNones + " and c = " + c.toString() + "\n is = " + k.toString());
         return k;
     }
 
     /**checks if the player can force any of set k, Goals or (if allowNones) any Nones outside of c */
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
-//        boolean result = true;
-
         boolean hasControllableToNones = false;
         boolean hasUncontrollableToNones = false;
 
@@ -454,7 +452,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 return false;
             }else{
                 if(k.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
-                if(!k.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNones = true;
+                if(!c.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNones = true;
             }
         }
 
@@ -469,7 +467,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 hasControllableToError = true;
             }else{
                 if(k.contains(child) || child.isStatus(Status.GOAL)) hasControllableToKOrGoal = true;
-                if(!k.contains(child) && child.isStatus(Status.NONE)) hasControllableToNones = true;
+                if(!c.contains(child) && child.isStatus(Status.NONE)) hasControllableToNones = true;
             }
         }
 
@@ -482,8 +480,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 return allowNones;
             }
         }
-
-//        return result;
     }
 
     private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
@@ -492,6 +488,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if (playerCanForce(state,target,allowNones,c)) result.add(state);
         }
 
+        logger.info("playerCanForceSetIn1Step with allowNones = " + allowNones + ", target = " + target.toString() + " and c = " + c.toString() + "\n is = " + result.toString());
         return result;
     }
 
