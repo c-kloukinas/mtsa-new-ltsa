@@ -198,6 +198,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
+        mode = AbstractionMode.Monotonic;
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
 //        abstraction = new DebuggingAbstraction();
 
@@ -829,10 +830,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if (child.hasValidRecommendation()) {
             child.open();
         }
-//        if(isError(child)){
-//            setError(child);
-//            propagateError(newHashSet(child), newHashSet(parent));
-//        }
     }
 
 
