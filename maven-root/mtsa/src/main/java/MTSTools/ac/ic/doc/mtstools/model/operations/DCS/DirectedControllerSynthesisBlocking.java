@@ -412,19 +412,24 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private Set<Compostate> playerCanForceWin(Set<Compostate> c, boolean allowNones){
         Set<Compostate> k = new HashSet<>();
+        auxiliarListStates.addAll(c);
 
         int old_size = -1;
 
         while(old_size != k.size()){
             old_size = k.size();
 
-            for(Compostate state : c){
+            for (int i = 0; i < auxiliarListStates.size(); ++i) {
+                Compostate state = auxiliarListStates.get(i);
+
                 if(playerCanForce(state, k, allowNones, c)){
                     k.add(state);
+                    auxiliarListStates.remove(state);
                 }
             }
         }
 
+        auxiliarListStates.clear();
         logger.info("playerCanForceWin with allowNones = " + allowNones + " and c = " + c.toString() + "\n is = " + k.toString());
         return k;
     }
