@@ -199,7 +199,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        abstraction = new DebuggingAbstraction();
+        //abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -433,6 +433,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean hasControllableToNones = false;
         boolean hasUncontrollableToNones = false;
+        boolean hasUncontrollableToNonesInC = false;
 
         boolean hasControllableToKOrGoal = false;
         boolean hasUncontrollableToKOrGoal = false;
@@ -453,10 +454,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }else{
                 if(k.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
                 if(!c.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNones = true;
+                if(c.contains(child) && !k.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNonesInC = true;
             }
         }
 
-        if(hasUncontrollableToNones){
+        if(hasUncontrollableToNonesInC){
+            return false;
+        }else if(hasUncontrollableToNones){
             return allowNones;
         }else if(hasUncontrollableToKOrGoal){
             return true;
@@ -474,11 +478,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(hasControllableToKOrGoal || (hasControllableToNones && allowNones)){
             return true;
         }else{
-            if(!hasControllableToNones && hasControllableToError){
-                return false;
-            }else{
-                return allowNones;
-            }
+            return false;
         }
     }
 
