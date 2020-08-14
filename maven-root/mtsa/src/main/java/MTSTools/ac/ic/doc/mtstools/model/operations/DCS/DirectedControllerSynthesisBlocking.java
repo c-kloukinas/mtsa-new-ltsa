@@ -199,7 +199,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+//        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -1631,9 +1631,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
              *    1 if r1 is greater than r2. */
             @Override
             public int compare(Recommendation r1, Recommendation r2) {
-                return r1.compareTo(r2);
+                int c1 = r1.getAction().isControllable() ? 1 : 0;
+                int c2 = r2.getAction().isControllable() ? 1 : 0;
+                int result = c1 - c2;
+                if (result == 0)
+                    result = r1.compareTo(r2);
+                return result;
             }
-
         }
     }
 
