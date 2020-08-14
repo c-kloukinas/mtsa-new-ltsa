@@ -433,7 +433,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
         boolean hasControllableToNones = false;
         boolean hasUncontrollableToNones = false;
-
         boolean hasUncontrollableToKOrGoal = false;
 
         if(v.hasValidRecommendation()){
@@ -449,7 +448,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 return false;
             }else{
                 if(k.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
-                if(!c.contains(child) && child.isStatus(Status.NONE)){
+                if(!c.contains(child) && child.isStatus(Status.NONE)) {
                     if(!allowNones) return false;
                     hasUncontrollableToNones = true;
                 }
@@ -457,7 +456,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        if(hasUncontrollableToNones || hasUncontrollableToKOrGoal){
+        if(hasUncontrollableToNones){
+            return allowNones;
+        }else if(hasUncontrollableToKOrGoal){
             return true;
         }
 
