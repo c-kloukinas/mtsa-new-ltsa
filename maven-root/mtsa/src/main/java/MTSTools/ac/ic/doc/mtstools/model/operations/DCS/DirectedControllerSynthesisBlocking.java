@@ -199,7 +199,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -431,37 +431,59 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /**checks if the player can force any of set k, Goals or (if allowNones) any Nones outside of c */
     private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
-        boolean result = true;
-        boolean hasWayOfReachingNones = false;
-        boolean hasWayOfReachingKOrGoal = false;
+//        boolean result = true;
 
-        if(v.hasValidUncontrollableRecommendation()){
-            result = allowNones;
-            hasWayOfReachingNones = true;
-            v.open();
-        }
+        boolean hasControllableToNones = false;
+        boolean hasUncontrollableToNones = false;
 
-        for (Pair<HAction,Compostate> transition : v.getExploredChildren()) {
-            HAction action = transition.getFirst();
-            Compostate child = transition.getSecond();
+        boolean hasControllableToKOrGoal = false;
+        boolean hasUncontrollableToKOrGoal = false;
 
-            if(k.contains(child) || child.isStatus(Status.GOAL)) hasWayOfReachingKOrGoal = true;
+        boolean hasControllableToError = false;
 
-            if(!k.contains(child) && !action.isControllable() && !child.isStatus(Status.GOAL)){
-                if(!c.contains(child) && child.isStatus(Status.NONE)){
-                    result &= allowNones;
-                    hasWayOfReachingNones = true;
-                } else {
-                    result = false;
-                }
+        if(v.hasValidRecommendation()){
+            if(v.hasValidUncontrollableRecommendation()){
+                hasUncontrollableToNones = true;
+            } else{
+                hasControllableToNones = true;
             }
-
-            if(!result) break; //con q exista una q se va ya esta
         }
 
-        if (!hasWayOfReachingKOrGoal && (!hasWayOfReachingNones || !allowNones)) result = false;
+        for (Compostate child : v.getChildrenExploredThroughUncontrollable()) {
+            if(child.isStatus(Status.ERROR)){
+                return false;
+            }else{
+                if(k.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
+                if(!k.contains(child) && child.isStatus(Status.NONE)) hasUncontrollableToNones = true;
+            }
+        }
 
-        return result;
+        if(hasUncontrollableToNones){
+            return allowNones;
+        }else if(hasUncontrollableToKOrGoal){
+            return true;
+        }
+
+        for (Compostate child : v.getChildrenExploredThroughControllable()) {
+            if(child.isStatus(Status.ERROR)){
+                hasControllableToError = true;
+            }else{
+                if(k.contains(child) || child.isStatus(Status.GOAL)) hasControllableToKOrGoal = true;
+                if(!k.contains(child) && child.isStatus(Status.NONE)) hasControllableToNones = true;
+            }
+        }
+
+        if(hasControllableToKOrGoal || (hasControllableToNones && allowNones)){
+            return true;
+        }else{
+            if(!hasControllableToNones && hasControllableToError){
+                return false;
+            }else{
+                return allowNones;
+            }
+        }
+
+//        return result;
     }
 
     private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
