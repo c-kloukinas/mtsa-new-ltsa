@@ -490,47 +490,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private Set<Compostate> findNewGoals() {
         logger.info("we are gatheringGoals with c: " + loop.toString());
-        int n = guarantees.size();
 
-        List<Set<Compostate>> zs = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
-            zs.add(new HashSet<>(loop));
-        }
-        List<Integer> previous_sizes_z = new ArrayList<Integer>();
-        for (int i = 0; i < n; ++i) {
-            previous_sizes_z.add(0);
-        }
-
-        while(diferentSizes(previous_sizes_z,zs)){
-            for(int j=0; j<n; ++j){
-                previous_sizes_z.set(j,zs.get(j).size());
-            }
-            for(int j=0; j<n; ++j){
-                    int r=1;
-                    Set<Compostate> y = new HashSet<>();
-                    int previous_size_y = 1;
-                    while(previous_size_y != y.size()) {
-                        previous_size_y = y.size();
-                        Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, false);
-                        y = new HashSet<>(composByGuarantee.get(j));
-                        Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), false);
-                        y.retainAll(coxZ);
-                        y.addAll(coxY);
-
-                        for(Compostate s : y){
-                            s.setDistanceToValidGuarantees(j,r);
-                        }
-                        ++r;
-                    }
-                    zs.set(j,y);
-            }
-        }
-
-        Set<Compostate> allZ = new HashSet<>();
-        for (Set<Compostate> zj : zs) {
-            allZ.addAll(zj);
-        }
-
+        Set<Compostate> allZ = tripleFixPoint(loop, true, false);
         logger.fine("newGoals: " + allZ.toString());
         for(Compostate state:allZ){
             setGoal(state, null);
@@ -561,41 +522,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         Set<Compostate> trueErrors = c;
         Set<Compostate> p=new HashSet<>(loop);
         if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
-            int n = guarantees.size();
-
-            List<Set<Compostate>> zs = new ArrayList<>(n);
-            for (int i = 0; i < n; i++) {
-                zs.add(new HashSet<>(loop));
-            }
-            List<Integer> previous_sizes_z = new ArrayList<Integer>();
-            for (int i = 0; i < n; ++i) {
-                previous_sizes_z.add(0);
-            }
-
-            while(diferentSizes(previous_sizes_z,zs)){
-                for(int j=0; j<n; ++j){
-                    previous_sizes_z.set(j,zs.get(j).size());
-                }
-                for(int j=0; j<n; ++j){
-                    Set<Compostate> y = new HashSet<>();
-                    int previous_size_y = 1;
-                    while(previous_size_y != y.size()) {
-                        previous_size_y = y.size();
-                        Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, true);
-                        y = new HashSet<>(composByGuarantee.get(j));
-                        Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), true);
-                        y.retainAll(coxZ);
-                        y.addAll(coxY);
-                    }
-                    zs.set(j,y);
-                }
-            }
-
-            Set<Compostate> allZ = new HashSet<>();
-            for (Set<Compostate> zj : zs) {
-                allZ.addAll(zj);
-            }
-
+            Set<Compostate> allZ = tripleFixPoint(loop, false, true);
             p.removeAll(allZ);
             trueErrors = p;
         }
@@ -609,6 +536,53 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         return trueErrors;
+    }
+
+
+    private Set<Compostate> tripleFixPoint(Set<Compostate> c, boolean setR, boolean allowNones) {
+        int n = guarantees.size();
+
+        List<Set<Compostate>> zs = new ArrayList<>(n);
+        for (int i = 0; i < n; i++) {
+            zs.add(new HashSet<>(c));
+        }
+        List<Integer> previous_sizes_z = new ArrayList<Integer>();
+        for (int i = 0; i < n; ++i) {
+            previous_sizes_z.add(0);
+        }
+
+        while(diferentSizes(previous_sizes_z,zs)){
+            for(int j=0; j<n; ++j){
+                previous_sizes_z.set(j,zs.get(j).size());
+            }
+            for(int j=0; j<n; ++j){
+                int r=1;
+                Set<Compostate> y = new HashSet<>();
+                int previous_size_y = 1;
+                while(previous_size_y != y.size()) {
+                    previous_size_y = y.size();
+                    Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, allowNones);
+                    y = new HashSet<>(composByGuarantee.get(j));
+                    Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), allowNones);
+                    y.retainAll(coxZ);
+                    y.addAll(coxY);
+
+                    if(setR){
+                        for(Compostate s : y){
+                            s.setDistanceToValidGuarantees(j,r);
+                        }
+                    }
+                    ++r;
+                }
+                zs.set(j,y);
+            }
+        }
+
+        Set<Compostate> allZ = new HashSet<>();
+        for (Set<Compostate> zj : zs) {
+            allZ.addAll(zj);
+        }
+        return allZ;
     }
 
     private boolean diferentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
