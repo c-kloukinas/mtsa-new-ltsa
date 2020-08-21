@@ -156,14 +156,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         //LOGGER
         //Sets the minimum level required for messages to be logged, SEVERE > WARNING > INFO > CONFIG > FINE
-        logger.setLevel(Level.SEVERE);
+        logger.setLevel(Level.FINE);
         //set logger formatter for more control over logs
         logger.setUseParentHandlers(false);
         ConsoleHandler handler = new ConsoleHandler();
         LogFormatter formatter = new LogFormatter();
         handler.setFormatter(formatter);
         logger.addHandler(handler);
-        handler.setLevel(Level.SEVERE);
+        handler.setLevel(Level.FINE);
 
         //
         this.ltss = ltss;
@@ -247,6 +247,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private void preprocessAsterisk(LTS<State,Action> lts) {
+        Action toRemove = null;
         for(State s : lts.getStates()){
             Set<Action> stateActions = new HashSet<>();
             for (Pair<Action,State> transition : lts.getTransitions(s)){
@@ -254,6 +255,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
             Set<Action> asterisk = new HashSet<>(alphabet.getActions());
             asterisk.removeAll(stateActions);
+            asterisk.remove("tau");
 
             for (Pair<Action,State> transition : lts.getTransitions(s)) {
                 if(transition.getFirst().toString().equals("*")){
@@ -261,8 +263,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         lts.addAction(action);
                         lts.addTransition(s,action,transition.getSecond());
                     }
+                    lts.removeTransition(s,transition.getFirst(),transition.getSecond());
+                    toRemove = transition.getFirst();
                 }
             }
+        }
+        if(toRemove != null){
+            lts.removeAction(toRemove);
         }
     }
 
