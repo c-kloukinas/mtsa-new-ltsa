@@ -1003,8 +1003,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
-                    includeTransition |= child.getLoopID() != 0;
-                    includeTransition |= (child.getLoopID() == 0) && (child.getStratDistance()<successor.getStratDistance());
+                    includeTransition |= child.getLoopID() != 0 && child.isStatus(Status.GOAL);
+                    includeTransition |= (child.getLoopID() == 0) && (child.getStratDistance()<successor.getStratDistance()) && child.isStatus(Status.GOAL);
 
                     if (includeTransition) {
                         if (!ids.containsKey(cPair(child,0))) {
