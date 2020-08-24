@@ -1,0 +1,19 @@
+Ejemplo = A0,
+A0 = ({a,b,c} -> A1 | f -> A0),
+A1 = (d -> A2),
+A2 = (e -> A0).
+
+||Plant = Ejemplo.
+assert S1 = (a || b)
+assert S2 = (!c && !d)
+assert S3 = c
+assert S4 = f
+
+controllerSpec Goal = {
+        liveness = {S1,S2,S3,S4}
+        controllable = {a, b, c, d}
+}
+
+heuristic ||DirectedController = Plant~{Goal}.
+assert Check = ([]<>S1 && []<>S2 && []<>S3 && []<>S4)
+||Sys = (DirectedController || Plant).
