@@ -29,8 +29,23 @@ public class LogFormatter extends Formatter {
         // followed by the log message and it's parameters in white .
         StringBuilder builder = new StringBuilder();
 
+        String levelName = record.getLevel().getName();
         Level level = record.getLevel();
-        if(level.equals(Level.FINE)) builder.append(ANSI_GREEN);
+        //
+        if(level.equals(Level.FINEST)){
+            levelName = "GOALS";
+            builder.append(ANSI_BLUE);
+        }
+        if(level.equals(Level.FINER)){
+            levelName = "ERRORS";
+            builder.append(ANSI_YELLOW);
+        }
+        if(level.equals(Level.FINE)){
+            levelName = "EXPLORING";
+            builder.append(ANSI_WHITE);
+        }
+        //we use fine and up for exploration logging
+
         if(level.equals(Level.CONFIG)) builder.append(ANSI_WHITE);
         if(level.equals(Level.INFO)) builder.append(ANSI_BLUE);
         if(level.equals(Level.WARNING)) builder.append(ANSI_YELLOW);
@@ -45,7 +60,7 @@ public class LogFormatter extends Formatter {
 //        builder.append("]");
 
         builder.append(" [");
-        builder.append(record.getLevel().getName());
+        builder.append(levelName);
         builder.append("]");
 
         builder.append(ANSI_WHITE);
