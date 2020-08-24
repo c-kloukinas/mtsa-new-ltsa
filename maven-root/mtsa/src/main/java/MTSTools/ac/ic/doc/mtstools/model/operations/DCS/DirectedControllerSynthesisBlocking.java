@@ -2259,7 +2259,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
             this.distanceToValidGuarantees = new HashMap<>();
-            this.loopID = 0;
+            this.loopID = -1;
             this.stratDistance = -1;
             this.markedByGuarantee = new HashSet<>();
             for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
