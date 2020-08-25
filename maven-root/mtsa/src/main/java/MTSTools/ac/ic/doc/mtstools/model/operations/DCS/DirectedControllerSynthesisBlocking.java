@@ -599,7 +599,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             previous_sizes_z.add(0);
         }
 
-        while(diferentSizes(previous_sizes_z,zs)){
+        while(differentSizes(previous_sizes_z,zs)){
             for(int j=0; j<n; ++j){
                 previous_sizes_z.set(j,zs.get(j).size());
             }
@@ -633,7 +633,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return allZ;
     }
 
-    private boolean diferentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
+    private boolean differentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
         for (int i = 0; i < zs.size(); i++) {
             if(previous_sizes_z.get(i) != zs.get(i).size()) return true;
         }
@@ -653,6 +653,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         Set<Compostate> c = playerCanForceWin(ancestors, false);
         for (Compostate state : c) {
             setGoal(state, null);
+            state.setLoopID(0);
         }
 
         ancestors.removeAll(c);
