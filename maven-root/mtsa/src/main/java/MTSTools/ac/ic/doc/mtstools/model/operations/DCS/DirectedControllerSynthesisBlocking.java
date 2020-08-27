@@ -16,8 +16,7 @@ import java.util.*;
 import java.util.Map.Entry;
 
 import static java.util.Collections.*;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
@@ -165,7 +164,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
         logger.setLevel(Level.FINEST);
-        handler.setLevel(Level.FINEST);
+        handler.setLevel(Level.WARNING);
 
         //
         this.ltss = ltss;
@@ -607,6 +606,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 int r=1;
                 Set<Compostate> y = new HashSet<>();
                 int previous_size_y = 1;
+
                 while(previous_size_y != y.size()) {
                     previous_size_y = y.size();
                     Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, allowNones);
@@ -630,7 +630,42 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (Set<Compostate> zj : zs) {
             allZ.addAll(zj);
         }
-        return allZ;
+//-----------------------------------------------------------------------
+
+        Set<Compostate> z = new HashSet<>(c);
+        int previous_sizeZ = 0;
+
+        while(previous_sizeZ != z.size()){
+            previous_sizeZ = z.size();
+            for(int j=0; j<n; ++j){
+                int r=1;
+                Set<Compostate> y = new HashSet<>();
+                int previous_size_y = 1;
+                while(previous_size_y != y.size()) {
+                    previous_size_y = y.size();
+                    Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, allowNones);
+                    y = new HashSet<>(composByGuarantee.get(j));
+                    Set<Compostate> coxZ = playerCanForceSetIn1Step(c, z, allowNones);
+                    y.retainAll(coxZ);
+                    y.addAll(coxY);
+
+                    if(setR){
+                        for(Compostate s : y){
+                            s.setDistanceToValidGuarantees(j,r);
+                        }
+                    }
+                    ++r;
+                }
+                z = new HashSet<>(y);
+            }
+        }
+
+        if(!allZ.equals(z)){
+            logger.severe("z: " + z.toString() + " != allZ: " + allZ.toString() + " allowNones: " + allowNones);
+//            fail("DIO DISTINTO");
+        }
+
+        return z;
     }
 
     private boolean differentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
@@ -826,7 +861,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         if(existsActionLeadingToNoneOrGoal){
-            state.open();
             return false;
         }
 
