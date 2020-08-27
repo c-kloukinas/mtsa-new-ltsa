@@ -525,10 +525,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return false;
     }
 
-    private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones){
+    private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones, Set<Compostate> presentLoop){
         Set<Compostate> result = new HashSet<>();
         for (Compostate state : c){
-            if (playerCanForce(state,target,allowNones,c)) result.add(state);
+            if (playerCanForce(state,target,allowNones,presentLoop)) result.add(state);
         }
 
         logger.fine("playerCanForceSetIn1Step with allowNones = " + allowNones + ", target = " + target.toString() + " and c = " + c.toString() + "\n is = " + result.toString());
@@ -609,9 +609,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                 while(previous_size_y != y.size()) {
                     previous_size_y = y.size();
-                    Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, allowNones);
+                    Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, allowNones, c);
                     y = new HashSet<>(composByGuarantee.get(j));
-                    Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), allowNones);
+                    Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), allowNones, c);
                     y.retainAll(coxZ);
                     y.addAll(coxY);
 
@@ -643,10 +643,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 int previous_size_y = 1;
                 while(previous_size_y != y.size()) {
                     previous_size_y = y.size();
-                    Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, allowNones);
+                    Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, allowNones, c);
                     y = new HashSet<>(composByGuarantee.get(j));
-                    Set<Compostate> coxZ = playerCanForceSetIn1Step(c, z, allowNones);
-                    y.retainAll(coxZ);
+                    y.retainAll(c);
+                    y = playerCanForceSetIn1Step(y, z, allowNones, c);
                     y.addAll(coxY);
 
                     if(setR){
@@ -662,7 +662,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         if(!allZ.equals(z)){
             logger.severe("z: " + z.toString() + " != allZ: " + allZ.toString() + " allowNones: " + allowNones);
-//            fail("DIO DISTINTO");
+            fail("DIO DISTINTO");
         }
 
         return z;
