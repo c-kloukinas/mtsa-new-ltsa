@@ -589,65 +589,45 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Set<Compostate> tripleFixPoint(Set<Compostate> c, boolean setR, boolean allowNones) {
         int n = guarantees.size();
 
-        List<Set<Compostate>> zs = new ArrayList<>(n);
-        for (int i = 0; i < n; i++) {
-            zs.add(new HashSet<>(c));
-        }
-        List<Integer> previous_sizes_z = new ArrayList<Integer>();
-        for (int i = 0; i < n; ++i) {
-            previous_sizes_z.add(0);
-        }
-
-        while(differentSizes(previous_sizes_z,zs)){
-            for(int j=0; j<n; ++j){
-                previous_sizes_z.set(j,zs.get(j).size());
-            }
-            for(int j=0; j<n; ++j){
-                int r=1;
-                Set<Compostate> y = new HashSet<>();
-                int previous_size_y = 1;
-
-                while(previous_size_y != y.size()) {
-                    previous_size_y = y.size();
-                    Set<Compostate> coxY = playerCanForceSetIn1Step(zs.get(j), y, allowNones, c);
-                    y = new HashSet<>(composByGuarantee.get(j));
-                    Set<Compostate> coxZ = playerCanForceSetIn1Step(zs.get(j), zs.get((j+1)%n), allowNones, c);
-                    y.retainAll(coxZ);
-                    y.addAll(coxY);
-
-                    if(setR){
-                        for(Compostate s : y){
-                            s.setDistanceToValidGuarantees(j,r);
-                        }
-                    }
-                    ++r;
-                }
-                zs.set(j,y);
-            }
-        }
-
-        Set<Compostate> allZ = new HashSet<>();
-        for (Set<Compostate> zj : zs) {
-            allZ.addAll(zj);
-        }
-//-----------------------------------------------------------------------
-
         Set<Compostate> z = new HashSet<>(c);
         int previous_sizeZ = 0;
 
+        //fixpointZ
         while(previous_sizeZ != z.size()){
             previous_sizeZ = z.size();
             for(int j=0; j<n; ++j){
                 int r=1;
                 Set<Compostate> y = new HashSet<>();
+                Set<Compostate> start = new HashSet<>();
+
+                //fixpointY
                 int previous_size_y = 1;
                 while(previous_size_y != y.size()) {
                     previous_size_y = y.size();
                     Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, allowNones, c);
-                    y = new HashSet<>(composByGuarantee.get(j));
-                    y.retainAll(c);
-                    y = playerCanForceSetIn1Step(y, z, allowNones, c);
-                    y.addAll(coxY);
+                    start = new HashSet<>(composByGuarantee.get(j));
+                    start.retainAll(c);
+                    start = playerCanForceSetIn1Step(start, z, allowNones, c);
+                    start.addAll(coxY);
+                    y.clear();
+
+                    for (int i = 0; i<assumptions.size(); ++i){
+                        //fixpointX
+                        Set<Compostate> x = new HashSet<>(c);
+                        int previous_sizeX = 0;
+                        while(previous_sizeX != x.size()) {
+                            previous_sizeX = x.size();
+                            x = playerCanForceSetIn1Step(c, x, allowNones, c);
+                            x.retainAll(notComposByAssumption.get(i));
+                            x.addAll(start);
+                        }
+                        if(setR){
+                            for(Compostate s : x){
+                                s.setDistanceToValidAssumptions(j,r,i);
+                            }
+                        }
+                        y.addAll(x);
+                    }
 
                     if(setR){
                         for(Compostate s : y){
@@ -656,15 +636,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     }
                     ++r;
                 }
+
                 z = new HashSet<>(y);
             }
         }
-
-        if(!allZ.equals(z)){
-            logger.severe("z: " + z.toString() + " != allZ: " + allZ.toString() + " allowNones: " + allowNones);
-            fail("DIO DISTINTO");
-        }
-
         return z;
     }
 
