@@ -576,36 +576,36 @@ public class TransitionSystemDispatcher {
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
 		
-		if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+		if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
 			output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
 			return;
 		}
-		if (goal.getAssumptions().size() > 1) {
-			output.outln("Multiple assumptions are not supported by the heuristic analysis.");
+		if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+			output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
 			return;
 		}
-		
-		List<String> names = new ArrayList<>();
+
+		// ltss
 		List<LTS<Long, String>> ltss = new ArrayList<>();
 		Set<String> actions = new HashSet<>();
 		for (CompactState automata : compositeState.getMachines()) {
-			names.add(automata.getName());
 			LTS<Long, String> lts = new LTSAdapter<>(
 				AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
 			actions.addAll(lts.getActions());
 			ltss.add(lts);
 		}
 
-		names.add("Goal");
+		// goal (marked or blocking)
 		FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
 		LTS<Long,String> formulaLTS;
-        List<LTS<Long,String>> LTSformulas = new ArrayList<>();
+        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
 
 		if (!goal.getGuarantees().isEmpty()) { // blocking
-		    for(Formula g : goal.getGuarantees()){
+		    for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
                 formulaLTS = ftm.translate(goal.getAssumptions(), g);
-                LTSformulas.add(0,formulaLTS);
-                ltss.add(0,formulaLTS);
+                ltss.add(formulaLTS);
+                guarantees.put(gi, ltss.size()-1);
             }
 		} else { // non blocking
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
@@ -643,7 +643,7 @@ public class TransitionSystemDispatcher {
 		}.start();
 		
 		LTS<Long,String> controller = dcs.synthesize(
-			names, ltss, goal.getControllableActions(), goal.isReachability(), LTSformulas);
+			ltss, goal.getControllableActions(), goal.isReachability(), guarantees);
 		if (controller != null) {
 			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
 				new MTSAdapter<Long, String>(controller), compositeState.getName()));

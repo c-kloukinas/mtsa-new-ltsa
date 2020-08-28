@@ -126,22 +126,23 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     /** This method starts the directed synthesis of a controller.
-     *  @param names, the names of the LTSs (for debugging).
      *  @param ltss, a list of MarkedLTSs that compose the environment.
      *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
      *  @param guarantees, a list of LTS Formulas representing guarantees
-     *  @return the controller for the environment in the form of an LTS that
+     *  @param ltss
+     * @param controllable
+     * @param guarantees
+     * @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
     @SuppressWarnings("unchecked")
     public LTS<Long,Action> synthesize(
-            List<String> names,
-            List<LTS<State,Action>> ltss,
-            Set<Action> controllable,
-            boolean reachability,
-            List<LTS<State,Action>> guarantees)
+        List<LTS<State, Action>> ltss,
+        Set<Action> controllable,
+        boolean reachability,
+        HashMap<Integer, Integer> guarantees)
     {
 
         this.ltss = ltss;

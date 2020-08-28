@@ -88,7 +88,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private Set<Compostate> loop;
 
-    private List<LTS<State,Action>> guarantees;
+    /** HashMap < guaranteeNumber, ltsIndexInLtss > */
+    private HashMap<Integer, Integer> guarantees;
     private List<Set<Compostate>> composByGuarantee;
 
     /** Used to identify each completely marked controlable loop. */
@@ -135,22 +136,23 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** This method starts the directed synthesis of a controller.
-     *  @param names, the names of the LTSs (for debugging).
      *  @param ltss, a list of MarkedLTSs that compose the environment.
      *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
      *  @param guarantees, a list of LTS Formulas representing guarantees
-     *  @return the controller for the environment in the form of an LTS that
+     *  @param ltss
+     * @param controllable
+     * @param guarantees
+     * @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
     @SuppressWarnings("unchecked")
     public LTS<Long,Action> synthesize(
-            List<String> names,
-            List<LTS<State,Action>> ltss,
-            Set<Action> controllable,
-            boolean reachability,
-            List<LTS<State,Action>> guarantees)
+        List<LTS<State, Action>> ltss,
+        Set<Action> controllable,
+        boolean reachability,
+        HashMap<Integer, Integer> guarantees)
     {
 
         //LOGGER
@@ -230,7 +232,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private void checkGuarantees(){
-        for(LTS<State,Action> lts : guarantees){
+        for(Integer gIndex : guarantees.values()){
+            LTS<State, Action> lts = ltss.get(gIndex);
             preprocessAsterisk(lts);
             checkLTSDoesntBlock(lts);
         }
@@ -243,7 +246,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (Pair<Action,State> transition : lts.getTransitions(s)) {
                 stateActions.add(transition.getFirst());
             }
-            assertTrue("The target LTS must only observe execution, every state must allow all of the LTS Actions",ltsActions.equals(stateActions));
+            assertEquals("The target LTS must only observe execution, every state must allow all of the LTS Actions", ltsActions, stateActions);
         }
     }
 
@@ -320,7 +323,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
         Compostate result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-        if (result.markedByGuarantee.size()>(ltssSize-guarantees.size()))
+        if (result.markedByGuarantee.size() > 0)
             result.addTargets(result);
         result.setDepth(0);
         return result;
@@ -369,7 +372,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         childCompostate.addParent(action, compostate);
 
         childCompostate.setTargets(compostate.getTargets());
-        if (childCompostate.markedByGuarantee.size()>(ltssSize-guarantees.size()))
+        if (childCompostate.markedByGuarantee.size() > 0)
             childCompostate.addTargets(childCompostate);
         if (!childCompostate.isEvaluated())
             abstraction.eval(childCompostate);
@@ -455,7 +458,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for(Compostate comp : c){
             markedInLoop.addAll(comp.markedByGuarantee);
         }
-        return markedInLoop.size() == ltssSize;
+        return markedInLoop.size() == guarantees.size();
     }
 
     private Set<Compostate> playerCanForceWin(Set<Compostate> c, boolean allowNones){
@@ -2274,13 +2277,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.loopID = -1;
             this.stratDistance = -1;
             this.markedByGuarantee = new HashSet<>();
-            for (int ltsID = 0; ltsID < defaultTargets.size(); ++ltsID) {
-                if (defaultTargets.get(ltsID).contains(states.get(ltsID))) {
-                    markedByGuarantee.add(ltsID);
-                    setDistanceToValidGuarantees(ltsID,0);
-                    if(ltsID<guarantees.size()){//the first ltss are the marked ones
-                        composByGuarantee.get(ltsID).add(this);
-                    }
+            for(Map.Entry<Integer, Integer> entry : guarantees.entrySet()) {
+                int gNumber = entry.getKey();
+                int gIndex = entry.getValue();
+
+                if (defaultTargets.get(gIndex).contains(states.get(gIndex))) {
+                    markedByGuarantee.add(gNumber);
+                    setDistanceToValidGuarantees(gNumber,0);
+                    composByGuarantee.get(gNumber).add(this);
                 }
             }
 
