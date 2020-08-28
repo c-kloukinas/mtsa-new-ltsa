@@ -12,7 +12,8 @@ public abstract class DirectedControllerSynthesis<State, Action> {
         List<LTS<State, Action>> ltss,
         Set<Action> controllable,
         boolean reachability,
-        HashMap<Integer, Integer> guarantees);
+        HashMap<Integer, Integer> guarantees,
+        HashMap<Integer, Integer> assumptions);
 
     public abstract Statistics getStatistics();
 }

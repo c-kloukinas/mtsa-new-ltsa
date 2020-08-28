@@ -129,11 +129,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  @param ltss, a list of MarkedLTSs that compose the environment.
      *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
-     *  @param guarantees, a list of LTS Formulas representing guarantees
-     *  @param ltss
-     * @param controllable
-     * @param guarantees
-     * @return the controller for the environment in the form of an LTS that
+     *  @param guarantees not used in nonblocking
+     *  @param assumptions not used in nonblocking
+     *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
@@ -142,7 +140,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         List<LTS<State, Action>> ltss,
         Set<Action> controllable,
         boolean reachability,
-        HashMap<Integer, Integer> guarantees)
+        HashMap<Integer, Integer> guarantees,
+        HashMap<Integer, Integer> assumptions)
     {
 
         this.ltss = ltss;

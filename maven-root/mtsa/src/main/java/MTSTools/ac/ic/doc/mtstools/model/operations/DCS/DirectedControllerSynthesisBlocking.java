@@ -90,7 +90,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** HashMap < guaranteeNumber, ltsIndexInLtss > */
     private HashMap<Integer, Integer> guarantees;
+    /** HashMap < assumptionNumber, ltsIndexInLtss > */
+    private HashMap<Integer, Integer> assumptions;
     private List<Set<Compostate>> composByGuarantee;
+    private List<Set<Compostate>> notComposByAssumption;
 
     /** Used to identify each completely marked controlable loop. */
     private int loopID;
@@ -140,10 +143,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  @param controllable, the set of controllable actions.
      *  @param reachability, a boolean indicating whether to pursue reachability or liveness.
      *  @param guarantees, a list of LTS Formulas representing guarantees
-     *  @param ltss
-     * @param controllable
-     * @param guarantees
-     * @return the controller for the environment in the form of an LTS that
+     *  @param assumptions, a list of LTS Formulas representing assumptions
+     *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
@@ -152,7 +153,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         List<LTS<State, Action>> ltss,
         Set<Action> controllable,
         boolean reachability,
-        HashMap<Integer, Integer> guarantees)
+        HashMap<Integer, Integer> guarantees,
+        HashMap<Integer, Integer> assumptions)
     {
 
         //LOGGER
@@ -166,7 +168,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
         logger.setLevel(Level.FINEST);
-        handler.setLevel(Level.WARNING);
+        handler.setLevel(Level.FINEST);
 
         //
         this.ltss = ltss;
@@ -190,12 +192,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         alphabet = new Alphabet();
         base = new TransitionSet(alphabet);
         this.guarantees = guarantees;
+        this.assumptions = assumptions;
         checkGuarantees();
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
         composByGuarantee = new ArrayList<>();
         for (int i = 0; i < guarantees.size(); i++) {
             composByGuarantee.add(new HashSet<>());
+        }
+        notComposByAssumption = new ArrayList<>();
+        for (int i = 0; i < assumptions.size(); i++) {
+            notComposByAssumption.add(new HashSet<>());
         }
         loopID = 1;
 
@@ -612,7 +619,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     start.retainAll(c);
                     start = playerCanForceSetIn1Step(start, z, allowNones, c);
                     start.addAll(coxY);
-                    y.clear();
+                    y = new HashSet<>(start);
 
                     for (int i = 0; i<assumptions.size(); ++i){
                         //fixpointX
@@ -626,7 +633,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         }
                         if(setR){
                             for(Compostate s : x){
-                                s.setDistanceToValidAssumptions(j,r,i);
+                                s.setDistanceToValidAssumptions(i,r);
                             }
                         }
                         y.addAll(x);
@@ -2231,9 +2238,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Indicates what guarantees the compostate fulfills */
         public final Set<Integer> markedByGuarantee;
 
+        /** Indicates what assumptions the compostate negates */
+        public final Set<Integer> markedByAssumption;
+
         private Integer loopID;
         private Integer stratDistance;
         public Map<Integer,Integer> distanceToValidGuarantees;
+        public Map<Integer,Integer> distanceToAssumptions;
 
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
@@ -2274,6 +2285,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
             this.distanceToValidGuarantees = new HashMap<>();
+            this.distanceToAssumptions = new HashMap<>();
             this.loopID = -1;
             this.stratDistance = -1;
             this.markedByGuarantee = new HashSet<>();
@@ -2285,6 +2297,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     markedByGuarantee.add(gNumber);
                     setDistanceToValidGuarantees(gNumber,0);
                     composByGuarantee.get(gNumber).add(this);
+                }
+            }
+
+            this.markedByAssumption = new HashSet<>();
+            for(Map.Entry<Integer, Integer> entry : assumptions.entrySet()) {
+                int aNumber = entry.getKey();
+                int aIndex = entry.getValue();
+
+                if (defaultTargets.get(aIndex).contains(states.get(aIndex))) {
+                    markedByAssumption.add(aNumber);
+                    setDistanceToValidAssumptions(aNumber,0);
+                    notComposByAssumption.get(aNumber).add(this);
                 }
             }
 
@@ -2406,6 +2430,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 if(distanceToValidGuarantees.get(j)>r) distanceToValidGuarantees.put(j,r);
             }else{
                 this.distanceToValidGuarantees.put(j,r);
+            }
+        }
+
+        public void setDistanceToValidAssumptions(int i, int r) {
+            if(this.distanceToAssumptions.containsKey(i)){
+                if(distanceToAssumptions.get(i)>r) distanceToAssumptions.put(i,r);
+            }else{
+                this.distanceToAssumptions.put(i,r);
             }
         }
 
@@ -2708,6 +2740,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         public void setPotenciallyGoodTransition(HAction potenciallyGoodTransition) {
             this.potenciallyGoodTransition = potenciallyGoodTransition;
         }
+
     }
 
 
