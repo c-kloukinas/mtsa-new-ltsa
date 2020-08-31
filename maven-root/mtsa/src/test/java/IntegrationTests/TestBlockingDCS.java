@@ -62,6 +62,8 @@ public class TestBlockingDCS {
 
         // Check ltl property (see TestAssertion.java)
         if (isControllable) {
+            assertTrue("we are returning an empty controller",compositeStateC.composition.ntransitions()>0);
+
             String asserted = "Check";
             CompositeState ltlProperty = AssertDefinition.compile(output, asserted);
             CompositeState not_ltlProperty = AssertDefinition.compile(new EmptyLTSOuput(), AssertDefinition.NOT_DEF + asserted);

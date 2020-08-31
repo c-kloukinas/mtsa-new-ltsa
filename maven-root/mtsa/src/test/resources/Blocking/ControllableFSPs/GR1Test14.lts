@@ -5,7 +5,7 @@ A2 = (e -> A0),
 A3 = (f -> A0).
 
 ||Plant = Ejemplo.
-set All = {a, b, c, d, e}
+set All = {a, b, c, d, e, f}
 fluent F1 = <a,e>
 fluent F2 = <f,All\{f}>
 fluent F3 = <c,All\{c}>
