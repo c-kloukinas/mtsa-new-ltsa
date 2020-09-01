@@ -211,7 +211,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         mode = AbstractionMode.Monotonic;
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-//        abstraction = new DebuggingAbstraction();
+        //abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -464,6 +464,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         Set<Integer> markedInLoop = new HashSet<>();
         for(Compostate comp : c){
             markedInLoop.addAll(comp.markedByGuarantee);
+            if(!comp.markedByAssumption.isEmpty()) return true;
         }
         return markedInLoop.size() == guarantees.size();
     }
@@ -623,6 +624,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                     for (int i = 0; i<assumptions.size(); ++i){
                         //fixpointX
+                        logger.finest("fixpointX with i : " + i);
                         Set<Compostate> x = new HashSet<>(c);
                         int previous_sizeX = 0;
                         while(previous_sizeX != x.size()) {
@@ -997,26 +999,40 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  non-closed descendants. If there is no controller for the given
      *  environment this method returns null. */
     private LTS<Long, Action> buildController() {
-        long i = 0;
-        LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
-        //ids takes as a key a Compostate and a "j" the guarantee wich strategy we follow with this state.
-        //The same Compostate can be present with different strategies being represented with multiple states in the controller
-        Map<Pair<Compostate,Integer>, Long> ids = new HashMap<>();
-        ids.put(cPair(initial,0), i++);
+        class ContComp{
+            //Controller Compostates
+            Compostate c; //the compostate
+            int i; //the assumption we know we can avoid
+            int j; //the guarantee we are trying to reach
+            //if we dont know that we can avoid an assumption (i.e. c is not in a strategy x[i][r]) then i=-1
+            public ContComp(Compostate c, int j, int i){
+                this.c=c;
+                this.j=j;
+                this.i=i;
+            }
+        }
 
-        Deque<Pair<Compostate,Integer>> controllerDescendants = new ArrayDeque();
+        long id = 0;
+        LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(id);
+        //ids takes as a key a Compostate a "j" the guarantee (and "i" the assumption) wich strategy we follow with this state.
+        //The same Compostate can be present with different strategies being represented with multiple states in the controller
+        Map<ContComp, Long> ids = new HashMap<>();
+        ids.put(new ContComp(initial,0,-1), id++);
+
+        Deque<ContComp> controllerDescendants = new ArrayDeque<ContComp>();
 
         result.addActions(alphabet.getActions());
 
         if(initial.isStatus(Status.GOAL)) {
-            result.addState(ids.get(cPair(initial,0)));
-            controllerDescendants.add(cPair(initial,0));
+            result.addState(ids.get(new ContComp(initial,0,-1)));
+            controllerDescendants.add(new ContComp(initial,0,-1));
         }
 
         while (!controllerDescendants.isEmpty()) {
-            Pair<Compostate,Integer> pSucc = controllerDescendants.remove();
-            Compostate successor = pSucc.getFirst();
-            Integer j = pSucc.getSecond();
+            ContComp pSucc = controllerDescendants.remove();
+            Compostate successor = pSucc.c;
+            int j = pSucc.j;
+            int i = pSucc.i;
             if(successor.getLoopID()==0){
                 //we are trying to reach a winning loop
                 for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
@@ -1029,13 +1045,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     includeTransition |= (child.getLoopID() == 0) && (child.getStratDistance()<successor.getStratDistance()) && child.isStatus(Status.GOAL);
 
                     if (includeTransition) {
-                        if (!ids.containsKey(cPair(child,0))) {
-                            ids.put(cPair(child,0), i++);
-                            controllerDescendants.add(cPair(child,0));
-                            result.addState(ids.get(cPair(child,0)));
+                        if (!ids.containsKey(new ContComp(child,0,-1))) {
+                            ids.put(new ContComp(child,0,-1), id++);
+                            controllerDescendants.add(new ContComp(child,0,-1));
+                            result.addState(ids.get(new ContComp(child,0,-1)));
                         }
 
-                        result.addTransition(ids.get(cPair(successor,0)), action.getAction(), ids.get(cPair(child,0)));
+                        result.addTransition(ids.get(new ContComp(successor,0,-1)), action.getAction(), ids.get(new ContComp(child,0,-1)));
                     }
                 }
             }else{
@@ -1049,25 +1065,37 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     includeTransition = !action.isControllable();
 
                     int childJ = j;
+                    Integer childI = i;
                     if(successor.markedByGuarantee.contains(j)){
                         //case where successor is marked
-                        includeTransition |= (child.getLoopID() == thisLoop) &&
-                                child.distanceToValidGuarantees.containsKey((j+1)%guarantees.size());
-                        childJ = (j+1)%guarantees.size();
+                        if((child.getLoopID() == thisLoop) &&
+                                child.distanceToValidGuarantees.containsKey((j+1)%guarantees.size())){
+                            includeTransition = true;
+                            childJ = (j+1)%guarantees.size();
+                        }
                     }else{
                         //case where successor is not marked
                         includeTransition |= (child.getLoopID() == thisLoop) && child.distanceToValidGuarantees.containsKey(j) &&
                                 (child.distanceToValidGuarantees.get(j)<successor.distanceToValidGuarantees.get(j));
                     }
+                    if(!child.distanceToAssumptions.isEmpty()){
+                        //check if successor avoids an assumption
+                        if(i!=-1){//if successor was added trying to avoid assumption "i"
+                            includeTransition |= (child.getLoopID() == thisLoop) && child.distanceToAssumptions.containsKey(i);
+                        }else{
+                            includeTransition |= (child.getLoopID() == thisLoop);
+                            childI = (Integer) child.distanceToAssumptions.keySet().toArray()[0];
+                        }
+                    }
 
                     if (includeTransition) {
-                        if (!ids.containsKey(cPair(child,childJ))) {
-                            ids.put(cPair(child,childJ), i++);
-                            controllerDescendants.add(cPair(child,childJ));
-                            result.addState(ids.get(cPair(child,childJ)));
+                        if (!ids.containsKey(new ContComp(child,childJ,childI))) {
+                            ids.put(new ContComp(child,childJ,childI), id++);
+                            controllerDescendants.add(new ContComp(child,childJ,childI));
+                            result.addState(ids.get(new ContComp(child,childJ,childI)));
                         }
 
-                        result.addTransition(ids.get(cPair(successor,j)), action.getAction(), ids.get(cPair(child,childJ)));
+                        result.addTransition(ids.get(new ContComp(successor,j,i)), action.getAction(), ids.get(new ContComp(child,childJ,childI)));
                     }
                 }
             }
@@ -2307,7 +2335,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                 if (defaultTargets.get(aIndex).contains(states.get(aIndex))) {
                     markedByAssumption.add(aNumber);
-                    setDistanceToValidAssumptions(aNumber,0);
+                    //setDistanceToValidAssumptions(aNumber,0);
                     notComposByAssumption.get(aNumber).add(this);
                 }
             }
