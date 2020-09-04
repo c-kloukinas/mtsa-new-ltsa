@@ -1010,6 +1010,24 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 this.j=j;
                 this.i=i;
             }
+
+            @Override
+            public boolean equals(Object obj){
+                if (this == obj)
+                    return true;
+                if (obj == null)
+                    return false;
+                if (getClass() != obj.getClass()) {
+                    return false;
+                }else{
+                    ContComp obj2 = (ContComp) obj;
+                    return (this.c==obj2.c && this.j==obj2.j && this.i==obj2.i);
+                }
+            }
+
+            public int hashCode() {
+                return (c.toString()+j+i).hashCode();
+            }
         }
 
         long id = 0;
@@ -1035,6 +1053,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             int i = pSucc.i;
             if(successor.getLoopID()==0){
                 //we are trying to reach a winning loop
+                assertEquals("tenemos loopID0 con i!=-1",i,-1);
+
                 for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
                     HAction action = transition.getFirst();
                     Compostate child = transition.getSecond();
@@ -1051,6 +1071,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             result.addState(ids.get(new ContComp(child,0,-1)));
                         }
 
+                        Long i1 = ids.get(new ContComp(successor,0,-1));
+                        Long i2 = ids.get(new ContComp(child,0,-1));
+                        assertTrue(i1!=null && i1>=0 && i2!=null && i2>=0);
                         result.addTransition(ids.get(new ContComp(successor,0,-1)), action.getAction(), ids.get(new ContComp(child,0,-1)));
                     }
                 }
@@ -1094,6 +1117,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             controllerDescendants.add(new ContComp(child,childJ,childI));
                             result.addState(ids.get(new ContComp(child,childJ,childI)));
                         }
+
+                        Long i1 = ids.get(new ContComp(successor,j,i));
+                        Long i2 = ids.get(new ContComp(child,childJ,childI));
+                        assertTrue("succ: "+successor.toString()+" child: "+child.toString()+" i1: "+i1+" i2: "+i2,i1!=null && i1>=0 && i2!=null && i2>=0);
 
                         result.addTransition(ids.get(new ContComp(successor,j,i)), action.getAction(), ids.get(new ContComp(child,childJ,childI)));
                     }
