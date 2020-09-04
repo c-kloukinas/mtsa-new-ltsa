@@ -241,46 +241,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private void checkGuarantees(){
         for(Integer gIndex : guarantees.values()){
             LTS<State, Action> lts = ltss.get(gIndex);
-            preprocessAsterisk(lts);
-            checkLTSDoesntBlock(lts);
+            assertNoAsterisk(lts);
+        }
+        for(Integer aIndex : assumptions.values()){
+            LTS<State, Action> lts = ltss.get(aIndex);
+            assertNoAsterisk(lts);
         }
     }
 
-    private void checkLTSDoesntBlock(LTS<State,Action> lts) {
-        Set<Action> ltsActions = lts.getActions();
-        for(State s : lts.getStates()){
-            Set<Action> stateActions = new HashSet<>();
-            for (Pair<Action,State> transition : lts.getTransitions(s)) {
-                stateActions.add(transition.getFirst());
+    private void assertNoAsterisk(LTS<State, Action> lts){
+        for(State s : lts.getStates()) {
+            for (Pair<Action, State> transition : lts.getTransitions(s)) {
+                Action a = transition.getFirst();
+                assertFalse("guarantees and assumptions cant have asterisks",a=="*");
             }
-            assertEquals("The target LTS must only observe execution, every state must allow all of the LTS Actions", ltsActions, stateActions);
-        }
-    }
-
-    private void preprocessAsterisk(LTS<State,Action> lts) {
-        Action toRemove = null;
-        for(State s : lts.getStates()){
-            Set<Action> stateActions = new HashSet<>();
-            for (Pair<Action,State> transition : lts.getTransitions(s)){
-                stateActions.add(transition.getFirst());
-            }
-            Set<Action> asterisk = new HashSet<>(alphabet.getActions());
-            asterisk.removeAll(stateActions);
-            asterisk.remove("tau");
-
-            for (Pair<Action,State> transition : lts.getTransitions(s)) {
-                if(transition.getFirst().toString().equals("*")){
-                    for(Action action : asterisk){
-                        lts.addAction(action);
-                        lts.addTransition(s,action,transition.getSecond());
-                    }
-                    lts.removeTransition(s,transition.getFirst(),transition.getSecond());
-                    toRemove = transition.getFirst();
-                }
-            }
-        }
-        if(toRemove != null){
-            lts.removeAction(toRemove);
         }
     }
 
