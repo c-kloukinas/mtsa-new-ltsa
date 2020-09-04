@@ -8,9 +8,11 @@ B0 = (b -> B1),
 B1 = (c -> B0 | b -> B1).
 
 ||Plant = (Reloj || Alternador).
+set All = {a, b, c, d}
+fluent FB = <b,All\{b}>
 fluent F1 = <d,c>
 
-assert S1 = b
+assert S1 = FB
 assert S2 = !F1
 
 controllerSpec Goal = {
