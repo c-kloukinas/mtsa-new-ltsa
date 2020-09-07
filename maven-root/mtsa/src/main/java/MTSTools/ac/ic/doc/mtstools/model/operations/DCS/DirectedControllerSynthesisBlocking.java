@@ -210,8 +210,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         mode = AbstractionMode.Monotonic;
-        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -603,9 +603,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         int previous_sizeX = 0;
                         while(previous_sizeX != x.size()) {
                             previous_sizeX = x.size();
-                            x = playerCanForceSetIn1Step(c, x, allowNones, c);
+                            x = playerCanForceSetIn1Step(z, x, allowNones, c);
                             x.retainAll(notComposByAssumption.get(i));
-                            x.addAll(start);
                         }
                         if(setR){
                             for(Compostate s : x){
