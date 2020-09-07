@@ -603,18 +603,18 @@ public class TransitionSystemDispatcher {
         HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
 
 		if (!goal.getGuarantees().isEmpty()) { // blocking
-		    for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
-                Formula g = goal.getGuarantees().get(gi);
-                formulaLTS = ftm.translate(g);
-                ltss.add(formulaLTS);
-                guarantees.put(gi, ltss.size()-1);
-            }
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
                 Formula a = goal.getAssumptions().get(ai);
                 NotFormula notA = new NotFormula(a);
                 formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
                 ltss.add(formulaLTS);
                 assumptions.put(ai, ltss.size()-1);
+            }
+		    for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.put(gi, ltss.size()-1);
             }
 		} else { // non blocking
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
