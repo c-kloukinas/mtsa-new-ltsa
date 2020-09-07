@@ -8,7 +8,7 @@ A4 = (na2 -> A3).
 ||Plant = Ejemplo.
 set All = {a, na, a1, a2, na1, na2}
 fluent FA = <a1,All\{a1}>
-fluent FG = <a,na>
+fluent FG = <a,a1>
 
 assert A1 = FA
 assert G1 = FG
