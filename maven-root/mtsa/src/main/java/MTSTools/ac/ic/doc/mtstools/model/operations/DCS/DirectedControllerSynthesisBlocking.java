@@ -1501,7 +1501,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Selects the LTSs to consider in the MA. */
         private boolean select(Compostate compostate) {
-            boolean includeTargets = true;
             computePaths();
             for (int lts = 0; lts < ltssSize; ++lts) {
                 HState state = buildHState(lts, compostate.getStates().get(lts));
@@ -1510,21 +1509,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     isMarked |= target.marked/*isMarked()*/;
                     isTarget |= compostate.getTargets(lts).contains(target.state);
                 }
-                if (isTarget) {
-                    if (includeTargets)
-                        selected.add(lts);
-                } else if (isMarked) {
-                    if (includeTargets) {
-                        selected.clear();
-                        includeTargets = false;
-                    }
-                    selected.add(lts);
-                } else {
-                    selected.clear();
-                    break;
-                }
+                if(isTarget || isMarked) selected.add(lts);
             }
-            return includeTargets;
+            return selected.size()!=0;
         }
 
 
