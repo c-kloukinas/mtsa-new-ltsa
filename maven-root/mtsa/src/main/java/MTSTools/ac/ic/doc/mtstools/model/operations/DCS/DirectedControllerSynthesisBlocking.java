@@ -528,6 +528,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for(Compostate state:allZ){
             setGoal(state, null);
             state.setLoopID(loopID);
+            state.setBestDistToWinLoop(0);
         }
 
         if(allZ.size()!=0){
@@ -674,7 +675,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate state = auxiliarListStates.get(i);
 
-            boolean updatedR = updateR(state);
+            boolean updatedR = updateDistanceToWinLoop(state);
             if(updatedR){
                 for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
                     Compostate ancestor = ancestorActionAndState.getSecond();
@@ -715,28 +716,28 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
     }
 
-    private boolean updateR(Compostate state) {
+    private boolean updateDistanceToWinLoop(Compostate state) {
         boolean rta = false;
         int maxUncontrollableDist = -1;
         int minControllableDist = INF;
-        int rState = state.getStratDistance();
+        int distToWinLoopState = state.getBestDistToWinLoop();
 
         for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
-            int rChild = child.getStratDistance();
-            maxUncontrollableDist = Math.max(rChild, maxUncontrollableDist);
+            int distToWinLoopChild = child.getBestDistToWinLoop();
+            maxUncontrollableDist = Math.max(distToWinLoopChild, maxUncontrollableDist);
         }
 
         if(maxUncontrollableDist==-1){
             for (Compostate child : state.getChildrenExploredThroughControllable()) {
-                int rChild = child.getStratDistance();
-                if(rChild == -1) continue;
-                minControllableDist = Math.min(rChild, maxUncontrollableDist);
+                int distToWinLoopChild = child.getBestDistToWinLoop();
+                if(distToWinLoopChild == -1) continue;
+                minControllableDist = Math.min(distToWinLoopChild, minControllableDist);
             }
-            rta = rState != minControllableDist;
-            state.setStratDistance(minControllableDist);
+            rta = distToWinLoopState != minControllableDist;
+            state.setBestDistToWinLoop(minControllableDist+1);
         }else{
-            rta = rState != maxUncontrollableDist;
-            state.setStratDistance(maxUncontrollableDist);
+            rta = distToWinLoopState != maxUncontrollableDist;
+            state.setBestDistToWinLoop(maxUncontrollableDist+1);
         }
 
         return rta;
@@ -1035,7 +1036,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
                     includeTransition |= child.getLoopID() != 0 && child.isStatus(Status.GOAL);
-                    includeTransition |= (child.getLoopID() == 0) && (child.getStratDistance()<successor.getStratDistance()) && child.isStatus(Status.GOAL);
+                    includeTransition |= (child.getLoopID() == 0) && (child.getBestDistToWinLoop()<successor.getBestDistToWinLoop()) && child.isStatus(Status.GOAL);
 
                     if (includeTransition) {
                         if (!ids.containsKey(new ContComp(child,0,-1))) {
@@ -2270,7 +2271,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         public final Set<Integer> markedByAssumption;
 
         private Integer loopID;
-        private Integer stratDistance;
+        private Integer bestDistToWinLoop;
         public Map<Integer,Integer> distanceToValidGuarantees;
         public Map<Integer,Integer> distanceToAssumptions;
 
@@ -2315,7 +2316,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.distanceToValidGuarantees = new HashMap<>();
             this.distanceToAssumptions = new HashMap<>();
             this.loopID = -1;
-            this.stratDistance = -1;
+            this.bestDistToWinLoop = -1;
             this.markedByGuarantee = new HashSet<>();
             for(Map.Entry<Integer, Integer> entry : guarantees.entrySet()) {
                 int gNumber = entry.getKey();
@@ -2469,12 +2470,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        public void setStratDistance(Integer stratDistance){
-            this.stratDistance = stratDistance;
+        public void setBestDistToWinLoop(Integer bestDistToWinLoop){
+            this.bestDistToWinLoop = bestDistToWinLoop;
         }
 
-        public Integer getStratDistance(){
-            return this.stratDistance;
+        public Integer getBestDistToWinLoop(){
+            return this.bestDistToWinLoop;
         }
 
         /** Sorts this state's recommendations in order to be iterated properly. */
