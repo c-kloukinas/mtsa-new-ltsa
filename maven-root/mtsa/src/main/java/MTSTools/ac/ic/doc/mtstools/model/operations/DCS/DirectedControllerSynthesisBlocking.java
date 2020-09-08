@@ -209,8 +209,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        mode = AbstractionMode.Monotonic;
-        //abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        mode = AbstractionMode.Ready;
+        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
         abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
@@ -223,7 +223,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             doOpen(next);
         }
 
-        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
+        assertFalse("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.NONE));
 
         statistics.end();
 
@@ -303,11 +303,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         List<State> states = new ArrayList<>(ltss.size());
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
-        Compostate result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-        if (result.markedByGuarantee.size() > 0)
-            result.addTargets(result);
-        result.setDepth(0);
-        return result;
+        Compostate initialComp = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
+        if (initialComp.markedByGuarantee.size() > 0)
+            initialComp.addTargets(initialComp);
+        initialComp.setDepth(0);
+
+        abstraction.eval(initialComp);
+        if(isError(initialComp)){
+            setError(initialComp);
+            logger.finer("Initial compostate " + initialComp.toString() + " is an error");
+        }
+
+        return initialComp;
     }
 
 
@@ -330,15 +337,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if (!compostate.isLive() || compostate.getStates() == null)
             return;
         compostate.inOpen = false;
-        if (!compostate.hasValidRecommendation()) {
-            if(isError(compostate)){
-                setError(compostate);
-                logger.finer("Opening compostate " + compostate.toString() + " is an error");
-            }
-        } else {
+        assertTrue("compostate to open doesn't have valid recommendation", compostate.hasValidRecommendation());
+        if (compostate.hasValidRecommendation()) {
             Recommendation recommendation = compostate.nextRecommendation();
             expand(compostate, recommendation);
-            if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
+            if (compostate.isControlled() && compostate.hasValidRecommendation() && compostate.isStatus(Status.NONE))
                 compostate.open();
         }
     }
@@ -362,7 +365,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             logger.finer("Expanding child compostate " + compostate.toString() + " is an error");
         }
 
-        open(compostate, recommendation, childCompostate);
+        explore(compostate, recommendation, childCompostate);
     }
 
     private List<State> getChildStates(Compostate compostate, HAction action) {
@@ -400,7 +403,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  (or closes a loop over non-marked states) it propagates an error.
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
-    private void open(Compostate parent, Recommendation recommendation, Compostate child) {
+    private void explore(Compostate parent, Recommendation recommendation, Compostate child) {
         logger.fine(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));
@@ -463,7 +466,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         auxiliarListStates.clear();
-        logger.fine("playerCanForceWin with allowNones = " + allowNones + " and c = " + c.toString() + "\n is = " + k.toString());
+        logger.fine("playerCanForceWin with allowNones = " + allowNones + " and c = " + c.toString() + "\n\t\t\t - is = " + k.toString());
         return k;
     }
 
@@ -516,34 +519,34 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if (playerCanForce(state,target,allowNones,presentLoop)) result.add(state);
         }
 
-        logger.fine("playerCanForceSetIn1Step with allowNones = " + allowNones + ", target = " + target.toString() + " and c = " + c.toString() + "\n is = " + result.toString());
+//        logger.fine("playerCanForceSetIn1Step with allowNones = " + allowNones + ", target = " + target.toString() + " and c = " + c.toString() + "\n is = " + result.toString());
         return result;
     }
 
     private Set<Compostate> findNewGoals() {
-        logger.fine("we are gatheringGoals with c: " + loop.toString());
+        logger.finest("we are gatheringGoals with c: " + loop.toString());
 
-        Set<Compostate> allZ = tripleFixPoint(loop, true, false);
-        logger.finest("newGoals: " + allZ.toString());
-        for(Compostate state:allZ){
+        Set<Compostate> newGoals = tripleFixPoint(loop, true, false);
+        logger.finest("newGoals: " + newGoals.toString());
+        for(Compostate state:newGoals){
             setGoal(state, null);
             state.setLoopID(loopID);
             state.setBestDistToWinLoop(0);
         }
 
-        if(allZ.size()!=0){
+        if(newGoals.size()!=0){
             ++loopID;
         }
         for (Compostate state:loop){
-            if(!allZ.contains(state) && state.hasValidRecommendation()) state.open();
+            if(!newGoals.contains(state) && state.hasValidRecommendation()) state.open();
         }
-        return allZ;
+        return newGoals;
     }
 
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> findNewErrors() {
-        logger.fine("we are gatheringErrors with loop: " + loop.toString());
+        logger.finer("we are gatheringErrors with loop: " + loop.toString());
         int previous_size = 0;
 
         Set<Compostate> c = new HashSet<>(loop);
@@ -599,7 +602,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                     for (int i = 0; i<assumptions.size(); ++i){
                         //fixpointX
-                        logger.finest("fixpointX with i : " + i);
                         Set<Compostate> x = new HashSet<>(c);
                         int previous_sizeX = 0;
                         while(previous_sizeX != x.size()) {
@@ -629,17 +631,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return z;
     }
 
-    private boolean differentSizes(List<Integer> previous_sizes_z, List<Set<Compostate>> zs) {
-        for (int i = 0; i < zs.size(); i++) {
-            if(previous_sizes_z.get(i) != zs.get(i).size()) return true;
-        }
-        return false;
-    }
-
 
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
         Set<Compostate> ancestors;
-        logger.fine("we are propagatingGoals from: " + newGoals.toString());
+        logger.finest("we are propagatingGoals from: " + newGoals.toString());
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
             ancestors.addAll(parent);
@@ -693,7 +688,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
         Set<Compostate> ancestors;
-        logger.fine("we are propagatingErrors from: " + newErrors.toString());
+        logger.finer("we are propagatingErrors from: " + newErrors.toString());
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
             ancestors.addAll(parent);
@@ -828,8 +823,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (Compostate child : state.getChildrenExploredThroughControllable()){
             if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
-
-        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) state.open();
 
         return !existsActionLeadingToNoneOrGoal && fullyExplored;
     }
@@ -2600,7 +2593,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                     for (Pair<HAction,Compostate> transition : getExploredChildren()) {
                         Compostate child = transition.getSecond();
-                        if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
+                        if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation())
                             result |= child.open();
                     }
                     if (inOpen = (!result || isControlled()))
