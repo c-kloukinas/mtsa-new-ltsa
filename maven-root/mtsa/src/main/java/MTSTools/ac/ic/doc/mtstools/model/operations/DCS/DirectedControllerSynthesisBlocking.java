@@ -587,7 +587,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for(int j=0; j<n; ++j){
                 int r=1;
                 Set<Compostate> y = new HashSet<>();
-                Set<Compostate> start = new HashSet<>();
+                Set<Compostate> start;
 
                 //fixpointY
                 int previous_size_y = 1;
