@@ -608,6 +608,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             previous_sizeX = x.size();
                             x = playerCanForceSetIn1Step(z, x, allowNones, c);
                             x.retainAll(notComposByAssumption.get(i));
+                            x.addAll(start);
                         }
                         if(setR){
                             for(Compostate s : x){
