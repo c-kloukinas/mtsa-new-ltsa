@@ -95,6 +95,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private List<Set<Compostate>> composByGuarantee;
     private List<Set<Compostate>> notComposByAssumption;
 
+    /** The strategies we use to build the controller following Nir's triple fixpoint*/
+    /** HashMap<loopID, Y[j][r] -> Set<Compostate>  >*/
+    private HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate>>> > stratY;
+    /** HashMap<loopID, X[j][r][i] -> Set<Compostate>  >*/
+    private HashMap<Integer, HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate>>>> > stratX;
+
     /** Used to identify each completely marked controlable loop. */
     private int loopID;
     //----------------***********
@@ -205,6 +211,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             notComposByAssumption.add(new HashSet<>());
         }
         loopID = 1;
+        stratY = new HashMap<>();
+        stratX = new HashMap<>();
 
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
@@ -583,6 +591,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         //fixpointZ
         while(previous_sizeZ != z.size()){
+            stratY.put(loopID,  new HashMap<>());
+            stratX.put(loopID,  new HashMap<>());
             previous_sizeZ = z.size();
             for(int j=0; j<n; ++j){
                 int r=1;
@@ -611,17 +621,16 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             x.addAll(start);
                         }
                         if(setR){
-                            for(Compostate s : x){
-                                s.setDistanceToValidAssumptions(i,r);
-                            }
+                            if(!stratX.get(loopID).containsKey(j)) stratX.get(loopID).put(j,new HashMap<>());
+                            if(!stratX.get(loopID).get(j).containsKey(r)) stratX.get(loopID).get(j).put(r,new HashMap<>());
+                            stratX.get(loopID).get(j).get(r).put(i, x);
                         }
                         y.addAll(x);
                     }
 
                     if(setR){
-                        for(Compostate s : y){
-                            s.setDistanceToValidGuarantees(j,r);
-                        }
+                        if(!stratY.get(loopID).containsKey(j)) stratY.get(loopID).put(j,new HashMap<>());
+                        stratY.get(loopID).get(j).put(r, y);
                     }
                     ++r;
                 }
@@ -2253,8 +2262,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         private Integer loopID;
         private Integer bestDistToWinLoop;
-        public Map<Integer,Integer> distanceToValidGuarantees;
-        public Map<Integer,Integer> distanceToAssumptions;
 
         /** Children states expanded following a recommendation of this state. */
         private final BinaryRelation<HAction, Compostate> exploredChildren;
@@ -2294,8 +2301,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             this.childrenExploredThroughUncontrollable = new HashSet<>();
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
-            this.distanceToValidGuarantees = new HashMap<>();
-            this.distanceToAssumptions = new HashMap<>();
             this.loopID = -1;
             this.bestDistToWinLoop = -1;
             this.markedByGuarantee = new HashSet<>();
@@ -2305,7 +2310,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                 if (defaultTargets.get(gIndex).contains(states.get(gIndex))) {
                     markedByGuarantee.add(gNumber);
-                    setDistanceToValidGuarantees(gNumber,0);
                     composByGuarantee.get(gNumber).add(this);
                 }
             }
@@ -2317,7 +2321,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                 if (defaultTargets.get(aIndex).contains(states.get(aIndex))) {
                     markedByAssumption.add(aNumber);
-                    //setDistanceToValidAssumptions(aNumber,0);
                     notComposByAssumption.get(aNumber).add(this);
                 }
             }
@@ -2433,22 +2436,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         public Integer getLoopID(){
             return this.loopID;
-        }
-
-        public void setDistanceToValidGuarantees(Integer j, Integer r){
-            if(this.distanceToValidGuarantees.containsKey(j)){
-                if(distanceToValidGuarantees.get(j)>r) distanceToValidGuarantees.put(j,r);
-            }else{
-                this.distanceToValidGuarantees.put(j,r);
-            }
-        }
-
-        public void setDistanceToValidAssumptions(int i, int r) {
-            if(this.distanceToAssumptions.containsKey(i)){
-                if(distanceToAssumptions.get(i)>r) distanceToAssumptions.put(i,r);
-            }else{
-                this.distanceToAssumptions.put(i,r);
-            }
         }
 
         public void setBestDistToWinLoop(Integer bestDistToWinLoop){
