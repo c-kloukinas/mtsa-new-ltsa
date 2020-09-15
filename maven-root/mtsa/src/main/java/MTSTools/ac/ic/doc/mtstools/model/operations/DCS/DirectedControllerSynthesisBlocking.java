@@ -1126,8 +1126,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             return null;
         }
         Pair<Integer,Integer> rta = null;
-        for(int r : stratX.get(thisLoop).get(j).keySet()){
-            for(int i : stratX.get(thisLoop).get(j).get(r).keySet()){
+        int maxR = Collections.max(stratX.get(thisLoop).get(j).keySet());
+        for(int r = 1; r<=maxR ; ++r){
+            int maxI = Collections.max(stratX.get(thisLoop).get(j).get(r).keySet());
+            for(int i = 0; i<=maxI ; ++i){
                 if(stratX.get(thisLoop).get(j).get(r).get(i).contains(state)){
                     rta=new Pair(r,i);
                     break;
@@ -1139,7 +1141,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private int minRInStratYFor(Compostate state, int j, int thisLoop) {
         int rta = -1;
-        for(int r : stratY.get(thisLoop).get(j).keySet()){
+        int maxR = Collections.max(stratY.get(thisLoop).get(j).keySet());
+        for(int r = 1; r<=maxR ; ++r){
             if(stratY.get(thisLoop).get(j).get(r).contains(state)){
                 rta=r;
                 break;
