@@ -9,16 +9,14 @@ A4 = (g -> A0).
 
 set All = {a, b, c, d, e, f , g}
 
-fluent FA1 = <All\{d},d>
-fluent FA2 = <All\{b,e},{b, e}>
+fluent FA1 = <All\{b,d,e},{b,d,e}>
 fluent FS1 = <{c,f}, All\{c,f}>
 
 assert A1 = FA1
-assert A2 = FA2
 assert S1 = FS1
 
 controllerSpec Goal = {
-        assumption = {A1, A2}
+        assumption = {A1}
         liveness = {S1}
         controllable = {a}
 }
