@@ -1132,7 +1132,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for(int i = 0; i<=maxI ; ++i){
                 if(stratX.get(thisLoop).get(j).get(r).get(i).contains(state)){
                     rta=new Pair(r,i);
-                    break;
+                    return rta;
                 }
             }
         }
@@ -1145,7 +1145,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for(int r = 1; r<=maxR ; ++r){
             if(stratY.get(thisLoop).get(j).get(r).contains(state)){
                 rta=r;
-                break;
+                return rta;
             }
         }
         return rta;
