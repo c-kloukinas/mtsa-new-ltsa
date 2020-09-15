@@ -582,7 +582,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return trueErrors;
     }
 
-
+    /** adapted idea from Synthesis of Reactive(1) Designs Nir Piterman, Amir Pnueli, and Yaniv Sa’ar also used in buildController*/
     private Set<Compostate> tripleFixPoint(Set<Compostate> c, boolean setR, boolean allowNones) {
         int n = guarantees.size();
 
@@ -638,6 +638,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 z = new HashSet<>(y);
             }
         }
+
+        if(setR){
+            //all compostates in z should have a stratY for every guarantee j with some r
+            for(Compostate s : z){
+                for(int j=0; j<n; ++j){
+                    boolean isInAny = false;
+                    for(int r : stratY.get(loopID).get(j).keySet()){
+                        if(stratY.get(loopID).get(j).get(r).contains(s)) isInAny=true;
+                    }
+                    assertTrue("state "+s.toString()+" in z is not in stratY with j: "+j, isInAny);
+                }
+            }
+        }
+
         return z;
     }
 
@@ -979,13 +993,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         class ContComp{
             //Controller Compostates
             Compostate c; //the compostate
-            int i; //the assumption we know we can avoid
             int j; //the guarantee we are trying to reach
             //if we dont know that we can avoid an assumption (i.e. c is not in a strategy x[i][r]) then i=-1
-            public ContComp(Compostate c, int j, int i){
+            public ContComp(Compostate c, int j){
                 this.c=c;
                 this.j=j;
-                this.i=i;
             }
 
             @Override
@@ -998,12 +1010,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     return false;
                 }else{
                     ContComp obj2 = (ContComp) obj;
-                    return (this.c==obj2.c && this.j==obj2.j && this.i==obj2.i);
+                    return (this.c==obj2.c && this.j==obj2.j);
                 }
             }
 
             public int hashCode() {
-                return (c.toString()+j+i).hashCode();
+                return (c.toString()+j).hashCode();
             }
         }
 
@@ -1012,94 +1024,93 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //ids takes as a key a Compostate a "j" the guarantee (and "i" the assumption) wich strategy we follow with this state.
         //The same Compostate can be present with different strategies being represented with multiple states in the controller
         Map<ContComp, Long> ids = new HashMap<>();
-        ids.put(new ContComp(initial,0,-1), id++);
+        ids.put(new ContComp(initial,0), id++);
 
         Deque<ContComp> controllerDescendants = new ArrayDeque<ContComp>();
 
         result.addActions(alphabet.getActions());
 
         if(initial.isStatus(Status.GOAL)) {
-            result.addState(ids.get(new ContComp(initial,0,-1)));
-            controllerDescendants.add(new ContComp(initial,0,-1));
+            result.addState(ids.get(new ContComp(initial,0)));
+            controllerDescendants.add(new ContComp(initial,0));
         }
 
         while (!controllerDescendants.isEmpty()) {
             ContComp pSucc = controllerDescendants.remove();
-            Compostate successor = pSucc.c;
+            Compostate current = pSucc.c;
             int j = pSucc.j;
-            int i = pSucc.i;
-            if(successor.getLoopID()==0){
+            if(current.getLoopID()==0){
                 //we are trying to reach a winning loop
-                assertEquals("tenemos loopID0 con i!=-1",i,-1);
 
-                for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
+                for (Pair<HAction, Compostate> transition : current.getExploredChildren()) {
                     HAction action = transition.getFirst();
                     Compostate child = transition.getSecond();
 
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
                     includeTransition |= child.getLoopID() != 0 && child.isStatus(Status.GOAL);
-                    includeTransition |= (child.getLoopID() == 0) && (child.getBestDistToWinLoop()<successor.getBestDistToWinLoop()) && child.isStatus(Status.GOAL);
+                    includeTransition |= (child.getLoopID() == 0) && (child.getBestDistToWinLoop()<current.getBestDistToWinLoop()) && child.isStatus(Status.GOAL);
 
                     if (includeTransition) {
-                        if (!ids.containsKey(new ContComp(child,0,-1))) {
-                            ids.put(new ContComp(child,0,-1), id++);
-                            controllerDescendants.add(new ContComp(child,0,-1));
-                            result.addState(ids.get(new ContComp(child,0,-1)));
+                        if (!ids.containsKey(new ContComp(child,0))) {
+                            ids.put(new ContComp(child,0), id++);
+                            controllerDescendants.add(new ContComp(child,0));
+                            result.addState(ids.get(new ContComp(child,0)));
                         }
 
-                        Long i1 = ids.get(new ContComp(successor,0,-1));
-                        Long i2 = ids.get(new ContComp(child,0,-1));
+                        Long i1 = ids.get(new ContComp(current,0));
+                        Long i2 = ids.get(new ContComp(child,0));
                         assertTrue(i1!=null && i1>=0 && i2!=null && i2>=0);
-                        result.addTransition(ids.get(new ContComp(successor,0,-1)), action.getAction(), ids.get(new ContComp(child,0,-1)));
+                        result.addTransition(ids.get(new ContComp(current,0)), action.getAction(), ids.get(new ContComp(child,0)));
                     }
                 }
             }else{
-                //successor is already in a winning loop
-                int thisLoop = successor.getLoopID();
-                for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
+                //current is already in a winning loop
+                int thisLoop = current.getLoopID();
+                for (Pair<HAction, Compostate> transition : current.getExploredChildren()) {
                     HAction action = transition.getFirst();
                     Compostate child = transition.getSecond();
 
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
-
                     int childJ = j;
-                    Integer childI = i;
-                    if(successor.markedByGuarantee.contains(j)){
-                        //case where successor is marked
-                        if((child.getLoopID() == thisLoop) &&
-                                child.distanceToValidGuarantees.containsKey((j+1)%guarantees.size())){
+
+                    if(child.getLoopID() == thisLoop){
+                        if(current.markedByGuarantee.contains(j)){ //like asking that J^2_j
+                            //case where current is marked (ro1)
                             includeTransition = true;
-                            childJ = (j+1)%guarantees.size();
-                        }
-                    }else{
-                        //case where successor is not marked
-                        includeTransition |= (child.getLoopID() == thisLoop) && child.distanceToValidGuarantees.containsKey(j) &&
-                                (child.distanceToValidGuarantees.get(j)<successor.distanceToValidGuarantees.get(j));
-                    }
-                    if(!child.distanceToAssumptions.isEmpty()){
-                        //check if successor avoids an assumption
-                        if(i!=-1){//if successor was added trying to avoid assumption "i"
-                            includeTransition |= (child.getLoopID() == thisLoop) && child.distanceToAssumptions.containsKey(i);
+                            childJ = (j+1)%guarantees.size(); //we transition to strategy j+1
                         }else{
-                            includeTransition |= (child.getLoopID() == thisLoop);
-                            childI = (Integer) child.distanceToAssumptions.keySet().toArray()[0];
+                            //case where current is not marked
+                            //we minimize r for stratY (ro2)
+                            int minRForChildInY = minRInStratYFor(child,j,thisLoop);
+                            includeTransition |= minRForChildInY != -1 &&
+                                    minRForChildInY < minRInStratYFor(current,j,thisLoop);
+                        }
+                        Pair<Integer,Integer> minRIForCurrentInX = minRIInStratXFor(current,j,thisLoop);
+                        if(minRIForCurrentInX != null){
+                            //check if current avoids an assumption
+                            //we go to any state in the same stratX (ro3)
+                            int currentI = minRIForCurrentInX.getSecond();
+                            int currentR = minRIForCurrentInX.getFirst();
+                            if(current.markedByAssumption.contains(currentI)){
+                                includeTransition |= stratX.get(thisLoop).get(j).get(currentR).get(currentI).contains(child);
+                            }
                         }
                     }
 
                     if (includeTransition) {
-                        if (!ids.containsKey(new ContComp(child,childJ,childI))) {
-                            ids.put(new ContComp(child,childJ,childI), id++);
-                            controllerDescendants.add(new ContComp(child,childJ,childI));
-                            result.addState(ids.get(new ContComp(child,childJ,childI)));
+                        if (!ids.containsKey(new ContComp(child,childJ))) {
+                            ids.put(new ContComp(child,childJ), id++);
+                            controllerDescendants.add(new ContComp(child,childJ));
+                            result.addState(ids.get(new ContComp(child,childJ)));
                         }
 
-                        Long i1 = ids.get(new ContComp(successor,j,i));
-                        Long i2 = ids.get(new ContComp(child,childJ,childI));
-                        assertTrue("succ: "+successor.toString()+" child: "+child.toString()+" i1: "+i1+" i2: "+i2,i1!=null && i1>=0 && i2!=null && i2>=0);
+                        Long i1 = ids.get(new ContComp(current,j));
+                        Long i2 = ids.get(new ContComp(child,childJ));
+                        assertTrue("succ: "+current.toString()+" child: "+child.toString()+" i1: "+i1+" i2: "+i2,i1!=null && i1>=0 && i2!=null && i2>=0);
 
-                        result.addTransition(ids.get(new ContComp(successor,j,i)), action.getAction(), ids.get(new ContComp(child,childJ,childI)));
+                        result.addTransition(ids.get(new ContComp(current,j)), action.getAction(), ids.get(new ContComp(child,childJ)));
                     }
                 }
             }
@@ -1109,6 +1120,33 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
+    private Pair<Integer, Integer> minRIInStratXFor(Compostate state, int j, int thisLoop) {
+        if(!stratX.get(thisLoop).containsKey(j)){
+            assertTrue("we have an incomplete stratX",assumptions.size()==0);
+            return null;
+        }
+        Pair<Integer,Integer> rta = null;
+        for(int r : stratX.get(thisLoop).get(j).keySet()){
+            for(int i : stratX.get(thisLoop).get(j).get(r).keySet()){
+                if(stratX.get(thisLoop).get(j).get(r).get(i).contains(state)){
+                    rta=new Pair(r,i);
+                    break;
+                }
+            }
+        }
+        return rta;
+    }
+
+    private int minRInStratYFor(Compostate state, int j, int thisLoop) {
+        int rta = -1;
+        for(int r : stratY.get(thisLoop).get(j).keySet()){
+            if(stratY.get(thisLoop).get(j).get(r).contains(state)){
+                rta=r;
+                break;
+            }
+        }
+        return rta;
+    }
 
 
     /** This class represents the distance from a state to a goal. */
