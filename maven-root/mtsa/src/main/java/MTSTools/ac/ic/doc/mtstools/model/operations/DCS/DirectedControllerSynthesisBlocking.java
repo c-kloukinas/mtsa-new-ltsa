@@ -1122,7 +1122,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private Pair<Integer, Integer> minRIInStratXFor(Compostate state, int j, int thisLoop) {
         if(!stratX.get(thisLoop).containsKey(j)){
-            assertTrue("we have an incomplete stratX",assumptions.size()==0);
+            assertEquals("we have an incomplete stratX", 0, assumptions.size());
             return null;
         }
         Pair<Integer,Integer> rta = null;
@@ -1131,24 +1131,21 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             int maxI = Collections.max(stratX.get(thisLoop).get(j).get(r).keySet());
             for(int i = 0; i<=maxI ; ++i){
                 if(stratX.get(thisLoop).get(j).get(r).get(i).contains(state)){
-                    rta=new Pair(r,i);
-                    return rta;
+                    return new Pair(r,i);
                 }
             }
         }
-        return rta;
+        return null;
     }
 
     private int minRInStratYFor(Compostate state, int j, int thisLoop) {
-        int rta = -1;
         int maxR = Collections.max(stratY.get(thisLoop).get(j).keySet());
         for(int r = 1; r<=maxR ; ++r){
             if(stratY.get(thisLoop).get(j).get(r).contains(state)){
-                rta=r;
-                return rta;
+                return r;
             }
         }
-        return rta;
+        return -1;
     }
 
 
