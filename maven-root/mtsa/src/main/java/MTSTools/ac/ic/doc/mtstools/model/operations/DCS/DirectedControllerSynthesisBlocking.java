@@ -370,7 +370,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             abstraction.eval(childCompostate);
         if (isError(childCompostate)){
             setError(childCompostate);
-            logger.finer("Expanding child compostate " + compostate.toString() + " is an error");
+            logger.finer("Expanding child compostate " + childCompostate.toString() + " is an error");
         }
 
         explore(compostate, recommendation, childCompostate);
