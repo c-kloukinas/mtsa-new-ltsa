@@ -430,7 +430,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 c = findNewGoals();
                 if(c.size()==0){
                     c = findNewErrors();
-                    propagateError(c, null);
+                    if(c.size()>0) propagateError(c, null);
                 }else{
                     propagateGoal(c, null);
                 }
@@ -455,7 +455,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private Set<Compostate> playerCanForceWin(Set<Compostate> c, boolean allowNones){
-        Set<Compostate> k = new HashSet<>();
+        Set<Compostate> k = new HashSet<>(c);
         auxiliarListStates.addAll(c);
 
         int old_size = -1;
@@ -466,8 +466,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (int i = 0; i < auxiliarListStates.size(); ++i) {
                 Compostate state = auxiliarListStates.get(i);
 
-                if(playerCanForce(state, k, allowNones, c)){
-                    k.add(state);
+                if(!playerCanForce(state, k, allowNones, c)){
+                    k.remove(state);
                     auxiliarListStates.remove(state);
                 }
             }
@@ -682,6 +682,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         //now that the propagation of goals finished, we set the correct "r" distance so the controller
         //always reaches a winning loop for infinite traces.
+        //we add in order from bottom to top, we need that order for the loop below
         for (Compostate child : newGoals) {
             for (Pair<HAction,Compostate> ancestorActionAndState : child.getParents()){
                 Compostate ancestor = ancestorActionAndState.getSecond();
@@ -690,15 +691,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 }
             }
         }
+        visited.clear();
 
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate state = auxiliarListStates.get(i);
 
             boolean updatedR = updateDistanceToWinLoop(state);
             if(updatedR){
+                visited.add(state);
                 for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
                     Compostate ancestor = ancestorActionAndState.getSecond();
-                    if(c.contains(ancestor)){
+                    if(c.contains(ancestor) && !visited.contains(ancestor)){
                         auxiliarListStates.add(ancestor);
                     }
                 }
