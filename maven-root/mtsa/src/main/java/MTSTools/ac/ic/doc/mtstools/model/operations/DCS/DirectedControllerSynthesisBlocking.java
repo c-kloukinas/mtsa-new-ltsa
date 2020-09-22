@@ -723,19 +723,35 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             ancestors = ancestorsUpToGoalOrError(newErrors);
         }
 
-        Set<Compostate> playerCanForceOutside = playerCanForceWin(ancestors, true);
-        ancestors.removeAll(playerCanForceOutside);
+        boolean allExplored = true;
+        for (Compostate state : ancestors) {
+            Set<Compostate> childNones = new HashSet<>();
+            for (Compostate child : state.getExploredChildrenCompostates()) {
+                if(!ancestors.contains(child) && child.isStatus(Status.NONE)) childNones.add(child);
+            }
+
+            if(state.hasValidRecommendation() || playerCanForce(state, childNones, true, ancestors)){
+                allExplored = false;
+                break;
+            }
+        }
+
+        if(!allExplored){
+            Set<Compostate> playerCanForceOutside = playerCanForceWin(ancestors, true);
+            ancestors.removeAll(playerCanForceOutside);
+
+            for(Compostate state : playerCanForceOutside){
+                if(state.hasValidRecommendation()){
+                    state.open();
+                }
+            }
+        }
+
         for(Compostate s : ancestors){
             setError(s);
         }
 
         logger.finer("Propagated error to: " + ancestors.toString());
-
-        for(Compostate state : playerCanForceOutside){
-            if(state.hasValidRecommendation()){
-                state.open();
-            }
-        }
     }
 
     private boolean updateDistanceToWinLoop(Compostate state) {
