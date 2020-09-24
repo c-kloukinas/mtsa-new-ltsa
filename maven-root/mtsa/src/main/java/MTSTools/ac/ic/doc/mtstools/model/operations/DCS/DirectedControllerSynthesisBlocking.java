@@ -730,7 +730,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 if(!ancestors.contains(child) && child.isStatus(Status.NONE)) childNones.add(child);
             }
 
-            if(state.hasValidRecommendation() || playerCanForce(state, childNones, true, ancestors)){
+            if(playerCanForce(state, childNones, true, ancestors) || canForceOutside(state, ancestors)){
                 allExplored = false;
                 break;
             }
@@ -752,6 +752,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         logger.finer("Propagated error to: " + ancestors.toString());
+    }
+
+    private boolean canForceOutside(Compostate state, Set<Compostate> ancestors) {
+        boolean canAvoidAncestors = true;
+        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+            if(ancestors.contains(child)) {
+                canAvoidAncestors = false;
+                break;
+            }
+        }
+
+        return state.hasValidRecommendation() && canAvoidAncestors;
     }
 
     private boolean updateDistanceToWinLoop(Compostate state) {
