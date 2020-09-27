@@ -95,6 +95,7 @@ public class HPWindow extends JFrame implements Runnable {
     // <<< AMES
 
     JComboBox targetChoice;
+    JComboBox worldBehavior;
     EventManager eman = new EventManager();
     Frame animator = null;
     CompositeState current = null;
@@ -422,6 +423,15 @@ public class HPWindow extends JFrame implements Runnable {
         tools.add(createTool("icon/alphabet.gif", "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
         tools.addSeparator();
         tools.add(createTool("icon/mtsexploration.png", "MTS Exploration", new DoAction(DO_CHOOSE_MTS_EXPLORATION)));
+        worldBehavior = new JComboBox();
+        worldBehavior.setEditable(false);
+        worldBehavior.addItem(COLLABORATIVE);
+        worldBehavior.addItem(HINDERING);
+        worldBehavior.addItem(RANDOM);
+        worldBehavior.setToolTipText("Exploration strategy");
+        worldBehavior.setRequestFocusEnabled(false);
+        worldBehavior.addActionListener(new TargetAction());
+        tools.add(worldBehavior);
         tools.add(createTool("icon/compactexploration.png", "CompactState Exploration", new DoAction(DO_CHOOSE_COMPACT_EXPLORATION)));
         tools.add(createTool("icon/exploration.gif", "Start exploration", new DoAction(DO_EXPLORATION)));
         tools.add(createTool("icon/manual.png", "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
@@ -845,6 +855,10 @@ public class HPWindow extends JFrame implements Runnable {
     static final int DO_EXPLORATION_MANUAL = 24;
     static final int DO_EXPLORATION_STEPOVER = 25;
     static final int DO_CHOOSE_MTS_EXPLORATION = 26;
+    private static final String COLLABORATIVE = "COLLABORATIVE";
+    private static final String HINDERING = "HINDERING";
+    private static final String RANDOM = "RANDOM";
+
     static final int DO_CHOOSE_COMPACT_EXPLORATION = 27;
     static final int DO_deterministic = 999;
     // Naha
@@ -2172,7 +2186,7 @@ public class HPWindow extends JFrame implements Runnable {
                 throw new RuntimeException("Something went wrong. Machine " + name + " is not in world, or model, or safety");
         }
 
-        World world = new World(worldMachines, worldNames, controllableActions, numOfMachines);
+        World world = new World(worldMachines, worldNames, controllableActions, numOfMachines, (String) worldBehavior.getSelectedItem());
 
         MTSKnowledge knowledge = new MTSKnowledge(knowledgeMachines, knowledgeNames, world.getInitialStates(), numOfMachines);
 
@@ -2330,7 +2344,7 @@ public class HPWindow extends JFrame implements Runnable {
             }
             //TODO: add all check
             explorationFinalPrint(start);
-            explorationFileOutput(start, mtsControlProblemAnswer);
+            explorationFileOutput(start, mtsControlProblemAnswer, (String) worldBehavior.getSelectedItem());
         }
         catch(Throwable e) {
             e.printStackTrace();
@@ -2344,7 +2358,7 @@ public class HPWindow extends JFrame implements Runnable {
         this.mtsExplorer.finalPrint(this.ltsOutput, orderedNames, start);
     }
 
-    private void explorationFileOutput(long start, MTSControlProblemAnswer answer){
+    private void explorationFileOutput(long start, MTSControlProblemAnswer answer, String worldBehavior){
         //private final static String fileType = "*.lts";
         //private String openFile = fileType;
         //public String currentDirectory;
@@ -2352,7 +2366,7 @@ public class HPWindow extends JFrame implements Runnable {
         List<String> orderedNames = new ArrayList<>();
         for(int i = 0; i < current.machines.size(); i++)
             orderedNames.add(current.machines.get(i).name);
-        this.mtsExplorer.writeCSVFile(orderedNames, start, this.current.name, answer);
+        this.mtsExplorer.writeCSVFile(orderedNames, start, this.current.name, answer, worldBehavior);
 
     }
 

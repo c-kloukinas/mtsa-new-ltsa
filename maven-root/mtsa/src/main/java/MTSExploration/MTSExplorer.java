@@ -13,6 +13,9 @@ import ltsa.ui.HPWindow;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.*;
 import java.util.concurrent.TimeUnit;
 
@@ -291,11 +294,21 @@ public class MTSExplorer {
     }
 
 
-    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName, MTSControlProblemAnswer answer){
+    public void writeCSVFile(List<String> orderedNames, long startTime, String explorerName, MTSControlProblemAnswer answer, String worldBehavior){
         //this.world.printCoverage(output, orderedNames);
         // create FileWriter object with file as parameter
-        String filename = "C:\\Users\\Otro\\IdeaProjects\\mtsa\\maven-root\\mtsa\\src\\main\\resources\\examples\\Exploration\\paperTests\\ResultsColaborativoConCorte\\" + explorerName + ".csv";
-        File file = new File(filename);
+        Path directoryPath = Paths.get(System.getProperty("user.dir"), "/src/main/resources/examples/Exploration/paperTests");
+        try {
+            Files.createDirectories(directoryPath);
+        } catch (IOException e) {
+            System.out.println("Something went wrong while trying to get the paperTests directory");
+            e.printStackTrace();
+        }
+
+        String filename = explorerName + "_" + worldBehavior + ".csv";
+        Path filePath = directoryPath.resolve(filename);
+
+        File file = new File(filePath.toString());
         boolean writeHeader = false;
         if (!file.exists()) {
             writeHeader = true;
@@ -347,7 +360,7 @@ public class MTSExplorer {
         catch(IOException e)
         {
             e.printStackTrace();
-            System.out.println("Error escribiendo archivo csv " + explorerName);
+            System.out.println("Error escribiendo archivo csv " + filename);
         }
         finally {
             if(writer != null)

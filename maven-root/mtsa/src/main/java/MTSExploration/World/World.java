@@ -22,6 +22,7 @@ public class World {
     private Set<String> controllableActions;
     private ActionKnowledge actionKnowledge;
     private int safetyIndex;
+    private String behavior;
 
     private static final String ANSI_RED = "\u001B[31m";
     private static final String ANSI_GREEN = "\u001B[32m";
@@ -37,7 +38,7 @@ public class World {
      * @param controllableActions
      * @param safetyIdx represents the start of safety machines
      */
-    public World(LTS<Long, String>[] machines, Map<String, Integer> names, Set<String> controllableActions, int safetyIdx) {
+    public World(LTS<Long, String>[] machines, Map<String, Integer> names, Set<String> controllableActions, int safetyIdx, String worldBehavior) {
         Set<String> alphabet = new HashSet<>();
         this.machines = new LTS[machines.length];
         currentStates = new Long[machines.length];
@@ -62,6 +63,7 @@ public class World {
             statesToInitialize.put(i, this.machines[i].getStates());
         System.out.println(statesToInitialize.toString());
         this.actionKnowledge = new ActionKnowledge(this.machines, statesToInitialize);
+        this.behavior = worldBehavior;
 
     }
 
@@ -149,37 +151,129 @@ public class World {
         if(controllableActions.isEmpty() && uncontrollableActions.isEmpty())
             return null;
 
-        if(controllersTurn(controllableActions, uncontrollableActions))
-        {
-            int idx = random.nextInt(controllableActions.size());
-            Iterator<String> iterator = controllableActions.iterator();
-            for (int i = 0; i < idx; i++) {
-                iterator.next();
+        switch (this.behavior){
+            case "COLLABORATIVE":
+
+                if(controllersTurn(controllableActions, uncontrollableActions))
+                {
+                    int idx = random.nextInt(controllableActions.size());
+                    Iterator<String> iterator = controllableActions.iterator();
+                    for (int i = 0; i < idx; i++) {
+                        iterator.next();
+                    }
+                    return iterator.next();
+                }
+                else
+                {
+                    //****************************************************************************************************
+                    //Implemento ejecucion de acciones no controlables que aun no han sido ejecutadas
+
+                    Set<String> remainingActions = new HashSet<>();
+                    for(int i = 0; i < this.machines.length; i++)
+                        remainingActions.addAll(this.actionKnowledge.getRemainingActions(i, this.currentStates[i]));
+
+                    Set<String> remainingUncontrollable = new HashSet<>(uncontrollableActions);
+                    remainingUncontrollable.retainAll(remainingActions);
+                    if(!remainingUncontrollable.isEmpty())
+                        uncontrollableActions = remainingUncontrollable;
+                    //****************************************************************************************************
+                    int idx = random.nextInt(uncontrollableActions.size());
+                    Iterator<String> iterator = uncontrollableActions.iterator();
+                    for (int i = 0; i < idx; i++) {
+                        iterator.next();
+                    }
+                    return iterator.next();
+
+                }
+            case "HINDERING":
+
+                if(controllersTurn(controllableActions, uncontrollableActions))
+                {
+                    Set<String> executedActions = new HashSet<>();
+                    for(int i = 0; i < this.machines.length; i++)
+                        executedActions.addAll(this.actionKnowledge.getExecutedActions(i, this.currentStates[i]));
+
+                    Set<String> executedControllable = new HashSet<>(controllableActions);
+                    executedControllable.retainAll(executedActions);
+                    //If any controllable actions have been executed, then those are selected
+                    if(!executedControllable.isEmpty())
+                        controllableActions = executedControllable;
+
+                    //Otherwise a random one is selected
+                    int idx = random.nextInt(controllableActions.size());
+                    Iterator<String> iterator = controllableActions.iterator();
+                    for (int i = 0; i < idx; i++) {
+                        iterator.next();
+                    }
+                    return iterator.next();
+                }
+                else
+                {
+
+                    Set<String> executedActions = new HashSet<>();
+                    for(int i = 0; i < this.machines.length; i++)
+                        executedActions.addAll(this.actionKnowledge.getExecutedActions(i, this.currentStates[i]));
+
+                    Set<String> executedUncontrollable = new HashSet<>(uncontrollableActions);
+                    executedUncontrollable.retainAll(executedActions);
+                    //If any uncontrollable actions have been executed, then those are selected
+                    if(!executedUncontrollable.isEmpty())
+                        uncontrollableActions = executedUncontrollable;
+
+                    //Otherwise a random one is selected
+                    int idx = random.nextInt(uncontrollableActions.size());
+                    Iterator<String> iterator = uncontrollableActions.iterator();
+                    for (int i = 0; i < idx; i++) {
+                        iterator.next();
+                    }
+                    return iterator.next();
+                }
+            case "RANDOM":
+            {
+                if(controllersTurn(controllableActions, uncontrollableActions))
+                {
+                    Set<String> executedActions = new HashSet<>();
+                    for(int i = 0; i < this.machines.length; i++)
+                        executedActions.addAll(this.actionKnowledge.getExecutedActions(i, this.currentStates[i]));
+
+                    Set<String> executedControllable = new HashSet<>(controllableActions);
+                    executedControllable.retainAll(executedActions);
+                    //If any controllable actions have been executed, then those are selected
+                    if(!executedControllable.isEmpty())
+                        controllableActions = executedControllable;
+
+                    //Otherwise a random one is selected
+                    int idx = random.nextInt(controllableActions.size());
+                    Iterator<String> iterator = controllableActions.iterator();
+                    for (int i = 0; i < idx; i++) {
+                        iterator.next();
+                    }
+                    return iterator.next();
+                }
+                else
+                {
+
+                    Set<String> executedActions = new HashSet<>();
+                    for(int i = 0; i < this.machines.length; i++)
+                        executedActions.addAll(this.actionKnowledge.getExecutedActions(i, this.currentStates[i]));
+
+                    Set<String> executedUncontrollable = new HashSet<>(uncontrollableActions);
+                    executedUncontrollable.retainAll(executedActions);
+                    //If any uncontrollable actions have been executed, then those are selected
+                    if(!executedUncontrollable.isEmpty())
+                        uncontrollableActions = executedUncontrollable;
+
+                    //Otherwise a random one is selected
+                    int idx = random.nextInt(uncontrollableActions.size());
+                    Iterator<String> iterator = uncontrollableActions.iterator();
+                    for (int i = 0; i < idx; i++) {
+                        iterator.next();
+                    }
+                    return iterator.next();
+                }
             }
-            return iterator.next();
         }
-        else
-        {
-            //****************************************************************************************************
-            //Implemento ejecucion de acciones no controlables que aun no han sido ejecutadas
-
-            Set<String> remainingActions = new HashSet<>();
-            for(int i = 0; i < this.machines.length; i++)
-                remainingActions.addAll(this.actionKnowledge.getRemainingActions(i, this.currentStates[i]));
-
-            Set<String> remainingUncontrollable = new HashSet<>(uncontrollableActions);
-            remainingUncontrollable.retainAll(remainingActions);
-            if(!remainingUncontrollable.isEmpty())
-                uncontrollableActions = remainingUncontrollable;
-            //****************************************************************************************************
-            int idx = random.nextInt(uncontrollableActions.size());
-            Iterator<String> iterator = uncontrollableActions.iterator();
-            for (int i = 0; i < idx; i++) {
-                iterator.next();
-            }
-            return iterator.next();
-
-        }
+        throw new RuntimeException("Unexpected world behavior: "+ this.behavior);
     }
 
     public String chooseAndExecuteAction(Set<String> chosenControllableActions)
