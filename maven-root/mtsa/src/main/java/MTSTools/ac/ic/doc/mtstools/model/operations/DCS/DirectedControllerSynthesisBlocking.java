@@ -454,7 +454,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return markedInLoop.size() == guarantees.size();
     }
 
-    private Set<Compostate> playerCanForceWin(Set<Compostate> c, boolean allowNones){
+    private Set<Compostate> playerCanForceWinMax(Set<Compostate> c, boolean allowNones){
         Set<Compostate> k = new HashSet<>(c);
         auxiliarListStates.addAll(c);
 
@@ -657,28 +657,68 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
-        Set<Compostate> ancestors;
         logger.finest("we are propagatingGoals from: " + newGoals.toString());
-        if(parent != null && parent.size()>0){
-            ancestors = ancestorsUpToGoalOrError(parent);
-            ancestors.addAll(parent);
+        List<Compostate> toCheck = new ArrayList<>();
+        if(parent == null){
+            for (Compostate state : newGoals) {
+                for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                    Compostate ancestor = ancestorActionAndState.getSecond();
+                    if(ancestor.isStatus(Status.NONE)) toCheck.add(ancestor);
+                }
+            }
         }else{
-            ancestors = ancestorsUpToGoalOrError(newGoals);
-        }
-        Set<Compostate> c = playerCanForceWin(ancestors, false);
-        for (Compostate state : c) {
-            setGoal(state, null);
-            state.setLoopID(0);
+            toCheck.addAll(parent);
         }
 
-        ancestors.removeAll(c);
-        for(Compostate state : ancestors){
+        Set<Compostate> propagatedGoals = new HashSet<>();
+        Set<Compostate> statesToReopen = new HashSet<>();
+        while(!toCheck.isEmpty()){
+            Compostate current = toCheck.remove(0);
+            if(playerCanForce(current,new HashSet<>(),false,new HashSet<>())){
+                setGoal(current, null);
+                current.setLoopID(0);
+                propagatedGoals.add(current);
+                for (Pair<HAction,Compostate> ancestorActionAndState : current.getParents()) {
+                    Compostate ancestor = ancestorActionAndState.getSecond();
+                    if(ancestor.isStatus(Status.NONE)) toCheck.add(ancestor);
+                }
+            }else if(closingALoop(current,current)){
+                gatherLoopStates(current);
+                Set<Compostate> potentialWinnerLoops = playerCanForceWinMax(loop,false);
+                //playerCanForceWin can return disjoint loops, we only take the loop that has "current"
+                List<Compostate> realWinningLoop = new ArrayList<>();
+                if(potentialWinnerLoops.contains(current)){
+                    realWinningLoop.add(current);
+                    for (int i=0; i< realWinningLoop.size(); ++i) {
+                        for (Pair<HAction,Compostate> ancestorActionAndState : realWinningLoop.get(i).getParents()) {
+                            Compostate ancestor = ancestorActionAndState.getSecond();
+                            if(potentialWinnerLoops.contains(ancestor) && !realWinningLoop.contains(ancestor)) realWinningLoop.add(ancestor);
+                        }
+                    }
+                }
+                potentialWinnerLoops.removeAll(realWinningLoop);
+                statesToReopen.addAll(potentialWinnerLoops);
+
+                for(Compostate s:realWinningLoop){
+                    setGoal(s, null);
+                    s.setLoopID(0);
+                    propagatedGoals.add(s);
+                    for (Pair<HAction,Compostate> ancestorActionAndState : s.getParents()) {
+                        Compostate ancestor = ancestorActionAndState.getSecond();
+                        if(ancestor.isStatus(Status.NONE)) toCheck.add(ancestor);
+                    }    
+                }
+            }
+            if(current.isStatus(Status.NONE)) statesToReopen.add(current);
+        }
+
+        for(Compostate state : statesToReopen){
             if(state.hasValidRecommendation()){
                 state.open();
             }
         }
 
-        logger.finest("Propagated goal to: " + c.toString());
+        logger.finest("Propagated goal to: " + propagatedGoals.toString());
 
         //now that the propagation of goals finished, we set the correct "r" distance so the controller
         //always reaches a winning loop for infinite traces.
@@ -693,6 +733,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
         visited.clear();
 
+        //TODO esto se puede hacer mejor con propagatedGoals no?
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate state = auxiliarListStates.get(i);
 
@@ -701,7 +742,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 visited.add(state);
                 for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
                     Compostate ancestor = ancestorActionAndState.getSecond();
-                    if(c.contains(ancestor) && !visited.contains(ancestor)){
+                    if(propagatedGoals.contains(ancestor) && !visited.contains(ancestor)){
                         auxiliarListStates.add(ancestor);
                     }
                 }
@@ -737,7 +778,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         if(!allExplored){
-            Set<Compostate> playerCanForceOutside = playerCanForceWin(ancestors, true);
+            Set<Compostate> playerCanForceOutside = playerCanForceWinMax(ancestors, true);
             ancestors.removeAll(playerCanForceOutside);
 
             for(Compostate state : playerCanForceOutside){
@@ -908,6 +949,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Returns a map representing a DAG from parent to child.
      *  The child state in a terminal node indicates a loop. */
     private void buildAncestorsDAG(Compostate child, Compostate parent) {
+        dag.clear();
         auxiliarListStates.add(parent);
         visited.add(parent);
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
@@ -929,7 +971,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate child) {
-        loop = new HashSet<>();
+        loop.clear();
         auxiliarListStates.add(child);
 
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
