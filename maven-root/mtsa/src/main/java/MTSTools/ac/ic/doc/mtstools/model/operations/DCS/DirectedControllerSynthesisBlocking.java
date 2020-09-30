@@ -733,7 +733,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
         visited.clear();
 
-        //TODO esto se puede hacer mejor con propagatedGoals no?
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate state = auxiliarListStates.get(i);
 

@@ -15,5 +15,5 @@ controllerSpec Goal = {
         liveness = {S1}
         controllable = {c1,c2,c3}
 }
-heuristic ||C = Plant~{Goal}.
-||Sys = (C || Plant).
+heuristic ||DirectedController = Plant~{Goal}.
+||Sys = (DirectedController || Plant).
