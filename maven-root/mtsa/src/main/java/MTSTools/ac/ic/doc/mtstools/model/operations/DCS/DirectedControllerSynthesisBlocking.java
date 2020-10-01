@@ -342,9 +342,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  states are never left opened since all its exploredChildren need to be explored
      *  eventually, thus a DFS to a failure is used instead. */
     private void doOpen(Compostate compostate) {
-        if (!compostate.isLive() || compostate.getStates() == null)
-            return;
         compostate.inOpen = false;
+        if (!compostate.isLive() || compostate.getStates() == null) {
+            return;
+        }
         assertTrue("compostate to open doesn't have valid recommendation", compostate.hasValidRecommendation());
         if (compostate.hasValidRecommendation()) {
             Recommendation recommendation = compostate.nextRecommendation();
@@ -479,7 +480,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /**checks if the player can force any of set k, Goals or (if allowNones) any Nones outside of c */
-    private boolean playerCanForce(Compostate v, Set<Compostate> k, boolean allowNones, Set<Compostate> c) {
+    private boolean playerCanForce(Compostate v, Set<Compostate> target, boolean allowNones, Set<Compostate> nonesNotWanted) {
         boolean hasControllableToNones = false;
         boolean hasUncontrollableToNones = false;
         boolean hasUncontrollableToKOrGoal = false;
@@ -496,12 +497,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if(child.isStatus(Status.ERROR)){
                 return false;
             }else{
-                if(k.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
-                if(!c.contains(child) && child.isStatus(Status.NONE)) {
+                if(target.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
+                if(!nonesNotWanted.contains(child) && child.isStatus(Status.NONE)) {
                     if(!allowNones) return false;
                     hasUncontrollableToNones = true;
                 }
-                if(c.contains(child) && !k.contains(child) && child.isStatus(Status.NONE)) return false;
+                if(nonesNotWanted.contains(child) && !target.contains(child) && child.isStatus(Status.NONE)) return false;
             }
         }
 
@@ -514,8 +515,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(hasControllableToNones && allowNones) return true;
 
         for (Compostate child : v.getChildrenExploredThroughControllable()) {
-            if(k.contains(child) || child.isStatus(Status.GOAL)) return true;
-            if(!c.contains(child) && child.isStatus(Status.NONE) && allowNones) return true;
+            if(target.contains(child) || child.isStatus(Status.GOAL)) return true;
+            if(!nonesNotWanted.contains(child) && child.isStatus(Status.NONE) && allowNones) return true;
         }
 
         return false;
@@ -661,10 +662,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         List<Compostate> toCheck = new ArrayList<>();
         if(parent == null){
             for (Compostate state : newGoals) {
-                for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
-                    Compostate ancestor = ancestorActionAndState.getSecond();
-                    if(ancestor.isStatus(Status.NONE)) toCheck.add(ancestor);
-                }
+                toCheck.addAll(state.getParentsOfStatus(Status.NONE));
             }
         }else{
             toCheck.addAll(parent);
@@ -672,19 +670,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         Set<Compostate> propagatedGoals = new HashSet<>();
         Set<Compostate> statesToReopen = new HashSet<>();
+
         while(!toCheck.isEmpty()){
             Compostate current = toCheck.remove(0);
+
             if(playerCanForce(current,new HashSet<>(),false,new HashSet<>())){
                 setGoal(current, null);
                 current.setLoopID(0);
                 propagatedGoals.add(current);
-                for (Pair<HAction,Compostate> ancestorActionAndState : current.getParents()) {
-                    Compostate ancestor = ancestorActionAndState.getSecond();
-                    if(ancestor.isStatus(Status.NONE)) toCheck.add(ancestor);
-                }
+                toCheck.addAll(current.getParentsOfStatus(Status.NONE));
+
             }else if(closingALoop(current,current)){
                 gatherLoopStates(current);
                 Set<Compostate> potentialWinnerLoops = playerCanForceWinMax(loop,false);
+
                 //playerCanForceWin can return disjoint loops, we only take the loop that has "current"
                 List<Compostate> realWinningLoop = new ArrayList<>();
                 if(potentialWinnerLoops.contains(current)){
@@ -703,15 +702,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     setGoal(s, null);
                     s.setLoopID(0);
                     propagatedGoals.add(s);
-                    for (Pair<HAction,Compostate> ancestorActionAndState : s.getParents()) {
-                        Compostate ancestor = ancestorActionAndState.getSecond();
-                        if(ancestor.isStatus(Status.NONE)) toCheck.add(ancestor);
-                    }    
+                    toCheck.addAll(s.getParentsOfStatus(Status.NONE));
                 }
             }
             if(current.isStatus(Status.NONE)) statesToReopen.add(current);
         }
 
+        statesToReopen.removeAll(propagatedGoals);
         for(Compostate state : statesToReopen){
             if(state.hasValidRecommendation()){
                 state.open();
@@ -2683,16 +2680,19 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Adds this state to the open queue (reopening it if was previously closed). */
         public boolean open() {
+            assertSame("reopening compostate " + toString() + " with status != NONE", status, Status.NONE);
             boolean result = false;
             live = true;
             if (!inOpen) {
                 if (inOpen = !hasStatusChild(Status.NONE)) {
                     result = open.add(this);
                 } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                    for (Pair<HAction,Compostate> transition : getExploredChildren()) {
+                    for (Pair<HAction, Compostate> transition : getExploredChildren()) {
                         Compostate child = transition.getSecond();
-                        if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation())
-                            result |= child.open();
+                        if (child.isStatus(Status.NONE) && child.hasValidRecommendation()){
+                            if (!child.isLive())// || (!child.inOpen && !transition.getFirst().isControllable()))
+                                result |= child.open();
+                        }
                     }
                     if (inOpen = (!result || isControlled()))
                         result = open.add(this);
@@ -2804,16 +2804,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             setDepth(parent.getDepth() + 1);
         }
 
-
-        /** Removes a closed parent from this state. */
-        public void removeParent(HAction action, Compostate parent) {
-            parents.removePair(action, parent);
-        }
-
-
         /** Returns the inverse transition leading to parents of this state. */
         public BinaryRelation<HAction,Compostate> getParents() {
             return parents;
+        }
+
+        public Set<Compostate> getParentsOfStatus(Status st){
+            Set<Compostate> result = new HashSet<>();
+            for (Pair<HAction,Compostate> ancestorActionAndState : parents) {
+                Compostate ancestor = ancestorActionAndState.getSecond();
+                if(ancestor.isStatus(st)) result.add(ancestor);
+            }
+            return result;
         }
 
         /** Compares two composed states by their estimated distance to a goal by (<=). */
@@ -2838,14 +2840,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         @Override
         public String toString() {
             return states.toString();
-        }
-
-        public HAction getPotenciallyGoodTransition() {
-            return potenciallyGoodTransition;
-        }
-
-        public void setPotenciallyGoodTransition(HAction potenciallyGoodTransition) {
-            this.potenciallyGoodTransition = potenciallyGoodTransition;
         }
 
     }
