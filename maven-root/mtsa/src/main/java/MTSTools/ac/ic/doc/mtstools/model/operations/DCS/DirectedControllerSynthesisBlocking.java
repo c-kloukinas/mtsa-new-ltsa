@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
+import MTSSynthesis.controller.model.Goal;
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
@@ -479,17 +480,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return k;
     }
 
-    /**checks if the player can force any of set k, Goals or (if allowNones) any Nones outside of c */
-    private boolean playerCanForce(Compostate v, Set<Compostate> target, boolean allowNones, Set<Compostate> nonesNotWanted) {
-        boolean hasControllableToNones = false;
-        boolean hasUncontrollableToNones = false;
-        boolean hasUncontrollableToKOrGoal = false;
+    /**checks if the player can force any of set target, Goals or (if allowNones) any Nones outside of nonesNotWanted */
+    private boolean playerCanForce(Compostate v, Set<Compostate> target, boolean unexploredAreGoals, Set<Compostate> nonesInLoop) {
+        boolean hasControllableToUnexplored = false;
+        boolean hasUncontrollableToUnexplored = false;
+        boolean hasUncontrollableToTargetOrGoal = false;
 
         if(v.hasValidRecommendation()){
             if(v.hasValidUncontrollableRecommendation()){
-                hasUncontrollableToNones = true;
+                hasUncontrollableToUnexplored = true;
             } else{
-                hasControllableToNones = true;
+                hasControllableToUnexplored = true;
             }
         }
 
@@ -497,26 +498,26 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if(child.isStatus(Status.ERROR)){
                 return false;
             }else{
-                if(target.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToKOrGoal = true;
-                if(!nonesNotWanted.contains(child) && child.isStatus(Status.NONE)) {
-                    if(!allowNones) return false;
-                    hasUncontrollableToNones = true;
+                if(target.contains(child) || child.isStatus(Status.GOAL)) hasUncontrollableToTargetOrGoal = true;
+                if(!nonesInLoop.contains(child) && child.isStatus(Status.NONE)) {
+                    if(!unexploredAreGoals) return false;
+                    hasUncontrollableToUnexplored = true;
                 }
-                if(nonesNotWanted.contains(child) && !target.contains(child) && child.isStatus(Status.NONE)) return false;
+                if(nonesInLoop.contains(child) && !target.contains(child) && child.isStatus(Status.NONE)) return false;
             }
         }
 
-        if(hasUncontrollableToNones){
-            return allowNones;
-        }else if(hasUncontrollableToKOrGoal){
+        if(hasUncontrollableToUnexplored){
+            return unexploredAreGoals;
+        }else if(hasUncontrollableToTargetOrGoal){
             return true;
         }
 
-        if(hasControllableToNones && allowNones) return true;
+        if(hasControllableToUnexplored && unexploredAreGoals) return true;
 
         for (Compostate child : v.getChildrenExploredThroughControllable()) {
             if(target.contains(child) || child.isStatus(Status.GOAL)) return true;
-            if(!nonesNotWanted.contains(child) && child.isStatus(Status.NONE) && allowNones) return true;
+            if(!nonesInLoop.contains(child) && child.isStatus(Status.NONE) && unexploredAreGoals) return true;
         }
 
         return false;
@@ -674,7 +675,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         while(!toCheck.isEmpty()){
             Compostate current = toCheck.remove(0);
 
-            if(playerCanForce(current,new HashSet<>(),false,new HashSet<>())){
+            if(playerCanForce(current,new HashSet<>(),false,new HashSet<>())){ //player can force Goal
                 setGoal(current, null);
                 current.setLoopID(0);
                 propagatedGoals.add(current);
@@ -682,7 +683,21 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
             }else if(closingALoop(current,current)){
                 gatherLoopStates(current);
-                Set<Compostate> potentialWinnerLoops = playerCanForceWinMax(loop,false);
+                Set<Compostate> controllablyClosedLoop = newHashSet(current);
+
+                int oldCCLoopSize = -1;
+                while(oldCCLoopSize != controllablyClosedLoop.size()){
+                    oldCCLoopSize = controllablyClosedLoop.size();
+                    for(Compostate s : loop){
+                        if(!controllablyClosedLoop.contains(s) && playerCanForce(s, controllablyClosedLoop, false, new HashSet<>())){
+                            controllablyClosedLoop.add(s);
+                        }
+                    }
+                }
+                loop.removeAll(controllablyClosedLoop);
+                statesToReopen.addAll(loop);
+
+                Set<Compostate> potentialWinnerLoops = playerCanForceWinMax(controllablyClosedLoop,false);
 
                 //playerCanForceWin can return disjoint loops, we only take the loop that has "current"
                 List<Compostate> realWinningLoop = new ArrayList<>();
@@ -751,44 +766,144 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
-        Set<Compostate> ancestors;
         logger.finer("we are propagatingErrors from: " + newErrors.toString());
-        if(parent != null && parent.size()>0){
-            ancestors = ancestorsUpToGoalOrError(parent);
-            ancestors.addAll(parent);
+        List<Compostate> toCheck = new ArrayList<>();
+        if(parent == null){
+            for (Compostate state : newErrors) {
+                toCheck.addAll(state.getParentsOfStatus(Status.NONE));
+            }
         }else{
-            ancestors = ancestorsUpToGoalOrError(newErrors);
+            toCheck.addAll(parent);
         }
 
-        boolean allExplored = true;
-        for (Compostate state : ancestors) {
-            Set<Compostate> childNones = new HashSet<>();
-            for (Compostate child : state.getExploredChildrenCompostates()) {
-                if(!ancestors.contains(child) && child.isStatus(Status.NONE)) childNones.add(child);
-            }
+        Set<Compostate> propagatedErrors = new HashSet<>();
+        Set<Compostate> statesToReopen = new HashSet<>();
 
-            if(playerCanForce(state, childNones, true, ancestors) || canForceOutside(state, ancestors)){
-                allExplored = false;
-                break;
+        while(!toCheck.isEmpty()){
+            Compostate current = toCheck.remove(0);
+
+            if(forcedToError(current)){ //ambient can force error from current
+                setError(current);
+                propagatedErrors.add(current);
+                toCheck.addAll(current.getParentsOfStatus(Status.NONE));
+
+            }else if(closingALoop(current,current)){
+                gatherLoopStates(current);
+                Set<Compostate> uncontrollablyClosedLoop = newHashSet(current);
+
+                int oldCCLoopSize = -1;
+                while(oldCCLoopSize != uncontrollablyClosedLoop.size()){
+                    oldCCLoopSize = uncontrollablyClosedLoop.size();
+                    for(Compostate s : loop){
+                        if(!uncontrollablyClosedLoop.contains(s) && ambientCanForce(s, uncontrollablyClosedLoop, false, new HashSet<>())){
+                            uncontrollablyClosedLoop.add(s);
+                        }
+                    }
+                }
+                loop.removeAll(uncontrollablyClosedLoop);
+                statesToReopen.addAll(loop);
+
+                Set<Compostate> potentialLoserLoops = ambientCanForceLoseMax(uncontrollablyClosedLoop,true);
+
+                //ambientCanForceLoseMax can return disjoint loops, we only take the loop that has "current" //TODO quizas no hace falta
+                List<Compostate> realLosingLoop = new ArrayList<>();
+                if(potentialLoserLoops.contains(current)){
+                    realLosingLoop.add(current);
+                    for (int i=0; i< realLosingLoop.size(); ++i) {
+                        for (Pair<HAction,Compostate> ancestorActionAndState : realLosingLoop.get(i).getParents()) {
+                            Compostate ancestor = ancestorActionAndState.getSecond();
+                            if(potentialLoserLoops.contains(ancestor) && !realLosingLoop.contains(ancestor)) realLosingLoop.add(ancestor);
+                        }
+                    }
+                }
+                potentialLoserLoops.removeAll(realLosingLoop);
+                statesToReopen.addAll(potentialLoserLoops);
+
+                for(Compostate s:realLosingLoop){
+                    setError(s);
+                    propagatedErrors.add(s);
+                    toCheck.addAll(s.getParentsOfStatus(Status.NONE));
+                }
+            }
+            if(current.isStatus(Status.NONE)) statesToReopen.add(current);
+        }
+
+        statesToReopen.removeAll(propagatedErrors);
+        for(Compostate state : statesToReopen){
+            if(state.hasValidRecommendation()){
+                state.open();
             }
         }
 
-        if(!allExplored){
-            Set<Compostate> playerCanForceOutside = playerCanForceWinMax(ancestors, true);
-            ancestors.removeAll(playerCanForceOutside);
+        logger.finer("Propagated error to: " + propagatedErrors.toString());
+    }
 
-            for(Compostate state : playerCanForceOutside){
-                if(state.hasValidRecommendation()){
-                    state.open();
+    private Set<Compostate> ambientCanForceLoseMax(Set<Compostate> c, boolean allowNones) {
+        Set<Compostate> k = new HashSet<>(c);
+        auxiliarListStates.addAll(c);
+
+        int old_size = -1;
+
+        while(old_size != k.size()){
+            old_size = k.size();
+
+            for (int i = 0; i < auxiliarListStates.size(); ++i) {
+                Compostate state = auxiliarListStates.get(i);
+
+                if(!ambientCanForce(state, k, allowNones, c)){
+                    k.remove(state);
+                    auxiliarListStates.remove(state);
                 }
             }
         }
 
-        for(Compostate s : ancestors){
-            setError(s);
+        auxiliarListStates.clear();
+        logger.fine("ambientCanForceLose with allowNones = " + allowNones + " and c = " + c.toString() + "\n\t\t\t - is = " + k.toString());
+        return k;
+    }
+
+    private boolean ambientCanForce(Compostate v, Set<Compostate> target, boolean unexploredAreGoals, Set<Compostate> nonesInLoop) {
+        boolean hasControllableToUnexplored = false;
+        boolean hasUncontrollableToUnexplored = false;
+
+        if (v.hasValidRecommendation()) {
+            if (v.hasValidUncontrollableRecommendation()) {
+                hasUncontrollableToUnexplored = true;
+            } else {
+                hasControllableToUnexplored = true;
+            }
         }
 
-        logger.finer("Propagated error to: " + ancestors.toString());
+        for (Compostate child : v.getChildrenExploredThroughUncontrollable()) {
+            if (child.isStatus(Status.ERROR) || target.contains(child)) {
+                return true;
+            } else {
+                if(child.isStatus(Status.NONE)){
+                    if (!nonesInLoop.contains(child)) {
+                        hasUncontrollableToUnexplored = true;
+                    }
+                }
+            }
+        }
+
+        if (hasUncontrollableToUnexplored && !unexploredAreGoals) {
+            return true;
+        }else{
+            if(v.getChildrenExploredThroughUncontrollable().size()>0) return false;
+        }
+        //no hay ninguna u
+        if (hasControllableToUnexplored && unexploredAreGoals) return false;
+
+        boolean hasControllableToTarget = false;
+        for (Compostate child : v.getChildrenExploredThroughControllable()) {
+            if (target.contains(child) || child.isStatus(Status.ERROR) || (!nonesInLoop.contains(child) && !unexploredAreGoals && child.isStatus(Status.NONE))){
+                hasControllableToTarget = true;
+            }else{
+                return false;
+            }
+        }
+
+        return hasControllableToTarget;
     }
 
     private boolean canForceOutside(Compostate state, Set<Compostate> ancestors) {
