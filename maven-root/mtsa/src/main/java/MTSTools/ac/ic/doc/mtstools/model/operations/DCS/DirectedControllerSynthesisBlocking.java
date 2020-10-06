@@ -1,6 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
-import MTSSynthesis.controller.model.Goal;
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
@@ -46,12 +45,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Set of controllable actions. */
     private Set<Action> controllable;
 
-    /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
-    private boolean reachability = false;
-
-    /** Indicates whether the procedure consider a non-blocking requirement (by default we consider a stronger goal). */
-    private boolean nonblocking = false;
-
     /** Environment alphabet (implements perfect hashing for actions). */
     private Alphabet alphabet;
 
@@ -96,7 +89,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private List<Set<Compostate>> composByGuarantee;
     private List<Set<Compostate>> notComposByAssumption;
 
-    /** The strategies we use to build the controller following Nir's triple fixpoint*/
+    /** The strategies we use to build the controller following Nir's triple fixpoint */
     /** HashMap<loopID, Y[j][r] -> Set<Compostate>  >*/
     private HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate>>> > stratY;
     /** HashMap<loopID, X[j][r][i] -> Set<Compostate>  >*/
@@ -112,9 +105,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** List of ancestor states considered during the construction of the dag. */
     private List<Compostate> auxiliarListStates;
 
-    /** List of descendants of an state (used to close unnecessary descendants). */
-    private Deque<Compostate> descendants;
-
     /** Contains the marked states per LTS. */
     private List<Set<State>> defaultTargets;
 
@@ -122,20 +112,18 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Compostate initial;
 
     /** Statistic information about the procedure. */
-    private Statistics statistics = new Statistics();
+    private final Statistics statistics = new Statistics();
 
     /** Logger */
-    private Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
+    private final Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
 
     /** This enum contains the possible status for a state. */
     private enum Status {
         ERROR(-1, "ERROR"),
         NONE(0, "NONE"),
         GOAL(1, "GOAL");
-        private final int precedence;
         private final String name;
         Status(int p, String n) {
-            precedence = p;
             name = n;
         }
         @Override
@@ -155,7 +143,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
-    @SuppressWarnings("unchecked")
     public LTS<Long,Action> synthesize(
         List<LTS<State, Action>> ltss,
         Set<Action> controllable,
@@ -181,7 +168,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
-        this.reachability = reachability;
+        /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
 
         statistics.clear();
         statistics.start();
@@ -194,7 +181,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         loop = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
-        descendants = new ArrayDeque<>();
+        /** List of descendants of an state (used to close unnecessary descendants). */
+        Deque<Compostate> descendants = new ArrayDeque<>();
 
         alphabet = new Alphabet();
         base = new TransitionSet(alphabet);
@@ -262,7 +250,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for(State s : lts.getStates()) {
             for (Pair<Action, State> transition : lts.getTransitions(s)) {
                 Action a = transition.getFirst();
-                assertFalse("guarantees and assumptions cant have asterisks",a=="*");
+                assertNotSame("guarantees and assumptions cant have asterisks", "*", a);
             }
         }
     }
@@ -425,10 +413,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             gatherLoopStates(child);
             Set<Compostate> c;
 
-            if(!canBeWinningLoop(loop)){
-                c = findNewErrors();
-                propagateError(c, null);
-            }else{
+//            if(!canBeWinningLoop(loop)){
+//                c = findNewErrors();
+//                if(c.size()>0) propagateError(c, null);
+//            }else{
                 c = findNewGoals();
                 if(c.size()==0){
                     c = findNewErrors();
@@ -436,11 +424,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 }else{
                     propagateGoal(c, null);
                 }
-            }
+//            }
 
         } else { // otherwise we keep exploring
             if (!child.isLive()) {
-                expandChild(parent, recommendation, child);
+                expandChild(child);
             }
         }
 
@@ -557,21 +545,21 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
     private Set<Compostate> findNewErrors() {
         logger.finer("we are gatheringErrors with loop: " + loop.toString());
-        int previous_size = 0;
 
         Set<Compostate> c = new HashSet<>(loop);
-        while(previous_size != c.size()) {
-            previous_size = c.size();
-            c.removeIf(state -> hasControllableWayOut(state,c));
-        }
+//        int previous_size = 0;
+//        while(previous_size != c.size()) {
+//            previous_size = c.size();
+//            c.removeIf(state -> hasControllableWayOut(state,c));
+//        }
 
         Set<Compostate> trueErrors = c;
-        Set<Compostate> p=new HashSet<>(loop);
-        if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
+        Set<Compostate> p = new HashSet<>(loop);
+//        if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
             Set<Compostate> allZ = tripleFixPoint(loop, false, true);
             p.removeAll(allZ);
             trueErrors = p;
-        }
+//        }
 
         logger.finer("newErrors: " + trueErrors.toString());
         for(Compostate state:trueErrors){
@@ -585,7 +573,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /** adapted idea from Synthesis of Reactive(1) Designs Nir Piterman, Amir Pnueli, and Yaniv Sa’ar also used in buildController*/
-    private Set<Compostate> tripleFixPoint(Set<Compostate> c, boolean setR, boolean allowNones) {
+    private Set<Compostate> tripleFixPoint(Set<Compostate> c, boolean setR, boolean unexploredAreGoals) {
         int n = guarantees.size();
 
         Set<Compostate> z = new HashSet<>(c);
@@ -605,10 +593,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 int previous_size_y = 1;
                 while(previous_size_y != y.size()) {
                     previous_size_y = y.size();
-                    Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, allowNones, c);
+                    Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, unexploredAreGoals, c);
                     start = new HashSet<>(composByGuarantee.get(j));
                     start.retainAll(c);
-                    start = playerCanForceSetIn1Step(start, z, allowNones, c);
+                    start = playerCanForceSetIn1Step(start, z, unexploredAreGoals, c);
                     start.addAll(coxY);
                     y = new HashSet<>(start);
 
@@ -618,7 +606,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         int previous_sizeX = 0;
                         while(previous_sizeX != x.size()) {
                             previous_sizeX = x.size();
-                            x = playerCanForceSetIn1Step(z, x, allowNones, c);
+                            x = playerCanForceSetIn1Step(z, x, unexploredAreGoals, c);
                             x.retainAll(notComposByAssumption.get(i));
                             x.addAll(start);
                         }
@@ -974,43 +962,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 //------------------------
 
-    private Set<Compostate> ancestorsUpToGoalOrError(Set<Compostate> states) {
-        Set<Compostate> ancestorsSet = new HashSet<>();
-        auxiliarListStates.addAll(states);
-        visited.addAll(states);
-        for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-
-            for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
-                Compostate ancestor = ancestorActionAndState.getSecond();
-
-                if (isError(ancestor) || ancestor.isStatus(Status.GOAL))
-                    continue;
-                ancestorsSet.add(ancestor);
-                if (visited.add(ancestor))
-                    auxiliarListStates.add(ancestor);
-            }
-        }
-        visited.clear();
-        auxiliarListStates.clear();
-
-        return ancestorsSet;
-    }
-
-    private Set<Compostate> getGoalsAtOneStep(Set<Compostate> c) {
-        Set<Compostate> targets = new HashSet<>();
-        for(Compostate state : c) {
-            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
-                Compostate child = transition.getSecond();
-
-                if (child.isStatus(Status.GOAL)){
-                    targets.add(child);
-                }
-            }
-        }
-        return targets;
-    }
-
     private boolean forcedToError(Compostate state) {
         boolean existsActionLeadingToNoneOrGoal = false;
         boolean fullyExplored = state.recommendation == null;
@@ -1042,7 +993,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return !dag.getK(child).isEmpty(); // if we closed a loop
     }
 
-    private void expandChild(Compostate parent, Recommendation recommendation, Compostate child) {
+    private void expandChild(Compostate child) {
         if (!child.isEvaluated())
             abstraction.eval(child);
         if (child.hasValidRecommendation()) {
@@ -1204,13 +1155,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         long id = 0;
-        LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(id);
+        LTSImpl<Long, Action> result = new LTSImpl<>(id);
         //ids takes as a key a Compostate a "j" the guarantee (and "i" the assumption) wich strategy we follow with this state.
         //The same Compostate can be present with different strategies being represented with multiple states in the controller
         Map<ContComp, Long> ids = new HashMap<>();
         ids.put(new ContComp(initial,0), id++);
 
-        Deque<ContComp> controllerDescendants = new ArrayDeque<ContComp>();
+        Deque<ContComp> controllerDescendants = new ArrayDeque<>();
 
         result.addActions(alphabet.getActions());
 
@@ -1309,7 +1260,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             assertEquals("we have an incomplete stratX", 0, assumptions.size());
             return null;
         }
-        Pair<Integer,Integer> rta = null;
         int maxR = Collections.max(stratX.get(thisLoop).get(j).keySet());
         for(int r = 1; r<=maxR ; ++r){
             int maxI = Collections.max(stratX.get(thisLoop).get(j).get(r).keySet());
@@ -1343,9 +1293,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         public static HDist zero = new HDist(0, 0);
 
         /** Factory for infinite values. */
-        public static Factory<HDist> chasmFactory = new Factory<DirectedControllerSynthesisBlocking.HDist>() {
-            public DirectedControllerSynthesisBlocking.HDist newInstance() { return DirectedControllerSynthesisBlocking.HDist.chasm; }
-        };
+        public static Factory<HDist> chasmFactory = () -> HDist.chasm;
 
         /** Constructor for the HDist class. */
         public HDist(Integer first, Integer second) {
@@ -1465,11 +1413,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** Builds (or retrieves from cache) an heuristic state. */
     private HState buildHState(int lts, State state) {
-        HashMap<State, Integer> table = cache.get(lts);
-        if (table == null) {
-            table = new HashMap<State, Integer>();
-            cache.put(lts, table);
-        }
+        HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<State, Integer>());
         Integer index = table.get(state);
         if (index == null) {
             HState hstate = new HState(lts, state);
@@ -1566,7 +1510,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** This enum lists the available abstractions. */
     public enum AbstractionMode {
-        Monotonic, Ready;
+        Monotonic, Ready
     }
 
 
@@ -1617,12 +1561,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             stateGenerations = new HashMap<>();
             pending = new InitMap<>(HashSet.class);
             selected = new ArrayList<>(ltssSize);
-            estimates = new InitMap<>(new Factory<HEstimate>() {
-                @Override
-                public HEstimate newInstance() {
-                    return new HEstimate(ltssSize, HDist.chasm);
-                }
-            });
+            estimates = new InitMap<>((Factory<HEstimate>) () -> new HEstimate(ltssSize, HDist.chasm));
             paths = new InitMap<>(HashMap.class);
         }
 
@@ -1838,9 +1777,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         HState intermediate = pair.getSecond();
                         Integer distIntermediate = manyStepsReachableFromSource.get(intermediate).get(label);
                         for (HState target : oneStepReachableStates.get(intermediate).keySet()) {
-                            Map<HAction, Integer> manyStepsReachableFromSourceToTarget = manyStepsReachableFromSource.get(target);
-                            if (manyStepsReachableFromSourceToTarget == null)
-                                manyStepsReachableFromSource.put(target, manyStepsReachableFromSourceToTarget = new HashMap<>());
+                            Map<HAction, Integer> manyStepsReachableFromSourceToTarget = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
                             Integer newDist = addDist(distIntermediate, minDist(intermediate, oneStepReachableStates.get(intermediate).get(target)));
                             if (newDist != INF) { //!!!
                                 Integer current = manyStepsReachableFromSourceToTarget.get(label);
@@ -1968,13 +1905,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         public ReadyAbstraction() {
             vertices = new HashSet<>();
             edges = new BidirectionalMap<>();
-            estimates = new InitMap<>(new Factory<HEstimate>() {
-                @Override
-                public DirectedControllerSynthesisBlocking<State, Action>.HEstimate newInstance() {
-                    HEstimate result = new HEstimate(ltssSize+1, HDist.chasm);
-                    result.values.remove(ltssSize);
-                    return result;
-                }
+            estimates = new InitMap<>((Factory<HEstimate>) () -> {
+                HEstimate result = new HEstimate(ltssSize+1, HDist.chasm);
+                result.values.remove(ltssSize);
+                return result;
             });
             shortest = new InitMap<>(HDist.chasmFactory);
             fresh = new QueueSet<>();
@@ -2063,7 +1997,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     State t = transitions.getSecond();
                     if (t.equals(-1L))
                         continue;
-                    Integer mt = 2, dt = INF;
+                    int mt = 2, dt = INF;
                     if (markedStates.contains(t)) {
                         mt = targetStates.contains(t) ? 0 : 1;
                         dt = 1;
@@ -2072,7 +2006,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         if (s.state.equals(t)) // a self-loop
                             continue;
                         for (HState g : markedReachableStatesFromSource.keySet()) { // search for best
-                            Integer mg = targetStates.contains(g.state) ? 0 : 1;
+                            int mg = targetStates.contains(g.state) ? 0 : 1;
                             Integer dg = markedReachableStatesFromSource.get(g).get(l);
                             if (dg == null)
                                 continue;
@@ -2290,9 +2224,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         HAction label = pair.getFirst();
                         HState intermediate = pair.getSecond();
                         for (HState target : oneStepReachableStates.get(intermediate).keySet()) {
-                            Map<HAction, Integer> manyStepsReachableFromSourceToTarget = manyStepsReachableFromSource.get(target);
-                            if (manyStepsReachableFromSourceToTarget == null)
-                                manyStepsReachableFromSource.put(target, manyStepsReachableFromSourceToTarget = new HashMap<>());
+                            Map<HAction, Integer> manyStepsReachableFromSourceToTarget = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
                             Integer current = manyStepsReachableFromSourceToTarget.get(label);
                             if (current == null) {
                                 manyStepsReachableFromSourceToTarget.put(label, i);
@@ -2333,9 +2265,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     Map<HAction, Map<HAction, Integer>> reachableActionsFromSource = manyStepsReachableActions.get(source);
                     for (Pair<Action,State> transition : source.getTransitions()) {
                         HAction label = alphabet.getHAction(transition.getFirst());
-                        Map<HAction, Integer> reachableActionsThroughLabel = reachableActionsFromSource.get(label);
-                        if (reachableActionsThroughLabel == null)
-                            reachableActionsFromSource.put(label, reachableActionsThroughLabel = new HashMap<>());
+                        Map<HAction, Integer> reachableActionsThroughLabel = reachableActionsFromSource.computeIfAbsent(label, k -> new HashMap<>());
                         putmin(reachableActionsThroughLabel, label, 1);
                     }
                 }
@@ -2349,9 +2279,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                             Integer distanceFromSourceToDestination = entry.getValue();
                             for (Pair<Action,State> transition : destination.getTransitions()) {
                                 HAction target = alphabet.getHAction(transition.getFirst());
-                                Map<HAction, Integer> actionsLeadingToTarget = actionsReachableFromSource.get(target);
-                                if (actionsLeadingToTarget == null)
-                                    actionsReachableFromSource.put(target, actionsLeadingToTarget = new HashMap<>());
+                                Map<HAction, Integer> actionsLeadingToTarget = actionsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
                                 putmin(actionsLeadingToTarget, actionLeadingToDestination, distanceFromSourceToDestination + 1);
                             }
                         }
@@ -2502,9 +2430,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Stores target states (i.e., already visited marked states) to reach from this state. */
         private List<Set<State>> targets = emptyList();
-
-        /** todo esto es para poder guardarme las transiciones a usar en setGoal sin tener pares state/action en gather */
-        private HAction potenciallyGoodTransition;
 
         private boolean hasGoalChild = false;
         private boolean hasErrorChild = false;
@@ -2946,6 +2871,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Clears the internal state removing parent and exploredChildren. */
         public void clear() {
             exploredChildren.clear();
+            /** Indicates whether the procedure consider a non-blocking requirement (by default we consider a stronger goal). */
+            boolean nonblocking = false;
             if (!nonblocking) // this is a quick fix to allow reopening weak states marked as errors
                 compostates.remove(states);
         }
