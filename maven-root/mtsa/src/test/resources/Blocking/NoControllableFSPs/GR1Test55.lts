@@ -1,4 +1,4 @@
-Ejemplo = A0,
+Ejemplo = A5,
 A0 = (aU -> A1 | xU -> G),
 G = (aU -> G),
 A1 = (bC -> A2),

@@ -795,7 +795,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 while(oldCCLoopSize != uncontrollablyClosedLoop.size()){
                     oldCCLoopSize = uncontrollablyClosedLoop.size();
                     for(Compostate s : loop){
-                        if(!uncontrollablyClosedLoop.contains(s) && ambientCanForce(s, uncontrollablyClosedLoop, false, new HashSet<>())){
+                        if(!uncontrollablyClosedLoop.contains(s) && ambientCanForce(s, uncontrollablyClosedLoop, true, loop)){
                             uncontrollablyClosedLoop.add(s);
                         }
                     }
@@ -838,7 +838,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         logger.finer("Propagated error to: " + propagatedErrors.toString());
     }
 
-    private Set<Compostate> ambientCanForceLoseMax(Set<Compostate> c, boolean allowNones) {
+    private Set<Compostate> ambientCanForceLoseMax(Set<Compostate> c, boolean unexploredAreGoals) {
         Set<Compostate> k = new HashSet<>(c);
         auxiliarListStates.addAll(c);
 
@@ -850,7 +850,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (int i = 0; i < auxiliarListStates.size(); ++i) {
                 Compostate state = auxiliarListStates.get(i);
 
-                if(!ambientCanForce(state, k, allowNones, c)){
+                if(!ambientCanForce(state, k, unexploredAreGoals, c)){
                     k.remove(state);
                     auxiliarListStates.remove(state);
                 }
@@ -858,7 +858,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         auxiliarListStates.clear();
-        logger.fine("ambientCanForceLose with allowNones = " + allowNones + " and c = " + c.toString() + "\n\t\t\t - is = " + k.toString());
+        logger.fine("ambientCanForceLose with allowNones = " + unexploredAreGoals + " and c = " + c.toString() + "\n\t\t\t - is = " + k.toString());
         return k;
     }
 
