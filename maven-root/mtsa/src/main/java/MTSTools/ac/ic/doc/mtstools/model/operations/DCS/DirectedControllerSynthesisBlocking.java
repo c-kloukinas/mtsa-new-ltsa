@@ -717,54 +717,36 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         Set<Compostate> propagatedErrors = new HashSet<>();
         Set<Compostate> statesToReopen = new HashSet<>();
+        Set<Compostate> toCheckLoop = new HashSet<>();
 
-        while(!toCheck.isEmpty()){
-            Compostate current = toCheck.remove(0);
+        while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
+            while (!toCheck.isEmpty()) {
+                Compostate current = toCheck.remove(0);
 
-            if(forcedToError(current)){ //ambient can force error from current
-                setError(current);
-                propagatedErrors.add(current);
-                toCheck.addAll(current.getParentsOfStatus(Status.NONE));
-
-            }else if(closingALoop(current,current)){
-                gatherLoopStates(current);
-                Set<Compostate> uncontrollablyClosedLoop = newHashSet(current);
-
-                int oldCCLoopSize = -1;
-                while(oldCCLoopSize != uncontrollablyClosedLoop.size()){
-                    oldCCLoopSize = uncontrollablyClosedLoop.size();
-                    for(Compostate s : loop){
-                        if(!uncontrollablyClosedLoop.contains(s) && ambientCanForce(s, uncontrollablyClosedLoop, true, loop)){
-                            uncontrollablyClosedLoop.add(s);
-                        }
-                    }
-                }
-                loop.removeAll(uncontrollablyClosedLoop);
-                statesToReopen.addAll(loop);
-
-                Set<Compostate> potentialLoserLoops = ambientCanForceLoseMax(uncontrollablyClosedLoop,true);
-
-                //ambientCanForceLoseMax can return disjoint loops, we only take the loop that has "current" //TODO quizas no hace falta
-                List<Compostate> realLosingLoop = new ArrayList<>();
-                if(potentialLoserLoops.contains(current)){
-                    realLosingLoop.add(current);
-                    for (int i=0; i< realLosingLoop.size(); ++i) {
-                        for (Pair<HAction,Compostate> ancestorActionAndState : realLosingLoop.get(i).getParents()) {
-                            Compostate ancestor = ancestorActionAndState.getSecond();
-                            if(potentialLoserLoops.contains(ancestor) && !realLosingLoop.contains(ancestor)) realLosingLoop.add(ancestor);
-                        }
-                    }
-                }
-                potentialLoserLoops.removeAll(realLosingLoop);
-                statesToReopen.addAll(potentialLoserLoops);
-
-                for(Compostate s:realLosingLoop){
-                    setError(s);
-                    propagatedErrors.add(s);
-                    toCheck.addAll(s.getParentsOfStatus(Status.NONE));
+                if(forcedToError(current)){ //ambient can force error from current
+                    setError(current);
+                    propagatedErrors.add(current);
+                    toCheck.addAll(current.getParentsOfStatus(Status.NONE));
+                    toCheckLoop.remove(current);
+                }else {
+                    toCheckLoop.add(current);
                 }
             }
-            if(current.isStatus(Status.NONE)) statesToReopen.add(current);
+
+            if(!toCheckLoop.isEmpty()) {
+                Compostate current = toCheckLoop.iterator().next();
+                toCheckLoop.remove(current);
+                if (closingALoop(current, current)) {
+                    gatherLoopStates(current);
+                    Set<Compostate> winningLoop = findNewErrors();
+
+                    for (Compostate s : winningLoop) {
+                        propagatedErrors.add(s);
+                        toCheck.addAll(s.getParentsOfStatus(Status.NONE));
+                    }
+                }
+                if (current.isStatus(Status.NONE)) statesToReopen.add(current);
+            }
         }
 
         statesToReopen.removeAll(propagatedErrors);
