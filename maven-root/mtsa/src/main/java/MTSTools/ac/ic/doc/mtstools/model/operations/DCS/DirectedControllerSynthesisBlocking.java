@@ -649,107 +649,58 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
         logger.finest("we are propagatingGoals from: " + newGoals.toString());
         List<Compostate> toCheck = new ArrayList<>();
-        if(parent == null){
+        if (parent == null) {
             for (Compostate state : newGoals) {
                 toCheck.addAll(state.getParentsOfStatus(Status.NONE));
             }
-        }else{
+        } else {
             toCheck.addAll(parent);
         }
 
         Set<Compostate> propagatedGoals = new HashSet<>();
         Set<Compostate> statesToReopen = new HashSet<>();
+        Set<Compostate> toCheckLoop = new HashSet<>();
 
-        while(!toCheck.isEmpty()){
-            Compostate current = toCheck.remove(0);
+        while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
+            while (!toCheck.isEmpty()) {
+                Compostate current = toCheck.remove(0);
 
-            if(playerCanForce(current,new HashSet<>(),false,new HashSet<>())){ //player can force Goal
-                setGoal(current, null);
-                current.setLoopID(0);
-                propagatedGoals.add(current);
-                toCheck.addAll(current.getParentsOfStatus(Status.NONE));
-
-            }else if(closingALoop(current,current)){
-                gatherLoopStates(current);
-                Set<Compostate> controllablyClosedLoop = newHashSet(current);
-
-                int oldCCLoopSize = -1;
-                while(oldCCLoopSize != controllablyClosedLoop.size()){
-                    oldCCLoopSize = controllablyClosedLoop.size();
-                    for(Compostate s : loop){
-                        if(!controllablyClosedLoop.contains(s) && playerCanForce(s, controllablyClosedLoop, false, new HashSet<>())){
-                            controllablyClosedLoop.add(s);
-                        }
-                    }
-                }
-                loop.removeAll(controllablyClosedLoop);
-                statesToReopen.addAll(loop);
-
-                Set<Compostate> potentialWinnerLoops = playerCanForceWinMax(controllablyClosedLoop,false);
-
-                //playerCanForceWin can return disjoint loops, we only take the loop that has "current"
-                List<Compostate> realWinningLoop = new ArrayList<>();
-                if(potentialWinnerLoops.contains(current)){
-                    realWinningLoop.add(current);
-                    for (int i=0; i< realWinningLoop.size(); ++i) {
-                        for (Pair<HAction,Compostate> ancestorActionAndState : realWinningLoop.get(i).getParents()) {
-                            Compostate ancestor = ancestorActionAndState.getSecond();
-                            if(potentialWinnerLoops.contains(ancestor) && !realWinningLoop.contains(ancestor)) realWinningLoop.add(ancestor);
-                        }
-                    }
-                }
-                potentialWinnerLoops.removeAll(realWinningLoop);
-                statesToReopen.addAll(potentialWinnerLoops);
-
-                for(Compostate s:realWinningLoop){
-                    setGoal(s, null);
-                    s.setLoopID(0);
-                    propagatedGoals.add(s);
-                    toCheck.addAll(s.getParentsOfStatus(Status.NONE));
+                if (playerCanForce(current, new HashSet<>(), false, new HashSet<>())) { //player can force Goal
+                    setGoal(current, null);
+                    current.setLoopID(0);
+                    propagatedGoals.add(current);
+                    toCheck.addAll(current.getParentsOfStatus(Status.NONE));
+                    updateDistanceToWinLoop(current);
+                    toCheckLoop.remove(current);
+                }else {
+                    toCheckLoop.add(current);
                 }
             }
-            if(current.isStatus(Status.NONE)) statesToReopen.add(current);
+
+            if(!toCheckLoop.isEmpty()) {
+                Compostate current = toCheckLoop.iterator().next();
+                toCheckLoop.remove(current);
+                if (closingALoop(current, current)) {
+                    gatherLoopStates(current);
+                    Set<Compostate> winningLoop = findNewGoals();
+
+                    for (Compostate s : winningLoop) {
+                        propagatedGoals.add(s);
+                        toCheck.addAll(s.getParentsOfStatus(Status.NONE));
+                    }
+                }
+                if (current.isStatus(Status.NONE)) statesToReopen.add(current);
+            }
         }
 
         statesToReopen.removeAll(propagatedGoals);
         for(Compostate state : statesToReopen){
-            if(state.hasValidRecommendation()){
+            if(state.hasValidRecommendation() && state.isStatus(Status.NONE)){
                 state.open();
             }
         }
 
         logger.finest("Propagated goal to: " + propagatedGoals.toString());
-
-        //now that the propagation of goals finished, we set the correct "r" distance so the controller
-        //always reaches a winning loop for infinite traces.
-        //we add in order from bottom to top, we need that order for the loop below
-        for (Compostate child : newGoals) {
-            for (Pair<HAction,Compostate> ancestorActionAndState : child.getParents()){
-                Compostate ancestor = ancestorActionAndState.getSecond();
-                if(ancestor.isStatus(Status.GOAL) && !newGoals.contains(ancestor)){
-                    auxiliarListStates.add(ancestor);
-                }
-            }
-        }
-        visited.clear();
-
-        for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-
-            boolean updatedR = updateDistanceToWinLoop(state);
-            if(updatedR){
-                visited.add(state);
-                for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
-                    Compostate ancestor = ancestorActionAndState.getSecond();
-                    if(propagatedGoals.contains(ancestor) && !visited.contains(ancestor)){
-                        auxiliarListStates.add(ancestor);
-                    }
-                }
-            }
-        }
-
-        visited.clear();
-        auxiliarListStates.clear();
     }
 
 
@@ -2785,7 +2736,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
             result.addAll(allowed.getEnabled());
             facilitators = states;
-
+/*
             //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
             boolean hasU = false;
             for(HAction ha : result){
@@ -2793,7 +2744,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
             if(hasU){
                 result.removeIf(HAction::isControllable);
-            }
+            }*/
             return result;
         }
 
