@@ -2785,6 +2785,15 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
             result.addAll(allowed.getEnabled());
             facilitators = states;
+
+            //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
+            boolean hasU = false;
+            for(HAction ha : result){
+                if (!ha.isControllable()) hasU = true;
+            }
+            if(hasU){
+                result.removeIf(HAction::isControllable);
+            }
             return result;
         }
 
