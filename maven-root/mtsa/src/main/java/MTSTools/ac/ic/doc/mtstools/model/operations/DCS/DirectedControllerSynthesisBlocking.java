@@ -413,10 +413,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             gatherLoopStates(child);
             Set<Compostate> c;
 
-//            if(!canBeWinningLoop(loop)){
-//                c = findNewErrors();
-//                if(c.size()>0) propagateError(c, null);
-//            }else{
+            if(!canBeWinningLoop(loop)){
+                c = findNewErrors();
+                if(c.size()>0) propagateError(c, null);
+            }else{
                 c = findNewGoals();
                 if(c.size()==0){
                     c = findNewErrors();
@@ -424,7 +424,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 }else{
                     propagateGoal(c, null);
                 }
-//            }
+            }
 
         } else { // otherwise we keep exploring
             if (!child.isLive()) {
@@ -547,19 +547,19 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         logger.finer("we are gatheringErrors with loop: " + loop.toString());
 
         Set<Compostate> c = new HashSet<>(loop);
-//        int previous_size = 0;
-//        while(previous_size != c.size()) {
-//            previous_size = c.size();
-//            c.removeIf(state -> hasControllableWayOut(state,c));
-//        }
+        int previous_size = 0;
+        while(previous_size != c.size()) {
+            previous_size = c.size();
+            c.removeIf(state -> hasControllableWayOut(state,c));
+        }
 
         Set<Compostate> trueErrors = c;
         Set<Compostate> p = new HashSet<>(loop);
-//        if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
+        if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
             Set<Compostate> allZ = tripleFixPoint(loop, false, true);
             p.removeAll(allZ);
             trueErrors = p;
-//        }
+        }
 
         logger.finer("newErrors: " + trueErrors.toString());
         for(Compostate state:trueErrors){
