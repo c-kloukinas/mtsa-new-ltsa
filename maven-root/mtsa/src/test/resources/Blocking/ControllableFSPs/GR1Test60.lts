@@ -5,6 +5,7 @@ G = (g -> G).
 
 ||Plant = Ejemplo.
 set All = {a, b, d, g}
+set FailureAction = {a,b}
 fluent F1 = <g,All\{g}>
 
 assert Gana = F1
