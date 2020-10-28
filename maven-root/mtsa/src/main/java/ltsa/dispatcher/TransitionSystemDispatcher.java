@@ -576,7 +576,12 @@ public class TransitionSystemDispatcher {
     
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
-		
+
+		if(!goal.getFaults().isEmpty()){
+            output.outln("Failure tag is not supported for heuristic analysis.");
+            return;
+        }
+
 		if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
 			output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
 			return;
