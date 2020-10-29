@@ -4,10 +4,7 @@ import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import MTSSynthesis.ar.dc.uba.model.condition.NotFormula;
+import MTSSynthesis.ar.dc.uba.model.condition.*;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
@@ -577,6 +574,21 @@ public class TransitionSystemDispatcher {
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
 		GRControllerGoal<String> goal = compositeState.goal;
 
+        Set<String> propertiesActions = new HashSet<>();
+        Set<String> plantActions = new HashSet<>();
+		for (Fluent f : goal.getFluents()){
+            for (MTSSynthesis.ar.dc.uba.model.language.Symbol s : f.getInitiatingActions()){
+                propertiesActions.add(s.toString());
+            }
+            for (MTSSynthesis.ar.dc.uba.model.language.Symbol s : f.getTerminatingActions()){
+                propertiesActions.add(s.toString());
+            }
+        }
+        for (CompactState m : compositeState.getMachines()) plantActions.addAll(Arrays.asList(m.getAlphabet()));
+        if(!plantActions.containsAll(propertiesActions)){
+            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            return;
+        }
 		if(!goal.getFaults().isEmpty()){
             output.outln("Failure tag is not supported for heuristic analysis.");
             return;
