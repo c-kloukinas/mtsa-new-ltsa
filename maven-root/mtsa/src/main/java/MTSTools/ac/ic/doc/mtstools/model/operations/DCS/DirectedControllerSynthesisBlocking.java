@@ -679,7 +679,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
 
             if(!toCheckLoop.isEmpty()) {
-                logger.warning("LOOP check: toCheckLoop#" + toCheckLoop.size());
                 Compostate current = toCheckLoop.iterator().next();
                 toCheckLoop.remove(current);
                 if (closingALoop(current, current)) {
