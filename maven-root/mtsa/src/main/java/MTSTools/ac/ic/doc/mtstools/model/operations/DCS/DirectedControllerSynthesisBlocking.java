@@ -661,11 +661,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         Set<Compostate> statesToReopen = new HashSet<>();
         Set<Compostate> toCheckLoop = new HashSet<>();
 
-        logger.warning("we are propagatingGoals from: " + newGoals.size()); //dsp borrar estos warnings
         while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
-            logger.warning("toCheck#" + toCheck.size() + " toCheckLoop#" + toCheckLoop.size());
             while (!toCheck.isEmpty()) {
-                logger.warning("local check: toCheck#" + toCheck.size());
                 Compostate current = toCheck.iterator().next();
                 toCheck.remove(current);
 
