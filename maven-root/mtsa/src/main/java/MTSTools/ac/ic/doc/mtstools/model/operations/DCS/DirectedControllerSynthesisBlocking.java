@@ -161,8 +161,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.FINEST);
-        handler.setLevel(Level.FINEST);
+        logger.setLevel(Level.WARNING);
+        handler.setLevel(Level.WARNING);
 
         //
         this.ltss = ltss;
@@ -211,7 +211,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         abstraction = new DebuggingAbstraction();
 
         initial = buildInitialState();
-        initial.open();
+        if(initial.isStatus(Status.NONE)) initial.open();
 
         while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
 
@@ -648,7 +648,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
         logger.finest("we are propagatingGoals from: " + newGoals.toString());
-        List<Compostate> toCheck = new ArrayList<>();
+        Set<Compostate> toCheck = new HashSet<>();
         if (parent == null) {
             for (Compostate state : newGoals) {
                 toCheck.addAll(state.getParentsOfStatus(Status.NONE));
@@ -661,9 +661,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         Set<Compostate> statesToReopen = new HashSet<>();
         Set<Compostate> toCheckLoop = new HashSet<>();
 
+        logger.warning("we are propagatingGoals from: " + newGoals.size()); //dsp borrar estos warnings
         while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
+            logger.warning("toCheck#" + toCheck.size() + " toCheckLoop#" + toCheckLoop.size());
             while (!toCheck.isEmpty()) {
-                Compostate current = toCheck.remove(0);
+                logger.warning("local check: toCheck#" + toCheck.size());
+                Compostate current = toCheck.iterator().next();
+                toCheck.remove(current);
 
                 if (playerCanForce(current, new HashSet<>(), false, new HashSet<>())) { //player can force Goal
                     setGoal(current, null);
@@ -678,6 +682,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
 
             if(!toCheckLoop.isEmpty()) {
+                logger.warning("LOOP check: toCheckLoop#" + toCheckLoop.size());
                 Compostate current = toCheckLoop.iterator().next();
                 toCheckLoop.remove(current);
                 if (closingALoop(current, current)) {
@@ -706,7 +711,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
         logger.finer("we are propagatingErrors from: " + newErrors.toString());
-        List<Compostate> toCheck = new ArrayList<>();
+        Set<Compostate> toCheck = new HashSet<>();
         if(parent == null){
             for (Compostate state : newErrors) {
                 toCheck.addAll(state.getParentsOfStatus(Status.NONE));
@@ -721,7 +726,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
             while (!toCheck.isEmpty()) {
-                Compostate current = toCheck.remove(0);
+                Compostate current = toCheck.iterator().next();
+                toCheck.remove(current);
 
                 if(forcedToError(current)){ //ambient can force error from current
                     setError(current);
