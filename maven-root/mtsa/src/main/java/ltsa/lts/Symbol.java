@@ -529,6 +529,8 @@ public class Symbol {
 	public static final int NON_TRANSIENT = 3017;
 	public static final int REACHABILITY = 3018;
 	public static final int TEST_LATENCY = 3019;
+	public static final int BUCHI = 3020;
+
 	public static final int ACTIVITY_FLUENTS = 3020;
 	public static final int CONTROL_STACK = 3101;
 	public static final int CONTROL_TIER = 3102;
@@ -642,6 +644,7 @@ public class Symbol {
 		blueSymbols.add(ABSTRACT);
 		blueSymbols.add(GOAL);
 		blueSymbols.add(ASSUME);
+		blueSymbols.add(BUCHI);
 		blueSymbols.add(GUARANTEE);
 		blueSymbols.add(SAFETY);
 		blueSymbols.add(CONTROLLER);
