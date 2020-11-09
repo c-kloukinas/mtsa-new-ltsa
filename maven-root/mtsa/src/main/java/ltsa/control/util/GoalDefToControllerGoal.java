@@ -1,11 +1,9 @@
 package ltsa.control.util;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import ltsa.control.ControllerGoalDefinition;
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.lts.Diagnostics;
-import ltsa.lts.LabelSet;
 import ltsa.lts.Symbol;
 import ltsa.lts.chart.util.FormulaUtils;
 import ltsa.lts.ltl.AssertDefinition;
@@ -13,16 +11,15 @@ import ltsa.lts.ltl.FormulaFactory;
 import ltsa.lts.ltl.PredicateDefinition;
 
 import java.util.HashSet;
-import java.util.Hashtable;
 import java.util.Set;
 import java.util.Vector;
 
 public class GoalDefToControllerGoal {
-	private static GoalDefToControllerGoal instance = new GoalDefToControllerGoal();
+	private static final GoalDefToControllerGoal instance = new GoalDefToControllerGoal();
 	public static GoalDefToControllerGoal getInstance() {return instance;}
 	
-	public GRControllerGoal<String> buildControllerGoal(ControllerGoalDefinition goalDef) {
-		GRControllerGoal<String> result = new GRControllerGoal<String>();
+	public ControllerGoal<String> buildControllerGoal(ControllerGoalDefinition goalDef) {
+		ControllerGoal<String> result = new ControllerGoal<String>();
 		result.setPermissive(goalDef.isPermissive());
 		this.buildSubGoals(result, goalDef);
 		result.setNonBlocking(goalDef.isNonBlocking());
@@ -38,23 +35,20 @@ public class GoalDefToControllerGoal {
 		return result;
 	}
 
-	@SuppressWarnings("unchecked")
 	private void buildControllableActionSet(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
 
-		Hashtable<?, ?> constants = LabelSet.getConstants();
 		Vector<String> actions = goalDef.getControllableActionSet();
 		if (actions == null) {
 			if (goalDef.getMarkingDefinitions().isEmpty())
 				Diagnostics.fatal("Controllable actions set not defined.");
 			else
-				actions = new Vector<String>();
+				actions = new Vector<>();
 		}
-		goal.addAllControllableActions(new HashSet<String>(actions));
+		goal.addAllControllableActions(new HashSet<>(actions));
 	}
 	
 	private void buildHeuristicActionSets(ControllerGoal<String> goal, ControllerGoalDefinition goalDef) {
-		Hashtable<?, ?> constants = LabelSet.getConstants();
-		
+
 		Vector<String> reachDefinitions = goalDef.getMarkingDefinitions();
 		Set<String> reach = new HashSet<String>();
 		goal.setMarking(reach);
@@ -63,9 +57,8 @@ public class GoalDefToControllerGoal {
 	}
 
 	private void buildSubGoals(ControllerGoal<String> result, ControllerGoalDefinition goalDef) {
-		Set<Fluent> involvedFluents = new HashSet<Fluent>();
-		
-		Set<Fluent> fluentsInFaults = new HashSet<Fluent>();
+
+		Set<Fluent> fluentsInFaults = new HashSet<>();
 		//Convert faults to Set<Formula> 
 		for (Symbol faultDefinition : goalDef.getFaultsDefinitions()) {
 			AssertDefinition def = AssertDefinition.getDefinition(faultDefinition.getName());
@@ -75,7 +68,7 @@ public class GoalDefToControllerGoal {
 				Diagnostics.fatal("Assertion not defined [" + faultDefinition.getName() + "].");
 			}
 		}
-		involvedFluents.addAll(fluentsInFaults);
+		Set<Fluent> involvedFluents = new HashSet<>(fluentsInFaults);
 		result.addAllFluentsInFaults(fluentsInFaults);
 
 		//Convert assumptions to Set<Formula> 

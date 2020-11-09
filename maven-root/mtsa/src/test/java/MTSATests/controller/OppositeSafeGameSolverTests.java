@@ -10,12 +10,10 @@ import java.util.Vector;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 
-import org.junit.experimental.categories.Categories;
 import org.testng.Assert;
 import org.testng.annotations.AfterClass;
 import org.testng.annotations.BeforeClass;
 import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
 
 import ltsa.ui.StandardOutput;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -26,7 +24,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import MTSSynthesis.controller.model.ReportingPerfectInfoStateSpaceCuttingGRControlProblem;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 
 public class OppositeSafeGameSolverTests {
 
@@ -219,7 +217,7 @@ public class OppositeSafeGameSolverTests {
 		try {
 			LTS<Long, String> env = LTSTestHelper.getInstance().getLTSFromFile(
 					filename, mutName);
-			GRControllerGoal<String> grControllerGoal = LTSTestHelper
+			ControllerGoal<String> controllerGoal = LTSTestHelper
 					.getInstance().getGRControllerGoalFromFile(filename,
 							controllerName);
 
@@ -250,7 +248,7 @@ public class OppositeSafeGameSolverTests {
 					TransitionType.POSSIBLE); 
 
 			ReportingPerfectInfoStateSpaceCuttingGRControlProblem grControlProblem = new ReportingPerfectInfoStateSpaceCuttingGRControlProblem(
-					testName, env, envForController, grControllerGoal, resultFileName, exp, -1l, false, false, false, false, false, false, false);
+					testName, env, envForController, controllerGoal, resultFileName, exp, -1l, false, false, false, false, false, false, false);
 
 
 			LTS<Long, String> result = grControlProblem.solve();

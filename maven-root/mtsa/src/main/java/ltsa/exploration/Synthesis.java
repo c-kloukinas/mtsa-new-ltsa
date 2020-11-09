@@ -1,6 +1,6 @@
 package ltsa.exploration;
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -14,10 +14,10 @@ public class Synthesis
     private CompositeState composition;
 
     //region Constructor
-    public Synthesis(CompactState[] mts, GRControllerGoal<String> goal_original)
+    public Synthesis(CompactState[] mts, ControllerGoal<String> goal_original)
     {
         // Validate goal
-        GRControllerGoal<String> goal = goal_original.copy();
+        ControllerGoal<String> goal = goal_original.copy();
         for (String anAction : goal.getControllableActions())
             if (anAction.contains("["))
                 throw new UnsupportedOperationException("Goal corrupted");

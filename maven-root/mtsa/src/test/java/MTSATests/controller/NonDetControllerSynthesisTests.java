@@ -21,7 +21,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTSConstants;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSemantics;
-import MTSATests.ac.ic.doc.mtstools.utils.MTSUtilsTest;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import MTSTools.ac.ic.doc.mtstools.utils.GenericMTSToLongStringMTSConverter;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
@@ -34,7 +33,7 @@ import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.model.GameSolver;
 import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
@@ -124,7 +123,7 @@ public class NonDetControllerSynthesisTests {
 		mts.addRequired(state1, "b", state2);
 		mts.addRequired(state2, "c", state0);
 
-		GRControllerGoal<String> goal = new GRControllerGoal<String>();
+		ControllerGoal<String> goal = new ControllerGoal<String>();
 		goal.addAllControllableActions(controllableActions);
 
 		Fluent fluentA = new FluentImpl("fluentA", ControllerTestsUtils.buildSymbolSetFrom(new String[] { "a" }),

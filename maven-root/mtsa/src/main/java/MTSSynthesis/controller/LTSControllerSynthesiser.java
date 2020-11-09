@@ -2,7 +2,7 @@ package MTSSynthesis.controller;
 
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 public interface LTSControllerSynthesiser<S, A> {
@@ -16,7 +16,7 @@ public interface LTSControllerSynthesiser<S, A> {
 	 * @param goal
 	 * @return
 	 */
-	MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> env, GRControllerGoal<A> goal);
+	MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> env, ControllerGoal<A> goal);
 //TODO return type must be an LTS
 	/**
 	 * Checks if the assumptions in <i>goal</i> are compatible with the <i>domain model</i> according
@@ -28,7 +28,7 @@ public interface LTSControllerSynthesiser<S, A> {
 	 * @param goal
 	 */
 
-	boolean checkGRAssumptionsCompatibility(MTS<S, A> env, GRControllerGoal<A> goal);
+	boolean checkGRAssumptionsCompatibility(MTS<S, A> env, ControllerGoal<A> goal);
 //TODO env must be am LTS. assumptions compatibility is not defined for MTSs.
 	
 	/*

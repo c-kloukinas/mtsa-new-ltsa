@@ -3,7 +3,6 @@ package ltsa.control;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.io.PrintWriter;
-import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 import java.util.Set;
@@ -16,14 +15,13 @@ import ltsa.lts.LTSOutput;
 import ltsa.lts.Minimiser;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.GoalDefToControllerGoal;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class ControlStackSynthesiser
@@ -127,7 +125,7 @@ public class ControlStackSynthesiser
 //      System.out.println("building goal "+tier.getGoal());
       ControllerGoalDefinition tierGoalDef = ControllerGoalDefinition.getDefinition(tier.getGoal());
       Collection<CompactState> safetyMachines = CompositionExpression.preProcessSafetyReqs(tierGoalDef, output);
-      GRControllerGoal<String> tierGoal = GoalDefToControllerGoal.getInstance().buildControllerGoal(tierGoalDef);
+      ControllerGoal<String> tierGoal = GoalDefToControllerGoal.getInstance().buildControllerGoal(tierGoalDef);
       //cStackDef.machines.addAll(safetyMachines); //for output
       
       //synthesise

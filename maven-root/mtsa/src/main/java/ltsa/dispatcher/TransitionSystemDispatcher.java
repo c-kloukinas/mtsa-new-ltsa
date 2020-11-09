@@ -13,7 +13,7 @@ import MTSSynthesis.controller.NondetControlProblem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
@@ -572,7 +572,7 @@ public class TransitionSystemDispatcher {
     }
     
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
-		GRControllerGoal<String> goal = compositeState.goal;
+        ControllerGoal<String> goal = compositeState.goal;
 
         Set<String> propertiesActions = new HashSet<>();
         Set<String> plantActions = new HashSet<>();
@@ -594,7 +594,7 @@ public class TransitionSystemDispatcher {
             return;
         }
 
-		if (goal.getGuarantees().isEmpty() == goal.getMarking().isEmpty()) {
+		if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
 			output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
 			return;
 		}
@@ -1419,7 +1419,7 @@ public class TransitionSystemDispatcher {
     public static void makeControlledDeterminisation(CompositeState compositeState, LTSOutput output) {
         CompactState composition = compositeState.getComposition();
         if (composition != null) {
-            GRControllerGoal<String> goal = compositeState.goal;
+            ControllerGoal<String> goal = compositeState.goal;
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(composition);
             IsDeterministicMTSPredicate<Long, String> pred = new IsDeterministicMTSPredicate<Long, String>(
                     TransitionType.POSSIBLE);
@@ -1462,7 +1462,7 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static CompactState synthesiseSyncController(CompositeState compositeState, GRControllerGoal<String> goal,
+    public static CompactState synthesiseSyncController(CompositeState compositeState, ControllerGoal<String> goal,
                                                         LTSOutput output) {
         CompactState c = compositeState.composition;
         long initialTime = System.currentTimeMillis();
@@ -1559,7 +1559,7 @@ public class TransitionSystemDispatcher {
 
     private static CompactState applyLatencyHeuristic(CompositeState compositeState,
                                                       CompactState synthesiseController) {
-        GRControllerGoal<String> goal = compositeState.goal;
+        ControllerGoal<String> goal = compositeState.goal;
         boolean PRUNNING_HEURISTIC_DEFINED = goal.isNonTransient() || !goal.getConcurrencyFluents().isEmpty();
         if (PRUNNING_HEURISTIC_DEFINED || goal.isReachability()) {
             MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
@@ -1582,7 +1582,7 @@ public class TransitionSystemDispatcher {
 
     // ToDani: este metodo deberia ser synthesise y resolver que control problem
     // hay que aplicar.
-    public static CompactState synthesiseGR(CompositeState compositeState, GRControllerGoal<String> goal,
+    public static CompactState synthesiseGR(CompositeState compositeState, ControllerGoal<String> goal,
                                             LTSOutput output) {
 
         // ToDani: MTS env =
@@ -1757,7 +1757,7 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static CompactState synthesiseGRNoText(CompositeState compositeState, GRControllerGoal<String> goal,
+    public static CompactState synthesiseGRNoText(CompositeState compositeState, ControllerGoal<String> goal,
                                                   LTSOutput output) {
 
         // ToDani: MTS env =
@@ -1912,7 +1912,7 @@ public class TransitionSystemDispatcher {
     private static Map<Long, List<String>> lastControllerStateLabels;
 
     private static void recordControllerStateLabels(Map<StrategyState<Long, Integer>, Long> mapping,
-                                                    GRGame<Long> lastGame, GRControllerGoal<String> goal) {
+                                                    GRGame<Long> lastGame, ControllerGoal<String> goal) {
         Map<Long, Long> actualMapping = new HashMap<Long, Long>(); // from
         // controller
         // state to

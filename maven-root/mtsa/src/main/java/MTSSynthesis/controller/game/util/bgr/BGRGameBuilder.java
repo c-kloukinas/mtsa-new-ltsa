@@ -16,17 +16,17 @@ import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 
 public class BGRGameBuilder<State, Action> extends GRGameBuilder<State, Action> {
 
 	private MTS<State, Action> env;
-	private GRControllerGoal<Action> grGoal;
+	private ControllerGoal<Action> grGoal;
 	private Action envYields;
 	private Action contYields;
 
 
-	public BGRGameBuilder(MTS<State, Action> env, GRControllerGoal<Action> goal, Action envYields, Action contYields) {
+	public BGRGameBuilder(MTS<State, Action> env, ControllerGoal<Action> goal, Action envYields, Action contYields) {
 		this.env = env;
 		this.grGoal = goal;
 		this.envYields = envYields;
@@ -70,7 +70,7 @@ public class BGRGameBuilder<State, Action> extends GRGameBuilder<State, Action> 
 	
 	
 	@Override
-	public void validateActions(MTS<State, Action> mts, GRControllerGoal<Action> goal) {
+	public void validateActions(MTS<State, Action> mts, ControllerGoal<Action> goal) {
 		super.validateActions(mts, goal);
 		//add validations for buchi. 
 		

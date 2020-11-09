@@ -8,7 +8,6 @@ import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
 import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 
@@ -17,13 +16,13 @@ public class PerfectInfoGRControlProblem<S,A> extends GRControlProblem<S, A, Int
 	protected PerfectInfoGRGameSolver<S> perfectInfoGRGameSolver;
 	private GRGame<S> g;
 
-	public PerfectInfoGRControlProblem(LTS<S,A> originalEnvironment, GRControllerGoal<A> grControllerGoal) {
-		super(originalEnvironment, grControllerGoal);
+	public PerfectInfoGRControlProblem(LTS<S,A> originalEnvironment, ControllerGoal<A> controllerGoal) {
+		super(originalEnvironment, controllerGoal);
 	}
 		
 	@Override
 	protected LTS<S,A> primitiveSolve() {
-		GRGame<S> perfectInfoGRGame = new GRGameBuilder<S,A>().buildGRGameFrom(new MTSAdapter<S,A>(environment), grControllerGoal);
+		GRGame<S> perfectInfoGRGame = new GRGameBuilder<S,A>().buildGRGameFrom(new MTSAdapter<S,A>(environment), controllerGoal);
 		g = perfectInfoGRGame;
 		GRRankSystem<S> grRankSystem = new GRRankSystem<S>(
 				perfectInfoGRGame.getStates(), perfectInfoGRGame.getGoal().getGuarantees(),

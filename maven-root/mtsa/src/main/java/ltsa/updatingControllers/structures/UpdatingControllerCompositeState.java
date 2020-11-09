@@ -1,6 +1,6 @@
 package ltsa.updatingControllers.structures;
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.lts.CompactState;
@@ -16,13 +16,13 @@ public class UpdatingControllerCompositeState extends CompositeState {
 	private CompositeState oldController;
 	private CompositeState mapping;
 	private ControllerGoalDefinition updateSafetyGoals;
-	private GRControllerGoal<String> updateGRGoal;
+	private ControllerGoal<String> updateGRGoal;
 	private Set<String> controllableActions;
 	private MTS<Long, String> updateEnvironment;
 
 
 	public UpdatingControllerCompositeState(CompositeState oldController, CompositeState mapping,
-						ControllerGoalDefinition safetyGoals, GRControllerGoal<String> updateGRGoal, String name) {
+											ControllerGoalDefinition safetyGoals, ControllerGoal<String> updateGRGoal, String name) {
 		super.setMachines(new Vector<CompactState>());
 		this.oldController = oldController;
 		this.mapping = mapping;
@@ -54,7 +54,7 @@ public class UpdatingControllerCompositeState extends CompositeState {
 		return updateSafetyGoals;
 	}
 
-	public GRControllerGoal<String> getUpdateGRGoal() {
+	public ControllerGoal<String> getUpdateGRGoal() {
 		return updateGRGoal;
 	}
 

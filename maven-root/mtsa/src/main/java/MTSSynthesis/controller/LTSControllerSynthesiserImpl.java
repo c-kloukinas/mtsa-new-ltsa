@@ -20,7 +20,7 @@ import MTSSynthesis.controller.game.model.GameSolver;
 import MTSSynthesis.controller.game.model.Strategy;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesiser<S,A> {
@@ -31,7 +31,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 	 * @see controller.LTSControllerSynthesiser#synthesise(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)
 	 */
 	@Override
-	public MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> plant, GRControllerGoal<A> goal) {
+	public MTS<StrategyState<S, Integer>, A> synthesiseGR(MTS<S, A> plant, ControllerGoal<A> goal) {
 
 		//TODO: Remove this when ConcurrencyGRGameSolver is ready.
 		int maxLazyness = goal.getLazyness();
@@ -71,7 +71,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 	 * @see controller.LTSControllerSynthesiser#checkAssumptionsCompatibility(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)
 	 */
 	@Override
-	public boolean checkGRAssumptionsCompatibility(MTS<S, A> plant, GRControllerGoal<A> goal) {
+	public boolean checkGRAssumptionsCompatibility(MTS<S, A> plant, ControllerGoal<A> goal) {
 		
 		if (!goal.getFaults().isEmpty()){
 			Set<Symbol> symbols = FluentUtils.getInstance().getInitiatingSymbols(goal.getFluentsInFaults());

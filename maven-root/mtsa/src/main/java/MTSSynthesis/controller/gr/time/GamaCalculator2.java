@@ -20,7 +20,7 @@ import MTSSynthesis.controller.gr.time.model.Chooser;
 import MTSSynthesis.controller.gr.time.model.Result;
 import MTSSynthesis.controller.gr.time.model.Scheduler;
 import MTSSynthesis.controller.gr.time.utils.TimeUtils;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 public class GamaCalculator2<A,S>{
@@ -44,7 +44,7 @@ public class GamaCalculator2<A,S>{
 	}
 	
 	public void evaluateLatency(GRGame<S> g,
-			GRControllerGoal<A> goal,
+			ControllerGoal<A> goal,
 			GRGameSolver<S> grSolver,
 			MTS<StrategyState<S, Integer>, A> heuristic,
 			MTS<StrategyState<S, Integer>, A> maximalControllerUsingGR1) {
@@ -139,7 +139,7 @@ public class GamaCalculator2<A,S>{
 	}
 
 	private Set<Integer> chooseSchedulers(GRGame<S> g,
-			GRControllerGoal<A> goal,
+			ControllerGoal<A> goal,
 			Set<StrategyState<S, Integer>> finalStates,
 			MTS<StrategyState<S, Integer>, A> maximalControllerUsingGR1,
 			String END_TO_END_NAME_2, ArrayList<Set<A>> relatedActions,
@@ -170,12 +170,12 @@ public class GamaCalculator2<A,S>{
 		return choosed;
 	}
 
-	private void preCalculateGamaForHeuristic(GRControllerGoal<A> goal, String END_TO_END_NAME_2,
-			HashMap<Integer, BoolExpr> heursticGamas,
-			HashMap<Integer, Scheduler<StrategyState<S, Integer>, A>> schedulerChoosed,
-			MTS<StrategyState<S, Integer>, A> result2,
-			GamaComparator<A, StrategyState<S, Integer>> comparator, 
-			Set<StrategyState<S, Integer>> finalStates) throws Z3Exception {
+	private void preCalculateGamaForHeuristic(ControllerGoal<A> goal, String END_TO_END_NAME_2,
+											  HashMap<Integer, BoolExpr> heursticGamas,
+											  HashMap<Integer, Scheduler<StrategyState<S, Integer>, A>> schedulerChoosed,
+											  MTS<StrategyState<S, Integer>, A> result2,
+											  GamaComparator<A, StrategyState<S, Integer>> comparator,
+											  Set<StrategyState<S, Integer>> finalStates) throws Z3Exception {
 		for (Integer key : schedulerChoosed.keySet()) {
 			Scheduler<StrategyState<S, Integer>,A> scheduler = schedulerChoosed.get(key);
 			MTS<StrategyState<S, Integer>, A> result_2_schedulled = scheduler.applyTo(result2);

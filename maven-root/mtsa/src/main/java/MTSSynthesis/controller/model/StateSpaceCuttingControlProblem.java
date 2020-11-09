@@ -3,15 +3,12 @@ package MTSSynthesis.controller.model;
 import java.util.Set;
 
 import com.google.common.collect.Sets;
-import com.google.common.collect.Sets.SetView;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSSynthesis.controller.game.model.GameSolver;
 import MTSSynthesis.controller.game.model.LabelledGameSolver;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGoal;
 
 public abstract class StateSpaceCuttingControlProblem<S, A> extends
@@ -27,19 +24,19 @@ public abstract class StateSpaceCuttingControlProblem<S, A> extends
 		return gameSolver;
 	}
 
-	public GRControllerGoal<A> getGRControllerGoal(){
-		return grControllerGoal;
+	public ControllerGoal<A> getGRControllerGoal(){
+		return controllerGoal;
 	}
 	
 	public GRGoal<S> getGRGoal(){
-		return getGRGoalFromControllerGoal(environment, grControllerGoal);
+		return getGRGoalFromControllerGoal(environment, controllerGoal);
 	}
 	
 	
 	protected abstract LabelledGameSolver<S, A, Integer> buildGameSolver();	
 	
 	public StateSpaceCuttingControlProblem(LTS<S, A> env,
-			GRControllerGoal<A> grControlGoal, S trapState) {
+										   ControllerGoal<A> grControlGoal, S trapState) {
 		super(env, grControlGoal);
 		this.trapState = trapState;
 		if(!env.getStates().contains(trapState))
@@ -126,9 +123,9 @@ public abstract class StateSpaceCuttingControlProblem<S, A> extends
 		return environment;
 	}
 	
-	protected GRGoal<S> getGRGoalFromControllerGoal(LTS<S,A> environment, GRControllerGoal<A> grControllerGoal){
+	protected GRGoal<S> getGRGoalFromControllerGoal(LTS<S,A> environment, ControllerGoal<A> controllerGoal){
 		GRGameBuilder<S, A> grGameBuilder = new GRGameBuilder<S,A>();
-		return grGameBuilder.buildGRGameFrom(new MTSAdapter<S,A>(environment), grControllerGoal).getGoal();
+		return grGameBuilder.buildGRGameFrom(new MTSAdapter<S,A>(environment), controllerGoal).getGoal();
 	}	
 		
 }

@@ -6,7 +6,6 @@ import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
 import MTSSynthesis.controller.game.model.SafeGameSolver;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -36,13 +35,13 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
 
         public List<CutterReport> cutterReports;
 
-        public CompositeReport(String testName, GRControllerGoal<String> goal,
+        public CompositeReport(String testName, ControllerGoal<String> goal,
                                List<CutterReport> cutterReports, LTS<Long, String> mut, LTS<Long, String> exp) {
             this(testName, goal, cutterReports, mut, exp, true);
         }
 
 
-        public CompositeReport(String testName, GRControllerGoal<String> goal,
+        public CompositeReport(String testName, ControllerGoal<String> goal,
                                List<CutterReport> cutterReports, LTS<Long, String> mut, LTS<Long, String> exp,
                                boolean checkCompatibility) {
             this.testName = testName;
@@ -280,7 +279,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
             String testName,
             LTS<Long, String> originalEnvironment,
             LTS<Long, String> originalEnvironmentForController,
-            GRControllerGoal<String> grControllerGoal, String outputFileName,
+            ControllerGoal<String> controllerGoal, String outputFileName,
             LTS<Long, String> expectedResult,
             Long trapState,
             boolean runNoG,
@@ -290,7 +289,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
             boolean runAssumptions,
             boolean runAllNoG,
             boolean removeSafeStatesFirst) {
-        super(originalEnvironment, grControllerGoal, trapState, runNoG, runAssumptions, true, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
+        super(originalEnvironment, controllerGoal, trapState, runNoG, runAssumptions, true, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 
         this.testName = testName;
         this.outputFileName = outputFileName;
@@ -309,7 +308,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
         //ORIGINAL GR
 
         System.gc();
-        GRGame<Long> game = new GRGameBuilder<Long, String>().buildGRGameFrom(new MTSAdapter<Long, String>(envForController), grControllerGoal);
+        GRGame<Long> game = new GRGameBuilder<Long, String>().buildGRGameFrom(new MTSAdapter<Long, String>(envForController), controllerGoal);
         GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(), game.getGoal().getGuarantees(), game.getGoal().getAssumptions(), game.getGoal().getFailures());
 
         PerfectInfoGRGameSolver<Long> originalGameSolver = new PerfectInfoGRGameSolver<Long>(game, system);
@@ -386,7 +385,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
 
             }
 
-            OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(environment, grControllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
+            OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(environment, controllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 
             safeControlProblem.getGameSolver();
 
@@ -428,7 +427,7 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
         Set<Long> winningAssumptions = null;
 
         if (runAssumptions) {
-            PerfectInfoOppositeGRControlProblem<Long, String> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(environment, grControllerGoal, trapState);
+            PerfectInfoOppositeGRControlProblem<Long, String> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(environment, controllerGoal, trapState);
 
             CutterReport oppositeGRReport = new CutterReport("Opp.GR", environment
                     .getStates().size());
@@ -481,13 +480,13 @@ public class ReportingPerfectInfoStateSpaceCuttingGRControlProblem
         System.gc();
 
         LTS<Long, String> result = buildStrategy();
-        generalReport = new CompositeReport(testName, grControllerGoal,
+        generalReport = new CompositeReport(testName, controllerGoal,
                 reports, result, expectedResult);
 
         //LTS<Long, String> result = new LTSImpl<Long, String>(1L);
 
 
-        generalReport = new CompositeReport(testName, grControllerGoal,
+        generalReport = new CompositeReport(testName, controllerGoal,
                 reports, result, expectedResult, true);
 
         try {

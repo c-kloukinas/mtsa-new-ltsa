@@ -2,7 +2,7 @@ package MTSA2RATSY.adapter;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -225,7 +225,7 @@ public class MTSAWrapper {
 
 	}
 
-	public GRControllerGoal<String> getGRControllerGoal() {
+	public ControllerGoal<String> getGRControllerGoal() {
 		try {
 			LTSInput input = new FileInput(ltsFile);
 			StandardOutput output = new StandardOutput();

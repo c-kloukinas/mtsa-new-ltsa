@@ -13,7 +13,7 @@ import MTSSynthesis.controller.gr.time.*;
 import MTSSynthesis.controller.gr.time.model.*;
 import MTSSynthesis.controller.model.GRGameControlProblem;
 import MTSSynthesis.controller.model.gr.ConcurrencyControlProblem;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.TransientControlProblem;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
@@ -29,7 +29,7 @@ import java.util.*;
 
 public class HeuristicControllerSynthesiser<S,A>{
 
-	public MTS<S, A> applyHeuristics(MTS<S, A> controller, MTS<S, A> env, GRControllerGoal<A> goal) {
+	public MTS<S, A> applyHeuristics(MTS<S, A> controller, MTS<S, A> env, ControllerGoal<A> goal) {
 		LTS<S,A> realEnvironment = new LTSAdapter<S,A>(env,TransitionType.REQUIRED);
 		LTS<S,A> perfectSolution =  new LTSAdapter<S,A>(controller, TransitionType.REQUIRED);
 		LTS<S,A> heuristicSolution = null;
@@ -55,30 +55,30 @@ public class HeuristicControllerSynthesiser<S,A>{
 		return new MTSAdapter<S,A>(heuristicSolution);
 	}
 	
-	public MTS<S, A> applyReachabilityPruning(MTS<S, A> controller, GRControllerGoal<A> goal) {
+	public MTS<S, A> applyReachabilityPruning(MTS<S, A> controller, ControllerGoal<A> goal) {
 		GRCGame<S> cgame = new GRGameBuilder<S, A>().buildGRCGameFrom(controller, goal);
 		GR1toReachability.transform(new LTSAdapter<S,A>(controller, TransitionType.REQUIRED), cgame.getGoal().getGuarantee(1).getStateSet());
 		return controller;
 	}
 
-	private void compareControllers(GRControllerGoal<A> goal,
-			LTS<S, A> realEnvironment, LTS<S, A> heuristicSolution,
-			LTS<S, A> perfectSolution){
+	private void compareControllers(ControllerGoal<A> goal,
+									LTS<S, A> realEnvironment, LTS<S, A> heuristicSolution,
+									LTS<S, A> perfectSolution){
 		Set<S> perfectFinalStates = getFinalStates(goal, perfectSolution);
 		Set<S> heuristicFinalStates = getFinalStates(goal, heuristicSolution);
 		compareControllers(goal, realEnvironment, heuristicSolution, perfectSolution, heuristicFinalStates, perfectFinalStates, false);
 	}
 
-	private Set<S> getFinalStates(GRControllerGoal<A> goal, LTS<S, A> heuristicSolution) {
+	private Set<S> getFinalStates(ControllerGoal<A> goal, LTS<S, A> heuristicSolution) {
 		GRGame<S> heuristicGRGame = new GRGameBuilder<S,A>().buildGRGameFrom(new MTSAdapter<S,A>(heuristicSolution), goal);
 		Set<S> heuristicFinalStates = heuristicGRGame.getGoal().getGuarantee(1).getStateSet();
 		return heuristicFinalStates;
 	}
 
-	private void compareControllers(GRControllerGoal<A> goal,
-			LTS<S, A> realEnvironment, LTS<S, A> heuristicSolution,
-			LTS<S, A> perfectSolution, Set<S> heuristicFinalStates,
-			Set<S> perfectFinalStates, boolean sameControllers) {
+	private void compareControllers(ControllerGoal<A> goal,
+									LTS<S, A> realEnvironment, LTS<S, A> heuristicSolution,
+									LTS<S, A> perfectSolution, Set<S> heuristicFinalStates,
+									Set<S> perfectFinalStates, boolean sameControllers) {
 		
 		LTS<Pair<S, S>, A> heuristicComposition = transformToReachability1(realEnvironment, heuristicSolution, heuristicFinalStates);
 		LTS<Pair<S, S>, A> perfectComposition = transformToReachability1(realEnvironment, perfectSolution, perfectFinalStates);
@@ -104,7 +104,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 
 	/*@ezecastellano: This method allows to use the same set of schedulers from every pair of controllers.
     It might be useful when you cannot explore all the schedulers.*/
-	private void compareWithTheSameSchedulers(GRControllerGoal<A> goal, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates) {
+	private void compareWithTheSameSchedulers(ControllerGoal<A> goal, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates) {
 		Set<GenericChooser<S, A, Pair<S, S>>> schedulers = generateSchedulers(goal.getMaxSchedulers()-1,realEnvironment,controllableActions,activityDefinitions);
 		LatencyPresetEvaluator<Pair<S,S>,A,S> evaluator = new LatencyPresetEvaluator<Pair<S,S>,A,S>(
 		new MTSAdapter<Pair<S,S>,A>(heuristicComposition),
@@ -117,7 +117,7 @@ public class HeuristicControllerSynthesiser<S,A>{
 
 	/*@ezecastellano: This method generates a subset of schedulers for each particular pair of controllers, generating
 	schedulers for the subset of reachable states.*/
-	private void compareWithParticularSchedulers(GRControllerGoal<A> goal, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates) {
+	private void compareWithParticularSchedulers(ControllerGoal<A> goal, LTS<S, A> realEnvironment, LTS<Pair<S, S>, A> heuristicComposition, LTS<Pair<S, S>, A> perfectComposition, Set<A> controllableActions, ActivityDefinitions<A> activityDefinitions, Translator<S, Pair<S, S>> translator, Set<Pair<S, S>> heuristicComposedFinalStates, Set<Pair<S, S>> perfectComposedFinalStates) {
 		LatencyNotPresetEvaluator<S,A> evaluator = new LatencyNotPresetEvaluator<S,A>(
 				new MTSAdapter<Pair<S,S>,A>(heuristicComposition),
 				new MTSAdapter<Pair<S,S>,A>(perfectComposition),
