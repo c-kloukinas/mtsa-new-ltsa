@@ -1,4 +1,4 @@
-package MTSSynthesis.ontroller.game.bgr;
+package MTSSynthesis.controller.game.bgr;
 
 import java.util.Collection;
 import java.util.HashSet;

@@ -3,8 +3,8 @@ package MTSSynthesis.controller.game.util.bgr;
 import java.util.HashSet;
 import java.util.Set;
 
-import MTSSynthesis.ontroller.game.bgr.BGRGame;
-import MTSSynthesis.ontroller.game.bgr.BGRGoal;
+import MTSSynthesis.controller.game.bgr.BGRGame;
+import MTSSynthesis.controller.game.bgr.BGRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;

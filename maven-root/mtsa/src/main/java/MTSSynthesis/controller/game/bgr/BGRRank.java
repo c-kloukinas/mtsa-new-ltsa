@@ -1,4 +1,4 @@
-package MTSSynthesis.ontroller.game.bgr;
+package MTSSynthesis.controller.game.bgr;
 
 import org.apache.commons.lang.Validate;
 
