@@ -17,38 +17,38 @@ import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 //DIPI: rethinks needed. This interface may be similar to game stuff. Faults and assume will not be present for every controller.  
 public interface ControllerGoal<Action> {
 
-	public abstract boolean addAssume(Formula assume);
+	boolean addAssume(Formula assume);
 
-	public abstract boolean addGuarantee(Formula guarantee);
+	boolean addGuarantee(Formula guarantee);
 
-	public abstract boolean addAllFluents(Set<Fluent> involvedFluents);
+	boolean addAllFluents(Set<Fluent> involvedFluents);
 	
-	public abstract boolean addAllConcurrencyFluents(Set<Fluent> concurrencyFluents);
+	boolean addAllConcurrencyFluents(Set<Fluent> concurrencyFluents);
 	
-	public abstract Set<Fluent> getConcurrencyFluents(); 
+	Set<Fluent> getConcurrencyFluents();
 	
-	public abstract boolean addAllActivityFluents(Set<Fluent> activityFluents);
+	boolean addAllActivityFluents(Set<Fluent> activityFluents);
 	
-	public abstract Set<Fluent> getActivityFluents(); 
+	Set<Fluent> getActivityFluents();
 
-	public abstract Set<Fluent> getFluents();
+	Set<Fluent> getFluents();
 
-	public abstract Set<Fluent> getFluentsInFaults();
+	Set<Fluent> getFluentsInFaults();
 
-	public abstract List<Formula> getFaults();
+	List<Formula> getFaults();
 
-	public abstract List<Formula> getAssumptions();
+	List<Formula> getAssumptions();
 
-	public abstract List<Formula> getGuarantees();
+	List<Formula> getGuarantees();
 
-	public abstract Set<Action> getControllableActions();
+	Set<Action> getControllableActions();
 
-	public abstract void addAllControllableActions(Set<Action> controllableActions);
+	void addAllControllableActions(Set<Action> controllableActions);
 
-	public abstract void addFault(Formula adaptFormulaAndCreateFluents);
+	void addFault(Formula adaptFormulaAndCreateFluents);
 
-	public abstract void addAllFluentsInFaults(Set<Fluent> fluentsInFaults);
+	void addAllFluentsInFaults(Set<Fluent> fluentsInFaults);
 	
-	public abstract void setMarking(Set<Action> marking);
+	void setMarking(Set<Action> marking);
 
 }
