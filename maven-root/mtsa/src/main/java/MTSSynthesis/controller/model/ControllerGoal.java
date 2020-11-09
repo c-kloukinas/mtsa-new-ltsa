@@ -172,23 +172,18 @@ public class ControllerGoal<Action> implements Cloneable {
 		return this.concurrencyFluents;
 	}
 	
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#getAssumptions()
-	 */
 	public List<Formula> getAssumptions() {
 		return assumptions;
 	}
 
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#getGuarantees()
-	 */
 	public List<Formula> getGuarantees() {
 		return guarantees;
 	}
 
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#getControllableActions()
-	 */
+	public List<Formula> getBuchi() {
+		return buchi;
+	}
+
 	public Set<Action> getControllableActions() {
 		return controllableActions;
 	}
