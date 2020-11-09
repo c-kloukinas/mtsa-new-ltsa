@@ -148,7 +148,7 @@ public class ControlStackSynthesiser
       
 //      //System.out.println("ENV-Alpha "+tierNum+"   "+envComposite.composition.getAlphabetV());
       
-      CompactState controller = TransitionSystemDispatcher.synthesiseGR(envComposite, tierGoal, output);
+      CompactState controller = TransitionSystemDispatcher.synthesise(envComposite, tierGoal, output);
       if (controller != null)
       {
 //        //System.out.println("Alpha "+tierNum+" pre-clean "+controller.getAlphabetV());

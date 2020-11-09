@@ -81,6 +81,16 @@ public class GoalDefToControllerGoal {
 			}
 		}
 
+		//Convert buchi to Set<Formula>
+		for (ltsa.lts.Symbol buchiDefinition : goalDef.getBuchiDefinitions()) {
+			AssertDefinition def = AssertDefinition.getDefinition(buchiDefinition.getName());
+			if (def!=null){
+				result.addBuchi(FormulaUtils.adaptFormulaAndCreateFluents(def.getFormula(true), involvedFluents));
+			} else {
+				Diagnostics.fatal("Assertion not defined [" + buchiDefinition.getName() + "].");
+			}
+		}
+
 		//Convert guarantees to Set<Formula> 
 		for (ltsa.lts.Symbol guaranteeDefinition : goalDef.getGuaranteeDefinitions()) {
 			AssertDefinition def = AssertDefinition.getDefinition(guaranteeDefinition.getName());

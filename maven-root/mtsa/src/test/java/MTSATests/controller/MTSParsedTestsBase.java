@@ -28,7 +28,7 @@ public abstract class MTSParsedTestsBase extends TestCase {
 		MTS<Long, String> mts = MTSCompiler.getInstance().compileMTS(modelName, getInputModel());
 
 		c.goal = this.buildGoal();
-		TransitionSystemDispatcher.synthesiseGR(c, new StandardOutput());
+		TransitionSystemDispatcher.synthesise(c, new StandardOutput());
 
 		MTS<Long, String> synMTS = AutomataToMTSConverter.getInstance().convert(c.getComposition());
 

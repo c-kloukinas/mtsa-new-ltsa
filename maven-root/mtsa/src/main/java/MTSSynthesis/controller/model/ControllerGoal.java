@@ -8,10 +8,19 @@ import java.util.Set;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 
+/**
+ * This Goal represents the goal as defined in the model.
+ * It is basically a holder for all assumptions and fluents related to the goal.
+ *
+ * It does not interpret what type of controller to build.
+ * @param <Action>
+ */
 public class ControllerGoal<Action> implements Cloneable {
 	private List<Formula> faults;
 	private List<Formula> assumptions;
 	private List<Formula> guarantees;
+	private List<Formula> buchi;
+
 	private Set<Fluent> fluents;
 	private Set<Action> controllableActions;
 	private Set<Fluent> fluentsInFaults;
@@ -30,27 +39,30 @@ public class ControllerGoal<Action> implements Cloneable {
 	
 	
 	public ControllerGoal() {
-		this.faults = new ArrayList<Formula>();
-		this.assumptions = new ArrayList<Formula>();
-		this.guarantees = new ArrayList<Formula>();
-		this.fluents = new HashSet<Fluent>();
-		this.controllableActions = new HashSet<Action>();
-		this.concurrencyFluents = new HashSet<Fluent>();
-		this.activityFluents = new HashSet<Fluent>();
+		this.faults = new ArrayList<>();
+		this.assumptions = new ArrayList<>();
+		this.guarantees = new ArrayList<>();
+		this.buchi = new ArrayList<>();
+
+		this.fluents = new HashSet<>();
+		this.controllableActions = new HashSet<>();
+		this.concurrencyFluents = new HashSet<>();
+		this.activityFluents = new HashSet<>();
 		this.lazyness = 0;
 		this.testLatency = false;
 		this.maxControllers = 0;
 		this.maxSchedulers = 0;
 		this.reachability = false;
-		this.marking = new HashSet<Action>();
+		this.marking = new HashSet<>();
 	}
 	
 	@Override
 	public Object clone() throws CloneNotSupportedException {
-		ControllerGoal<Action> clone = new ControllerGoal<Action>();
+		ControllerGoal<Action> clone = new ControllerGoal<>();
 		clone.faults = this.faults;
 		clone.assumptions = this.assumptions;
 		clone.guarantees = this.guarantees;
+		clone.buchi = this.buchi;
 		clone.fluents = this.fluents;
 		clone.controllableActions = this.controllableActions;
 		clone.concurrencyFluents = this.concurrencyFluents;
@@ -123,30 +135,22 @@ public class ControllerGoal<Action> implements Cloneable {
 		this.isNonBlocking = isNonBlocking;
 	}
 
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#addAssume(ar.dc.uba.model.condition.Formula)
-	 */
 	public boolean addAssume(Formula assume) {
 		return this.assumptions.add(assume);
 	}
 
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#addGuarantee(ar.dc.uba.model.condition.Formula)
-	 */
 	public boolean addGuarantee(Formula guarantee) {
 		return this.guarantees.add(guarantee);
 	}
 
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#addAllFluents(java.util.Set)
-	 */
+	public boolean addBuchi(Formula buchi) {
+		return this.buchi.add(buchi);
+	}
+
 	public boolean addAllFluents(Set<Fluent> involvedFluents) {
 		return this.fluents.addAll(involvedFluents);
 	}
 
-	/* (non-Javadoc)
-	 * @see controller.model.gr.ControllerGoal#getFluents()
-	 */
 	public Set<Fluent> getFluents() {
 		return this.fluents;
 	}
@@ -250,7 +254,7 @@ public class ControllerGoal<Action> implements Cloneable {
 
 	public ControllerGoal<String> copy()
 	{
-		ControllerGoal<String> copy = new ControllerGoal<String>();
+		ControllerGoal<String> copy = new ControllerGoal<>();
 		copy.isPermissive = this.isPermissive;
 		copy.isNonBlocking = this.isNonBlocking;
 		copy.exceptionHandling = this.exceptionHandling;
@@ -267,7 +271,7 @@ public class ControllerGoal<Action> implements Cloneable {
 			copy.controllableActions = null;
 		else
 		{
-			Set<String> copyControllableActions = new HashSet<String>();
+			Set<String> copyControllableActions = new HashSet<>();
 			for (Action anAction : this.controllableActions)
 				copyControllableActions.add(anAction.toString());
 			copy.controllableActions = copyControllableActions;
@@ -278,22 +282,17 @@ public class ControllerGoal<Action> implements Cloneable {
 
 	private List<Formula> copyListFormula(List<Formula> list)
 	{
-		if (list == null)
+		if (list == null) {
 			return null;
+		}
 
-		List<Formula> copy = new ArrayList<Formula>();
-		for (Formula aFormula : list)
-			copy.add(aFormula);
-		return copy;
+		return new ArrayList<>(list);
 	}
 	private Set<Fluent> copySetaFluent(Set<Fluent> set)
 	{
 		if (set == null)
 			return null;
 
-		Set<Fluent> copy = new HashSet<Fluent>();
-		for (Fluent aFluent : set)
-			copy.add(aFluent);
-		return copy;
+		return new HashSet<>(set);
 	}
 }

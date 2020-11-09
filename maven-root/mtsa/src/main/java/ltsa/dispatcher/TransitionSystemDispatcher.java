@@ -1523,11 +1523,11 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static void synthesiseGR(CompositeState compositeState, LTSOutput output) {
+    public static void synthesise(CompositeState compositeState, LTSOutput output) {
         CompactState composition = compositeState.getComposition();
         if (composition != null) {
             if (compositeState.goal != null) {
-                CompactState synthesiseController = synthesiseGR(compositeState, compositeState.goal, output);
+                CompactState synthesiseController = synthesise(compositeState, compositeState.goal, output);
                 if (synthesiseController != null) {
                     synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController);
                     compositeState.setComposition(synthesiseController);
@@ -1580,10 +1580,8 @@ public class TransitionSystemDispatcher {
         return synthesiseController;
     }
 
-    // ToDani: este metodo deberia ser synthesise y resolver que control problem
-    // hay que aplicar.
-    public static CompactState synthesiseGR(CompositeState compositeState, ControllerGoal<String> goal,
-                                            LTSOutput output) {
+    public static CompactState synthesise(CompositeState compositeState, ControllerGoal<String> goal,
+                                          LTSOutput output) {
 
         // ToDani: MTS env =
         // AutomataToMTS.getInstance().convert(compositeState.composition);
@@ -1631,7 +1629,7 @@ public class TransitionSystemDispatcher {
                 long time = System.currentTimeMillis();
                 makeControlledDeterminisation(compositeState, output);
                 output.outln("Determinisation time: " + (System.currentTimeMillis() - time) + "ms.");
-                CompactState synthesiseController = synthesiseGR(compositeState, goal, output);
+                CompactState synthesiseController = synthesise(compositeState, goal, output);
                 if (synthesiseController != null) {
                     MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
                     TraceInclusionClosure.getInstance().applyMTSClosure(temp, Collections.singleton("-1"));
@@ -1668,7 +1666,7 @@ public class TransitionSystemDispatcher {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
             MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
-            ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<Long, String, Integer>();
+            ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
             MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
 
             if (synthesised == null) {
@@ -1799,7 +1797,7 @@ public class TransitionSystemDispatcher {
                 // check: do i need to embed fluents?
                 long time = System.currentTimeMillis();
                 makeControlledDeterminisation(compositeState, output);
-                CompactState synthesiseController = synthesiseGR(compositeState, goal, output);
+                CompactState synthesiseController = synthesise(compositeState, goal, output);
                 if (synthesiseController != null) {
                     MTS<Long, String> temp = AutomataToMTSConverter.getInstance().convert(synthesiseController);
                     TraceInclusionClosure.getInstance().applyMTSClosure(temp, Collections.singleton("-1"));

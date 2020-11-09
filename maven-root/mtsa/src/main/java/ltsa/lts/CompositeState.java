@@ -195,7 +195,7 @@ public class CompositeState{
 			applyHiding();
 		}
 		if (makeController && !checkCompatible) {
-			TransitionSystemDispatcher.synthesiseGR(this, output);
+			TransitionSystemDispatcher.synthesise(this, output);
 			applyHiding();
 		}
 		if (makeSyncController) {
