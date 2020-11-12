@@ -14,6 +14,7 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSSynthesis.controller.model.bgr.BGRControlProblem;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
@@ -1663,32 +1664,63 @@ public class TransitionSystemDispatcher {
             // LTSControlProblem
             output.outln("Solving the LTS control problem.");
 
+
+            MTS<StrategyState<Long, Integer>, String> synthesised = null;
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
             MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
-            ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-            MTS<StrategyState<Long, Integer>, String> synthesised = facade.synthesiseController(plant, goal);
+            // If we are solving BGR
+            if (goal.getBuchi().size() > 0) {
+                BGRControlProblem<Long, String> cp = new BGRControlProblem<>(env, goal);
+                ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer> facade = new ControllerSynthesisFacade<>();
+                LTS<StrategyState<Long, Integer>, String> synthesisResult = facade.synthesiseController(cp);
+                synthesised = new MTSAdapter<>(synthesisResult);
+                if (synthesisResult == null) {
+                    output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+                    return null;
+                } else {
+                    GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+                    MTS<Long, String> plainController = transformer.transform(synthesised);
 
-            if (synthesised == null) {
-                output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
-                output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                return null;
+                    // for
+                    // MDP
+                    // translation
+
+                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+                    output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
+                    CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                            compositeState.getName(), isMTS);
+                    controller.setMtsControlProblemAnswer("ALL");
+                    return controller;
+                }
             } else {
-                GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
-                MTS<Long, String> plainController = transformer.transform(synthesised);
+                ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+                synthesised = facade.synthesiseController(plant, goal);
 
-                recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
-                // for
-                // MDP
-                // translation
+                if (synthesised == null) {
+                    output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+                    return null;
+                } else {
+                    GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String> transformer = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>();
+                    MTS<Long, String> plainController = transformer.transform(synthesised);
 
-                output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
-                output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
-                CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
-                        compositeState.getName(), isMTS);
-                controller.setMtsControlProblemAnswer("ALL");
-                return controller;
+                    recordControllerStateLabels(transformer.getStateMapping(), facade.getGame(), goal); // needed
+                    // for
+                    // MDP
+                    // translation
+
+                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+                    output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
+                    CompactState controller = MTSToAutomataConverter.getInstance().convert(plainController,
+                            compositeState.getName(), isMTS);
+                    controller.setMtsControlProblemAnswer("ALL");
+                    return controller;
+                }
             }
+
+
         } else {
             // Checking MTS control problem
             if (c.isNonDeterministic()) {
@@ -1785,8 +1817,8 @@ public class TransitionSystemDispatcher {
                 // Synthesising nonblocking controllers
                 env = ControllerUtils.embedFluents(env, goal, output);
                 NondetControlProblem<Long, String> cp = new NondetControlProblem<Long, String>(env, goal);
-                LTS<StrategyState<Set<Long>, Integer>, String> synthesisResult = new ControllerSynthesisFacade<StrategyState<Set<Long>, Integer>, String, Integer>()
-                        .synthesiseController(cp);
+                ControllerSynthesisFacade<StrategyState<Set<Long>, Integer>, String, Integer> facade = new ControllerSynthesisFacade<>();
+                LTS<StrategyState<Set<Long>, Integer>, String> synthesisResult = facade.synthesiseController(cp);
                 if (synthesisResult != null) {
                     synthesised = new MTSAdapter<StrategyState<Set<Long>, Integer>, String>(synthesisResult);
                     if (synthesised != null && c.hasTau())
