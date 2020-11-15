@@ -48,7 +48,6 @@ public class BGRGameBuilder<State, Action> extends GRGameBuilder<State, Action> 
 		Set<State> buchi = new HashSet<>();
 
 		FluentStateValuation<State> valuation = super.buildGoalComponents(this.env, this.goal, assumptions, guarantees, failures);
-		this.buildGoalComponents(this.env, this.goal, assumptions, guarantees, failures);
 		for (Formula formula : this.goal.getBuchi()) {
 			for (State state : this.env.getStates()) {
 				this.formulaToStateSet(buchi, formula, state, valuation);

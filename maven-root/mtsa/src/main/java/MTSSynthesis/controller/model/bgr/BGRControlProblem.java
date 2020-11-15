@@ -44,12 +44,16 @@ public class BGRControlProblem<S, A> implements ControlProblem<StrategyState<S, 
 					game.getGoal().getAssumptions(),
 					game.getGoal().getFailures(),
 					game.getGoal().getBuchi());
+
 			BGRGameSolver<S> bgrGameSolver = new BGRGameSolver<>(game, rankSystem);
-			Strategy<S, Integer> strategy = bgrGameSolver.buildStrategy();
-			LTS<StrategyState<S, Integer>, A> result = GameStrategyToLTSBuilder.getInstance()
-					.buildLTSFrom(new LTSAdapter<>(environment, MTS.TransitionType.REQUIRED), strategy);
-			result.removeUnreachableStates();
-			solution = result;
+			if (game.getInitialStates().stream().allMatch(bgrGameSolver::isWinning)) {
+				Strategy<S, Integer> strategy = bgrGameSolver.buildStrategy();
+
+				LTS<StrategyState<S, Integer>, A> result = GameStrategyToLTSBuilder.getInstance()
+						.buildLTSFrom(new LTSAdapter<>(environment, MTS.TransitionType.REQUIRED), strategy);
+				result.removeUnreachableStates();
+				solution = result;
+			}
 		}
 		return solution;
 	}

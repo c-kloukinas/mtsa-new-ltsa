@@ -1671,7 +1671,7 @@ public class TransitionSystemDispatcher {
 
             // If we are solving BGR
             if (goal.getBuchi().size() > 0) {
-                BGRControlProblem<Long, String> cp = new BGRControlProblem<>(env, goal);
+                BGRControlProblem<Long, String> cp = new BGRControlProblem<>(plant, goal);
                 ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer> facade = new ControllerSynthesisFacade<>();
                 LTS<StrategyState<Long, Integer>, String> synthesisResult = facade.synthesiseController(cp);
                 synthesised = new MTSAdapter<>(synthesisResult);

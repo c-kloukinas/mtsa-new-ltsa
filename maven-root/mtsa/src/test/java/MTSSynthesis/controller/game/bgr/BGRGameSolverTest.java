@@ -16,7 +16,7 @@ import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.model.Strategy;
 
 public class BGRGameSolverTest extends GRGameSolverBaseTestCase {
-	
+
 	@Test
 	public void bgrEmptyBuchiExample() throws Exception {
 		long state1 = 1;

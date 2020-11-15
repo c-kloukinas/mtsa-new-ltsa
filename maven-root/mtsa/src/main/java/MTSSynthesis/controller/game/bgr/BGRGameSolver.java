@@ -57,7 +57,7 @@ public class BGRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 				boolean isGoalState = this.isGuarantee(guaranteeId) && this.isGoal(state, guaranteeId);
 				boolean isBuchiState = this.isBuchi(state);
 				
-				Set<StrategyState<S,Integer>> successors = new HashSet<StrategyState<S,Integer>>();
+				Set<StrategyState<S,Integer>> successors = new HashSet<>();
 				for (S succ : this.getGame().getUncontrollableSuccessors(state)) {
 					StrategyState<S, Integer> succStrategy = new StrategyState<>(succ, nextGuaranteeId);
 					BGRRank succRank = this.rankSystem.getRank(succStrategy);
