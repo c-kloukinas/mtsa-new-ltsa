@@ -56,7 +56,26 @@ public class BGRGameBuilder<State, Action> extends GRGameBuilder<State, Action> 
 				Logger.getAnonymousLogger().log(Level.WARNING, "No state satisfies formula: " + formula);
 			}
 		}
-		return addPredecesorsAndBuildGame(initialStates, assumptions, guarantees, failures, buchi);
+
+		BGRGoal<State> bgrGoal = new BGRGoal<>(guarantees, assumptions, failures, buchi);
+		BGRGame<State> game = new BGRGame<>(initialStates, this.env.getStates(), bgrGoal);
+
+		for (State from : this.env.getStates()) {
+			for (Pair<Action, State> tr : this.env.getTransitions(from, MTS.TransitionType.REQUIRED)) {
+				State to = tr.getSecond();
+				if (!this.goal.getControllableActions().contains(tr.getFirst())) {
+					game.addUncontrollableSuccessor(from, to);
+				} else {
+					game.addControllableSuccessor(from, to);
+				}
+			}
+			if (!game.isUncontrollable(from)) {
+				for (State state : game.getControllableSuccessors(from)) {
+					game.addPredecessor(from, state);
+				}
+			}
+		}
+		return game;
 	}
 
 	public BGRGame<State> buildBGRGameForRTC(Action envYields,
@@ -137,20 +156,16 @@ public class BGRGameBuilder<State, Action> extends GRGameBuilder<State, Action> 
 		this.env.removeAction(controllableState);
 		this.env.removeAction(uncontrollableState);
 
-		return addPredecesorsAndBuildGame(initialStates, assumptions, guarantees, failures, buchi);
-	}
+		Set<Action> controllableActions = new HashSet<>(this.goal.getControllableActions());
+		controllableActions.add(contYields);
 
-	private BGRGame<State> addPredecesorsAndBuildGame(Set<State> initialStates,
-													  Assumptions<State> assumptions,
-													  Guarantees<State> guarantees,
-													  Set<State> failures,
-													  Set<State> buchi) {
 		BGRGoal<State> bgrGoal = new BGRGoal<>(guarantees, assumptions, failures, buchi);
 		BGRGame<State> game = new BGRGame<>(initialStates, this.env.getStates(), bgrGoal);
+
 		for (State from : this.env.getStates()) {
 			for (Pair<Action, State> tr : this.env.getTransitions(from, MTS.TransitionType.REQUIRED)) {
 				State to = tr.getSecond();
-				if (!this.goal.getControllableActions().contains(tr.getFirst())) {
+				if (!controllableActions.contains(tr.getFirst())) {
 					game.addUncontrollableSuccessor(from, to);
 				} else {
 					game.addControllableSuccessor(from, to);

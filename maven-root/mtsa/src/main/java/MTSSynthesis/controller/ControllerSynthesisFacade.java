@@ -6,7 +6,6 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.synchronous.RTCControlProblem;
 
 public class ControllerSynthesisFacade<S, A, M> {
 	//TODO Dependency Injection
