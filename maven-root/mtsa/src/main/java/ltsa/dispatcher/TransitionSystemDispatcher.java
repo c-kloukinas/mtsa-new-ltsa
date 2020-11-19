@@ -16,7 +16,7 @@ import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.bgr.BGRControlProblem;
 import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
+import MTSSynthesis.controller.synchronous.RTCControlProblem;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
@@ -1446,11 +1446,11 @@ public class TransitionSystemDispatcher {
 
     // TODO this method is copied from synthesiseGRController. Some polymorfism
     // would be nice.
-    public static void synthesiseSyncController(CompositeState compositeState, LTSOutput output) {
+    public static void synthesiseRTCController(CompositeState compositeState, LTSOutput output) {
         CompactState composition = compositeState.getComposition();
         if (composition != null) {
             if (compositeState.goal != null) {
-                CompactState synthesiseController = synthesiseSyncController(compositeState, compositeState.goal,
+                CompactState synthesiseController = synthesiseRTCController(compositeState, compositeState.goal,
                         output);
                 if (synthesiseController != null) {
                     compositeState.setComposition(synthesiseController);
@@ -1463,8 +1463,8 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static CompactState synthesiseSyncController(CompositeState compositeState, ControllerGoal<String> goal,
-                                                        LTSOutput output) {
+    public static CompactState synthesiseRTCController(CompositeState compositeState, ControllerGoal<String> goal,
+                                                       LTSOutput output) {
         CompactState c = compositeState.composition;
         long initialTime = System.currentTimeMillis();
 
@@ -1498,7 +1498,7 @@ public class TransitionSystemDispatcher {
         // be fixed.
 
         // Synthesis Process
-        SynchronousControlProblem<Long, String> cp = new SynchronousControlProblem<Long, String>(env, goal,
+        RTCControlProblem<Long, String> cp = new RTCControlProblem<Long, String>(env, goal,
                 envYieldsAction, contYieldsAction);
         LTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
                 .synthesiseController(cp);

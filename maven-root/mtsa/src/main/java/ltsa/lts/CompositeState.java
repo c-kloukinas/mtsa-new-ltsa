@@ -199,7 +199,7 @@ public class CompositeState{
 			applyHiding();
 		}
 		if (makeSyncController) {
-			TransitionSystemDispatcher.synthesiseSyncController(this, output);
+			TransitionSystemDispatcher.synthesiseRTCController(this, output);
 			applyHiding();
 		}
         if (makeControlStack) {
@@ -276,7 +276,7 @@ public class CompositeState{
 			applyHiding();
 		}
 		if (makeSyncController) {
-			TransitionSystemDispatcher.synthesiseSyncController(this, output);
+			TransitionSystemDispatcher.synthesiseRTCController(this, output);
 			applyHiding();
 		}
 		if (makeControlStack) {

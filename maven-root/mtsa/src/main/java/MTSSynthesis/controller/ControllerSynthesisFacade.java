@@ -6,7 +6,7 @@ import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
+import MTSSynthesis.controller.synchronous.RTCControlProblem;
 
 public class ControllerSynthesisFacade<S, A, M> {
 	//TODO Dependency Injection
@@ -25,7 +25,7 @@ public class ControllerSynthesisFacade<S, A, M> {
 		return cp.solve();
 	}
 
-	public LTS<StrategyState<S, Integer>, A> synthesiseController(SynchronousControlProblem<S, A> cp) {
+	public LTS<StrategyState<S, Integer>, A> synthesiseController(RTCControlProblem<S, A> cp) {
 		return cp.solve();
 	}
 

@@ -66,7 +66,7 @@ public class SymbolTable {
         addSymbols("condition", Symbol.CONDITION);
         addSymbols("controller", Symbol.CONTROLLER);
         addSymbols("gr", Symbol.CONTROLLER);
-        addSymbols("syncGR", Symbol.SYNC_CONTROLLER);
+        addSymbols("rtc", Symbol.SYNC_CONTROLLER);
         addSymbols("starenv", Symbol.STARENV);
         addSymbols("plant", Symbol.PLANT);
         addSymbols("controllerSpec", Symbol.GOAL);
