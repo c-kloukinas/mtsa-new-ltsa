@@ -16,6 +16,7 @@ import MTSSynthesis.controller.NondetControlProblem;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.bgr.BGRControlProblem;
 import MTSSynthesis.controller.model.gr.GRGame;
@@ -57,7 +58,6 @@ import org.apache.commons.lang.Validate;
 
 import java.util.*;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
 
 import static org.junit.Assert.fail;
 
@@ -1483,61 +1483,10 @@ public class TransitionSystemDispatcher {
         }
 
         final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-        Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> actions = env.getTransitions(TransitionType.REQUIRED).values().stream()
-                .flatMap((pair) -> pair.stream().map(Pair::getFirst))
-                .map(SingleSymbol::new).collect(Collectors.toSet());
-        Fluent actionFluent = new FluentImpl("A",actions, actions, false);
-
-        // States with only controllable actions
-        Set<Long> controllableStates = env.getStates().stream().filter(s ->
-                env.getTransitions(s, TransitionType.REQUIRED).stream()
-                        .map(Pair::getFirst)
-                        .allMatch(action -> goal.getControllableActions().contains(action)))
-                .collect(Collectors.toSet());
-
-        // States with only uncontrollable actions
-        Set<Long> uncontrollableStates = env.getStates().stream().filter(s ->
-                env.getTransitions(s, TransitionType.REQUIRED).stream()
-                        .map(Pair::getFirst)
-                        .noneMatch(action -> goal.getControllableActions().contains(action)))
-                .collect(Collectors.toSet());
-
-        // controllableStateAction and uncontrollableStateAction are marks on states to that after composing we can
-        // identify states which had no controllable or uncontrollable actions
-        String controllableStateAction = "controllable";
-        String uncontrollableStateAction = "uncontrollable";
-
-        env.addAction(controllableStateAction);
-        env.addAction(uncontrollableStateAction);
-
-        controllableStates.forEach(s -> env.addRequired(s, controllableStateAction, s));
-        uncontrollableStates.forEach(s -> env.addRequired(s, uncontrollableStateAction, s));
-
-        // TODO preprocess must be pulled into to RTCControlProblem
-        // construction.
-        // That requires ControllersUtils to be generic and placed in
-        // MTSSynthesis project
-        // Preprocess required for building the BGR game
-        // Adding synchronisation
-        String envYieldsAction = "envYields";
-        String contYieldsAction = "contYields";
-        MTS<Long, String> synchronous = ControllerUtils.getRTC(env, goal.getControllableActions(), 0L, 1L,
-                envYieldsAction, contYieldsAction,
-                controllableStateAction, uncontrollableStateAction);
-        synchronous = ControllerUtils.embedFluents(synchronous, goal, output);
-
-        // TODO refactor needed. there is a problem with the generics we're
-        // using. It shouldn't be so hard to work with LTS/MTS
-        // interchangeably and also there is an issue with the generic to MTS to
-        // be fixed.
-
         // Synthesis Process
-        RTCControlProblem<Long, String> cp = new RTCControlProblem<>(
-                synchronous, goal, actionFluent, envYieldsAction, contYieldsAction,
-                controllableStateAction,
-                uncontrollableStateAction);
-        LTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
-                .synthesiseController(cp);
+        ControlProblem<StrategyState<Long, Integer>, String> cp = new RTCControlProblem(env, goal, output);
+        LTS<StrategyState<Long, Integer>, String> synthesised =
+                new ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer>().synthesiseController(cp);
 
         // process the output
         if (synthesised == null) {
@@ -1546,7 +1495,7 @@ public class TransitionSystemDispatcher {
             return null;
         } else {
 
-            MTSAdapter<StrategyState<Long, Integer>, String> mtsAdapter = new MTSAdapter<StrategyState<Long, Integer>, String>(
+            MTSAdapter<StrategyState<Long, Integer>, String> mtsAdapter = new MTSAdapter<>(
                     synthesised);
             MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
                     .transform(mtsAdapter);
@@ -1554,9 +1503,8 @@ public class TransitionSystemDispatcher {
             output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
             output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
 
-            CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController,
+            return MTSToAutomataConverter.getInstance().convert(plainController,
                     compositeState.getName());
-            return compactState;
         }
     }
 

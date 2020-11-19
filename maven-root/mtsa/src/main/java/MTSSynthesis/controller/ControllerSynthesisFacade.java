@@ -25,10 +25,6 @@ public class ControllerSynthesisFacade<S, A, M> {
 		return cp.solve();
 	}
 
-	public LTS<StrategyState<S, Integer>, A> synthesiseController(RTCControlProblem<S, A> cp) {
-		return cp.solve();
-	}
-
 	public GRGame<S> getGame()
 	{
 	  return synthesiser.getGame();
