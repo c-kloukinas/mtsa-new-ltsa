@@ -5,6 +5,9 @@ import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
 import MTSSynthesis.ar.dc.uba.model.condition.*;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
@@ -54,6 +57,7 @@ import org.apache.commons.lang.Validate;
 
 import java.util.*;
 import java.util.Map.Entry;
+import java.util.stream.Collectors;
 
 import static org.junit.Assert.fail;
 
@@ -1473,14 +1477,43 @@ public class TransitionSystemDispatcher {
             Diagnostics.fatal("Partial Observable Environments are not yet supported.");
         } else if (MTSUtils.isMTSRepresentation(c)) {
             // TODO implement MTS Control for synchronous assumption.
-            Diagnostics.fatal("Partially specified environmen models are not yet supported.");
+            Diagnostics.fatal("Partially specified environment models are not yet supported.");
         } else {
             output.outln("Solving the nondeterministic control problem.");
         }
 
-        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+        final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+        Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> actions = env.getTransitions(TransitionType.REQUIRED).values().stream()
+                .flatMap((pair) -> pair.stream().map(Pair::getFirst))
+                .map(SingleSymbol::new).collect(Collectors.toSet());
+        Fluent actionFluent = new FluentImpl("A",actions, actions, false);
 
-        // TODO preprocess must be pulled into to SynchronousControlProblem
+        // States with only controllable actions
+        Set<Long> controllableStates = env.getStates().stream().filter(s ->
+                env.getTransitions(s, TransitionType.REQUIRED).stream()
+                        .map(Pair::getFirst)
+                        .allMatch(action -> goal.getControllableActions().contains(action)))
+                .collect(Collectors.toSet());
+
+        // States with only uncontrollable actions
+        Set<Long> uncontrollableStates = env.getStates().stream().filter(s ->
+                env.getTransitions(s, TransitionType.REQUIRED).stream()
+                        .map(Pair::getFirst)
+                        .noneMatch(action -> goal.getControllableActions().contains(action)))
+                .collect(Collectors.toSet());
+
+        // controllableStateAction and uncontrollableStateAction are marks on states to that after composing we can
+        // identify states which had no controllable or uncontrollable actions
+        String controllableStateAction = "controllable";
+        String uncontrollableStateAction = "uncontrollable";
+
+        env.addAction(controllableStateAction);
+        env.addAction(uncontrollableStateAction);
+
+        controllableStates.forEach(s -> env.addRequired(s, controllableStateAction, s));
+        uncontrollableStates.forEach(s -> env.addRequired(s, uncontrollableStateAction, s));
+
+        // TODO preprocess must be pulled into to RTCControlProblem
         // construction.
         // That requires ControllersUtils to be generic and placed in
         // MTSSynthesis project
@@ -1488,9 +1521,10 @@ public class TransitionSystemDispatcher {
         // Adding synchronisation
         String envYieldsAction = "envYields";
         String contYieldsAction = "contYields";
-        MTS<Long, String> synchronous = ControllerUtils.getSynchronous(env, goal.getControllableActions(), 0L, 1L,
-                envYieldsAction, contYieldsAction);
-        env = ControllerUtils.embedFluents(synchronous, goal, output);
+        MTS<Long, String> synchronous = ControllerUtils.getRTC(env, goal.getControllableActions(), 0L, 1L,
+                envYieldsAction, contYieldsAction,
+                controllableStateAction, uncontrollableStateAction);
+        synchronous = ControllerUtils.embedFluents(synchronous, goal, output);
 
         // TODO refactor needed. there is a problem with the generics we're
         // using. It shouldn't be so hard to work with LTS/MTS
@@ -1498,8 +1532,10 @@ public class TransitionSystemDispatcher {
         // be fixed.
 
         // Synthesis Process
-        RTCControlProblem<Long, String> cp = new RTCControlProblem<Long, String>(env, goal,
-                envYieldsAction, contYieldsAction);
+        RTCControlProblem<Long, String> cp = new RTCControlProblem<>(
+                synchronous, goal, actionFluent, envYieldsAction, contYieldsAction,
+                controllableStateAction,
+                uncontrollableStateAction);
         LTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
                 .synthesiseController(cp);
 

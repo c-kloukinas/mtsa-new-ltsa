@@ -22,60 +22,82 @@ import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.*;
 
 //TODO Move to MTSSynthesis and make it generic
 public class ControllerUtils {
 
-	public static MTS<Long, String> getSynchronous(MTS<Long, String> mts, Set<String> controlledActions,
-												   Long envState, Long contState, String envYields, String contYields) {
+	public static MTS<Long, String> getRTC(MTS<Long, String> mts, Set<String> controlledActions,
+										   Long envState, Long contState,
+										   String envYields, String contYields,
+										   String controllableState, String uncontrollableState) {
 
-		LTS<Long, String> sync = new LTSImpl<Long, String>(envState);
+		LTS<Long, String> sync = new LTSImpl<>(envState);
 		sync.addActions(mts.getActions());
 		sync.addState(contState);
 		sync.addAction(contYields);
 		sync.addAction(envYields);
 		sync.addTransition(envState, envYields, contState);
 		sync.addTransition(contState, contYields, envState);
-		for (String action : mts.getActions()) {
+
+		// We only use actions that are currently being used.
+		// There may be issues with actions being considered uncontrollable and added to this DLTS, "tau" for example.
+		Set<String> actions = mts.getTransitions(REQUIRED).values().stream()
+				.flatMap((pair) -> pair.stream().map(Pair::getFirst))
+				.collect(Collectors.toSet());
+
+		for (String action : actions) {
 			if (controlledActions.contains(action)) {
 				sync.addTransition(contState, action, contState);
 			} else {
-				sync.addTransition(envState, action, envState);
+				if (!action.equals(controllableState) && !action.equals(uncontrollableState)) {
+					sync.addTransition(envState, action, envState);
+				}
 			}
 		}
-//this is how this method must be once the composition is made generic. 
-		//	public static <State, Action> void makeSynchronous(MTS<State, Action> mts, Set<Action> controlledActions,
-//			State envState, State contState, Action envYields, Action contYields) {
-//		
-//		LTS<State, Action> sync = new LTSImpl<State, Action>(envState, "Sync");
-//		sync.addState(contState);
-//		sync.addAction(contYields);
-//		sync.addAction(envYields);
-//		sync.addTransition(envState, envYields, contState);
-//		sync.addTransition(contState, contYields, envState);
-//		for (Action action : mts.getActions()) {
-//			if (controlledActions.contains(action)) {
-//				sync.addTransition(contState, action, contState);
-//			} else {
-//				sync.addTransition(envState, action, envState);
-//			}
-//		}
+
+		sync.addTransition(contState, controllableState, contState);
+		sync.addTransition(envState, uncontrollableState, envState);
 
 		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();
-		Vector<CompactState> machinesToCompose = new Vector<CompactState>();
+		Vector<CompactState> machinesToCompose = new Vector<>();
 
 		machinesToCompose.add(instance.convert(mts, " "));
-		machinesToCompose.add(instance.convert(new MTSAdapter<Long, String>(sync), " "));
+		machinesToCompose.add(instance.convert(new MTSAdapter<>(sync), " "));
 
 		CompositeState c = new CompositeState(machinesToCompose);
 		c.compose(new StandardOutput());
 
-		return AutomataToMTSConverter.getInstance().convert(c.composition);
+		MTS<Long, String> mtsComposition = AutomataToMTSConverter.getInstance().convert(c.composition);
 
+		Predicate<Long> onlyYieldsBack = (s) -> mtsComposition.getTransitions(s, REQUIRED).stream()
+				.allMatch((t) -> t.getFirst().equals(contYields)
+						|| t.getFirst().equals(envYields)
+						|| t.getFirst().equals(controllableState)
+						|| t.getFirst().equals(uncontrollableState)
+				);
 
+		List<Runnable> toRemove = new ArrayList<>();
+		// We remove all envYields and contYields transitions that can afterwards only yield back (live(E||Y))
+		mtsComposition.getTransitions(REQUIRED).forEach((from, transitions) -> {
+			transitions.getImage(contYields).stream().filter(onlyYieldsBack).forEach(to -> {
+				toRemove.add(() -> {
+					mtsComposition.removeTransition(from, contYields, to, REQUIRED);
+				});
+			});
+			transitions.getImage(envYields).stream().filter(onlyYieldsBack).forEach(to -> {
+				toRemove.add(() -> {
+					mtsComposition.removeTransition(from, envYields, to, REQUIRED);
+				});
+			});
+		});
+		toRemove.forEach(Runnable::run);
+		mtsComposition.removeUnreachableStates();
+		return mtsComposition;
 	}
 
 	public static MTS<Long, String> removeTopStates(MTS<Long, String> mts, Collection<Fluent> fluents) {
