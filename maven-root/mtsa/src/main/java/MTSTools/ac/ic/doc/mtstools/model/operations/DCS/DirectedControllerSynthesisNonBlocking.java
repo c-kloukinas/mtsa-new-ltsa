@@ -435,7 +435,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         auxiliarListStates.clear();
 
         //marco todos los estados de c como goal
-        for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer más performante
+        for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer mÃ¡s performante
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
                 HAction action = transition.getFirst();
                 Compostate child = transition.getSecond();
@@ -466,7 +466,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
             Set<Compostate> targetsAncestors = gatherWinningTargetsAncestorsForPropagateGoal(c);
 
-            //sacar los que son forzados a irse ó no llegan a targets
+            //sacar los que son forzados a irse Ã³ no llegan a targets
             c.removeIf(state -> forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state));
         }
 
@@ -567,7 +567,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return ancestorsSet;
     }
 
-    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrían unir
+    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrÃ­an unir
     private Set<Compostate> gatherWinningTargetsForPropagateError(Set<Compostate> c) {
         Set<Compostate> targets = new HashSet<>();
         for(Compostate state : c) {
@@ -1073,7 +1073,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 @SuppressWarnings("unchecked")
                 HState other = (HState)obj;
                 result = this.lts == other.lts &&
-                        this.state.equals(other.state);
+                    this.state.equals(other.state);
             }
             return result;
         }
@@ -2740,7 +2740,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
     }
-
 
     /** Auxiliary function to add a value to a set contained as value of a map. */
     private static <K,V> boolean putadd(Map<K, Set<V>> map, K key, V value) {
