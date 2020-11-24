@@ -311,7 +311,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    System.err.println("Invalid action: " + action);
+                    //System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -339,7 +339,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));
 
@@ -349,8 +349,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         } else if(closingALoop(child, parent)){
 
             //boolean newLoopIsTheOldOne = false;
-            System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
-            System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
+            //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
+            //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
             if(loop.contains(child) && loop.contains(parent)){
                 //newLoopIsTheOldOne = true;
                 probablyWinningStates.clear();
@@ -360,7 +360,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 olderProbablyWinningStates.clear();
                 olderProbablyWinningStates.addAll(probablyWinningStates);
             }
-            System.err.println("gatherLoopSize: " + loop.size());
+            //System.err.println("gatherLoopSize: " + loop.size());
 
             //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
             //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
@@ -381,7 +381,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private void findNewGoals() {
         Set<Compostate> c = new HashSet<>(loop);
-        System.err.println("we are gatheringGoals with c: " + c.toString());
+        //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size() && probablyWinningStates.size() >0){
@@ -475,7 +475,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 for(Pair<HAction,Compostate> p : s.getParents()){
                     Compostate parent = p.getSecond();
                     HAction action = p.getFirst();
-                    if(goalsToUpdate.contains(parent)){
+                    if(goalsToUpdate.contains(parent) && parent.getBestControllable().getFirst() == -1){
                     //as explained in huang-kumar2008, if parent has controllable way of reaching alreadyChecked, that is the bestChild
                     //otherwise any controllable leading to Goal is valid
                         toCheck.add(parent);
@@ -483,6 +483,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                             parent.setBestControllable(s.getBestControllable().getFirst()+1,s);
                         }else{
                             //el probl es que distancia le ponemos aca? porque si le ponemos una controlable random, no puede haber probl despues?
+                            parent.setBestControllable(s.getBestControllable().getFirst()+1,null);
                         }
                     }
                 }
@@ -503,7 +504,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
-        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+        //System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
@@ -522,7 +523,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void findNewErrors() {
-        System.err.println("we are gatheringErrors with loop: " + loop.toString());
+        //System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
 
         for (Compostate state: loop) {
@@ -564,7 +565,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         Set<Compostate> winners = new HashSet<>(ancestors);
-        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+        //System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) {
@@ -846,7 +847,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         broadcastNewClosedChildToParents(state, Status.GOAL);
         int distance = state.getChildDistance(action);
         if (distance < INF) distance++;
-        System.err.println(state.toString() + "marked as goal with distance " + distance);
+        //System.err.println(state.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(state, distance);
     }
 
@@ -883,6 +884,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
+            assertTrue("we added to the director a non goal state",successor.isStatus(Status.GOAL));
             for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
                 //we could simply add all uncontrollable childs but we need the "action"
                 Action action = transition.getFirst().getAction();
@@ -892,6 +894,12 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     assertTrue("there is an uncontrollable transition to non-Goal state in the controller",child.isStatus(Status.GOAL));
                     toAdd=true;
                 }else{
+                    if(successor.getBestControllable().getFirst()!=-1 && successor.getBestControllable().getSecond()==null){
+                        if(child.isStatus(Status.GOAL)){
+                            toAdd=true;
+                            successor.setBestControllable(successor.getBestControllable().getFirst(),child);
+                        }
+                    }
                     if(child == successor.getBestControllable().getSecond()){
                         assertTrue("Best controllable child is not Goal",child.isStatus(Status.GOAL));
                         toAdd=true;
@@ -2210,7 +2218,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
+            //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
