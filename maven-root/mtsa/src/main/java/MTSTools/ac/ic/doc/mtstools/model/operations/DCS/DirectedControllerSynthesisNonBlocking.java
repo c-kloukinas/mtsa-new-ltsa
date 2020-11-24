@@ -193,7 +193,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         LTS<Long,Action> result;
 
         if(isGoal(initial)){
-            result = buildController();
+            result = buildDirector();
         } else {
             result = null;
         }
@@ -311,7 +311,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    //System.err.println("Invalid action: " + action);
+                    System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -339,7 +339,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
-        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
+        System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));
 
@@ -349,8 +349,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         } else if(closingALoop(child, parent)){
 
             //boolean newLoopIsTheOldOne = false;
-            //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
-            //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
+            System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
+            System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
             if(loop.contains(child) && loop.contains(parent)){
                 //newLoopIsTheOldOne = true;
                 probablyWinningStates.clear();
@@ -360,14 +360,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 olderProbablyWinningStates.clear();
                 olderProbablyWinningStates.addAll(probablyWinningStates);
             }
-            //System.err.println("gatherLoopSize: " + loop.size());
+            System.err.println("gatherLoopSize: " + loop.size());
 
             //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
             //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
             if(probablyWinningStates.size()>0){
-                gatherGoal();
+                findNewGoals();
             } else {
-                gatherError();
+                findNewErrors();
             }
 
         } else { // otherwise we keep exploring
@@ -379,9 +379,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
 
-    private void gatherGoal() {
+    private void findNewGoals() {
         Set<Compostate> c = new HashSet<>(loop);
-        //System.err.println("we are gatheringGoals with c: " + c.toString());
+        System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
 
         while(previous_size != c.size() && probablyWinningStates.size() >0){
@@ -434,6 +434,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
         auxiliarListStates.clear();
 
+        Set<Compostate> alreadyChecked = new HashSet<>();
         //marco todos los estados de c como goal
         for (Compostate state : mccc) { //fixme en realidad "performe" a ver si se puede hacer mÃ¡s performante
             for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
@@ -443,9 +444,52 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     setGoal(state, action);
                 }
             }
+            if(state.marked){
+                //we set bestChild for marked state as any cihld that stays in the winning loop
+                if(state.getChildrenExploredThroughControllable().isEmpty()){
+                    state.setBestControllable(0,null);
+                } else{
+                    for (Compostate child : state.getChildrenExploredThroughControllable()){
+                        if(mccc.contains(child)){
+                            state.setBestControllable(0,child);
+                            break;
+                        }
+                    }
+                }
+                alreadyChecked.add(state);
+            }
         }
 
+        //we start from marked states and check parents until all states in mccc have distance and bestChild for the director
+        //marked states in mccc already have distance set
+        updateDistances(alreadyChecked,mccc,mccc.size()- alreadyChecked.size());
+
         propagateGoal(mccc, null);
+    }
+
+    private void updateDistances(Set<Compostate> alreadyChecked, Set<Compostate> goalsToUpdate, int amountToUpdate) {
+        int allChecked = 0;
+        while(allChecked != amountToUpdate){
+            Set<Compostate> toCheck = new HashSet<>();
+            for(Compostate s : alreadyChecked){
+                for(Pair<HAction,Compostate> p : s.getParents()){
+                    Compostate parent = p.getSecond();
+                    HAction action = p.getFirst();
+                    if(goalsToUpdate.contains(parent)){
+                    //as explained in huang-kumar2008, if parent has controllable way of reaching alreadyChecked, that is the bestChild
+                    //otherwise any controllable leading to Goal is valid
+                        toCheck.add(parent);
+                        if(action.isControllable() && (parent.getBestControllable().getFirst() == -1 || parent.getBestControllable().getFirst() > s.getBestControllable().getFirst())){
+                            parent.setBestControllable(s.getBestControllable().getFirst()+1,s);
+                        }else{
+                            //el probl es que distancia le ponemos aca? porque si le ponemos una controlable random, no puede haber probl despues?
+                        }
+                    }
+                }
+            }
+            allChecked += toCheck.size();
+            alreadyChecked = toCheck;
+        }
     }
 
     private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
@@ -459,24 +503,26 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         Set<Compostate> c = new HashSet<>(ancestors);
         int previous_size = 0;
-        //System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
+        System.err.println("we are propagatingGoals with newGoals: " + newGoals.toString());
 
         while(previous_size != c.size()) {
             previous_size = c.size();
 
             Set<Compostate> targetsAncestors = gatherWinningTargetsAncestorsForPropagateGoal(c);
 
-            //sacar los que son forzados a irse Ã³ no llegan a targets
+            //sacar los que son forzados a irse o no llegan a targets
             c.removeIf(state -> forcedByEnvironmentToLeave(state, c) || !targetsAncestors.contains(state));
         }
 
         for(Compostate state: c){
             setGoal(state, state.getPotenciallyGoodTransition());
         }
+        //newGoals already have their distances, we start from them and update their ancestors distances
+        updateDistances(newGoals,c,c.size());
     }
 
-    private void gatherError() {
-        //System.err.println("we are gatheringErrors with loop: " + loop.toString());
+    private void findNewErrors() {
+        System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
 
         for (Compostate state: loop) {
@@ -518,7 +564,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         Set<Compostate> winners = new HashSet<>(ancestors);
-        //System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
+        System.err.println("we are propagatingErrors with newErrors: " + newErrors.toString());
         int previous_size = 0;
 
         while(previous_size != winners.size()) {
@@ -800,7 +846,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         broadcastNewClosedChildToParents(state, Status.GOAL);
         int distance = state.getChildDistance(action);
         if (distance < INF) distance++;
-        //System.err.println(state.toString() + "marked as goal with distance " + distance);
+        System.err.println(state.toString() + "marked as goal with distance " + distance);
         setDistanceToGoal(state, distance);
     }
 
@@ -819,11 +865,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         compostate.clearRecommendations();
     }
 
-    /** After the synthesis procedure this method builds a controller in the
+    /** After the synthesis procedure this method builds a director in the
      *  form of an LTS by starting in the initial state and following all the
      *  non-closed descendants. If there is no controller for the given
      *  environment this method returns null. */
-    private LTS<Long, Action> buildController() {
+    private LTS<Long, Action> buildDirector() {
         long i = 0;
         LTSImpl<Long, Action> result = new LTSImpl<Long, Action>(i);
         Map<Compostate, Long> ids = new HashMap<>();
@@ -838,10 +884,21 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
             for (Pair<HAction, Compostate> transition : successor.getExploredChildren()) {
+                //we could simply add all uncontrollable childs but we need the "action"
                 Action action = transition.getFirst().getAction();
                 Compostate child = transition.getSecond();
+                boolean toAdd = false;
+                if(!transition.getFirst().isControllable()){
+                    assertTrue("there is an uncontrollable transition to non-Goal state in the controller",child.isStatus(Status.GOAL));
+                    toAdd=true;
+                }else{
+                    if(child == successor.getBestControllable().getSecond()){
+                        assertTrue("Best controllable child is not Goal",child.isStatus(Status.GOAL));
+                        toAdd=true;
+                    }
+                }
 
-                if (child.isStatus(Status.GOAL)) {
+                if (toAdd) {
                     if (!ids.containsKey(child)) {
                         ids.put(child, i++);
                         descendants.add(child);
@@ -2031,6 +2088,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         /** Stores target states (i.e., already visited marked states) to reach from this state. */
         private List<Set<State>> targets = emptyList();
 
+        /** Stores state distance to a marked state in a winning loop and child of this best path*/
+        private Pair<Integer, Compostate> bestControllableChild;
+
         /** todo esto es para poder guardarme las transiciones a usar en setGoal sin tener pares state/action en gather */
         private HAction potenciallyGoodTransition;
 
@@ -2051,6 +2111,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             this.childrenExploredThroughUncontrollable = new HashSet<>();
             this.childrenExploredThroughControllable = new HashSet<>();
             this.parents = new BinaryRelationImpl<>();
+            this.bestControllableChild = new Pair<>(-1,null);
             boolean marked = true;
             for (int lts = 0; marked && lts < ltssSize; ++lts)
                 marked &= defaultTargets.get(lts).contains(states.get(lts));
@@ -2149,7 +2210,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         /** Sets this state's status. */
         public void setStatus(Status status) {
-            //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
+            System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
             if (this.status != Status.ERROR || status == Status.ERROR)
                 this.status = status;
         }
@@ -2452,6 +2513,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         public void setPotenciallyGoodTransition(HAction potenciallyGoodTransition) {
             this.potenciallyGoodTransition = potenciallyGoodTransition;
+        }
+
+        public void setBestControllable(Integer i, Compostate c) {
+            bestControllableChild = new Pair<>(i,c);
+        }
+
+        public Pair<Integer, Compostate> getBestControllable() {
+            return bestControllableChild;
         }
     }
 
