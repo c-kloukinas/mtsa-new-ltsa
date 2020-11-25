@@ -8,7 +8,7 @@ import ltsa.lts.CompactState;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Recorder<State, Action> implements TransformationRecorder<State, Action> {
+public class Recorder implements TransformationRecorder {
 
     private final List<CompactState> records;
 
@@ -16,7 +16,7 @@ public class Recorder<State, Action> implements TransformationRecorder<State, Ac
         this.records = new ArrayList<>();
     }
 
-    public void record(MTS<State, Action> mts, String name) {
+    public <State,Action> void record(MTS<State, Action> mts, String name) {
         CompactState record = MTSToAutomataConverter.getInstance()
                 .convert(new GenericMTSToLongStringMTSConverter<State, Action>().transform(mts), name);
         records.add(record.myclone());

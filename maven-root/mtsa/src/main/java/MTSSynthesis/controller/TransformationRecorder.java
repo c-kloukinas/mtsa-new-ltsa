@@ -9,11 +9,11 @@ import java.util.List;
  * TransformationRecorder records mts transformations required to solve synthesis problems.
  * The records are returned in CompactState form.
  */
-public interface TransformationRecorder<State,Action> {
+public interface TransformationRecorder {
     /**
      * record makes a copy of the received mts and stores it
      */
-    void record(MTS<State,Action> mts, String name);
+    <State,Action> void record(MTS<State,Action> mts, String name);
 
     /**
      * Retrieves the recorded states from oldest to newest

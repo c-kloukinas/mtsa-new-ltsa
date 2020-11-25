@@ -1484,7 +1484,7 @@ public class TransitionSystemDispatcher {
         final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
         // Synthesis Process
         ControlProblem<StrategyState<Long, Integer>, String> cp
-                = new RTCControlProblem(env, goal, output, new NoopRecorder<>());
+                = new RTCControlProblem(env, goal, output, new NoopRecorder());
         LTS<StrategyState<Long, Integer>, String> synthesised =
                 new ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer>().synthesiseController(cp);
 
@@ -1527,11 +1527,13 @@ public class TransitionSystemDispatcher {
 
                 final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
                 // Synthesis Process
-                Recorder<Long, String> recorder = new Recorder<>();
+                Recorder recorder = new Recorder();
                 RTCControlProblem cp = new RTCControlProblem(env, compositeState.goal, output, recorder);
                 LTS<StrategyState<Long, Integer>, String> synthesised =
                         new ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer>().synthesiseController(cp);
+                compositeState.getMachines().removeIf((c1) -> recorder.getRecords().stream().anyMatch((c2) -> c1.getName().equals(c2.getName())));
                 compositeState.getMachines().addAll(recorder.getRecords());
+
                 // process the output
                 if (synthesised == null) {
                     output.outln("There is no controller for model " + compositeState.name + " for the given setting.");

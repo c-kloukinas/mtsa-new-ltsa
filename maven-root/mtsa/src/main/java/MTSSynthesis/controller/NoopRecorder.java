@@ -6,8 +6,8 @@ import ltsa.lts.CompactState;
 import java.util.ArrayList;
 import java.util.List;
 
-public class NoopRecorder<State, Action> implements TransformationRecorder<State, Action> {
-    public void record(MTS<State, Action> mts, String name) {
+public class NoopRecorder implements TransformationRecorder {
+    public <State,Action> void record(MTS<State, Action> mts, String name) {
     }
 
     public List<CompactState> getRecords() {

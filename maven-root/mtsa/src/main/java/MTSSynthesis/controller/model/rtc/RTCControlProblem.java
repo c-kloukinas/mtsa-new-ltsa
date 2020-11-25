@@ -40,13 +40,17 @@ import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.REQUIRED;
 public class RTCControlProblem implements ControlProblem<StrategyState<Long, Integer>, String> {
 	private final BGRGame<Long> game;
 	private final MTS<Long, String> env;
-	private final TransformationRecorder<Long, String> recorder;
+	private final TransformationRecorder recorder;
+	private final String envYieldsAction;
+	private final String contYieldsAction;
+	private final ControllerGoal<String> goal;
 
 	public RTCControlProblem(MTS<Long, String> env,
 							 ControllerGoal<String> goal,
 							 LTSOutput output,
-							 TransformationRecorder<Long, String> recorder) {
+							 TransformationRecorder recorder) {
 		this.recorder = recorder;
+		this.goal = goal.copy();
 
 		Set<Symbol> actions = env.getTransitions(MTS.TransitionType.REQUIRED).values().stream()
 				.flatMap((pair) -> pair.stream().map(Pair::getFirst))
@@ -57,7 +61,7 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		Set<Long> controllableStates = env.getStates().stream().filter(s ->
 				env.getTransitions(s, MTS.TransitionType.REQUIRED).stream()
 						.map(Pair::getFirst)
-						.allMatch(action -> goal.getControllableActions().contains(action)))
+						.allMatch(action -> this.goal.getControllableActions().contains(action)))
 				.collect(Collectors.toSet());
 
 		// States with only uncontrollable actions
@@ -78,8 +82,8 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		controllableStates.forEach(s -> env.addRequired(s, controllableStateAction, s));
 		uncontrollableStates.forEach(s -> env.addRequired(s, uncontrollableStateAction, s));
 
-		String envYieldsAction = "envYields";
-		String contYieldsAction = "contYields";
+		envYieldsAction = "envYields";
+		contYieldsAction = "contYields";
 
 		MTS<Long, String> synchronous = getYieldComposition(env, goal, controllableStateAction, uncontrollableStateAction, envYieldsAction, contYieldsAction);
 		synchronous = ControllerUtils.embedFluents(synchronous, goal, output);
@@ -176,10 +180,57 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		Strategy<Long, Integer> strategy = solver.buildStrategy();
 		LTS<StrategyState<Long, Integer>, String> result = GameStrategyToLTSBuilder.getInstance()
 				.buildLTSFrom(new LTSAdapter<>(env, MTS.TransitionType.REQUIRED), strategy);
-		result.removeUnreachableStates();
+
+		recorder.record(new MTSAdapter<>(result), "before removing yields");
+
 		if (game.getInitialStates().stream().allMatch(solver::isWinning)) {
-			return result;
+			result.removeUnreachableStates();
+			return removeYields(result);
 		}
 		return null;
+	}
+
+	private LTS<StrategyState<Long, Integer>, String> removeYields(
+			LTS<StrategyState<Long, Integer>, String> result) {
+
+		List<Runnable> newTransitions = new ArrayList<>();
+
+		result.getStates().forEach((s1) -> {
+			// states that succeed s1 with eY or cY
+			Set<StrategyState<Long, Integer>> envYieldedStates = result
+					.getTransitions(s1).stream().filter(t -> t.getFirst().equals(envYieldsAction))
+					.map(Pair::getSecond).collect(Collectors.toSet());
+			Set<StrategyState<Long, Integer>> contYieldedStates = result
+					.getTransitions(s1).stream().filter(t -> t.getFirst().equals(contYieldsAction))
+					.map(Pair::getSecond).collect(Collectors.toSet());
+
+			// states that succeed s1 eY successors through a controllable action
+			envYieldedStates.forEach((s2) -> result.getTransitions(s2).stream()
+					.filter(t -> !t.getFirst().equals(envYieldsAction)
+							&& !t.getFirst().equals(contYieldsAction)
+							&& this.goal.getControllableActions().contains(t.getFirst()))
+					.forEach(t -> newTransitions.add(() -> result.addTransition(s1, t.getFirst(), t.getSecond()))));
+
+			// states that succeed s1 cY successors through an ucontrollable action
+			contYieldedStates.forEach((s2) -> result.getTransitions(s2).stream()
+					.filter(t -> !t.getFirst().equals(envYieldsAction)
+							&& !t.getFirst().equals(contYieldsAction)
+							&& !this.goal.getControllableActions().contains(t.getFirst()))
+					.forEach(t -> newTransitions.add(() -> result.addTransition(s1, t.getFirst(), t.getSecond()))));
+		});
+
+		List<Runnable> toRemove = new ArrayList<>();
+		// We remove all envYields and contYields transitions
+		result.getTransitions().forEach((from, transitions) -> transitions.stream()
+				.filter(t -> t.getFirst().equals(envYieldsAction) || t.getFirst().equals(contYieldsAction))
+				.forEach((t) -> toRemove.add(() -> result.removeTransition(from, t.getFirst(), t.getSecond()))));
+
+		toRemove.forEach(Runnable::run);
+		result.removeAction(envYieldsAction);
+		result.removeAction(contYieldsAction);
+		newTransitions.forEach(Runnable::run);
+		recorder.record(new MTSAdapter<>(result), "before removing unreachable");
+		result.removeUnreachableStates();
+		return result;
 	}
 }
