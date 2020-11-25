@@ -9,6 +9,7 @@ import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
 import MTSSynthesis.ar.dc.uba.model.condition.*;
+import MTSSynthesis.controller.TransformationRecorder;
 import MTSSynthesis.controller.game.bgr.BGRGame;
 import MTSSynthesis.controller.game.bgr.BGRGoal;
 import MTSSynthesis.controller.game.model.Assume;
@@ -24,11 +25,12 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import org.apache.commons.lang.Validate;
 
 public class BGRGameBuilder<State, Action> extends GRGameBuilder<State, Action> {
-	private MTS<State, Action> env;
-	private ControllerGoal<Action> goal;
+	private final MTS<State, Action> env;
+	private final ControllerGoal<Action> goal;
 
 
-	public BGRGameBuilder(MTS<State, Action> env, ControllerGoal<Action> goal) {
+	public BGRGameBuilder(MTS<State, Action> env,
+						  ControllerGoal<Action> goal) {
 		this.env = env;
 		this.goal = goal;
 	}

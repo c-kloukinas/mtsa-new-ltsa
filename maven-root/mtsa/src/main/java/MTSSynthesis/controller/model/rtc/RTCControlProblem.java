@@ -1,9 +1,10 @@
-package MTSSynthesis.controller.synchronous;
+package MTSSynthesis.controller.model.rtc;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.TransformationRecorder;
 import MTSSynthesis.controller.game.bgr.BGRGame;
 import MTSSynthesis.controller.game.bgr.BGRGameSolver;
 import MTSSynthesis.controller.game.bgr.BGRRankSystem;
@@ -39,10 +40,13 @@ import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.REQUIRED;
 public class RTCControlProblem implements ControlProblem<StrategyState<Long, Integer>, String> {
 	private final BGRGame<Long> game;
 	private final MTS<Long, String> env;
+	private final TransformationRecorder<Long, String> recorder;
 
 	public RTCControlProblem(MTS<Long, String> env,
 							 ControllerGoal<String> goal,
-							 LTSOutput output) {
+							 LTSOutput output,
+							 TransformationRecorder<Long, String> recorder) {
+		this.recorder = recorder;
 
 		Set<Symbol> actions = env.getTransitions(MTS.TransitionType.REQUIRED).values().stream()
 				.flatMap((pair) -> pair.stream().map(Pair::getFirst))
@@ -81,12 +85,15 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		synchronous = ControllerUtils.embedFluents(synchronous, goal, output);
 
 		this.env = synchronous;
+		recorder.record(synchronous, "live(yield||env)");
+
 		this.game = new BGRGameBuilder<>(synchronous, goal)
 				.buildBGRGameForRTC(envYieldsAction,
 						contYieldsAction,
 						controllableStateAction,
 						uncontrollableStateAction,
 						actionFluent);
+		recorder.record(this.env, "removing controllable/uncontrollable self loops");
 	}
 
 	private MTS<Long, String> getYieldComposition(MTS<Long, String> env,
@@ -140,6 +147,7 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 						|| t.getFirst().equals(uncontrollableStateAction)
 				);
 
+		recorder.record(mtsComposition, "yield||env");
 		List<Runnable> toRemove = new ArrayList<>();
 		// We remove all envYields and contYields transitions that can afterwards only yield back (live(E||Y))
 		mtsComposition.getTransitions(REQUIRED).forEach((from, transitions) -> {

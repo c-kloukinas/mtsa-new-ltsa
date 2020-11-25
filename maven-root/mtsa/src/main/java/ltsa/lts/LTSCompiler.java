@@ -511,7 +511,8 @@ public class LTSCompiler {
                         || current.kind == Symbol.COMPONENT || current.kind == Symbol.PROBABILISTIC
                         || current.kind == Symbol.MDP || current.kind == Symbol.STARENV
                         || current.kind == Symbol.PLANT || current.kind == Symbol.CONTROLLED_DET
-                        || current.kind == Symbol.SYNC_CONTROLLER
+                        || current.kind == Symbol.RTC_CONTROLLER
+                        || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
@@ -527,7 +528,8 @@ public class LTSCompiler {
                     boolean makeClousure = false;
                     boolean makeAbstract = false;
                     boolean makeController = false;
-                    boolean makeSyncController = false;
+                    boolean makeRTCController = false;
+                    boolean makeRTCAnalysisController = false;
                     boolean checkCompatible = false;
                     boolean makeComponent = false;
                     boolean probabilistic = false;
@@ -580,8 +582,12 @@ public class LTSCompiler {
                         makeController = true;
                         next_symbol();
                     }
-                    if (current.kind == Symbol.SYNC_CONTROLLER) {
-                        makeSyncController = true;
+                    if (current.kind == Symbol.RTC_CONTROLLER) {
+                        makeRTCController = true;
+                        next_symbol();
+                    }
+                    if (current.kind == Symbol.RTC_ANALYSIS_CONTROLLER) {
+                        makeRTCAnalysisController = true;
                         next_symbol();
                     }
                     if (current.kind == Symbol.STARENV) {
@@ -641,7 +647,7 @@ public class LTSCompiler {
                         p.isMDP = isMDP;
                         p.isStarEnv = makeStarEnv;
 
-                        if (makeController || checkCompatible || makePlant || makeControlledDet || makeSyncController) {
+                        if (makeController || checkCompatible || makePlant || makeControlledDet || makeRTCController) {
                             Diagnostics.fatal("The operation requires a composite model.");
                         }
 
@@ -676,7 +682,8 @@ public class LTSCompiler {
                         c.makeEnactment = isEnactment;
                         c.enactmentControlled = controlledActions;
                         c.makeController = makeController;
-                        c.makeSyncController = makeSyncController;
+                        c.makeRTCController = makeRTCController;
+                        c.makeRTCAnalysisController = makeRTCAnalysisController;
                         c.checkCompatible = checkCompatible;
                         c.isStarEnv = makeStarEnv;
                         c.isPlant = makePlant;
