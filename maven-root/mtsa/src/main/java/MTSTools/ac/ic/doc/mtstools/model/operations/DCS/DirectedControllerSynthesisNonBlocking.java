@@ -478,10 +478,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         Compostate child = childPair.getSecond();
                         HAction action = childPair.getFirst();
                         if(child.isStatus(Status.GOAL) && !goalsToUpdate.contains(child)){
+                            assertTrue(child.getBestControllable().getFirst()!=-1);
                             if(action.isControllable()){
-                                s.setBestControllable(1,child);
+                                s.setBestControllable(child.getBestControllable().getFirst()+1,child);
                             }else{
-                                s.setBestControllable(1,null);
+                                s.setBestControllable(child.getBestControllable().getFirst()+1,null);
                             }
                             alreadyChecked.add(s);
                             --amountToUpdate;
