@@ -174,7 +174,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-//        abstraction = new DebuggingAbstraction();
+        //abstraction = new DebuggingAbstraction();
+        abstraction = new BFSAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -469,6 +470,27 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private void updateDistances(Set<Compostate> alreadyChecked, Set<Compostate> goalsToUpdate, int amountToUpdate) {
         int allChecked = 0;
+        if(alreadyChecked.isEmpty()){
+            for (Compostate s : goalsToUpdate){
+                assertEquals("in updateDistances we have a set distance but we think we dont", (int) s.getBestControllable().getFirst(), -1);
+                if(s.hasGoalChild()){
+                    alreadyChecked.add(s);
+                    for (Pair<HAction,Compostate> childPair : s.getExploredChildren()){
+                        Compostate child = childPair.getSecond();
+                        HAction action = childPair.getFirst();
+                        if(child.isStatus(Status.GOAL)){
+                            if(action.isControllable()){
+                                s.setBestControllable(1,child);
+                            }else{
+                                s.setBestControllable(1,null);
+                            }
+                            break;
+                        }
+                    }
+                    --amountToUpdate;
+                }
+            }
+        }
         while(allChecked != amountToUpdate){
             Set<Compostate> toCheck = new HashSet<>();
             for(Compostate s : alreadyChecked){
@@ -1465,6 +1487,54 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     }
 
+    private class BFSAbstraction extends Abstraction {
+        int counter;
+
+        /** This is a mock Abstraction, we only want to make the compostates usable
+         * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
+         * Everything else the other Abstractions have, we are omitting it here*/
+        public BFSAbstraction(){
+            counter=0;
+        }
+
+        @Override
+        public void eval(Compostate compostate) {
+            //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
+            if (!compostate.isEvaluated()) {
+                compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
+                for (HAction action : compostate.getTransitions()) {
+                    int priorityOfAction = counter;
+                    ++counter; //if we passed int MAX_VALUE
+                    if (counter<0) counter=0;
+                    HEstimate estimate = new HEstimate(1, new HDist(priorityOfAction, 1));
+                    compostate.addRecommendation(action, estimate);
+                }
+                //compostate.rankRecommendations(); //we dont use the regular rankRecommendations because the ranker is
+                //smarter than what we want.
+                if (!compostate.recommendations.isEmpty()) {
+                    sort(compostate.recommendations, new BFSRanker());
+                }
+
+                compostate.initRecommendations(); //initializing recommendit and recommendation, necesary for compostates
+            }
+        }
+
+        /** Ranker that doesnt care if the action is controllable or not, it only returns lexicografical order. */
+        private class BFSRanker implements Comparator<Recommendation> {
+
+            /** Compares two recommendations for ranking purposes.
+             *  Returns:
+             *   -1 if r1 is smaller than r2;
+             *    0 if r1 and r2 are equal; and
+             *    1 if r1 is greater than r2. */
+            @Override
+            public int compare(Recommendation r1, Recommendation r2) {
+                return r1.compareTo(r2);
+            }
+
+        }
+    }
+
     private class DebuggingAbstraction extends Abstraction {
         /** This is a mock Abstraction, we only want to make the compostates usable
          * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
@@ -1494,7 +1564,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     sort(compostate.recommendations, new DebuggingRanker());
                 }
 
-                //We still have to give a way in the FSPs to enable or disable the DebuggingAbstraction
                 compostate.initRecommendations(); //initializing recommendit and recommendation, necesary for compostates
             }
         }
