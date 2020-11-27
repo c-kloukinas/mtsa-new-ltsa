@@ -474,20 +474,20 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             for (Compostate s : goalsToUpdate){
                 assertEquals("in updateDistances we have a set distance but we think we dont", (int) s.getBestControllable().getFirst(), -1);
                 if(s.hasGoalChild()){
-                    alreadyChecked.add(s);
                     for (Pair<HAction,Compostate> childPair : s.getExploredChildren()){
                         Compostate child = childPair.getSecond();
                         HAction action = childPair.getFirst();
-                        if(child.isStatus(Status.GOAL)){
+                        if(child.isStatus(Status.GOAL) && !goalsToUpdate.contains(child)){
                             if(action.isControllable()){
                                 s.setBestControllable(1,child);
                             }else{
                                 s.setBestControllable(1,null);
                             }
+                            alreadyChecked.add(s);
+                            --amountToUpdate;
                             break;
                         }
                     }
-                    --amountToUpdate;
                 }
             }
         }
