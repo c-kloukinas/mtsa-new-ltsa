@@ -28,10 +28,7 @@ import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
@@ -58,15 +55,17 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		Fluent actionFluent = new FluentImpl("A",actions, actions, false);
 
 		// States with only controllable actions
-		Set<Long> controllableStates = env.getStates().stream().filter(s ->
-				env.getTransitions(s, MTS.TransitionType.REQUIRED).stream()
+		Set<Long> controllableStates = env.getStates().stream()
+				.filter(s -> s != -1)
+				.filter(s -> env.getTransitions(s, MTS.TransitionType.REQUIRED).stream()
 						.map(Pair::getFirst)
 						.allMatch(action -> this.goal.getControllableActions().contains(action)))
 				.collect(Collectors.toSet());
 
 		// States with only uncontrollable actions
-		Set<Long> uncontrollableStates = env.getStates().stream().filter(s ->
-				env.getTransitions(s, MTS.TransitionType.REQUIRED).stream()
+		Set<Long> uncontrollableStates = env.getStates().stream()
+				.filter(s -> s != -1)
+				.filter(s -> env.getTransitions(s, MTS.TransitionType.REQUIRED).stream()
 						.map(Pair::getFirst)
 						.noneMatch(action -> goal.getControllableActions().contains(action)))
 				.collect(Collectors.toSet());
@@ -116,11 +115,12 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 
 		// We only use actions that are currently being used.
 		// There may be issues with actions being considered uncontrollable and added to this DLTS, "tau" for example.
-		Set<String> actions1 = env.getTransitions(REQUIRED).values().stream()
-				.flatMap((pair) -> pair.stream().map(Pair::getFirst))
+		Set<String> actions = env.getTransitions(REQUIRED).values().stream()
+				.flatMap(Collection::stream)
+				.map(Pair::getFirst)
 				.collect(Collectors.toSet());
 
-		for (String action : actions1) {
+		for (String action : actions) {
 			if (goal.getControllableActions().contains(action)) {
 				sync.addTransition(1L, action, 1L);
 			} else {
