@@ -912,18 +912,18 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 //we could simply add all uncontrollable childs but we need the "action"
                 Action action = transition.getFirst().getAction();
                 Compostate child = transition.getSecond();
+                assertTrue("All Goal states should know their best distance to a marked state",successor.getBestControllable().getFirst()!=-1);
                 boolean toAdd = false;
                 if(!transition.getFirst().isControllable()){
                     assertTrue("there is an uncontrollable transition to non-Goal state in the controller",child.isStatus(Status.GOAL));
                     toAdd=true;
                 }else{
-                    if(successor.getBestControllable().getFirst()!=-1 && successor.getBestControllable().getSecond()==null){
+                    if(successor.getBestControllable().getSecond()==null){
                         if(child.isStatus(Status.GOAL)){
                             toAdd=true;
                             successor.setBestControllable(successor.getBestControllable().getFirst(),child);
                         }
-                    }
-                    if(child == successor.getBestControllable().getSecond()){
+                    }else if(child == successor.getBestControllable().getSecond()){
                         assertTrue("Best controllable child is not Goal",child.isStatus(Status.GOAL));
                         toAdd=true;
                     }
