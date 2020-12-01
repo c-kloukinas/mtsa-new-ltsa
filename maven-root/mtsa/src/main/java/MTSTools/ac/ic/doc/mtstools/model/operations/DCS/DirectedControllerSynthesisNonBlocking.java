@@ -905,6 +905,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             descendants.add(initial);
         }
 
+        Set<Compostate> directStates = newHashSet(initial);
+        Set<Compostate> directMarked = new HashSet<>();
+        if(initial.marked) directMarked.add(initial);
+
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
             assertTrue("we added to the director a non goal state",successor.isStatus(Status.GOAL));
@@ -934,6 +938,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         ids.put(child, i++);
                         descendants.add(child);
                         result.addState(ids.get(child));
+                        directStates.add(child);
+                        if(child.marked) directMarked.add(child);
                     }
 
                     result.addTransition(ids.get(successor), action, ids.get(child));
@@ -941,10 +947,42 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
         }
         statistics.setUsed(result.getStates().size());
+        assertGoodDirector(result, directStates, directMarked);
         return result;
     }
 
+    private void assertGoodDirector(LTSImpl<Long, Action> result, Set<Compostate> directStates, Set<Compostate> directMarked){
+        Map<Long, BinaryRelation<Action, Long>> trans = result.getTransitions();
+        for(Long k : trans.keySet()){
+            int c = 0;
+            for(Pair<Action, Long> p : trans.get(k)){
+                if(alphabet.getHAction(p.getFirst()).isControllable()) ++c;
+            }
+            assertTrue("we returned a Supervisor, not a Director (>1 controllable action)",c<=1);
+        }
 
+        Set<Compostate> markedAncestors = new HashSet<>(directMarked);
+        visited.clear();
+        auxiliarListStates.clear();
+        auxiliarListStates.addAll(directMarked);
+        visited.addAll(directMarked);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate state = auxiliarListStates.get(i);
+
+            for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                Compostate ancestor = ancestorActionAndState.getSecond();
+
+                if (!directStates.contains(ancestor))
+                    continue;
+                markedAncestors.add(ancestor);
+                if (visited.add(ancestor))
+                    auxiliarListStates.add(ancestor);
+            }
+        }
+        visited.clear();
+        auxiliarListStates.clear();
+        assertEquals("Not all states in the director can be extended to reach a marked state",markedAncestors,directStates);
+    }
 
     /** This class represents the distance from a state to a goal. */
     private static class HDist extends OrdPair<Integer, Integer> {
