@@ -952,6 +952,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void assertGoodDirector(LTSImpl<Long, Action> result, Set<Compostate> directStates, Set<Compostate> directMarked){
+        System.err.println("Director check is enabled and could be slowing down the solution");
         Map<Long, BinaryRelation<Action, Long>> trans = result.getTransitions();
         for(Long k : trans.keySet()){
             int c = 0;
