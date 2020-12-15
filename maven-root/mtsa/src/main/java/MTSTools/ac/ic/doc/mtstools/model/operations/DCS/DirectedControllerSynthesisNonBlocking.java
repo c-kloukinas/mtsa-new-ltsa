@@ -949,26 +949,17 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
         }
         statistics.setUsed(result.getStates().size());
-        Long malo = assertGoodDirector(result, directStates, directMarked);
-        Set<Map.Entry<Compostate, Long>> entries = ids.entrySet();
-        for(Map.Entry<Compostate, Long> e : entries){
-            if (e.getValue().equals(malo)){
-                System.err.println("El que rompe es: " + e.getKey());
-            }
-        }
+        assertGoodDirector(result, directStates, directMarked);
         return result;
     }
 
-    private Long assertGoodDirector(LTSImpl<Long, Action> result, Set<Compostate> directStates, Set<Compostate> directMarked){
+    private void assertGoodDirector(LTSImpl<Long, Action> result, Set<Compostate> directStates, Set<Compostate> directMarked){
         System.err.println("Director check is enabled and could be slowing down the solution");
         Map<Long, BinaryRelation<Action, Long>> trans = result.getTransitions();
         for(Long k : trans.keySet()){
             int c = 0;
             for(Pair<Action, Long> p : trans.get(k)){
                 if(alphabet.getHAction(p.getFirst()).isControllable()) ++c;
-            }
-            if(c > 1){
-                return k;
             }
             assertTrue("we returned a Supervisor, not a Director (>1 controllable action)",c<=1);
         }
@@ -994,7 +985,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         visited.clear();
         auxiliarListStates.clear();
         assertEquals("Not all states in the director can be extended to reach a marked state",markedAncestors,directStates);
-        return zLong(0);
     }
 
     /** This class represents the distance from a state to a goal. */
