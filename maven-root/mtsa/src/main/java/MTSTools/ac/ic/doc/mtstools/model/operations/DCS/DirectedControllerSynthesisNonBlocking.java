@@ -143,6 +143,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         HashMap<Integer, Integer> guarantees,
         HashMap<Integer, Integer> assumptions)
     {
+        if (mode == AbstractionMode.Dummy)
+            return (LTS<Long,Action>)ltss.get(0);
 
         this.ltss = ltss;
         this.ltssSize = ltss.size();
@@ -175,7 +177,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
         //abstraction = new DebuggingAbstraction();
-        abstraction = new BFSAbstraction();
+        //abstraction = new BFSAbstraction();
 
         initial = buildInitialState();
         initial.open();
@@ -1218,7 +1220,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** This enum lists the available abstractions. */
     public enum AbstractionMode {
-        Monotonic, Ready;
+        Monotonic, Ready, Dummy;
     }
 
 
