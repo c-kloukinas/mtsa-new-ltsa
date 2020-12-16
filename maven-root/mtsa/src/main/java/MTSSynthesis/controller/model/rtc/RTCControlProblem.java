@@ -196,6 +196,7 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 		List<Runnable> newTransitions = new ArrayList<>();
 
 		result.getStates().forEach((s1) -> {
+
 			// states that succeed s1 with eY or cY
 			Set<StrategyState<Long, Integer>> envYieldedStates = result
 					.getTransitions(s1).stream().filter(t -> t.getFirst().equals(envYieldsAction))
@@ -204,14 +205,45 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 					.getTransitions(s1).stream().filter(t -> t.getFirst().equals(contYieldsAction))
 					.map(Pair::getSecond).collect(Collectors.toSet());
 
+			// If (s1 -> uncontrollable -> s2) and [for every s3 (s1 -> eY -> s3) implies that (s3 -|-> cY)]
+			// That is, there is no controller yielding done after an environment yielding
+			// Then it is transformed to (s1 -> uncontrollable -> s2)
+			Set<Pair<String, StrategyState<Long, Integer>>> uncontrollableTransitions =
+					result.getTransitions(s1).stream().filter(t -> !t.getFirst().equals(envYieldsAction)
+							&& !t.getFirst().equals(contYieldsAction)
+							&& !this.goal.getControllableActions().contains(t.getFirst()))
+					.collect(Collectors.toSet());
+			if (uncontrollableTransitions.size() > 0 &&
+				envYieldedStates.stream().noneMatch((s3) ->
+						result.getTransitions(s3).stream().anyMatch((t) -> t.getFirst().equals(contYieldsAction))
+				)) {
+				uncontrollableTransitions
+						.forEach((t) -> newTransitions.add(() ->
+								result.addTransition(s1, t.getFirst(), t.getSecond())));
+			}
+
+			// states that succeed s1 eY successors through a Yc action and then an uncontrollable action
+			// (s1 -> eY -> s2 -> cY -> s3 -> uncontrollable -> s4) is transformed to (s1 -> uncontrollable -> s4)
+			envYieldedStates.forEach((s2) -> result.getTransitions(s2).stream()
+					.filter(t -> t.getFirst().equals(contYieldsAction))
+					.map(Pair::getSecond)
+					.flatMap((t) -> result.getTransitions(t).stream())
+					.filter(t -> !t.getFirst().equals(envYieldsAction)
+							&& !t.getFirst().equals(contYieldsAction)
+							&& !this.goal.getControllableActions().contains(t.getFirst()))
+					.forEach(t -> newTransitions.add(() -> result.addTransition(s1, t.getFirst(), t.getSecond())))
+			);
+
 			// states that succeed s1 eY successors through a controllable action
+			// (s1 -> ey -> s2 -> controllable -> s3) is transformed to (s1 -> controllable -> s3)
 			envYieldedStates.forEach((s2) -> result.getTransitions(s2).stream()
 					.filter(t -> !t.getFirst().equals(envYieldsAction)
 							&& !t.getFirst().equals(contYieldsAction)
 							&& this.goal.getControllableActions().contains(t.getFirst()))
 					.forEach(t -> newTransitions.add(() -> result.addTransition(s1, t.getFirst(), t.getSecond()))));
 
-			// states that succeed s1 cY successors through an ucontrollable action
+			// states that succeed s1 cY successors through an uncontrollable action
+			// (s1 -> cY -> s2 -> uncontrollable -> s3) is transformed to (s1 -> uncontrollable -> s3)
 			contYieldedStates.forEach((s2) -> result.getTransitions(s2).stream()
 					.filter(t -> !t.getFirst().equals(envYieldsAction)
 							&& !t.getFirst().equals(contYieldsAction)
