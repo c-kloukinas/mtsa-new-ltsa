@@ -910,6 +910,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         Set<Compostate> directStates = newHashSet(initial);
         Set<Compostate> directMarked = new HashSet<>();
         if(initial.marked) directMarked.add(initial);
+        Set<Long> resultHasControllable = new HashSet<>();
 
         while (!descendants.isEmpty()) {
             Compostate successor = descendants.remove();
@@ -924,14 +925,16 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     assertTrue("there is an uncontrollable transition to non-Goal state in the controller",child.isStatus(Status.GOAL));
                     toAdd=true;
                 }else{
-                    if(successor.getBestControllable().getSecond()==null){
-                        if(child.isStatus(Status.GOAL)){
-                            toAdd=true;
-                            successor.setBestControllable(successor.getBestControllable().getFirst(),child);
+                    if(!resultHasControllable.contains(ids.get(successor))){
+                        if (successor.getBestControllable().getSecond() == null) {
+                            if (child.isStatus(Status.GOAL)) {
+                                toAdd = true;
+                                successor.setBestControllable(successor.getBestControllable().getFirst(), child);
+                            }
+                        } else if (child == successor.getBestControllable().getSecond()) {
+                            assertTrue("Best controllable child is not Goal", child.isStatus(Status.GOAL));
+                            toAdd = true;
                         }
-                    }else if(child == successor.getBestControllable().getSecond()){
-                        assertTrue("Best controllable child is not Goal",child.isStatus(Status.GOAL));
-                        toAdd=true;
                     }
                 }
 
@@ -942,6 +945,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         result.addState(ids.get(child));
                         directStates.add(child);
                         if(child.marked) directMarked.add(child);
+                    }
+                    if(alphabet.getHAction(action).isControllable()){
+                        resultHasControllable.add(ids.get(successor));
                     }
 
                     result.addTransition(ids.get(successor), action, ids.get(child));
