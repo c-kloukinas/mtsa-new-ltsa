@@ -1,6 +1,6 @@
 package ltsa.ui.update;
 
-import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSSynthesis.controller.util.GeneralConstants;
 import ltsa.lts.LTSCompiler;
 import ltsa.lts.LTSException;
 import ltsa.lts.LTSOutput;

@@ -1,7 +1,7 @@
 package MTSA2RATSY.adapter;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;

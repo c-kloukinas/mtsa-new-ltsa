@@ -11,9 +11,9 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
 import MTSSynthesis.controller.*;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.model.Assumptions;
+import MTSSynthesis.controller.model.Guarantees;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.bgr.BGRControlProblem;
@@ -56,7 +56,6 @@ import org.apache.commons.lang.Validate;
 
 import java.util.*;
 import java.util.Map.Entry;
-import java.util.stream.Collectors;
 
 import static org.junit.Assert.fail;
 

@@ -1,6 +1,6 @@
 package ltsa.ui.update.utilities;
 
-import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSSynthesis.controller.util.GeneralConstants;
 import org.apache.commons.lang.mutable.MutableInt;
 import ltsa.ui.update.UpdateGraphGUI;
 

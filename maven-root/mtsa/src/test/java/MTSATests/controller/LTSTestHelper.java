@@ -1,6 +1,6 @@
 package MTSATests.controller;
 
-import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;

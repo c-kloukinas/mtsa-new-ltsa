@@ -2,8 +2,8 @@ package MTSSynthesis.controller.model.gr;
 
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.util.GenericLTSStrategyStateToStateConverter;
 import MTSSynthesis.controller.model.GRGameControlProblem;
 import MTSSynthesis.controller.model.LazyGRControlProblem;
 

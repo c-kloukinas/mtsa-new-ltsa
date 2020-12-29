@@ -3,7 +3,7 @@ package ltsa.lts;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSSynthesis.controller.util.GeneralConstants;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import ltsa.control.ControlStackDefinition;
 import ltsa.control.ControlTierDefinition;

@@ -8,10 +8,10 @@ import org.testng.Assert;
 import org.testng.annotations.DataProvider;
 import org.testng.annotations.Test;
 
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.model.SafeGameSolver;
-import MTSSynthesis.controller.game.model.Strategy;
-import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.model.SafeGameSolver;
+import MTSSynthesis.controller.model.Strategy;
+import MTSSynthesis.controller.util.GameStrategyToLTSBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSSimulationSemantics;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;

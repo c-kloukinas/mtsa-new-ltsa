@@ -8,7 +8,7 @@ import junit.framework.TestCase;
 import org.apache.commons.lang.math.RandomUtils;
 import org.junit.Test;
 
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 
 public class StrategyStateTests extends TestCase {
 	

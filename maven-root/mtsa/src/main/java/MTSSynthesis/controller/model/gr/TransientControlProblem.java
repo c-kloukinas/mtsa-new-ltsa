@@ -3,12 +3,12 @@ package MTSSynthesis.controller.model.gr;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.gr.concurrency.TransientFunction;
-import MTSSynthesis.controller.game.gr.concurrency.TransientGameSolver;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
-import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.gr.concurrency.TransientFunction;
+import MTSSynthesis.controller.gr.concurrency.TransientGameSolver;
+import MTSSynthesis.controller.util.GRGameBuilder;
+import MTSSynthesis.controller.util.GameStrategyToLTSBuilder;
+import MTSSynthesis.controller.util.GenericLTSStrategyStateToStateConverter;
 import MTSSynthesis.controller.model.GRGameControlProblem;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
 

@@ -25,8 +25,8 @@ import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONCompatibleObjec
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONCompatibleString;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.jung.ExperimentJUNGHelper;
 import ltsa.control.util.ControllerUtils;
-import MTSSynthesis.controller.game.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
-import MTSSynthesis.controller.game.model.LabelledGameSolver;
+import MTSSynthesis.controller.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
+import MTSSynthesis.controller.model.LabelledGameSolver;
 import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;

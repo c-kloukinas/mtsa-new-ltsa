@@ -2,8 +2,8 @@ package MTSSynthesis.controller.model.gr;
 
 import java.util.Set;
 
-import MTSSynthesis.controller.game.model.StateBasedGame;
-import MTSSynthesis.controller.game.util.GameValidationHelper;
+import MTSSynthesis.controller.model.StateBasedGame;
+import MTSSynthesis.controller.util.GameValidationHelper;
 
 public class GRGame<State> extends StateBasedGame<State> {
 

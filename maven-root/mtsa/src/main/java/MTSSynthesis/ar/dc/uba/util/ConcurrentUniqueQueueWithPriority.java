@@ -1,6 +1,6 @@
 package MTSSynthesis.ar.dc.uba.util;
 
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
