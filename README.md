@@ -16,14 +16,16 @@ MTSA is an evolution of the LTSA tool developed at Imperial College and is a cur
 ## How to install ##
 You can run MTSA using JAVA. Just download the [JAR](http://mtsa.dc.uba.ar/download/MTSA_latest.zip) and run it.
 
+## Getting started ##
+To learn how to use MTSA or get involved in contributing to its code, refer to our [wiki](https://bitbucket.org/lnahabedian/mtsa/wiki/).
 
 ### LTS Examples ###
 Once you clone the repository, refer to **examples** folder in: mtsa/maven-root/mtsa/src/test/java/ltsa/dist/
 
 ## Projects ##
 
-Refer to our [main webpage](http://mtsa.dc.uba.ar/#projects) for more information on projects with MTSA.
-
+MTSA is an experimental platform for research in Software Engineering. 
+Some research projects, with associated papers, case studies, and experimental data can be found at our [main webpage](http://mtsa.dc.uba.ar/#projects).
 
 ## Publications ##
 
