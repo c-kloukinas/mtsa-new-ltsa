@@ -4,7 +4,7 @@ A2 = (c21 -> A1 | c23 -> A3),
 A3 = (u34 -> A4),
 A4 = (u45 -> A5),
 A5 = (c54 -> A4 | c56-> A6),
-A6 = (u61-> A1 | ultiima -> Dead).
+A6 = (u61-> A1 | ultima -> Dead).
 
 ||Plant = Ejemplo.
 

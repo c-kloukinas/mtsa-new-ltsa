@@ -175,8 +175,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        //abstraction = new DebuggingAbstraction();
+//        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
+        abstraction = new DebuggingAbstraction();
         //abstraction = new BFSAbstraction();
 
         initial = buildInitialState();
@@ -392,11 +392,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
             Iterator<Compostate> it = c.iterator();
             while (it.hasNext()) {
+                boolean removed = false;
                 Compostate state = it.next();
                 //sacar los que son forzados a irse
                 if(forcedByEnvironmentToLeave(state, c)){
-                    if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
+                    probablyWinningStates.remove(state);
                     it.remove();
+                    removed=true;
                 }else{
                     //sacar a los que no llega nadie
                     boolean hasParentInC = false;
@@ -405,13 +407,24 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         if(c.contains(ancestor)) hasParentInC = true;
                     }
                     if(!hasParentInC){
-                        if (state.hasGoalChild() || state.marked) probablyWinningStates.remove(state);
+                        probablyWinningStates.remove(state);
+                        it.remove();
+                        removed=true;
+                    }
+                }
+                if(!removed){
+                    //sacar los que no llegan a un estado marcado
+                    Set<Compostate> ancestors = gatherTargetAncestors(c, probablyWinningStates);
+                    if(!ancestors.contains(state)){
+                        probablyWinningStates.remove(state);
                         it.remove();
                     }
                 }
 
             }
         }
+
+        //System.err.println("probablyWinningStates has " + probablyWinningStates.toString());
 
         //we check that the final c is valid
         if(c.isEmpty() || probablyWinningStates.size()<=0){
@@ -456,6 +469,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         if(mccc.contains(child)){
                             state.setBestControllable(0,child);
                             break;
+                        }
+                    }
+                }
+                if(state.getBestControllable().getFirst()==-1){
+                    if(!state.isStatus(Status.GOAL)){
+                        for(Compostate child : state.getExploredChildrenCompostates()){
+                            boolean hasGranchildInMCCC = child.getExploredChildrenCompostates().stream().anyMatch(mccc::contains);
+                            //System.err.println("state " + state.toString() + " has child returning to mccc? " + hasGranchildInMCCC);
                         }
                     }
                 }
@@ -785,6 +806,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Returns a map representing a DAG from parent to child.
      *  The child state in a terminal node indicates a loop. */
     private void buildAncestorsDAG(Compostate child, Compostate parent) {
+        auxiliarListStates.clear();
+        visited.clear();
         auxiliarListStates.add(parent);
         visited.add(parent);
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
@@ -960,7 +983,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void assertGoodDirector(LTSImpl<Long, Action> result, Set<Compostate> directStates, Set<Compostate> directMarked){
-        System.err.println("Director check is enabled and could be slowing down the solution");
+        //System.err.println("Director check is enabled and could be slowing down the solution");
         Map<Long, BinaryRelation<Action, Long>> trans = result.getTransitions();
         for(Long k : trans.keySet()){
             int c = 0;
@@ -2641,6 +2664,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         public void setBestControllable(Integer i, Compostate c) {
+            assertTrue("set best controllable to non goal state", this.isStatus(Status.GOAL));
             bestControllableChild = new Pair<>(i,c);
         }
 
