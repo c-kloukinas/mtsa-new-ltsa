@@ -31,7 +31,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Monotonic;
+    public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. */
     private List<LTS<State,Action>> ltss;
@@ -175,9 +175,24 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         stash = new ArrayList<>(ltss.size());
         cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-//        abstraction = mode == AbstractionMode.Monotonic ? new MonotonicAbstraction() : new ReadyAbstraction();
-        abstraction = new DebuggingAbstraction();
-        //abstraction = new BFSAbstraction();
+        switch (mode){
+            case Monotonic:
+                abstraction = new MonotonicAbstraction();
+                System.err.println("Heuristic mode: MA");
+                break;
+            case Ready:
+                abstraction = new ReadyAbstraction();
+                System.err.println("Heuristic mode: RA");
+                break;
+            case BFS:
+                abstraction = new BFSAbstraction();
+                System.err.println("Heuristic mode: BFS");
+                break;
+            case Debugging:
+                abstraction = new DebuggingAbstraction();
+                System.err.println("Heuristic mode: Debugging");
+                break;
+        }
 
         initial = buildInitialState();
         initial.open();
@@ -1249,7 +1264,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** This enum lists the available abstractions. */
     public enum AbstractionMode {
-        Monotonic, Ready, Dummy;
+        Monotonic, Ready, Dummy, BFS, Debugging;
     }
 
 
