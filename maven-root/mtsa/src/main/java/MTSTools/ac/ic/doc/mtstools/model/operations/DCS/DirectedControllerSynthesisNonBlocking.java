@@ -31,7 +31,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Ready;
+    public static AbstractionMode mode = AbstractionMode.Monotonic;
 
     /** List of LTS that compose the environment. */
     private List<LTS<State,Action>> ltss;
@@ -404,39 +404,41 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         while(previous_size != c.size() && probablyWinningStates.size() >0){
             previous_size = c.size();
+            boolean reached_fixpoint = false;
 
-            Iterator<Compostate> it = c.iterator();
-            while (it.hasNext()) {
+            while(!reached_fixpoint){
+                Iterator<Compostate> it = c.iterator();
                 boolean removed = false;
-                Compostate state = it.next();
-                //sacar los que son forzados a irse
-                if(forcedByEnvironmentToLeave(state, c)){
-                    probablyWinningStates.remove(state);
-                    it.remove();
-                    removed=true;
-                }else{
-                    //sacar a los que no llega nadie
-                    boolean hasParentInC = false;
-                    for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
-                        Compostate ancestor = ancestorActionAndState.getSecond();
-                        if(c.contains(ancestor)) hasParentInC = true;
-                    }
-                    if(!hasParentInC){
+                while (it.hasNext()) {
+
+                    Compostate state = it.next();
+                    //sacar los que son forzados a irse
+                    if(forcedByEnvironmentToLeave(state, c)){
                         probablyWinningStates.remove(state);
                         it.remove();
                         removed=true;
+                    }else{
+                        //sacar a los que no llega nadie
+                        boolean hasParentInC = false;
+                        for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+                            Compostate ancestor = ancestorActionAndState.getSecond();
+                            if(c.contains(ancestor)) hasParentInC = true;
+                        }
+                        if(!hasParentInC){
+                            probablyWinningStates.remove(state);
+                            it.remove();
+                            removed=true;
+                        }
                     }
                 }
                 if(!removed){
-                    //sacar los que no llegan a un estado marcado
-                    Set<Compostate> ancestors = gatherTargetAncestors(c, probablyWinningStates);
-                    if(!ancestors.contains(state)){
-                        probablyWinningStates.remove(state);
-                        it.remove();
-                    }
+                    reached_fixpoint = true;
                 }
-
             }
+            //sacar los que no llegan a un estado marcado
+            Set<Compostate> ancestors = gatherTargetAncestors(c, probablyWinningStates);
+            probablyWinningStates.retainAll(ancestors);
+            c.retainAll(ancestors);
         }
 
         //System.err.println("probablyWinningStates has " + probablyWinningStates.toString());
@@ -477,23 +479,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
             if(state.marked){
                 //we set bestChild for marked state as any cihld that stays in the winning loop
-                if(state.getChildrenExploredThroughControllable().isEmpty()){
-                    state.setBestControllable(0,null);
-                } else{
-                    for (Compostate child : state.getChildrenExploredThroughControllable()){
-                        if(mccc.contains(child)){
-                            state.setBestControllable(0,child);
-                            break;
-                        }
+                for (Compostate child : state.getChildrenExploredThroughControllable()){
+                    if(mccc.contains(child)){
+                        state.setBestControllable(0,child);
+                        break;
                     }
                 }
-                if(state.getBestControllable().getFirst()==-1){
-                    if(!state.isStatus(Status.GOAL)){
-                        for(Compostate child : state.getExploredChildrenCompostates()){
-                            boolean hasGranchildInMCCC = child.getExploredChildrenCompostates().stream().anyMatch(mccc::contains);
-                            //System.err.println("state " + state.toString() + " has child returning to mccc? " + hasGranchildInMCCC);
-                        }
-                    }
+                if (state.getBestControllable().getFirst()==-1){
+                    state.setBestControllable(0,null);
                 }
                 alreadyChecked.add(state);
             }
@@ -501,7 +494,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         //we start from marked states and check parents until all states in mccc have distance and bestChild for the director
         //marked states in mccc already have distance set
-        updateDistances(alreadyChecked,mccc,mccc.size()- alreadyChecked.size());
+        if(!mccc.isEmpty()){
+            updateDistances(alreadyChecked,mccc,mccc.size()- alreadyChecked.size());
+        }
 
         propagateGoal(mccc, null);
     }
@@ -580,7 +575,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             setGoal(state, state.getPotenciallyGoodTransition());
         }
         //newGoals already have their distances, we start from them and update their ancestors distances
-        updateDistances(newGoals,c,c.size());
+        if(!c.isEmpty()){
+            updateDistances(newGoals,c,c.size());
+        }
     }
 
     private void findNewErrors() {
