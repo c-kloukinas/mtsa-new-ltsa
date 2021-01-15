@@ -661,9 +661,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
                 if (isError(ancestor) || ancestor.isStatus(Status.GOAL))
                     continue;
-                ancestorsSet.add(ancestor);
-                if (visited.add(ancestor))
+                if (visited.add(ancestor)){
+                    ancestorsSet.add(ancestor);
                     auxiliarListStates.add(ancestor);
+                }
             }
         }
         visited.clear();
