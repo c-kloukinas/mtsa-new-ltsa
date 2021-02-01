@@ -991,7 +991,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
         }
         statistics.setUsed(result.getStates().size());
-        assertGoodDirector(result, directStates, directMarked);
+//        assertGoodDirector(result, directStates, directMarked);
         return result;
     }
 
