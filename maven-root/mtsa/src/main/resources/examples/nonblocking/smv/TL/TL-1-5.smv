@@ -1,0 +1,134 @@
+MODULE main
+DOMAINNAME DirectedController
+PROBLEMNAME Goal
+IVAR
+  c: {
+    lambda,
+    "return_1",
+    "get_1",
+    "put_1",
+    "get_0",
+    "reject",
+    "accept"
+  };
+VAR
+  "Machine_0":0..5;
+  "TU":0..2;
+  "Buffer_1":-1..6;
+  u: {
+    lambda,
+    "return_1",
+    "put_1",
+    "reject",
+    "accept"
+  };
+  violation:0..1;
+INIT (
+  "Machine_0"=0&
+  "TU"=0&
+  "Buffer_1"=0
+)
+TRANS
+  (violation=1 -> next(violation)=1) &
+  (c=lambda -> violation=1)
+TRANS
+  (((u="return_1") | (c="return_1" & u=lambda)) -> (
+    next("Machine_0")="Machine_0"
+  )) &
+  (((c="get_1" & u=lambda)) -> (
+    next("Machine_0")="Machine_0"
+  )) &
+  ((u="put_1" & !("Machine_0"=1 | "Machine_0"=2 | "Machine_0"=3 | "Machine_0"=4 | "Machine_0"=5)) -> (next(violation)=1)) &
+  ((c="put_1") -> ("Machine_0"=1 | "Machine_0"=2 | "Machine_0"=3 | "Machine_0"=4 | "Machine_0"=5)) &
+  (((u="put_1") | (c="put_1" & u=lambda)) -> (
+    ("Machine_0"=1 -> next("Machine_0")=0) &
+    ("Machine_0"=2 -> next("Machine_0")=1) &
+    ("Machine_0"=3 -> next("Machine_0")=2) &
+    ("Machine_0"=4 -> next("Machine_0")=3) &
+    ("Machine_0"=5 -> next("Machine_0")=4) 
+  )) &
+  ((c="get_0") -> ("Machine_0"=0 | "Machine_0"=1 | "Machine_0"=2 | "Machine_0"=3 | "Machine_0"=4)) &
+  (((c="get_0" & u=lambda)) -> (
+    ("Machine_0"=0 -> next("Machine_0")=1) &
+    ("Machine_0"=1 -> next("Machine_0")=2) &
+    ("Machine_0"=2 -> next("Machine_0")=3) &
+    ("Machine_0"=3 -> next("Machine_0")=4) &
+    ("Machine_0"=4 -> next("Machine_0")=5) 
+  )) &
+  (((u="reject") | (c="reject" & u=lambda)) -> (
+    next("Machine_0")="Machine_0"
+  )) &
+  (((u="accept") | (c="accept" & u=lambda)) -> (
+    next("Machine_0")="Machine_0"
+  )) 
+TRANS
+  ((u="return_1" & !("TU"=1)) -> (next(violation)=1)) &
+  ((c="return_1") -> ("TU"=1)) &
+  (((u="return_1") | (c="return_1" & u=lambda)) -> (
+    ("TU"=1 -> next("TU")=2) 
+  )) &
+  ((c="get_1") -> ("TU"=0)) &
+  (((c="get_1" & u=lambda)) -> (
+    ("TU"=0 -> next("TU")=1) 
+  )) &
+  (((u="put_1") | (c="put_1" & u=lambda)) -> (
+    next("TU")="TU"
+  )) &
+  (((c="get_0" & u=lambda)) -> (
+    next("TU")="TU"
+  )) &
+  ((u="reject" & !("TU"=2)) -> (next(violation)=1)) &
+  ((c="reject") -> ("TU"=2)) &
+  (((u="reject") | (c="reject" & u=lambda)) -> (
+    ("TU"=2 -> next("TU")=0) 
+  )) &
+  ((u="accept" & !("TU"=1)) -> (next(violation)=1)) &
+  ((c="accept") -> ("TU"=1)) &
+  (((u="accept") | (c="accept" & u=lambda)) -> (
+    ("TU"=1 -> next("TU")=0) 
+  )) 
+TRANS
+  ((u="return_1" & !("Buffer_1"=0 | "Buffer_1"=1 | "Buffer_1"=2 | "Buffer_1"=3 | "Buffer_1"=4 | "Buffer_1"=5)) -> (next(violation)=1)) &
+  ((c="return_1") -> ("Buffer_1"=0 | "Buffer_1"=1 | "Buffer_1"=2 | "Buffer_1"=3 | "Buffer_1"=4 | "Buffer_1"=5)) &
+  (((u="return_1") | (c="return_1" & u=lambda)) -> (
+    ("Buffer_1"=0 -> next("Buffer_1")=1) &
+    ("Buffer_1"=1 -> next("Buffer_1")=2) &
+    ("Buffer_1"=2 -> next("Buffer_1")=3) &
+    ("Buffer_1"=3 -> next("Buffer_1")=4) &
+    ("Buffer_1"=4 -> next("Buffer_1")=5) &
+    ("Buffer_1"=5 -> next("Buffer_1")=-1) 
+  )) &
+  ((c="get_1") -> ("Buffer_1"=0 | "Buffer_1"=1 | "Buffer_1"=2 | "Buffer_1"=3 | "Buffer_1"=4 | "Buffer_1"=5)) &
+  (((c="get_1" & u=lambda)) -> (
+    ("Buffer_1"=0 -> next("Buffer_1")=-1) &
+    ("Buffer_1"=1 -> next("Buffer_1")=0) &
+    ("Buffer_1"=2 -> next("Buffer_1")=1) &
+    ("Buffer_1"=3 -> next("Buffer_1")=2) &
+    ("Buffer_1"=4 -> next("Buffer_1")=3) &
+    ("Buffer_1"=5 -> next("Buffer_1")=4) 
+  )) &
+  ((u="put_1" & !("Buffer_1"=0 | "Buffer_1"=1 | "Buffer_1"=2 | "Buffer_1"=3 | "Buffer_1"=4 | "Buffer_1"=5)) -> (next(violation)=1)) &
+  ((c="put_1") -> ("Buffer_1"=0 | "Buffer_1"=1 | "Buffer_1"=2 | "Buffer_1"=3 | "Buffer_1"=4 | "Buffer_1"=5)) &
+  (((u="put_1") | (c="put_1" & u=lambda)) -> (
+    ("Buffer_1"=0 -> next("Buffer_1")=1) &
+    ("Buffer_1"=1 -> next("Buffer_1")=2) &
+    ("Buffer_1"=2 -> next("Buffer_1")=3) &
+    ("Buffer_1"=3 -> next("Buffer_1")=4) &
+    ("Buffer_1"=4 -> next("Buffer_1")=5) &
+    ("Buffer_1"=5 -> next("Buffer_1")=-1) 
+  )) &
+  (((c="get_0" & u=lambda)) -> (
+    next("Buffer_1")="Buffer_1"
+  )) &
+  (((u="reject") | (c="reject" & u=lambda)) -> (
+    next("Buffer_1")="Buffer_1"
+  )) &
+  (((u="accept") | (c="accept" & u=lambda)) -> (
+    next("Buffer_1")="Buffer_1"
+  )) 
+FULL_OBS_CTL_GOAL
+  AG(EF(
+    violation | (
+      ("TU"=0) 
+    )
+  ))

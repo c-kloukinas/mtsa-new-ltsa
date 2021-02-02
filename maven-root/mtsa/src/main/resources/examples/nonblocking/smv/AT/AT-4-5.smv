@@ -1,0 +1,1938 @@
+MODULE main
+DOMAINNAME DirectedController
+PROBLEMNAME Goal
+IVAR
+  c: {
+    lambda,
+    "extendFlight_3",
+    "extendFlight_2",
+    "extendFlight_1",
+    "extendFlight_0",
+    "approach_3",
+    "approach_2",
+    "air_crash_0",
+    "air_crash_1",
+    "air_crash_2",
+    "approach_1",
+    "approach_0",
+    "air_crash_3",
+    "air_crash_4",
+    "control_all",
+    "land_crash",
+    "land_3",
+    "descend_0_0",
+    "descend_1_0",
+    "descend_0_1",
+    "descend_1_3",
+    "descend_2_2",
+    "descend_3_1",
+    "descend_0_4",
+    "descend_2_3",
+    "descend_3_2",
+    "descend_1_4",
+    "descend_0_2",
+    "descend_2_0",
+    "descend_1_1",
+    "descend_0_3",
+    "descend_1_2",
+    "descend_2_1",
+    "descend_3_0",
+    "descend_3_3",
+    "descend_2_4",
+    "descend_3_4",
+    "land_0",
+    "requestLand_3",
+    "requestLand_2",
+    "land_2",
+    "requestLand_1",
+    "land_1",
+    "requestLand_0"
+  };
+VAR
+  "HeightMonitor_4":-1..17;
+  "HeightMonitor_3":-1..17;
+  "HeightMonitor_2":-1..17;
+  "HeightMonitor_1":-1..17;
+  "HeightMonitor_0":-1..17;
+  "ResponseMonitor":0..4;
+  "Airplane_2":0..8;
+  "RampMonitor":-1..6;
+  "Airplane_3":0..8;
+  "Airplane_0":0..8;
+  "Airplane_1":0..8;
+  u: {
+    lambda,
+    "control_all",
+    "extendFlight_3",
+    "extendFlight_2",
+    "land_crash",
+    "land_3",
+    "extendFlight_1",
+    "extendFlight_0",
+    "air_crash_0",
+    "air_crash_1",
+    "air_crash_2",
+    "land_0",
+    "requestLand_3",
+    "requestLand_2",
+    "land_2",
+    "requestLand_1",
+    "land_1",
+    "requestLand_0",
+    "air_crash_3",
+    "air_crash_4"
+  };
+  violation:0..1;
+INIT (
+  "HeightMonitor_4"=0&
+  "HeightMonitor_3"=0&
+  "HeightMonitor_2"=0&
+  "HeightMonitor_1"=0&
+  "HeightMonitor_0"=0&
+  "ResponseMonitor"=0&
+  "Airplane_2"=0&
+  "RampMonitor"=0&
+  "Airplane_3"=0&
+  "Airplane_0"=0&
+  "Airplane_1"=0
+)
+TRANS
+  (violation=1 -> next(violation)=1) &
+  (c=lambda -> violation=1)
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  ((u="air_crash_4" & !("HeightMonitor_4"=2 | "HeightMonitor_4"=3 | "HeightMonitor_4"=4 | "HeightMonitor_4"=6 | "HeightMonitor_4"=7 | "HeightMonitor_4"=8 | "HeightMonitor_4"=10 | "HeightMonitor_4"=11 | "HeightMonitor_4"=12 | "HeightMonitor_4"=14 | "HeightMonitor_4"=15 | "HeightMonitor_4"=16)) -> (next(violation)=1)) &
+  ((c="air_crash_4") -> ("HeightMonitor_4"=2 | "HeightMonitor_4"=3 | "HeightMonitor_4"=4 | "HeightMonitor_4"=6 | "HeightMonitor_4"=7 | "HeightMonitor_4"=8 | "HeightMonitor_4"=10 | "HeightMonitor_4"=11 | "HeightMonitor_4"=12 | "HeightMonitor_4"=14 | "HeightMonitor_4"=15 | "HeightMonitor_4"=16)) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    ("HeightMonitor_4"=2 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=3 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=4 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=6 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=7 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=8 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=10 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=11 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=12 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=14 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=15 -> next("HeightMonitor_4")=-1) &
+    ("HeightMonitor_4"=16 -> next("HeightMonitor_4")=-1) 
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  ((c="descend_1_3") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=5 | "HeightMonitor_4"=9 | "HeightMonitor_4"=13)) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=1) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=5) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=13) 
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  ((c="descend_0_4") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=5 | "HeightMonitor_4"=9)) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=13) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=4) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=8) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=12) 
+  )) &
+  ((c="descend_2_3") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=5 | "HeightMonitor_4"=9 | "HeightMonitor_4"=13)) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=1) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=9) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=13) 
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  ((c="descend_1_4") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=5 | "HeightMonitor_4"=13)) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=9) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=3) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=7) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=16) 
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  ((c="descend_0_3") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=5 | "HeightMonitor_4"=9 | "HeightMonitor_4"=13)) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=1) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=5) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=9) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=0) 
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  ((c="descend_3_3") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=5 | "HeightMonitor_4"=9 | "HeightMonitor_4"=13)) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=0) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=5) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=9) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=13) 
+  )) &
+  ((c="descend_2_4") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=1 | "HeightMonitor_4"=9 | "HeightMonitor_4"=13)) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=5) &
+    ("HeightMonitor_4"=1 -> next("HeightMonitor_4")=2) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=11) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=15) 
+  )) &
+  ((c="descend_3_4") -> ("HeightMonitor_4"=0 | "HeightMonitor_4"=5 | "HeightMonitor_4"=9 | "HeightMonitor_4"=13)) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    ("HeightMonitor_4"=0 -> next("HeightMonitor_4")=1) &
+    ("HeightMonitor_4"=5 -> next("HeightMonitor_4")=6) &
+    ("HeightMonitor_4"=9 -> next("HeightMonitor_4")=10) &
+    ("HeightMonitor_4"=13 -> next("HeightMonitor_4")=14) 
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("HeightMonitor_4")="HeightMonitor_4"
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  ((u="air_crash_3" & !("HeightMonitor_3"=2 | "HeightMonitor_3"=3 | "HeightMonitor_3"=4 | "HeightMonitor_3"=6 | "HeightMonitor_3"=7 | "HeightMonitor_3"=8 | "HeightMonitor_3"=10 | "HeightMonitor_3"=11 | "HeightMonitor_3"=12 | "HeightMonitor_3"=14 | "HeightMonitor_3"=15 | "HeightMonitor_3"=16)) -> (next(violation)=1)) &
+  ((c="air_crash_3") -> ("HeightMonitor_3"=2 | "HeightMonitor_3"=3 | "HeightMonitor_3"=4 | "HeightMonitor_3"=6 | "HeightMonitor_3"=7 | "HeightMonitor_3"=8 | "HeightMonitor_3"=10 | "HeightMonitor_3"=11 | "HeightMonitor_3"=12 | "HeightMonitor_3"=14 | "HeightMonitor_3"=15 | "HeightMonitor_3"=16)) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    ("HeightMonitor_3"=2 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=3 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=4 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=6 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=7 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=8 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=10 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=11 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=12 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=14 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=15 -> next("HeightMonitor_3")=-1) &
+    ("HeightMonitor_3"=16 -> next("HeightMonitor_3")=-1) 
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  ((c="descend_1_3") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=5 | "HeightMonitor_3"=9)) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=13) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=4) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=8) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=12) 
+  )) &
+  ((c="descend_2_2") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=5 | "HeightMonitor_3"=9 | "HeightMonitor_3"=13)) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=1) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=5) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=13) 
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  ((c="descend_2_3") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=5 | "HeightMonitor_3"=13)) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=9) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=3) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=7) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=16) 
+  )) &
+  ((c="descend_3_2") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=5 | "HeightMonitor_3"=9 | "HeightMonitor_3"=13)) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=5) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=9) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=13) 
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  ((c="descend_0_2") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=5 | "HeightMonitor_3"=9 | "HeightMonitor_3"=13)) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=1) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=9) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=13) 
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  ((c="descend_0_3") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=9 | "HeightMonitor_3"=13)) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=5) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=2) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=11) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=15) 
+  )) &
+  ((c="descend_1_2") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=1 | "HeightMonitor_3"=5 | "HeightMonitor_3"=9 | "HeightMonitor_3"=13)) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=0) &
+    ("HeightMonitor_3"=1 -> next("HeightMonitor_3")=1) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=5) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=9) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=0) 
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  ((c="descend_3_3") -> ("HeightMonitor_3"=0 | "HeightMonitor_3"=5 | "HeightMonitor_3"=9 | "HeightMonitor_3"=13)) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    ("HeightMonitor_3"=0 -> next("HeightMonitor_3")=1) &
+    ("HeightMonitor_3"=5 -> next("HeightMonitor_3")=6) &
+    ("HeightMonitor_3"=9 -> next("HeightMonitor_3")=10) &
+    ("HeightMonitor_3"=13 -> next("HeightMonitor_3")=14) 
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("HeightMonitor_3")="HeightMonitor_3"
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((u="air_crash_2" & !("HeightMonitor_2"=2 | "HeightMonitor_2"=3 | "HeightMonitor_2"=4 | "HeightMonitor_2"=6 | "HeightMonitor_2"=7 | "HeightMonitor_2"=8 | "HeightMonitor_2"=10 | "HeightMonitor_2"=11 | "HeightMonitor_2"=12 | "HeightMonitor_2"=14 | "HeightMonitor_2"=15 | "HeightMonitor_2"=16)) -> (next(violation)=1)) &
+  ((c="air_crash_2") -> ("HeightMonitor_2"=2 | "HeightMonitor_2"=3 | "HeightMonitor_2"=4 | "HeightMonitor_2"=6 | "HeightMonitor_2"=7 | "HeightMonitor_2"=8 | "HeightMonitor_2"=10 | "HeightMonitor_2"=11 | "HeightMonitor_2"=12 | "HeightMonitor_2"=14 | "HeightMonitor_2"=15 | "HeightMonitor_2"=16)) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    ("HeightMonitor_2"=2 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=3 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=4 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=6 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=7 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=8 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=10 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=11 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=12 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=14 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=15 -> next("HeightMonitor_2")=-1) &
+    ("HeightMonitor_2"=16 -> next("HeightMonitor_2")=-1) 
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((c="descend_0_1") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=5 | "HeightMonitor_2"=9 | "HeightMonitor_2"=13)) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=1) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=9) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=13) 
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((c="descend_2_2") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=5 | "HeightMonitor_2"=9)) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=13) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=4) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=8) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=12) 
+  )) &
+  ((c="descend_3_1") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=5 | "HeightMonitor_2"=9 | "HeightMonitor_2"=13)) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=1) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=5) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=13) 
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((c="descend_3_2") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=5 | "HeightMonitor_2"=13)) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=9) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=3) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=7) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=16) 
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((c="descend_0_2") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=9 | "HeightMonitor_2"=13)) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=5) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=2) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=11) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=15) 
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((c="descend_1_1") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=5 | "HeightMonitor_2"=9 | "HeightMonitor_2"=13)) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=5) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=9) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=13) 
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  ((c="descend_1_2") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=5 | "HeightMonitor_2"=9 | "HeightMonitor_2"=13)) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=1) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=6) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=10) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=14) 
+  )) &
+  ((c="descend_2_1") -> ("HeightMonitor_2"=0 | "HeightMonitor_2"=1 | "HeightMonitor_2"=5 | "HeightMonitor_2"=9 | "HeightMonitor_2"=13)) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    ("HeightMonitor_2"=0 -> next("HeightMonitor_2")=0) &
+    ("HeightMonitor_2"=1 -> next("HeightMonitor_2")=1) &
+    ("HeightMonitor_2"=5 -> next("HeightMonitor_2")=5) &
+    ("HeightMonitor_2"=9 -> next("HeightMonitor_2")=9) &
+    ("HeightMonitor_2"=13 -> next("HeightMonitor_2")=0) 
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("HeightMonitor_2")="HeightMonitor_2"
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  ((u="air_crash_1" & !("HeightMonitor_1"=2 | "HeightMonitor_1"=3 | "HeightMonitor_1"=4 | "HeightMonitor_1"=6 | "HeightMonitor_1"=7 | "HeightMonitor_1"=8 | "HeightMonitor_1"=10 | "HeightMonitor_1"=11 | "HeightMonitor_1"=12 | "HeightMonitor_1"=14 | "HeightMonitor_1"=15 | "HeightMonitor_1"=16)) -> (next(violation)=1)) &
+  ((c="air_crash_1") -> ("HeightMonitor_1"=2 | "HeightMonitor_1"=3 | "HeightMonitor_1"=4 | "HeightMonitor_1"=6 | "HeightMonitor_1"=7 | "HeightMonitor_1"=8 | "HeightMonitor_1"=10 | "HeightMonitor_1"=11 | "HeightMonitor_1"=12 | "HeightMonitor_1"=14 | "HeightMonitor_1"=15 | "HeightMonitor_1"=16)) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    ("HeightMonitor_1"=2 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=3 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=4 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=6 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=7 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=8 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=10 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=11 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=12 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=14 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=15 -> next("HeightMonitor_1")=-1) &
+    ("HeightMonitor_1"=16 -> next("HeightMonitor_1")=-1) 
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  ((c="descend_0_0") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=5 | "HeightMonitor_1"=9 | "HeightMonitor_1"=13)) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=5) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=9) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=13) 
+  )) &
+  ((c="descend_1_0") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=5 | "HeightMonitor_1"=9 | "HeightMonitor_1"=13)) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=1) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=5) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=13) 
+  )) &
+  ((c="descend_0_1") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=5 | "HeightMonitor_1"=9 | "HeightMonitor_1"=13)) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=1) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=6) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=10) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=14) 
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  ((c="descend_3_1") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=5 | "HeightMonitor_1"=9)) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=13) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=4) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=8) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=12) 
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  ((c="descend_2_0") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=5 | "HeightMonitor_1"=9 | "HeightMonitor_1"=13)) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=1) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=9) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=13) 
+  )) &
+  ((c="descend_1_1") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=5 | "HeightMonitor_1"=13)) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=9) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=3) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=7) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=16) 
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  ((c="descend_2_1") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=9 | "HeightMonitor_1"=13)) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=5) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=2) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=11) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=15) 
+  )) &
+  ((c="descend_3_0") -> ("HeightMonitor_1"=0 | "HeightMonitor_1"=1 | "HeightMonitor_1"=5 | "HeightMonitor_1"=9 | "HeightMonitor_1"=13)) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    ("HeightMonitor_1"=0 -> next("HeightMonitor_1")=0) &
+    ("HeightMonitor_1"=1 -> next("HeightMonitor_1")=1) &
+    ("HeightMonitor_1"=5 -> next("HeightMonitor_1")=5) &
+    ("HeightMonitor_1"=9 -> next("HeightMonitor_1")=9) &
+    ("HeightMonitor_1"=13 -> next("HeightMonitor_1")=0) 
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("HeightMonitor_1")="HeightMonitor_1"
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((u="air_crash_0" & !("HeightMonitor_0"=2 | "HeightMonitor_0"=3 | "HeightMonitor_0"=4 | "HeightMonitor_0"=6 | "HeightMonitor_0"=7 | "HeightMonitor_0"=8 | "HeightMonitor_0"=10 | "HeightMonitor_0"=11 | "HeightMonitor_0"=12 | "HeightMonitor_0"=14 | "HeightMonitor_0"=15 | "HeightMonitor_0"=16)) -> (next(violation)=1)) &
+  ((c="air_crash_0") -> ("HeightMonitor_0"=2 | "HeightMonitor_0"=3 | "HeightMonitor_0"=4 | "HeightMonitor_0"=6 | "HeightMonitor_0"=7 | "HeightMonitor_0"=8 | "HeightMonitor_0"=10 | "HeightMonitor_0"=11 | "HeightMonitor_0"=12 | "HeightMonitor_0"=14 | "HeightMonitor_0"=15 | "HeightMonitor_0"=16)) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    ("HeightMonitor_0"=2 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=3 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=4 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=6 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=7 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=8 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=10 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=11 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=12 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=14 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=15 -> next("HeightMonitor_0")=-1) &
+    ("HeightMonitor_0"=16 -> next("HeightMonitor_0")=-1) 
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((u="land_3" & !("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) -> (next(violation)=1)) &
+  ((c="land_3") -> ("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=0) 
+  )) &
+  ((c="descend_0_0") -> ("HeightMonitor_0"=0 | "HeightMonitor_0"=1 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    ("HeightMonitor_0"=0 -> next("HeightMonitor_0")=5) &
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=2) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=11) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=15) 
+  )) &
+  ((c="descend_1_0") -> ("HeightMonitor_0"=0 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    ("HeightMonitor_0"=0 -> next("HeightMonitor_0")=1) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=6) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=10) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=14) 
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((c="descend_2_0") -> ("HeightMonitor_0"=0 | "HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9)) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    ("HeightMonitor_0"=0 -> next("HeightMonitor_0")=13) &
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=4) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=8) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=12) 
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((c="descend_3_0") -> ("HeightMonitor_0"=0 | "HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=13)) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    ("HeightMonitor_0"=0 -> next("HeightMonitor_0")=9) &
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=3) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=7) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=16) 
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((u="land_0" & !("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) -> (next(violation)=1)) &
+  ((c="land_0") -> ("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=0) 
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((u="land_2" & !("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) -> (next(violation)=1)) &
+  ((c="land_2") -> ("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=0) 
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) &
+  ((u="land_1" & !("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) -> (next(violation)=1)) &
+  ((c="land_1") -> ("HeightMonitor_0"=1 | "HeightMonitor_0"=5 | "HeightMonitor_0"=9 | "HeightMonitor_0"=13)) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    ("HeightMonitor_0"=1 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=5 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=9 -> next("HeightMonitor_0")=0) &
+    ("HeightMonitor_0"=13 -> next("HeightMonitor_0")=0) 
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("HeightMonitor_0")="HeightMonitor_0"
+  )) 
+TRANS
+  ((u="extendFlight_3" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_3") -> ("ResponseMonitor"=0)) &
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  ((u="extendFlight_2" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_2") -> ("ResponseMonitor"=0)) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  ((u="extendFlight_1" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_1") -> ("ResponseMonitor"=0)) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  ((u="extendFlight_0" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_0") -> ("ResponseMonitor"=0)) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="approach_3") -> ("ResponseMonitor"=0)) &
+  (((c="approach_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="approach_2") -> ("ResponseMonitor"=0)) &
+  (((c="approach_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  ((c="approach_1") -> ("ResponseMonitor"=0)) &
+  (((c="approach_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="approach_0") -> ("ResponseMonitor"=0)) &
+  (((c="approach_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) 
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  ((c="descend_0_0") -> ("ResponseMonitor"=0 | "ResponseMonitor"=1)) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=1 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_1_0") -> ("ResponseMonitor"=0 | "ResponseMonitor"=2)) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=2 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_0_1") -> ("ResponseMonitor"=0 | "ResponseMonitor"=1)) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=1 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_1_3") -> ("ResponseMonitor"=0 | "ResponseMonitor"=2)) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=2 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_2_2") -> ("ResponseMonitor"=0 | "ResponseMonitor"=3)) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=3 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_3_1") -> ("ResponseMonitor"=0 | "ResponseMonitor"=4)) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=4 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_0_4") -> ("ResponseMonitor"=0 | "ResponseMonitor"=1)) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=1 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_2_3") -> ("ResponseMonitor"=0 | "ResponseMonitor"=3)) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=3 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_3_2") -> ("ResponseMonitor"=0 | "ResponseMonitor"=4)) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=4 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_1_4") -> ("ResponseMonitor"=0 | "ResponseMonitor"=2)) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=2 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_0_2") -> ("ResponseMonitor"=0 | "ResponseMonitor"=1)) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=1 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_2_0") -> ("ResponseMonitor"=0 | "ResponseMonitor"=3)) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=3 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_1_1") -> ("ResponseMonitor"=0 | "ResponseMonitor"=2)) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=2 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_0_3") -> ("ResponseMonitor"=0 | "ResponseMonitor"=1)) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=1 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_1_2") -> ("ResponseMonitor"=0 | "ResponseMonitor"=2)) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=2 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_2_1") -> ("ResponseMonitor"=0 | "ResponseMonitor"=3)) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=3 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_3_0") -> ("ResponseMonitor"=0 | "ResponseMonitor"=4)) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=4 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_3_3") -> ("ResponseMonitor"=0 | "ResponseMonitor"=4)) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=4 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_2_4") -> ("ResponseMonitor"=0 | "ResponseMonitor"=3)) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=3 -> next("ResponseMonitor")=0) 
+  )) &
+  ((c="descend_3_4") -> ("ResponseMonitor"=0 | "ResponseMonitor"=4)) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=0) &
+    ("ResponseMonitor"=4 -> next("ResponseMonitor")=0) 
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  ((u="requestLand_3" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_3") -> ("ResponseMonitor"=0)) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=4) 
+  )) &
+  ((u="requestLand_2" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_2") -> ("ResponseMonitor"=0)) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=3) 
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  ((u="requestLand_1" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_1") -> ("ResponseMonitor"=0)) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=2) 
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("ResponseMonitor")="ResponseMonitor"
+  )) &
+  ((u="requestLand_0" & !("ResponseMonitor"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_0") -> ("ResponseMonitor"=0)) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    ("ResponseMonitor"=0 -> next("ResponseMonitor")=1) 
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((u="extendFlight_2" & !("Airplane_2"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_2") -> ("Airplane_2"=0)) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    ("Airplane_2"=0 -> next("Airplane_2")=8) 
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((c="approach_2") -> ("Airplane_2"=6)) &
+  (((c="approach_2" & u=lambda)) -> (
+    ("Airplane_2"=6 -> next("Airplane_2")=7) 
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((u="control_all" & !("Airplane_2"=8)) -> (next(violation)=1)) &
+  ((c="control_all") -> ("Airplane_2"=8)) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    ("Airplane_2"=8 -> next("Airplane_2")=0) 
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((c="descend_2_2") -> ("Airplane_2"=1 | "Airplane_2"=3)) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    ("Airplane_2"=1 -> next("Airplane_2")=4) &
+    ("Airplane_2"=3 -> next("Airplane_2")=4) 
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((c="descend_2_3") -> ("Airplane_2"=1 | "Airplane_2"=2)) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    ("Airplane_2"=1 -> next("Airplane_2")=3) &
+    ("Airplane_2"=2 -> next("Airplane_2")=3) 
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((c="descend_2_0") -> ("Airplane_2"=1 | "Airplane_2"=5)) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    ("Airplane_2"=1 -> next("Airplane_2")=6) &
+    ("Airplane_2"=5 -> next("Airplane_2")=6) 
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((c="descend_2_1") -> ("Airplane_2"=1 | "Airplane_2"=4)) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    ("Airplane_2"=1 -> next("Airplane_2")=5) &
+    ("Airplane_2"=4 -> next("Airplane_2")=5) 
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((c="descend_2_4") -> ("Airplane_2"=1)) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    ("Airplane_2"=1 -> next("Airplane_2")=2) 
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  ((u="requestLand_2" & !("Airplane_2"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_2") -> ("Airplane_2"=0)) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    ("Airplane_2"=0 -> next("Airplane_2")=1) 
+  )) &
+  ((u="land_2" & !("Airplane_2"=7)) -> (next(violation)=1)) &
+  ((c="land_2") -> ("Airplane_2"=7)) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    ("Airplane_2"=7 -> next("Airplane_2")=8) 
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("Airplane_2")="Airplane_2"
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  ((c="approach_3") -> ("RampMonitor"=0 | "RampMonitor"=1)) &
+  (((c="approach_3" & u=lambda)) -> (
+    ("RampMonitor"=0 -> next("RampMonitor")=1) &
+    ("RampMonitor"=1 -> next("RampMonitor")=5) 
+  )) &
+  ((c="approach_2") -> ("RampMonitor"=0 | "RampMonitor"=1)) &
+  (((c="approach_2" & u=lambda)) -> (
+    ("RampMonitor"=0 -> next("RampMonitor")=1) &
+    ("RampMonitor"=1 -> next("RampMonitor")=4) 
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  ((c="approach_1") -> ("RampMonitor"=0 | "RampMonitor"=1)) &
+  (((c="approach_1" & u=lambda)) -> (
+    ("RampMonitor"=0 -> next("RampMonitor")=1) &
+    ("RampMonitor"=1 -> next("RampMonitor")=3) 
+  )) &
+  ((c="approach_0") -> ("RampMonitor"=0 | "RampMonitor"=1)) &
+  (((c="approach_0" & u=lambda)) -> (
+    ("RampMonitor"=0 -> next("RampMonitor")=1) &
+    ("RampMonitor"=1 -> next("RampMonitor")=2) 
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  ((u="land_crash" & !("RampMonitor"=2 | "RampMonitor"=3 | "RampMonitor"=4 | "RampMonitor"=5)) -> (next(violation)=1)) &
+  ((c="land_crash") -> ("RampMonitor"=2 | "RampMonitor"=3 | "RampMonitor"=4 | "RampMonitor"=5)) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    ("RampMonitor"=2 -> next("RampMonitor")=-1) &
+    ("RampMonitor"=3 -> next("RampMonitor")=-1) &
+    ("RampMonitor"=4 -> next("RampMonitor")=-1) &
+    ("RampMonitor"=5 -> next("RampMonitor")=-1) 
+  )) &
+  ((u="land_3" & !("RampMonitor"=1)) -> (next(violation)=1)) &
+  ((c="land_3") -> ("RampMonitor"=1)) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    ("RampMonitor"=1 -> next("RampMonitor")=0) 
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  ((u="land_0" & !("RampMonitor"=1)) -> (next(violation)=1)) &
+  ((c="land_0") -> ("RampMonitor"=1)) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    ("RampMonitor"=1 -> next("RampMonitor")=0) 
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  ((u="land_2" & !("RampMonitor"=1)) -> (next(violation)=1)) &
+  ((c="land_2") -> ("RampMonitor"=1)) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    ("RampMonitor"=1 -> next("RampMonitor")=0) 
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) &
+  ((u="land_1" & !("RampMonitor"=1)) -> (next(violation)=1)) &
+  ((c="land_1") -> ("RampMonitor"=1)) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    ("RampMonitor"=1 -> next("RampMonitor")=0) 
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("RampMonitor")="RampMonitor"
+  )) 
+TRANS
+  ((u="extendFlight_3" & !("Airplane_3"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_3") -> ("Airplane_3"=0)) &
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    ("Airplane_3"=0 -> next("Airplane_3")=8) 
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((c="approach_3") -> ("Airplane_3"=6)) &
+  (((c="approach_3" & u=lambda)) -> (
+    ("Airplane_3"=6 -> next("Airplane_3")=7) 
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((u="control_all" & !("Airplane_3"=8)) -> (next(violation)=1)) &
+  ((c="control_all") -> ("Airplane_3"=8)) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    ("Airplane_3"=8 -> next("Airplane_3")=0) 
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((u="land_3" & !("Airplane_3"=7)) -> (next(violation)=1)) &
+  ((c="land_3") -> ("Airplane_3"=7)) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    ("Airplane_3"=7 -> next("Airplane_3")=8) 
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((c="descend_3_1") -> ("Airplane_3"=1 | "Airplane_3"=4)) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    ("Airplane_3"=1 -> next("Airplane_3")=5) &
+    ("Airplane_3"=4 -> next("Airplane_3")=5) 
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((c="descend_3_2") -> ("Airplane_3"=1 | "Airplane_3"=3)) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    ("Airplane_3"=1 -> next("Airplane_3")=4) &
+    ("Airplane_3"=3 -> next("Airplane_3")=4) 
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((c="descend_3_0") -> ("Airplane_3"=1 | "Airplane_3"=5)) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    ("Airplane_3"=1 -> next("Airplane_3")=6) &
+    ("Airplane_3"=5 -> next("Airplane_3")=6) 
+  )) &
+  ((c="descend_3_3") -> ("Airplane_3"=1 | "Airplane_3"=2)) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    ("Airplane_3"=1 -> next("Airplane_3")=3) &
+    ("Airplane_3"=2 -> next("Airplane_3")=3) 
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((c="descend_3_4") -> ("Airplane_3"=1)) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    ("Airplane_3"=1 -> next("Airplane_3")=2) 
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  ((u="requestLand_3" & !("Airplane_3"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_3") -> ("Airplane_3"=0)) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    ("Airplane_3"=0 -> next("Airplane_3")=1) 
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("Airplane_3")="Airplane_3"
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((u="extendFlight_0" & !("Airplane_0"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_0") -> ("Airplane_0"=0)) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    ("Airplane_0"=0 -> next("Airplane_0")=5) 
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="approach_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((c="approach_0") -> ("Airplane_0"=3)) &
+  (((c="approach_0" & u=lambda)) -> (
+    ("Airplane_0"=3 -> next("Airplane_0")=4) 
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((u="control_all" & !("Airplane_0"=5)) -> (next(violation)=1)) &
+  ((c="control_all") -> ("Airplane_0"=5)) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    ("Airplane_0"=5 -> next("Airplane_0")=0) 
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((c="descend_0_0") -> ("Airplane_0"=1 | "Airplane_0"=2)) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    ("Airplane_0"=1 -> next("Airplane_0")=3) &
+    ("Airplane_0"=2 -> next("Airplane_0")=3) 
+  )) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((c="descend_0_1") -> ("Airplane_0"=1 | "Airplane_0"=7)) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    ("Airplane_0"=1 -> next("Airplane_0")=2) &
+    ("Airplane_0"=7 -> next("Airplane_0")=2) 
+  )) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((c="descend_0_4") -> ("Airplane_0"=1)) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    ("Airplane_0"=1 -> next("Airplane_0")=8) 
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((c="descend_0_2") -> ("Airplane_0"=1 | "Airplane_0"=6)) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    ("Airplane_0"=1 -> next("Airplane_0")=7) &
+    ("Airplane_0"=6 -> next("Airplane_0")=7) 
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((c="descend_0_3") -> ("Airplane_0"=1 | "Airplane_0"=8)) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    ("Airplane_0"=1 -> next("Airplane_0")=6) &
+    ("Airplane_0"=8 -> next("Airplane_0")=6) 
+  )) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((u="land_0" & !("Airplane_0"=4)) -> (next(violation)=1)) &
+  ((c="land_0") -> ("Airplane_0"=4)) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    ("Airplane_0"=4 -> next("Airplane_0")=5) 
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    next("Airplane_0")="Airplane_0"
+  )) &
+  ((u="requestLand_0" & !("Airplane_0"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_0") -> ("Airplane_0"=0)) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    ("Airplane_0"=0 -> next("Airplane_0")=1) 
+  )) 
+TRANS
+  (((u="extendFlight_3") | (c="extendFlight_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="extendFlight_2") | (c="extendFlight_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((u="extendFlight_1" & !("Airplane_1"=0)) -> (next(violation)=1)) &
+  ((c="extendFlight_1") -> ("Airplane_1"=0)) &
+  (((u="extendFlight_1") | (c="extendFlight_1" & u=lambda)) -> (
+    ("Airplane_1"=0 -> next("Airplane_1")=4) 
+  )) &
+  (((u="extendFlight_0") | (c="extendFlight_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="approach_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="approach_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="air_crash_0") | (c="air_crash_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="air_crash_1") | (c="air_crash_1" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="air_crash_2") | (c="air_crash_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((c="approach_1") -> ("Airplane_1"=2)) &
+  (((c="approach_1" & u=lambda)) -> (
+    ("Airplane_1"=2 -> next("Airplane_1")=3) 
+  )) &
+  (((c="approach_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="air_crash_3") | (c="air_crash_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="air_crash_4") | (c="air_crash_4" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((u="control_all" & !("Airplane_1"=4)) -> (next(violation)=1)) &
+  ((c="control_all") -> ("Airplane_1"=4)) &
+  (((u="control_all") | (c="control_all" & u=lambda)) -> (
+    ("Airplane_1"=4 -> next("Airplane_1")=0) 
+  )) &
+  (((u="land_crash") | (c="land_crash" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="land_3") | (c="land_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_0_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((c="descend_1_0") -> ("Airplane_1"=1 | "Airplane_1"=6)) &
+  (((c="descend_1_0" & u=lambda)) -> (
+    ("Airplane_1"=1 -> next("Airplane_1")=2) &
+    ("Airplane_1"=6 -> next("Airplane_1")=2) 
+  )) &
+  (((c="descend_0_1" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((c="descend_1_3") -> ("Airplane_1"=1 | "Airplane_1"=7)) &
+  (((c="descend_1_3" & u=lambda)) -> (
+    ("Airplane_1"=1 -> next("Airplane_1")=8) &
+    ("Airplane_1"=7 -> next("Airplane_1")=8) 
+  )) &
+  (((c="descend_2_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_3_1" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_0_4" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_2_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_3_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((c="descend_1_4") -> ("Airplane_1"=1)) &
+  (((c="descend_1_4" & u=lambda)) -> (
+    ("Airplane_1"=1 -> next("Airplane_1")=7) 
+  )) &
+  (((c="descend_0_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_2_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((c="descend_1_1") -> ("Airplane_1"=1 | "Airplane_1"=5)) &
+  (((c="descend_1_1" & u=lambda)) -> (
+    ("Airplane_1"=1 -> next("Airplane_1")=6) &
+    ("Airplane_1"=5 -> next("Airplane_1")=6) 
+  )) &
+  (((c="descend_0_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((c="descend_1_2") -> ("Airplane_1"=1 | "Airplane_1"=8)) &
+  (((c="descend_1_2" & u=lambda)) -> (
+    ("Airplane_1"=1 -> next("Airplane_1")=5) &
+    ("Airplane_1"=8 -> next("Airplane_1")=5) 
+  )) &
+  (((c="descend_2_1" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_3_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_3_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_2_4" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((c="descend_3_4" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="land_0") | (c="land_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="requestLand_3") | (c="requestLand_3" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="requestLand_2") | (c="requestLand_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  (((u="land_2") | (c="land_2" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) &
+  ((u="requestLand_1" & !("Airplane_1"=0)) -> (next(violation)=1)) &
+  ((c="requestLand_1") -> ("Airplane_1"=0)) &
+  (((u="requestLand_1") | (c="requestLand_1" & u=lambda)) -> (
+    ("Airplane_1"=0 -> next("Airplane_1")=1) 
+  )) &
+  ((u="land_1" & !("Airplane_1"=3)) -> (next(violation)=1)) &
+  ((c="land_1") -> ("Airplane_1"=3)) &
+  (((u="land_1") | (c="land_1" & u=lambda)) -> (
+    ("Airplane_1"=3 -> next("Airplane_1")=4) 
+  )) &
+  (((u="requestLand_0") | (c="requestLand_0" & u=lambda)) -> (
+    next("Airplane_1")="Airplane_1"
+  )) 
+FULL_OBS_CTL_GOAL
+  AG(EF(
+    violation | (
+      ("Airplane_2"=0) &
+      ("Airplane_3"=0) &
+      ("Airplane_0"=0) &
+      ("Airplane_1"=0) 
+    )
+  ))

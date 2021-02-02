@@ -1,0 +1,118 @@
+MODULE main
+DOMAINNAME DirectedController
+PROBLEMNAME Goal
+IVAR
+  c: {
+    lambda,
+    "step_0",
+    "think_0",
+    "eat_0",
+    "take_0_0",
+    "release_0_0",
+    "eat_all"
+  };
+VAR
+  "Monitor_0":0..1;
+  "Philosopher_0":0..8;
+  "Fork_0":0..1;
+  u: {
+    lambda,
+    "step_0",
+    "think_0",
+    "eat_0",
+    "release_0_0",
+    "eat_all"
+  };
+  violation:0..1;
+INIT (
+  "Monitor_0"=0&
+  "Philosopher_0"=0&
+  "Fork_0"=0
+)
+TRANS
+  (violation=1 -> next(violation)=1) &
+  (c=lambda -> violation=1)
+TRANS
+  (((u="step_0") | (c="step_0" & u=lambda)) -> (
+    next("Monitor_0")="Monitor_0"
+  )) &
+  (((u="think_0") | (c="think_0" & u=lambda)) -> (
+    next("Monitor_0")="Monitor_0"
+  )) &
+  ((u="eat_0" & !("Monitor_0"=0 | "Monitor_0"=1)) -> (next(violation)=1)) &
+  ((c="eat_0") -> ("Monitor_0"=0 | "Monitor_0"=1)) &
+  (((u="eat_0") | (c="eat_0" & u=lambda)) -> (
+    ("Monitor_0"=0 -> next("Monitor_0")=1) &
+    ("Monitor_0"=1 -> next("Monitor_0")=1) 
+  )) &
+  (((c="take_0_0" & u=lambda)) -> (
+    next("Monitor_0")="Monitor_0"
+  )) &
+  (((u="release_0_0") | (c="release_0_0" & u=lambda)) -> (
+    next("Monitor_0")="Monitor_0"
+  )) &
+  ((u="eat_all" & !("Monitor_0"=1)) -> (next(violation)=1)) &
+  ((c="eat_all") -> ("Monitor_0"=1)) &
+  (((u="eat_all") | (c="eat_all" & u=lambda)) -> (
+    ("Monitor_0"=1 -> next("Monitor_0")=0) 
+  )) 
+TRANS
+  ((u="step_0" & !("Philosopher_0"=2 | "Philosopher_0"=3 | "Philosopher_0"=4)) -> (next(violation)=1)) &
+  ((c="step_0") -> ("Philosopher_0"=2 | "Philosopher_0"=3 | "Philosopher_0"=4)) &
+  (((u="step_0") | (c="step_0" & u=lambda)) -> (
+    ("Philosopher_0"=2 -> next("Philosopher_0")=3) &
+    ("Philosopher_0"=3 -> next("Philosopher_0")=4) &
+    ("Philosopher_0"=4 -> next("Philosopher_0")=5) 
+  )) &
+  ((u="think_0" & !("Philosopher_0"=0)) -> (next(violation)=1)) &
+  ((c="think_0") -> ("Philosopher_0"=0)) &
+  (((u="think_0") | (c="think_0" & u=lambda)) -> (
+    ("Philosopher_0"=0 -> next("Philosopher_0")=1) 
+  )) &
+  ((u="eat_0" & !("Philosopher_0"=6)) -> (next(violation)=1)) &
+  ((c="eat_0") -> ("Philosopher_0"=6)) &
+  (((u="eat_0") | (c="eat_0" & u=lambda)) -> (
+    ("Philosopher_0"=6 -> next("Philosopher_0")=7) 
+  )) &
+  ((c="take_0_0") -> ("Philosopher_0"=1 | "Philosopher_0"=5)) &
+  (((c="take_0_0" & u=lambda)) -> (
+    ("Philosopher_0"=1 -> next("Philosopher_0")=2) &
+    ("Philosopher_0"=5 -> next("Philosopher_0")=6) 
+  )) &
+  ((u="release_0_0" & !("Philosopher_0"=7 | "Philosopher_0"=8)) -> (next(violation)=1)) &
+  ((c="release_0_0") -> ("Philosopher_0"=7 | "Philosopher_0"=8)) &
+  (((u="release_0_0") | (c="release_0_0" & u=lambda)) -> (
+    ("Philosopher_0"=7 -> next("Philosopher_0")=8) &
+    ("Philosopher_0"=8 -> next("Philosopher_0")=0) 
+  )) &
+  (((u="eat_all") | (c="eat_all" & u=lambda)) -> (
+    next("Philosopher_0")="Philosopher_0"
+  )) 
+TRANS
+  (((u="step_0") | (c="step_0" & u=lambda)) -> (
+    next("Fork_0")="Fork_0"
+  )) &
+  (((u="think_0") | (c="think_0" & u=lambda)) -> (
+    next("Fork_0")="Fork_0"
+  )) &
+  (((u="eat_0") | (c="eat_0" & u=lambda)) -> (
+    next("Fork_0")="Fork_0"
+  )) &
+  ((c="take_0_0") -> ("Fork_0"=0)) &
+  (((c="take_0_0" & u=lambda)) -> (
+    ("Fork_0"=0 -> next("Fork_0")=1) 
+  )) &
+  ((u="release_0_0" & !("Fork_0"=1)) -> (next(violation)=1)) &
+  ((c="release_0_0") -> ("Fork_0"=1)) &
+  (((u="release_0_0") | (c="release_0_0" & u=lambda)) -> (
+    ("Fork_0"=1 -> next("Fork_0")=0) 
+  )) &
+  (((u="eat_all") | (c="eat_all" & u=lambda)) -> (
+    next("Fork_0")="Fork_0"
+  )) 
+FULL_OBS_CTL_GOAL
+  AG(EF(
+    violation | (
+      ("Monitor_0"=0) 
+    )
+  ))

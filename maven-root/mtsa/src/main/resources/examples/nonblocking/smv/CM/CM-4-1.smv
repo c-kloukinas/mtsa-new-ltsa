@@ -1,0 +1,1216 @@
+MODULE main
+DOMAINNAME DirectedController
+PROBLEMNAME Goal
+IVAR
+  c: {
+    lambda,
+    "cat_turn",
+    "mouse_0_move_1",
+    "mouse_0_move_0",
+    "mouse_2_move_2",
+    "mouse_1_move_0",
+    "mouse_1_move_1",
+    "mouse_2_move_0",
+    "mouse_3_move_2",
+    "mouse_0_move_2",
+    "mouse_1_move_2",
+    "mouse_2_move_1",
+    "mouse_3_move_1",
+    "mouse_3_move_0",
+    "cat_1_move_1",
+    "cat_0_move_0",
+    "cat_1_move_0",
+    "cat_0_move_1",
+    "cat_2_move_1",
+    "cat_0_move_2",
+    "cat_1_move_2",
+    "cat_2_move_2",
+    "cat_3_move_2",
+    "safe",
+    "mouse_turn",
+    "cat_3_move_0",
+    "cat_3_move_1",
+    "cat_2_move_0"
+  };
+VAR
+  "Mouse_3":-1..10;
+  "Mouse_2":-1..10;
+  "Mouse_1":-1..10;
+  "Mouse_0":-1..10;
+  "Cat_3":-1..9;
+  "Cat_2":-1..9;
+  "Cat_1":-1..9;
+  "Cat_0":-1..9;
+  u: {
+    lambda,
+    "cat_1_move_1",
+    "cat_0_move_0",
+    "cat_1_move_0",
+    "cat_0_move_1",
+    "cat_2_move_1",
+    "cat_0_move_2",
+    "cat_1_move_2",
+    "cat_2_move_2",
+    "cat_turn",
+    "cat_3_move_2",
+    "safe",
+    "mouse_turn",
+    "cat_3_move_0",
+    "cat_3_move_1",
+    "cat_2_move_0"
+  };
+  violation:0..1;
+INIT (
+  "Mouse_3"=0&
+  "Mouse_2"=0&
+  "Mouse_1"=0&
+  "Mouse_0"=0&
+  "Cat_3"=0&
+  "Cat_2"=0&
+  "Cat_1"=0&
+  "Cat_0"=0
+)
+TRANS
+  (violation=1 -> next(violation)=1) &
+  (c=lambda -> violation=1)
+TRANS
+  ((u="cat_turn" & !("Mouse_3"=3 | "Mouse_3"=6 | "Mouse_3"=9)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Mouse_3"=3 | "Mouse_3"=6 | "Mouse_3"=9)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Mouse_3"=3 -> next("Mouse_3")=4) &
+    ("Mouse_3"=6 -> next("Mouse_3")=7) &
+    ("Mouse_3"=9 -> next("Mouse_3")=0) 
+  )) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  ((c="mouse_3_move_2") -> ("Mouse_3"=1 | "Mouse_3"=5)) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    ("Mouse_3"=1 -> next("Mouse_3")=9) &
+    ("Mouse_3"=5 -> next("Mouse_3")=9) 
+  )) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    next("Mouse_3")="Mouse_3"
+  )) &
+  ((c="mouse_3_move_1") -> ("Mouse_3"=1 | "Mouse_3"=5 | "Mouse_3"=8)) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    ("Mouse_3"=1 -> next("Mouse_3")=2) &
+    ("Mouse_3"=5 -> next("Mouse_3")=2) &
+    ("Mouse_3"=8 -> next("Mouse_3")=2) 
+  )) &
+  ((c="mouse_3_move_0") -> ("Mouse_3"=5 | "Mouse_3"=8)) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    ("Mouse_3"=5 -> next("Mouse_3")=6) &
+    ("Mouse_3"=8 -> next("Mouse_3")=6) 
+  )) &
+  ((u="cat_1_move_1" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_1_move_1") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_0_move_0" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_0_move_0") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=-1) 
+  )) &
+  ((u="cat_1_move_0" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_1_move_0") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=-1) 
+  )) &
+  ((u="cat_0_move_1" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_0_move_1") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_2_move_1" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_2_move_1") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_0_move_2" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_0_move_2") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=-1) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_1_move_2" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_1_move_2") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=-1) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_2_move_2" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_2_move_2") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=-1) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_3_move_2" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_3_move_2") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=-1) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="safe" & !("Mouse_3"=2)) -> (next(violation)=1)) &
+  ((c="safe") -> ("Mouse_3"=2)) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    ("Mouse_3"=2 -> next("Mouse_3")=3) 
+  )) &
+  ((u="mouse_turn" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=1) &
+    ("Mouse_3"=4 -> next("Mouse_3")=5) &
+    ("Mouse_3"=7 -> next("Mouse_3")=8) 
+  )) &
+  ((u="cat_3_move_0" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_3_move_0") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=-1) 
+  )) &
+  ((u="cat_3_move_1" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_3_move_1") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=7) 
+  )) &
+  ((u="cat_2_move_0" & !("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_2_move_0") -> ("Mouse_3"=0 | "Mouse_3"=4 | "Mouse_3"=7)) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    ("Mouse_3"=0 -> next("Mouse_3")=0) &
+    ("Mouse_3"=4 -> next("Mouse_3")=4) &
+    ("Mouse_3"=7 -> next("Mouse_3")=-1) 
+  )) 
+TRANS
+  ((u="cat_turn" & !("Mouse_2"=3 | "Mouse_2"=6 | "Mouse_2"=9)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Mouse_2"=3 | "Mouse_2"=6 | "Mouse_2"=9)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Mouse_2"=3 -> next("Mouse_2")=4) &
+    ("Mouse_2"=6 -> next("Mouse_2")=7) &
+    ("Mouse_2"=9 -> next("Mouse_2")=0) 
+  )) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  ((c="mouse_2_move_2") -> ("Mouse_2"=1 | "Mouse_2"=5)) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    ("Mouse_2"=1 -> next("Mouse_2")=9) &
+    ("Mouse_2"=5 -> next("Mouse_2")=9) 
+  )) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  ((c="mouse_2_move_0") -> ("Mouse_2"=5 | "Mouse_2"=8)) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    ("Mouse_2"=5 -> next("Mouse_2")=6) &
+    ("Mouse_2"=8 -> next("Mouse_2")=6) 
+  )) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  ((c="mouse_2_move_1") -> ("Mouse_2"=1 | "Mouse_2"=5 | "Mouse_2"=8)) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    ("Mouse_2"=1 -> next("Mouse_2")=2) &
+    ("Mouse_2"=5 -> next("Mouse_2")=2) &
+    ("Mouse_2"=8 -> next("Mouse_2")=2) 
+  )) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    next("Mouse_2")="Mouse_2"
+  )) &
+  ((u="cat_1_move_1" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_1_move_1") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_0_move_0" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_0_move_0") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=-1) 
+  )) &
+  ((u="cat_1_move_0" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_1_move_0") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=-1) 
+  )) &
+  ((u="cat_0_move_1" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_0_move_1") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_2_move_1" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_2_move_1") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_0_move_2" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_0_move_2") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=-1) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_1_move_2" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_1_move_2") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=-1) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_2_move_2" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_2_move_2") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=-1) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_3_move_2" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_3_move_2") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=-1) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="safe" & !("Mouse_2"=2)) -> (next(violation)=1)) &
+  ((c="safe") -> ("Mouse_2"=2)) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    ("Mouse_2"=2 -> next("Mouse_2")=3) 
+  )) &
+  ((u="mouse_turn" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=1) &
+    ("Mouse_2"=4 -> next("Mouse_2")=5) &
+    ("Mouse_2"=7 -> next("Mouse_2")=8) 
+  )) &
+  ((u="cat_3_move_0" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_3_move_0") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=-1) 
+  )) &
+  ((u="cat_3_move_1" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_3_move_1") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=7) 
+  )) &
+  ((u="cat_2_move_0" & !("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_2_move_0") -> ("Mouse_2"=0 | "Mouse_2"=4 | "Mouse_2"=7)) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    ("Mouse_2"=0 -> next("Mouse_2")=0) &
+    ("Mouse_2"=4 -> next("Mouse_2")=4) &
+    ("Mouse_2"=7 -> next("Mouse_2")=-1) 
+  )) 
+TRANS
+  ((u="cat_turn" & !("Mouse_1"=2 | "Mouse_1"=4 | "Mouse_1"=7)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Mouse_1"=2 | "Mouse_1"=4 | "Mouse_1"=7)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Mouse_1"=2 -> next("Mouse_1")=0) &
+    ("Mouse_1"=4 -> next("Mouse_1")=5) &
+    ("Mouse_1"=7 -> next("Mouse_1")=8) 
+  )) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  ((c="mouse_1_move_0") -> ("Mouse_1"=6 | "Mouse_1"=9)) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    ("Mouse_1"=6 -> next("Mouse_1")=7) &
+    ("Mouse_1"=9 -> next("Mouse_1")=7) 
+  )) &
+  ((c="mouse_1_move_1") -> ("Mouse_1"=1 | "Mouse_1"=6 | "Mouse_1"=9)) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    ("Mouse_1"=1 -> next("Mouse_1")=3) &
+    ("Mouse_1"=6 -> next("Mouse_1")=3) &
+    ("Mouse_1"=9 -> next("Mouse_1")=3) 
+  )) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  ((c="mouse_1_move_2") -> ("Mouse_1"=1 | "Mouse_1"=6)) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    ("Mouse_1"=1 -> next("Mouse_1")=2) &
+    ("Mouse_1"=6 -> next("Mouse_1")=2) 
+  )) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    next("Mouse_1")="Mouse_1"
+  )) &
+  ((u="cat_1_move_1" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_1") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_0_move_0" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_0") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=-1) 
+  )) &
+  ((u="cat_1_move_0" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_0") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=-1) 
+  )) &
+  ((u="cat_0_move_1" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_1") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_2_move_1" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_1") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_0_move_2" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_2") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=-1) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_1_move_2" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_2") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=-1) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_2_move_2" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_2") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=-1) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_3_move_2" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_2") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=-1) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="safe" & !("Mouse_1"=3)) -> (next(violation)=1)) &
+  ((c="safe") -> ("Mouse_1"=3)) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    ("Mouse_1"=3 -> next("Mouse_1")=4) 
+  )) &
+  ((u="mouse_turn" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=1) &
+    ("Mouse_1"=5 -> next("Mouse_1")=6) &
+    ("Mouse_1"=8 -> next("Mouse_1")=9) 
+  )) &
+  ((u="cat_3_move_0" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_0") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=-1) 
+  )) &
+  ((u="cat_3_move_1" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_1") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=8) 
+  )) &
+  ((u="cat_2_move_0" & !("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_0") -> ("Mouse_1"=0 | "Mouse_1"=5 | "Mouse_1"=8)) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    ("Mouse_1"=0 -> next("Mouse_1")=0) &
+    ("Mouse_1"=5 -> next("Mouse_1")=5) &
+    ("Mouse_1"=8 -> next("Mouse_1")=-1) 
+  )) 
+TRANS
+  ((u="cat_turn" & !("Mouse_0"=2 | "Mouse_0"=4 | "Mouse_0"=7)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Mouse_0"=2 | "Mouse_0"=4 | "Mouse_0"=7)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Mouse_0"=2 -> next("Mouse_0")=0) &
+    ("Mouse_0"=4 -> next("Mouse_0")=5) &
+    ("Mouse_0"=7 -> next("Mouse_0")=8) 
+  )) &
+  ((c="mouse_0_move_1") -> ("Mouse_0"=1 | "Mouse_0"=6 | "Mouse_0"=9)) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    ("Mouse_0"=1 -> next("Mouse_0")=3) &
+    ("Mouse_0"=6 -> next("Mouse_0")=3) &
+    ("Mouse_0"=9 -> next("Mouse_0")=3) 
+  )) &
+  ((c="mouse_0_move_0") -> ("Mouse_0"=6 | "Mouse_0"=9)) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    ("Mouse_0"=6 -> next("Mouse_0")=7) &
+    ("Mouse_0"=9 -> next("Mouse_0")=7) 
+  )) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  ((c="mouse_0_move_2") -> ("Mouse_0"=1 | "Mouse_0"=6)) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    ("Mouse_0"=1 -> next("Mouse_0")=2) &
+    ("Mouse_0"=6 -> next("Mouse_0")=2) 
+  )) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    next("Mouse_0")="Mouse_0"
+  )) &
+  ((u="cat_1_move_1" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_1") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_0_move_0" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_0") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=-1) 
+  )) &
+  ((u="cat_1_move_0" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_0") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=-1) 
+  )) &
+  ((u="cat_0_move_1" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_1") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_2_move_1" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_1") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_0_move_2" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_2") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=-1) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_1_move_2" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_2") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=-1) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_2_move_2" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_2") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=-1) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_3_move_2" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_2") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=-1) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="safe" & !("Mouse_0"=3)) -> (next(violation)=1)) &
+  ((c="safe") -> ("Mouse_0"=3)) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    ("Mouse_0"=3 -> next("Mouse_0")=4) 
+  )) &
+  ((u="mouse_turn" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=1) &
+    ("Mouse_0"=5 -> next("Mouse_0")=6) &
+    ("Mouse_0"=8 -> next("Mouse_0")=9) 
+  )) &
+  ((u="cat_3_move_0" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_0") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=-1) 
+  )) &
+  ((u="cat_3_move_1" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_1") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=8) 
+  )) &
+  ((u="cat_2_move_0" & !("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_0") -> ("Mouse_0"=0 | "Mouse_0"=5 | "Mouse_0"=8)) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    ("Mouse_0"=0 -> next("Mouse_0")=0) &
+    ("Mouse_0"=5 -> next("Mouse_0")=5) &
+    ("Mouse_0"=8 -> next("Mouse_0")=-1) 
+  )) 
+TRANS
+  ((u="cat_turn" & !("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=2) &
+    ("Cat_3"=4 -> next("Cat_3")=5) &
+    ("Cat_3"=7 -> next("Cat_3")=8) 
+  )) &
+  ((c="mouse_0_move_1") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_0_move_0") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=-1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_2_move_2") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=-1) 
+  )) &
+  ((c="mouse_1_move_0") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=-1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_1_move_1") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_2_move_0") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=-1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_3_move_2") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=-1) 
+  )) &
+  ((c="mouse_0_move_2") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=-1) 
+  )) &
+  ((c="mouse_1_move_2") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=-1) 
+  )) &
+  ((c="mouse_2_move_1") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_3_move_1") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  ((c="mouse_3_move_0") -> ("Cat_3"=1 | "Cat_3"=4 | "Cat_3"=7)) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    ("Cat_3"=1 -> next("Cat_3")=-1) &
+    ("Cat_3"=4 -> next("Cat_3")=4) &
+    ("Cat_3"=7 -> next("Cat_3")=7) 
+  )) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  ((u="cat_3_move_2" & !("Cat_3"=5 | "Cat_3"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_2") -> ("Cat_3"=5 | "Cat_3"=8)) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    ("Cat_3"=5 -> next("Cat_3")=6) &
+    ("Cat_3"=8 -> next("Cat_3")=6) 
+  )) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) &
+  ((u="mouse_turn" & !("Cat_3"=0 | "Cat_3"=3 | "Cat_3"=6)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Cat_3"=0 | "Cat_3"=3 | "Cat_3"=6)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Cat_3"=0 -> next("Cat_3")=1) &
+    ("Cat_3"=3 -> next("Cat_3")=4) &
+    ("Cat_3"=6 -> next("Cat_3")=7) 
+  )) &
+  ((u="cat_3_move_0" & !("Cat_3"=2 | "Cat_3"=5)) -> (next(violation)=1)) &
+  ((c="cat_3_move_0") -> ("Cat_3"=2 | "Cat_3"=5)) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    ("Cat_3"=2 -> next("Cat_3")=0) &
+    ("Cat_3"=5 -> next("Cat_3")=0) 
+  )) &
+  ((u="cat_3_move_1" & !("Cat_3"=2 | "Cat_3"=5 | "Cat_3"=8)) -> (next(violation)=1)) &
+  ((c="cat_3_move_1") -> ("Cat_3"=2 | "Cat_3"=5 | "Cat_3"=8)) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    ("Cat_3"=2 -> next("Cat_3")=3) &
+    ("Cat_3"=5 -> next("Cat_3")=3) &
+    ("Cat_3"=8 -> next("Cat_3")=3) 
+  )) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    next("Cat_3")="Cat_3"
+  )) 
+TRANS
+  ((u="cat_turn" & !("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=2) &
+    ("Cat_2"=4 -> next("Cat_2")=5) &
+    ("Cat_2"=7 -> next("Cat_2")=8) 
+  )) &
+  ((c="mouse_0_move_1") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_0_move_0") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=-1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_2_move_2") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=-1) 
+  )) &
+  ((c="mouse_1_move_0") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=-1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_1_move_1") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_2_move_0") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=-1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_3_move_2") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=-1) 
+  )) &
+  ((c="mouse_0_move_2") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=-1) 
+  )) &
+  ((c="mouse_1_move_2") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=-1) 
+  )) &
+  ((c="mouse_2_move_1") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_3_move_1") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  ((c="mouse_3_move_0") -> ("Cat_2"=1 | "Cat_2"=4 | "Cat_2"=7)) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    ("Cat_2"=1 -> next("Cat_2")=-1) &
+    ("Cat_2"=4 -> next("Cat_2")=4) &
+    ("Cat_2"=7 -> next("Cat_2")=7) 
+  )) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  ((u="cat_2_move_1" & !("Cat_2"=2 | "Cat_2"=5 | "Cat_2"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_1") -> ("Cat_2"=2 | "Cat_2"=5 | "Cat_2"=8)) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    ("Cat_2"=2 -> next("Cat_2")=3) &
+    ("Cat_2"=5 -> next("Cat_2")=3) &
+    ("Cat_2"=8 -> next("Cat_2")=3) 
+  )) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  ((u="cat_2_move_2" & !("Cat_2"=5 | "Cat_2"=8)) -> (next(violation)=1)) &
+  ((c="cat_2_move_2") -> ("Cat_2"=5 | "Cat_2"=8)) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    ("Cat_2"=5 -> next("Cat_2")=6) &
+    ("Cat_2"=8 -> next("Cat_2")=6) 
+  )) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  ((u="mouse_turn" & !("Cat_2"=0 | "Cat_2"=3 | "Cat_2"=6)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Cat_2"=0 | "Cat_2"=3 | "Cat_2"=6)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Cat_2"=0 -> next("Cat_2")=1) &
+    ("Cat_2"=3 -> next("Cat_2")=4) &
+    ("Cat_2"=6 -> next("Cat_2")=7) 
+  )) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    next("Cat_2")="Cat_2"
+  )) &
+  ((u="cat_2_move_0" & !("Cat_2"=2 | "Cat_2"=5)) -> (next(violation)=1)) &
+  ((c="cat_2_move_0") -> ("Cat_2"=2 | "Cat_2"=5)) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    ("Cat_2"=2 -> next("Cat_2")=0) &
+    ("Cat_2"=5 -> next("Cat_2")=0) 
+  )) 
+TRANS
+  ((u="cat_turn" & !("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=2) &
+    ("Cat_1"=4 -> next("Cat_1")=5) &
+    ("Cat_1"=7 -> next("Cat_1")=8) 
+  )) &
+  ((c="mouse_0_move_1") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_0_move_0") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=-1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_2_move_2") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=-1) 
+  )) &
+  ((c="mouse_1_move_0") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=-1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_1_move_1") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_2_move_0") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=-1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_3_move_2") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=-1) 
+  )) &
+  ((c="mouse_0_move_2") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=-1) 
+  )) &
+  ((c="mouse_1_move_2") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=-1) 
+  )) &
+  ((c="mouse_2_move_1") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_3_move_1") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((c="mouse_3_move_0") -> ("Cat_1"=1 | "Cat_1"=4 | "Cat_1"=7)) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    ("Cat_1"=1 -> next("Cat_1")=-1) &
+    ("Cat_1"=4 -> next("Cat_1")=4) &
+    ("Cat_1"=7 -> next("Cat_1")=7) 
+  )) &
+  ((u="cat_1_move_1" & !("Cat_1"=2 | "Cat_1"=5 | "Cat_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_1") -> ("Cat_1"=2 | "Cat_1"=5 | "Cat_1"=8)) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    ("Cat_1"=2 -> next("Cat_1")=3) &
+    ("Cat_1"=5 -> next("Cat_1")=3) &
+    ("Cat_1"=8 -> next("Cat_1")=3) 
+  )) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  ((u="cat_1_move_0" & !("Cat_1"=2 | "Cat_1"=5)) -> (next(violation)=1)) &
+  ((c="cat_1_move_0") -> ("Cat_1"=2 | "Cat_1"=5)) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    ("Cat_1"=2 -> next("Cat_1")=0) &
+    ("Cat_1"=5 -> next("Cat_1")=0) 
+  )) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  ((u="cat_1_move_2" & !("Cat_1"=5 | "Cat_1"=8)) -> (next(violation)=1)) &
+  ((c="cat_1_move_2") -> ("Cat_1"=5 | "Cat_1"=8)) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    ("Cat_1"=5 -> next("Cat_1")=6) &
+    ("Cat_1"=8 -> next("Cat_1")=6) 
+  )) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  ((u="mouse_turn" & !("Cat_1"=0 | "Cat_1"=3 | "Cat_1"=6)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Cat_1"=0 | "Cat_1"=3 | "Cat_1"=6)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Cat_1"=0 -> next("Cat_1")=1) &
+    ("Cat_1"=3 -> next("Cat_1")=4) &
+    ("Cat_1"=6 -> next("Cat_1")=7) 
+  )) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    next("Cat_1")="Cat_1"
+  )) 
+TRANS
+  ((u="cat_turn" & !("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) -> (next(violation)=1)) &
+  ((c="cat_turn") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((u="cat_turn") | (c="cat_turn" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=2) &
+    ("Cat_0"=4 -> next("Cat_0")=5) &
+    ("Cat_0"=7 -> next("Cat_0")=8) 
+  )) &
+  ((c="mouse_0_move_1") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_0_move_1" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_0_move_0") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_0_move_0" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=-1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_2_move_2") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_2_move_2" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=-1) 
+  )) &
+  ((c="mouse_1_move_0") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_1_move_0" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=-1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_1_move_1") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_1_move_1" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_2_move_0") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_2_move_0" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=-1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_3_move_2") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_3_move_2" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=-1) 
+  )) &
+  ((c="mouse_0_move_2") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_0_move_2" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=-1) 
+  )) &
+  ((c="mouse_1_move_2") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_1_move_2" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=-1) 
+  )) &
+  ((c="mouse_2_move_1") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_2_move_1" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_3_move_1") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_3_move_1" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  ((c="mouse_3_move_0") -> ("Cat_0"=1 | "Cat_0"=4 | "Cat_0"=7)) &
+  (((c="mouse_3_move_0" & u=lambda)) -> (
+    ("Cat_0"=1 -> next("Cat_0")=-1) &
+    ("Cat_0"=4 -> next("Cat_0")=4) &
+    ("Cat_0"=7 -> next("Cat_0")=7) 
+  )) &
+  (((u="cat_1_move_1") | (c="cat_1_move_1" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  ((u="cat_0_move_0" & !("Cat_0"=2 | "Cat_0"=5)) -> (next(violation)=1)) &
+  ((c="cat_0_move_0") -> ("Cat_0"=2 | "Cat_0"=5)) &
+  (((u="cat_0_move_0") | (c="cat_0_move_0" & u=lambda)) -> (
+    ("Cat_0"=2 -> next("Cat_0")=0) &
+    ("Cat_0"=5 -> next("Cat_0")=0) 
+  )) &
+  (((u="cat_1_move_0") | (c="cat_1_move_0" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  ((u="cat_0_move_1" & !("Cat_0"=2 | "Cat_0"=5 | "Cat_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_1") -> ("Cat_0"=2 | "Cat_0"=5 | "Cat_0"=8)) &
+  (((u="cat_0_move_1") | (c="cat_0_move_1" & u=lambda)) -> (
+    ("Cat_0"=2 -> next("Cat_0")=3) &
+    ("Cat_0"=5 -> next("Cat_0")=3) &
+    ("Cat_0"=8 -> next("Cat_0")=3) 
+  )) &
+  (((u="cat_2_move_1") | (c="cat_2_move_1" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  ((u="cat_0_move_2" & !("Cat_0"=5 | "Cat_0"=8)) -> (next(violation)=1)) &
+  ((c="cat_0_move_2") -> ("Cat_0"=5 | "Cat_0"=8)) &
+  (((u="cat_0_move_2") | (c="cat_0_move_2" & u=lambda)) -> (
+    ("Cat_0"=5 -> next("Cat_0")=6) &
+    ("Cat_0"=8 -> next("Cat_0")=6) 
+  )) &
+  (((u="cat_1_move_2") | (c="cat_1_move_2" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  (((u="cat_2_move_2") | (c="cat_2_move_2" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  (((u="cat_3_move_2") | (c="cat_3_move_2" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  (((u="safe") | (c="safe" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  ((u="mouse_turn" & !("Cat_0"=0 | "Cat_0"=3 | "Cat_0"=6)) -> (next(violation)=1)) &
+  ((c="mouse_turn") -> ("Cat_0"=0 | "Cat_0"=3 | "Cat_0"=6)) &
+  (((u="mouse_turn") | (c="mouse_turn" & u=lambda)) -> (
+    ("Cat_0"=0 -> next("Cat_0")=1) &
+    ("Cat_0"=3 -> next("Cat_0")=4) &
+    ("Cat_0"=6 -> next("Cat_0")=7) 
+  )) &
+  (((u="cat_3_move_0") | (c="cat_3_move_0" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  (((u="cat_3_move_1") | (c="cat_3_move_1" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) &
+  (((u="cat_2_move_0") | (c="cat_2_move_0" & u=lambda)) -> (
+    next("Cat_0")="Cat_0"
+  )) 
+FULL_OBS_CTL_GOAL
+  AG(EF(
+    violation | (
+      ("Mouse_3"=3) &
+      ("Mouse_2"=3) &
+      ("Mouse_1"=4) &
+      ("Mouse_0"=4) 
+    )
+  ))
