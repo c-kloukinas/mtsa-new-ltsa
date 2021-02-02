@@ -1,0 +1,5201 @@
+MODULE main
+DOMAINNAME DirectedController
+PROBLEMNAME Goal
+IVAR
+  c: {
+    lambda,
+    "committed_1",
+    "committed_0",
+    "agency_request",
+    "steps_2_0",
+    "steps_2_1",
+    "steps_2_2",
+    "steps_2_3",
+    "cancel_0",
+    "steps_2_4",
+    "cancel_1",
+    "cancel_2",
+    "cancel_3",
+    "purchase_5",
+    "purchase_0",
+    "purchase_4",
+    "purchase_3",
+    "purchase_2",
+    "purchase_1",
+    "purchase_fail_0",
+    "available_0",
+    "purchase_fail_2",
+    "purchase_fail_1",
+    "available_3",
+    "available_4",
+    "available_1",
+    "available_2",
+    "steps_1_0",
+    "steps_1_1",
+    "steps_1_2",
+    "steps_1_3",
+    "steps_5_4",
+    "unavailable_1",
+    "unavailable_0",
+    "steps_5_0",
+    "steps_1_4",
+    "unavailable_3",
+    "steps_5_1",
+    "unavailable_2",
+    "unavailable_5",
+    "steps_5_2",
+    "agency_fail",
+    "steps_5_3",
+    "unavailable_4",
+    "available_5",
+    "purchase_fail_4",
+    "purchase_fail_3",
+    "purchase_fail_5",
+    "query_succ_2",
+    "query_succ_3",
+    "query_succ_4",
+    "query_succ_5",
+    "query_succ_0",
+    "query_succ_1",
+    "cancel_4",
+    "cancel_5",
+    "uncommitted_1",
+    "uncommitted_2",
+    "uncommitted_0",
+    "committed_5",
+    "uncommitted_5",
+    "committed_4",
+    "uncommitted_3",
+    "committed_3",
+    "uncommitted_4",
+    "committed_2",
+    "query_2",
+    "query_fail_0",
+    "query_fail_1",
+    "query_3",
+    "query_4",
+    "query_5",
+    "query_0",
+    "query_1",
+    "steps_0_1",
+    "steps_0_2",
+    "steps_0_3",
+    "steps_4_0",
+    "steps_0_4",
+    "query_fail_4",
+    "query_fail_5",
+    "query_fail_2",
+    "query_fail_3",
+    "steps_0_0",
+    "steps_4_1",
+    "steps_4_2",
+    "steps_4_3",
+    "steps_4_4",
+    "select_1",
+    "select_0",
+    "agency_succ",
+    "select_3",
+    "select_2",
+    "select_5",
+    "select_4",
+    "steps_3_0",
+    "steps_3_1",
+    "steps_3_2",
+    "steps_3_3",
+    "steps_3_4",
+    "purchase_succ_2",
+    "purchase_succ_1",
+    "purchase_succ_0",
+    "purchase_succ_5",
+    "purchase_succ_4",
+    "purchase_succ_3"
+  };
+VAR
+  "AgencyMonitor":-1..3;
+  "Agency":0..1;
+  "Service_5":0..17;
+  "ServiceMonitor_5":-1..5;
+  "ServiceMonitor_4":-1..5;
+  "Service_1":0..19;
+  "Service_2":0..19;
+  "ServiceMonitor_3":-1..5;
+  "ServiceMonitor_2":-1..5;
+  "Service_3":0..19;
+  "ServiceMonitor_1":-1..5;
+  "Service_4":0..19;
+  "ServiceMonitor_0":-1..5;
+  "Service_0":0..19;
+  u: {
+    lambda,
+    "committed_1",
+    "query_2",
+    "query_fail_0",
+    "committed_0",
+    "query_fail_1",
+    "query_3",
+    "query_4",
+    "query_5",
+    "agency_request",
+    "query_0",
+    "query_1",
+    "steps_0_1",
+    "steps_2_0",
+    "steps_0_2",
+    "steps_2_1",
+    "steps_0_3",
+    "steps_2_2",
+    "steps_4_0",
+    "steps_0_4",
+    "query_fail_4",
+    "query_fail_5",
+    "query_fail_2",
+    "query_fail_3",
+    "steps_0_0",
+    "steps_2_3",
+    "steps_4_1",
+    "steps_2_4",
+    "steps_4_2",
+    "steps_4_3",
+    "steps_4_4",
+    "select_1",
+    "select_0",
+    "purchase_fail_0",
+    "available_0",
+    "purchase_fail_2",
+    "purchase_fail_1",
+    "available_3",
+    "select_3",
+    "available_4",
+    "select_2",
+    "available_1",
+    "select_5",
+    "available_2",
+    "select_4",
+    "steps_1_0",
+    "steps_1_1",
+    "steps_1_2",
+    "steps_3_0",
+    "steps_1_3",
+    "steps_3_1",
+    "steps_5_4",
+    "unavailable_1",
+    "unavailable_0",
+    "steps_5_0",
+    "steps_1_4",
+    "unavailable_3",
+    "steps_3_2",
+    "steps_5_1",
+    "unavailable_2",
+    "steps_3_3",
+    "unavailable_5",
+    "steps_5_2",
+    "steps_3_4",
+    "steps_5_3",
+    "unavailable_4",
+    "available_5",
+    "purchase_fail_4",
+    "purchase_fail_3",
+    "purchase_fail_5",
+    "query_succ_2",
+    "purchase_succ_2",
+    "query_succ_3",
+    "purchase_succ_1",
+    "query_succ_4",
+    "purchase_succ_0",
+    "query_succ_5",
+    "purchase_succ_5",
+    "query_succ_0",
+    "purchase_succ_4",
+    "query_succ_1",
+    "purchase_succ_3",
+    "uncommitted_1",
+    "uncommitted_2",
+    "uncommitted_0",
+    "committed_5",
+    "uncommitted_5",
+    "committed_4",
+    "uncommitted_3",
+    "committed_3",
+    "uncommitted_4",
+    "committed_2"
+  };
+  violation:0..1;
+INIT (
+  "AgencyMonitor"=0&
+  "Agency"=0&
+  "Service_5"=0&
+  "ServiceMonitor_5"=0&
+  "ServiceMonitor_4"=0&
+  "Service_1"=0&
+  "Service_2"=0&
+  "ServiceMonitor_3"=0&
+  "ServiceMonitor_2"=0&
+  "Service_3"=0&
+  "ServiceMonitor_1"=0&
+  "Service_4"=0&
+  "ServiceMonitor_0"=0&
+  "Service_0"=0
+)
+TRANS
+  (violation=1 -> next(violation)=1) &
+  (c=lambda -> violation=1)
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="purchase_fail_0" & !("AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_0") -> ("AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="purchase_fail_2" & !("AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_2") -> ("AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="purchase_fail_1" & !("AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_1") -> ("AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((c="agency_fail") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=-1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=-1) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="purchase_fail_4" & !("AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_4") -> ("AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="purchase_fail_3" & !("AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_3") -> ("AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="purchase_fail_5" & !("AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_5") -> ("AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="uncommitted_1" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="uncommitted_1") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="uncommitted_2" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="uncommitted_2") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="uncommitted_0" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="uncommitted_0") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="uncommitted_5" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="uncommitted_5") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="uncommitted_3" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="uncommitted_3") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="uncommitted_4" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="uncommitted_4") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=1) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="query_fail_0" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_0") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="query_fail_1" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_1") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((u="query_fail_4" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_4") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="query_fail_5" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_5") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="query_fail_2" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_2") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  ((u="query_fail_3" & !("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_3") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=2) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=2) 
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  ((c="agency_succ") -> ("AgencyMonitor"=0 | "AgencyMonitor"=1 | "AgencyMonitor"=2)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("AgencyMonitor"=0 -> next("AgencyMonitor")=0) &
+    ("AgencyMonitor"=1 -> next("AgencyMonitor")=0) &
+    ("AgencyMonitor"=2 -> next("AgencyMonitor")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("AgencyMonitor")="AgencyMonitor"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  ((u="agency_request" & !("Agency"=0)) -> (next(violation)=1)) &
+  ((c="agency_request") -> ("Agency"=0)) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    ("Agency"=0 -> next("Agency")=1) 
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  ((c="agency_fail") -> ("Agency"=1)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  ((u="query_2" & !("Agency"=1)) -> (next(violation)=1)) &
+  ((c="query_2") -> ("Agency"=1)) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=1) 
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  ((u="query_3" & !("Agency"=1)) -> (next(violation)=1)) &
+  ((c="query_3") -> ("Agency"=1)) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=1) 
+  )) &
+  ((u="query_4" & !("Agency"=1)) -> (next(violation)=1)) &
+  ((c="query_4") -> ("Agency"=1)) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=1) 
+  )) &
+  ((u="query_5" & !("Agency"=1)) -> (next(violation)=1)) &
+  ((c="query_5") -> ("Agency"=1)) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=1) 
+  )) &
+  ((u="query_0" & !("Agency"=1)) -> (next(violation)=1)) &
+  ((c="query_0") -> ("Agency"=1)) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=1) 
+  )) &
+  ((u="query_1" & !("Agency"=1)) -> (next(violation)=1)) &
+  ((c="query_1") -> ("Agency"=1)) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=1) 
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  ((c="agency_succ") -> ("Agency"=1)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Agency"=1 -> next("Agency")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("Agency")="Agency"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((c="purchase_5") -> ("Service_5"=8 | "Service_5"=10)) &
+  (((c="purchase_5" & u=lambda)) -> (
+    ("Service_5"=8 -> next("Service_5")=9) &
+    ("Service_5"=10 -> next("Service_5")=11) 
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="steps_5_4" & !("Service_5"=2)) -> (next(violation)=1)) &
+  ((c="steps_5_4") -> ("Service_5"=2)) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    ("Service_5"=2 -> next("Service_5")=15) 
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="steps_5_0" & !("Service_5"=2)) -> (next(violation)=1)) &
+  ((c="steps_5_0") -> ("Service_5"=2)) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    ("Service_5"=2 -> next("Service_5")=14) 
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="steps_5_1" & !("Service_5"=2)) -> (next(violation)=1)) &
+  ((c="steps_5_1") -> ("Service_5"=2)) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    ("Service_5"=2 -> next("Service_5")=13) 
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="unavailable_5" & !("Service_5"=1)) -> (next(violation)=1)) &
+  ((c="unavailable_5") -> ("Service_5"=1)) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    ("Service_5"=1 -> next("Service_5")=17) 
+  )) &
+  ((u="steps_5_2" & !("Service_5"=2)) -> (next(violation)=1)) &
+  ((c="steps_5_2") -> ("Service_5"=2)) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    ("Service_5"=2 -> next("Service_5")=12) 
+  )) &
+  ((c="agency_fail") -> ("Service_5"=0 | "Service_5"=8 | "Service_5"=10)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Service_5"=0 -> next("Service_5")=0) &
+    ("Service_5"=8 -> next("Service_5")=0) &
+    ("Service_5"=10 -> next("Service_5")=0) 
+  )) &
+  ((u="steps_5_3" & !("Service_5"=2)) -> (next(violation)=1)) &
+  ((c="steps_5_3") -> ("Service_5"=2)) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    ("Service_5"=2 -> next("Service_5")=3) 
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="available_5" & !("Service_5"=1)) -> (next(violation)=1)) &
+  ((c="available_5") -> ("Service_5"=1)) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    ("Service_5"=1 -> next("Service_5")=2) 
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="purchase_fail_5" & !("Service_5"=9)) -> (next(violation)=1)) &
+  ((c="purchase_fail_5") -> ("Service_5"=9)) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    ("Service_5"=9 -> next("Service_5")=0) 
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="query_succ_5" & !("Service_5"=3 | "Service_5"=12 | "Service_5"=13 | "Service_5"=14 | "Service_5"=15)) -> (next(violation)=1)) &
+  ((c="query_succ_5") -> ("Service_5"=3 | "Service_5"=12 | "Service_5"=13 | "Service_5"=14 | "Service_5"=15)) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    ("Service_5"=3 -> next("Service_5")=4) &
+    ("Service_5"=12 -> next("Service_5")=5) &
+    ("Service_5"=13 -> next("Service_5")=6) &
+    ("Service_5"=14 -> next("Service_5")=7) &
+    ("Service_5"=15 -> next("Service_5")=16) 
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((c="cancel_5") -> ("Service_5"=8 | "Service_5"=10)) &
+  (((c="cancel_5" & u=lambda)) -> (
+    ("Service_5"=8 -> next("Service_5")=0) &
+    ("Service_5"=10 -> next("Service_5")=0) 
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="committed_5" & !("Service_5"=7)) -> (next(violation)=1)) &
+  ((c="committed_5") -> ("Service_5"=7)) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    ("Service_5"=7 -> next("Service_5")=10) 
+  )) &
+  ((u="uncommitted_5" & !("Service_5"=7)) -> (next(violation)=1)) &
+  ((c="uncommitted_5") -> ("Service_5"=7)) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    ("Service_5"=7 -> next("Service_5")=8) 
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="query_5" & !("Service_5"=0)) -> (next(violation)=1)) &
+  ((c="query_5") -> ("Service_5"=0)) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    ("Service_5"=0 -> next("Service_5")=1) 
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="query_fail_5" & !("Service_5"=17)) -> (next(violation)=1)) &
+  ((c="query_fail_5") -> ("Service_5"=17)) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    ("Service_5"=17 -> next("Service_5")=0) 
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((c="agency_succ") -> ("Service_5"=0 | "Service_5"=8 | "Service_5"=10)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Service_5"=0 -> next("Service_5")=0) &
+    ("Service_5"=8 -> next("Service_5")=0) &
+    ("Service_5"=10 -> next("Service_5")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="select_5" & !("Service_5"=4 | "Service_5"=5 | "Service_5"=6 | "Service_5"=16)) -> (next(violation)=1)) &
+  ((c="select_5") -> ("Service_5"=4 | "Service_5"=5 | "Service_5"=6 | "Service_5"=16)) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    ("Service_5"=4 -> next("Service_5")=5) &
+    ("Service_5"=5 -> next("Service_5")=6) &
+    ("Service_5"=6 -> next("Service_5")=7) &
+    ("Service_5"=16 -> next("Service_5")=4) 
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  ((u="purchase_succ_5" & !("Service_5"=9 | "Service_5"=11)) -> (next(violation)=1)) &
+  ((c="purchase_succ_5") -> ("Service_5"=9 | "Service_5"=11)) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    ("Service_5"=9 -> next("Service_5")=0) &
+    ("Service_5"=11 -> next("Service_5")=0) 
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("Service_5")="Service_5"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((c="agency_fail") -> ("ServiceMonitor_5"=0 | "ServiceMonitor_5"=1 | "ServiceMonitor_5"=2 | "ServiceMonitor_5"=3 | "ServiceMonitor_5"=4)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("ServiceMonitor_5"=0 -> next("ServiceMonitor_5")=0) &
+    ("ServiceMonitor_5"=1 -> next("ServiceMonitor_5")=0) &
+    ("ServiceMonitor_5"=2 -> next("ServiceMonitor_5")=0) &
+    ("ServiceMonitor_5"=3 -> next("ServiceMonitor_5")=0) &
+    ("ServiceMonitor_5"=4 -> next("ServiceMonitor_5")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((u="purchase_fail_5" & !("ServiceMonitor_5"=3)) -> (next(violation)=1)) &
+  ((c="purchase_fail_5") -> ("ServiceMonitor_5"=3)) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    ("ServiceMonitor_5"=3 -> next("ServiceMonitor_5")=2) 
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((u="query_succ_5" & !("ServiceMonitor_5"=1)) -> (next(violation)=1)) &
+  ((c="query_succ_5") -> ("ServiceMonitor_5"=1)) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    ("ServiceMonitor_5"=1 -> next("ServiceMonitor_5")=3) 
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((c="cancel_5") -> ("ServiceMonitor_5"=3)) &
+  (((c="cancel_5" & u=lambda)) -> (
+    ("ServiceMonitor_5"=3 -> next("ServiceMonitor_5")=2) 
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((u="query_5" & !("ServiceMonitor_5"=0)) -> (next(violation)=1)) &
+  ((c="query_5") -> ("ServiceMonitor_5"=0)) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    ("ServiceMonitor_5"=0 -> next("ServiceMonitor_5")=1) 
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((u="query_fail_5" & !("ServiceMonitor_5"=1)) -> (next(violation)=1)) &
+  ((c="query_fail_5") -> ("ServiceMonitor_5"=1)) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    ("ServiceMonitor_5"=1 -> next("ServiceMonitor_5")=2) 
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((c="agency_succ") -> ("ServiceMonitor_5"=0 | "ServiceMonitor_5"=1 | "ServiceMonitor_5"=2 | "ServiceMonitor_5"=3 | "ServiceMonitor_5"=4)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("ServiceMonitor_5"=0 -> next("ServiceMonitor_5")=-1) &
+    ("ServiceMonitor_5"=1 -> next("ServiceMonitor_5")=-1) &
+    ("ServiceMonitor_5"=2 -> next("ServiceMonitor_5")=-1) &
+    ("ServiceMonitor_5"=3 -> next("ServiceMonitor_5")=-1) &
+    ("ServiceMonitor_5"=4 -> next("ServiceMonitor_5")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  ((u="purchase_succ_5" & !("ServiceMonitor_5"=3)) -> (next(violation)=1)) &
+  ((c="purchase_succ_5") -> ("ServiceMonitor_5"=3)) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    ("ServiceMonitor_5"=3 -> next("ServiceMonitor_5")=4) 
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_5")="ServiceMonitor_5"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((c="agency_fail") -> ("ServiceMonitor_4"=0 | "ServiceMonitor_4"=1 | "ServiceMonitor_4"=2 | "ServiceMonitor_4"=3 | "ServiceMonitor_4"=4)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("ServiceMonitor_4"=0 -> next("ServiceMonitor_4")=0) &
+    ("ServiceMonitor_4"=1 -> next("ServiceMonitor_4")=0) &
+    ("ServiceMonitor_4"=2 -> next("ServiceMonitor_4")=0) &
+    ("ServiceMonitor_4"=3 -> next("ServiceMonitor_4")=0) &
+    ("ServiceMonitor_4"=4 -> next("ServiceMonitor_4")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((u="purchase_fail_4" & !("ServiceMonitor_4"=3)) -> (next(violation)=1)) &
+  ((c="purchase_fail_4") -> ("ServiceMonitor_4"=3)) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    ("ServiceMonitor_4"=3 -> next("ServiceMonitor_4")=2) 
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((u="query_succ_4" & !("ServiceMonitor_4"=1)) -> (next(violation)=1)) &
+  ((c="query_succ_4") -> ("ServiceMonitor_4"=1)) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    ("ServiceMonitor_4"=1 -> next("ServiceMonitor_4")=3) 
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((c="cancel_4") -> ("ServiceMonitor_4"=3)) &
+  (((c="cancel_4" & u=lambda)) -> (
+    ("ServiceMonitor_4"=3 -> next("ServiceMonitor_4")=2) 
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((u="query_4" & !("ServiceMonitor_4"=0)) -> (next(violation)=1)) &
+  ((c="query_4") -> ("ServiceMonitor_4"=0)) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    ("ServiceMonitor_4"=0 -> next("ServiceMonitor_4")=1) 
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((u="query_fail_4" & !("ServiceMonitor_4"=1)) -> (next(violation)=1)) &
+  ((c="query_fail_4") -> ("ServiceMonitor_4"=1)) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    ("ServiceMonitor_4"=1 -> next("ServiceMonitor_4")=2) 
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((c="agency_succ") -> ("ServiceMonitor_4"=0 | "ServiceMonitor_4"=1 | "ServiceMonitor_4"=2 | "ServiceMonitor_4"=3 | "ServiceMonitor_4"=4)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("ServiceMonitor_4"=0 -> next("ServiceMonitor_4")=-1) &
+    ("ServiceMonitor_4"=1 -> next("ServiceMonitor_4")=-1) &
+    ("ServiceMonitor_4"=2 -> next("ServiceMonitor_4")=-1) &
+    ("ServiceMonitor_4"=3 -> next("ServiceMonitor_4")=-1) &
+    ("ServiceMonitor_4"=4 -> next("ServiceMonitor_4")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) &
+  ((u="purchase_succ_4" & !("ServiceMonitor_4"=3)) -> (next(violation)=1)) &
+  ((c="purchase_succ_4") -> ("ServiceMonitor_4"=3)) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    ("ServiceMonitor_4"=3 -> next("ServiceMonitor_4")=4) 
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_4")="ServiceMonitor_4"
+  )) 
+TRANS
+  ((u="committed_1" & !("Service_1"=9)) -> (next(violation)=1)) &
+  ((c="committed_1") -> ("Service_1"=9)) &
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    ("Service_1"=9 -> next("Service_1")=13) 
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((c="cancel_1") -> ("Service_1"=11 | "Service_1"=14)) &
+  (((c="cancel_1" & u=lambda)) -> (
+    ("Service_1"=11 -> next("Service_1")=0) &
+    ("Service_1"=14 -> next("Service_1")=0) 
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((c="purchase_1") -> ("Service_1"=11 | "Service_1"=14)) &
+  (((c="purchase_1" & u=lambda)) -> (
+    ("Service_1"=11 -> next("Service_1")=12) &
+    ("Service_1"=14 -> next("Service_1")=15) 
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="purchase_fail_1" & !("Service_1"=12)) -> (next(violation)=1)) &
+  ((c="purchase_fail_1") -> ("Service_1"=12)) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    ("Service_1"=12 -> next("Service_1")=0) 
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="available_1" & !("Service_1"=1)) -> (next(violation)=1)) &
+  ((c="available_1") -> ("Service_1"=1)) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    ("Service_1"=1 -> next("Service_1")=3) 
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="steps_1_0" & !("Service_1"=3)) -> (next(violation)=1)) &
+  ((c="steps_1_0") -> ("Service_1"=3)) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    ("Service_1"=3 -> next("Service_1")=19) 
+  )) &
+  ((u="steps_1_1" & !("Service_1"=3)) -> (next(violation)=1)) &
+  ((c="steps_1_1") -> ("Service_1"=3)) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    ("Service_1"=3 -> next("Service_1")=18) 
+  )) &
+  ((u="steps_1_2" & !("Service_1"=3)) -> (next(violation)=1)) &
+  ((c="steps_1_2") -> ("Service_1"=3)) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    ("Service_1"=3 -> next("Service_1")=17) 
+  )) &
+  ((u="steps_1_3" & !("Service_1"=3)) -> (next(violation)=1)) &
+  ((c="steps_1_3") -> ("Service_1"=3)) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    ("Service_1"=3 -> next("Service_1")=16) 
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="unavailable_1" & !("Service_1"=1)) -> (next(violation)=1)) &
+  ((c="unavailable_1") -> ("Service_1"=1)) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    ("Service_1"=1 -> next("Service_1")=2) 
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="steps_1_4" & !("Service_1"=3)) -> (next(violation)=1)) &
+  ((c="steps_1_4") -> ("Service_1"=3)) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    ("Service_1"=3 -> next("Service_1")=4) 
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((c="agency_fail") -> ("Service_1"=0 | "Service_1"=11 | "Service_1"=14)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Service_1"=0 -> next("Service_1")=0) &
+    ("Service_1"=11 -> next("Service_1")=0) &
+    ("Service_1"=14 -> next("Service_1")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="query_succ_1" & !("Service_1"=4 | "Service_1"=16 | "Service_1"=17 | "Service_1"=18 | "Service_1"=19)) -> (next(violation)=1)) &
+  ((c="query_succ_1") -> ("Service_1"=4 | "Service_1"=16 | "Service_1"=17 | "Service_1"=18 | "Service_1"=19)) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    ("Service_1"=4 -> next("Service_1")=5) &
+    ("Service_1"=16 -> next("Service_1")=6) &
+    ("Service_1"=17 -> next("Service_1")=7) &
+    ("Service_1"=18 -> next("Service_1")=8) &
+    ("Service_1"=19 -> next("Service_1")=9) 
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="uncommitted_1" & !("Service_1"=9)) -> (next(violation)=1)) &
+  ((c="uncommitted_1") -> ("Service_1"=9)) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    ("Service_1"=9 -> next("Service_1")=10) 
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="query_2" & !("Service_1"=10 | "Service_1"=13)) -> (next(violation)=1)) &
+  ((c="query_2") -> ("Service_1"=10 | "Service_1"=13)) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    ("Service_1"=10 -> next("Service_1")=11) &
+    ("Service_1"=13 -> next("Service_1")=14) 
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="query_fail_1" & !("Service_1"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_1") -> ("Service_1"=2)) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    ("Service_1"=2 -> next("Service_1")=0) 
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="query_1" & !("Service_1"=0)) -> (next(violation)=1)) &
+  ((c="query_1") -> ("Service_1"=0)) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    ("Service_1"=0 -> next("Service_1")=1) 
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="select_1" & !("Service_1"=5 | "Service_1"=6 | "Service_1"=7 | "Service_1"=8)) -> (next(violation)=1)) &
+  ((c="select_1") -> ("Service_1"=5 | "Service_1"=6 | "Service_1"=7 | "Service_1"=8)) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    ("Service_1"=5 -> next("Service_1")=6) &
+    ("Service_1"=6 -> next("Service_1")=7) &
+    ("Service_1"=7 -> next("Service_1")=8) &
+    ("Service_1"=8 -> next("Service_1")=9) 
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((c="agency_succ") -> ("Service_1"=0 | "Service_1"=11 | "Service_1"=14)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Service_1"=0 -> next("Service_1")=0) &
+    ("Service_1"=11 -> next("Service_1")=0) &
+    ("Service_1"=14 -> next("Service_1")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  ((u="purchase_succ_1" & !("Service_1"=12 | "Service_1"=15)) -> (next(violation)=1)) &
+  ((c="purchase_succ_1") -> ("Service_1"=12 | "Service_1"=15)) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    ("Service_1"=12 -> next("Service_1")=0) &
+    ("Service_1"=15 -> next("Service_1")=0) 
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("Service_1")="Service_1"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="steps_2_0" & !("Service_2"=3)) -> (next(violation)=1)) &
+  ((c="steps_2_0") -> ("Service_2"=3)) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    ("Service_2"=3 -> next("Service_2")=19) 
+  )) &
+  ((u="steps_2_1" & !("Service_2"=3)) -> (next(violation)=1)) &
+  ((c="steps_2_1") -> ("Service_2"=3)) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    ("Service_2"=3 -> next("Service_2")=18) 
+  )) &
+  ((u="steps_2_2" & !("Service_2"=3)) -> (next(violation)=1)) &
+  ((c="steps_2_2") -> ("Service_2"=3)) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    ("Service_2"=3 -> next("Service_2")=17) 
+  )) &
+  ((u="steps_2_3" & !("Service_2"=3)) -> (next(violation)=1)) &
+  ((c="steps_2_3") -> ("Service_2"=3)) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    ("Service_2"=3 -> next("Service_2")=16) 
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="steps_2_4" & !("Service_2"=3)) -> (next(violation)=1)) &
+  ((c="steps_2_4") -> ("Service_2"=3)) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    ("Service_2"=3 -> next("Service_2")=4) 
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((c="cancel_2") -> ("Service_2"=11 | "Service_2"=14)) &
+  (((c="cancel_2" & u=lambda)) -> (
+    ("Service_2"=11 -> next("Service_2")=0) &
+    ("Service_2"=14 -> next("Service_2")=0) 
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((c="purchase_2") -> ("Service_2"=11 | "Service_2"=14)) &
+  (((c="purchase_2" & u=lambda)) -> (
+    ("Service_2"=11 -> next("Service_2")=12) &
+    ("Service_2"=14 -> next("Service_2")=15) 
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="purchase_fail_2" & !("Service_2"=15)) -> (next(violation)=1)) &
+  ((c="purchase_fail_2") -> ("Service_2"=15)) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    ("Service_2"=15 -> next("Service_2")=0) 
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="available_2" & !("Service_2"=1)) -> (next(violation)=1)) &
+  ((c="available_2") -> ("Service_2"=1)) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    ("Service_2"=1 -> next("Service_2")=3) 
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="unavailable_2" & !("Service_2"=1)) -> (next(violation)=1)) &
+  ((c="unavailable_2") -> ("Service_2"=1)) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    ("Service_2"=1 -> next("Service_2")=2) 
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((c="agency_fail") -> ("Service_2"=0 | "Service_2"=11 | "Service_2"=14)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Service_2"=0 -> next("Service_2")=0) &
+    ("Service_2"=11 -> next("Service_2")=0) &
+    ("Service_2"=14 -> next("Service_2")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="query_succ_2" & !("Service_2"=4 | "Service_2"=16 | "Service_2"=17 | "Service_2"=18 | "Service_2"=19)) -> (next(violation)=1)) &
+  ((c="query_succ_2") -> ("Service_2"=4 | "Service_2"=16 | "Service_2"=17 | "Service_2"=18 | "Service_2"=19)) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    ("Service_2"=4 -> next("Service_2")=5) &
+    ("Service_2"=16 -> next("Service_2")=6) &
+    ("Service_2"=17 -> next("Service_2")=7) &
+    ("Service_2"=18 -> next("Service_2")=8) &
+    ("Service_2"=19 -> next("Service_2")=9) 
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="uncommitted_2" & !("Service_2"=9)) -> (next(violation)=1)) &
+  ((c="uncommitted_2") -> ("Service_2"=9)) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    ("Service_2"=9 -> next("Service_2")=13) 
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="committed_2" & !("Service_2"=9)) -> (next(violation)=1)) &
+  ((c="committed_2") -> ("Service_2"=9)) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    ("Service_2"=9 -> next("Service_2")=10) 
+  )) &
+  ((u="query_2" & !("Service_2"=0)) -> (next(violation)=1)) &
+  ((c="query_2") -> ("Service_2"=0)) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    ("Service_2"=0 -> next("Service_2")=1) 
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="query_3" & !("Service_2"=10 | "Service_2"=13)) -> (next(violation)=1)) &
+  ((c="query_3") -> ("Service_2"=10 | "Service_2"=13)) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    ("Service_2"=10 -> next("Service_2")=11) &
+    ("Service_2"=13 -> next("Service_2")=14) 
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="query_fail_2" & !("Service_2"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_2") -> ("Service_2"=2)) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    ("Service_2"=2 -> next("Service_2")=0) 
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((c="agency_succ") -> ("Service_2"=0 | "Service_2"=11 | "Service_2"=14)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Service_2"=0 -> next("Service_2")=0) &
+    ("Service_2"=11 -> next("Service_2")=0) &
+    ("Service_2"=14 -> next("Service_2")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="select_2" & !("Service_2"=5 | "Service_2"=6 | "Service_2"=7 | "Service_2"=8)) -> (next(violation)=1)) &
+  ((c="select_2") -> ("Service_2"=5 | "Service_2"=6 | "Service_2"=7 | "Service_2"=8)) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    ("Service_2"=5 -> next("Service_2")=6) &
+    ("Service_2"=6 -> next("Service_2")=7) &
+    ("Service_2"=7 -> next("Service_2")=8) &
+    ("Service_2"=8 -> next("Service_2")=9) 
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  ((u="purchase_succ_2" & !("Service_2"=12 | "Service_2"=15)) -> (next(violation)=1)) &
+  ((c="purchase_succ_2") -> ("Service_2"=12 | "Service_2"=15)) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    ("Service_2"=12 -> next("Service_2")=0) &
+    ("Service_2"=15 -> next("Service_2")=0) 
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("Service_2")="Service_2"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((c="cancel_3") -> ("ServiceMonitor_3"=3)) &
+  (((c="cancel_3" & u=lambda)) -> (
+    ("ServiceMonitor_3"=3 -> next("ServiceMonitor_3")=2) 
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((c="agency_fail") -> ("ServiceMonitor_3"=0 | "ServiceMonitor_3"=1 | "ServiceMonitor_3"=2 | "ServiceMonitor_3"=3 | "ServiceMonitor_3"=4)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("ServiceMonitor_3"=0 -> next("ServiceMonitor_3")=0) &
+    ("ServiceMonitor_3"=1 -> next("ServiceMonitor_3")=0) &
+    ("ServiceMonitor_3"=2 -> next("ServiceMonitor_3")=0) &
+    ("ServiceMonitor_3"=3 -> next("ServiceMonitor_3")=0) &
+    ("ServiceMonitor_3"=4 -> next("ServiceMonitor_3")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((u="purchase_fail_3" & !("ServiceMonitor_3"=3)) -> (next(violation)=1)) &
+  ((c="purchase_fail_3") -> ("ServiceMonitor_3"=3)) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    ("ServiceMonitor_3"=3 -> next("ServiceMonitor_3")=2) 
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((u="query_succ_3" & !("ServiceMonitor_3"=1)) -> (next(violation)=1)) &
+  ((c="query_succ_3") -> ("ServiceMonitor_3"=1)) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    ("ServiceMonitor_3"=1 -> next("ServiceMonitor_3")=3) 
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((u="query_3" & !("ServiceMonitor_3"=0)) -> (next(violation)=1)) &
+  ((c="query_3") -> ("ServiceMonitor_3"=0)) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    ("ServiceMonitor_3"=0 -> next("ServiceMonitor_3")=1) 
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((u="query_fail_3" & !("ServiceMonitor_3"=1)) -> (next(violation)=1)) &
+  ((c="query_fail_3") -> ("ServiceMonitor_3"=1)) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    ("ServiceMonitor_3"=1 -> next("ServiceMonitor_3")=2) 
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((c="agency_succ") -> ("ServiceMonitor_3"=0 | "ServiceMonitor_3"=1 | "ServiceMonitor_3"=2 | "ServiceMonitor_3"=3 | "ServiceMonitor_3"=4)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("ServiceMonitor_3"=0 -> next("ServiceMonitor_3")=-1) &
+    ("ServiceMonitor_3"=1 -> next("ServiceMonitor_3")=-1) &
+    ("ServiceMonitor_3"=2 -> next("ServiceMonitor_3")=-1) &
+    ("ServiceMonitor_3"=3 -> next("ServiceMonitor_3")=-1) &
+    ("ServiceMonitor_3"=4 -> next("ServiceMonitor_3")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_3")="ServiceMonitor_3"
+  )) &
+  ((u="purchase_succ_3" & !("ServiceMonitor_3"=3)) -> (next(violation)=1)) &
+  ((c="purchase_succ_3") -> ("ServiceMonitor_3"=3)) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    ("ServiceMonitor_3"=3 -> next("ServiceMonitor_3")=4) 
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((c="cancel_2") -> ("ServiceMonitor_2"=3)) &
+  (((c="cancel_2" & u=lambda)) -> (
+    ("ServiceMonitor_2"=3 -> next("ServiceMonitor_2")=2) 
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((u="purchase_fail_2" & !("ServiceMonitor_2"=3)) -> (next(violation)=1)) &
+  ((c="purchase_fail_2") -> ("ServiceMonitor_2"=3)) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    ("ServiceMonitor_2"=3 -> next("ServiceMonitor_2")=2) 
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((c="agency_fail") -> ("ServiceMonitor_2"=0 | "ServiceMonitor_2"=1 | "ServiceMonitor_2"=2 | "ServiceMonitor_2"=3 | "ServiceMonitor_2"=4)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("ServiceMonitor_2"=0 -> next("ServiceMonitor_2")=0) &
+    ("ServiceMonitor_2"=1 -> next("ServiceMonitor_2")=0) &
+    ("ServiceMonitor_2"=2 -> next("ServiceMonitor_2")=0) &
+    ("ServiceMonitor_2"=3 -> next("ServiceMonitor_2")=0) &
+    ("ServiceMonitor_2"=4 -> next("ServiceMonitor_2")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((u="query_succ_2" & !("ServiceMonitor_2"=1)) -> (next(violation)=1)) &
+  ((c="query_succ_2") -> ("ServiceMonitor_2"=1)) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    ("ServiceMonitor_2"=1 -> next("ServiceMonitor_2")=3) 
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((u="query_2" & !("ServiceMonitor_2"=0)) -> (next(violation)=1)) &
+  ((c="query_2") -> ("ServiceMonitor_2"=0)) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    ("ServiceMonitor_2"=0 -> next("ServiceMonitor_2")=1) 
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((u="query_fail_2" & !("ServiceMonitor_2"=1)) -> (next(violation)=1)) &
+  ((c="query_fail_2") -> ("ServiceMonitor_2"=1)) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    ("ServiceMonitor_2"=1 -> next("ServiceMonitor_2")=2) 
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((c="agency_succ") -> ("ServiceMonitor_2"=0 | "ServiceMonitor_2"=1 | "ServiceMonitor_2"=2 | "ServiceMonitor_2"=3 | "ServiceMonitor_2"=4)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("ServiceMonitor_2"=0 -> next("ServiceMonitor_2")=-1) &
+    ("ServiceMonitor_2"=1 -> next("ServiceMonitor_2")=-1) &
+    ("ServiceMonitor_2"=2 -> next("ServiceMonitor_2")=-1) &
+    ("ServiceMonitor_2"=3 -> next("ServiceMonitor_2")=-1) &
+    ("ServiceMonitor_2"=4 -> next("ServiceMonitor_2")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  ((u="purchase_succ_2" & !("ServiceMonitor_2"=3)) -> (next(violation)=1)) &
+  ((c="purchase_succ_2") -> ("ServiceMonitor_2"=3)) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    ("ServiceMonitor_2"=3 -> next("ServiceMonitor_2")=4) 
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_2")="ServiceMonitor_2"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((c="cancel_3") -> ("Service_3"=11 | "Service_3"=14)) &
+  (((c="cancel_3" & u=lambda)) -> (
+    ("Service_3"=11 -> next("Service_3")=0) &
+    ("Service_3"=14 -> next("Service_3")=0) 
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((c="purchase_3") -> ("Service_3"=11 | "Service_3"=14)) &
+  (((c="purchase_3" & u=lambda)) -> (
+    ("Service_3"=11 -> next("Service_3")=12) &
+    ("Service_3"=14 -> next("Service_3")=15) 
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="available_3" & !("Service_3"=1)) -> (next(violation)=1)) &
+  ((c="available_3") -> ("Service_3"=1)) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    ("Service_3"=1 -> next("Service_3")=3) 
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="unavailable_3" & !("Service_3"=1)) -> (next(violation)=1)) &
+  ((c="unavailable_3") -> ("Service_3"=1)) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    ("Service_3"=1 -> next("Service_3")=2) 
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((c="agency_fail") -> ("Service_3"=0 | "Service_3"=11 | "Service_3"=14)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Service_3"=0 -> next("Service_3")=0) &
+    ("Service_3"=11 -> next("Service_3")=0) &
+    ("Service_3"=14 -> next("Service_3")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="purchase_fail_3" & !("Service_3"=12)) -> (next(violation)=1)) &
+  ((c="purchase_fail_3") -> ("Service_3"=12)) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    ("Service_3"=12 -> next("Service_3")=0) 
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="query_succ_3" & !("Service_3"=4 | "Service_3"=16 | "Service_3"=17 | "Service_3"=18 | "Service_3"=19)) -> (next(violation)=1)) &
+  ((c="query_succ_3") -> ("Service_3"=4 | "Service_3"=16 | "Service_3"=17 | "Service_3"=18 | "Service_3"=19)) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    ("Service_3"=4 -> next("Service_3")=5) &
+    ("Service_3"=16 -> next("Service_3")=6) &
+    ("Service_3"=17 -> next("Service_3")=7) &
+    ("Service_3"=18 -> next("Service_3")=8) &
+    ("Service_3"=19 -> next("Service_3")=9) 
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="uncommitted_3" & !("Service_3"=9)) -> (next(violation)=1)) &
+  ((c="uncommitted_3") -> ("Service_3"=9)) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    ("Service_3"=9 -> next("Service_3")=10) 
+  )) &
+  ((u="committed_3" & !("Service_3"=9)) -> (next(violation)=1)) &
+  ((c="committed_3") -> ("Service_3"=9)) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    ("Service_3"=9 -> next("Service_3")=13) 
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="query_3" & !("Service_3"=0)) -> (next(violation)=1)) &
+  ((c="query_3") -> ("Service_3"=0)) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    ("Service_3"=0 -> next("Service_3")=1) 
+  )) &
+  ((u="query_4" & !("Service_3"=10 | "Service_3"=13)) -> (next(violation)=1)) &
+  ((c="query_4") -> ("Service_3"=10 | "Service_3"=13)) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    ("Service_3"=10 -> next("Service_3")=11) &
+    ("Service_3"=13 -> next("Service_3")=14) 
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="query_fail_3" & !("Service_3"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_3") -> ("Service_3"=2)) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    ("Service_3"=2 -> next("Service_3")=0) 
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((c="agency_succ") -> ("Service_3"=0 | "Service_3"=11 | "Service_3"=14)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Service_3"=0 -> next("Service_3")=0) &
+    ("Service_3"=11 -> next("Service_3")=0) &
+    ("Service_3"=14 -> next("Service_3")=0) 
+  )) &
+  ((u="select_3" & !("Service_3"=5 | "Service_3"=6 | "Service_3"=7 | "Service_3"=8)) -> (next(violation)=1)) &
+  ((c="select_3") -> ("Service_3"=5 | "Service_3"=6 | "Service_3"=7 | "Service_3"=8)) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    ("Service_3"=5 -> next("Service_3")=6) &
+    ("Service_3"=6 -> next("Service_3")=7) &
+    ("Service_3"=7 -> next("Service_3")=8) &
+    ("Service_3"=8 -> next("Service_3")=9) 
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="steps_3_0" & !("Service_3"=3)) -> (next(violation)=1)) &
+  ((c="steps_3_0") -> ("Service_3"=3)) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    ("Service_3"=3 -> next("Service_3")=19) 
+  )) &
+  ((u="steps_3_1" & !("Service_3"=3)) -> (next(violation)=1)) &
+  ((c="steps_3_1") -> ("Service_3"=3)) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    ("Service_3"=3 -> next("Service_3")=18) 
+  )) &
+  ((u="steps_3_2" & !("Service_3"=3)) -> (next(violation)=1)) &
+  ((c="steps_3_2") -> ("Service_3"=3)) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    ("Service_3"=3 -> next("Service_3")=17) 
+  )) &
+  ((u="steps_3_3" & !("Service_3"=3)) -> (next(violation)=1)) &
+  ((c="steps_3_3") -> ("Service_3"=3)) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    ("Service_3"=3 -> next("Service_3")=16) 
+  )) &
+  ((u="steps_3_4" & !("Service_3"=3)) -> (next(violation)=1)) &
+  ((c="steps_3_4") -> ("Service_3"=3)) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    ("Service_3"=3 -> next("Service_3")=4) 
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("Service_3")="Service_3"
+  )) &
+  ((u="purchase_succ_3" & !("Service_3"=12 | "Service_3"=15)) -> (next(violation)=1)) &
+  ((c="purchase_succ_3") -> ("Service_3"=12 | "Service_3"=15)) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    ("Service_3"=12 -> next("Service_3")=0) &
+    ("Service_3"=15 -> next("Service_3")=0) 
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((c="cancel_1") -> ("ServiceMonitor_1"=2)) &
+  (((c="cancel_1" & u=lambda)) -> (
+    ("ServiceMonitor_1"=2 -> next("ServiceMonitor_1")=3) 
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((u="purchase_fail_1" & !("ServiceMonitor_1"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_1") -> ("ServiceMonitor_1"=2)) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    ("ServiceMonitor_1"=2 -> next("ServiceMonitor_1")=3) 
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((c="agency_fail") -> ("ServiceMonitor_1"=0 | "ServiceMonitor_1"=1 | "ServiceMonitor_1"=2 | "ServiceMonitor_1"=3 | "ServiceMonitor_1"=4)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("ServiceMonitor_1"=0 -> next("ServiceMonitor_1")=0) &
+    ("ServiceMonitor_1"=1 -> next("ServiceMonitor_1")=0) &
+    ("ServiceMonitor_1"=2 -> next("ServiceMonitor_1")=0) &
+    ("ServiceMonitor_1"=3 -> next("ServiceMonitor_1")=0) &
+    ("ServiceMonitor_1"=4 -> next("ServiceMonitor_1")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((u="query_succ_1" & !("ServiceMonitor_1"=1)) -> (next(violation)=1)) &
+  ((c="query_succ_1") -> ("ServiceMonitor_1"=1)) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    ("ServiceMonitor_1"=1 -> next("ServiceMonitor_1")=2) 
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((u="query_fail_1" & !("ServiceMonitor_1"=1)) -> (next(violation)=1)) &
+  ((c="query_fail_1") -> ("ServiceMonitor_1"=1)) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    ("ServiceMonitor_1"=1 -> next("ServiceMonitor_1")=3) 
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((u="query_1" & !("ServiceMonitor_1"=0)) -> (next(violation)=1)) &
+  ((c="query_1") -> ("ServiceMonitor_1"=0)) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    ("ServiceMonitor_1"=0 -> next("ServiceMonitor_1")=1) 
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((c="agency_succ") -> ("ServiceMonitor_1"=0 | "ServiceMonitor_1"=1 | "ServiceMonitor_1"=2 | "ServiceMonitor_1"=3 | "ServiceMonitor_1"=4)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("ServiceMonitor_1"=0 -> next("ServiceMonitor_1")=-1) &
+    ("ServiceMonitor_1"=1 -> next("ServiceMonitor_1")=-1) &
+    ("ServiceMonitor_1"=2 -> next("ServiceMonitor_1")=-1) &
+    ("ServiceMonitor_1"=3 -> next("ServiceMonitor_1")=-1) &
+    ("ServiceMonitor_1"=4 -> next("ServiceMonitor_1")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  ((u="purchase_succ_1" & !("ServiceMonitor_1"=2)) -> (next(violation)=1)) &
+  ((c="purchase_succ_1") -> ("ServiceMonitor_1"=2)) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    ("ServiceMonitor_1"=2 -> next("ServiceMonitor_1")=4) 
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_1")="ServiceMonitor_1"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="cancel_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((c="purchase_4") -> ("Service_4"=11 | "Service_4"=14)) &
+  (((c="purchase_4" & u=lambda)) -> (
+    ("Service_4"=11 -> next("Service_4")=12) &
+    ("Service_4"=14 -> next("Service_4")=15) 
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="available_4" & !("Service_4"=1)) -> (next(violation)=1)) &
+  ((c="available_4") -> ("Service_4"=1)) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    ("Service_4"=1 -> next("Service_4")=3) 
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((c="agency_fail") -> ("Service_4"=0 | "Service_4"=11 | "Service_4"=14)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Service_4"=0 -> next("Service_4")=0) &
+    ("Service_4"=11 -> next("Service_4")=0) &
+    ("Service_4"=14 -> next("Service_4")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="unavailable_4" & !("Service_4"=1)) -> (next(violation)=1)) &
+  ((c="unavailable_4") -> ("Service_4"=1)) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    ("Service_4"=1 -> next("Service_4")=2) 
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="purchase_fail_4" & !("Service_4"=12)) -> (next(violation)=1)) &
+  ((c="purchase_fail_4") -> ("Service_4"=12)) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    ("Service_4"=12 -> next("Service_4")=0) 
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="query_succ_4" & !("Service_4"=4 | "Service_4"=16 | "Service_4"=17 | "Service_4"=18 | "Service_4"=19)) -> (next(violation)=1)) &
+  ((c="query_succ_4") -> ("Service_4"=4 | "Service_4"=16 | "Service_4"=17 | "Service_4"=18 | "Service_4"=19)) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    ("Service_4"=4 -> next("Service_4")=5) &
+    ("Service_4"=16 -> next("Service_4")=6) &
+    ("Service_4"=17 -> next("Service_4")=7) &
+    ("Service_4"=18 -> next("Service_4")=8) &
+    ("Service_4"=19 -> next("Service_4")=9) 
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((c="cancel_4") -> ("Service_4"=11 | "Service_4"=14)) &
+  (((c="cancel_4" & u=lambda)) -> (
+    ("Service_4"=11 -> next("Service_4")=0) &
+    ("Service_4"=14 -> next("Service_4")=0) 
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="committed_4" & !("Service_4"=9)) -> (next(violation)=1)) &
+  ((c="committed_4") -> ("Service_4"=9)) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    ("Service_4"=9 -> next("Service_4")=13) 
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="uncommitted_4" & !("Service_4"=9)) -> (next(violation)=1)) &
+  ((c="uncommitted_4") -> ("Service_4"=9)) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    ("Service_4"=9 -> next("Service_4")=10) 
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="query_4" & !("Service_4"=0)) -> (next(violation)=1)) &
+  ((c="query_4") -> ("Service_4"=0)) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    ("Service_4"=0 -> next("Service_4")=1) 
+  )) &
+  ((u="query_5" & !("Service_4"=10 | "Service_4"=13)) -> (next(violation)=1)) &
+  ((c="query_5") -> ("Service_4"=10 | "Service_4"=13)) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    ("Service_4"=10 -> next("Service_4")=11) &
+    ("Service_4"=13 -> next("Service_4")=14) 
+  )) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="steps_4_0" & !("Service_4"=3)) -> (next(violation)=1)) &
+  ((c="steps_4_0") -> ("Service_4"=3)) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    ("Service_4"=3 -> next("Service_4")=19) 
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="query_fail_4" & !("Service_4"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_4") -> ("Service_4"=2)) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    ("Service_4"=2 -> next("Service_4")=0) 
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="steps_4_1" & !("Service_4"=3)) -> (next(violation)=1)) &
+  ((c="steps_4_1") -> ("Service_4"=3)) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    ("Service_4"=3 -> next("Service_4")=18) 
+  )) &
+  ((u="steps_4_2" & !("Service_4"=3)) -> (next(violation)=1)) &
+  ((c="steps_4_2") -> ("Service_4"=3)) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    ("Service_4"=3 -> next("Service_4")=17) 
+  )) &
+  ((u="steps_4_3" & !("Service_4"=3)) -> (next(violation)=1)) &
+  ((c="steps_4_3") -> ("Service_4"=3)) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    ("Service_4"=3 -> next("Service_4")=16) 
+  )) &
+  ((u="steps_4_4" & !("Service_4"=3)) -> (next(violation)=1)) &
+  ((c="steps_4_4") -> ("Service_4"=3)) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    ("Service_4"=3 -> next("Service_4")=4) 
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((c="agency_succ") -> ("Service_4"=0 | "Service_4"=11 | "Service_4"=14)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Service_4"=0 -> next("Service_4")=0) &
+    ("Service_4"=11 -> next("Service_4")=0) &
+    ("Service_4"=14 -> next("Service_4")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="select_4" & !("Service_4"=5 | "Service_4"=6 | "Service_4"=7 | "Service_4"=8)) -> (next(violation)=1)) &
+  ((c="select_4") -> ("Service_4"=5 | "Service_4"=6 | "Service_4"=7 | "Service_4"=8)) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    ("Service_4"=5 -> next("Service_4")=6) &
+    ("Service_4"=6 -> next("Service_4")=7) &
+    ("Service_4"=7 -> next("Service_4")=8) &
+    ("Service_4"=8 -> next("Service_4")=9) 
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) &
+  ((u="purchase_succ_4" & !("Service_4"=12 | "Service_4"=15)) -> (next(violation)=1)) &
+  ((c="purchase_succ_4") -> ("Service_4"=12 | "Service_4"=15)) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    ("Service_4"=12 -> next("Service_4")=0) &
+    ("Service_4"=15 -> next("Service_4")=0) 
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("Service_4")="Service_4"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((c="cancel_0") -> ("ServiceMonitor_0"=2)) &
+  (((c="cancel_0" & u=lambda)) -> (
+    ("ServiceMonitor_0"=2 -> next("ServiceMonitor_0")=3) 
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="purchase_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((u="purchase_fail_0" & !("ServiceMonitor_0"=2)) -> (next(violation)=1)) &
+  ((c="purchase_fail_0") -> ("ServiceMonitor_0"=2)) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    ("ServiceMonitor_0"=2 -> next("ServiceMonitor_0")=3) 
+  )) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((c="agency_fail") -> ("ServiceMonitor_0"=0 | "ServiceMonitor_0"=1 | "ServiceMonitor_0"=2 | "ServiceMonitor_0"=3 | "ServiceMonitor_0"=4)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("ServiceMonitor_0"=0 -> next("ServiceMonitor_0")=0) &
+    ("ServiceMonitor_0"=1 -> next("ServiceMonitor_0")=0) &
+    ("ServiceMonitor_0"=2 -> next("ServiceMonitor_0")=0) &
+    ("ServiceMonitor_0"=3 -> next("ServiceMonitor_0")=0) &
+    ("ServiceMonitor_0"=4 -> next("ServiceMonitor_0")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((u="query_succ_0" & !("ServiceMonitor_0"=1)) -> (next(violation)=1)) &
+  ((c="query_succ_0") -> ("ServiceMonitor_0"=1)) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    ("ServiceMonitor_0"=1 -> next("ServiceMonitor_0")=2) 
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((u="query_fail_0" & !("ServiceMonitor_0"=1)) -> (next(violation)=1)) &
+  ((c="query_fail_0") -> ("ServiceMonitor_0"=1)) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    ("ServiceMonitor_0"=1 -> next("ServiceMonitor_0")=3) 
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((u="query_0" & !("ServiceMonitor_0"=0)) -> (next(violation)=1)) &
+  ((c="query_0") -> ("ServiceMonitor_0"=0)) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    ("ServiceMonitor_0"=0 -> next("ServiceMonitor_0")=1) 
+  )) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((c="agency_succ") -> ("ServiceMonitor_0"=0 | "ServiceMonitor_0"=1 | "ServiceMonitor_0"=2 | "ServiceMonitor_0"=3 | "ServiceMonitor_0"=4)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("ServiceMonitor_0"=0 -> next("ServiceMonitor_0")=-1) &
+    ("ServiceMonitor_0"=1 -> next("ServiceMonitor_0")=-1) &
+    ("ServiceMonitor_0"=2 -> next("ServiceMonitor_0")=-1) &
+    ("ServiceMonitor_0"=3 -> next("ServiceMonitor_0")=-1) &
+    ("ServiceMonitor_0"=4 -> next("ServiceMonitor_0")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  ((u="purchase_succ_0" & !("ServiceMonitor_0"=2)) -> (next(violation)=1)) &
+  ((c="purchase_succ_0") -> ("ServiceMonitor_0"=2)) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    ("ServiceMonitor_0"=2 -> next("ServiceMonitor_0")=4) 
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("ServiceMonitor_0")="ServiceMonitor_0"
+  )) 
+TRANS
+  (((u="committed_1") | (c="committed_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="committed_0" & !("Service_0"=5)) -> (next(violation)=1)) &
+  ((c="committed_0") -> ("Service_0"=5)) &
+  (((u="committed_0") | (c="committed_0" & u=lambda)) -> (
+    ("Service_0"=5 -> next("Service_0")=9) 
+  )) &
+  (((u="agency_request") | (c="agency_request" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_2_0") | (c="steps_2_0" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_2_1") | (c="steps_2_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_2_2") | (c="steps_2_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_2_3") | (c="steps_2_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((c="cancel_0") -> ("Service_0"=7 | "Service_0"=10)) &
+  (((c="cancel_0" & u=lambda)) -> (
+    ("Service_0"=7 -> next("Service_0")=0) &
+    ("Service_0"=10 -> next("Service_0")=0) 
+  )) &
+  (((u="steps_2_4") | (c="steps_2_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="cancel_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="cancel_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="cancel_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="purchase_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((c="purchase_0") -> ("Service_0"=7 | "Service_0"=10)) &
+  (((c="purchase_0" & u=lambda)) -> (
+    ("Service_0"=7 -> next("Service_0")=8) &
+    ("Service_0"=10 -> next("Service_0")=11) 
+  )) &
+  (((c="purchase_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="purchase_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="purchase_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="purchase_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="purchase_fail_0" & !("Service_0"=8)) -> (next(violation)=1)) &
+  ((c="purchase_fail_0") -> ("Service_0"=8)) &
+  (((u="purchase_fail_0") | (c="purchase_fail_0" & u=lambda)) -> (
+    ("Service_0"=8 -> next("Service_0")=0) 
+  )) &
+  ((u="available_0" & !("Service_0"=1)) -> (next(violation)=1)) &
+  ((c="available_0") -> ("Service_0"=1)) &
+  (((u="available_0") | (c="available_0" & u=lambda)) -> (
+    ("Service_0"=1 -> next("Service_0")=3) 
+  )) &
+  (((u="purchase_fail_2") | (c="purchase_fail_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_fail_1") | (c="purchase_fail_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="available_3") | (c="available_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="available_4") | (c="available_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="available_1") | (c="available_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="available_2") | (c="available_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_1_0") | (c="steps_1_0" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_1_1") | (c="steps_1_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_1_2") | (c="steps_1_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_1_3") | (c="steps_1_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_5_4") | (c="steps_5_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="unavailable_1") | (c="unavailable_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="unavailable_0" & !("Service_0"=1)) -> (next(violation)=1)) &
+  ((c="unavailable_0") -> ("Service_0"=1)) &
+  (((u="unavailable_0") | (c="unavailable_0" & u=lambda)) -> (
+    ("Service_0"=1 -> next("Service_0")=2) 
+  )) &
+  (((u="steps_5_0") | (c="steps_5_0" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_1_4") | (c="steps_1_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="unavailable_3") | (c="unavailable_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_5_1") | (c="steps_5_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="unavailable_2") | (c="unavailable_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="unavailable_5") | (c="unavailable_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_5_2") | (c="steps_5_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((c="agency_fail") -> ("Service_0"=0 | "Service_0"=7 | "Service_0"=10)) &
+  (((c="agency_fail" & u=lambda)) -> (
+    ("Service_0"=0 -> next("Service_0")=0) &
+    ("Service_0"=7 -> next("Service_0")=0) &
+    ("Service_0"=10 -> next("Service_0")=0) 
+  )) &
+  (((u="steps_5_3") | (c="steps_5_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="unavailable_4") | (c="unavailable_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="available_5") | (c="available_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_fail_4") | (c="purchase_fail_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_fail_3") | (c="purchase_fail_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_fail_5") | (c="purchase_fail_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_succ_2") | (c="query_succ_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_succ_3") | (c="query_succ_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_succ_4") | (c="query_succ_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_succ_5") | (c="query_succ_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="query_succ_0" & !("Service_0"=4 | "Service_0"=12 | "Service_0"=17 | "Service_0"=18 | "Service_0"=19)) -> (next(violation)=1)) &
+  ((c="query_succ_0") -> ("Service_0"=4 | "Service_0"=12 | "Service_0"=17 | "Service_0"=18 | "Service_0"=19)) &
+  (((u="query_succ_0") | (c="query_succ_0" & u=lambda)) -> (
+    ("Service_0"=4 -> next("Service_0")=5) &
+    ("Service_0"=12 -> next("Service_0")=13) &
+    ("Service_0"=17 -> next("Service_0")=14) &
+    ("Service_0"=18 -> next("Service_0")=15) &
+    ("Service_0"=19 -> next("Service_0")=16) 
+  )) &
+  (((u="query_succ_1") | (c="query_succ_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="cancel_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((c="cancel_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="uncommitted_1") | (c="uncommitted_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="uncommitted_2") | (c="uncommitted_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="uncommitted_0" & !("Service_0"=5)) -> (next(violation)=1)) &
+  ((c="uncommitted_0") -> ("Service_0"=5)) &
+  (((u="uncommitted_0") | (c="uncommitted_0" & u=lambda)) -> (
+    ("Service_0"=5 -> next("Service_0")=6) 
+  )) &
+  (((u="committed_5") | (c="committed_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="uncommitted_5") | (c="uncommitted_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="committed_4") | (c="committed_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="uncommitted_3") | (c="uncommitted_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="committed_3") | (c="committed_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="uncommitted_4") | (c="uncommitted_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="committed_2") | (c="committed_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_2") | (c="query_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="query_fail_0" & !("Service_0"=2)) -> (next(violation)=1)) &
+  ((c="query_fail_0") -> ("Service_0"=2)) &
+  (((u="query_fail_0") | (c="query_fail_0" & u=lambda)) -> (
+    ("Service_0"=2 -> next("Service_0")=0) 
+  )) &
+  (((u="query_fail_1") | (c="query_fail_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_3") | (c="query_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_4") | (c="query_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_5") | (c="query_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="query_0" & !("Service_0"=0)) -> (next(violation)=1)) &
+  ((c="query_0") -> ("Service_0"=0)) &
+  (((u="query_0") | (c="query_0" & u=lambda)) -> (
+    ("Service_0"=0 -> next("Service_0")=1) 
+  )) &
+  ((u="query_1" & !("Service_0"=6 | "Service_0"=9)) -> (next(violation)=1)) &
+  ((c="query_1") -> ("Service_0"=6 | "Service_0"=9)) &
+  (((u="query_1") | (c="query_1" & u=lambda)) -> (
+    ("Service_0"=6 -> next("Service_0")=7) &
+    ("Service_0"=9 -> next("Service_0")=10) 
+  )) &
+  ((u="steps_0_1" & !("Service_0"=3)) -> (next(violation)=1)) &
+  ((c="steps_0_1") -> ("Service_0"=3)) &
+  (((u="steps_0_1") | (c="steps_0_1" & u=lambda)) -> (
+    ("Service_0"=3 -> next("Service_0")=19) 
+  )) &
+  ((u="steps_0_2" & !("Service_0"=3)) -> (next(violation)=1)) &
+  ((c="steps_0_2") -> ("Service_0"=3)) &
+  (((u="steps_0_2") | (c="steps_0_2" & u=lambda)) -> (
+    ("Service_0"=3 -> next("Service_0")=18) 
+  )) &
+  ((u="steps_0_3" & !("Service_0"=3)) -> (next(violation)=1)) &
+  ((c="steps_0_3") -> ("Service_0"=3)) &
+  (((u="steps_0_3") | (c="steps_0_3" & u=lambda)) -> (
+    ("Service_0"=3 -> next("Service_0")=17) 
+  )) &
+  (((u="steps_4_0") | (c="steps_4_0" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="steps_0_4" & !("Service_0"=3)) -> (next(violation)=1)) &
+  ((c="steps_0_4") -> ("Service_0"=3)) &
+  (((u="steps_0_4") | (c="steps_0_4" & u=lambda)) -> (
+    ("Service_0"=3 -> next("Service_0")=12) 
+  )) &
+  (((u="query_fail_4") | (c="query_fail_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_fail_5") | (c="query_fail_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_fail_2") | (c="query_fail_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="query_fail_3") | (c="query_fail_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="steps_0_0" & !("Service_0"=3)) -> (next(violation)=1)) &
+  ((c="steps_0_0") -> ("Service_0"=3)) &
+  (((u="steps_0_0") | (c="steps_0_0" & u=lambda)) -> (
+    ("Service_0"=3 -> next("Service_0")=4) 
+  )) &
+  (((u="steps_4_1") | (c="steps_4_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_4_2") | (c="steps_4_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_4_3") | (c="steps_4_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_4_4") | (c="steps_4_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="select_1") | (c="select_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="select_0" & !("Service_0"=13 | "Service_0"=14 | "Service_0"=15 | "Service_0"=16)) -> (next(violation)=1)) &
+  ((c="select_0") -> ("Service_0"=13 | "Service_0"=14 | "Service_0"=15 | "Service_0"=16)) &
+  (((u="select_0") | (c="select_0" & u=lambda)) -> (
+    ("Service_0"=13 -> next("Service_0")=14) &
+    ("Service_0"=14 -> next("Service_0")=15) &
+    ("Service_0"=15 -> next("Service_0")=16) &
+    ("Service_0"=16 -> next("Service_0")=5) 
+  )) &
+  ((c="agency_succ") -> ("Service_0"=0 | "Service_0"=7 | "Service_0"=10)) &
+  (((c="agency_succ" & u=lambda)) -> (
+    ("Service_0"=0 -> next("Service_0")=0) &
+    ("Service_0"=7 -> next("Service_0")=0) &
+    ("Service_0"=10 -> next("Service_0")=0) 
+  )) &
+  (((u="select_3") | (c="select_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="select_2") | (c="select_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="select_5") | (c="select_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="select_4") | (c="select_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_3_0") | (c="steps_3_0" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_3_1") | (c="steps_3_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_3_2") | (c="steps_3_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_3_3") | (c="steps_3_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="steps_3_4") | (c="steps_3_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_succ_2") | (c="purchase_succ_2" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_succ_1") | (c="purchase_succ_1" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  ((u="purchase_succ_0" & !("Service_0"=8 | "Service_0"=11)) -> (next(violation)=1)) &
+  ((c="purchase_succ_0") -> ("Service_0"=8 | "Service_0"=11)) &
+  (((u="purchase_succ_0") | (c="purchase_succ_0" & u=lambda)) -> (
+    ("Service_0"=8 -> next("Service_0")=0) &
+    ("Service_0"=11 -> next("Service_0")=0) 
+  )) &
+  (((u="purchase_succ_5") | (c="purchase_succ_5" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_succ_4") | (c="purchase_succ_4" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) &
+  (((u="purchase_succ_3") | (c="purchase_succ_3" & u=lambda)) -> (
+    next("Service_0")="Service_0"
+  )) 
+FULL_OBS_CTL_GOAL
+  AG(EF(
+    violation | (
+      ("AgencyMonitor"=-1 | "AgencyMonitor"=0) &
+      ("Agency"=0) &
+      ("Service_5"=0) &
+      ("ServiceMonitor_5"=0 | "ServiceMonitor_5"=-1) &
+      ("ServiceMonitor_4"=0 | "ServiceMonitor_4"=-1) &
+      ("Service_1"=0) &
+      ("Service_2"=0) &
+      ("ServiceMonitor_3"=0 | "ServiceMonitor_3"=-1) &
+      ("ServiceMonitor_2"=0 | "ServiceMonitor_2"=-1) &
+      ("Service_3"=0) &
+      ("ServiceMonitor_1"=0 | "ServiceMonitor_1"=-1) &
+      ("Service_4"=0) &
+      ("ServiceMonitor_0"=0 | "ServiceMonitor_0"=-1) &
+      ("Service_0"=0) 
+    )
+  ))
