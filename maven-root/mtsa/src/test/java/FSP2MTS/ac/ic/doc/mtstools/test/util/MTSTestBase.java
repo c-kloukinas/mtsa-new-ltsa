@@ -54,4 +54,9 @@ public class MTSTestBase extends TestCase {
 		mts.addAction(TAU_ACTION);
 		return mts;
 	}
+
+	public void testDummy() {
+		return; // Needed to avoid exception junit.framework.AssertionFailedError
+	}
+
 }

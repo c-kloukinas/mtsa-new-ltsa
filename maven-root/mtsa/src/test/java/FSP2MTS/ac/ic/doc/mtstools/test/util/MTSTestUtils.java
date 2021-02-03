@@ -30,4 +30,8 @@ public class MTSTestUtils extends TestCase {
 		return originalMTS;
 	}
 
+	public void testDummy() {
+		return; // Needed to avoid exception junit.framework.AssertionFailedError
+	}
+
 }
