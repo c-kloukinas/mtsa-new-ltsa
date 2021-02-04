@@ -5,13 +5,13 @@ pipelines:
     - step:
         script: # Modify the commands below to build your repository.
           - cd maven-root/mtsa
-          - # mvn -B -s settings.xml clean compile # -B batch mode makes Maven less verbose
+          # - mvn -B -s settings.xml clean compile # -B batch mode makes Maven less verbose
           - mvn -B -s settings.xml clean install
     branches:
      - step:
         script: # Modify the commands below to build your repository.
           - cd maven-root/mtsa
-          - # mvn -B -s settings.xml clean compile # -B batch mode makes Maven less verbose
+          # - mvn -B -s settings.xml clean compile # -B batch mode makes Maven less verbose
           - mvn -B -s settings.xml clean install
       master:
       - step:
