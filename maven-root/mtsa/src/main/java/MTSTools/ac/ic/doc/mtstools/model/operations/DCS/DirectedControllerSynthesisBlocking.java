@@ -402,6 +402,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void explore(Compostate parent, Recommendation recommendation, Compostate child) {
+        assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
         logger.fine(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));

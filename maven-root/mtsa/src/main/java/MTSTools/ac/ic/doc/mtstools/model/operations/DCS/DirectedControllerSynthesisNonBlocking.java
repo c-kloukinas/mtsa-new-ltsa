@@ -31,7 +31,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Monotonic;
+    public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. */
     private List<LTS<State,Action>> ltss;
@@ -357,6 +357,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
     private void open(Compostate parent, Recommendation recommendation, Compostate child) {
+        assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
         //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
             propagateError(newHashSet(child), newHashSet(parent));
