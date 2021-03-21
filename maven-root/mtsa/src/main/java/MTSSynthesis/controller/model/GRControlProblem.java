@@ -5,7 +5,6 @@ import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.controller.game.model.Guarantee;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 
@@ -16,16 +15,16 @@ import java.util.logging.Logger;
 
 public abstract class GRControlProblem<S, A, M> implements ControlProblem<S, A> {
 
-	protected GRControllerGoal<A> grControllerGoal;
+	protected ControllerGoal<A> controllerGoal;
 	protected LTS<S,A> environment;	
 	protected Set<A> controllable;
 	protected boolean problemSolved;
 	private LTS<S,A> solution;
 	
 	public GRControlProblem(LTS<S, A> environment,
-			GRControllerGoal<A> grControllerGoal){
+			ControllerGoal<A> controllerGoal){
 		this.environment = environment;
-		this.grControllerGoal = grControllerGoal;
+		this.controllerGoal = controllerGoal;
 		this.problemSolved = false;
 	}
 	
@@ -41,10 +40,10 @@ public abstract class GRControlProblem<S, A, M> implements ControlProblem<S, A> 
 	
 	protected Set<Set<S>> buildGuarantees() {
 		FluentStateValuation<S> valuation = FluentUtils.getInstance()
-				.buildValuation(new MTSAdapter<S, A>(environment), grControllerGoal.getFluents());
+				.buildValuation(new MTSAdapter<S, A>(environment), controllerGoal.getFluents());
 
 		Guarantees<S> guarantees = new Guarantees<S>();
-		formulasToGuarantees(guarantees, environment.getStates(), grControllerGoal.getGuarantees(),
+		formulasToGuarantees(guarantees, environment.getStates(), controllerGoal.getGuarantees(),
 				valuation);
 //		for (Fluent f : grControllerGoal.getFluents())
 //			for (S s : valuation.getStates())

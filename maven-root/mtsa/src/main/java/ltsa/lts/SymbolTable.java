@@ -71,6 +71,7 @@ public class SymbolTable {
         addSymbols("plant", Symbol.PLANT);
         addSymbols("controllerSpec", Symbol.GOAL);
         addSymbols("safety", Symbol.SAFETY);
+        addSymbols("buchi", Symbol.BUCHI);
         addSymbols("assumption", Symbol.ASSUME);
         addSymbols("failure", Symbol.FAULT);
         addSymbols("liveness", Symbol.GUARANTEE);

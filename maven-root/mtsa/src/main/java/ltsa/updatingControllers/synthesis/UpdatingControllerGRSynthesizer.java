@@ -13,7 +13,6 @@ import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.game.util.SubsetConstructionBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;

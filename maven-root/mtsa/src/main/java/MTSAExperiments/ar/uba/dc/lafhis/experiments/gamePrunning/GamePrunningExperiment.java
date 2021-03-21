@@ -26,12 +26,10 @@ import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONCompatibleStrin
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.jung.ExperimentJUNGHelper;
 import ltsa.control.util.ControllerUtils;
 import MTSSynthesis.controller.game.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
-import MTSSynthesis.controller.game.model.LabelledGame;
 import MTSSynthesis.controller.game.model.LabelledGameSolver;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
-import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
 
@@ -108,7 +106,7 @@ public class GamePrunningExperiment extends Experiment {
 		
 		LTS<Long, String> env = ExperimentLTSHelper.getInstance().getLTSFromFile(
 				filename.getValue(), environmentName.getValue());
-		GRControllerGoal<String> grControllerGoal = ExperimentLTSHelper
+		ControllerGoal<String> controllerGoal = ExperimentLTSHelper
 				.getInstance().getGRControllerGoalFromFile(filename.getValue(),
 						controllerName.getValue());
 
@@ -131,12 +129,12 @@ public class GamePrunningExperiment extends Experiment {
 						"environment"));
 		safetyComposite.compose(new StandardOutput());
 		MTS<Long, String> envMTS	= AutomataToMTSConverter.getInstance().convert(safetyComposite.composition);
-		env = new LTSAdapter<Long, String>(ControllerUtils.embedFluents(envMTS, grControllerGoal, new StandardOutput()),
+		env = new LTSAdapter<Long, String>(ControllerUtils.embedFluents(envMTS, controllerGoal, new StandardOutput()),
 				TransitionType.POSSIBLE);
 		
 		MTS<Long, String> envForCtrlMTS	= AutomataToMTSConverter.getInstance().convert(safetyComposite.composition);
 		
-		LTS<Long, String> envForController = new LTSAdapter<Long, String>(ControllerUtils.embedFluents(envForCtrlMTS, grControllerGoal, new StandardOutput()),
+		LTS<Long, String> envForController = new LTSAdapter<Long, String>(ControllerUtils.embedFluents(envForCtrlMTS, controllerGoal, new StandardOutput()),
 				TransitionType.POSSIBLE);
 
 		Long trapState = -1L;
@@ -148,7 +146,7 @@ public class GamePrunningExperiment extends Experiment {
 
 		//TODO: relaxonassumptions is fixed
 		StateSpaceCuttingPerfectInfoOppositeGrControlProblem grControlProblem = new StateSpaceCuttingPerfectInfoOppositeGrControlProblem(
-				env, grControllerGoal, trapState, runNoG.getValue(), runAssumptions.getValue(), runGR.getValue(), allControllables.getValue(), 
+				env, controllerGoal, trapState, runNoG.getValue(), runAssumptions.getValue(), runGR.getValue(), allControllables.getValue(),
 				relaxOnAssumptions.getValue(), relaxSelfLoops.getValue());
 		LTS<Long,String> controller	= grControlProblem.solve();
 		
@@ -157,7 +155,7 @@ public class GamePrunningExperiment extends Experiment {
 						, grControlProblem.getWinningStates())
 				));
 		results.put(ENV_GRAPH_RESULT, new JSONCompatibleObject(
-				ExperimentJUNGHelper.getInstance().getLTSGraph(env, grControllerGoal.getControllableActions())
+				ExperimentJUNGHelper.getInstance().getLTSGraph(env, controllerGoal.getControllableActions())
 				));		
 
 		
@@ -173,7 +171,7 @@ public class GamePrunningExperiment extends Experiment {
 		results.put(CTRL_STATE_RESULT, new JSONCompatibleInt(controller.getStates().size()));
 		
 		results.put(CTRL_GRAPH_RESULT, new JSONCompatibleObject(
-				ExperimentJUNGHelper.getInstance().getLTSGraph(controller, grControllerGoal.getControllableActions())
+				ExperimentJUNGHelper.getInstance().getLTSGraph(controller, controllerGoal.getControllableActions())
 				));
 		
 		return results;

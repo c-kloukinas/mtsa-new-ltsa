@@ -9,7 +9,6 @@ import ltsa.lts.CompositeState;
 
 import org.testng.Assert;
 import org.testng.annotations.DataProvider;
-import org.testng.annotations.Test;
 
 import ltsa.ui.StandardOutput;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -20,8 +19,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import MTSSynthesis.controller.model.PerfectInfoOppositeGRControlProblem;
-import MTSSynthesis.controller.model.ReportingPerfectInfoStateSpaceCuttingGRControlProblem;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 
 public class OppositeGR1GameSolverTests {
 
@@ -95,7 +93,7 @@ public class OppositeGR1GameSolverTests {
 					filename, mutName);
 
 			//IMPORTANT: to use the assumptionsAsGoals version of the goal 
-			GRControllerGoal<String> grControllerGoal = LTSTestHelper
+			ControllerGoal<String> controllerGoal = LTSTestHelper
 					.getInstance().getGRControllerGoalFromFile(filename,
 							controllerName).cloneWithAssumptionsAsGoals();
 
@@ -123,7 +121,7 @@ public class OppositeGR1GameSolverTests {
 			}
 
 			PerfectInfoOppositeGRControlProblem<Long, String> grControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(
-					env, grControllerGoal, -1l);
+					env, controllerGoal, -1l);
 			
 			return grControlProblem.solve();
 

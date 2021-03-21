@@ -10,7 +10,6 @@ import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantee;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSSynthesis.controller.model.gr.concurrency.ConcurrencyLevel;
@@ -42,7 +41,7 @@ public class GRGameBuilder<State, Action> {
 	 * representation (i.e. only required transitions). 
 	 * 
 	 */
-	public GRGame<State> buildGRGameFrom(MTS<State, Action> mts, GRControllerGoal<Action> goal) {
+	public GRGame<State> buildGRGameFrom(MTS<State, Action> mts, ControllerGoal<Action> goal) {
 		this.validateActions(mts, goal); 
 		
 		Assumptions<State> assumptions = new Assumptions<State>();
@@ -60,7 +59,7 @@ public class GRGameBuilder<State, Action> {
 	}
 	
 	
-	public GRCGame<State> buildGRCGameFrom(MTS<State, Action> mts, GRControllerGoal<Action> goal) {
+	public GRCGame<State> buildGRCGameFrom(MTS<State, Action> mts, ControllerGoal<Action> goal) {
 		this.validateActions(mts, goal); 
 		
 		Assumptions<State> assumptions = new Assumptions<State>();
@@ -79,16 +78,16 @@ public class GRGameBuilder<State, Action> {
 	
 	
 	protected FluentStateValuation<State> buildGoalComponents(MTS<State, Action> mts,
-			GRControllerGoal<Action> goal, Assumptions<State> assumptions,
-			Guarantees<State> guarantees, Set<State> failures,ConcurrencyLevel<State> concurrencyFluents ){
+															  ControllerGoal<Action> goal, Assumptions<State> assumptions,
+															  Guarantees<State> guarantees, Set<State> failures, ConcurrencyLevel<State> concurrencyFluents ){
 			FluentStateValuation<State> valuation = buildGoalComponents(mts, goal, assumptions, guarantees, failures);
 			this.formulasToConcurrency(concurrencyFluents, mts.getStates(), goal.getConcurrencyFluents(), valuation);
 			return valuation;
 	}
 
 	protected FluentStateValuation<State> buildGoalComponents(MTS<State, Action> mts,
-			GRControllerGoal<Action> goal, Assumptions<State> assumptions,
-			Guarantees<State> guarantees, Set<State> failures) {
+															  ControllerGoal<Action> goal, Assumptions<State> assumptions,
+															  Guarantees<State> guarantees, Set<State> failures) {
 		FluentStateValuation<State> valuation = FluentUtils.getInstance().buildValuation(mts, goal.getFluents());
 		
 		this.formulasToAssumptions(assumptions, mts.getStates(), goal.getAssumptions(),valuation);
@@ -121,7 +120,7 @@ public class GRGameBuilder<State, Action> {
 	}
 
 	
-	public void validateActions(MTS<State, Action> mts, GRControllerGoal<Action> goal) {
+	public void validateActions(MTS<State, Action> mts, ControllerGoal<Action> goal) {
 		Set<Action> actions = mts.getActions();
 		if (!actions.containsAll(goal.getControllableActions())) {
 			Collection<Action> controllableNotIn = new HashSet<Action>();

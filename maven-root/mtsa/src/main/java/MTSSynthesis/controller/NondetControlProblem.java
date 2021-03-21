@@ -13,7 +13,7 @@ import MTSSynthesis.controller.game.util.FluentStateValuation;
 import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.game.util.SubsetConstructionBuilder;
 import MTSSynthesis.controller.model.ControlProblem;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -36,7 +36,7 @@ public class NondetControlProblem<S, A> implements ControlProblem<StrategyState<
 	private SubsetConstructionBuilder<S, A> subsetConstructionBuilder;
 
 	//TODO MTS -> LTS
-	public NondetControlProblem(MTS<S, A> env, GRControllerGoal<A> goal) {
+	public NondetControlProblem(MTS<S, A> env, ControllerGoal<A> goal) {
 
 		//ToDani: aca deberiamos embeber fluents. 
 
@@ -101,7 +101,7 @@ public class NondetControlProblem<S, A> implements ControlProblem<StrategyState<
 		return faults;
 	}
 
-	private void validateActions(MTS<Set<S>, A> mts, GRControllerGoal<A> goal) {
+	private void validateActions(MTS<Set<S>, A> mts, ControllerGoal<A> goal) {
 		Set<A> actions = mts.getActions();
 		if (!actions.containsAll(goal.getControllableActions())) {
 			Collection<A> controllableNotIn = new HashSet<A>();

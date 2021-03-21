@@ -17,6 +17,7 @@ public class ControllerGoalDefinition {
 	private List<Symbol> assumeDefinitions;
 	private List<Symbol> guaranteeDefinitions;
 	private List<Symbol> faultsDefinitions;
+	private List<Symbol> buchiDefinitions;
 	private boolean exceptionHandling;
 	private boolean isPermissive;
 	private boolean isNonBlocking;
@@ -52,6 +53,7 @@ public class ControllerGoalDefinition {
 		this.assumeDefinitions = new ArrayList<Symbol>();
 		this.guaranteeDefinitions = new ArrayList<Symbol>();
 		this.faultsDefinitions = new ArrayList<Symbol>();
+		this.buchiDefinitions = new ArrayList<Symbol>();
 		this.isPermissive = false;
 		this.concurrencyDefinitions = new ArrayList<Symbol>();
 		this.activityDefinitions = new ArrayList<Symbol>();
@@ -107,6 +109,10 @@ public class ControllerGoalDefinition {
 
 	public List<Symbol> getSafetyDefinitions() {
 		return safetyDefinitions;
+	}
+
+	public List<Symbol> getBuchiDefinitions() {
+		return buchiDefinitions;
 	}
 
 	public boolean addGuaranteeDefinition(Symbol guaranteeDefinition) {
@@ -174,6 +180,16 @@ public class ControllerGoalDefinition {
 			return true;
 		}
 	}
+
+	public boolean addBuchiDefinition(Symbol buchiDefinition) {
+		if (!this.buchiDefinitions.add(buchiDefinition)) {
+			Diagnostics.fatal("duplicate Buchi requirement: "
+					+ buchiDefinition.getName(), buchiDefinition.getName());
+			return false;
+		} else {
+			return true;
+		}
+	}
 	
 	public Vector<String> getMarkingDefinitions() {
 		return markingDefinitions;
@@ -197,6 +213,10 @@ public class ControllerGoalDefinition {
 
 	public void setAssumeDefinitions(List<Symbol> assumeDefinitions) {
 		this.assumeDefinitions = assumeDefinitions;
+	}
+
+	public void setBuchiDefinitions(List<Symbol> buchiDefinitions) {
+		this.buchiDefinitions = buchiDefinitions;
 	}
 
 	public void setGuaranteeDefinitions(List<Symbol> guaranteeDefinitions) {

@@ -15,7 +15,6 @@ import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
 import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
 import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import MTSSynthesis.controller.model.gr.concurrency.GRCGame;
 
 
@@ -26,8 +25,8 @@ public class PerfectInfoStateSpaceCuttingGRControlProblem<S,A> extends
 	protected PerfectInfoGRGameSolver<S> perfectInfoGRControlProblem;
 	
 	
-	public PerfectInfoStateSpaceCuttingGRControlProblem(LTS<S,A> originalEnvironment, GRControllerGoal<A> grControllerGoal) {
-		super(originalEnvironment, grControllerGoal);
+	public PerfectInfoStateSpaceCuttingGRControlProblem(LTS<S,A> originalEnvironment, ControllerGoal<A> controllerGoal) {
+		super(originalEnvironment, controllerGoal);
 		stateSpaceCuttingControlProblems = new ArrayList<String>();
 	}
 		
@@ -49,9 +48,9 @@ public class PerfectInfoStateSpaceCuttingGRControlProblem<S,A> extends
 			String gameSolverName) throws NoSuchMethodException,
 			SecurityException, ClassNotFoundException, InstantiationException, IllegalAccessException, IllegalArgumentException, InvocationTargetException{
 		Class<?> clazz = Class.forName(gameSolverName);
-		Constructor<?> constructor = clazz.getConstructor(LTS.class, GRControllerGoal.class);
+		Constructor<?> constructor = clazz.getConstructor(LTS.class, ControllerGoal.class);
 		Set<S> failures = new HashSet<S>();
-		StateSpaceCuttingControlProblem<S,A> instance = (StateSpaceCuttingControlProblem<S, A>) constructor.newInstance(environment, grControllerGoal);
+		StateSpaceCuttingControlProblem<S,A> instance = (StateSpaceCuttingControlProblem<S, A>) constructor.newInstance(environment, controllerGoal);
 		return instance;
 	}
 	
@@ -69,7 +68,7 @@ public class PerfectInfoStateSpaceCuttingGRControlProblem<S,A> extends
 			
 		}
 
-		GRCGame<S> perfectInfoGRGame = new GRGameBuilder<S,A>().buildGRCGameFrom(new MTSAdapter<S,A>(environment), grControllerGoal);
+		GRCGame<S> perfectInfoGRGame = new GRGameBuilder<S,A>().buildGRCGameFrom(new MTSAdapter<S,A>(environment), controllerGoal);
 		GRRankSystem<S> grRankSystem = new GRRankSystem<S>(
 				perfectInfoGRGame.getStates(), perfectInfoGRGame.getGoal().getGuarantees(),
 				perfectInfoGRGame.getGoal().getAssumptions(), perfectInfoGRGame.getGoal().getFailures());

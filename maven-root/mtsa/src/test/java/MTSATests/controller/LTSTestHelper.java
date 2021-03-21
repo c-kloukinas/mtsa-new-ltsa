@@ -1,7 +1,7 @@
 package MTSATests.controller;
 
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -168,7 +168,7 @@ public class LTSTestHelper {
 
 	}
 
-	protected GRControllerGoal<String> getGRControllerGoalFromFile(
+	protected ControllerGoal<String> getGRControllerGoalFromFile(
 			String ltsFilename, String controllerName) {
 		// parse input file
 		try {

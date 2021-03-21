@@ -1,7 +1,7 @@
 package ltsa.exploration;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.exploration.knowledge.Knowledge;
 import ltsa.exploration.model.Model;
 import ltsa.exploration.strategy.Strategy;
@@ -18,13 +18,13 @@ public class Explorer
     private View view;
     private Model model;
     private Knowledge knowledge;
-    private GRControllerGoal<String> goal;
+    private ControllerGoal<String> goal;
     private ArrayList<String> traceLastActions, traceLastStates;
     private StrategyManager strategyManager;
     private ArrayList<Integer> traceStatesCurrentStrategy;
 
     //region Constructor
-    public Explorer(View view, Model model, Knowledge knowledge, GRControllerGoal<String> goal, StrategyManager strategyManager)
+    public Explorer(View view, Model model, Knowledge knowledge, ControllerGoal<String> goal, StrategyManager strategyManager)
     {
         this.goal = goal;
         this.view = view;

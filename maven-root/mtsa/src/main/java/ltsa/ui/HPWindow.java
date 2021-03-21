@@ -2,7 +2,7 @@ package ltsa.ui;
 
 // This is an experimental version with progress & LTL property check
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
@@ -2105,7 +2105,7 @@ public class HPWindow extends JFrame implements Runnable {
         Knowledge knowledge = new Knowledge(knowledge_configurations);
 
         // Goal
-        GRControllerGoal<String> goal = current.goal;
+        ControllerGoal<String> goal = current.goal;
         HashSet<String> controlableActions = new HashSet<>(0);
         for (String anAction : goal.getControllableActions())
             if (!anAction.contains("["))

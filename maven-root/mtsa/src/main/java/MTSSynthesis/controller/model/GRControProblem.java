@@ -9,21 +9,18 @@ import com.google.common.collect.Sets;
 
 import MTSSynthesis.controller.game.model.Assume;
 import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.GameSolver;
 import MTSSynthesis.controller.game.model.Guarantee;
 import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.util.FluentStateValuation;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 
 public abstract class GRControProblem<S, A, M> implements ControlProblem<S, A> {
 
-	protected GRControllerGoal<A> grControllerGoal;
+	protected ControllerGoal<A> controllerGoal;
 	protected LTS<S,A> environment;	
 	protected Set<A> controllable;
 	protected boolean problemSolved;
@@ -32,10 +29,10 @@ public abstract class GRControProblem<S, A, M> implements ControlProblem<S, A> {
 
 	
 	public GRControProblem(LTS<S, A> environment,
-			GRControllerGoal<A> grControllerGoal){
+			ControllerGoal<A> controllerGoal){
 		this.environment = environment;
-		this.grControllerGoal = grControllerGoal;
-		this.controllable	= grControllerGoal.getControllableActions();
+		this.controllerGoal = controllerGoal;
+		this.controllable	= controllerGoal.getControllableActions();
 		this.problemSolved = false;
 	}
 	
@@ -51,10 +48,10 @@ public abstract class GRControProblem<S, A, M> implements ControlProblem<S, A> {
 	
 	protected Set<Set<S>> buildGuarantees() {
 		FluentStateValuation<S> valuation = FluentUtils.getInstance()
-				.buildValuation(new MTSAdapter<S, A>(environment), grControllerGoal.getFluents());
+				.buildValuation(new MTSAdapter<S, A>(environment), controllerGoal.getFluents());
 
 		Guarantees<S> guarantees = new Guarantees<S>();
-		formulasToGuarantees(guarantees, environment.getStates(), grControllerGoal.getGuarantees(),
+		formulasToGuarantees(guarantees, environment.getStates(), controllerGoal.getGuarantees(),
 				valuation);
 		/*for (Fluent f : grControllerGoal.getFluents())
 			for (S s : valuation.getStates())
@@ -97,10 +94,10 @@ public abstract class GRControProblem<S, A, M> implements ControlProblem<S, A> {
 	
 	protected Set<S> buildAssumptions() {
 		FluentStateValuation<S> valuation = FluentUtils.getInstance()
-				.buildValuation(new MTSAdapter<S, A>(environment), grControllerGoal.getFluents());
+				.buildValuation(new MTSAdapter<S, A>(environment), controllerGoal.getFluents());
 
 		Assumptions<S> assumptions = new Assumptions<S>();
-		formulasToAssumptions(assumptions, environment.getStates(), grControllerGoal.getGuarantees(),
+		formulasToAssumptions(assumptions, environment.getStates(), controllerGoal.getGuarantees(),
 				valuation);
 		Set<S> returnSet = new HashSet<S>();
 		for(int i = 1; i <= assumptions.getSize(); i++){

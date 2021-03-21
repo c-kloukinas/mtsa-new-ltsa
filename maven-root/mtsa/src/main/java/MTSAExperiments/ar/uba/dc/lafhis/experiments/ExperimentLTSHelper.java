@@ -1,7 +1,7 @@
 package MTSAExperiments.ar.uba.dc.lafhis.experiments;
 
 import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSSynthesis.controller.model.gr.GRGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -172,7 +172,7 @@ public class ExperimentLTSHelper {
 
 	}
 
-	public GRControllerGoal<String> getGRControllerGoalFromFile(
+	public ControllerGoal<String> getGRControllerGoalFromFile(
 			String ltsFilename, String controllerName) {
 		// parse input file
 		File ltsFile = new File(ltsFilename);

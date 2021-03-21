@@ -3,26 +3,20 @@ package MTSSynthesis.controller.game.gr.perfect;
 import java.util.Set;
 
 import com.google.common.collect.Sets;
-import com.google.common.collect.Sets.SetView;
 
-import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSSynthesis.controller.game.SimpleLabelledGame;
 import MTSSynthesis.controller.game.gr.GRLabelledGame;
 import MTSSynthesis.controller.game.gr.GRRankSystem;
 import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.model.GameSolver;
 import MTSSynthesis.controller.game.model.LabelledGame;
 import MTSSynthesis.controller.game.model.LabelledGameSolver;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
 import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
 import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
 import MTSSynthesis.controller.model.OppositeSafeControlProblem;
 import MTSSynthesis.controller.model.PerfectInfoOppositeGRControlProblem;
 import MTSSynthesis.controller.model.StateSpaceCuttingControlProblem;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
-import MTSSynthesis.controller.model.gr.GRGame;
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGoal;
 
 public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
@@ -36,7 +30,7 @@ public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
 	protected Set<Long> losingStates;
 
 	public StateSpaceCuttingPerfectInfoOppositeGrControlProblem(LTS<Long, String> env,
-			GRControllerGoal<String> grControlGoal, Long trapState, boolean runNoG, boolean runAssumptions, boolean runGR, boolean relaxAllControllables, boolean relaxOnAssumptions, boolean relaxSelfLoops) {
+																ControllerGoal<String> grControlGoal, Long trapState, boolean runNoG, boolean runAssumptions, boolean runGR, boolean relaxAllControllables, boolean relaxOnAssumptions, boolean relaxSelfLoops) {
 		super(env, grControlGoal, trapState);
 		
 		this.runNoG			= runNoG;
@@ -48,13 +42,13 @@ public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
 	}
 
 	protected Set<Long> solveOppositeSafe(LTS<Long,String> currentEnvironment){
-		OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(currentEnvironment, grControllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
+		OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(currentEnvironment, controllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 		return safeControlProblem.getWinningStates();		
 	}
 
 	
 	protected Set<Long> solveAssumptions(LTS<Long,String> currentEnvironment){
-		GRControllerGoal<String> assumptionsAsGoals = grControllerGoal.cloneWithAssumptionsAsGoals();
+		ControllerGoal<String> assumptionsAsGoals = controllerGoal.cloneWithAssumptionsAsGoals();
 		GRGoal<Long> grGoal 		= getGRGoalFromControllerGoal(this.environment, assumptionsAsGoals);
 		LabelledGame<Long,String> game = new SimpleLabelledGame<Long, String>(this.environment, controllable);
 		GRRankSystem<Long> system = new GRRankSystem<Long>(game.getStates(), grGoal.getGuarantees(), grGoal.getAssumptions(), grGoal.getFailures());
@@ -69,7 +63,7 @@ public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
 			Set<Long> winningNoG = null;
 			
 			if(runNoG){
-				OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(environment, grControllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
+				OppositeSafeControlProblem safeControlProblem = new OppositeSafeControlProblem(environment, controllerGoal, trapState, relaxAllControllables, relaxOnAssumptions, relaxSelfLoops);
 				safeControlProblem.solve();
 				winningNoG =  safeControlProblem.getWinningStates();
 			}
@@ -78,7 +72,7 @@ public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
 			Set<Long> winningAssumptions = null;
 			
 			if(runAssumptions){
-				PerfectInfoOppositeGRControlProblem<Long, String> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(environment, grControllerGoal,trapState);
+				PerfectInfoOppositeGRControlProblem<Long, String> oppositeGRControlProblem = new PerfectInfoOppositeGRControlProblem<Long, String>(environment, controllerGoal,trapState);
 				oppositeGRControlProblem.solve();
 				winningAssumptions =  oppositeGRControlProblem.getWinningStates();			
 			}
@@ -124,8 +118,8 @@ public class StateSpaceCuttingPerfectInfoOppositeGrControlProblem extends
 	@Override
 	protected LabelledGameSolver<Long, String, Integer> buildGameSolver() {
 		// TODO Auto-generated method stub
-		GRGoal<Long> grGoal 			= getGRGoalFromControllerGoal(this.environment, grControllerGoal);
-		GRLabelledGame<Long,String> game 	= new GRLabelledGame<Long, String>(this.environment, grControllerGoal.getControllableActions(), grGoal);
+		GRGoal<Long> grGoal 			= getGRGoalFromControllerGoal(this.environment, controllerGoal);
+		GRLabelledGame<Long,String> game 	= new GRLabelledGame<Long, String>(this.environment, controllerGoal.getControllableActions(), grGoal);
 		GRRankSystem<Long> system 		= new GRRankSystem<Long>(game.getStates(), grGoal.getGuarantees(), grGoal.getAssumptions(), grGoal.getFailures());		
 		return new PerfectInfoOppositeGRLabelledGameSolver<Long,String>(game, system);
 	}	

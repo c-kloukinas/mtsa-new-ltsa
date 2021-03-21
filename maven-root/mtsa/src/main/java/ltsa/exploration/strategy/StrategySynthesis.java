@@ -1,6 +1,6 @@
 package ltsa.exploration.strategy;
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.exploration.Synthesis;
 import ltsa.exploration.knowledge.Knowledge;
 
@@ -9,11 +9,11 @@ import java.util.HashSet;
 public class StrategySynthesis extends Strategy
 {
     private Knowledge knowledge;
-    private GRControllerGoal<String> goal;
+    private ControllerGoal<String> goal;
 
 
     //region Constructor
-    public StrategySynthesis(Knowledge knowledge, GRControllerGoal<String> goal)
+    public StrategySynthesis(Knowledge knowledge, ControllerGoal<String> goal)
     {
         this.knowledge = knowledge;
         this.goal = goal;

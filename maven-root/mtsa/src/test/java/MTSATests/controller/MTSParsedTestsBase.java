@@ -12,7 +12,6 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.WeakSimulationSemantics;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import MTSSynthesis.controller.model.ControllerGoal;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public abstract class MTSParsedTestsBase extends TestCase {
@@ -29,7 +28,7 @@ public abstract class MTSParsedTestsBase extends TestCase {
 		MTS<Long, String> mts = MTSCompiler.getInstance().compileMTS(modelName, getInputModel());
 
 		c.goal = this.buildGoal();
-		TransitionSystemDispatcher.synthesiseGR(c, new StandardOutput());
+		TransitionSystemDispatcher.synthesise(c, new StandardOutput());
 
 		MTS<Long, String> synMTS = AutomataToMTSConverter.getInstance().convert(c.getComposition());
 
@@ -53,8 +52,8 @@ public abstract class MTSParsedTestsBase extends TestCase {
 		return synMTS;
 	}
 
-	protected GRControllerGoal<String> buildGoal() {
-		GRControllerGoal<String> goal = new GRControllerGoal<String>();
+	protected ControllerGoal<String> buildGoal() {
+		ControllerGoal<String> goal = new ControllerGoal<String>();
 		this.setControllableActions(goal);
 		this.setAssumeAndGuarantee(goal);
 		return goal;

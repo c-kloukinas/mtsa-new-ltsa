@@ -1,4 +1,4 @@
-package MTSSynthesis.ontroller.game.bgr;
+package MTSSynthesis.controller.game.bgr;
 
 import java.util.Collection;
 import java.util.HashSet;
@@ -49,25 +49,30 @@ public class BGRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
 			for (int guaranteeId = 1 ; guaranteeId <= this.getBGRGoal().livenessSize() ; guaranteeId++) {
 				StrategyState<S,Integer> source = new StrategyState<S,Integer>(state, guaranteeId);
 				
-				int nextGuaranteeId = this.getNextGuaranteeStrategy(guaranteeId, state); 
-				
+				int nextGuaranteeId = this.getNextGuaranteeStrategy(guaranteeId, state);
+
+				boolean rankIncrease = nextGuaranteeId != guaranteeId;
+
 				//If either a guarantee or a failure was just visited then it is ok for the successor of state to have higher rank.
 				boolean isGoalState = this.isGuarantee(guaranteeId) && this.isGoal(state, guaranteeId);
 				boolean isBuchiState = this.isBuchi(state);
 				
-				Set<StrategyState<S,Integer>> successors = new HashSet<StrategyState<S,Integer>>();
+				Set<StrategyState<S,Integer>> successors = new HashSet<>();
 				for (S succ : this.getGame().getUncontrollableSuccessors(state)) {
-					Validate.isTrue(this.isBetterThan(source,new StrategyState<S,Integer>(succ, nextGuaranteeId),isGoalState, isBuchiState), "State: " + succ + " must have a better rank than state: " + state);
-					StrategyState<S,Integer> target = new StrategyState<S,Integer>(succ, nextGuaranteeId);
-					successors.add(target);
+					StrategyState<S, Integer> succStrategy = new StrategyState<>(succ, nextGuaranteeId);
+					BGRRank succRank = this.rankSystem.getRank(succStrategy);
+					Validate.isTrue(rankIncrease && !succRank.isInfinity() || this.isBetterThan(source, succStrategy, isGoalState, isBuchiState),
+							"State: " + succ + " must have a better rank than state: " + state);
+					successors.add(succStrategy);
 				}
 				
 				for (S succ : this.getGame().getControllableSuccessors(state)) {
-					if (this.isBetterThan(source,new StrategyState<S,Integer>(succ, nextGuaranteeId), isGoalState, isBuchiState)) {
+					StrategyState<S, Integer> succStrategy = new StrategyState<>(succ, nextGuaranteeId);
+					BGRRank succRank = this.rankSystem.getRank(succStrategy);
+					if (rankIncrease && !succRank.isInfinity() || !rankIncrease && this.isBetterThan(source, succStrategy, isGoalState, isBuchiState)) {
 						Validate.isTrue(this.isWinning(succ), "state: " + succ + " it's not winning.");
-						StrategyState<S,Integer> target = new StrategyState<S,Integer>(succ, nextGuaranteeId);
-						successors.add(target);
-					} 
+						successors.add(succStrategy);
+					}
 				}
 				assert !successors.isEmpty(); // notEmpty(successors, "\n State:" + source + " should have at least one successor.");
 				result.addSuccessors(source, successors);

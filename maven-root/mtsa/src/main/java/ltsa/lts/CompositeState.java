@@ -6,7 +6,7 @@ import java.util.Hashtable;
 import java.util.List;
 import java.util.Vector;
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class CompositeState{
@@ -53,7 +53,7 @@ public class CompositeState{
 	public CompactState alphaStop; // stop process with alphbet of the
 									// composition
 	protected Vector<String> errorTrace = null;
-	public GRControllerGoal<String> goal;
+	public ControllerGoal<String> goal;
 
 	/**
 	 * If the isComponent flag is true, then this ProcessSpec represents a
@@ -195,7 +195,7 @@ public class CompositeState{
 			applyHiding();
 		}
 		if (makeController && !checkCompatible) {
-			TransitionSystemDispatcher.synthesiseGR(this, output);
+			TransitionSystemDispatcher.synthesise(this, output);
 			applyHiding();
 		}
 		if (makeSyncController) {

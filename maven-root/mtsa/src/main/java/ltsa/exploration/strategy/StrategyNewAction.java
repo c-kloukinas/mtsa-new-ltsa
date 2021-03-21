@@ -5,7 +5,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.exploration.Synthesis;
 import ltsa.exploration.knowledge.Knowledge;
 import ltsa.lts.CompactState;
@@ -16,10 +16,10 @@ import java.util.*;
 public class StrategyNewAction extends Strategy
 {
     private Knowledge knowledge;
-    private GRControllerGoal<String> goal;
+    private ControllerGoal<String> goal;
 
     //region Constructor
-    public StrategyNewAction(Knowledge knowledge, GRControllerGoal<String> goal)
+    public StrategyNewAction(Knowledge knowledge, ControllerGoal<String> goal)
     {
         this.knowledge = knowledge;
         this.goal = goal;
@@ -133,7 +133,7 @@ public class StrategyNewAction extends Strategy
         FluentPropositionalVariable formula = new FluentPropositionalVariable(fluent);
 
         // Goal
-        GRControllerGoal<String> goal = new GRControllerGoal<>();
+        ControllerGoal<String> goal = new ControllerGoal<>();
         goal.addAllFluents(fluents);
         goal.addGuarantee(formula);
         goal.addAllControllableActions(goalControllableActions);

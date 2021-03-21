@@ -11,7 +11,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.ControllerGoalDefinition;
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.lts.*;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedMTS;
 import ltsa.lts.Symbol;
@@ -71,11 +71,11 @@ public class UpdatingControllersUtils {
 		return compiledFluents;
 	}
 
-	public static GRControllerGoal<String> generateGRUpdateGoal(UpdatingControllersDefinition updContDef,
-																ControllerGoalDefinition oldGoalDef,
-																ControllerGoalDefinition newGoalDef, Set<String>
+	public static ControllerGoal<String> generateGRUpdateGoal(UpdatingControllersDefinition updContDef,
+															  ControllerGoalDefinition oldGoalDef,
+															  ControllerGoalDefinition newGoalDef, Set<String>
 																	controllableSet) {
-		GRControllerGoal<String> grcg = new GRControllerGoal<String>();
+		ControllerGoal<String> grcg = new ControllerGoal<String>();
 
 		grcg.setNonBlocking(updContDef.isNonblocking());
 		grcg.addAllControllableActions(controllableSet);
@@ -141,7 +141,7 @@ public class UpdatingControllersUtils {
 	 * @param involvedFluents
 	 * @param controllerGoalDefinition
 	 */
-	private static void addFailures(GRControllerGoal<String> grcg, Set<Fluent> involvedFluents,
+	private static void addFailures(ControllerGoal<String> grcg, Set<Fluent> involvedFluents,
 									ControllerGoalDefinition controllerGoalDefinition) {
 		// TODO: refactor, code copied from GoalDefToControllerGoal.
 		// Check with dipi. we are not sure if this will work as expected
@@ -163,7 +163,7 @@ public class UpdatingControllersUtils {
 	 * @param fluents
 	 * @param action
 	 */
-	private static void addFluentAndAssumption(GRControllerGoal<String> grcg, Set<Fluent> fluents, String action) {
+	private static void addFluentAndAssumption(ControllerGoal<String> grcg, Set<Fluent> fluents, String action) {
 		FluentPropositionalVariable fluentPropositionalVariable = generateAndAddFluent(fluents, action);
 		grcg.addAssume(fluentPropositionalVariable);
 	}
@@ -173,7 +173,7 @@ public class UpdatingControllersUtils {
 	 * @param fluents
 	 * @param action
 	 */
-	private static void addFluentAndGuarantee(GRControllerGoal<String> grcg, Set<Fluent> fluents, String action) {
+	private static void addFluentAndGuarantee(ControllerGoal<String> grcg, Set<Fluent> fluents, String action) {
 		FluentPropositionalVariable fluentPropositionalVariable = generateAndAddFluent(fluents, action);
 		grcg.addGuarantee(fluentPropositionalVariable);
 	}

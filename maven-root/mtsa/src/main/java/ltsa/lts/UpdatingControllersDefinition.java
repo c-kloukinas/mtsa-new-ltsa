@@ -1,6 +1,6 @@
 package ltsa.lts;
 
-import MTSSynthesis.controller.model.gr.GRControllerGoal;
+import MTSSynthesis.controller.model.ControllerGoal;
 import ltsa.control.ControllerGoalDefinition;
 import ltsa.updatingControllers.UpdateConstants;
 import ltsa.updatingControllers.structures.UpdatingControllerCompositeState;
@@ -53,7 +53,7 @@ public class UpdatingControllersDefinition extends CompositionExpression {
 		ControllerGoalDefinition newGoalDef = ControllerGoalDefinition.getDefinition(this.getNewGoal());
 		Set<String> controllableSet = this.generateUpdatingControllableActions(oldGoalDef, newGoalDef);
 		//Symbol controllableSetSymbol = LTSCompiler.saveControllableSet(controllableSet, this.getName().getName());
-		GRControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(
+		ControllerGoal<String> grGoal = UpdatingControllersUtils.generateGRUpdateGoal(
 			this, oldGoalDef, newGoalDef, controllableSet);
 		ControllerGoalDefinition safetyGoal = UpdatingControllersUtils.generateSafetyGoalDef(
 			this, oldGoalDef, newGoalDef, controllableSet, output);

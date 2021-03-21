@@ -1,5 +1,6 @@
 package MTSSynthesis.controller.model.gr;
 
+import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
@@ -10,8 +11,8 @@ public class TransientLazyGRControlProblem<S,A, M> extends GRGameControlProblem<
 	
 	LazyGRControlProblem<S, A> lazyGRControlProblem;
 	
-	public TransientLazyGRControlProblem(LTS<S, A> environment, GRControllerGoal<A> grControllerGoal){
-		super(environment, grControllerGoal);
+	public TransientLazyGRControlProblem(LTS<S, A> environment, ControllerGoal<A> controllerGoal){
+		super(environment, controllerGoal);
 	}
 	
 	@Override
@@ -21,9 +22,9 @@ public class TransientLazyGRControlProblem<S,A, M> extends GRGameControlProblem<
 	
 	@Override
 	public	LTS<StrategyState<S, Integer>, A>  rawSolve(){
-		lazyGRControlProblem = new LazyGRControlProblem<S,A>(environment, grControllerGoal);
+		lazyGRControlProblem = new LazyGRControlProblem<S,A>(environment, controllerGoal);
 		LTS<S,A> env = lazyGRControlProblem.solve();
-		TransientControlProblem<S,A,M> tcp = new TransientControlProblem<S,A,M>(env, grControllerGoal);
+		TransientControlProblem<S,A,M> tcp = new TransientControlProblem<S,A,M>(env, controllerGoal);
 		LTS<StrategyState<S, Integer>, A> result = tcp.rawSolve();
 		g = tcp.getGRGame();
 		return result;

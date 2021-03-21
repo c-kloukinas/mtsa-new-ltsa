@@ -4,18 +4,11 @@ import static junit.framework.Assert.assertFalse;
 import static junit.framework.Assert.assertTrue;
 
 import java.util.HashSet;
-import java.util.Map;
 import java.util.Set;
-
-import MTSSynthesis.ontroller.game.bgr.BGRGame;
-import MTSSynthesis.ontroller.game.bgr.BGRGameSolver;
-import MTSSynthesis.ontroller.game.bgr.BGRGoal;
-import MTSSynthesis.ontroller.game.bgr.BGRRankSystem;
 
 import org.junit.Test;
 
 import MTSSynthesis.controller.game.game.gr.GRGameSolverBaseTestCase;
-import MTSSynthesis.controller.game.gr.StrategyState;
 import MTSSynthesis.controller.game.model.Assume;
 import MTSSynthesis.controller.game.model.Assumptions;
 import MTSSynthesis.controller.game.model.Guarantee;
@@ -23,7 +16,7 @@ import MTSSynthesis.controller.game.model.Guarantees;
 import MTSSynthesis.controller.game.model.Strategy;
 
 public class BGRGameSolverTest extends GRGameSolverBaseTestCase {
-	
+
 	@Test
 	public void bgrEmptyBuchiExample() throws Exception {
 		long state1 = 1;

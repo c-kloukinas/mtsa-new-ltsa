@@ -2192,8 +2192,10 @@ public class LTSCompiler {
                 goal.setMaxSchedulers(value.getFirst());
                 goal.setMaxControllers(value.getSecond());
             } else if (current.kind == Symbol.CONTROLLABLE) {
-            	goal.setControllableActionSet(this.parseActionSet());
+                goal.setControllableActionSet(this.parseActionSet());
                 //this.parseControllableActionSet(goal);
+            } else if (current.kind == Symbol.BUCHI) {
+        	    goal.setBuchiDefinitions(this.controllerSubGoal());
             } else
                 error("Controller symbol expected");
 
