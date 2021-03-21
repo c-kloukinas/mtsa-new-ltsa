@@ -6,7 +6,6 @@ import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
 import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
-import MTSTools.ac.ic.doc.commons.relations.OrdPair;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -1217,32 +1216,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
         return -1;
     }
-
-
-    /** This class represents the distance from a state to a goal. */
-    private static class HDist extends OrdPair<Integer, Integer> {
-
-        /** This value represents an infinite distance. */
-        public static HDist chasm = new HDist(2, INF);
-
-        /** This value represents zero distance. */
-        public static HDist zero = new HDist(0, 0);
-
-        /** Factory for infinite values. */
-        public static Factory<HDist> chasmFactory = () -> HDist.chasm;
-
-        /** Constructor for the HDist class. */
-        public HDist(Integer first, Integer second) {
-            super(first, second == null ? INF : second);
-        }
-
-        /** This method returns a new HDist with a one step greater distance. */
-        public HDist inc() {
-            return second == INF ? this : new HDist(first, second + 1);
-        }
-
-    }
-
 
 
     /** This class represents an heuristic estimate of the distance from a state to a goal. */
