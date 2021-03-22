@@ -60,7 +60,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Abstraction abstraction;
 
     /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
-    private List<HState> stash;
+    public List<HState<State, Action>> stash;
 
     /** Cache of heuristic states used to reduce dynamic allocations. */
     private Map<Integer, HashMap<State, Integer>> cache;
@@ -105,7 +105,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private List<Compostate> auxiliarListStates;
 
     /** Contains the marked states per LTS. */
-    private List<Set<State>> defaultTargets;
+    public List<Set<State>> defaultTargets;
 
     /** Initial state. */
     private Compostate initial;
@@ -1204,100 +1204,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Builds (or retrieves from cache) an heuristic state. */
-    private HState buildHState(int lts, State state) {
+    private HState<State, Action> buildHState(int lts, State state) {
         HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<State, Integer>());
         Integer index = table.get(state);
         if (index == null) {
-            HState hstate = new HState(lts, state);
+            HState<State, Action> hstate = new HState<>(lts, state, this.stash.size(), this.defaultTargets.get(lts).contains(state), ltss);
+            stash.add(hstate);
             index = hstate.hashCode();
             table.put(state, index);
         }
         return stash.get(index);
     }
-
-
-
-    /** This class represents an Heuristic State, that is a state in the
-     *  abstraction that is used to estimate the distance to the goal. */
-    private class HState {
-
-        /** The id of the LTS to which this state belongs. */
-        private final int lts;
-
-        /** The original state this represents in the abstraction. */
-        private final State state;
-
-        /** Precomputed hash code. */
-        private final int hash;
-
-        /** Flags if this state represents a marked state. */
-        private final boolean marked;
-
-
-        /** Constructor for an Heuristic State. */
-        public HState(int lts, State state) {
-            this.lts = lts;
-            this.state = state;
-            this.hash = stash.size();
-            this.marked = defaultTargets.get(lts).contains(state);
-            stash.add(this);
-        }
-
-
-        /** Returns the outgoing transitions from this state in its own LTS. */
-        public BinaryRelation<Action,State> getTransitions() {
-            return ltss.get(lts).getTransitions(state); // accessing LTSs
-        }
-
-
-        ///** Returns whether this state represents a marked state. */
-        //public boolean isMarked() { // removed during aggressive inlining
-        //  return marked;
-        //}
-
-
-        /** Returns if this state has a transition with the given action. */
-        public boolean contains(HAction<Action> action) {
-            Set<State> targets = getTransitions().getImage(action.getAction());
-            return !(targets == null || targets.isEmpty());
-        }
-
-
-        /** Returns if this state has a self-loop transition with the given action. */
-        public boolean isSelfLoop(HAction<Action> action) {
-            return getTransitions().getImage(action.getAction()).contains(this.state);
-        }
-
-
-        /** The hash code for this state. */
-        @Override
-        public int hashCode() {
-            return hash;
-        }
-
-
-        /** Returns whether this state is equals to a given object. */
-        @Override
-        public boolean equals(Object obj) {
-            boolean result = false;
-            if (obj instanceof DirectedControllerSynthesisBlocking.HState) {
-                @SuppressWarnings("unchecked")
-                HState other = (HState)obj;
-                result = this.lts == other.lts &&
-                        this.state.equals(other.state);
-            }
-            return result;
-        }
-
-
-        /** Returns the string representation of this state. */
-        @Override
-        public String toString() {
-            return state.toString();
-        }
-
-    }
-
 
 
     /** This enum lists the available abstractions. */
@@ -1321,28 +1238,28 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private TransitionSet allReady;
 
         /** Set of fresh states discovered during an iteration. */
-        private Set<HState> freshStates;
+        private Set<HState<State, Action>> freshStates;
 
         /** Set of fresh actions discovered during an iteration. */
-        private Set<HAction> freshActions;
+        private Set<HAction<Action>> freshActions;
 
         /** Mapping of actions to the generation index in which they were first included. */
-        private Map<HAction, Integer> actionGenerations;
+        private Map<HAction<Action>, Integer> actionGenerations;
 
         /** Mapping of states to the generation index in which they were first included. */
-        private Map<HState, Integer> stateGenerations;
+        private Map<HState<State, Action>, Integer> stateGenerations;
 
         /** Mapping of pending transitions, that is, not yet enabled event that lead to different states. */
-        private Map<HAction, Set<HState>> pending;
+        private Map<HAction<Action>, Set<HState<State, Action>>> pending;
 
         /** List of selected LTSs to evaluate. */
         private List<Integer> selected;
 
         /** Mapping of actions to estimates (the result of evaluating the abstraction). */
-        private Map<HAction, HEstimate> estimates;
+        private Map<HAction<Action>, HEstimate> estimates;
 
         /** Mapping of states to the reachable states and the actions leading to them plus in how many steps. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> paths;
+        private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<Action>, Integer>>> paths;
 
 
         /** Constructor for the MA. */
@@ -1392,8 +1309,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             while (!freshStates.isEmpty()) {
                 ++iteration;
                 freshStates.clear();
-                for (HAction action : freshActions) {
-                    for (HState state : pending.get(action)) {
+                for (HAction<Action> action : freshActions) {
+                    for (HState<State, Action> state : pending.get(action)) {
                         if (!stateGenerations.containsKey(state))
                             freshStates.add(state);
                     }
@@ -1407,12 +1324,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Updates the fresh states for the given iteration. */
         private void update(int iteration) {
-            for (HState s : freshStates) {
+            for (HState<State, Action> s : freshStates) {
                 stateGenerations.put(s, iteration);
                 LTS<State, Action> current = ltss.get(s.lts);
                 for (Pair<Action,State> transition : current.getTransitions(s.state)) {
-                    HState d = buildHState(s.lts, transition.getSecond());
-                    HAction l = alphabet.getHAction(transition.getFirst());
+                    HState<State, Action> d = buildHState(s.lts, transition.getSecond());
+                    HAction<Action> l = alphabet.getHAction(transition.getFirst());
                     pending.get(l).add(d);
                     allReady.add(s.lts, l);
                     if (!actionGenerations.containsKey(l) && allReady.contains(l)) {
@@ -1433,14 +1350,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 return;
 
             for (Integer lts : selected) {
-                HState s = buildHState(lts, compostate.getStates().get(lts));
-                Map<HState, Map<HAction, Integer>> pathsFromSource = paths.get(s);
-                for (HState t : pathsFromSource.keySet()) {
+                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                Map<HState<State, Action>, Map<HAction<Action>, Integer>> pathsFromSource = paths.get(s);
+                for (HState<State, Action> t : pathsFromSource.keySet()) {
                     if (!t.marked/*isMarked()*/)
                         continue;
-                    Map<HAction, Integer> pathsToTarget = pathsFromSource.get(t);
-                    for (Entry<HAction, Integer> entry : pathsToTarget.entrySet()) {
-                        HAction l = entry.getKey();
+                    Map<HAction<Action>, Integer> pathsToTarget = pathsFromSource.get(t);
+                    for (Entry<HAction<Action>, Integer> entry : pathsToTarget.entrySet()) {
+                        HAction<Action> l = entry.getKey();
                         Integer d = entry.getValue();
                         Integer m = targeted && compostate.getTargets(lts).contains(t.state) ? 0 : 1;
                         HDist newDist = new HDist(m, d);
@@ -1511,7 +1428,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns the minimum distance from the valid transitions from a given state. */
-        private Integer minDist(HState source, Set<HAction> labels) {
+        private Integer minDist(HState<State, Action> source, Set<HAction<Action>> labels) {
             int result = INF;
             for (HAction action : labels)
                 result = Math.min(result, dist(source, action));
@@ -1529,23 +1446,26 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Computes the paths in the abstraction (the distance between states). */
         private void computePaths() {
-            Map<HState, Map<HState, Set<HAction>>> oneStepReachableStates = new InitMap<>(HashMap.class);
-            Map<HState, Set<Pair<HAction,HState>>> lastStates = new InitMap<>(HashSet.class);
-            Map<HState, Set<Pair<HAction,HState>>> nextStates = new InitMap<>(HashSet.class);
+            Map<HState<State, Action>, Map<HState<State, Action>, Set<HAction<Action>>>> oneStepReachableStates
+                    = new InitMap<>(HashMap.class);
+            Map<HState<State, Action>, Set<Pair<HAction<Action>,HState<State, Action>>>> lastStates
+                    = new InitMap<>(HashSet.class);
+            Map<HState<State, Action>, Set<Pair<HAction<Action>,HState<State, Action>>>> nextStates
+                    = new InitMap<>(HashSet.class);
             boolean statesPopulated = false;
 
-            Map<HState, Map<HAction, Integer>> manyStepsReachableFromSource;
+            Map<HState<State, Action>, Map<HAction<Action>, Integer>> manyStepsReachableFromSource;
 
             for (int lts = 0; lts < ltssSize; ++lts) {
                 for (State state : ltss.get(lts).getStates()) {
-                    HState source = buildHState(lts, state);
+                    HState<State, Action> source = buildHState(lts, state);
                     manyStepsReachableFromSource = paths.get(source);
-                    Map<HState, Set<HAction>> oneReachableFromSoruce = oneStepReachableStates.get(source);
+                    Map<HState<State, Action>, Set<HAction<Action>>> oneReachableFromSoruce = oneStepReachableStates.get(source);
                     for (Pair<Action, State> transition : ltss.get(lts).getTransitions(state)) {
                         HAction label = alphabet.getHAction(transition.getFirst());
                         HState destination = buildHState(lts, transition.getSecond());
-                        Set<HAction> oneStepToDestination = oneReachableFromSoruce.get(destination);
-                        Map<HAction, Integer> manyStepsToDestination = manyStepsReachableFromSource.get(destination);
+                        Set<HAction<Action>> oneStepToDestination = oneReachableFromSoruce.get(destination);
+                        Map<HAction<Action>, Integer> manyStepsToDestination = manyStepsReachableFromSource.get(destination);
                         if (oneStepToDestination == null) {
                             oneReachableFromSoruce.put(destination, oneStepToDestination = new HashSet<>());
                             manyStepsReachableFromSource.put(destination, manyStepsToDestination = new HashMap<>());
@@ -1562,15 +1482,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
             while (statesPopulated) {
                 statesPopulated = false;
-                for (HState source : lastStates.keySet()) {
+                for (HState<State, Action> source : lastStates.keySet()) {
                     manyStepsReachableFromSource = paths.get(source);
-                    for (Pair<HAction, HState> pair : lastStates.get(source)) {
-                        HAction label = pair.getFirst();
-                        HState intermediate = pair.getSecond();
+                    for (Pair<HAction<Action>, HState<State, Action>> pair : lastStates.get(source)) {
+                        HAction<Action> label = pair.getFirst();
+                        HState<State, Action> intermediate = pair.getSecond();
                         Integer distIntermediate = manyStepsReachableFromSource.get(intermediate).get(label);
-                        for (HState target : oneStepReachableStates.get(intermediate).keySet()) {
-                            Map<HAction, Integer> manyStepsReachableFromSourceToTarget = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
-                            Integer newDist = addDist(distIntermediate, minDist(intermediate, oneStepReachableStates.get(intermediate).get(target)));
+                        for (HState<State, Action> target : oneStepReachableStates.get(intermediate).keySet()) {
+                            Map<HAction<Action>, Integer> manyStepsReachableFromSourceToTarget
+                                    = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
+                            Integer newDist = addDist(distIntermediate, minDist(intermediate,
+                                    oneStepReachableStates.get(intermediate).get(target)));
                             if (newDist != INF) { //!!!
                                 Integer current = manyStepsReachableFromSourceToTarget.get(label);
                                 if (current == null || current > newDist) {
@@ -1581,9 +1503,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         }
                     }
                 }
-                for (Set<Pair<HAction,HState>> set : lastStates.values())
+                for (Set<Pair<HAction<Action>,HState<State, Action>>> set : lastStates.values())
                     set.clear();
-                Map<HState, Set<Pair<HAction,HState>>> swap = lastStates;
+                Map<HState<State, Action>, Set<Pair<HAction<Action>,HState<State, Action>>>> swap = lastStates;
                 lastStates = nextStates;
                 nextStates = swap;
             }
@@ -1650,38 +1572,38 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private class ReadyAbstraction extends Abstraction {
 
         /** Set of vertices in the RA graph. */
-        private Set<HAction> vertices;
+        private Set<HAction<Action>> vertices;
 
         /** Edges in the RA graph. */
-        private BidirectionalMap<HAction, HAction> edges;
+        private BidirectionalMap<HAction<Action>, HAction<Action>> edges;
 
         /** Mapping of estimates for actions (the result of evaluating the abstraction). */
-        private Map<HAction, HEstimate> estimates;
+        private Map<HAction<Action>, HEstimate> estimates;
 
         /** The minimum estimate per LTS. */
         private Map<Integer, HDist> shortest;
 
         /** Fresh states discovered at each iteration. */
-        private QueueSet<HAction> fresh;
+        private QueueSet<HAction<Action>> fresh;
 
-        private Map<HAction, Set<Integer>> readyInLTS;
+        private Map<HAction<Action>, Set<Integer>> readyInLTS;
 
         /** Mapping of actions to LTSs containing them in their alphabets. */
-        private Map<HAction, Set<Integer>> actionsToLTS;
+        private Map<HAction<Action>, Set<Integer>> actionsToLTS;
 
         /** Maps for each state which other states can be reached.
          *  It also stores which actions lead from source to destination and in how many local steps. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> manyStepsReachableStates;
+        private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<Action>, Integer>>> manyStepsReachableStates;
 
         /** Subset of the manyStepsReachableState map, containing only which
          *  marked states can be reached from a given source. This map keeps
          *  aliasing/sharing with the other and it is used only to speed up
          *  iteration while looking for marked states to reach. */
-        private Map<HState, Map<HState, Map<HAction, Integer>>> markedReachableStates;
+        private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<Action>, Integer>>> markedReachableStates;
 
         /** Maps for each state which actions can be reached.
          *  It also stores which actions lead from source to desired action and in how many local steps. */
-        private Map<HState, Map<HAction, Map<HAction, Integer>>> manyStepsReachableActions;
+        private Map<HState<State, Action>, Map<HAction<Action>, Map<HAction<Action>, Integer>>> manyStepsReachableActions;
 
         /** Cache of target distances. */
         private Map<Integer, HDist> m0Cache;
@@ -1752,21 +1674,21 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Builds the RA by connecting ready events through edges indicating their causal relationship. */
         private void buildRA(Compostate compostate) {
             for (int lts = 0; lts < ltssSize; ++lts) {
-                HState s = buildHState(lts, compostate.getStates().get(lts));
+                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                 for (Pair<Action,State> transition : s.getTransitions()) {
-                    HAction action = alphabet.getHAction(transition.getFirst());
+                    HAction<Action> action = alphabet.getHAction(transition.getFirst());
                     if (!s.state.equals(transition.getSecond())) { // !s.isSelfLoop(action)
                         readyInLTS.get(action).add(lts);
                         vertices.add(action);
                     }
                 }
             }
-            for (HAction t : vertices) {
+            for (HAction<Action> t : vertices) {
                 for (Integer lts : actionsToLTS.get(t)) {
-                    HState s = buildHState(lts, compostate.getStates().get(lts));
-                    Map<HAction, Integer> actionsLeadingToTfromS = manyStepsReachableActions.get(s).get(t);
+                    HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                    Map<HAction<Action>, Integer> actionsLeadingToTfromS = manyStepsReachableActions.get(s).get(t);
                     if (actionsLeadingToTfromS != null) {
-                        for (HAction l : actionsLeadingToTfromS.keySet()) {
+                        for (HAction<Action> l : actionsLeadingToTfromS.keySet()) {
                             if (!l.equals(t) && s.contains(l) && !s.isSelfLoop(l)) { // we need an efficient s.contains(l) that returns false for self-loops
                                 edges.put(l, t);
                             }
@@ -1780,12 +1702,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Evaluates the RA by exploring the graph and populating the estimates table. */
         private void evaluateRA(Compostate compostate) {
             for (int lts = 0; lts < ltssSize; ++lts) {
-                HState s = buildHState(lts, compostate.getStates().get(lts));
+                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                 Set<State> markedStates = defaultTargets.get(lts);
                 Set<State> targetStates = compostate.getTargets(lts);
-                Map<HState, Map<HAction, Integer>> markedReachableStatesFromSource = markedReachableStates.get(s);
+                Map<HState<State, Action>, Map<HAction<Action>, Integer>> markedReachableStatesFromSource
+                        = markedReachableStates.get(s);
                 for (Pair<Action,State> transitions : s.getTransitions()) {
-                    HAction l = alphabet.getHAction(transitions.getFirst());
+                    HAction<Action> l = alphabet.getHAction(transitions.getFirst());
                     State t = transitions.getSecond();
                     if (t.equals(-1L))
                         continue;
@@ -1820,8 +1743,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
 
             while (!fresh.isEmpty()) {
-                HAction t = fresh.poll();
-                for (HAction l : edges.getK(t)) {
+                HAction<Action> t = fresh.poll();
+                for (HAction<Action> l : edges.getK(t)) {
                     Integer dtl = gap(compostate, l, t);
                     for (int lts = 0; lts < ltssSize; ++lts) {
                         if (readyInLTS.get(l).contains(lts))
@@ -1865,9 +1788,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (Integer lts : actionsToLTS.get(l)) {
                 if (!actionsToLTS.get(t).contains(lts))
                     continue;
-                HState s = buildHState(lts, compostate.getStates().get(lts));
+                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                 if (s.contains(l)) {
-                    Map<HAction, Integer> actionFromSourceToTarget = manyStepsReachableActions.get(s).get(t);
+                    Map<HAction<Action>, Integer> actionFromSourceToTarget = manyStepsReachableActions.get(s).get(t);
                     Integer dl = actionFromSourceToTarget == null ? null : actionFromSourceToTarget.get(l);
                     dl = dl == null ? INF : dl - 1;
                     if (dl > result)
@@ -1902,10 +1825,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             for (int lts = 0; lts < ltssSize; ++lts) { // this loops sets any missing shortest information
                 HDist shortLts = shortest.get(lts);
                 if (shortLts == HDist.chasm) {
-                    HState s = buildHState(lts, compostate.getStates().get(lts));
-                    Map<HState, Map<HAction, Integer>> markedStatesReachableFroms = markedReachableStates.get(s);
-                    for (Entry<HState, Map<HAction, Integer>> entry : markedStatesReachableFroms.entrySet()) {
-                        HState t = entry.getKey();
+                    HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                    Map<HState<State, Action>, Map<HAction<Action>, Integer>> markedStatesReachableFroms
+                            = markedReachableStates.get(s);
+                    for (Entry<HState<State, Action>, Map<HAction<Action>, Integer>> entry : markedStatesReachableFroms.entrySet()) {
+                        HState<State, Action> t = entry.getKey();
                         Integer m = compostate.getTargets(lts).contains(t.state) ? 0 : 1;
                         if (m < shortLts.getFirst()) {
                             for (Integer d : entry.getValue().values()) {
@@ -1979,23 +1903,24 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Computes for each state in each LTS which other states can reach and in how many steps. */
         private void computeReachableStates() {
-            Map<HState, Map<HState, Set<HAction>>> oneStepReachableStates = new InitMap<>(HashMap.class);
-            Map<HState, Set<Pair<HAction,HState>>> lastStates = new InitMap<>(HashSet.class);
-            Map<HState, Set<Pair<HAction,HState>>> nextStates = new InitMap<>(HashSet.class);
+            Map<HState<State, Action>, Map<HState<State, Action>, Set<HAction<Action>>>> oneStepReachableStates
+                    = new InitMap<>(HashMap.class);
+            Map<HState<State, Action>, Set<Pair<HAction<Action>,HState<State, Action>>>> lastStates = new InitMap<>(HashSet.class);
+            Map<HState<State, Action>, Set<Pair<HAction<Action>,HState<State, Action>>>> nextStates = new InitMap<>(HashSet.class);
             boolean statesPopulated = false;
 
-            Map<HState, Map<HAction, Integer>> manyStepsReachableFromSource;
+            Map<HState<State, Action>, Map<HAction<Action>, Integer>> manyStepsReachableFromSource;
 
             for (int lts = 0; lts < ltssSize; ++lts) { // this loop populates one step reachable states
                 for (State state : ltss.get(lts).getStates()) {
-                    HState source = buildHState(lts, state);
+                    HState<State, Action> source = buildHState(lts, state);
                     manyStepsReachableFromSource = manyStepsReachableStates.get(source);
-                    Map<HState, Set<HAction>> oneReachableFromSoruce = oneStepReachableStates.get(source);
+                    Map<HState<State, Action>, Set<HAction<Action>>> oneReachableFromSoruce = oneStepReachableStates.get(source);
                     for (Pair<Action, State> transition : ltss.get(lts).getTransitions(state)) {
-                        HAction label = alphabet.getHAction(transition.getFirst());
-                        HState destination = buildHState(lts, transition.getSecond());
-                        Set<HAction> oneStepToDestination = oneReachableFromSoruce.get(destination);
-                        Map<HAction, Integer> manyStepsToDestination = manyStepsReachableFromSource.get(destination);
+                        HAction<Action> label = alphabet.getHAction(transition.getFirst());
+                        HState<State, Action> destination = buildHState(lts, transition.getSecond());
+                        Set<HAction<Action>> oneStepToDestination = oneReachableFromSoruce.get(destination);
+                        Map<HAction<Action>, Integer> manyStepsToDestination = manyStepsReachableFromSource.get(destination);
                         if (oneStepToDestination == null) {
                             oneReachableFromSoruce.put(destination, oneStepToDestination = new HashSet<>());
                             manyStepsReachableFromSource.put(destination, manyStepsToDestination = new HashMap<>());
@@ -2010,13 +1935,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             int i = 2;
             while (statesPopulated) { // this loop extends the reachable states in the transitive closure (each iteration adds the states reachable in i steps).
                 statesPopulated = false;
-                for (HState source : lastStates.keySet()) {
+                for (HState<State, Action> source : lastStates.keySet()) {
                     manyStepsReachableFromSource = manyStepsReachableStates.get(source);
-                    for (Pair<HAction, HState> pair : lastStates.get(source)) {
-                        HAction label = pair.getFirst();
-                        HState intermediate = pair.getSecond();
-                        for (HState target : oneStepReachableStates.get(intermediate).keySet()) {
-                            Map<HAction, Integer> manyStepsReachableFromSourceToTarget = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
+                    for (Pair<HAction<Action>, HState<State, Action>> pair : lastStates.get(source)) {
+                        HAction<Action> label = pair.getFirst();
+                        HState<State, Action> intermediate = pair.getSecond();
+                        for (HState<State, Action> target : oneStepReachableStates.get(intermediate).keySet()) {
+                            Map<HAction<Action>, Integer> manyStepsReachableFromSourceToTarget
+                                    = manyStepsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
                             Integer current = manyStepsReachableFromSourceToTarget.get(label);
                             if (current == null) {
                                 manyStepsReachableFromSourceToTarget.put(label, i);
@@ -2025,9 +1951,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                         }
                     }
                 }
-                for (Set<Pair<HAction,HState>> set : lastStates.values())
+                for (Set<Pair<HAction<Action>,HState<State, Action>>> set : lastStates.values())
                     set.clear();
-                Map<HState, Set<Pair<HAction,HState>>> swap = lastStates;
+                Map<HState<State, Action>, Set<Pair<HAction<Action>,HState<State, Action>>>> swap = lastStates;
                 lastStates = nextStates;
                 nextStates = swap;
                 ++i;
@@ -2038,10 +1964,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Computes for each state in each LTS which other *marked* states can reach and in how many steps. */
         private void computeMarkedReachableStates() {
-            for (HState source : manyStepsReachableStates.keySet()) {
-                Map<HState, Map<HAction, Integer>> markedStatesFromSource = markedReachableStates.get(source);
-                Map<HState, Map<HAction, Integer>> reachableStatesFromSource = manyStepsReachableStates.get(source);
-                for (HState destination : reachableStatesFromSource.keySet()) {
+            for (HState<State, Action> source : manyStepsReachableStates.keySet()) {
+                Map<HState<State, Action>, Map<HAction<Action>, Integer>> markedStatesFromSource
+                        = markedReachableStates.get(source);
+                Map<HState<State, Action>, Map<HAction<Action>, Integer>> reachableStatesFromSource
+                        = manyStepsReachableStates.get(source);
+                for (HState<State, Action> destination : reachableStatesFromSource.keySet()) {
                     if (destination.marked/*isMarked()*/)
                         markedStatesFromSource.put(destination, reachableStatesFromSource.get(destination));
                 }
@@ -2053,25 +1981,25 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private void computeReachableActions() {
             for (int lts = 0; lts < ltssSize; ++lts) {
                 for (State state : ltss.get(lts).getStates()) { // this loop populates the reachable action with the LTSs' transition relations (one step)
-                    HState source = buildHState(lts, state);
-                    Map<HAction, Map<HAction, Integer>> reachableActionsFromSource = manyStepsReachableActions.get(source);
+                    HState<State, Action> source = buildHState(lts, state);
+                    Map<HAction<Action>, Map<HAction<Action>, Integer>> reachableActionsFromSource = manyStepsReachableActions.get(source);
                     for (Pair<Action,State> transition : source.getTransitions()) {
-                        HAction label = alphabet.getHAction(transition.getFirst());
-                        Map<HAction, Integer> reachableActionsThroughLabel = reachableActionsFromSource.computeIfAbsent(label, k -> new HashMap<>());
+                        HAction<Action> label = alphabet.getHAction(transition.getFirst());
+                        Map<HAction<Action>, Integer> reachableActionsThroughLabel = reachableActionsFromSource.computeIfAbsent(label, k -> new HashMap<>());
                         putmin(reachableActionsThroughLabel, label, 1);
                     }
                 }
                 for (State state : ltss.get(lts).getStates()) { // this loop extends the reachable actions with the outgoing events from reachable states (many steps)
-                    HState source = buildHState(lts, state);
-                    Map<HState, Map<HAction, Integer>> statesReachableFromSource = manyStepsReachableStates.get(source);
-                    Map<HAction, Map<HAction, Integer>> actionsReachableFromSource = manyStepsReachableActions.get(source);
-                    for (HState destination : statesReachableFromSource.keySet()) {
-                        for (Entry<HAction, Integer> entry : statesReachableFromSource.get(destination).entrySet()) {
-                            HAction actionLeadingToDestination = entry.getKey();
+                    HState<State, Action> source = buildHState(lts, state);
+                    Map<HState<State, Action>, Map<HAction<Action>, Integer>> statesReachableFromSource = manyStepsReachableStates.get(source);
+                    Map<HAction<Action>, Map<HAction<Action>, Integer>> actionsReachableFromSource = manyStepsReachableActions.get(source);
+                    for (HState<State, Action> destination : statesReachableFromSource.keySet()) {
+                        for (Entry<HAction<Action>, Integer> entry : statesReachableFromSource.get(destination).entrySet()) {
+                            HAction<Action> actionLeadingToDestination = entry.getKey();
                             Integer distanceFromSourceToDestination = entry.getValue();
                             for (Pair<Action,State> transition : destination.getTransitions()) {
-                                HAction target = alphabet.getHAction(transition.getFirst());
-                                Map<HAction, Integer> actionsLeadingToTarget = actionsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
+                                HAction<Action> target = alphabet.getHAction(transition.getFirst());
+                                Map<HAction<Action>, Integer> actionsLeadingToTarget = actionsReachableFromSource.computeIfAbsent(target, k -> new HashMap<>());
                                 putmin(actionsLeadingToTarget, actionLeadingToDestination, distanceFromSourceToDestination + 1);
                             }
                         }
@@ -2114,20 +2042,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private class Recommendation implements Comparable<Recommendation> {
 
         /** The action recommended to explore. */
-        private HAction action;
+        private HAction<Action> action;
 
         /** The estimated distance to the goal. */
         private HEstimate estimate;
 
         /** Constructor for a recommendation. */
-        public Recommendation(Compostate compostate, HAction action, HEstimate estimate) {
+        public Recommendation(Compostate compostate, HAction<Action> action, HEstimate estimate) {
             this.action = action;
             this.estimate = estimate;
         }
 
 
         /** Returns the action this recommendation suggests. */
-        public HAction getAction() {
+        public HAction<Action> getAction() {
             return action;
         }
 
@@ -2343,7 +2271,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if (targets.isEmpty()) {
                 targets = new ArrayList<>(ltssSize);
                 for (int lts = 0; lts < ltssSize; ++lts)
-                    targets.add(new HashSet<State>());
+                    targets.add(new HashSet<>());
             }
             for (int lts = 0; lts < ltssSize; ++lts)
                 targets.get(lts).add(states.get(lts));
