@@ -42,10 +42,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private int ltssSize;
 
     /** Set of controllable actions. */
-    private Set<Action> controllable;
+    public Set<Action> controllable;
 
     /** Environment alphabet (implements perfect hashing for actions). */
-    private Alphabet alphabet;
+    public Alphabet<Action> alphabet;
 
     /** Set of transitions enabled by default by each LTS. */
     private TransitionSet base;
@@ -183,7 +183,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** List of descendants of an state (used to close unnecessary descendants). */
         Deque<Compostate> descendants = new ArrayDeque<>();
 
-        alphabet = new Alphabet();
+        alphabet = new Alphabet(this, ltss);
         base = new TransitionSet(alphabet);
         this.guarantees = guarantees;
         this.assumptions = assumptions;
@@ -365,7 +365,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         explore(compostate, recommendation, childCompostate);
     }
 
-    private List<State> getChildStates(Compostate compostate, HAction action) {
+    private List<State> getChildStates(Compostate compostate, HAction<Action> action) {
         List<State> parentStates = compostate.getStates();
         int size = parentStates.size();
         for (int i = 0; i < size; ++i) {
@@ -951,7 +951,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         visited.add(parent);
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate state = auxiliarListStates.get(i);
-            for (Pair<HAction,Compostate> predecesor : state.getParents()) {
+            for (Pair<HAction<Action>,Compostate> predecesor : state.getParents()) {
                 Compostate predState = predecesor.getSecond();
                 if (isError(predState)||isGoal(predState))
                     continue;
@@ -999,7 +999,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private void broadcastNewClosedChildToParents(Compostate state, Status status) {
-        for (Pair<HAction,Compostate> ancestorActionAndState : state.getParents()) {
+        for (Pair<HAction<Action>,Compostate> ancestorActionAndState : state.getParents()) {
             Compostate ancestor = ancestorActionAndState.getSecond();
             if(status == Status.ERROR) ancestor.setHasErrorChild();
             if(status == Status.GOAL) ancestor.setHasGoalChild();
@@ -1018,7 +1018,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         assertFalse(state.isStatus(Status.ERROR));
 
         if(action == null){
-            for (Pair<HAction,Compostate> transition : state.getExploredChildren()) {
+            for (Pair<HAction<Action>,Compostate> transition : state.getExploredChildren()) {
                 action = transition.getFirst();
                 Compostate child = transition.getSecond();
 
@@ -1112,8 +1112,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             if(current.getLoopID()==0){
                 //we are trying to reach a winning loop
 
-                for (Pair<HAction, Compostate> transition : current.getExploredChildren()) {
-                    HAction action = transition.getFirst();
+                for (Pair<HAction<Action>, Compostate> transition : current.getExploredChildren()) {
+                    HAction<Action> action = transition.getFirst();
                     Compostate child = transition.getSecond();
 
                     boolean includeTransition = false;
@@ -1137,8 +1137,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }else{
                 //current is already in a winning loop
                 int thisLoop = current.getLoopID();
-                for (Pair<HAction, Compostate> transition : current.getExploredChildren()) {
-                    HAction action = transition.getFirst();
+                for (Pair<HAction<Action>, Compostate> transition : current.getExploredChildren()) {
+                    HAction<Action> action = transition.getFirst();
                     Compostate child = transition.getSecond();
 
                     boolean includeTransition = false;
@@ -1272,14 +1272,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns if this state has a transition with the given action. */
-        public boolean contains(HAction action) {
+        public boolean contains(HAction<Action> action) {
             Set<State> targets = getTransitions().getImage(action.getAction());
             return !(targets == null || targets.isEmpty());
         }
 
 
         /** Returns if this state has a self-loop transition with the given action. */
-        public boolean isSelfLoop(HAction action) {
+        public boolean isSelfLoop(HAction<Action> action) {
             return getTransitions().getImage(action.getAction()).contains(this.state);
         }
 
@@ -2221,7 +2221,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private Integer bestDistToWinLoop;
 
         /** Children states expanded following a recommendation of this state. */
-        private final BinaryRelation<HAction, Compostate> exploredChildren;
+        private final BinaryRelation<HAction<Action>, Compostate> exploredChildren;
 
         /** Children states expanded through uncontrollable transitions. */
         private final Set<Compostate> childrenExploredThroughUncontrollable;
@@ -2230,10 +2230,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private final Set<Compostate> childrenExploredThroughControllable;
 
         /** Parents that expanded into this state. */
-        private final BinaryRelation<HAction, Compostate> parents;
+        private final BinaryRelation<HAction<Action>, Compostate> parents;
 
         /** Set of actions enabled from this state. */
-        private final Set<HAction> transitions;
+        private final Set<HAction<Action>> transitions;
 
         /** Stores target states (i.e., already visited marked states) to reach from this state. */
         private List<Set<State>> targets = emptyList();
@@ -2518,7 +2518,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Returns whether this state has a child with the given status. */
         public boolean hasStatusChild(Status status) {
             boolean result = false;
-            for (Pair<HAction,Compostate> transition : getExploredChildren()) {
+            for (Pair<HAction<Action>,Compostate> transition : getExploredChildren()) {
                 if (result = transition.getSecond().status == status) break;
             }
             return result;
@@ -2534,7 +2534,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 if (inOpen = !hasStatusChild(Status.NONE)) {
                     result = open.add(this);
                 } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                    for (Pair<HAction, Compostate> transition : getExploredChildren()) {
+                    for (Pair<HAction<Action>, Compostate> transition : getExploredChildren()) {
                         Compostate child = transition.getSecond();
                         if (child.isStatus(Status.NONE) && child.hasValidRecommendation()){
                             if (!child.isLive())// || (!child.inOpen && !transition.getFirst().isControllable()))
@@ -2562,17 +2562,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns the set of actions enabled from this composed state. */
-        public Set<HAction> getTransitions() {
+        public Set<HAction<Action>> getTransitions() {
             return transitions;
         }
 
         /** Initializes the set of actions enabled from this composed state. */
-        private Set<HAction> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
-            Set<HAction> result = new HashSet<>();
+        private Set<HAction<Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
+            Set<HAction<Action>> result = new HashSet<>();
             if (facilitators == null) {
                 for (int i = 0; i < states.size(); ++i) {
                     for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
-                        HAction action = alphabet.getHAction(transition.getFirst());
+                        HAction<Action> action = alphabet.getHAction(transition.getFirst());
                         allowed.add(i, action);
                     }
                 }
@@ -2580,13 +2580,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 for (int i = 0; i < states.size(); ++i)
                     if (!facilitators.get(i).equals(states.get(i)))
                         for (Pair<Action,State> transition : ltss.get(i).getTransitions(facilitators.get(i))) {
-                            HAction action = alphabet.getHAction(transition.getFirst());
+                            HAction<Action> action = alphabet.getHAction(transition.getFirst());
                             allowed.remove(i, action); // remove old non-shared facilitators transitions
                         }
                 for (int i = 0; i < states.size(); ++i)
                     if (!facilitators.get(i).equals(states.get(i)))
                         for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
-                            HAction action = alphabet.getHAction(transition.getFirst());
+                            HAction<Action> action = alphabet.getHAction(transition.getFirst());
                             allowed.add(i, action); // add new non-shared facilitators transitions
                         }
             }
@@ -2595,7 +2595,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
             //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
             boolean hasU = false;
-            for(HAction ha : result){
+            for(HAction<Action> ha : result){
                 if (!ha.isControllable()) hasU = true;
             }
             if(hasU){
@@ -2606,7 +2606,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Adds an expanded child to this state. */
-        public void addChild(HAction action, Compostate child) {
+        public void addChild(HAction<Action> action, Compostate child) {
             if(action.isControllable()){
                 childrenExploredThroughControllable.add(child);
             }else {
@@ -2618,7 +2618,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns all transition leading to exploredChildren of this state. */
-        public BinaryRelation<HAction,Compostate> getExploredChildren() {
+        public BinaryRelation<HAction<Action>,Compostate> getExploredChildren() {
             return exploredChildren;
         }
 
@@ -2635,7 +2635,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Returns all exploredChildren of this state. */
         public List<Compostate> getExploredChildrenCompostates() {
             List<Compostate> childrenCompostates = new ArrayList<>();
-            for (Pair<HAction,Compostate> transition : exploredChildren){
+            for (Pair<HAction<Action>,Compostate> transition : exploredChildren){
                 Compostate child = transition.getSecond();
                 childrenCompostates.add(child);
             }
@@ -2644,7 +2644,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns the distance to the goal of a child of this compostate following a given action. */
-        public int getChildDistance(HAction action) {
+        public int getChildDistance(HAction<Action> action) {
             int result = UNDEF; // exploredChildren should never be empty or null
             for (Compostate compostate : exploredChildren.getImage(action)) { // Note: maximum of non-deterministic exploredChildren
                 if (result < compostate.getDistance())
@@ -2655,19 +2655,19 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Adds an expanded parent to this state. */
-        public void addParent(HAction action, Compostate parent) {
+        public void addParent(HAction<Action> action, Compostate parent) {
             parents.addPair(action, parent);
             setDepth(parent.getDepth() + 1);
         }
 
         /** Returns the inverse transition leading to parents of this state. */
-        public BinaryRelation<HAction,Compostate> getParents() {
+        public BinaryRelation<HAction<Action>,Compostate> getParents() {
             return parents;
         }
 
         public Set<Compostate> getParentsOfStatus(Status st){
             Set<Compostate> result = new HashSet<>();
-            for (Pair<HAction,Compostate> ancestorActionAndState : parents) {
+            for (Pair<HAction<Action>,Compostate> ancestorActionAndState : parents) {
                 Compostate ancestor = ancestorActionAndState.getSecond();
                 if(ancestor.isStatus(st)) result.add(ancestor);
             }
@@ -2703,159 +2703,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
 
-
-    /** This class encapsulates the alphabet of the plant.
-     *  Provides the required functionality for actions with perfect hashing.
-     *  @see HAction*/
-    public class Alphabet implements Iterable<HAction> {
-
-        /** Actions indexed by hash. */
-        private List<Action> actions;
-
-        /** HActions indexed by hash. */
-        private List<HAction> hactions;
-
-        /** Map of actions to their respective hash codes. */
-        private Map<Action, HAction> codes;
-
-        /** Controllable action flags indexed by hash. */
-        private BitSet controlbits;
-
-
-        /** Constructor for the Alphabet. */
-        public Alphabet() {
-            actions = new ArrayList<>();
-            hactions = new ArrayList<>();
-            codes = new HashMap<>();
-            controlbits = new BitSet();
-            alphabet = this;
-            init();
-        }
-
-
-        /** Initialization. Populates the alphabet with the transitions from the LTSs. */
-        private void init() {
-            Set<Action> actions = new HashSet<>();
-            for (int i = 0; i < ltssSize; ++i)
-                actions.addAll(ltss.get(i).getActions());
-            List<Action> labels = new ArrayList<>(actions.size());
-            for (Action action : actions)
-                labels.add(action);
-            Collections.sort(labels, new Comparator<Action>() {
-                public int compare(Action o1, Action o2) {
-                    return o1.toString().compareTo(o2.toString());
-                }
-            });
-            for (Action label : labels) {
-                HAction code = codes.get(label);
-                if (code == null)
-                    codes.put(label, code = new HAction(label));
-            }
-        }
-
-
-        /** Returns the size of the alphabet (the number of actions). */
-        public int size() {
-            return actions.size();
-        }
-
-
-        /** Provides an iterator for the actions in the alphabet. */
-        @Override
-        public Iterator<HAction> iterator() {
-            return codes.values().iterator();
-        }
-
-
-        /** Given an action returns its perfectly hashed proxy. */
-        public HAction getHAction(Action action) {
-            return codes.get(action);
-        }
-
-
-        /** Returns a collection of all the actions that conform the alphabet. */
-        public List<Action> getActions() {
-            return actions;
-        }
-
-
-        /** Returns the list of HActions indexed by hash. */
-        public List<HAction> getHActions() {
-            return hactions;
-        }
-
-    }
-
-
-
-    /** This class serves as a proxy for the Action type argument.
-     *  Internally it is represented simply by its hash value.
-     *  Together with the alphabet allows for a high-performance
-     *  representation of transitions. */
-    public class HAction implements Comparable<HAction> {
-
-        /** Hash value for this action. */
-        private final int hash;
-
-
-        /** Constructor for an HAction given a common Action. */
-        public HAction(Action action) {
-            hash = alphabet.actions.size();
-            alphabet.actions.add(action);
-            alphabet.hactions.add(this);
-            if (controllable.isEmpty() || controllable.contains(action))
-                alphabet.controlbits.set(hash);
-        }
-
-
-        /** Returns true if two HActions are equals. */
-        @Override
-        public boolean equals(Object obj) {
-            boolean result = false;
-            if (obj != null && obj instanceof DirectedControllerSynthesisBlocking.HAction) {
-                @SuppressWarnings("unchecked")
-                HAction other = (HAction)obj;
-                result = this.hash == other.hash;
-            }
-            return result;
-        }
-
-
-        /** Returns the hash code for this HAction. */
-        @Override
-        public int hashCode() {
-            return hash;
-        }
-
-
-        /** Indicates whether this action is controllable. */
-        public boolean isControllable() {
-            return alphabet.controlbits.get(hash);
-        }
-
-
-        /** Returns the Action this HAction proxies. */
-        public Action getAction() {
-            return alphabet.actions.get(hash);
-        }
-
-        /** Return the String representation of this HAction. */
-        @Override
-        public String toString() {
-            return getAction().toString();
-        }
-
-
-        /** Compares two actions. */
-        @Override
-        public int compareTo(HAction o) {
-            return hash - o.hash;
-        }
-
-    }
-
-
-
     /** This class represents a set of synchronized transitions, that is to say, that
      *  a transition belongs to the set if all intervening LTSs allow the action. */
     public class TransitionSet implements Cloneable {
@@ -2867,11 +2714,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private List<BitSet> enabledByLTS;
 
         /** The set of enabled transitions. */
-        private Set<HAction> enabledActions;
+        private Set<HAction<Action>> enabledActions;
 
 
         /** Constructor for a Transition Set (avoids initialization if alphabet is null). */
-        public TransitionSet(Alphabet alphabet) {
+        public TransitionSet(Alphabet<Action> alphabet) {
             if (alphabet != null)
                 init(alphabet);
         }
@@ -2879,13 +2726,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Initialization for a Transition Set, marks as enabled for each LTS
          *  all the actions that do not belong to its alphabet. */
-        private void init(Alphabet alphabet) {
+        private void init(Alphabet<Action> alphabet) {
             enabledByLTS = new ArrayList<>(ltssSize);
             enabledCount = new int[alphabet.size()];
             enabledActions = new HashSet<>();
             for (int i = 0; i < ltssSize; ++i)
                 enabledByLTS.add(new BitSet(alphabet.size()));
-            for (HAction hAction : alphabet) {
+            for (HAction<Action> hAction : alphabet) {
                 Action action = hAction.getAction();
                 int hash = hAction.hashCode();
                 int count = 0;
@@ -2906,7 +2753,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Adds an action enabled by the given LTS.
          *  Returns true if the action was not enabled and it became enabled
          *  as a consequence of this addition. */
-        public boolean add(int lts, HAction action) {
+        public boolean add(int lts, HAction<Action> action) {
             boolean result = false;
             int hash = action.hashCode();
             if (!enabledByLTS.get(lts).get(hash)) {
@@ -2938,13 +2785,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns the set of enabled actions of this Transition Set. */
-        public Set<HAction> getEnabled() {
+        public Set<HAction<Action>> getEnabled() {
             return enabledActions;
         }
 
         /** Returns whether an action belongs to this Transition Set.
          *  That is, if all intervening LTSs allow the action. */
-        public boolean contains(HAction action) {
+        public boolean contains(HAction<Action> action) {
             return enabledCount[action.hash/*hashCode()*/] == ltssSize; // replaced during aggressive inlining
         }
 
