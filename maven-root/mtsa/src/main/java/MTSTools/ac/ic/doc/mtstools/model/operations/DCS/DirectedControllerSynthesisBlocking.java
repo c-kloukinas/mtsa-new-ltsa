@@ -4,8 +4,6 @@ import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
 import MTSTools.ac.ic.doc.commons.collections.QueueSet;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
@@ -27,19 +25,19 @@ import java.util.logging.Logger;
 public class DirectedControllerSynthesisBlocking<State, Action> extends DirectedControllerSynthesis<State, Action>{
 
     /** Constant used to represent an infinite distance to the goal. */
-    private static final int INF = Integer.MAX_VALUE;
+    public static final int INF = Integer.MAX_VALUE;
 
     /** Constant used to represent an undefined distance to the goal. */
-    private static final int UNDEF = -1;
+    public static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
     public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
-    private List<LTS<State,Action>> ltss;
+    public List<LTS<State,Action>> ltss;
 
     /** The number of intervening LTSs. */
-    private int ltssSize;
+    public int ltssSize;
 
     /** Set of controllable actions. */
     public Set<Action> controllable;
@@ -51,13 +49,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private TransitionSet base;
 
     /** Auxiliary transitions allowed by a given compostate. */
-    private TransitionSet allowed;
+    public TransitionSet allowed;
 
     /** Last states used to update the allowed transitions. */
-    private List<State> facilitators;
+    public List<State> facilitators;
 
     /** Abstraction used to rank the transitions from a state. */
-    private Abstraction abstraction;
+    private Abstraction<State, Action> abstraction;
 
     /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
     public List<HState<State, Action>> stash;
@@ -66,49 +64,49 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Map<Integer, HashMap<State, Integer>> cache;
 
     /** Queue of open states, the most promising state should be expanded first. */
-    private Queue<Compostate> open;
+    public Queue<Compostate<State, Action>> open;
 
     /** Cache of states mapped from their basic components. */
-    private Map<List<State>,Compostate> compostates;
+    public Map<List<State>,Compostate<State, Action>> compostates;
 
     /** List of reachable states after a transition (used during expansion). */
     private Deque<Set<State>> transitions;
 
     /** Set of visited during iteration. */
-    private Set<Compostate> visited;
+    private Set<Compostate<State, Action>> visited;
 
     //----------------***************
 
-    private Set<Compostate> loop;
+    private Set<Compostate<State, Action>> loop;
 
     /** HashMap < guaranteeNumber, ltsIndexInLtss > */
-    private HashMap<Integer, Integer> guarantees;
+    public HashMap<Integer, Integer> guarantees;
     /** HashMap < assumptionNumber, ltsIndexInLtss > */
-    private HashMap<Integer, Integer> assumptions;
-    private List<Set<Compostate>> composByGuarantee;
-    private List<Set<Compostate>> notComposByAssumption;
+    public HashMap<Integer, Integer> assumptions;
+    public List<Set<Compostate<State, Action>>> composByGuarantee;
+    public List<Set<Compostate<State, Action>>> notComposByAssumption;
 
     /** The strategies we use to build the controller following Nir's triple fixpoint */
     /** HashMap<loopID, Y[j][r] -> Set<Compostate>  >*/
-    private HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate>>> > stratY;
+    private HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate<State, Action>>>> > stratY;
     /** HashMap<loopID, X[j][r][i] -> Set<Compostate>  >*/
-    private HashMap<Integer, HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate>>>> > stratX;
+    private HashMap<Integer, HashMap<Integer, HashMap<Integer, HashMap<Integer, Set<Compostate<State, Action>>>>> > stratX;
 
     /** Used to identify each completely marked controlable loop. */
     private int loopID;
     //----------------***********
 
     /** Directed acyclic graph from a successor state to a precursor state. */
-    private BidirectionalMap<Compostate, Compostate> dag;
+    private BidirectionalMap<Compostate<State, Action>, Compostate<State, Action>> dag;
 
     /** List of ancestor states considered during the construction of the dag. */
-    private List<Compostate> auxiliarListStates;
+    private List<Compostate<State, Action>> auxiliarListStates;
 
     /** Contains the marked states per LTS. */
     public List<Set<State>> defaultTargets;
 
     /** Initial state. */
-    private Compostate initial;
+    private Compostate<State, Action> initial;
 
     /** Statistic information about the procedure. */
     private final Statistics statistics = new Statistics();
@@ -271,7 +269,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private Compostate buildCompostate(List<State> states) {
         Compostate result = compostates.get(states);
         if (result == null) {
-            result = new Compostate(states);
+            result = new Compostate(this, states);
             compostates.put(states, result);
             statistics.incExpanded();
         }
@@ -314,7 +312,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  This avoids a DFS type of search. On the other hand, uncontrollable
      *  states are never left opened since all its exploredChildren need to be explored
      *  eventually, thus a DFS to a failure is used instead. */
-    private void doOpen(Compostate compostate) {
+    private void doOpen(Compostate<State, Action> compostate) {
         compostate.inOpen = false;
         if (!compostate.isLive() || compostate.getStates() == null) {
             return;
@@ -385,7 +383,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  (or closes a loop over non-marked states) it propagates an error.
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
-    private void explore(Compostate parent, Recommendation recommendation, Compostate child) {
+    private void explore(Compostate<State, Action> parent,
+                         Recommendation<Action> recommendation,
+                         Compostate<State, Action> child) {
         assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
         logger.fine(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
@@ -396,7 +396,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         } else if(closingALoop(child, parent)){
             gatherLoopStates(child);
-            Set<Compostate> c;
+            Set<Compostate<State, Action>> c;
 
             if(!canBeWinningLoop(loop)){
                 c = findNewErrors();
@@ -420,17 +420,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         clearLoopDetection();
     }
 
-    private boolean canBeWinningLoop(Set<Compostate> c){
+    private boolean canBeWinningLoop(Set<Compostate<State, Action>> c){
         Set<Integer> markedInLoop = new HashSet<>();
-        for(Compostate comp : c){
+        for(Compostate<State, Action> comp : c){
             markedInLoop.addAll(comp.markedByGuarantee);
             if(!comp.markedByAssumption.isEmpty()) return true;
         }
         return markedInLoop.size() == guarantees.size();
     }
 
-    private Set<Compostate> playerCanForceWinMax(Set<Compostate> c, boolean allowNones){
-        Set<Compostate> k = new HashSet<>(c);
+    private Set<Compostate<State, Action>> playerCanForceWinMax(Set<Compostate<State, Action>> c, boolean allowNones){
+        Set<Compostate<State, Action>> k = new HashSet<>(c);
         auxiliarListStates.addAll(c);
 
         int old_size = -1;
@@ -439,7 +439,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             old_size = k.size();
 
             for (int i = 0; i < auxiliarListStates.size(); ++i) {
-                Compostate state = auxiliarListStates.get(i);
+                Compostate<State, Action> state = auxiliarListStates.get(i);
 
                 if(!playerCanForce(state, k, allowNones, c)){
                     k.remove(state);
@@ -454,7 +454,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /**checks if the player can force any of set target, Goals or (if allowNones) any Nones outside of nonesNotWanted */
-    private boolean playerCanForce(Compostate v, Set<Compostate> target, boolean unexploredAreGoals, Set<Compostate> nonesInLoop) {
+    private boolean playerCanForce(Compostate<State, Action> v,
+                                   Set<Compostate<State, Action>> target,
+                                   boolean unexploredAreGoals,
+                                   Set<Compostate<State, Action>> nonesInLoop) {
         boolean hasControllableToUnexplored = false;
         boolean hasUncontrollableToUnexplored = false;
         boolean hasUncontrollableToTargetOrGoal = false;
@@ -496,9 +499,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return false;
     }
 
-    private Set<Compostate> playerCanForceSetIn1Step(Set<Compostate> c, Set<Compostate> target, boolean allowNones, Set<Compostate> presentLoop){
-        Set<Compostate> result = new HashSet<>();
-        for (Compostate state : c){
+    private Set<Compostate<State, Action>> playerCanForceSetIn1Step(Set<Compostate<State, Action>> c,
+                                                     Set<Compostate<State, Action>> target,
+                                                     boolean allowNones,
+                                                     Set<Compostate<State, Action>> presentLoop){
+        Set<Compostate<State, Action>> result = new HashSet<>();
+        for (Compostate<State, Action> state : c){
             if (playerCanForce(state,target,allowNones,presentLoop)) result.add(state);
         }
 
@@ -506,12 +512,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
-    private Set<Compostate> findNewGoals() {
+    private Set<Compostate<State, Action>> findNewGoals() {
         logger.finest("we are gatheringGoals with c: " + loop.toString());
 
-        Set<Compostate> newGoals = tripleFixPoint(loop, true, false);
+        Set<Compostate<State, Action>> newGoals = tripleFixPoint(loop, true, false);
         logger.finest("newGoals: " + newGoals.toString());
-        for(Compostate state:newGoals){
+        for(Compostate<State, Action> state:newGoals){
             setGoal(state, null);
             state.setLoopID(loopID);
             state.setBestDistToWinLoop(0);
@@ -528,29 +534,29 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /**funciona porque ya se sabe que o no tiene todos los markings dentro del loop, o gatherGoal dio vacio*/
-    private Set<Compostate> findNewErrors() {
+    private Set<Compostate<State, Action>> findNewErrors() {
         logger.finer("we are gatheringErrors with loop: " + loop.toString());
 
-        Set<Compostate> c = new HashSet<>(loop);
+        Set<Compostate<State, Action>> c = new HashSet<>(loop);
         int previous_size = 0;
         while(previous_size != c.size()) {
             previous_size = c.size();
             c.removeIf(state -> hasControllableWayOut(state,c));
         }
 
-        Set<Compostate> trueErrors = c;
-        Set<Compostate> p = new HashSet<>(loop);
+        Set<Compostate<State, Action>> trueErrors = c;
+        Set<Compostate<State, Action>> p = new HashSet<>(loop);
         if(canBeWinningLoop(c)) { //if our optimization to avoid the fixPoint doesn't work, we do the fixpoint
-            Set<Compostate> allZ = tripleFixPoint(loop, false, true);
+            Set<Compostate<State, Action>> allZ = tripleFixPoint(loop, false, true);
             p.removeAll(allZ);
             trueErrors = p;
         }
 
         logger.finer("newErrors: " + trueErrors.toString());
-        for(Compostate state:trueErrors){
+        for(Compostate<State, Action> state:trueErrors){
             setError(state);
         }
-        for (Compostate state:loop){
+        for (Compostate<State, Action> state:loop){
             if(!trueErrors.contains(state) && state.hasValidRecommendation()) state.open();
         }
 
@@ -558,10 +564,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /** adapted idea from Synthesis of Reactive(1) Designs Nir Piterman, Amir Pnueli, and Yaniv Sa’ar also used in buildController*/
-    private Set<Compostate> tripleFixPoint(Set<Compostate> c, boolean setR, boolean unexploredAreGoals) {
+    private Set<Compostate<State, Action>> tripleFixPoint(Set<Compostate<State, Action>> c, boolean setR, boolean unexploredAreGoals) {
         int n = guarantees.size();
 
-        Set<Compostate> z = new HashSet<>(c);
+        Set<Compostate<State, Action>> z = new HashSet<>(c);
         int previous_sizeZ = 0;
 
         //fixpointZ
@@ -571,14 +577,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             previous_sizeZ = z.size();
             for(int j=0; j<n; ++j){
                 int r=1;
-                Set<Compostate> y = new HashSet<>();
-                Set<Compostate> start;
+                Set<Compostate<State, Action>> y = new HashSet<>();
+                Set<Compostate<State, Action>> start;
 
                 //fixpointY
                 int previous_size_y = 1;
                 while(previous_size_y != y.size()) {
                     previous_size_y = y.size();
-                    Set<Compostate> coxY = playerCanForceSetIn1Step(c, y, unexploredAreGoals, c);
+                    Set<Compostate<State, Action>> coxY = playerCanForceSetIn1Step(c, y, unexploredAreGoals, c);
                     start = new HashSet<>(composByGuarantee.get(j));
                     start.retainAll(c);
                     start = playerCanForceSetIn1Step(start, z, unexploredAreGoals, c);
@@ -587,7 +593,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
                     for (int i = 0; i<assumptions.size(); ++i){
                         //fixpointX
-                        Set<Compostate> x = new HashSet<>(c);
+                        Set<Compostate<State, Action>> x = new HashSet<>(c);
                         int previous_sizeX = 0;
                         while(previous_sizeX != x.size()) {
                             previous_sizeX = x.size();
@@ -616,7 +622,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         if(setR){
             //all compostates in z should have a stratY for every guarantee j with some r
-            for(Compostate s : z){
+            for(Compostate<State, Action> s : z){
                 for(int j=0; j<n; ++j){
                     boolean isInAny = false;
                     for(int r : stratY.get(loopID).get(j).keySet()){
@@ -631,24 +637,24 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
 
-    private void propagateGoal(Set<Compostate> newGoals, Set<Compostate> parent) {
+    private void propagateGoal(Set<Compostate<State, Action>> newGoals, Set<Compostate<State, Action>> parent) {
         logger.finest("we are propagatingGoals from: " + newGoals.toString());
-        Set<Compostate> toCheck = new HashSet<>();
+        Set<Compostate<State, Action>> toCheck = new HashSet<>();
         if (parent == null) {
-            for (Compostate state : newGoals) {
+            for (Compostate<State, Action> state : newGoals) {
                 toCheck.addAll(state.getParentsOfStatus(Status.NONE));
             }
         } else {
             toCheck.addAll(parent);
         }
 
-        Set<Compostate> propagatedGoals = new HashSet<>();
-        Set<Compostate> statesToReopen = new HashSet<>();
-        Set<Compostate> toCheckLoop = new HashSet<>();
+        Set<Compostate<State, Action>> propagatedGoals = new HashSet<>();
+        Set<Compostate<State, Action>> statesToReopen = new HashSet<>();
+        Set<Compostate<State, Action>> toCheckLoop = new HashSet<>();
 
         while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
             while (!toCheck.isEmpty()) {
-                Compostate current = toCheck.iterator().next();
+                Compostate<State, Action> current = toCheck.iterator().next();
                 toCheck.remove(current);
 
                 if (playerCanForce(current, new HashSet<>(), false, new HashSet<>())) { //player can force Goal
@@ -664,13 +670,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
 
             if(!toCheckLoop.isEmpty()) {
-                Compostate current = toCheckLoop.iterator().next();
+                Compostate<State, Action> current = toCheckLoop.iterator().next();
                 toCheckLoop.remove(current);
                 if (closingALoop(current, current)) {
                     gatherLoopStates(current);
-                    Set<Compostate> winningLoop = findNewGoals();
+                    Set<Compostate<State, Action>> winningLoop = findNewGoals();
 
-                    for (Compostate s : winningLoop) {
+                    for (Compostate<State, Action> s : winningLoop) {
                         propagatedGoals.add(s);
                         toCheck.addAll(s.getParentsOfStatus(Status.NONE));
                     }
@@ -680,7 +686,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         statesToReopen.removeAll(propagatedGoals);
-        for(Compostate state : statesToReopen){
+        for(Compostate<State, Action> state : statesToReopen){
             if(state.hasValidRecommendation() && state.isStatus(Status.NONE)){
                 state.open();
             }
@@ -690,24 +696,24 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
 
-    private void propagateError(Set<Compostate> newErrors, Set<Compostate> parent) {
+    private void propagateError(Set<Compostate<State, Action>> newErrors, Set<Compostate<State, Action>> parent) {
         logger.finer("we are propagatingErrors from: " + newErrors.toString());
-        Set<Compostate> toCheck = new HashSet<>();
+        Set<Compostate<State, Action>> toCheck = new HashSet<>();
         if(parent == null){
-            for (Compostate state : newErrors) {
+            for (Compostate<State, Action> state : newErrors) {
                 toCheck.addAll(state.getParentsOfStatus(Status.NONE));
             }
         }else{
             toCheck.addAll(parent);
         }
 
-        Set<Compostate> propagatedErrors = new HashSet<>();
-        Set<Compostate> statesToReopen = new HashSet<>();
-        Set<Compostate> toCheckLoop = new HashSet<>();
+        Set<Compostate<State, Action>> propagatedErrors = new HashSet<>();
+        Set<Compostate<State, Action>> statesToReopen = new HashSet<>();
+        Set<Compostate<State, Action>> toCheckLoop = new HashSet<>();
 
         while (!toCheck.isEmpty() || !toCheckLoop.isEmpty()){
             while (!toCheck.isEmpty()) {
-                Compostate current = toCheck.iterator().next();
+                Compostate<State, Action> current = toCheck.iterator().next();
                 toCheck.remove(current);
 
                 if(forcedToError(current)){ //ambient can force error from current
@@ -721,13 +727,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
 
             if(!toCheckLoop.isEmpty()) {
-                Compostate current = toCheckLoop.iterator().next();
+                Compostate<State, Action> current = toCheckLoop.iterator().next();
                 toCheckLoop.remove(current);
                 if (closingALoop(current, current)) {
                     gatherLoopStates(current);
-                    Set<Compostate> winningLoop = findNewErrors();
+                    Set<Compostate<State, Action>> winningLoop = findNewErrors();
 
-                    for (Compostate s : winningLoop) {
+                    for (Compostate<State, Action> s : winningLoop) {
                         propagatedErrors.add(s);
                         toCheck.addAll(s.getParentsOfStatus(Status.NONE));
                     }
@@ -737,7 +743,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         statesToReopen.removeAll(propagatedErrors);
-        for(Compostate state : statesToReopen){
+        for(Compostate<State, Action> state : statesToReopen){
             if(state.hasValidRecommendation()){
                 state.open();
             }
@@ -746,8 +752,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         logger.finer("Propagated error to: " + propagatedErrors.toString());
     }
 
-    private Set<Compostate> ambientCanForceLoseMax(Set<Compostate> c, boolean unexploredAreGoals) {
-        Set<Compostate> k = new HashSet<>(c);
+    private Set<Compostate<State, Action>> ambientCanForceLoseMax(Set<Compostate<State, Action>> c, boolean unexploredAreGoals) {
+        Set<Compostate<State, Action>> k = new HashSet<>(c);
         auxiliarListStates.addAll(c);
 
         int old_size = -1;
@@ -756,7 +762,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             old_size = k.size();
 
             for (int i = 0; i < auxiliarListStates.size(); ++i) {
-                Compostate state = auxiliarListStates.get(i);
+                Compostate<State, Action> state = auxiliarListStates.get(i);
 
                 if(!ambientCanForce(state, k, unexploredAreGoals, c)){
                     k.remove(state);
@@ -770,7 +776,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return k;
     }
 
-    private boolean ambientCanForce(Compostate v, Set<Compostate> target, boolean unexploredAreGoals, Set<Compostate> nonesInLoop) {
+    private boolean ambientCanForce(Compostate<State, Action> v,
+                                    Set<Compostate<State, Action>> target,
+                                    boolean unexploredAreGoals,
+                                    Set<Compostate<State, Action>> nonesInLoop) {
         boolean hasControllableToUnexplored = false;
         boolean hasUncontrollableToUnexplored = false;
 
@@ -782,7 +791,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        for (Compostate child : v.getChildrenExploredThroughUncontrollable()) {
+        for (Compostate<State, Action> child : v.getChildrenExploredThroughUncontrollable()) {
             if (child.isStatus(Status.ERROR) || target.contains(child)) {
                 return true;
             } else {
@@ -814,9 +823,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return hasControllableToTarget;
     }
 
-    private boolean canForceOutside(Compostate state, Set<Compostate> ancestors) {
+    private boolean canForceOutside(
+            Compostate<State, Action> state,
+            Set<Compostate<State, Action>> ancestors) {
         boolean canAvoidAncestors = true;
-        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()) {
             if(ancestors.contains(child)) {
                 canAvoidAncestors = false;
                 break;
@@ -826,19 +837,19 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return state.hasValidRecommendation() && canAvoidAncestors;
     }
 
-    private boolean updateDistanceToWinLoop(Compostate state) {
+    private boolean updateDistanceToWinLoop(Compostate<State, Action> state) {
         boolean rta = false;
         int maxUncontrollableDist = -1;
         int minControllableDist = INF;
         int distToWinLoopState = state.getBestDistToWinLoop();
 
-        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()) {
             int distToWinLoopChild = child.getBestDistToWinLoop();
             maxUncontrollableDist = Math.max(distToWinLoopChild, maxUncontrollableDist);
         }
 
         if(maxUncontrollableDist==-1){
-            for (Compostate child : state.getChildrenExploredThroughControllable()) {
+            for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()) {
                 int distToWinLoopChild = child.getBestDistToWinLoop();
                 if(distToWinLoopChild == -1) continue;
                 minControllableDist = Math.min(distToWinLoopChild, minControllableDist);
@@ -856,10 +867,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Note that the logic of this function is seeing if having memory in our controller
      * we could disable a controllable transition that stays in the loop after 1 lap. Otherwise
      * the ambient could keep us here for an infinite time.*/
-    private boolean hasControllableWayOut(Compostate state, Set<Compostate> c){
+    private boolean hasControllableWayOut(Compostate<State, Action> state, Set<Compostate<State, Action>> c){
         boolean hasUncontrollableOut = false;
 
-        for (Compostate child : state.getChildrenExploredThroughUncontrollable()) {
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()) {
             if(c.contains(child) || child.isStatus(Status.ERROR)){
                 return false;
             }else{
@@ -871,7 +882,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             return true;
         }
 
-        for (Compostate child : state.getChildrenExploredThroughControllable()) {
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()) {
             if(!c.contains(child) && !child.isStatus(Status.ERROR)){
                 return true;
             }
@@ -882,11 +893,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 //------------------------
 
-    private boolean forcedToError(Compostate state) {
+    private boolean forcedToError(Compostate<State, Action> state) {
         boolean existsActionLeadingToNoneOrGoal = false;
         boolean fullyExplored = state.recommendation == null;
 
-        for (Compostate child : state.getChildrenExploredThroughUncontrollable()){
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()){
             if(isError(child)){
                 return true;
             }else{
@@ -898,7 +909,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             return false;
         }
 
-        for (Compostate child : state.getChildrenExploredThroughControllable()){
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()){
             if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
 
@@ -907,13 +918,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 //-----------------------------------------------
 
-    private boolean closingALoop(Compostate child, Compostate parent) {
+    private boolean closingALoop(Compostate<State, Action> child, Compostate<State, Action> parent) {
         if (child.isEvaluated()) // if the child has already been considered then we might be closing a loop
             buildAncestorsDAG(child, parent);
         return !dag.getK(child).isEmpty(); // if we closed a loop
     }
 
-    private void expandChild(Compostate child) {
+    private void expandChild(Compostate<State, Action> child) {
         if (!child.isEvaluated())
             abstraction.eval(child);
         if (child.hasValidRecommendation()) {
@@ -930,14 +941,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** Returns a map representing a DAG from parent to child.
      *  The child state in a terminal node indicates a loop. */
-    private void buildAncestorsDAG(Compostate child, Compostate parent) {
+    private void buildAncestorsDAG(Compostate<State, Action> child, Compostate<State, Action> parent) {
         dag.clear();
         auxiliarListStates.add(parent);
         visited.add(parent);
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-            for (Pair<HAction<Action>,Compostate> predecesor : state.getParents()) {
-                Compostate predState = predecesor.getSecond();
+            Compostate<State, Action> state = auxiliarListStates.get(i);
+            for (Pair<HAction<Action>,Compostate<State, Action>> predecesor : state.getParents()) {
+                Compostate<State, Action> predState = predecesor.getSecond();
                 if (isError(predState)||isGoal(predState))
                     continue;
                 dag.put(state, predState);
@@ -952,13 +963,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** Gathers the states enclosed by a loop over parent and child states.
      *  Additionally gathers the marked states in the loop. */
-    private void gatherLoopStates(Compostate child) {
+    private void gatherLoopStates(Compostate<State, Action> child) {
         loop.clear();
         auxiliarListStates.add(child);
 
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
-            Compostate state = auxiliarListStates.get(i);
-            for (Compostate successor : dag.getK(state)) {
+            Compostate<State, Action> state = auxiliarListStates.get(i);
+            for (Compostate<State, Action> successor : dag.getK(state)) {
                 if (loop.add(successor)){
                     auxiliarListStates.add(successor);
                 }
@@ -969,13 +980,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /** Returns whether a given state is an error or not. */
-    private boolean isError(Compostate compostate) {
+    private boolean isError(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
     }
 
 
     /** Marks a given state as an error. */
-    private void setError(Compostate state) {
+    private void setError(Compostate<State, Action> state) {
         assertFalse(state.isStatus(Status.GOAL));
 
         state.setStatus(Status.ERROR);
@@ -983,9 +994,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         setFinal(state);
     }
 
-    private void broadcastNewClosedChildToParents(Compostate state, Status status) {
-        for (Pair<HAction<Action>,Compostate> ancestorActionAndState : state.getParents()) {
-            Compostate ancestor = ancestorActionAndState.getSecond();
+    private void broadcastNewClosedChildToParents(Compostate<State, Action> state, Status status) {
+        for (Pair<HAction<Action>,Compostate<State, Action>> ancestorActionAndState : state.getParents()) {
+            Compostate<State, Action> ancestor = ancestorActionAndState.getSecond();
             if(status == Status.ERROR) ancestor.setHasErrorChild();
             if(status == Status.GOAL) ancestor.setHasGoalChild();
         }
@@ -993,19 +1004,19 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Returns whether a given state is a goal or not. */
-    private boolean isGoal(Compostate compostate) {
+    private boolean isGoal(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.GOAL);
     }
 
 
     /** Marks a given state as a goal. */
-    private void setGoal(Compostate state, HAction action) {
+    private void setGoal(Compostate<State, Action> state, HAction<Action> action) {
         assertFalse(state.isStatus(Status.ERROR));
 
         if(action == null){
-            for (Pair<HAction<Action>,Compostate> transition : state.getExploredChildren()) {
+            for (Pair<HAction<Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
                 action = transition.getFirst();
-                Compostate child = transition.getSecond();
+                Compostate<State, Action> child = transition.getSecond();
 
                 if(child.isStatus(Status.GOAL)) break; //fixme una mejor manera de hacer esto sin recorrer todo
                 //antes usaba state.potenciallyGoodTransition, ver de usar eso o hacer algo mejor todavia
@@ -1023,7 +1034,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Marks a given state as a goal. */
-    private void setDistanceToGoal(Compostate compostate, int distance) {
+    private void setDistanceToGoal(Compostate<State, Action> compostate, int distance) {
         if (distance < compostate.getDistance())
             compostate.setDistance(distance);
         setFinal(compostate);
@@ -1031,12 +1042,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Marks a given state as final, closing it and releasing some resources. */
-    private void setFinal(Compostate compostate) {
+    private void setFinal(Compostate<State, Action> compostate) {
         compostate.close();
         compostate.clearRecommendations();
     }
 
-    private Pair<Compostate,Integer> cPair(Compostate c, Integer j){
+    private Pair<Compostate<State, Action>,Integer> cPair(Compostate<State, Action> c, Integer j){
         return new Pair<>(c,j);
     }
 
@@ -1047,10 +1058,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private LTS<Long, Action> buildController() {
         class ContComp{
             //Controller Compostates
-            Compostate c; //the compostate
+            Compostate<State, Action> c; //the compostate
             int j; //the guarantee we are trying to reach
             //if we dont know that we can avoid an assumption (i.e. c is not in a strategy x[i][r]) then i=-1
-            public ContComp(Compostate c, int j){
+            public ContComp(Compostate<State, Action> c, int j){
                 this.c=c;
                 this.j=j;
             }
@@ -1092,14 +1103,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         while (!controllerDescendants.isEmpty()) {
             ContComp pSucc = controllerDescendants.remove();
-            Compostate current = pSucc.c;
+            Compostate<State, Action> current = pSucc.c;
             int j = pSucc.j;
             if(current.getLoopID()==0){
                 //we are trying to reach a winning loop
 
-                for (Pair<HAction<Action>, Compostate> transition : current.getExploredChildren()) {
+                for (Pair<HAction<Action>, Compostate<State, Action>> transition : current.getExploredChildren()) {
                     HAction<Action> action = transition.getFirst();
-                    Compostate child = transition.getSecond();
+                    Compostate<State, Action> child = transition.getSecond();
 
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
@@ -1122,9 +1133,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }else{
                 //current is already in a winning loop
                 int thisLoop = current.getLoopID();
-                for (Pair<HAction<Action>, Compostate> transition : current.getExploredChildren()) {
+                for (Pair<HAction<Action>, Compostate<State, Action>> transition : current.getExploredChildren()) {
                     HAction<Action> action = transition.getFirst();
-                    Compostate child = transition.getSecond();
+                    Compostate<State, Action> child = transition.getSecond();
 
                     boolean includeTransition = false;
                     includeTransition = !action.isControllable();
@@ -1175,7 +1186,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
-    private Pair<Integer, Integer> minRIInStratXFor(Compostate state, int j, int thisLoop) {
+    private Pair<Integer, Integer> minRIInStratXFor(Compostate<State, Action> state, int j, int thisLoop) {
         if(!stratX.get(thisLoop).containsKey(j)){
             assertEquals("we have an incomplete stratX", 0, assumptions.size());
             return null;
@@ -1192,7 +1203,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return null;
     }
 
-    private int minRInStratYFor(Compostate state, int j, int thisLoop) {
+    private int minRInStratYFor(Compostate<State, Action> state, int j, int thisLoop) {
         int maxR = Collections.max(stratY.get(thisLoop).get(j).keySet());
         for(int r = 1; r<=maxR ; ++r){
             if(stratY.get(thisLoop).get(j).get(r).contains(state)){
@@ -1205,7 +1216,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** Builds (or retrieves from cache) an heuristic state. */
     private HState<State, Action> buildHState(int lts, State state) {
-        HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<State, Integer>());
+        HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<>());
         Integer index = table.get(state);
         if (index == null) {
             HState<State, Action> hstate = new HState<>(lts, state, this.stash.size(), this.defaultTargets.get(lts).contains(state), ltss);
@@ -1225,14 +1236,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Abstract class for abstractions. */
-    private abstract class Abstraction {
-        public abstract void eval(Compostate compostate);
+    private abstract class Abstraction<State, Action> {
+        public abstract void eval(Compostate<State, Action> compostate);
     }
 
 
 
     /** This class implements the Monotonic Abstraction (MA). */
-    private class MonotonicAbstraction extends Abstraction {
+    private class MonotonicAbstraction extends Abstraction<State, Action> {
 
         /** Set of enabled events (ready in each LTS). */
         private TransitionSet allReady;
@@ -1270,7 +1281,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             stateGenerations = new HashMap<>();
             pending = new InitMap<>(HashSet.class);
             selected = new ArrayList<>(ltssSize);
-            estimates = new InitMap<>((Factory<HEstimate>) () -> new HEstimate(ltssSize, HDist.chasm));
+            estimates = new InitMap<>(() -> new HEstimate(ltssSize, HDist.chasm));
             paths = new InitMap<>(HashMap.class);
         }
 
@@ -1290,7 +1301,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Performs the heuristic evaluation by building the MA. */
         @Override
-        public void eval(Compostate compostate) {
+        public void eval(Compostate<State, Action> compostate) {
             if (!compostate.isEvaluated()) {
                 clear();
                 buildMA(compostate);
@@ -1301,7 +1312,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Build the MA from a given state. */
-        public void buildMA(Compostate compostate) {
+        public void buildMA(Compostate<State, Action> compostate) {
             for (int lts = 0; lts < ltssSize; ++lts)
                 freshStates.add(buildHState(lts, compostate.getStates().get(lts)));
             int iteration = 0;
@@ -1342,7 +1353,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Evaluates the MA populating the estimates table. */
-        public void evaluateMA(Compostate compostate) {
+        public void evaluateMA(Compostate<State, Action> compostate) {
             estimates.clear();
 
             boolean targeted = select(compostate);
@@ -1373,12 +1384,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Selects the LTSs to consider in the MA. */
-        private boolean select(Compostate compostate) {
+        private boolean select(Compostate<State, Action> compostate) {
             computePaths();
             for (int lts = 0; lts < ltssSize; ++lts) {
-                HState state = buildHState(lts, compostate.getStates().get(lts));
+                HState<State, Action> state = buildHState(lts, compostate.getStates().get(lts));
                 boolean isTarget = false, isMarked = false;
-                for (HState target : paths.get(state).keySet()) {
+                for (HState<State, Action> target : paths.get(state).keySet()) {
                     isMarked |= target.marked/*isMarked()*/;
                     isTarget |= compostate.getTargets(lts).contains(target.state);
                 }
@@ -1389,10 +1400,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Reconcilates the estimates for the LTS which have not been analyzed. */
-        private void reconcilateCrossLTS(Compostate compostate) {
+        private void reconcilateCrossLTS(Compostate<State, Action> compostate) {
             for (int lts = 0; lts < ltssSize; ++lts) {
-                HState s = buildHState(lts, compostate.getStates().get(lts));
-                for (HAction l : compostate.getTransitions()) {
+                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                for (HAction<Action> l : compostate.getTransitions()) {
                     if (!selected.contains(lts))
                         estimates.get(l).set(lts, HDist.zero);
                     if (!ltss.get(lts).getActions().contains(l.getAction()) || s.isSelfLoop(l)) {
@@ -1406,9 +1417,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Extracts recommendations for the given state using the computed estimates. */
-        private void extractRecommendations(Compostate compostate) {
+        private void extractRecommendations(Compostate<State, Action> compostate) {
             compostate.setupRecommendations();
-            for (HAction action : compostate.getTransitions()) {
+            for (HAction<Action> action : compostate.getTransitions()) {
                 HEstimate estimate = estimates.get(action);
                 estimate.reduceMax();
                 if (compostate.addRecommendation(action, estimate))
@@ -1420,7 +1431,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns the estimated distance that a transition adds to a path. */
-        private Integer dist(HState source, HAction label) {
+        private Integer dist(HState<State, Action> source, HAction<Action> label) {
             if (!stateGenerations.containsKey(source) || !actionGenerations.containsKey(label))
                 return INF;
             return 1 + Math.max(0, actionGenerations.get(label) - stateGenerations.get(source));
@@ -1430,7 +1441,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         /** Returns the minimum distance from the valid transitions from a given state. */
         private Integer minDist(HState<State, Action> source, Set<HAction<Action>> labels) {
             int result = INF;
-            for (HAction action : labels)
+            for (HAction<Action> action : labels)
                 result = Math.min(result, dist(source, action));
             return result;
         }
@@ -1462,8 +1473,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     manyStepsReachableFromSource = paths.get(source);
                     Map<HState<State, Action>, Set<HAction<Action>>> oneReachableFromSoruce = oneStepReachableStates.get(source);
                     for (Pair<Action, State> transition : ltss.get(lts).getTransitions(state)) {
-                        HAction label = alphabet.getHAction(transition.getFirst());
-                        HState destination = buildHState(lts, transition.getSecond());
+                        HAction<Action> label = alphabet.getHAction(transition.getFirst());
+                        HState<State, Action> destination = buildHState(lts, transition.getSecond());
                         Set<HAction<Action>> oneStepToDestination = oneReachableFromSoruce.get(destination);
                         Map<HAction<Action>, Integer> manyStepsToDestination = manyStepsReachableFromSource.get(destination);
                         if (oneStepToDestination == null) {
@@ -1513,7 +1524,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     }
 
-    private class DebuggingAbstraction extends Abstraction {
+    private class DebuggingAbstraction extends Abstraction<State, Action> {
         /** This is a mock Abstraction, we only want to make the compostates usable
          * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
          * Everything else the other Abstractions have, we are omitting it here*/
@@ -1522,11 +1533,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         @Override
-        public void eval(Compostate compostate) {
+        public void eval(Compostate<State, Action> compostate) {
             //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
             if (!compostate.isEvaluated()) {
                 compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
-                for (HAction action : compostate.getTransitions()) {
+                for (HAction<Action> action : compostate.getTransitions()) {
                     //the estimates are the first 1 or 3 chars of the action name, so it is easy to order them!
                     String characters = action.toString();
                     int priorityOfAction = characters.charAt(0);
@@ -1569,7 +1580,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** This class implements the Ready Abstraction (RA). */
-    private class ReadyAbstraction extends Abstraction {
+    private class ReadyAbstraction extends Abstraction<State, Action> {
 
         /** Set of vertices in the RA graph. */
         private Set<HAction<Action>> vertices;
@@ -1619,7 +1630,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         public ReadyAbstraction() {
             vertices = new HashSet<>();
             edges = new BidirectionalMap<>();
-            estimates = new InitMap<>((Factory<HEstimate>) () -> {
+            estimates = new InitMap<>(() -> {
                 HEstimate result = new HEstimate(ltssSize+1, HDist.chasm);
                 result.values.remove(ltssSize);
                 return result;
@@ -1661,7 +1672,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Evaluates the abstraction by building and exploring the RA. */
         @Override
-        public void eval(Compostate compostate) {
+        public void eval(Compostate<State, Action> compostate) {
             if (!compostate.isEvaluated()) {
                 clear();
                 buildRA(compostate);
@@ -1672,7 +1683,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Builds the RA by connecting ready events through edges indicating their causal relationship. */
-        private void buildRA(Compostate compostate) {
+        private void buildRA(Compostate<State, Action> compostate) {
             for (int lts = 0; lts < ltssSize; ++lts) {
                 HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                 for (Pair<Action,State> transition : s.getTransitions()) {
@@ -1700,7 +1711,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Evaluates the RA by exploring the graph and populating the estimates table. */
-        private void evaluateRA(Compostate compostate) {
+        private void evaluateRA(Compostate<State, Action> compostate) {
             for (int lts = 0; lts < ltssSize; ++lts) {
                 HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                 Set<State> markedStates = defaultTargets.get(lts);
@@ -1720,7 +1731,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     if (!(mt == 0 || (mt == 1 && targetStates.isEmpty()))) { // already best, skip search
                         if (s.state.equals(t)) // a self-loop
                             continue;
-                        for (HState g : markedReachableStatesFromSource.keySet()) { // search for best
+                        for (HState<State, Action> g : markedReachableStatesFromSource.keySet()) { // search for best
                             int mg = targetStates.contains(g.state) ? 0 : 1;
                             Integer dg = markedReachableStatesFromSource.get(g).get(l);
                             if (dg == null)
@@ -1779,7 +1790,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Returns the maximum distance between two actions from the current state of every LTS. */
-        private Integer gap(Compostate compostate, HAction l, HAction t) {
+        private Integer gap(Compostate<State, Action> compostate, HAction<Action> l, HAction<Action> t) {
             Integer result = gapCache.get(l).get(t);
             if (result != null)
                 return result;
@@ -1821,7 +1832,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
         /** Reconciliates the distances for the LTSs for which an action has not been considered. */
-        private void reconcilateShort(Compostate compostate) {
+        private void reconcilateShort(Compostate<State, Action> compostate) {
             for (int lts = 0; lts < ltssSize; ++lts) { // this loops sets any missing shortest information
                 HDist shortLts = shortest.get(lts);
                 if (shortLts == HDist.chasm) {
@@ -1841,10 +1852,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                     shortest.put(lts, shortLts);
                 }
             }
-            for (HAction l : compostate.getTransitions()) { // this loops fills missing goals with shortest paths
+            for (HAction<Action> l : compostate.getTransitions()) { // this loops fills missing goals with shortest paths
                 HEstimate el = estimates.get(l);
                 for (int lts = 0; lts < ltssSize; ++lts) {
-                    HState s = buildHState(lts, compostate.getStates().get(lts));
+                    HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                     if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
                         continue;
                     HDist lDist = el.get(lts);
@@ -1857,20 +1868,20 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         /** Extracts recommendations for a state from the estimates table. */
         @SuppressWarnings("unchecked")
-        private void extractRecommendations(Compostate compostate) {
+        private void extractRecommendations(Compostate<State, Action> compostate) {
             compostate.setupRecommendations();
-            for (HAction action : compostate.getTransitions()) {
+            for (HAction<Action> action : compostate.getTransitions()) {
                 HEstimate estimate = estimates.get(action);
                 estimate.sortDescending();
                 if (compostate.addRecommendation(action, estimate))
                     break;
             }
-            Recommendation first = compostate.rankRecommendations();
+            Recommendation<Action> first = compostate.rankRecommendations();
             if (first != null && !first.getEstimate().isConflict()) {
                 HEstimate ef = (HEstimate)first.getEstimate().clone();
-                HAction af = first.getAction();
+                HAction<Action> af = first.getAction();
                 for (int i = 0; i < compostate.recommendations.size(); ++i) {
-                    Recommendation ri = compostate.recommendations.get(i);
+                    Recommendation<Action> ri = compostate.recommendations.get(i);
                     HEstimate ei = ri.getEstimate();
                     if (!af.isControllable() && ri.getAction().isControllable()) {
                         first = ri;
@@ -2007,538 +2018,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 }
             }
 
-        }
-
-    }
-
-
-    /** This class represents a state in the parallel composition of the LTSs
-     *  in the environment. These states are used to build the fragment of the
-     *  environment required to reach the goal on-the-fly. The controller for
-     *  the given problem can then be extracted directly from the partial
-     *  construction achieved by using these states. */
-    private class Compostate implements Comparable<Compostate> {
-
-        /** States by each LTS in the environment that conform this state. */
-        private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs
-
-        /** The estimated distance to the goal from this state. */
-        private HEstimate estimate;
-
-        /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
-        private Status status;
-
-        /** The real distance to the goal state from this state. */
-        private int distance;
-
-        /** Depth at which this state has been expanded. */
-        private int depth;
-
-        /** A ranking of the outgoing transitions from this state. */
-        private List<Recommendation<Action>> recommendations;
-
-        /** An iterator for the ranking of recommendations. */
-        private Iterator<Recommendation<Action>> recommendit;
-
-        /** Current recommendation (or null). */
-        private Recommendation<Action> recommendation;
-
-        /** Indicates whether the state is actively being used. */
-        private boolean live;
-
-        /** Indicates whether the state is in the open queue. */
-        private boolean inOpen;
-
-        /** Indicates whether the state is controlled or not. */
-        private boolean controlled;
-
-        /** Indicates what guarantees the compostate fulfills */
-        public final Set<Integer> markedByGuarantee;
-
-        /** Indicates what assumptions the compostate negates */
-        public final Set<Integer> markedByAssumption;
-
-        private Integer loopID;
-        private Integer bestDistToWinLoop;
-
-        /** Children states expanded following a recommendation of this state. */
-        private final BinaryRelation<HAction<Action>, Compostate> exploredChildren;
-
-        /** Children states expanded through uncontrollable transitions. */
-        private final Set<Compostate> childrenExploredThroughUncontrollable;
-
-        /** Children states expanded through controllable transitions. */
-        private final Set<Compostate> childrenExploredThroughControllable;
-
-        /** Parents that expanded into this state. */
-        private final BinaryRelation<HAction<Action>, Compostate> parents;
-
-        /** Set of actions enabled from this state. */
-        private final Set<HAction<Action>> transitions;
-
-        /** Stores target states (i.e., already visited marked states) to reach from this state. */
-        private List<Set<State>> targets = emptyList();
-
-        private boolean hasGoalChild = false;
-        private boolean hasErrorChild = false;
-
-
-        /** Constructor for a Composed State. */
-        public Compostate(List<State> states) {
-            this.states = states;
-            this.status = Status.NONE;
-            this.distance = INF;
-            this.depth = INF;
-            this.live = false;
-            this.inOpen = false;
-            this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
-            this.exploredChildren = new BinaryRelationImpl<>();
-            this.childrenExploredThroughUncontrollable = new HashSet<>();
-            this.childrenExploredThroughControllable = new HashSet<>();
-            this.parents = new BinaryRelationImpl<>();
-            this.loopID = -1;
-            this.bestDistToWinLoop = -1;
-            this.markedByGuarantee = new HashSet<>();
-            for(Map.Entry<Integer, Integer> entry : guarantees.entrySet()) {
-                int gNumber = entry.getKey();
-                int gIndex = entry.getValue();
-
-                if (defaultTargets.get(gIndex).contains(states.get(gIndex))) {
-                    markedByGuarantee.add(gNumber);
-                    composByGuarantee.get(gNumber).add(this);
-                }
-            }
-
-            this.markedByAssumption = new HashSet<>();
-            for(Map.Entry<Integer, Integer> entry : assumptions.entrySet()) {
-                int aNumber = entry.getKey();
-                int aIndex = entry.getValue();
-
-                if (defaultTargets.get(aIndex).contains(states.get(aIndex))) {
-                    markedByAssumption.add(aNumber);
-                    notComposByAssumption.get(aNumber).add(this);
-                }
-            }
-
-            this.transitions = buildTransitions();
-        }
-
-
-        /** Returns the states that conform this composed state. */
-        public List<State> getStates() {
-            return states;
-        }
-
-
-        /** Returns the distance from this state to the goal state (INF if not yet computed). */
-        public int getDistance() {
-            return distance;
-        }
-
-
-        /** Sets the distance from this state to the goal state. */
-        public void setDistance(int distance) {
-            this.distance = distance;
-        }
-
-
-        /** Returns the depth of this state in the exploration tree. */
-        public int getDepth() {
-            return depth;
-        }
-
-
-        /** Sets the depth for this state. */
-        public void setDepth(int depth) {
-            if (this.depth > depth)
-                this.depth = depth;
-        }
-
-
-        /** Indicates whether this state has been evaluated, that is, if it has
-         *  a valid ranking of recommendations. */
-        public boolean isEvaluated() {
-            return recommendations != null;
-        }
-
-        public boolean isDeadlock(){
-            return getTransitions().isEmpty();
-        }
-
-
-        ///** Returns whether this state is marked (i.e., all its components are marked). */
-        //public boolean isMarked() { // removed during aggressive inlining
-        //  return marked;
-        //}
-
-
-        /** Returns the target states to be reached from this state as a list of sets,
-         *  which at the i-th position holds the set of target states of the i-th LTS. */
-        public List<Set<State>> getTargets() {
-            return targets;
-        }
-
-
-        /** Returns the target states of a given LTS to be reached from this state. */
-        @SuppressWarnings("unchecked")
-        public Set<State> getTargets(int lts) {
-            return targets.isEmpty() ? (Set<State>)emptySet() : targets.get(lts);
-        }
-
-
-        /** Sets the given set as target states for this state (creates
-         *  aliasing with the argument set). */
-        public void setTargets(List<Set<State>> targets) {
-            this.targets = targets;
-        }
-
-
-        /** Adds a state to this state's targets. */
-        public void addTargets(Compostate compostate) {
-            List<State> states = compostate.getStates();
-            if (targets.isEmpty()) {
-                targets = new ArrayList<>(ltssSize);
-                for (int lts = 0; lts < ltssSize; ++lts)
-                    targets.add(new HashSet<>());
-            }
-            for (int lts = 0; lts < ltssSize; ++lts)
-                targets.get(lts).add(states.get(lts));
-        }
-
-
-        /** Returns this state's status. */
-        public Status getStatus() {
-            return status;
-        }
-
-
-        /** Sets this state's status. */
-        public void setStatus(Status status) {
-//            logger.fine(this.toString() + " status was: " + this.status + " now is: " + status);
-            if (this.status != Status.ERROR || status == Status.ERROR)
-                this.status = status;
-        }
-
-
-        /** Indicates whether this state's status equals some other status. */
-        public boolean isStatus(Status status) {
-            return this.status == status;
-        }
-
-        public void setLoopID(Integer loopID){
-            this.loopID = loopID;
-        }
-
-        public Integer getLoopID(){
-            return this.loopID;
-        }
-
-        public void setBestDistToWinLoop(Integer bestDistToWinLoop){
-            this.bestDistToWinLoop = bestDistToWinLoop;
-        }
-
-        public Integer getBestDistToWinLoop(){
-            return this.bestDistToWinLoop;
-        }
-
-        /** Sorts this state's recommendations in order to be iterated properly. */
-        public Recommendation<Action> rankRecommendations() {
-            Recommendation<Action> result = null;
-            if (!recommendations.isEmpty()) {
-                recommendations.sort(new Ranker<>());
-                result = recommendations.get(0);
-            }
-            return result;
-        }
-
-
-        /** Sets up the recommendation list. */
-        public void setupRecommendations() {
-            if (recommendations == null)
-                recommendations = new ArrayList<>();
-        }
-
-
-        /** Adds a new recommendation to this state and returns whether an
-         *  error action has been introduced (no other recommendations should
-         *  be added after an error is detected).
-         *  Recommendations should not be added after they have been sorted and
-         *  with an iterator in use. */
-        public boolean addRecommendation(HAction<Action> action, HEstimate estimate) {
-            boolean uncontrollableAction = !action.isControllable();
-            if (controlled) { // may not work with lists of recommendations
-                if (uncontrollableAction)
-                    controlled = false;
-            }
-            if (!estimate.isConflict()) // update recommendation
-                recommendations.add(new Recommendation(action, estimate));
-            boolean error = uncontrollableAction && estimate.isConflict();
-            if (error){// an uncontrollable state with at least one INF estimate is an automatic error
-                recommendations.clear();
-                this.setStatus(Status.ERROR);
-            }
-            return error;
-        }
-
-
-        /** Returns whether the iterator points to a valid recommendation. */
-        public boolean hasValidRecommendation() {
-            return /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
-        }
-
-
-        /** Returns whether the iterator points to a valid uncontrollable recommendation. */
-        public boolean hasValidUncontrollableRecommendation() {
-            return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
-        }
-
-        /** Returns whether the iterator points to a valid controllable recommendation. */
-        public boolean hasValidControllableRecommendation() { //strongly relies on recommendations being uncontrollable first and controllable last
-            return recommendation != null && recommendations.get(recommendations.size() - 1).getAction().isControllable();
-        }
-
-        /** Advances the iterator to the next recommendation. */
-        public Recommendation<Action> nextRecommendation() {
-            Recommendation<Action> result = recommendation;
-            updateRecommendation();
-            return result;
-        }
-
-
-        /** Initializes the recommendation iterator guaranteeing representation invariants. */
-        public void initRecommendations() {
-            recommendit = recommendations.iterator();
-            updateRecommendation();
-        }
-
-
-        /** Initializes the recommendation iterator and current estimate for the state. */
-        private void updateRecommendation() {
-            if (recommendit.hasNext()) {
-                recommendation = recommendit.next();
-                estimate = recommendation.getEstimate(); // update this state estimate in case the state is reopened
-            } else {
-                recommendation = null;
-            }
-        }
-
-
-        /** Clears all recommendations from this state. */
-        public void clearRecommendations() {
-            if (isEvaluated()) {
-                recommendations.clear();
-                recommendit = null;
-                recommendation = null;
-            }
-        }
-
-
-        /** Returns whether this state is being actively used. */
-        public boolean isLive() {
-            return live;
-        }
-
-        public boolean hasGoalChild(){
-            return hasGoalChild;
-        }
-
-        public void setHasGoalChild() {
-            this.hasGoalChild = true;
-        }
-
-
-        public boolean hasErrorChild(){
-            return hasErrorChild;
-        }
-
-        public void setHasErrorChild() {
-            this.hasErrorChild = true;
-        }
-
-
-        /** Returns whether this state has a child with the given status. */
-        public boolean hasStatusChild(Status status) {
-            boolean result = false;
-            for (Pair<HAction<Action>,Compostate> transition : getExploredChildren()) {
-                if (result = transition.getSecond().status == status) break;
-            }
-            return result;
-        }
-
-
-        /** Adds this state to the open queue (reopening it if was previously closed). */
-        public boolean open() {
-            assertSame("reopening compostate " + toString() + " with status != NONE", status, Status.NONE);
-            boolean result = false;
-            live = true;
-            if (!inOpen) {
-                if (inOpen = !hasStatusChild(Status.NONE)) {
-                    result = open.add(this);
-                } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                    for (Pair<HAction<Action>, Compostate> transition : getExploredChildren()) {
-                        Compostate child = transition.getSecond();
-                        if (child.isStatus(Status.NONE) && child.hasValidRecommendation()){
-                            if (!child.isLive())// || (!child.inOpen && !transition.getFirst().isControllable()))
-                                result |= child.open();
-                        }
-                    }
-                    if (inOpen = (!result || isControlled()))
-                        result = open.add(this);
-                }
-            }
-            return result;
-        }
-
-
-        /** Closes this state to avoid further exploration. */
-        public void close() {
-            live = false;
-        }
-
-
-        /** Returns whether this state is controllable or not. */
-        public boolean isControlled() {
-            return controlled;
-        }
-
-
-        /** Returns the set of actions enabled from this composed state. */
-        public Set<HAction<Action>> getTransitions() {
-            return transitions;
-        }
-
-        /** Initializes the set of actions enabled from this composed state. */
-        private Set<HAction<Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
-            Set<HAction<Action>> result = new HashSet<>();
-            if (facilitators == null) {
-                for (int i = 0; i < states.size(); ++i) {
-                    for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
-                        HAction<Action> action = alphabet.getHAction(transition.getFirst());
-                        allowed.add(i, action);
-                    }
-                }
-            } else {
-                for (int i = 0; i < states.size(); ++i)
-                    if (!facilitators.get(i).equals(states.get(i)))
-                        for (Pair<Action,State> transition : ltss.get(i).getTransitions(facilitators.get(i))) {
-                            HAction<Action> action = alphabet.getHAction(transition.getFirst());
-                            allowed.remove(i, action); // remove old non-shared facilitators transitions
-                        }
-                for (int i = 0; i < states.size(); ++i)
-                    if (!facilitators.get(i).equals(states.get(i)))
-                        for (Pair<Action,State> transition : ltss.get(i).getTransitions(states.get(i))) {
-                            HAction<Action> action = alphabet.getHAction(transition.getFirst());
-                            allowed.add(i, action); // add new non-shared facilitators transitions
-                        }
-            }
-            result.addAll(allowed.getEnabled());
-            facilitators = states;
-
-            //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
-            boolean hasU = false;
-            for(HAction<Action> ha : result){
-                if (!ha.isControllable()) hasU = true;
-            }
-            if(hasU){
-                result.removeIf(HAction::isControllable);
-            }
-            return result;
-        }
-
-
-        /** Adds an expanded child to this state. */
-        public void addChild(HAction<Action> action, Compostate child) {
-            if(action.isControllable()){
-                childrenExploredThroughControllable.add(child);
-            }else {
-                childrenExploredThroughUncontrollable.add(child);
-            }
-
-            exploredChildren.addPair(action, child);
-        }
-
-
-        /** Returns all transition leading to exploredChildren of this state. */
-        public BinaryRelation<HAction<Action>,Compostate> getExploredChildren() {
-            return exploredChildren;
-        }
-
-        public Set<Compostate> getChildrenExploredThroughUncontrollable() {
-            return childrenExploredThroughUncontrollable;
-        }
-
-        public Set<Compostate> getChildrenExploredThroughControllable() {
-            return childrenExploredThroughControllable;
-        }
-
-
-
-        /** Returns all exploredChildren of this state. */
-        public List<Compostate> getExploredChildrenCompostates() {
-            List<Compostate> childrenCompostates = new ArrayList<>();
-            for (Pair<HAction<Action>,Compostate> transition : exploredChildren){
-                Compostate child = transition.getSecond();
-                childrenCompostates.add(child);
-            }
-            return childrenCompostates;
-        }
-
-
-        /** Returns the distance to the goal of a child of this compostate following a given action. */
-        public int getChildDistance(HAction<Action> action) {
-            int result = UNDEF; // exploredChildren should never be empty or null
-            for (Compostate compostate : exploredChildren.getImage(action)) { // Note: maximum of non-deterministic exploredChildren
-                if (result < compostate.getDistance())
-                    result = compostate.getDistance();
-            }
-            return result;
-        }
-
-
-        /** Adds an expanded parent to this state. */
-        public void addParent(HAction<Action> action, Compostate parent) {
-            parents.addPair(action, parent);
-            setDepth(parent.getDepth() + 1);
-        }
-
-        /** Returns the inverse transition leading to parents of this state. */
-        public BinaryRelation<HAction<Action>,Compostate> getParents() {
-            return parents;
-        }
-
-        public Set<Compostate> getParentsOfStatus(Status st){
-            Set<Compostate> result = new HashSet<>();
-            for (Pair<HAction<Action>,Compostate> ancestorActionAndState : parents) {
-                Compostate ancestor = ancestorActionAndState.getSecond();
-                if(ancestor.isStatus(st)) result.add(ancestor);
-            }
-            return result;
-        }
-
-        /** Compares two composed states by their estimated distance to a goal by (<=). */
-        @Override
-        public int compareTo(Compostate o) {
-            int result = estimate.compareTo(o.estimate);
-            if (result == 0)
-                result = this.depth - o.depth;
-            return result;
-        }
-
-
-        /** Clears the internal state removing parent and exploredChildren. */
-        public void clear() {
-            exploredChildren.clear();
-            /** Indicates whether the procedure consider a non-blocking requirement (by default we consider a stronger goal). */
-            boolean nonblocking = false;
-            if (!nonblocking) // this is a quick fix to allow reopening weak states marked as errors
-                compostates.remove(states);
-        }
-
-
-        /** Returns the string representation of a composed state. */
-        @Override
-        public String toString() {
-            return states.toString();
         }
 
     }
