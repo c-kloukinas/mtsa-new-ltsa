@@ -8,7 +8,7 @@ import MTSTools.ac.ic.doc.commons.relations.OrdPair;
  */
 public class HDist extends OrdPair<Integer, Integer> {
     /** Constant used to represent an infinite distance to the goal. */
-    private static final int INF = Integer.MAX_VALUE;
+    public static final int INF = Integer.MAX_VALUE;
 
     /**
      * This value represents an infinite distance.
