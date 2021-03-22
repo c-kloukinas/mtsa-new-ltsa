@@ -2036,54 +2036,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
 
-
-    /** This class represents a recommended course of action computed by the
-     *  heuristic procedure. */
-    private class Recommendation implements Comparable<Recommendation> {
-
-        /** The action recommended to explore. */
-        private HAction<Action> action;
-
-        /** The estimated distance to the goal. */
-        private HEstimate estimate;
-
-        /** Constructor for a recommendation. */
-        public Recommendation(Compostate compostate, HAction<Action> action, HEstimate estimate) {
-            this.action = action;
-            this.estimate = estimate;
-        }
-
-
-        /** Returns the action this recommendation suggests. */
-        public HAction<Action> getAction() {
-            return action;
-        }
-
-
-        /** Returns the estimate distance to the goal for this recommendation. */
-        public HEstimate getEstimate() {
-            return estimate;
-        }
-
-
-        /** Compares two recommendations by (<=). */
-        @Override
-        public int compareTo(Recommendation o) {
-            int result = estimate.compareTo(o.estimate);
-            return result;
-        }
-
-
-        /** Returns the string representation of this recommendation. */
-        @Override
-        public String toString() {
-            return action.toString() + estimate;
-        }
-
-    }
-
-
-
     /** This class represents a state in the parallel composition of the LTSs
      *  in the environment. These states are used to build the fragment of the
      *  environment required to reach the goal on-the-fly. The controller for
@@ -2107,13 +2059,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private int depth;
 
         /** A ranking of the outgoing transitions from this state. */
-        private List<Recommendation> recommendations;
+        private List<Recommendation<Action>> recommendations;
 
         /** An iterator for the ranking of recommendations. */
-        private Iterator<Recommendation> recommendit;
+        private Iterator<Recommendation<Action>> recommendit;
 
         /** Current recommendation (or null). */
-        private Recommendation recommendation;
+        private Recommendation<Action> recommendation;
 
         /** Indicates whether the state is actively being used. */
         private boolean live;
@@ -2314,8 +2266,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         /** Sorts this state's recommendations in order to be iterated properly. */
-        public Recommendation rankRecommendations() {
-            Recommendation result = null;
+        public Recommendation<Action> rankRecommendations() {
+            Recommendation<Action> result = null;
             if (!recommendations.isEmpty()) {
                 sort(recommendations, new Ranker());
                 result = recommendations.get(0);
@@ -2336,14 +2288,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
          *  be added after an error is detected).
          *  Recommendations should not be added after they have been sorted and
          *  with an iterator in use. */
-        public boolean addRecommendation(HAction action, HEstimate estimate) {
+        public boolean addRecommendation(HAction<Action> action, HEstimate estimate) {
             boolean uncontrollableAction = !action.isControllable();
             if (controlled) { // may not work with lists of recommendations
                 if (uncontrollableAction)
                     controlled = false;
             }
             if (!estimate.isConflict()) // update recommendation
-                recommendations.add(new Recommendation(this, action, estimate));
+                recommendations.add(new Recommendation(action, estimate));
             boolean error = uncontrollableAction && estimate.isConflict();
             if (error){// an uncontrollable state with at least one INF estimate is an automatic error
                 recommendations.clear();
@@ -2370,8 +2322,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         /** Advances the iterator to the next recommendation. */
-        public Recommendation nextRecommendation() {
-            Recommendation result = recommendation;
+        public Recommendation<Action> nextRecommendation() {
+            Recommendation<Action> result = recommendation;
             updateRecommendation();
             return result;
         }
