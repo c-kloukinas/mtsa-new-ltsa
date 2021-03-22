@@ -116,21 +116,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Logger */
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
 
-    /** This enum contains the possible status for a state. */
-    private enum Status {
-        ERROR(-1, "ERROR"),
-        NONE(0, "NONE"),
-        GOAL(1, "GOAL");
-        private final String name;
-        Status(int p, String n) {
-            name = n;
-        }
-        @Override
-        public String toString() {
-            return name;
-        }
-    }
-
 
     /** This method starts the directed synthesis of a controller.
      *  @param ltss, a list of MarkedLTSs that compose the environment.
