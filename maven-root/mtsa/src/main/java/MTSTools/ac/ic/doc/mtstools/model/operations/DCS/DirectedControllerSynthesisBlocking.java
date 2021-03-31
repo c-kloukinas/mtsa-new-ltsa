@@ -1227,12 +1227,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
 
-    /** This enum lists the available abstractions. */
-    public enum AbstractionMode {
-        Monotonic, Ready
-    }
-
-
     /** This class implements the Monotonic Abstraction (MA). */
     private class MonotonicAbstraction implements Abstraction<State, Action> {
 
