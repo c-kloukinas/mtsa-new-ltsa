@@ -2,7 +2,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
-import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
 import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
@@ -46,16 +45,16 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     public Alphabet<Action> alphabet;
 
     /** Set of transitions enabled by default by each LTS. */
-    private TransitionSet base;
+    private TransitionSet<State, Action> base;
 
     /** Auxiliary transitions allowed by a given compostate. */
-    public TransitionSet allowed;
+    public TransitionSet<State, Action> allowed;
 
     /** Last states used to update the allowed transitions. */
     public List<State> facilitators;
 
     /** Abstraction used to rank the transitions from a state. */
-    private Abstraction<State, Action> abstraction;
+    private Abstraction abstraction;
 
     /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
     public List<HState<State, Action>> stash;
@@ -164,10 +163,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
         /** List of descendants of an state (used to close unnecessary descendants). */
-        Deque<Compostate> descendants = new ArrayDeque<>();
+        Deque<Compostate<State, Action>> descendants = new ArrayDeque<>();
 
-        alphabet = new Alphabet(this, ltss);
-        base = new TransitionSet(alphabet);
+        alphabet = new Alphabet<>(this, ltss);
+        base = new TransitionSet<>(ltss, alphabet);
         this.guarantees = guarantees;
         this.assumptions = assumptions;
         checkGuarantees();
@@ -197,7 +196,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
 
-            Compostate next = open.remove();
+            Compostate<State, Action> next = open.remove();
             evaluate(next);
             doOpen(next);
         }
@@ -266,10 +265,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  @param states, a list of states with one state per LTS in the
      *         environment, the position of each state in the list (its index)
      *         reflects to which LTS that state belongs. */
-    private Compostate buildCompostate(List<State> states) {
-        Compostate result = compostates.get(states);
+    private Compostate<State, Action> buildCompostate(List<State> states) {
+        Compostate<State, Action> result = compostates.get(states);
         if (result == null) {
-            result = new Compostate(this, states);
+            result = new Compostate<>(this, states);
             compostates.put(states, result);
             statistics.incExpanded();
         }
@@ -278,11 +277,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Creates the controller's initial state. */
-    private Compostate buildInitialState() {
+    private Compostate<State, Action> buildInitialState() {
         List<State> states = new ArrayList<>(ltss.size());
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
-        Compostate initialComp = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
+        Compostate<State, Action> initialComp = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
         if (initialComp.markedByGuarantee.size() > 0)
             initialComp.addTargets(initialComp);
         initialComp.setDepth(0);
@@ -298,7 +297,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Evaluates through the heuristic the next state to be opened (if necessary). */
-    private void evaluate(Compostate compostate) {
+    private void evaluate(Compostate<State, Action> compostate) {
         if (compostate.isLive()) //FIXME PONER UN ASSERT
             abstraction.eval(compostate);
     }
@@ -319,7 +318,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
         assertTrue("compostate to open doesn't have valid recommendation", compostate.hasValidRecommendation());
         if (compostate.hasValidRecommendation()) {
-            Recommendation recommendation = compostate.nextRecommendation();
+            Recommendation<Action> recommendation = compostate.nextRecommendation();
             expand(compostate, recommendation);
             if (compostate.isControlled() && compostate.hasValidRecommendation() && compostate.isStatus(Status.NONE))
                 compostate.open();
@@ -329,9 +328,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists. */
-    private void expand(Compostate compostate, Recommendation recommendation) {
-        HAction action = recommendation.getAction();
-        Compostate childCompostate = buildCompostate(getChildStates(compostate, action));
+    private void expand(Compostate<State, Action> compostate, Recommendation<Action> recommendation) {
+        HAction<Action> action = recommendation.getAction();
+        Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
         compostate.addChild(action, childCompostate);
         childCompostate.addParent(action, compostate);
 
@@ -348,7 +347,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         explore(compostate, recommendation, childCompostate);
     }
 
-    private List<State> getChildStates(Compostate compostate, HAction<Action> action) {
+    private List<State> getChildStates(Compostate<State, Action> compostate, HAction<Action> action) {
         List<State> parentStates = compostate.getStates();
         int size = parentStates.size();
         for (int i = 0; i < size; ++i) {
@@ -470,7 +469,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        for (Compostate child : v.getChildrenExploredThroughUncontrollable()) {
+        for (Compostate<State, Action> child : v.getChildrenExploredThroughUncontrollable()) {
             if(child.isStatus(Status.ERROR)){
                 return false;
             }else{
@@ -491,7 +490,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         if(hasControllableToUnexplored && unexploredAreGoals) return true;
 
-        for (Compostate child : v.getChildrenExploredThroughControllable()) {
+        for (Compostate<State, Action> child : v.getChildrenExploredThroughControllable()) {
             if(target.contains(child) || child.isStatus(Status.GOAL)) return true;
             if(!nonesInLoop.contains(child) && child.isStatus(Status.NONE) && unexploredAreGoals) return true;
         }
@@ -526,7 +525,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(newGoals.size()!=0){
             ++loopID;
         }
-        for (Compostate state:loop){
+        for (Compostate<State, Action> state:loop){
             if(!newGoals.contains(state) && state.hasValidRecommendation()) state.open();
         }
         return newGoals;
@@ -812,7 +811,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if (hasControllableToUnexplored && unexploredAreGoals) return false;
 
         boolean hasControllableToTarget = false;
-        for (Compostate child : v.getChildrenExploredThroughControllable()) {
+        for (Compostate<State, Action> child : v.getChildrenExploredThroughControllable()) {
             if (target.contains(child) || child.isStatus(Status.ERROR) || (!nonesInLoop.contains(child) && !unexploredAreGoals && child.isStatus(Status.NONE))){
                 hasControllableToTarget = true;
             }else{
@@ -1236,17 +1235,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** Abstract class for abstractions. */
-    private abstract class Abstraction<State, Action> {
+    private abstract class Abstraction {
         public abstract void eval(Compostate<State, Action> compostate);
     }
 
 
 
     /** This class implements the Monotonic Abstraction (MA). */
-    private class MonotonicAbstraction extends Abstraction<State, Action> {
+    private class MonotonicAbstraction extends Abstraction {
 
         /** Set of enabled events (ready in each LTS). */
-        private TransitionSet allReady;
+        private TransitionSet<State, Action> allReady;
 
         /** Set of fresh states discovered during an iteration. */
         private Set<HState<State, Action>> freshStates;
@@ -1524,7 +1523,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     }
 
-    private class DebuggingAbstraction extends Abstraction<State, Action> {
+    private class DebuggingAbstraction extends Abstraction {
         /** This is a mock Abstraction, we only want to make the compostates usable
          * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
          * Everything else the other Abstractions have, we are omitting it here*/
@@ -1550,7 +1549,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 //compostate.rankRecommendations(); //we dont use the regular rankRecommendations because the ranker is
                 //smarter than what we want.
                 if (!compostate.recommendations.isEmpty()) {
-                    sort(compostate.recommendations, new DebuggingRanker());
+                    compostate.recommendations.sort(new DebuggingRanker());
                 }
 
                 //We still have to give a way in the FSPs to enable or disable the DebuggingAbstraction
@@ -1559,7 +1558,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         /** Ranker that doesnt care if the action is controllable or not, it only returns lexicografical order. */
-        private class DebuggingRanker implements Comparator<Recommendation> {
+        private class DebuggingRanker implements Comparator<Recommendation<Action>> {
 
             /** Compares two recommendations for ranking purposes.
              *  Returns:
@@ -1567,7 +1566,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
              *    0 if r1 and r2 are equal; and
              *    1 if r1 is greater than r2. */
             @Override
-            public int compare(Recommendation r1, Recommendation r2) {
+            public int compare(Recommendation<Action> r1, Recommendation<Action> r2) {
                 int c1 = r1.getAction().isControllable() ? 1 : 0;
                 int c2 = r2.getAction().isControllable() ? 1 : 0;
                 int result = c1 - c2;
@@ -1580,7 +1579,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** This class implements the Ready Abstraction (RA). */
-    private class ReadyAbstraction extends Abstraction<State, Action> {
+    private class ReadyAbstraction extends Abstraction {
 
         /** Set of vertices in the RA graph. */
         private Set<HAction<Action>> vertices;
@@ -1623,7 +1622,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         private Map<Integer, HDist> m1Cache;
 
         /** Cache of gaps between actions. */
-        private Map<HAction, Map<HAction, Integer>> gapCache;
+        private Map<HAction<Action>, Map<HAction<Action>, Integer>> gapCache;
 
 
         /** Constructor for the RA. */
@@ -2018,139 +2017,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 }
             }
 
-        }
-
-    }
-
-
-    /** This class represents a set of synchronized transitions, that is to say, that
-     *  a transition belongs to the set if all intervening LTSs allow the action. */
-    public class TransitionSet implements Cloneable {
-
-        /** Maps actions to the number of LTSs enabling them. */
-        private int[] enabledCount;
-
-        /** The set of enabled transitions by each LTS. */
-        private List<BitSet> enabledByLTS;
-
-        /** The set of enabled transitions. */
-        private Set<HAction<Action>> enabledActions;
-
-
-        /** Constructor for a Transition Set (avoids initialization if alphabet is null). */
-        public TransitionSet(Alphabet<Action> alphabet) {
-            if (alphabet != null)
-                init(alphabet);
-        }
-
-
-        /** Initialization for a Transition Set, marks as enabled for each LTS
-         *  all the actions that do not belong to its alphabet. */
-        private void init(Alphabet<Action> alphabet) {
-            enabledByLTS = new ArrayList<>(ltssSize);
-            enabledCount = new int[alphabet.size()];
-            enabledActions = new HashSet<>();
-            for (int i = 0; i < ltssSize; ++i)
-                enabledByLTS.add(new BitSet(alphabet.size()));
-            for (HAction<Action> hAction : alphabet) {
-                Action action = hAction.getAction();
-                int hash = hAction.hashCode();
-                int count = 0;
-                for (int i = 0; i < ltssSize; ++i) {
-                    Set<Action> actionsOf_i = ltss.get(i).getActions();
-                    if (!actionsOf_i.contains(action)) {
-                        enabledByLTS.get(i).set(hash);
-                        count++;
-                    }
-                }
-                enabledCount[hash] = count;
-                if (count == ltssSize)
-                    enabledActions.add(hAction);
-            }
-        }
-
-
-        /** Adds an action enabled by the given LTS.
-         *  Returns true if the action was not enabled and it became enabled
-         *  as a consequence of this addition. */
-        public boolean add(int lts, HAction<Action> action) {
-            boolean result = false;
-            int hash = action.hashCode();
-            if (!enabledByLTS.get(lts).get(hash)) {
-                enabledByLTS.get(lts).set(hash);
-                int count = ++enabledCount[hash];
-                result = count == ltssSize;
-            }
-            if (result)
-                enabledActions.add(action);
-            return result;
-        }
-
-
-        /** Removes an action enabled by the given LTS.
-         *  Returns true if the action was enabled and it became disabled
-         *  as a consequence of this removal. */
-        public boolean remove(int lts, HAction<Action> action) {
-            boolean result = false;
-            int hash = action.hashCode();
-            if (enabledByLTS.get(lts).get(hash)) {
-                enabledByLTS.get(lts).clear(hash);
-                int count = enabledCount[hash]--;
-                result = count == ltssSize;
-            }
-            if (result)
-                enabledActions.remove(action);
-            return result;
-        }
-
-
-        /** Returns the set of enabled actions of this Transition Set. */
-        public Set<HAction<Action>> getEnabled() {
-            return enabledActions;
-        }
-
-        /** Returns whether an action belongs to this Transition Set.
-         *  That is, if all intervening LTSs allow the action. */
-        public boolean contains(HAction<Action> action) {
-            return enabledCount[action.hash/*hashCode()*/] == ltssSize; // replaced during aggressive inlining
-        }
-
-
-        /** Returns a new instance of a Transition Set by deep copying this. */
-        @Override
-        public TransitionSet clone() {
-            TransitionSet result = new TransitionSet(null);
-            result.enabledByLTS = new ArrayList<>(this.enabledByLTS.size());
-            result.enabledActions = new HashSet<>(this.enabledActions);
-            result.enabledCount = new int[this.enabledCount.length];
-            System.arraycopy(this.enabledCount, 0, result.enabledCount, 0, this.enabledCount.length);
-            for (int i = 0; i < this.enabledByLTS.size(); ++i) {
-                BitSet enabledBy_i = new BitSet();
-                enabledBy_i.or(enabledByLTS.get(i));
-                result.enabledByLTS.add(enabledBy_i);
-            }
-            return result;
-        }
-
-
-        /** Overrides the internal representation of this Transition Set to
-         *  reflect that of another set. */
-        public void copy(TransitionSet other) {
-            enabledActions.clear();
-            enabledActions.addAll(other.enabledActions);
-            System.arraycopy(other.enabledCount, 0, this.enabledCount, 0, this.enabledCount.length);
-            for (int i = 0; i < this.enabledByLTS.size(); ++i) {
-                BitSet enabledBy_i = this.enabledByLTS.get(i);
-                enabledBy_i.clear();
-                enabledBy_i.or(other.enabledByLTS.get(i));
-            }
-        }
-
-
-        /** Returns a string representation of this set. */
-        @Override
-        public String toString() {
-            return enabledActions.toString();
         }
 
     }

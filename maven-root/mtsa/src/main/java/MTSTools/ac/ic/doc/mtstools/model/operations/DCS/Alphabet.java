@@ -36,7 +36,7 @@ public class Alphabet<Action> implements Iterable<HAction<Action>> {
     /**
      * Constructor for the Alphabet.
      */
-    public Alphabet(DirectedControllerSynthesisBlocking<?, Action> directedControllerSynthesisBlocking, List<LTS<?, Action>> ltss) {
+    public <State> Alphabet(DirectedControllerSynthesisBlocking<State, Action> directedControllerSynthesisBlocking, List<LTS<State, Action>> ltss) {
         actions = new ArrayList<>();
         hactions = new ArrayList<>();
         codes = new HashMap<>();
