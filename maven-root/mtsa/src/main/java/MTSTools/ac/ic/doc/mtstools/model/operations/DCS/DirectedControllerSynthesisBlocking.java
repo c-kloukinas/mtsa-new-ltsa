@@ -54,7 +54,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     public List<State> facilitators;
 
     /** Abstraction used to rank the transitions from a state. */
-    private Abstraction abstraction;
+    private Abstraction<State, Action> abstraction;
 
     /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
     public List<HState<State, Action>> stash;
@@ -1233,16 +1233,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
 
-
-    /** Abstract class for abstractions. */
-    private abstract class Abstraction {
-        public abstract void eval(Compostate<State, Action> compostate);
-    }
-
-
-
     /** This class implements the Monotonic Abstraction (MA). */
-    private class MonotonicAbstraction extends Abstraction {
+    private class MonotonicAbstraction implements Abstraction<State, Action> {
 
         /** Set of enabled events (ready in each LTS). */
         private TransitionSet<State, Action> allReady;
@@ -1523,7 +1515,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     }
 
-    private class DebuggingAbstraction extends Abstraction {
+    private class DebuggingAbstraction implements Abstraction<State, Action> {
         /** This is a mock Abstraction, we only want to make the compostates usable
          * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
          * Everything else the other Abstractions have, we are omitting it here*/
@@ -1579,7 +1571,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
 
     /** This class implements the Ready Abstraction (RA). */
-    private class ReadyAbstraction extends Abstraction {
+    private class ReadyAbstraction implements Abstraction<State, Action> {
 
         /** Set of vertices in the RA graph. */
         private Set<HAction<Action>> vertices;
