@@ -1,15 +1,17 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
-import MTSTools.ac.ic.doc.commons.collections.InitMap;
-import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Abstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.AbstractionMode;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.DebuggingAbstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
 
 import java.util.*;
-import java.util.Map.Entry;
 
 import static java.util.Collections.*;
 import static org.junit.Assert.*;
@@ -21,7 +23,7 @@ import java.util.logging.Logger;
 
 /** This class contains the logic to synthesize a controller for
  *  a deterministic environment using an informed search procedure. */
-public class DirectedControllerSynthesisBlocking<State, Action> extends DirectedControllerSynthesis<State, Action>{
+public class DirectedControllerSynthesisBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
 
     /** Constant used to represent an infinite distance to the goal. */
     public static final int INF = Integer.MAX_VALUE;
@@ -1188,7 +1190,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             int maxI = Collections.max(stratX.get(thisLoop).get(j).get(r).keySet());
             for(int i = 0; i<=maxI ; ++i){
                 if(stratX.get(thisLoop).get(j).get(r).get(i).contains(state)){
-                    return new Pair(r,i);
+                    return new Pair<>(r,i);
                 }
             }
         }

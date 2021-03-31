@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
 import java.util.HashMap;
 import java.util.List;

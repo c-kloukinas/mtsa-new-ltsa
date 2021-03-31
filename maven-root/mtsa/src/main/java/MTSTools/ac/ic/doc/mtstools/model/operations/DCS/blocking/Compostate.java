@@ -1,8 +1,11 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HEstimate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Ranker;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
 
 import java.util.*;
 
@@ -15,7 +18,7 @@ import static org.junit.Assert.assertSame;
  *  environment required to reach the goal on-the-fly. The controller for
  *  the given problem can then be extracted directly from the partial
  *  construction achieved by using these states. */
-class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
+public class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
     private final DirectedControllerSynthesisBlocking<State, Action> directedControllerSynthesisBlocking;
     /** States by each LTS in the environment that conform this state. */
     private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs

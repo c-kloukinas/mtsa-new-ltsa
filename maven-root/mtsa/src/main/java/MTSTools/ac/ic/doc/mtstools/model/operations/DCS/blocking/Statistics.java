@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 /** This class holds statistic information about the heuristic procedure. */
 public class Statistics {

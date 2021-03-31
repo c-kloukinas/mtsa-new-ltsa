@@ -1,15 +1,16 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.*;
 
 import java.util.*;
 
 /** This class implements the Ready Abstraction (RA). */
-class ReadyAbstraction<State, Action> implements Abstraction<State, Action> {
+public class ReadyAbstraction<State, Action> implements Abstraction<State, Action> {
 
     /** Set of vertices in the RA graph. */
     private Set<HAction<Action>> vertices;

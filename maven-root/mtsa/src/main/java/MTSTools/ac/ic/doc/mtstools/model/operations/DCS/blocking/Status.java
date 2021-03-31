@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 /**
  * This enum contains the possible status for a state.

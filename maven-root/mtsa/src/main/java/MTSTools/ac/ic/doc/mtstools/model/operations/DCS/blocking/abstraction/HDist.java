@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
 
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.relations.OrdPair;
@@ -6,7 +6,7 @@ import MTSTools.ac.ic.doc.commons.relations.OrdPair;
 /**
  * This class represents the distance from a state to a goal.
  */
-public class HDist extends OrdPair<Integer, Integer> {
+class HDist extends OrdPair<Integer, Integer> {
     /** Constant used to represent an infinite distance to the goal. */
     public static final int INF = Integer.MAX_VALUE;
 

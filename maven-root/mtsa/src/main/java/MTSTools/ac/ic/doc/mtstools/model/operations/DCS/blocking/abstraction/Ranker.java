@@ -1,4 +1,6 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
 
 import java.util.Comparator;
 
@@ -7,7 +9,7 @@ import java.util.Comparator;
  * ranking of events. That is, a sorted list where first we have uncontrollable
  * events in descending order followed by controllable events in ascending order.
  */
-class Ranker<Action> implements Comparator<Recommendation<Action>> {
+public class Ranker<Action> implements Comparator<Recommendation<Action>> {
 
     /**
      * Compares two recommendations for ranking purposes.

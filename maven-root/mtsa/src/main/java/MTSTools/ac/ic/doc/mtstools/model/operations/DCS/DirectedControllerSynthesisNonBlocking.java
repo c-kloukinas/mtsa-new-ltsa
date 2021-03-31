@@ -11,6 +11,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
 import java.util.*;
 import java.util.Map.Entry;

@@ -1,10 +1,12 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
 
 /**
  * This class represents a recommended course of action computed by the
  * heuristic procedure.
  */
-class Recommendation<Action> implements Comparable<Recommendation<Action>> {
+public class Recommendation<Action> implements Comparable<Recommendation<Action>> {
 
     /**
      * The action recommended to explore.
