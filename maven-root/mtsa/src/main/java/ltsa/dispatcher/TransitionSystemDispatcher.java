@@ -588,6 +588,8 @@ public class TransitionSystemDispatcher {
         for (CompactState m : compositeState.getMachines()) plantActions.addAll(Arrays.asList(m.getAlphabet()));
         if(!plantActions.containsAll(propertiesActions)){
             output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            propertiesActions.removeAll(plantActions);
+            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
             return;
         }
 		if(!goal.getFaults().isEmpty()){
