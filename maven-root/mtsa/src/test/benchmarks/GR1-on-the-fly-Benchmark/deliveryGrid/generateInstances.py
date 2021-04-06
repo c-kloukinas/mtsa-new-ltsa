@@ -16,7 +16,7 @@ import random
 # release_list = lista de release
 
 templates = ['$M', '$N', '$P', '$package_pos_def', '$package_comp', 
-             '$release_def', '$destination_def', '$destination_list', '$release_list']
+             '$release_def', '$destination_def', '$destination_list', '$release_list', '$release_checklist']
 #obs: no pueden ser substring unas de otras, esto causa problemas
 
 packagePosTemplate = Template("ltl_property LocOf_$packageNr = [](grab[$packageNr] -> At[$xPos][$yPos])")
@@ -36,20 +36,22 @@ def buildTemplateSubstitutions(M,N,P,positions,destinations):
     templateSubstitutions['$P'] = f"{P}"
 
     templateSubstitutions['$package_pos_def'] = "\n".join(
-        [packagePosTemplate.substitute(packageNr=i, xPos=positions[i][0], yPos=positions[i][1]) 
+        [packagePosTemplate.substitute(packageNr=i+1, xPos=positions[i][0], yPos=positions[i][1]) 
                               for i in range(P)])
         
-    templateSubstitutions['$release_def'] = "\n".join([releasedTemplate.substitute(packageNr=i) for i in range(P)])
+    templateSubstitutions['$release_def'] = "\n".join([releasedTemplate.substitute(packageNr=i+1) for i in range(P)])
 
     templateSubstitutions['$destination_def'] = "\n".join(
-        [destinationTemplate.substitute(packageNr=i, xPos=positions[i][0], yPos=positions[i][1], toX=destinations[i][0], toY=destinations[i][1])
+        [destinationTemplate.substitute(packageNr=i+1, xPos=positions[i][0], yPos=positions[i][1], toX=destinations[i][0], toY=destinations[i][1])
                                for i in range(P)])
 
-    templateSubstitutions['$package_comp'] = " || ".join([f"LocOf_{i}" for i in range(P)])
+    templateSubstitutions['$package_comp'] = " || ".join([f"LocOf_{i+1}" for i in range(P)])
 
-    templateSubstitutions['$destination_list'] = ",".join([f"Take{i}to{destinations[i][0]}{destinations[i][1]}" for i in range(P)])
+    templateSubstitutions['$destination_list'] = ",".join([f"Take{i+1}to{destinations[i][0]}{destinations[i][1]}" for i in range(P)])
 
-    templateSubstitutions['$release_list'] = ",".join([f"Released{i}" for i in range(P)])
+    templateSubstitutions['$release_list'] = ",".join([f"Released{i+1}" for i in range(P)])
+
+    templateSubstitutions['$release_checklist'] = " && ".join([f"[]<>Released{i+1}" for i in range(P)])
 
     return templateSubstitutions
 
