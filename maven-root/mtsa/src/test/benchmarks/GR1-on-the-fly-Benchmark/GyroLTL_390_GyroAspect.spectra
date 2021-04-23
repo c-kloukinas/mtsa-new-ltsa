@@ -1,0 +1,148 @@
+// Based on http://smlab.cs.tau.ac.il/syntech/performance/index.html SYNTECH15
+
+set ControlledActions = {stp, fwd, bwd, turn_l, turn_r, tick}
+set UncontrolledActions = {block, clear, ready, tock}
+set AllActions = {ControlledActions, UncontrolledActions}
+
+
+//DistSense = CLEAR,  //in which state should it start??
+//CLEAR = (block -> BLOCKED | clear -> CLEAR | tick -> WAIT_CLEAR),
+//BLOCKED =  (block -> BLOCKED | clear -> CLEAR | tick -> WAIT_BLOCKED),
+//WAIT_CLEAR = (tock -> CLEAR),
+//WAIT_BLOCKED = (tock -> BLOCKED).
+
+// fluents representing DistSense
+set DistSense_Actions = {clear, block}
+fluent Clear = <clear, DistSense_Actions\{clear}> initially 1
+fluent Blocked = <block, DistSense_Actions\{block}>
+
+
+
+// is_ready with automaton
+//IsReady = FALSE,
+//FALSE = (ready -> TRUE | tick -> WAIT_FALSE),
+//TRUE = (ready -> TRUE | not_ready -> FALSE | tick -> WAIT_TRUE),
+//WAIT_FALSE = (tock -> FALSE),
+//WAIT_TRUE = (tock -> TRUE).
+
+// fluent representing IsReady
+fluent IsReady = <ready, not_ready>
+NEVER_NOT_READY = STOP + {not_ready}.
+
+
+//Balancer = STP,
+//STP = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_STP),
+//FWD = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_FWD),
+//BWD = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_BWD),
+//TURN_L = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_TURN_L),
+//TURN_R = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_TURN_R),
+//WAIT_STP = (tick -> STP),
+//WAIT_FWD = (tick -> FWD),
+//WAIT_BWD = (tick -> BWD),
+//WAIT_TURN_L = (tick -> TURN_L),
+//WAIT_TURN_R = (tick -> TURN_R).
+
+//fluent representation of Balancer
+set Balancer_Actions = {stp, fwd, bwd, turn_l, turn_r}
+fluent STP = <stp, Balancer_Actions \ {stp}> initially 1
+fluent BWD = <bwd, Balancer_Actions \ {bwd}>
+fluent FWD = <fwd, Balancer_Actions \ {fwd}>
+fluent TURN_L = <turn_l, Balancer_Actions \ {turn_l}>
+fluent TURN_R = <turn_r, Balancer_Actions \ {turn_r}>
+
+
+
+
+
+// move from synchronous play to asynchronous representation
+Clock = Env_turn,
+Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
+Sys_turn = (tick -> Env_turn | {ControlledActions}\{tick} -> Sys_turn).
+
+Turns(N=1) = Controller[N],
+Controller[i:1..N] = ({ControlledActions}\{tick} -> Controller[i-1] | tick -> Controller[N]),
+Controller[0] = (tick -> Controller[N]).
+
+||Full_Clock = (Clock || Turns(#ControlledActions-1)).
+
+
+//==================LTL Properties=============================
+fluent Tick = <tick, AllActions\{tick}>
+fluent Tock = <tock, AllActions\{tock}>
+
+//safety assumptions, reduce possibilities of the composed plant
+//assumption
+//	G (isReady -> next(isReady));
+constraint A1 = [](Tick -> (IsReady -> [](Tick -> IsReady)))
+
+//liveness assumptions, always eventually the conditions hold
+//  GF (isReady);
+assert A_l1 = (Tick && IsReady)
+
+//assumption, env eventually gives control to sys
+assert A_clock = (Tock)
+
+
+
+
+//guarantees
+//guarantee -- goal of gyro
+//  GF (balancer=FWD);
+assert G_live = (Tick && FWD)
+
+//when not ready, balancer is Stopped. Safety1
+ltl_property S1 = [](Tick -> (!IsReady -> STP))
+//guarantee
+//	G (!isReady -> balancer=STP);
+
+//guarantee -- safety requirement
+ltl_property S2 = [](Tick -> ((Blocked && IsReady) -> !FWD))
+//	G ((distSense=BLOCKED & isReady) -> !(balancer=FWD));
+
+//guarantee -- safety requirement
+ltl_property S3 = [](Tick -> ((Clear && IsReady) -> FWD))
+//	G ((distSense=CLEAR & isReady) -> (balancer=FWD));
+
+//guarantee -- safety requirement
+ltl_property S4 = [](Tick -> (FWD -> X(!Tick W (Tick && !(TURN_L || TURN_R))) ) )
+//	G ((balancer=FWD) -> next(!(balancer=TURN_RIGHT | balancer=TURN_LEFT)));
+
+
+
+
+//guarantee
+//	G ((distSense=BLOCKED & balancer=STP & isReady) -> next(!(balancer=STP)));
+
+//assumption
+//respondsTo(!(balancer=FWD|balancer=STP),(distSense=CLEAR));
+
+//pattern respondsTo(trigger, response) {
+//  var boolean responded;
+//  responded;
+//  G (next(responded) iff (response or (responded and !trigger)));
+//  GF (responded);
+//}
+
+constraint Prueba = []((Blocked W Clear) <-> STP)
+
+fluent Responded = <responded, not_responded> initially 1
+constraint Update_Responded = [](Tick -> ( X(!Tick W (Tick && Responded)) <-> (Clear || (Responded && (FWD || STP))) ))
+assert A_respond = Responded
+//G (next(responded) iff (distSense=CLEAR || (responded && (balancer=FWD|balancer=STP)) ))
+//GF responded
+//responded es: me hicieron un request y todavía no respondí
+
+||Env = (Full_Clock || NEVER_NOT_READY || A1 || Prueba || S1 || S2 || S3 || S4).
+
+controllerSpec Goal = {
+       assumption = {A_l1, A_clock, A_respond}
+       liveness = {G_live}
+       controllable = {ControlledActions}
+}
+
+//assert Check = ([]<>)
+controller || Control = (Env)~{Goal}.
+
+||System = (Control || Env).
+
+
