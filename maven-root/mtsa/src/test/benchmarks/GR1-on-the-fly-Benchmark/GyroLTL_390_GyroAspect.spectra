@@ -107,11 +107,12 @@ ltl_property S3 = [](Tick -> ((Clear && IsReady) -> FWD))
 ltl_property S4 = [](Tick -> (FWD -> X(!Tick W (Tick && !(TURN_L || TURN_R))) ) )
 //	G ((balancer=FWD) -> next(!(balancer=TURN_RIGHT | balancer=TURN_LEFT)));
 
-
-
-
-//guarantee
+//guarantee  -- safety requirement
+ltl_property S5 = [](Tick -> ( (Blocked && STP && IsReady) -> X(!Tick W (Tick && !STP)) ))
 //	G ((distSense=BLOCKED & balancer=STP & isReady) -> next(!(balancer=STP)));
+
+
+
 
 //assumption
 //respondsTo(!(balancer=FWD|balancer=STP),(distSense=CLEAR));
@@ -123,7 +124,7 @@ ltl_property S4 = [](Tick -> (FWD -> X(!Tick W (Tick && !(TURN_L || TURN_R))) ) 
 //  GF (responded);
 //}
 
-constraint Prueba = []((Blocked W Clear) <-> STP)
+constraint Prueba = [](!(Blocked W Clear) <-> STP)
 
 fluent Responded = <responded, not_responded> initially 1
 constraint Update_Responded = [](Tick -> ( X(!Tick W (Tick && Responded)) <-> (Clear || (Responded && (FWD || STP))) ))
@@ -132,7 +133,7 @@ assert A_respond = Responded
 //GF responded
 //responded es: me hicieron un request y todavía no respondí
 
-||Env = (Full_Clock || NEVER_NOT_READY || A1 || Prueba || S1 || S2 || S3 || S4).
+||Env = (Full_Clock || NEVER_NOT_READY || A1 || Prueba || S1 || S2 || S3 || S4 || S5).
 
 controllerSpec Goal = {
        assumption = {A_l1, A_clock, A_respond}
