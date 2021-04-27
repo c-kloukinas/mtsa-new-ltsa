@@ -1,4 +1,6 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
+
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 
 /** This class serves as a proxy for the Action type argument.
  *  Internally it is represented simply by its hash value.
@@ -11,7 +13,7 @@ public class HAction<State, Action> implements Comparable<HAction<State, Action>
      */
     private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
     /** Hash value for this action. */
-    final int hash;
+    public final int hash;
 
 
     /** Constructor for an HAction given a common Action. */

@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
 /** This class represents a set of synchronized transitions, that is to say, that
  *  a transition belongs to the set if all intervening LTSs allow the action. */

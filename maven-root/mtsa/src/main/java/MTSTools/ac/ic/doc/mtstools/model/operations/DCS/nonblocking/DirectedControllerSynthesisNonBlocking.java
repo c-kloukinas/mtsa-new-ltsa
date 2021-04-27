@@ -9,6 +9,14 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Abstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.BFSAbstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.DebuggingAbstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HState;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.MonotonicAbstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.ReadyAbstraction;
+
 import java.util.*;
 import java.util.Set;
 
@@ -21,7 +29,7 @@ import static org.junit.Assert.*;
 public class DirectedControllerSynthesisNonBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
 
     /** Constant used to represent an infinite distance to the goal. */
-    static final int INF = Integer.MAX_VALUE;
+    public static final int INF = Integer.MAX_VALUE;
 
     /** Constant used to represent an undefined distance to the goal. */
     static final int UNDEF = -1;
@@ -30,13 +38,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. */
-    List<LTS<State,Action>> ltss;
+    public List<LTS<State,Action>> ltss;
 
     /** The number of intervening LTSs. */
-    int ltssSize;
+    public int ltssSize;
 
     /** Set of controllable actions. */
-    Set<Action> controllable;
+    public Set<Action> controllable;
 
     /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
     private boolean reachability = false;
@@ -45,10 +53,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     boolean nonblocking = false;
 
     /** Environment alphabet (implements perfect hashing for actions). */
-    Alphabet<State, Action> alphabet;
+    public Alphabet<State, Action> alphabet;
 
     /** Set of transitions enabled by default by each LTS. */
-    TransitionSet<State, Action> base;
+    public TransitionSet<State, Action> base;
 
     /** Auxiliary transitions allowed by a given compostate. */
     TransitionSet<State, Action> allowed;
@@ -60,7 +68,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private Abstraction<State, Action> abstraction;
 
     /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
-    List<HState<State, Action>> stash;
+    public List<HState<State, Action>> stash;
 
     /** Cache of heuristic states used to reduce dynamic allocations. */
     private Map<Integer, HashMap<State, Integer>> cache;
@@ -94,7 +102,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private Deque<Compostate<State, Action>> descendants;
 
     /** Contains the marked states per LTS. */
-    List<Set<State>> defaultTargets;
+    public List<Set<State>> defaultTargets;
 
     /** Initial state. */
     private Compostate<State, Action> initial;
@@ -1009,7 +1017,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     /** Builds (or retrieves from cache) an heuristic state. */
-    HState<State, Action> buildHState(int lts, State state) {
+    // TODO NICO: mover este método a la/s abstraction/s
+    public HState<State, Action> buildHState(int lts, State state) {
         HashMap<State, Integer> table = cache.get(lts);
         if (table == null) {
             table = new HashMap<State, Integer>();
@@ -1032,17 +1041,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
 
-
-    /** Auxiliary function to add a value to a set contained as value of a map. */
-    static <K,V> boolean putadd(Map<K, Set<V>> map, K key, V value) {
-        Set<V> set = map.get(key);
-        if (set == null)
-            map.put(key, set = new HashSet<>());
-        return set.add(value);
-    }
-
-
     /** Auxiliary function to put an element into a map, but keeping the minimum if already set. */
+    // TODO NICO: mover a clase de utils
     public static <K, V extends Comparable<V>> boolean putmin(Map<K, V> map, K key, V value) {
         boolean result;
         V old = map.get(key);
@@ -1054,6 +1054,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     /** Auxiliary function to put an element into a map, but keeping the maximum if already set. */
+    // TODO NICO: mover a clase de utils
     public static <K, V extends Comparable<V>> boolean putmax(Map<K, V> map, K key, V value) {
         boolean result;
         V old = map.get(key);

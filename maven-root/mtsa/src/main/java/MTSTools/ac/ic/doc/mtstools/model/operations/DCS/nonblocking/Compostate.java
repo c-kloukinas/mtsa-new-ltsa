@@ -14,13 +14,15 @@ import java.util.Set;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HEstimate;
 
 /** This class represents a state in the parallel composition of the LTSs
  *  in the environment. These states are used to build the fragment of the
  *  environment required to reach the goal on-the-fly. The controller for
  *  the given problem can then be extracted directly from the partial
  *  construction achieved by using these states. */
-class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
+public class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
 
     /**
      *
@@ -43,7 +45,7 @@ class Compostate<State, Action> implements Comparable<Compostate<State, Action>>
     private int depth;
 
     /** A ranking of the outgoing transitions from this state. */
-    List<Recommendation<State, Action>> recommendations;
+    public List<Recommendation<State, Action>> recommendations;
 
     /** An iterator for the ranking of recommendations. */
     private Iterator<Recommendation<State, Action>> recommendit;

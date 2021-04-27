@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import java.util.HashMap;
 import java.util.HashSet;
@@ -11,9 +11,12 @@ import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Recommendation;
 
 /** This class implements the Ready Abstraction (RA). */
-class ReadyAbstraction<State, Action> extends Abstraction<State, Action> {
+public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> {
 
     /**
      *
@@ -347,11 +350,20 @@ class ReadyAbstraction<State, Action> extends Abstraction<State, Action> {
     private void computeActionsToLTS() {
         for (int i = 0; i < this.directedControllerSynthesisNonBlocking.ltssSize; ++i) {
             for (Action l : this.directedControllerSynthesisNonBlocking.ltss.get(i).getActions()) {
-                DirectedControllerSynthesisNonBlocking.putadd(actionsToLTS, this.directedControllerSynthesisNonBlocking.alphabet.getHAction(l), i);
+                putadd(actionsToLTS, this.directedControllerSynthesisNonBlocking.alphabet.getHAction(l), i);
             }
         }
     }
 
+
+    /** Auxiliary function to add a value to a set contained as value of a map. */
+    // TODO NICO: mover a clase de utils
+    public static <K,V> boolean putadd(Map<K, Set<V>> map, K key, V value) {
+        Set<V> set = map.get(key);
+        if (set == null)
+            map.put(key, set = new HashSet<>());
+        return set.add(value);
+    }
 
     /** Computes for each state in each LTS which other states can reach and in how many steps. */
     private void computeReachableStates() {

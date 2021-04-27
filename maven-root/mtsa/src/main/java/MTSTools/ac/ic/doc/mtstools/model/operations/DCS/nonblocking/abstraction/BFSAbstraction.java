@@ -1,11 +1,14 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import static java.util.Collections.sort;
 
 import java.util.Comparator;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Recommendation;
 
-class BFSAbstraction<State, Action> extends Abstraction<State, Action> {
+
+public class BFSAbstraction<State, Action> extends Abstraction<State, Action> {
     int counter;
 
     /** This is a mock Abstraction, we only want to make the compostates usable

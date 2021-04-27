@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -12,9 +12,12 @@ import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.TransitionSet;
 
 /** This class implements the Monotonic Abstraction (MA). */
-class MonotonicAbstraction<State, Action> extends Abstraction<State, Action> {
+public class MonotonicAbstraction<State, Action> extends Abstraction<State, Action> {
 
     /**
      *

@@ -1,8 +1,11 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HEstimate;
+
 /** This class represents a recommended course of action computed by the
  *  heuristic procedure. */
-class Recommendation<State, Action> implements Comparable<Recommendation<State, Action>> {
+public class Recommendation<State, Action> implements Comparable<Recommendation<State, Action>> {
 
     /** The action recommended to explore. */
     private HAction<State, Action> action;

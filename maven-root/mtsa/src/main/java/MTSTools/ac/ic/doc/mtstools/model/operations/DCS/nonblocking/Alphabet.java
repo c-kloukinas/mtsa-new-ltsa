@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+
 /** This class encapsulates the alphabet of the plant.
  *  Provides the required functionality for actions with perfect hashing.
  *  @see HAction*/
@@ -22,16 +24,16 @@ public class Alphabet<State, Action> implements Iterable<HAction<State, Action>>
     private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
 
     /** Actions indexed by hash. */
-    List<Action> actions;
+    public List<Action> actions;
 
     /** HActions indexed by hash. */
-    List<HAction<State, Action>> hactions;
+    public List<HAction<State, Action>> hactions;
 
     /** Map of actions to their respective hash codes. */
     private Map<Action, HAction<State, Action>> codes;
 
     /** Controllable action flags indexed by hash. */
-    BitSet controlbits;
+    public BitSet controlbits;
 
 
     /** Constructor for the Alphabet.

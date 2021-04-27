@@ -1,11 +1,14 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import static java.util.Collections.sort;
 
 import java.util.Comparator;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Recommendation;
 
-class DebuggingAbstraction<State, Action> extends Abstraction<State, Action> {
+
+public class DebuggingAbstraction<State, Action> extends Abstraction<State, Action> {
     /** This is a mock Abstraction, we only want to make the compostates usable
      * But we dont want to have a good heuristic, we want to order the recommedations as we see fit.
      * Everything else the other Abstractions have, we are omitting it here*/

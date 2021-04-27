@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import static java.util.Collections.reverse;
 import static java.util.Collections.sort;
@@ -6,8 +6,10 @@ import static java.util.Collections.sort;
 import java.util.ArrayList;
 import java.util.List;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+
 /** This class represents an heuristic estimate of the distance from a state to a goal. */
-class HEstimate<State, Action> implements Comparable<HEstimate<State, Action>>, Cloneable {
+public class HEstimate<State, Action> implements Comparable<HEstimate<State, Action>>, Cloneable {
 
     /** List of distances considered in this heuristic estimate. */
     List<HDist> values;

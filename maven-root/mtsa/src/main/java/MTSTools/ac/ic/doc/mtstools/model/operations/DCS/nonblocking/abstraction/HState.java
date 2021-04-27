@@ -1,12 +1,13 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import java.util.Set;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 
 /** This class represents an Heuristic State, that is a state in the
  *  abstraction that is used to estimate the distance to the goal. */
-class HState<State, Action> {
+public class HState<State, Action> {
 
     /**
      *
