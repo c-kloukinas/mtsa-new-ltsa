@@ -1,0 +1,72 @@
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+
+/** This class serves as a proxy for the Action type argument.
+ *  Internally it is represented simply by its hash value.
+ *  Together with the alphabet allows for a high-performance
+ *  representation of transitions. */
+public class HAction<State, Action> implements Comparable<HAction<State, Action>> {
+
+    /**
+     *
+     */
+    private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
+    /** Hash value for this action. */
+    final int hash;
+
+
+    /** Constructor for an HAction given a common Action. */
+    public HAction(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, Action action) {
+        this.directedControllerSynthesisNonBlocking = directedControllerSynthesisNonBlocking;
+        hash = this.directedControllerSynthesisNonBlocking.alphabet.actions.size();
+        this.directedControllerSynthesisNonBlocking.alphabet.actions.add(action);
+        this.directedControllerSynthesisNonBlocking.alphabet.hactions.add(this);
+        if (this.directedControllerSynthesisNonBlocking.controllable.isEmpty() || this.directedControllerSynthesisNonBlocking.controllable.contains(action))
+            this.directedControllerSynthesisNonBlocking.alphabet.controlbits.set(hash);
+    }
+
+
+    /** Returns true if two HActions are equals. */
+    @Override
+    public boolean equals(Object obj) {
+        boolean result = false;
+        if (obj != null && obj instanceof HAction) {
+            @SuppressWarnings("unchecked")
+            HAction<State, Action> other = (HAction<State, Action>)obj;
+            result = this.hash == other.hash;
+        }
+        return result;
+    }
+
+
+    /** Returns the hash code for this HAction. */
+    @Override
+    public int hashCode() {
+        return hash;
+    }
+
+
+    /** Indicates whether this action is controllable. */
+    public boolean isControllable() {
+        return this.directedControllerSynthesisNonBlocking.alphabet.controlbits.get(hash);
+    }
+
+
+    /** Returns the Action this HAction proxies. */
+    public Action getAction() {
+        return this.directedControllerSynthesisNonBlocking.alphabet.actions.get(hash);
+    }
+
+    /** Return the String representation of this HAction. */
+    @Override
+    public String toString() {
+        return getAction().toString();
+    }
+
+
+    /** Compares two actions. */
+    @Override
+    public int compareTo(HAction<State, Action> o) {
+        return hash - o.hash;
+    }
+
+}
