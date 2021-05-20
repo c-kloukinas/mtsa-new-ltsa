@@ -421,7 +421,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 c = findNewGoals();
                 if(c.size()==0){
                     c = findNewErrors();
-                    if(c.size()>0) propagateError(c, null);
+                    if(c.size()>0 && !isError(initial)) propagateError(c, null);
                 }else{
                     propagateGoal(c, null);
                 }
