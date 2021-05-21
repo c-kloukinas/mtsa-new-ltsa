@@ -5,52 +5,24 @@ set UncontrolledActions = {block, clear, ready, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
-//DistSense = CLEAR,  //in which state should it start??
-//CLEAR = (block -> BLOCKED | clear -> CLEAR | tick -> WAIT_CLEAR),
-//BLOCKED =  (block -> BLOCKED | clear -> CLEAR | tick -> WAIT_BLOCKED),
-//WAIT_CLEAR = (tock -> CLEAR),
-//WAIT_BLOCKED = (tock -> BLOCKED).
-
 // fluents representing DistSense
 set DistSense_Actions = {clear, block}
-fluent Clear = <clear, DistSense_Actions\{clear}> initially 1
+fluent Clear = <clear, DistSense_Actions\{clear}> //initially no restrictions
 fluent Blocked = <block, DistSense_Actions\{block}>
 
 
-
-// is_ready with automaton
-//IsReady = FALSE,
-//FALSE = (ready -> TRUE | tick -> WAIT_FALSE),
-//TRUE = (ready -> TRUE | not_ready -> FALSE | tick -> WAIT_TRUE),
-//WAIT_FALSE = (tock -> FALSE),
-//WAIT_TRUE = (tock -> TRUE).
-
 // fluent representing IsReady
-fluent IsReady = <ready, not_ready>
+fluent IsReady = <ready, not_ready> //initially 0
 NEVER_NOT_READY = STOP + {not_ready}.
 
 
-//Balancer = STP,
-//STP = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_STP),
-//FWD = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_FWD),
-//BWD = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_BWD),
-//TURN_L = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_TURN_L),
-//TURN_R = (stp -> STP | fwd -> FWD | bwd -> BWD | turn_l -> TURN_L | turn_r -> TURN_R | tock -> WAIT_TURN_R),
-//WAIT_STP = (tick -> STP),
-//WAIT_FWD = (tick -> FWD),
-//WAIT_BWD = (tick -> BWD),
-//WAIT_TURN_L = (tick -> TURN_L),
-//WAIT_TURN_R = (tick -> TURN_R).
-
 //fluent representation of Balancer
 set Balancer_Actions = {stp, fwd, bwd, turn_l, turn_r}
-fluent STP = <stp, Balancer_Actions \ {stp}> initially 1
+fluent STP = <stp, Balancer_Actions \ {stp}> //initially 1
 fluent BWD = <bwd, Balancer_Actions \ {bwd}>
 fluent FWD = <fwd, Balancer_Actions \ {fwd}>
 fluent TURN_L = <turn_l, Balancer_Actions \ {turn_l}>
 fluent TURN_R = <turn_r, Balancer_Actions \ {turn_r}>
-
-
 
 
 
@@ -65,11 +37,19 @@ Controller[0] = (tick -> Controller[N]).
 
 ||Full_Clock = (Clock || Turns(#ControlledActions-1)).
 
-
-//==================LTL Properties=============================
 fluent Tick = <tick, AllActions\{tick}>
 fluent Tock = <tock, AllActions\{tock}>
 
+
+//==================LTL Properties=============================
+//=======Starting values=======
+ltl_property Initial_IsReady = (!Tick W (Tick && !IsReady))
+ltl_property Initial_Balancer = (!Tick W (Tick && STP))
+//DistSense has no indication of initial value
+||All_Initial_Values = (Initial_IsReady || Initial_Balancer).
+
+
+//=======Assumptions=======
 //safety assumptions, reduce possibilities of the composed plant
 //assumption
 //	G (isReady -> next(isReady));
@@ -85,6 +65,7 @@ assert A_clock = (Tock)
 
 
 
+//=======Guarantees=======
 //guarantees
 //guarantee -- goal of gyro
 //  GF (balancer=FWD);
@@ -124,7 +105,7 @@ ltl_property S5 = [](Tick -> ( (Blocked && STP && IsReady) -> X(!Tick W (Tick &&
 //  GF (responded);
 //}
 
-constraint Prueba = [](!(Blocked W Clear) <-> STP)
+constraint Prueba = [](X(!Tick W (Tick && Responded)) <-> STP)
 
 fluent Responded = <responded, not_responded> initially 1
 constraint Update_Responded = [](Tick -> ( X(!Tick W (Tick && Responded)) <-> (Clear || (Responded && (FWD || STP))) ))
@@ -133,7 +114,7 @@ assert A_respond = Responded
 //GF responded
 //responded es: me hicieron un request y todavía no respondí
 
-||Env = (Full_Clock || NEVER_NOT_READY || A1 || Prueba || S1 || S2 || S3 || S4 || S5).
+||Env = (Full_Clock || NEVER_NOT_READY || A1 || S1 || S2 || S3 || S4 || S5 || Prueba || All_Initial_Values).
 
 controllerSpec Goal = {
        assumption = {A_l1, A_clock, A_respond}
