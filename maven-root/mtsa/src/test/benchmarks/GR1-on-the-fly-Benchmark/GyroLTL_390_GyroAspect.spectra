@@ -105,16 +105,16 @@ ltl_property S5 = [](Tick -> ( (Blocked && STP && IsReady) -> X(!Tick W (Tick &&
 //  GF (responded);
 //}
 
-constraint Prueba = [](X(!Tick W (Tick && Responded)) <-> STP)
-
 fluent Responded = <responded, not_responded> initially 1
-constraint Update_Responded = [](Tick -> ( X(!Tick W (Tick && Responded)) <-> (Clear || (Responded && (FWD || STP))) ))
+constraint Update_Responded = [](Tick -> (
+			((Clear || (Responded && (FWD || STP))) -> X(!Tick W (Tick && Responded))) &&
+			(X(!Tick W (Tick && !Responded)) || (Clear || (Responded && (FWD || STP))))  ))
 assert A_respond = Responded
 //G (next(responded) iff (distSense=CLEAR || (responded && (balancer=FWD|balancer=STP)) ))
 //GF responded
-//responded es: me hicieron un request y todavía no respondí
+//responded False es: me hicieron un request y todavía no respondí
 
-||Env = (Full_Clock || NEVER_NOT_READY || A1 || S1 || S2 || S3 || S4 || S5 || Prueba || All_Initial_Values).
+||Env = (Full_Clock || NEVER_NOT_READY || A1 || Update_Responded || S1 || S2 || S3 || S4 || S5 || All_Initial_Values).
 
 controllerSpec Goal = {
        assumption = {A_l1, A_clock, A_respond}
