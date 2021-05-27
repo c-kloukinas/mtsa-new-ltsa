@@ -1,7 +1,7 @@
 // Based on http://smlab.cs.tau.ac.il/syntech/performance/index.html SYNTECH15
 
 set ControlledActions = {stp, fwd, bwd, turn_l, turn_r, tick}
-set UncontrolledActions = {block, clear, ready, tock}
+set UncontrolledActions = {block, clear, ready, not_ready, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
@@ -13,7 +13,7 @@ fluent Blocked = <block, DistSense_Actions\{block}>
 
 // fluent representing IsReady
 fluent IsReady = <ready, not_ready> //initially 0
-NEVER_NOT_READY = STOP + {not_ready}.
+//NEVER_NOT_READY = STOP + {not_ready}.
 
 
 //fluent representation of Balancer
@@ -40,60 +40,53 @@ Controller[0] = (tick -> Controller[N]).
 fluent Tick = <tick, AllActions\{tick}>
 fluent Tock = <tock, AllActions\{tock}>
 
+//assumption, env eventually gives control to sys
+assert A_clock = (tock)
 
 //==================LTL Properties=============================
 //=======Starting values=======
 ltl_property Initial_IsReady = (!Tick W (Tick && !IsReady))
 ltl_property Initial_Balancer = (!Tick W (Tick && STP))
 //DistSense has no indication of initial value
-||All_Initial_Values = (Initial_IsReady || Initial_Balancer).
+||Initial_Values = (Initial_IsReady || Initial_Balancer).
 
 
-//=======Assumptions=======
+//=======Assumptions of the original problem=======
 //safety assumptions, reduce possibilities of the composed plant
 //assumption
 //	G (isReady -> next(isReady));
-constraint A1 = [](Tick -> (IsReady -> [](Tick -> IsReady)))
+constraint A1 = [](tick -> (IsReady -> X(!tick W (tick && IsReady))))
 
 //liveness assumptions, always eventually the conditions hold
 //  GF (isReady);
-assert A_l1 = (Tick && IsReady)
-
-//assumption, env eventually gives control to sys
-assert A_clock = (Tock)
+assert A_l1 = (tick && IsReady)
 
 
-
-
-//=======Guarantees=======
+//=======Guarantees of the original problem=======
 //guarantees
 //guarantee -- goal of gyro
 //  GF (balancer=FWD);
-assert G_live = (Tick && FWD)
+assert G_live = (tick && FWD)
 
 //when not ready, balancer is Stopped. Safety1
-ltl_property S1 = [](Tick -> (!IsReady -> STP))
-//guarantee
+ltl_property S1 = [](tick -> (!IsReady -> STP))
 //	G (!isReady -> balancer=STP);
 
 //guarantee -- safety requirement
-ltl_property S2 = [](Tick -> ((Blocked && IsReady) -> !FWD))
+ltl_property S2 = [](tick -> ((Blocked && IsReady) -> !FWD))
 //	G ((distSense=BLOCKED & isReady) -> !(balancer=FWD));
 
 //guarantee -- safety requirement
-ltl_property S3 = [](Tick -> ((Clear && IsReady) -> FWD))
+ltl_property S3 = [](tick -> ((Clear && IsReady) -> FWD))
 //	G ((distSense=CLEAR & isReady) -> (balancer=FWD));
 
 //guarantee -- safety requirement
-ltl_property S4 = [](Tick -> (FWD -> X(!Tick W (Tick && !(TURN_L || TURN_R))) ) )
+ltl_property S4 = [](tick -> (FWD -> X(!tick W (tick && !(TURN_L || TURN_R))) ) )
 //	G ((balancer=FWD) -> next(!(balancer=TURN_RIGHT | balancer=TURN_LEFT)));
 
 //guarantee  -- safety requirement
-ltl_property S5 = [](Tick -> ( (Blocked && STP && IsReady) -> X(!Tick W (Tick && !STP)) ))
+ltl_property S5 = [](tick -> ( (Blocked && STP && IsReady) -> X(!tick W (tick && !STP)) ))
 //	G ((distSense=BLOCKED & balancer=STP & isReady) -> next(!(balancer=STP)));
-
-
-
 
 //assumption
 //respondsTo(!(balancer=FWD|balancer=STP),(distSense=CLEAR));
@@ -105,26 +98,29 @@ ltl_property S5 = [](Tick -> ( (Blocked && STP && IsReady) -> X(!Tick W (Tick &&
 //  GF (responded);
 //}
 
-fluent Responded = <responded, not_responded> initially 1
-constraint Update_Responded = [](Tick -> (
-			((Clear || (Responded && (FWD || STP))) -> X(!Tick W (Tick && Responded))) &&
-			(X(!Tick W (Tick && !Responded)) || (Clear || (Responded && (FWD || STP))))  ))
-assert A_respond = Responded
+fluent Responded = <responded, not_responded> //initially 1
+ltl_property Initial_Responded = (!Tick W (Tick && Responded))
+assert Trigger = !(FWD || STP)
+constraint Update_Responded = [](tick -> (
+			((Clear || (Responded && !(Trigger))) -> X(!tick W (tick && Responded))) &&
+			(X(!tick W (tick && !Responded)) || (Clear || (Responded && !(Trigger))))  ))
+assert A_respond = (tick && Responded)
 //G (next(responded) iff (distSense=CLEAR || (responded && (balancer=FWD|balancer=STP)) ))
 //GF responded
 //responded False es: me hicieron un request y todavía no respondí
 
-||Env = (Full_Clock || NEVER_NOT_READY || A1 || Update_Responded || S1 || S2 || S3 || S4 || S5 || All_Initial_Values).
+||All_initial_with_macros = (Initial_Values || Initial_Responded).
+||Domain_independent = (Full_Clock).
+||Env = (Domain_independent || All_initial_with_macros ||
+        A1 || Update_Responded || S1 || S2 || S3 || S4 || S5). //user safety assumptions and guarantees
 
 controllerSpec Goal = {
-       assumption = {A_l1, A_clock, A_respond}
-       liveness = {G_live}
+       assumption = {A_l1, A_respond, A_clock}  //user liveness assumptions + A_clock
+       liveness = {G_live}  //user liveness guarantees
        controllable = {ControlledActions}
 }
 
-//assert Check = ([]<>)
 controller || Control = (Env)~{Goal}.
-
 ||System = (Control || Env).
 
-
+assert Check = (([]<>A_l1 && []<>A_respond && []<>A_clock) -> ([]<>G_live))
