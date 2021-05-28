@@ -190,6 +190,8 @@ public class RTCControlProblem implements ControlProblem<StrategyState<Long, Int
 			yieldRemoval.removeYields(result);
 			recorder.record(new MTSAdapter<>(result), "before removing unreachable");
 			result.removeUnreachableStates();
+			recorder.record(new MTSAdapter<>(result), "after removing unreachable");
+			return result;
 		}
 		return null;
 	}
