@@ -1477,7 +1477,8 @@ public class TransitionSystemDispatcher {
         } else if (MTSUtils.isMTSRepresentation(c)) {
             Diagnostics.fatal("Partially specified environment models are not yet supported.");
         } else {
-            output.outln("Solving the nondeterministic control problem.");
+            if (c.isNonDeterministic())
+                output.outln("Solving the nondeterministic control problem.");
         }
 
         final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
@@ -1521,7 +1522,8 @@ public class TransitionSystemDispatcher {
                 } else if (MTSUtils.isMTSRepresentation(c)) {
                     Diagnostics.fatal("Partially specified environment models are not yet supported.");
                 } else {
-                    output.outln("Solving the nondeterministic control problem.");
+                    if (c.isNonDeterministic())
+                        output.outln("Solving a nondeterministic control problem.");
                 }
 
                 final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
