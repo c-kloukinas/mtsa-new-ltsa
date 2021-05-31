@@ -1,6 +1,4 @@
-/**
- * 
- */
+
 package FSP2MTS.ac.ic.doc.mtstools.test.util;
 
 import ltsa.lts.LTSOutput;
@@ -24,5 +22,9 @@ public class TestLTSOuput implements LTSOutput {
 	@Override
 	public String toString() {
 		return output.toString();
+	}
+
+	public boolean empty() {
+		return (output.length() == 0);
 	}
 }
