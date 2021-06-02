@@ -1,4 +1,5 @@
-image: maven:3.5.0-jdk-8
+image: maven:3.8.1-openjdk-15
+#image: maven:3.5.0-jdk-8
 
 pipelines:
     default:
