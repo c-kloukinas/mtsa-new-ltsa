@@ -330,10 +330,10 @@ public class HPWindow extends JFrame implements Runnable {
         // edit window for specification source
         // input = new JTextArea("",24,80);
         input = new JEditorPane();
+        
         ltsInputString = new LTSInputString(input.getText());
 
         input.setEditorKit(new ColoredEditorKit());
-
         input.setFont(FIXED);
         input.setFont(BIG);
         input.setBackground(Color.white);
@@ -342,7 +342,12 @@ public class HPWindow extends JFrame implements Runnable {
         // input.setLineWrap(true);
         // input.setWrapStyleWord(true);
         input.setBorder(new EmptyBorder(0, 5, 0, 0));
-        JScrollPane inp = new JScrollPane(input,
+        EditorScrollPane line_numbered_input = new EditorScrollPane(input);
+        
+        //JScrollPane inp = new EditorScrollPane(input);
+        //JScrollPane inp = new JScrollPane(input,
+        
+        JScrollPane inp = new JScrollPane(line_numbered_input,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         // results window
