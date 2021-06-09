@@ -105,6 +105,7 @@ public class HPWindow extends JFrame implements Runnable {
     JMenu mts;
     JMenu menu_enactment;
     JMenu menu_enactment_enactors;
+    JMenu exploration;
     JMenuItem file_new;
     JMenuItem file_open;
     JMenuItem file_save;
@@ -403,16 +404,18 @@ public class HPWindow extends JFrame implements Runnable {
         stopTool.setEnabled(false);
         tools.addSeparator();
         tools.add(createTool("icon/alphabet.gif", "Run Arranged Animation", new DoAction(DO_ARRANGED_ANIMATOR)));
-        tools.addSeparator();
+
+        /*
+         * tools.addSeparator();
         tools.add(createTool("icon/exploration.gif", "Do Exploration", new DoAction(DO_EXPLORATION)));
         tools.add(createTool("icon/manual.png", "Manual", new DoAction(DO_EXPLORATION_MANUAL)));
         tools.add(stepscount = createTextBox());
         tools.add(createTool("icon/stepover.png", "Step Over", new DoAction(DO_EXPLORATION_STEPOVER)));
         tools.add(createTool("icon/resume.png", "Resume", new DoAction(DO_EXPLORATION_RESUME)));
 
-        tools.addSeparator();
-        tools.add(createTool("icon/blanker.gif", "Blank Screen", new BlankAction()));
-
+        //tools.addSeparator();
+        //tools.add(createTool("icon/blanker.gif", "Blank Screen", new BlankAction()));
+         */
         getContentPane().add("North", tools);
     }
 
@@ -427,10 +430,31 @@ public class HPWindow extends JFrame implements Runnable {
         windowMenu(mb);
         optionMenu(mb);
         enactmentMenu(mb);
+        exploration(mb);
         helpMenu(mb);
     }
 
-    private void helpMenu(JMenuBar mb) {
+    private void exploration(JMenuBar mb) {
+        exploration = new JMenu("Exploration");
+        mb.add(exploration);
+        JMenuItem do_exploration = new JMenuItem("Do Exploration");
+        do_exploration.addActionListener(new DoAction(DO_EXPLORATION));
+        exploration.add(do_exploration);
+
+        JMenuItem manual_exploration = new JMenuItem("Manual");
+        manual_exploration.addActionListener(new DoAction(DO_EXPLORATION_MANUAL));
+        exploration.add(manual_exploration);
+
+        JMenuItem stepover = new JMenuItem("Step Over");
+        stepover.addActionListener(new DoAction(DO_EXPLORATION_STEPOVER));
+        exploration.add(stepover);
+
+        JMenuItem resume = new JMenuItem("Resume");
+        resume.addActionListener(new DoAction(DO_EXPLORATION_RESUME));
+        exploration.add(resume);
+	}
+
+	private void helpMenu(JMenuBar mb) {
         help = new JMenu("Help");
         mb.add(help);
         help_about = new JMenuItem("About");
