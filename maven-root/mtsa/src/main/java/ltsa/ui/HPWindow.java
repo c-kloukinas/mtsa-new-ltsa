@@ -56,6 +56,7 @@ public class HPWindow extends JFrame implements Runnable {
 
     JEditorPane input;
     public LTSInputString ltsInputString;
+    EditorScrollPane line_numbered_input;
 
     JTextArea output;
     public WindowOutput ltsOutput;
@@ -335,22 +336,23 @@ public class HPWindow extends JFrame implements Runnable {
         ltsInputString = new LTSInputString(input.getText());
 
         input.setEditorKit(new ColoredEditorKit());
+
         input.setFont(FIXED);
-        input.setFont(BIG);
+        //input.setFont(BIG);
         input.setBackground(Color.white);
         input.getDocument().addUndoableEditListener(undoHandler);
         undo.setLimit(100); // set maximum undo edits
         // input.setLineWrap(true);
         // input.setWrapStyleWord(true);
         input.setBorder(new EmptyBorder(0, 5, 0, 0));
-        EditorScrollPane line_numbered_input = new EditorScrollPane(input);
-        
-        //JScrollPane inp = new EditorScrollPane(input);
-        //JScrollPane inp = new JScrollPane(input,
+        line_numbered_input = new EditorScrollPane(input);
+        line_numbered_input.setFont(FIXED);
         
         JScrollPane inp = new JScrollPane(line_numbered_input,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        inp.getVerticalScrollBar().setUnitIncrement(16);
+        
         // results window
         output = new JTextArea("", 30, 100);
         ltsOutput = new WindowOutput(output);
@@ -1261,10 +1263,12 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
     private void doFont() {
         if (setBigFont.getState()) {
-            input.setFont(BIG);
+            //input.setFont(BIG);
+            line_numbered_input.setFont(BIG);
             output.setFont(BIG);
         } else {
-            input.setFont(FIXED);
+            //input.setFont(FIXED);
+            line_numbered_input.setFont(FIXED);
             output.setFont(FIXED);
         }
         pack();
