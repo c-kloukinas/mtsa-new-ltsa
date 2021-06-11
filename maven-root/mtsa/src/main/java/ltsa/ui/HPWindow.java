@@ -704,31 +704,35 @@ public class HPWindow extends JFrame implements Runnable {
     private void editMenu(JMenuBar mb) {
         edit = new JMenu("Edit");
         mb.add(edit);
+
+        int keyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        //int keyMask = ActionEvent.CTRL_MASK
+
         edit_cut = new JMenuItem("Cut");
-        edit_cut.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, ActionEvent.CTRL_MASK));
+        edit_cut.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_X, keyMask));
         edit_cut.addActionListener(new EditCutAction());
         edit.add(edit_cut);
         edit_copy = new JMenuItem("Copy");
-        edit_copy.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, ActionEvent.CTRL_MASK));
+        edit_copy.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_C, keyMask));
         edit_copy.addActionListener(new EditCopyAction());
         edit.add(edit_copy);
         edit_paste = new JMenuItem("Paste");
-        edit_paste.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, ActionEvent.CTRL_MASK));
+        edit_paste.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_V, keyMask));
         edit_paste.addActionListener(new EditPasteAction());
         edit.add(edit_paste);
         edit.addSeparator();
         edit_undo = new JMenuItem("Undo");
-        edit_undo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, ActionEvent.CTRL_MASK));
+        edit_undo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Z, keyMask));
         edit_undo.addActionListener(new UndoAction());
         edit.add(edit_undo);
         edit_redo = new JMenuItem("Redo");
-        edit_redo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, ActionEvent.CTRL_MASK));
+        edit_redo.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Y, keyMask));
         edit_redo.addActionListener(new RedoAction());
         edit.add(edit_redo);
 
         // >>> AMES: Text Search
         edit_find = new JMenuItem("Find");
-        edit_find.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, ActionEvent.CTRL_MASK));
+        edit_find.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_F, keyMask));
         edit_find.addActionListener(new EditFindAction());
         edit.add(edit_find);
         // <<< AMES
