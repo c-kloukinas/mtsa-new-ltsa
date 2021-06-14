@@ -575,23 +575,6 @@ public class TransitionSystemDispatcher {
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
         ControllerGoal<String> goal = compositeState.goal;
 
-        Set<String> propertiesActions = new HashSet<>();
-        Set<String> plantActions = new HashSet<>();
-		for (Fluent f : goal.getFluents()){
-            for (MTSSynthesis.ar.dc.uba.model.language.Symbol s : f.getInitiatingActions()){
-                propertiesActions.add(s.toString());
-            }
-            for (MTSSynthesis.ar.dc.uba.model.language.Symbol s : f.getTerminatingActions()){
-                propertiesActions.add(s.toString());
-            }
-        }
-        for (CompactState m : compositeState.getMachines()) plantActions.addAll(Arrays.asList(m.getAlphabet()));
-        if(!plantActions.containsAll(propertiesActions)){
-            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
-            propertiesActions.removeAll(plantActions);
-            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
-            return;
-        }
 		if(!goal.getFaults().isEmpty()){
             output.outln("Failure tag is not supported for heuristic analysis.");
             return;
@@ -644,6 +627,56 @@ public class TransitionSystemDispatcher {
             ltss.add(0,formulaLTS);
         }
 
+		if (!goal.getGuarantees().isEmpty() && goal.getFluents().stream().anyMatch(f -> f.getName().equals("tick_a"))) {
+            //remove potential unwanted "*" actions related to "tick". This is a hack to optimize cases translated from synchronous systems.
+            for (int asm : assumptions.values()) {
+                if (ltss.get(asm).getActions().contains("*")) {
+                    ltss.get(asm).removeAction("*");
+                    output.outln("CAREFUL: the \"*\" action should only be used in LTL formulas when outside actions should be ignored");
+                }
+            }
+            for (int gar : guarantees.values()) {
+                if (ltss.get(gar).getActions().contains("*")) {
+                    ltss.get(gar).removeAction("*");
+                    output.outln("CAREFUL: the \"*\" action should only be used in LTL formulas when outside actions should be ignored");
+                }
+            }
+        }
+
+        Set<String> propertiesActions = new HashSet<>();
+        Set<String> plantActions = new HashSet<>();
+        int plantComponents = compositeState.getMachines().size();
+        for (int ltsindex = 0; ltsindex < ltss.size(); ltsindex++){
+            if (ltsindex < plantComponents) {
+                plantActions.addAll(ltss.get(ltsindex).getActions());
+            }else{
+                propertiesActions.addAll(ltss.get(ltsindex).getActions());
+            }
+        }
+        plantActions.remove("tau");  //tau represents internal computation, it doesn't matter for these checks
+        propertiesActions.remove("tau");
+
+        if (propertiesActions.contains("*")) {
+            for (int asm : assumptions.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(asm);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            for (int gar : guarantees.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(gar);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            propertiesActions.remove("*");
+        }
+
+        if(!plantActions.containsAll(propertiesActions)) {
+            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            propertiesActions.removeAll(plantActions);
+            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
+            return;
+        }
+
         DirectedControllerSynthesis<Long,String> dcs;
         if(goal.isNonBlocking()){
             dcs = new DirectedControllerSynthesisNonBlocking<>();
@@ -655,7 +688,7 @@ public class TransitionSystemDispatcher {
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
 		final Statistics statistics = dcs.getStatistics();
-		new Thread() {	
+		new Thread() {
 			public void run() {
 				try {
 					int expanded = 0;
@@ -670,7 +703,7 @@ public class TransitionSystemDispatcher {
 				} catch (InterruptedException e) {}
 			}
 		}.start();
-		
+
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
 		if (controller != null) {
