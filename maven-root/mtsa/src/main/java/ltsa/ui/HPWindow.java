@@ -428,7 +428,6 @@ public class HPWindow extends JFrame implements Runnable {
         editMenu(mb);
         checkMenu(mb);
         buildMenu(mb);
-        MTSMenu(mb);
         windowMenu(mb);
         optionMenu(mb);
         enactmentMenu(mb);
@@ -634,19 +633,6 @@ public class HPWindow extends JFrame implements Runnable {
         window.add(window_layout);
     }
 
-    private void MTSMenu(JMenuBar mb) {
-        mts = new JMenu("MTS");
-        mb.add(mts);
-
-        mtsRefinement = new JMenuItem("Refinement");
-        mtsRefinement.addActionListener(new DoAction(DO_REFINEMENT));
-        mts.add(mtsRefinement);
-
-        mtsConsistency = new JMenuItem("Consistency");
-        mtsConsistency.addActionListener(new DoAction(DO_CONSISTENCY));
-        mts.add(mtsConsistency);
-    }
-
     private void buildMenu(JMenuBar mb) {
         build = new JMenu("Build");
         mb.add(build);
@@ -679,6 +665,19 @@ public class HPWindow extends JFrame implements Runnable {
         check_progress = new JMenuItem("Progress");
         check_progress.addActionListener(new DoAction(DO_progress));
         check.add(check_progress);
+        
+        mts = new JMenu("MTS");
+        check.add(mts);
+
+        mtsRefinement = new JMenuItem("Refinement");
+        mtsRefinement.addActionListener(new DoAction(DO_REFINEMENT));
+        mts.add(mtsRefinement);
+
+        mtsConsistency = new JMenuItem("Consistency");
+        mtsConsistency.addActionListener(new DoAction(DO_CONSISTENCY));
+        mts.add(mtsConsistency);
+        
+        
         check_liveness = new JMenu("LTL property");
         if (hasLTL2BuchiJar())
             check.add(check_liveness);
