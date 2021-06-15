@@ -636,6 +636,9 @@ public class HPWindow extends JFrame implements Runnable {
     private void buildMenu(JMenuBar mb) {
         build = new JMenu("Build");
         mb.add(build);
+
+        int keyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+
         build_parse = new JMenuItem("Parse");
         build_parse.addActionListener(new DoAction(DO_parse));
         build.add(build_parse);
@@ -644,7 +647,7 @@ public class HPWindow extends JFrame implements Runnable {
         build.add(build_compile);
         build_compose = new JMenuItem("Compose");
         build_compose.addActionListener(new DoAction(DO_doComposition));
-        build_compose.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, ActionEvent.CTRL_MASK));
+        build_compose.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_W, keyMask));
         build.add(build_compose);
         build_minimise = new JMenuItem("Minimise");
         build_minimise.addActionListener(new DoAction(DO_minimiseComposition));
@@ -740,6 +743,9 @@ public class HPWindow extends JFrame implements Runnable {
     private void fileMenu(JMenuBar mb) {
         file = new JMenu("File");
         mb.add(file);
+
+        int keyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+
         file_new = new JMenuItem("New");
         file_new.addActionListener(new NewFileAction());
         file.add(file_new);
@@ -750,7 +756,7 @@ public class HPWindow extends JFrame implements Runnable {
         file_open.addActionListener(new OpenFileAction());
         file.add(file_open);
         file_save = new JMenuItem("Save");
-        file_save.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, ActionEvent.CTRL_MASK));
+        file_save.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_S, keyMask));
         file_save.addActionListener(new SaveFileAction());
         file.add(file_save);
         file_saveAs = new JMenuItem("Save as...");
@@ -760,7 +766,7 @@ public class HPWindow extends JFrame implements Runnable {
         file_export.addActionListener(new ExportFileAction());
         file.add(file_export);
         file_exit = new JMenuItem("Quit");
-        file_exit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, ActionEvent.CTRL_MASK));
+        file_exit.setAccelerator(KeyStroke.getKeyStroke(KeyEvent.VK_Q, keyMask));
         file_exit.addActionListener(new ExitFileAction());
         file.add(file_exit);
     }
