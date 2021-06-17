@@ -1857,6 +1857,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         HDist lDist = estimates.get(l).get(lts);
                         Integer dl = addDist(tDist.getSecond(), dtl);
                         HDist newlDist = dl == INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
+
+                        // Si el estado actual de este lts está marcado y "l" no está en su alfabeto,
+                        // tomar "l" significa quedarse quieto en un estado marcado.
+                        Boolean paradoEnMarcado = defaultTargets.get(lts).contains(compostate.getStates().get(lts));
+                        if (!ltss.get(lts).getActions().contains(l) && paradoEnMarcado) {
+                            newlDist = getHDist(0, 1);
+                        }
+
                         if (newlDist.compareTo(lDist) < 0) {
                             estimates.get(l).set(lts, newlDist);
                             fresh.add(l);
@@ -1935,7 +1943,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         HState t = entry.getKey();
                         Integer m = compostate.getTargets(lts).contains(t.state) ? 0 : 1;
                         if (m < shortLts.getFirst()) {
-                            for (Integer d : entry.getValue().values()) {
+                            for (Entry<HAction, Integer> ad : entry.getValue().entrySet()) {
+                                HAction a = ad.getKey();
+                                // Si no está enabled en la composición, no la incluímos en "shortest".
+                                if (!compostate.getTransitions().contains(a.getAction())) continue;
+                                Integer d = ad.getValue();
                                 if (d < shortLts.getSecond())
                                     shortLts = getHDist(m, d);
                             }
