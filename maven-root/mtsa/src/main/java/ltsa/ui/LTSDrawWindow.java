@@ -174,7 +174,13 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 
 			if (singleMode)
 			{
-				output.draw(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);
+			    if (machine == Nmach -1) {
+			        output.draw_composite(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);
+
+			    } else {
+			        output.draw(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);    
+			    }
+
 			}
 			else
 			{

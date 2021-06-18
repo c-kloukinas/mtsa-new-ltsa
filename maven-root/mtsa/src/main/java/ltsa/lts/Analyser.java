@@ -89,6 +89,7 @@ public class Analyser implements Animator, Automata {
         for (int i = 0; e.hasMoreElements(); i++)
             sm[i] = ((CompactState) e.nextElement()).myclone();
         Nmach = sm.length;
+
         explorerContext.Nmach = Nmach;
 
         // print composition name
@@ -425,7 +426,8 @@ public class Analyser implements Animator, Automata {
                 tr = trs[actionNo];
                 if (!nonDeterministic) {
                     int[] next = LTSUtils.myclone(state);
-                    next[Nmach] = actionNo;
+                    next[Nmach] = actionNo; // next[Nmach] is not a state (like the rest of the array but a transition.
+
                     while (tr != null) {
                         next[tr.machine] = tr.next;
                         tr = tr.path;
@@ -449,6 +451,21 @@ public class Analyser implements Animator, Automata {
         else
             return mergeAsterisk(transitions, asteriskTransitions);
     }
+
+    /*
+    private int getStateForComposite(int actionNo, int currentState, CompactState composition) {
+        EventState es = composition.states[currentState];
+        while (es != null) {
+            if (es.event == actionNo) {
+                return es.next;
+            } else {
+                es = es.list;
+            }
+        }
+
+        return  actionNo;
+    }
+    */
 
     private void computeTauTransitions(EventState first, int[] state, List v) {
         EventState down = first;
@@ -977,6 +994,7 @@ public class Analyser implements Animator, Automata {
         return isEND(currentA);
     }
 
+    
     private int[] thestep(int action) { // take step from current
         if (errorState)
             return currentA;

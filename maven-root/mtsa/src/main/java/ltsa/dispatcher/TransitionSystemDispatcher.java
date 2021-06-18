@@ -2085,14 +2085,14 @@ public class TransitionSystemDispatcher {
     public static int numberMachinesToDraw(CompositeState compositeState) {
         boolean isComposite = (compositeState != null && compositeState.composition != null);
         int numMachines = compositeState.machines.size();
-        ;
-        if (MTSUtils.isMTSRepresentation(compositeState)) {
+
+        //if (MTSUtils.isMTSRepresentation(compositeState)) {
             if (isComposite)
                 return numMachines + 1;
             else
                 return numMachines;
-        } else
-            return numMachines;
+        //} else
+        //    return numMachines;
     }
 
     /**
