@@ -1969,27 +1969,27 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     break;
             }
             Recommendation first = compostate.rankRecommendations();
-            if (first != null && !first.getEstimate().isConflict()) {
-                HEstimate ef = (HEstimate)first.getEstimate().clone();
-                HAction af = first.getAction();
-                for (int i = 0; i < compostate.recommendations.size(); ++i) {
-                    Recommendation ri = compostate.recommendations.get(i);
-                    HEstimate ei = ri.getEstimate();
-                    if (!af.isControllable() && ri.getAction().isControllable()) {
-                        first = ri;
-                        ef = (HEstimate)first.getEstimate().clone();
-                        af = first.getAction();
-                    }
-                    if (!ri.getAction().isControllable())
-                        ei.values.add(0, getHDist(0,0));
-                    else if (ei.equals(ef))
-                        ei.values.add(0, getHDist(0,1));
-                    else if (!ei.isConflict())
-                        ei.values.add(0, getHDist(0,2));
-                    else
-                        ei.values.add(0, HDist.chasm);
-                }
-            }
+            // if (first != null && !first.getEstimate().isConflict()) {
+            //     HEstimate ef = (HEstimate)first.getEstimate().clone();
+            //     HAction af = first.getAction();
+            //     for (int i = 0; i < compostate.recommendations.size(); ++i) {
+            //         Recommendation ri = compostate.recommendations.get(i);
+            //         HEstimate ei = ri.getEstimate();
+            //         if (!af.isControllable() && ri.getAction().isControllable()) {
+            //             first = ri;
+            //             ef = (HEstimate)first.getEstimate().clone();
+            //             af = first.getAction();
+            //         }
+            //         if (!ri.getAction().isControllable())
+            //             ei.values.add(0, getHDist(0,0));
+            //         else if (ei.equals(ef))
+            //             ei.values.add(0, getHDist(0,1));
+            //         else if (!ei.isConflict())
+            //             ei.values.add(0, getHDist(0,2));
+            //         else
+            //             ei.values.add(0, HDist.chasm);
+            //     }
+            // }
             compostate.initRecommendations();
         }
 
