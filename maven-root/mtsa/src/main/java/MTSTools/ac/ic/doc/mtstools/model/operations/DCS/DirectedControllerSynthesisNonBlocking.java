@@ -1860,10 +1860,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
                         // Si el estado actual de este lts está marcado y "l" no está en su alfabeto,
                         // tomar "l" significa quedarse quieto en un estado marcado.
-                        Boolean paradoEnMarcado = defaultTargets.get(lts).contains(compostate.getStates().get(lts));
-                        if (!ltss.get(lts).getActions().contains(l) && paradoEnMarcado) {
-                            newlDist = getHDist(0, 1);
-                        }
+                        // Boolean paradoEnMarcado = defaultTargets.get(lts).contains(compostate.getStates().get(lts));
+                        // if (!ltss.get(lts).getActions().contains(l) && paradoEnMarcado) {
+                            // newlDist = getHDist(0, 1);
+                        // }
 
                         if (newlDist.compareTo(lDist) < 0) {
                             estimates.get(l).set(lts, newlDist);
