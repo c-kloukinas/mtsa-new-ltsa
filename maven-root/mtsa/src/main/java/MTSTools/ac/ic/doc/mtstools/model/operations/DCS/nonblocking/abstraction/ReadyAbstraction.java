@@ -350,20 +350,12 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private void computeActionsToLTS() {
         for (int i = 0; i < this.directedControllerSynthesisNonBlocking.ltssSize; ++i) {
             for (Action l : this.directedControllerSynthesisNonBlocking.ltss.get(i).getActions()) {
-                putadd(actionsToLTS, this.directedControllerSynthesisNonBlocking.alphabet.getHAction(l), i);
+                Set<Integer> set = actionsToLTS.computeIfAbsent(this.directedControllerSynthesisNonBlocking.alphabet.getHAction(l), k -> new HashSet<>());
+                set.add(i);
             }
         }
     }
 
-
-    /** Auxiliary function to add a value to a set contained as value of a map. */
-    // TODO NICO: mover a clase de utils
-    public static <K,V> boolean putadd(Map<K, Set<V>> map, K key, V value) {
-        Set<V> set = map.get(key);
-        if (set == null)
-            map.put(key, set = new HashSet<>());
-        return set.add(value);
-    }
 
     /** Computes for each state in each LTS which other states can reach and in how many steps. */
     private void computeReachableStates() {
