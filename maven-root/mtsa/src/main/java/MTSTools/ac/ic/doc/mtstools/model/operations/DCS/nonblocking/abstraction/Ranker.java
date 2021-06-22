@@ -1,11 +1,11 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import java.util.Comparator;
 
 /** This class provides a Recommendation comparison that allows to create a
  *  ranking of events. That is, a sorted list where first we have uncontrollable
  *  events in descending order followed by controllable events in ascending order. */
-class Ranker<State, Action> implements Comparator<Recommendation<State, Action>> {
+public class Ranker<State, Action> implements Comparator<Recommendation<State, Action>> {
 
     /** Compares two recommendations for ranking purposes.
      *  Returns:

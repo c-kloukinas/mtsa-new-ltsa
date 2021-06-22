@@ -16,6 +16,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HState;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.MonotonicAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.ReadyAbstraction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
 
 import java.util.*;
 import java.util.Set;

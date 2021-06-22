@@ -5,7 +5,7 @@ import static java.util.Collections.sort;
 import java.util.Comparator;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Recommendation;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
 
 
 public class BFSAbstraction<State, Action> extends Abstraction<State, Action> {

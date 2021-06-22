@@ -1,7 +1,6 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HEstimate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
 
 /** This class represents a recommended course of action computed by the
  *  heuristic procedure. */

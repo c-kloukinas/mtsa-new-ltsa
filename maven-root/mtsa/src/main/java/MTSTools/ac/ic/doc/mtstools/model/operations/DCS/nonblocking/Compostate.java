@@ -16,6 +16,8 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HEstimate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Ranker;
 
 /** This class represents a state in the parallel composition of the LTSs
  *  in the environment. These states are used to build the fragment of the
