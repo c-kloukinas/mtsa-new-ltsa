@@ -2648,10 +2648,28 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         /** Compares two composed states by their estimated distance to a goal by (<=). */
         @Override
         public int compareTo(Compostate o) {
-            int result = estimate.compareTo(o.estimate);
+            Recommendation r1 = this.recommendation;
+            Recommendation r2 = o.recommendation;
+
+            // NOTE: parece que pueden quedar compostates con recom en null. Hay que investigar.
+            if (r1 == null) return 1;
+            if (r2 == null) return -1;
+
+            int c1 = r1.getAction().isControllable() ? 1 : 0;
+            int c2 = r2.getAction().isControllable() ? 1 : 0;
+            int result = c1 - c2;
+            if (result == 0)
+                result = c1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
             if (result == 0)
                 result = this.depth - o.depth;
             return result;
+
+            /* NOTE: comparación original
+            int result = estimate.compareTo(o.estimate);
+            if (result == 0)
+            result = this.depth - o.depth;
+            return result;
+            */
         }
 
 
