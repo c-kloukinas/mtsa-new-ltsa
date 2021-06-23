@@ -147,7 +147,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
 
-        alphabet = new Alphabet<State, Action>(this);
+        alphabet = new Alphabet<State, Action>(this.ltss, this.controllable);
         base = new TransitionSet<State, Action>(this.ltss, alphabet);
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();

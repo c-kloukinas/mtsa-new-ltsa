@@ -1,6 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Alphabet;
 
 /** This class serves as a proxy for the Action type argument.
  *  Internally it is represented simply by its hash value.
@@ -8,22 +8,20 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedCont
  *  representation of transitions. */
 public class HAction<State, Action> implements Comparable<HAction<State, Action>> {
 
-    /**
-     *
-     */
-    private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
+    private final Alphabet<State, Action> alphabet;
+
     /** Hash value for this action. */
     public final int hash;
 
 
     /** Constructor for an HAction given a common Action. */
-    public HAction(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, Action action) {
-        this.directedControllerSynthesisNonBlocking = directedControllerSynthesisNonBlocking;
-        hash = this.directedControllerSynthesisNonBlocking.alphabet.actions.size();
-        this.directedControllerSynthesisNonBlocking.alphabet.actions.add(action);
-        this.directedControllerSynthesisNonBlocking.alphabet.hactions.add(this);
-        if (this.directedControllerSynthesisNonBlocking.controllable.isEmpty() || this.directedControllerSynthesisNonBlocking.controllable.contains(action))
-            this.directedControllerSynthesisNonBlocking.alphabet.controlbits.set(hash);
+    public HAction(Alphabet<State, Action> alphabet, Action action) {
+        this.alphabet = alphabet;
+        hash = this.alphabet.actions.size();
+        this.alphabet.actions.add(action);
+        this.alphabet.hactions.add(this);
+        if (this.alphabet.controllable.isEmpty() || this.alphabet.controllable.contains(action))
+            this.alphabet.controlbits.set(hash);
     }
 
 
@@ -49,13 +47,13 @@ public class HAction<State, Action> implements Comparable<HAction<State, Action>
 
     /** Indicates whether this action is controllable. */
     public boolean isControllable() {
-        return this.directedControllerSynthesisNonBlocking.alphabet.controlbits.get(hash);
+        return this.alphabet.controlbits.get(hash);
     }
 
 
     /** Returns the Action this HAction proxies. */
     public Action getAction() {
-        return this.directedControllerSynthesisNonBlocking.alphabet.actions.get(hash);
+        return this.alphabet.actions.get(hash);
     }
 
     /** Return the String representation of this HAction. */

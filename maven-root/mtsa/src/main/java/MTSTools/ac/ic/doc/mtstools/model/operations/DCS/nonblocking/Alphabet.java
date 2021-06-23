@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
 /** This class encapsulates the alphabet of the plant.
@@ -18,10 +19,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
  *  @see HAction*/
 public class Alphabet<State, Action> implements Iterable<HAction<State, Action>> {
 
-    /**
-     *
-     */
-    private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
+    private final List<LTS<State, Action>> ltss;
 
     /** Actions indexed by hash. */
     public List<Action> actions;
@@ -35,16 +33,18 @@ public class Alphabet<State, Action> implements Iterable<HAction<State, Action>>
     /** Controllable action flags indexed by hash. */
     public BitSet controlbits;
 
+    /** Set of controllable actions. */
+    public final Set<Action> controllable;
 
     /** Constructor for the Alphabet.
      * @param directedControllerSynthesisNonBlocking TODO*/
-    public Alphabet(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking) {
-        this.directedControllerSynthesisNonBlocking = directedControllerSynthesisNonBlocking;
+    public Alphabet(List<LTS<State, Action>> ltss, Set<Action> controllable) {
         actions = new ArrayList<>();
         hactions = new ArrayList<>();
         codes = new HashMap<>();
         controlbits = new BitSet();
-        this.directedControllerSynthesisNonBlocking.alphabet = this;
+        this.ltss = ltss;
+        this.controllable = controllable;
         init();
     }
 
@@ -52,8 +52,8 @@ public class Alphabet<State, Action> implements Iterable<HAction<State, Action>>
     /** Initialization. Populates the alphabet with the transitions from the LTSs. */
     private void init() {
         Set<Action> actions = new HashSet<>();
-        for (int i = 0; i < this.directedControllerSynthesisNonBlocking.ltssSize; ++i)
-            actions.addAll(this.directedControllerSynthesisNonBlocking.ltss.get(i).getActions());
+        for (int i = 0; i < this.ltss.size(); ++i)
+            actions.addAll(this.ltss.get(i).getActions());
         List<Action> labels = new ArrayList<>(actions.size());
         for (Action action : actions)
             labels.add(action);
@@ -65,7 +65,7 @@ public class Alphabet<State, Action> implements Iterable<HAction<State, Action>>
         for (Action label : labels) {
             HAction<State, Action> code = codes.get(label);
             if (code == null)
-                codes.put(label, code = new HAction<State, Action>(directedControllerSynthesisNonBlocking, label));
+                codes.put(label, code = new HAction<State, Action>(this, label));
         }
     }
 
