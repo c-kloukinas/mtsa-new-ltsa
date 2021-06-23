@@ -175,7 +175,16 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 			if (singleMode)
 			{
 			    if (machine == Nmach -1) {
-			        output.draw_composite(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);
+			        // If the machine we are drawing is the composition we use
+			        // a separate logic (for the moment)
+			        
+			        output.draw_composite(
+		                machine, 
+		                sm[machine], 
+		                validMachineComp(machine, prevEvent), 
+		                validMachineComp(machine, lastEvent), 
+		                lastName
+			        );
 
 			    } else {
 			        output.draw(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);    
@@ -206,6 +215,16 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 			return 0;
 	}
 
+   private int validMachineComp(int machine, int[] event) {
+       // If the machine we are drawing is the composition we use
+       // a separate logic (for the moment)
+        if (event != null)
+            return event[machine];
+        else
+            return 0;
+    }
+	
+	
 	class KeyPress extends KeyAdapter {
 		public void keyPressed(KeyEvent k) {
 			if (output == null)
@@ -269,7 +288,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 			for (int i = 0; i < machineHasAction.length; i++)
 				machineHasAction[i] = false;
 		} else if (machineHasAction != null) {
-			for (int i = 0; i < sm.length - hasC; i++)
+			for (int i = 0; i < sm.length ; i++)
 				machineHasAction[i] = (!label.equals("tau") && sm[i]
 						.hasLabel(label));
 		}
