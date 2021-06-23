@@ -159,7 +159,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 System.err.println("Heuristic mode: MA");
                 break;
             case Ready:
-                abstraction = new ReadyAbstraction<State, Action>(this);
+                abstraction = new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
                 System.err.println("Heuristic mode: RA");
                 break;
             case BFS:
