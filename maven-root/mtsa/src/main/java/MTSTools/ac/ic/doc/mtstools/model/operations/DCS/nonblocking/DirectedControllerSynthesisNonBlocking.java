@@ -13,7 +13,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.BFSAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.DebuggingAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HState;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.MonotonicAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.ReadyAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
@@ -67,12 +66,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** Abstraction used to rank the transitions from a state. */
     private Abstraction<State, Action> abstraction;
-
-    /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
-    public List<HState<State, Action>> stash;
-
-    /** Cache of heuristic states used to reduce dynamic allocations. */
-    private Map<Integer, HashMap<State, Integer>> cache;
 
     /** Queue of open states, the most promising state should be expanded first. */
     Queue<Compostate<State, Action>> open;
@@ -159,8 +152,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
 
-        stash = new ArrayList<>(ltss.size());
-        cache = new HashMap<>();
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
@@ -1016,24 +1007,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         auxiliarListStates.clear();
         assertEquals("Not all states in the director can be extended to reach a marked state",markedAncestors,directStates);
     }
-
-    /** Builds (or retrieves from cache) an heuristic state. */
-    // TODO NICO: mover este método a la/s abstraction/s
-    public HState<State, Action> buildHState(int lts, State state) {
-        HashMap<State, Integer> table = cache.get(lts);
-        if (table == null) {
-            table = new HashMap<State, Integer>();
-            cache.put(lts, table);
-        }
-        Integer index = table.get(state);
-        if (index == null) {
-            HState<State, Action> hstate = new HState<State, Action>(this, lts, state);
-            index = hstate.hashCode();
-            table.put(state, index);
-        }
-        return stash.get(index);
-    }
-
 
 
     /** This enum lists the available abstractions. */

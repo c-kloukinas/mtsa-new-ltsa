@@ -51,6 +51,12 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
     /** Mapping of states to the reachable states and the actions leading to them plus in how many steps. */
     private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<State, Action>, Integer>>> paths;
 
+    /** Cache of heuristic states ordered by creation order (used for perfect hashing). */
+    public List<HState<State, Action>> stash;
+
+    /** Cache of heuristic states used to reduce dynamic allocations. */
+    private Map<Integer, HashMap<State, Integer>> cache;
+
 
     /** Constructor for the MA.
      * @param directedControllerSynthesisNonBlocking TODO*/
@@ -69,6 +75,8 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
             }
         });
         paths = new InitMap<>(HashMap.class);
+        stash = new ArrayList<>(directedControllerSynthesisNonBlocking.ltss.size());
+        cache = new HashMap<>();
     }
 
 
@@ -100,7 +108,7 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
     /** Build the MA from a given state. */
     public void buildMA(Compostate<State, Action> compostate) {
         for (int lts = 0; lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts)
-            freshStates.add(this.directedControllerSynthesisNonBlocking.buildHState(lts, compostate.getStates().get(lts)));
+            freshStates.add(buildHState(lts, compostate.getStates().get(lts)));
         int iteration = 0;
         update(iteration);
         while (!freshStates.isEmpty()) {
@@ -125,7 +133,7 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
             stateGenerations.put(s, iteration);
             LTS<State, Action> current = this.directedControllerSynthesisNonBlocking.ltss.get(s.lts);
             for (Pair<Action,State> transition : current.getTransitions(s.state)) {
-                HState<State, Action> d = this.directedControllerSynthesisNonBlocking.buildHState(s.lts, transition.getSecond());
+                HState<State, Action> d = buildHState(s.lts, transition.getSecond());
                 HAction<State, Action> l = this.directedControllerSynthesisNonBlocking.alphabet.getHAction(transition.getFirst());
                 pending.get(l).add(d);
                 allReady.add(s.lts, l);
@@ -147,7 +155,7 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
             return;
 
         for (Integer lts : selected) {
-            HState<State, Action> s = this.directedControllerSynthesisNonBlocking.buildHState(lts, compostate.getStates().get(lts));
+            HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> pathsFromSource = paths.get(s);
             for (HState<State, Action> t : pathsFromSource.keySet()) {
                 if (!t.marked/*isMarked()*/)
@@ -174,7 +182,7 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
         boolean includeTargets = true;
         computePaths();
         for (int lts = 0; lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts) {
-            HState<State, Action> state = this.directedControllerSynthesisNonBlocking.buildHState(lts, compostate.getStates().get(lts));
+            HState<State, Action> state = buildHState(lts, compostate.getStates().get(lts));
             boolean isTarget = false, isMarked = false;
             for (HState<State, Action> target : paths.get(state).keySet()) {
                 isMarked |= target.marked/*isMarked()*/;
@@ -201,7 +209,7 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
     /** Reconcilates the estimates for the LTS which have not been analyzed. */
     private void reconcilateCrossLTS(Compostate<State, Action> compostate) {
         for (int lts = 0; lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts) {
-            HState<State, Action> s = this.directedControllerSynthesisNonBlocking.buildHState(lts, compostate.getStates().get(lts));
+            HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             for (HAction<State, Action> l : compostate.getTransitions()) {
                 if (!selected.contains(lts))
                     estimates.get(l).set(lts, HDist.zero);
@@ -265,12 +273,12 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
 
         for (int lts = 0; lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts) {
             for (State state : this.directedControllerSynthesisNonBlocking.ltss.get(lts).getStates()) {
-                HState<State, Action> source = this.directedControllerSynthesisNonBlocking.buildHState(lts, state);
+                HState<State, Action> source = buildHState(lts, state);
                 manyStepsReachableFromSource = paths.get(source);
                 Map<HState<State, Action>, Set<HAction<State, Action>>> oneReachableFromSoruce = oneStepReachableStates.get(source);
                 for (Pair<Action, State> transition : this.directedControllerSynthesisNonBlocking.ltss.get(lts).getTransitions(state)) {
                     HAction<State, Action> label = this.directedControllerSynthesisNonBlocking.alphabet.getHAction(transition.getFirst());
-                    HState<State, Action> destination = this.directedControllerSynthesisNonBlocking.buildHState(lts, transition.getSecond());
+                    HState<State, Action> destination = buildHState(lts, transition.getSecond());
                     Set<HAction<State, Action>> oneStepToDestination = oneReachableFromSoruce.get(destination);
                     Map<HAction<State, Action>, Integer> manyStepsToDestination = manyStepsReachableFromSource.get(destination);
                     if (oneStepToDestination == null) {
@@ -318,4 +326,22 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
         }
     }
 
+    /** Builds (or retrieves from cache) an heuristic state. */
+    public HState<State, Action> buildHState(int lts, State state) {
+        HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<>());
+        Integer index = table.get(state);
+        if (index == null) {
+            HState<State, Action> hstate = new HState<State, Action>(
+                    lts,
+                    state,
+                    this.stash.size(),
+                    this.directedControllerSynthesisNonBlocking.defaultTargets.get(lts).contains(state),
+                    this.directedControllerSynthesisNonBlocking.ltss);
+
+            stash.add(hstate);
+            index = hstate.hashCode();
+            table.put(state, index);
+        }
+        return stash.get(index);
+    }
 }

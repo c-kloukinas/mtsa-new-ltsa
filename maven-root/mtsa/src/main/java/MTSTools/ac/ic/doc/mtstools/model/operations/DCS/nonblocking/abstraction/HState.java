@@ -1,46 +1,43 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
+import java.util.List;
 import java.util.Set;
 
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 
 /** This class represents an Heuristic State, that is a state in the
  *  abstraction that is used to estimate the distance to the goal. */
-public class HState<State, Action> {
-
-    /**
-     *
-     */
-    private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
+class HState<State, Action> {
 
     /** The id of the LTS to which this state belongs. */
-    final int lts;
+    public final int lts;
 
     /** The original state this represents in the abstraction. */
-    final State state;
+    public final State state;
 
     /** Precomputed hash code. */
     private final int hash;
 
     /** Flags if this state represents a marked state. */
-    final boolean marked;
+    public final boolean marked;
+
+    private final List<LTS<State, Action>> ltss;
 
 
     /** Constructor for an Heuristic State. */
-    public HState(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, int lts, State state) {
-        this.directedControllerSynthesisNonBlocking = directedControllerSynthesisNonBlocking;
+    public HState(int lts, State state, int hash, boolean marked, List<LTS<State,Action>> ltss) {
         this.lts = lts;
         this.state = state;
-        this.hash = this.directedControllerSynthesisNonBlocking.stash.size();
-        this.marked = this.directedControllerSynthesisNonBlocking.defaultTargets.get(lts).contains(state);
-        this.directedControllerSynthesisNonBlocking.stash.add(this);
+        this.hash = hash;
+        this.marked = marked;
+        this.ltss = ltss;
     }
 
 
     /** Returns the outgoing transitions from this state in its own LTS. */
-    public BinaryRelation<Action,State> getTransitions() {
-        return this.directedControllerSynthesisNonBlocking.ltss.get(lts).getTransitions(state); // accessing LTSs
+    public BinaryRelation<Action, State> getTransitions() {
+        return ltss.get(lts).getTransitions(state); // accessing LTSs
     }
 
 
@@ -78,7 +75,7 @@ public class HState<State, Action> {
             @SuppressWarnings("unchecked")
             HState<State, Action> other = (HState<State, Action>)obj;
             result = this.lts == other.lts &&
-                this.state.equals(other.state);
+                    this.state.equals(other.state);
         }
         return result;
     }
