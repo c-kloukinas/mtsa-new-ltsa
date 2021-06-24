@@ -130,6 +130,7 @@ public class HPWindow extends JFrame implements Runnable {
     JMenuItem help_version;
     JMenuItem supertrace_options;
     JMenuItem mtsRefinement;
+    JMenuItem mtsBisimulation;
     JMenuItem mtsConsistency;
     JMenuItem checkDeadlock;
     JMenuItem menu_enactment_run;
@@ -672,6 +673,10 @@ public class HPWindow extends JFrame implements Runnable {
         mts = new JMenu("MTS");
         check.add(mts);
 
+        mtsBisimulation = new JMenuItem("Bisimulation");
+        mtsBisimulation.addActionListener(new DoAction(DO_BISIMULATION));
+        mts.add(mtsBisimulation);
+        
         mtsRefinement = new JMenuItem("Refinement");
         mtsRefinement.addActionListener(new DoAction(DO_REFINEMENT));
         mts.add(mtsRefinement);
@@ -870,6 +875,9 @@ public class HPWindow extends JFrame implements Runnable {
     private final static int DO_safety_multi_ce = 20;
     // <<< AMES
     private static final int DO_GRAPH_UPDATE = 22;
+    
+    
+    private static final int DO_BISIMULATION = 26;
 
     private int theAction = 0;
     private Thread executer;
@@ -966,6 +974,9 @@ public class HPWindow extends JFrame implements Runnable {
                     break;
                 case DO_REFINEMENT:
                     doRefinement();
+                    break;
+                case DO_BISIMULATION:
+                    doBisimulation();
                     break;
                 case DO_DEADLOCK:
                     doDeadlockCheck();
@@ -2498,6 +2509,53 @@ public class HPWindow extends JFrame implements Runnable {
             final RefinementWindow refinementWindow = new RefinementWindow(
                     this, refinementOptions, models, SemanticType.values(),
                     RefinementWindow.Mode.REFINEMENT);
+            refinementWindow.setLocation(this.getX() + 100, this.getY() + 100);
+            refinementWindow.pack();
+            refinementWindow.setVisible(true);
+            if (refinementOptions.isValid()) {
+                // temporal: translate to probabilistic.
+
+                CompactState refines = selectMachine(refinementOptions.getRefinesModel());
+                CompactState refined = selectMachine(refinementOptions.getRefinedModel());
+                boolean isThereAProb = false;
+                if (CompactStateUtils.isProbabilisticMachine(refines)) {
+                    refines = CompactStateUtils.convertToNonProbabilistic(refines);
+                    isThereAProb = true;
+                }
+                if (CompactStateUtils.isProbabilisticMachine(refined)) {
+                    refined = CompactStateUtils.convertToNonProbabilistic(refined);
+                    isThereAProb = true;
+                }
+                if (isThereAProb) {
+                    ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based Bisimulation will be applied.");
+                }
+
+                boolean areRefinement = TransitionSystemDispatcher.isRefinement(refines, refined,
+                        refinementOptions.getRefinementSemantic(), ltsOutput);
+                if (refinementOptions.isBidirectionalCheck()) {
+                    areRefinement &= TransitionSystemDispatcher.isRefinement(refined, refines,
+                            refinementOptions.getRefinementSemantic(), ltsOutput);
+                    if (areRefinement) {
+                        ltsOutput.outln(" ");
+                        ltsOutput.outln("Models equivalent by simulation.");
+                    }
+                }
+            }
+
+            postState(current);
+        }
+    }
+    
+    private void doBisimulation() {
+        if (compileIfChange() && current != null) {
+            RefinementOptions refinementOptions = new RefinementOptions();
+            String[] models = getMachinesNames();
+            
+            SemanticType[] semanticTypes = {SemanticType.STRONG, SemanticType.WEAK};
+
+            final BisimulationWindow refinementWindow = new BisimulationWindow(
+                this, refinementOptions, models,  semanticTypes
+            );
             refinementWindow.setLocation(this.getX() + 100, this.getY() + 100);
             refinementWindow.pack();
             refinementWindow.setVisible(true);
