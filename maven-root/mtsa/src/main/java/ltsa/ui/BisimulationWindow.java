@@ -111,7 +111,7 @@ public class BisimulationWindow extends RefinementWindow { // JFrame {
         jPanel1.setLayout(jPanel1Layout);
         jPanel1Layout.setHorizontalGroup(jPanel1Layout.createParallelGroup(GroupLayout.LEADING)
                 .add(jPanel1Layout.createSequentialGroup().add(15, 15, 15)
-                        .add(labelRefinementSemantic, GroupLayout.PREFERRED_SIZE, 60, GroupLayout.PREFERRED_SIZE)
+                        .add(labelRefinementSemantic, GroupLayout.PREFERRED_SIZE, 100, GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(LayoutStyle.RELATED)
                         .add(comboRefinementSemantics, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
                         .addContainerGap(120, Short.MAX_VALUE)));
