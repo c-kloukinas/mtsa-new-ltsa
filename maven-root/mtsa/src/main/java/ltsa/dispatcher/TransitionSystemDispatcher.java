@@ -632,15 +632,16 @@ public class TransitionSystemDispatcher {
             for (int asm : assumptions.values()) {
                 if (ltss.get(asm).getActions().contains("*")) {
                     ltss.get(asm).removeAction("*");
-                    output.outln("CAREFUL: the \"*\" action should only be used in LTL formulas when outside actions should be ignored");
                 }
             }
             for (int gar : guarantees.values()) {
                 if (ltss.get(gar).getActions().contains("*")) {
                     ltss.get(gar).removeAction("*");
-                    output.outln("CAREFUL: the \"*\" action should only be used in LTL formulas when outside actions should be ignored");
                 }
             }
+            output.outln("CAREFUL: when using the \"tick\" action as an event while modeling synchronous" +
+                    "systems, do not use other actions as events, since to optimize \"tick\", other actions" +
+                    "will ignore actions of the plant not in the LTL_property.");
         }
 
         Set<String> propertiesActions = new HashSet<>();
