@@ -70,7 +70,7 @@ public class BisimulationWindow extends RefinementWindow { // JFrame {
         if (mode == Mode.REFINEMENT) {
             this.setTitle("Models to check bisimulation");
             // jLlabelModelsToCheck.setText("Models to check refinement");
-            labelRefines.setText("bisimulates...");
+            labelRefines.setText("is bisimilar to...");
         }
 
         GroupLayout jPanel2Layout = new GroupLayout(jPanel2);

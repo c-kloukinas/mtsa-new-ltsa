@@ -2574,21 +2574,20 @@ public class HPWindow extends JFrame implements Runnable {
                     isThereAProb = true;
                 }
                 if (isThereAProb) {
-                    ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based Bisimulation will be applied.");
+                    ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based bisimulation will be applied.");
                 }
 
-                boolean areRefinement = TransitionSystemDispatcher.isRefinement(refines, refined,
-                        refinementOptions.getRefinementSemantic(), ltsOutput);
-                if (refinementOptions.isBidirectionalCheck()) {
-                    areRefinement &= TransitionSystemDispatcher.isRefinement(refined, refines,
-                            refinementOptions.getRefinementSemantic(), ltsOutput);
-                    if (areRefinement) {
-                        ltsOutput.outln(" ");
-                        ltsOutput.outln("Models equivalent by simulation.");
-                    }
+                if (!Arrays.equals(refines.getAlphabet(), refined.getAlphabet())) {
+                    ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " have different alphabet. Cannot proceed with bisimulation check.");
+                } else {
+                    ltsOutput.outln(" ");
+                    if (TransitionSystemDispatcher.isRefinement(refines, refined,
+                              refinementOptions.getRefinementSemantic(), ltsOutput)) {
+                        ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are bisimilar.");
+                      } else {
+                        ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");                      }
                 }
             }
-
             postState(current);
         }
     }

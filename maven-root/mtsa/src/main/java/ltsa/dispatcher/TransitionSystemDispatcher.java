@@ -728,7 +728,7 @@ public class TransitionSystemDispatcher {
 
         String refinesOutput = "model [" + refinesName + "] ";
         String refinedOuput = "model [" + refinedName + "] ";
-        ltsOutput.outln("Does " + refinesOutput + "refine " + refinedOuput + "? Verifying...");
+        ltsOutput.outln("Does MTS " + refinesOutput + "refine MTS " + refinedOuput + "? Verifying...");
         long initialTime = System.currentTimeMillis();
         boolean isRefinement = refinement.isARefinement(refined, refines);
         String refinesString = (isRefinement) ? "Yes" : "No";
