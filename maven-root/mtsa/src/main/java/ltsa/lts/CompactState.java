@@ -4,6 +4,7 @@ import ltsa.lts.util.MTSUtils;
 
 import java.io.PrintStream;
 import java.math.BigDecimal;
+import static org.junit.Assert.*;
 import java.util.*;
 
 public class CompactState implements Automata {
@@ -43,6 +44,45 @@ public class CompactState implements Automata {
             transitions.next();
         }
         endseq = endSequence;
+    }
+
+    public void removeAtActions(){
+        EventState[] newStates = new EventState[states.length];
+        Hashtable<Integer, Integer> oldToNewIndexes = new Hashtable<>();
+        Vector<String> newAlphabet = new Vector<String>();
+        boolean differentIndexes = false;
+        int acceptingEvent = -1;
+        int amountOfAccepting = 0;
+        int newIndex = 0;
+        for (int i=0; i<alphabet.length; i++){
+            if (alphabet[i].charAt(0) != '@'){
+                newAlphabet.add(alphabet[i]);
+                oldToNewIndexes.put(i, newIndex);
+                newIndex += 1;
+                if (amountOfAccepting > 0) differentIndexes = true;
+            }else{
+                amountOfAccepting += 1;
+                acceptingEvent = i;
+            }
+        }
+        if (amountOfAccepting == 0) return; // there is nothing to remove
+        assertEquals("there should only be one accepting action, since cs.composition.isSafetyOnly()",
+                1, amountOfAccepting);
+
+        for (int i=0; i<states.length; i++){
+            assertFalse("We tried removing accepting (\"@\" starting) actions from CompactState alphabet, " +
+                            "but some of them actually had transitions",
+                    EventState.hasEvent(states[i], acceptingEvent));
+        }
+
+        if(differentIndexes){
+            for (int i=0; i<states.length; i++){
+                newStates[i] = EventState.renumberEvents(states[i], oldToNewIndexes);
+            }
+            this.states = newStates;
+        }
+        this.alphabet = newAlphabet.toArray(new String[newAlphabet.size()]);
+
     }
 
     public void initStates(MyList transitions) {

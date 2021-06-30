@@ -223,6 +223,7 @@ public class AssertDefinition {
         cs.composition = e.minimise();
 		if (cs.composition.isSafetyOnly())  {
 			cs.composition.makeSafety();
+			cs.composition.removeAtActions();
 			cs.determinise(output);
 			cs.isProperty = true;
 		}
