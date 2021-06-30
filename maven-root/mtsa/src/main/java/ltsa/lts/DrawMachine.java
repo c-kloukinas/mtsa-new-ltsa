@@ -34,9 +34,9 @@ public class DrawMachine {
       
     private int errorState = 0;   //1 if refers to error state
       
-    private int lastselected= -3; //last selected state
-    private int selected = 0;     //current selected state
-    private String lastaction;    //action to be high lit
+    protected int lastselected= -3; //last selected state
+    protected int selected = 0;     //current selected state
+    protected String lastaction;    //action to be high lit
       
     CompactState mach = null;     //the machine to draw
     
@@ -109,7 +109,7 @@ public class DrawMachine {
     
     public void getRect(Rectangle r) {
         r.x = topX; 
-        r.y =topY; 
+        r.y = topY; 
         r.width = size.width; 
         r.height= size.height;
     }
@@ -260,7 +260,7 @@ public class DrawMachine {
                 int [] ntrans = new int[m.maxStates+1]; //count transtions between 2 states
                 EventState p = m.states[i];
                 while (p!=null) {
-                        EventState tr = p;
+                    EventState tr = p;
                     String  event = m.alphabet[tr.event];
                     if (event.charAt(0)!='@')
                     while(tr!=null) {
