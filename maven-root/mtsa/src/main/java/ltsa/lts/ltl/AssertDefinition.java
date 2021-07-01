@@ -234,6 +234,8 @@ public class AssertDefinition {
 			//DIPI: temporal, hay que ver cuando aplicamos el constrained de MTS.
 			if (ltsa.lts.util.MTSUtils.isMTSRepresentation(constrained)) {
 				cs.setComposition(TransitionSystemDispatcher.makeMTSConstraintModel(constrained, output));
+			}else{
+				cs.composition.removeErrors();
 			}
 		}
 

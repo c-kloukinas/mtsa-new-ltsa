@@ -219,6 +219,16 @@ public class CompactState implements Automata {
         return false;
     }
 
+    public void removeErrors() {
+        EventState[] newStates = new EventState[states.length];
+        for (int i = 0; i < maxStates; i++)
+            if (EventState.hasState(states[i], Declaration.ERROR)){
+                newStates[i] = (EventState.removeTransToError(states[i]));
+            }else{
+                newStates[i] = states[i];
+            }
+        this.states = newStates;
+    }
 
     public void prefixLabels(String prefix) {
         name = prefix + ":" + name;
