@@ -1108,7 +1108,7 @@ public class HPWindow extends JFrame implements Runnable {
             invalidateState();
             ltsOutput.clearOutput();
             currentDirectory = dir;
-            doOpenFile(dir, ex, true);
+            doOpenFile(dir, ex, false); //TODO: test
         }
         input.getDocument().addUndoableEditListener(undoHandler);
         updateDoState();
@@ -1333,9 +1333,10 @@ public class HPWindow extends JFrame implements Runnable {
     class ExampleFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             undo.discardAllEdits();
-            URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
+            //URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
+            //InputStream algo = getClass().getClassLoader().getResourceAsStream("examples/");
             String selection = "";
-            SwingUtilities.invokeLater(new FileBrowser(examplesDir, selection));
+            SwingUtilities.invokeLater(new FileBrowser("examples", selection));
         }
     }
 
