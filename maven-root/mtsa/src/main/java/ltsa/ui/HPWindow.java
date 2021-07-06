@@ -331,7 +331,6 @@ public class HPWindow extends JFrame implements Runnable {
         textIO = new JTabbedPane();
 
         // edit window for specification source
-        // input = new JTextArea("",24,80);
         input = new JEditorPane();
         
         ltsInputString = new LTSInputString(input.getText());
@@ -346,14 +345,10 @@ public class HPWindow extends JFrame implements Runnable {
         // input.setLineWrap(true);
         // input.setWrapStyleWord(true);
         input.setBorder(new EmptyBorder(0, 5, 0, 0));
+
         line_numbered_input = new EditorScrollPane(input);
         line_numbered_input.setFont(FIXED);
-        
-        JScrollPane inp = new JScrollPane(line_numbered_input,
-                JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        inp.getVerticalScrollBar().setUnitIncrement(16);
-        
+
         // results window
         output = new JTextArea("", 30, 100);
         ltsOutput = new WindowOutput(output);
@@ -368,7 +363,7 @@ public class HPWindow extends JFrame implements Runnable {
         JScrollPane outp = new JScrollPane(output,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        textIO.addTab("Edit", inp);
+        textIO.addTab("Edit", line_numbered_input);
         textIO.addTab("Output", outp);
         textIO.addChangeListener(new TabChange());
         textIO.setRequestFocusEnabled(false);
@@ -1283,11 +1278,9 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
     private void doFont() {
         if (setBigFont.getState()) {
-            //input.setFont(BIG);
             line_numbered_input.setFont(BIG);
             output.setFont(BIG);
         } else {
-            //input.setFont(FIXED);
             line_numbered_input.setFont(FIXED);
             output.setFont(FIXED);
         }

@@ -26,7 +26,7 @@ import javax.swing.text.StyledDocument;
  * 
  * @author Philipp Wilhelm Provides a JScrollPane with line-numbers
  */
-public class EditorScrollPane extends JPanel {
+public class EditorScrollPane extends JScrollPane {
 
     private static final long serialVersionUID = 1L;
 
@@ -36,22 +36,18 @@ public class EditorScrollPane extends JPanel {
 
     private Font currentFont;
 
+    private int currentNumberOfLines = 0;
+
     /*
      * Here the constructor creates a TextPane as an editor-field and another
      * TextPane for the line-numbers.
      */
     public EditorScrollPane(JEditorPane input) {
+
+        super(input, JScrollPane.VERTICAL_SCROLLBAR_ALWAYS, JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
         // Editor-field
         inputArea = input;
         Document doc = inputArea.getDocument();
-
-        // Replacing tabs with two spaces
-        ((AbstractDocument) doc).setDocumentFilter(new DocumentFilter() {
-            public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs)
-                    throws BadLocationException {
-                super.insertString(fb, offset, text.replace("\t", indentation), attrs);
-            }
-        });
 
         // Line-numbers
         lineNumbersPane = new JTextPane();
@@ -79,14 +75,11 @@ public class EditorScrollPane extends JPanel {
                 lineNumbers();
             }
         });
-        this.setLayout(new BoxLayout(this, BoxLayout.X_AXIS));
 
-        lineNumbersPane.setAlignmentY(Component.TOP_ALIGNMENT);
-        inputArea.setAlignmentY(Component.TOP_ALIGNMENT);
         lineNumbersPane.setMaximumSize(new Dimension(lineNumbersPane.getWidth(), Integer.MAX_VALUE));
-        this.add(lineNumbersPane);
-        this.add(inputArea);
-
+        
+        this.setRowHeaderView(lineNumbersPane);
+        this.getVerticalScrollBar().setUnitIncrement(16);
     }
 
     private void lineNumbers() {
@@ -95,19 +88,21 @@ public class EditorScrollPane extends JPanel {
             SimpleAttributeSet attr = new SimpleAttributeSet();
             StyleConstants.setFontSize(attr, currentFont.getSize());
 
-            // Remove all from document
-            Document doc = lineNumbersPane.getDocument();
-            doc.remove(0, doc.getLength());
-
             // Calculating the number of lines
             int length = str.length() - str.replaceAll("\n", "").length() + 1;
+            if (length != this.currentNumberOfLines) {
+                // Remove all from document
+                Document doc = lineNumbersPane.getDocument();
+                doc.remove(0, doc.getLength());
 
-            // Adding line-numbers
-            for (int i = 1; i <= length; i++) {
+                // Adding line-numbers
+                for (int i = 1; i <= length; i++) {
                     doc.insertString(doc.getLength(), i + "\n", attr);
+                }
             }
 
-            lineNumbersPane.setMaximumSize(new Dimension(lineNumbersPane.getWidth(), Integer.MAX_VALUE));
+            this.currentNumberOfLines = length;
+
         } catch (BadLocationException e) {
             e.printStackTrace();
         }
@@ -127,7 +122,7 @@ public class EditorScrollPane extends JPanel {
     public void updateLineNumbersFont(JTextPane pane, Font aFont) {
         pane.setFont(aFont);
         StyledDocument doc = pane.getStyledDocument();
-        
+
         SimpleAttributeSet attr = new SimpleAttributeSet();
         StyleConstants.setFontSize(attr, currentFont.getSize());
         doc.setCharacterAttributes(0, doc.getLength() + 1, attr, false);
