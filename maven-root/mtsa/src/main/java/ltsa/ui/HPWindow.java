@@ -653,25 +653,37 @@ public class HPWindow extends JFrame implements Runnable {
     private void checkMenu(JMenuBar mb) {
         check = new JMenu("Check");
         mb.add(check);
-        check_safe = new JMenuItem("Safety");
-        check_safe.addActionListener(new DoAction(DO_safety));
-        check.add(check_safe);
 
         checkDeadlock = new JMenuItem("Deadlock");
         checkDeadlock.addActionListener(new DoAction(DO_DEADLOCK));
         check.add(checkDeadlock);
 
+        check_safe = new JMenuItem("Safety");
+        check_safe.addActionListener(new DoAction(DO_safety));
+        check.add(check_safe);
+
+
         check_progress = new JMenuItem("Progress");
         check_progress.addActionListener(new DoAction(DO_progress));
         check.add(check_progress);
+
+        check_liveness = new JMenu("LTL");
+        if (hasLTL2BuchiJar())
+            check.add(check_liveness);
         
-        mts = new JMenu("MTS");
-        check.add(mts);
+
 
         mtsBisimulation = new JMenuItem("Bisimulation");
         mtsBisimulation.addActionListener(new DoAction(DO_BISIMULATION));
-        mts.add(mtsBisimulation);
-        
+        check.add(mtsBisimulation);
+
+        check_deterministic = new JMenuItem("Determinism");
+        check_deterministic.addActionListener(new DoAction(DO_deterministic));
+        check.add(check_deterministic);
+
+        mts = new JMenu("MTS");
+        check.add(mts);        
+
         mtsRefinement = new JMenuItem("Refinement");
         mtsRefinement.addActionListener(new DoAction(DO_REFINEMENT));
         mts.add(mtsRefinement);
@@ -680,10 +692,6 @@ public class HPWindow extends JFrame implements Runnable {
         mtsConsistency.addActionListener(new DoAction(DO_CONSISTENCY));
         mts.add(mtsConsistency);
         
-        
-        check_liveness = new JMenu("LTL property");
-        if (hasLTL2BuchiJar())
-            check.add(check_liveness);
         check_run = new JMenu("Run");
         check.add(check_run);
         default_run = new JMenuItem(DEFAULT);
@@ -693,9 +701,7 @@ public class HPWindow extends JFrame implements Runnable {
         check_reachable.addActionListener(new DoAction(DO_reachable));
         check.add(check_reachable);
 
-        check_deterministic = new JMenuItem("is Deterministic");
-        check_deterministic.addActionListener(new DoAction(DO_deterministic));
-        check.add(check_deterministic);
+
 
         // check_stop = new JMenuItem("Stop");
         // check_stop.addActionListener(new StopAction());
