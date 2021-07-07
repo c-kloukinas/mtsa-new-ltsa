@@ -2301,7 +2301,7 @@ public class HPWindow extends JFrame implements Runnable {
             }
 
             CompositeState animatedCurrent = current;
-            postState(animatedCurrent);
+            //postState(animatedCurrent);
 
             Animator anim = TransitionSystemDispatcher.generateAnimator(
                     animatedCurrent, ltsOutput, eman);
