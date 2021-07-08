@@ -93,7 +93,7 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
        if (current == null) return;
        if(expandLevel<current.maxLevel) ++expandLevel;
        clearOutput();
-       current.print(thisWindow,expandLevel);
+       current.printExpand(thisWindow,expandLevel);
      }
   }
   
@@ -102,7 +102,7 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
        if (current == null) return;
        if(expandLevel>0) --expandLevel;
        clearOutput();
-       current.print(thisWindow,expandLevel);
+       current.printExpand(thisWindow,expandLevel);
      }
   }
  
@@ -111,7 +111,7 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
        if (current == null) return;
        expandLevel = current.maxLevel;
        clearOutput();
-       current.print(thisWindow,expandLevel);
+       current.printExpand(thisWindow,expandLevel);
      }
   }
 
@@ -120,7 +120,7 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
        if (current == null) return;
        expandLevel = 0;
        clearOutput();
-       current.print(thisWindow,expandLevel);
+       current.printExpand(thisWindow,expandLevel);
      }
   }
 
@@ -130,9 +130,9 @@ public class AlphabetWindow extends JSplitPane implements LTSOutput, EventClient
         if (machine<0 || machine >=Nmach) return;
         selectedMachine = machine;
         clearOutput();
-        current=new Alphabet(sm[machine]);
+        current=new Alphabet(sm[machine],true);
         if (expandLevel>current.maxLevel) expandLevel = current.maxLevel;
-        current.print(thisWindow,expandLevel);
+        current.printExpand(thisWindow,expandLevel);
     }
   }
 

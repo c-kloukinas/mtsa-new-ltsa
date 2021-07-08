@@ -728,7 +728,7 @@ public class TransitionSystemDispatcher {
 
         String refinesOutput = "model [" + refinesName + "] ";
         String refinedOuput = "model [" + refinedName + "] ";
-        ltsOutput.outln("Does " + refinesOutput + "refine " + refinedOuput + "? Verifying...");
+        ltsOutput.outln("Does MTS " + refinesOutput + "refine MTS " + refinedOuput + "? Verifying...");
         long initialTime = System.currentTimeMillis();
         boolean isRefinement = refinement.isARefinement(refined, refines);
         String refinesString = (isRefinement) ? "Yes" : "No";
@@ -2085,14 +2085,14 @@ public class TransitionSystemDispatcher {
     public static int numberMachinesToDraw(CompositeState compositeState) {
         boolean isComposite = (compositeState != null && compositeState.composition != null);
         int numMachines = compositeState.machines.size();
-        ;
-        if (MTSUtils.isMTSRepresentation(compositeState)) {
+
+        //if (MTSUtils.isMTSRepresentation(compositeState)) {
             if (isComposite)
                 return numMachines + 1;
             else
                 return numMachines;
-        } else
-            return numMachines;
+        //} else
+        //    return numMachines;
     }
 
     /**

@@ -119,6 +119,7 @@ public class LTSCanvas extends JPanel implements Scrollable {
                       (m, this, nameFont, labelFont, displayName, newLabelFormat, SEPARATION,ARCINC);
         }
         if (singleMode) focus = drawing[id];
+
         drawing[id].select(last,current,name);
         Dimension d = drawing[id].getSize();
         Dimension e = getPreferredSize();
@@ -127,6 +128,23 @@ public class LTSCanvas extends JPanel implements Scrollable {
         revalidate();
         repaint();
     }
+
+    public void draw_composite(int id, CompactState m, int last, int current, String name) {
+        if (m == null || id>=drawing.length) {drawing = null; repaint(); return;}
+        if (drawing[id]==null) {
+           drawing[id] = new DrawCompositeMachine
+                      (m, this, nameFont, labelFont, displayName, newLabelFormat, SEPARATION,ARCINC);
+        }
+        if (singleMode) focus = drawing[id];
+
+        drawing[id].select(last,current,name);
+        Dimension d = drawing[id].getSize();
+        Dimension e = getPreferredSize();
+        setPreferredSize
+          (new Dimension(Math.max(e.width,d.width),Math.max(e.height,d.height))); 
+        revalidate();
+        repaint();
+    }    
     
     public void clear(int id) {
         drawing[id] = null;
