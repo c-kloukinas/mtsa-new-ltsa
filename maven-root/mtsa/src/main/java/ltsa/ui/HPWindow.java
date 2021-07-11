@@ -1015,16 +1015,14 @@ public class HPWindow extends JFrame implements Runnable {
     }
 
     private void checkDeterministic() {
-
-        if (current == null) {
-            ltsOutput.outln("*** Compile an LTS before checking determinism");
-
-        } else {
+        doComposition();
+        if (current != null && current.machines.size() > 0) {
             CompactState currentCS = current.getComposition();
+            ltsOutput.out(currentCS.getName() + " is ");
             if (currentCS.isNonDeterministic()) {
-                ltsOutput.outln("This is a non deterministic LTS");
+                ltsOutput.outln("non-deterministic.");
             } else {
-                ltsOutput.outln("This is a deterministic LTS");
+                ltsOutput.outln("deterministic.");
             }
         }
     }
