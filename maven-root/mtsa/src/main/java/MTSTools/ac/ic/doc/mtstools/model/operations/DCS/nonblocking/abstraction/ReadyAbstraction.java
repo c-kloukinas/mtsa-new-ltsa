@@ -299,9 +299,13 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     HState<State, Action> t = entry.getKey();
                     Integer m = compostate.getTargets(lts).contains(t.state) ? 0 : 1;
                     if (m < shortLts.getFirst()) {
-                        for (Integer d : entry.getValue().values()) {
-                            if (d < shortLts.getSecond())
-                                shortLts = getHDist(m, d);
+                        for (HAction<State, Action> action : entry.getValue().keySet()) {
+                            // Consider this transition only if enabled in the composition
+                            if (compostate.getTransitions().contains(action.getAction())) {
+                                Integer d = entry.getValue().get(action);
+                                if (d < shortLts.getSecond())
+                                    shortLts = getHDist(m, d);
+                            }
                         }
                     }
                 }
