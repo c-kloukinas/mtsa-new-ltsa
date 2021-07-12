@@ -26,7 +26,7 @@ HMASTER = LOW,
 LOW = (hmaster[i:0..MaxClients].high  -> tick -> HIGH | tick -> LOW),
 HIGH = (hmaster.low -> tick-> LOW | tick -> HIGH).
 
-HREADY = LOW,
+HREADY = HIGH,
 LOW = (hready.high  -> tick -> HIGH | tick -> LOW),
 HIGH = (hready.low -> tick-> HREADY | tick -> HIGH).
 
@@ -37,8 +37,6 @@ HIGH = (hgrant[ID].low -> tick ->  LOW | tick -> HIGH).
 HMASTLOCK = LOW,
 LOW = (hmastlock.high  -> tick -> HIGH | tick -> LOW),
 HIGH = (hmastlock.low -> tick-> LOW | tick -> HIGH).
-
-//HADDR = (haddr[i:0..MaxAddr].high  -> tick -> haddr.low -> tick-> HADDR).
 
 HBURST = LOW,
 LOW = (hburst[i:0..3].high  -> tick -> HIGH | tick -> LOW),
@@ -57,21 +55,21 @@ LOW = (decide.high -> tick-> HIGH | tick -> LOW),
 HIGH = (decide.low -> tick -> LOW | tick -> HIGH).
 
 //Estados iniciales?
-fluent HMASTLOCK = <hmastlock.high, hmastlock.low>
-fluent HBUSREQ[i:0..MaxClients] = <hbusreq[i].high,hbusreq[i].low>
-fluent HMASTER[i:0..MaxClients] = <hmaster[i].high, {hmaster[0..MaxClients].high,hmaster.low}\{hmaster[i].high}>
-fluent HLOCK[i:0..MaxClients] = <hlock[i].high,hlock[i].low>
+fluent HMASTLOCK = <hmastlock.high, hmastlock.low> initially 0
+fluent HBUSREQ[i:0..MaxClients] = <hbusreq[i].high,hbusreq[i].low> initially 0
+fluent HMASTER[i:0..MaxClients] = <hmaster[i].high, {hmaster[0..MaxClients].high,hmaster.low}\{hmaster[i].high}> initially 0
+fluent HLOCK[i:0..MaxClients] = <hlock[i].high,hlock[i].low> initially 0
 fluent START = <start.high,start.low> initially TRUE
-fluent HBURST[i:0..3] = <hburst[i].high, {hburst.high[0..3],hburst.low}\{hburst[i].high}>
-//fluent HGRANT[i:0..MaxClients] = <hgrant[i].high, hgrant[i].low>
+fluent HBURST[i:0..3] = <hburst[i].high, {hburst.high[0..3],hburst.low}\{hburst[i].high}> initially 0
+fluent HGRANT[i:0..MaxClients] = <hgrant[i].high, hgrant[i].low> initially 0
 fluent HGRANT[0] = <hgrant[0].high, hgrant[0].low> initially TRUE
 fluent DECIDE = <decide.high, decide.low> initially TRUE
-fluent HREADY = <hready.high, hready.low>
+fluent HREADY = <hready.high, hready.low> initially TRUE
+fluent LOCKED = <locked.high,locked.low> initially 0
 
 assert A_HREADY = HREADY
 
 
-fluent LOCKED = <locked.high,locked.low>
 
 fluent S_state = <s_state, tick>  	//A1
 fluent T_state = <t_state, tick>	//G2
@@ -81,7 +79,6 @@ assert A_S_state = S_state
 assert A_T_state = T_state
 assert A_U_state = U_state
 
-//fluent HADDR[i:0..MaxAddr] = <haddr[i].high, haddr.low> // Other i's need to finalise fluent.
 /*
 constraint A1 = [](HMASTLOCK && HBURST[INCR] -> X<>! forall [i:0..MaxClients] (HMASTER[i] <-> HBUSREQ[i])) //LIVENESS
 constraint A3 = forall [i:0..MaxClients] [](HLOCK[i] -> HBUSREQ[i])
@@ -348,7 +345,7 @@ SEQ[i:0..QtySignals] = (when (i < 1) {hbusreq[0].high, hbusreq[0].low} -> SEQ[1]
 	when (i < 9) {decide.high, decide.low} -> SEQ[9] |
 	tick -> SEQ[0]).
 
-||SIGNALS = (HBUSREQ(0) || HLOCK(0) || HMASTER || HREADY || HGRANT || HMASTLOCK || HBURST || START || LOCKED || DECIDE).
+||SIGNALS = (forall [i:MaxClients] HBUSREQ(i) || forall [i:MaxClients] HLOCK(i) || HMASTER || HREADY || HGRANT || HMASTLOCK || HBURST || START || LOCKED || DECIDE).
 
 ||ENV = (SIGNALS_SEQUENCER || SIGNALS || A1 || G2 || G3 || G4 || G5 || G6 || G7 || G8 || G10_1 || G10_2).
 
@@ -359,7 +356,6 @@ controller ||C = (ENV)~{G1}.
 
 //Goals
 controllerSpec G1 = {
-       //safety = {SUCCESSFULLY_COOKED_TWICE, NotOverHeated}
        assumption = {A_S_state, A_HREADY}
        liveness = {A_T_state, A_U_state, A_G9}
        controllable = {Controllable}

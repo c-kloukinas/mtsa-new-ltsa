@@ -48,7 +48,6 @@ controllerSpec SPEC = {
        safety = {}
        // assumption = {UserNotRegretInfinitely}
        liveness = {G2}
-		nonblocking
 
        controllable = {ControlledActions}
 }

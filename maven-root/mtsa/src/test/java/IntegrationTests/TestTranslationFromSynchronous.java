@@ -50,19 +50,19 @@ public class TestTranslationFromSynchronous {
         LTSCompiler compiled = new LTSCompiler(lts, output, ".");
         compiled.compile();
 
-        CompositeState noAsterisk = compiled.continueCompilation("WithAsterisk");
-        CompositeState usingAsterisk = compiled.continueCompilation("WithAlphabetSet");
+        CompositeState noAsterisk = compiled.continueCompilation("WithAlphabetSet");
+        CompositeState usingAsterisk = compiled.continueCompilation("WithAsterisk");
         TransitionSystemDispatcher.applyComposition(noAsterisk, output);
         TransitionSystemDispatcher.applyComposition(usingAsterisk, output);
 
         String parent = ltsFile.getParentFile().getName();
-        if (parent.equals("Controllable")) {
-            boolean areRefinement = TransitionSystemDispatcher
-                    .isRefinement(noAsterisk.composition,
-                            usingAsterisk.composition, STRONG, output);
-
-            assertTrue(areRefinement);
-        }
+//        if (parent.equals("Controllable")) {
+//            boolean areRefinement = TransitionSystemDispatcher
+//                    .isRefinement(noAsterisk.composition,
+//                            usingAsterisk.composition, STRONG, output);
+//
+//            assertTrue(areRefinement);
+//        }
         //End of TestBisimilarity. Begin TestBlocking for both properties
 
         boolean isControllable = noAsterisk.composition != null;
@@ -90,12 +90,16 @@ public class TestTranslationFromSynchronous {
             CompositeState sys2 = compiled.continueCompilation("SysWithout");
 
             if (ltlProperty1 != null && ltlProperty2 != null) {
+                System.out.println("\n ==================Does Sys with * fulfil LTL with *? ==================\n");
                 TransitionSystemDispatcher.checkFLTL(sys1, ltlProperty1,
                         not_ltlProperty1, false, output);
+                System.out.println("\n ==================Does Sys with * fulfil LTL without *?==================\n");
                 TransitionSystemDispatcher.checkFLTL(sys1, ltlProperty2,
                         not_ltlProperty2, false, output);
+                System.out.println("\n ==================Does Sys without * fulfil LTL with *?==================\n");
                 TransitionSystemDispatcher.checkFLTL(sys2, ltlProperty1,
                         not_ltlProperty1, false, output);
+                System.out.println("\n ==================Does Sys without * fulfil LTL without *?==================\n");
                 TransitionSystemDispatcher.checkFLTL(sys2, ltlProperty2,
                         not_ltlProperty2, false, output);
                 String result = output.toString();

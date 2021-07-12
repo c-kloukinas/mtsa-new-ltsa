@@ -1,9 +1,8 @@
 // Based on http://smlab.cs.tau.ac.il/syntech/performance/index.html SYNTECH15
 
 set ControlledActions = {stp, fwd, bwd, turn_l, turn_r, tick}
-set UncontrolledActions = {block, clear, ready, not_ready, tock}
+set UncontrolledActions = {block, clear, ready, not_ready, tock, responded, not_responded}
 set AllActions = {ControlledActions, UncontrolledActions}
-
 
 // fluents representing DistSense
 set DistSense_Actions = {clear, block}
@@ -25,7 +24,6 @@ fluent TURN_L = <turn_l, Balancer_Actions \ {turn_l}>
 fluent TURN_R = <turn_r, Balancer_Actions \ {turn_r}>
 
 
-
 // move from synchronous play to asynchronous representation
 Clock = Env_turn,
 Env_turn = (tock -> Sys_turn | {UncontrolledActions}\{tock} -> Env_turn),
@@ -35,18 +33,18 @@ Turns(N=1) = Controller[N],
 Controller[i:1..N] = ({ControlledActions}\{tick} -> Controller[i-1] | tick -> Controller[N]),
 Controller[0] = (tick -> Controller[N]).
 
-||Full_Clock = (Clock || Turns(#ControlledActions-1)).
+||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).
 
-fluent Tick = <tick, AllActions\{tick}>
-fluent Tock = <tock, AllActions\{tock}>
+//fluent Tick = <tick, AllActions\{tick}>
 
 //assumption, env eventually gives control to sys
-assert A_clock = (tock)
+fluent Tock = <tock, tick>
+assert A_clock = (Tock)
 
 //==================LTL Properties=============================
 //=======Starting values=======
-ltl_property Initial_IsReady = (!Tick W (Tick && !IsReady))
-ltl_property Initial_Balancer = (!Tick W (Tick && STP))
+constraint Initial_IsReady = (!tock W (tock && !IsReady))
+ltl_property Initial_Balancer = (!tick W (tick && STP))
 //DistSense has no indication of initial value
 ||Initial_Values = (Initial_IsReady || Initial_Balancer).
 
@@ -55,11 +53,11 @@ ltl_property Initial_Balancer = (!Tick W (Tick && STP))
 //safety assumptions, reduce possibilities of the composed plant
 //assumption
 //	G (isReady -> next(isReady));
-constraint A1 = [](tick -> (IsReady -> X(!tick W (tick && IsReady))))
+constraint A1 = [](tock -> (IsReady -> X(!tock W (tock && IsReady))))
 
 //liveness assumptions, always eventually the conditions hold
 //  GF (isReady);
-assert A_l1 = (tick && IsReady)
+assert A_l1 = (tock && IsReady)
 
 
 //=======Guarantees of the original problem=======
@@ -99,12 +97,12 @@ ltl_property S5 = [](tick -> ( (Blocked && STP && IsReady) -> X(!tick W (tick &&
 //}
 
 fluent Responded = <responded, not_responded> //initially 1
-ltl_property Initial_Responded = (!Tick W (Tick && Responded))
+constraint Initial_Responded = (!tock W (tock && Responded))
 assert Trigger = !(FWD || STP)
-constraint Update_Responded = [](tick -> (
-			((Clear || (Responded && !(Trigger))) -> X(!tick W (tick && Responded))) &&
-			(X(!tick W (tick && !Responded)) || (Clear || (Responded && !(Trigger))))  ))
-assert A_respond = (tick && Responded)
+constraint Update_Responded = [](tock -> (
+			((Clear || (Responded && !(Trigger))) -> X(!tock W (tock && Responded))) &&
+			(X(!tock W (tock && !Responded)) || (Clear || (Responded && !(Trigger))))  ))
+assert A_respond = (tock && Responded)
 //G (next(responded) iff (distSense=CLEAR || (responded && (balancer=FWD|balancer=STP)) ))
 //GF responded
 //responded False es: me hicieron un request y todavía no respondí
@@ -112,15 +110,20 @@ assert A_respond = (tick && Responded)
 ||All_initial_with_macros = (Initial_Values || Initial_Responded).
 ||Domain_independent = (Full_Clock).
 ||Env = (Domain_independent || All_initial_with_macros ||
-        A1 || Update_Responded || S1 || S2 || S3 || S4 || S5). //user safety assumptions and guarantees
+       A1 || Update_Responded || S1 || S2 || S3 || S4 || S5). //user safety assumptions and guarantees
 
 controllerSpec Goal = {
        assumption = {A_l1, A_respond, A_clock}  //user liveness assumptions + A_clock
-       liveness = {G_live}  //user liveness guarantees
+       liveness = {G_live}  //user leness guarantees
        controllable = {ControlledActions}
 }
 
-controller || Control = (Env)~{Goal}.
+heuristic ||Control = (Env)~{Goal}.
+checkCompatibility ||CheckControl = (Env)~{Goal}.
+
 ||System = (Control || Env).
 
-assert Check = (([]<>A_l1 && []<>A_respond && []<>A_clock) -> ([]<>G_live))
+assert Check = (([]<>A_l1 && []<>A_respond && []<>A_clock) -> ([]<>(G_live)))
+assert ASM =   ([]<>A_l1 && []<>A_respond && []<>A_clock)
+assert GNT = ([]<>G_live)
+progress Time  = {tick}
