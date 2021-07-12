@@ -25,9 +25,9 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -571,7 +571,7 @@ public class TransitionSystemDispatcher {
         }
         // return lts;
     }
-    
+
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
         ControllerGoal<String> goal = compositeState.goal;
 
@@ -764,7 +764,7 @@ public class TransitionSystemDispatcher {
 
         String refinesOutput = "model [" + refinesName + "] ";
         String refinedOuput = "model [" + refinedName + "] ";
-        ltsOutput.outln("Does " + refinesOutput + "refine " + refinedOuput + "? Verifying...");
+        ltsOutput.outln("Does MTS " + refinesOutput + "refine MTS " + refinedOuput + "? Verifying...");
         long initialTime = System.currentTimeMillis();
         boolean isRefinement = refinement.isARefinement(refined, refines);
         String refinesString = (isRefinement) ? "Yes" : "No";
@@ -2121,14 +2121,14 @@ public class TransitionSystemDispatcher {
     public static int numberMachinesToDraw(CompositeState compositeState) {
         boolean isComposite = (compositeState != null && compositeState.composition != null);
         int numMachines = compositeState.machines.size();
-        ;
-        if (MTSUtils.isMTSRepresentation(compositeState)) {
+
+        //if (MTSUtils.isMTSRepresentation(compositeState)) {
             if (isComposite)
                 return numMachines + 1;
             else
                 return numMachines;
-        } else
-            return numMachines;
+        //} else
+        //    return numMachines;
     }
 
     /**

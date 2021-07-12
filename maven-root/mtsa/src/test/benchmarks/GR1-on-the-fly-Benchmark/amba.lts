@@ -136,8 +136,8 @@ A1 = ReleaseReq[0][0][0][0][0][0][0], //ml HMASTLOCK, b Hburst, r BusReq
 ReleaseReq[s:0..2][ml:Bool][b:Bool][r:Bool][ml_p:Bool][b_p:Bool][r_p:Bool] = (
 	when(s == 0 && (ml_p == 0 || b_p == 0))s_state -> tick -> ReleaseReq[0][ml_p][b_p][r_p][ml_p][b_p][r_p] |
 	when(s == 0 && ml_p == 1 && b_p == 1)tick -> ReleaseReq[1][ml_p][b_p][r_p][ml_p][b_p][r_p] |
-	when((s == 1 || s == 2)&& r_p == 1)tick -> ReleaseReq[1][ml_p][b_p][r_p][ml_p][b_p][r_p] |	
-	when((s == 1 || s == 2)&& r_p == 0 && ml_p == 1 && b_p == 1)s_state -> tick -> ReleaseReq[2][ml_p][b_p][r_p][ml_p][b_p][r_p] |	
+	when((s == 1 || s == 2)&& r_p == 1)tick -> ReleaseReq[1][ml_p][b_p][r_p][ml_p][b_p][r_p] |
+	when((s == 1 || s == 2)&& r_p == 0 && ml_p == 1 && b_p == 1)s_state -> tick -> ReleaseReq[2][ml_p][b_p][r_p][ml_p][b_p][r_p] |
 	when((s == 1 || s == 2)&& r_p == 0 && (ml_p == 0 || b_p == 0))tick -> ReleaseReq[0][ml_p][b_p][r_p][ml_p][b_p][r_p]|
 	hburst[INCR].high -> ReleaseReq[s][ml][b][r][ml_p][1][r_p]|
 	hburst[INCR].low -> ReleaseReq[s][ml][b][r][ml_p][0][r_p]|
@@ -158,8 +158,8 @@ G2 = AccessIfNoReq[0][0][0][0][0][0][0][0][0], //ml HMASTLOCK, b Hburst, r BusRe
 AccessIfNoReq[t:0..2][ml:Bool][b:Bool][r:Bool][s:Bool][ml_p:Bool][b_p:Bool][r_p:Bool][s_p:Bool] = (
 	when(t == 0 && (ml_p == 0 || b_p == 0 || s == 0))t_state -> tick -> AccessIfNoReq[0][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p] |
 	when(t == 0 && ml_p == 1 && b_p == 1 && s == 1)t_state -> tick -> AccessIfNoReq[1][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p] |
-	when(t == 1 && r_p == 0 && s == 0)t_state -> tick -> AccessIfNoReq[0][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p] |	
-	when(t == 1 && r_p == 1 && s == 0)t_state -> tick -> AccessIfNoReq[1][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p] |	
+	when(t == 1 && r_p == 0 && s == 0)t_state -> tick -> AccessIfNoReq[0][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p] |
+	when(t == 1 && r_p == 1 && s == 0)t_state -> tick -> AccessIfNoReq[1][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p] |
 	when(t == 1 && s == 1)tick -> AccessIfNoReq[2][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p]|
 	when(t == 2)tick -> AccessIfNoReq[2][ml_p][b_p][r_p][s_p][ml_p][b_p][r_p][s_p]|
 	hburst[INCR].high -> AccessIfNoReq[t][ml][b][r][s][ml_p][1][r_p][s_p]|
@@ -322,12 +322,12 @@ G10_1ReqEnabled = (hgrant[i:0..MaxClients].high -> G10_1ReqEnabled).
 G10_2 = DefReqMaster0[0][0][0][0][0][0], //g grant, d decide, b busreq
 DefReqMaster0[g:Bool][d:Bool][b:Bool][g_p:Bool][d_p:Bool][b_p:Bool] = (
 	when(d == 1 && b == 0 && g_p == 1) tick -> DefReqMaster0[g_p][d_p][b_p][g_p][d_p][b_p] |
-	decide.high -> DefReqMaster0[g][d][b][g_p][1][b_p] |	
-	decide.low -> DefReqMaster0[g][d][b][g_p][0][b_p] |	
-	hbusreq[0].high -> DefReqMaster0[g][d][b][g_p][d_p][1] |	
-	hbusreq[0].low -> DefReqMaster0[g][d][b][g_p][d_p][0] |	
-	hgrant[0].high -> DefReqMaster0[g][d][b][1][d_p][b_p] |	
-	hgrant[0].low -> DefReqMaster0[g][d][b][0][d_p][b_p] 
+	decide.high -> DefReqMaster0[g][d][b][g_p][1][b_p] |
+	decide.low -> DefReqMaster0[g][d][b][g_p][0][b_p] |
+	hbusreq[0].high -> DefReqMaster0[g][d][b][g_p][d_p][1] |
+	hbusreq[0].low -> DefReqMaster0[g][d][b][g_p][d_p][0] |
+	hgrant[0].high -> DefReqMaster0[g][d][b][1][d_p][b_p] |
+	hgrant[0].low -> DefReqMaster0[g][d][b][0][d_p][b_p]
 ).
 
 // ****** G10 ******

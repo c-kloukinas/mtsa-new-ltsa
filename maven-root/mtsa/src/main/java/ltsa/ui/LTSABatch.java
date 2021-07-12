@@ -18,15 +18,15 @@ import java.util.Iterator;
 import java.util.Set;
 import java.util.Vector;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisNonBlocking.AbstractionMode;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.AbstractionMode;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.ui.HPWindow;
 
-public class LTSABatch 
+public class LTSABatch
 implements LTSManager, LTSInput, LTSOutput, LTSError {
-	
+
 	CompositeState current = null;
 	Set<String> compositeNames = new HashSet<String>();
 	String currentDirectory = System.getProperty("user.dir");
@@ -35,27 +35,27 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 	String model = "";
 	int fPos = -1;
 	String fSrc = "\n";
-	
+
 	public LTSABatch (String fileTxt, int modulesCount, boolean memo, boolean ref, String heur, boolean proj) {
 		//SymbolTable.init();
-//		compositionBatch = 
-//			new SETCompositionalBatch(this,this,this,this,true, 
-//								      memo, ref, heur,proj,modulesCount);	
+//		compositionBatch =
+//			new SETCompositionalBatch(this,this,this,this,true,
+//								      memo, ref, heur,proj,modulesCount);
 		model = fileTxt;
 	}
-	
+
 	public void out ( String str ) {
 		System.out.print(str);
 	}
-	
+
 	public void outln ( String str ) {
 		System.out.println(str);
 	}
-	
+
 	public void clearOutput () {
 		//not needed
 	}
-	
+
 	public char nextChar () {
 		fPos = fPos + 1;
 		if (fPos < fSrc.length ()) {
@@ -65,7 +65,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			return '\u0000';
 		}
 	}
-	
+
 	public char backChar () {
 		fPos = fPos - 1;
 		if (fPos < 0) {
@@ -73,17 +73,17 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			return '\u0000';
 		}
 		else
-			return fSrc.charAt (fPos);		
+			return fSrc.charAt (fPos);
 	}
-	
+
 	public int getMarker () {
 		return fPos;
 	}
-	
+
 	public void resetMarker () {
 		fPos = -1;
 	}
-	
+
 
 	private void safety() {
 		safety(true, false);
@@ -95,16 +95,16 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			current.analyse(checkDeadlock, this);
 		}
 	}
-	
+
 	private void compile () {
 		if (!parse()) return;
 		current = docompile();
 	}
-	
+
 	public void displayError(LTSException x) {
 		outln("ERROR - "+x.getMessage());
 	}
-	
+
 	private CompositeState docompile() {
 		fPos = -1;
         fSrc = model;
@@ -118,14 +118,14 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		}
 		return cs;
 	}
-	
+
 	private Hashtable doparse () {
 		Hashtable cs = new Hashtable();
 		Hashtable ps = new Hashtable();
 		doparse(cs,ps);
 		return cs;
 	}
-	
+
 	private void doparse(Hashtable cs, Hashtable ps) {
 		fPos = -1;
         fSrc = model;
@@ -137,18 +137,18 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			cs=null;
 		}
 	}
-	
+
 	public void compileIfChange () {
 		//not needed
 	}
-	
+
 	public boolean parse() {
 		// >>> AMES: Enhanced Modularity
 		Hashtable cs = new Hashtable();
 		Hashtable ps = new Hashtable();
 		doparse(cs,ps);
 		// <<< AMES
-		
+
 		if (cs==null) return false;
 		if (cs.size()==0) {
 			compositeNames.add("DEFAULT");
@@ -164,10 +164,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			}
 		}
 		current = null;
-		
+
 		return true;
 	}
-	
+
 	public CompositeState compile(String name) {
 		fPos = -1;
         fSrc = model;
@@ -181,18 +181,18 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		}
 		return cs;
 	}
-	
+
 	/**
 	 * Returns the current labeled transition system.
 	 */
 	public CompositeState getCurrentTarget() {
 		return current;
 	}
-	
-	public Set<String> getCompositeNames() {	
+
+	public Set<String> getCompositeNames() {
 		return compositeNames;
-	}	
-	
+	}
+
 	/**
 	 * Returns the set of actions which correspond to the label set definition
 	 * with the given name.
@@ -200,32 +200,32 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 	public Set<String> getLabelSet(String name) {
 		if (labelSetConstants == null)
 			return null;
-		
+
 		Set<String> s = new HashSet<String>();
 		LabelSet ls = labelSetConstants.get(name);
-		
+
 		if (ls == null)
 			return null;
-		
+
 		for ( String a : (Vector<String>) ls.getActions(null) )
 			s.add(a);
-		
+
 		return s;
 	}
-	
+
 	public void performAction (final Runnable r, final boolean showOutputPane) {
 		//not needed
 	}
-	
+
 	public String getTargetChoice() {
 		//not needed
 		return "";
 	}
-	
+
 	public void newMachines(java.util.List<CompactState> machines) {
 		//not needed
 	}
-	
+
 	private static void showUsage() {
 		String usage= "MTSA usage:\n" +
 			"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g] \n\n" +
@@ -239,7 +239,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			"-g: Launches the IDE.\n\n";
 		System.out.print(usage);
 	}
-	
+
 	/**
 	 * @param args
 	 */
@@ -255,7 +255,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
-		
+
 		try {
 			cmdParser.parse(args);
 		} catch (CmdLineParser.OptionException e) {
@@ -263,7 +263,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			showUsage();
 			System.exit(0);
 		}
-		
+
 		String filenameValue = (String)cmdParser.getOptionValue(filename);
 		String outputValue = (String)cmdParser.getOptionValue(output);
 		String controllerValue = (String)cmdParser.getOptionValue(controller);
@@ -274,22 +274,22 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
-		
+
 		if (helpValue != null && helpValue) {
 			showUsage();
 			System.exit(0);
 		}
-		
+
 		if (controllerValue == null || controllerValue.isEmpty())
 			guiValue = true; // if no controller is selected open gui
-		
+
 		if (guiValue != null && guiValue) {
 			String[] arg = {filenameValue};
 			HPWindow.main(arg);
-			
+
 		} else {
 			String fileTxt = readFile(filenameValue);
-	
+
 			if (dummyValue != null && dummyValue) // skip synthesis (useful for problem translation).
 				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.Dummy;
 			else if (monotonicValue != null && monotonicValue)
@@ -301,11 +301,11 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			else if (debuggingValue != null && debuggingValue)
 				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.Debugging;
 			process(fileTxt, controllerValue, outputValue);
-			
+
 			System.exit(0);
 		}
 	}
-	
+
 	private static String readFile(String filename) {
 		String result = null;
 		try {
@@ -331,7 +331,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			System.err.print("Error compiling FSP: " + e);
 			System.exit(1);
 		}
-		
+
 		if (outputFile == null)
 			return;
 
@@ -341,7 +341,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			showUsage();
 			System.exit(1);
 		}
-		String extension = outputFile.substring(i, outputFile.length());		
+		String extension = outputFile.substring(i, outputFile.length());
 		AbstractTranslator translator = null;
 		switch (extension) {
 			case ".xml":   translator = new XMLTranslator(); break;
@@ -356,9 +356,9 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				showUsage();
 				System.exit(1);
 		}
-	
+
 		try {
-			PrintStream outStream = new PrintStream(new FileOutputStream(new File(outputFile))); 
+			PrintStream outStream = new PrintStream(new FileOutputStream(new File(outputFile)));
 			if (translator != null)
 				translator.translate(compositeState, outStream);
 			else
@@ -375,15 +375,15 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			System.exit(1);
 		}
 	}
-	
-	
+
+
 	private static CompositeState compileCompositeState(String inputString, String modelName) throws IOException {
 		return compileComposite(modelName, new LTSInputString(inputString));
 	}
 
 	public static CompositeState compileComposite(String modelName, LTSInput input)
 			throws IOException {
-		LTSOutput output = new StandardOutput(); 
+		LTSOutput output = new StandardOutput();
 		String currentDirectory = (new File(".")).getCanonicalPath();
 		LTSCompiler compiler = new LTSCompiler( input , output , currentDirectory );
 		//lts.SymbolTable.init();

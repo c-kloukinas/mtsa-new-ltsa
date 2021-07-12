@@ -19,7 +19,7 @@ import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
  * @author  srdipi
  */
 public class RefinementWindow extends JDialog { //JFrame {
-    private RefinementOptions refinementOptions;
+    protected RefinementOptions refinementOptions;
     
     
     public enum Mode {REFINEMENT, CONSISTENCY};
@@ -45,7 +45,7 @@ public class RefinementWindow extends JDialog { //JFrame {
     	this.refinementOptions.setRefinementSemantic(SemanticType.values()[refinementSemantic]);
 	}
     	    
-    private void initComponents(String[] models, SemanticType[] refinemetTypes, Mode mode) {
+    protected void initComponents(String[] models, SemanticType[] refinemetTypes, Mode mode) {
     	jCheckBox1 = new javax.swing.JCheckBox();
     	jPanel2 = new JPanel();
         comboRefinedModelFrom = new JComboBox();
@@ -132,7 +132,7 @@ public class RefinementWindow extends JDialog { //JFrame {
             jPanel1Layout.createParallelGroup(GroupLayout.LEADING)
             .add(jPanel1Layout.createSequentialGroup()
                 .add(15, 15, 15)
-                .add(labelRefinementSemantic, GroupLayout.PREFERRED_SIZE, 60, GroupLayout.PREFERRED_SIZE)
+                .add(labelRefinementSemantic, GroupLayout.PREFERRED_SIZE, 100, GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(LayoutStyle.RELATED)
                 .add(comboRefinementSemantics, GroupLayout.PREFERRED_SIZE, 150, GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(120, Short.MAX_VALUE))
