@@ -484,12 +484,29 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Compares two composed states by their estimated distance to a goal by (<=). */
     @Override
     public int compareTo(Compostate<State, Action> o) {
-        int result = estimate.compareTo(o.estimate);
+        Recommendation<State, Action> r1 = this.recommendation;
+        Recommendation<State, Action> r2 = o.recommendation;
+
+        // FIXME: parece que pueden quedar compostates con recom en null. Hay que investigar.
+        if (r1 == null) return 1;
+        if (r2 == null) return -1;
+
+        // FIXME: la comparación de recommendations no chequea controlabilidad,
+        // así que nos fijamos acá manualmente. Creo que esto hace que el BFS sea
+        // más inteligente de lo que se quiere, porque a veces va a priorizar
+        // por controlabilidad. Habría que re-pensar cómo hacer para que la
+        // comparación de Compostates la dicte la heurística.
+        int c1 = r1.getAction().isControllable() ? 1 : 0;
+        int c2 = r2.getAction().isControllable() ? 1 : 0;
+        int result = c1 - c2;
+        if (result == 0)
+            result = c1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
+        // NOTE: solo estamos comparando la primera recommendation, y desempatando
+        // por profundidad.
         if (result == 0)
             result = this.depth - o.depth;
         return result;
     }
-
 
     /** Clears the internal state removing parent and exploredChildren. */
     public void clear() {

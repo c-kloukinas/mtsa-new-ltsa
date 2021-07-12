@@ -332,28 +332,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             if (compostate.addRecommendation(action, estimate))
                 break;
         }
-        Recommendation<State, Action> first = compostate.rankRecommendations();
-        if (first != null && !first.getEstimate().isConflict()) {
-            HEstimate<State, Action> ef = (HEstimate<State, Action>)first.getEstimate().clone();
-            HAction<State, Action> af = first.getAction();
-            for (int i = 0; i < compostate.recommendations.size(); ++i) {
-                Recommendation<State, Action> ri = compostate.recommendations.get(i);
-                HEstimate<State, Action> ei = ri.getEstimate();
-                if (!af.isControllable() && ri.getAction().isControllable()) {
-                    first = ri;
-                    ef = (HEstimate<State, Action>)first.getEstimate().clone();
-                    af = first.getAction();
-                }
-                if (!ri.getAction().isControllable())
-                    ei.values.add(0, getHDist(0,0));
-                else if (ei.equals(ef))
-                    ei.values.add(0, getHDist(0,1));
-                else if (!ei.isConflict())
-                    ei.values.add(0, getHDist(0,2));
-                else
-                    ei.values.add(0, HDist.chasm);
-            }
-        }
+        compostate.rankRecommendations();
         compostate.initRecommendations();
     }
 
