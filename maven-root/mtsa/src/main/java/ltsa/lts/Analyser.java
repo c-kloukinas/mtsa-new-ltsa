@@ -93,7 +93,7 @@ public class Analyser implements Animator, Automata {
         explorerContext.Nmach = Nmach;
 
         // print composition name
-        output.outln("Composition:");
+        output.out("Composition:");
         output.out(cs.name + " = ");
         for (int i = 0; i < sm.length; i++) {
             output.out(sm[i].name);
@@ -111,7 +111,7 @@ public class Analyser implements Animator, Automata {
         }
         // print and compute state space size
         Mbase = new int[Nmach];
-        output.outln("State Space:");
+        output.out("State Space:");
         for (int i = 0; i < sm.length; i++) {
             output.out(" " + sm[i].maxStates + " ");
             if (i < sm.length - 1)
