@@ -980,6 +980,7 @@ public class HPWindow extends JFrame implements Runnable {
                     doBisimulation();
                     break;
                 case DO_DEADLOCK:
+                    showOutput();
                     doDeadlockCheck();
                     break;
                 case DO_CONSISTENCY:
@@ -2573,6 +2574,9 @@ public class HPWindow extends JFrame implements Runnable {
                     refined = CompactStateUtils.convertToNonProbabilistic(refined);
                     isThereAProb = true;
                 }
+
+                showOutput();
+
                 if (isThereAProb) {
                     ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based bisimulation will be applied.");
                 }
