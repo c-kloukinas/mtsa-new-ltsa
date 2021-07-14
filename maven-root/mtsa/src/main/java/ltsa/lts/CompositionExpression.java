@@ -470,6 +470,9 @@ class ProcessRef {
         CompactState mach;
         CompositionExpression ce = (CompositionExpression) c.getComposites()
                 .get(name.toString());
+        if (c.name.equals(this.name)) {
+            Diagnostics.fatal("recursive expression while parallel composing: " + name, name);
+        }
         if (ce == null) {
             Diagnostics.fatal("definition not found- " + name, name);
         }
