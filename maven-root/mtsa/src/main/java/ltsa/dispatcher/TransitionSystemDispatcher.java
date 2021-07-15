@@ -708,8 +708,14 @@ public class TransitionSystemDispatcher {
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
 		if (controller != null) {
-			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
-				new MTSAdapter<Long, String>(controller), compositeState.getName()));
+			CompactState compState = MTSToAutomataConverter.getInstance().convert(
+				new MTSAdapter<Long, String>(controller), compositeState.getName());
+
+            Vector<CompactState> result = new Vector<>(); //replace environment with controller.
+            result.add(compState);
+            compositeState.setMachines(result);
+            compositeState.compose(output);
+
 			output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
 			output.outln(statistics.toString());
 		} else {
@@ -1567,7 +1573,10 @@ public class TransitionSystemDispatcher {
                 CompactState synthesiseController = synthesise(compositeState, compositeState.goal, output);
                 if (synthesiseController != null) {
                     synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController);
-                    compositeState.setComposition(synthesiseController);
+                    //compositeState.setComposition(synthesiseController);
+                    compositeState.machines.set(0,synthesiseController); //replace environment with controller
+                    compositeState.compose(output);
+
                 } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
                     composition.name = composition.name + ControlConstants.NO_CONTROLLER;
                 }
