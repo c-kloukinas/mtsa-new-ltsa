@@ -50,7 +50,7 @@ import java.util.*;
 import java.util.List;
 
 public class HPWindow extends JFrame implements Runnable {
-    private static final String VERSION = " j1.2 v14-10-99, amimation support";
+    private static final String VERSION = "j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
     public static HPWindow instance = null;
 
@@ -461,8 +461,8 @@ public class HPWindow extends JFrame implements Runnable {
         help_manual.setSelected(false);
         help_manual.addActionListener(new HelpManualAction());
         help.add(help_manual);
-        help_version = new JMenuItem(VERSION);
-        help.add(help_version);
+        //help_version = new JMenuItem(VERSION);
+        //help.add(help_version);
     }
 
     private void enactmentMenu(JMenuBar mb) {
