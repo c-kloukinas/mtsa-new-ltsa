@@ -223,6 +223,7 @@ public class AssertDefinition {
         cs.composition = e.minimise();
 		if (cs.composition.isSafetyOnly())  {
 			cs.composition.makeSafety();
+			cs.composition.removeAtActions();
 			cs.determinise(output);
 			cs.isProperty = true;
 		}
@@ -233,6 +234,8 @@ public class AssertDefinition {
 			//DIPI: temporal, hay que ver cuando aplicamos el constrained de MTS.
 			if (ltsa.lts.util.MTSUtils.isMTSRepresentation(constrained)) {
 				cs.setComposition(TransitionSystemDispatcher.makeMTSConstraintModel(constrained, output));
+			}else{
+				cs.composition.removeErrors();
 			}
 		}
 

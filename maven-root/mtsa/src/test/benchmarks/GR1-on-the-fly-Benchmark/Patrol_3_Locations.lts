@@ -86,5 +86,7 @@ controllerSpec Controller_Req = {
         controllable = {Controlables}
 }
 
+assert Check = ([]<>A_HasNext)
+
 heuristic ||Controller = (Environment)~{Controller_Req}.
 minimal ||TestController = (Controller || Environment).

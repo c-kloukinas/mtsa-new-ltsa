@@ -62,4 +62,5 @@ controllerSpec ControlSpec = {
 
 heuristic ||Controller = Environment~{ControlSpec}.
 minimal ||TestController = (Environment || Controller).
-    
+
+assert Check = ([]<>Arrives -> ($release_checklist))

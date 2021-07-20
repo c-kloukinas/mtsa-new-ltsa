@@ -13,7 +13,7 @@
 
 
 //Size of Board
-const MaxRow = 4				
+const MaxRow = 4
 const MaxCol = 4
 const MinRow = 1			// Do not change
 range Rows = MinRow..MaxRow	// Do not change
@@ -26,16 +26,16 @@ const MinPiece = 0			// Do not change
 const P = MinPiece			// Do not change
 ||Player = [P]:Piece(1,1).
 
-//Bricks				
-const MaxBrick = 2   
-||B1 = [1]:Piece(3,3).		
-||B2 = [2]:Piece(2,2).		
-//||B3 = [3]:Piece(4,4).	
-//||B4 = [4]:Piece(6,1).	
+//Bricks
+const MaxBrick = 2
+||B1 = [1]:Piece(3,3).
+||B2 = [2]:Piece(2,2).
+//||B3 = [3]:Piece(4,4).
+//||B4 = [4]:Piece(6,1).
 //||B5 = [5]:Piece(6,2).
 ||Game = (  B1 || B2  || // B3  || // B4 ||
 			Dispatcher || Player  || CheckLive || CheckSafe || CheckLive || IllegalPosition).
-const MinBrick = 1  				// Do not change			
+const MinBrick = 1  				// Do not change
 const MaxPiece = MaxBrick			// Do not change
 range Bricks = MinBrick..MaxBrick	// Do not change
 range Pieces = P..MaxPiece			// Do not change
@@ -50,35 +50,37 @@ set Obstacles  = {	setPos[2][3],setPos[4][1]   }
 CheckLive = NotLiveChecking,
 NotLiveChecking = ([p:Pieces].getPos[r:Rows][c:Cols] -> NotLiveChecking | startLiveCheck -> CheckWinPos[1]),
 														//Change here. Assumes number of rows and cols are less than 10.
-CheckWinPos[b:Bricks] = ([b].getPos[r:Rows][c:Cols] ->  if ((r==3 && c == 2) || (r == 2 && c == 4) 
+CheckWinPos[b:Bricks] = ([b].getPos[r:Rows][c:Cols] ->  if ((r==3 && c == 2) || (r == 2 && c == 4)
 				//									    || (r == 4 &&  c == 1) //|| (r == 5 && c == 4)
 				//										||  (r == 6 &&  c == 3) || (r == 6 && c == 5)
-				//										|| 	(r == 7 &&  c == 3) 													
+				//										|| 	(r == 7 &&  c == 3)
 														) then CheckWinPos[b+1] else EndCheck),
 														////////////////
-CheckWinPos[MaxBrick+1] = Win, 
+CheckWinPos[MaxBrick+1] = Win,
 EndCheck = (checkLiveDone -> CheckLive),
 Win = (win -> Win).
 
 
 //// End Config
-
-assert LIVE = <>(win)
-assert Witness = !LIVE	
-assert LIVERank = win		
-
 set OutOfBoard = {setPos[MinRow-1][c:Cols], setPos[MaxRow+1][c:Cols], setPos[r:Rows][MinCol-1], setPos[r:Rows][MaxCol+1]}
 set Sets = {setPos[r:Rows][c:Cols]}
 set Gets = {getPos[r:Rows][c:Cols]}
 set SafePositions = {Sets\{Obstacles,OutOfBoard}}
-fluent PosPiece[p:Pieces][r:Rows][c:Cols] = <[p].getPos[r][c],[p].Gets\{getPos[r][c]}>  
-set Checks = {checkLiveDone, checkSafeOk, startLiveCheck, startSafeCheck,lose,win}
+fluent PosPiece[p:Pieces][r:Rows][c:Cols] = <[p].getPos[r][c],[p].Gets\{getPos[r][c]}>
+set Checks = {checkLiveDone, checkSafeOk, startLiveCheck, startSafeCheck,win}
 set Moves = {down,left,right,up}
 set Controllable = {[p:Pieces].{Sets,Gets},Moves,Checks}
- 
+
+set Alphabet = {Controllable, [b:Bricks].{Sets,Gets}}
+
+assert LIVE = <>(win)
+assert Witness = !LIVE
+fluent Win_no_asterisk = <win,Alphabet\{win}> initially 0
+assert LIVERank = Win_no_asterisk
+
 Piece(R=MinRow, C=MinCol) = Pos[R][C],
 Pos[r:Rows][c:Cols] = (
-								setPos[nr:Rows][nc:Cols]->Pos[nr][nc] | 
+								setPos[nr:Rows][nc:Cols]->Pos[nr][nc] |
 								getPos[r][c] -> Pos[r][c]
 								) + {Gets, Sets}.
 
@@ -89,13 +91,12 @@ NotSafeChecking = ([p:Pieces].getPos[r:Rows][c:Cols] -> NotSafeChecking | startS
 //For every piece q
 //Check if the have same location
 CheckTwoPieces[p:Pieces][q:Pieces] = ([p].getPos[r:Rows][c:Cols] -> [q].getPos[r2:Rows][c2:Cols] -> if (r2 == r && c2 == c) then Lose else CheckTwoPieces[p][q+1]),
-CheckTwoPieces[p:Pieces][MaxPiece+1] = CheckPiece[p+1], 
+CheckTwoPieces[p:Pieces][MaxPiece+1] = CheckPiece[p+1],
 CheckPiece[MaxPiece] = (checkSafeOk -> CheckSafe),
-//Lose = (lose -> Lose).
 Lose = STOP.
 
 
-//[p:Pieces].OutOfBoard -> IP | 
+//[p:Pieces].OutOfBoard -> IP |
 IllegalPosition = ([p:Pieces].Obstacles -> IP | [p:Pieces].SafePositions -> IllegalPosition),
 IP = (illegalPosition -> IP).
 IP = STOP.
@@ -121,33 +122,16 @@ marking = {win}
 nonblocking
 }
 
-/* 1 Ladrillo
-Controller [64] generated successfully.
-Expanded: 8614
-Used: 64
-Elapsed: 76880 ms
-*/
-
-
-
 controllerSpec GoalRank = {
 controllable = {Controllable}
 liveness = {LIVERank}
 }
-
-/* 1 Ladrillo
-Solving the LTS control problem.
-Environment states: 26022
-Game states: 26032
-Analysis time: 422294ms.
-Controller [64] generated successfully.
-*/
-
-
+assert Check = ([]<>LIVERank)
 
 heuristic ||CDCS= Game~{GoalDCS}.
 
 heuristic ||CRank = Game~{GoalRank}.
+minimal ||TestCRank = (CRank || Game).
 
 deterministic ||Test = CDCS@{Moves,win}.
 

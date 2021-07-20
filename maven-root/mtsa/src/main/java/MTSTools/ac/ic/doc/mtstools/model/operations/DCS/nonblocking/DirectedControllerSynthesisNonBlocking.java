@@ -84,7 +84,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private Set<Compostate<State, Action>> loop;
     private Set<Compostate<State, Action>> probablyWinningStates;
-    private Set<Compostate<State, Action>> olderProbablyWinningStates;
 
     /** Directed acyclic graph from a successor state to a precursor state. */
     private BidirectionalMap<Compostate<State, Action>, Compostate<State, Action>> dag;
@@ -142,7 +141,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         ccc = new HashSet<>();
         loop = new HashSet<>();
         probablyWinningStates = new HashSet<>();
-        olderProbablyWinningStates = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
@@ -183,7 +181,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         // TODO: makes test suite fail. Check it.
-        // assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
+        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
 
         statistics.end();
 
@@ -346,19 +344,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         } else if(closingALoop(child, parent)){
 
-            //boolean newLoopIsTheOldOne = false;
-            //System.err.println("olderProbablyWinningStatesSize: " + olderProbablyWinningStates.size());
-            //System.err.println("ProbablyWinningStates: " + probablyWinningStates.size());
-            if(loop.contains(child) && loop.contains(parent)){
-                //newLoopIsTheOldOne = true;
-                probablyWinningStates.clear();
-                probablyWinningStates.addAll(olderProbablyWinningStates);
-            }else{
-                gatherLoopStates(child);
-                olderProbablyWinningStates.clear();
-                olderProbablyWinningStates.addAll(probablyWinningStates);
-            }
-            //System.err.println("gatherLoopSize: " + loop.size());
+            gatherLoopStates(child);
 
             //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
             //if (probablyWinningStates.size()>0 && (!recommendation.action.isControllable() || !newLoopIsTheOldOne )){
@@ -583,7 +569,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             for(Compostate<State, Action> state: loop){
                 setError(state);
             }
-            propagateError(loop, null);
+            if (!isError(initial)){  // don't waste time propagating if initial state is already losing
+                propagateError(loop, null);
+            }
         } else{
             for(Compostate<State, Action> state : loop){
                 if(state.hasValidRecommendation()){
