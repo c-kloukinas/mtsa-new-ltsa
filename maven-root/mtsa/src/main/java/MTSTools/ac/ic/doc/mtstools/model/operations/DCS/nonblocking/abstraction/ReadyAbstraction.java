@@ -252,7 +252,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         if (result != null)
             return result;
         result = 0;
-        int score = 0;
         for (Integer lts : actionsToLTS.get(l)) {
             if (!actionsToLTS.get(t).contains(lts))
                 continue;
@@ -263,12 +262,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 dl = dl == null ? DirectedControllerSynthesisNonBlocking.INF : dl - 1;
                 if (dl > result)
                     result = dl;
-            } else {
-                score = 1;
             }
         }
-        if (result != DirectedControllerSynthesisNonBlocking.INF)
-            result += score;
         gapCache.get(l).put(t, result);
         return result;
     }
