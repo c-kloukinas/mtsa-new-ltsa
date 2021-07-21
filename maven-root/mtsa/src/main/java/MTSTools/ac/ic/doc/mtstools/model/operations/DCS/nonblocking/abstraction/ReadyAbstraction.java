@@ -219,12 +219,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 HDist currentDist = estimates.get(l).get(lts);
                 if (newlDist.compareTo(currentDist) < 0) {
                     estimates.get(l).set(lts, newlDist);
-                    debugLog("Upated estimate for l=%s lts=%d d=%s", l, lts, dt);
+                    debugLog("New estimate/shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, dt, l);
                     fresh.add(l);
-                    if (compostate.getTransitions().contains(l)) { // register only the shortest distances for enabled events
-                        debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, dt, l);
-                        registerShort(lts, newlDist);
-                    }
+                    registerShort(lts, newlDist);
                 }
             }
         }
@@ -243,12 +240,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     HDist newlDist = dl == DirectedControllerSynthesisNonBlocking.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
                     if (newlDist.compareTo(lDist) < 0) {
                         estimates.get(l).set(lts, newlDist);
-                        debugLog("CLOSURE: Updated estimate for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
+                        debugLog("CLOSURE: Updated estimate/shortest for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
                         fresh.add(l);
-                        if (compostate.getTransitions().contains(l)) {
-                            debugLog("CLOSURE: New shortest for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
-                            registerShort(lts, newlDist);
-                        }
+                        registerShort(lts, newlDist);
                     }
                 }
             }
