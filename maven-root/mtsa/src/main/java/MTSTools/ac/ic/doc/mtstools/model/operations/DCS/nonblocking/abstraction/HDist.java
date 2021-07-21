@@ -5,7 +5,7 @@ import MTSTools.ac.ic.doc.commons.relations.OrdPair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 
 /** This class represents the distance from a state to a goal. */
-class HDist extends OrdPair<Integer, Integer> {
+public class HDist extends OrdPair<Integer, Integer> {
 
     /** This value represents an infinite distance. */
     public static HDist chasm = new HDist(2, DirectedControllerSynthesisNonBlocking.INF);

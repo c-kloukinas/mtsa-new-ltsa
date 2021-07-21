@@ -19,6 +19,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 
 import java.util.*;
 import java.util.Set;
+import java.util.function.BiConsumer;
 
 import static java.util.Collections.*;
 import static org.junit.Assert.*;
@@ -27,6 +28,9 @@ import static org.junit.Assert.*;
 /** This class contains the logic to synthesize a controller for
  *  a deterministic environment using an informed search procedure. */
 public class DirectedControllerSynthesisNonBlocking<State, Action> extends DirectedControllerSynthesis<State, Action> {
+
+    /** Hook to be called with every expanded recommendation. */
+    public BiConsumer<Compostate<State, Action>, Recommendation<State, Action>> debugHook;
 
     /** Constant used to represent an infinite distance to the goal. */
     public static final int INF = Integer.MAX_VALUE;
@@ -67,8 +71,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Abstraction used to rank the transitions from a state. */
     private Abstraction<State, Action> abstraction;
 
+    // NOTE: made public for debugging purposes
     /** Queue of open states, the most promising state should be expanded first. */
-    Queue<Compostate<State, Action>> open;
+    public Queue<Compostate<State, Action>> open;
 
     /** Cache of states mapped from their basic components. */
     Map<List<State>,Compostate<State, Action>> compostates;
@@ -282,6 +287,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists. */
     private void expand(Compostate<State, Action> compostate, Recommendation<State, Action> recommendation) {
+        if (debugHook != null) debugHook.accept(compostate, recommendation);
+
         HAction<State, Action> action = recommendation.getAction();
         Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
         compostate.addChild(action, childCompostate);
