@@ -200,8 +200,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     dt = 1;
                 }
                 if (!(mt == 0 || (mt == 1 && targetStates.isEmpty()))) { // already best, skip search
-                    if (s.state.equals(t)) // a self-loop
-                        continue;
                     for (HState<State, Action> g : markedReachableStatesFromSource.keySet()) { // search for best
                         Integer mg = targetStates.contains(g.state) ? 0 : 1;
                         Integer dg = markedReachableStatesFromSource.get(g).get(l);
