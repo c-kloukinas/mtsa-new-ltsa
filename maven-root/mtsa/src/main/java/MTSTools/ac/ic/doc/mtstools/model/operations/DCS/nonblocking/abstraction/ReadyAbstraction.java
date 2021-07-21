@@ -161,10 +161,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             for (Pair<Action,State> transition : s.getTransitions()) {
                 HAction<State, Action> action = this.alphabet.getHAction(transition.getFirst());
-                if (!s.state.equals(transition.getSecond())) { // !s.isSelfLoop(action)
-                    readyInLTS.get(action).add(lts);
-                    vertices.add(action);
-                }
+                readyInLTS.get(action).add(lts);
+                vertices.add(action);
             }
         }
         for (HAction<State, Action> t : vertices) {
@@ -173,7 +171,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 Map<HAction<State, Action>, Integer> actionsLeadingToTfromS = manyStepsReachableActions.get(s).get(t);
                 if (actionsLeadingToTfromS != null) {
                     for (HAction<State, Action> l : actionsLeadingToTfromS.keySet()) {
-                        if (!l.equals(t) && s.contains(l) && !s.isSelfLoop(l)) { // we need an efficient s.contains(l) that returns false for self-loops
+                        if (!l.equals(t) && s.contains(l)) {
                             edges.put(l, t);
                         }
                     }
