@@ -333,6 +333,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
                     el.set(lts, shortest.get(lts).inc());
                 }
+
+                if (!this.actionsToLTS.get(l).contains(lts) && s.marked) {
+                    el.set(lts, getHDist(0, 1));
+                }
             }
         }
     }
