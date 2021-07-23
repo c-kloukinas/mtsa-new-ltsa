@@ -258,6 +258,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private void evaluate(Compostate<State, Action> compostate) {
         if (compostate.isLive()) //FIXME PONER UN ASSERT
             abstraction.eval(compostate);
+
+        System.err.println(String.format("[RA-EVAL] %s: %s", compostate, compostate.recommendations));
     }
 
 
@@ -288,6 +290,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  Internally this populates the transitions and expanded lists. */
     private void expand(Compostate<State, Action> compostate, Recommendation<State, Action> recommendation) {
         if (debugHook != null) debugHook.accept(compostate, recommendation);
+        System.err.println(String.format("[EXPANDED] %s | %s", compostate, recommendation.getEstimate()));
 
         HAction<State, Action> action = recommendation.getAction();
         Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));

@@ -1,5 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
+import static org.junit.Assert.assertTrue;
+
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -75,7 +77,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final List<Set<State>> defaultTargets;
 
     /** Whether the debug log is activated or not. */
-    private final static Boolean DEBUG_LOG = false;
+    private final static Boolean DEBUG_LOG = true;
 
     /** Used to log internal RA calculations for debugging purposes. */
     public static void debugLog(Object log, Object... strFmtArgs) {
@@ -171,7 +173,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 Map<HAction<State, Action>, Integer> actionsLeadingToTfromS = manyStepsReachableActions.get(s).get(t);
                 if (actionsLeadingToTfromS != null) {
                     for (HAction<State, Action> l : actionsLeadingToTfromS.keySet()) {
-                        if (!l.equals(t) && s.contains(l)) {
+                        if (!l.equals(t) && s.contains(l) && !s.isSelfLoop(l)) {
                             edges.put(l, t);
                         }
                     }
@@ -183,7 +185,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
 
     /** Evaluates the RA by exploring the graph and populating the estimates table. */
-    private void evaluateRA(Compostate<State, Action> compostate) {
+    private void evaluateRA2(Compostate<State, Action> compostate) {
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             Set<State> markedStates = this.defaultTargets.get(lts);
@@ -275,6 +277,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 dl = dl == null ? DirectedControllerSynthesisNonBlocking.INF : dl - 1;
                 if (dl > result)
                     result = dl;
+            } else if (actionsToLTS.get(l).contains(lts) && s.contains(t)) {
+                result = DirectedControllerSynthesisNonBlocking.INF;
             }
         }
         gapCache.get(l).put(t, result);
@@ -349,8 +353,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         for (HAction<State, Action> action : compostate.getTransitions()) {
             HEstimate<State, Action> estimate = estimates.get(action);
             estimate.sortDescending();
-            if (compostate.addRecommendation(action, estimate))
+            if (compostate.addRecommendation(action, estimate)) {
+                debugLog("ACTION %s invalid: %s", action, estimate);
                 break;
+            }
         }
         compostate.rankRecommendations();
         compostate.initRecommendations();
@@ -435,8 +441,16 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedStatesFromSource = markedReachableStates.get(source);
             Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> reachableStatesFromSource = manyStepsReachableStates.get(source);
             for (HState<State, Action> destination : reachableStatesFromSource.keySet()) {
-                if (destination.marked/*isMarked()*/)
-                    markedStatesFromSource.put(destination, reachableStatesFromSource.get(destination));
+                if (destination.marked/*isMarked()*/) {
+                    Map<HAction<State, Action>, Integer> distancesForActions =  new HashMap<>();
+                    for(HAction<State, Action> firstAction : reachableStatesFromSource.get(destination).keySet()) {
+                        if (!source.isSelfLoop(firstAction)) {
+                            distancesForActions.put(firstAction, reachableStatesFromSource.get(destination).get(firstAction));
+                        }
+
+                    }
+                    markedStatesFromSource.put(destination, distancesForActions);
+                }
             }
         }
     }
@@ -496,4 +510,185 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         }
         return stash.get(index);
     }
+
+
+
+
+
+        // ################################################################################
+        // ################################################################################
+        // ################################ prueba de concepto ############################
+        // ################################################################################
+        // ################################################################################
+
+        private Integer addSaturado(Integer a, Integer b) {
+            // TODO; esto en readlida no es correcto, pero funciona para probar rápido porque no tenemos distancais muy grndes.
+            // El infinito es un valor especial hardcodeado.
+            // Después lo corrijo
+            if (a == DirectedControllerSynthesisNonBlocking.INF || b == DirectedControllerSynthesisNonBlocking.INF) {
+                return DirectedControllerSynthesisNonBlocking.INF;
+            } else {
+                return a + b;
+            }
+        }
+        /** Evaluates the RA by exploring the graph and populating the estimates table. */
+        private void evaluateRA(Compostate<State, Action> compostate) {
+            Map<HAction<State, Action>, Map<HAction<State, Action>, Integer>> dist = new HashMap<>();
+
+            for (HAction<State, Action> from : vertices) {
+                Map<HAction<State, Action>, Integer> fromDistances = new HashMap<>();
+                for (HAction<State, Action> to : vertices) {
+                    Integer fromToDistance = DirectedControllerSynthesisNonBlocking.INF;
+                    if (from == to) {
+                        fromToDistance = 0;
+                    } else if (edges.getV(from).contains(to)) {
+                        fromToDistance = gap(compostate, from, to);
+                    }
+                    debugLog("INITIAL gap %s--%s: %d", from, to, fromToDistance);
+
+                    fromDistances.put(to, fromToDistance);
+                }
+                dist.put(from, fromDistances);
+            }
+
+
+            for (HAction<State, Action> i : vertices) {
+                for (HAction<State, Action> j : vertices) {
+                    for (HAction<State, Action> k : vertices) {
+                        Integer sum = addSaturado(dist.get(i).get(k), dist.get(k).get(j));
+                        if (sum < dist.get(i).get(j)) {
+                            dist.get(i).put(j, sum);
+                        }
+                    }
+                }
+            }
+
+            // lts -> action ->  -> distancia_a_marcado
+            Map<Integer, Map<HAction<State, Action>, HDist>> distActionToMarcadoParaCadaLTS = new HashMap<>();
+            for (int lts = 0; lts < this.ltss.size(); ++lts) {
+                distActionToMarcadoParaCadaLTS.put(lts, new HashMap<>());
+                for (HAction<State, Action> action : vertices) {
+                    distActionToMarcadoParaCadaLTS.get(lts).put(action, HDist.chasm);
+                }
+            }
+
+
+            for (int lts = 0; lts < this.ltss.size(); ++lts) {
+                Set<State> targetStates = compostate.getTargets(lts);
+                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedReachableStatesFromSource = markedReachableStates.get(s);
+                for (HState<State, Action> marked : markedReachableStatesFromSource.keySet()) {
+                    for (HAction<State, Action> lastActionInRA : markedReachableStatesFromSource.get(marked).keySet()) {
+                        for (HAction<State, Action> firstActionInRA : vertices) {
+                            Integer m = targetStates.contains(marked) ? 0 : 1;
+                            Integer d = addSaturado(
+                                dist.get(firstActionInRA).get(lastActionInRA),
+                                markedReachableStatesFromSource.get(marked).get(lastActionInRA));
+                            HDist thisHDist = getHDist(m, d);
+                            HDist originalHDist = distActionToMarcadoParaCadaLTS.get(lts).get(firstActionInRA);
+
+                            // assertTrue("thisHDist not null", thisHDist != null);
+                            // assertTrue("originalHDist not null", originalHDist != null);
+
+                            if (thisHDist.compareTo(originalHDist) < 0) {
+                                debugLog("For lts=%d action=%s new best is %d: %s-(%d)->%s--.(%d).-->MARKED",
+                                    lts, firstActionInRA, thisHDist.getSecond(),
+                                    firstActionInRA, dist.get(firstActionInRA).get(lastActionInRA),
+                                    lastActionInRA, markedReachableStatesFromSource.get(marked).get(lastActionInRA));
+                                distActionToMarcadoParaCadaLTS.get(lts).put(firstActionInRA, thisHDist);
+                            }
+
+                        }
+                    }
+
+                }
+            }
+
+            debugLog(actionsToLTS);
+            for (int lts = 0; lts < this.ltss.size(); ++lts) {
+                for (HAction<State, Action> action : compostate.getTransitions()) {
+                    HDist thisDist = distActionToMarcadoParaCadaLTS.get(lts).get(action);
+                    if (thisDist.getSecond() != DirectedControllerSynthesisNonBlocking.INF) {
+                        estimates.get(action).set(lts, thisDist);
+                    } else if (!actionsToLTS.get(action).contains(lts)) {
+                        HAction<State, Action> bestPlanB = null;
+                        HDist bestDist = HDist.chasm;
+                        for (HAction<State, Action> planB : distActionToMarcadoParaCadaLTS.get(lts).keySet()) {
+                            HDist otherDist = distActionToMarcadoParaCadaLTS.get(lts).get(planB);
+                            if (otherDist.inc().compareTo(bestDist) < 0) {
+                                bestDist = otherDist.inc();
+                                bestPlanB = planB;
+                            }
+                        }
+                        debugLog("Redefining %s for lts=%s with planB=%s with dist=%d+1",
+                            action, lts, bestPlanB, bestDist.getSecond()-1);
+                        estimates.get(action).set(lts, bestDist);
+                    } else {
+                        debugLog("%s is infinite for lts=%s and is part of its alphabet", action, lts);
+                    }
+                }
+            }
+
+            // for (int lts = 0; lts < this.ltss.size(); ++lts) {
+            //     HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+            //     Set<State> markedStates = this.defaultTargets.get(lts);
+            //     Set<State> targetStates = compostate.getTargets(lts);
+            //     Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedReachableStatesFromSource = markedReachableStates.get(s);
+            //     for (Pair<Action,State> transitions : s.getTransitions()) {
+            //         HAction<State, Action> l = this.alphabet.getHAction(transitions.getFirst());
+            //         State t = transitions.getSecond();
+            //         if (t.equals(-1L))
+            //             continue;
+            //         Integer mt = 2, dt = DirectedControllerSynthesisNonBlocking.INF;
+            //         if (markedStates.contains(t)) {
+            //             mt = targetStates.contains(t) ? 0 : 1;
+            //             dt = 1;
+            //         }
+            //         if (!(mt == 0 || (mt == 1 && targetStates.isEmpty()))) { // already best, skip search
+            //             for (HState<State, Action> g : markedReachableStatesFromSource.keySet()) { // search for best
+            //                 Integer mg = targetStates.contains(g.state) ? 0 : 1;
+            //                 Integer dg = markedReachableStatesFromSource.get(g).get(l);
+            //                 if (dg == null)
+            //                     continue;
+            //                 if (mg < mt || (mg == mt && dg < dt)) {
+            //                     mt = mg;
+            //                     dt = dg;
+            //                 }
+            //             }
+            //         }
+            //         HDist newlDist = getHDist(mt, dt);
+            //         HDist currentDist = estimates.get(l).get(lts);
+            //         if (newlDist.compareTo(currentDist) < 0) {
+            //             estimates.get(l).set(lts, newlDist);
+            //             debugLog("New estimate/shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, dt, l);
+            //             fresh.add(l);
+            //             registerShort(lts, newlDist);
+            //         }
+            //     }
+            // }
+
+            // while (!fresh.isEmpty()) {
+            //     HAction<State, Action> t = fresh.poll();
+            //     for (HAction<State, Action> l : edges.getK(t)) {
+            //         Integer dtl = gap(compostate, l, t);
+            //         debugLog("At comp=%s gap(%s, %s)=%d", compostate, l, t, dtl);
+            //         for (int lts = 0; lts < this.ltss.size(); ++lts) {
+            //             if (readyInLTS.get(l).contains(lts))
+            //                 continue;
+            //             HDist tDist = estimates.get(t).get(lts);
+            //             HDist lDist = estimates.get(l).get(lts);
+            //             Integer dl = addDist(tDist.getSecond(), dtl);
+            //             HDist newlDist = dl == DirectedControllerSynthesisNonBlocking.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
+            //             if (newlDist.compareTo(lDist) < 0) {
+            //                 estimates.get(l).set(lts, newlDist);
+            //                 debugLog("CLOSURE: Updated estimate/shortest for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
+            //                 fresh.add(l);
+            //                 registerShort(lts, newlDist);
+            //             }
+            //         }
+            //     }
+
+            // }
+
+        }
 }
