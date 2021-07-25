@@ -1,8 +1,12 @@
-package ltsa.lts;
+package ltsa.lts.CompactStateTest;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import IntegrationTests.LTSTestsUtils;
 import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.CompositeState;
+import ltsa.lts.FileInput;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.LTSOutput;
 import org.junit.Assert;
 import org.junit.Test;
 
@@ -10,8 +14,7 @@ import java.io.File;
 import java.io.IOException;
 import java.util.Arrays;
 
-public class CompactStateGetAlphabetTest {
-
+public class GetAlphabetTest {
 
     private String resourceFolder = "./Alphabet";
     private static LTSTestsUtils myUtils;

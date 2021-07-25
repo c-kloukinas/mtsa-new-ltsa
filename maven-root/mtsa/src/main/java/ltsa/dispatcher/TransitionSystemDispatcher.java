@@ -779,6 +779,13 @@ public class TransitionSystemDispatcher {
         return isRefinement;
     }
 
+
+    public static <A> boolean isStronglyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
+        WeakSimulationSemantics refinement = new WeakSimulationSemantics(
+                Collections.emptySet());
+        return isRefinement(refines, refinedName, refined, refinedName, refinement,ltsOutput);
+    }
+
     public static boolean areConsistent(CompactState csA, CompactState csB, SemanticType semantic,
                                         LTSOutput ltsOutput) {
 

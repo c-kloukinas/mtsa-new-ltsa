@@ -1,5 +1,6 @@
 package MTSATests.parser;
 
+import static ltsa.dispatcher.TransitionSystemDispatcher.isStronglyBisimilar;
 import static org.junit.Assert.assertTrue;
 
 import java.util.Collections;
@@ -85,11 +86,9 @@ public class PropertyTests {
 		WeakSimulationSemantics weakSimulationSemantics = new WeakSimulationSemantics(
 				Collections.emptySet());
 
-		// Check LTS simulation through MTS refinement.
-		boolean refinement = TransitionSystemDispatcher.isRefinement(
+		boolean refinement = isStronglyBisimilar(
 				converter.convert(compiled.getComposition()), " original ",
-				converter.convert(expected.getComposition()), " synthesised ",
-				weakSimulationSemantics, new StandardOutput());
+				converter.convert(expected.getComposition()), " synthesised ", new StandardOutput());
 
 		assertTrue(refinement);
 	}
