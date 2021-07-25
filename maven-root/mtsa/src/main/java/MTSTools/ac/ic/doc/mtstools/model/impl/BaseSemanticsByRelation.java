@@ -35,8 +35,13 @@ public class BaseSemanticsByRelation implements ImplementationNotion, Refinement
 	}
 
 	public <S1, S2, A> boolean isARefinement(MTS<S1, A> mts1, MTS<S2, A> mts2) {
-		return this.isARefinement(mts1, mts2, mts1.getInitialState(), mts2.getInitialState());
+		return (getRefinement(mts1, mts2, mts1.getInitialState(), mts2.getInitialState()) != null);
 	}
+
+	public <S1, S2, A> BinaryRelation<S1, S2> getRefinement(MTS<S1, A> mts1, MTS<S2, A> mts2) {
+		return this.getRefinement(mts1, mts2, mts1.getInitialState(), mts2.getInitialState());
+	}
+
 
 	protected void setRelationConstructor(RelationConstructor relationConstructor) {
 		this.relationConstructor = relationConstructor;
@@ -47,7 +52,7 @@ public class BaseSemanticsByRelation implements ImplementationNotion, Refinement
 	}
 
 	public <S1, S2, A> boolean isARefinement(MTS<S1, A> mts1, MTS<S2, A> mts2, S1 state1, S2 state2) {
-		return (getRefinement(mts1,mts2, state1, state2) == null);
+		return (getRefinement(mts1,mts2, state1, state2) != null);
 	}
 
 
@@ -55,7 +60,7 @@ public class BaseSemanticsByRelation implements ImplementationNotion, Refinement
 		Validate.isTrue(areComparable(mts1, mts2), "The models do not have the same alphabet");
 		BinaryRelation<S1, S2> largestRelation = this.getRelationConstructor()
 				.getLargestRelation(mts1, mts2);
-		if (! largestRelation.contains(Pair.create(state1, state2)))
+		if (largestRelation.contains(Pair.create(state1, state2)))
 			return largestRelation;
 		else
 			return null;

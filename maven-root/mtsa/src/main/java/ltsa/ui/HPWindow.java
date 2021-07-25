@@ -3,6 +3,7 @@ package ltsa.ui;
 // This is an experimental version with progress & LTL property check
 
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
@@ -2583,11 +2584,15 @@ public class HPWindow extends JFrame implements Runnable {
                     ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " have different alphabet. Cannot proceed with bisimulation check.");
                } else {
                    ltsOutput.outln(" ");
-                   if (TransitionSystemDispatcher.isRefinement(refines, refined,
-                                                  refinementOptions.getRefinementSemantic(), ltsOutput)) {
-                       ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are bisimilar.");
+                   BinaryRelation<?, ?> refRel = TransitionSystemDispatcher.getRefinement(refines, refined,
+                           refinementOptions.getRefinementSemantic(), ltsOutput);
+
+                   if (refRel != null) {
+                       ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " are (" + refinementOptions.getRefinementSemantic().toString() + ") bisimilar.");
+                       ltsOutput.out("Bisimulation relation:");
+                       ltsOutput.outln(refRel.toString());
                    } else {
-                       ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
+                       ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
                    }
                }
             }

@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
@@ -36,8 +37,13 @@ public class BranchingByTransformationSemantics implements Refinement {
 		MTS<Integer,A> nExpanded = this.getExpansion().transform(n);
 		return this.getRefinement().isARefinement(m,nExpanded);
 	}
-	
-	
+
+	public <S1, S2, A> BinaryRelation<S1, S2> getRefinement(MTS<S1, A> m, MTS<S2, A> n) {
+		MTS<Integer,A> nExpanded = this.getExpansion().transform(n);
+		return (BinaryRelation<S1, S2>) this.getRefinement().getRefinement(m,nExpanded);
+	}
+
+
 
 	/**
 	 * @return  Returns the expansion.

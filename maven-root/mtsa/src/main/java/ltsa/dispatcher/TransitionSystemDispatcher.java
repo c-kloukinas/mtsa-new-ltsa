@@ -753,6 +753,27 @@ public class TransitionSystemDispatcher {
     }
 
     /**
+     * Returns <code>refinement relation</code>  between refines and refined using
+     * <code>semantic</code> as the semantic for the refinement check.
+     *
+     * @param refines
+     * @param refined
+     * @param semantic
+     * @param ltsOutput
+     * @return
+     */
+    public static BinaryRelation<?, ?> getRefinement(CompactState refines, CompactState refined, SemanticType semantic,
+                                                     LTSOutput ltsOutput) {
+
+        Refinement refinement = semantic.getRefinement();
+        MTS<Long, String> refinedMTS = AutomataToMTSConverter.getInstance().convert((CompactState) refined);
+        MTS<Long, String> refinesMTS = AutomataToMTSConverter.getInstance().convert((CompactState) refines);
+        return getRefinement(refinesMTS, refines.name, refinedMTS, refined.name, refinement, ltsOutput);
+    }
+
+
+
+    /**
      * Checks if <code>refines</code> model is a refinement of
      * <code>refined</code> using <code>refinement</code> parameter as the
      * refinement notion
@@ -772,12 +793,21 @@ public class TransitionSystemDispatcher {
         String refinedOuput = "model [" + refinedName + "] ";
         ltsOutput.outln("Does MTS " + refinesOutput + "refine MTS " + refinedOuput + "? Verifying...");
         long initialTime = System.currentTimeMillis();
-        boolean isRefinement = refinement.isARefinement(refined, refines);
+        BinaryRelation<?, ?> refRel = refinement.getRefinement(refined, refines);
+        boolean isRefinement = (refRel != null);
         String refinesString = (isRefinement) ? "Yes" : "No";
         // ltsOutput.outln("Verified that " + refinesOutput + refinesString
         ltsOutput.outln(refinesString + ". (" + (System.currentTimeMillis() - initialTime) + "ms.)");
         return isRefinement;
     }
+
+    public static <A> BinaryRelation<?, ?> getRefinement(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName,
+                                                         Refinement refinement, LTSOutput ltsOutput) {
+
+        return refinement.getRefinement(refined, refines);
+    }
+
+
 
 
     public static <A> boolean isStronglyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
