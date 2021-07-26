@@ -524,7 +524,7 @@ public class TransitionSystemDispatcher {
      * @param compositeState
      * @param ltsOutput
      */
-    public static void determinise(CompositeState compositeState, LTSOutput ltsOutput) {
+        public static void determinise(CompositeState compositeState, LTSOutput ltsOutput) {
         TransitionSystemDispatcher.compose(compositeState, ltsOutput);
         CompactState deterministic = determinise(compositeState.getComposition(), ltsOutput);
         compositeState.setComposition(deterministic);
