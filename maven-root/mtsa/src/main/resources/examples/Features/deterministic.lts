@@ -1,0 +1,16 @@
+/*
+The deterministic keyword produces a deterministic LTS that preserves that traces of the original one.
+It can be used with sequential and composite processes.
+
+Note that in composite processes the keyword takes precedence over hiding.
+*/
+
+deterministic A = (a -> b -> A | a -> c -> A).
+
+
+B = (a -> b -> B | a -> c -> B).
+deterministic ||COMP = (B)\{a}.
+
+
+C = (a -> b -> C | a -> c -> C)\{a}.
+deterministic ||COMP2 = (C).

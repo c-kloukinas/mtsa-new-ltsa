@@ -36,8 +36,7 @@ public class DeterministicTests {
 
     private MTS<Long, String> compileDeterministic(String FSP, String modelName) {
         CompositeState cs = compileCS(FSP, modelName);
-        determinise(cs, new EmptyLTSOuput());
-        return converter.convert(cs.getComposition());
+        return converter.convert(determinise(cs.getComposition(), new EmptyLTSOuput()));
     }
 
     @Nullable
@@ -67,6 +66,15 @@ public class DeterministicTests {
         abstractTest("A = (a -> b -> A | a->END | b->STOP).", "A", "A = (a -> b -> A | b -> STOP).", "A");
     }
 
+
+    @Test
+    public void tauTransitionsTest() {
+    abstractTest(
+        "B = (a -> b -> B | a -> c -> B)\\{a}. \n" + "||COMP = (B).",
+        "COMP",
+        "A = ({b,c} -> A).",
+        "A");
+    }
 
   public void abstractTest(
       String abstractFSP, String abstractName, String expected, String expectedName) {

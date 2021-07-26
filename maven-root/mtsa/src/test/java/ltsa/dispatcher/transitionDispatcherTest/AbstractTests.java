@@ -58,6 +58,16 @@ public class AbstractTests {
     abstractTest("A = (a -> b -> A | a->STOP | b->END). ||COMP = (A).", "COMP", "A = (a? -> A | b? -> A).", "A");
   }
 
+  @Test
+  public void withMaybesTest() {
+    abstractTest(
+        "B = (a -> b -> B | b? -> B). \n" + "abstract ||COMP = (B).",
+        "COMP",
+        "A = (a -> (b -> A | a? -> B) | b? -> A), B = (a? -> B | b? -> B).",
+        "A");
+  }
+
+
   public void abstractTest(
       String abstractFSP, String abstractName, String expected, String expectedName) {
 
@@ -67,15 +77,6 @@ public class AbstractTests {
             " original ",
             compile(expected, expectedName),
             " synthesised ",
-            SemanticType.STRONG.getRefinement(),
-            new StandardOutput()));
-
-    assertFalse(
-        TransitionSystemDispatcher.isRefinement(
-            compile(expected, expectedName),
-            " synthesised ",
-            compileAbstract(abstractFSP, abstractName),
-            " original ",
             SemanticType.STRONG.getRefinement(),
             new StandardOutput()));
 

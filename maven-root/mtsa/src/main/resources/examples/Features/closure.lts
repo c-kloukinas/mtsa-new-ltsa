@@ -1,0 +1,14 @@
+/*
+The closure keyword adds new transitions to the LTS resulting
+from compiling an FSP process according to the transitive
+closure of the transition relation over tau (silent) events
+
+The keyword can be used with sequential and composite processes.
+
+*/
+
+closure A = (a -> b -> A)\{b}.
+
+
+B = (d -> a -> b -> B | d -> a -> c -> B).
+closure ||COMP = (B)\{a}.
