@@ -808,12 +808,13 @@ public class TransitionSystemDispatcher {
     }
 
 
+    public static <A> boolean isWeaklyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
+        return isRefinement(refines, refinedName, refined, refinedName,  SemanticType.WEAK.getRefinement(),ltsOutput);
+    }
 
 
     public static <A> boolean isStronglyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
-        WeakSimulationSemantics refinement = new WeakSimulationSemantics(
-                Collections.emptySet());
-        return isRefinement(refines, refinedName, refined, refinedName, refinement,ltsOutput);
+        return isRefinement(refines, refinedName, refined, refinedName,  SemanticType.STRONG.getRefinement() ,ltsOutput);
     }
 
     public static boolean areConsistent(CompactState csA, CompactState csB, SemanticType semantic,

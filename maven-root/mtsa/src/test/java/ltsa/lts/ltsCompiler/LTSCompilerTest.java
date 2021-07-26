@@ -1,6 +1,10 @@
-package ltsa.lts;
+package ltsa.lts.ltsCompiler;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.LTSException;
+import ltsa.lts.LTSInput;
+import ltsa.lts.LTSInputString;
 import org.junit.Assert;
 import org.junit.Test;
 

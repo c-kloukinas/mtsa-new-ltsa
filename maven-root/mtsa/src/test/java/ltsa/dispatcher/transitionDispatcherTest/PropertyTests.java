@@ -1,4 +1,4 @@
-package MTSATests.parser;
+package ltsa.dispatcher.transitionDispatcherTest;
 
 import static ltsa.dispatcher.TransitionSystemDispatcher.isStronglyBisimilar;
 import static org.junit.Assert.assertTrue;

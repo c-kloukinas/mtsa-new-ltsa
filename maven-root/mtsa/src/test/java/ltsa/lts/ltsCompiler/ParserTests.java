@@ -1,4 +1,4 @@
-package MTSATests.parser;
+package ltsa.lts.ltsCompiler;
 
 import IntegrationTests.TestLTSCompose;
 import MTSAClient.ac.ic.doc.mtsa.MTSCompiler;
@@ -20,7 +20,7 @@ import static org.junit.Assert.fail;
  *
  * @author lnahabedian
  */
-public class testParserLabelTest {
+public class ParserTests {
 
     @Test
     public void testPropertyInComposite() throws Exception {
