@@ -2580,7 +2580,7 @@ public class HPWindow extends JFrame implements Runnable {
                     ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based bisimulation will be applied.");
                 }
 
-               if (!Arrays.equals(refines.getAlphabet(), refined.getAlphabet())) {
+                if (!(new HashSet<String>(Arrays.asList(refines.getAlphabet())).equals(new HashSet<String>(Arrays.asList(refined.getAlphabet()))))) {
                     ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " have different alphabet. Cannot proceed with bisimulation check.");
                } else {
                    ltsOutput.outln(" ");
