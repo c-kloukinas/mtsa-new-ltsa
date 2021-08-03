@@ -77,7 +77,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final List<Set<State>> defaultTargets;
 
     /** Whether the debug log is activated or not. */
-    private final static Boolean DEBUG_LOG = true;
+    private final static Boolean DEBUG_LOG = false;
 
     /** Used to log internal RA calculations for debugging purposes. */
     public static void debugLog(Object log, Object... strFmtArgs) {
