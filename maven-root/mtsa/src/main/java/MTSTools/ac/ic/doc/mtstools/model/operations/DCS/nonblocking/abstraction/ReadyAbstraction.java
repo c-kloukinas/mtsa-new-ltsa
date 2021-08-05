@@ -443,9 +443,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 if (destination.marked/*isMarked()*/) {
                     Map<HAction<State, Action>, Integer> distancesForActions =  new HashMap<>();
                     for(HAction<State, Action> firstAction : reachableStatesFromSource.get(destination).keySet()) {
-                        if (!source.isSelfLoop(firstAction)) {
                             distancesForActions.put(firstAction, reachableStatesFromSource.get(destination).get(firstAction));
-                        }
 
                     }
                     markedStatesFromSource.put(destination, distancesForActions);
