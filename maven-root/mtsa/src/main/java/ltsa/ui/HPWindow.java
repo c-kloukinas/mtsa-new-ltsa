@@ -122,6 +122,7 @@ public class HPWindow extends JFrame implements Runnable {
     JMenuItem check_progress;
     JMenuItem check_reachable; // check_stop,
     JMenuItem check_deterministic;
+    JMenuItem check_legality;
     JMenuItem build_parse;
     JMenuItem build_compile;
     JMenuItem build_compose;
@@ -681,6 +682,10 @@ public class HPWindow extends JFrame implements Runnable {
         check_deterministic.addActionListener(new DoAction(DO_deterministic));
         check.add(check_deterministic);
 
+        check_legality = new JMenuItem("Legality");
+        check_legality.addActionListener(new DoAction(DO_LEGALITY));
+        check.add(check_legality);        
+        
         mts = new JMenu("MTS");
         check.add(mts);        
 
@@ -867,6 +872,7 @@ public class HPWindow extends JFrame implements Runnable {
     static final int DO_EXPLORATION_RESUME = 23;
     static final int DO_EXPLORATION_MANUAL = 24;
     static final int DO_deterministic = 999;
+    static final int DO_LEGALITY = 27;
     // Naha
 
     private static final int DO_RUNENACTORS = 17;
@@ -979,6 +985,8 @@ public class HPWindow extends JFrame implements Runnable {
                 case DO_BISIMULATION:
                     doBisimulation();
                     break;
+                case DO_LEGALITY:
+                    doLegality();
                 case DO_DEADLOCK:
                     showOutput();
                     doDeadlockCheck();
@@ -1455,7 +1463,7 @@ public class HPWindow extends JFrame implements Runnable {
             } else if (source == randomSeed) {
                 JFrame randomSeedDialog = new RandomSeedDialog();
                 randomSeedDialog.setVisible(true);
-            }
+            } 
         }
     }
 
@@ -2590,6 +2598,36 @@ public class HPWindow extends JFrame implements Runnable {
                        ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
                    }
                }
+            }
+
+            postState(current);
+        }
+    }
+
+    private void doLegality() {
+        if (compileIfChange() && current != null) {
+            LegalityOptions legalityOptions = new LegalityOptions(current.machines, labelSetConstants);
+            String[] models = getMachinesNames();
+            
+            SemanticType[] semanticTypes = {SemanticType.STRONG, SemanticType.WEAK};
+            
+            
+
+
+            final LegalityWindow legalityWindow = new LegalityWindow(this, legalityOptions);
+            legalityWindow.setLocation(this.getX() + 100, this.getY() + 100);
+            legalityWindow.pack();
+            legalityWindow.setVisible(true);
+            if (legalityOptions.isValid()) {
+
+                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, null);
+                a.composeNoHide();
+                
+                CompactState source = legalityOptions.getSourceModel();
+                CompactState target = legalityOptions.getTargetModel();
+                boolean isThereAProb = false;
+                showOutput();
+
             }
 
             postState(current);

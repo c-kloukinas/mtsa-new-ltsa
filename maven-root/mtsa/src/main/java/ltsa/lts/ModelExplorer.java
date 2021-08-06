@@ -40,10 +40,16 @@ public class ModelExplorer {
 		int nsucc = 0; // count of feasible successor transitions
 		int highs = 0; // eligible high priority actions
 		
+		// Legality
+		LegalityCheck legality = new LegalityCheck();
+		
+		
 		// first check number of possible successors
 		for (int i = 0; i < ctx.Nmach; i++) {// foreach machine
 			EventState p = ctx.sm[i].states[state[i]];
+			doLegalityCheck(ctx, i, p);
 			while (p != null) { // foreach transition
+			    legality.addTransitions(ctx, i, p);
 				EventState tr = p;
 				tr.path = trs[tr.event];
 				trs[tr.event] = tr;
@@ -55,6 +61,7 @@ public class ModelExplorer {
 							&& tr.event != ctx.asteriskEvent)
 						++highs;
 				}
+				
 				p = p.list;
 			}
 		}
@@ -133,7 +140,12 @@ public class ModelExplorer {
 			return mergeAsterisk(ctx, transitions, asteriskTransitions);
 	}
 	
-	private static void computeTauTransitions(ModelExplorerContext ctx, EventState first, int[] state, List v) {
+	private static void doLegalityCheck(ModelExplorerContext ctx, int i, EventState p) {
+        // TODO Auto-generated method stub
+        
+    }
+
+    private static void computeTauTransitions(ModelExplorerContext ctx, EventState first, int[] state, List v) {
 		EventState down = first;
 		while (down != null) {
 			EventState across = down;

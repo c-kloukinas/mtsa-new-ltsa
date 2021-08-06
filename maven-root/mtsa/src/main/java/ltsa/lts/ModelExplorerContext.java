@@ -17,4 +17,6 @@ public class ModelExplorerContext {
 	public MyList compTrans;									// list of transitions
 	public boolean[] violated;									// true if this property already violated
 	public String[] actionName;
+	
+	public String[] legalityActions; 
 }
