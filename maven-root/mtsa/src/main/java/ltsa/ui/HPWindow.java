@@ -988,6 +988,7 @@ public class HPWindow extends JFrame implements Runnable {
                     break;
                 case DO_LEGALITY:
                     doLegality();
+                    break;
                 case DO_DEADLOCK:
                     showOutput();
                     doDeadlockCheck();
@@ -2627,8 +2628,10 @@ public class HPWindow extends JFrame implements Runnable {
                 	legalityOptions.actionSet
         		));
 
-                Analyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actionSet);
+                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actionSet);
                 a.composeNoHide();
+                a.printResult();
+                ltsOutput.outln("==== Legality check finished ====");
             }
 
             //postState(current);

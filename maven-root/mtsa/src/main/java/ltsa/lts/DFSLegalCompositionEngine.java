@@ -14,19 +14,20 @@ import ltsa.lts.util.LTSUtils;
 public class DFSLegalCompositionEngine extends DFSCompositionEngine implements CompositionEngine {
 	private int sourceMachineIndex;
 	private int targetMachineIndex;
-	private LabelSet actionSetIndex;
 	private Vector<String> sourceControlledTransitions;
+	private List<int[]> illegalStates;
+	
+	private static boolean isDebug = false;
 
 	public DFSLegalCompositionEngine(StateCodec coder, int sourceMachineIndex, int targetMachineIndex, LabelSet actionSetIndex) {
 		super(coder);
 
-		//this.coder= coder;
 		this.sourceMachineIndex = sourceMachineIndex;
 		this.targetMachineIndex = targetMachineIndex;
 		this.sourceControlledTransitions = actionSetIndex.actions;
+		this.illegalStates = new ArrayList<int[]>();
 	}
-	
-	
+
 	public void processNextState() {
 		int[] state = coder.decode(getNextState());
 		analysed.markNextState(ctx.stateCount++);
@@ -63,15 +64,18 @@ public class DFSLegalCompositionEngine extends DFSCompositionEngine implements C
 		EventState targetState = ctx.sm[targetMachineIndex].states[currentTargetStateIndex];
 		ArrayList<String> targetTransitions = getTransitionsForState(ctx.sm[targetMachineIndex], targetState);
 
+		if (isDebug) {
+	        this.output.outln(String.format("state: %s",Arrays.toString(state)));
+	        this.output.outln(String.format("source trans: %s",sourceTransitions));
+	        this.output.outln(String.format("target trans: %s",targetTransitions));
+		    
+		}
 
-		this.output.outln(String.format("state: %s",Arrays.toString(state)));
-		this.output.outln(String.format("source trans: %s",sourceTransitions));
-		this.output.outln(String.format("target trans: %s",targetTransitions))
-		
 		// si targetState tiene una transicion saliente que no esta en controlablesDeA entonces sourceState tambien la tiene
 		for (String transition: targetTransitions) {
 			if (!sourceControlledTransitions.contains(transition)) {
 				if (!sourceTransitions.contains(transition) && sourceAlphabet.contains(transition)) {
+				    this.illegalStates.add(state);
 					this.output.outln(String.format("Illegal: %s; action: %s", Arrays.toString(state), transition));
 				}
 			}
@@ -91,5 +95,20 @@ public class DFSLegalCompositionEngine extends DFSCompositionEngine implements C
 
 		return trans;
 	}
+
+    public void printResult() {
+        if (this.illegalStates.isEmpty()) {
+            this.output.outln("No illegal states found.");
+        } else {
+            this.output.outln("Illegal states found");
+            
+            for (int[] state : this.illegalStates) {
+                this.output.outln(Arrays.toString(state));    
+            }
+            
+        }
+        
+    }
+
 	
 }

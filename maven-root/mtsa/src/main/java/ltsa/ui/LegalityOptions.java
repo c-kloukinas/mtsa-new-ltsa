@@ -23,7 +23,7 @@ public class LegalityOptions {
     }
 
     public boolean isValid() {
-        return true;
+        return (source != target) && (actionSet != null);
     }
 
     public CompactState getSourceModel() {
