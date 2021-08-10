@@ -9,7 +9,9 @@ import ltsa.ui.StandardOutput;
 import java.io.File;
 import java.io.IOException;
 
-
+/**
+ * Wrapper for LTSCompiler that can produce CompositeState or MTS representations of processes defined in FSP
+ */
 
 public class MTSCompiler {
 	

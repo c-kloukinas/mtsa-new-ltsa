@@ -524,7 +524,7 @@ public class TransitionSystemDispatcher {
      * @param compositeState
      * @param ltsOutput
      */
-    public static void determinise(CompositeState compositeState, LTSOutput ltsOutput) {
+        public static void determinise(CompositeState compositeState, LTSOutput ltsOutput) {
         TransitionSystemDispatcher.compose(compositeState, ltsOutput);
         CompactState deterministic = determinise(compositeState.getComposition(), ltsOutput);
         compositeState.setComposition(deterministic);
@@ -708,8 +708,14 @@ public class TransitionSystemDispatcher {
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
 		if (controller != null) {
-			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
-				new MTSAdapter<Long, String>(controller), compositeState.getName()));
+			CompactState compState = MTSToAutomataConverter.getInstance().convert(
+				new MTSAdapter<Long, String>(controller), compositeState.getName());
+
+            Vector<CompactState> result = new Vector<>(); //replace environment with controller.
+            result.add(compState);
+            compositeState.setMachines(result);
+            compositeState.compose(output);
+
 			output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
 			output.outln(statistics.toString());
 		} else {
@@ -747,6 +753,27 @@ public class TransitionSystemDispatcher {
     }
 
     /**
+     * Returns <code>refinement relation</code>  between refines and refined using
+     * <code>semantic</code> as the semantic for the refinement check.
+     *
+     * @param refines
+     * @param refined
+     * @param semantic
+     * @param ltsOutput
+     * @return
+     */
+    public static BinaryRelation<?, ?> getRefinement(CompactState refines, CompactState refined, SemanticType semantic,
+                                                     LTSOutput ltsOutput) {
+
+        Refinement refinement = semantic.getRefinement();
+        MTS<Long, String> refinedMTS = AutomataToMTSConverter.getInstance().convert((CompactState) refined);
+        MTS<Long, String> refinesMTS = AutomataToMTSConverter.getInstance().convert((CompactState) refines);
+        return getRefinement(refinesMTS, refines.name, refinedMTS, refined.name, refinement, ltsOutput);
+    }
+
+
+
+    /**
      * Checks if <code>refines</code> model is a refinement of
      * <code>refined</code> using <code>refinement</code> parameter as the
      * refinement notion
@@ -766,11 +793,28 @@ public class TransitionSystemDispatcher {
         String refinedOuput = "model [" + refinedName + "] ";
         ltsOutput.outln("Does MTS " + refinesOutput + "refine MTS " + refinedOuput + "? Verifying...");
         long initialTime = System.currentTimeMillis();
-        boolean isRefinement = refinement.isARefinement(refined, refines);
+        BinaryRelation<?, ?> refRel = refinement.getRefinement(refined, refines);
+        boolean isRefinement = (refRel != null);
         String refinesString = (isRefinement) ? "Yes" : "No";
         // ltsOutput.outln("Verified that " + refinesOutput + refinesString
         ltsOutput.outln(refinesString + ". (" + (System.currentTimeMillis() - initialTime) + "ms.)");
         return isRefinement;
+    }
+
+    public static <A> BinaryRelation<?, ?> getRefinement(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName,
+                                                         Refinement refinement, LTSOutput ltsOutput) {
+
+        return refinement.getRefinement(refined, refines);
+    }
+
+
+    public static <A> boolean isWeaklyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
+        return isRefinement(refines, refinedName, refined, refinedName,  SemanticType.WEAK.getRefinement(),ltsOutput);
+    }
+
+
+    public static <A> boolean isStronglyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
+        return isRefinement(refines, refinedName, refined, refinedName,  SemanticType.STRONG.getRefinement() ,ltsOutput);
     }
 
     public static boolean areConsistent(CompactState csA, CompactState csB, SemanticType semantic,
@@ -1567,7 +1611,10 @@ public class TransitionSystemDispatcher {
                 CompactState synthesiseController = synthesise(compositeState, compositeState.goal, output);
                 if (synthesiseController != null) {
                     synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController);
-                    compositeState.setComposition(synthesiseController);
+                    //compositeState.setComposition(synthesiseController);
+                    compositeState.machines.set(0,synthesiseController); //replace environment with controller
+                    compositeState.compose(output);
+
                 } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
                     composition.name = composition.name + ControlConstants.NO_CONTROLLER;
                 }
