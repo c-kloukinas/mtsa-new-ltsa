@@ -45,7 +45,7 @@ public class LegalityWindow extends JDialog { //JFrame {
     	//checkLegality(refinesModel, refinedModel);
     	this.legalityOptions.source = source;
     	this.legalityOptions.target = target;
-    	this.legalityOptions.actionSet = actionsComboBox.getSelectedIndex();
+    	this.legalityOptions.actionSet = (String) actionsComboBox.getSelectedItem();
     	
     	this.dispose();
     }
@@ -79,9 +79,10 @@ public class LegalityWindow extends JDialog { //JFrame {
         comboTargetMachine.setModel(new DefaultComboBoxModel(machines));
 
     	this.setTitle("Models to check legality");
+    	labelRefines.setText("is legal with respect to...");
     	//jLlabelModelsToCheck.setText("Models to check consistency");
     	jCheckBox1.setVisible(false);
-    	labelRefines.setVisible(false);
+    	labelRefines.setVisible(true);
         
         
         

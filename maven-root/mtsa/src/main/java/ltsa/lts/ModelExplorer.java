@@ -41,7 +41,7 @@ public class ModelExplorer {
 		int highs = 0; // eligible high priority actions
 		
 		// Legality
-		LegalityCheck legality = new LegalityCheck();
+		//LegalityCheck legality = new LegalityCheck();
 		
 		
 		// first check number of possible successors
@@ -49,7 +49,7 @@ public class ModelExplorer {
 			EventState p = ctx.sm[i].states[state[i]];
 			doLegalityCheck(ctx, i, p);
 			while (p != null) { // foreach transition
-			    legality.addTransitions(ctx, i, p);
+			    //legality.addTransitions(ctx, i, p);
 				EventState tr = p;
 				tr.path = trs[tr.event];
 				trs[tr.event] = tr;

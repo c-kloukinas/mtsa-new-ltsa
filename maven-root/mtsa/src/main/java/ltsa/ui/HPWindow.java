@@ -2607,30 +2607,26 @@ public class HPWindow extends JFrame implements Runnable {
     private void doLegality() {
         if (compileIfChange() && current != null) {
             LegalityOptions legalityOptions = new LegalityOptions(current.machines, labelSetConstants);
-            String[] models = getMachinesNames();
-            
-            SemanticType[] semanticTypes = {SemanticType.STRONG, SemanticType.WEAK};
-            
-            
-
-
             final LegalityWindow legalityWindow = new LegalityWindow(this, legalityOptions);
             legalityWindow.setLocation(this.getX() + 100, this.getY() + 100);
             legalityWindow.pack();
             legalityWindow.setVisible(true);
             if (legalityOptions.isValid()) {
+            	LabelSet actionSet = labelSetConstants.get(legalityOptions.actionSet);
 
-                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, null);
-                a.composeNoHide();
-                
-                CompactState source = legalityOptions.getSourceModel();
-                CompactState target = legalityOptions.getTargetModel();
-                boolean isThereAProb = false;
                 showOutput();
+                ltsOutput.outln("==== Legality check ====");
+                ltsOutput.outln(String.format("Is  %s legal with respect to %s over actions %s", 
+                	current.machines.get(legalityOptions.source).name,
+                	current.machines.get(legalityOptions.target).name,
+                	legalityOptions.actionSet
+        		));
 
+                Analyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actionSet);
+                a.composeNoHide();
             }
 
-            postState(current);
+            //postState(current);
         }
     }
 

@@ -15,7 +15,7 @@ public class LegalityOptions {
     public int target;
     public Vector<CompactState> machines;
     private Hashtable<String, LabelSet> labelSetConstants;
-    public int actionSet;
+    public String actionSet;
     
     public LegalityOptions(Vector<CompactState> machines, Hashtable<String,LabelSet> labelSetConstants) {
         this.machines =  machines;
