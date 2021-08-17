@@ -2627,10 +2627,10 @@ public class HPWindow extends JFrame implements Runnable {
                 	current.machines.get(legalityOptions.target).name,
                 	legalityOptions.actionSet
         		));
+                List<String> actions = (List<String>) actionSet.actions;
 
-                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actionSet);
+                Analyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actions);
                 a.composeNoHide();
-                a.printResult();
                 ltsOutput.outln("==== Legality check finished ====");
             }
 
