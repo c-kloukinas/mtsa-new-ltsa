@@ -90,7 +90,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action> extend
             return;
         }
         visited.add(current);
-        for(Pair<Action, State> child : plant.getTransitions(current)){
+        for(Pair<Action, State> child : reversedPlant.getTransitions(current)){
             if(states.contains(child.getSecond())){
                 backwardsDFS(child.getSecond(), states, visited, currentSCC);
             }
