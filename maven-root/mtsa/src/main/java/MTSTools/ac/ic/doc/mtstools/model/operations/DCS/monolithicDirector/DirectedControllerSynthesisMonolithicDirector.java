@@ -1,7 +1,9 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -11,7 +13,7 @@ import java.util.*;
 
 public class DirectedControllerSynthesisMonolithicDirector<State, Action> extends DirectedControllerSynthesis<State, Action> {
 
-    LTS<State, Action> plant;
+    MarkedWithIllegalLTSImpl<State, Action> plant;
     LTS<State, Action> reversedPlant;
 
     /** This method starts the monolithic directed synthesis of a director.
@@ -31,7 +33,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action> extend
             HashMap<Integer, Integer> guarantees,
             HashMap<Integer, Integer> assumptions)
     {
-        plant = ltss.get(0);
+        assert(ltss.get(0) instanceof MarkedWithIllegalLTSImpl);
+        plant = (MarkedWithIllegalLTSImpl<State, Action>) ltss.get(0);
+
         buildReversedPlant();
 
 
