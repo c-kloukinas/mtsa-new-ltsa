@@ -1,43 +1,53 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import gov.nasa.ltl.graph.SCC;
 
 import java.util.*;
 
-public class DirectedControllerSynthesisMonolithicDirector<State, Action> extends DirectedControllerSynthesis<State, Action> {
+/**This class implements the algorithm presented in
+ * Directed Control of Discrete Event Systems for Safety and Nonblocking
+ * Jing Huang, Student Member, IEEE, and Ratnesh Kumar, Fellow, IEEE.
+ * Thoug it is not made by the authors.**/
+public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
+    // the main plant to control
     MarkedWithIllegalLTSImpl<State, Action> plant;
+    // the reversed plant, for ease of use
     LTS<State, Action> reversedPlant;
 
+    Set<Action> controllables;
+    Set<Action> disturbances;
+
+    Set<State> X_e;
+
+    //aux structure
+    List<Set<State>> SLINs = new ArrayList<>();
+
     /** This method starts the monolithic directed synthesis of a director.
-     *  @param ltss, a list of only one MarkedLTSs, the composed environment.
-     *  @param controllable, the set of controllable actions.
-     *  @param reachability, a boolean indicating whether to pursue reachability or liveness. Always false
-     *  @param guarantees not used in nonblocking
-     *  @param assumptions not used in nonblocking
      *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
     public LTS<Long,Action> synthesize(
-            List<LTS<State, Action>> ltss,
-            Set<Action> controllable,
-            boolean reachability,
-            HashMap<Integer, Integer> guarantees,
-            HashMap<Integer, Integer> assumptions)
+            MarkedWithIllegalLTSImpl<State, Action> inputPlant,
+            Set<Action> inputControllable,
+            Set<Action> inputDisturbances)
     {
-        assert(ltss.get(0) instanceof MarkedWithIllegalLTSImpl);
-        plant = (MarkedWithIllegalLTSImpl<State, Action>) ltss.get(0);
+        Set<Action> auxIntersection = new HashSet<>(inputControllable);
+        auxIntersection.retainAll(inputDisturbances);
+        assert(auxIntersection.isEmpty()); //disturbances cannot be controllable
+
+        plant = inputPlant;
+        controllables = inputControllable;
+        disturbances = inputDisturbances;
 
         buildReversedPlant();
-
+        buildX_e();
 
 
         LTS<Long,Action> director;
@@ -53,6 +63,111 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action> extend
                 reversedPlant.addTransition(child.getSecond(), child.getFirst(), s);
             }
         }
+    }
+
+    /*see definition 2 in the paper*/
+    private void buildX_e(){
+        for (State s : plant.getStates()) {
+            boolean isTerminal = plant.getTransitions(s).isEmpty();
+            boolean isMarked = plant.isMarked(s);
+            boolean hasUncontrollable = false;
+            boolean hasUncontrollableNotDisturbance = false;
+            boolean hasControllable = false;
+            for (Pair<Action, State> child : plant.getTransitions(s)) {
+                Action a = child.getFirst();
+                if (!controllables.contains(a)) {
+                    hasUncontrollable = true;
+                    if (!disturbances.contains(a)) {
+                        hasUncontrollableNotDisturbance = true;
+                    }
+                } else {
+                    hasControllable = true;
+                }
+            }
+            if ((isMarked && !isTerminal && !hasUncontrollable)
+                    || (hasControllable && !hasUncontrollableNotDisturbance && hasUncontrollable)) {
+                //see definition 2 in paper
+                X_e.add(s);
+            }
+        }
+    }
+
+    private void algorithm4(){
+
+        SLINs.clear();
+        getSLINof(states);
+        //the result is in Slins
+
+    }
+
+    /*Algorithm 5 in the paper. Modifies input set of states.
+    * Needs SLINs to be cleared before calling this function*/
+    private void getSLINof(Set<State> states){
+        states.removeAll(plant.getIllegalStates());
+
+        int previousSize = 0;
+        while (previousSize != states.size()){
+            previousSize = states.size();
+            Iterator<State> it = states.iterator();
+            while(it.hasNext()){
+                if(forcedToLeave(it.next(), states)){
+                    it.remove();
+                }
+            }
+        }
+
+        List<Set<State>> potentialSLINs = partitionIntoSCC(states);
+        for (Set<State> potSLIN : potentialSLINs){
+            if (isNonBlocking(potSLIN)){
+                if(isInvariant(potSLIN)){
+                    SLINs.add(potSLIN);
+                } else{
+                    getSLINof(potSLIN);
+                }
+            }
+        }
+    }
+
+    /*checks if any state is forced to leave the input set of states */
+    private boolean isInvariant(Set<State> states){
+        for (State s : states){
+            if (forcedToLeave(s, states)){
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /*assumes the input is a strongly connected component. So checking nonblocking
+    * is just checking that is has a marked state */
+    private boolean isNonBlocking(Set<State> SCC){
+        for (State s : SCC){
+            if (plant.isMarked(s)){
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /*note that this function takes into account controlability as described
+    * in the paper. If "s" has only one controllable transition, it is forced to take it*/
+    private boolean forcedToLeave(State s, Set<State> goodStates){
+        boolean hasControllableToGoodState = false;
+        for(Pair<Action, State> child : plant.getTransitions(s)){
+            Action a = child.getFirst();
+            State childS = child.getSecond();
+            boolean aIsControllable = controllables.contains(a);
+            if (!aIsControllable && !goodStates.contains(childS)){
+                return true;
+            }
+            if (aIsControllable && goodStates.contains(childS)){
+                hasControllableToGoodState = true;
+            }
+        }
+        if(X_e.contains(s) && !hasControllableToGoodState){
+            return true;
+        }
+        return false;
     }
 
     /*receives a set of states, a part of the plant, and returns a partition of that set into Strongly
@@ -113,10 +228,5 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action> extend
             }
         }
         SCCorder.add(current);
-    }
-
-    /** Returns the statistic information about the procedure. */
-    public Statistics getStatistics() {
-        return statistics;
     }
 }

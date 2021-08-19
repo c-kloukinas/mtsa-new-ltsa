@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.impl;
 
 import MTSTools.ac.ic.doc.mtstools.model.MarkedLTS;
+import MTSTools.ac.ic.doc.mtstools.model.MarkedWithIllegalLTS;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -14,7 +15,7 @@ public class MarkedWithIllegalLTSImpl<State, Action> extends MarkedLTSImpl<State
         illegalStates = new HashSet<>();
     }
 
-    public Set<State> getMarkedStates() {
+    public Set<State> getIllegalStates() {
         return illegalStates;
     }
 
