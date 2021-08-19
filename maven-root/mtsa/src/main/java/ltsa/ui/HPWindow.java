@@ -2056,6 +2056,8 @@ public class HPWindow extends JFrame implements Runnable {
     private void liveness() {
         ltsOutput.clearOutput();
         compileIfChange();
+        long initialTime = System.currentTimeMillis();
+        ltsOutput.outln("Checking that "+ current.name +" satisfies FLTL property " + asserted);
         CompositeState ltl_property = AssertDefinition.compile(ltsOutput, asserted);
         // Silent compilation for negated formula
         CompositeState not_ltl_property = AssertDefinition.compile(
@@ -2065,6 +2067,8 @@ public class HPWindow extends JFrame implements Runnable {
                     not_ltl_property, this.setFair.isSelected(), ltsOutput);
             postState(current);
         }
+        ltsOutput.outln("Model check took " + (System.currentTimeMillis() - initialTime) + "ms.");
+
     }
 
     // ------------------------------------------------------------------------
