@@ -338,6 +338,15 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
                 if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
                     continue;
+
+                if (!actionsToLTS.get(l).contains(lts) && s.marked) {
+                    // Current state is marked and 'l' is not in the component's alphabet,
+                    // so taking 'l' means staying at a marked state.
+                    Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
+                    el.set(lts, getHDist(m, 1));
+                    continue;
+                }
+
                 HDist lDist = el.get(lts);
                 if (lDist == HDist.chasm) {
                     debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
