@@ -3,8 +3,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 
 import java.util.*;
@@ -27,6 +25,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
     //aux structure
     List<Set<State>> SLINs = new ArrayList<>();
+    List<Set<State>> SLAs = new ArrayList<>();
 
     /** This method starts the monolithic directed synthesis of a director.
      *  @return the controller for the environment in the form of an LTS that
@@ -95,14 +94,85 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     private void algorithm4(){
 
         SLINs.clear();
-        getSLINof(states);
-        //the result is in Slins
+        getSLINsof(states);
+        //the result is in SLINs
 
+        SLAs.clear();
+        getSLAsof(states);
+        //the result is in SLAs
+    }
+
+    /*Algorithm 6 in the paper. Given a reference set of states X_r,
+     * and a set of states X, computes SLA(X, X_r). The states that controllably stay in X or reach X_r.
+     * Input set X can be modified */
+    private void getSLAsof(Set<State> X, Set<State> X_r){
+        X.removeAll(plant.getIllegalStates());
+
+        int previousSize = 0;
+        while (previousSize != X.size()){
+            // in each iteration, remove U(X,X_r): the states of X that are not X_r attractable.
+            previousSize = X.size();
+            Set<State> stayIn = new HashSet<>(X);
+            stayIn.addAll(X_r);
+            Iterator<State> it = X.iterator();
+            while(it.hasNext()){
+                Set<State> current = new HashSet<>();
+                current.add(it.next());
+                if(!isAttractable(current, stayIn, X_r)){
+                    it.remove();
+                }
+            }
+        }
+
+        List<Set<State>> potentialSLINs = partitionIntoSCC(X);
+        for (Set<State> potSLIN : potentialSLINs){
+            Set<State> aux = new HashSet<>(potSLIN);
+            aux.addAll(X_r);
+            if (isAttractable(potSLIN, aux, X_r)){
+                SLAs.add(potSLIN);
+            } else{
+                getSLAsof(potSLIN, X_r); //TODO what's the point?
+            }
+        }
+    }
+
+    /*returns true if all statesInDoubt have a path to X_r only traversing states in
+    * "stayIn" and can controllably stay in "stayIn". X_r and statesInDoubt are subsets of "stayIn"*/
+    private boolean isAttractable(Set<State> statesInDoubt, Set<State> stayIn, Set<State> X_r){
+        for (State s : statesInDoubt){
+            if (forcedToLeave(s, stayIn)){
+                return false;
+            }
+        }
+
+        Set<State> predecesors = new HashSet<>(statesInDoubt);
+        predecesors.retainAll(predecesorsOfIn(X_r, stayIn));
+        if(predecesors.size() != statesInDoubt.size()){
+            //there is a stateInDoubt that cannot reach X_r through states in stayIn
+            return false;
+        }
+
+        return true;
+    }
+
+    private Set<State> predecesorsOfIn(Set<State> targets, Set<State> stayIn){
+        Queue<State> remaining = new LinkedList<>(targets);
+        Set<State> visited = new HashSet<>();
+        while(!remaining.isEmpty()){
+            State current = remaining.poll();
+            visited.add(current);
+            for(Pair<Action, State> parent : reversedPlant.getTransitions(current)){
+                State parentState = parent.getSecond();
+                if(stayIn.contains(parentState) && !visited.contains(parentState)){
+                    remaining.add(parentState);
+                }
+            }
+        }
     }
 
     /*Algorithm 5 in the paper. Modifies input set of states.
     * Needs SLINs to be cleared before calling this function*/
-    private void getSLINof(Set<State> states){
+    private void getSLINsof(Set<State> states){
         states.removeAll(plant.getIllegalStates());
 
         int previousSize = 0;
@@ -122,7 +192,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
                 if(isInvariant(potSLIN)){
                     SLINs.add(potSLIN);
                 } else{
-                    getSLINof(potSLIN);
+                    getSLINsof(potSLIN);
                 }
             }
         }
