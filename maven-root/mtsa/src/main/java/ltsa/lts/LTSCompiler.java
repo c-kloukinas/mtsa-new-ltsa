@@ -506,7 +506,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.MINIMAL || current.kind == Symbol.PROPERTY
                         || current.kind == Symbol.COMPOSE || current.kind == Symbol.OPTIMISTIC
                         || current.kind == Symbol.PESSIMISTIC || LTSUtils.isCompositionExpression(current)
-                        || current.kind == Symbol.CLOUSURE || current.kind == Symbol.ABSTRACT
+                        || current.kind == Symbol.CLOSURE || current.kind == Symbol.ABSTRACT
                         || current.kind == Symbol.CONTROLLER || current.kind == Symbol.CHECK_COMPATIBILITY
                         || current.kind == Symbol.COMPONENT || current.kind == Symbol.PROBABILISTIC
                         || current.kind == Symbol.MDP || current.kind == Symbol.STARENV
@@ -540,7 +540,7 @@ public class LTSCompiler {
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
-                    if (current.kind == Symbol.CLOUSURE) {
+                    if (current.kind == Symbol.CLOSURE) {
                         makeClousure = true;
                         next_symbol();
                     }

@@ -42,6 +42,15 @@ public class AlphabetSemantics implements RefinementByRelation {
 		return this.getAlphabetRefinement(m.getActions(), n.getActions()).isARefinement(m, n);
 	}
 
+	@Override
+	public <S1, S2, A> BinaryRelation<S1, S2> getRefinement(MTS<S1, A> m, MTS<S2, A> n) {
+		Validate.isTrue(n.getActions().containsAll(CollectionUtils.subtract(m.getActions(), this.getSilentActions())));
+
+		return this.getAlphabetRefinement(m.getActions(), n.getActions()).getRefinement(m, n);
+	}
+
+
+
 	private void setSilentActions(Set<?> silentActions) {
 		this.silentActions = silentActions;
 	}

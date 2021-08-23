@@ -3,6 +3,7 @@ package ltsa.ui;
 // This is an experimental version with progress & LTL property check
 
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
@@ -1334,7 +1335,7 @@ public class HPWindow extends JFrame implements Runnable {
             //URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
             //InputStream algo = getClass().getClassLoader().getResourceAsStream("examples/");
             String selection = "";
-            SwingUtilities.invokeLater(new FileBrowser("examples", selection));
+            SwingUtilities.invokeLater(new FileBrowser("UnpackagedExamples", selection));
         }
     }
 
@@ -2055,6 +2056,8 @@ public class HPWindow extends JFrame implements Runnable {
     private void liveness() {
         ltsOutput.clearOutput();
         compileIfChange();
+        long initialTime = System.currentTimeMillis();
+        ltsOutput.outln("Checking that "+ current.name +" satisfies FLTL property " + asserted);
         CompositeState ltl_property = AssertDefinition.compile(ltsOutput, asserted);
         // Silent compilation for negated formula
         CompositeState not_ltl_property = AssertDefinition.compile(
@@ -2064,6 +2067,8 @@ public class HPWindow extends JFrame implements Runnable {
                     not_ltl_property, this.setFair.isSelected(), ltsOutput);
             postState(current);
         }
+        ltsOutput.outln("Model check took " + (System.currentTimeMillis() - initialTime) + "ms.");
+
     }
 
     // ------------------------------------------------------------------------
@@ -2579,15 +2584,19 @@ public class HPWindow extends JFrame implements Runnable {
                     ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based bisimulation will be applied.");
                 }
 
-               if (!Arrays.equals(refines.getAlphabet(), refined.getAlphabet())) {
+                if (!(new HashSet<String>(Arrays.asList(refines.getAlphabet())).equals(new HashSet<String>(Arrays.asList(refined.getAlphabet()))))) {
                     ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " have different alphabet. Cannot proceed with bisimulation check.");
                } else {
                    ltsOutput.outln(" ");
-                   if (TransitionSystemDispatcher.isRefinement(refines, refined,
-                                                  refinementOptions.getRefinementSemantic(), ltsOutput)) {
-                       ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are bisimilar.");
+                   BinaryRelation<?, ?> refRel = TransitionSystemDispatcher.getRefinement(refines, refined,
+                           refinementOptions.getRefinementSemantic(), ltsOutput);
+
+                   if (refRel != null) {
+                       ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " are (" + refinementOptions.getRefinementSemantic().toString() + ") bisimilar.");
+                       ltsOutput.out("Bisimulation relation:");
+                       ltsOutput.outln(refRel.toString());
                    } else {
-                       ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
+                       ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
                    }
                }
             }
