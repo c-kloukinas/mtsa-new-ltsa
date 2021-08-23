@@ -339,15 +339,18 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
                     continue;
 
-                if (!actionsToLTS.get(l).contains(lts) && s.marked) {
+
+                HDist lDist = el.get(lts);
+
+                Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
+                if (lDist.compareTo(getHDist(m, 1)) > 0 && !actionsToLTS.get(l).contains(lts) && s.marked) {
                     // Current state is marked and 'l' is not in the component's alphabet,
                     // so taking 'l' means staying at a marked state.
-                    Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
                     el.set(lts, getHDist(m, 1));
+                    debugLog("Current is marked for lts=%s and l=%s is not in alphabet: (%d, 1)", lts, l, m);
                     continue;
                 }
 
-                HDist lDist = el.get(lts);
                 if (lDist == HDist.chasm) {
                     debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
                     el.set(lts, shortest.get(lts).inc());
