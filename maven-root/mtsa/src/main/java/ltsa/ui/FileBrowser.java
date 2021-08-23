@@ -142,16 +142,17 @@ public class FileBrowser implements Runnable {
 
         private URL extractExamples() throws IOException {
             JarURLConnection connection = (JarURLConnection) fileRoot.openConnection();
-            String destDir = "extract";
-            Path examplesDestination = Paths.get(destDir + java.io.File.separator + "examples");
+            String destDir = "UnpackagedExamples";
+            Path examplesDestination = Paths.get(destDir);
             if(!Files.exists(examplesDestination)) {
                 new java.io.File(destDir).mkdir();
                 java.util.jar.JarFile jar = connection.getJarFile();
                 java.util.Enumeration enumEntries = jar.entries();
                 while (enumEntries.hasMoreElements()) {
                     java.util.jar.JarEntry file = (java.util.jar.JarEntry) enumEntries.nextElement();
-                    if (file.getName().startsWith("examples")) {
-                        java.io.File f = new java.io.File(destDir + java.io.File.separator + file.getName());
+                    if (file.getName().startsWith(destDir)) {
+                        //java.io.File f = new java.io.File(destDir + java.io.File.separator + file.getName());
+                        java.io.File f = new java.io.File(file.getName());
                         if (file.isDirectory()) { // if its a directory, create it
                             f.mkdir();
                             continue;
