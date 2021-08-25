@@ -108,18 +108,18 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     private void getSLAsof(Set<State> X, Set<State> X_r){
         X.removeAll(plant.getIllegalStates());
 
-        Set<State> stayIn = new HashSet<>(X);
-        stayIn.addAll(X_r);
-
         int previousSize = 0;
         while (previousSize != X.size()){
             // in each iteration, remove U(X,X_r): the states of X that are not X_r attractable.
             previousSize = X.size();
+
+            X.retainAll(predecesorsOfIn(X_r, X));
+            Set<State> stayIn = new HashSet<>(X);
+            stayIn.addAll(X_r);
+
             Iterator<State> it = X.iterator();
             while(it.hasNext()){
-                Set<State> current = new HashSet<>();
-                current.add(it.next());
-                if(!isAttractable(current, stayIn, X_r)){
+                if(forcedToLeave(it.next(), stayIn)){
                     stayIn.remove(it.next());
                     it.remove();
                 }
@@ -158,6 +158,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         return true;
     }
 
+    /*targets are included in the return value*/
     private Set<State> predecesorsOfIn(Set<State> targets, Set<State> stayIn){
         Queue<State> remaining = new LinkedList<>(targets);
         Set<State> visited = new HashSet<>();
@@ -171,6 +172,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
                 }
             }
         }
+        return visited;
     }
 
     /*Algorithm 5 in the paper. Modifies input set of states.
