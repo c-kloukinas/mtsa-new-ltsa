@@ -103,9 +103,15 @@ public class TestMonolithicDirector {
             plant.makeIllegal(Long.parseLong(i));
         }
 
-        while (scanner.hasNext()){
-
+        for(Int i = 0; i < T; i++){
+            String[] trans = scanner.nextLine().split("\\s+"));
+            Long s1 = Long.parseLong(trans[0]);
+            Long s2 = Long.parseLong(trans[2]);
+            plant.addTransition(s1,trans[1],s2);
         }
+
+        assert(!scanner.hasNext());
+
         scanner.close();
     }
 
