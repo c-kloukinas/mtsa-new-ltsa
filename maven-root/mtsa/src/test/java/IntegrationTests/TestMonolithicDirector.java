@@ -1,0 +1,132 @@
+package IntegrationTests;
+
+import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
+import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.CompositeState;
+import ltsa.lts.FileInput;
+import ltsa.lts.LTSCompiler;
+import ltsa.lts.LTSOutput;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+
+import java.io.File;
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.util.*;
+import java.util.stream.Collectors;
+
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
+@RunWith(Parameterized.class)
+public class TestMonolithicDirector {
+
+    private static final String[] RESOURCE_FOLDERS = {"MonolithicDirector/Controllable","MonolithicDirector/NoControllable"};
+    private static final String FSP_NAME = "C";
+    private File file;
+
+
+    public TestMonolithicDirector(File getFile) {
+        file = getFile;
+
+    }
+
+
+    @Parameterized.Parameters(name = "{index}: {0}")
+    public static List<File> controllerFiles() throws IOException {
+        List<File> allFiles = new ArrayList();
+        for (String resource_folder:RESOURCE_FOLDERS) {
+
+            allFiles.addAll(LTSTestsUtils.getFiles(resource_folder));
+        }
+        return allFiles;
+    }
+
+    private static class controlProblem{
+        MarkedWithIllegalLTSImpl<Long, String> plant;
+        Set<String> controllable;
+        Set<String> disturbances;
+    }
+
+    /*the sintax of the test files is: (all are comma separated values)
+      first line: # of states (N), # actions in alphabet (A), # of controllables (C), # disturbances (D),
+                   # marked states (M), # illegal states (I), # transitions (T)
+            All states named in the test case must be a long < N
+      second line: A alphabet
+      third line: C controllable actions
+      fourth line: D disturbance actions (must have empty intersection with controllables)
+      fifth line: M marked states
+      sixth line: I illegal states
+      next T lines: triples of the form: 2, a, 5 representing that state 2 has transition with label "a" to state 5
+            where T is the ammount of transitions in the test case
+    */
+    private controlProblem parse(File f, MarkedWithIllegalLTSImpl<Long, String> plant,
+                                 Set<String> controllable, Set<String> disturbances) throws FileNotFoundException {
+        Scanner scanner = new Scanner(f);
+        int N = Integer.parseInt(scanner.next());
+        int A = Integer.parseInt(scanner.next());
+        int C = Integer.parseInt(scanner.next());
+        int D = Integer.parseInt(scanner.next());
+        int M = Integer.parseInt(scanner.next());
+        int I = Integer.parseInt(scanner.next());
+        int T = Integer.parseInt(scanner.next());
+
+        scanner.nextLine();
+        plant = new MarkedWithIllegalLTSImpl<Long, String>(0L);
+        for(Long s=0L; s<N; ++s){
+            plant.addState(s);
+        }
+
+        plant.addActions(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(plant.getActions().size() == A);
+
+        controllable = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(controllable.size() == C);
+
+        disturbances = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(disturbances.size() == D);
+
+        Set<String> marked = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+"))));
+        assert(marked.size() == M);
+        for (String m : marked){
+            assert(Long.parseLong(m) < N);
+            plant.mark(Long.parseLong(m));
+        }
+
+        Set<String> illegals = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+"))));
+        assert(illegals.size() == I);
+        for (String i : illegals){
+            assert(Long.parseLong(i) < N);
+            plant.makeIllegal(Long.parseLong(i));
+        }
+
+        while (scanner.hasNext()){
+
+        }
+        scanner.close();
+    }
+
+    @Test
+    public void testControllability() throws Exception {
+        controlProblem Probl = parse(file, plant, controllable, disturbances);
+
+        DirectedControllerSynthesisMonolithicDirector.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
+        CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
+        TransitionSystemDispatcher.applyComposition(compositeStateC, output);
+
+        boolean isControllable = compositeStateC.composition != null;
+
+        String parent = ltsFile.getParentFile().getName();
+        if (parent.equals("ControllableFSPs")){
+            assertTrue("The FSP is controllable", isControllable);
+        } else{
+            assertFalse("The FSP is not controllable", isControllable);
+        }
+    }
+
+}
+
+
