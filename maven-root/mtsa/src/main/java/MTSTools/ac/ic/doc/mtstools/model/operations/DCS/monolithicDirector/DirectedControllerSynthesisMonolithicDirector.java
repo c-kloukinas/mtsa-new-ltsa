@@ -49,8 +49,8 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         buildX_e();
 
 
-        LTS<Long,Action> director;
-        return director;
+//        LTS<Long,Action> director;
+//        return director;
     }
 
     private void buildReversedPlant(){
@@ -93,13 +93,13 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
     private void algorithm4(){
 
-        SLINs.clear();
-        getSLINsof(states);
-        //the result is in SLINs
-
-        SLAs.clear();
-        getSLAsof(states);
-        //the result is in SLAs
+//        SLINs.clear();
+//        getSLINsof(states);
+//        //the result is in SLINs
+//
+//        SLAs.clear();
+//        getSLAsof(states);
+//        //the result is in SLAs
     }
 
     /*Algorithm 6 in the paper. Given a reference set of states X_r,

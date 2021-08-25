@@ -1,6 +1,7 @@
 package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import MTSSynthesis.controller.model.ControlProblem;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -63,8 +64,7 @@ public class TestMonolithicDirector {
       next T lines: triples of the form: 2, a, 5 representing that state 2 has transition with label "a" to state 5
             where T is the ammount of transitions in the test case
     */
-    private controlProblem parse(File f, MarkedWithIllegalLTSImpl<Long, String> plant,
-                                 Set<String> controllable, Set<String> disturbances) throws FileNotFoundException {
+    private controlProblem parse(File f) throws FileNotFoundException {
         Scanner scanner = new Scanner(f);
         int N = Integer.parseInt(scanner.next());
         int A = Integer.parseInt(scanner.next());
@@ -74,40 +74,42 @@ public class TestMonolithicDirector {
         int I = Integer.parseInt(scanner.next());
         int T = Integer.parseInt(scanner.next());
 
+        controlProblem probl = new controlProblem();
+
         scanner.nextLine();
-        plant = new MarkedWithIllegalLTSImpl<Long, String>(0L);
+        probl.plant = new MarkedWithIllegalLTSImpl<Long, String>(0L);
         for(Long s=0L; s<N; ++s){
-            plant.addState(s);
+            probl.plant.addState(s);
         }
 
-        plant.addActions(Arrays.asList(scanner.nextLine().split("\\s+")));
-        assert(plant.getActions().size() == A);
+        probl.plant.addActions(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(probl.plant.getActions().size() == A);
 
-        controllable = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
-        assert(controllable.size() == C);
+        probl.controllable = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(probl.controllable.size() == C);
 
-        disturbances = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
-        assert(disturbances.size() == D);
+        probl.disturbances = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(probl.disturbances.size() == D);
 
         Set<String> marked = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+"))));
         assert(marked.size() == M);
         for (String m : marked){
             assert(Long.parseLong(m) < N);
-            plant.mark(Long.parseLong(m));
+            probl.plant.mark(Long.parseLong(m));
         }
 
         Set<String> illegals = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+"))));
         assert(illegals.size() == I);
         for (String i : illegals){
             assert(Long.parseLong(i) < N);
-            plant.makeIllegal(Long.parseLong(i));
+            probl.plant.makeIllegal(Long.parseLong(i));
         }
 
-        for(Int i = 0; i < T; i++){
-            String[] trans = scanner.nextLine().split("\\s+"));
+        for(int i = 0; i < T; i++){
+            String[] trans = scanner.nextLine().split("\\s+");
             Long s1 = Long.parseLong(trans[0]);
             Long s2 = Long.parseLong(trans[2]);
-            plant.addTransition(s1,trans[1],s2);
+            probl.plant.addTransition(s1,trans[1],s2);
         }
 
         assert(!scanner.hasNext());
@@ -117,7 +119,7 @@ public class TestMonolithicDirector {
 
     @Test
     public void testControllability() throws Exception {
-        controlProblem Probl = parse(file, plant, controllable, disturbances);
+        controlProblem Probl = parse(file);
 
         DirectedControllerSynthesisMonolithicDirector.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
         CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
