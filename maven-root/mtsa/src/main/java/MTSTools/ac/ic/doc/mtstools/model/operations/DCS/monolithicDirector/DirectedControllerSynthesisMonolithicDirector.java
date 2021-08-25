@@ -108,30 +108,33 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     private void getSLAsof(Set<State> X, Set<State> X_r){
         X.removeAll(plant.getIllegalStates());
 
+        Set<State> stayIn = new HashSet<>(X);
+        stayIn.addAll(X_r);
+
         int previousSize = 0;
         while (previousSize != X.size()){
             // in each iteration, remove U(X,X_r): the states of X that are not X_r attractable.
             previousSize = X.size();
-            Set<State> stayIn = new HashSet<>(X);
-            stayIn.addAll(X_r);
             Iterator<State> it = X.iterator();
             while(it.hasNext()){
                 Set<State> current = new HashSet<>();
                 current.add(it.next());
                 if(!isAttractable(current, stayIn, X_r)){
+                    stayIn.remove(it.next());
                     it.remove();
                 }
             }
         }
 
         List<Set<State>> potentialSLINs = partitionIntoSCC(X);
+
         for (Set<State> potSLIN : potentialSLINs){
             Set<State> aux = new HashSet<>(potSLIN);
             aux.addAll(X_r);
             if (isAttractable(potSLIN, aux, X_r)){
                 SLAs.add(potSLIN);
             } else{
-                getSLAsof(potSLIN, X_r); //TODO what's the point?
+                getSLAsof(potSLIN, X_r);
             }
         }
     }
