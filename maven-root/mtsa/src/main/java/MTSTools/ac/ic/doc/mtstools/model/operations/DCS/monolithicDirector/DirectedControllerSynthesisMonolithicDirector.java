@@ -111,6 +111,41 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         return result;
     }
 
+    private void fromSupervisorToDirector(Set<State> X_mono, Set<State> X_k, Set<State> X_kprev, Set<State> X_pico){
+        while(!X_mono.isEmpty()){
+            for(State s : X_k){
+                Pair<Action,State> controllableToX_prev = null;
+                Pair<Action,State> controllableToX_pico = null;
+                for(Pair<Action, State> child : plant.getTransitions(s)){
+                    if(controllables.contains(child.getFirst())){
+                        if(X_pico.contains(child.getSecond())){
+                            controllableToX_pico = child;
+                        }
+                        if(X_kprev.contains(child.getSecond())) {
+                            controllableToX_prev = child;
+                        }
+                    }
+                }
+                if(controllableToX_prev != null){
+                    Action a = controllableToX_prev.getFirst();
+                    Long t = stateToLong(controllableToX_prev.getSecond());
+                    director.addTransition(stateToLong(s),a,t);
+                }
+                else if(controllableToX_pico != null){
+                    Action a = controllableToX_pico.getFirst();
+                    Long t = stateToLong(controllableToX_pico.getSecond());
+                    director.addTransition(stateToLong(s),a,t);
+                }
+                else {
+                    assert (!X_e.contains(s));
+                }
+            }
+            X_mono.removeAll(X_k);
+            X_kprev = X_k;
+            X_k = reachInOneStep(X_mono,X_k);
+        }
+    }
+
     private void algorithm2(Set<State> SLIN){
         Set<State> X_k = new HashSet<State>();
         Set<State> X_kprev = new HashSet<State>(); //k-1
@@ -131,33 +166,32 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
                 }
             }
         }
-        while(!X_mono.isEmpty()){
-            for(State s : X_k){
-                Pair<Action,State> canReachX_prevWithControllable = null;
-                Pair<Action,State> hasControllable = null;
-                for(Pair<Action, State> child : plant.getTransitions(s)){
-                    if(controllables.contains(child.getFirst())){
-                        hasControllable = child;
-                        if(X_kprev.contains(child.getSecond())) {
-                            canReachX_prevWithControllable = child;
-                        }
-                    }
+        fromSupervisorToDirector(X_mono,X_k,X_kprev,SLIN);
+    }
+
+    private void algorithm3(Set<State> SLA, Set<State> X_r){
+        Set<State> X_k = new HashSet<State>();
+        Set<State> X_kprev = X_r; //k-1
+        Set<State> X_mono = SLA;
+        for(State s : SLA) {
+            director.addState(stateToLong(s));
+            if(plant.isIllegal(s)) {
+                director.makeIllegal(stateToLong(s));
+            }
+            if(plant.isMarked(s)){
+                director.mark(stateToLong(s));
+            }
+            for(Pair<Action, State> child : plant.getTransitions(s)){
+                if(!controllables.contains(child.getFirst())){
+                    assert (SLA.contains(child.getSecond()) || X_r.contains(child.getSecond()));
+                    director.addTransition(stateToLong(s),child.getFirst(),stateToLong(child.getSecond()));
                 }
-                if(canReachX_prevWithControllable != null){
-                    Action a = canReachX_prevWithControllable.getFirst();
-                    Long t = stateToLong(canReachX_prevWithControllable.getSecond());
-                    director.addTransition(stateToLong(s),a,t);
-                }
-                else if(hasControllable != null){
-                    Action a = hasControllable.getFirst();
-                    Long t = stateToLong(hasControllable.getSecond());
-                    director.addTransition(stateToLong(s),a,t);
+                if(X_r.contains(child.getSecond())){
+                    X_k.add(s);
                 }
             }
-            X_mono.removeAll(X_k);
-            X_kprev = X_k;
-            X_k = reachInOneStep(X_mono,X_k);
         }
+        fromSupervisorToDirector(X_mono,X_k,X_kprev,SLA);
     }
 
     private void algorithm4(){
