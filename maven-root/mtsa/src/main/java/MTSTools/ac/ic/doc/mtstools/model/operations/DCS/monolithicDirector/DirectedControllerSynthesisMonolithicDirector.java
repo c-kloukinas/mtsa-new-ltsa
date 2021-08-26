@@ -27,6 +27,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     List<Set<State>> SLINs = new ArrayList<>();
     List<Set<State>> SLAs = new ArrayList<>();
 
+    //result
+    MarkedWithIllegalLTSImpl<Long,Action> director;
+
     /** This method starts the monolithic directed synthesis of a director.
      *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
@@ -40,6 +43,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         Set<Action> auxIntersection = new HashSet<>(inputControllable);
         auxIntersection.retainAll(inputDisturbances);
         assert(auxIntersection.isEmpty()); //disturbances cannot be controllable
+        director = new MarkedWithIllegalLTSImpl<Long, Action>(0L);
 
         plant = inputPlant;
         controllables = inputControllable;
@@ -50,7 +54,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
 
 //        LTS<Long,Action> director;
-//        return director;
+        return director;
     }
 
     private void buildReversedPlant(){
@@ -88,6 +92,71 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
                 //see definition 2 in paper
                 X_e.add(s);
             }
+        }
+    }
+
+    private Long stateToLong(State s){
+        return Long.parseLong(s.toString());
+    }
+
+    private Set<State> reachInOneStep(Set<State> X_mono,Set<State> X_k){
+        Set<State> result = new HashSet<>();
+        for(State s : X_k){
+            for(Pair<Action, State> parent : reversedPlant.getTransitions(s)){
+                if(X_mono.contains(parent.getSecond())){
+                    result.add(parent.getSecond());
+                }
+            }
+        }
+        return result;
+    }
+
+    private void algorithm2(Set<State> SLIN){
+        Set<State> X_k = new HashSet<State>();
+        Set<State> X_kprev = new HashSet<State>(); //k-1
+        Set<State> X_mono = SLIN;
+        for(State s : SLIN) {
+            director.addState(stateToLong(s));
+            if(plant.isIllegal(s)) {
+                director.makeIllegal(stateToLong(s));
+            }
+            if(plant.isMarked(s)){
+                director.mark(stateToLong(s));
+                X_k.add(s);
+            }
+            for(Pair<Action, State> child : plant.getTransitions(s)){
+                if(!controllables.contains(child.getFirst())){
+                    assert (SLIN.contains(child.getSecond()));
+                    director.addTransition(stateToLong(s),child.getFirst(),stateToLong(child.getSecond()));
+                }
+            }
+        }
+        while(!X_mono.isEmpty()){
+            for(State s : X_k){
+                Pair<Action,State> canReachX_prevWithControllable = null;
+                Pair<Action,State> hasControllable = null;
+                for(Pair<Action, State> child : plant.getTransitions(s)){
+                    if(controllables.contains(child.getFirst())){
+                        hasControllable = child;
+                        if(X_kprev.contains(child.getSecond())) {
+                            canReachX_prevWithControllable = child;
+                        }
+                    }
+                }
+                if(canReachX_prevWithControllable != null){
+                    Action a = canReachX_prevWithControllable.getFirst();
+                    Long t = stateToLong(canReachX_prevWithControllable.getSecond());
+                    director.addTransition(stateToLong(s),a,t);
+                }
+                else if(hasControllable != null){
+                    Action a = hasControllable.getFirst();
+                    Long t = stateToLong(hasControllable.getSecond());
+                    director.addTransition(stateToLong(s),a,t);
+                }
+            }
+            X_mono.removeAll(X_k);
+            X_kprev = X_k;
+            X_k = reachInOneStep(X_mono,X_k);
         }
     }
 
