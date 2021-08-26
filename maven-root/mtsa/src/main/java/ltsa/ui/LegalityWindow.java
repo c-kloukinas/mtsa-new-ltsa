@@ -3,7 +3,10 @@ package ltsa.ui;
 import java.util.AbstractCollection;
 import java.util.Collections;
 import java.util.Enumeration;
+import java.util.List;
 import java.util.Vector;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
@@ -69,14 +72,16 @@ public class LegalityWindow extends JDialog { //JFrame {
         
         jPanel3 = new JPanel();
         buttonCheck = new JButton();
+        
+        List<String> machineNames = machines.stream().map(elem -> elem.name).collect(Collectors.toList());
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-                
+
         actionsComboBox.setModel(new DefaultComboBoxModel(labels));
 
-        comboSourceMachine.setModel(new DefaultComboBoxModel(machines));
+        comboSourceMachine.setModel(new DefaultComboBoxModel(machineNames.toArray()));
 
-        comboTargetMachine.setModel(new DefaultComboBoxModel(machines));
+        comboTargetMachine.setModel(new DefaultComboBoxModel(machineNames.toArray()));
 
     	this.setTitle("Models to check legality");
     	labelRefines.setText("is legal with respect to...");

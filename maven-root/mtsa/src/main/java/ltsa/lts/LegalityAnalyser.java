@@ -17,6 +17,23 @@ public class LegalityAnalyser extends Analyser {
         this.engine = new DFSLegalCompositionEngine(coder, sourceMachineIndex, targetMachineIndex, actionSet); 
     }
 
+	public LegalityAnalyser(CompositeState cs, LTSOutput output, String sourceMachineName, String targetMachineName, List<String> actionSet) {
+        super(cs, output, null);
+        this.sourceMachineIndex = this.getMachineIndex(cs, sourceMachineName);
+        this.targetMachineIndex = this.getMachineIndex(cs, targetMachineName);
+        this.actionSet = actionSet;
+        this.engine = new DFSLegalCompositionEngine(coder, sourceMachineIndex, targetMachineIndex, actionSet); 
+    }
+	
+	private int getMachineIndex(CompositeState cs, String machineName) {
+		int i = 0;
+		while (i < cs.machines.size()) {
+			if (cs.machines.get(i).name.equals(machineName)) break;
+			i++;
+		}		
+		return i;
+	}
+	
     public CompositionEngine getCompositionEngine() {
 		return this.engine;
 	}

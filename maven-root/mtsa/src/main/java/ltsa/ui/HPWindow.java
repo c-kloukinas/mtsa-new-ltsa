@@ -1344,7 +1344,7 @@ public class HPWindow extends JFrame implements Runnable {
             //URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
             //InputStream algo = getClass().getClassLoader().getResourceAsStream("examples/");
             String selection = "";
-            SwingUtilities.invokeLater(new FileBrowser("UnpackagedExamples", selection));
+            SwingUtilities.invokeLater(new FileBrowser("examples", selection));
         }
     }
 

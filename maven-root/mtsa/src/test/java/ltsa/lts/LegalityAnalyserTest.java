@@ -15,7 +15,7 @@ import IntegrationTests.LTSTestsUtils;
 import junit.framework.TestCase;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
-public class LegalityTest extends TestCase{
+public class LegalityAnalyserTest extends TestCase{
 
 	@Test
 	public void testAnalyser() throws IOException {
@@ -31,7 +31,7 @@ public class LegalityTest extends TestCase{
         TransitionSystemDispatcher.applyComposition(compositeState, output);
         		
         Vector<String> vec = new Vector<String>(Arrays.asList("makeA", "ready"));
-		LegalityAnalyser a = new LegalityAnalyser(compositeState, output, 0, 1, vec); // 0: makeA, 1: makeB
+		LegalityAnalyser a = new LegalityAnalyser(compositeState, output, "MAKE_A", "MAKE_B", vec); // 0: makeA, 1: makeB
 
 		a.composeNoHide();
 		

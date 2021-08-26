@@ -224,9 +224,15 @@ public class CompositionExpression {
         // Vector references; // list of parsed process references
         if (actuals != null)
             doParams(actuals);
-        if (!makeControlStack) // there is no body
-            body.compose(this, machines, locals);
+        if (!makeControlStack) {// there is no body 
+        	try {
+            	body.compose(this, machines, locals);
+        		
+        	} catch (StackOverflowError e) {
+        		Diagnostics.fatal("recursive expression while parallel composing (2): " + name, name);
+			}
 
+        }
         Vector<CompactState> flatmachines = new Vector<CompactState>();
         for (Object o : machines) { // machines contains a mixture of two
             // unrelated classes!
