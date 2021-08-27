@@ -61,7 +61,7 @@ public class CompositionRecursionTest extends TestCase {
 				fail("Other message: " + e.getLocalizedMessage());
 		}
 	}
-	
-	
+
+
 	
 }

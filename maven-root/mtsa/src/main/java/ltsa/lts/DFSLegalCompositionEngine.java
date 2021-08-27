@@ -85,7 +85,7 @@ public class DFSLegalCompositionEngine extends DFSCompositionEngine implements C
 		
 		while (next != null) {
 			//trans.add(sm.alphabet[state.event]);
-			trans.add(ctx.actionName[state.event]);
+			trans.add(ctx.actionName[next.event]);
 			next = next.list;
 		}
 

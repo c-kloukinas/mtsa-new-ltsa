@@ -30,8 +30,8 @@ public class LegalityAnalyserTest extends TestCase{
         CompositeState compositeState = compiled.continueCompilation("C"); //if no C exists then "Default" will be use
         TransitionSystemDispatcher.applyComposition(compositeState, output);
         		
-        Vector<String> vec = new Vector<String>(Arrays.asList("makeA", "ready"));
-		LegalityAnalyser a = new LegalityAnalyser(compositeState, output, "MAKE_A", "MAKE_B", vec); // 0: makeA, 1: makeB
+        Vector<String> controlledActions = new Vector<String>(Arrays.asList("makeA", "ready"));
+		LegalityAnalyser a = new LegalityAnalyser(compositeState, output, "MAKE_A", "MAKE_B", controlledActions);
 
 		a.composeNoHide();
 		
@@ -53,14 +53,35 @@ public class LegalityAnalyserTest extends TestCase{
         CompositeState compositeState = compiled.continueCompilation("C"); //if no C exists then "Default" will be use
         TransitionSystemDispatcher.applyComposition(compositeState, output);
         		
-        Vector<String> vec = new Vector<String>(Arrays.asList("makeA", "ready"));
-        LegalityAnalyser a = new LegalityAnalyser(compositeState, output, 0, 1, vec);
+        Vector<String> controlledActions = new Vector<String>(Arrays.asList("makeA", "ready"));
+        LegalityAnalyser a = new LegalityAnalyser(compositeState, output, 0, 1, controlledActions);
 		
         a.composeNoHide();
 		
 		assertFalse(a.isLegal());
 	}	
-	
+
+	@Test
+	public void testAnotherAnalyserNotLegal() throws IOException {
+		String resourceFolder = "./Legality";
+		String fileInput = "NotLegal2.lts";
+        File ltsFile = LTSTestsUtils.getFile(resourceFolder, fileInput);
+        LTSTestsUtils myUtils = new LTSTestsUtils(ltsFile);
+        FileInput lts = new FileInput(ltsFile);
+        System.out.println("Start Testing file:" + ltsFile.getName());
+
+        LTSOutput output = new TestLTSOuput();
+        LTSCompiler compiled = myUtils.compileWithLtsCompiler(lts, output);
+        CompositeState compositeState = compiled.continueCompilation("C"); //if no C exists then "Default" will be use
+        TransitionSystemDispatcher.applyComposition(compositeState, output);
+        		
+        Vector<String> controlledActions = new Vector<String>(Arrays.asList("a"));
+        LegalityAnalyser a = new LegalityAnalyser(compositeState, output, "A", "B", controlledActions);
+		
+        a.composeNoHide();
+		
+		assertFalse(a.isLegal());
+	}	
 	
 
 
