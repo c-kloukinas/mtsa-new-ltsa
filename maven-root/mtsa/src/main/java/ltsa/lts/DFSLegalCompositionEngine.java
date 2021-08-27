@@ -61,18 +61,15 @@ public class DFSLegalCompositionEngine extends DFSCompositionEngine implements C
 		int currentTargetStateIndex = state[targetMachineIndex];
 		EventState targetState = ctx.sm[targetMachineIndex].states[currentTargetStateIndex];
 		ArrayList<String> targetTransitions = getTransitionsForState(ctx.sm[targetMachineIndex], targetState);
-
-
-		this.output.outln(String.format("state: %s",Arrays.toString(state)));
-		this.output.outln(String.format("source trans: %s",sourceTransitions));
-		this.output.outln(String.format("target trans: %s",targetTransitions));
 		
 		// si targetState tiene una transicion saliente que no esta en controlablesDeA entonces sourceState tambien la tiene
 		for (String transition: targetTransitions) {
 			if (!sourceControlledTransitions.contains(transition)) {
 				if (!sourceTransitions.contains(transition) && sourceAlphabet.contains(transition)) {
-					this.output.outln(String.format("Illegal: %s; action: %s", Arrays.toString(state), transition));
+					//this.output.outln(String.format("Illegal: %s; action: %s", Arrays.toString(state), transition));
 					this.illegalStates.add(state);
+					
+					break; // comment this if you need to detect every illegal state.
 				}
 			}
 		}
