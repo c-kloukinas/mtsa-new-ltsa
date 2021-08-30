@@ -1,6 +1,9 @@
 package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
+import java.util.Arrays;
+import java.util.Vector;
+import ltsa.control.ControllerGoalDefinition;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.lts.ltl.AssertDefinition;
@@ -87,6 +90,16 @@ public class TestBlockingDCS {
                     TransitionSystemDispatcher.checkSafety(sys, output);
                     fail(result);
                 }
+
+
+                Symbol controllerSymbol = new Symbol();
+                controllerSymbol.setString("Goal");
+                ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
+                        .getDefinition(controllerSymbol);
+
+                LegalityAnalyser a = new LegalityAnalyser(sys, output, "DirectedController", "Plant", goalDefinition.getControllableActionSet());
+                a.composeNoHide();
+                assertTrue(a.isLegal());
 
             } else {
                 fail("Check not present in lts.");

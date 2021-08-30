@@ -20,6 +20,8 @@ import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.net.JarURLConnection;
+import java.net.MalformedURLException;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.nio.charset.Charset;
@@ -127,15 +129,62 @@ public class FileBrowser implements Runnable {
         public CreateChildNodes(URL fileRoot, DefaultMutableTreeNode root) {
             this.fileRoot = fileRoot;
             this.root = root;
+            
+            if (fileRoot.getProtocol() == "jar")
+                try {
+                    this.fileRoot = this.extractExamples();
+                    this.root.setUserObject(this.fileRoot.getPath());
+                } catch (IOException e) {
+                    // TODO Auto-generated catch block
+                    e.printStackTrace();
+                }
         }
 
+        private URL extractExamples() throws IOException {
+            JarURLConnection connection = (JarURLConnection) fileRoot.openConnection();
+            String destDir = "UnpackagedExamples";
+            Path examplesDestination = Paths.get(destDir);
+            if(!Files.exists(examplesDestination)) {
+                new java.io.File(destDir).mkdir();
+                java.util.jar.JarFile jar = connection.getJarFile();
+                java.util.Enumeration enumEntries = jar.entries();
+                while (enumEntries.hasMoreElements()) {
+                    java.util.jar.JarEntry file = (java.util.jar.JarEntry) enumEntries.nextElement();
+                    if (file.getName().startsWith(destDir)) {
+                        //java.io.File f = new java.io.File(destDir + java.io.File.separator + file.getName());
+                        java.io.File f = new java.io.File(file.getName());
+                        if (file.isDirectory()) { // if its a directory, create it
+                            f.mkdir();
+                            continue;
+                        } else if (!file.getName().endsWith("lts")) {
+                            continue;
+                        }
+                        f.getParentFile().mkdirs();
+                        java.io.InputStream is = jar.getInputStream(file); // get the input stream
+                        java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+                        while (is.available() > 0) {  // write contents of 'is' to 'fos'
+                            fos.write(is.read());
+                        }
+                        fos.close();
+                        is.close();
+                    }
+                }
+                jar.close();
+                
+            }
+            
+            return examplesDestination.toUri().toURL();
+        }
+
+        
         @Override
         public void run() {
             try {
                 createChildren(fileRoot.getPath(), root);
             } catch (IOException e) {
+                // TODO Auto-generated catch block
                 e.printStackTrace();
-            }
+            }    
         }
 
         private void createChildren(String newFileRoot, DefaultMutableTreeNode node) throws IOException {
