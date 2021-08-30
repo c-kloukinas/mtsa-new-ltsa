@@ -52,8 +52,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         buildReversedPlant();
         buildX_e();
 
+        algorithm4();
+        //uses plant to build director
 
-//        LTS<Long,Action> director;
         return director;
     }
 
@@ -194,15 +195,45 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         fromSupervisorToDirector(X_mono,X_k,X_kprev,SLA);
     }
 
+    /*given a plant, computes a nonblocking director*/
     private void algorithm4(){
+        Set<State> X = plant.getStates();
+        SLINs.clear();
+        getSLINsof(X); //the result is in SLINs
+        if (SLINs.isEmpty()){
+            director = null; // no nonblocking director exists
+            return;
+        }
 
-//        SLINs.clear();
-//        getSLINsof(states);
-//        //the result is in SLINs
-//
-//        SLAs.clear();
-//        getSLAsof(states);
-//        //the result is in SLAs
+        Set<State> X_k = new HashSet<State>();
+        for (Set<State> Slin : SLINs){
+            algorithm2(Slin);
+            X_k.addAll(Slin);
+        }
+
+        Set<State> X_prime = new HashSet<State>(plant.getStates());
+        while(true){
+            if (!director.getTransitions(director.getInitialState()).isEmpty()){
+                //if the director knows how to behave for the initial state, we have a working director
+                return;
+            }
+
+            X_prime.removeAll(X_k);
+            SLAs.clear();
+            getSLAsof(X_prime, X_k); //the result is in SLAs
+            if (SLAs.isEmpty()){
+                director = null; // no nonblocking director exists
+                return;
+            }
+
+            for (Set<State> Sla : SLAs){
+                algorithm3(Sla, X_k);
+            }
+
+            for (Set<State> Sla : SLAs){
+                X_k.addAll(Sla);
+            }
+        }
     }
 
     /*Algorithm 6 in the paper. Given a reference set of states X_r,
