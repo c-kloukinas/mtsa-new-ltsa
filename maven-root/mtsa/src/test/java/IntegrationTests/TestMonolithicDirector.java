@@ -2,6 +2,7 @@ package IntegrationTests;
 
 import FSP2MTS.ac.ic.doc.mtstools.test.util.TestLTSOuput;
 import MTSSynthesis.controller.model.ControlProblem;
+import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -91,14 +92,14 @@ public class TestMonolithicDirector {
         probl.disturbances = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
         assert(probl.disturbances.size() == D);
 
-        Set<String> marked = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+"))));
+        Set<String> marked = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
         assert(marked.size() == M);
         for (String m : marked){
             assert(Long.parseLong(m) < N);
             probl.plant.mark(Long.parseLong(m));
         }
 
-        Set<String> illegals = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+"))));
+        Set<String> illegals = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
         assert(illegals.size() == I);
         for (String i : illegals){
             assert(Long.parseLong(i) < N);
@@ -115,24 +116,26 @@ public class TestMonolithicDirector {
         assert(!scanner.hasNext());
 
         scanner.close();
+        return probl;
     }
 
     @Test
     public void testControllability() throws Exception {
         controlProblem Probl = parse(file);
 
-        DirectedControllerSynthesisMonolithicDirector.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
-        CompositeState compositeStateC = compiled.continueCompilation(FSP_NAME);
-        TransitionSystemDispatcher.applyComposition(compositeStateC, output);
+        LTS<Long,String> director = DirectedControllerSynthesisMonolithicDirector.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
 
-        boolean isControllable = compositeStateC.composition != null;
+        boolean isControllable = director != null;
 
-        String parent = ltsFile.getParentFile().getName();
+        String parent = file.getParentFile().getName();
         if (parent.equals("ControllableFSPs")){
             assertTrue("The FSP is controllable", isControllable);
+
         } else{
             assertFalse("The FSP is not controllable", isControllable);
         }
+
+
     }
 
 }

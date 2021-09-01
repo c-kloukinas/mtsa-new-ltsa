@@ -1,11 +1,17 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
 import java.util.*;
+
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertTrue;
 
 /**This class implements the algorithm presented in
  * Directed Control of Discrete Event Systems for Safety and Nonblocking
@@ -55,6 +61,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         algorithm4();
         //uses plant to build director
 
+        assertGoodDirector(director);
         return director;
     }
 
@@ -437,5 +444,38 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
             }
         }
         SCCorder.add(current);
+    }
+
+
+    private void assertGoodDirector(LTSImpl<Long, Action> result){
+        System.err.println("Director check is enabled and could be slowing down the solution");
+        Set<Long> markedAncestors = new HashSet<>();
+        for(Long s : result.getStates()){
+            int c = 0;
+            for (Pair<Action, Long> trans : result.getTransitions(s)){
+                if(controllables.contains(trans.getFirst())) ++c;
+                if(plant.isMarked((State) s)) markedAncestors.add(s);
+            }
+            boolean goodState = X_e.contains((State)s) ? (c==1) : (c<=1);
+            assertTrue("we returned a Supervisor, not a Director (>1 controllable action)",goodState);
+        }
+
+        Set<Long> visited = new HashSet<>(markedAncestors);
+        List<Long> auxiliarListStates = new ArrayList<>(markedAncestors);
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Long s = auxiliarListStates.get(i);
+
+            for (Pair<Action, State> ancestorActionAndState : reversedPlant.getTransitions((State)s)) {
+                Long ancestor = stateToLong(ancestorActionAndState.getSecond());
+                if(result.getStates().contains(ancestor) && result.getTransitions(stateToLong(ancestor))
+                        .contains(new Pair(ancestorActionAndState.getFirst(),s))){
+                    markedAncestors.add(ancestor);
+                    if (visited.add(ancestor))
+                        auxiliarListStates.add(ancestor);
+                }
+            }
+        }
+        assertEquals("Not all states in the director can be extended to reach a marked state",
+                            markedAncestors,result.getStates());
     }
 }
