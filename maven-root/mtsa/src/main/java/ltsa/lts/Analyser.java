@@ -53,7 +53,7 @@ public class Analyser implements Animator, Automata {
 
     private BitSet visible; // BitSet of visible actions
 
-    private StateCodec coder;
+    public StateCodec coder;
 
     private boolean canTerminate = false; // alpha(nonTerm) subset alpha(term)
 
@@ -553,8 +553,8 @@ public class Analyser implements Animator, Automata {
     private int newState_compose() {
         System.gc(); // garbage collect before start
 
-        compositionEngine = CompositionEngineFactory.createCompositionEngine(
-                Options.getCompositionStrategyClass(), coder);
+        compositionEngine = getCompositionEngine();
+
         compositionEngine.setOutput(output);
         compositionEngine.initialize();
         compositionEngine.setModelExplorerContext(explorerContext);
@@ -603,7 +603,12 @@ public class Analyser implements Animator, Automata {
         return LTSConstants.SUCCESS;
     }
 
-    private void printPath(LinkedList v) {
+    public CompositionEngine getCompositionEngine() {
+		return CompositionEngineFactory.createCompositionEngine(
+                Options.getCompositionStrategyClass(), coder);
+	}
+
+	private void printPath(LinkedList v) {
         Iterator t = v.iterator();
         while (t.hasNext())
             output.outln("\t" + (String) t.next());

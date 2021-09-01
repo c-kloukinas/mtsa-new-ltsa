@@ -123,6 +123,7 @@ public class HPWindow extends JFrame implements Runnable {
     JMenuItem check_progress;
     JMenuItem check_reachable; // check_stop,
     JMenuItem check_deterministic;
+    JMenuItem check_legality;
     JMenuItem build_parse;
     JMenuItem build_compile;
     JMenuItem build_compose;
@@ -682,6 +683,10 @@ public class HPWindow extends JFrame implements Runnable {
         check_deterministic.addActionListener(new DoAction(DO_deterministic));
         check.add(check_deterministic);
 
+        check_legality = new JMenuItem("Legality");
+        check_legality.addActionListener(new DoAction(DO_LEGALITY));
+        check.add(check_legality);        
+        
         mts = new JMenu("MTS");
         check.add(mts);        
 
@@ -868,6 +873,7 @@ public class HPWindow extends JFrame implements Runnable {
     static final int DO_EXPLORATION_RESUME = 23;
     static final int DO_EXPLORATION_MANUAL = 24;
     static final int DO_deterministic = 999;
+    static final int DO_LEGALITY = 27;
     // Naha
 
     private static final int DO_RUNENACTORS = 17;
@@ -979,6 +985,9 @@ public class HPWindow extends JFrame implements Runnable {
                     break;
                 case DO_BISIMULATION:
                     doBisimulation();
+                    break;
+                case DO_LEGALITY:
+                    doLegality();
                     break;
                 case DO_DEADLOCK:
                     showOutput();
@@ -1335,7 +1344,7 @@ public class HPWindow extends JFrame implements Runnable {
             //URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
             //InputStream algo = getClass().getClassLoader().getResourceAsStream("examples/");
             String selection = "";
-            SwingUtilities.invokeLater(new FileBrowser("UnpackagedExamples", selection));
+            SwingUtilities.invokeLater(new FileBrowser("examples", selection));
         }
     }
 
@@ -1456,7 +1465,7 @@ public class HPWindow extends JFrame implements Runnable {
             } else if (source == randomSeed) {
                 JFrame randomSeedDialog = new RandomSeedDialog();
                 randomSeedDialog.setVisible(true);
-            }
+            } 
         }
     }
 
@@ -2602,6 +2611,41 @@ public class HPWindow extends JFrame implements Runnable {
             }
 
             postState(current);
+        }
+    }
+
+    private void doLegality() {
+        if (compileIfChange() && current != null) {
+            LegalityOptions legalityOptions = new LegalityOptions(current.machines, labelSetConstants);
+            final LegalityWindow legalityWindow = new LegalityWindow(this, legalityOptions);
+            legalityWindow.setLocation(this.getX() + 100, this.getY() + 100);
+            legalityWindow.pack();
+            legalityWindow.setVisible(true);
+            if (legalityOptions.isValid()) {
+            	LabelSet actionSet = labelSetConstants.get(legalityOptions.actionSet);
+
+                showOutput();
+                ltsOutput.outln("==== Legality check ====");
+                List<String> actions = (List<String>) actionSet.actions;
+
+                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actions);
+                a.composeNoHide();
+
+                String resultMessage;
+                if (a.isLegal()) 
+                	resultMessage = String.format("Result: Yes, %s is legal w.r.t %s with controlled actions %s",
+                		current.machines.get(legalityOptions.source).name,
+                    	current.machines.get(legalityOptions.target).name,
+                    	legalityOptions.actionSet);
+                else 
+                	resultMessage = String.format("Result: No, %s is not legal w.r.t %s with controlled actions %s",
+                			current.machines.get(legalityOptions.source).name,
+                        	current.machines.get(legalityOptions.target).name,
+                        	legalityOptions.actionSet);
+
+                ltsOutput.outln(resultMessage);
+                ltsOutput.outln("==== Legality check finished ====");
+            }
         }
     }
 
