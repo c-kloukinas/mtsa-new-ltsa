@@ -3,6 +3,7 @@ package ltsa.ui;
 // This is an experimental version with progress & LTL property check
 
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.mtstools.model.SemanticType;
 import ltsa.MultiCore.ComputerOptions;
 import ltsa.custom.CustomAnimator;
@@ -50,7 +51,7 @@ import java.util.*;
 import java.util.List;
 
 public class HPWindow extends JFrame implements Runnable {
-    private static final String VERSION = " j1.2 v14-10-99, amimation support";
+    private static final String VERSION = "j1.2 v14-10-99, amimation support";
     private static final String DEFAULT = "DEFAULT";
     public static HPWindow instance = null;
 
@@ -122,6 +123,7 @@ public class HPWindow extends JFrame implements Runnable {
     JMenuItem check_progress;
     JMenuItem check_reachable; // check_stop,
     JMenuItem check_deterministic;
+    JMenuItem check_legality;
     JMenuItem build_parse;
     JMenuItem build_compile;
     JMenuItem build_compose;
@@ -331,7 +333,6 @@ public class HPWindow extends JFrame implements Runnable {
         textIO = new JTabbedPane();
 
         // edit window for specification source
-        // input = new JTextArea("",24,80);
         input = new JEditorPane();
         
         ltsInputString = new LTSInputString(input.getText());
@@ -346,14 +347,10 @@ public class HPWindow extends JFrame implements Runnable {
         // input.setLineWrap(true);
         // input.setWrapStyleWord(true);
         input.setBorder(new EmptyBorder(0, 5, 0, 0));
+
         line_numbered_input = new EditorScrollPane(input);
         line_numbered_input.setFont(FIXED);
-        
-        JScrollPane inp = new JScrollPane(line_numbered_input,
-                JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
-                JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
-        inp.getVerticalScrollBar().setUnitIncrement(16);
-        
+
         // results window
         output = new JTextArea("", 30, 100);
         ltsOutput = new WindowOutput(output);
@@ -368,7 +365,7 @@ public class HPWindow extends JFrame implements Runnable {
         JScrollPane outp = new JScrollPane(output,
                 JScrollPane.VERTICAL_SCROLLBAR_ALWAYS,
                 JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
-        textIO.addTab("Edit", inp);
+        textIO.addTab("Edit", line_numbered_input);
         textIO.addTab("Output", outp);
         textIO.addChangeListener(new TabChange());
         textIO.setRequestFocusEnabled(false);
@@ -466,8 +463,8 @@ public class HPWindow extends JFrame implements Runnable {
         help_manual.setSelected(false);
         help_manual.addActionListener(new HelpManualAction());
         help.add(help_manual);
-        help_version = new JMenuItem(VERSION);
-        help.add(help_version);
+        //help_version = new JMenuItem(VERSION);
+        //help.add(help_version);
     }
 
     private void enactmentMenu(JMenuBar mb) {
@@ -658,25 +655,41 @@ public class HPWindow extends JFrame implements Runnable {
     private void checkMenu(JMenuBar mb) {
         check = new JMenu("Check");
         mb.add(check);
-        check_safe = new JMenuItem("Safety");
-        check_safe.addActionListener(new DoAction(DO_safety));
-        check.add(check_safe);
 
         checkDeadlock = new JMenuItem("Deadlock");
         checkDeadlock.addActionListener(new DoAction(DO_DEADLOCK));
         check.add(checkDeadlock);
 
+        check_safe = new JMenuItem("Safety");
+        check_safe.addActionListener(new DoAction(DO_safety));
+        check.add(check_safe);
+
+
         check_progress = new JMenuItem("Progress");
         check_progress.addActionListener(new DoAction(DO_progress));
         check.add(check_progress);
+
+        check_liveness = new JMenu("LTL");
+        if (hasLTL2BuchiJar())
+            check.add(check_liveness);
         
-        mts = new JMenu("MTS");
-        check.add(mts);
+
 
         mtsBisimulation = new JMenuItem("Bisimulation");
         mtsBisimulation.addActionListener(new DoAction(DO_BISIMULATION));
-        mts.add(mtsBisimulation);
+        check.add(mtsBisimulation);
+
+        check_deterministic = new JMenuItem("Determinism");
+        check_deterministic.addActionListener(new DoAction(DO_deterministic));
+        check.add(check_deterministic);
+
+        check_legality = new JMenuItem("Legality");
+        check_legality.addActionListener(new DoAction(DO_LEGALITY));
+        check.add(check_legality);        
         
+        mts = new JMenu("MTS");
+        check.add(mts);        
+
         mtsRefinement = new JMenuItem("Refinement");
         mtsRefinement.addActionListener(new DoAction(DO_REFINEMENT));
         mts.add(mtsRefinement);
@@ -685,10 +698,6 @@ public class HPWindow extends JFrame implements Runnable {
         mtsConsistency.addActionListener(new DoAction(DO_CONSISTENCY));
         mts.add(mtsConsistency);
         
-        
-        check_liveness = new JMenu("LTL property");
-        if (hasLTL2BuchiJar())
-            check.add(check_liveness);
         check_run = new JMenu("Run");
         check.add(check_run);
         default_run = new JMenuItem(DEFAULT);
@@ -698,9 +707,7 @@ public class HPWindow extends JFrame implements Runnable {
         check_reachable.addActionListener(new DoAction(DO_reachable));
         check.add(check_reachable);
 
-        check_deterministic = new JMenuItem("is Deterministic");
-        check_deterministic.addActionListener(new DoAction(DO_deterministic));
-        check.add(check_deterministic);
+
 
         // check_stop = new JMenuItem("Stop");
         // check_stop.addActionListener(new StopAction());
@@ -866,6 +873,7 @@ public class HPWindow extends JFrame implements Runnable {
     static final int DO_EXPLORATION_RESUME = 23;
     static final int DO_EXPLORATION_MANUAL = 24;
     static final int DO_deterministic = 999;
+    static final int DO_LEGALITY = 27;
     // Naha
 
     private static final int DO_RUNENACTORS = 17;
@@ -978,7 +986,11 @@ public class HPWindow extends JFrame implements Runnable {
                 case DO_BISIMULATION:
                     doBisimulation();
                     break;
+                case DO_LEGALITY:
+                    doLegality();
+                    break;
                 case DO_DEADLOCK:
+                    showOutput();
                     doDeadlockCheck();
                     break;
                 case DO_CONSISTENCY:
@@ -1106,7 +1118,7 @@ public class HPWindow extends JFrame implements Runnable {
             invalidateState();
             ltsOutput.clearOutput();
             currentDirectory = dir;
-            doOpenFile(dir, ex, true);
+            doOpenFile(dir, ex, false); //TODO: test
         }
         input.getDocument().addUndoableEditListener(undoHandler);
         updateDoState();
@@ -1281,11 +1293,9 @@ public class HPWindow extends JFrame implements Runnable {
     // ------------------------------------------------------------------------
     private void doFont() {
         if (setBigFont.getState()) {
-            //input.setFont(BIG);
             line_numbered_input.setFont(BIG);
             output.setFont(BIG);
         } else {
-            //input.setFont(FIXED);
             line_numbered_input.setFont(FIXED);
             output.setFont(FIXED);
         }
@@ -1331,9 +1341,10 @@ public class HPWindow extends JFrame implements Runnable {
     class ExampleFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             undo.discardAllEdits();
-            URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
+            //URL examplesDir = (getClass().getClassLoader().getResource("examples/"));
+            //InputStream algo = getClass().getClassLoader().getResourceAsStream("examples/");
             String selection = "";
-            SwingUtilities.invokeLater(new FileBrowser(examplesDir, selection));
+            SwingUtilities.invokeLater(new FileBrowser("examples", selection));
         }
     }
 
@@ -1454,7 +1465,7 @@ public class HPWindow extends JFrame implements Runnable {
             } else if (source == randomSeed) {
                 JFrame randomSeedDialog = new RandomSeedDialog();
                 randomSeedDialog.setVisible(true);
-            }
+            } 
         }
     }
 
@@ -2054,6 +2065,8 @@ public class HPWindow extends JFrame implements Runnable {
     private void liveness() {
         ltsOutput.clearOutput();
         compileIfChange();
+        long initialTime = System.currentTimeMillis();
+        ltsOutput.outln("Checking that "+ current.name +" satisfies FLTL property " + asserted);
         CompositeState ltl_property = AssertDefinition.compile(ltsOutput, asserted);
         // Silent compilation for negated formula
         CompositeState not_ltl_property = AssertDefinition.compile(
@@ -2063,6 +2076,8 @@ public class HPWindow extends JFrame implements Runnable {
                     not_ltl_property, this.setFair.isSelected(), ltsOutput);
             postState(current);
         }
+        ltsOutput.outln("Model check took " + (System.currentTimeMillis() - initialTime) + "ms.");
+
     }
 
     // ------------------------------------------------------------------------
@@ -2299,7 +2314,7 @@ public class HPWindow extends JFrame implements Runnable {
             }
 
             CompositeState animatedCurrent = current;
-            postState(animatedCurrent);
+            //postState(animatedCurrent);
 
             Animator anim = TransitionSystemDispatcher.generateAnimator(
                     animatedCurrent, ltsOutput, eman);
@@ -2571,24 +2586,66 @@ public class HPWindow extends JFrame implements Runnable {
                     refined = CompactStateUtils.convertToNonProbabilistic(refined);
                     isThereAProb = true;
                 }
+
+                showOutput();
+
                 if (isThereAProb) {
                     ltsOutput.outln("One of the models is probabilistic. Nondeterministic-based bisimulation will be applied.");
                 }
 
-               if (!Arrays.equals(refines.getAlphabet(), refined.getAlphabet())) {
+                if (!(new HashSet<String>(Arrays.asList(refines.getAlphabet())).equals(new HashSet<String>(Arrays.asList(refined.getAlphabet()))))) {
                     ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " have different alphabet. Cannot proceed with bisimulation check.");
                } else {
                    ltsOutput.outln(" ");
-                   if (TransitionSystemDispatcher.isRefinement(refines, refined,
-                                                  refinementOptions.getRefinementSemantic(), ltsOutput)) {
-                       ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are bisimilar.");
+                   BinaryRelation<?, ?> refRel = TransitionSystemDispatcher.getRefinement(refines, refined,
+                           refinementOptions.getRefinementSemantic(), ltsOutput);
+
+                   if (refRel != null) {
+                       ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " are (" + refinementOptions.getRefinementSemantic().toString() + ") bisimilar.");
+                       ltsOutput.out("Bisimulation relation:");
+                       ltsOutput.outln(refRel.toString());
                    } else {
-                       ltsOutput.out("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
+                       ltsOutput.outln("Models " + refines.getName() + " and " + refined.getName() + " are not bisimilar.");
                    }
                }
             }
 
             postState(current);
+        }
+    }
+
+    private void doLegality() {
+        if (compileIfChange() && current != null) {
+            LegalityOptions legalityOptions = new LegalityOptions(current.machines, labelSetConstants);
+            final LegalityWindow legalityWindow = new LegalityWindow(this, legalityOptions);
+            legalityWindow.setLocation(this.getX() + 100, this.getY() + 100);
+            legalityWindow.pack();
+            legalityWindow.setVisible(true);
+            if (legalityOptions.isValid()) {
+            	LabelSet actionSet = labelSetConstants.get(legalityOptions.actionSet);
+
+                showOutput();
+                ltsOutput.outln("==== Legality check ====");
+                List<String> actions = (List<String>) actionSet.actions;
+
+                LegalityAnalyser a = new LegalityAnalyser(current, ltsOutput, legalityOptions.source, legalityOptions.target, actions);
+                a.composeNoHide();
+
+                String resultMessage;
+                if (a.isLegal()) 
+                	resultMessage = String.format("Result: Yes, %s is legal w.r.t %s with controlled actions %s",
+                		current.machines.get(legalityOptions.source).name,
+                    	current.machines.get(legalityOptions.target).name,
+                    	legalityOptions.actionSet);
+                else 
+                	resultMessage = String.format("Result: No, %s is not legal w.r.t %s with controlled actions %s",
+                			current.machines.get(legalityOptions.source).name,
+                        	current.machines.get(legalityOptions.target).name,
+                        	legalityOptions.actionSet);
+
+                ltsOutput.outln(resultMessage);
+                ltsOutput.outln("==== Legality check finished ====");
+            }
         }
     }
 
