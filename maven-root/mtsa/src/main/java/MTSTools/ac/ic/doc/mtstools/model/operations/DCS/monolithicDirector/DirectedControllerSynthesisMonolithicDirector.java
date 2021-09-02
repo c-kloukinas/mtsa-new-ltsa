@@ -161,7 +161,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     private void algorithm2(Set<State> SLIN){
         Set<State> X_k = new HashSet<State>();
         Set<State> X_kprev = new HashSet<State>(); //k-1
-        Set<State> X_mono = SLIN;
+        Set<State> X_mono = new HashSet<State>(SLIN);
         for (State s : SLIN) {
             director.addState(stateToLong(s));
         }
