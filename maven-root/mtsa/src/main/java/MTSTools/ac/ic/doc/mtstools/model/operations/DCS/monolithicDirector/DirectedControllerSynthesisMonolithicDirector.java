@@ -186,7 +186,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     private void algorithm3(Set<State> SLA, Set<State> X_r){
         Set<State> X_k = new HashSet<State>();
         Set<State> X_kprev = X_r; //k-1
-        Set<State> X_mono = SLA;
+        Set<State> X_mono = new HashSet<State>(SLA);
         for(State s : SLA) {
             director.addState(stateToLong(s));
         }
@@ -460,9 +460,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         Set<Long> markedAncestors = new HashSet<>();
         for(Long s : result.getStates()){
             int c = 0;
+            if(plant.isMarked((State) s)) markedAncestors.add(s);
             for (Pair<Action, Long> trans : result.getTransitions(s)){
                 if(controllables.contains(trans.getFirst())) ++c;
-                if(plant.isMarked((State) s)) markedAncestors.add(s);
             }
             boolean goodState = X_e.contains((State)s) ? (c==1) : (c<=1);
             assertTrue("we returned a Supervisor, not a Director (>1 controllable action)",goodState);
