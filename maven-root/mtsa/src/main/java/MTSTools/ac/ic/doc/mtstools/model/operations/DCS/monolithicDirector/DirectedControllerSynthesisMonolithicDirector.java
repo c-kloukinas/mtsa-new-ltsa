@@ -268,8 +268,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
             Iterator<State> it = X.iterator();
             while(it.hasNext()){
-                if(forcedToLeave(it.next(), stayIn)){
-                    stayIn.remove(it.next());
+                State current = it.next();
+                if(forcedToLeave(current, stayIn)){
+                    stayIn.remove(current);
                     it.remove();
                 }
             }
