@@ -50,6 +50,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         auxIntersection.retainAll(inputDisturbances);
         assert(auxIntersection.isEmpty()); //disturbances cannot be controllable
         director = new MarkedWithIllegalLTSImpl<Long, Action>(0L);
+        director.addActions(inputPlant.getActions());
 
         plant = inputPlant;
         controllables = inputControllable;
@@ -61,7 +62,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         algorithm4();
         //uses plant to build director
 
-        assertGoodDirector(director);
+        if(director != null){
+            assertGoodDirector(director);
+        }
         return director;
     }
 
@@ -78,6 +81,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
     /*see definition 2 in the paper*/
     private void buildX_e(){
+        X_e = new HashSet<>();
         for (State s : plant.getStates()) {
             boolean isTerminal = plant.getTransitions(s).isEmpty();
             boolean isMarked = plant.isMarked(s);
@@ -158,8 +162,10 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         Set<State> X_k = new HashSet<State>();
         Set<State> X_kprev = new HashSet<State>(); //k-1
         Set<State> X_mono = SLIN;
-        for(State s : SLIN) {
+        for (State s : SLIN) {
             director.addState(stateToLong(s));
+        }
+        for(State s : SLIN) {
             if(plant.isIllegal(s)) {
                 director.makeIllegal(stateToLong(s));
             }
@@ -183,6 +189,8 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         Set<State> X_mono = SLA;
         for(State s : SLA) {
             director.addState(stateToLong(s));
+        }
+        for(State s : SLA) {
             if(plant.isIllegal(s)) {
                 director.makeIllegal(stateToLong(s));
             }
@@ -204,7 +212,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
     /*given a plant, computes a nonblocking director*/
     private void algorithm4(){
-        Set<State> X = plant.getStates();
+        Set<State> X = new HashSet<>(plant.getStates());
         SLINs.clear();
         getSLINsof(X); //the result is in SLINs
         if (SLINs.isEmpty()){
@@ -446,7 +454,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         SCCorder.add(current);
     }
 
-
+    @SuppressWarnings("unchecked")
     private void assertGoodDirector(LTSImpl<Long, Action> result){
         System.err.println("Director check is enabled and could be slowing down the solution");
         Set<Long> markedAncestors = new HashSet<>();
@@ -458,6 +466,21 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
             }
             boolean goodState = X_e.contains((State)s) ? (c==1) : (c<=1);
             assertTrue("we returned a Supervisor, not a Director (>1 controllable action)",goodState);
+
+            for (Pair<Action, State> transPlant : plant.getTransitions((State)s)){
+                if(!controllables.contains(transPlant.getFirst())){
+                    boolean resultHasTrans = false;
+                    for (Pair<Action, Long> transResult : result.getTransitions(s)){
+                        if (transPlant.getFirst().equals(transResult.getFirst()) &&
+                                (stateToLong(transPlant.getSecond())).equals(transResult.getSecond())) {
+                            resultHasTrans = true;
+                            break;
+                        }
+                    }
+                    assertTrue("we are not returning a legal controller, it prohibits uncontrollable transitions",
+                            resultHasTrans);
+                }
+            }
         }
 
         Set<Long> visited = new HashSet<>(markedAncestors);
@@ -467,7 +490,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
             for (Pair<Action, State> ancestorActionAndState : reversedPlant.getTransitions((State)s)) {
                 Long ancestor = stateToLong(ancestorActionAndState.getSecond());
-                if(result.getStates().contains(ancestor) && result.getTransitions(stateToLong(ancestor))
+                if(result.getStates().contains(ancestor) && result.getTransitions(ancestor)
                         .contains(new Pair(ancestorActionAndState.getFirst(),s))){
                     markedAncestors.add(ancestor);
                     if (visited.add(ancestor))

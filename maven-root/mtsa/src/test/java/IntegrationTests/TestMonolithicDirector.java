@@ -27,15 +27,12 @@ import static org.junit.Assert.assertTrue;
 public class TestMonolithicDirector {
 
     private static final String[] RESOURCE_FOLDERS = {"MonolithicDirector/Controllable","MonolithicDirector/NoControllable"};
-    private static final String FSP_NAME = "C";
     private File file;
-
 
     public TestMonolithicDirector(File getFile) {
         file = getFile;
 
     }
-
 
     @Parameterized.Parameters(name = "{index}: {0}")
     public static List<File> controllerFiles() throws IOException {
@@ -84,15 +81,19 @@ public class TestMonolithicDirector {
         }
 
         probl.plant.addActions(Arrays.asList(scanner.nextLine().split("\\s+")));
+        assert(A != 0);
         assert(probl.plant.getActions().size() == A);
 
         probl.controllable = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        if (C == 0) probl.controllable.clear();
         assert(probl.controllable.size() == C);
 
         probl.disturbances = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        if (D == 0) probl.disturbances.clear();
         assert(probl.disturbances.size() == D);
 
         Set<String> marked = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        if (M == 0) marked.clear();
         assert(marked.size() == M);
         for (String m : marked){
             assert(Long.parseLong(m) < N);
@@ -100,6 +101,7 @@ public class TestMonolithicDirector {
         }
 
         Set<String> illegals = new HashSet<>(Arrays.asList(scanner.nextLine().split("\\s+")));
+        if (I == 0) illegals.clear();
         assert(illegals.size() == I);
         for (String i : illegals){
             assert(Long.parseLong(i) < N);
@@ -123,19 +125,19 @@ public class TestMonolithicDirector {
     public void testControllability() throws Exception {
         controlProblem Probl = parse(file);
 
-        LTS<Long,String> director = DirectedControllerSynthesisMonolithicDirector.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
+        DirectedControllerSynthesisMonolithicDirector<Long, String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long, String>();
+        LTS<Long,String> director = dcs.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
 
         boolean isControllable = director != null;
 
         String parent = file.getParentFile().getName();
-        if (parent.equals("ControllableFSPs")){
+        if (parent.equals("Controllable")){
             assertTrue("The FSP is controllable", isControllable);
-
+            //here we would use LegalityAnalyser, but it uses other structures like compositeState.
+            //we add the legality check to assertGoodDirector inside DCSMonolithicDirector.
         } else{
             assertFalse("The FSP is not controllable", isControllable);
         }
-
-
     }
 
 }
