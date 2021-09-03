@@ -235,7 +235,8 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
             X_prime.removeAll(X_k);
             SLAs.clear();
-            getSLAsof(X_prime, X_k); //the result is in SLAs
+            Set<State> modifiable_X_prime = new HashSet<>(X_prime);
+            getSLAsof(modifiable_X_prime, X_k); //the result is in SLAs
             if (SLAs.isEmpty()){
                 director = null; // no nonblocking director exists
                 return;
