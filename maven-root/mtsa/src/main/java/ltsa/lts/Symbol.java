@@ -561,6 +561,7 @@ public class Symbol {
 	// Heuristic control synthesis
 	public static final int HEURISTIC = 3400;
 	public static final int MARKING = 3401;
+	public static final int MONOLITHIC_DIRECTOR = 3402;
 	
 	// _______________________________________________________________________________________
 	// Expression symbols
@@ -693,6 +694,7 @@ public class Symbol {
 		blueSymbols.add(GRAPH_TRANSITIONS);
 		blueSymbols.add(FOREACH);
 		blueSymbols.add(HEURISTIC);
+		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(MARKING);
 		blueSymbols.add(ENACTMENT);
 	}

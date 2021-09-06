@@ -106,6 +106,7 @@ public class SymbolTable {
         addSymbols("transitions", Symbol.GRAPH_TRANSITIONS);
         
         addSymbols("heuristic", Symbol.HEURISTIC);
+        addSymbols("monolithicDirector", Symbol.MONOLITHIC_DIRECTOR);
         addSymbols("marking", Symbol.MARKING);
     }
 

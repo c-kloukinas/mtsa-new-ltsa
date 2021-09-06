@@ -182,6 +182,7 @@ public class CompositionExpression {
     boolean isControlledDet = false;
     boolean makeControlStack = false;
     boolean isHeuristic = false;
+    boolean isMonolithicDirector = false;
     public Symbol goal;
     public Vector<Symbol> controlStackEnvironments;
     public Symbol enactmentControlled;
@@ -325,6 +326,7 @@ public class CompositionExpression {
         c.isControlledDet = isControlledDet;
         c.makeControlStack = makeControlStack;
         c.isHeuristic = isHeuristic;
+        c.isMonolithicDirector = isMonolithicDirector;
         c.setCompositionType(compositionType);
         c.setMakeComponent(makeComponent);
         if (makeProperty) {
@@ -333,7 +335,7 @@ public class CompositionExpression {
             c.actionsToErrorSet = this.computeAlphabet(actionsToErrorSet);
         }
         if (c.makeController || c.checkCompatible || c.isPlant
-                || c.isControlledDet || c.makeSyncController || c.isHeuristic) {
+                || c.isControlledDet || c.makeSyncController || c.isHeuristic || c.isMonolithicDirector) {
             this.buildAndSetGoal(c);
         }
         c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));

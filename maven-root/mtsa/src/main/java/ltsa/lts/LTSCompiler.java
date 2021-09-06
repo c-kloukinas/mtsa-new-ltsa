@@ -513,6 +513,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.PLANT || current.kind == Symbol.CONTROLLED_DET
                         || current.kind == Symbol.SYNC_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -537,6 +538,7 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
+                    boolean isMonolithicDirector = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -612,6 +614,10 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
+                    if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
+                        isMonolithicDirector = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.ENACTMENT) {
                         isEnactment = true;
                         next_symbol();
@@ -682,6 +688,7 @@ public class LTSCompiler {
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
+                        c.isMonolithicDirector = isMonolithicDirector;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
