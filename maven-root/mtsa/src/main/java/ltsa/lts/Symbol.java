@@ -170,7 +170,7 @@ public class Symbol {
 			return "optimistic";
 		case PESSIMISTIC:
 			return "pessimistic";
-		case CLOUSURE:
+		case CLOSURE:
 			return "clousure";
 		case ABSTRACT:
 			return "abstract";
@@ -480,7 +480,7 @@ public class Symbol {
 	public static final int PESSIMISTIC = 1001;
 	public static final int PLUS_CR = 1002;
 	public static final int PLUS_CA = 1003;
-	public static final int CLOUSURE = 1004;
+	public static final int CLOSURE = 1004;
 	public static final int ABSTRACT = 1005;
 	public static final int MERGE = 1006;
 
@@ -641,7 +641,7 @@ public class Symbol {
 	static {
 		blueSymbols.add(OPTIMISTIC);
 		blueSymbols.add(PESSIMISTIC);
-		blueSymbols.add(CLOUSURE);
+		blueSymbols.add(CLOSURE);
 		blueSymbols.add(ABSTRACT);
 		blueSymbols.add(GOAL);
 		blueSymbols.add(ASSUME);

@@ -53,7 +53,7 @@ public class Analyser implements Animator, Automata {
 
     private BitSet visible; // BitSet of visible actions
 
-    private StateCodec coder;
+    public StateCodec coder;
 
     private boolean canTerminate = false; // alpha(nonTerm) subset alpha(term)
 
@@ -89,10 +89,11 @@ public class Analyser implements Animator, Automata {
         for (int i = 0; e.hasMoreElements(); i++)
             sm[i] = ((CompactState) e.nextElement()).myclone();
         Nmach = sm.length;
+
         explorerContext.Nmach = Nmach;
 
         // print composition name
-        output.outln("Composition:");
+        output.out("Composition:");
         output.out(cs.name + " = ");
         for (int i = 0; i < sm.length; i++) {
             output.out(sm[i].name);
@@ -110,7 +111,7 @@ public class Analyser implements Animator, Automata {
         }
         // print and compute state space size
         Mbase = new int[Nmach];
-        output.outln("State Space:");
+        output.out("State Space:");
         for (int i = 0; i < sm.length; i++) {
             output.out(" " + sm[i].maxStates + " ");
             if (i < sm.length - 1)
@@ -425,7 +426,8 @@ public class Analyser implements Animator, Automata {
                 tr = trs[actionNo];
                 if (!nonDeterministic) {
                     int[] next = LTSUtils.myclone(state);
-                    next[Nmach] = actionNo;
+                    next[Nmach] = actionNo; // next[Nmach] is not a state (like the rest of the array but a transition.
+
                     while (tr != null) {
                         next[tr.machine] = tr.next;
                         tr = tr.path;
@@ -449,6 +451,21 @@ public class Analyser implements Animator, Automata {
         else
             return mergeAsterisk(transitions, asteriskTransitions);
     }
+
+    /*
+    private int getStateForComposite(int actionNo, int currentState, CompactState composition) {
+        EventState es = composition.states[currentState];
+        while (es != null) {
+            if (es.event == actionNo) {
+                return es.next;
+            } else {
+                es = es.list;
+            }
+        }
+
+        return  actionNo;
+    }
+    */
 
     private void computeTauTransitions(EventState first, int[] state, List v) {
         EventState down = first;
@@ -536,8 +553,8 @@ public class Analyser implements Animator, Automata {
     private int newState_compose() {
         System.gc(); // garbage collect before start
 
-        compositionEngine = CompositionEngineFactory.createCompositionEngine(
-                Options.getCompositionStrategyClass(), coder);
+        compositionEngine = getCompositionEngine();
+
         compositionEngine.setOutput(output);
         compositionEngine.initialize();
         compositionEngine.setModelExplorerContext(explorerContext);
@@ -586,7 +603,12 @@ public class Analyser implements Animator, Automata {
         return LTSConstants.SUCCESS;
     }
 
-    private void printPath(LinkedList v) {
+    public CompositionEngine getCompositionEngine() {
+		return CompositionEngineFactory.createCompositionEngine(
+                Options.getCompositionStrategyClass(), coder);
+	}
+
+	private void printPath(LinkedList v) {
         Iterator t = v.iterator();
         while (t.hasNext())
             output.outln("\t" + (String) t.next());
@@ -977,6 +999,7 @@ public class Analyser implements Animator, Automata {
         return isEND(currentA);
     }
 
+    
     private int[] thestep(int action) { // take step from current
         if (errorState)
             return currentA;

@@ -1,11 +1,14 @@
-image: maven:3.5.0-jdk-8
+image: maven:3.8.1-jdk-11
+#image: maven:3.5.0-jdk-8
 
 pipelines:
     default:
     - step:
         script: # Modify the commands below to build your repository.
           - cd maven-root/mtsa
-          - mvn -B -s settings.xml clean install
+          - mvn -B -s settings.xml clean test
+          - tar cfz /tmp/coverage-report.tar.gz  /opt/atlassian/pipelines/agent/build/maven-root/mtsa/target/site/
+          - curl -X POST "https://${BB_AUTH_STRING}@api.bitbucket.org/2.0/repositories/${BITBUCKET_REPO_OWNER}/${BITBUCKET_REPO_SLUG}/downloads" --form files=@"/tmp/coverage-report.tar.gz"
     branches:
      master:
       - step:

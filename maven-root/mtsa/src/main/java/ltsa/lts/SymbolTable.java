@@ -40,7 +40,7 @@ public class SymbolTable {
         addSymbols("initially", Symbol.INIT);
         addSymbols("optimistic", Symbol.OPTIMISTIC);
         addSymbols("pessimistic", Symbol.PESSIMISTIC);
-        addSymbols("clousure", Symbol.CLOUSURE);
+        addSymbols("closure", Symbol.CLOSURE);
         addSymbols("abstract", Symbol.ABSTRACT);
         addSymbols("restricts", Symbol.RESTRICTS);
         addSymbols("instances", Symbol.INSTANCES);

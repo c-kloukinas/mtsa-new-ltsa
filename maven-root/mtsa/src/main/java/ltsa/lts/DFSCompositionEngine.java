@@ -10,11 +10,11 @@ import ltsa.lts.util.LTSUtils;
  *
  */
 public class DFSCompositionEngine implements CompositionEngine {
-	private StateMap analysed;
-	private StateCodec coder;
-	private ModelExplorerContext ctx;
-	private boolean deadlockDetected;
-	private long maxStateGeneration;
+	protected StateMap analysed;
+	protected StateCodec coder;
+	protected ModelExplorerContext ctx;
+	protected boolean deadlockDetected;
+	protected long maxStateGeneration;
 	LTSOutput output;
 	
 	public DFSCompositionEngine(StateCodec coder) {

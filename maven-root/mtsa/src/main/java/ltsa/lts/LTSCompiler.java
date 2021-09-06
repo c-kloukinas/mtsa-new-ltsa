@@ -506,7 +506,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.MINIMAL || current.kind == Symbol.PROPERTY
                         || current.kind == Symbol.COMPOSE || current.kind == Symbol.OPTIMISTIC
                         || current.kind == Symbol.PESSIMISTIC || LTSUtils.isCompositionExpression(current)
-                        || current.kind == Symbol.CLOUSURE || current.kind == Symbol.ABSTRACT
+                        || current.kind == Symbol.CLOSURE || current.kind == Symbol.ABSTRACT
                         || current.kind == Symbol.CONTROLLER || current.kind == Symbol.CHECK_COMPATIBILITY
                         || current.kind == Symbol.COMPONENT || current.kind == Symbol.PROBABILISTIC
                         || current.kind == Symbol.MDP || current.kind == Symbol.STARENV
@@ -542,7 +542,7 @@ public class LTSCompiler {
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
-                    if (current.kind == Symbol.CLOUSURE) {
+                    if (current.kind == Symbol.CLOSURE) {
                         makeClousure = true;
                         next_symbol();
                     }
@@ -1109,7 +1109,12 @@ public class LTSCompiler {
     }
 
     private LabelSet labelSet() {
-        if (current.kind == Symbol.LCURLY)
+        return labelSet(false);
+    }
+    private LabelSet labelSet(boolean consumedLCurly) {
+        if (consumedLCurly)
+            return  new LabelSet(setValueHavingConsumedLCURLY());
+        else if (current.kind == Symbol.LCURLY)
             return new LabelSet(setValue());
         else if (current.kind == Symbol.UPPERIDENT) {
             LabelSet ls = (LabelSet) LabelSet.constants.get(current.toString());
@@ -1126,6 +1131,12 @@ public class LTSCompiler {
     private Vector<ActionLabels> setValue() {
         current_is(Symbol.LCURLY, "{ expected");
         next_symbol();
+        return setValueHavingConsumedLCURLY();
+    }
+
+    private Vector<ActionLabels> setValueHavingConsumedLCURLY() {
+        //Added to process case A = (a -> {b, c} ->A)
+        //having consumed the "{" only to discover that this is not a probabilistic transition.
         Vector<ActionLabels> v = new Vector<ActionLabels>();
         v.addElement(labelElement());
         while (current.kind == Symbol.COMMA) {
@@ -1138,20 +1149,28 @@ public class LTSCompiler {
     }
 
     private ActionLabels labelElement() {
-        if (current.kind != Symbol.IDENTIFIER && !isLabelSet()
+        return labelElement(false);
+    }
+    private ActionLabels labelElement(boolean allredyConsumedLCurly) {
+
+        if (!allredyConsumedLCurly && current.kind != Symbol.IDENTIFIER && !isLabelSet()
                 && current.kind != Symbol.LSQUARE) {
             error("identifier, label set or range expected");
         }
 
         ActionLabels e = null;
-        if (current.kind == Symbol.IDENTIFIER) {
+        if (!allredyConsumedLCurly && current.kind == Symbol.IDENTIFIER) {
             String toString = current.toString();
             if ("tau".equals(toString) || "tau?".equals(toString))
                 error("'tau' cannot be used as an action label");
             e = new ActionName(current);
             next_symbol();
-        } else if (isLabelSet()) {
-            LabelSet left = labelSet();
+        } else if (isLabelSet() || allredyConsumedLCurly) {
+            LabelSet left;
+            if (allredyConsumedLCurly)
+                 left = labelSet(true);
+            else
+                 left = labelSet();
             if (current.kind == Symbol.BACKSLASH) {
                 next_symbol();
                 LabelSet right = labelSet();
@@ -1500,7 +1519,15 @@ public class LTSCompiler {
                     || isLabelSet()) {
                 StateExpr ex = new StateExpr();
                 next = new ChoiceElement();
-                next.action = labelElement();
+                 if (isProbabilistic) {
+                      // Corresponds to the case where "{" was consumed but it
+                     // is not the start of a probabilistic transition.
+                     // it must then be the start of a set.
+                    next.action = labelElement(true);
+                    isProbabilistic = false;
+                  }
+                else
+                    next.action = labelElement();
                 ex.choices = new Vector<ChoiceElement>();
                 ex.choices.addElement(next);
                 last.stateExpr = ex;

@@ -4,6 +4,7 @@ import java.util.*;
 
 import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.AndFormula;
@@ -114,6 +115,11 @@ public class FormulaToMarkedLTS {
 	private MarkedLTSImpl<Long, String> binary(BinaryOperation op, Formula leftFormula, Formula rightFormula) {
 		MarkedLTSImpl<Long, String> left = translate(leftFormula);
 		MarkedLTSImpl<Long, String> right = translate(rightFormula);
+
+		//if either formula has the "*" transition. add copies of that transition for all new actions
+		populateAsterisk(left, right.getActions());
+		populateAsterisk(right, left.getActions());
+
 		Pair<Long, Long> initial = Pair.create(left.getInitialState(), right.getInitialState());
 		Map<Pair<Long, Long>, Long> states = new InitMap<>(new Factory<Long>() {
 			long next = 0L;
@@ -124,7 +130,7 @@ public class FormulaToMarkedLTS {
 		MarkedLTSImpl<Long, String> result = new MarkedLTSImpl<Long, String>(states.get(initial));
 		result.addActions(left.getActions());
 		result.addActions(right.getActions());
-		if(left.isMarked(initial.getFirst()) && right.isMarked(initial.getSecond())) {
+		if(isResultMarked(op, left.isMarked(initial.getFirst()), right.isMarked(initial.getSecond()))) {
 			result.mark(states.get(initial));
 		}
 
@@ -144,15 +150,8 @@ public class FormulaToMarkedLTS {
 						Long target = states.get(child);
 						if (result.addState(target)) {
 							pending.add(child);
-							switch (op) {
-								case AND:
-									if (left.isMarked(leftT) && right.isMarked(rightT))
-										result.mark(target);
-									break;
-								case OR:
-									if (left.isMarked(leftT) || right.isMarked(rightT))
-										result.mark(target);
-									break;
+							if (isResultMarked(op, left.isMarked(leftT), right.isMarked(rightT))){
+								result.mark(target);
 							}
 						}
 						result.addTransition(source, label, target);
@@ -162,6 +161,37 @@ public class FormulaToMarkedLTS {
 		}
 
 		return result;
+	}
+
+	public void populateAsterisk(MarkedLTSImpl<Long, String> host, Set<String> newActions){
+		if (host.getActions().contains("*")){
+			Set<String> unknownActions = new HashSet<>(newActions);
+			unknownActions.removeAll(host.getActions());
+			host.addActions(newActions);
+			for(Map.Entry<Long, BinaryRelation<String, Long>> Asterisk : host.getTransitions().entrySet()){
+				Set<Long> targets = Asterisk.getValue().getImage("*");
+				if (!targets.isEmpty()){
+					for (Long newTarget : targets){
+						for (String newAction : unknownActions){
+							host.addTransition(Asterisk.getKey(), newAction, newTarget);
+						}
+					}
+				}
+			}
+		}
+	}
+
+	private boolean isResultMarked(BinaryOperation op, boolean markedLeft, boolean markedRight){
+		switch (op) {
+			case AND:
+				return markedLeft && markedRight;
+			case OR:
+				return markedLeft || markedRight;
+			default:
+				System.err.println("That LTL property (" + op + ") needs to be implemented here");
+		}
+		System.err.println("The switch statement for LTL composition is not working properly");
+		return false;
 	}
 
 }

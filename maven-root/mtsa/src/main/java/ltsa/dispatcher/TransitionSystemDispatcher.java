@@ -27,9 +27,9 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType;
 import MTSTools.ac.ic.doc.mtstools.model.impl.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -526,7 +526,7 @@ public class TransitionSystemDispatcher {
      * @param compositeState
      * @param ltsOutput
      */
-    public static void determinise(CompositeState compositeState, LTSOutput ltsOutput) {
+        public static void determinise(CompositeState compositeState, LTSOutput ltsOutput) {
         TransitionSystemDispatcher.compose(compositeState, ltsOutput);
         CompactState deterministic = determinise(compositeState.getComposition(), ltsOutput);
         compositeState.setComposition(deterministic);
@@ -573,25 +573,10 @@ public class TransitionSystemDispatcher {
         }
         // return lts;
     }
-    
+
     public static void hcs(CompositeState compositeState, final LTSOutput output) {
         ControllerGoal<String> goal = compositeState.goal;
 
-        Set<String> propertiesActions = new HashSet<>();
-        Set<String> plantActions = new HashSet<>();
-		for (Fluent f : goal.getFluents()){
-            for (MTSSynthesis.ar.dc.uba.model.language.Symbol s : f.getInitiatingActions()){
-                propertiesActions.add(s.toString());
-            }
-            for (MTSSynthesis.ar.dc.uba.model.language.Symbol s : f.getTerminatingActions()){
-                propertiesActions.add(s.toString());
-            }
-        }
-        for (CompactState m : compositeState.getMachines()) plantActions.addAll(Arrays.asList(m.getAlphabet()));
-        if(!plantActions.containsAll(propertiesActions)){
-            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
-            return;
-        }
 		if(!goal.getFaults().isEmpty()){
             output.outln("Failure tag is not supported for heuristic analysis.");
             return;
@@ -644,6 +629,57 @@ public class TransitionSystemDispatcher {
             ltss.add(0,formulaLTS);
         }
 
+		if (!goal.getGuarantees().isEmpty() && goal.getFluents().stream().anyMatch(f -> f.getName().equals("tick_a"))) {
+            //remove potential unwanted "*" actions related to "tick". This is a hack to optimize cases translated from synchronous systems.
+            for (int asm : assumptions.values()) {
+                if (ltss.get(asm).getActions().contains("*")) {
+                    ltss.get(asm).removeAction("*");
+                }
+            }
+            for (int gar : guarantees.values()) {
+                if (ltss.get(gar).getActions().contains("*")) {
+                    ltss.get(gar).removeAction("*");
+                }
+            }
+            output.outln("CAREFUL: when using the \"tick\" action as an event while modeling synchronous" +
+                    "systems, do not use other actions as events, since to optimize \"tick\", other actions" +
+                    "will ignore actions of the plant not in the LTL_property.");
+        }
+
+        Set<String> propertiesActions = new HashSet<>();
+        Set<String> plantActions = new HashSet<>();
+        int plantComponents = compositeState.getMachines().size();
+        for (int ltsindex = 0; ltsindex < ltss.size(); ltsindex++){
+            if (ltsindex < plantComponents) {
+                plantActions.addAll(ltss.get(ltsindex).getActions());
+            }else{
+                propertiesActions.addAll(ltss.get(ltsindex).getActions());
+            }
+        }
+        plantActions.remove("tau");  //tau represents internal computation, it doesn't matter for these checks
+        propertiesActions.remove("tau");
+
+        if (propertiesActions.contains("*")) {
+            for (int asm : assumptions.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(asm);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            for (int gar : guarantees.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(gar);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            propertiesActions.remove("*");
+        }
+
+        if(!plantActions.containsAll(propertiesActions)) {
+            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            propertiesActions.removeAll(plantActions);
+            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
+            return;
+        }
+
         DirectedControllerSynthesis<Long,String> dcs;
         if(goal.isNonBlocking()){
             dcs = new DirectedControllerSynthesisNonBlocking<>();
@@ -655,7 +691,7 @@ public class TransitionSystemDispatcher {
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
 		final Statistics statistics = dcs.getStatistics();
-		new Thread() {	
+		new Thread() {
 			public void run() {
 				try {
 					int expanded = 0;
@@ -670,12 +706,18 @@ public class TransitionSystemDispatcher {
 				} catch (InterruptedException e) {}
 			}
 		}.start();
-		
+
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
 		if (controller != null) {
-			compositeState.setComposition(MTSToAutomataConverter.getInstance().convert(
-				new MTSAdapter<Long, String>(controller), compositeState.getName()));
+			CompactState compState = MTSToAutomataConverter.getInstance().convert(
+				new MTSAdapter<Long, String>(controller), compositeState.getName());
+
+            Vector<CompactState> result = new Vector<>(); //replace environment with controller.
+            result.add(compState);
+            compositeState.setMachines(result);
+            compositeState.compose(output);
+
 			output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
 			output.outln(statistics.toString());
 		} else {
@@ -713,6 +755,27 @@ public class TransitionSystemDispatcher {
     }
 
     /**
+     * Returns <code>refinement relation</code>  between refines and refined using
+     * <code>semantic</code> as the semantic for the refinement check.
+     *
+     * @param refines
+     * @param refined
+     * @param semantic
+     * @param ltsOutput
+     * @return
+     */
+    public static BinaryRelation<?, ?> getRefinement(CompactState refines, CompactState refined, SemanticType semantic,
+                                                     LTSOutput ltsOutput) {
+
+        Refinement refinement = semantic.getRefinement();
+        MTS<Long, String> refinedMTS = AutomataToMTSConverter.getInstance().convert((CompactState) refined);
+        MTS<Long, String> refinesMTS = AutomataToMTSConverter.getInstance().convert((CompactState) refines);
+        return getRefinement(refinesMTS, refines.name, refinedMTS, refined.name, refinement, ltsOutput);
+    }
+
+
+
+    /**
      * Checks if <code>refines</code> model is a refinement of
      * <code>refined</code> using <code>refinement</code> parameter as the
      * refinement notion
@@ -730,13 +793,30 @@ public class TransitionSystemDispatcher {
 
         String refinesOutput = "model [" + refinesName + "] ";
         String refinedOuput = "model [" + refinedName + "] ";
-        ltsOutput.outln("Does " + refinesOutput + "refine " + refinedOuput + "? Verifying...");
+        ltsOutput.outln("Does MTS " + refinesOutput + "refine MTS " + refinedOuput + "? Verifying...");
         long initialTime = System.currentTimeMillis();
-        boolean isRefinement = refinement.isARefinement(refined, refines);
+        BinaryRelation<?, ?> refRel = refinement.getRefinement(refined, refines);
+        boolean isRefinement = (refRel != null);
         String refinesString = (isRefinement) ? "Yes" : "No";
         // ltsOutput.outln("Verified that " + refinesOutput + refinesString
         ltsOutput.outln(refinesString + ". (" + (System.currentTimeMillis() - initialTime) + "ms.)");
         return isRefinement;
+    }
+
+    public static <A> BinaryRelation<?, ?> getRefinement(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName,
+                                                         Refinement refinement, LTSOutput ltsOutput) {
+
+        return refinement.getRefinement(refined, refines);
+    }
+
+
+    public static <A> boolean isWeaklyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
+        return isRefinement(refines, refinedName, refined, refinedName,  SemanticType.WEAK.getRefinement(),ltsOutput);
+    }
+
+
+    public static <A> boolean isStronglyBisimilar(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName, LTSOutput ltsOutput) {
+        return isRefinement(refines, refinedName, refined, refinedName,  SemanticType.STRONG.getRefinement() ,ltsOutput);
     }
 
     public static boolean areConsistent(CompactState csA, CompactState csB, SemanticType semantic,
@@ -1571,7 +1651,10 @@ public class TransitionSystemDispatcher {
                 CompactState synthesiseController = synthesise(compositeState, compositeState.goal, output);
                 if (synthesiseController != null) {
                     synthesiseController = applyLatencyHeuristic(compositeState, synthesiseController);
-                    compositeState.setComposition(synthesiseController);
+                    //compositeState.setComposition(synthesiseController);
+                    compositeState.machines.set(0,synthesiseController); //replace environment with controller
+                    compositeState.compose(output);
+
                 } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
                     composition.name = composition.name + ControlConstants.NO_CONTROLLER;
                 }
@@ -2125,14 +2208,14 @@ public class TransitionSystemDispatcher {
     public static int numberMachinesToDraw(CompositeState compositeState) {
         boolean isComposite = (compositeState != null && compositeState.composition != null);
         int numMachines = compositeState.machines.size();
-        ;
-        if (MTSUtils.isMTSRepresentation(compositeState)) {
+
+        //if (MTSUtils.isMTSRepresentation(compositeState)) {
             if (isComposite)
                 return numMachines + 1;
             else
                 return numMachines;
-        } else
-            return numMachines;
+        //} else
+        //    return numMachines;
     }
 
     /**
