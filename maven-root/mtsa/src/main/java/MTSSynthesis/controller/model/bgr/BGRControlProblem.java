@@ -1,19 +1,17 @@
 package MTSSynthesis.controller.model.bgr;
 
-import MTSSynthesis.controller.game.bgr.BGRGame;
-import MTSSynthesis.controller.game.bgr.BGRGameSolver;
-import MTSSynthesis.controller.game.bgr.BGRRankSystem;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.model.Strategy;
-import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
-import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
-import MTSSynthesis.controller.game.util.bgr.BGRGameBuilder;
+import MTSSynthesis.controller.bgr.BGRGame;
+import MTSSynthesis.controller.bgr.BGRGameSolver;
+import MTSSynthesis.controller.bgr.BGRRankSystem;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.model.Strategy;
+import MTSSynthesis.controller.util.GameStrategyToLTSBuilder;
+import MTSSynthesis.controller.util.bgr.BGRGameBuilder;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import org.apache.commons.lang.Validate;
 
 import java.util.Set;

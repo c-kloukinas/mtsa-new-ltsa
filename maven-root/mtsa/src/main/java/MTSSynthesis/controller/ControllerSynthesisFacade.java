@@ -2,11 +2,10 @@ package MTSSynthesis.controller;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
 
 public class ControllerSynthesisFacade<S, A, M> {
 	//TODO Dependency Injection
@@ -22,10 +21,6 @@ public class ControllerSynthesisFacade<S, A, M> {
 	}
 
 	public LTS<S, A> synthesiseController(ControlProblem<S, A> cp) {
-		return cp.solve();
-	}
-
-	public LTS<StrategyState<S, Integer>, A> synthesiseController(SynchronousControlProblem<S, A> cp) {
 		return cp.solve();
 	}
 

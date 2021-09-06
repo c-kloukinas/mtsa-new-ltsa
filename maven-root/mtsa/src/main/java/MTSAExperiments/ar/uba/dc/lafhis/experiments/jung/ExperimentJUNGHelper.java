@@ -6,16 +6,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
-import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONAwareMultiGraph;
-import MTSSynthesis.controller.game.model.Game;
-import MTSSynthesis.controller.game.model.LabelledGame;
-import MTSSynthesis.controller.game.model.LabelledGameSolver;
+import MTSSynthesis.controller.model.LabelledGame;
+import MTSSynthesis.controller.model.LabelledGameSolver;
 import MTSSynthesis.controller.model.gr.GRGoal;
-import edu.uci.ics.jung.graph.DirectedGraph;
-import edu.uci.ics.jung.graph.DirectedSparseGraph;
 import edu.uci.ics.jung.graph.util.EdgeType;
 
 public class ExperimentJUNGHelper {

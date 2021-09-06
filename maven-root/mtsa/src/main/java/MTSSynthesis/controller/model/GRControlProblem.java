@@ -2,9 +2,7 @@ package MTSSynthesis.controller.model;
 
 import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-import MTSSynthesis.controller.game.model.Guarantee;
-import MTSSynthesis.controller.game.model.Guarantees;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
+import MTSSynthesis.controller.util.FluentStateValuation;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 

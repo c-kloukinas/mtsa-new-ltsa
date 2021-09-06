@@ -2,12 +2,12 @@ package MTSSynthesis.controller.model;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSSynthesis.controller.game.gr.GRRankSystem;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
-import MTSSynthesis.controller.game.util.GameStrategyToLTSBuilder;
-import MTSSynthesis.controller.game.util.GenericLTSStrategyStateToStateConverter;
+import MTSSynthesis.controller.gr.GRRankSystem;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.gr.perfect.PerfectInfoGRGameSolver;
+import MTSSynthesis.controller.util.GRGameBuilder;
+import MTSSynthesis.controller.util.GameStrategyToLTSBuilder;
+import MTSSynthesis.controller.util.GenericLTSStrategyStateToStateConverter;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 

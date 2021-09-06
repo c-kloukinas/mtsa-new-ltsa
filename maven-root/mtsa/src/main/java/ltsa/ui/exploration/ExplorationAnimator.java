@@ -15,8 +15,6 @@ import ltsa.lts.CompositeState;
 import ltsa.lts.EventManager;
 import ltsa.lts.LTSEvent;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.util.GameStrategyToMTSBuilder;
 
 public class ExplorationAnimator implements Animator {
 		

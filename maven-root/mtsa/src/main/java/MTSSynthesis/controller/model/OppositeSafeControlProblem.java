@@ -1,8 +1,6 @@
 package MTSSynthesis.controller.model;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSSynthesis.controller.game.model.LabelledGameSolver;
-import MTSSynthesis.controller.game.model.OppositeSafeGameSolver;
 
 public class OppositeSafeControlProblem extends
 		StateSpaceCuttingControlProblem<Long, String> {

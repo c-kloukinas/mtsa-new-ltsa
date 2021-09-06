@@ -247,9 +247,9 @@ public class ControllerGoal<Action> implements Cloneable {
 		return marking;
 	}
 
-	public ControllerGoal<String> copy()
+	public ControllerGoal<Action> copy()
 	{
-		ControllerGoal<String> copy = new ControllerGoal<>();
+		ControllerGoal<Action> copy = new ControllerGoal<>();
 		copy.isPermissive = this.isPermissive;
 		copy.isNonBlocking = this.isNonBlocking;
 		copy.exceptionHandling = this.exceptionHandling;
@@ -262,14 +262,10 @@ public class ControllerGoal<Action> implements Cloneable {
 		copy.fluentsInFaults = copySetaFluent(this.fluentsInFaults);
 		copy.concurrencyFluents = copySetaFluent(this.concurrencyFluents);
 
-		if (this.controllableActions == null)
+		if (this.controllableActions == null) {
 			copy.controllableActions = null;
-		else
-		{
-			Set<String> copyControllableActions = new HashSet<>();
-			for (Action anAction : this.controllableActions)
-				copyControllableActions.add(anAction.toString());
-			copy.controllableActions = copyControllableActions;
+		} else {
+			copy.controllableActions = new HashSet<>(this.controllableActions);
 		}
 
 		return copy;
