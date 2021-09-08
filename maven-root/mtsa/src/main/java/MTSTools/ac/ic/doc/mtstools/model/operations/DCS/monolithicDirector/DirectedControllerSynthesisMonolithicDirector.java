@@ -5,6 +5,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
@@ -36,6 +37,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     //result
     MarkedWithIllegalLTSImpl<Long,Action> director;
 
+    /** Statistic information about the procedure. */
+    private Statistics statistics = new Statistics();
+
     /** This method starts the monolithic directed synthesis of a director.
      *  @return the controller for the environment in the form of an LTS that
      *      when composed with the environment reaches the goal, only by
@@ -56,11 +60,18 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         controllables = inputControllable;
         disturbances = inputDisturbances;
 
+        statistics.clear();
+        for(int i = 0; i<plant.getStates().size(); i++) statistics.incExpanded();
+        statistics.start();
+
         buildReversedPlant();
         buildX_e();
 
         algorithm4();
         //uses plant to build director
+
+        statistics.end();
+        statistics.setUsed(director.getStates().size());
 
         if(director != null){
             assertGoodDirector(director);
@@ -502,5 +513,10 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         }
         assertEquals("Not all states in the director can be extended to reach a marked state",
                             markedAncestors,result.getStates());
+    }
+
+    /** Returns the statistic information about the procedure. */
+    public Statistics getStatistics() {
+        return statistics;
     }
 }

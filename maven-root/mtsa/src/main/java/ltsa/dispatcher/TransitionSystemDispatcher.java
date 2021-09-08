@@ -581,11 +581,13 @@ public class TransitionSystemDispatcher {
         for (Long s : originals){
             if (s.equals(-1L)) //we don't care about outgoing transitions from ERROR state
                 continue;
-            for (Pair<String, Long> trans : plant.getTransitions(s)){
+            Iterator<Pair<String, Long>> it = plant.getTransitions(s).iterator();
+            while(it.hasNext()){
+                Pair<String, Long> trans = it.next();
                 String action = trans.getFirst();
                 Long dest = trans.getSecond();
                 if (marked.contains(action) && !dest.equals(-1L)){
-                    plant.removeTransition(s, action, dest);
+                    it.remove(); //plant.removeTransition(s, action, dest);
                     Long newState = dest+N;
                     plant.addState(newState);
                     plant.mark(newState);
@@ -634,26 +636,25 @@ public class TransitionSystemDispatcher {
         DirectedControllerSynthesisMonolithicDirector<Long,String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,String>();
 
         //TODO add statistics
-        final Statistics statistics = new Statistics();
-//        output.outln("***********************************************************************************");
-//        output.outln("Synthesizing controller by DCS...");
-//        @SuppressWarnings("rawtypes")
-//        final Statistics statistics = dcs.getStatistics();
-//        new Thread() {
-//            public void run() {
-//                try {
-//                    int expanded = 0;
-//                    Thread.sleep(5000);
-//                    while (statistics.isRunning()) {
-//                        if (expanded < statistics.getExpanded()) {
-//                            output.outln(statistics.toLive());
-//                            expanded = statistics.getExpanded();
-//                        }
-//                        Thread.sleep(5000);
-//                    }
-//                } catch (InterruptedException e) {}
-//            }
-//        }.start();
+        output.outln("***********************************************************************************");
+        output.outln("Synthesizing controller by DCS...");
+        @SuppressWarnings("rawtypes")
+        final Statistics statistics = dcs.getStatistics();
+        new Thread() {
+            public void run() {
+                try {
+                    int expanded = 0;
+                    Thread.sleep(5000);
+                    while (statistics.isRunning()) {
+                        if (expanded < statistics.getExpanded()) {
+                            output.outln(statistics.toLive());
+                            expanded = statistics.getExpanded();
+                        }
+                        Thread.sleep(5000);
+                    }
+                } catch (InterruptedException e) {}
+            }
+        }.start();
 
         LTS<Long,String> controller = dcs.synthesize(plant, controllables, disturbances);
         if (controller != null) {
