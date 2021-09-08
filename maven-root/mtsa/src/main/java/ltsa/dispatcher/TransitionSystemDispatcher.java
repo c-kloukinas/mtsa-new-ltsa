@@ -573,6 +573,36 @@ public class TransitionSystemDispatcher {
         // return lts;
     }
 
+    private static void markStates(MarkedWithIllegalLTSImpl<Long, String> plant, Set<String> marked){
+        //Add states to differentiate marked from unmarked actions.
+        int N = plant.getStates().size();
+        Set<Long> originals = new HashSet<>(plant.getStates());
+        Set<Long> added = new HashSet<>();
+        for (Long s : originals){
+            if (s.equals(-1L)) //we don't care about outgoing transitions from ERROR state
+                continue;
+            for (Pair<String, Long> trans : plant.getTransitions(s)){
+                String action = trans.getFirst();
+                Long dest = trans.getSecond();
+                if (marked.contains(action) && !dest.equals(-1L)){
+                    plant.removeTransition(s, action, dest);
+                    Long newState = dest+N;
+                    plant.addState(newState);
+                    plant.mark(newState);
+                    added.add(newState);
+                    plant.addTransition(s, action, newState); //dest+N is the marked version of this state
+                }
+            }
+        }
+
+        //make marked states mimic outgoing transitions of its unmarked state
+        for (Long s : added){
+            for (Pair<String, Long> trans : plant.getTransitions(s-N)){
+                plant.addTransition(s, trans.getFirst(), trans.getSecond());
+            }
+        }
+    }
+
     public static void monolithicDirectorSynthesis(CompositeState compositeState, final LTSOutput output){
         ControllerGoal<String> goal = compositeState.goal;
 
@@ -583,10 +613,9 @@ public class TransitionSystemDispatcher {
         }
 
         // plant
-        // TODO check if getMachines is the plant already composed or we have to compose it
+        // get machines has the plant already composed, not the separate components
         LTS<Long, String> lts = new LTSAdapter<>(
                 AutomataToMTSConverter.getInstance().convert(compositeState.getMachines().get(0)), TransitionType.REQUIRED);
-        Set<String> actions = new HashSet<>(lts.getActions());
         MarkedWithIllegalLTSImpl<Long, String> plant = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
         plant.addActions(lts.getActions());
         plant.addStates(lts.getStates());
@@ -596,17 +625,8 @@ public class TransitionSystemDispatcher {
             }
         }
 
-        // goal (marked or blocking)
-        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
-        LTS<Long,String> formulaLTS;
-
-        //TODO this extra marked LTS has to be encoded in the plant
-        Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
-        for (String action : actions)
-            (goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
-        formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
-        ltss.add(0,formulaLTS);
-
+        markStates(plant, goal.getMarking());
+        plant.makeIllegal(-1L);
 
         Set<String> controllables = new HashSet<>(goal.getControllableActions());
         Set<String> disturbances = new HashSet<>();
