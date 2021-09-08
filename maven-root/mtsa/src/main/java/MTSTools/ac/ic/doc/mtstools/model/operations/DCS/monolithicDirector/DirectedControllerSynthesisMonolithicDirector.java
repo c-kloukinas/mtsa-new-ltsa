@@ -71,9 +71,9 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         //uses plant to build director
 
         statistics.end();
-        statistics.setUsed(director.getStates().size());
 
         if(director != null){
+            statistics.setUsed(director.getStates().size());
             assertGoodDirector(director);
         }
         return director;
