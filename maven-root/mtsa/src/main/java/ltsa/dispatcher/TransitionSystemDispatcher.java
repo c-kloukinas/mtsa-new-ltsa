@@ -669,6 +669,7 @@ public class TransitionSystemDispatcher {
             output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
             output.outln(statistics.toString());
         } else {
+            compositeState.composition = null;
             output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
             output.outln(statistics.toString());
         }

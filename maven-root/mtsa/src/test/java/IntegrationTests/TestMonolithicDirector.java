@@ -26,7 +26,7 @@ import static org.junit.Assert.assertTrue;
 @RunWith(Parameterized.class)
 public class TestMonolithicDirector {
 
-    private static final String[] RESOURCE_FOLDERS = {"MonolithicDirector/Controllable","MonolithicDirector/NoControllable"};
+    private static final String[] RESOURCE_FOLDERS = {"MonolithicDirector/Controllable","MonolithicDirector/ControllableFSPs","MonolithicDirector/NoControllable","MonolithicDirector/NoControllableFSPs"};
     private File file;
 
     public TestMonolithicDirector(File getFile) {
@@ -123,20 +123,39 @@ public class TestMonolithicDirector {
 
     @Test
     public void testControllability() throws Exception {
-        controlProblem Probl = parse(file);
-
-        DirectedControllerSynthesisMonolithicDirector<Long, String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long, String>();
-        LTS<Long,String> director = dcs.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
-
-        boolean isControllable = director != null;
-
         String parent = file.getParentFile().getName();
-        if (parent.equals("Controllable")){
-            assertTrue("The FSP is controllable", isControllable);
-            //here we would use LegalityAnalyser, but it uses other structures like compositeState.
-            //we add the legality check to assertGoodDirector inside DCSMonolithicDirector.
-        } else{
-            assertFalse("The FSP is not controllable", isControllable);
+        if(parent.equals("Controllable") || parent.equals("NoControllable")) {
+            controlProblem Probl = parse(file);
+
+            DirectedControllerSynthesisMonolithicDirector<Long, String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long, String>();
+            LTS<Long, String> director = dcs.synthesize(Probl.plant, Probl.controllable, Probl.disturbances);
+
+            boolean isControllable = director != null;
+
+            if (parent.equals("Controllable")) {
+                assertTrue("The FSP is controllable", isControllable);
+                //here we would use LegalityAnalyser, but it uses other structures like compositeState.
+                //we add the legality check to assertGoodDirector inside DCSMonolithicDirector.
+            } else {
+                assertFalse("The FSP is not controllable", isControllable);
+            }
+        }
+        else {
+            FileInput lts = new FileInput(file);
+            LTSOutput output = new TestLTSOuput();
+            LTSCompiler compiled = new LTSCompiler(lts, output, ".");
+            compiled.compile();
+
+            CompositeState compositeStateC = compiled.continueCompilation("C");
+            TransitionSystemDispatcher.applyComposition(compositeStateC, output);
+
+            boolean isControllable = compositeStateC.composition != null;
+
+            if (parent.equals("ControllableFSPs")){
+                assertTrue("The FSP is controllable", isControllable);
+            } else{
+                assertFalse("The FSP is not controllable", isControllable);
+            }
         }
     }
 
