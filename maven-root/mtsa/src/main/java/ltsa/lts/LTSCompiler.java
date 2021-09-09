@@ -2188,7 +2188,9 @@ public class LTSCompiler {
         expectLeftCurly();
         next_symbol();
         while ((current.kind != Symbol.RCURLY)) {
-        	if (current.kind == Symbol.MARKING) {
+            if (current.kind == Symbol.DISTURBANCE) {
+                goal.setDisturbanceActions(this.parseActionSet());
+            } else if (current.kind == Symbol.MARKING) {
         		goal.setMarkingDefinitions(this.parseActionSet());
         	} else if (current.kind == Symbol.PERMISSIVE) {
                 goal.setPermissive();

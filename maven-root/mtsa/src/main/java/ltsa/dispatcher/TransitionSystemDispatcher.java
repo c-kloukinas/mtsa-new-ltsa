@@ -631,7 +631,7 @@ public class TransitionSystemDispatcher {
         plant.makeIllegal(-1L);
 
         Set<String> controllables = new HashSet<>(goal.getControllableActions());
-        Set<String> disturbances = new HashSet<>();
+        Set<String> disturbances = new HashSet<>(goal.getDisturbances());
 
         DirectedControllerSynthesisMonolithicDirector<Long,String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,String>();
 

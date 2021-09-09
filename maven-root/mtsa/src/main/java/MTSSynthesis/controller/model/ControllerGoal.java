@@ -36,6 +36,7 @@ public class ControllerGoal<Action> implements Cloneable {
 	private Integer maxSchedulers;
 	private boolean reachability;
 	private Set<Action> marking;
+	private Set<Action> disturbances;
 	
 	
 	public ControllerGoal() {
@@ -54,6 +55,7 @@ public class ControllerGoal<Action> implements Cloneable {
 		this.maxSchedulers = 0;
 		this.reachability = false;
 		this.marking = new HashSet<>();
+		this.disturbances = new HashSet<>();
 	}
 	
 	@Override
@@ -74,6 +76,7 @@ public class ControllerGoal<Action> implements Cloneable {
 		clone.maxSchedulers = this.maxSchedulers;
 		clone.reachability = this.reachability;
 		clone.marking = this.marking;
+		clone.disturbances = this.disturbances;
 		return clone;
 	}
 	
@@ -242,9 +245,17 @@ public class ControllerGoal<Action> implements Cloneable {
 	public void setMarking(Set<Action> marking) {
 		this.marking = marking;
 	}
-	
+
+	public void setDisturbances(Set<Action> disturbances) {
+		this.disturbances = disturbances;
+	}
+
 	public Set<Action> getMarking() {
 		return marking;
+	}
+
+	public Set<Action> getDisturbances() {
+		return disturbances;
 	}
 
 	public ControllerGoal<String> copy()
