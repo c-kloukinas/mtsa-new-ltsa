@@ -562,6 +562,7 @@ public class Symbol {
 	public static final int HEURISTIC = 3400;
 	public static final int MARKING = 3401;
 	public static final int MONOLITHIC_DIRECTOR = 3402;
+	public static final int DISTURBANCE = 3403;
 	
 	// _______________________________________________________________________________________
 	// Expression symbols
@@ -696,6 +697,7 @@ public class Symbol {
 		blueSymbols.add(HEURISTIC);
 		blueSymbols.add(MONOLITHIC_DIRECTOR);
 		blueSymbols.add(MARKING);
+		blueSymbols.add(DISTURBANCE);
 		blueSymbols.add(ENACTMENT);
 	}
 

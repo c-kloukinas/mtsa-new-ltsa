@@ -36,7 +36,10 @@ public abstract class AbstractTranslator {
 	
 	/** Events used for marking states. */
 	protected Set<String> marking = new HashSet<>();
-	
+
+	/** Disturbance events. */
+	protected Set<String> disturbances = new HashSet<>();
+
 	/** Indicates whether we want a non-blocking solution or not. */
 	protected boolean nonblocking = false;
 	
@@ -74,6 +77,7 @@ public abstract class AbstractTranslator {
 		ControllerGoalDefinition goalDef = ControllerGoalDefinition.getDefinition(ce.goal);
 		Vector<String> controllableActions = goalDef.getControllableActionSet();
 		addAll(marking, goalDef.getMarkingDefinitions());
+		addAll(disturbances, goalDef.getDisturbanceActions());
 		nonblocking = goalDef.isNonBlocking();
 		reachability = goalDef.isReachability();
 		for (CompactState machine : machines) {
@@ -123,6 +127,7 @@ public abstract class AbstractTranslator {
 		alphabet.retainAll(events);
 		uncontrollable.retainAll(events);
 		marking.retainAll(events);
+		disturbances.retainAll(events);
 		return events;
 	}
 	
