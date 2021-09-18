@@ -28,7 +28,7 @@ import com.microsoft.z3.Solver;
 import com.microsoft.z3.Status;
 import com.microsoft.z3.Z3Exception;
 
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 public abstract class RuleBasedCalculator<A,S> {

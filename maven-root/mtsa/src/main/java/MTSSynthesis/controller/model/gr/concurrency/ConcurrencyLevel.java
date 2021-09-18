@@ -3,7 +3,7 @@ package MTSSynthesis.controller.model.gr.concurrency;
 import java.util.HashMap;
 import java.util.Map;
 
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 
 public class ConcurrencyLevel<State>{
 	

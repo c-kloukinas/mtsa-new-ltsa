@@ -2,10 +2,10 @@ package MTSSynthesis.controller.model.gr;
 
 import java.util.Set;
 
-import MTSSynthesis.controller.game.model.Assume;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantee;
-import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.model.Assume;
+import MTSSynthesis.controller.model.Assumptions;
+import MTSSynthesis.controller.model.Guarantee;
+import MTSSynthesis.controller.model.Guarantees;
 import MTSSynthesis.controller.model.Goal;
 
 public class GRGoal<State> implements Goal {

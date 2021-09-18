@@ -1,11 +1,10 @@
 package MTSSynthesis.controller.model;
 
 import MTSSynthesis.controller.ControllerSynthesisFacade;
-import MTSSynthesis.controller.game.gr.GRRankSystem;
-import MTSSynthesis.controller.game.gr.perfect.PerfectInfoGRGameSolver;
-import MTSSynthesis.controller.game.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
-import MTSSynthesis.controller.game.model.SafeGameSolver;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.gr.GRRankSystem;
+import MTSSynthesis.controller.gr.perfect.PerfectInfoGRGameSolver;
+import MTSSynthesis.controller.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
+import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.model.gr.GRGame;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;

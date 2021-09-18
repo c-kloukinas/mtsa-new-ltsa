@@ -32,7 +32,8 @@ public class CompositeState{
 	public boolean makeCompose = false; // force composition if true
 	public boolean isProperty = false;
 	public boolean makeController = false;
-	public boolean makeSyncController = false;
+	public boolean makeRTCController = false;
+	public boolean makeRTCAnalysisController = false;
 	public boolean checkCompatible = false;
 	public boolean isStarEnv = false;
 	public boolean isPlant = false;
@@ -198,8 +199,12 @@ public class CompositeState{
 			TransitionSystemDispatcher.synthesise(this, output);
 			applyHiding();
 		}
-		if (makeSyncController) {
-			TransitionSystemDispatcher.synthesiseSyncController(this, output);
+		if (makeRTCController) {
+			TransitionSystemDispatcher.synthesiseRTCController(this, output);
+			applyHiding();
+		}
+		if (makeRTCAnalysisController) {
+			TransitionSystemDispatcher.synthesiseRTCAnalysisController(this, output);
 			applyHiding();
 		}
         if (makeControlStack) {
@@ -275,8 +280,12 @@ public class CompositeState{
 			TransitionSystemDispatcher.synthesiseGRNoText(this, output);
 			applyHiding();
 		}
-		if (makeSyncController) {
-			TransitionSystemDispatcher.synthesiseSyncController(this, output);
+		if (makeRTCController) {
+			TransitionSystemDispatcher.synthesiseRTCController(this, output);
+			applyHiding();
+		}
+		if (makeRTCAnalysisController) {
+			TransitionSystemDispatcher.synthesiseRTCAnalysisController(this, output);
 			applyHiding();
 		}
 		if (makeControlStack) {
@@ -420,7 +429,7 @@ public class CompositeState{
 
 	public boolean compositionNotRequired() {
 		return (hidden == null && priorityLabels == null && !makeDeterministic
-				&& !makeMinimal && !makeCompose && !makeController && !makeSyncController);
+				&& !makeMinimal && !makeCompose && !makeController && !makeRTCController && !makeRTCAnalysisController);
 	}
 
 	/*

@@ -6,7 +6,7 @@ import java.util.LinkedList;
 import java.util.Queue;
 import java.util.Set;
 
-import MTSSynthesis.controller.game.util.FluentStateValuation;
+import MTSSynthesis.controller.util.FluentStateValuation;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;

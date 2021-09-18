@@ -14,8 +14,8 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import com.microsoft.z3.BoolExpr;
 import com.microsoft.z3.Z3Exception;
 
-import MTSSynthesis.controller.game.gr.GRGameSolver;
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.GRGameSolver;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.gr.time.model.Chooser;
 import MTSSynthesis.controller.gr.time.model.Result;
 import MTSSynthesis.controller.gr.time.model.Scheduler;

@@ -1,6 +1,6 @@
 package MTSAEnactment.ar.uba.dc.lafhis.enactment.robot;
 
-import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSSynthesis.controller.util.GeneralConstants;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.control.util.ControlConstants;
 import ltsa.dispatcher.TransitionSystemDispatcher;

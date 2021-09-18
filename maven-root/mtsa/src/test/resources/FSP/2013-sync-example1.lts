@@ -8,7 +8,7 @@ fluent F_B = <b, a>
 assert B = F_B
 
 //controllers
-syncGR ||C = (E)~{G1}.
+rtc ||C = (E)~{G1}.
 
 //Goals
 controllerSpec G1 = {

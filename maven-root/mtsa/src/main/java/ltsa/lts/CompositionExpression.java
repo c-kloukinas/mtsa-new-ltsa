@@ -172,7 +172,8 @@ public class CompositionExpression {
     boolean makeAbstract = false;
     int compositionType = -1;
     boolean makeController = false;
-    boolean makeSyncController = false;
+    boolean makeRTCController = false;
+    boolean makeRTCAnalysisController = false;
     boolean makeMDP = false;
     boolean isProbabilistic = false;
     boolean makeEnactment = false;
@@ -224,9 +225,15 @@ public class CompositionExpression {
         // Vector references; // list of parsed process references
         if (actuals != null)
             doParams(actuals);
-        if (!makeControlStack) // there is no body
-            body.compose(this, machines, locals);
+        if (!makeControlStack) {// there is no body 
+        	try {
+            	body.compose(this, machines, locals);
+        		
+        	} catch (StackOverflowError e) {
+        		Diagnostics.fatal("recursive expression while parallel composing (2): " + name, name);
+			}
 
+        }
         Vector<CompactState> flatmachines = new Vector<CompactState>();
         for (Object o : machines) { // machines contains a mixture of two
             // unrelated classes!
@@ -312,7 +319,8 @@ public class CompositionExpression {
         c.isProbabilistic = isProbabilistic; //TODO assign correct value
         c.makeEnactment = makeEnactment;
         c.makeController = makeController;
-        c.makeSyncController = makeSyncController;
+        c.makeRTCController = makeRTCController;
+        c.makeRTCAnalysisController = makeRTCAnalysisController;
         c.checkCompatible = checkCompatible;
         c.isStarEnv = isStarEnv;
         c.isPlant = isPlant;
@@ -327,7 +335,7 @@ public class CompositionExpression {
             c.actionsToErrorSet = this.computeAlphabet(actionsToErrorSet);
         }
         if (c.makeController || c.checkCompatible || c.isPlant
-                || c.isControlledDet || c.makeSyncController || c.isHeuristic) {
+                || c.isControlledDet || c.makeRTCController || c.makeRTCAnalysisController || c.isHeuristic) {
             this.buildAndSetGoal(c);
         }
         c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));
@@ -470,6 +478,9 @@ class ProcessRef {
         CompactState mach;
         CompositionExpression ce = (CompositionExpression) c.getComposites()
                 .get(name.toString());
+        if (c.name.equals(this.name)) {
+            Diagnostics.fatal("recursive expression while parallel composing: " + name, name);
+        }
         if (ce == null) {
             Diagnostics.fatal("definition not found- " + name, name);
         }

@@ -5,18 +5,20 @@ import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
 import MTSSynthesis.ar.dc.uba.model.condition.*;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
 import MTSSynthesis.ar.dc.uba.util.FormulaToMarkedLTS;
-import MTSSynthesis.controller.ControllerSynthesisFacade;
-import MTSSynthesis.controller.HeuristicControllerSynthesiser;
-import MTSSynthesis.controller.NondetControlProblem;
-import MTSSynthesis.controller.game.gr.StrategyState;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.*;
+import MTSSynthesis.controller.gr.StrategyState;
+import MTSSynthesis.controller.model.Assumptions;
+import MTSSynthesis.controller.model.Guarantees;
+import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.bgr.BGRControlProblem;
 import MTSSynthesis.controller.model.gr.GRGame;
-import MTSSynthesis.controller.synchronous.SynchronousControlProblem;
+import MTSSynthesis.controller.model.rtc.RTCControlProblem;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.facade.MTSAFacade;
@@ -1315,7 +1317,8 @@ public class TransitionSystemDispatcher {
                 ltsOutput.outln("The model must have deadlock free implementations to be checked.");
             }
         } else {
-            if (compositeState.makeController || compositeState.checkCompatible || compositeState.makeSyncController) {
+            if (compositeState.makeController || compositeState.checkCompatible || compositeState.makeRTCController
+                    || compositeState.makeRTCAnalysisController) {
                 checkControllerFLTL(compositeState, ltlProperty, ltsOutput);
             } else {
                 compositeState.checkLTL(ltsOutput, ltlProperty);
@@ -1449,7 +1452,7 @@ public class TransitionSystemDispatcher {
         if (MTSUtils.isMTSRepresentation(compositeState)) {
             Diagnostics.fatal("MTS Progress check has not been defined yet.");
         } else {
-            if (compositeState.makeController || compositeState.checkCompatible || compositeState.makeSyncController) {
+            if (compositeState.makeController || compositeState.checkCompatible || compositeState.makeRTCController || compositeState.makeRTCAnalysisController) {
                 Vector<CompactState> machines = new Vector<CompactState>();
                 machines.add(compositeState.getComposition());
                 CompositeState cs = new CompositeState(compositeState.name, machines);
@@ -1526,11 +1529,11 @@ public class TransitionSystemDispatcher {
 
     // TODO this method is copied from synthesiseGRController. Some polymorfism
     // would be nice.
-    public static void synthesiseSyncController(CompositeState compositeState, LTSOutput output) {
+    public static void synthesiseRTCController(CompositeState compositeState, LTSOutput output) {
         CompactState composition = compositeState.getComposition();
         if (composition != null) {
             if (compositeState.goal != null) {
-                CompactState synthesiseController = synthesiseSyncController(compositeState, compositeState.goal,
+                CompactState synthesiseController = synthesiseRTCController(compositeState, compositeState.goal,
                         output);
                 if (synthesiseController != null) {
                     compositeState.setComposition(synthesiseController);
@@ -1543,8 +1546,8 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static CompactState synthesiseSyncController(CompositeState compositeState, ControllerGoal<String> goal,
-                                                        LTSOutput output) {
+    public static CompactState synthesiseRTCController(CompositeState compositeState, ControllerGoal<String> goal,
+                                                       LTSOutput output) {
         CompactState c = compositeState.composition;
         long initialTime = System.currentTimeMillis();
 
@@ -1552,36 +1555,18 @@ public class TransitionSystemDispatcher {
         if (c.hasTau()) {
             Diagnostics.fatal("Partial Observable Environments are not yet supported.");
         } else if (MTSUtils.isMTSRepresentation(c)) {
-            // TODO implement MTS Control for synchronous assumption.
-            Diagnostics.fatal("Partially specified environmen models are not yet supported.");
+            Diagnostics.fatal("Partially specified environment models are not yet supported.");
         } else {
-            output.outln("Solving the nondeterministic control problem.");
+            if (c.isNonDeterministic())
+                output.outln("Solving the nondeterministic control problem.");
         }
 
-        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-
-        // TODO preprocess must be pulled into to SynchronousControlProblem
-        // construction.
-        // That requires ControllersUtils to be generic and placed in
-        // MTSSynthesis project
-        // Preprocess required for building the BGR game
-        // Adding synchronisation
-        String envYieldsAction = "envYields";
-        String contYieldsAction = "contYields";
-        MTS<Long, String> synchronous = ControllerUtils.getSynchronous(env, goal.getControllableActions(), 0L, 1L,
-                envYieldsAction, contYieldsAction);
-        env = ControllerUtils.embedFluents(synchronous, goal, output);
-
-        // TODO refactor needed. there is a problem with the generics we're
-        // using. It shouldn't be so hard to work with LTS/MTS
-        // interchangeably and also there is an issue with the generic to MTS to
-        // be fixed.
-
+        final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
         // Synthesis Process
-        SynchronousControlProblem<Long, String> cp = new SynchronousControlProblem<Long, String>(env, goal,
-                envYieldsAction, contYieldsAction);
-        LTS<StrategyState<Long, Integer>, String> synthesised = new ControllerSynthesisFacade<Long, String, Integer>()
-                .synthesiseController(cp);
+        ControlProblem<StrategyState<Long, Integer>, String> cp
+                = new RTCControlProblem(env, goal, output, new NoopRecorder());
+        LTS<StrategyState<Long, Integer>, String> synthesised =
+                new ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer>().synthesiseController(cp);
 
         // process the output
         if (synthesised == null) {
@@ -1590,7 +1575,7 @@ public class TransitionSystemDispatcher {
             return null;
         } else {
 
-            MTSAdapter<StrategyState<Long, Integer>, String> mtsAdapter = new MTSAdapter<StrategyState<Long, Integer>, String>(
+            MTSAdapter<StrategyState<Long, Integer>, String> mtsAdapter = new MTSAdapter<>(
                     synthesised);
             MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
                     .transform(mtsAdapter);
@@ -1598,9 +1583,64 @@ public class TransitionSystemDispatcher {
             output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
             output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
 
-            CompactState compactState = MTSToAutomataConverter.getInstance().convert(plainController,
+            return MTSToAutomataConverter.getInstance().convert(plainController,
                     compositeState.getName());
-            return compactState;
+        }
+    }
+
+    public static void synthesiseRTCAnalysisController(CompositeState compositeState, LTSOutput output) {
+        CompactState composition = compositeState.getComposition();
+        if (composition != null) {
+            if (compositeState.goal != null) {
+                CompactState synthesiseController;
+                CompactState c = compositeState.composition;
+                long initialTime = System.currentTimeMillis();
+
+                // Validation
+                if (c.hasTau()) {
+                    Diagnostics.fatal("Partial Observable Environments are not yet supported.");
+                } else if (MTSUtils.isMTSRepresentation(c)) {
+                    Diagnostics.fatal("Partially specified environment models are not yet supported.");
+                } else {
+                    if (c.isNonDeterministic())
+                        output.outln("Solving a nondeterministic control problem.");
+                }
+
+                final MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+                // Synthesis Process
+                Recorder recorder = new Recorder();
+                RTCControlProblem cp = new RTCControlProblem(env, compositeState.goal, output, recorder);
+                LTS<StrategyState<Long, Integer>, String> synthesised =
+                        new ControllerSynthesisFacade<StrategyState<Long, Integer>, String, Integer>().synthesiseController(cp);
+                compositeState.getMachines().removeIf((c1) -> recorder.getRecords().stream().anyMatch((c2) -> c1.getName().equals(c2.getName())));
+                compositeState.getMachines().addAll(recorder.getRecords());
+
+                // process the output
+                if (synthesised == null) {
+                    output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+                    synthesiseController = null;
+                } else {
+
+                    MTSAdapter<StrategyState<Long, Integer>, String> mtsAdapter = new MTSAdapter<>(
+                            synthesised);
+                    MTS<Long, String> plainController = new GenericMTSToLongStringMTSConverter<StrategyState<Long, Integer>, String>()
+                            .transform(mtsAdapter);
+
+                    output.outln("Analysis time: " + (System.currentTimeMillis() - initialTime) + "ms.");
+                    output.outln("Controller [" + plainController.getStates().size() + "] generated successfully.");
+
+                    synthesiseController = MTSToAutomataConverter.getInstance().convert(plainController,
+                            compositeState.getName());
+                }
+                if (synthesiseController != null) {
+                    compositeState.setComposition(synthesiseController);
+                } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
+                    composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+                }
+            } else {
+                Diagnostics.fatal("The controller must have a goal.");
+            }
         }
     }
 

@@ -7,8 +7,7 @@ import com.google.common.collect.Sets;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSSynthesis.controller.game.model.LabelledGameSolver;
-import MTSSynthesis.controller.game.util.GRGameBuilder;
+import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.model.gr.GRGoal;
 
 public abstract class StateSpaceCuttingControlProblem<S, A> extends

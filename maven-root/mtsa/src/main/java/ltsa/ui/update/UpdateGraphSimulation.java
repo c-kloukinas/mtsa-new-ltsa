@@ -1,12 +1,12 @@
 package ltsa.ui.update;
 
-import MTSSynthesis.controller.game.util.GeneralConstants;
+import MTSSynthesis.controller.util.GeneralConstants;
 import ltsa.enactment.SchedulerFactory;
 import org.apache.commons.lang.mutable.MutableInt;
 import org.springframework.context.ApplicationContext;
 import ltsa.ui.HPWindow;
 
-import static MTSSynthesis.controller.game.util.GeneralConstants.OPEN;
+import static MTSSynthesis.controller.util.GeneralConstants.OPEN;
 
 /**
  * Created by Victor Wjugow on 15/06/15.
