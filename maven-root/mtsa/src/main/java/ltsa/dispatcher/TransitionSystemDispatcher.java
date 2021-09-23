@@ -194,9 +194,9 @@ public class TransitionSystemDispatcher {
      * @param toCompose composite model to be composed
      * @param ltsOutput used for process output
      */
-    public static void applyComposition(CompositeState toCompose, LTSOutput ltsOutput) {
+    public static void applyComposition(CompositeState toCompose, LTSOutput ltsOutput, Statistics ...stats) {
         compose(toCompose, ltsOutput);
-        toCompose.applyOperations(ltsOutput);
+        toCompose.applyOperations(ltsOutput, stats);
 
         // switch old actions to actions without old after having the winning
         // game
@@ -605,7 +605,9 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static void monolithicDirectorSynthesis(CompositeState compositeState, final LTSOutput output){
+    /*stats is meant to be modified with relevant data to output*/
+    public static void monolithicDirectorSynthesis(CompositeState compositeState, final LTSOutput output,
+                                                   Statistics... stats){
         ControllerGoal<String> goal = compositeState.goal;
 
         if (!goal.getGuarantees().isEmpty() || !goal.getAssumptions().isEmpty()) {
@@ -635,7 +637,6 @@ public class TransitionSystemDispatcher {
 
         DirectedControllerSynthesisMonolithicDirector<Long,String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,String>();
 
-        //TODO add statistics
         output.outln("***********************************************************************************");
         output.outln("Synthesizing controller by DCS...");
         @SuppressWarnings("rawtypes")
@@ -646,9 +647,9 @@ public class TransitionSystemDispatcher {
                     int expanded = 0;
                     Thread.sleep(5000);
                     while (statistics.isRunning()) {
-                        if (expanded < statistics.getExpanded()) {
+                        if (expanded < statistics.getExpandedStates()) {
                             output.outln(statistics.toLive());
-                            expanded = statistics.getExpanded();
+                            expanded = statistics.getExpandedStates();
                         }
                         Thread.sleep(5000);
                     }
@@ -657,6 +658,9 @@ public class TransitionSystemDispatcher {
         }.start();
 
         LTS<Long,String> controller = dcs.synthesize(plant, controllables, disturbances);
+        if (stats.length > 0){ //if the optional parameter was used, save statistics values there
+            stats[0].copyValues(statistics);
+        }
         if (controller != null) {
             CompactState compState = MTSToAutomataConverter.getInstance().convert(
                     new MTSAdapter<Long, String>(controller), compositeState.getName());
@@ -675,7 +679,8 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static void hcs(CompositeState compositeState, final LTSOutput output) {
+    /*stats is meant to be modified with relevant data to output*/
+    public static void hcs(CompositeState compositeState, final LTSOutput output, Statistics... stats) {
         ControllerGoal<String> goal = compositeState.goal;
 
 		if(!goal.getFaults().isEmpty()){
@@ -791,16 +796,16 @@ public class TransitionSystemDispatcher {
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
-		final Statistics statistics = dcs.getStatistics();
+        final Statistics statistics = dcs.getStatistics();
 		new Thread() {
 			public void run() {
 				try {
 					int expanded = 0;
 					Thread.sleep(5000);
 					while (statistics.isRunning()) {
-						if (expanded < statistics.getExpanded()) {
+						if (expanded < statistics.getExpandedStates()) {
 							output.outln(statistics.toLive());
-							expanded = statistics.getExpanded();
+							expanded = statistics.getExpandedStates();
 						}
 						Thread.sleep(5000);
 					}
@@ -810,6 +815,9 @@ public class TransitionSystemDispatcher {
 
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+        if (stats.length > 0){ //if the optional parameter was used, save statistics values there
+            stats[0].copyValues(statistics);
+        }
 		if (controller != null) {
 			CompactState compState = MTSToAutomataConverter.getInstance().convert(
 				new MTSAdapter<Long, String>(controller), compositeState.getName());

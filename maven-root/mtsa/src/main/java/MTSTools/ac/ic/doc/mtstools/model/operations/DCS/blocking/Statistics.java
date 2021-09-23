@@ -114,7 +114,7 @@ public class Statistics {
                 "UsedStates: " + controllerUsedStates + "\n" +
                 "ExpandedTransitions: " + expandedTransitions + "\n" +
                 "UsedTransitions: " + controllerUsedTransitions + "\n" +
-                "Elapsed: " + (ended - started) + " ms\n";
+                "Elapsed in Synthesis: " + (ended - started) + " ms\n";
     }
 
 

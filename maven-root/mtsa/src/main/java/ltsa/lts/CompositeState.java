@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Vector;
 
 import MTSSynthesis.controller.model.ControllerGoal;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 
 public class CompositeState{
@@ -166,7 +167,7 @@ public class CompositeState{
 		// }
 	}
 
-	public void applyOperations(LTSOutput output) {
+	public void applyOperations(LTSOutput output, Statistics...stats) {
 		if (this.makeComponent) {
 			applyHiding();
 			TransitionSystemDispatcher.makeComponentModel(this, output);
@@ -208,11 +209,11 @@ public class CompositeState{
         	applyHiding();
         }
         if (isHeuristic) {
-        	TransitionSystemDispatcher.hcs(this, output);
+        	TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }
 		if (isMonolithicDirector) {
-			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output);
+			TransitionSystemDispatcher.monolithicDirectorSynthesis(this, output, stats);
 			applyHiding();
 		}
         /*if (isProperty) //removed in merge ***

@@ -1,5 +1,6 @@
 package ltsa.ui;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
 
@@ -9,20 +10,12 @@ import java.io.FileOutputStream;
 import java.io.FileReader;
 import java.io.IOException;
 import java.io.PrintStream;
-import java.util.ArrayList;
-import java.util.Collections;
-import java.util.Enumeration;
-import java.util.HashSet;
-import java.util.Hashtable;
-import java.util.Iterator;
-import java.util.Set;
-import java.util.Vector;
+import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.AbstractionMode;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
-import ltsa.ui.HPWindow;
 
 public class LTSABatch
 implements LTSManager, LTSInput, LTSOutput, LTSError {
@@ -388,8 +381,19 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		LTSCompiler compiler = new LTSCompiler( input , output , currentDirectory );
 		//lts.SymbolTable.init();
 		compiler.compile();
+
+		long startedComposition = System.currentTimeMillis();
 		CompositeState c = compiler.continueCompilation(modelName);
-		TransitionSystemDispatcher.applyComposition(c, output);
+		long endedComposition = System.currentTimeMillis();
+
+		Statistics stats = new Statistics();
+		TransitionSystemDispatcher.applyComposition(c, output, stats);
+
+		if(stats.getExpandedStates() != 0){
+			//we have stats to output
+			System.out.print(stats.toString());
+			System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms");
+		}
 		return c;
 	}
 }
