@@ -263,7 +263,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if (result == null) {
             result = new Compostate<>(this, states);
             compostates.put(states, result);
-            statistics.incExpanded();
+            statistics.incExpandedStates();
         }
         return result;
     }
@@ -324,6 +324,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private void expand(Compostate<State, Action> compostate, Recommendation<Action> recommendation) {
         HAction<Action> action = recommendation.getAction();
         Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
+        statistics.incExpandedTransitions();
         compostate.addChild(action, childCompostate);
         childCompostate.addParent(action, compostate);
 
@@ -1174,7 +1175,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
 
         }
-        statistics.setUsed(result.getStates().size());
+        statistics.setControllerUsedStates(result.getStates().size());
+        statistics.setControllerUsedTransitions(result.getTransitions().size());
         return result;
     }
 
