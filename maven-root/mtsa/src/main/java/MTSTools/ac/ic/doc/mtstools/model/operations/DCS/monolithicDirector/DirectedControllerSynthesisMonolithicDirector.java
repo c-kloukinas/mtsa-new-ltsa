@@ -75,7 +75,7 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
 
         if(director != null){
             statistics.setControllerUsedStates(director.getStates().size());
-            statistics.setControllerUsedTransitions(director.getTransitions().size());
+            statistics.setControllerUsedTransitions(director.getTransitionsNumber());
             assertGoodDirector(director);
         }
         return director;

@@ -1176,7 +1176,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         }
         statistics.setControllerUsedStates(result.getStates().size());
-        statistics.setControllerUsedTransitions(result.getTransitions().size());
+        statistics.setControllerUsedTransitions(result.getTransitionsNumber());
         return result;
     }
 
