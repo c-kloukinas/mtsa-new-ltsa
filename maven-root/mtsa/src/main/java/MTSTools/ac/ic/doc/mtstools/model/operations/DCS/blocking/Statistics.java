@@ -4,10 +4,16 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 public class Statistics {
 
     /** Number of expanded states. */
-    private int expanded; // expanded is usually smaller than the iterations due to the reopening of states, we could also report the number of iterations
+    private int expandedStates; // expanded is usually smaller than the iterations due to the reopening of states, we could also report the number of iterations
 
     /** Number of states in the generated controller. */
-    private int used;
+    private int controllerUsedStates;
+
+    /** Number of expanded transitions. */
+    private int expandedTransitions;
+
+    /** Number of transitions in the generated controller. */
+    private int controllerUsedTransitions;
 
     /** System wall clock in milliseconds at the start of the procedure. */
     private long started;
@@ -17,18 +23,35 @@ public class Statistics {
 
     private boolean isRunning = false;
 
+    public void copyValues(Statistics other) {
+        expandedStates = other.getExpandedStates();
+        controllerUsedStates = other.controllerUsedStates;
+        expandedTransitions = other.getExpandedTransitions();
+        controllerUsedTransitions = other.controllerUsedTransitions;
+        started = other.started;
+        ended = other.ended;
+        isRunning = other.isRunning;
+    }
 
     /** Increments the number of expended states. */
-    public void incExpanded() {
-        expanded++;
+    public void incExpandedStates() {
+        expandedStates++;
     }
 
+    /** Increments the number of expended transitions. */
+    public void incExpandedTransitions() {
+        expandedTransitions++;
+    }
 
     /** Sets the number of states used in the generated controller. */
-    public void setUsed(int used) {
-        this.used = used;
+    public void setControllerUsedStates(int controllerUsedStates) {
+        this.controllerUsedStates = controllerUsedStates;
     }
 
+    /** Sets the number of transitions used in the generated controller. */
+    public void setControllerUsedTransitions(int controllerUsedTransitions) {
+        this.controllerUsedTransitions = controllerUsedTransitions;
+    }
 
     /** Marks the start of the procedure to measure elapsed time. */
     public void start() {
@@ -51,10 +74,14 @@ public class Statistics {
 
 
     /** Returns the number of expanded states (so far). */
-    public int getExpanded() {
-        return expanded;
+    public int getExpandedStates() {
+        return expandedStates;
     }
 
+    /** Returns the number of expanded transitions (so far). */
+    public int getExpandedTransitions() {
+        return expandedTransitions;
+    }
 
     /** Returns the elapsed time from the start of the execution up to now. */
     public long getElapsed() {
@@ -71,8 +98,10 @@ public class Statistics {
 
     /** Resets the statistics. */
     public void clear() {
-        expanded = 0;
-        used = 0;
+        expandedStates = 0;
+        controllerUsedStates = 0;
+        expandedTransitions = 0;
+        controllerUsedTransitions = 0;
         started = 0;
         ended = 0;
     }
@@ -81,22 +110,24 @@ public class Statistics {
     /** Returns a string with the statistic data. */
     @Override
     public String toString() {
-        return  "Expanded: " + expanded + "\n" +
-                "Used: " + used + "\n" +
-                "Elapsed: " + (ended - started) + " ms\n";
+        return  "ExpandedStates: " + expandedStates + "\n" +
+                "UsedStates: " + controllerUsedStates + "\n" +
+                "ExpandedTransitions: " + expandedTransitions + "\n" +
+                "UsedTransitions: " + controllerUsedTransitions + "\n" +
+                "Elapsed in Synthesis: " + (ended - started) + " ms\n";
     }
 
 
     /** Returns a string with live statistics. */
     public String toLive() {
-        return  "  " + expanded + " states expanded " +
+        return  "  " + expandedStates + " states expanded " +
                 " (" + formatTime(getElapsed()) + ", " + formatMemory(getUsedMemory()) + ")";
     }
 
 
     /** Returns tab separated values with statistic data (expanded, evaluated, revisited, used, elapsed).*/
     public String toTSV() {
-        return used + "\t" + (ended - started) + "\n";
+        return controllerUsedStates + "\t" + (ended - started) + "\n";
     }
 
 
