@@ -325,14 +325,14 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     /*targets are included in the return value*/
     private Set<State> predecesorsOfIn(Set<State> targets, Set<State> stayIn){
         Queue<State> remaining = new LinkedList<>(targets);
-        Set<State> visited = new HashSet<>();
+        Set<State> visited = new HashSet<>(targets);
         while(!remaining.isEmpty()){
             State current = remaining.poll();
-            visited.add(current);
             for(Pair<Action, State> parent : reversedPlant.getTransitions(current)){
                 State parentState = parent.getSecond();
                 if(stayIn.contains(parentState) && !visited.contains(parentState)){
                     remaining.add(parentState);
+                    visited.add(parentState);
                 }
             }
         }
