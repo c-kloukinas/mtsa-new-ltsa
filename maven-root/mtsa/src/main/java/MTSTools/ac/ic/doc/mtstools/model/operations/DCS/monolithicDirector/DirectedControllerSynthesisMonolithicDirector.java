@@ -61,8 +61,10 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         disturbances = inputDisturbances;
 
         statistics.clear();
-        for(int i = 0; i<plant.getStates().size(); i++) statistics.incExpandedStates();
-        for(int i = 0; i<plant.getTransitions().size(); i++) statistics.incExpandedTransitions();
+        int statesAmount = plant.getStates().size();
+        for(int i = 0; i<statesAmount; i++) statistics.incExpandedStates();
+        int transitionsAmount = plant.getTransitionsNumber();
+        for(int i = 0; i<transitionsAmount; i++) statistics.incExpandedTransitions();
         statistics.start();
 
         buildReversedPlant();
