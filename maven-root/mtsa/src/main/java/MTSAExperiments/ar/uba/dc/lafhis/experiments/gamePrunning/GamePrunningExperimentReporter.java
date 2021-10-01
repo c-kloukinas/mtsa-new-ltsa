@@ -4,27 +4,21 @@ import java.awt.Dimension;
 import java.awt.Toolkit;
 import java.io.File;
 import java.io.FileReader;
-import java.nio.file.FileSystems;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import javax.swing.JFrame;
 import javax.swing.JScrollPane;
 
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.filefilter.DirectoryFileFilter;
-import org.apache.commons.io.filefilter.IOFileFilter;
 import org.json.simple.JSONArray;
 import org.json.simple.JSONObject;
 import org.json.simple.parser.JSONParser;
 
-import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONAwareMultiGraph;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONCompatible;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONCompatibleBoolean;
@@ -35,16 +29,9 @@ import MTSAExperiments.ar.uba.dc.lafhis.experiments.exchange.JSONCompatibleStrin
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.jung.ExperimentJUNGGameEdgeValue;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.jung.ExperimentJUNGGameFluent;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.jung.ExperimentJUNGGameNodeValue;
-import MTSAExperiments.ar.uba.dc.lafhis.experiments.jung.ExperimentJUNGHelper;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.ui.GraphTable;
 import MTSAExperiments.ar.uba.dc.lafhis.experiments.ui.JSONCompatibleTableModel;
-import MTSAExperiments.ar.uba.dc.lafhis.experiments.visualization.ExperimentJUNGGraphVisualization;
-import MTSSynthesis.controller.game.gr.perfect.StateSpaceCuttingPerfectInfoOppositeGrControlProblem;
-import MTSSynthesis.controller.game.model.LabelledGameSolver;
-import edu.uci.ics.jung.graph.DirectedGraph;
 import edu.uci.ics.jung.graph.DirectedSparseMultigraph;
-import edu.uci.ics.jung.graph.MultiGraph;
-import edu.uci.ics.jung.graph.util.EdgeType;
 
 public class GamePrunningExperimentReporter {
 

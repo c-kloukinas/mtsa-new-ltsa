@@ -7,11 +7,7 @@ import java.util.logging.Logger;
 
 import com.google.common.collect.Sets;
 
-import MTSSynthesis.controller.game.model.Assume;
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantee;
-import MTSSynthesis.controller.game.model.Guarantees;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
+import MTSSynthesis.controller.util.FluentStateValuation;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;

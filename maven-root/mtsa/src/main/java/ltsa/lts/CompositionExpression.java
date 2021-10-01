@@ -172,7 +172,8 @@ public class CompositionExpression {
     boolean makeAbstract = false;
     int compositionType = -1;
     boolean makeController = false;
-    boolean makeSyncController = false;
+    boolean makeRTCController = false;
+    boolean makeRTCAnalysisController = false;
     boolean makeMDP = false;
     boolean isProbabilistic = false;
     boolean makeEnactment = false;
@@ -319,7 +320,8 @@ public class CompositionExpression {
         c.isProbabilistic = isProbabilistic; //TODO assign correct value
         c.makeEnactment = makeEnactment;
         c.makeController = makeController;
-        c.makeSyncController = makeSyncController;
+        c.makeRTCController = makeRTCController;
+        c.makeRTCAnalysisController = makeRTCAnalysisController;
         c.checkCompatible = checkCompatible;
         c.isStarEnv = isStarEnv;
         c.isPlant = isPlant;
@@ -335,7 +337,8 @@ public class CompositionExpression {
             c.actionsToErrorSet = this.computeAlphabet(actionsToErrorSet);
         }
         if (c.makeController || c.checkCompatible || c.isPlant
-                || c.isControlledDet || c.makeSyncController || c.isHeuristic || c.isMonolithicDirector) {
+                || c.isControlledDet || c.makeRTCController || c.makeRTCAnalysisController
+                || c.isHeuristic || c.isMonolithicDirector) {
             this.buildAndSetGoal(c);
         }
         c.setComponentAlphabet(computeAlphabet(this.getComponentAlphabet()));

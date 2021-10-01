@@ -208,7 +208,7 @@ public class Symbol {
 			return "initially";
 		case CONTROLLER:
 			return "controller";
-		case SYNC_CONTROLLER:
+		case RTC_CONTROLLER:
 			return "Synchronous Controller";
 		case STARENV:
 			return "starenv";
@@ -523,7 +523,7 @@ public class Symbol {
 	public static final int CONTROLLED_DET = 3011;
 	public static final int CONTROLLER_NB = 3012;
 	public static final int EXCEPTION_HANDLING = 3013;
-	public static final int SYNC_CONTROLLER = 3014;
+	public static final int RTC_CONTROLLER = 3014;
 	public static final int CONCURRENCY_FLUENTS = 3015;
 	public static final int CONTROLLER_LAZYNESS = 3016;
 	public static final int NON_TRANSIENT = 3017;
@@ -531,6 +531,7 @@ public class Symbol {
 	public static final int TEST_LATENCY = 3019;
 	public static final int ACTIVITY_FLUENTS = 3020;
 	public static final int BUCHI = 3021;
+	public static final int RTC_ANALYSIS_CONTROLLER = 3022;
 
 	public static final int CONTROL_STACK = 3101;
 	public static final int CONTROL_TIER = 3102;
@@ -676,7 +677,8 @@ public class Symbol {
 		blueSymbols.add(EXCEPTION_HANDLING);
 		blueSymbols.add(CONTROL_STACK);
 		blueSymbols.add(CONTROL_TIER);
-		blueSymbols.add(SYNC_CONTROLLER);
+		blueSymbols.add(RTC_CONTROLLER);
+		blueSymbols.add(RTC_ANALYSIS_CONTROLLER);
 		blueSymbols.add(CONCURRENCY_FLUENTS);
 		blueSymbols.add(ACTIVITY_FLUENTS);
 		blueSymbols.add(UPDATING_CONTROLLER);
