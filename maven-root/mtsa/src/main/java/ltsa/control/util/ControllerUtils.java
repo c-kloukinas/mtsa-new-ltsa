@@ -22,61 +22,14 @@ import ltsa.lts.LTSOutput;
 import ltsa.ui.StandardOutput;
 
 import java.util.*;
+import java.util.function.Predicate;
 import java.util.logging.Logger;
+import java.util.stream.Collectors;
 
 import static MTSTools.ac.ic.doc.mtstools.model.MTS.TransitionType.*;
 
 //TODO Move to MTSSynthesis and make it generic
 public class ControllerUtils {
-
-	public static MTS<Long, String> getSynchronous(MTS<Long, String> mts, Set<String> controlledActions,
-												   Long envState, Long contState, String envYields, String contYields) {
-
-		LTS<Long, String> sync = new LTSImpl<Long, String>(envState);
-		sync.addActions(mts.getActions());
-		sync.addState(contState);
-		sync.addAction(contYields);
-		sync.addAction(envYields);
-		sync.addTransition(envState, envYields, contState);
-		sync.addTransition(contState, contYields, envState);
-		for (String action : mts.getActions()) {
-			if (controlledActions.contains(action)) {
-				sync.addTransition(contState, action, contState);
-			} else {
-				sync.addTransition(envState, action, envState);
-			}
-		}
-//this is how this method must be once the composition is made generic. 
-		//	public static <State, Action> void makeSynchronous(MTS<State, Action> mts, Set<Action> controlledActions,
-//			State envState, State contState, Action envYields, Action contYields) {
-//		
-//		LTS<State, Action> sync = new LTSImpl<State, Action>(envState, "Sync");
-//		sync.addState(contState);
-//		sync.addAction(contYields);
-//		sync.addAction(envYields);
-//		sync.addTransition(envState, envYields, contState);
-//		sync.addTransition(contState, contYields, envState);
-//		for (Action action : mts.getActions()) {
-//			if (controlledActions.contains(action)) {
-//				sync.addTransition(contState, action, contState);
-//			} else {
-//				sync.addTransition(envState, action, envState);
-//			}
-//		}
-
-		MTSToAutomataConverter instance = MTSToAutomataConverter.getInstance();
-		Vector<CompactState> machinesToCompose = new Vector<CompactState>();
-
-		machinesToCompose.add(instance.convert(mts, " "));
-		machinesToCompose.add(instance.convert(new MTSAdapter<Long, String>(sync), " "));
-
-		CompositeState c = new CompositeState(machinesToCompose);
-		c.compose(new StandardOutput());
-
-		return AutomataToMTSConverter.getInstance().convert(c.composition);
-
-
-	}
 
 	public static MTS<Long, String> removeTopStates(MTS<Long, String> mts, Collection<Fluent> fluents) {
 

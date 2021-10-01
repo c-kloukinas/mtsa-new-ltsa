@@ -1,7 +1,7 @@
 package MTSSynthesis.controller;
 
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
 

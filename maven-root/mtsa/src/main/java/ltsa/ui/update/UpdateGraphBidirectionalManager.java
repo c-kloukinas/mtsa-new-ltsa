@@ -25,7 +25,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentUtils;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.BaseController;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.ITransitionEventListener;
 import MTSAEnactment.ar.uba.dc.lafhis.enactment.TransitionEvent;
-import MTSSynthesis.controller.game.util.FluentStateValuation;
+import MTSSynthesis.controller.util.FluentStateValuation;
 import ltsa.enactment.SchedulerFactory;
 
 /**

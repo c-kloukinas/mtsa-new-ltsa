@@ -1,7 +1,7 @@
 package MTSSynthesis.controller.model;
 
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSSynthesis.controller.game.gr.StrategyState;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.gr.GRGame;
 
 public abstract class GRGameControlProblem<S,A,M> extends GRControlProblem<S, A, M> {

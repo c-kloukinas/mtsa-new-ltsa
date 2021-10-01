@@ -2,8 +2,8 @@ package MTSSynthesis.controller.model.gr.concurrency;
 
 import java.util.Set;
 
-import MTSSynthesis.controller.game.model.Assumptions;
-import MTSSynthesis.controller.game.model.Guarantees;
+import MTSSynthesis.controller.model.Assumptions;
+import MTSSynthesis.controller.model.Guarantees;
 import MTSSynthesis.controller.model.gr.GRGoal;
 
 public class GRCGoal<State> extends GRGoal<State> {
