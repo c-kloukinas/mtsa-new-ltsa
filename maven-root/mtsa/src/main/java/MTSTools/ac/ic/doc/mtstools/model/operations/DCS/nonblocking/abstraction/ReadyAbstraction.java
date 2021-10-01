@@ -78,7 +78,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final static Boolean DEBUG_LOG = false;
 
     /** Used to log internal RA calculations for debugging purposes. */
-    public static void debugLog(Object log, Object... strFmtArgs) {
+    private static void debugLog(Object log, Object... strFmtArgs) {
         if (DEBUG_LOG) {
             if (String.class.isInstance(log)) {
                 System.err.println(String.format((String)log, strFmtArgs));
@@ -184,7 +184,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 }
             }
         }
-        debugLog("Built RA: %s", edges);
+        // debugLog("Built RA: %s", edges);
     }
 
 
@@ -223,10 +223,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 HDist currentDist = estimates.get(l).get(lts);
                 if (newlDist.compareTo(currentDist) < 0) {
                     estimates.get(l).set(lts, newlDist);
-                    debugLog("Upated estimate for l=%s lts=%d d=%s", l, lts, dt);
+                    // debugLog("Upated estimate for l=%s lts=%d d=%s", l, lts, dt);
                     fresh.add(l);
                     if (compostate.getTransitions().contains(l)) { // register only the shortest distances for enabled events
-                        debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, dt, l);
+                        // debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, dt, l);
                         registerShort(lts, newlDist);
                     }
                 }
@@ -237,7 +237,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             HAction<State, Action> t = fresh.poll();
             for (HAction<State, Action> l : edges.getK(t)) {
                 Integer dtl = gap(compostate, l, t);
-                debugLog("At comp=%s gap(%s, %s)=%d", compostate, l, t, dtl);
+                // debugLog("At comp=%s gap(%s, %s)=%d", compostate, l, t, dtl);
                 for (int lts = 0; lts < this.ltss.size(); ++lts) {
                     if (readyInLTS.get(l).contains(lts))
                         continue;
@@ -247,10 +247,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     HDist newlDist = dl == DirectedControllerSynthesisNonBlocking.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
                     if (newlDist.compareTo(lDist) < 0) {
                         estimates.get(l).set(lts, newlDist);
-                        debugLog("CLOSURE: Updated estimate for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
+                        // debugLog("CLOSURE: Updated estimate for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
                         fresh.add(l);
                         if (compostate.getTransitions().contains(l)) {
-                            debugLog("CLOSURE: New shortest for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
+                            // debugLog("CLOSURE: New shortest for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
                             registerShort(lts, newlDist);
                         }
                     }
@@ -325,8 +325,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                             Integer d = entry.getValue().get(a);
                             if (d < shortLts.getSecond()) {
                                 shortLts = getHDist(m, d);
-                                debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, d, a.getAction());
-
+                                // debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, d, a.getAction());
                             }
                         }
                     }
@@ -347,9 +346,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                         // so taking 'l' means staying at a marked state.
                         Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
                         el.set(lts, getHDist(m, 1));
-                        debugLog("Current is marked for lts=%s and l=%s is not in alphabet: (%d, 1)", lts, l, m);
+                        // debugLog("Current is marked for lts=%s and l=%s is either not in alphabet or a self-loop: (%d, 1)", lts, l, m);
                     } else {
-                        debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
+                        // debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
                         el.set(lts, shortest.get(lts).inc());
                     }
                 }
