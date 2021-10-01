@@ -1,6 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -74,8 +75,57 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final Alphabet<State, Action> alphabet;
     private final List<Set<State>> defaultTargets;
 
+    /** Whether the debug log is activated or not. */
+    private final static Boolean DEBUG_LOG = false;
+
+    /** Used to log internal RA calculations for debugging purposes. */
+    private static void debugLog(Object log, Object... strFmtArgs) {
+        if (DEBUG_LOG) {
+            if (String.class.isInstance(log)) {
+                System.err.println(String.format((String)log, strFmtArgs));
+            } else {
+                System.err.println(log);
+            }
+        }
+    }
+
+    static public class CompostateRanker<State, Action> implements Comparator<Compostate<State, Action>> {
+
+        @Override
+        public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
+            Recommendation<State, Action> r1 = c1.peekRecommendation();
+            Recommendation<State, Action> r2 = c2.peekRecommendation();
+
+            // FIXME: parece que pueden quedar compostates con recom en null. Hay que
+            // investigar.
+            if (r1 == null)
+                return 1;
+            if (r2 == null)
+                return -1;
+
+            // Uncontrollables have higher priority
+            int controllable1 = r1.getAction().isControllable() ? 1 : 0;
+            int controllable2 = r2.getAction().isControllable() ? 1 : 0;
+            int result = controllable1 - controllable2;
+
+            // If equal controllability, compare their first recommendation
+            if (result == 0)
+                result = controllable1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
+
+            // Depth is the tiebreaker
+            if (result == 0)
+                result = c1.getDepth() - c2.getDepth();
+
+            return result;
+        }
+    }
+
     /** Constructor for the RA.
-     * @param directedControllerSynthesisNonBlocking TODO*/
+     *
+     * @param ltss
+     * @param defaultTargets
+     * @param alphabet
+     */
     public ReadyAbstraction(List<LTS<State, Action>> ltss, List<Set<State>> defaultTargets, Alphabet<State, Action> alphabet) {
         this.ltss = ltss;
         this.alphabet = alphabet;
@@ -165,6 +215,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 }
             }
         }
+        // debugLog("Built RA: %s", edges);
     }
 
 
@@ -178,7 +229,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             for (Pair<Action,State> transitions : s.getTransitions()) {
                 HAction<State, Action> l = this.alphabet.getHAction(transitions.getFirst());
                 State t = transitions.getSecond();
-                if (t.equals(-1L))
+                if (t.equals(-1L)) // CASE 1: action leads to illegal state
                     continue;
                 Integer mt = 2, dt = DirectedControllerSynthesisNonBlocking.INF;
                 if (markedStates.contains(t)) {
@@ -202,10 +253,14 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 HDist newlDist = getHDist(mt, dt);
                 HDist currentDist = estimates.get(l).get(lts);
                 if (newlDist.compareTo(currentDist) < 0) {
+                    // CASES 2/3: there's a path in the RA, update with the shortest one
                     estimates.get(l).set(lts, newlDist);
+                    // debugLog("Upated estimate for l=%s lts=%d d=%s", l, lts, dt);
                     fresh.add(l);
-                    if (compostate.getTransitions().contains(l)) // register only the shortest distances for enabled events
+                    if (compostate.getTransitions().contains(l)) { // register only the shortest distances for enabled events
+                        // debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, dt, l);
                         registerShort(lts, newlDist);
+                    }
                 }
             }
         }
@@ -214,6 +269,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             HAction<State, Action> t = fresh.poll();
             for (HAction<State, Action> l : edges.getK(t)) {
                 Integer dtl = gap(compostate, l, t);
+                // debugLog("At comp=%s gap(%s, %s)=%d", compostate, l, t, dtl);
                 for (int lts = 0; lts < this.ltss.size(); ++lts) {
                     if (readyInLTS.get(l).contains(lts))
                         continue;
@@ -222,10 +278,14 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     Integer dl = addDist(tDist.getSecond(), dtl);
                     HDist newlDist = dl == DirectedControllerSynthesisNonBlocking.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
                     if (newlDist.compareTo(lDist) < 0) {
+                        // CASES 2/3 (again): there's a path in the RA, update with the shortest one
                         estimates.get(l).set(lts, newlDist);
+                        // debugLog("CLOSURE: Updated estimate for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
                         fresh.add(l);
-                        if (compostate.getTransitions().contains(l))
+                        if (compostate.getTransitions().contains(l)) {
+                            // debugLog("CLOSURE: New shortest for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
                             registerShort(lts, newlDist);
+                        }
                     }
                 }
             }
@@ -252,7 +312,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         if (result != null)
             return result;
         result = 0;
-        int score = 0;
         for (Integer lts : actionsToLTS.get(l)) {
             if (!actionsToLTS.get(t).contains(lts))
                 continue;
@@ -263,12 +322,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 dl = dl == null ? DirectedControllerSynthesisNonBlocking.INF : dl - 1;
                 if (dl > result)
                     result = dl;
-            } else {
-                score = 1;
             }
         }
-        if (result != DirectedControllerSynthesisNonBlocking.INF)
-            result += score;
         gapCache.get(l).put(t, result);
         return result;
     }
@@ -299,9 +354,12 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     HState<State, Action> t = entry.getKey();
                     Integer m = compostate.getTargets(lts).contains(t.state) ? 0 : 1;
                     if (m < shortLts.getFirst()) {
-                        for (Integer d : entry.getValue().values()) {
-                            if (d < shortLts.getSecond())
+                        for (HAction<State, Action> a : entry.getValue().keySet()) {
+                            Integer d = entry.getValue().get(a);
+                            if (d < shortLts.getSecond()) {
                                 shortLts = getHDist(m, d);
+                                // debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, d, a.getAction());
+                            }
                         }
                     }
                 }
@@ -315,8 +373,20 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
                     continue;
                 HDist lDist = el.get(lts);
-                if (lDist == HDist.chasm)
-                    el.set(lts, shortest.get(lts).inc());
+                if (lDist == HDist.chasm) {
+                    if (s.marked && (!actionsToLTS.get(l).contains(lts) || s.isSelfLoop(l))) {
+                        // CASES 4/5
+                        // Current state is marked and 'l' is either not in the component's alphabet or a self-loop,
+                        // so taking 'l' means staying at a marked state.
+                        Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
+                        el.set(lts, getHDist(m, 1));
+                        // debugLog("Current is marked for lts=%s and l=%s is either not in alphabet or a self-loop: (%d, 1)", lts, l, m);
+                    } else {
+                        // CASES 6/7 if shortest.get(lts) is not 'chasm'. If it is 'chasm', we are covering CASE 8
+                        // debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
+                        el.set(lts, shortest.get(lts).inc());
+                    }
+                }
             }
         }
     }
@@ -332,28 +402,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             if (compostate.addRecommendation(action, estimate))
                 break;
         }
-        Recommendation<State, Action> first = compostate.rankRecommendations();
-        if (first != null && !first.getEstimate().isConflict()) {
-            HEstimate<State, Action> ef = (HEstimate<State, Action>)first.getEstimate().clone();
-            HAction<State, Action> af = first.getAction();
-            for (int i = 0; i < compostate.recommendations.size(); ++i) {
-                Recommendation<State, Action> ri = compostate.recommendations.get(i);
-                HEstimate<State, Action> ei = ri.getEstimate();
-                if (!af.isControllable() && ri.getAction().isControllable()) {
-                    first = ri;
-                    ef = (HEstimate<State, Action>)first.getEstimate().clone();
-                    af = first.getAction();
-                }
-                if (!ri.getAction().isControllable())
-                    ei.values.add(0, getHDist(0,0));
-                else if (ei.equals(ef))
-                    ei.values.add(0, getHDist(0,1));
-                else if (!ei.isConflict())
-                    ei.values.add(0, getHDist(0,2));
-                else
-                    ei.values.add(0, HDist.chasm);
-            }
-        }
+        compostate.rankRecommendations();
         compostate.initRecommendations();
     }
 

@@ -24,7 +24,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
  *  environment required to reach the goal on-the-fly. The controller for
  *  the given problem can then be extracted directly from the partial
  *  construction achieved by using these states. */
-public class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
+public class Compostate<State, Action> {
 
     /**
      *
@@ -121,6 +121,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Returns the states that conform this composed state. */
     public List<State> getStates() {
         return states;
+    }
+
+    public HEstimate<State, Action> getEstimate() {
+        return this.estimate;
     }
 
 
@@ -283,6 +287,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return result;
     }
 
+    /** Peek the next recommendation, without advancing the iterator. */
+    public Recommendation<State, Action> peekRecommendation() {
+        return recommendation;
+    }
 
     /** Initializes the recommendation iterator guaranteeing representation invariants. */
     public void initRecommendations() {
@@ -480,16 +488,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     public BinaryRelation<HAction<State, Action>,Compostate<State, Action>> getParents() {
         return parents;
     }
-
-    /** Compares two composed states by their estimated distance to a goal by (<=). */
-    @Override
-    public int compareTo(Compostate<State, Action> o) {
-        int result = estimate.compareTo(o.estimate);
-        if (result == 0)
-            result = this.depth - o.depth;
-        return result;
-    }
-
 
     /** Clears the internal state removing parent and exploredChildren. */
     public void clear() {
