@@ -198,7 +198,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             for (Pair<Action,State> transitions : s.getTransitions()) {
                 HAction<State, Action> l = this.alphabet.getHAction(transitions.getFirst());
                 State t = transitions.getSecond();
-                if (t.equals(-1L))
+                if (t.equals(-1L)) // CASE 1: action leads to illegal state
                     continue;
                 Integer mt = 2, dt = DirectedControllerSynthesisNonBlocking.INF;
                 if (markedStates.contains(t)) {
@@ -222,6 +222,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 HDist newlDist = getHDist(mt, dt);
                 HDist currentDist = estimates.get(l).get(lts);
                 if (newlDist.compareTo(currentDist) < 0) {
+                    // CASES 2/3: there's a path in the RA, update with the shortest one
                     estimates.get(l).set(lts, newlDist);
                     // debugLog("Upated estimate for l=%s lts=%d d=%s", l, lts, dt);
                     fresh.add(l);
@@ -246,6 +247,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     Integer dl = addDist(tDist.getSecond(), dtl);
                     HDist newlDist = dl == DirectedControllerSynthesisNonBlocking.INF ? HDist.chasm : getHDist(tDist.getFirst(), dl);
                     if (newlDist.compareTo(lDist) < 0) {
+                        // CASES 2/3 (again): there's a path in the RA, update with the shortest one
                         estimates.get(l).set(lts, newlDist);
                         // debugLog("CLOSURE: Updated estimate for lts=%d at comp=%s,using l1=%s--l2=%s %d = (%d)+%d", lts, compostate, l, t, dl, dtl, tDist.getSecond());
                         fresh.add(l);
@@ -342,12 +344,14 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 HDist lDist = el.get(lts);
                 if (lDist == HDist.chasm) {
                     if (s.marked && (!actionsToLTS.get(l).contains(lts) || s.isSelfLoop(l))) {
+                        // CASES 4/5
                         // Current state is marked and 'l' is either not in the component's alphabet or a self-loop,
                         // so taking 'l' means staying at a marked state.
                         Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
                         el.set(lts, getHDist(m, 1));
                         // debugLog("Current is marked for lts=%s and l=%s is either not in alphabet or a self-loop: (%d, 1)", lts, l, m);
                     } else {
+                        // CASES 6/7 if shortest.get(lts) is not 'chasm'. If it is 'chasm', we are covering CASE 8
                         // debugLog("Updating dist for lts=%s l=%s using 1 + shortest=%s", lts, l, shortest.get(lts));
                         el.set(lts, shortest.get(lts).inc());
                     }
