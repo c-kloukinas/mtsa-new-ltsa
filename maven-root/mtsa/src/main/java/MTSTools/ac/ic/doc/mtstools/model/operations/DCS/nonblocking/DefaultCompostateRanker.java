@@ -13,5 +13,5 @@ public class DefaultCompostateRanker<State, Action> implements Comparator<Compos
         if (result == 0)
             result = o1.getDepth()- o2.getDepth();
         return result;
-    } 
+    }
 }
