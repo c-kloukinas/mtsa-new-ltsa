@@ -24,7 +24,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
  *  environment required to reach the goal on-the-fly. The controller for
  *  the given problem can then be extracted directly from the partial
  *  construction achieved by using these states. */
-public class Compostate<State, Action> implements Comparable<Compostate<State, Action>> {
+public class Compostate<State, Action> {
 
     /**
      *
@@ -121,6 +121,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Returns the states that conform this composed state. */
     public List<State> getStates() {
         return states;
+    }
+
+    public HEstimate<State, Action> getEstimate() {
+        return this.estimate;
     }
 
 
@@ -483,33 +487,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Returns the inverse transition leading to parents of this state. */
     public BinaryRelation<HAction<State, Action>,Compostate<State, Action>> getParents() {
         return parents;
-    }
-
-    /** Compares two composed states by their estimated distance to a goal by (<=). */
-    @Override
-    public int compareTo(Compostate<State, Action> o) {
-        Recommendation<State, Action> r1 = this.recommendation;
-        Recommendation<State, Action> r2 = o.recommendation;
-
-        // FIXME: parece que pueden quedar compostates con recom en null. Hay que investigar.
-        if (r1 == null) return 1;
-        if (r2 == null) return -1;
-
-        // FIXME: la comparación de recommendations no chequea controlabilidad,
-        // así que nos fijamos acá manualmente. Creo que esto hace que el BFS sea
-        // más inteligente de lo que se quiere, porque a veces va a priorizar
-        // por controlabilidad. Habría que re-pensar cómo hacer para que la
-        // comparación de Compostates la dicte la heurística.
-        int c1 = r1.getAction().isControllable() ? 1 : 0;
-        int c2 = r2.getAction().isControllable() ? 1 : 0;
-        int result = c1 - c2;
-        if (result == 0)
-            result = c1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
-        // NOTE: solo estamos comparando la primera recommendation, y desempatando
-        // por profundidad.
-        if (result == 0)
-            result = this.depth - o.depth;
-        return result;
     }
 
     /** Clears the internal state removing parent and exploredChildren. */

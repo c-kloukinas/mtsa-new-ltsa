@@ -138,8 +138,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         statistics.clear();
         statistics.start();
 
-        open = new PriorityQueue<>();
-
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
         visited = new HashSet<>();
@@ -155,6 +153,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
 
+        Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
+
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
@@ -163,6 +163,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 break;
             case Ready:
                 abstraction = new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
+                compostateRanker = new ReadyAbstraction.CompostateRanker<>();
                 System.err.println("Heuristic mode: RA");
                 break;
             case BFS:
@@ -174,6 +175,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 System.err.println("Heuristic mode: Debugging");
                 break;
         }
+
+        open = new PriorityQueue<>(compostateRanker);
 
         initial = buildInitialState();
         initial.open();
