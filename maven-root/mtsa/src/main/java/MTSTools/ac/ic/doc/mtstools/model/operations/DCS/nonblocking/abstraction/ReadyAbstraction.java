@@ -90,7 +90,11 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
 
     /** Constructor for the RA.
-     * @param directedControllerSynthesisNonBlocking TODO*/
+     * 
+     * @param ltss
+     * @param defaultTargets
+     * @param alphabet
+     */
     public ReadyAbstraction(List<LTS<State, Action>> ltss, List<Set<State>> defaultTargets, Alphabet<State, Action> alphabet) {
         this.ltss = ltss;
         this.alphabet = alphabet;
@@ -315,8 +319,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedStatesReachableFroms = markedReachableStates.get(s);
                 for (Entry<HState<State, Action>, Map<HAction<State, Action>, Integer>> entry : markedStatesReachableFroms.entrySet()) {
                     HState<State, Action> t = entry.getKey();
-                    // TODO: should this check whether the action is enabled in the composition before adding it to 'shortest'?
-                    // Doing that makes tests fail.
                     Integer m = compostate.getTargets(lts).contains(t.state) ? 0 : 1;
                     if (m < shortLts.getFirst()) {
                         for (HAction<State, Action> a : entry.getValue().keySet()) {
