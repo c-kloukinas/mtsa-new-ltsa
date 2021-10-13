@@ -27,6 +27,9 @@ public class Statistics {
     private long propagateErrorsCalls;
     private long propagateGoalsCalls;
 
+    /** during toLive calls, retain the max value of getUsedMemory */
+    private long maxMemoryUsed;
+
     private boolean isRunning = false;
 
     public void copyValues(Statistics other) {
@@ -41,6 +44,7 @@ public class Statistics {
         findNewErrorsCalls = other.findNewErrorsCalls;
         propagateGoalsCalls = other.propagateGoalsCalls;
         propagateErrorsCalls = other.propagateErrorsCalls;
+        maxMemoryUsed = other.maxMemoryUsed;
     }
 
     public void incFindNewGoalsCalls() {
@@ -136,6 +140,7 @@ public class Statistics {
         findNewErrorsCalls = 0;
         propagateGoalsCalls = 0;
         propagateErrorsCalls = 0;
+        maxMemoryUsed = 0;
     }
 
 
@@ -148,14 +153,17 @@ public class Statistics {
                 "UsedTransitions: " + controllerUsedTransitions + "\n" +
                 "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
                 "findNewGoalsCalls: " + findNewGoalsCalls + ", findNewErrorsCalls: " + findNewErrorsCalls + "\n" +
-                "propagateGoalsCalls: " + propagateGoalsCalls + ", propagateErrorsCalls: " + propagateErrorsCalls + "\n";
+                "propagateGoalsCalls: " + propagateGoalsCalls + ", propagateErrorsCalls: " + propagateErrorsCalls + "\n" +
+                "maxMemoryUsed: " + maxMemoryUsed + "\n";
     }
 
 
     /** Returns a string with live statistics. */
     public String toLive() {
+        long mem = getUsedMemory();
+        if (mem > maxMemoryUsed) maxMemoryUsed = mem;
         return  "  " + expandedStates + " states expanded " +
-                " (" + formatTime(getElapsed()) + ", " + formatMemory(getUsedMemory()) + ")";
+                " (" + formatTime(getElapsed()) + ", " + formatMemory(mem) + ")";
     }
 
 
