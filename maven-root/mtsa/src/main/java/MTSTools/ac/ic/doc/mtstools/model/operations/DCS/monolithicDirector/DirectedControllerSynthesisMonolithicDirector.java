@@ -451,15 +451,15 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         stack.add(current);
         while(!stack.empty()){
             current = stack.peek();
-            boolean isLeave = true;
+            boolean hasUnvisitedChild = false;
             for(Pair<Action, State> child : reversedPlant.getTransitions(current)){
                 if(states.contains(child.getSecond()) && !visited.contains(child.getSecond())){
-                    isLeave = false;
+                    hasUnvisitedChild = true;
                     visited.add(child.getSecond());
                     stack.push(child.getSecond());
                 }
             }
-            if(isLeave) {
+            if(!hasUnvisitedChild) {
                 stack.pop();
                 currentSCC.add(current);
             }
@@ -472,15 +472,15 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
         stack.add(current);
         while(!stack.empty()){
             current = stack.peek();
-            boolean isLeave = true;
+            boolean hasUnvisitedChild = false;
             for(Pair<Action, State> child : plant.getTransitions(current)){
                 if(states.contains(child.getSecond()) && !visited.contains(child.getSecond())){
-                    isLeave = false;
+                    hasUnvisitedChild = true;
                     visited.add(child.getSecond());
                     stack.push(child.getSecond());
                 }
             }
-            if(isLeave) {
+            if(!hasUnvisitedChild) {
                 stack.pop();
                 SCCorder.add(current);
             }
