@@ -83,6 +83,7 @@ public class Statistics {
     /** Sets the number of transitions used in the generated controller. */
     public void setControllerUsedTransitions(int controllerUsedTransitions) {
         this.controllerUsedTransitions = controllerUsedTransitions;
+        this.toLive();
     }
 
     /** Marks the start of the procedure to measure elapsed time. */
@@ -154,7 +155,7 @@ public class Statistics {
                 "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
                 "findNewGoalsCalls: " + findNewGoalsCalls + ", findNewErrorsCalls: " + findNewErrorsCalls + "\n" +
                 "propagateGoalsCalls: " + propagateGoalsCalls + ", propagateErrorsCalls: " + propagateErrorsCalls + "\n" +
-                "maxMemoryUsed: " + maxMemoryUsed + "\n";
+                "maxMemoryUsed: " + formatMemory(maxMemoryUsed) + "\n";
     }
 
 
