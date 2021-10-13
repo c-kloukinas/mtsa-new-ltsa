@@ -368,6 +368,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     private void findNewGoals() {
+        statistics.incFindNewGoalsCalls();
+
         Set<Compostate<State, Action>> c = new HashSet<>(loop);
         //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
@@ -520,6 +522,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void propagateGoal(Set<Compostate<State, Action>> newGoals, Set<Compostate<State, Action>> parent) {
+        statistics.incPropagateGoalsCalls();
+
         Set<Compostate<State, Action>> ancestors;
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
@@ -551,6 +555,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void findNewErrors() {
+        statistics.incFindNewErrorsCalls();
+
         //System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
 
@@ -586,6 +592,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void propagateError(Set<Compostate<State, Action>> newErrors, Set<Compostate<State, Action>> parent) {
+        statistics.incPropagateErrorsCalls();
+
         Set<Compostate<State, Action>> ancestors;
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
