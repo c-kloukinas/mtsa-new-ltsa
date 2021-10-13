@@ -21,6 +21,12 @@ public class Statistics {
     /** System wall clock in milliseconds at the end of the procedure. */
     private long ended;
 
+    /**metrics to detect how well compositional approach works for different test cases*/
+    private long findNewGoalsCalls;
+    private long findNewErrorsCalls;
+    private long propagateErrorsCalls;
+    private long propagateGoalsCalls;
+
     private boolean isRunning = false;
 
     public void copyValues(Statistics other) {
@@ -31,7 +37,29 @@ public class Statistics {
         started = other.started;
         ended = other.ended;
         isRunning = other.isRunning;
+        findNewGoalsCalls = other.findNewGoalsCalls;
+        findNewErrorsCalls = other.findNewErrorsCalls;
+        propagateGoalsCalls = other.propagateGoalsCalls;
+        propagateErrorsCalls = other.propagateErrorsCalls;
     }
+
+    public void incFindNewGoalsCalls() {
+        findNewGoalsCalls++;
+    }
+    public long getFindNewGoalsCalls() {return findNewGoalsCalls;}
+    public void incFindNewErrorsCalls() {
+        findNewErrorsCalls++;
+    }
+    public long getFindNewErrorsCalls() {return findNewErrorsCalls;}
+    public void incPropagateGoalsCalls() {
+        propagateGoalsCalls++;
+    }
+    public long getPropagateGoalsCalls() {return propagateGoalsCalls;}
+    public void incPropagateErrorsCalls() {
+        propagateErrorsCalls++;
+    }
+    public long getPropagateErrorsCalls() {return propagateErrorsCalls;}
+
 
     /** Increments the number of expended states. */
     public void incExpandedStates() {
@@ -104,6 +132,10 @@ public class Statistics {
         controllerUsedTransitions = 0;
         started = 0;
         ended = 0;
+        findNewGoalsCalls = 0;
+        findNewErrorsCalls = 0;
+        propagateGoalsCalls = 0;
+        propagateErrorsCalls = 0;
     }
 
 
@@ -114,7 +146,9 @@ public class Statistics {
                 "UsedStates: " + controllerUsedStates + "\n" +
                 "ExpandedTransitions: " + expandedTransitions + "\n" +
                 "UsedTransitions: " + controllerUsedTransitions + "\n" +
-                "Elapsed in Synthesis: " + (ended - started) + " ms\n";
+                "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
+                "findNewGoalsCalls: " + findNewGoalsCalls + ", findNewErrorsCalls: " + findNewErrorsCalls + "\n" +
+                "propagateGoalsCalls: " + propagateGoalsCalls + ", propagateErrorsCalls: " + propagateErrorsCalls + "\n";
     }
 
 
