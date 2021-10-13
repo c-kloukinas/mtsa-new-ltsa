@@ -446,29 +446,45 @@ public class DirectedControllerSynthesisMonolithicDirector<State, Action>{
     }
 
     private void backwardsDFS(State current, Set<State> states, Set<State> visited, Set<State> currentSCC){
-        if (visited.contains(current)){
-            return;
-        }
         visited.add(current);
-        for(Pair<Action, State> child : reversedPlant.getTransitions(current)){
-            if(states.contains(child.getSecond())){
-                backwardsDFS(child.getSecond(), states, visited, currentSCC);
+        Stack<State> stack = new Stack<>();
+        stack.add(current);
+        while(!stack.empty()){
+            current = stack.peek();
+            boolean isLeave = true;
+            for(Pair<Action, State> child : reversedPlant.getTransitions(current)){
+                if(states.contains(child.getSecond()) && !visited.contains(child.getSecond())){
+                    isLeave = false;
+                    visited.add(child.getSecond());
+                    stack.push(child.getSecond());
+                }
+            }
+            if(isLeave) {
+                stack.pop();
+                currentSCC.add(current);
             }
         }
-        currentSCC.add(current);
     }
 
     private void forwardDFS(State current, Set<State> states, Set<State> visited, Stack<State> SCCorder){
-        if (visited.contains(current)){
-            return;
-        }
         visited.add(current);
-        for(Pair<Action, State> child : plant.getTransitions(current)){
-            if(states.contains(child.getSecond())){
-                forwardDFS(child.getSecond(), states, visited, SCCorder);
+        Stack<State> stack = new Stack<>();
+        stack.add(current);
+        while(!stack.empty()){
+            current = stack.peek();
+            boolean isLeave = true;
+            for(Pair<Action, State> child : plant.getTransitions(current)){
+                if(states.contains(child.getSecond()) && !visited.contains(child.getSecond())){
+                    isLeave = false;
+                    visited.add(child.getSecond());
+                    stack.push(child.getSecond());
+                }
+            }
+            if(isLeave) {
+                stack.pop();
+                SCCorder.add(current);
             }
         }
-        SCCorder.add(current);
     }
 
     @SuppressWarnings("unchecked")
