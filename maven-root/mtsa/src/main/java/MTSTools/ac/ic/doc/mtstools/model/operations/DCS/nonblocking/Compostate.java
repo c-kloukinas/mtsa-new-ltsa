@@ -94,6 +94,8 @@ public class Compostate<State, Action> {
     private boolean hasGoalChild = false;
     private boolean hasErrorChild = false;
 
+    public final Integer uncontrollablesCount;
+
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -115,6 +117,7 @@ public class Compostate<State, Action> {
             marked &= this.directedControllerSynthesisNonBlocking.defaultTargets.get(lts).contains(states.get(lts));
         this.marked = marked;
         this.transitions = buildTransitions();
+        this.uncontrollablesCount = countUncontrollables();
     }
 
 
@@ -391,6 +394,13 @@ public class Compostate<State, Action> {
         return transitions;
     }
 
+    private Integer countUncontrollables() {
+        Integer result = 0;
+        for (HAction<State, Action> a : this.transitions) {
+            if (!a.isControllable()) result++;
+        }
+        return result;
+    }
 
     /** Initializes the set of actions enabled from this composed state. */
     private Set<HAction<State, Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
@@ -433,6 +443,9 @@ public class Compostate<State, Action> {
         exploredChildren.addPair(action, child);
     }
 
+    public Integer getControllablesExpandedCount() {
+        return childrenExploredThroughControllable.size();
+    }
 
     /** Returns all transition leading to exploredChildren of this state. */
     public BinaryRelation<HAction<State, Action>,Compostate<State, Action>> getExploredChildren() {

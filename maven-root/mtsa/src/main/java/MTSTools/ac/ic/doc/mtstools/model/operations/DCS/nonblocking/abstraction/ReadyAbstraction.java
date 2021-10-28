@@ -108,9 +108,20 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             int controllable2 = r2.getAction().isControllable() ? 1 : 0;
             int result = controllable1 - controllable2;
 
-            // If equal controllability, compare their first recommendation
-            if (result == 0)
+            
+            if (result == 0 && controllable1 == 0) { // If both uncontrollable
                 result = controllable1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
+            } else if (result == 0 && controllable1 == 1) { //  If both controllable
+                if (c1.uncontrollablesCount == 0 && c2.uncontrollablesCount > 0) {
+                    result = -1;
+                } else if (c2.uncontrollablesCount == 0 && c1.uncontrollablesCount > 0) {
+                    result = 1;
+                } else if (c1.getControllablesExpandedCount() == 0 && c2.getControllablesExpandedCount() > 0) {
+                        result = -1;
+                } else if (c2.getControllablesExpandedCount() == 0 && c1.getControllablesExpandedCount() > 0) {
+                        result = 1;
+                }
+            }
 
             // Depth is the tiebreaker
             if (result == 0)
