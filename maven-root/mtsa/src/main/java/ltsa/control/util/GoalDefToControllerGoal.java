@@ -54,6 +54,13 @@ public class GoalDefToControllerGoal {
 		goal.setMarking(reach);
 		if (reachDefinitions != null)
 			reach.addAll(reachDefinitions);
+
+		Vector<String> disturbances = goalDef.getDisturbanceActions();
+		if (disturbances != null){
+			goal.setDisturbances(new HashSet<>(disturbances));
+		}else{
+			goal.setDisturbances(new HashSet<>());
+		}
 	}
 
 	private void buildSubGoals(ControllerGoal<String> result, ControllerGoalDefinition goalDef) {

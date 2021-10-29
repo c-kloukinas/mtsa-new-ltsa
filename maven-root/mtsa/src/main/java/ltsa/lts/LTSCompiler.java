@@ -514,6 +514,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_CONTROLLER
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
+                        || current.kind == Symbol.MONOLITHIC_DIRECTOR
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -539,6 +540,7 @@ public class LTSCompiler {
                     boolean makePlant = false;
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
+                    boolean isMonolithicDirector = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -618,6 +620,10 @@ public class LTSCompiler {
     					isHeuristic = true;
     					next_symbol();
     				}
+                    if (current.kind == Symbol.MONOLITHIC_DIRECTOR) {
+                        isMonolithicDirector = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.ENACTMENT) {
                         isEnactment = true;
                         next_symbol();
@@ -689,6 +695,7 @@ public class LTSCompiler {
                         c.isPlant = makePlant;
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
+                        c.isMonolithicDirector = isMonolithicDirector;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
@@ -2188,7 +2195,9 @@ public class LTSCompiler {
         expectLeftCurly();
         next_symbol();
         while ((current.kind != Symbol.RCURLY)) {
-        	if (current.kind == Symbol.MARKING) {
+            if (current.kind == Symbol.DISTURBANCE) {
+                goal.setDisturbanceActions(this.parseActionSet());
+            } else if (current.kind == Symbol.MARKING) {
         		goal.setMarkingDefinitions(this.parseActionSet());
         	} else if (current.kind == Symbol.PERMISSIVE) {
                 goal.setPermissive();

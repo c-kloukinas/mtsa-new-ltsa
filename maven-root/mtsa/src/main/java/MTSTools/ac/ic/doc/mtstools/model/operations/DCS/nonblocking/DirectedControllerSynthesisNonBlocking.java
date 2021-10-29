@@ -233,7 +233,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if (result == null) {
             result = new Compostate<State, Action>(this, states);
             compostates.put(states, result);
-            statistics.incExpanded();
+            statistics.incExpandedStates();
         }
         return result;
     }
@@ -287,6 +287,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private void expand(Compostate<State, Action> compostate, Recommendation<State, Action> recommendation) {
         HAction<State, Action> action = recommendation.getAction();
         Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
+        statistics.incExpandedTransitions();
         compostate.addChild(action, childCompostate);
         childCompostate.addParent(action, compostate);
 
@@ -367,6 +368,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     private void findNewGoals() {
+        statistics.incFindNewGoalsCalls();
+
         Set<Compostate<State, Action>> c = new HashSet<>(loop);
         //System.err.println("we are gatheringGoals with c: " + c.toString());
         int previous_size = 0;
@@ -519,6 +522,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void propagateGoal(Set<Compostate<State, Action>> newGoals, Set<Compostate<State, Action>> parent) {
+        statistics.incPropagateGoalsCalls();
+
         Set<Compostate<State, Action>> ancestors;
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
@@ -550,6 +555,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void findNewErrors() {
+        statistics.incFindNewErrorsCalls();
+
         //System.err.println("we are gatheringErrors with loop: " + loop.toString());
         boolean existsAPathToNoneOrGoal = false;
 
@@ -585,6 +592,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     private void propagateError(Set<Compostate<State, Action>> newErrors, Set<Compostate<State, Action>> parent) {
+        statistics.incPropagateErrorsCalls();
+
         Set<Compostate<State, Action>> ancestors;
         if(parent != null && parent.size()>0){
             ancestors = ancestorsUpToGoalOrError(parent);
@@ -961,7 +970,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 }
             }
         }
-        statistics.setUsed(result.getStates().size());
+        statistics.setControllerUsedStates(result.getStates().size());
+        statistics.setControllerUsedTransitions(result.getTransitionsNumber());
 //        assertGoodDirector(result, directStates, directMarked);
         return result;
     }

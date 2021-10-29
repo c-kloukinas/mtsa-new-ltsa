@@ -29,6 +29,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.*;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
@@ -195,9 +196,9 @@ public class TransitionSystemDispatcher {
      * @param toCompose composite model to be composed
      * @param ltsOutput used for process output
      */
-    public static void applyComposition(CompositeState toCompose, LTSOutput ltsOutput) {
+    public static void applyComposition(CompositeState toCompose, LTSOutput ltsOutput, Statistics ...stats) {
         compose(toCompose, ltsOutput);
-        toCompose.applyOperations(ltsOutput);
+        toCompose.applyOperations(ltsOutput, stats);
 
         // switch old actions to actions without old after having the winning
         // game
@@ -574,7 +575,114 @@ public class TransitionSystemDispatcher {
         // return lts;
     }
 
-    public static void hcs(CompositeState compositeState, final LTSOutput output) {
+    private static void markStates(MarkedWithIllegalLTSImpl<Long, String> plant, Set<String> marked){
+        //Add states to differentiate marked from unmarked actions.
+        int N = plant.getStates().size();
+        Set<Long> originals = new HashSet<>(plant.getStates());
+        Set<Long> added = new HashSet<>();
+        for (Long s : originals){
+            if (s.equals(-1L)) //we don't care about outgoing transitions from ERROR state
+                continue;
+            Iterator<Pair<String, Long>> it = plant.getTransitions(s).iterator();
+            while(it.hasNext()){
+                Pair<String, Long> trans = it.next();
+                String action = trans.getFirst();
+                Long dest = trans.getSecond();
+                if (marked.contains(action) && !dest.equals(-1L)){
+                    it.remove(); //plant.removeTransition(s, action, dest);
+                    Long newState = dest+N;
+                    plant.addState(newState);
+                    plant.mark(newState);
+                    added.add(newState);
+                    plant.addTransition(s, action, newState); //dest+N is the marked version of this state
+                }
+            }
+        }
+
+        //make marked states mimic outgoing transitions of its unmarked state
+        for (Long s : added){
+            for (Pair<String, Long> trans : plant.getTransitions(s-N)){
+                plant.addTransition(s, trans.getFirst(), trans.getSecond());
+            }
+        }
+    }
+
+    /*stats is meant to be modified with relevant data to output*/
+    public static void monolithicDirectorSynthesis(CompositeState compositeState, final LTSOutput output,
+                                                   Statistics... stats){
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if (!goal.getGuarantees().isEmpty() || !goal.getAssumptions().isEmpty()) {
+            output.outln("monolithic director implements a nonblocking director for marked states, not goals and" +
+                    "assumptions as in GR1");
+            return;
+        }
+
+        // plant
+        // get machines has the plant already composed, not the separate components
+        LTS<Long, String> lts = new LTSAdapter<>(
+                AutomataToMTSConverter.getInstance().convert(compositeState.getMachines().get(0)), TransitionType.REQUIRED);
+        MarkedWithIllegalLTSImpl<Long, String> plant = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
+        plant.addActions(lts.getActions());
+        plant.addStates(lts.getStates());
+        for (Long s : lts.getStates()){
+            for (Pair<String, Long> trans : lts.getTransitions(s)){
+                plant.addTransition(s, trans.getFirst(), trans.getSecond());
+            }
+        }
+
+        markStates(plant, goal.getMarking());
+        plant.makeIllegal(-1L);
+
+        Set<String> controllables = new HashSet<>(goal.getControllableActions());
+        Set<String> disturbances = new HashSet<>(goal.getDisturbances());
+
+        DirectedControllerSynthesisMonolithicDirector<Long,String> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,String>();
+
+        output.outln("***********************************************************************************");
+        output.outln("Synthesizing controller by DCS...");
+        @SuppressWarnings("rawtypes")
+        final Statistics statistics = dcs.getStatistics();
+        new Thread() {
+            public void run() {
+                try {
+                    int expanded = 0;
+                    Thread.sleep(5000);
+                    while (statistics.isRunning()) {
+                        if (expanded < statistics.getExpandedStates()) {
+                            output.outln(statistics.toLive());
+                            expanded = statistics.getExpandedStates();
+                        }
+                        Thread.sleep(5000);
+                    }
+                } catch (InterruptedException e) {}
+            }
+        }.start();
+
+        LTS<Long,String> controller = dcs.synthesize(plant, controllables, disturbances);
+        if (stats.length > 0){ //if the optional parameter was used, save statistics values there
+            stats[0].copyValues(statistics);
+        }
+        if (controller != null) {
+            CompactState compState = MTSToAutomataConverter.getInstance().convert(
+                    new MTSAdapter<Long, String>(controller), compositeState.getName());
+
+            Vector<CompactState> result = new Vector<>(); //replace environment with controller.
+            result.add(compState);
+            compositeState.setMachines(result);
+            compositeState.compose(output);
+
+            output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
+            output.outln(statistics.toString());
+        } else {
+            compositeState.composition = null;
+            output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+            output.outln(statistics.toString());
+        }
+    }
+
+    /*stats is meant to be modified with relevant data to output*/
+    public static void hcs(CompositeState compositeState, final LTSOutput output, Statistics... stats) {
         ControllerGoal<String> goal = compositeState.goal;
 
 		if(!goal.getFaults().isEmpty()){
@@ -690,16 +798,16 @@ public class TransitionSystemDispatcher {
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
-		final Statistics statistics = dcs.getStatistics();
+        final Statistics statistics = dcs.getStatistics();
 		new Thread() {
 			public void run() {
 				try {
 					int expanded = 0;
 					Thread.sleep(5000);
 					while (statistics.isRunning()) {
-						if (expanded < statistics.getExpanded()) {
+						if (expanded < statistics.getExpandedStates()) {
 							output.outln(statistics.toLive());
-							expanded = statistics.getExpanded();
+							expanded = statistics.getExpandedStates();
 						}
 						Thread.sleep(5000);
 					}
@@ -709,6 +817,9 @@ public class TransitionSystemDispatcher {
 
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+        if (stats.length > 0){ //if the optional parameter was used, save statistics values there
+            stats[0].copyValues(statistics);
+        }
 		if (controller != null) {
 			CompactState compState = MTSToAutomataConverter.getInstance().convert(
 				new MTSAdapter<Long, String>(controller), compositeState.getName());
