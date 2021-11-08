@@ -110,7 +110,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
             
             if (result == 0 && controllable1 == 0) { // If both uncontrollable
-                result = controllable1 == 1 ? r1.compareTo(r2) : r2.compareTo(r1);
+                result = r2.compareTo(r1);
             } else if (result == 0 && controllable1 == 1) { //  If both controllable
                 if (c1.uncontrollablesCount == 0 && c2.uncontrollablesCount > 0) {
                     result = -1;
@@ -120,6 +120,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                         result = -1;
                 } else if (c2.getControllablesExpandedCount() == 0 && c1.getControllablesExpandedCount() > 0) {
                         result = 1;
+                } else {
+                    result = r1.compareTo(r2);
                 }
             }
 
