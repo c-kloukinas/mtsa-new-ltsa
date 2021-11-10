@@ -135,8 +135,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.WARNING);
-        handler.setLevel(Level.WARNING);
+        logger.setLevel(Level.FINEST);
+        handler.setLevel(Level.FINEST);
 
         //
         this.ltss = ltss;
@@ -413,12 +413,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private boolean canBeWinningLoop(Set<Compostate<State, Action>> c){
-        Set<Integer> markedInLoop = new HashSet<>();
+        Set<Integer> markedColorsInLoop = new HashSet<>();
         for(Compostate<State, Action> comp : c){
-            markedInLoop.addAll(comp.markedByGuarantee);
+            markedColorsInLoop.addAll(comp.markedByGuarantee);
             if(!comp.markedByAssumption.isEmpty()) return true;
         }
-        return markedInLoop.size() == guarantees.size();
+        return markedColorsInLoop.size() == guarantees.size();
     }
 
     private Set<Compostate<State, Action>> playerCanForceWinMax(Set<Compostate<State, Action>> c, boolean allowNones){

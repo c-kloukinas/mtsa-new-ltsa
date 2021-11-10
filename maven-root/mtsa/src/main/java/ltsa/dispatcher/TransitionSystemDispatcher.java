@@ -583,7 +583,7 @@ public class TransitionSystemDispatcher {
         }
 
 		if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
-			output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+			output.outln("Marking or liveness requirements (exactly one of them) are required for heuristic analysis.");
 			return;
 		}
 		if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
