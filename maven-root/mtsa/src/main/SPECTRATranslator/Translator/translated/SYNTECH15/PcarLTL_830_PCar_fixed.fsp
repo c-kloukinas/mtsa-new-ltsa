@@ -375,6 +375,7 @@ controllerSpec Goal = {
 }
 
 heuristic ||Control = (Env)~{Goal}.
+controller ||ControlMono = (Env)~{Goal}.
 checkCompatibility ||CheckControl = (Env)~{Goal}.
 
 ||System = (Control || Env).

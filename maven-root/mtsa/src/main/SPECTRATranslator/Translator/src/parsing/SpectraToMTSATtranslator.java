@@ -156,6 +156,7 @@ public class SpectraToMTSATtranslator {
 				+ "       controllable = {ControlledActions}\n"
 				+ "}\n\n"
 				+ "heuristic ||Control = (Env)~{Goal}.\n"
+				+ "controller ||ControlMono = (Env)~{Goal}.\n"
 				+ "checkCompatibility ||CheckControl = (Env)~{Goal}.\n"
 				+ "\n"
 				+ "||System = (Control || Env).\n"
