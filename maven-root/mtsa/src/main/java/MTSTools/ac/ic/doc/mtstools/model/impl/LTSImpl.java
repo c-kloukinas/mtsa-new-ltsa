@@ -46,6 +46,14 @@ public class LTSImpl<State, Action>
 		return Collections.unmodifiableMap(this.transitions);
 	}
 
+	public int getTransitionsNumber() {
+		int answer = 0;
+		for (BinaryRelation<Action,State> binRel : this.transitions.values()){
+			answer += binRel.size();
+		}
+		return answer;
+	}
+
 	public BinaryRelation<Action, State> getTransitions(State state) {
 		return this.transitions.get(state);
 	}

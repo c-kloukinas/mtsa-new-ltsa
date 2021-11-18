@@ -30,6 +30,7 @@ public class ControllerGoalDefinition {
 	private List<Symbol> concurrencyDefinitions;
 	private List<Symbol> activityDefinitions;
 	private Vector<String> markingDefinitions;
+	private Vector<String> disturbanceActions;
 	//TODO should remove test_PARALLEL from here. Already in MTSA
 	private int parallel;
 
@@ -195,6 +196,10 @@ public class ControllerGoalDefinition {
 		return markingDefinitions;
 	}
 
+	public Vector<String> getDisturbanceActions() {
+		return disturbanceActions;
+	}
+
 	public List<Symbol> getAssumeDefinitions() {
 		return assumeDefinitions;
 	}
@@ -233,6 +238,10 @@ public class ControllerGoalDefinition {
 	
 	public void setMarkingDefinitions(Vector<String> markingDefinitions) {
 		this.markingDefinitions = markingDefinitions;
+	}
+
+	public void setDisturbanceActions(Vector<String> disturbanceActions) {
+		this.disturbanceActions = disturbanceActions;
 	}
 
 	public Vector<String> getControllableActionSet() {

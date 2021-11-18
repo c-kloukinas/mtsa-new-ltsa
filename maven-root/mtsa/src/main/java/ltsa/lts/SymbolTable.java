@@ -107,7 +107,9 @@ public class SymbolTable {
         addSymbols("transitions", Symbol.GRAPH_TRANSITIONS);
         
         addSymbols("heuristic", Symbol.HEURISTIC);
+        addSymbols("monolithicDirector", Symbol.MONOLITHIC_DIRECTOR);
         addSymbols("marking", Symbol.MARKING);
+        addSymbols("disturbances", Symbol.DISTURBANCE);
     }
 
     private static void addSymbols(String key, Integer elem) {
