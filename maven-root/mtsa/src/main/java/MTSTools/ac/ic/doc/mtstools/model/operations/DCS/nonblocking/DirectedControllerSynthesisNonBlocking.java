@@ -9,9 +9,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Abstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
 
 import java.util.*;
 import java.util.Set;
@@ -135,21 +133,24 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         auxiliarListStates = new ArrayList<>();
         descendants = new ArrayDeque<>();
 
-        alphabet = new Alphabet<State, Action>(this.ltss, this.controllable);
-        base = new TransitionSet<State, Action>(this.ltss, alphabet);
+        alphabet = new Alphabet<>(this.ltss, this.controllable);
+        base = new TransitionSet<>(this.ltss, alphabet);
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
 
-        heuristic = new ExplorationHeuristic<State, Action>(this, mode);
+        heuristic = new ExplorationHeuristic<>(this, mode);
 
         initial = buildInitialState();
-        heuristic.open(initial);
+        heuristic.newState(initial);
 
         while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
-
-            Compostate<State,Action> next = heuristic.getNextState();
-            evaluate(next);
-            doOpen(next);
+            Compostate<State,Action> compostate = heuristic.getNextState();
+            evaluate(compostate);
+            if (compostate.hasValidRecommendation()){
+                HAction<State, Action> action = compostate.nextRecommendation().getAction();
+                expand(compostate, action);
+                heuristic.expansionDone(compostate, action);
+            }
         }
 
         // TODO: makes test suite fail. Check it.
@@ -228,33 +229,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
 
-    /** Expands the next recommendation of an open state and opens its child.
-     *  If no further recommendations are available the state is marked as an
-     *  error, and the error is propagated to its ancestors.
-     *  If the state is controllable and has further recommendations the parent
-     *  state is left open and competes with its exploredChildren in the open queue.
-     *  This avoids a DFS type of search. On the other hand, uncontrollable
-     *  states are never left opened since all its exploredChildren need to be explored
-     *  eventually, thus a DFS to a failure is used instead. */
-    private void doOpen(Compostate<State, Action> compostate) {
-        if (!compostate.isLive() || compostate.getStates() == null)
-            return;
-        compostate.inOpen = false;
-        if (!compostate.hasValidRecommendation()) {
-            if(isError(compostate)) setError(compostate);
-        } else {
-            Recommendation<State, Action> recommendation = compostate.nextRecommendation();
-            expand(compostate, recommendation);
-            if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
-                heuristic.open(compostate);
-        }
-    }
-
-
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists. */
-    private void expand(Compostate<State, Action> compostate, Recommendation<State, Action> recommendation) {
-        HAction<State, Action> action = recommendation.getAction();
+    private void expand(Compostate<State, Action> compostate, HAction<State, Action> action) {
         Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
         statistics.incExpandedTransitions();
         compostate.addChild(action, childCompostate);
@@ -268,7 +245,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if (isError(childCompostate))
             setError(childCompostate);
 
-        open(compostate, recommendation, childCompostate);
+        open(compostate, childCompostate);
     }
 
     private List<State> getChildStates(Compostate<State, Action> compostate, HAction<State, Action> action) {
@@ -306,7 +283,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  (or closes a loop over non-marked states) it propagates an error.
      *  If the child is already live this method does nothing, otherwise the
      *  child is evaluated with the heuristic and opened. */
-    private void open(Compostate<State, Action> parent, Recommendation<State, Action> recommendation, Compostate<State, Action> child) {
+    private void open(Compostate<State, Action> parent, Compostate<State, Action> child) {
         assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
         //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
         if (isError(child) ){
@@ -329,7 +306,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         } else { // otherwise we keep exploring
             if (!child.isLive()) {
-                expandChild(parent, recommendation, child);
+                expandChild(parent, child);
             }
         }
         clearLoopDetection();
@@ -553,9 +530,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
         } else{
             for(Compostate<State, Action> compostate : loop){
-                if(compostate.hasValidRecommendation()){
-                    heuristic.open(compostate);
-                }
+                heuristic.openIfHasValidRecommendations(compostate);
             }
         }
     }
@@ -591,9 +566,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         for(Compostate<State, Action> state : winners){
-            if(state.hasValidRecommendation()){
-                heuristic.open(state);
-            }
+            heuristic.openIfHasValidRecommendations(state);
         }
 
     }
@@ -688,13 +661,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private boolean forcedByEnvironmentToLeave(Compostate<State, Action> compostate, Set<Compostate<State, Action>> targets) {
         if(compostate.hasValidUncontrollableRecommendation()){
-            heuristic.open(compostate);
+            heuristic.openIfHasValidRecommendations(compostate);
             return true;
         }
         boolean existsOneThatStays = false;
         for (Compostate<State, Action> child : compostate.getChildrenExploredThroughUncontrollable()) {
             if(!(targets.contains(child) || child.isStatus(Status.GOAL))){
-                heuristic.open(compostate);
+                heuristic.openIfHasValidRecommendations(compostate);
                 return true;
             } else{
                 existsOneThatStays = true;
@@ -707,7 +680,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if(targets.contains(child) || child.isStatus(Status.GOAL)) return false;
         }
 
-        heuristic.open(compostate);
+        heuristic.openIfHasValidRecommendations(compostate);
         return true;
     }
 
@@ -724,7 +697,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         if(existsActionLeadingToNoneOrGoal){
-            heuristic.open(state);
+            heuristic.openIfHasValidRecommendations(state);
             return false;
         }
 
@@ -732,7 +705,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
 
-        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) heuristic.open(state);
+        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) heuristic.openIfHasValidRecommendations(state);
 
         return !existsActionLeadingToNoneOrGoal && fullyExplored;
     }
@@ -745,12 +718,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return !dag.getK(child).isEmpty(); // if we closed a loop
     }
 
-    private void expandChild(Compostate<State, Action> parent, Recommendation<State, Action> recommendation, Compostate<State, Action> child) {
+    private void expandChild(Compostate<State, Action> parent, Compostate<State, Action> child) {
         if (!child.isEvaluated())
             heuristic.abstraction.eval(child);
-        if (child.hasValidRecommendation()) {
-            heuristic.open(child);
-        }
+        heuristic.openIfHasValidRecommendations(child);
         if(isError(child)){
             setError(child);
             propagateError(newHashSet(child), newHashSet(parent));
@@ -809,7 +780,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
     /** Returns whether a given state is an error or not. */
-    private boolean isError(Compostate<State, Action> compostate) {
+    public boolean isError(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.ERROR) || compostate.getStates().contains(-1L) || compostate.isDeadlock();
     }
 
@@ -833,7 +804,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     /** Returns whether a given state is a goal or not. */
-    private boolean isGoal(Compostate<State, Action> compostate) {
+    public boolean isGoal(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.GOAL);
     }
 

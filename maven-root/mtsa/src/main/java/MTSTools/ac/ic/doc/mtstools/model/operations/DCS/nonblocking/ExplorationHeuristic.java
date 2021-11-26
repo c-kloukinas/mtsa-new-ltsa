@@ -6,6 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Queue;
+import static org.junit.Assert.*;
 
 public class ExplorationHeuristic<State, Action> {
 
@@ -20,7 +21,9 @@ public class ExplorationHeuristic<State, Action> {
     public ExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
             DirectedControllerSynthesisNonBlocking.AbstractionMode mode) {
+
         Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
+        this.dcs = dcs;
 
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
@@ -47,7 +50,10 @@ public class ExplorationHeuristic<State, Action> {
     }
 
     public Compostate<State,Action> getNextState() {
-        return open.remove();
+        Compostate<State,Action> compostate = open.remove();
+        assertTrue("States in open sould be live", compostate.isLive() && compostate.getStates() != null);
+        compostate.inOpen = false;
+        return compostate;
     }
 
     public boolean openState(Compostate<State, Action> compostate) {
@@ -82,5 +88,20 @@ public class ExplorationHeuristic<State, Action> {
     /** Closes this state to avoid further exploration. */
     public void close(Compostate<State,Action> compostate) {
         compostate.live = false;
+    }
+
+    public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action) {
+        if (compostate.isControlled() && compostate.hasValidRecommendation() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
+            open(compostate);
+    }
+
+    public void newState(Compostate<State, Action> state) {
+        open(state);
+    }
+
+    public void openIfHasValidRecommendations(Compostate<State, Action> compostate) {
+        if(compostate.hasValidRecommendation()){
+            open(compostate);
+        }
     }
 }
