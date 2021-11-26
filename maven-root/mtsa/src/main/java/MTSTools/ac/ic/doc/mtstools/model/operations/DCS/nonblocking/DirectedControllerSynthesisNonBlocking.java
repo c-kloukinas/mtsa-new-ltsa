@@ -10,11 +10,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthe
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Abstraction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.BFSAbstraction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.DebuggingAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.MonotonicAbstraction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.ReadyAbstraction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.Recommendation;
 
 import java.util.*;
@@ -66,6 +62,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** Abstraction used to rank the transitions from a state. */
     private Abstraction<State, Action> abstraction;
+
+    public ExplorationHeuristic<State, Action> heuristic;
 
     /** Queue of open states, the most promising state should be expanded first. */
     Queue<Compostate<State, Action>> open;
@@ -148,37 +146,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
 
-        Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
-
-        //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
-        switch (mode){
-            case Monotonic:
-                abstraction = new MonotonicAbstraction<State, Action>(this);
-                System.err.println("Heuristic mode: MA");
-                break;
-            case Ready:
-                abstraction = new ReadyAbstraction<>(this.ltss, this.defaultTargets, this.alphabet);
-                compostateRanker = new ReadyAbstraction.CompostateRanker<>();
-                System.err.println("Heuristic mode: RA");
-                break;
-            case BFS:
-                abstraction = new BFSAbstraction<State, Action>();
-                System.err.println("Heuristic mode: BFS");
-                break;
-            case Debugging:
-                abstraction = new DebuggingAbstraction<State, Action>();
-                System.err.println("Heuristic mode: Debugging");
-                break;
-        }
-
-        open = new PriorityQueue<>(compostateRanker);
+        heuristic = new ExplorationHeuristic<State, Action>(this, mode);
 
         initial = buildInitialState();
         initial.open();
 
-        while (!open.isEmpty() && initial.isStatus(Status.NONE)) {
+        while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
 
-            Compostate<State, Action> next = open.remove();
+            Compostate<State,Action> next = heuristic.getNextState();
             evaluate(next);
             doOpen(next);
         }
@@ -255,7 +230,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Evaluates through the heuristic the next state to be opened (if necessary). */
     private void evaluate(Compostate<State, Action> compostate) {
         if (compostate.isLive()) //FIXME PONER UN ASSERT
-            abstraction.eval(compostate);
+            heuristic.abstraction.eval(compostate);
     }
 
 
@@ -295,7 +270,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if (childCompostate.marked)
             childCompostate.addTargets(childCompostate);
         if (!childCompostate.isEvaluated())
-            abstraction.eval(childCompostate);
+            heuristic.abstraction.eval(childCompostate);
         if (isError(childCompostate))
             setError(childCompostate);
 
@@ -778,7 +753,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private void expandChild(Compostate<State, Action> parent, Recommendation<State, Action> recommendation, Compostate<State, Action> child) {
         if (!child.isEvaluated())
-            abstraction.eval(child);
+            heuristic.abstraction.eval(child);
         if (child.hasValidRecommendation()) {
             child.open();
         }

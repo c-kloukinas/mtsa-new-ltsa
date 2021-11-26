@@ -359,7 +359,7 @@ public class Compostate<State, Action> {
         live = true;
         if (!inOpen) {
             if (inOpen = !hasStatusChild(Status.NONE)) {
-                result = this.directedControllerSynthesisNonBlocking.open.add(this);
+                result = this.directedControllerSynthesisNonBlocking.heuristic.openState(this);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
@@ -367,7 +367,7 @@ public class Compostate<State, Action> {
                         result |= child.open();
                 }
                 if (inOpen = (!result || isControlled()))
-                    result = this.directedControllerSynthesisNonBlocking.open.add(this);
+                    result = this.directedControllerSynthesisNonBlocking.heuristic.openState(this);
             }
         }
         return result;
