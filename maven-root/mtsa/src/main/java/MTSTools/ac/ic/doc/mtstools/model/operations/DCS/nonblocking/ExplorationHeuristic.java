@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.*;
 
 import java.util.Comparator;
@@ -7,11 +8,18 @@ import java.util.PriorityQueue;
 import java.util.Queue;
 
 public class ExplorationHeuristic<State, Action> {
+
+    /** Queue of open states, the most promising state should be expanded first. */
     Queue<Compostate<State, Action>> open;
+
+    /** Abstraction used to rank the transitions from a state. */
     Abstraction<State,Action> abstraction;
+
     DirectedControllerSynthesisNonBlocking<State,Action> dcs;
 
-    public ExplorationHeuristic(DirectedControllerSynthesisNonBlocking dcs, DirectedControllerSynthesisNonBlocking.AbstractionMode mode) {
+    public ExplorationHeuristic(
+            DirectedControllerSynthesisNonBlocking<State,Action> dcs,
+            DirectedControllerSynthesisNonBlocking.AbstractionMode mode) {
         Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
 
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
@@ -48,5 +56,31 @@ public class ExplorationHeuristic<State, Action> {
 
     public boolean nothingLeftToExplore() {
         return open.isEmpty();
+    }
+
+    /** Adds this state to the open queue (reopening it if was previously closed). */
+    public boolean open(Compostate<State,Action> compostate) {
+        boolean result = false;
+        compostate.live = true;
+        if (!compostate.inOpen) {
+            if (compostate.inOpen = !compostate.hasStatusChild(Status.NONE)) {
+                result = openState(compostate);
+            } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
+                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : compostate.getExploredChildren()) {
+                    Compostate<State, Action> child = transition.getSecond();
+                    if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
+                        result |= open(child);
+                }
+                if (compostate.inOpen = (!result || compostate.isControlled()))
+                    result = openState(compostate);
+            }
+        }
+        return result;
+    }
+
+
+    /** Closes this state to avoid further exploration. */
+    public void close(Compostate<State,Action> compostate) {
+        compostate.live = false;
     }
 }

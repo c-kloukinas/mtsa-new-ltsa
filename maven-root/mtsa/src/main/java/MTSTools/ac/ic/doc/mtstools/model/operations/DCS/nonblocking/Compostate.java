@@ -38,7 +38,7 @@ public class Compostate<State, Action> {
     private HEstimate<State, Action> estimate;
 
     /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
-    private Status status;
+    public Status status;
 
     /** The real distance to the goal state from this state. */
     private int distance;
@@ -56,7 +56,7 @@ public class Compostate<State, Action> {
     Recommendation<State, Action> recommendation;
 
     /** Indicates whether the state is actively being used. */
-    private boolean live;
+    public boolean live;
 
     /** Indicates whether the state is in the open queue. */
     boolean inOpen;
@@ -351,34 +351,6 @@ public class Compostate<State, Action> {
         }
         return result;
     }
-
-
-    /** Adds this state to the open queue (reopening it if was previously closed). */
-    public boolean open() {
-        boolean result = false;
-        live = true;
-        if (!inOpen) {
-            if (inOpen = !hasStatusChild(Status.NONE)) {
-                result = this.directedControllerSynthesisNonBlocking.heuristic.openState(this);
-            } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren()) {
-                    Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
-                        result |= child.open();
-                }
-                if (inOpen = (!result || isControlled()))
-                    result = this.directedControllerSynthesisNonBlocking.heuristic.openState(this);
-            }
-        }
-        return result;
-    }
-
-
-    /** Closes this state to avoid further exploration. */
-    public void close() {
-        live = false;
-    }
-
 
     /** Returns whether this state is controllable or not. */
     public boolean isControlled() {

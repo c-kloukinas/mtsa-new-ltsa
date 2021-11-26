@@ -60,13 +60,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Last states used to update the allowed transitions. */
     List<State> facilitators;
 
-    /** Abstraction used to rank the transitions from a state. */
-    private Abstraction<State, Action> abstraction;
-
     public ExplorationHeuristic<State, Action> heuristic;
-
-    /** Queue of open states, the most promising state should be expanded first. */
-    Queue<Compostate<State, Action>> open;
 
     /** Cache of states mapped from their basic components. */
     Map<List<State>,Compostate<State, Action>> compostates;
@@ -149,7 +143,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         heuristic = new ExplorationHeuristic<State, Action>(this, mode);
 
         initial = buildInitialState();
-        initial.open();
+        heuristic.open(initial);
 
         while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
 
@@ -252,7 +246,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             Recommendation<State, Action> recommendation = compostate.nextRecommendation();
             expand(compostate, recommendation);
             if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
-                compostate.open();
+                heuristic.open(compostate);
         }
     }
 
@@ -558,9 +552,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 propagateError(loop, null);
             }
         } else{
-            for(Compostate<State, Action> state : loop){
-                if(state.hasValidRecommendation()){
-                    state.open();
+            for(Compostate<State, Action> compostate : loop){
+                if(compostate.hasValidRecommendation()){
+                    heuristic.open(compostate);
                 }
             }
         }
@@ -598,7 +592,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         for(Compostate<State, Action> state : winners){
             if(state.hasValidRecommendation()){
-                state.open();
+                heuristic.open(state);
             }
         }
 
@@ -692,15 +686,15 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return targetsAncestors;
     }
 
-    private boolean forcedByEnvironmentToLeave(Compostate<State, Action> state, Set<Compostate<State, Action>> targets) {
-        if(state.hasValidUncontrollableRecommendation()){
-            state.open();
+    private boolean forcedByEnvironmentToLeave(Compostate<State, Action> compostate, Set<Compostate<State, Action>> targets) {
+        if(compostate.hasValidUncontrollableRecommendation()){
+            heuristic.open(compostate);
             return true;
         }
         boolean existsOneThatStays = false;
-        for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()) {
+        for (Compostate<State, Action> child : compostate.getChildrenExploredThroughUncontrollable()) {
             if(!(targets.contains(child) || child.isStatus(Status.GOAL))){
-                state.open();
+                heuristic.open(compostate);
                 return true;
             } else{
                 existsOneThatStays = true;
@@ -709,11 +703,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         if(existsOneThatStays) return false; //hay al menos una U que lo deja
 
-        for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()) {
+        for (Compostate<State, Action> child : compostate.getChildrenExploredThroughControllable()) {
             if(targets.contains(child) || child.isStatus(Status.GOAL)) return false;
         }
 
-        state.open();
+        heuristic.open(compostate);
         return true;
     }
 
@@ -730,7 +724,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         if(existsActionLeadingToNoneOrGoal){
-            state.open();
+            heuristic.open(state);
             return false;
         }
 
@@ -738,7 +732,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
 
-        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) state.open();
+        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) heuristic.open(state);
 
         return !existsActionLeadingToNoneOrGoal && fullyExplored;
     }
@@ -755,7 +749,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if (!child.isEvaluated())
             heuristic.abstraction.eval(child);
         if (child.hasValidRecommendation()) {
-            child.open();
+            heuristic.open(child);
         }
         if(isError(child)){
             setError(child);
@@ -878,7 +872,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** Marks a given state as final, closing it and releasing some resources. */
     private void setFinal(Compostate<State, Action> compostate) {
-        compostate.close();
+        heuristic.close(compostate);
         compostate.clearRecommendations();
     }
 
