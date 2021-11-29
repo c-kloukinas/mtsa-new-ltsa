@@ -58,6 +58,7 @@ import org.apache.commons.lang.Validate;
 import java.util.*;
 import java.util.Map.Entry;
 
+import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
 
 /**
@@ -1898,6 +1899,32 @@ public class TransitionSystemDispatcher {
             // LTSControlProblem
             output.outln("Solving the LTS control problem.");
 
+            if (!goal.getGuarantees().isEmpty() && goal.getFluents().stream().anyMatch(f -> f.getName().equals("tick_a"))) {
+                //remove potential unwanted "*" actions related to "tick". This is a hack to optimize cases translated from synchronous systems.
+                HashSet<Fluent> oldF = new HashSet<>();
+                HashSet<Fluent> newF = new HashSet<>();
+                for (Fluent f : goal.getFluents()){
+                    if (f.getName().equals(("tick_a")) || f.getName().equals(("tock_a"))){
+                        oldF.add(f);
+                        Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> newTerm = new HashSet<>(f.getTerminatingActions());
+                        newTerm.remove(new SingleSymbol("*"));
+                        newF.add(new FluentImpl(f.getName(), f.getInitiatingActions(),
+                                newTerm, f.isInitialValue()));
+                    }
+                }
+                goal.getFluents().removeAll(oldF);
+                goal.getFluents().addAll(newF);
+                for (Fluent f : goal.getFluents()){
+                    if (f.getName().equals(("tick_a"))){
+                        if (!f.getTerminatingActions().isEmpty()){
+                            fail();
+                        }
+                    }
+                }
+                output.outln("CAREFUL: when using the \"tick\" action as an event while modeling synchronous" +
+                        "systems, do not use other actions as events, since to optimize \"tick\", other actions" +
+                        "will ignore actions of the plant not in the LTL_property.");
+            }
 
             MTS<StrategyState<Long, Integer>, String> synthesised = null;
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
