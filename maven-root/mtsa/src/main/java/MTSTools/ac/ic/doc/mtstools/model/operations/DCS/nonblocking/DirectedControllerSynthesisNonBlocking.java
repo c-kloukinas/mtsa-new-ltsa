@@ -144,6 +144,21 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         heuristic.newState(initial);
 
         while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
+            /* Me gustaría que esto funcionara, en lugar de lo que está, así se lo puede meter en una función
+             que obtiene una transición adentro de la heurística. No entiendo bien por qué no funciona */
+            /*Compostate<State,Action> compostate = heuristic.getNextState();
+            evaluate(compostate);
+            while(!compostate.hasValidRecommendation()){
+                compostate = heuristic.getNextState();
+                evaluate(compostate);
+                assert initial.isStatus(Status.NONE);
+                assert !heuristic.nothingLeftToExplore();
+            }
+            HAction<State, Action> action = compostate.nextRecommendation().getAction();
+            expand(compostate, action);
+            heuristic.expansionDone(compostate, action);
+            */
+
             Compostate<State,Action> compostate = heuristic.getNextState();
             evaluate(compostate);
             if (compostate.hasValidRecommendation()){
