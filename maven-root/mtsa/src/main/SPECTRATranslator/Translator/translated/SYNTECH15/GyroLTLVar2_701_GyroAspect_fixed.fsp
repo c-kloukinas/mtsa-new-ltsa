@@ -1,31 +1,9 @@
 //GyroLTLVar2_701_GyroAspect_fixed automatically_translated 
 
-set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, balancerspeed.slow, balancerspeed.regular, balancerspeed.fast, spec_mode.auto, spec_mode.manual, spec_manualcmd.stp, spec_manualcmd.fwd, spec_manualcmd.bwd, spec_manualcmd.turn_left, spec_manualcmd.turn_right, spec_blockedstate.s0, spec_blockedstate.s1, spec_blockedstate.s2, tick, env_constraint[2540].respondsto.responded, not_env_constraint[2540].respondsto.responded, env_constraint[2548].respondsto.responded, not_env_constraint[2548].respondsto.responded, env_constraint[2549].respondsto.responded, not_env_constraint[2549].respondsto.responded, env_constraint[2550].respondsto.responded, not_env_constraint[2550].respondsto.responded, prev_2529_206, not_prev_2529_206, prev_2529_207, not_prev_2529_207, prev_2529_208, not_prev_2529_208, prev_2529_209, not_prev_2529_209, prev_2529_210, not_prev_2529_210}
+set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, balancerspeed.slow, balancerspeed.regular, balancerspeed.fast, spec_mode.auto, spec_mode.manual, spec_manualcmd.stp, spec_manualcmd.fwd, spec_manualcmd.bwd, spec_manualcmd.turn_left, spec_manualcmd.turn_right, spec_blockedstate.s0, spec_blockedstate.s1, spec_blockedstate.s2, tick, env_constraint[1213].respondsto.responded, not_env_constraint[1213].respondsto.responded, env_constraint[1221].respondsto.responded, not_env_constraint[1221].respondsto.responded, env_constraint[1222].respondsto.responded, not_env_constraint[1222].respondsto.responded, env_constraint[1223].respondsto.responded, not_env_constraint[1223].respondsto.responded, prev_1202_115, not_prev_1202_115, prev_1202_116, not_prev_1202_116, prev_1202_117, not_prev_1202_117, prev_1202_118, not_prev_1202_118, prev_1202_119, not_prev_1202_119}
 set UncontrolledActions = {frontdistsense.clear, frontdistsense.blocked, backdistsense.clear, backdistsense.blocked, isready, not_isready, bluetoothcmd.stp, bluetoothcmd.fwd, bluetoothcmd.bwd, bluetoothcmd.turn_left, bluetoothcmd.turn_right, bluetoothcmd.switch_mode, bluetoothcmd.speed_down, bluetoothcmd.speed_up, bluetoothcmd.nop, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set FrontDistSense_Actions = {frontdistsense.clear, frontdistsense.blocked}
-fluent FRONTDISTSENSE_CLEAR = <frontdistsense.clear, FrontDistSense_Actions\{frontdistsense.clear}>
-fluent FRONTDISTSENSE_BLOCKED = <frontdistsense.blocked, FrontDistSense_Actions\{frontdistsense.blocked}>
-
-set BackDistSense_Actions = {backdistsense.clear, backdistsense.blocked}
-fluent BACKDISTSENSE_CLEAR = <backdistsense.clear, BackDistSense_Actions\{backdistsense.clear}>
-fluent BACKDISTSENSE_BLOCKED = <backdistsense.blocked, BackDistSense_Actions\{backdistsense.blocked}>
-
-set IsReady_Actions = {isready, not_isready}
-fluent ISREADY = <isready, IsReady_Actions\{isready}>
-
-set BluetoothCmd_Actions = {bluetoothcmd.stp, bluetoothcmd.fwd, bluetoothcmd.bwd, bluetoothcmd.turn_left, bluetoothcmd.turn_right, bluetoothcmd.switch_mode, bluetoothcmd.speed_down, bluetoothcmd.speed_up, bluetoothcmd.nop}
-fluent BLUETOOTHCMD_STP = <bluetoothcmd.stp, BluetoothCmd_Actions\{bluetoothcmd.stp}>
-fluent BLUETOOTHCMD_FWD = <bluetoothcmd.fwd, BluetoothCmd_Actions\{bluetoothcmd.fwd}>
-fluent BLUETOOTHCMD_BWD = <bluetoothcmd.bwd, BluetoothCmd_Actions\{bluetoothcmd.bwd}>
-fluent BLUETOOTHCMD_TURN_LEFT = <bluetoothcmd.turn_left, BluetoothCmd_Actions\{bluetoothcmd.turn_left}>
-fluent BLUETOOTHCMD_TURN_RIGHT = <bluetoothcmd.turn_right, BluetoothCmd_Actions\{bluetoothcmd.turn_right}>
-fluent BLUETOOTHCMD_SWITCH_MODE = <bluetoothcmd.switch_mode, BluetoothCmd_Actions\{bluetoothcmd.switch_mode}>
-fluent BLUETOOTHCMD_SPEED_DOWN = <bluetoothcmd.speed_down, BluetoothCmd_Actions\{bluetoothcmd.speed_down}>
-fluent BLUETOOTHCMD_SPEED_UP = <bluetoothcmd.speed_up, BluetoothCmd_Actions\{bluetoothcmd.speed_up}>
-fluent BLUETOOTHCMD_NOP = <bluetoothcmd.nop, BluetoothCmd_Actions\{bluetoothcmd.nop}>
 
 set Balancer_Actions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right}
 fluent BALANCER_STP = <balancer.stp, Balancer_Actions\{balancer.stp}>
@@ -55,32 +33,54 @@ fluent SPEC_BLOCKEDSTATE_S0 = <spec_blockedstate.s0, Spec_blockedState_Actions\{
 fluent SPEC_BLOCKEDSTATE_S1 = <spec_blockedstate.s1, Spec_blockedState_Actions\{spec_blockedstate.s1}>
 fluent SPEC_BLOCKEDSTATE_S2 = <spec_blockedstate.s2, Spec_blockedState_Actions\{spec_blockedstate.s2}>
 
-set ENV_CONSTRAINT_2540_respondsTo_responded_Actions = {env_constraint[2540].respondsto.responded, not_env_constraint[2540].respondsto.responded}
-fluent ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED = <env_constraint[2540].respondsto.responded, ENV_CONSTRAINT_2540_respondsTo_responded_Actions\{env_constraint[2540].respondsto.responded}>
+set ENV_CONSTRAINT_1213_respondsTo_responded_Actions = {env_constraint[1213].respondsto.responded, not_env_constraint[1213].respondsto.responded}
+fluent ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED = <env_constraint[1213].respondsto.responded, ENV_CONSTRAINT_1213_respondsTo_responded_Actions\{env_constraint[1213].respondsto.responded}>
 
-set ENV_CONSTRAINT_2548_respondsTo_responded_Actions = {env_constraint[2548].respondsto.responded, not_env_constraint[2548].respondsto.responded}
-fluent ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED = <env_constraint[2548].respondsto.responded, ENV_CONSTRAINT_2548_respondsTo_responded_Actions\{env_constraint[2548].respondsto.responded}>
+set ENV_CONSTRAINT_1221_respondsTo_responded_Actions = {env_constraint[1221].respondsto.responded, not_env_constraint[1221].respondsto.responded}
+fluent ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED = <env_constraint[1221].respondsto.responded, ENV_CONSTRAINT_1221_respondsTo_responded_Actions\{env_constraint[1221].respondsto.responded}>
 
-set ENV_CONSTRAINT_2549_respondsTo_responded_Actions = {env_constraint[2549].respondsto.responded, not_env_constraint[2549].respondsto.responded}
-fluent ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED = <env_constraint[2549].respondsto.responded, ENV_CONSTRAINT_2549_respondsTo_responded_Actions\{env_constraint[2549].respondsto.responded}>
+set ENV_CONSTRAINT_1222_respondsTo_responded_Actions = {env_constraint[1222].respondsto.responded, not_env_constraint[1222].respondsto.responded}
+fluent ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED = <env_constraint[1222].respondsto.responded, ENV_CONSTRAINT_1222_respondsTo_responded_Actions\{env_constraint[1222].respondsto.responded}>
 
-set ENV_CONSTRAINT_2550_respondsTo_responded_Actions = {env_constraint[2550].respondsto.responded, not_env_constraint[2550].respondsto.responded}
-fluent ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED = <env_constraint[2550].respondsto.responded, ENV_CONSTRAINT_2550_respondsTo_responded_Actions\{env_constraint[2550].respondsto.responded}>
+set ENV_CONSTRAINT_1223_respondsTo_responded_Actions = {env_constraint[1223].respondsto.responded, not_env_constraint[1223].respondsto.responded}
+fluent ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED = <env_constraint[1223].respondsto.responded, ENV_CONSTRAINT_1223_respondsTo_responded_Actions\{env_constraint[1223].respondsto.responded}>
 
-set PREV_2529_206_Actions = {prev_2529_206, not_prev_2529_206}
-fluent PREV_2529_206 = <prev_2529_206, PREV_2529_206_Actions\{prev_2529_206}>
+set PREV_1202_115_Actions = {prev_1202_115, not_prev_1202_115}
+fluent PREV_1202_115 = <prev_1202_115, PREV_1202_115_Actions\{prev_1202_115}>
 
-set PREV_2529_207_Actions = {prev_2529_207, not_prev_2529_207}
-fluent PREV_2529_207 = <prev_2529_207, PREV_2529_207_Actions\{prev_2529_207}>
+set PREV_1202_116_Actions = {prev_1202_116, not_prev_1202_116}
+fluent PREV_1202_116 = <prev_1202_116, PREV_1202_116_Actions\{prev_1202_116}>
 
-set PREV_2529_208_Actions = {prev_2529_208, not_prev_2529_208}
-fluent PREV_2529_208 = <prev_2529_208, PREV_2529_208_Actions\{prev_2529_208}>
+set PREV_1202_117_Actions = {prev_1202_117, not_prev_1202_117}
+fluent PREV_1202_117 = <prev_1202_117, PREV_1202_117_Actions\{prev_1202_117}>
 
-set PREV_2529_209_Actions = {prev_2529_209, not_prev_2529_209}
-fluent PREV_2529_209 = <prev_2529_209, PREV_2529_209_Actions\{prev_2529_209}>
+set PREV_1202_118_Actions = {prev_1202_118, not_prev_1202_118}
+fluent PREV_1202_118 = <prev_1202_118, PREV_1202_118_Actions\{prev_1202_118}>
 
-set PREV_2529_210_Actions = {prev_2529_210, not_prev_2529_210}
-fluent PREV_2529_210 = <prev_2529_210, PREV_2529_210_Actions\{prev_2529_210}>
+set PREV_1202_119_Actions = {prev_1202_119, not_prev_1202_119}
+fluent PREV_1202_119 = <prev_1202_119, PREV_1202_119_Actions\{prev_1202_119}>
+
+set FrontDistSense_Actions = {frontdistsense.clear, frontdistsense.blocked}
+fluent FRONTDISTSENSE_CLEAR = <frontdistsense.clear, FrontDistSense_Actions\{frontdistsense.clear}>
+fluent FRONTDISTSENSE_BLOCKED = <frontdistsense.blocked, FrontDistSense_Actions\{frontdistsense.blocked}>
+
+set BackDistSense_Actions = {backdistsense.clear, backdistsense.blocked}
+fluent BACKDISTSENSE_CLEAR = <backdistsense.clear, BackDistSense_Actions\{backdistsense.clear}>
+fluent BACKDISTSENSE_BLOCKED = <backdistsense.blocked, BackDistSense_Actions\{backdistsense.blocked}>
+
+set IsReady_Actions = {isready, not_isready}
+fluent ISREADY = <isready, IsReady_Actions\{isready}>
+
+set BluetoothCmd_Actions = {bluetoothcmd.stp, bluetoothcmd.fwd, bluetoothcmd.bwd, bluetoothcmd.turn_left, bluetoothcmd.turn_right, bluetoothcmd.switch_mode, bluetoothcmd.speed_down, bluetoothcmd.speed_up, bluetoothcmd.nop}
+fluent BLUETOOTHCMD_STP = <bluetoothcmd.stp, BluetoothCmd_Actions\{bluetoothcmd.stp}>
+fluent BLUETOOTHCMD_FWD = <bluetoothcmd.fwd, BluetoothCmd_Actions\{bluetoothcmd.fwd}>
+fluent BLUETOOTHCMD_BWD = <bluetoothcmd.bwd, BluetoothCmd_Actions\{bluetoothcmd.bwd}>
+fluent BLUETOOTHCMD_TURN_LEFT = <bluetoothcmd.turn_left, BluetoothCmd_Actions\{bluetoothcmd.turn_left}>
+fluent BLUETOOTHCMD_TURN_RIGHT = <bluetoothcmd.turn_right, BluetoothCmd_Actions\{bluetoothcmd.turn_right}>
+fluent BLUETOOTHCMD_SWITCH_MODE = <bluetoothcmd.switch_mode, BluetoothCmd_Actions\{bluetoothcmd.switch_mode}>
+fluent BLUETOOTHCMD_SPEED_DOWN = <bluetoothcmd.speed_down, BluetoothCmd_Actions\{bluetoothcmd.speed_down}>
+fluent BLUETOOTHCMD_SPEED_UP = <bluetoothcmd.speed_up, BluetoothCmd_Actions\{bluetoothcmd.speed_up}>
+fluent BLUETOOTHCMD_NOP = <bluetoothcmd.nop, BluetoothCmd_Actions\{bluetoothcmd.nop}>
 
 
 // move from synchronous play to asynchronous representation
@@ -115,31 +115,31 @@ minimal || Initial_2_min =  Initial_2.
 ltl_property Initial_3 = (!tick W (tick && BALANCERSPEED_REGULAR))
 minimal || Initial_3_min =  Initial_3.
 //property divided into 1 subproperties.
-ltl_property Initial_4 = (!tick W (tick && ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED))
+ltl_property Initial_4 = (!tick W (tick && ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED))
 minimal || Initial_4_min =  Initial_4.
 //property divided into 1 subproperties.
-ltl_property Initial_5 = (!tick W (tick && ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED))
+ltl_property Initial_5 = (!tick W (tick && ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED))
 minimal || Initial_5_min =  Initial_5.
 //property divided into 1 subproperties.
-ltl_property Initial_6 = (!tick W (tick && ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED))
+ltl_property Initial_6 = (!tick W (tick && ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED))
 minimal || Initial_6_min =  Initial_6.
 //property divided into 1 subproperties.
-ltl_property Initial_7 = (!tick W (tick && ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED))
+ltl_property Initial_7 = (!tick W (tick && ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED))
 minimal || Initial_7_min =  Initial_7.
 //property divided into 1 subproperties.
-ltl_property Initial_8 = (!tick W (tick && !PREV_2529_206))
+ltl_property Initial_8 = (!tick W (tick && !PREV_1202_115))
 minimal || Initial_8_min =  Initial_8.
 //property divided into 1 subproperties.
-ltl_property Initial_9 = (!tick W (tick && !PREV_2529_207))
+ltl_property Initial_9 = (!tick W (tick && !PREV_1202_116))
 minimal || Initial_9_min =  Initial_9.
 //property divided into 1 subproperties.
-ltl_property Initial_10 = (!tick W (tick && !PREV_2529_208))
+ltl_property Initial_10 = (!tick W (tick && !PREV_1202_117))
 minimal || Initial_10_min =  Initial_10.
 //property divided into 1 subproperties.
-ltl_property Initial_11 = (!tick W (tick && !PREV_2529_209))
+ltl_property Initial_11 = (!tick W (tick && !PREV_1202_118))
 minimal || Initial_11_min =  Initial_11.
 //property divided into 1 subproperties.
-ltl_property Initial_12 = (!tick W (tick && !PREV_2529_210))
+ltl_property Initial_12 = (!tick W (tick && !PREV_1202_119))
 minimal || Initial_12_min =  Initial_12.
 //property divided into 1 subproperties.
 constraint Initial_13 = (!tock W (tock && !ISREADY))
@@ -193,7 +193,7 @@ ltl_property G6 = [](tick -> (SPEC_MODE_MANUAL -> (((((BLUETOOTHCMD_STP -> SPEC_
 minimal ||G6_min = G6.
 
 //property divided into 1 subproperties.
-ltl_property G7 = [](tick -> (SPEC_MODE_MANUAL -> (!((((BLUETOOTHCMD_STP || BLUETOOTHCMD_FWD) || BLUETOOTHCMD_BWD) || BLUETOOTHCMD_TURN_LEFT) || BLUETOOTHCMD_TURN_RIGHT) -> (((((PREV_2529_206 -> SPEC_MANUALCMD_STP) && (PREV_2529_207 -> SPEC_MANUALCMD_FWD)) && (PREV_2529_208 -> SPEC_MANUALCMD_BWD)) && (PREV_2529_209 -> SPEC_MANUALCMD_TURN_LEFT)) && (PREV_2529_210 -> SPEC_MANUALCMD_TURN_RIGHT)))))
+ltl_property G7 = [](tick -> (SPEC_MODE_MANUAL -> (!((((BLUETOOTHCMD_STP || BLUETOOTHCMD_FWD) || BLUETOOTHCMD_BWD) || BLUETOOTHCMD_TURN_LEFT) || BLUETOOTHCMD_TURN_RIGHT) -> (((((PREV_1202_115 -> SPEC_MANUALCMD_STP) && (PREV_1202_116 -> SPEC_MANUALCMD_FWD)) && (PREV_1202_117 -> SPEC_MANUALCMD_BWD)) && (PREV_1202_118 -> SPEC_MANUALCMD_TURN_LEFT)) && (PREV_1202_119 -> SPEC_MANUALCMD_TURN_RIGHT)))))
 minimal ||G7_min = G7.
 
 //property divided into 1 subproperties.
@@ -218,65 +218,65 @@ minimal ||G12_min = G12.
 
 
 //property divided into 2 subproperties.
-ltl_property G13 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED)) || (((BALANCER_FWD || BALANCER_STP) || FRONTDISTSENSE_CLEAR) || (ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
+ltl_property G13 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED)) || (((BALANCER_FWD || BALANCER_STP) || FRONTDISTSENSE_CLEAR) || (ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
 minimal ||G13_min = G13.
-ltl_property G14 = [](tick -> ((((!BALANCER_FWD && !BALANCER_STP) && !FRONTDISTSENSE_CLEAR) && (!ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED))))
+ltl_property G14 = [](tick -> ((((!BALANCER_FWD && !BALANCER_STP) && !FRONTDISTSENSE_CLEAR) && (!ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED))))
 minimal ||G14_min = G14.
 
 
 //property divided into 2 subproperties.
-ltl_property G15 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED)) || (((BALANCER_BWD || BALANCER_STP) || BACKDISTSENSE_CLEAR) || (ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED && (BALANCER_BWD || BALANCER_STP)))))
+ltl_property G15 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED)) || (((BALANCER_BWD || BALANCER_STP) || BACKDISTSENSE_CLEAR) || (ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED && (BALANCER_BWD || BALANCER_STP)))))
 minimal ||G15_min = G15.
-ltl_property G16 = [](tick -> ((((!BALANCER_BWD && !BALANCER_STP) && !BACKDISTSENSE_CLEAR) && (!ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED || (!BALANCER_BWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED))))
+ltl_property G16 = [](tick -> ((((!BALANCER_BWD && !BALANCER_STP) && !BACKDISTSENSE_CLEAR) && (!ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED || (!BALANCER_BWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED))))
 minimal ||G16_min = G16.
 
 
 //property divided into 2 subproperties.
-ltl_property G17 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED)) || ((!BALANCER_FWD || FRONTDISTSENSE_BLOCKED) || (ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED && !BALANCER_FWD))))
+ltl_property G17 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED)) || ((!BALANCER_FWD || FRONTDISTSENSE_BLOCKED) || (ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED && !BALANCER_FWD))))
 minimal ||G17_min = G17.
-ltl_property G18 = [](tick -> (((BALANCER_FWD && !FRONTDISTSENSE_BLOCKED) && (!ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED || BALANCER_FWD)) || X(!tick W (tick && ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED))))
+ltl_property G18 = [](tick -> (((BALANCER_FWD && !FRONTDISTSENSE_BLOCKED) && (!ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED || BALANCER_FWD)) || X(!tick W (tick && ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED))))
 minimal ||G18_min = G18.
 
 
 //property divided into 2 subproperties.
-ltl_property G19 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED)) || ((!BALANCER_BWD || BACKDISTSENSE_BLOCKED) || (ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED && !BALANCER_BWD))))
+ltl_property G19 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED)) || ((!BALANCER_BWD || BACKDISTSENSE_BLOCKED) || (ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED && !BALANCER_BWD))))
 minimal ||G19_min = G19.
-ltl_property G20 = [](tick -> (((BALANCER_BWD && !BACKDISTSENSE_BLOCKED) && (!ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED || BALANCER_BWD)) || X(!tick W (tick && ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED))))
+ltl_property G20 = [](tick -> (((BALANCER_BWD && !BACKDISTSENSE_BLOCKED) && (!ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED || BALANCER_BWD)) || X(!tick W (tick && ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED))))
 minimal ||G20_min = G20.
 
 
 //property divided into 2 subproperties.
-ltl_property G21 = [](tick -> (X(!tick W (tick && !PREV_2529_206)) || SPEC_MANUALCMD_STP))
+ltl_property G21 = [](tick -> (X(!tick W (tick && !PREV_1202_115)) || SPEC_MANUALCMD_STP))
 minimal ||G21_min = G21.
-ltl_property G22 = [](tick -> (!SPEC_MANUALCMD_STP || X(!tick W (tick && PREV_2529_206))))
+ltl_property G22 = [](tick -> (!SPEC_MANUALCMD_STP || X(!tick W (tick && PREV_1202_115))))
 minimal ||G22_min = G22.
 
 
 //property divided into 2 subproperties.
-ltl_property G23 = [](tick -> (X(!tick W (tick && !PREV_2529_207)) || SPEC_MANUALCMD_FWD))
+ltl_property G23 = [](tick -> (X(!tick W (tick && !PREV_1202_116)) || SPEC_MANUALCMD_FWD))
 minimal ||G23_min = G23.
-ltl_property G24 = [](tick -> (!SPEC_MANUALCMD_FWD || X(!tick W (tick && PREV_2529_207))))
+ltl_property G24 = [](tick -> (!SPEC_MANUALCMD_FWD || X(!tick W (tick && PREV_1202_116))))
 minimal ||G24_min = G24.
 
 
 //property divided into 2 subproperties.
-ltl_property G25 = [](tick -> (X(!tick W (tick && !PREV_2529_208)) || SPEC_MANUALCMD_BWD))
+ltl_property G25 = [](tick -> (X(!tick W (tick && !PREV_1202_117)) || SPEC_MANUALCMD_BWD))
 minimal ||G25_min = G25.
-ltl_property G26 = [](tick -> (!SPEC_MANUALCMD_BWD || X(!tick W (tick && PREV_2529_208))))
+ltl_property G26 = [](tick -> (!SPEC_MANUALCMD_BWD || X(!tick W (tick && PREV_1202_117))))
 minimal ||G26_min = G26.
 
 
 //property divided into 2 subproperties.
-ltl_property G27 = [](tick -> (X(!tick W (tick && !PREV_2529_209)) || SPEC_MANUALCMD_TURN_LEFT))
+ltl_property G27 = [](tick -> (X(!tick W (tick && !PREV_1202_118)) || SPEC_MANUALCMD_TURN_LEFT))
 minimal ||G27_min = G27.
-ltl_property G28 = [](tick -> (!SPEC_MANUALCMD_TURN_LEFT || X(!tick W (tick && PREV_2529_209))))
+ltl_property G28 = [](tick -> (!SPEC_MANUALCMD_TURN_LEFT || X(!tick W (tick && PREV_1202_118))))
 minimal ||G28_min = G28.
 
 
 //property divided into 2 subproperties.
-ltl_property G29 = [](tick -> (X(!tick W (tick && !PREV_2529_210)) || SPEC_MANUALCMD_TURN_RIGHT))
+ltl_property G29 = [](tick -> (X(!tick W (tick && !PREV_1202_119)) || SPEC_MANUALCMD_TURN_RIGHT))
 minimal ||G29_min = G29.
-ltl_property G30 = [](tick -> (!SPEC_MANUALCMD_TURN_RIGHT || X(!tick W (tick && PREV_2529_210))))
+ltl_property G30 = [](tick -> (!SPEC_MANUALCMD_TURN_RIGHT || X(!tick W (tick && PREV_1202_119))))
 minimal ||G30_min = G30.
 
 
@@ -290,16 +290,16 @@ constraint A0 = [](tock -> (ISREADY -> X(!tock W (tock && ISREADY))))
 minimal ||A0_min = A0.
 
 //property divided into 1 subproperties.
-assert A_l1 = (tock && ENV_CONSTRAINT_2540_RESPONDSTO_RESPONDED)
+assert A_l1 = (tock && ENV_CONSTRAINT_1213_RESPONDSTO_RESPONDED)
 
 //property divided into 1 subproperties.
-assert A_l2 = (tock && ENV_CONSTRAINT_2548_RESPONDSTO_RESPONDED)
+assert A_l2 = (tock && ENV_CONSTRAINT_1221_RESPONDSTO_RESPONDED)
 
 //property divided into 1 subproperties.
-assert A_l3 = (tock && ENV_CONSTRAINT_2549_RESPONDSTO_RESPONDED)
+assert A_l3 = (tock && ENV_CONSTRAINT_1222_RESPONDSTO_RESPONDED)
 
 //property divided into 1 subproperties.
-assert A_l4 = (tock && ENV_CONSTRAINT_2550_RESPONDSTO_RESPONDED)
+assert A_l4 = (tock && ENV_CONSTRAINT_1223_RESPONDSTO_RESPONDED)
 
 
 

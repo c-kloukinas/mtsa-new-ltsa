@@ -5,18 +5,6 @@ set UncontrolledActions = {obstacle.clear, obstacle.blocked, sidesensor.too_clos
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
-fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
-fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
-
-set SideSensor_Actions = {sidesensor.too_close, sidesensor.too_far, sidesensor.centered, sidesensor.ps_too_far, sidesensor.ps_too_close, sidesensor.ps_centered}
-fluent SIDESENSOR_TOO_CLOSE = <sidesensor.too_close, SideSensor_Actions\{sidesensor.too_close}>
-fluent SIDESENSOR_TOO_FAR = <sidesensor.too_far, SideSensor_Actions\{sidesensor.too_far}>
-fluent SIDESENSOR_CENTERED = <sidesensor.centered, SideSensor_Actions\{sidesensor.centered}>
-fluent SIDESENSOR_PS_TOO_FAR = <sidesensor.ps_too_far, SideSensor_Actions\{sidesensor.ps_too_far}>
-fluent SIDESENSOR_PS_TOO_CLOSE = <sidesensor.ps_too_close, SideSensor_Actions\{sidesensor.ps_too_close}>
-fluent SIDESENSOR_PS_CENTERED = <sidesensor.ps_centered, SideSensor_Actions\{sidesensor.ps_centered}>
-
 set SteeringMot_Actions = {steeringmot.max_right, steeringmot.max_left, steeringmot.center, steeringmot.align_right, steeringmot.align_left}
 fluent STEERINGMOT_MAX_RIGHT = <steeringmot.max_right, SteeringMot_Actions\{steeringmot.max_right}>
 fluent STEERINGMOT_MAX_LEFT = <steeringmot.max_left, SteeringMot_Actions\{steeringmot.max_left}>
@@ -62,4 +50,9 @@ fluent SPEC_PARKINGPARALLELPHASE_PARKING_FAILURE = <spec_parkingparallelphase.pa
 fluent SPEC_PARKINGPARALLELPHASE_PARKING_SUCCESS = <spec_parkingparallelphase.parking_success, Spec_parkingParallelPhase_Actions\{spec_parkingparallelphase.parking_success}>
 
 set Spec_parkingPerpendicularPhase_Actions = {spec_parkingperpendicularphase.phase_none, spec_parkingperpendicularphase.first_phase, spec_parkingperpendicularphase.second_phase, spec_parkingperpendicularphase.third_phase, spec_parkingperpendicularphase.parking_failure, spec_parkingperpendicularphase.parking_success}
-fluent SPEC_PARKINGPERPENDICULARPHASE_PHASE_NONE = <spec_parkingperpendicularphase.phase_none, Spec_parkingP
+fluent SPEC_PARKINGPERPENDICULARPHASE_PHASE_NONE = <spec_parkingperpendicularphase.phase_none, Spec_parkingPerpendicularPhase_Actions\{spec_parkingperpendicularphase.phase_none}>
+fluent SPEC_PARKINGPERPENDICULARPHASE_FIRST_PHASE = <spec_parkingperpendicularphase.first_phase, Spec_parkingPerpendicularPhase_Actions\{spec_parkingperpendicularphase.first_phase}>
+fluent SPEC_PARKINGPERPENDICULARPHASE_SECOND_PHASE = <spec_parkingperpendicularphase.second_phase, Spec_parkingPerpendicularPhase_Actions\{spec_parkingperpendicularphase.second_phase}>
+fluent SPEC_PARKINGPERPENDICULARPHASE_THIRD_PHASE = <spec_parkingperpendicularphase.third_phase, Spec_parkingPerpendicularPhase_Actions\{spec_parkingperpendicularphase.third_phase}>
+fluent SPEC_PARKINGPERPENDICULARPHASE_PARKING_FAILURE = <spec_parkingperpendicularphase.parking_failure, Spec_parkingPerpendicularPhase_Actions\{spec_parkingperpendicularphase.parking_failure}>
+fluent SPEC_PARKINGPERPENDICULARPHASE_PARKING_SUCCESS = <spec_parkingperpendicularphase.parking_success, Spec_parkingPerpendicularPhase_Actions\{spec_

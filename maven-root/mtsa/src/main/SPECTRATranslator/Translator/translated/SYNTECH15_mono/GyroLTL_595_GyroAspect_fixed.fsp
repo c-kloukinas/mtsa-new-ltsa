@@ -5,25 +5,6 @@ set UncontrolledActions = {frontdistsense.clear, frontdistsense.blocked, backdis
 set AllActions = {ControlledActions, UncontrolledActions}
 
 
-set FrontDistSense_Actions = {frontdistsense.clear, frontdistsense.blocked}
-fluent FRONTDISTSENSE_CLEAR = <frontdistsense.clear, FrontDistSense_Actions\{frontdistsense.clear}>
-fluent FRONTDISTSENSE_BLOCKED = <frontdistsense.blocked, FrontDistSense_Actions\{frontdistsense.blocked}>
-
-set BackDistSense_Actions = {backdistsense.clear, backdistsense.blocked}
-fluent BACKDISTSENSE_CLEAR = <backdistsense.clear, BackDistSense_Actions\{backdistsense.clear}>
-fluent BACKDISTSENSE_BLOCKED = <backdistsense.blocked, BackDistSense_Actions\{backdistsense.blocked}>
-
-set IsReady_Actions = {isready, not_isready}
-fluent ISREADY = <isready, IsReady_Actions\{isready}>
-
-set BluetoothCmd_Actions = {bluetoothcmd.auto, bluetoothcmd.stp, bluetoothcmd.fwd, bluetoothcmd.bwd, bluetoothcmd.turn_left, bluetoothcmd.turn_right}
-fluent BLUETOOTHCMD_AUTO = <bluetoothcmd.auto, BluetoothCmd_Actions\{bluetoothcmd.auto}>
-fluent BLUETOOTHCMD_STP = <bluetoothcmd.stp, BluetoothCmd_Actions\{bluetoothcmd.stp}>
-fluent BLUETOOTHCMD_FWD = <bluetoothcmd.fwd, BluetoothCmd_Actions\{bluetoothcmd.fwd}>
-fluent BLUETOOTHCMD_BWD = <bluetoothcmd.bwd, BluetoothCmd_Actions\{bluetoothcmd.bwd}>
-fluent BLUETOOTHCMD_TURN_LEFT = <bluetoothcmd.turn_left, BluetoothCmd_Actions\{bluetoothcmd.turn_left}>
-fluent BLUETOOTHCMD_TURN_RIGHT = <bluetoothcmd.turn_right, BluetoothCmd_Actions\{bluetoothcmd.turn_right}>
-
 set Balancer_Actions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right}
 fluent BALANCER_STP = <balancer.stp, Balancer_Actions\{balancer.stp}>
 fluent BALANCER_FWD = <balancer.fwd, Balancer_Actions\{balancer.fwd}>
@@ -51,6 +32,25 @@ fluent SPEC_FORWARDINGSTATE_S1 = <spec_forwardingstate.s1, Spec_forwardingState_
 set Spec_backwardingState_Actions = {spec_backwardingstate.s0, spec_backwardingstate.s1}
 fluent SPEC_BACKWARDINGSTATE_S0 = <spec_backwardingstate.s0, Spec_backwardingState_Actions\{spec_backwardingstate.s0}>
 fluent SPEC_BACKWARDINGSTATE_S1 = <spec_backwardingstate.s1, Spec_backwardingState_Actions\{spec_backwardingstate.s1}>
+
+set FrontDistSense_Actions = {frontdistsense.clear, frontdistsense.blocked}
+fluent FRONTDISTSENSE_CLEAR = <frontdistsense.clear, FrontDistSense_Actions\{frontdistsense.clear}>
+fluent FRONTDISTSENSE_BLOCKED = <frontdistsense.blocked, FrontDistSense_Actions\{frontdistsense.blocked}>
+
+set BackDistSense_Actions = {backdistsense.clear, backdistsense.blocked}
+fluent BACKDISTSENSE_CLEAR = <backdistsense.clear, BackDistSense_Actions\{backdistsense.clear}>
+fluent BACKDISTSENSE_BLOCKED = <backdistsense.blocked, BackDistSense_Actions\{backdistsense.blocked}>
+
+set IsReady_Actions = {isready, not_isready}
+fluent ISREADY = <isready, IsReady_Actions\{isready}>
+
+set BluetoothCmd_Actions = {bluetoothcmd.auto, bluetoothcmd.stp, bluetoothcmd.fwd, bluetoothcmd.bwd, bluetoothcmd.turn_left, bluetoothcmd.turn_right}
+fluent BLUETOOTHCMD_AUTO = <bluetoothcmd.auto, BluetoothCmd_Actions\{bluetoothcmd.auto}>
+fluent BLUETOOTHCMD_STP = <bluetoothcmd.stp, BluetoothCmd_Actions\{bluetoothcmd.stp}>
+fluent BLUETOOTHCMD_FWD = <bluetoothcmd.fwd, BluetoothCmd_Actions\{bluetoothcmd.fwd}>
+fluent BLUETOOTHCMD_BWD = <bluetoothcmd.bwd, BluetoothCmd_Actions\{bluetoothcmd.bwd}>
+fluent BLUETOOTHCMD_TURN_LEFT = <bluetoothcmd.turn_left, BluetoothCmd_Actions\{bluetoothcmd.turn_left}>
+fluent BLUETOOTHCMD_TURN_RIGHT = <bluetoothcmd.turn_right, BluetoothCmd_Actions\{bluetoothcmd.turn_right}>
 
 
 // move from synchronous play to asynchronous representation

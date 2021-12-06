@@ -1,9 +1,19 @@
 //GyroLTL_486_GyroAspect automatically_translated 
 
-set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, tick, env_constraint[578].respondsto.responded, not_env_constraint[578].respondsto.responded}
+set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, tick, env_constraint[1287].respondsto.responded, not_env_constraint[1287].respondsto.responded}
 set UncontrolledActions = {distsense.clear, distsense.blocked, isready, not_isready, bluetoothcmd.auto, bluetoothcmd.nop, bluetoothcmd.fwd, bluetoothcmd.bwd, bluetoothcmd.turn_left, bluetoothcmd.turn_right, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
+
+set Balancer_Actions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right}
+fluent BALANCER_STP = <balancer.stp, Balancer_Actions\{balancer.stp}>
+fluent BALANCER_FWD = <balancer.fwd, Balancer_Actions\{balancer.fwd}>
+fluent BALANCER_BWD = <balancer.bwd, Balancer_Actions\{balancer.bwd}>
+fluent BALANCER_TURN_LEFT = <balancer.turn_left, Balancer_Actions\{balancer.turn_left}>
+fluent BALANCER_TURN_RIGHT = <balancer.turn_right, Balancer_Actions\{balancer.turn_right}>
+
+set ENV_CONSTRAINT_1287_respondsTo_responded_Actions = {env_constraint[1287].respondsto.responded, not_env_constraint[1287].respondsto.responded}
+fluent ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED = <env_constraint[1287].respondsto.responded, ENV_CONSTRAINT_1287_respondsTo_responded_Actions\{env_constraint[1287].respondsto.responded}>
 
 set DistSense_Actions = {distsense.clear, distsense.blocked}
 fluent DISTSENSE_CLEAR = <distsense.clear, DistSense_Actions\{distsense.clear}>
@@ -19,16 +29,6 @@ fluent BLUETOOTHCMD_FWD = <bluetoothcmd.fwd, BluetoothCmd_Actions\{bluetoothcmd.
 fluent BLUETOOTHCMD_BWD = <bluetoothcmd.bwd, BluetoothCmd_Actions\{bluetoothcmd.bwd}>
 fluent BLUETOOTHCMD_TURN_LEFT = <bluetoothcmd.turn_left, BluetoothCmd_Actions\{bluetoothcmd.turn_left}>
 fluent BLUETOOTHCMD_TURN_RIGHT = <bluetoothcmd.turn_right, BluetoothCmd_Actions\{bluetoothcmd.turn_right}>
-
-set Balancer_Actions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right}
-fluent BALANCER_STP = <balancer.stp, Balancer_Actions\{balancer.stp}>
-fluent BALANCER_FWD = <balancer.fwd, Balancer_Actions\{balancer.fwd}>
-fluent BALANCER_BWD = <balancer.bwd, Balancer_Actions\{balancer.bwd}>
-fluent BALANCER_TURN_LEFT = <balancer.turn_left, Balancer_Actions\{balancer.turn_left}>
-fluent BALANCER_TURN_RIGHT = <balancer.turn_right, Balancer_Actions\{balancer.turn_right}>
-
-set ENV_CONSTRAINT_578_respondsTo_responded_Actions = {env_constraint[578].respondsto.responded, not_env_constraint[578].respondsto.responded}
-fluent ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED = <env_constraint[578].respondsto.responded, ENV_CONSTRAINT_578_respondsTo_responded_Actions\{env_constraint[578].respondsto.responded}>
 
 
 // move from synchronous play to asynchronous representation
@@ -54,7 +54,7 @@ assert A_clock = (Tock)
 ltl_property Initial_0 = (!tick W (tick && BALANCER_STP))
 minimal || Initial_0_min =  Initial_0.
 //property divided into 1 subproperties.
-ltl_property Initial_1 = (!tick W (tick && ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED))
+ltl_property Initial_1 = (!tick W (tick && ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED))
 minimal || Initial_1_min =  Initial_1.
 //property divided into 1 subproperties.
 constraint Initial_2 = (!tock W (tock && !ISREADY))
@@ -112,9 +112,9 @@ minimal ||G9_min = G9.
 
 
 //property divided into 2 subproperties.
-ltl_property G10 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED)) || (DISTSENSE_CLEAR || (ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
+ltl_property G10 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED)) || (DISTSENSE_CLEAR || (ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
 minimal ||G10_min = G10.
-ltl_property G11 = [](tick -> ((!DISTSENSE_CLEAR && (!ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED))))
+ltl_property G11 = [](tick -> ((!DISTSENSE_CLEAR && (!ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED))))
 minimal ||G11_min = G11.
 
 //property divided into 1 subproperties.
@@ -127,7 +127,7 @@ minimal ||A0_min = A0.
 
 
 //property divided into 1 subproperties.
-assert A_l1 = (Tock && ENV_CONSTRAINT_578_RESPONDSTO_RESPONDED)
+assert A_l1 = (Tock && ENV_CONSTRAINT_1287_RESPONDSTO_RESPONDED)
 
 
 

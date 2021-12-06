@@ -1,16 +1,9 @@
 //GyroLTL_390_GyroAspect automatically_translated 
 
-set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, tick, env_constraint[1545].respondsto.responded, not_env_constraint[1545].respondsto.responded}
+set ControlledActions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right, tick, env_constraint[1260].respondsto.responded, not_env_constraint[1260].respondsto.responded}
 set UncontrolledActions = {distsense.clear, distsense.blocked, isready, not_isready, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set DistSense_Actions = {distsense.clear, distsense.blocked}
-fluent DISTSENSE_CLEAR = <distsense.clear, DistSense_Actions\{distsense.clear}>
-fluent DISTSENSE_BLOCKED = <distsense.blocked, DistSense_Actions\{distsense.blocked}>
-
-set IsReady_Actions = {isready, not_isready}
-fluent ISREADY = <isready, IsReady_Actions\{isready}>
 
 set Balancer_Actions = {balancer.stp, balancer.fwd, balancer.bwd, balancer.turn_left, balancer.turn_right}
 fluent BALANCER_STP = <balancer.stp, Balancer_Actions\{balancer.stp}>
@@ -19,8 +12,15 @@ fluent BALANCER_BWD = <balancer.bwd, Balancer_Actions\{balancer.bwd}>
 fluent BALANCER_TURN_LEFT = <balancer.turn_left, Balancer_Actions\{balancer.turn_left}>
 fluent BALANCER_TURN_RIGHT = <balancer.turn_right, Balancer_Actions\{balancer.turn_right}>
 
-set ENV_CONSTRAINT_1545_respondsTo_responded_Actions = {env_constraint[1545].respondsto.responded, not_env_constraint[1545].respondsto.responded}
-fluent ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED = <env_constraint[1545].respondsto.responded, ENV_CONSTRAINT_1545_respondsTo_responded_Actions\{env_constraint[1545].respondsto.responded}>
+set ENV_CONSTRAINT_1260_respondsTo_responded_Actions = {env_constraint[1260].respondsto.responded, not_env_constraint[1260].respondsto.responded}
+fluent ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED = <env_constraint[1260].respondsto.responded, ENV_CONSTRAINT_1260_respondsTo_responded_Actions\{env_constraint[1260].respondsto.responded}>
+
+set DistSense_Actions = {distsense.clear, distsense.blocked}
+fluent DISTSENSE_CLEAR = <distsense.clear, DistSense_Actions\{distsense.clear}>
+fluent DISTSENSE_BLOCKED = <distsense.blocked, DistSense_Actions\{distsense.blocked}>
+
+set IsReady_Actions = {isready, not_isready}
+fluent ISREADY = <isready, IsReady_Actions\{isready}>
 
 
 // move from synchronous play to asynchronous representation
@@ -46,7 +46,7 @@ assert A_clock = (Tock)
 ltl_property Initial_0 = (!tick W (tick && BALANCER_STP))
 minimal || Initial_0_min =  Initial_0.
 //property divided into 1 subproperties.
-ltl_property Initial_1 = (!tick W (tick && ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED))
+ltl_property Initial_1 = (!tick W (tick && ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED))
 minimal || Initial_1_min =  Initial_1.
 //property divided into 1 subproperties.
 constraint Initial_2 = (!tock W (tock && !ISREADY))
@@ -81,9 +81,9 @@ minimal ||G4_min = G4.
 
 
 //property divided into 2 subproperties.
-ltl_property G5 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED)) || (DISTSENSE_CLEAR || (ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
+ltl_property G5 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED)) || (DISTSENSE_CLEAR || (ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED && (BALANCER_FWD || BALANCER_STP)))))
 minimal ||G5_min = G5.
-ltl_property G6 = [](tick -> ((!DISTSENSE_CLEAR && (!ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED))))
+ltl_property G6 = [](tick -> ((!DISTSENSE_CLEAR && (!ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED || (!BALANCER_FWD && !BALANCER_STP))) || X(!tick W (tick && ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED))))
 minimal ||G6_min = G6.
 
 //property divided into 1 subproperties.
@@ -95,7 +95,7 @@ minimal ||A0_min = A0.
 
 
 //property divided into 1 subproperties.
-assert A_l1 = (Tock && ENV_CONSTRAINT_1545_RESPONDSTO_RESPONDED)
+assert A_l1 = (Tock && ENV_CONSTRAINT_1260_RESPONDSTO_RESPONDED)
 
 
 

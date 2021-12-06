@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,11 +44,14 @@ public class SpectraToMTSATtranslator {
 	    String currentPath = new File("").getAbsolutePath();
 		File benchmark = new File(currentPath.concat("/"+folder));
 		List<String> namesList = new ArrayList<String>(Arrays.asList(benchmark.list()));
+		Collections.sort(namesList);	
 		for (String auxName : namesList) {
 			if (auxName.equals("unrealizable")) {
 				File benchmarkUnrealizable = new File(currentPath.concat("/"+folder+"/unrealizable"));
 				namesList.remove(auxName);
-				namesList.addAll(Arrays.asList(benchmarkUnrealizable.list()).stream().map(s -> "unrealizable/"+s).collect(Collectors.toList()));
+				List<String> unrealizable = Arrays.asList(benchmarkUnrealizable.list());
+				Collections.sort(unrealizable);
+				namesList.addAll(unrealizable.stream().map(s -> "unrealizable/"+s).collect(Collectors.toList()));
 				break;
 			}
 		}
@@ -70,18 +74,27 @@ public class SpectraToMTSATtranslator {
 			// important step to reduce language features to the Spectra Kernel
 			TranslationProvider.translate(gi);
 			
-			translateToFSP(name, gi);
+			translateToFSP(name, gi, "modular");
+			translateToFSP(name, gi, "monolithic");
 		}
 	}
 
-	private static void translateToFSP(String name, GameInput gi) {
+	private static void translateToFSP(String name, GameInput gi, String compositionApproach) {
 		safetyAssumptions = 0;
 		justiceAssumptions = 0;
 		safetyGuarantees = 0;
 		justiceGuarantees = 0;
 		initialConstraints = 0;
 		
-		String filename = "./translated/" + folder + "/" + name + ".fsp";
+		String approach = "";
+		if (compositionApproach.equals("modular")){
+			approach = ""; 
+		}else if (compositionApproach.equals("monolithic")){
+			approach = "_mono";
+		}else {
+			throw(new Error("wrong type of compositionApproach"));
+		}
+		String filename = "./translated/" + folder + approach + "/" + name + ".fsp";
 		PrintWriter out;
 		File f = new File(filename);
 		if(!f.isFile()) { 
@@ -112,12 +125,12 @@ public class SpectraToMTSATtranslator {
 			
 			printVars(out, playersMyVars);
 			
-			printClock(out);
+			printClock(out, compositionApproach);
 			
-			printInitialValues(out, gi);
+			printInitialValues(out, gi, compositionApproach);
 			
-			printGuarantees(out, gi);
-			printAssumptions(out, gi);
+			printGuarantees(out, gi, compositionApproach);
+			printAssumptions(out, gi, compositionApproach);
 			
 			printCompositionsAndGoal(out, gi);
 			
@@ -209,7 +222,13 @@ public class SpectraToMTSATtranslator {
 		return "minimal ||"+ prop + "_min = "+ prop + ".";
 	}
 	
-	private static void printGuarantees(PrintWriter out, GameInput gi) { 
+	private static void printGuarantees(PrintWriter out, GameInput gi, String compositionApproach) {
+		String tick = "";
+		if (compositionApproach.equals("modular")){
+			tick = "tick";
+		}else if (compositionApproach.equals("monolithic")){
+			tick = "Tick";
+		}
 		List<Player> guaranteePlayers = Arrays.asList(gi.getSys(), gi.getAux());
 		for (Player p : guaranteePlayers) {
 			for (Constraint cons : p.getConstraints()) {
@@ -222,7 +241,7 @@ public class SpectraToMTSATtranslator {
 						out.println(minimal(subCons.getKey()));
 					}
 				} else if(cons.isJustice()) {
-					MyConstraint myCons = new MyConstraint(cons,"tick",justiceGuarantees);
+					MyConstraint myCons = new MyConstraint(cons,tick,justiceGuarantees);
 					justiceGuarantees += myCons.getSubConstraints().size();
 					out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 					for (Pair<String, String> subCons : myCons.getSubConstraints()) {
@@ -239,7 +258,13 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 	
-	private static void printAssumptions(PrintWriter out, GameInput gi) { 
+	private static void printAssumptions(PrintWriter out, GameInput gi, String compositionApproach) { 
+		String tock = "";
+		if (compositionApproach.equals("modular")){
+			tock = "tock";
+		}else if (compositionApproach.equals("monolithic")){
+			tock = "Tock";
+		}
 		for (Constraint cons : gi.getEnv().getConstraints()) {
 			if (cons.isSafety()) {
 				MyConstraint myCons = new MyConstraint(cons,"tock",safetyAssumptions);
@@ -250,7 +275,7 @@ public class SpectraToMTSATtranslator {
 					out.println(minimal(subCons.getKey()));
 				}
 			} else if(cons.isJustice()) {
-				MyConstraint myCons = new MyConstraint(cons,"tock",justiceAssumptions);
+				MyConstraint myCons = new MyConstraint(cons,tock,justiceAssumptions);
 				justiceAssumptions += myCons.getSubConstraints().size();
 				out.println("//property divided into " + myCons.getSubConstraints().size() + " subproperties.");
 				for (Pair<String, String> subCons : myCons.getSubConstraints()) {
@@ -261,7 +286,7 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 	
-	private static void printInitialValues(PrintWriter out, GameInput gi) {
+	private static void printInitialValues(PrintWriter out, GameInput gi, String compositionApproach) {
 		List<String> initialNames = new ArrayList<String>(); 
 		for (String pName : playerNames) {
 			Player p = gi.getPlayer(pName);
@@ -291,7 +316,11 @@ public class SpectraToMTSATtranslator {
 		}
 	}
 	
-	private static void printClock(PrintWriter out) {
+	private static void printClock(PrintWriter out, String compositionApproach) {
+		String comment = "";
+		if (compositionApproach.equals("modular")){
+			comment = "//";
+		}
 		out.println("\n\n// move from synchronous play to asynchronous representation\n"
 				+ "Clock = Env_turn,\n"
 				+ "Env_turn = (tock -> Sys_turn | {UncontrolledActions}\\{tock} -> Env_turn),\n"
@@ -303,7 +332,7 @@ public class SpectraToMTSATtranslator {
 				+ "\n"
 				+ "||Full_Clock = (Clock || Turns(#ControlledActions)).//|| UTurns(#UncontrolledActions+2)).\n"
 				+ "\n"
-				+ "//fluent Tick = <tick, AllActions\\{tick}>\n"
+				+ comment + "fluent Tick = <tick, AllActions\\{tick}>\n"
 				+ "\n"
 				+ "//assumption, env eventually gives control to sys\n"
 				+ "fluent Tock = <tock, tick>\n"
@@ -313,7 +342,8 @@ public class SpectraToMTSATtranslator {
 	}
 	
 	private static void printVars(PrintWriter out, Map<String, List<MyVar>> playersMyVars) {
-		for(List<MyVar> player : playersMyVars.values()) {
+		for (String pName : playerNames) {
+			List<MyVar> player = playersMyVars.get(pName);
 			for(MyVar v : player) {
 				String varActions = v.getName().replaceAll("\\.", "_")+"_Actions";
 				out.println("\n"+"set "+varActions+" = {"+v.printActions()+"}");

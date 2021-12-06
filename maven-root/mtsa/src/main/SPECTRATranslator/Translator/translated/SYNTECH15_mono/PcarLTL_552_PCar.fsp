@@ -1,22 +1,9 @@
 //PcarLTL_552_PCar automatically_translated 
 
-set ControlledActions = {throttle.fwd, throttle.bwd, throttle.stop, steer.right, steer.left, steer.center, parkcommand.start, parkcommand.stop, parkcommand.check, spec_park, not_spec_park, spec_policy.seeking, spec_policy.measuring, spec_policy.parking, spec_policy.parked, tick, sys_constraint[1031].respondsto.responded, not_sys_constraint[1031].respondsto.responded, env_constraint[1053].respondsto.responded, not_env_constraint[1053].respondsto.responded, env_constraint[1055].respondsto.responded, not_env_constraint[1055].respondsto.responded}
+set ControlledActions = {throttle.fwd, throttle.bwd, throttle.stop, steer.right, steer.left, steer.center, parkcommand.start, parkcommand.stop, parkcommand.check, spec_park, not_spec_park, spec_policy.seeking, spec_policy.measuring, spec_policy.parking, spec_policy.parked, tick, sys_constraint[2238].respondsto.responded, not_sys_constraint[2238].respondsto.responded, env_constraint[2260].respondsto.responded, not_env_constraint[2260].respondsto.responded, env_constraint[2262].respondsto.responded, not_env_constraint[2262].respondsto.responded}
 set UncontrolledActions = {obstacle.clear, obstacle.blocked, sidesense.clear, sidesense.p_o, sidesense.blocked, parkresult.na, parkresult.parallel, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
-fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
-fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
-
-set SideSense_Actions = {sidesense.clear, sidesense.p_o, sidesense.blocked}
-fluent SIDESENSE_CLEAR = <sidesense.clear, SideSense_Actions\{sidesense.clear}>
-fluent SIDESENSE_P_O = <sidesense.p_o, SideSense_Actions\{sidesense.p_o}>
-fluent SIDESENSE_BLOCKED = <sidesense.blocked, SideSense_Actions\{sidesense.blocked}>
-
-set ParkResult_Actions = {parkresult.na, parkresult.parallel}
-fluent PARKRESULT_NA = <parkresult.na, ParkResult_Actions\{parkresult.na}>
-fluent PARKRESULT_PARALLEL = <parkresult.parallel, ParkResult_Actions\{parkresult.parallel}>
 
 set Throttle_Actions = {throttle.fwd, throttle.bwd, throttle.stop}
 fluent THROTTLE_FWD = <throttle.fwd, Throttle_Actions\{throttle.fwd}>
@@ -42,14 +29,27 @@ fluent SPEC_POLICY_MEASURING = <spec_policy.measuring, Spec_policy_Actions\{spec
 fluent SPEC_POLICY_PARKING = <spec_policy.parking, Spec_policy_Actions\{spec_policy.parking}>
 fluent SPEC_POLICY_PARKED = <spec_policy.parked, Spec_policy_Actions\{spec_policy.parked}>
 
-set SYS_CONSTRAINT_1031_respondsTo_responded_Actions = {sys_constraint[1031].respondsto.responded, not_sys_constraint[1031].respondsto.responded}
-fluent SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED = <sys_constraint[1031].respondsto.responded, SYS_CONSTRAINT_1031_respondsTo_responded_Actions\{sys_constraint[1031].respondsto.responded}>
+set SYS_CONSTRAINT_2238_respondsTo_responded_Actions = {sys_constraint[2238].respondsto.responded, not_sys_constraint[2238].respondsto.responded}
+fluent SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED = <sys_constraint[2238].respondsto.responded, SYS_CONSTRAINT_2238_respondsTo_responded_Actions\{sys_constraint[2238].respondsto.responded}>
 
-set ENV_CONSTRAINT_1053_respondsTo_responded_Actions = {env_constraint[1053].respondsto.responded, not_env_constraint[1053].respondsto.responded}
-fluent ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED = <env_constraint[1053].respondsto.responded, ENV_CONSTRAINT_1053_respondsTo_responded_Actions\{env_constraint[1053].respondsto.responded}>
+set ENV_CONSTRAINT_2260_respondsTo_responded_Actions = {env_constraint[2260].respondsto.responded, not_env_constraint[2260].respondsto.responded}
+fluent ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED = <env_constraint[2260].respondsto.responded, ENV_CONSTRAINT_2260_respondsTo_responded_Actions\{env_constraint[2260].respondsto.responded}>
 
-set ENV_CONSTRAINT_1055_respondsTo_responded_Actions = {env_constraint[1055].respondsto.responded, not_env_constraint[1055].respondsto.responded}
-fluent ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED = <env_constraint[1055].respondsto.responded, ENV_CONSTRAINT_1055_respondsTo_responded_Actions\{env_constraint[1055].respondsto.responded}>
+set ENV_CONSTRAINT_2262_respondsTo_responded_Actions = {env_constraint[2262].respondsto.responded, not_env_constraint[2262].respondsto.responded}
+fluent ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED = <env_constraint[2262].respondsto.responded, ENV_CONSTRAINT_2262_respondsTo_responded_Actions\{env_constraint[2262].respondsto.responded}>
+
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
+
+set SideSense_Actions = {sidesense.clear, sidesense.p_o, sidesense.blocked}
+fluent SIDESENSE_CLEAR = <sidesense.clear, SideSense_Actions\{sidesense.clear}>
+fluent SIDESENSE_P_O = <sidesense.p_o, SideSense_Actions\{sidesense.p_o}>
+fluent SIDESENSE_BLOCKED = <sidesense.blocked, SideSense_Actions\{sidesense.blocked}>
+
+set ParkResult_Actions = {parkresult.na, parkresult.parallel}
+fluent PARKRESULT_NA = <parkresult.na, ParkResult_Actions\{parkresult.na}>
+fluent PARKRESULT_PARALLEL = <parkresult.parallel, ParkResult_Actions\{parkresult.parallel}>
 
 
 // move from synchronous play to asynchronous representation
@@ -75,13 +75,13 @@ assert A_clock = (Tock)
 ltl_property Initial_0 = (!tick W (tick && (SPEC_POLICY_SEEKING && !SPEC_PARK)))
 minimal || Initial_0_min =  Initial_0.
 //property divided into 1 subproperties.
-ltl_property Initial_1 = (!tick W (tick && SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED))
+ltl_property Initial_1 = (!tick W (tick && SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED))
 minimal || Initial_1_min =  Initial_1.
 //property divided into 1 subproperties.
-ltl_property Initial_2 = (!tick W (tick && ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED))
+ltl_property Initial_2 = (!tick W (tick && ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED))
 minimal || Initial_2_min =  Initial_2.
 //property divided into 1 subproperties.
-ltl_property Initial_3 = (!tick W (tick && ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED))
+ltl_property Initial_3 = (!tick W (tick && ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED))
 minimal || Initial_3_min =  Initial_3.
 //property divided into 1 subproperties.
 constraint Initial_4 = (!tock W (tock && PARKRESULT_NA))
@@ -159,27 +159,27 @@ ltl_property G15 = [](tick -> (OBSTACLE_BLOCKED -> PARKCOMMAND_STOP))
 minimal ||G15_min = G15.
 
 //property divided into 1 subproperties.
-assert G_l1 = (Tick && SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED)
+assert G_l1 = (Tick && SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED)
 
 
 //property divided into 2 subproperties.
-ltl_property G16 = [](tick -> (X(!tick W (tick && !SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED)) || (!THROTTLE_STOP || (SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED && SPEC_POLICY_PARKED))))
+ltl_property G16 = [](tick -> (X(!tick W (tick && !SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED)) || (!THROTTLE_STOP || (SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED && SPEC_POLICY_PARKED))))
 minimal ||G16_min = G16.
-ltl_property G17 = [](tick -> ((THROTTLE_STOP && (!SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED || !SPEC_POLICY_PARKED)) || X(!tick W (tick && SYS_CONSTRAINT_1031_RESPONDSTO_RESPONDED))))
+ltl_property G17 = [](tick -> ((THROTTLE_STOP && (!SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED || !SPEC_POLICY_PARKED)) || X(!tick W (tick && SYS_CONSTRAINT_2238_RESPONDSTO_RESPONDED))))
 minimal ||G17_min = G17.
 
 
 //property divided into 2 subproperties.
-ltl_property G18 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED && !THROTTLE_BWD))))
+ltl_property G18 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED && !THROTTLE_BWD))))
 minimal ||G18_min = G18.
-ltl_property G19 = [](tick -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED || THROTTLE_BWD)) || X(!tick W (tick && ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED))))
+ltl_property G19 = [](tick -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED || THROTTLE_BWD)) || X(!tick W (tick && ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED))))
 minimal ||G19_min = G19.
 
 
 //property divided into 2 subproperties.
-ltl_property G20 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED)) || (SPEC_POLICY_PARKING || (ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED && !SPEC_POLICY_SEEKING))))
+ltl_property G20 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED)) || (SPEC_POLICY_PARKING || (ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED && !SPEC_POLICY_SEEKING))))
 minimal ||G20_min = G20.
-ltl_property G21 = [](tick -> ((!SPEC_POLICY_PARKING && (!ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED || SPEC_POLICY_SEEKING)) || X(!tick W (tick && ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED))))
+ltl_property G21 = [](tick -> ((!SPEC_POLICY_PARKING && (!ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED || SPEC_POLICY_SEEKING)) || X(!tick W (tick && ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED))))
 minimal ||G21_min = G21.
 
 //property divided into 1 subproperties.
@@ -192,10 +192,10 @@ minimal ||A1_min = A1.
 
 
 //property divided into 1 subproperties.
-assert A_l0 = (Tock && ENV_CONSTRAINT_1053_RESPONDSTO_RESPONDED)
+assert A_l0 = (Tock && ENV_CONSTRAINT_2260_RESPONDSTO_RESPONDED)
 
 //property divided into 1 subproperties.
-assert A_l1 = (Tock && ENV_CONSTRAINT_1055_RESPONDSTO_RESPONDED)
+assert A_l1 = (Tock && ENV_CONSTRAINT_2262_RESPONDSTO_RESPONDED)
 
 
 

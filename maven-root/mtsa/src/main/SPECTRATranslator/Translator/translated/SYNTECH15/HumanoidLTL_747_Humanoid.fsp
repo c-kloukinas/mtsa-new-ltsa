@@ -1,25 +1,9 @@
 //HumanoidLTL_747_Humanoid automatically_translated 
 
-set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, spec_nextmovemode.fwd, spec_nextmovemode.bwd, spec_nextmovemode.turn_left, spec_specstate.q0, spec_specstate.q1, spec_specstate.q2, spec_specstate.q3, spec_turnstate.t0, spec_turnstate.t1, spec_turnstate.t2, spec_turnstate.t3, spec_nexthead.n, spec_nexthead.so, tick, sys_constraint[2261].respondsto.responded, not_sys_constraint[2261].respondsto.responded, env_constraint[2285].respondsto.responded, not_env_constraint[2285].respondsto.responded, env_constraint[2287].respondsto.responded, not_env_constraint[2287].respondsto.responded, prev_2271_187, not_prev_2271_187, prev_2284_188, not_prev_2284_188}
+set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, spec_nextmovemode.fwd, spec_nextmovemode.bwd, spec_nextmovemode.turn_left, spec_specstate.q0, spec_specstate.q1, spec_specstate.q2, spec_specstate.q3, spec_turnstate.t0, spec_turnstate.t1, spec_turnstate.t2, spec_turnstate.t3, spec_nexthead.n, spec_nexthead.so, tick, sys_constraint[1806].respondsto.responded, not_sys_constraint[1806].respondsto.responded, env_constraint[1830].respondsto.responded, not_env_constraint[1830].respondsto.responded, env_constraint[1832].respondsto.responded, not_env_constraint[1832].respondsto.responded, prev_1816_145, not_prev_1816_145, prev_1829_146, not_prev_1829_146}
 set UncontrolledActions = {obstacle.clear, obstacle.blocked, noise.quiet, noise.noise, heading.n, heading.so, button.free, button.pressed, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
-fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
-fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
-
-set Noise_Actions = {noise.quiet, noise.noise}
-fluent NOISE_QUIET = <noise.quiet, Noise_Actions\{noise.quiet}>
-fluent NOISE_NOISE = <noise.noise, Noise_Actions\{noise.noise}>
-
-set Heading_Actions = {heading.n, heading.so}
-fluent HEADING_N = <heading.n, Heading_Actions\{heading.n}>
-fluent HEADING_SO = <heading.so, Heading_Actions\{heading.so}>
-
-set Button_Actions = {button.free, button.pressed}
-fluent BUTTON_FREE = <button.free, Button_Actions\{button.free}>
-fluent BUTTON_PRESSED = <button.pressed, Button_Actions\{button.pressed}>
 
 set LeftMotor_Actions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd}
 fluent LEFTMOTOR_FWD = <leftmotor.fwd, LeftMotor_Actions\{leftmotor.fwd}>
@@ -65,20 +49,36 @@ set Spec_nextHead_Actions = {spec_nexthead.n, spec_nexthead.so}
 fluent SPEC_NEXTHEAD_N = <spec_nexthead.n, Spec_nextHead_Actions\{spec_nexthead.n}>
 fluent SPEC_NEXTHEAD_SO = <spec_nexthead.so, Spec_nextHead_Actions\{spec_nexthead.so}>
 
-set SYS_CONSTRAINT_2261_respondsTo_responded_Actions = {sys_constraint[2261].respondsto.responded, not_sys_constraint[2261].respondsto.responded}
-fluent SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED = <sys_constraint[2261].respondsto.responded, SYS_CONSTRAINT_2261_respondsTo_responded_Actions\{sys_constraint[2261].respondsto.responded}>
+set SYS_CONSTRAINT_1806_respondsTo_responded_Actions = {sys_constraint[1806].respondsto.responded, not_sys_constraint[1806].respondsto.responded}
+fluent SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED = <sys_constraint[1806].respondsto.responded, SYS_CONSTRAINT_1806_respondsTo_responded_Actions\{sys_constraint[1806].respondsto.responded}>
 
-set ENV_CONSTRAINT_2285_respondsTo_responded_Actions = {env_constraint[2285].respondsto.responded, not_env_constraint[2285].respondsto.responded}
-fluent ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED = <env_constraint[2285].respondsto.responded, ENV_CONSTRAINT_2285_respondsTo_responded_Actions\{env_constraint[2285].respondsto.responded}>
+set ENV_CONSTRAINT_1830_respondsTo_responded_Actions = {env_constraint[1830].respondsto.responded, not_env_constraint[1830].respondsto.responded}
+fluent ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED = <env_constraint[1830].respondsto.responded, ENV_CONSTRAINT_1830_respondsTo_responded_Actions\{env_constraint[1830].respondsto.responded}>
 
-set ENV_CONSTRAINT_2287_respondsTo_responded_Actions = {env_constraint[2287].respondsto.responded, not_env_constraint[2287].respondsto.responded}
-fluent ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED = <env_constraint[2287].respondsto.responded, ENV_CONSTRAINT_2287_respondsTo_responded_Actions\{env_constraint[2287].respondsto.responded}>
+set ENV_CONSTRAINT_1832_respondsTo_responded_Actions = {env_constraint[1832].respondsto.responded, not_env_constraint[1832].respondsto.responded}
+fluent ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED = <env_constraint[1832].respondsto.responded, ENV_CONSTRAINT_1832_respondsTo_responded_Actions\{env_constraint[1832].respondsto.responded}>
 
-set PREV_2271_187_Actions = {prev_2271_187, not_prev_2271_187}
-fluent PREV_2271_187 = <prev_2271_187, PREV_2271_187_Actions\{prev_2271_187}>
+set PREV_1816_145_Actions = {prev_1816_145, not_prev_1816_145}
+fluent PREV_1816_145 = <prev_1816_145, PREV_1816_145_Actions\{prev_1816_145}>
 
-set PREV_2284_188_Actions = {prev_2284_188, not_prev_2284_188}
-fluent PREV_2284_188 = <prev_2284_188, PREV_2284_188_Actions\{prev_2284_188}>
+set PREV_1829_146_Actions = {prev_1829_146, not_prev_1829_146}
+fluent PREV_1829_146 = <prev_1829_146, PREV_1829_146_Actions\{prev_1829_146}>
+
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
+
+set Noise_Actions = {noise.quiet, noise.noise}
+fluent NOISE_QUIET = <noise.quiet, Noise_Actions\{noise.quiet}>
+fluent NOISE_NOISE = <noise.noise, Noise_Actions\{noise.noise}>
+
+set Heading_Actions = {heading.n, heading.so}
+fluent HEADING_N = <heading.n, Heading_Actions\{heading.n}>
+fluent HEADING_SO = <heading.so, Heading_Actions\{heading.so}>
+
+set Button_Actions = {button.free, button.pressed}
+fluent BUTTON_FREE = <button.free, Button_Actions\{button.free}>
+fluent BUTTON_PRESSED = <button.pressed, Button_Actions\{button.pressed}>
 
 
 // move from synchronous play to asynchronous representation
@@ -113,19 +113,19 @@ minimal || Initial_2_min =  Initial_2.
 ltl_property Initial_3 = (!tick W (tick && SPEC_NEXTMOVEMODE_FWD))
 minimal || Initial_3_min =  Initial_3.
 //property divided into 1 subproperties.
-ltl_property Initial_4 = (!tick W (tick && SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED))
+ltl_property Initial_4 = (!tick W (tick && SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED))
 minimal || Initial_4_min =  Initial_4.
 //property divided into 1 subproperties.
-ltl_property Initial_5 = (!tick W (tick && ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED))
+ltl_property Initial_5 = (!tick W (tick && ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED))
 minimal || Initial_5_min =  Initial_5.
 //property divided into 1 subproperties.
-ltl_property Initial_6 = (!tick W (tick && ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED))
+ltl_property Initial_6 = (!tick W (tick && ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED))
 minimal || Initial_6_min =  Initial_6.
 //property divided into 1 subproperties.
-ltl_property Initial_7 = (!tick W (tick && !PREV_2271_187))
+ltl_property Initial_7 = (!tick W (tick && !PREV_1816_145))
 minimal || Initial_7_min =  Initial_7.
 //property divided into 1 subproperties.
-ltl_property Initial_8 = (!tick W (tick && !PREV_2284_188))
+ltl_property Initial_8 = (!tick W (tick && !PREV_1829_146))
 minimal || Initial_8_min =  Initial_8.
 //property divided into 1 subproperties.
 constraint Initial_9 = (!tock W (tock && HEADING_N))
@@ -209,7 +209,7 @@ ltl_property G16 = [](tick -> ((SPEC_TURNSTATE_T0 && !SPEC_NEXTMOVEMODE_TURN_LEF
 minimal ||G16_min = G16.
 
 //property divided into 1 subproperties.
-ltl_property G17 = [](tick -> (((SPEC_NEXTMOVEMODE_TURN_LEFT && PREV_2271_187) && SPEC_TURNSTATE_T0) -> X(!tick W (tick && SPEC_TURNSTATE_T1))))
+ltl_property G17 = [](tick -> (((SPEC_NEXTMOVEMODE_TURN_LEFT && PREV_1816_145) && SPEC_TURNSTATE_T0) -> X(!tick W (tick && SPEC_TURNSTATE_T1))))
 minimal ||G17_min = G17.
 
 //property divided into 1 subproperties.
@@ -255,51 +255,51 @@ ltl_property G29 = [](tick -> ((!LEFTMOTOR_CALIB_FWD || !RIGHTMOTOR_CALIB_FWD) |
 minimal ||G29_min = G29.
 
 //property divided into 1 subproperties.
-assert G_l1 = (tick && SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED)
+assert G_l1 = (tick && SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED)
 
 
 //property divided into 2 subproperties.
-ltl_property G30 = [](tick -> (X(!tick W (tick && !SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED)) || (((HEADING_N <-> SPEC_NEXTHEAD_N) && (HEADING_SO <-> SPEC_NEXTHEAD_SO)) || (SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED && !NOISE_NOISE))))
+ltl_property G30 = [](tick -> (X(!tick W (tick && !SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED)) || (((HEADING_N <-> SPEC_NEXTHEAD_N) && (HEADING_SO <-> SPEC_NEXTHEAD_SO)) || (SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED && !NOISE_NOISE))))
 minimal ||G30_min = G30.
-ltl_property G31 = [](tick -> (((!(HEADING_N <-> SPEC_NEXTHEAD_N) || !(HEADING_SO <-> SPEC_NEXTHEAD_SO)) && (!SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED || NOISE_NOISE)) || X(!tick W (tick && SYS_CONSTRAINT_2261_RESPONDSTO_RESPONDED))))
+ltl_property G31 = [](tick -> (((!(HEADING_N <-> SPEC_NEXTHEAD_N) || !(HEADING_SO <-> SPEC_NEXTHEAD_SO)) && (!SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED || NOISE_NOISE)) || X(!tick W (tick && SYS_CONSTRAINT_1806_RESPONDSTO_RESPONDED))))
 minimal ||G31_min = G31.
 
 
 //property divided into 2 subproperties.
-ltl_property G32 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED)) || ((OBSTACLE_CLEAR && X(!tick W (tick && OBSTACLE_CLEAR))) || (ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED && !SPEC_TURNSTATE_T1))))
+ltl_property G32 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED)) || ((OBSTACLE_CLEAR && X(!tick W (tick && OBSTACLE_CLEAR))) || (ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED && !SPEC_TURNSTATE_T1))))
 minimal ||G32_min = G32.
-ltl_property G33 = [](tick -> (((!OBSTACLE_CLEAR || X(!tick W (tick && !OBSTACLE_CLEAR))) && (!ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED || SPEC_TURNSTATE_T1)) || X(!tick W (tick && ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED))))
+ltl_property G33 = [](tick -> (((!OBSTACLE_CLEAR || X(!tick W (tick && !OBSTACLE_CLEAR))) && (!ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED || SPEC_TURNSTATE_T1)) || X(!tick W (tick && ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED))))
 minimal ||G33_min = G33.
 
 
 //property divided into 2 subproperties.
-ltl_property G34 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED)) || ((((HEADING_N <-> SPEC_NEXTHEAD_N) && (HEADING_SO <-> SPEC_NEXTHEAD_SO)) || !SPEC_NEXTMOVEMODE_TURN_LEFT) || (ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED && !SPEC_NEXTMOVEMODE_TURN_LEFT))))
+ltl_property G34 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED)) || ((((HEADING_N <-> SPEC_NEXTHEAD_N) && (HEADING_SO <-> SPEC_NEXTHEAD_SO)) || !SPEC_NEXTMOVEMODE_TURN_LEFT) || (ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED && !SPEC_NEXTMOVEMODE_TURN_LEFT))))
 minimal ||G34_min = G34.
-ltl_property G35 = [](tick -> ((((!(HEADING_N <-> SPEC_NEXTHEAD_N) || !(HEADING_SO <-> SPEC_NEXTHEAD_SO)) && SPEC_NEXTMOVEMODE_TURN_LEFT) && (!ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED || SPEC_NEXTMOVEMODE_TURN_LEFT)) || X(!tick W (tick && ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED))))
+ltl_property G35 = [](tick -> ((((!(HEADING_N <-> SPEC_NEXTHEAD_N) || !(HEADING_SO <-> SPEC_NEXTHEAD_SO)) && SPEC_NEXTMOVEMODE_TURN_LEFT) && (!ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED || SPEC_NEXTMOVEMODE_TURN_LEFT)) || X(!tick W (tick && ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED))))
 minimal ||G35_min = G35.
 
 
 //property divided into 2 subproperties.
-ltl_property G36 = [](tick -> (X(!tick W (tick && !PREV_2271_187)) || SPEC_NEXTMOVEMODE_FWD))
+ltl_property G36 = [](tick -> (X(!tick W (tick && !PREV_1816_145)) || SPEC_NEXTMOVEMODE_FWD))
 minimal ||G36_min = G36.
-ltl_property G37 = [](tick -> (!SPEC_NEXTMOVEMODE_FWD || X(!tick W (tick && PREV_2271_187))))
+ltl_property G37 = [](tick -> (!SPEC_NEXTMOVEMODE_FWD || X(!tick W (tick && PREV_1816_145))))
 minimal ||G37_min = G37.
 
 
 //property divided into 2 subproperties.
-ltl_property G38 = [](tick -> (X(!tick W (tick && !PREV_2284_188)) || SPEC_NEXTMOVEMODE_BWD))
+ltl_property G38 = [](tick -> (X(!tick W (tick && !PREV_1829_146)) || SPEC_NEXTMOVEMODE_BWD))
 minimal ||G38_min = G38.
-ltl_property G39 = [](tick -> (!SPEC_NEXTMOVEMODE_BWD || X(!tick W (tick && PREV_2284_188))))
+ltl_property G39 = [](tick -> (!SPEC_NEXTMOVEMODE_BWD || X(!tick W (tick && PREV_1829_146))))
 minimal ||G39_min = G39.
 
 
 
 //property divided into 1 subproperties.
-constraint A0 = [](tock -> ((PREV_2271_187 && OBSTACLE_BLOCKED) -> X(!tock W (tock && OBSTACLE_BLOCKED))))
+constraint A0 = [](tock -> ((PREV_1816_145 && OBSTACLE_BLOCKED) -> X(!tock W (tock && OBSTACLE_BLOCKED))))
 minimal ||A0_min = A0.
 
 //property divided into 1 subproperties.
-constraint A1 = [](tock -> ((PREV_2284_188 && OBSTACLE_CLEAR) -> X(!tock W (tock && !OBSTACLE_BLOCKED))))
+constraint A1 = [](tock -> ((PREV_1829_146 && OBSTACLE_CLEAR) -> X(!tock W (tock && !OBSTACLE_BLOCKED))))
 minimal ||A1_min = A1.
 
 //property divided into 1 subproperties.
@@ -307,10 +307,10 @@ constraint A2 = [](tock -> ((!SPEC_NEXTMOVEMODE_FWD && !SPEC_NEXTMOVEMODE_BWD) |
 minimal ||A2_min = A2.
 
 //property divided into 1 subproperties.
-assert A_l0 = (tock && ENV_CONSTRAINT_2285_RESPONDSTO_RESPONDED)
+assert A_l0 = (tock && ENV_CONSTRAINT_1830_RESPONDSTO_RESPONDED)
 
 //property divided into 1 subproperties.
-assert A_l1 = (tock && ENV_CONSTRAINT_2287_RESPONDSTO_RESPONDED)
+assert A_l1 = (tock && ENV_CONSTRAINT_1832_RESPONDSTO_RESPONDED)
 
 
 

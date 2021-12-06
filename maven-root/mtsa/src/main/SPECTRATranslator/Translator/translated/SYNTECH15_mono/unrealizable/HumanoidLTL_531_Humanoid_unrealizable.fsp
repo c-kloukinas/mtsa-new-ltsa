@@ -1,13 +1,9 @@
 //unrealizable/HumanoidLTL_531_Humanoid_unrealizable automatically_translated 
 
-set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, movemode.fwd, movemode.bwd, movemode.turn_left_1, movemode.turn_left_2, state.q0, state.q1, state.q2, state.q3, tick, env_constraint[2976].respondsto.responded, not_env_constraint[2976].respondsto.responded, prev_2971_243, not_prev_2971_243}
+set ControlledActions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd, rightmotor.fwd, rightmotor.bwd, rightmotor.stop, rightmotor.turn_fwd, rightmotor.turn_bwd, rightmotor.calib_turn, rightmotor.calib_fwd, headmotor.fwd, headmotor.bwd, headmotor.stop, movemode.fwd, movemode.bwd, movemode.turn_left_1, movemode.turn_left_2, state.q0, state.q1, state.q2, state.q3, tick, env_constraint[3070].respondsto.responded, not_env_constraint[3070].respondsto.responded, prev_3065_240, not_prev_3065_240}
 set UncontrolledActions = {obstacle.clear, obstacle.blocked, tock}
 set AllActions = {ControlledActions, UncontrolledActions}
 
-
-set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
-fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
-fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
 
 set LeftMotor_Actions = {leftmotor.fwd, leftmotor.bwd, leftmotor.stop, leftmotor.turn_fwd, leftmotor.turn_bwd, leftmotor.calib_turn, leftmotor.calib_fwd}
 fluent LEFTMOTOR_FWD = <leftmotor.fwd, LeftMotor_Actions\{leftmotor.fwd}>
@@ -44,11 +40,15 @@ fluent STATE_Q1 = <state.q1, State_Actions\{state.q1}>
 fluent STATE_Q2 = <state.q2, State_Actions\{state.q2}>
 fluent STATE_Q3 = <state.q3, State_Actions\{state.q3}>
 
-set ENV_CONSTRAINT_2976_respondsTo_responded_Actions = {env_constraint[2976].respondsto.responded, not_env_constraint[2976].respondsto.responded}
-fluent ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED = <env_constraint[2976].respondsto.responded, ENV_CONSTRAINT_2976_respondsTo_responded_Actions\{env_constraint[2976].respondsto.responded}>
+set ENV_CONSTRAINT_3070_respondsTo_responded_Actions = {env_constraint[3070].respondsto.responded, not_env_constraint[3070].respondsto.responded}
+fluent ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED = <env_constraint[3070].respondsto.responded, ENV_CONSTRAINT_3070_respondsTo_responded_Actions\{env_constraint[3070].respondsto.responded}>
 
-set PREV_2971_243_Actions = {prev_2971_243, not_prev_2971_243}
-fluent PREV_2971_243 = <prev_2971_243, PREV_2971_243_Actions\{prev_2971_243}>
+set PREV_3065_240_Actions = {prev_3065_240, not_prev_3065_240}
+fluent PREV_3065_240 = <prev_3065_240, PREV_3065_240_Actions\{prev_3065_240}>
+
+set Obstacle_Actions = {obstacle.clear, obstacle.blocked}
+fluent OBSTACLE_CLEAR = <obstacle.clear, Obstacle_Actions\{obstacle.clear}>
+fluent OBSTACLE_BLOCKED = <obstacle.blocked, Obstacle_Actions\{obstacle.blocked}>
 
 
 // move from synchronous play to asynchronous representation
@@ -71,10 +71,10 @@ assert A_clock = (Tock)
 //==================LTL Properties=============================
 
 //property divided into 1 subproperties.
-ltl_property Initial_0 = (!tick W (tick && ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED))
+ltl_property Initial_0 = (!tick W (tick && ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED))
 minimal || Initial_0_min =  Initial_0.
 //property divided into 1 subproperties.
-ltl_property Initial_1 = (!tick W (tick && !PREV_2971_243))
+ltl_property Initial_1 = (!tick W (tick && !PREV_3065_240))
 minimal || Initial_1_min =  Initial_1.
 //=======Starting values=======
 ||Initial_Values = ( Initial_0_min ||  Initial_1_min).
@@ -128,7 +128,7 @@ ltl_property G11 = [](tick -> ((!LEFTMOTOR_CALIB_TURN || !RIGHTMOTOR_CALIB_TURN)
 minimal ||G11_min = G11.
 
 //property divided into 1 subproperties.
-ltl_property G12 = [](tick -> ((MOVEMODE_FWD && PREV_2971_243) <-> (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))
+ltl_property G12 = [](tick -> ((MOVEMODE_FWD && PREV_3065_240) <-> (LEFTMOTOR_CALIB_FWD && RIGHTMOTOR_CALIB_FWD)))
 minimal ||G12_min = G12.
 
 //property divided into 2 subproperties.
@@ -151,23 +151,23 @@ minimal ||G17_min = G17.
 
 
 //property divided into 2 subproperties.
-ltl_property G18 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED && ((!MOVEMODE_BWD && !MOVEMODE_TURN_LEFT_1) && !MOVEMODE_TURN_LEFT_2)))))
+ltl_property G18 = [](tick -> (X(!tick W (tick && !ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED)) || (OBSTACLE_CLEAR || (ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED && ((!MOVEMODE_BWD && !MOVEMODE_TURN_LEFT_1) && !MOVEMODE_TURN_LEFT_2)))))
 minimal ||G18_min = G18.
-ltl_property G19 = [](tick -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED || ((MOVEMODE_BWD || MOVEMODE_TURN_LEFT_1) || MOVEMODE_TURN_LEFT_2))) || X(!tick W (tick && ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED))))
+ltl_property G19 = [](tick -> ((!OBSTACLE_CLEAR && (!ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED || ((MOVEMODE_BWD || MOVEMODE_TURN_LEFT_1) || MOVEMODE_TURN_LEFT_2))) || X(!tick W (tick && ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED))))
 minimal ||G19_min = G19.
 
 
 //property divided into 2 subproperties.
-ltl_property G20 = [](tick -> (X(!tick W (tick && !PREV_2971_243)) || MOVEMODE_TURN_LEFT_2))
+ltl_property G20 = [](tick -> (X(!tick W (tick && !PREV_3065_240)) || MOVEMODE_TURN_LEFT_2))
 minimal ||G20_min = G20.
-ltl_property G21 = [](tick -> (!MOVEMODE_TURN_LEFT_2 || X(!tick W (tick && PREV_2971_243))))
+ltl_property G21 = [](tick -> (!MOVEMODE_TURN_LEFT_2 || X(!tick W (tick && PREV_3065_240))))
 minimal ||G21_min = G21.
 
 //property divided into 1 subproperties.
 assert A_l0 = (Tock && OBSTACLE_CLEAR)
 
 //property divided into 1 subproperties.
-assert A_l1 = (Tock && ENV_CONSTRAINT_2976_RESPONDSTO_RESPONDED)
+assert A_l1 = (Tock && ENV_CONSTRAINT_3070_RESPONDSTO_RESPONDED)
 
 
 
