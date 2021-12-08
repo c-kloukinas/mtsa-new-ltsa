@@ -95,6 +95,7 @@ public class ExplorationHeuristic<State, Action> {
     }
 
     public void newState(Compostate<State, Action> state) {
+        abstraction.eval(state);
         open(state);
     }
 
@@ -102,5 +103,15 @@ public class ExplorationHeuristic<State, Action> {
         if(compostate.hasValidRecommendation()){
             open(compostate);
         }
+    }
+
+    public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
+        Compostate<State,Action> compostate = getNextState();
+        dcs.evaluate(compostate);
+        while(!compostate.hasValidRecommendation() || !compostate.isLive() || compostate.getStates() == null){
+            compostate = getNextState();
+            dcs.evaluate(compostate);
+        }
+        return new Pair<>(compostate, compostate.nextRecommendation().getAction());
     }
 }

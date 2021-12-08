@@ -248,11 +248,17 @@ public class Compostate<State, Action> {
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
     public boolean addRecommendation(HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        recommendations.add(new Recommendation<State, Action>(this, action, estimate));
         boolean uncontrollableAction = !action.isControllable();
         if (controlled) { // may not work with lists of recommendations
             if (uncontrollableAction)
                 controlled = false;
         }
+
+        return false;
+
+        // TODO: Move this test somewhere else
+        /*
         if (!estimate.isConflict()) // update recommendation
             recommendations.add(new Recommendation<State, Action>(this, action, estimate));
         boolean error = uncontrollableAction && estimate.isConflict();
@@ -260,7 +266,7 @@ public class Compostate<State, Action> {
             recommendations.clear();
             this.setStatus(Status.ERROR);
         }
-        return error;
+        return error;*/
     }
 
 

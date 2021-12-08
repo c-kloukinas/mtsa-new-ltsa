@@ -144,28 +144,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         heuristic.newState(initial);
 
         while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
-            /* Me gustaría que esto funcionara, en lugar de lo que está, así se lo puede meter en una función
-             que obtiene una transición adentro de la heurística. No entiendo bien por qué no funciona */
-            /*Compostate<State,Action> compostate = heuristic.getNextState();
-            evaluate(compostate);
-            while(!compostate.hasValidRecommendation()){
-                compostate = heuristic.getNextState();
-                evaluate(compostate);
-                assert initial.isStatus(Status.NONE);
-                assert !heuristic.nothingLeftToExplore();
-            }
-            HAction<State, Action> action = compostate.nextRecommendation().getAction();
-            expand(compostate, action);
-            heuristic.expansionDone(compostate, action);
-            */
 
-            Compostate<State,Action> compostate = heuristic.getNextState();
-            evaluate(compostate);
-            if (compostate.hasValidRecommendation() && compostate.isLive() && compostate.getStates() != null){
-                HAction<State, Action> action = compostate.nextRecommendation().getAction();
-                expand(compostate, action);
-                heuristic.expansionDone(compostate, action);
-            }
+            Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = heuristic.getNextAction();
+            expand(stateAction.getFirst(), stateAction.getSecond());
+            heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond());
+
         }
 
         // TODO: makes test suite fail. Check it.
@@ -238,7 +221,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     /** Evaluates through the heuristic the next state to be opened (if necessary). */
-    private void evaluate(Compostate<State, Action> compostate) {
+    void evaluate(Compostate<State, Action> compostate) {
         if (compostate.isLive()) //FIXME PONER UN ASSERT
             heuristic.abstraction.eval(compostate);
     }
