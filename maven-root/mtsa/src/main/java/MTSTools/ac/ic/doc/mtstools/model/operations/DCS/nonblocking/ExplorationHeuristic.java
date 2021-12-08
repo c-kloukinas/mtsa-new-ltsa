@@ -56,7 +56,9 @@ public class ExplorationHeuristic<State, Action> {
     }
 
     public boolean openState(Compostate<State, Action> compostate) {
-        return open.add(compostate);
+        boolean alreadyInOpen = open.add(compostate);
+        compostate.inOpen = true;
+        return alreadyInOpen;
     }
 
     public boolean nothingLeftToExplore() {
@@ -68,7 +70,7 @@ public class ExplorationHeuristic<State, Action> {
         boolean result = false;
         compostate.live = true;
         if (!compostate.inOpen) {
-            if (compostate.inOpen = !compostate.hasStatusChild(Status.NONE)) {
+            if (!compostate.hasStatusChild(Status.NONE)) {
                 result = openState(compostate);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : compostate.getExploredChildren()) {
@@ -76,8 +78,9 @@ public class ExplorationHeuristic<State, Action> {
                     if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
                         result |= open(child);
                 }
-                if (compostate.inOpen = (!result || compostate.isControlled()))
+                if (!result || compostate.isControlled()){
                     result = openState(compostate);
+                }
             }
         }
         return result;
@@ -89,12 +92,14 @@ public class ExplorationHeuristic<State, Action> {
         compostate.live = false;
     }
 
-    public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action) {
+    public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> child) {
+        if (!child.isLive())
+            openIfHasValidRecommendations(child);
         if (compostate.isControlled() && compostate.hasValidRecommendation() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
             open(compostate);
     }
 
-    public void newState(Compostate<State, Action> state) {
+    public void setInitialState(Compostate<State, Action> state) {
         abstraction.eval(state);
         open(state);
     }
@@ -105,13 +110,23 @@ public class ExplorationHeuristic<State, Action> {
         }
     }
 
+    /** Evaluates through the heuristic the next state to be opened (if necessary). */
+    void evaluate(Compostate<State, Action> compostate) {
+        if (compostate.isLive()) //FIXME PONER UN ASSERT
+            abstraction.eval(compostate);
+    }
+
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
         Compostate<State,Action> compostate = getNextState();
-        dcs.evaluate(compostate);
+        evaluate(compostate);
         while(!compostate.hasValidRecommendation() || !compostate.isLive() || compostate.getStates() == null){
             compostate = getNextState();
-            dcs.evaluate(compostate);
+            evaluate(compostate);
         }
         return new Pair<>(compostate, compostate.nextRecommendation().getAction());
+    }
+
+    public void newState(Compostate<State, Action> state) {
+        abstraction.eval(state);
     }
 }
