@@ -7,7 +7,7 @@ import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
-public class ExplorationHeuristic<State, Action> {
+public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
     /** Queue of open states, the most promising state should be expanded first. */
     Queue<Compostate<State, Action>> open;
@@ -17,7 +17,7 @@ public class ExplorationHeuristic<State, Action> {
 
     DirectedControllerSynthesisNonBlocking<State,Action> dcs;
 
-    public ExplorationHeuristic(
+    public OpenSetExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
             DirectedControllerSynthesisNonBlocking.AbstractionMode mode) {
 
@@ -123,7 +123,7 @@ public class ExplorationHeuristic<State, Action> {
         state.unexploredTransitions.clear();
     }
 
-    public void notifyNewState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
+    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
         childCompostate.setTargets(compostate.getTargets());
         if (childCompostate.marked)
             childCompostate.addTargets(childCompostate);

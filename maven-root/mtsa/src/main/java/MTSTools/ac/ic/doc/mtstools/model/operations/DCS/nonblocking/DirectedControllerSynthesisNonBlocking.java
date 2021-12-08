@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Ready;
+    public static AbstractionMode mode = AbstractionMode.Monotonic;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -138,7 +138,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
 
-        heuristic = new ExplorationHeuristic<>(this, mode);
+        heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+        // heuristic = new BFSExplorationHeuristic(this);
 
         initial = buildInitialState();
         heuristic.setInitialState(initial);
@@ -232,7 +233,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         compostate.addChild(action, childCompostate);
         childCompostate.addParent(action, compostate);
 
-        heuristic.notifyNewState(compostate, action, childCompostate);
+        heuristic.notifyExpandingState(compostate, action, childCompostate);
         open(compostate, childCompostate);
 
         childCompostate.setExpanded();
