@@ -93,6 +93,8 @@ public class ExplorationHeuristic<State, Action> {
     }
 
     public void setInitialState(Compostate<State, Action> state) {
+        if (state.marked)
+            state.addTargets(state);
         abstraction.eval(state);
         open(state);
     }
@@ -119,5 +121,11 @@ public class ExplorationHeuristic<State, Action> {
         state.live = false;
         state.clearRecommendations();
         state.unexploredTransitions.clear();
+    }
+
+    public void notifyNewState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
+        childCompostate.setTargets(compostate.getTargets());
+        if (childCompostate.marked)
+            childCompostate.addTargets(childCompostate);
     }
 }

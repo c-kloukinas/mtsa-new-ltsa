@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.BFS;
+    public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -204,6 +204,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             compostates.put(states, result);
             statistics.incExpandedStates();
             heuristic.newState(result);
+            if (isError(result))
+                setError(result);
         }
         return result;
     }
@@ -215,8 +217,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
         Compostate<State, Action> result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-        if (result.marked)
-            result.addTargets(result);
         result.setDepth(0);
         return result;
     }
@@ -232,17 +232,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         compostate.addChild(action, childCompostate);
         childCompostate.addParent(action, compostate);
 
-        childCompostate.setTargets(compostate.getTargets());
-        if (childCompostate.marked)
-            childCompostate.addTargets(childCompostate);
-        if (isError(childCompostate))
-            setError(childCompostate);
-
+        heuristic.notifyNewState(compostate, action, childCompostate);
         open(compostate, childCompostate);
 
-
         childCompostate.setExpanded();
-
         return childCompostate;
     }
 
