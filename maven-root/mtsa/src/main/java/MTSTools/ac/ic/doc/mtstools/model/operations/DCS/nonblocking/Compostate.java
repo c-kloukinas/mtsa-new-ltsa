@@ -29,7 +29,7 @@ public class Compostate<State, Action> {
     /**
      *
      */
-    private final DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking;
+    private final DirectedControllerSynthesisNonBlocking<State, Action> dcs;
 
     /** States by each LTS in the environment that conform this state. */
     private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs
@@ -84,6 +84,8 @@ public class Compostate<State, Action> {
 
     public final Set<HAction<State, Action>> unexploredTransitions;
 
+    public final Set<HAction<State, Action>> uncontrollableUnexploredTransitions;
+
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
     private List<Set<State>> targets = emptyList();
 
@@ -101,7 +103,7 @@ public class Compostate<State, Action> {
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
-        this.directedControllerSynthesisNonBlocking = directedControllerSynthesisNonBlocking;
+        this.dcs = directedControllerSynthesisNonBlocking;
         this.states = states;
         this.status = Status.NONE;
         this.distance = DirectedControllerSynthesisNonBlocking.INF;
@@ -115,11 +117,14 @@ public class Compostate<State, Action> {
         this.parents = new BinaryRelationImpl<>();
         this.bestControllableChild = new Pair<>(-1,null);
         boolean marked = true;
-        for (int lts = 0; marked && lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts)
-            marked &= this.directedControllerSynthesisNonBlocking.defaultTargets.get(lts).contains(states.get(lts));
+        for (int lts = 0; marked && lts < this.dcs.ltssSize; ++lts)
+            marked &= this.dcs.defaultTargets.get(lts).contains(states.get(lts));
         this.marked = marked;
         this.transitions = buildTransitions();
         this.unexploredTransitions = new HashSet<>(transitions);
+        this.uncontrollableUnexploredTransitions = new HashSet<>();
+        for(HAction<State,Action> action : transitions)
+            if(!action.isControllable()) uncontrollableUnexploredTransitions.add(action);
     }
 
 
@@ -129,7 +134,7 @@ public class Compostate<State, Action> {
     }
 
     public HEstimate<State, Action> getEstimate() {
-        return this.estimate;
+        return estimate;
     }
 
 
@@ -200,11 +205,11 @@ public class Compostate<State, Action> {
     public void addTargets(Compostate<State, Action> compostate) {
         List<State> states = compostate.getStates();
         if (targets.isEmpty()) {
-            targets = new ArrayList<>(this.directedControllerSynthesisNonBlocking.ltssSize);
-            for (int lts = 0; lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts)
+            targets = new ArrayList<>(dcs.ltssSize);
+            for (int lts = 0; lts < dcs.ltssSize; ++lts)
                 targets.add(new HashSet<State>());
         }
-        for (int lts = 0; lts < this.directedControllerSynthesisNonBlocking.ltssSize; ++lts)
+        for (int lts = 0; lts < dcs.ltssSize; ++lts)
             targets.get(lts).add(states.get(lts));
     }
 
@@ -274,10 +279,10 @@ public class Compostate<State, Action> {
     }
 
 
-    /** Returns whether the iterator points to a valid uncontrollable recommendation.
-     * Assuming uncontrollable are explored first */
+    /** Returns whether the iterator points to a valid uncontrollable recommendation. */
     public boolean hasUncontrollableUnexplored() {
-        return recommendation != null && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
+        return !uncontrollableUnexploredTransitions.isEmpty();
+        // return recommendation != null && !recommendation.getAction().isControllable();
     }
 
 
@@ -346,11 +351,9 @@ public class Compostate<State, Action> {
 
     /** Returns whether this state has a child with the given status. */
     public boolean hasStatusChild(Status status) {
-        boolean result = false;
-        for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren()) {
-            if (result = transition.getSecond().status == status) break;
-        }
-        return result;
+        for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren())
+            if (transition.getSecond().status == status) return true;
+        return false;
     }
 
     /** Returns whether this state is controllable or not. */
@@ -367,30 +370,29 @@ public class Compostate<State, Action> {
 
     /** Initializes the set of actions enabled from this composed state. */
     private Set<HAction<State, Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
-        Set<HAction<State, Action>> result = new HashSet<>();
-        if (this.directedControllerSynthesisNonBlocking.facilitators == null) {
+        if (dcs.facilitators == null) {
             for (int i = 0; i < states.size(); ++i) {
-                for (Pair<Action,State> transition : this.directedControllerSynthesisNonBlocking.ltss.get(i).getTransitions(states.get(i))) {
-                    HAction<State, Action> action = this.directedControllerSynthesisNonBlocking.alphabet.getHAction(transition.getFirst());
-                    this.directedControllerSynthesisNonBlocking.allowed.add(i, action);
+                for (Pair<Action,State> transition : dcs.ltss.get(i).getTransitions(states.get(i))) {
+                    HAction<State, Action> action = dcs.alphabet.getHAction(transition.getFirst());
+                    dcs.allowed.add(i, action);
                 }
             }
         } else {
             for (int i = 0; i < states.size(); ++i)
-                if (!this.directedControllerSynthesisNonBlocking.facilitators.get(i).equals(states.get(i)))
-                    for (Pair<Action,State> transition : this.directedControllerSynthesisNonBlocking.ltss.get(i).getTransitions(this.directedControllerSynthesisNonBlocking.facilitators.get(i))) {
-                        HAction<State, Action> action = this.directedControllerSynthesisNonBlocking.alphabet.getHAction(transition.getFirst());
-                        this.directedControllerSynthesisNonBlocking.allowed.remove(i, action); // remove old non-shared facilitators transitions
+                if (!dcs.facilitators.get(i).equals(states.get(i)))
+                    for (Pair<Action,State> transition : dcs.ltss.get(i).getTransitions(dcs.facilitators.get(i))) {
+                        HAction<State, Action> action = dcs.alphabet.getHAction(transition.getFirst());
+                        dcs.allowed.remove(i, action); // remove old non-shared facilitators transitions
                     }
             for (int i = 0; i < states.size(); ++i)
-                if (!this.directedControllerSynthesisNonBlocking.facilitators.get(i).equals(states.get(i)))
-                    for (Pair<Action,State> transition : this.directedControllerSynthesisNonBlocking.ltss.get(i).getTransitions(states.get(i))) {
-                        HAction<State, Action> action = this.directedControllerSynthesisNonBlocking.alphabet.getHAction(transition.getFirst());
-                        this.directedControllerSynthesisNonBlocking.allowed.add(i, action); // add new non-shared facilitators transitions
+                if (!dcs.facilitators.get(i).equals(states.get(i)))
+                    for (Pair<Action,State> transition : dcs.ltss.get(i).getTransitions(states.get(i))) {
+                        HAction<State, Action> action = dcs.alphabet.getHAction(transition.getFirst());
+                        dcs.allowed.add(i, action); // add new non-shared facilitators transitions
                     }
         }
-        result.addAll(this.directedControllerSynthesisNonBlocking.allowed.getEnabled());
-        this.directedControllerSynthesisNonBlocking.facilitators = states;
+        Set<HAction<State, Action>> result = new HashSet<>(dcs.allowed.getEnabled());
+        dcs.facilitators = states;
         return result;
     }
 
@@ -465,8 +467,8 @@ public class Compostate<State, Action> {
     /** Clears the internal state removing parent and exploredChildren. */
     public void clear() {
         exploredChildren.clear();
-        if (!this.directedControllerSynthesisNonBlocking.nonblocking) // this is a quick fix to allow reopening weak states marked as errors
-            this.directedControllerSynthesisNonBlocking.compostates.remove(states);
+        if (!dcs.nonblocking) // this is a quick fix to allow reopening weak states marked as errors
+            dcs.compostates.remove(states);
     }
 
 
@@ -503,6 +505,7 @@ public class Compostate<State, Action> {
 
     public void setTransitionExplored(HAction<State, Action> action) {
         unexploredTransitions.remove(action);
+        uncontrollableUnexploredTransitions.remove(action);
     }
 
     public void setExpanded() {

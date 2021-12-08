@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Ready;
+    public static AbstractionMode mode = AbstractionMode.BFS;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
