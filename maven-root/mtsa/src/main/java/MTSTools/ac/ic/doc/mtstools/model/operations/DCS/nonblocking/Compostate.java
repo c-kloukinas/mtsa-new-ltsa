@@ -94,6 +94,8 @@ public class Compostate<State, Action> {
     private boolean hasGoalChild = false;
     private boolean hasErrorChild = false;
 
+    private boolean wasExpanded = false;
+
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -277,7 +279,7 @@ public class Compostate<State, Action> {
 
 
     /** Returns whether the iterator points to a valid uncontrollable recommendation. */
-    public boolean hasValidUncontrollableRecommendation() {
+    public boolean hasUncontrollableUnexplored() {
         return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
     }
 
@@ -496,5 +498,17 @@ public class Compostate<State, Action> {
 
     public Pair<Integer, Compostate<State, Action>> getBestControllable() {
         return bestControllableChild;
+    }
+
+    public boolean fullyExplored() {
+        return recommendation == null;
+    }
+
+    public boolean wasExpanded() {
+        return wasExpanded;
+    }
+
+    public void setExpanded() {
+        wasExpanded = true;
     }
 }

@@ -6,7 +6,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Queue;
-import static org.junit.Assert.*;
 
 public class ExplorationHeuristic<State, Action> {
 
@@ -86,15 +85,9 @@ public class ExplorationHeuristic<State, Action> {
         return result;
     }
 
-
-    /** Closes this state to avoid further exploration. */
-    public void close(Compostate<State,Action> compostate) {
-        compostate.live = false;
-    }
-
     public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> child) {
         if (!child.isLive())
-            openIfHasValidRecommendations(child);
+            notifyStateIsNone(child);
         if (compostate.isControlled() && compostate.hasValidRecommendation() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
             open(compostate);
     }
@@ -104,29 +97,26 @@ public class ExplorationHeuristic<State, Action> {
         open(state);
     }
 
-    public void openIfHasValidRecommendations(Compostate<State, Action> compostate) {
+    public void notifyStateIsNone(Compostate<State, Action> compostate) {
         if(compostate.hasValidRecommendation()){
             open(compostate);
         }
     }
 
-    /** Evaluates through the heuristic the next state to be opened (if necessary). */
-    void evaluate(Compostate<State, Action> compostate) {
-        if (compostate.isLive()) //FIXME PONER UN ASSERT
-            abstraction.eval(compostate);
-    }
-
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
         Compostate<State,Action> compostate = getNextState();
-        evaluate(compostate);
         while(!compostate.hasValidRecommendation() || !compostate.isLive() || compostate.getStates() == null){
             compostate = getNextState();
-            evaluate(compostate);
         }
         return new Pair<>(compostate, compostate.nextRecommendation().getAction());
     }
 
     public void newState(Compostate<State, Action> state) {
         abstraction.eval(state);
+    }
+
+    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
+        state.live = false;
+        state.clearRecommendations();
     }
 }
