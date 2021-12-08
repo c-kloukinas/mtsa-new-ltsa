@@ -51,7 +51,6 @@ public class ExplorationHeuristic<State, Action> {
 
     public Compostate<State,Action> getNextState() {
         Compostate<State,Action> compostate = open.remove();
-        assertTrue("States in open sould be live", compostate.isLive() && compostate.getStates() != null);
         compostate.inOpen = false;
         return compostate;
     }
