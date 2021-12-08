@@ -74,7 +74,7 @@ public class ExplorationHeuristic<State, Action> {
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : compostate.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
+                    if (!child.isLive() && child.status == Status.NONE && !child.fullyExplored()) // !isGoal(child)
                         result |= open(child);
                 }
                 if (!result || compostate.isControlled()){
@@ -88,7 +88,7 @@ public class ExplorationHeuristic<State, Action> {
     public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> child) {
         if (!child.isLive())
             notifyStateIsNone(child);
-        if (compostate.isControlled() && compostate.hasValidRecommendation() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
+        if (compostate.isControlled() && !compostate.fullyExplored() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
             open(compostate);
     }
 
@@ -98,14 +98,14 @@ public class ExplorationHeuristic<State, Action> {
     }
 
     public void notifyStateIsNone(Compostate<State, Action> compostate) {
-        if(compostate.hasValidRecommendation()){
+        if(!compostate.fullyExplored()){
             open(compostate);
         }
     }
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
         Compostate<State,Action> compostate = getNextState();
-        while(!compostate.hasValidRecommendation() || !compostate.isLive() || compostate.getStates() == null){
+        while(compostate.fullyExplored() || !compostate.isLive() || compostate.getStates() == null){
             compostate = getNextState();
         }
         return new Pair<>(compostate, compostate.nextRecommendation().getAction());
@@ -118,5 +118,6 @@ public class ExplorationHeuristic<State, Action> {
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
         state.clearRecommendations();
+        state.unexploredTransitions.clear();
     }
 }

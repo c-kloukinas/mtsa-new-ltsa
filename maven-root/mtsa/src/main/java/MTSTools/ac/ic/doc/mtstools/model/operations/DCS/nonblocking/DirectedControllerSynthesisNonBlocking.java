@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Monotonic;
+    public static AbstractionMode mode = AbstractionMode.Ready;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -146,6 +146,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
 
             Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = heuristic.getNextAction();
+            assert stateAction.getFirst().unexploredTransitions.contains(stateAction.getSecond());
             Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
             heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond(), child);
 
@@ -225,6 +226,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  Internally this populates the transitions and expanded lists.
      * @return*/
     private Compostate<State, Action> expand(Compostate<State, Action> compostate, HAction<State, Action> action) {
+        compostate.setTransitionExplored(action);
         Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
         statistics.incExpandedTransitions();
         compostate.addChild(action, childCompostate);
@@ -238,7 +240,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         open(compostate, childCompostate);
 
+
         childCompostate.setExpanded();
+
         return childCompostate;
     }
 
@@ -694,7 +698,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
         }
 
-        if(!(!existsActionLeadingToNoneOrGoal && fullyExplored)) heuristic.notifyStateIsNone(state);
+        heuristic.notifyStateIsNone(state);
 
         return !existsActionLeadingToNoneOrGoal && fullyExplored;
     }
@@ -768,7 +772,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     /** Marks a given state as an error. */
-    private void setError(Compostate<State, Action> state) {
+    public void setError(Compostate<State, Action> state) {
         assertFalse(state.isStatus(Status.GOAL));
 
         state.setStatus(Status.ERROR);

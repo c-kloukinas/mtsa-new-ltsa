@@ -82,6 +82,8 @@ public class Compostate<State, Action> {
     /** Set of actions enabled from this state. */
     private final Set<HAction<State, Action>> transitions;
 
+    public final Set<HAction<State, Action>> unexploredTransitions;
+
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
     private List<Set<State>> targets = emptyList();
 
@@ -117,6 +119,7 @@ public class Compostate<State, Action> {
             marked &= this.directedControllerSynthesisNonBlocking.defaultTargets.get(lts).contains(states.get(lts));
         this.marked = marked;
         this.transitions = buildTransitions();
+        this.unexploredTransitions = new HashSet<>(transitions);
     }
 
 
@@ -256,7 +259,6 @@ public class Compostate<State, Action> {
             if (uncontrollableAction)
                 controlled = false;
         }
-
         return false;
 
         // TODO: Move this test somewhere else
@@ -272,21 +274,12 @@ public class Compostate<State, Action> {
     }
 
 
-    /** Returns whether the iterator points to a valid recommendation. */
-    public boolean hasValidRecommendation() {
-        return /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
-    }
-
-
-    /** Returns whether the iterator points to a valid uncontrollable recommendation. */
+    /** Returns whether the iterator points to a valid uncontrollable recommendation.
+     * Assuming uncontrollable are explored first */
     public boolean hasUncontrollableUnexplored() {
-        return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
+        return recommendation != null && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
     }
 
-    /** Returns whether the iterator points to a valid controllable recommendation. */
-    public boolean hasValidControllableRecommendation() { //strongly relies on recommendations being uncontrollable first and controllable last
-        return recommendation != null && recommendations.get(recommendations.size() - 1).getAction().isControllable();
-    }
 
     /** Advances the iterator to the next recommendation. */
     public Recommendation<State, Action> nextRecommendation() {
@@ -501,11 +494,15 @@ public class Compostate<State, Action> {
     }
 
     public boolean fullyExplored() {
-        return recommendation == null;
+        return unexploredTransitions.isEmpty();
     }
 
     public boolean wasExpanded() {
         return wasExpanded;
+    }
+
+    public void setTransitionExplored(HAction<State, Action> action) {
+        unexploredTransitions.remove(action);
     }
 
     public void setExpanded() {
