@@ -86,7 +86,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> child) {
-        if (!child.isLive())
+        if (!child.isLive() && child.isStatus(Status.NONE))
             notifyStateIsNone(child);
         if (compostate.isControlled() && !compostate.fullyExplored() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
             open(compostate);
