@@ -49,6 +49,9 @@ public class ControllerUtils {
 				for (String actionInFluent : fluentActions) {
 					if (!mtsActions.contains(actionInFluent)) {
 						Logger.getAnonymousLogger().warning("While doing 'removeTopStates'. Action: " + actionInFluent + " is not in MTS alphabet");
+						if(actionInFluent.equals("*")){
+							throw(new Error("Liveness goals and assumptions may not use events. Please define a fluent instead. "));
+						}
 					}
 				}
 			}
