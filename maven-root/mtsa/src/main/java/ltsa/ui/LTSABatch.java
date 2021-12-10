@@ -392,8 +392,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		if(stats.getExpandedStates() != 0){
 			//we have stats to output
 			System.out.print(stats.toString());
-			System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms");
 		}
+		System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms");
 		return c;
 	}
 }
