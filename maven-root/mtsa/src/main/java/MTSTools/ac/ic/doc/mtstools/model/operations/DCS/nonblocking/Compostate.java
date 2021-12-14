@@ -33,6 +33,7 @@ public class Compostate<State, Action> {
 
     /** States by each LTS in the environment that conform this state. */
     private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs
+    public int uncontrollableTransitions;
 
     /** The estimated distance to the goal from this state. */
     private HEstimate<State, Action> estimate;
@@ -125,6 +126,7 @@ public class Compostate<State, Action> {
         this.uncontrollableUnexploredTransitions = new HashSet<>();
         for(HAction<State,Action> action : transitions)
             if(!action.isControllable()) uncontrollableUnexploredTransitions.add(action);
+        this.uncontrollableTransitions = uncontrollableUnexploredTransitions.size();
     }
 
 
@@ -394,7 +396,7 @@ public class Compostate<State, Action> {
     public void addChild(HAction<State, Action> action, Compostate<State, Action> child) {
         if(action.isControllable()){
             childrenExploredThroughControllable.add(child);
-        }else {
+        } else {
             childrenExploredThroughUncontrollable.add(child);
         }
 

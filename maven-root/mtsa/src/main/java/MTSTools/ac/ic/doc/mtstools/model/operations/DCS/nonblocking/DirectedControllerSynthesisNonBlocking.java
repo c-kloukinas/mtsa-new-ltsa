@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the abstraction to use in order to compute the heuristic. */
-    public static AbstractionMode mode = AbstractionMode.Monotonic;
+    public static HeuristicMode mode = HeuristicMode.Ready;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -112,7 +112,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         HashMap<Integer, Integer> guarantees,
         HashMap<Integer, Integer> assumptions)
     {
-        if (mode == AbstractionMode.Dummy)
+        if (mode == HeuristicMode.Dummy)
             return (LTS<Long,Action>)ltss.get(0);
 
         this.ltss = ltss;
@@ -138,13 +138,18 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
 
-        heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-        // heuristic = new BFSExplorationHeuristic(this);
+        if(mode == HeuristicMode.Interactive){
+            heuristic = new InteractiveExplorationHeuristic<>(this);
+        } else if(mode == HeuristicMode.Random) {
+            heuristic = new RandomExplorationHeuristic<>(this);
+        } else {
+            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+        }
 
         initial = buildInitialState();
         heuristic.setInitialState(initial);
 
-        while (!heuristic.nothingLeftToExplore() && initial.isStatus(Status.NONE)) {
+        while (!heuristic.nothingLeftToExplore() && !this.isFinished()) {
 
             Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = heuristic.getNextAction();
             assert stateAction.getFirst().unexploredTransitions.contains(stateAction.getSecond());
@@ -154,7 +159,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         // TODO: makes test suite fail. Check it.
-        assertTrue("Finished because open was empty, shouldn't be the case", initial.isStatus(Status.GOAL) || initial.isStatus(Status.ERROR) || forcedToError(initial));
+        assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished() || forcedToError(initial));
 
         statistics.end();
 
@@ -204,9 +209,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             result = new Compostate<>(this, states);
             compostates.put(states, result);
             statistics.incExpandedStates();
-            heuristic.newState(result);
             if (isError(result))
                 setError(result);
+            heuristic.newState(result);
         }
         return result;
     }
@@ -240,7 +245,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return childCompostate;
     }
 
-    private List<State> getChildStates(Compostate<State, Action> compostate, HAction<State, Action> action) {
+    List<State> getChildStates(Compostate<State, Action> compostate, HAction<State, Action> action) {
         List<State> parentStates = compostate.getStates();
         int size = parentStates.size();
         for (int i = 0; i < size; ++i) {
@@ -814,6 +819,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         heuristic.notifyStateSetErrorOrGoal(state);
     }
 
+    public boolean isFinished(){
+        return !initial.isStatus(Status.NONE);
+    }
+
 
     /** After the synthesis procedure this method builds a director in the
      *  form of an LTS by starting in the initial state and following all the
@@ -920,8 +929,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
 
     /** This enum lists the available abstractions. */
-    public enum AbstractionMode {
-        Monotonic, Ready, Dummy, BFS, Debugging;
+    public enum HeuristicMode {
+        Monotonic, Ready, Dummy, BFS, Debugging, Random, Interactive;
     }
 
 

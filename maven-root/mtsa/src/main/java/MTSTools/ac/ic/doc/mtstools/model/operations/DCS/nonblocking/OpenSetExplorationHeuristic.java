@@ -19,7 +19,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public OpenSetExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
-            DirectedControllerSynthesisNonBlocking.AbstractionMode mode) {
+            DirectedControllerSynthesisNonBlocking.HeuristicMode mode) {
 
         Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
         this.dcs = dcs;
@@ -48,16 +48,18 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         open = new PriorityQueue<>(compostateRanker);
     }
 
+    public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
+        Compostate<State,Action> compostate = getNextState();
+        while(compostate.fullyExplored() || !compostate.isLive() || compostate.getStates() == null){
+            compostate = getNextState();
+        }
+        return new Pair<>(compostate, compostate.nextRecommendation().getAction());
+    }
+
     public Compostate<State,Action> getNextState() {
         Compostate<State,Action> compostate = open.remove();
         compostate.inOpen = false;
         return compostate;
-    }
-
-    public boolean openState(Compostate<State, Action> compostate) {
-        boolean alreadyInOpen = open.add(compostate);
-        compostate.inOpen = true;
-        return alreadyInOpen;
     }
 
     public boolean nothingLeftToExplore() {
@@ -85,11 +87,14 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         return result;
     }
 
-    public void expansionDone(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> child) {
+    public boolean openState(Compostate<State, Action> compostate) {
+        compostate.inOpen = true;
+        return open.add(compostate);
+    }
+
+    public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
         if (!child.isLive() && child.isStatus(Status.NONE))
             notifyStateIsNone(child);
-        if (compostate.isControlled() && !compostate.fullyExplored() && !dcs.isGoal(compostate) && !dcs.isError(compostate))
-            open(compostate);
     }
 
     public void setInitialState(Compostate<State, Action> state) {
@@ -99,18 +104,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         open(state);
     }
 
-    public void notifyStateIsNone(Compostate<State, Action> compostate) {
-        if(!compostate.fullyExplored()){
-            open(compostate);
+    public void notifyStateIsNone(Compostate<State, Action> state) {
+        if(!state.fullyExplored()){
+            open(state);
         }
-    }
-
-    public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
-        Compostate<State,Action> compostate = getNextState();
-        while(compostate.fullyExplored() || !compostate.isLive() || compostate.getStates() == null){
-            compostate = getNextState();
-        }
-        return new Pair<>(compostate, compostate.nextRecommendation().getAction());
     }
 
     public void newState(Compostate<State, Action> state) {
