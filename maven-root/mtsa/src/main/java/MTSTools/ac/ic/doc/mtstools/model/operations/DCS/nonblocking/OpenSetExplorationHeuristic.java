@@ -117,7 +117,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
         state.clearRecommendations();
-        state.unexploredTransitions.clear();
     }
 
     public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {

@@ -33,10 +33,13 @@ public class RandomExplorationHeuristic<State, Action> implements ExplorationHeu
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
         explorationFrontier.removeIf(stateAction -> !stateAction.getFirst().isStatus(Status.NONE));
         assert explorationFrontier.size() > 0;
-        return explorationFrontier.remove(explorationFrontier.size()-1);
-        /*float maxActionValue = 0;
+        float maxActionValue = 0;
         int maxAction = 0;
         Random rand = new Random();
+        long seed = rand.nextLong();
+        rand.setSeed(seed);
+        System.out.println("Random seed for heuristic: "+seed);
+
         int i = 0;
         for(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier){
             float val = rand.nextFloat();
@@ -45,7 +48,8 @@ public class RandomExplorationHeuristic<State, Action> implements ExplorationHeu
                 maxAction = i;
             }
             i ++;
-        }*/
+        }
+        return explorationFrontier.remove(maxAction);
     }
 
     public void addActionsToFrontier(Compostate<State, Action> state) {
