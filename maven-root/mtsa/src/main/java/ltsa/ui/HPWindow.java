@@ -635,7 +635,7 @@ public class HPWindow extends JFrame implements Runnable {
         build = new JMenu("Build");
         mb.add(build);
 
-        int keyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        int keyMask = 0; // Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
         build_parse = new JMenuItem("Parse");
         build_parse.addActionListener(new DoAction(DO_parse));
@@ -719,7 +719,7 @@ public class HPWindow extends JFrame implements Runnable {
         edit = new JMenu("Edit");
         mb.add(edit);
 
-        int keyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        int keyMask = 0; // Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
         //int keyMask = ActionEvent.CTRL_MASK
 
         edit_cut = new JMenuItem("Cut");
@@ -756,7 +756,7 @@ public class HPWindow extends JFrame implements Runnable {
         file = new JMenu("File");
         mb.add(file);
 
-        int keyMask = Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
+        int keyMask = 0 ; //Toolkit.getDefaultToolkit().getMenuShortcutKeyMaskEx();
 
         file_new = new JMenuItem("New");
         file_new.addActionListener(new NewFileAction());
