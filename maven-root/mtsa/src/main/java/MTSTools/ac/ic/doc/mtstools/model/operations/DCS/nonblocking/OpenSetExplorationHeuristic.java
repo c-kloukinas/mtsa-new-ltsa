@@ -76,7 +76,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.isStatus(Status.NONE) && !child.fullyExplored()) // !isGoal(child)
+                    if (!child.isLive() && child.isStatus(Status.NONE) && child.recommendation != null) // !isGoal(child)
                         result |= open(child);
                 }
                 if (!result || state.isControlled()){
@@ -105,7 +105,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
-        if(!state.fullyExplored())
+        if(state.recommendation != null)
             open(state);
     }
 

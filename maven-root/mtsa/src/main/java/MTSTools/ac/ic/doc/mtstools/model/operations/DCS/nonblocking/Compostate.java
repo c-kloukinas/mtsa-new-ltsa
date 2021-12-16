@@ -64,8 +64,8 @@ public class Compostate<State, Action> {
     /** Set of transitions that were not yet expanded by DCS */
     public final Set<HAction<State, Action>> unexploredTransitions;
 
-    /** Set of uncontrollable transitions that were not yet expanded by DCS */
-    public final Set<HAction<State, Action>> uncontrollableUnexploredTransitions;
+    /** Number of uncontrollable transitions that were not yet expanded by DCS */
+    int uncontrollableUnexploredTransitions;
 
     /** Stores state distance to a marked state in a winning loop and child of this best path*/
     private Pair<Integer, Compostate<State, Action>> bestControllableChild;
@@ -136,10 +136,10 @@ public class Compostate<State, Action> {
         this.marked = marked;
         this.transitions = buildTransitions();
         this.unexploredTransitions = new HashSet<>(transitions);
-        this.uncontrollableUnexploredTransitions = new HashSet<>();
+        this.uncontrollableUnexploredTransitions = 0;
         for(HAction<State,Action> action : transitions)
-            if(!action.isControllable()) uncontrollableUnexploredTransitions.add(action);
-        this.uncontrollableTransitions = uncontrollableUnexploredTransitions.size();
+            if(!action.isControllable()) uncontrollableUnexploredTransitions ++;
+        this.uncontrollableTransitions = uncontrollableUnexploredTransitions;
     }
 
     /** Returns the states that conform this composed state. */
@@ -170,7 +170,7 @@ public class Compostate<State, Action> {
 
     /** Returns whether the state has an uncontrollable action unexplored. */
     public boolean hasUncontrollableUnexplored() {
-        return !uncontrollableUnexploredTransitions.isEmpty();
+        return uncontrollableUnexploredTransitions > 0;
     }
 
     /** Returns whether this state has no transitions */
@@ -337,7 +337,8 @@ public class Compostate<State, Action> {
 
     public void setTransitionExplored(HAction<State, Action> action) {
         unexploredTransitions.remove(action);
-        uncontrollableUnexploredTransitions.remove(action);
+        if(!action.isControllable())
+            uncontrollableUnexploredTransitions--;
     }
 
     public void setExpanded() {
