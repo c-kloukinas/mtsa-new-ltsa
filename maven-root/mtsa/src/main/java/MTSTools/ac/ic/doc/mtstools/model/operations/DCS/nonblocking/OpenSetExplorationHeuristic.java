@@ -27,7 +27,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
-                abstraction = new MonotonicAbstraction<State, Action>(dcs);
+                abstraction = new MonotonicAbstraction<>(dcs);
                 System.err.println("Heuristic mode: MA");
                 break;
             case Ready:
@@ -36,11 +36,11 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 System.err.println("Heuristic mode: RA");
                 break;
             case BFS:
-                abstraction = new BFSAbstraction<State, Action>();
+                abstraction = new BFSAbstraction<>();
                 System.err.println("Heuristic mode: BFS");
                 break;
             case Debugging:
-                abstraction = new DebuggingAbstraction<State, Action>();
+                abstraction = new DebuggingAbstraction<>();
                 System.err.println("Heuristic mode: Debugging");
                 break;
         }
@@ -49,47 +49,47 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
-        Compostate<State,Action> compostate = getNextState();
-        while(compostate.fullyExplored() || !compostate.isLive() || compostate.getStates() == null){
-            compostate = getNextState();
+        Compostate<State,Action> state = getNextState();
+        while(state.fullyExplored() || !state.isLive()/* || state.getStates() == null*/){
+            state = getNextState();
         }
-        return new Pair<>(compostate, compostate.nextRecommendation().getAction());
+        return new Pair<>(state, state.nextRecommendation().getAction());
     }
 
     public Compostate<State,Action> getNextState() {
-        Compostate<State,Action> compostate = open.remove();
-        compostate.inOpen = false;
-        return compostate;
+        Compostate<State,Action> state = open.remove();
+        state.inOpen = false;
+        return state;
     }
 
-    public boolean nothingLeftToExplore() {
-        return open.isEmpty();
+    public boolean somethingLeftToExplore() {
+        return !open.isEmpty();
     }
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
-    public boolean open(Compostate<State,Action> compostate) {
+    public boolean open(Compostate<State,Action> state) {
         boolean result = false;
-        compostate.live = true;
-        if (!compostate.inOpen) {
-            if (!compostate.hasStatusChild(Status.NONE)) {
-                result = openState(compostate);
+        state.live = true;
+        if (!state.inOpen) {
+            if (!state.hasStatusChild(Status.NONE)) {
+                result = addToOpen(state);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : compostate.getExploredChildren()) {
+                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.status == Status.NONE && !child.fullyExplored()) // !isGoal(child)
+                    if (!child.isLive() && child.isStatus(Status.NONE) && !child.fullyExplored()) // !isGoal(child)
                         result |= open(child);
                 }
-                if (!result || compostate.isControlled()){
-                    result = openState(compostate);
+                if (!result || state.isControlled()){
+                    result = addToOpen(state);
                 }
             }
         }
         return result;
     }
 
-    public boolean openState(Compostate<State, Action> compostate) {
-        compostate.inOpen = true;
-        return open.add(compostate);
+    public boolean addToOpen(Compostate<State, Action> state) {
+        state.inOpen = true;
+        return open.add(state);
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -100,14 +100,13 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public void setInitialState(Compostate<State, Action> state) {
         if (state.marked)
             state.addTargets(state);
-        abstraction.eval(state);
+        newState(state);
         open(state);
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
-        if(!state.fullyExplored()){
+        if(!state.fullyExplored())
             open(state);
-        }
     }
 
     public void newState(Compostate<State, Action> state) {
@@ -124,4 +123,5 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         if (childCompostate.marked)
             childCompostate.addTargets(childCompostate);
     }
+
 }

@@ -33,10 +33,6 @@ public class Compostate<State, Action> {
 
     /** States by each LTS in the environment that conform this state. */
     private final List<State> states; // Note: should be a set of lists for non-deterministic LTSs
-    public int uncontrollableTransitions;
-
-    /** The estimated distance to the goal from this state. */
-    private HEstimate<State, Action> estimate;
 
     /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
     public Status status;
@@ -46,24 +42,6 @@ public class Compostate<State, Action> {
 
     /** Depth at which this state has been expanded. */
     private int depth;
-
-    /** A ranking of the outgoing transitions from this state. */
-    public List<Recommendation<State, Action>> recommendations;
-
-    /** An iterator for the ranking of recommendations. */
-    private Iterator<Recommendation<State, Action>> recommendit;
-
-    /** Current recommendation (or null). */
-    Recommendation<State, Action> recommendation;
-
-    /** Indicates whether the state is actively being used. */
-    public boolean live;
-
-    /** Indicates whether the state is in the open queue. */
-    boolean inOpen;
-
-    /** Indicates whether the state is controlled or not. */
-    private boolean controlled;
 
     /** Indicates whether the state is marked, that is, every contained state is marked. */
     final boolean marked;
@@ -83,24 +61,59 @@ public class Compostate<State, Action> {
     /** Set of actions enabled from this state. */
     private final Set<HAction<State, Action>> transitions;
 
+    /** Set of transitions that were not yet expanded by DCS */
     public final Set<HAction<State, Action>> unexploredTransitions;
 
+    /** Set of uncontrollable transitions that were not yet expanded by DCS */
     public final Set<HAction<State, Action>> uncontrollableUnexploredTransitions;
-
-    /** Stores target states (i.e., already visited marked states) to reach from this state. */
-    private List<Set<State>> targets = emptyList();
 
     /** Stores state distance to a marked state in a winning loop and child of this best path*/
     private Pair<Integer, Compostate<State, Action>> bestControllableChild;
 
     /** todo esto es para poder guardarme las transiciones a usar en setGoal sin tener pares state/action en gather */
-    private HAction<State, Action> potenciallyGoodTransition;
+    private HAction<State, Action> potentiallyGoodTransition;
 
     private boolean hasGoalChild = false;
-    private boolean hasErrorChild = false;
 
+    /** if the state has a goal child, this action points to a goal child */
+    public HAction<State,Action> actionToGoal;
+
+    /** Indicates whether this state was expanded by DCS */
     private boolean wasExpanded = false;
 
+    // Variables for OpenSetExplorationHeuristic --------------------
+
+    /** The estimated distance to the goal from this state. */
+    private HEstimate<State, Action> estimate;
+
+    /** A ranking of the outgoing transitions from this state. */
+    public List<Recommendation<State, Action>> recommendations;
+
+    /** An iterator for the ranking of recommendations. */
+    private Iterator<Recommendation<State, Action>> recommendit;
+
+    /** Current recommendation (or null). */
+    Recommendation<State, Action> recommendation;
+
+    /** Indicates whether the state is actively being used. */
+    public boolean live;
+
+    /** Indicates whether the state is in the open queue. */
+    boolean inOpen;
+
+    /** Stores target states (i.e., already visited marked states) to reach from this state. */
+    private List<Set<State>> targets = emptyList();
+
+    /** Indicates whether the state is controlled or not. */
+    private boolean controlled;
+
+    /** Indicates that the state has a uncontrollable conflincting action */
+    public boolean heuristicStronglySuggestsIsError = false;
+
+    // Variables for InteractiveExplorationHeuristic --------------------
+
+    /** Number of uncontrollable transitions */
+    public int uncontrollableTransitions;
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -119,7 +132,7 @@ public class Compostate<State, Action> {
         this.bestControllableChild = new Pair<>(-1,null);
         boolean marked = true;
         for (int lts = 0; marked && lts < this.dcs.ltssSize; ++lts)
-            marked &= this.dcs.defaultTargets.get(lts).contains(states.get(lts));
+            marked = this.dcs.defaultTargets.get(lts).contains(states.get(lts));
         this.marked = marked;
         this.transitions = buildTransitions();
         this.unexploredTransitions = new HashSet<>(transitions);
@@ -129,34 +142,25 @@ public class Compostate<State, Action> {
         this.uncontrollableTransitions = uncontrollableUnexploredTransitions.size();
     }
 
-
     /** Returns the states that conform this composed state. */
     public List<State> getStates() {
         return states;
     }
-
-    public HEstimate<State, Action> getEstimate() {
-        return estimate;
-    }
-
 
     /** Returns the distance from this state to the goal state (INF if not yet computed). */
     public int getDistance() {
         return distance;
     }
 
-
     /** Sets the distance from this state to the goal state. */
     public void setDistance(int distance) {
         this.distance = distance;
     }
 
-
     /** Returns the depth of this state in the exploration tree. */
     public int getDepth() {
         return depth;
     }
-
 
     /** Sets the depth for this state. */
     public void setDepth(int depth) {
@@ -164,204 +168,53 @@ public class Compostate<State, Action> {
             this.depth = depth;
     }
 
-
-    /** Indicates whether this state has been evaluated, that is, if it has
-     *  a valid ranking of recommendations. */
-    public boolean isEvaluated() {
-        return recommendations != null;
+    /** Returns whether the state has an uncontrollable action unexplored. */
+    public boolean hasUncontrollableUnexplored() {
+        return !uncontrollableUnexploredTransitions.isEmpty();
     }
 
+    /** Returns whether this state has no transitions */
     public boolean isDeadlock(){
         return getTransitions().isEmpty();
     }
-
-
-    ///** Returns whether this state is marked (i.e., all its components are marked). */
-    //public boolean isMarked() { // removed during aggressive inlining
-    //  return marked;
-    //}
-
-
-    /** Returns the target states to be reached from this state as a list of sets,
-     *  which at the i-th position holds the set of target states of the i-th LTS. */
-    public List<Set<State>> getTargets() {
-        return targets;
-    }
-
-
-    /** Returns the target states of a given LTS to be reached from this state. */
-    @SuppressWarnings("unchecked")
-    public Set<State> getTargets(int lts) {
-        return targets.isEmpty() ? (Set<State>)emptySet() : targets.get(lts);
-    }
-
-
-    /** Sets the given set as target states for this state (creates
-     *  aliasing with the argument set). */
-    public void setTargets(List<Set<State>> targets) {
-        this.targets = targets;
-    }
-
-
-    /** Adds a state to this state's targets. */
-    public void addTargets(Compostate<State, Action> compostate) {
-        List<State> states = compostate.getStates();
-        if (targets.isEmpty()) {
-            targets = new ArrayList<>(dcs.ltssSize);
-            for (int lts = 0; lts < dcs.ltssSize; ++lts)
-                targets.add(new HashSet<State>());
-        }
-        for (int lts = 0; lts < dcs.ltssSize; ++lts)
-            targets.get(lts).add(states.get(lts));
-    }
-
 
     /** Returns this state's status. */
     public Status getStatus() {
         return status;
     }
 
-
     /** Sets this state's status. */
     public void setStatus(Status status) {
-        //System.err.println(this.toString() + " status was: " + this.status + " now is: " + status);
+        //System.err.println(this + " status was: " + this + " now is: " + status);
         if (this.status != Status.ERROR || status == Status.ERROR)
             this.status = status;
     }
-
 
     /** Indicates whether this state's status equals some other status. */
     public boolean isStatus(Status status) {
         return this.status == status;
     }
 
-
-    /** Sorts this state's recommendations in order to be iterated properly. */
-    public Recommendation<State, Action> rankRecommendations() {
-        Recommendation<State, Action> result = null;
-        if (!recommendations.isEmpty()) {
-            sort(recommendations, new Ranker<State, Action>());
-            result = recommendations.get(0);
-        }
-        return result;
-    }
-
-
-    /** Sets up the recommendation list. */
-    public void setupRecommendations() {
-        if (recommendations == null)
-            recommendations = new ArrayList<>();
-    }
-
-
-    /** Adds a new recommendation to this state and returns whether an
-     *  error action has been introduced (no other recommendations should
-     *  be added after an error is detected).
-     *  Recommendations should not be added after they have been sorted and
-     *  with an iterator in use. */
-    public boolean addRecommendation(HAction<State, Action> action, HEstimate<State, Action> estimate) {
-        boolean uncontrollableAction = !action.isControllable();
-        if (controlled) { // may not work with lists of recommendations
-            if (uncontrollableAction)
-                controlled = false;
-        }
-        recommendations.add(new Recommendation<State, Action>(this, action, estimate));
-        if(uncontrollableAction && estimate.isConflict()){
-            this.setStatus(Status.ERROR);
-            return true;
-        }
-        return false;
-    }
-
-
-    /** Returns whether the iterator points to a valid uncontrollable recommendation. */
-    public boolean hasUncontrollableUnexplored() {
-        return !uncontrollableUnexploredTransitions.isEmpty();
-        // return recommendation != null && !recommendation.getAction().isControllable();
-    }
-
-
-    /** Advances the iterator to the next recommendation. */
-    public Recommendation<State, Action> nextRecommendation() {
-        Recommendation<State, Action> result = recommendation;
-        updateRecommendation();
-        return result;
-    }
-
-    /** Peek the next recommendation, without advancing the iterator. */
-    public Recommendation<State, Action> peekRecommendation() {
-        return recommendation;
-    }
-
-    /** Initializes the recommendation iterator guaranteeing representation invariants. */
-    public void initRecommendations() {
-        recommendit = recommendations.iterator();
-        updateRecommendation();
-    }
-
-
-    /** Initializes the recommendation iterator and current estimate for the state. */
-    private void updateRecommendation() {
-        if (recommendit.hasNext()) {
-            recommendation = recommendit.next();
-            estimate = recommendation.getEstimate(); // update this state estimate in case the state is reopened
-        } else {
-            recommendation = null;
-        }
-    }
-
-
-    /** Clears all recommendations from this state. */
-    public void clearRecommendations() {
-        if (isEvaluated()) {
-            recommendations.clear();
-            recommendit = null;
-            recommendation = null;
-        }
-    }
-
-
-    /** Returns whether this state is being actively used. */
-    public boolean isLive() {
-        return live;
-    }
-
     public boolean hasGoalChild(){
         return hasGoalChild;
     }
 
-    public void setHasGoalChild() {
+    public void setHasGoalChild(HAction<State, Action> actionToGoal) {
+        this.actionToGoal = actionToGoal;
         this.hasGoalChild = true;
     }
-
-
-    public boolean hasErrorChild(){
-        return hasErrorChild;
-    }
-
-    public void setHasErrorChild() {
-        this.hasErrorChild = true;
-    }
-
 
     /** Returns whether this state has a child with the given status. */
     public boolean hasStatusChild(Status status) {
         for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren())
-            if (transition.getSecond().status == status) return true;
+            if (transition.getSecond().isStatus(status)) return true;
         return false;
     }
-
-    /** Returns whether this state is controllable or not. */
-    public boolean isControlled() {
-        return controlled;
-    }
-
 
     /** Returns the set of actions enabled from this composed state. */
     public Set<HAction<State, Action>> getTransitions() {
         return transitions;
     }
-
 
     /** Initializes the set of actions enabled from this composed state. */
     private Set<HAction<State, Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
@@ -391,7 +244,6 @@ public class Compostate<State, Action> {
         return result;
     }
 
-
     /** Adds an expanded child to this state. */
     public void addChild(HAction<State, Action> action, Compostate<State, Action> child) {
         if(action.isControllable()){
@@ -402,7 +254,6 @@ public class Compostate<State, Action> {
 
         exploredChildren.addPair(action, child);
     }
-
 
     /** Returns all transition leading to exploredChildren of this state. */
     public BinaryRelation<HAction<State, Action>,Compostate<State, Action>> getExploredChildren() {
@@ -417,19 +268,6 @@ public class Compostate<State, Action> {
         return childrenExploredThroughControllable;
     }
 
-
-
-    /** Returns all exploredChildren of this state. */
-    public List<Compostate<State, Action>> getExploredChildrenCompostates() {
-        List<Compostate<State, Action>> childrenCompostates = new ArrayList<>();
-        for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : exploredChildren){
-            Compostate<State, Action> child = transition.getSecond();
-            childrenCompostates.add(child);
-        }
-        return childrenCompostates;
-    }
-
-
     /** Returns the distance to the goal of a child of this compostate following a given action. */
     public int getChildDistance(HAction<State, Action> action) {
         int result = DirectedControllerSynthesisNonBlocking.UNDEF; // exploredChildren should never be empty or null
@@ -440,25 +278,24 @@ public class Compostate<State, Action> {
         return result;
     }
 
-
     /** Adds an expanded parent to this state. */
     public void addParent(HAction<State, Action> action, Compostate<State, Action> parent) {
         parents.addPair(action, parent);
         setDepth(parent.getDepth() + 1);
     }
 
-
+    //fixme: habría que usar esta función en algún lado?
     /** Removes a closed parent from this state. */
     public void removeParent(HAction<State, Action> action, Compostate<State, Action> parent) {
         parents.removePair(action, parent);
     }
-
 
     /** Returns the inverse transition leading to parents of this state. */
     public BinaryRelation<HAction<State, Action>,Compostate<State, Action>> getParents() {
         return parents;
     }
 
+    //fixme: creo que esta función se puede borrar
     /** Clears the internal state removing parent and exploredChildren. */
     public void clear() {
         exploredChildren.clear();
@@ -473,12 +310,12 @@ public class Compostate<State, Action> {
         return states.toString();
     }
 
-    public HAction<State, Action> getPotenciallyGoodTransition() {
-        return potenciallyGoodTransition;
+    public HAction<State, Action> getPotentiallyGoodTransition() {
+        return potentiallyGoodTransition;
     }
 
-    public void setPotenciallyGoodTransition(HAction<State, Action> potenciallyGoodTransition) {
-        this.potenciallyGoodTransition = potenciallyGoodTransition;
+    public void setPotentiallyGoodTransition(HAction<State, Action> potentiallyGoodTransition) {
+        this.potentiallyGoodTransition = potentiallyGoodTransition;
     }
 
     public void setBestControllable(Integer i, Compostate<State, Action> c) {
@@ -505,5 +342,122 @@ public class Compostate<State, Action> {
 
     public void setExpanded() {
         wasExpanded = true;
+    }
+
+    // Methods used by OpenSetExplorationHeuristic -------------------
+
+    public HEstimate<State, Action> getEstimate() {
+        return estimate;
+    }
+
+    /** Indicates whether this state has been evaluated, that is, if it has
+     *  a valid ranking of recommendations. */
+    public boolean isEvaluated() {
+        return recommendations != null;
+    }
+
+    /** Returns the target states to be reached from this state as a list of sets,
+     *  which at the i-th position holds the set of target states of the i-th LTS. */
+    public List<Set<State>> getTargets() {
+        return targets;
+    }
+
+    /** Returns the target states of a given LTS to be reached from this state. */
+    @SuppressWarnings("unchecked")
+    public Set<State> getTargets(int lts) {
+        return targets.isEmpty() ? (Set<State>)emptySet() : targets.get(lts);
+    }
+
+    /** Sets the given set as target states for this state (creates
+     *  aliasing with the argument set). */
+    public void setTargets(List<Set<State>> targets) {
+        this.targets = targets;
+    }
+
+    /** Adds a state to this state's targets. */
+    public void addTargets(Compostate<State, Action> compostate) {
+        List<State> states = compostate.getStates();
+        if (targets.isEmpty()) {
+            targets = new ArrayList<>(dcs.ltssSize);
+            for (int lts = 0; lts < dcs.ltssSize; ++lts)
+                targets.add(new HashSet<State>());
+        }
+        for (int lts = 0; lts < dcs.ltssSize; ++lts)
+            targets.get(lts).add(states.get(lts));
+    }
+
+    /** Sorts this state's recommendations in order to be iterated properly. */
+    public void rankRecommendations() {
+        recommendations.sort(new Ranker<>());
+    }
+
+    /** Sets up the recommendation list. */
+    public void setupRecommendations() {
+        if (recommendations == null)
+            recommendations = new ArrayList<>();
+    }
+
+    /** Adds a new recommendation to this state and returns whether an
+     *  error action has been introduced (no other recommendations should
+     *  be added after an error is detected).
+     *  Recommendations should not be added after they have been sorted and
+     *  with an iterator in use. */
+    public boolean addRecommendation(HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        boolean controllableAction = action.isControllable();
+        controlled &= controllableAction; // may not work with lists of recommendations
+
+        recommendations.add(new Recommendation<>(this, action, estimate));
+        if(!controllableAction && estimate.isConflict()){
+            this.heuristicStronglySuggestsIsError = true;
+            return true;
+        }
+        return false;
+    }
+
+    /** Advances the iterator to the next recommendation. */
+    public Recommendation<State, Action> nextRecommendation() {
+        Recommendation<State, Action> result = recommendation;
+        updateRecommendation();
+        return result;
+    }
+
+    /** Peek the next recommendation, without advancing the iterator. */
+    public Recommendation<State, Action> peekRecommendation() {
+        return recommendation;
+    }
+
+    /** Initializes the recommendation iterator guaranteeing representation invariants. */
+    public void initRecommendations() {
+        recommendit = recommendations.iterator();
+        updateRecommendation();
+    }
+
+    /** Initializes the recommendation iterator and current estimate for the state. */
+    private void updateRecommendation() {
+        if (recommendit.hasNext()) {
+            recommendation = recommendit.next();
+            estimate = recommendation.getEstimate(); // update this state estimate in case the state is reopened
+        } else {
+            recommendation = null;
+        }
+    }
+
+    /** Clears all recommendations from this state. */
+    public void clearRecommendations() {
+        if (isEvaluated()) {
+            recommendations.clear();
+            recommendit = null;
+            recommendation = null;
+        }
+    }
+
+    /** Returns whether this state is being actively used. */
+    public boolean isLive() {
+        return live;
+    }
+
+    /** Returns whether this state is controllable or not. */
+    public boolean isControlled() {
+        return controlled;
     }
 }

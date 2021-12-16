@@ -20,8 +20,8 @@ public class RandomExplorationHeuristic<State, Action> implements ExplorationHeu
     public void setInitialState(Compostate<State, Action> initial) {
     }
 
-    public boolean nothingLeftToExplore() {
-        return explorationFrontier.isEmpty();
+    public boolean somethingLeftToExplore() {
+        return !explorationFrontier.isEmpty();
     }
 
 
@@ -38,7 +38,7 @@ public class RandomExplorationHeuristic<State, Action> implements ExplorationHeu
         Random rand = new Random();
         long seed = rand.nextLong();
         rand.setSeed(seed);
-        System.out.println("Random seed for heuristic: "+seed);
+        // System.out.println("Random seed for heuristic: "+seed);
 
         int i = 0;
         for(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier){

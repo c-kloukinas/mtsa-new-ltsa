@@ -22,8 +22,8 @@ public class InteractiveExplorationHeuristic<State, Action> implements Explorati
     public void setInitialState(Compostate<State, Action> initial) {
     }
 
-    public boolean nothingLeftToExplore() {
-        return explorationFrontier.isEmpty();
+    public boolean somethingLeftToExplore() {
+        return !explorationFrontier.isEmpty();
     }
 
 
@@ -38,10 +38,12 @@ public class InteractiveExplorationHeuristic<State, Action> implements Explorati
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
         explorationFrontier.removeIf(stateAction -> !stateAction.getFirst().isStatus(Status.NONE));
+
         System.out.println(explorationFrontier.size());
         for(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier){
             printFeatures(stateAction);
         }
+
         return explorationFrontier.remove(Integer.parseInt(scanner.nextLine()));
     }
 

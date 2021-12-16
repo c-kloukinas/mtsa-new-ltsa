@@ -8,7 +8,7 @@ public interface ExplorationHeuristic<State, Action> {
 
     void setInitialState(Compostate<State, Action> initial);
 
-    boolean nothingLeftToExplore();
+    boolean somethingLeftToExplore();
 
     void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child);
 

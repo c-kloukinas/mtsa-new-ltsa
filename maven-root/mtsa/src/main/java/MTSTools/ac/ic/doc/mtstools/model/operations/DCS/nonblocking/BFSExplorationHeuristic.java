@@ -5,22 +5,20 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 
 import java.util.LinkedList;
 
+/** Exploration heuristic with minimal behavior */
 public class BFSExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
-
-    private final DirectedControllerSynthesisNonBlocking<State,Action> dcs;
 
     LinkedList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
 
     BFSExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State,Action> dcs) {
-        this.dcs = dcs;
         this.explorationFrontier = new LinkedList<>();
     }
 
     public void setInitialState(Compostate<State, Action> initial) {
     }
 
-    public boolean nothingLeftToExplore() {
-        return explorationFrontier.isEmpty();
+    public boolean somethingLeftToExplore() {
+        return !explorationFrontier.isEmpty();
     }
 
 
@@ -43,12 +41,12 @@ public class BFSExplorationHeuristic<State, Action> implements ExplorationHeuris
     }
 
 
-    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
+    public void notifyExpandingState(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
 
     }
 
 
-    public void notifyStateIsNone(Compostate<State, Action> compostate) {
+    public void notifyStateIsNone(Compostate<State, Action> state) {
 
     }
 
