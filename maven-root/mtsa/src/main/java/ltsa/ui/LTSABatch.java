@@ -13,7 +13,7 @@ import java.io.PrintStream;
 import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.AbstractionMode;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.HeuristicMode;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 
@@ -244,6 +244,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option monotonic = cmdParser.addBooleanOption('m', "monotonic");
 		Option ready = cmdParser.addBooleanOption('r', "ready");
 		Option dummy = cmdParser.addBooleanOption('d', "dummy");
+		Option interactive = cmdParser.addBooleanOption('e', "interactiveEnv");
+		Option random = cmdParser.addBooleanOption('t', "random");
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
@@ -266,6 +268,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
+		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
+		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 
 		if (helpValue != null && helpValue) {
@@ -284,15 +288,19 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			String fileTxt = readFile(filenameValue);
 
 			if (dummyValue != null && dummyValue) // skip synthesis (useful for problem translation).
-				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.Dummy;
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Dummy;
 			else if (monotonicValue != null && monotonicValue)
-				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.Monotonic;
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Monotonic;
 			else if (readyValue != null && readyValue)
-				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.Ready;
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
 			else if (bfsValue != null && bfsValue)
-				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.BFS;
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
 			else if (debuggingValue != null && debuggingValue)
-				DirectedControllerSynthesisNonBlocking.mode = AbstractionMode.Debugging;
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
+			else if (interactiveValue != null && interactiveValue)
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Interactive;
+			else if (randomValue != null && randomValue)
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Random;
 			process(fileTxt, controllerValue, outputValue);
 
 			System.exit(0);
