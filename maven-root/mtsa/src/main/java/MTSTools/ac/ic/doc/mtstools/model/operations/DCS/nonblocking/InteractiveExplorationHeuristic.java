@@ -3,29 +3,18 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
-import java.util.LinkedList;
 import java.util.Scanner;
 
-public class InteractiveExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
+public class InteractiveExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
 
     private final DirectedControllerSynthesisNonBlocking<State,Action> dcs;
     private final Scanner scanner;
 
-    LinkedList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
-
     InteractiveExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State,Action> dcs) {
+        super();
         this.dcs = dcs;
-        this.explorationFrontier = new LinkedList<>();
         this.scanner = new Scanner(System.in);
     }
-
-    public void setInitialState(Compostate<State, Action> initial) {
-    }
-
-    public boolean somethingLeftToExplore() {
-        return !explorationFrontier.isEmpty();
-    }
-
 
     public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
         if(dcs.isFinished()){
@@ -44,7 +33,13 @@ public class InteractiveExplorationHeuristic<State, Action> implements Explorati
             printFeatures(stateAction);
         }
 
-        return explorationFrontier.remove(Integer.parseInt(scanner.nextLine()));
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.remove(Integer.parseInt(scanner.nextLine()));
+
+        stateAction.getFirst().unexploredTransitions--;
+        if(!stateAction.getSecond().isControllable())
+            stateAction.getFirst().uncontrollableUnexploredTransitions--;
+
+        return stateAction;
     }
 
     private void printFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
@@ -62,7 +57,7 @@ public class InteractiveExplorationHeuristic<State, Action> implements Explorati
             System.out.println(child.getTransitions().size());
             if(child.getTransitions().size() > 0){
                 System.out.println(child.uncontrollableTransitions / child.getTransitions().size());
-                System.out.println(child.unexploredTransitions.size() / child.getTransitions().size());
+                System.out.println(child.unexploredTransitions / child.getTransitions().size());
             } else {
                 System.out.println(0);
                 System.out.println(0);
@@ -76,31 +71,6 @@ public class InteractiveExplorationHeuristic<State, Action> implements Explorati
             System.out.println(1); // asumimos todas no controlables
             System.out.println(1); // todas no exploradas
         }
-        System.out.println(state.unexploredTransitions.size() / state.getTransitions().size());
-    }
-
-    public void addActionsToFrontier(Compostate<State, Action> state) {
-        for (HAction<State, Action> action : state.unexploredTransitions)
-            explorationFrontier.add(new Pair<>(state, action));
-    }
-
-
-    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
-
-    }
-
-
-    public void notifyStateIsNone(Compostate<State, Action> compostate) {
-
-    }
-
-
-    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-
-    }
-
-
-    public void newState(Compostate<State, Action> state) {
-        addActionsToFrontier(state);
+        System.out.println(state.unexploredTransitions / state.getTransitions().size());
     }
 }

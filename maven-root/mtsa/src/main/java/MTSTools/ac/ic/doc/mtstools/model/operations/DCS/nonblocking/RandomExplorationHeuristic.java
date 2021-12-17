@@ -3,32 +3,13 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
-import java.util.LinkedList;
 import java.util.Random;
 
-public class RandomExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
+public class RandomExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
 
-    private final DirectedControllerSynthesisNonBlocking<State,Action> dcs;
-
-    LinkedList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
-
-    RandomExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State,Action> dcs) {
-        this.dcs = dcs;
-        this.explorationFrontier = new LinkedList<>();
+    RandomExplorationHeuristic() {
+        super();
     }
-
-    public void setInitialState(Compostate<State, Action> initial) {
-    }
-
-    public boolean somethingLeftToExplore() {
-        return !explorationFrontier.isEmpty();
-    }
-
-
-    public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
-
-    }
-
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
         explorationFrontier.removeIf(stateAction -> !stateAction.getFirst().isStatus(Status.NONE));
@@ -40,40 +21,19 @@ public class RandomExplorationHeuristic<State, Action> implements ExplorationHeu
         rand.setSeed(seed);
         // System.out.println("Random seed for heuristic: "+seed);
 
-        int i = 0;
-        for(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier){
+        for(int i = 0; i < explorationFrontier.size(); i++){
             float val = rand.nextFloat();
             if(val > maxActionValue){
                 maxActionValue = val;
                 maxAction = i;
             }
-            i ++;
         }
-        return explorationFrontier.remove(maxAction);
-    }
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.remove(maxAction);
 
-    public void addActionsToFrontier(Compostate<State, Action> state) {
-        for (HAction<State, Action> action : state.unexploredTransitions)
-            explorationFrontier.add(new Pair<>(state, action));
-    }
+        stateAction.getFirst().unexploredTransitions--;
+        if(!stateAction.getSecond().isControllable())
+            stateAction.getFirst().uncontrollableUnexploredTransitions--;
 
-
-    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
-
-    }
-
-
-    public void notifyStateIsNone(Compostate<State, Action> compostate) {
-
-    }
-
-
-    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-
-    }
-
-
-    public void newState(Compostate<State, Action> state) {
-        addActionsToFrontier(state);
+        return stateAction;
     }
 }

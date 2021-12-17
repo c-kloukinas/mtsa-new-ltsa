@@ -7,6 +7,8 @@ import java.util.Comparator;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
+import static java.util.Collections.emptyList;
+
 public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
     /** Queue of open states, the most promising state should be expanded first. */
@@ -28,20 +30,20 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         switch (mode){
             case Monotonic:
                 abstraction = new MonotonicAbstraction<>(dcs);
-                System.err.println("Heuristic mode: MA");
+                // System.err.println("Heuristic mode: MA");
                 break;
             case Ready:
                 abstraction = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
                 compostateRanker = new ReadyAbstraction.CompostateRanker<>();
-                System.err.println("Heuristic mode: RA");
+                // System.err.println("Heuristic mode: RA");
                 break;
             case BFS:
                 abstraction = new BFSAbstraction<>();
-                System.err.println("Heuristic mode: BFS");
+                // System.err.println("Heuristic mode: BFS");
                 break;
             case Debugging:
                 abstraction = new DebuggingAbstraction<>();
-                System.err.println("Heuristic mode: Debugging");
+                // System.err.println("Heuristic mode: Debugging");
                 break;
         }
 
@@ -50,7 +52,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
         Compostate<State,Action> state = getNextState();
-        while(state.fullyExplored() || !state.isLive()/* || state.getStates() == null*/){
+        while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
             state = getNextState();
         }
         return new Pair<>(state, state.nextRecommendation().getAction());
@@ -68,6 +70,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
     public boolean open(Compostate<State,Action> state) {
+        // System.err.println("opening" + state);
         boolean result = false;
         state.live = true;
         if (!state.inOpen) {
@@ -76,7 +79,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
                 for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.isStatus(Status.NONE) && child.recommendation != null) // !isGoal(child)
+                    if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child)) // !isGoal(child)
                         result |= open(child);
                 }
                 if (!result || state.isControlled()){
@@ -92,20 +95,16 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         return open.add(state);
     }
 
-    public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
-        if (!child.isLive() && child.isStatus(Status.NONE))
-            notifyStateIsNone(child);
-    }
-
     public void setInitialState(Compostate<State, Action> state) {
         if (state.marked)
             state.addTargets(state);
         newState(state);
-        open(state);
+        if(!fullyExplored(state))
+            open(state);
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
-        if(state.recommendation != null)
+        if(!fullyExplored(state))
             open(state);
     }
 
@@ -124,4 +123,30 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             childCompostate.addTargets(childCompostate);
     }
 
+    public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
+        if (state.isControlled() && state.isStatus(Status.NONE) && !fullyExplored(state)) {
+            open(state);
+        }
+    }
+
+    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+        if (!child.isLive() && !fullyExplored(child)) {
+            open(child);
+        }
+    }
+
+    public boolean fullyExplored(Compostate<State, Action> state) {
+        return state.recommendations == null || state.recommendation == null;
+    }
+
+    public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
+        return state.recommendation != null && !state.recommendation.getAction().isControllable();
+    }
+
+    public void initialize(Compostate<State, Action> state) {
+        state.live = false;
+        state.inOpen = false;
+        state.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
+        state.targets = emptyList();
+    }
 }

@@ -1,6 +1,5 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
-import static java.util.Collections.emptyList;
 import static java.util.Collections.emptySet;
 import static java.util.Collections.sort;
 import static org.junit.Assert.assertTrue;
@@ -59,13 +58,7 @@ public class Compostate<State, Action> {
     private final BinaryRelation<HAction<State, Action>, Compostate<State, Action>> parents;
 
     /** Set of actions enabled from this state. */
-    private final Set<HAction<State, Action>> transitions;
-
-    /** Set of transitions that were not yet expanded by DCS */
-    public final Set<HAction<State, Action>> unexploredTransitions;
-
-    /** Number of uncontrollable transitions that were not yet expanded by DCS */
-    int uncontrollableUnexploredTransitions;
+    public final Set<HAction<State, Action>> transitions;
 
     /** Stores state distance to a marked state in a winning loop and child of this best path*/
     private Pair<Integer, Compostate<State, Action>> bestControllableChild;
@@ -102,18 +95,24 @@ public class Compostate<State, Action> {
     boolean inOpen;
 
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
-    private List<Set<State>> targets = emptyList();
+    public List<Set<State>> targets;
 
     /** Indicates whether the state is controlled or not. */
-    private boolean controlled;
+    public boolean controlled;
 
     /** Indicates that the state has a uncontrollable conflincting action */
     public boolean heuristicStronglySuggestsIsError = false;
 
-    // Variables for InteractiveExplorationHeuristic --------------------
+    // Variables for FrontierListExplorationHeuristic --------------------
 
     /** Number of uncontrollable transitions */
     public int uncontrollableTransitions;
+
+    /** Set of transitions that were not yet expanded by DCS */
+    public int unexploredTransitions;
+
+    /** Number of uncontrollable transitions that were not yet expanded by DCS */
+    int uncontrollableUnexploredTransitions;
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -122,9 +121,6 @@ public class Compostate<State, Action> {
         this.status = Status.NONE;
         this.distance = DirectedControllerSynthesisNonBlocking.INF;
         this.depth = DirectedControllerSynthesisNonBlocking.INF;
-        this.live = false;
-        this.inOpen = false;
-        this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         this.exploredChildren = new BinaryRelationImpl<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
@@ -135,11 +131,7 @@ public class Compostate<State, Action> {
             marked = this.dcs.defaultTargets.get(lts).contains(states.get(lts));
         this.marked = marked;
         this.transitions = buildTransitions();
-        this.unexploredTransitions = new HashSet<>(transitions);
-        this.uncontrollableUnexploredTransitions = 0;
-        for(HAction<State,Action> action : transitions)
-            if(!action.isControllable()) uncontrollableUnexploredTransitions ++;
-        this.uncontrollableTransitions = uncontrollableUnexploredTransitions;
+        dcs.heuristic.initialize(this);
     }
 
     /** Returns the states that conform this composed state. */
@@ -166,16 +158,6 @@ public class Compostate<State, Action> {
     public void setDepth(int depth) {
         if (this.depth > depth)
             this.depth = depth;
-    }
-
-    /** Returns whether the state has an uncontrollable action unexplored. */
-    public boolean hasUncontrollableUnexplored() {
-        return uncontrollableUnexploredTransitions > 0;
-    }
-
-    /** Returns whether this state has no transitions */
-    public boolean isDeadlock(){
-        return getTransitions().isEmpty();
     }
 
     /** Returns this state's status. */
@@ -303,7 +285,6 @@ public class Compostate<State, Action> {
             dcs.compostates.remove(states);
     }
 
-
     /** Returns the string representation of a composed state. */
     @Override
     public String toString() {
@@ -327,18 +308,8 @@ public class Compostate<State, Action> {
         return bestControllableChild;
     }
 
-    public boolean fullyExplored() {
-        return unexploredTransitions.isEmpty();
-    }
-
     public boolean wasExpanded() {
         return wasExpanded;
-    }
-
-    public void setTransitionExplored(HAction<State, Action> action) {
-        unexploredTransitions.remove(action);
-        if(!action.isControllable())
-            uncontrollableUnexploredTransitions--;
     }
 
     public void setExpanded() {
@@ -381,15 +352,20 @@ public class Compostate<State, Action> {
         if (targets.isEmpty()) {
             targets = new ArrayList<>(dcs.ltssSize);
             for (int lts = 0; lts < dcs.ltssSize; ++lts)
-                targets.add(new HashSet<State>());
+                targets.add(new HashSet<>());
         }
         for (int lts = 0; lts < dcs.ltssSize; ++lts)
             targets.get(lts).add(states.get(lts));
     }
 
     /** Sorts this state's recommendations in order to be iterated properly. */
-    public void rankRecommendations() {
-        recommendations.sort(new Ranker<>());
+    public Recommendation<State, Action> rankRecommendations() {
+        Recommendation<State, Action> result = null;
+        if (!recommendations.isEmpty()) {
+            recommendations.sort(new Ranker<>());
+            result = recommendations.get(0);
+        }
+        return result;
     }
 
     /** Sets up the recommendation list. */
@@ -407,7 +383,8 @@ public class Compostate<State, Action> {
         boolean controllableAction = action.isControllable();
         controlled &= controllableAction; // may not work with lists of recommendations
 
-        recommendations.add(new Recommendation<>(this, action, estimate));
+        if(!estimate.isConflict())
+            recommendations.add(new Recommendation<>(this, action, estimate));
         if(!controllableAction && estimate.isConflict()){
             this.heuristicStronglySuggestsIsError = true;
             return true;
