@@ -8,12 +8,15 @@ import java.util.LinkedList;
 /** Exploration heuristic with minimal behavior */
 public class FrontierListExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
+    public DirectedControllerSynthesisNonBlocking<State,Action> dcs;
     LinkedList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
 
-    FrontierListExplorationHeuristic() {
+    public FrontierListExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
         this.explorationFrontier = new LinkedList<>();
-
+        this.dcs = dcs;
     }
+
+    public FrontierListExplorationHeuristic() {}
 
     public void setInitialState(Compostate<State, Action> initial) {
     }
@@ -24,23 +27,33 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
 
 
     public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
+    }
 
+    public void expand() {
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = getNextAction();
+        updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+
+        while (!stateAction.getFirst().isStatus(Status.NONE)) {
+            stateAction = getNextAction();
+            updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+        }
+
+        dcs.expand(stateAction.getFirst(), stateAction.getSecond());
+    }
+
+    public void updateUnexploredTransitions(Compostate<State, Action> state, HAction<State, Action> action) {
+        state.unexploredTransitions--;
+        if(!action.isControllable())
+            state.uncontrollableUnexploredTransitions--;
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.pop();
-        while (!stateAction.getFirst().isStatus(Status.NONE)) {
-            stateAction = explorationFrontier.pop();
-        }
-        stateAction.getFirst().unexploredTransitions--;
-        if(!stateAction.getSecond().isControllable())
-            stateAction.getFirst().uncontrollableUnexploredTransitions--;
-        return stateAction;
+        return explorationFrontier.pop();
     }
 
     public void addActionsToFrontier(Compostate<State, Action> state) {
         for (HAction<State, Action> action : state.transitions)
-            explorationFrontier.add(new Pair<>(state, action));
+            if(state.isStatus(Status.NONE)) explorationFrontier.add(new Pair<>(state, action));
     }
 
 
@@ -55,7 +68,8 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
 
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-
+        state.uncontrollableUnexploredTransitions = 0;
+        state.unexploredTransitions = 0;
     }
 
     public void newState(Compostate<State, Action> state) {

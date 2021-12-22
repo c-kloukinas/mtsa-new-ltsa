@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Ready;
+    public static HeuristicMode mode = HeuristicMode.Interactive;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -88,7 +88,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private Compostate<State, Action> initial;
 
     /** Statistic information about the procedure. */
-    final private Statistics statistics = new Statistics();
+    final public Statistics statistics = new Statistics();
 
 
     /** This method starts the directed synthesis of a controller.
@@ -112,6 +112,49 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if (mode == HeuristicMode.Dummy)
             return (LTS<Long,Action>)ltss.get(0);
 
+        setupSynthesis(ltss, controllable, reachability, guarantees, assumptions);
+
+        if(mode == HeuristicMode.Interactive){
+            heuristic = new InteractiveExplorationHeuristic<>(this);
+        } else if(mode == HeuristicMode.Random) {
+            // heuristic = new FrontierListExplorationHeuristic<>(this);
+            heuristic = new RandomExplorationHeuristic<>(this);
+        } else {
+            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+        }
+
+        setupInitialState();
+
+        while (heuristic.somethingLeftToExplore() && !isFinished()) {
+            heuristic.expand();
+        }
+
+        // TODO: makes test suite fail. Check it.
+        assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
+
+        statistics.end();
+
+        // System.out.print(statistics);
+
+        LTS<Long,Action> result;
+
+        if(isGoal(initial)){
+            result = buildDirector();
+        } else {
+            result = null;
+        }
+
+        return result;
+    }
+
+    public void setupSynthesis(
+            List<LTS<State, Action>> ltss,
+            Set<Action> controllable,
+            boolean reachability,
+            HashMap<Integer, Integer> guarantees,
+            HashMap<Integer, Integer> assumptions)
+    {
+
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
@@ -133,40 +176,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         base = new TransitionSet<>(this.ltss, alphabet);
         allowed = base.clone();
         defaultTargets = buildDefaultTargets();
+    }
 
-        if(mode == HeuristicMode.Interactive){
-            heuristic = new InteractiveExplorationHeuristic<>(this);
-        } else if(mode == HeuristicMode.Random) {
-            // heuristic = new FrontierListExplorationHeuristic<>();
-            heuristic = new RandomExplorationHeuristic<>();
-        } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-        }
-
+    void setupInitialState(){
         initial = buildInitialState();
         heuristic.setInitialState(initial);
-
-        while (heuristic.somethingLeftToExplore() && !isFinished()) {
-
-            Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = heuristic.getNextAction();
-            Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
-            heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond(), child);
-        }
-
-        // TODO: makes test suite fail. Check it.
-        assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
-
-        statistics.end();
-
-        LTS<Long,Action> result;
-
-        if(isGoal(initial)){
-            result = buildDirector();
-        } else {
-            result = null;
-        }
-
-        return result;
     }
 
     public boolean isFinished(){
@@ -231,16 +245,18 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists.
      * @return*/
-    private Compostate<State, Action> expand(Compostate<State, Action> state, HAction<State, Action> action) {
-        Compostate<State, Action> child = buildCompostate(getChildStates(state, action));
+    void expand(Compostate<State, Action> state, HAction<State, Action> action) {
+         Compostate<State, Action> child = buildCompostate(getChildStates(state, action));
         statistics.incExpandedTransitions();
         state.addChild(action, child);
         child.addParent(action, state);
+        // System.err.println("Expanding "+state+" -> "+action+" -> "+child);
 
         heuristic.notifyExpandingState(state, action, child);
         open(state, action, child);
         child.setExpanded();
-        return child;
+
+        heuristic.expansionDone(state, action, child);
     }
 
     List<State> getChildStates(Compostate<State, Action> state, HAction<State, Action> action) {
@@ -251,7 +267,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if (image == null || image.isEmpty()) {
                 if (ltss.get(i).getActions().contains(action.getAction())) { // tau does not belong to the lts alphabet, yet it may have a valid image, but I do not want taus at this stage
                     transitions.clear();
-                    // // System.err.println("Invalid action: " + action);
+                    // System.err.println("Invalid action: " + action);
                     return null; // do not expand a state through an invalid action
                 }
                 image = singleton(parentStates.get(i));
@@ -657,7 +673,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             if(!(targets.contains(child) || isGoal(child))){
                 heuristic.notifyStateIsNone(state);
                 return true;
-            } else{
+            } else {
                 existsOneThatStays = true;
             }
         }
@@ -679,7 +695,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()){
             if(isError(child)){
                 return true;
-            } else {
+            } else if(child != state){
                 existsActionLeadingToNoneOrGoal = true;
             }
         }
@@ -690,7 +706,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()){
-            if(!isError(child)) existsActionLeadingToNoneOrGoal = true;
+            if(!isError(child)/* && child != state*/) existsActionLeadingToNoneOrGoal = true;
         }
 
         heuristic.notifyStateIsNone(state);

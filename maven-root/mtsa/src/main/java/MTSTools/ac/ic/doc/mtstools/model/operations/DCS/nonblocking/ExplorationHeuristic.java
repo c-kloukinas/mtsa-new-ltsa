@@ -5,7 +5,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 
 public interface ExplorationHeuristic<State, Action> {
 
-
     void setInitialState(Compostate<State, Action> initial);
 
     boolean somethingLeftToExplore();
@@ -29,4 +28,6 @@ public interface ExplorationHeuristic<State, Action> {
     boolean hasUncontrollableUnexplored(Compostate<State, Action> state);
 
     void initialize(Compostate<State, Action> state);
+
+    void expand();
 }

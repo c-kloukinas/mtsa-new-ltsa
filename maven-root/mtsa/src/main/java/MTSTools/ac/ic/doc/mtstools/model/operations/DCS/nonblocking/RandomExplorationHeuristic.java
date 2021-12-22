@@ -7,19 +7,20 @@ import java.util.Random;
 
 public class RandomExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
 
-    RandomExplorationHeuristic() {
-        super();
+    private Random rand;
+
+    RandomExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
+        super(dcs);
+        this.rand = new Random();
+        long seed = rand.nextLong();
+        rand.setSeed(seed);
+        System.out.println("Random seed for heuristic: "+seed);
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        explorationFrontier.removeIf(stateAction -> !stateAction.getFirst().isStatus(Status.NONE));
         assert explorationFrontier.size() > 0;
         float maxActionValue = 0;
         int maxAction = 0;
-        Random rand = new Random();
-        long seed = rand.nextLong();
-        rand.setSeed(seed);
-        // System.out.println("Random seed for heuristic: "+seed);
 
         for(int i = 0; i < explorationFrontier.size(); i++){
             float val = rand.nextFloat();
@@ -28,12 +29,6 @@ public class RandomExplorationHeuristic<State, Action> extends FrontierListExplo
                 maxAction = i;
             }
         }
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.remove(maxAction);
-
-        stateAction.getFirst().unexploredTransitions--;
-        if(!stateAction.getSecond().isControllable())
-            stateAction.getFirst().uncontrollableUnexploredTransitions--;
-
-        return stateAction;
+        return explorationFrontier.remove(0);
     }
 }

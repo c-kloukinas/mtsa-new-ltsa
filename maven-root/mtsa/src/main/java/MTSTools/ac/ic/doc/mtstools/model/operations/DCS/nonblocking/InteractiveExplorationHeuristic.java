@@ -1,45 +1,49 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import jargs.gnu.CmdLineParser;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
+import ltsa.ui.StandardOutput;
+import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
+import py4j.GatewayServer;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.Random;
 import java.util.Scanner;
+import java.util.Vector;
 
 public class InteractiveExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
 
-    private final DirectedControllerSynthesisNonBlocking<State,Action> dcs;
     private final Scanner scanner;
 
     InteractiveExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State,Action> dcs) {
-        super();
-        this.dcs = dcs;
+        super(dcs);
         this.scanner = new Scanner(System.in);
     }
 
     public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
         if(dcs.isFinished()){
             System.out.println("done");
-        } else {
-            System.out.println("continue");
         }
     }
 
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        explorationFrontier.removeIf(stateAction -> !stateAction.getFirst().isStatus(Status.NONE));
-
+        System.out.println("continue");
         System.out.println(explorationFrontier.size());
         for(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier){
             printFeatures(stateAction);
         }
-
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.remove(Integer.parseInt(scanner.nextLine()));
-
-        stateAction.getFirst().unexploredTransitions--;
-        if(!stateAction.getSecond().isControllable())
-            stateAction.getFirst().uncontrollableUnexploredTransitions--;
-
-        return stateAction;
+        return explorationFrontier.remove(Integer.parseInt(scanner.nextLine()));
+        // return explorationFrontier.remove((new Random().nextInt(explorationFrontier.size())));
     }
 
     private void printFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){

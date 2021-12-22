@@ -167,7 +167,7 @@ public class Compostate<State, Action> {
 
     /** Sets this state's status. */
     public void setStatus(Status status) {
-        //System.err.println(this + " status was: " + this + " now is: " + status);
+        // System.err.println(this + " status was: " + this.status + " now is: " + status);
         if (this.status != Status.ERROR || status == Status.ERROR)
             this.status = status;
     }

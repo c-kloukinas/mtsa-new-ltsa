@@ -5,7 +5,6 @@ import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionResult;
 import MTSSynthesis.ar.dc.uba.model.condition.*;
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
 import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.language.SingleSymbol;
@@ -54,6 +53,7 @@ import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
 import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
+import org.junit.Assert;
 
 import java.util.*;
 import java.util.Map.Entry;
@@ -817,9 +817,11 @@ public class TransitionSystemDispatcher {
 
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+
         if (stats.length > 0){ //if the optional parameter was used, save statistics values there
             stats[0].copyValues(statistics);
         }
+
 		if (controller != null) {
 			CompactState compState = MTSToAutomataConverter.getInstance().convert(
 				new MTSAdapter<Long, String>(controller), compositeState.getName());
@@ -844,6 +846,125 @@ public class TransitionSystemDispatcher {
         MTS<Long, String> refinedMTS = AutomataToMTSConverter.getInstance().convert(refined);
         MTS<Long, String> refinesMTS = AutomataToMTSConverter.getInstance().convert(refines);
         return isRefinement(refinesMTS, refines.name, refinedMTS, refined.name, ss, output);
+    }
+
+    /*stats is meant to be modified with relevant data to output*/
+    public static DirectedControllerSynthesisNonBlocking<Long, String> hcsInteractive(CompositeState compositeState, final LTSOutput output, Statistics... stats) {
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if(!goal.getFaults().isEmpty()){
+            output.outln("Failure tag is not supported for heuristic analysis.");
+            return null;
+        }
+
+        if (!(goal.getGuarantees().isEmpty() ^ goal.getMarking().isEmpty())) {
+            output.outln("Marking or liveness requirements (only one of them) are required for heuristic analysis.");
+            return null;
+        }
+        if (!goal.getMarking().isEmpty() && goal.getAssumptions().size() > 1) {
+            output.outln("Multiple assumptions are not supported by the heuristic analysis when using marking as goals.");
+            return null;
+        }
+
+        // ltss
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            ltss.add(lts);
+        }
+
+        // goal (marked or blocking)
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        LTS<Long,String> formulaLTS;
+        HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
+        HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        if (!goal.getGuarantees().isEmpty()) { // blocking
+            for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
+                Formula a = goal.getAssumptions().get(ai);
+                NotFormula notA = new NotFormula(a);
+                formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
+                ltss.add(formulaLTS);
+                assumptions.put(ai, ltss.size()-1);
+            }
+            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                formulaLTS = ftm.translate(g);
+                ltss.add(formulaLTS);
+                guarantees.put(gi, ltss.size()-1);
+            }
+        } else { // non blocking
+            Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
+            for (String action : actions)
+                (goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
+            formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+            ltss.add(0,formulaLTS);
+        }
+
+        if (!goal.getGuarantees().isEmpty() && goal.getFluents().stream().anyMatch(f -> f.getName().equals("tick_a"))) {
+            //remove potential unwanted "*" actions related to "tick". This is a hack to optimize cases translated from synchronous systems.
+            for (int asm : assumptions.values()) {
+                if (ltss.get(asm).getActions().contains("*")) {
+                    ltss.get(asm).removeAction("*");
+                }
+            }
+            for (int gar : guarantees.values()) {
+                if (ltss.get(gar).getActions().contains("*")) {
+                    ltss.get(gar).removeAction("*");
+                }
+            }
+            output.outln("CAREFUL: when using the \"tick\" action as an event while modeling synchronous" +
+                    "systems, do not use other actions as events, since to optimize \"tick\", other actions" +
+                    "will ignore actions of the plant not in the LTL_property.");
+        }
+
+        Set<String> propertiesActions = new HashSet<>();
+        Set<String> plantActions = new HashSet<>();
+        int plantComponents = compositeState.getMachines().size();
+        for (int ltsindex = 0; ltsindex < ltss.size(); ltsindex++){
+            if (ltsindex < plantComponents) {
+                plantActions.addAll(ltss.get(ltsindex).getActions());
+            }else{
+                propertiesActions.addAll(ltss.get(ltsindex).getActions());
+            }
+        }
+        plantActions.remove("tau");  //tau represents internal computation, it doesn't matter for these checks
+        propertiesActions.remove("tau");
+
+        if (propertiesActions.contains("*")) {
+            for (int asm : assumptions.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(asm);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            for (int gar : guarantees.values()) {
+                MarkedLTSImpl<Long, String> current = (MarkedLTSImpl<Long, String>) ltss.get(gar);
+                ftm.populateAsterisk(current, plantActions);
+                current.removeAction("*");
+            }
+            propertiesActions.remove("*");
+        }
+
+        if(!plantActions.containsAll(propertiesActions)) {
+            output.outln("Assumptions and Guarantees cant include actions that are not permited by the plant");
+            propertiesActions.removeAll(plantActions);
+            output.outln("the actions missing from the plant are: " + propertiesActions.toString());
+            return null;
+        }
+
+        Assert.assertTrue("Interactive synthesis not implemented for Blocking", goal.isNonBlocking());
+        DirectedControllerSynthesisNonBlocking<Long,String> dcs = new DirectedControllerSynthesisNonBlocking<>();
+
+        output.outln("***********************************************************************************");
+        output.outln("Synthesizing controller by DCS...");
+
+        dcs.setupSynthesis(
+                ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+
+        return dcs;
     }
 
     /**
@@ -2458,11 +2579,10 @@ public class TransitionSystemDispatcher {
                 String[] alphabetArray = currentComposition.getAlphabet();
                 Set<String> alphabet = new HashSet<String>(Arrays.asList(alphabetArray));
 
-                mts.addState(new Long(-1));
+                mts.addState((long) -1);
                 for (Long state : states) {
                     if (state != -1) {
-                        Set<String> posibleTransitions = new HashSet<String>();
-                        posibleTransitions.addAll(alphabet);
+                        Set<String> posibleTransitions = new HashSet<String>(alphabet);
                         BinaryRelation<String, Long> transitionsFromState = mts
                                 .getTransitions(state, TransitionType.REQUIRED);
                         for (Pair<String, Long> pair : transitionsFromState) {
@@ -2471,7 +2591,7 @@ public class TransitionSystemDispatcher {
 
                         for (String transitionLabel : posibleTransitions) {
                             if (compositeState.actionsToErrorSet == null || compositeState.actionsToErrorSet.contains(transitionLabel)) {
-                                mts.addTransition(state, transitionLabel, new Long(-1), TransitionType.REQUIRED);
+                                mts.addTransition(state, transitionLabel, (long) -1, TransitionType.REQUIRED);
                             }
                         }
                     }
