@@ -2,35 +2,38 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import jargs.gnu.CmdLineParser;
 
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.FloatBuffer;
 import java.util.LinkedList;
 
-import lejos.util.Matrix;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
-import py4j.GatewayServer;
 
 import static org.junit.Assert.*;
 
+/** This class can be used from python with jpype */
 public class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
 
-    int numberOfFeatures = 2;
+    int numberOfFeatures = 13;
+    int n;
+    int k;
+    String problem;
+    private FloatBuffer featuresBuffer;
 
     public DCSForPython() {
         super();
     }
 
     /** restarts synthesis for a given fsp */
-    public void startSynthesis(String filename) {
-
-        LTSInput input = new LTSInputString(readFile(filename));
-        LTSOutput output = new StandardOutput();
+    public void startSynthesis(String problem, int n, int k, String inputStartingDirectory) {
+        this.n = n;
+        this.k = k;
+        this.problem = problem;
 
         String currentDirectory = null;
         try {
@@ -38,6 +41,11 @@ public class DCSForPython extends FrontierListExplorationHeuristic<Long, String>
         } catch (IOException e) {
             e.printStackTrace();
         }
+
+        String filename = inputStartingDirectory+"fsp/"+problem+"/"+problem+"-"+n+"-"+k+".fsp";
+
+        LTSInput input = new LTSInputString(readFile(filename));
+        LTSOutput output = new StandardOutput();
 
         LTSCompiler compiler = new LTSCompiler(input, output, currentDirectory);
         compiler.compile();
@@ -76,19 +84,49 @@ public class DCSForPython extends FrontierListExplorationHeuristic<Long, String>
         return this.explorationFrontier.size();
     }
 
-    public Double[][] getActions(){
-        Double[][] features = new Double[this.explorationFrontier.size()][numberOfFeatures];
-        for(int i = 0; i < this.explorationFrontier.size(); i++){
-            Pair<Compostate<Long, String>, HAction<Long, String>> stateAction = this.explorationFrontier.get(i);
+    public void initializeFeaturesBuffer(FloatBuffer b){
+        this.featuresBuffer = b;
+    }
+
+    public FloatBuffer getActions(){
+        featuresBuffer.clear();
+        for (Pair<Compostate<Long, String>, HAction<Long, String>> stateAction : this.explorationFrontier) {
             Compostate<Long, String> state = stateAction.getFirst();
             HAction<Long, String> action = stateAction.getSecond();
 
-            features[i][0] = stateAction.getSecond().isControllable() ? 1.0 : 0.0;
+            featuresBuffer.put(stateAction.getSecond().isControllable() ? 1.0f : 0.0f);
 
             Compostate<Long, String> child = this.dcs.compostates.get(this.dcs.getChildStates(state, action));
-            features[i][1] = (child == null) ? 1.0 : 0.0;
+            featuresBuffer.put((child == null) ? 1.0f : 0.0f);
+
+            if (child != null) {
+                featuresBuffer.put(child.isStatus(Status.GOAL) ? 1.0f : -1.0f);
+                featuresBuffer.put(child.isStatus(Status.ERROR) ? 1.0f : -1.0f);
+                featuresBuffer.put(child.isStatus(Status.NONE) ? 1.0f : -1.0f);
+                featuresBuffer.put(child.marked ? 1.0f : -1.0f);
+                featuresBuffer.put((float) child.getTransitions().size());
+                if (child.getTransitions().size() > 0) {
+                    featuresBuffer.put(((float) child.uncontrollableTransitions) / child.getTransitions().size());
+                    featuresBuffer.put(((float) child.unexploredTransitions) / child.getTransitions().size());
+                } else {
+                    featuresBuffer.put(0.0f);
+                    featuresBuffer.put(0.0f);
+                }
+            } else {
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f); // si no está explorado, asumimos 0 transiciones
+                featuresBuffer.put(1.0f); // asumimos todas no controlables
+                featuresBuffer.put(1.0f); // todas no exploradas
+            }
+            featuresBuffer.put((float) state.getDepth());
+            featuresBuffer.put(((float) state.unexploredTransitions) / state.getTransitions().size());
+            featuresBuffer.put((float) this.n);
+            featuresBuffer.put((float) this.k);
         }
-        return features;
+        return featuresBuffer;
     }
 
     public Pair<Compostate<Long, String>, HAction<Long, String>> getNextAction(){
@@ -111,12 +149,12 @@ public class DCSForPython extends FrontierListExplorationHeuristic<Long, String>
     }
 
     public static void main(String[] args) {
-        DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.Interactive;
-
+        // This main is for testing purposes
         DCSForPython env = new DCSForPython();
-
-        GatewayServer server = new GatewayServer(env);
-        server.start();
+        env.startSynthesis("AT", 1, 1, "../../../");
+        while(!env.isFinished()){
+            env.expandAction(0);
+        }
     }
 
     private static String readFile(String filename) {
@@ -134,11 +172,5 @@ public class DCSForPython extends FrontierListExplorationHeuristic<Long, String>
             System.exit(1);
         }
         return result;
-    }
-
-    private static void showUsage() {
-        String usage= "Directed Synthesis for Python usage:\n" +
-                "\tmtsa.jar -i <FSP FILE> \n\n";
-        System.out.print(usage);
     }
 }

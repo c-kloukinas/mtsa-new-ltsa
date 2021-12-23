@@ -1,24 +1,9 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import jargs.gnu.CmdLineParser;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.*;
-import ltsa.ui.StandardOutput;
-import ltsa.updatingControllers.synthesis.UpdatingControllersUtils;
-import py4j.GatewayServer;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
-import java.util.Random;
 import java.util.Scanner;
-import java.util.Vector;
 
 public class InteractiveExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
 

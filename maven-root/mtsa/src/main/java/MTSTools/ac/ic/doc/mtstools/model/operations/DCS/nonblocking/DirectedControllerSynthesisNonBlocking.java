@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Interactive;
+    public static HeuristicMode mode = HeuristicMode.Random;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -133,8 +133,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
 
         statistics.end();
-
-        // System.out.print(statistics);
 
         LTS<Long,Action> result;
 
