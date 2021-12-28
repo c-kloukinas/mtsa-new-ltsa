@@ -279,9 +279,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
 
 
-            HashSet<Pair<Compostate<State, Action>, Recommendation<State, Action> >> trivialClosure = new HashSet<>();
-            trivialClosure.add(new Pair<>(next, nextAction));
-            doOpenClosure(trivialClosure); // Esto llama al expand por cada estado.
+            //HashSet<Pair<Compostate<State, Action>, Recommendation<State, Action> >> trivialClosure = new HashSet<>();
+            //trivialClosure.add(new Pair<>(next, nextAction));
+            doOpenClosure(new Pair<>(next, nextAction)); // Esto llama al expand por cada estado.
         }
 
         // TODO: makes test suite fail. Check it.
@@ -385,26 +385,15 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     }
 
 
-    private void doOpenClosure(Set<Pair<Compostate<State, Action>, Recommendation<State, Action> >> closure) {
+    private void doOpenClosure(Pair<Compostate<State, Action>, Recommendation<State, Action> > inputPair) {
+      Compostate<State, Action> compostate = inputPair.getFirst();
+      if (!compostate.isLive() || compostate.getStates() == null)
+        return;
+      compostate.inOpen = false;
+      if((isError(compostate) || inputPair.getSecond()==null)){setError(compostate);}
+      else{expandClosure(inputPair);}
 
-        Set<Pair<Compostate<State, Action>, Recommendation<State, Action> >> errorClosure = new HashSet<>(closure);
 
-        errorClosure.removeIf((Pair<Compostate<State, Action>, Recommendation<State, Action> > pair) -> (!pair.getFirst().isLive() || pair.getFirst().getStates() == null ));
-
-        Set<Pair<Compostate<State, Action>, Recommendation<State, Action> >> nonliveSet = new HashSet<>(errorClosure); // nos ayudara mas tarde
-        for (Pair<Compostate<State, Action>, Recommendation<State, Action> > pair : nonliveSet){pair.getFirst().inOpen = false;}
-
-        // propago los errores juntos.
-
-        errorClosure.removeIf((Pair<Compostate<State, Action>, Recommendation<State, Action> > pair) -> !(isError(pair.getFirst()) || pair.getSecond()==null));
-        HashSet<Compostate<State, Action>> errorSet = new HashSet<>();
-        errorClosure.forEach((Pair<Compostate<State, Action>, Recommendation<State, Action>> pair) -> errorSet.add(pair.getFirst()));
-        broadcastErrorSet(errorSet); // the only real difference
-
-        //me quedo con los que no eran errores
-        closure.removeIf(pair -> pair.getSecond() == null);
-        if(closure.size() == 0){System.out.println("closure is empty");}
-        expandClosure(closure);
 
     }
 
@@ -428,7 +417,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         open(compostate, childCompostate);
     }
 
-    private void expandClosure(Set<Pair<Compostate<State, Action>, Recommendation<State, Action> >> closure) {
+    private void expandClosure(Pair<Compostate<State, Action>, Recommendation<State, Action> > pair) {
         // This method actually expands the plant
         // Let's actually compute closure here. I hope the heuristic wont break.
         List<Compostate<State, Action>> parentStates = new ArrayList<>();
@@ -436,7 +425,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         List<Compostate<State, Action>> childrenQueue = new ArrayList<>();
 
-        for (Pair<Compostate<State, Action>, Recommendation<State, Action> > pair : closure){
+
             Recommendation<State, Action> recommendation = pair.getSecond();
             Compostate<State, Action> state = pair.getFirst();
             HAction<State, Action> action = recommendation.getAction();
@@ -457,7 +446,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             parentStates.add(state);
             childrenStates.add(childCompostate);
             childrenQueue.add(childCompostate);
-        } // by this point, I think the whole plant is valid.
+         // by this point, I think the whole plant is valid.
 
         Set<Compostate<State, Action>> visited = new HashSet<>();
 
@@ -468,7 +457,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 visited.add(frontier);
                 for(HAction<State, Action> transition : frontier.getTransitions()){
                     if(!transition.isControllable()){
-                            Compostate<State, Action> childCompostate = buildCompostate(getChildStates(frontier, transition));
+                            childCompostate = buildCompostate(getChildStates(frontier, transition));
 
                             statistics.incExpandedTransitions();
                             frontier.addChild(transition, childCompostate);
