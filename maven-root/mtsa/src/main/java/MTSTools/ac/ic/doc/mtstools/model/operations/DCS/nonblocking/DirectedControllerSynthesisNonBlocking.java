@@ -266,7 +266,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             Compostate<State, Action> next = open.remove();
 
 
-            // TODO: Como hago la closure?!
+
             evaluate(next);
             // open.removeAll(closure); con esto removemos todos los que evaluate + closure nos den.
             // Set<Pair<Compostate<State, Action>, Recommendation<State, Action> >> closure
@@ -607,7 +607,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 } else {
                     findNewErrors();
                 }
-
                 childrenStates.removeAll(loop); // Sin esta linea no ahorramos trabajo, tampoco hacemos de menos esperaria.
             } else { // otherwise we keep exploring
                 if (!child.isLive()) {
@@ -1088,17 +1087,23 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private void gatherLoopStates(Compostate<State, Action> child) {
         probablyWinningStates.clear();
         loop = new HashSet<>();
+
+
+
         auxiliarListStates.add(child);
 
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate<State, Action> state = auxiliarListStates.get(i);
             for (Compostate<State, Action> successor : dag.getK(state)) {
-                if (loop.add(successor)){
-                    if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
-                    auxiliarListStates.add(successor);
-                }
+
+
+              if (loop.add(successor)){
+                  if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
+                  auxiliarListStates.add(successor);
+              }
             }
         }
+
         auxiliarListStates.clear();
         //assert loop.contains(child); // Check this is an actual loop. THIS ASSERT BREAKS UNDER A FEW TESTS, but ALL TESTS PASS NONETHELESS when commented.
     }
