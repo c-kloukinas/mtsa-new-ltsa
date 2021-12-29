@@ -597,6 +597,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     findNewErrors();
                 }
                 childrenStates.removeAll(loop); // Sin esta linea no ahorramos trabajo, tampoco hacemos de menos esperaria.
+
             } else { // otherwise we keep exploring
                 if (!child.isLive()) {
                     expandChild(parent, child);
@@ -1077,24 +1078,20 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         probablyWinningStates.clear();
         loop = new HashSet<>();
 
-
-
         auxiliarListStates.add(child);
 
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
             Compostate<State, Action> state = auxiliarListStates.get(i);
             for (Compostate<State, Action> successor : dag.getK(state)) {
-
-
               if (loop.add(successor)){
                   if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
                   auxiliarListStates.add(successor);
               }
             }
         }
+        if(!loop.contains(child)){loop.add(child);}
 
         auxiliarListStates.clear();
-        //assert loop.contains(child); // Check this is an actual loop. THIS ASSERT BREAKS UNDER A FEW TESTS, but ALL TESTS PASS NONETHELESS when commented.
     }
 
     /** Returns whether a given state is an error or not. */
