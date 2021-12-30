@@ -361,7 +361,7 @@ public class Compostate<State, Action> {
             if (inOpen = !hasStatusChild(Status.NONE)) {
                 result = this.directedControllerSynthesisNonBlocking.open.add(this);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren()) {
+                for (Pair<HAction<State, Action>, Compostate<State, Action>> transition : getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
                     if (!child.isLive() && child.status == Status.NONE && child.hasValidRecommendation()) // !isGoal(child)
                         result |= child.open();
