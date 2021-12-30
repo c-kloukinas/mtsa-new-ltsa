@@ -386,6 +386,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         } else {
 
             Recommendation<State, Action> recommendation = compostate.nextRecommendation();
+
             if(closureVisited.contains(compostate)){ //already expanded uncontrolled transitions. Avoid reprocess.
                 boolean done = false;
                 while(!done && !recommendation.getAction().isControllable()){
@@ -398,10 +399,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
                 }
             }
-
+            /*
+            de 15 a 49 (con todas ). Si saco esta logica, el retrabajo nos deja en > 1.45min
+            */
             expandClosure(compostate, recommendation);
-
-
             if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
                 compostate.open();
             }
@@ -458,6 +459,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         while(!childrenQueue.isEmpty()){
             Compostate<State, Action> frontier = childrenQueue.remove(0); // may be turned smarter
+
             if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier)){
 
                 closureVisited.add(frontier);
@@ -476,6 +478,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
                             if (isError(childCompostate)){
                                 setError(childCompostate);
+                                closureVisited.add(childCompostate);
                                 // maybe add to closureVisited?
                             } else {
                                 childrenQueue.add(childCompostate);
@@ -600,12 +603,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             Compostate<State, Action> parent = parentStates.get(i);
             child.inOpen = false;
             if(closingALoop(child, parent)){
-                gatherLoopStates(child); //ah re? no lo devuelve?! usa estado GLOBAL?!?! bueno despues miramos.
+                gatherLoopStates(child); // no lo devuelve, usa estado GLOBAL.
                 // En vez de devolverlo, lo almacena como side-effect en loop, un attribute de tipo HashSet<Compostate<State, Action>>
+                // llena los probablyWinning, y limpia el loop.
 
                 //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
                 if(probablyWinningStates.size()>0){
                     findNewGoals();
+
                 } else {
                     findNewErrors();
                 }
@@ -615,9 +620,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     expandChild(parent, child);
                 }
             }
+            // clear aca: 49s
             clearLoopDetection();
         }
-
+        //clearLoopDetection();
     }
 
 
@@ -1094,6 +1100,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             Compostate<State, Action> state = auxiliarListStates.get(i);
             for (Compostate<State, Action> successor : dag.getK(state)) {
               if (loop.add(successor)){
+
                   if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
                   auxiliarListStates.add(successor);
               }
