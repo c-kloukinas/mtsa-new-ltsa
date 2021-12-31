@@ -400,7 +400,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 }
             }
             /*
-            de 15 a 49 (con todas ). Si saco esta logica, el retrabajo nos deja en > 1.45min
+            de 15 a 49 (con todas). Si saco esta logica, el retrabajo nos deja en > 1.45min
             */
             expandClosure(compostate, recommendation);
             if (compostate.isControlled() && compostate.hasValidRecommendation() && !isGoal(compostate) && !isError(compostate))
@@ -455,41 +455,39 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         childrenStates.add(childCompostate);
         childrenQueue.add(childCompostate);
          // by this point, I think the whole plant is valid.
+        boolean use_closure = true; // en cuanto queda con false?
 
-
+        if(use_closure){
         while(!childrenQueue.isEmpty()){
             Compostate<State, Action> frontier = childrenQueue.remove(0); // may be turned smarter
-
-            if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier)){
-
+            if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier) && !isGoal(frontier)){
                 closureVisited.add(frontier);
-                for(HAction<State, Action> transition : frontier.getTransitions()){
-                    if(!transition.isControllable()){
+                for(HAction<State, Action> transition : frontier.getUncontrollableTransitions()){
                         childCompostate = buildCompostate(getChildStates(frontier, transition));
                         statistics.incExpandedTransitions();
-                            frontier.addChild(transition, childCompostate);
-                            childCompostate.addParent(transition, frontier);
+                        frontier.addChild(transition, childCompostate);
+                        childCompostate.addParent(transition, frontier);
+                        childCompostate.setTargets(frontier.getTargets());
+                        if (childCompostate.marked)
+                            childCompostate.addTargets(childCompostate);
+                        if (!childCompostate.isEvaluated())
+                            abstraction.eval(childCompostate);
 
-                            childCompostate.setTargets(frontier.getTargets());
-                            if (childCompostate.marked)
-                                childCompostate.addTargets(childCompostate);
-                            if (!childCompostate.isEvaluated())
-                                abstraction.eval(childCompostate);
-
-                            if (isError(childCompostate)){
-                                setError(childCompostate);
-                                closureVisited.add(childCompostate);
-                                // maybe add to closureVisited?
-                            } else {
-                                childrenQueue.add(childCompostate);
-                            }
-
-                            parentStates.add(frontier);
-                            childrenStates.add(childCompostate);
+                        if (isError(childCompostate)){
+                            setError(childCompostate);
+                            closureVisited.add(childCompostate);
+                            // maybe add to closureVisited?
+                        } else {
+                            childrenQueue.add(childCompostate);
                         }
-                    }
+
+                        parentStates.add(frontier);
+                        childrenStates.add(childCompostate);
+                        }
                 }
             }
+
+        }
 
         openClosure(parentStates, childrenStates);
 
@@ -534,10 +532,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private void open(Compostate<State, Action> parent, Compostate<State, Action> child) {
         assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless
 
-        // TODO : Lots of magic here
-        if (isError(child) ){
+        if (isError(child)){
             propagateError(newHashSet(child), newHashSet(parent));
-
         } else if (isGoal(child) ){
             propagateGoal(newHashSet(child), newHashSet(parent));
 
@@ -564,38 +560,41 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     // QUEREMOS QUE ESTO ANDE
     private void openClosure(List<Compostate<State, Action>> parentStates, List<Compostate<State, Action>> childrenStates) {
         //assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless. This could be assert "first" is in open.
-        //System.err.println(parent.toString() + " -> " + recommendation.toString() + " -> " + child.toString());
-        // TODO : final frontier
 
         assertTrue(parentStates.size() == childrenStates.size());
 
         Set<Compostate<State, Action>> errorChildren = new HashSet<>();
         Set<Compostate<State, Action>> errorParents = new HashSet<>();
-
-        Collections.reverse(parentStates); // actually any ordering is good
-        Collections.reverse(childrenStates);
-
-        for(int i = 0 ; i < childrenStates.size() ; i++){
-            if(isError(childrenStates.get(i))){
-                errorChildren.add(childrenStates.get(i));
-                errorParents.add(parentStates.get(i));
-            }
-        }
-        if(errorChildren.size() > 0){
-            propagateError(errorChildren, errorParents);
-        }
-
         Set<Compostate<State, Action>> goalChildren = new HashSet<>();
         Set<Compostate<State, Action>> goalParents = new HashSet<>();
+
+        //Collections.reverse(parentStates); // actually any ordering is good
+        //Collections.reverse(childrenStates); // con esto y all junto, 49s. Sin esto y all junto, 15s?!
+        // also importo remover prematuramente
+
         for(int i = 0 ; i < childrenStates.size() ; i++){
-            if(isGoal(childrenStates.get(i))){
-                goalChildren.add(childrenStates.get(i));
+            Compostate<State, Action> childState = childrenStates.get(i);
+            if(isError(childState)){
+                errorChildren.add(childState);
+                errorParents.add(parentStates.get(i));
+            }
+
+            if(isGoal(childState)){
+                goalChildren.add(childState);
                 goalParents.add(parentStates.get(i));
             }
         }
 
+        if(errorChildren.size() > 0){
+            propagateError(errorChildren, errorParents);
+            parentStates.removeAll(errorParents);
+            childrenStates.removeAll(errorChildren);
+        }
+
         if(goalChildren.size() > 0){
             propagateGoal(goalChildren, goalParents);
+            parentStates.removeAll(goalParents);
+            childrenStates.removeAll(goalChildren);
         }
 
         for(int i = 0; i < childrenStates.size(); i++){
@@ -606,11 +605,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 gatherLoopStates(child); // no lo devuelve, usa estado GLOBAL.
                 // En vez de devolverlo, lo almacena como side-effect en loop, un attribute de tipo HashSet<Compostate<State, Action>>
                 // llena los probablyWinning, y limpia el loop.
-
+                // pensar si correr todos los gather loop y luego los findnewgoals
                 //only if we discovered a new Compostate for the loop or if the action was uncontrollable we can find new goals.
                 if(probablyWinningStates.size()>0){
                     findNewGoals();
-
                 } else {
                     findNewErrors();
                 }
