@@ -521,6 +521,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return set;
     }
 
+
+
     /** Opens a given child state following a recommendation from a parent.
      *  This method distinguishes between reachability and liveness.
      *  If the child to "open" is a goal (or closes a loop over a marked state)
@@ -597,11 +599,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             childrenStates.removeAll(goalChildren);
         }
 
+        HashSet<Compostate<State, Action>> allLoops = new HashSet<>();
+
         for(int i = 0; i < childrenStates.size(); i++){
             Compostate<State, Action> child = childrenStates.get(i);
             Compostate<State, Action> parent = parentStates.get(i);
             child.inOpen = false;
-            if(closingALoop(child, parent)){
+            if(!allLoops.contains(child) && closingALoop(child, parent)){
                 gatherLoopStates(child); // no lo devuelve, usa estado GLOBAL.
                 // En vez de devolverlo, lo almacena como side-effect en loop, un attribute de tipo HashSet<Compostate<State, Action>>
                 // llena los probablyWinning, y limpia el loop.
@@ -612,7 +616,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 } else {
                     findNewErrors();
                 }
-                childrenStates.removeAll(loop); // Sin esta linea no ahorramos trabajo, tampoco hacemos de menos esperaria.
+                allLoops.addAll(loop); // Sin esta linea no ahorramos trabajo, tampoco hacemos de menos esperaria.
             } else { // otherwise we keep exploring
                 if (!child.isLive()) {
                     expandChild(parent, child);
