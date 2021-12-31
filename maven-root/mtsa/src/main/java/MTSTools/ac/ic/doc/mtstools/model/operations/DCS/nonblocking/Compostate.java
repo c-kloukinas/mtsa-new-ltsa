@@ -391,6 +391,12 @@ public class Compostate<State, Action> {
         return transitions;
     }
 
+    /** Returns the set of uncontrollable actions enabled from this composed state. */
+    public Set<HAction<State, Action>> getUncontrollableTransitions() {
+        Set<HAction<State, Action>> uncontrollableTransitions = new HashSet<>(transitions);
+        uncontrollableTransitions.removeIf((HAction<State, Action> action) -> action.isControllable());
+        return uncontrollableTransitions;
+    }
 
     /** Initializes the set of actions enabled from this composed state. */
     private Set<HAction<State, Action>> buildTransitions() { // Note: here I can code the wia and ia behavior for non-deterministic ltss
