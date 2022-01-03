@@ -454,10 +454,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         parentStates.add(state);
         childrenStates.add(childCompostate);
         childrenQueue.add(childCompostate);
-         // by this point, I think the whole plant is valid.
-        boolean use_closure = true; // en cuanto queda con false?
+         // by this point, the whole plant is valid.
 
-        if(use_closure){
         while(!childrenQueue.isEmpty()){
             Compostate<State, Action> frontier = childrenQueue.remove(0); // may be turned smarter
             if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier) && !isGoal(frontier)){
@@ -476,7 +474,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         if (isError(childCompostate)){
                             setError(childCompostate);
                             closureVisited.add(childCompostate);
-                            // maybe add to closureVisited?
                         } else {
                             childrenQueue.add(childCompostate);
                         }
@@ -486,8 +483,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         }
                 }
             }
-
-        }
 
         openClosure(parentStates, childrenStates);
 
@@ -574,6 +569,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         //Collections.reverse(childrenStates); // con esto y all junto, 49s. Sin esto y all junto, 15s?!
         // also importo remover prematuramente
 
+
         for(int i = 0 ; i < childrenStates.size() ; i++){
             Compostate<State, Action> childState = childrenStates.get(i);
             if(isError(childState)){
@@ -589,23 +585,19 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         if(errorChildren.size() > 0){
             propagateError(errorChildren, errorParents);
-            parentStates.removeAll(errorParents);
-            childrenStates.removeAll(errorChildren);
         }
 
         if(goalChildren.size() > 0){
             propagateGoal(goalChildren, goalParents);
-            parentStates.removeAll(goalParents);
-            childrenStates.removeAll(goalChildren);
         }
 
-        HashSet<Compostate<State, Action>> allLoops = new HashSet<>();
 
+        HashSet<Compostate<State, Action>> allLoops = new HashSet<>();
         for(int i = 0; i < childrenStates.size(); i++){
             Compostate<State, Action> child = childrenStates.get(i);
             Compostate<State, Action> parent = parentStates.get(i);
             child.inOpen = false;
-            if(!allLoops.contains(child) && closingALoop(child, parent)){
+            if(!allLoops.contains(child) && parent.isStatus(Status.NONE) && closingALoop(child, parent)){
                 gatherLoopStates(child); // no lo devuelve, usa estado GLOBAL.
                 // En vez de devolverlo, lo almacena como side-effect en loop, un attribute de tipo HashSet<Compostate<State, Action>>
                 // llena los probablyWinning, y limpia el loop.
