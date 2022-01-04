@@ -269,10 +269,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             // Main loop
             Compostate<State, Action> next = open.remove();
             evaluate(next);
-            // open.removeAll(closure); con esto removemos todos los que evaluate + closure nos den.
-            // Set<Pair<Compostate<State, Action>, Recommendation<State, Action> >> closure
-            // queremos generarla. Hay que poder explorar el grafo y luego remover los compostates.
-            // Posiblemente enviarlos aunque redundantes para no recomputarlos.
             //System.out.println(next);
             doOpenClosure(next); // Esto llama al expand por cada estado.
         }
@@ -554,7 +550,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         clearLoopDetection();
     }
 
-    // QUEREMOS QUE ESTO ANDE
+
     private void openClosure(List<Compostate<State, Action>> parentStates, List<Compostate<State, Action>> childrenStates) {
         //assert(!isError(parent) && !isGoal(parent));  //the parent should be NONE, otherwise exploring is useless. This could be assert "first" is in open.
 
@@ -591,7 +587,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             propagateGoal(goalChildren, goalParents);
         }
 
-
         HashSet<Compostate<State, Action>> allLoops = new HashSet<>();
         for(int i = 0; i < childrenStates.size(); i++){
             Compostate<State, Action> child = childrenStates.get(i);
@@ -608,6 +603,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 } else {
                     findNewErrors();
                 }
+                //loop.removeIf((Compostate<State, Action> state) -> state.isStatus(Status.NONE));
                 allLoops.addAll(loop); // Sin esta linea no ahorramos trabajo, tampoco hacemos de menos esperaria.
             } else { // otherwise we keep exploring
                 if (!child.isLive()) {
@@ -1094,7 +1090,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             Compostate<State, Action> state = auxiliarListStates.get(i);
             for (Compostate<State, Action> successor : dag.getK(state)) {
               if (loop.add(successor)){
-
                   if(successor.hasGoalChild() || successor.marked) probablyWinningStates.add(successor);
                   auxiliarListStates.add(successor);
               }
@@ -1218,14 +1213,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         while (!descendants.isEmpty()) {
             Compostate<State, Action> successor = descendants.remove();
-            assertTrue("we added to the director a non goal state",successor.isStatus(Status.GOAL));
+            assertTrue("we added to the director a non goal state", successor.isStatus(Status.GOAL));
             for (Pair<HAction<State, Action>, Compostate<State, Action>> transition : successor.getExploredChildren()) {
                 //we could simply add all uncontrollable children but we need the "action"
 
                 Action action = transition.getFirst().getAction();
                 Compostate<State, Action> child = transition.getSecond();
-
-                assertTrue("All Goal states should know their best distance to a marked state",successor.getBestControllable().getFirst()!=-1);
+                //assertTrue("All Goal states should know their best distance to a marked state", successor.getBestControllable().getFirst()!=-1);
                 boolean toAdd = false;
                 if(!transition.getFirst().isControllable()){
                     assertTrue("there is an uncontrollable transition to non-Goal state in the controller", child.isStatus(Status.GOAL));
