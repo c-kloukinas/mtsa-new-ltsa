@@ -210,21 +210,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return this.bestDistToWinLoop;
     }
 
-    /** Returns whether the iterator points to a valid recommendation. */
-    public boolean hasValidRecommendation() {
-        return /*isEvaluated()*/recommendations != null/**/ && recommendation != null; // replaced during aggressive inlining
-    }
-
-    /** Returns whether the iterator points to a valid uncontrollable recommendation. */
-    public boolean hasValidUncontrollableRecommendation() {
-        return /*hasValidRecommendation()*/recommendation != null/**/ && !recommendation.getAction().isControllable(); // replaced during aggressive inlining
-    }
-
-    /** Returns whether the iterator points to a valid controllable recommendation. */
-    public boolean hasValidControllableRecommendation() { //strongly relies on recommendations being uncontrollable first and controllable last
-        return recommendation != null && recommendations.get(recommendations.size() - 1).getAction().isControllable();
-    }
-
     public boolean hasGoalChild(){
         return hasGoalChild;
     }

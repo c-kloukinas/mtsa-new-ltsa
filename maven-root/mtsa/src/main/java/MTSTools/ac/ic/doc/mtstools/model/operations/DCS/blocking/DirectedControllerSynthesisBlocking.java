@@ -428,8 +428,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         boolean hasUncontrollableToUnexplored = false;
         boolean hasUncontrollableToTargetOrGoal = false;
 
-        if(v.hasValidRecommendation()){
-            if(v.hasValidUncontrollableRecommendation()){
+        if(!heuristic.fullyExplored(v)){
+            if(heuristic.hasUncontrollableUnexplored(v)){
                 hasUncontrollableToUnexplored = true;
             } else{
                 hasControllableToUnexplored = true;
@@ -494,7 +494,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             ++loopID;
         }
         for (Compostate<State, Action> state:loop){
-            if(!newGoals.contains(state) && state.hasValidRecommendation()) heuristic.notifyStateIsNone(state);
+            if(!newGoals.contains(state) && !heuristic.fullyExplored(state)) heuristic.notifyStateIsNone(state);
         }
         return newGoals;
     }
@@ -657,7 +657,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         statesToReopen.removeAll(propagatedGoals);
         for(Compostate<State, Action> state : statesToReopen){
-            if(state.hasValidRecommendation() && state.isStatus(Status.NONE)){
+            if(!heuristic.fullyExplored(state) && state.isStatus(Status.NONE)){
                 heuristic.notifyStateIsNone(state);
             }
         }
@@ -751,8 +751,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         boolean hasControllableToUnexplored = false;
         boolean hasUncontrollableToUnexplored = false;
 
-        if (v.hasValidRecommendation()) {
-            if (v.hasValidUncontrollableRecommendation()) {
+        if (!heuristic.fullyExplored(v)) {
+            if (heuristic.hasUncontrollableUnexplored(v)) {
                 hasUncontrollableToUnexplored = true;
             } else {
                 hasControllableToUnexplored = true;
@@ -802,7 +802,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        return state.hasValidRecommendation() && canAvoidAncestors;
+        return !heuristic.fullyExplored(state) && canAvoidAncestors;
     }
 
     private boolean updateDistanceToWinLoop(Compostate<State, Action> state) {
@@ -846,7 +846,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             }
         }
 
-        if(state.hasValidRecommendation() || hasUncontrollableOut){
+        if(!heuristic.fullyExplored(state) || hasUncontrollableOut){
             return true;
         }
 
