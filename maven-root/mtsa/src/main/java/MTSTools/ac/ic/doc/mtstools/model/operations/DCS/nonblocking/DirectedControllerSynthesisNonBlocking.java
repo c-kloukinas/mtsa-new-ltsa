@@ -603,7 +603,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 } else {
                     findNewErrors();
                 }
-                //loop.removeIf((Compostate<State, Action> state) -> state.isStatus(Status.NONE));
                 allLoops.addAll(loop); // Sin esta linea no ahorramos trabajo, tampoco hacemos de menos esperaria.
             } else { // otherwise we keep exploring
                 if (!child.isLive()) {
@@ -912,7 +911,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return ancestorsSet;
     }
 
-    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrÃ­an unir
+    //fixme esta funcion y gatherWinningTargetsAncestorsForPropagateGoal son muy parecidas, se podrian unir
     private Set<Compostate<State, Action>> gatherWinningTargetsForPropagateError(Set<Compostate<State, Action>> c) {
         Set<Compostate<State, Action>> targets = new HashSet<>();
         for(Compostate<State, Action> state : c) {
