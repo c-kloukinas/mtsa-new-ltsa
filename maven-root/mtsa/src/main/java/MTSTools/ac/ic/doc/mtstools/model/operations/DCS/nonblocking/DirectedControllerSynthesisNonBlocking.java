@@ -764,7 +764,16 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         if(action == null){
             // fixme: tiene sentido tener esto y también a potentially good transition? (tomi)
-            action = state.actionToGoal;
+            if(state.actionToGoal != null){
+                action = state.actionToGoal;
+            } else {
+                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
+                    action = transition.getFirst();
+                    Compostate<State, Action> child = transition.getSecond();
+
+                    if(child.isStatus(Status.GOAL)) break;
+                }
+            }
         }
 
         state.setStatus(Status.GOAL);

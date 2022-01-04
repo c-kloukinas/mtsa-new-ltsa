@@ -184,6 +184,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         initial = buildInitialState();
         heuristic.setInitialState(initial);
+        initial.setExpanded();
         
         while (heuristic.somethingLeftToExplore() && !isFinished()) {
 
@@ -888,7 +889,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
     private boolean closingALoop(Compostate<State, Action> child, Compostate<State, Action> parent) {
         //FIXME refactor rechequear child.isEvaluated vs parent.wasExpanded
-        if (child.wasExpanded() || parent == child){ // if the child has already been considered then we might be closing a loop
+        if (child.wasExpanded()){
             buildAncestorsDAG(child, parent);
             return !dag.getK(child).isEmpty(); // if we closed a loop
         } else {
@@ -983,7 +984,16 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         if(action == null){
             // fixme: tiene sentido tener esto y también a potentially good transition? (tomi)
-            action = state.actionToGoal;
+            if(state.actionToGoal != null){
+                action = state.actionToGoal;
+            } else {
+                for (Pair<HAction<Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
+                    action = transition.getFirst();
+                    Compostate<State, Action> child = transition.getSecond();
+
+                    if(child.isStatus(Status.GOAL)) break;
+                }
+            }
         }
 
         state.setStatus(Status.GOAL);
