@@ -182,7 +182,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
 
         initial = buildInitialState();
-        if(initial.isStatus(Status.NONE)) initial.setInitialState(initial);
+        heuristic.setInitialState(initial);
         
         while (heuristic.somethingLeftToExplore() && !isFinished()) {
 
@@ -965,6 +965,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
     }
 
+    /** Returns whether a given state is a goal or not. */
+    private boolean isNone(Compostate<State, Action> compostate) {
+        return compostate.isStatus(Status.NONE);
+    }
 
     /** Returns whether a given state is a goal or not. */
     private boolean isGoal(Compostate<State, Action> compostate) {

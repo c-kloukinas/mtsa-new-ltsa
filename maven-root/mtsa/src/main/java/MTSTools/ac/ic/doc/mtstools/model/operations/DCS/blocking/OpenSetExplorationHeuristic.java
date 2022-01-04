@@ -1,8 +1,10 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
 
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 public class OpenSetExplorationHeuristic implements ExplorationHeuristic<State, Action> {
@@ -36,5 +38,28 @@ public class OpenSetExplorationHeuristic implements ExplorationHeuristic<State, 
             if (compostate.isControlled() && compostate.hasValidRecommendation() && compostate.isStatus(Status.NONE))
                 compostate.open();
         }
+    }
+
+    /** Adds this state to the open queue (reopening it if was previously closed). */
+    public boolean open() {
+        assertSame("reopening compostate " + toString() + " with status != NONE", status, Status.NONE);
+        boolean result = false;
+        live = true;
+        if (!inOpen) {
+            if (inOpen = !hasStatusChild(Status.NONE)) {
+                result = dcs.open.add(this);
+            } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
+                for (Pair<HAction<Action>, Compostate<State, Action>> transition : getExploredChildren()) {
+                    Compostate<State, Action> child = transition.getSecond();
+                    if (child.isStatus(Status.NONE) && child.hasValidRecommendation()){
+                        if (!child.isLive())// || (!child.inOpen && !transition.getFirst().isControllable()))
+                            result |= child.open();
+                    }
+                }
+                if (inOpen = (!result || isControlled()))
+                    result = dcs.open.add(this);
+            }
+        }
+        return result;
     }
 }
