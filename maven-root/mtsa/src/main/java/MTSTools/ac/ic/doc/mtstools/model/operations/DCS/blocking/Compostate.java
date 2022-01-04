@@ -33,7 +33,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     private int depth;
 
     /** Indicates whether the state is controlled or not. */
-    private boolean controlled;
+    public boolean controlled;
 
     /** Indicates what guarantees the compostate fulfills */
     public final Set<Integer> markedByGuarantee;
@@ -103,7 +103,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     public int unexploredTransitions;
 
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
-    int uncontrollableUnexploredTransitions;
+    public int uncontrollableUnexploredTransitions;
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisBlocking<State, Action> dcs, List<State> states) {

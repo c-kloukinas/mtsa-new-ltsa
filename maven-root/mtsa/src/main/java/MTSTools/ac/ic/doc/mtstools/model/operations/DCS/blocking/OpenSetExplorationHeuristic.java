@@ -2,64 +2,151 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Recommendation;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
 
-import static org.junit.Assert.assertSame;
-import static org.junit.Assert.assertTrue;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.Queue;
+import static java.util.Collections.emptyList;
 
-public class OpenSetExplorationHeuristic implements ExplorationHeuristic<State, Action> {
-    public <Action, State> OpenSetExplorationHeuristic(DirectedControllerSynthesisBlocking<State, Action> stateActionDirectedControllerSynthesisBlocking, HeuristicMode mode) {
+public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
+
+    /** Queue of open states, the most promising state should be expanded first. */
+    Queue<Compostate<State, Action>> open;
+
+    /** Abstraction used to rank the transitions from a state. */
+    Abstraction<State,Action> abstraction;
+
+    DirectedControllerSynthesisBlocking<State,Action> dcs;
+
+    public OpenSetExplorationHeuristic(
+            DirectedControllerSynthesisBlocking<State,Action> dcs,
+            HeuristicMode mode) {
+
+        Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
+        this.dcs = dcs;
+
+        //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
+        switch (mode){
+            case Monotonic:
+                abstraction = new MonotonicAbstraction<State, Action>(dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet);
+                // System.err.println("Heuristic mode: MA");
+                break;
+            case Ready:
+                abstraction = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
+                //compostateRanker = new ReadyAbstraction.CompostateRanker<>();
+                // System.err.println("Heuristic mode: RA");
+                break;
+            case BFS:
+                //abstraction = new BFSAbstraction<>();
+                // System.err.println("Heuristic mode: BFS");
+                break;
+            case Debugging:
+                abstraction = new DebuggingAbstraction<>();
+                // System.err.println("Heuristic mode: Debugging");
+                break;
+        }
+
+        open = new PriorityQueue<>(compostateRanker);
     }
 
-    /** Evaluates through the heuristic the next state to be opened (if necessary). */
-    private void evaluate(Compostate<State, Action> compostate) {
-        if (compostate.isLive()) //FIXME PONER UN ASSERT
-            abstraction.eval(compostate);
+    public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
+        Compostate<State,Action> state = getNextState();
+        while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
+            state = getNextState();
+        }
+        return new Pair<>(state, state.nextRecommendation().getAction());
     }
 
+    public Compostate<State,Action> getNextState() {
+        Compostate<State,Action> state = open.remove();
+        state.inOpen = false;
+        return state;
+    }
 
-    /** Expands the next recommendation of an open state and opens its child.
-     *  If no further recommendations are available the state is marked as an
-     *  error, and the error is propagated to its ancestors.
-     *  If the state is controllable and has further recommendations the parent
-     *  state is left open and competes with its exploredChildren in the open queue.
-     *  This avoids a DFS type of search. On the other hand, uncontrollable
-     *  states are never left opened since all its exploredChildren need to be explored
-     *  eventually, thus a DFS to a failure is used instead. */
-    private void doOpen(Compostate<State, Action> compostate) {
-        compostate.inOpen = false;
-        if (!compostate.isLive() || compostate.getStates() == null) {
-            return;
-        }
-        assertTrue("compostate to open doesn't have valid recommendation", compostate.hasValidRecommendation());
-        if (compostate.hasValidRecommendation()) {
-            Recommendation<Action> recommendation = compostate.nextRecommendation();
-            expand(compostate, recommendation);
-            if (compostate.isControlled() && compostate.hasValidRecommendation() && compostate.isStatus(Status.NONE))
-                compostate.open();
-        }
+    public boolean somethingLeftToExplore() {
+        return !open.isEmpty();
     }
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
-    public boolean open() {
-        assertSame("reopening compostate " + toString() + " with status != NONE", status, Status.NONE);
+    public boolean open(Compostate<State,Action> state) {
+        // System.err.println("opening" + state);
         boolean result = false;
-        live = true;
-        if (!inOpen) {
-            if (inOpen = !hasStatusChild(Status.NONE)) {
-                result = dcs.open.add(this);
+        state.live = true;
+        if (!state.inOpen) {
+            if (!state.hasStatusChild(Status.NONE)) {
+                result = addToOpen(state);
             } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                for (Pair<HAction<Action>, Compostate<State, Action>> transition : getExploredChildren()) {
+                for (Pair<HAction<Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
                     Compostate<State, Action> child = transition.getSecond();
-                    if (child.isStatus(Status.NONE) && child.hasValidRecommendation()){
-                        if (!child.isLive())// || (!child.inOpen && !transition.getFirst().isControllable()))
-                            result |= child.open();
-                    }
+                    if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child)) // !isGoal(child)
+                        result |= open(child);
                 }
-                if (inOpen = (!result || isControlled()))
-                    result = dcs.open.add(this);
+                if (!result || state.isControlled()){
+                    result = addToOpen(state);
+                }
             }
         }
         return result;
+    }
+
+    public boolean addToOpen(Compostate<State, Action> state) {
+        state.inOpen = true;
+        return open.add(state);
+    }
+
+    public void setInitialState(Compostate<State, Action> state) {
+        //if (state.marked) //FIXME refactor comentado para compilar
+            state.addTargets(state);
+        newState(state);
+        if(!fullyExplored(state))
+            open(state);
+    }
+
+    public void notifyStateIsNone(Compostate<State, Action> state) {
+        if(!fullyExplored(state))
+            open(state);
+    }
+
+    public void newState(Compostate<State, Action> state) {
+        abstraction.eval(state);
+    }
+
+    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
+        state.live = false;
+        state.clearRecommendations();
+    }
+
+    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<Action> action, Compostate<State, Action> childCompostate) {
+        childCompostate.setTargets(compostate.getTargets());
+        //if (childCompostate.marked) //FIXME refactor comentado para compilar
+            childCompostate.addTargets(childCompostate);
+    }
+
+    public void expansionDone(Compostate<State, Action> state, HAction<Action> action, Compostate<State, Action> child) {
+        if (state.isControlled() && state.isStatus(Status.NONE) && !fullyExplored(state)) {
+            open(state);
+        }
+    }
+
+    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child) {
+        if (!child.isLive() && !fullyExplored(child)) {
+            open(child);
+        }
+    }
+
+    public boolean fullyExplored(Compostate<State, Action> state) {
+        return state.recommendations == null || state.recommendation == null;
+    }
+
+    public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
+        return state.recommendation != null && !state.recommendation.getAction().isControllable();
+    }
+
+    public void initialize(Compostate<State, Action> state) {
+        state.live = false;
+        state.inOpen = false;
+        state.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
+        state.targets = emptyList();
     }
 }

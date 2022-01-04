@@ -44,7 +44,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     public Alphabet<Action> alphabet;
 
     /** Set of transitions enabled by default by each LTS. */
-    private TransitionSet<State, Action> base;
+    public TransitionSet<State, Action> base;
 
     /** Auxiliary transitions allowed by a given compostate. */
     public TransitionSet<State, Action> allowed;
@@ -131,8 +131,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.SEVERE);
-        handler.setLevel(Level.SEVERE);
+        logger.setLevel(Level.FINEST);
+        handler.setLevel(Level.FINEST);
 
         //
         this.ltss = ltss;
@@ -175,11 +175,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(mode == HeuristicMode.Interactive){
 //            heuristic = new InteractiveExplorationHeuristic<>(this);
         } else if(mode == HeuristicMode.Random) {
-            // heuristic = new FrontierListExplorationHeuristic<>();
+              heuristic = new FrontierListExplorationHeuristic<>();
 //            heuristic = new RandomExplorationHeuristic<>();
         } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+//            heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
         }
+        heuristic = new FrontierListExplorationHeuristic<>();
 
         initial = buildInitialState();
         heuristic.setInitialState(initial);
