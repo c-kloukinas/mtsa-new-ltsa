@@ -47,6 +47,9 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Children states expanded following a recommendation of this state. */
     private final BinaryRelation<HAction<Action>, Compostate<State, Action>> exploredChildren;
 
+    /** Actions expanded following a recommendation of this state. */
+    private final Set<HAction<Action>> exploredActions;
+
     /** Children states expanded through uncontrollable transitions. */
     private final Set<Compostate<State, Action>> childrenExploredThroughUncontrollable;
 
@@ -116,6 +119,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         this.inOpen = false;
         this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         this.exploredChildren = new BinaryRelationImpl<>();
+        this.exploredActions= new HashSet<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
         this.parents = new BinaryRelationImpl<>();
@@ -292,11 +296,16 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         }
 
         exploredChildren.addPair(action, child);
+        exploredActions.add(action);
     }
 
     /** Returns all transition leading to exploredChildren of this state. */
     public BinaryRelation<HAction<Action>, Compostate<State, Action>> getExploredChildren() {
         return exploredChildren;
+    }
+
+    public Set<HAction<Action>> getExploredActions() {
+        return exploredActions;
     }
 
     public Set<Compostate<State, Action>> getChildrenExploredThroughUncontrollable() {
@@ -363,6 +372,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Clears the internal state removing parent and exploredChildren. */
     public void clear() {
         exploredChildren.clear();
+        exploredActions.clear();
         /** Indicates whether the procedure consider a non-blocking requirement (by default we consider a stronger goal). */
         boolean nonblocking = false;
         if (!nonblocking) // this is a quick fix to allow reopening weak states marked as errors

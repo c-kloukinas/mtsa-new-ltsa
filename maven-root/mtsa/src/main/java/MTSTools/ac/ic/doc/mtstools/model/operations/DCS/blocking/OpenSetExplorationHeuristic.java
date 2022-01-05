@@ -5,67 +5,102 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.Heu
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
 
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.PriorityQueue;
 import java.util.Queue;
+
+import java.util.logging.ConsoleHandler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import static java.util.Collections.emptyList;
 
 public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
     /** Queue of open states, the most promising state should be expanded first. */
-    Queue<Compostate<State, Action>> open;
+    HashMap<Integer, Queue<Compostate<State, Action>>> opens;
 
     /** Abstraction used to rank the transitions from a state. */
-    Abstraction<State,Action> abstraction;
+    HashMap<Integer, Abstraction<State,Action>> abstractions;
 
     DirectedControllerSynthesisBlocking<State,Action> dcs;
+
+    Integer currentTargetColor = 0;
+
+    private final Logger logger = Logger.getLogger(OpenSetExplorationHeuristic.class.getName());
 
     public OpenSetExplorationHeuristic(
             DirectedControllerSynthesisBlocking<State,Action> dcs,
             HeuristicMode mode) {
 
-        Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
+        //LOGGER
+        //set logger formatter for more control over logs
+        logger.setUseParentHandlers(false);
+        ConsoleHandler handler = new ConsoleHandler();
+        LogFormatter formatter = new LogFormatter();
+        handler.setFormatter(formatter);
+        logger.addHandler(handler);
+        //Sets the minimum level required for messages to be logged
+        // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
+        // we use fine/finer/finest to log exploration info
+        logger.setLevel(Level.FINEST);
+        handler.setLevel(Level.FINEST);
+
+
         this.dcs = dcs;
+        opens = new HashMap<>();
+        abstractions = new HashMap<>();
 
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
-                abstraction = new MonotonicAbstraction<State, Action>(dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet);
                 // System.err.println("Heuristic mode: MA");
+                for (Integer color : dcs.guarantees.keySet()) {
+                    abstractions.put(color, new MonotonicAbstraction<State, Action>(color, dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet));
+                    opens.put(color, new PriorityQueue<>(new DefaultCompostateRanker<>()));
+                    
+                }
                 break;
             case Ready:
-                abstraction = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
-                compostateRanker = new ReadyAbstraction.CompostateRanker<>();
+                for (Integer color : dcs.guarantees.keySet()) {
+                    abstractions.put(color, new ReadyAbstraction<>(color, dcs.ltss, dcs.defaultTargets, dcs.alphabet));
+                    opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<>(color)));
+
+                }
                 // System.err.println("Heuristic mode: RA");
                 break;
-            case BFS:
-                abstraction = new BFSAbstraction<>();
-                // System.err.println("Heuristic mode: BFS");
-                break;
-            case Debugging:
-                abstraction = new DebuggingAbstraction<>();
-                // System.err.println("Heuristic mode: Debugging");
+            default:
+                logger.severe("Mode desconocido: " + mode);
                 break;
         }
-
-        open = new PriorityQueue<>(compostateRanker);
     }
 
     public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
         Compostate<State,Action> state = getNextState();
-        while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
+        HAction<Action> action = null;
+        // TODO: esto no está terminado y no es correcto
+        while(fullyExplored(state) || !state.isLive() || action == null || 
+            state.getExploredActions().contains(action)
+            /* || state.getStates() == null*/){
             state = getNextState();
+            action = state.nextRecommendation(currentTargetColor).getAction();
         }
-        return new Pair<>(state, state.nextRecommendation().getAction());
+        return new Pair<>(state, recommendation.getAction());
     }
 
     public Compostate<State,Action> getNextState() {
-        Compostate<State,Action> state = open.remove();
-        state.inOpen = false;
+        Compostate<State,Action> state = opens.get(currentTargetColor).remove();
+        state.inOpen.put(currentTargetColor, false);
         return state;
     }
 
     public boolean somethingLeftToExplore() {
-        return !open.isEmpty();
+        for (var open : opens.values()) {
+            if (!open.isEmpty()) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
@@ -73,31 +108,36 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         // System.err.println("opening" + state);
         boolean result = false;
         state.live = true;
-        if (!state.inOpen) {
-            if (!state.hasStatusChild(Status.NONE)) {
-                result = addToOpen(state);
-            } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
-                for (Pair<HAction<Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
-                    Compostate<State, Action> child = transition.getSecond();
-                    if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child)) // !isGoal(child)
-                        result |= open(child);
-                }
-                if (!result || state.isControlled()){
-                    result = addToOpen(state);
+        // TODO: considerar agregarlo solamente al open del color que se está explorando ahora.
+        for (Integer color : opens.keySet()) {
+            if (!state.inOpen.get(color)) {
+                if (!state.hasStatusChild(Status.NONE)) {
+                    result = addToOpen(color, state);
+                } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
+                    for (Pair<HAction<Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
+                        Compostate<State, Action> child = transition.getSecond();
+                        if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child)) // !isGoal(child)
+                            result |= open(child);
+                    }
+                    if (!result || state.isControlled()){
+                        result = addToOpen(color, state);
+                    }
                 }
             }
         }
         return result;
     }
 
-    public boolean addToOpen(Compostate<State, Action> state) {
-        state.inOpen = true;
-        return open.add(state);
+    public boolean addToOpen(Integer color, Compostate<State, Action> state) {
+        state.inOpen.put(color, true);
+        return opens.get(color).add(state);
     }
 
     public void setInitialState(Compostate<State, Action> state) {
         //if (state.marked) //FIXME refactor comentado para compilar
+        // TODO: revisar tema 'targets' cuando cambiamos la RA y compostates
             state.addTargets(state);
+
         newState(state);
         if(!fullyExplored(state))
             open(state);
@@ -109,7 +149,9 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void newState(Compostate<State, Action> state) {
-        abstraction.eval(state);
+        for (Abstraction<State,Action> abstraction : abstractions.values()) {
+            abstraction.eval(state);
+        }
     }
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
@@ -118,6 +160,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyExpandingState(Compostate<State, Action> compostate, HAction<Action> action, Compostate<State, Action> childCompostate) {
+        // TODO: revisar tema 'targets' cuando cambiamos la RA y compostates
         childCompostate.setTargets(compostate.getTargets());
         //if (childCompostate.marked) //FIXME refactor comentado para compilar
             childCompostate.addTargets(childCompostate);
@@ -136,14 +179,17 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
+        // TODO
         return state.recommendations == null || state.recommendation == null;
     }
-
+    
     public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
+        // TODO
         return state.recommendation != null && !state.recommendation.getAction().isControllable();
     }
 
     public void initialize(Compostate<State, Action> state) {
+        // TODO
         state.live = false;
         state.inOpen = false;
         state.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
