@@ -469,6 +469,11 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return result;
     }
 
+    /** Peek the next recommendation, without advancing the iterator. */
+    public Recommendation<Action> peekRecommendation() {
+        return recommendation;
+    }
+
     /** Initializes the recommendation iterator guaranteeing representation invariants. */
     public void initRecommendations() {
         recommendit = recommendations.iterator();
