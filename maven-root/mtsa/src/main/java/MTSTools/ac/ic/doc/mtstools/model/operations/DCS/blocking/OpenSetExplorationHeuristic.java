@@ -78,14 +78,26 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
         Compostate<State,Action> state = getNextState();
         HAction<Action> action = null;
-        // TODO: esto no está terminado y no es correcto
-        while(fullyExplored(state) || !state.isLive() || action == null || 
-            state.getExploredActions().contains(action)
-            /* || state.getStates() == null*/){
-            state = getNextState();
+        boolean validAction = false;
+        while(!validAction){
+            while(fullyExplored(state) || !state.isLive()
+                /* || state.getStates() == null*/){
+                state = getNextState();
+            }
             action = state.nextRecommendation(currentTargetColor).getAction();
+            if(!state.getExploredActions().contains(action)){
+                assert(action != null);
+                validAction = true;
+            }else{
+                while(state.getExploredActions().contains(state.peekRecommendation(currentTargetColor).getAction())){
+                    state.updateRecommendation(currentTargetColor);
+                }
+                if(state.peekRecommendation(currentTargetColor) != null){
+                    addToOpen(currentTargetColor, state);
+                }
+            }
         }
-        return new Pair<>(state, recommendation.getAction());
+        return new Pair<Compostate<State,Action>, HAction<Action>>(state, action);
     }
 
     public Compostate<State,Action> getNextState() {
@@ -179,20 +191,25 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
-        // TODO
-        return state.recommendations == null || state.recommendation == null;
+        return state.getExploredActions().size() == state.transitions.size();
+        //puede ser que este cambio rompa casos si recommendation era null antes de ver todas las transiciones
+        //return state.recommendations == null || state.recommendation == null;
     }
     
     public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
-        // TODO
-        return state.recommendation != null && !state.recommendation.getAction().isControllable();
+        if (state.controlled) return false;
+        return state.getExploredActions().size() < state.transitions.size();
+        //uses that we remove controllable transitions from mixed states in buildTransitions
+        //puede ser que este cambio rompa casos si recommendation era null antes de ver todas las transiciones
+        //return state.recommendation != null && !state.recommendation.getAction().isControllable();
     }
 
     public void initialize(Compostate<State, Action> state) {
-        // TODO
         state.live = false;
-        state.inOpen = false;
-        state.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
+        for (Integer color : opens.keySet()) {
+            state.inOpen.put(color, false);
+        }
+        // TODO no resolvimos targets
         state.targets = emptyList();
     }
 }
