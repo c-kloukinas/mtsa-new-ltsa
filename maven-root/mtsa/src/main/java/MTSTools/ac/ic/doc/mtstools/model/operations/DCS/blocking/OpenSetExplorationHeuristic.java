@@ -34,7 +34,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 break;
             case Ready:
                 abstraction = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
-                //compostateRanker = new ReadyAbstraction.CompostateRanker<>();
+                compostateRanker = new ReadyAbstraction.CompostateRanker<>();
                 // System.err.println("Heuristic mode: RA");
                 break;
             case BFS:
