@@ -178,9 +178,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
               heuristic = new FrontierListExplorationHeuristic<>();
 //            heuristic = new RandomExplorationHeuristic<>();
         } else {
-//            heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
+            heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
         }
-        heuristic = new FrontierListExplorationHeuristic<>();
 
         initial = buildInitialState();
         heuristic.setInitialState(initial);

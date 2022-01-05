@@ -38,7 +38,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 // System.err.println("Heuristic mode: RA");
                 break;
             case BFS:
-                //abstraction = new BFSAbstraction<>();
+                abstraction = new BFSAbstraction<>();
                 // System.err.println("Heuristic mode: BFS");
                 break;
             case Debugging:
