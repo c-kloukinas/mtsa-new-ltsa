@@ -174,9 +174,12 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         if(mode == HeuristicMode.Interactive){
 //            heuristic = new InteractiveExplorationHeuristic<>(this);
-        } else if(mode == HeuristicMode.Random) {
+        } else if(mode == HeuristicMode.BFS) {
               heuristic = new FrontierListExplorationHeuristic<>();
-//            heuristic = new RandomExplorationHeuristic<>();
+        } else if(mode == HeuristicMode.Random) {
+            //heuristic = new RandomExplorationHeuristic<>();
+        } else if(mode == HeuristicMode.Debugging) {
+            heuristic = new LexicographicExplorationHeuristic<>();
         } else {
             heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
         }
