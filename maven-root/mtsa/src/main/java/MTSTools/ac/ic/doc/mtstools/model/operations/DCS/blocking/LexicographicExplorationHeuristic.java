@@ -1,21 +1,22 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.ExplorationHeuristic;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Status;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
+import java.util.Comparator;
+import java.util.PriorityQueue;
+import java.util.Queue;
 
-import java.util.LinkedList;
+public class LexicographicExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
+    Queue<Pair<Compostate<State, Action>, HAction<Action>>> explorationFrontier;
 
-/** Exploration heuristic with minimal behavior */
-public class FrontierListExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
+    public static class LexicographicCompostateRanker<State, Action> implements Comparator<Pair<Compostate<State, Action>, HAction<Action>>> {
+        @Override
+        public int compare(Pair<Compostate<State, Action>, HAction<Action>> o1, Pair<Compostate<State, Action>, HAction<Action>> o2) {
+            return o1.getSecond().getAction().toString().compareTo(o2.getSecond().getAction().toString());
+        }
+    }
 
-    LinkedList<Pair<Compostate<State, Action>, HAction<Action>>> explorationFrontier;
-
-    public FrontierListExplorationHeuristic() {
-        this.explorationFrontier = new LinkedList<>();
-
+    public LexicographicExplorationHeuristic() {
+        this.explorationFrontier = new PriorityQueue<Pair<Compostate<State, Action>, HAction<Action>>>(new LexicographicCompostateRanker<>());
     }
 
     public void setInitialState(Compostate<State, Action> initial) {
@@ -25,15 +26,13 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
         return !explorationFrontier.isEmpty();
     }
 
-
     public void expansionDone(Compostate<State, Action> first, HAction<Action> second, Compostate<State, Action> child) {
-
     }
 
     public Pair<Compostate<State, Action>, HAction<Action>> getNextAction() {
-        Pair<Compostate<State, Action>, HAction<Action>> stateAction = explorationFrontier.pop();
+        Pair<Compostate<State, Action>, HAction<Action>> stateAction = explorationFrontier.remove();
         while (!stateAction.getFirst().isStatus(Status.NONE)) {
-            stateAction = explorationFrontier.pop();
+            stateAction = explorationFrontier.remove();
         }
         stateAction.getFirst().unexploredTransitions--;
         if(!stateAction.getSecond().isControllable())
@@ -46,19 +45,13 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
             explorationFrontier.add(new Pair<>(state, action));
     }
 
-
     public void notifyExpandingState(Compostate<State, Action> state, HAction<Action> action, Compostate<State, Action> child) {
-
     }
-
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
-
     }
 
-
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-
     }
 
     public void newState(Compostate<State, Action> state) {
@@ -66,7 +59,6 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
     }
 
     public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> child) {
-
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
