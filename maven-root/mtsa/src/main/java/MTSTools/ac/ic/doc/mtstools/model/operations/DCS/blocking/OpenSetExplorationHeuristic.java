@@ -88,7 +88,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             assert(state.isEvaluated(currentTargetColor));
 
             Recommendation<Action> recommendation = state.nextRecommendation(currentTargetColor);
-            if(recommendation != null && !state.getExploredActions().contains(recommendation.getAction())){
+            assert(recommendation != null);
+            if(!state.getExploredActions().contains(recommendation.getAction())){
                 action = recommendation.getAction();
                 assert(action != null);
                 validAction = true;
@@ -175,7 +176,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
-        state.clearRecommendations();
+        // state.clearRecommendations();
     }
 
     public void notifyExpandingState(Compostate<State, Action> compostate, HAction<Action> action, Compostate<State, Action> childCompostate) {
@@ -198,7 +199,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
-        return state.getExploredActions().size() == state.transitions.size();
+        return (state.getExploredActions().size() + state.getDiscardedActions().size()) == state.transitions.size();
         //puede ser que este cambio rompa casos si recommendation era null antes de ver todas las transiciones
         //return state.recommendations == null || state.recommendation == null;
     }

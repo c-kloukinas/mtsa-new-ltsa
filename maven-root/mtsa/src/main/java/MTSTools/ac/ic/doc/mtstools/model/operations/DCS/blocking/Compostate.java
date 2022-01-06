@@ -50,6 +50,8 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Actions expanded following a recommendation of this state. */
     private final Set<HAction<Action>> exploredActions;
 
+    private final Set<HAction<Action>> discardedActions;
+
     /** Children states expanded through uncontrollable transitions. */
     private final Set<Compostate<State, Action>> childrenExploredThroughUncontrollable;
 
@@ -77,13 +79,13 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     private Map<Integer, HEstimate> estimates;
 
     /** A ranking of the outgoing transitions from this state for each color. */
-    public Map<Integer, List<Recommendation<Action>>> recommendations;
+    private Map<Integer, List<Recommendation<Action>>> recommendations;
 
     /** An iterator for the ranking of recommendations for each color. */
     private Map<Integer,Iterator<Recommendation<Action>>> recommendit;
 
     /** Current recommendation (or null) for each color. */
-    Map<Integer, Recommendation<Action>> recommendation;
+    private Map<Integer, Recommendation<Action>> recommendation;
 
     /** Indicates whether the state is actively being used. */
     public boolean live;
@@ -124,7 +126,8 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
         this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         this.exploredChildren = new BinaryRelationImpl<>();
-        this.exploredActions= new HashSet<>();
+        this.exploredActions = new HashSet<>();
+        this.discardedActions = new HashSet<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
         this.parents = new BinaryRelationImpl<>();
@@ -316,6 +319,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return exploredActions;
     }
 
+    public Set<HAction<Action>> getDiscardedActions() {
+        return discardedActions;
+    }
+
     public Set<Compostate<State, Action>> getChildrenExploredThroughUncontrollable() {
         return childrenExploredThroughUncontrollable;
     }
@@ -472,10 +479,15 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             if (uncontrollableAction)
                 controlled = false;
         }
-        if (!estimate.isConflict()) // update recommendation
+        if (!estimate.isConflict()) {
+            // update recommendation
             recommendations.get(color).add(new Recommendation<Action>(action, estimate));
+        } else {
+            this.discardedActions.add(action);
+        }
         boolean error = uncontrollableAction && estimate.isConflict();
         if (error){// an uncontrollable state with at least one INF estimate is an automatic error
+            this.discardedActions.addAll(this.transitions);
             this.heuristicStronglySuggestsIsError = true;
             return true;
         }
@@ -512,13 +524,16 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     }
 
     /** Clears all recommendations from this state. */
-    public void clearRecommendations() {
+    // NOTE: esto parecería ya no ser necesario.
+    // Las recommendations vacías se usaban para saber si un estado
+    // estaba descartado, pero ahora lo vemos con las explored/discarded actions.
+    // public void clearRecommendations() {
         // if (isEvaluated()) {
-            recommendations.clear();
-            recommendit = null;
-            recommendation = null;
+            // recommendations.clear();
+            // recommendit.clear();
+            // recommendation.clear();
         // }
-    }
+    // }
 
     /** Returns whether this state is being actively used. */
     public boolean isLive() {
