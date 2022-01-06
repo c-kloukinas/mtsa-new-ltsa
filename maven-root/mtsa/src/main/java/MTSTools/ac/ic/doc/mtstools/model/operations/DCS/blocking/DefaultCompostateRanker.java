@@ -9,7 +9,8 @@ public class DefaultCompostateRanker<State, Action> implements Comparator<Compos
 
     @Override
     public int compare(Compostate<State, Action> o1, Compostate<State, Action> o2) {
-        int result = o1.getEstimate().compareTo(o2.getEstimate());
+        // TODO color
+        int result = o1.getEstimate(0).compareTo(o2.getEstimate(0));
         if (result == 0)
             result = o1.getDepth()- o2.getDepth();
         return result;

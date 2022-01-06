@@ -56,15 +56,15 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             case Monotonic:
                 // System.err.println("Heuristic mode: MA");
                 for (Integer color : dcs.guarantees.keySet()) {
-                    abstractions.put(color, new MonotonicAbstraction<State, Action>(color, dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet));
+                    abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet));
                     opens.put(color, new PriorityQueue<>(new DefaultCompostateRanker<>()));
                     
                 }
                 break;
             case Ready:
                 for (Integer color : dcs.guarantees.keySet()) {
-                    abstractions.put(color, new ReadyAbstraction<>(color, dcs.ltss, dcs.defaultTargets, dcs.alphabet));
-                    opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<>(color)));
+                    abstractions.put(color, new ReadyAbstraction<>(/*color,*/ dcs.ltss, dcs.defaultTargets, dcs.alphabet));
+                    opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<>(/*color,*/)));
 
                 }
                 // System.err.println("Heuristic mode: RA");
@@ -76,24 +76,31 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
-        Compostate<State,Action> state = getNextState();
+        Compostate<State,Action> state = null;
         HAction<Action> action = null;
         boolean validAction = false;
+
+        assert(!opens.get(currentTargetColor).isEmpty());
         while(!validAction){
-            while(fullyExplored(state) || !state.isLive()
-                /* || state.getStates() == null*/){
+            do {
                 state = getNextState();
-            }
-            action = state.nextRecommendation(currentTargetColor).getAction();
-            if(!state.getExploredActions().contains(action)){
+            } while(fullyExplored(state) || !state.isLive());
+            assert(state.isEvaluated(currentTargetColor));
+
+            Recommendation<Action> recommendation = state.nextRecommendation(currentTargetColor);
+            if(recommendation != null && !state.getExploredActions().contains(recommendation.getAction())){
+                action = recommendation.getAction();
                 assert(action != null);
                 validAction = true;
             }else{
-                while(state.getExploredActions().contains(state.peekRecommendation(currentTargetColor).getAction())){
+                while(state.peekRecommendation(currentTargetColor) != null && 
+                        state.getExploredActions().contains(state.peekRecommendation(currentTargetColor).getAction())){
                     state.updateRecommendation(currentTargetColor);
                 }
                 if(state.peekRecommendation(currentTargetColor) != null){
                     addToOpen(currentTargetColor, state);
+                } else {
+                    System.out.println("CHECK!");
                 }
             }
         }

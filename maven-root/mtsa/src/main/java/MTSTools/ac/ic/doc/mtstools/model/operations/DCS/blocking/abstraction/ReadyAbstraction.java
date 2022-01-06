@@ -94,8 +94,9 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
         @Override
         public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
-            Recommendation<Action> r1 = c1.peekRecommendation();
-            Recommendation<Action> r2 = c2.peekRecommendation();
+            // TODO color
+            Recommendation<Action> r1 = c1.peekRecommendation(0);
+            Recommendation<Action> r2 = c2.peekRecommendation(0);
 
             // FIXME: parece que pueden quedar compostates con recom en null. Hay que
             // investigar.
@@ -182,7 +183,8 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Evaluates the abstraction by building and exploring the RA. */
     @Override
     public void eval(Compostate<State, Action> compostate) {
-        if (!compostate.isEvaluated()) {
+        // TODO color
+        if (!compostate.isEvaluated(0)) {
             clear();
             buildRA(compostate);
             evaluateRA(compostate);
@@ -396,15 +398,18 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Extracts recommendations for a state from the estimates table. */
     @SuppressWarnings("unchecked")
     private void extractRecommendations(Compostate<State, Action> compostate) {
-        compostate.setupRecommendations();
+        // TODO color
+        compostate.setupRecommendations(0);
         for (HAction<Action> action : compostate.getTransitions()) {
             HEstimate estimate = estimates.get(action);
             estimate.sortDescending();
-            if (compostate.addRecommendation(action, estimate))
+            // TODO color
+            if (compostate.addRecommendation(0, action, estimate))
                 break;
         }
-        compostate.rankRecommendations();
-        compostate.initRecommendations();
+        // TODO color
+        compostate.rankRecommendations(0);
+        compostate.initRecommendations(0);
     }
 
 

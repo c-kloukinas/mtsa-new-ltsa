@@ -73,23 +73,23 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
     // Variables for OpenSetExplorationHeuristic --------------------
 
-    /** The estimated distance to the goal from this state. */
-    private HEstimate estimate;
+    /** The estimated distance to the goal from this state for each color. */
+    private Map<Integer, HEstimate> estimates;
 
-    /** A ranking of the outgoing transitions from this state. */
-    public List<Recommendation<Action>> recommendations;
+    /** A ranking of the outgoing transitions from this state for each color. */
+    public Map<Integer, List<Recommendation<Action>>> recommendations;
 
-    /** An iterator for the ranking of recommendations. */
-    private Iterator<Recommendation<Action>> recommendit;
+    /** An iterator for the ranking of recommendations for each color. */
+    private Map<Integer,Iterator<Recommendation<Action>>> recommendit;
 
-    /** Current recommendation (or null). */
-    Recommendation<Action> recommendation;
+    /** Current recommendation (or null) for each color. */
+    Map<Integer, Recommendation<Action>> recommendation;
 
     /** Indicates whether the state is actively being used. */
     public boolean live;
 
-    /** Indicates whether the state is in the open queue. */
-    boolean inOpen;
+    /** Indicates whether the state is in the open queue of a specific color. */
+    public Map<Integer, Boolean> inOpen;
     
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
     public List<Set<State>> targets = emptyList();
@@ -116,7 +116,12 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         this.distance = DirectedControllerSynthesisBlocking.INF;
         this.depth = DirectedControllerSynthesisBlocking.INF;
         this.live = false;
-        this.inOpen = false;
+        this.inOpen = new HashMap<>();
+        this.estimates = new HashMap<>();
+        this.recommendation = new HashMap<>();
+        this.recommendit = new HashMap<>();
+        this.recommendations = new HashMap<>();
+
         this.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         this.exploredChildren = new BinaryRelationImpl<>();
         this.exploredActions= new HashSet<>();
@@ -129,6 +134,8 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         for(Map.Entry<Integer, Integer> entry : dcs.guarantees.entrySet()) {
             int gNumber = entry.getKey();
             int gIndex = entry.getValue();
+
+            this.inOpen.put(gNumber, false);
 
             if (dcs.defaultTargets.get(gIndex).contains(states.get(gIndex))) {
                 markedByGuarantee.add(gNumber);
@@ -363,10 +370,12 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Compares two composed states by their estimated distance to a goal by (<=). */
     @Override
     public int compareTo(Compostate o) {
-        int result = estimate.compareTo(o.estimate);
-        if (result == 0)
-            result = this.depth - o.depth;
-        return result;
+        // TODO
+        // int result = estimate.compareTo(o.estimate);
+        // if (result == 0)
+        //     result = this.depth - o.depth;
+        // return result;
+        return 1;
     }
 
 
@@ -396,14 +405,14 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
     // Methods used by OpenSetExplorationHeuristic -------------------
 
-    public HEstimate getEstimate() {
-        return estimate;
+    public HEstimate getEstimate(Integer color) {
+        return estimates.get(color);
     }
 
     /** Indicates whether this state has been evaluated, that is, if it has
      *  a valid ranking of recommendations. */
-    public boolean isEvaluated() {
-        return recommendations != null;
+    public boolean isEvaluated(Integer color) {
+        return recommendations.get(color) != null;
     }
 
     /** Returns the target states to be reached from this state as a list of sets,
@@ -437,19 +446,19 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     }
 
     /** Sorts this state's recommendations in order to be iterated properly. */
-    public Recommendation<Action> rankRecommendations() {
+    public Recommendation<Action> rankRecommendations(Integer color) {
         Recommendation<Action> result = null;
-        if (!recommendations.isEmpty()) {
-            recommendations.sort(new Ranker<>());
-            result = recommendations.get(0);
+        if (!recommendations.get(color).isEmpty()) {
+            recommendations.get(color).sort(new Ranker<>());
+            result = recommendations.get(color).get(0);
         }
         return result;
     }
 
     /** Sets up the recommendation list. */
-    public void setupRecommendations() {
-        if (recommendations == null)
-            recommendations = new ArrayList<>();
+    public void setupRecommendations(Integer color) {
+        if (recommendations.get(color) == null)
+            recommendations.put(color, new ArrayList<>());
     }
 
     /** Adds a new recommendation to this state and returns whether an
@@ -457,14 +466,14 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
      *  be added after an error is detected).
      *  Recommendations should not be added after they have been sorted and
      *  with an iterator in use. */
-    public boolean addRecommendation(HAction<Action> action, HEstimate estimate) {
+    public boolean addRecommendation(Integer color, HAction<Action> action, HEstimate estimate) {
         boolean uncontrollableAction = !action.isControllable();
         if (controlled) { // may not work with lists of recommendations
             if (uncontrollableAction)
                 controlled = false;
         }
         if (!estimate.isConflict()) // update recommendation
-            recommendations.add(new Recommendation(action, estimate));
+            recommendations.get(color).add(new Recommendation<Action>(action, estimate));
         boolean error = uncontrollableAction && estimate.isConflict();
         if (error){// an uncontrollable state with at least one INF estimate is an automatic error
             this.heuristicStronglySuggestsIsError = true;
@@ -474,40 +483,41 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     }
 
     /** Advances the iterator to the next recommendation. */
-    public Recommendation<Action> nextRecommendation() {
-        Recommendation<Action> result = recommendation;
-        updateRecommendation();
+    public Recommendation<Action> nextRecommendation(Integer color) {
+        Recommendation<Action> result = recommendation.get(color);
+        updateRecommendation(color);
         return result;
     }
 
     /** Peek the next recommendation, without advancing the iterator. */
-    public Recommendation<Action> peekRecommendation() {
-        return recommendation;
+    public Recommendation<Action> peekRecommendation(Integer color) {
+        return recommendation.get(color);
     }
 
     /** Initializes the recommendation iterator guaranteeing representation invariants. */
-    public void initRecommendations() {
-        recommendit = recommendations.iterator();
-        updateRecommendation();
+    public void initRecommendations(Integer color) {
+        recommendit.put(color, recommendations.get(color).iterator());
+        updateRecommendation(color);
     }
 
     /** Initializes the recommendation iterator and current estimate for the state. */
-    private void updateRecommendation() {
-        if (recommendit.hasNext()) {
-            recommendation = recommendit.next();
-            estimate = recommendation.getEstimate(); // update this state estimate in case the state is reopened
+    public void updateRecommendation(Integer color) {
+        if (recommendit.get(color).hasNext()) {
+            recommendation.put(color, recommendit.get(color).next());
+            // update this state estimate in case the state is reopened
+            estimates.put(color, recommendation.get(color).getEstimate());
         } else {
-            recommendation = null;
+            recommendation.put(color, null);
         }
     }
 
     /** Clears all recommendations from this state. */
     public void clearRecommendations() {
-        if (isEvaluated()) {
+        // if (isEvaluated()) {
             recommendations.clear();
             recommendit = null;
             recommendation = null;
-        }
+        // }
     }
 
     /** Returns whether this state is being actively used. */
