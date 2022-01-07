@@ -75,52 +75,72 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         }
     }
 
+    /*this assumes updateOpen was called just before, so getNextState returns an action that was not previously explored*/
     public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
-        Compostate<State,Action> state = null;
-        HAction<Action> action = null;
-        boolean validAction = false;
-
         assert(!opens.get(currentTargetColor).isEmpty());
-        while(!validAction){
-            do {
-                state = getNextState();
-            } while(fullyExplored(state) || !state.isLive());
+        Compostate<State,Action> state = getNextState(currentTargetColor);
+        Recommendation<Action> recommendation = state.nextRecommendation(currentTargetColor);
+        HAction<Action> action = recommendation.getAction();
+
+        assert(!state.getExploredActions().contains(action));
+        return new Pair<Compostate<State,Action>, HAction<Action>>(state, action);
+    }
+
+    public Compostate<State,Action> getNextState(Integer color) {
+        Compostate<State,Action> state = opens.get(color).remove();
+        state.inOpen.put(color, false);
+        return state;
+    }
+
+    public boolean somethingLeftToExplore() {
+        /*FIXME, hay que repensar que pasa cuando el currentColor open está vacío. Eso es que no se puede ganar por
+        guarantees y hay que buscar ganar por assumptions? */
+        for (Integer it = 0; it< opens.size(); ++it) {
+            Integer color = (currentTargetColor + it)%(opens.size());
+            Queue<Compostate<State, Action>> open = opens.get(color);
+            updateOpen(color);
+            if (!open.isEmpty()) {
+                if(color.equals(currentTargetColor)){ //FIXME sacar cuando repensemos funcion?
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    /** removes from open the states and transitions that were already explored until the next state recommendation
+     * is one that was never explored */
+    private void updateOpen(Integer color){
+        Queue<Compostate<State, Action>> open = opens.get(color);
+        if(open.isEmpty()) return;
+
+        Compostate<State,Action> state = null;
+
+        while(true){
+            while(state == null || fullyExplored(state) || !state.isLive()){
+                if(open.isEmpty()) return;
+                state = getNextState(color);
+            }
             assert(state.isEvaluated(currentTargetColor));
 
-            Recommendation<Action> recommendation = state.nextRecommendation(currentTargetColor);
+            Recommendation<Action> recommendation = state.peekRecommendation(currentTargetColor);
             assert(recommendation != null);
             if(!state.getExploredActions().contains(recommendation.getAction())){
-                action = recommendation.getAction();
-                assert(action != null);
-                validAction = true;
+                addToOpen(currentTargetColor, state);
+                return;
             }else{
-                while(state.peekRecommendation(currentTargetColor) != null && 
+                while(state.peekRecommendation(currentTargetColor) != null &&
                         state.getExploredActions().contains(state.peekRecommendation(currentTargetColor).getAction())){
                     state.updateRecommendation(currentTargetColor);
                 }
                 if(state.peekRecommendation(currentTargetColor) != null){
                     addToOpen(currentTargetColor, state);
                 } else {
-                    System.out.println("CHECK!");
+                    System.out.println("CHECK! State was actually fullyExplored");
                 }
             }
+            state = null; //we dont want to check the same state again
         }
-        return new Pair<Compostate<State,Action>, HAction<Action>>(state, action);
-    }
-
-    public Compostate<State,Action> getNextState() {
-        Compostate<State,Action> state = opens.get(currentTargetColor).remove();
-        state.inOpen.put(currentTargetColor, false);
-        return state;
-    }
-
-    public boolean somethingLeftToExplore() {
-        for (var open : opens.values()) {
-            if (!open.isEmpty()) {
-                return true;
-            }
-        }
-        return false;
     }
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
