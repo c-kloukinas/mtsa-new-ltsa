@@ -289,8 +289,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         //this removes mixed compostates, if there are uncontrollable transitions we ignore controllable ones
         boolean hasU = false;
         for(HAction<Action> ha : result){
-            if (!ha.isControllable()) hasU = true;
-            controlled = false;
+            if (!ha.isControllable()){
+                hasU = true;
+                controlled = false;
+            }
         }
         if(hasU){
             result.removeIf(HAction::isControllable);

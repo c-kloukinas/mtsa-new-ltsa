@@ -205,7 +205,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
     
     public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
-        if (state.controlled) return false;
+        if (state.isControlled()) return false;
         return state.getExploredActions().size() < state.transitions.size();
         //uses that we remove controllable transitions from mixed states in buildTransitions
         //puede ser que este cambio rompa casos si recommendation era null antes de ver todas las transiciones
