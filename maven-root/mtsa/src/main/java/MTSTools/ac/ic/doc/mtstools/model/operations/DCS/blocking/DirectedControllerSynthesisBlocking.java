@@ -91,7 +91,16 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     private List<Compostate<State, Action>> auxiliarListStates;
 
     /** Contains the marked states per LTS. */
-    public List<Set<State>> defaultTargets;
+    public List<Set<State>> markedStates;
+
+    /** Contains the marked states per color per LTS. */
+    /** FIXME: a diferencia del 'markedStates', este tiene
+     * en cuenta los distintos tipos de colores, y considera
+     * completamente pintados de un color "c" a todos los LTSs
+     * que no representen la guarantee "c".
+     * Reconsiderar fuertemente renombrar esto y 'markedStates'.
+     * */
+    public Map<Integer, List<Set<State>>> defaultTargets;
 
     /** Initial state. */
     private Compostate<State, Action> initial;
@@ -158,6 +167,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         this.assumptions = assumptions;
         checkGuarantees();
         allowed = base.clone();
+        markedStates = buildMarkedStates();
         defaultTargets = buildDefaultTargets();
         composByGuarantee = new ArrayList<>();
         for (int i = 0; i < guarantees.size(); i++) {
@@ -235,7 +245,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     /** Returns a list of marked states per LTS. */
-    private List<Set<State>> buildDefaultTargets() {
+    private List<Set<State>> buildMarkedStates() {
         List<Set<State>> result = new ArrayList<>();
         for (int i = 0; i < ltssSize; ++i) {
             LTS<State,Action> lts = ltss.get(i);
@@ -251,6 +261,25 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
+    private Map<Integer, List<Set<State>>> buildDefaultTargets() {
+        var result = new HashMap<Integer, List<Set<State>>>();
+        for (Integer g : guarantees.keySet()) {
+            List<Set<State>> coloredPerLts = new ArrayList<>();
+            Integer guaranteeLtsIndex = guarantees.get(g);
+            for (int ltsIndex = 0; ltsIndex < ltssSize; ltsIndex++) {
+                Set<State> colored;
+                if (guaranteeLtsIndex == ltsIndex) {
+                    colored = markedStates.get(ltsIndex);
+                } else {
+                    // All colored if it's not the guarantee's LTS
+                    colored = ltss.get(ltsIndex).getStates();
+                }
+                coloredPerLts.add(colored);
+            }
+            result.put(g, coloredPerLts);
+        }
+        return result;
+    }
 
     /** Returns the statistic information about the procedure. */
     public Statistics getStatistics() {

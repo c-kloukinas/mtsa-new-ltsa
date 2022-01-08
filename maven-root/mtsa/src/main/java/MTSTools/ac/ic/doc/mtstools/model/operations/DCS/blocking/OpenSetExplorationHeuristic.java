@@ -56,14 +56,14 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             case Monotonic:
                 // System.err.println("Heuristic mode: MA");
                 for (Integer color : dcs.guarantees.keySet()) {
-                    abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, dcs.defaultTargets, dcs.base, dcs.alphabet));
+                    abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, dcs.defaultTargets.get(color), dcs.base, dcs.alphabet));
                     opens.put(color, new PriorityQueue<>(new DefaultCompostateRanker<>()));
                     
                 }
                 break;
             case Ready:
                 for (Integer color : dcs.guarantees.keySet()) {
-                    abstractions.put(color, new ReadyAbstraction<>(/*color,*/ dcs.ltss, dcs.defaultTargets, dcs.alphabet));
+                    abstractions.put(color, new ReadyAbstraction<>(/*color,*/ dcs.ltss, dcs.defaultTargets.get(color), dcs.alphabet));
                     opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<>(/*color,*/)));
 
                 }

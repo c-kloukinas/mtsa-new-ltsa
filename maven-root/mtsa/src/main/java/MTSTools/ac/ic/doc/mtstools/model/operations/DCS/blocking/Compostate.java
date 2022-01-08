@@ -140,7 +140,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
             this.inOpen.put(gNumber, false);
 
-            if (dcs.defaultTargets.get(gIndex).contains(states.get(gIndex))) {
+            if (dcs.markedStates.get(gIndex).contains(states.get(gIndex))) {
                 markedByGuarantee.add(gNumber);
                 dcs.composByGuarantee.get(gNumber).add(this);
             }
@@ -151,7 +151,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             int aNumber = entry.getKey();
             int aIndex = entry.getValue();
 
-            if (dcs.defaultTargets.get(aIndex).contains(states.get(aIndex))) {
+            if (dcs.markedStates.get(aIndex).contains(states.get(aIndex))) {
                 markedByAssumption.add(aNumber);
                 dcs.notComposByAssumption.get(aNumber).add(this);
             }
