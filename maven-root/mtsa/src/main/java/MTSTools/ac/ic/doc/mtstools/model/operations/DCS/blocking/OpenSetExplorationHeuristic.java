@@ -121,6 +121,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 if(open.isEmpty()) return;
                 state = getNextState(color);
             }
+            // TODO: esto de acá abajo no debería ser 'color' env ez de 'currentTargetColor'?
             assert(state.isEvaluated(currentTargetColor));
 
             Recommendation<Action> recommendation = state.peekRecommendation(currentTargetColor);
