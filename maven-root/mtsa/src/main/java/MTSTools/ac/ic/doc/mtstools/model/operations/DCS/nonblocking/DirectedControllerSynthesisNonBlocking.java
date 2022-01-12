@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Random;
+    public static HeuristicMode mode = HeuristicMode.Ready;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -775,6 +775,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Marks a given state as a goal. */
     private void setGoal(Compostate<State, Action> state, HAction<State, Action> action) {
         assertFalse(isError(state));
+        boolean wasGoal = isGoal(state);
 
         if(action == null){
             // fixme: tiene sentido tener esto y también a potentially good transition? (tomi)
@@ -788,12 +789,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         // System.err.println(state + "marked as goal with distance " + distance);
         if (distance < state.getDistance())
             state.setDistance(distance);
-        setFinal(state);
+        if(!wasGoal)
+            setFinal(state);
     }
 
     /** Marks a given state as an error. */
     public void setError(Compostate<State, Action> state) {
-        assertFalse(isGoal(state));
+        assert(isNone(state));
 
         state.setStatus(Status.ERROR);
         broadcastNewClosedChildToParents(state, Status.ERROR);

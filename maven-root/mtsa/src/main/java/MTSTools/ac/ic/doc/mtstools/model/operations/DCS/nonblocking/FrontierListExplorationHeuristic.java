@@ -3,16 +3,18 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
+import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedList;
 
 /** Exploration heuristic with minimal behavior */
 public class FrontierListExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
     public DirectedControllerSynthesisNonBlocking<State,Action> dcs;
-    LinkedList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
+    ArrayList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
 
     public FrontierListExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
-        this.explorationFrontier = new LinkedList<>();
+        this.explorationFrontier = new ArrayList<>();
         this.dcs = dcs;
     }
 
@@ -31,11 +33,9 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
 
     public void expand() {
         Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = getNextAction();
-        updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
 
         while (!stateAction.getFirst().isStatus(Status.NONE)) {
             stateAction = getNextAction();
-            updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
         }
 
         dcs.expand(stateAction.getFirst(), stateAction.getSecond());
@@ -48,7 +48,7 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        return explorationFrontier.pop();
+        return this.removeFromFrontier(this.explorationFrontier.size()-1);
     }
 
     public void addActionsToFrontier(Compostate<State, Action> state) {
@@ -95,5 +95,21 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
         for(HAction<State,Action> action : state.transitions)
             if(!action.isControllable()) state.uncontrollableUnexploredTransitions ++;
         state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
+    }
+
+    public Pair<Compostate<State, Action>, HAction<State, Action>> removeFromFrontier(int idx) {
+        // removing last element is more efficient
+
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = efficientRemove(idx);
+
+        this.updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+        return stateAction;
+    }
+
+    public Pair<Compostate<State, Action>, HAction<State, Action>> efficientRemove(int idx) {
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.get(idx);
+        explorationFrontier.set(idx, explorationFrontier.get(explorationFrontier.size()-1));
+        explorationFrontier.remove(explorationFrontier.size()-1);
+        return stateAction;
     }
 }

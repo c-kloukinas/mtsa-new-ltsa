@@ -7,7 +7,7 @@ import java.util.Random;
 
 public class RandomExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
 
-    private Random rand;
+    private final Random rand;
 
     RandomExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
         super(dcs);
@@ -29,6 +29,7 @@ public class RandomExplorationHeuristic<State, Action> extends FrontierListExplo
                 maxAction = i;
             }
         }
-        return explorationFrontier.remove(0);
+
+        return removeFromFrontier(maxAction);
     }
 }
