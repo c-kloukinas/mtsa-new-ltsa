@@ -426,14 +426,54 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         open(compostate, childCompostate);
     }
 
+    private Pair<List<Compostate<State, Action>>, List<Compostate<State, Action>>>
+    expandTransitiveUncontrollableClosureOf(Compostate<State,Action> state){
+
+        List<Compostate<State, Action>> parentStates = new ArrayList<>();
+        List<Compostate<State, Action>> childrenStates = new ArrayList<>();
+
+        List<Compostate<State, Action>> childrenQueue = new ArrayList<>();
+
+        childrenQueue.add(state); // commenting this line takes closure away
+        // by this point, the whole plant is valid.
+
+        while(!childrenQueue.isEmpty()){
+            Compostate<State, Action> frontier = childrenQueue.remove(0); // may be turned smarter
+            if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier) && !isGoal(frontier)){
+                closureVisited.add(frontier);
+                for(HAction<State, Action> transition : frontier.getUncontrollableTransitions()){
+                    Compostate<State, Action> childCompostate = buildCompostate(getChildStates(frontier, transition));
+                    statistics.incExpandedTransitions();
+                    frontier.addChild(transition, childCompostate);
+                    childCompostate.addParent(transition, frontier);
+                    childCompostate.setTargets(frontier.getTargets());
+                    if (childCompostate.marked){
+                        childCompostate.addTargets(childCompostate);
+                    }
+
+                    if (isError(childCompostate)){
+                        setError(childCompostate);
+                        closureVisited.add(childCompostate);
+                    } else {
+                        childrenQueue.add(childCompostate);
+                        if (!childCompostate.isEvaluated()){abstraction.eval(childCompostate);}
+                    }
+
+                    parentStates.add(frontier);
+                    childrenStates.add(childCompostate);
+                }
+            }
+        }
+
+        return new Pair<>(parentStates, childrenStates);
+    }
+
     private void expandClosure(Compostate<State, Action> state, Recommendation<State, Action> recommendation) {
         // This method actually expands the plant
         // Let's actually compute closure here. I hope the heuristic wont break.
         List<Compostate<State, Action>> parentStates = new ArrayList<>();
         List<Compostate<State, Action>> childrenStates = new ArrayList<>();
-
-        List<Compostate<State, Action>> childrenQueue = new ArrayList<>();
-        boolean markedFound = false;
+        List<Compostate<State, Action>> markedQueue = new ArrayList<>();
 
         HAction<State, Action> action = recommendation.getAction();
 
@@ -445,7 +485,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         childCompostate.setTargets(state.getTargets());
         if (childCompostate.marked){
             childCompostate.addTargets(childCompostate);
-            markedFound = true;
+            markedQueue.add(childCompostate);
         }
 
         if (!childCompostate.isEvaluated())
@@ -455,12 +495,15 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         parentStates.add(state);
 
         childrenStates.add(childCompostate);
+
+        List<Compostate<State, Action>> childrenQueue = new ArrayList<>();
+
         childrenQueue.add(childCompostate); // commenting this line takes closure away
          // by this point, the whole plant is valid.
 
         boolean loopFound = false;
 
-        while(!childrenQueue.isEmpty() && !(loopFound && !markedFound)){
+        while(!childrenQueue.isEmpty() && !(loopFound)){
             Compostate<State, Action> frontier = childrenQueue.remove(0); // may be turned smarter
             if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier) && !isGoal(frontier)){
                 closureVisited.add(frontier);
@@ -472,16 +515,15 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                         childCompostate.setTargets(frontier.getTargets());
                         if (childCompostate.marked){
                             childCompostate.addTargets(childCompostate);
-                            markedFound = true;
+                            markedQueue.add(childCompostate);
                         }
-                        if (!childCompostate.isEvaluated()) // can this go down?
-                            abstraction.eval(childCompostate);
 
                         if (isError(childCompostate)){
                             setError(childCompostate);
                             closureVisited.add(childCompostate);
                         } else {
                             childrenQueue.add(childCompostate);
+                            if (!childCompostate.isEvaluated()){abstraction.eval(childCompostate);}
                         }
 
                         parentStates.add(frontier);
@@ -492,7 +534,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     }
                 }
             }
-
+        // fin bigWhile
+        // cada estado marcado es expandida toda su closure no controlable.
+        for(Compostate markedState : markedQueue){
+            Pair<List<Compostate<State, Action>>, List<Compostate<State, Action>>> closure = expandTransitiveUncontrollableClosureOf(markedState);
+            parentStates.addAll(closure.getFirst());
+            childrenStates.addAll(closure.getSecond());
+        }
         openClosure(parentStates, childrenStates);
 
     }
