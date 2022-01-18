@@ -46,7 +46,7 @@ property SAFETY = (n[i:Card].enter -> n[i].exit -> SAFETY).
 
 
 set All = {n[1..3].{{enter, exit}, flag[1..3].{[0..2], setto[0..2]}, turn[1..2].{[1..3], setto[1..3]}}}
-set Cont = {}
+set Cont = {flag[1..3].{[0..2], setto[0..2]},turn[1..2].{[1..3], setto[1..3]}}
 
 
 assert G1 = CRITICAL[1]
