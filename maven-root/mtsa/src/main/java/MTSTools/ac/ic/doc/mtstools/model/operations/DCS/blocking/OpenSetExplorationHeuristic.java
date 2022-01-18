@@ -123,18 +123,18 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             }
             assert(state.isEvaluated(color));
 
-            Recommendation<Action> recommendation = state.peekRecommendation(currentTargetColor);
+            Recommendation<Action> recommendation = state.peekRecommendation(color);
             assert(recommendation != null);
             if(!state.getExploredActions().contains(recommendation.getAction())){
-                addToOpen(currentTargetColor, state);
+                addToOpen(color, state);
                 return;
             }else{
-                while(state.peekRecommendation(currentTargetColor) != null &&
-                        state.getExploredActions().contains(state.peekRecommendation(currentTargetColor).getAction())){
-                    state.updateRecommendation(currentTargetColor);
+                while(state.peekRecommendation(color) != null &&
+                        state.getExploredActions().contains(state.peekRecommendation(color).getAction())){
+                    state.updateRecommendation(color);
                 }
-                if(state.peekRecommendation(currentTargetColor) != null){
-                    addToOpen(currentTargetColor, state);
+                if(state.peekRecommendation(color) != null){
+                    addToOpen(color, state);
                 } else {
                     System.out.println("CHECK! State was actually fullyExplored");
                 }
