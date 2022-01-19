@@ -504,7 +504,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         boolean loopFound = false;
 
         while(!childrenQueue.isEmpty() && !(loopFound)){
-            Compostate<State, Action> frontier = childrenQueue.remove(0); // may be turned smarter
+            Compostate<State, Action> frontier = childrenQueue.remove(childrenQueue.size() -1); // may be turned smarter
             if(!closureVisited.contains(frontier) && frontier.isLive() && !isError(frontier) && !isGoal(frontier)){
                 closureVisited.add(frontier);
                 for(HAction<State, Action> transition : frontier.getUncontrollableTransitions()){
@@ -536,11 +536,13 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             }
         // fin bigWhile
         // cada estado marcado es expandida toda su closure no controlable.
+
         for(Compostate markedState : markedQueue){
             Pair<List<Compostate<State, Action>>, List<Compostate<State, Action>>> closure = expandTransitiveUncontrollableClosureOf(markedState);
             parentStates.addAll(closure.getFirst());
             childrenStates.addAll(closure.getSecond());
         }
+
         openClosure(parentStates, childrenStates);
 
     }
@@ -671,7 +673,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                 tabooPairs.addAll(loopPairs);
 
             } else { // otherwise we keep exploring
-                if (!child.isLive() && parent.isStatus(Status.NONE)) { // segunda parte recien agregada
+                if (!child.isLive()) { // segunda parte recien agregada
                     expandChild(parent, child);
                 }
             }
