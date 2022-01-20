@@ -79,6 +79,9 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Whether the debug log is activated or not. */
     private final static Boolean DEBUG_LOG = false;
 
+    /** the objetctive the RA aims to */
+    private final Integer color;
+
     /** Used to log internal RA calculations for debugging purposes. */
     private static void debugLog(Object log, Object... strFmtArgs) {
         if (DEBUG_LOG) {
@@ -92,11 +95,16 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
     static public class CompostateRanker<State, Action> implements Comparator<Compostate<State, Action>> {
 
+        private final Integer color;
+
+        public CompostateRanker(Integer color) {
+            this.color = color;
+        }
+
         @Override
         public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
-            // TODO color
-            Recommendation<Action> r1 = c1.peekRecommendation(0);
-            Recommendation<Action> r2 = c2.peekRecommendation(0);
+            Recommendation<Action> r1 = c1.peekRecommendation(color);
+            Recommendation<Action> r2 = c2.peekRecommendation(color);
 
             // FIXME: parece que pueden quedar compostates con recom en null. Hay que
             // investigar.
@@ -128,10 +136,11 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
      * @param defaultTargets
      * @param alphabet
      */
-    public ReadyAbstraction(List<LTS<State, Action>> ltss, List<Set<State>> defaultTargets, Alphabet<Action> alphabet) {
+    public ReadyAbstraction(Integer color, List<LTS<State, Action>> ltss, List<Set<State>> defaultTargets, Alphabet<Action> alphabet) {
         this.ltss = ltss;
         this.alphabet = alphabet;
         this.defaultTargets = defaultTargets;
+        this.color = color;
         stash = new ArrayList<>(this.ltss.size());
         cache = new HashMap<>();
 
@@ -183,8 +192,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Evaluates the abstraction by building and exploring the RA. */
     @Override
     public void eval(Compostate<State, Action> compostate) {
-        // TODO color
-        if (!compostate.isEvaluated(0)) {
+        if (!compostate.isEvaluated(color)) {
             clear();
             buildRA(compostate);
             evaluateRA(compostate);
@@ -398,18 +406,15 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Extracts recommendations for a state from the estimates table. */
     @SuppressWarnings("unchecked")
     private void extractRecommendations(Compostate<State, Action> compostate) {
-        // TODO color
-        compostate.setupRecommendations(0);
+        compostate.setupRecommendations(color);
         for (HAction<Action> action : compostate.getTransitions()) {
             HEstimate estimate = estimates.get(action);
             estimate.sortDescending();
-            // TODO color
-            if (compostate.addRecommendation(0, action, estimate))
+            if (compostate.addRecommendation(color, action, estimate))
                 break;
         }
-        // TODO color
-        compostate.rankRecommendations(0);
-        compostate.initRecommendations(0);
+        compostate.rankRecommendations(color);
+        compostate.initRecommendations(color);
     }
 
 

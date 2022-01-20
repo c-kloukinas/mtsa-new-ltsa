@@ -1,13 +1,11 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
+import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
 
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.PriorityQueue;
-import java.util.Queue;
+import java.util.*;
 
 import java.util.logging.ConsoleHandler;
 import java.util.logging.Level;
@@ -17,18 +15,40 @@ import static java.util.Collections.emptyList;
 
 public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
-    /** Queue of open states, the most promising state should be expanded first. */
+    /** Queue of open states, the most promising state should be expanded first.
+     *  Key:index of LTS with marked states -> Value: Queue for that color */
     HashMap<Integer, Queue<Compostate<State, Action>>> opens;
 
-    /** Abstraction used to rank the transitions from a state. */
+    /** Abstraction used to rank the transitions from a state.
+    *  Key:index of LTS with marked states -> Value: Queue for that color */
     HashMap<Integer, Abstraction<State,Action>> abstractions;
 
     DirectedControllerSynthesisBlocking<State,Action> dcs;
 
+    /** Contains the marked states per color per LTS. */
+    /** FIXME: a diferencia del 'markedStates', este tiene
+     * en cuenta los distintos tipos de colores, y considera
+     * completamente pintados de un color "c" a todos los LTSs
+     * que no representen la guarantee "c".
+     * Reconsiderar fuertemente renombrar esto y 'markedStates'.
+     * */
+    public Map<Integer, List<Set<State>>> defaultTargets;
+
+    /** the target we are currently aiming the exploration to */
     Integer currentTargetColor = 0;
+    Integer currentTargetLTSIndex;
+
+    /** to easily access the LTSIndex of either guarantees of assumptions */
+    HashMap<Integer, Integer> objectives;
+
+    /** Only set to true after no way of winning by guarantees was found, and the abstractions were reset with assumptions. */
+    Boolean checkingAssumptions = false;
+
+    /** save the abstraction mode in case we need to reset for assumptions*/
+    HeuristicMode mode;
 
     private final Logger logger = Logger.getLogger(OpenSetExplorationHeuristic.class.getName());
-
+    
     public OpenSetExplorationHeuristic(
             DirectedControllerSynthesisBlocking<State,Action> dcs,
             HeuristicMode mode) {
@@ -45,26 +65,29 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         // we use fine/finer/finest to log exploration info
         logger.setLevel(Level.FINEST);
         handler.setLevel(Level.FINEST);
-
-
+        
         this.dcs = dcs;
+        this.mode = mode;
         opens = new HashMap<>();
         abstractions = new HashMap<>();
+        objectives = dcs.guarantees;
+        currentTargetLTSIndex = objectives.get(currentTargetColor);
+        defaultTargets = buildDefaultTargets();
 
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
                 // System.err.println("Heuristic mode: MA");
-                for (Integer color : dcs.guarantees.keySet()) {
-                    abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, dcs.defaultTargets.get(color), dcs.base, dcs.alphabet));
+                for (Integer color : objectives.values()) {
+                    abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, defaultTargets.get(color), dcs.base, dcs.alphabet));
                     opens.put(color, new PriorityQueue<>(new DefaultCompostateRanker<>()));
                     
                 }
                 break;
             case Ready:
-                for (Integer color : dcs.guarantees.keySet()) {
-                    abstractions.put(color, new ReadyAbstraction<>(/*color,*/ dcs.ltss, dcs.defaultTargets.get(color), dcs.alphabet));
-                    opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<>(/*color,*/)));
+                for (Integer color : objectives.values()) {
+                    abstractions.put(color, new ReadyAbstraction<>(color, dcs.ltss, defaultTargets.get(color), dcs.alphabet));
+                    opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<State, Action>(color)));
 
                 }
                 // System.err.println("Heuristic mode: RA");
@@ -77,9 +100,9 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     /*this assumes updateOpen was called just before, so getNextState returns an action that was not previously explored*/
     public Pair<Compostate<State,Action>, HAction<Action>> getNextAction() {
-        assert(!opens.get(currentTargetColor).isEmpty());
-        Compostate<State,Action> state = getNextState(currentTargetColor);
-        Recommendation<Action> recommendation = state.nextRecommendation(currentTargetColor);
+        assert(!opens.get(currentTargetLTSIndex).isEmpty());
+        Compostate<State,Action> state = getNextState(currentTargetLTSIndex);
+        Recommendation<Action> recommendation = state.nextRecommendation(currentTargetLTSIndex);
         HAction<Action> action = recommendation.getAction();
 
         assert(!state.getExploredActions().contains(action));
@@ -93,17 +116,28 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean somethingLeftToExplore() {
-        /*FIXME, hay que repensar que pasa cuando el currentColor open está vacío. Eso es que no se puede ganar por
-        guarantees y hay que buscar ganar por assumptions? */
+        boolean aColorIsUnreachable = false;
+
         for (Integer it = 0; it< opens.size(); ++it) {
             Integer color = (currentTargetColor + it)%(opens.size());
-            Queue<Compostate<State, Action>> open = opens.get(color);
-            updateOpen(color);
-            if (!open.isEmpty()) {
-                if(color.equals(currentTargetColor)){ //FIXME sacar cuando repensemos funcion?
-                    return true;
-                }
+            Integer ltsIndex = objectives.get(color);
+            Queue<Compostate<State, Action>> open = opens.get(ltsIndex);
+            updateOpen(ltsIndex);
+            if (open.isEmpty()){
+                aColorIsUnreachable = true;
+                break;
             }
+        }
+        if (!aColorIsUnreachable){
+            return true;
+        }
+
+        //there is a color that we can never reach
+        if(!checkingAssumptions){
+            System.out.println("It is not possible to win by fulfilling guarantees, will attempt to prove the " +
+                    "assumptions false");
+            setUpAssumptions();
+            return somethingLeftToExplore();
         }
         return false;
     }
@@ -143,6 +177,67 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         }
     }
 
+    private void setUpAssumptions(){
+        checkingAssumptions = true;
+        objectives = dcs.assumptions;
+        defaultTargets = buildDefaultTargets();
+        for(Compostate<State,Action> s:dcs.compostates.values()){
+            s.restartForOpenSet();
+        }
+
+        opens = new HashMap<>();
+        abstractions = new HashMap<>();
+
+        switch (mode){
+            case Monotonic:
+                // System.err.println("Heuristic mode: MA");
+                for (Integer color : objectives.values()) {
+                    abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, defaultTargets.get(color), dcs.base, dcs.alphabet));
+                    opens.put(color, new PriorityQueue<>(new DefaultCompostateRanker<>()));
+
+                }
+                break;
+            case Ready:
+                for (Integer color : objectives.values()) {
+                    abstractions.put(color, new ReadyAbstraction<>(color, dcs.ltss, defaultTargets.get(color), dcs.alphabet));
+                    opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<>(color)));
+
+                }
+                // System.err.println("Heuristic mode: RA");
+                break;
+            default:
+                logger.severe("Mode desconocido: " + mode);
+                break;
+        }
+
+        buildNewFrontierForASM();
+    }
+
+    private void buildNewFrontierForASM(){
+        Set<Compostate<State,Action>> newFrontier = new HashSet<>();
+        Compostate<State,Action> initial = dcs.getInitial();
+        assert(initial.isStatus(Status.NONE)); //otherwise we shouldn't be exploring anymore
+        newFrontier.add(initial);
+
+        Queue<Compostate<State,Action>> toCheck = new ArrayDeque<>();
+        toCheck.add(initial);
+        while (!toCheck.isEmpty()){
+            Compostate<State,Action> current = toCheck.remove();
+            assert(current.isStatus(Status.NONE));
+            newFrontier.add(current);
+            for (Compostate<State, Action> child : current.getExploredChildrenCompostates()){
+                if(child.isStatus(Status.NONE)){
+                    toCheck.add(child);
+                }
+            }
+        }
+
+        for (Compostate<State,Action> s : newFrontier){
+            newState(s); //evaluate all states that still need exploring with the new abstractions
+        }
+        open(initial); //open() recursively opens any needed states
+    }
+
     /** Adds this state to the open queue (reopening it if was previously closed). */
     public boolean open(Compostate<State,Action> state) {
         // System.err.println("opening" + state);
@@ -168,6 +263,26 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         return result;
     }
 
+    private Map<Integer, List<Set<State>>> buildDefaultTargets() {
+        var result = new HashMap<Integer, List<Set<State>>>();
+        for (Integer g : objectives.keySet()) {
+            List<Set<State>> coloredPerLts = new ArrayList<>();
+            Integer guaranteeLtsIndex = objectives.get(g);
+            for (int ltsIndex = 0; ltsIndex < dcs.ltssSize; ltsIndex++) {
+                Set<State> colored;
+                if (guaranteeLtsIndex == ltsIndex) {
+                    colored = dcs.markedStates.get(ltsIndex);
+                } else {
+                    // All colored if it's not the guarantee's LTS
+                    colored = dcs.ltss.get(ltsIndex).getStates();
+                }
+                coloredPerLts.add(colored);
+            }
+            result.put(guaranteeLtsIndex, coloredPerLts);
+        }
+        return result;
+    }
+    
     public boolean addToOpen(Integer color, Compostate<State, Action> state) {
         state.inOpen.put(color, true);
         return opens.get(color).add(state);

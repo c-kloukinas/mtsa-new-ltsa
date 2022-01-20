@@ -93,15 +93,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Contains the marked states per LTS. */
     public List<Set<State>> markedStates;
 
-    /** Contains the marked states per color per LTS. */
-    /** FIXME: a diferencia del 'markedStates', este tiene
-     * en cuenta los distintos tipos de colores, y considera
-     * completamente pintados de un color "c" a todos los LTSs
-     * que no representen la guarantee "c".
-     * Reconsiderar fuertemente renombrar esto y 'markedStates'.
-     * */
-    public Map<Integer, List<Set<State>>> defaultTargets;
-
     /** Initial state. */
     private Compostate<State, Action> initial;
 
@@ -168,7 +159,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         checkGuarantees();
         allowed = base.clone();
         markedStates = buildMarkedStates();
-        defaultTargets = buildDefaultTargets();
         composByGuarantee = new ArrayList<>();
         for (int i = 0; i < guarantees.size(); i++) {
             composByGuarantee.add(new HashSet<>());
@@ -198,7 +188,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         heuristic.setInitialState(initial);
         initial.setExpanded();
         
-        while (heuristic.somethingLeftToExplore() && !isFinished()) {
+        while (!isFinished() && heuristic.somethingLeftToExplore()) {
 
             Pair<Compostate<State, Action>, HAction<Action>> stateAction = heuristic.getNextAction();
             Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
@@ -257,26 +247,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
                 markedStates.remove(-1L); // -1 is never marked since it is used to represent errors
             }
             result.add(markedStates);
-        }
-        return result;
-    }
-
-    private Map<Integer, List<Set<State>>> buildDefaultTargets() {
-        var result = new HashMap<Integer, List<Set<State>>>();
-        for (Integer g : guarantees.keySet()) {
-            List<Set<State>> coloredPerLts = new ArrayList<>();
-            Integer guaranteeLtsIndex = guarantees.get(g);
-            for (int ltsIndex = 0; ltsIndex < ltssSize; ltsIndex++) {
-                Set<State> colored;
-                if (guaranteeLtsIndex == ltsIndex) {
-                    colored = markedStates.get(ltsIndex);
-                } else {
-                    // All colored if it's not the guarantee's LTS
-                    colored = ltss.get(ltsIndex).getStates();
-                }
-                coloredPerLts.add(colored);
-            }
-            result.put(g, coloredPerLts);
         }
         return result;
     }
@@ -974,6 +944,10 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         assert loop.contains(child); // Check this is an actual loop.
     }
 
+    public Compostate<State,Action> getInitial(){
+        return initial;
+    }
+
     /** Returns whether a given state is an error or not. */
     private boolean isError(Compostate<State, Action> compostate) {
         return compostate.isStatus(Status.ERROR);
@@ -1227,7 +1201,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         }
         return result;
     }
-
 
     /** Auxiliary function to put an element into a map, but keeping the maximum if already set. */
     public static <K, V extends Comparable<V>> boolean putmax(Map<K, V> map, K key, V value) {

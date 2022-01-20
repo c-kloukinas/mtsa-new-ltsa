@@ -74,6 +74,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     private boolean wasExpanded = false;
 
     // Variables for OpenSetExplorationHeuristic --------------------
+    /** all "colors" in these attributes, are the index of the LTS which marks that color */
 
     /** The estimated distance to the goal from this state for each color. */
     private Map<Integer, HEstimate> estimates;
@@ -138,7 +139,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             int gNumber = entry.getKey();
             int gIndex = entry.getValue();
 
-            this.inOpen.put(gNumber, false);
+            this.inOpen.put(gIndex, false);
 
             if (dcs.markedStates.get(gIndex).contains(states.get(gIndex))) {
                 markedByGuarantee.add(gNumber);
@@ -536,6 +537,19 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             // recommendation.clear();
         // }
     // }
+
+    public void restartForOpenSet() {
+        recommendations.clear();
+        recommendit.clear();
+        recommendation.clear();
+        estimates.clear();
+        targets.clear();
+        inOpen.clear();
+        for(Map.Entry<Integer, Integer> entry : dcs.assumptions.entrySet()) {
+            int aIndex = entry.getValue();
+            this.inOpen.put(aIndex, false);
+        }
+    }
 
     /** Returns whether this state is being actively used. */
     public boolean isLive() {
