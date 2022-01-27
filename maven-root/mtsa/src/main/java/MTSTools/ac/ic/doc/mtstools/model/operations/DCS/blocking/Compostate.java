@@ -51,6 +51,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     private final Set<HAction<Action>> exploredActions;
 
     private final Set<HAction<Action>> discardedActions;
+    private final HashMap<Integer,Set<HAction<Action>>> discardedActionsByColor;
 
     /** Children states expanded through uncontrollable transitions. */
     private final Set<Compostate<State, Action>> childrenExploredThroughUncontrollable;
@@ -129,6 +130,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         this.exploredChildren = new BinaryRelationImpl<>();
         this.exploredActions = new HashSet<>();
         this.discardedActions = new HashSet<>();
+        this.discardedActionsByColor = new HashMap<>();
         this.childrenExploredThroughUncontrollable = new HashSet<>();
         this.childrenExploredThroughControllable = new HashSet<>();
         this.parents = new BinaryRelationImpl<>();
@@ -140,6 +142,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             int gIndex = entry.getValue();
 
             this.inOpen.put(gIndex, false);
+            discardedActionsByColor.put(gIndex, new HashSet<>());
 
             if (dcs.markedStates.get(gIndex).contains(states.get(gIndex))) {
                 markedByGuarantee.add(gNumber);
@@ -151,6 +154,9 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         for(Map.Entry<Integer, Integer> entry : dcs.assumptions.entrySet()) {
             int aNumber = entry.getKey();
             int aIndex = entry.getValue();
+
+            this.inOpen.put(aIndex, false);
+            discardedActionsByColor.put(aIndex, new HashSet<>());
 
             if (dcs.markedStates.get(aIndex).contains(states.get(aIndex))) {
                 markedByAssumption.add(aNumber);
@@ -486,15 +492,40 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             // update recommendation
             recommendations.get(color).add(new Recommendation<Action>(action, estimate));
         } else {
-            this.discardedActions.add(action);
-        }
-        boolean error = uncontrollableAction && estimate.isConflict();
-        if (error){// an uncontrollable state with at least one INF estimate is an automatic error
-            this.discardedActions.addAll(this.transitions);
-            this.heuristicStronglySuggestsIsError = true;
-            return true;
+            discardedActionsByColor.get(color).add(action);
+
+            boolean discardedByAnyGuarantee = false;
+            boolean discardedByAllAssumptions = true;
+            //A state is surely ERROR only if it can't reach some guarantee AND it can't win by avoiding any assumption.
+            for(Integer gColor : dcs.guarantees.values()){
+                Set<HAction<Action>> discAct = discardedActionsByColor.get(gColor);
+                if(discAct.contains(action)){
+                    discardedByAnyGuarantee = true;
+                    break;
+                }
+            }
+            for(Integer aColor : dcs.assumptions.values()){
+                Set<HAction<Action>> discAct = discardedActionsByColor.get(aColor);
+                if(!discAct.contains(action)){
+                    discardedByAllAssumptions = false;
+                    break;
+                }
+            }
+            if(discardedByAnyGuarantee && discardedByAllAssumptions){
+                discardedActions.add(action);
+                if(uncontrollableAction){
+                    // an uncontrollable action with at least one INF guarantee estimate and all INF assumptions is an automatic error
+                    this.discardedActions.addAll(this.transitions);
+                    this.heuristicStronglySuggestsIsError = true;
+                    return true;
+                }
+            }
         }
         return false;
+    }
+
+    public boolean cantWinColor(Integer color){
+        return discardedActionsByColor.get(color).size() == transitions.size();
     }
 
     /** Advances the iterator to the next recommendation. */
@@ -537,19 +568,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             // recommendation.clear();
         // }
     // }
-
-    public void restartForOpenSet() {
-        recommendations.clear();
-        recommendit.clear();
-        recommendation.clear();
-        estimates.clear();
-        targets.clear();
-        inOpen.clear();
-        for(Map.Entry<Integer, Integer> entry : dcs.assumptions.entrySet()) {
-            int aIndex = entry.getValue();
-            this.inOpen.put(aIndex, false);
-        }
-    }
 
     /** Returns whether this state is being actively used. */
     public boolean isLive() {
