@@ -250,6 +250,35 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         for (Abstraction<State,Action> abstraction : abstractions.values()) {
             abstraction.eval(state);
         }
+        if(currentObjectives == dcs.guarantees){
+            for (Integer color : currentObjectives.values()){
+                if (state.peekRecommendation(color) == null){
+                    //the state has no way of reaching a marked state for this color of guarantee, thus it can only win by assumptions
+                    state.markLoserForGuarantees();
+                    break;
+                }
+            }
+        }
+
+        //the new state is explored next, if it is marked with the current color, we look for the next color in the future
+        if(currentObjectives.size()>1){
+            Set<Integer> marked = new HashSet<>();
+            if(currentObjectives == dcs.guarantees){
+                for(Integer i : state.markedByGuarantee){
+                    marked.add(currentObjectives.get(i));
+                }
+            }else{
+                for(Integer i : state.markedByAssumption){
+                    marked.add(currentObjectives.get(i));
+                }
+            }
+            if(marked.size() < currentObjectives.size()){//if this state has all the colors, there is no point in looking for the next one
+                while(marked.contains(currentTargetLTSIndex)){
+                    currentTargetColor = (currentTargetColor + 1)%(currentObjectives.size());
+                    currentTargetLTSIndex = currentObjectives.get(currentTargetColor);
+                }
+            }
+        }
     }
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
@@ -277,7 +306,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
-        return (state.getExploredActions().size() + state.getDiscardedActions().size()) == state.transitions.size();
+        return (state.getExploredActions().size() + state.getDiscardedActions().size()) >= state.transitions.size();
         //puede ser que este cambio rompa casos si recommendation era null antes de ver todas las transiciones
         //return state.recommendations == null || state.recommendation == null;
     }

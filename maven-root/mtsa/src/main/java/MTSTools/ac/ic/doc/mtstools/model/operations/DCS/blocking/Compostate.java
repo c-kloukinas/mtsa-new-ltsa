@@ -50,9 +50,6 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Actions expanded following a recommendation of this state. */
     private final Set<HAction<Action>> exploredActions;
 
-    private final Set<HAction<Action>> discardedActions;
-    private final HashMap<Integer,Set<HAction<Action>>> discardedActionsByColor;
-
     /** Children states expanded through uncontrollable transitions. */
     private final Set<Compostate<State, Action>> childrenExploredThroughUncontrollable;
 
@@ -97,6 +94,11 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     
     /** Stores target states (i.e., already visited marked states) to reach from this state. */
     public List<Set<State>> targets = emptyList();
+
+    private final Set<HAction<Action>> discardedActions;
+    private final HashMap<Integer,Set<HAction<Action>>> discardedActionsByColor;
+
+    private boolean cantWinByGuarantees = false;
 
     /** Indicates that the state has a uncontrollable conflincting action */
     public boolean heuristicStronglySuggestsIsError = false;
@@ -524,8 +526,13 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         return false;
     }
 
+    public void markLoserForGuarantees(){
+        cantWinByGuarantees = true;
+    }
+
     public boolean cantWinColor(Integer color){
-        return discardedActionsByColor.get(color).size() == transitions.size();
+        return discardedActionsByColor.get(color).size() == transitions.size() ||
+                (cantWinByGuarantees && dcs.guarantees.containsValue(color));
     }
 
     /** Advances the iterator to the next recommendation. */
