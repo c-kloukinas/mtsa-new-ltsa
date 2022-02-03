@@ -283,8 +283,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
         Compostate<State, Action> initialComp = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
-//        if (initialComp.markedByGuarantee.size() > 0)  //FIXME duda del refactor
-//           initialComp.addTargets(initialComp);
         initialComp.setDepth(0);
 
         if(isError(initialComp)){
@@ -364,7 +362,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             parent.setHasGoalChild(action);
             propagateGoal(newHashSet(child), newHashSet(parent));
 
-        } else if(closingALoop(child, parent)){  //FIXME refactor cambia parent, child
+        } else if(closingALoop(child, parent)){
             gatherLoopStates(child);
             Set<Compostate<State, Action>> c;
 
@@ -889,7 +887,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 //-----------------------------------------------
 
     private boolean closingALoop(Compostate<State, Action> child, Compostate<State, Action> parent) {
-        //FIXME refactor rechequear child.isEvaluated vs parent.wasExpanded
         if (child.wasExpanded()){
             buildAncestorsDAG(child, parent);
             return !dag.getK(child).isEmpty(); // if we closed a loop
