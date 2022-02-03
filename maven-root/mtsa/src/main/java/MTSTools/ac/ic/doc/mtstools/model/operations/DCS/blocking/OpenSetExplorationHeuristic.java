@@ -232,9 +232,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void setInitialState(Compostate<State, Action> state) {
-        //if (state.marked) //FIXME refactor comentado para compilar
-        // TODO: revisar tema 'targets' cuando cambiamos la RA y compostates
-            state.addTargets(state);
+        state.addTargets(state); //we always call addTargets, if the state is not marked, it will not be added to any list
 
         newState(state);
         if(!fullyExplored(state))
@@ -287,10 +285,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyExpandingState(Compostate<State, Action> compostate, HAction<Action> action, Compostate<State, Action> childCompostate) {
-        // TODO: revisar tema 'targets' cuando cambiamos la RA y compostates
         childCompostate.setTargets(compostate.getTargets());
-        //if (childCompostate.marked) //FIXME refactor comentado para compilar
-            childCompostate.addTargets(childCompostate);
+        childCompostate.addTargets(childCompostate); //we always call addTargets, if the state is not marked, it will not be added to any list
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<Action> action, Compostate<State, Action> child) {
@@ -324,7 +320,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         for (Integer color : opens.keySet()) {
             state.inOpen.put(color, false);
         }
-        // TODO no resolvimos targets
         state.targets = emptyList();
     }
 }

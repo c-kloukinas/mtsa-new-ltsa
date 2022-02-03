@@ -35,10 +35,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Indicates whether the state is controlled or not. */
     public boolean controlled;
 
-    /** Indicates what guarantees the compostate fulfills */
+    /** Indicates by guarantee number what guarantees the compostate fulfills */
     public final Set<Integer> markedByGuarantee;
 
-    /** Indicates what assumptions the compostate negates */
+    /** Indicates by assumptions number what assumptions the compostate negates */
     public final Set<Integer> markedByAssumption;
 
     private Integer loopID;
@@ -89,10 +89,11 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     /** Indicates whether the state is actively being used. */
     public boolean live;
 
-    /** Indicates whether the state is in the open queue of a specific color. */
+    /** Indicates whether the state is in the open queue of a specific color, by LTS index. */
     public Map<Integer, Boolean> inOpen;
     
-    /** Stores target states (i.e., already visited marked states) to reach from this state. */
+    /** Stores target states (i.e., already visited marked states) to reach from this state.
+     * targets[i] are the targets to reach in the i-th LTS*/
     public List<Set<State>> targets = emptyList();
 
     private final Set<HAction<Action>> discardedActions;
@@ -459,8 +460,10 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
             for (int lts = 0; lts < dcs.ltssSize; ++lts)
                 targets.add(new HashSet<>());
         }
-        for (int lts = 0; lts < dcs.ltssSize; ++lts)
+        //we only add the states that are marked for each relevant LTS, since only for those colors should we aim for this compostate
+        for(int lts : compostate.inOpen.keySet())
             targets.get(lts).add(states.get(lts));
+        assert(targets.get(0).isEmpty()); //the first LTS is the plant, not a guarantee or assumption so it is useless for the abstractions
     }
 
     /** Sorts this state's recommendations in order to be iterated properly. */
