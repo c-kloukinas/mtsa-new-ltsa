@@ -16,10 +16,13 @@ import static org.junit.Assert.assertTrue;
  */
 public class DCSForPythonFF extends DCSForPython {
 
-    private final FloatBuffer featuresBuffer;
+    private FloatBuffer featuresBuffer;
 
-    public DCSForPythonFF(FloatBuffer featuresBuffer) {
+    public DCSForPythonFF() {
         super();
+    }
+
+    public void setFeaturesBuffer(FloatBuffer featuresBuffer){
         this.featuresBuffer = featuresBuffer;
     }
 
@@ -42,34 +45,36 @@ public class DCSForPythonFF extends DCSForPython {
             Compostate<Long, String> state = stateAction.getFirst();
             HAction<Long, String> action = stateAction.getSecond();
 
-            featuresBuffer.put((byte) (stateAction.getSecond().isControllable() ? 1 : 0));
-
             Compostate<Long, String> child = this.dcs.compostates.get(this.dcs.getChildStates(state, action));
 
+            // parent features
+            featuresBuffer.put(toFloat(action.isControllable()));
+            featuresBuffer.put(((1.0f / ((float) state.getDepth() + 1)) - 0.5f)*2);
+            featuresBuffer.put(((((float) state.unexploredTransitions) / state.getTransitions().size()) - 0.5f)*2);
+            featuresBuffer.put(toFloat(state.marked));
+
             if (child != null) {
-                featuresBuffer.put(toByte(child.isStatus(Status.GOAL)));
-                featuresBuffer.put(toByte(child.isStatus(Status.ERROR)));
-                featuresBuffer.put(toByte(child.isStatus(Status.NONE)));
-                featuresBuffer.put(toByte(child.marked));
-                featuresBuffer.put(toByte(child.getTransitions().size() > 0));
+                featuresBuffer.put(toFloat(child.isStatus(Status.GOAL)));
+                featuresBuffer.put(toFloat(child.isStatus(Status.ERROR)));
+                featuresBuffer.put(toFloat(child.isStatus(Status.NONE)));
+                featuresBuffer.put(toFloat(child.marked));
+                featuresBuffer.put(toFloat(child.getTransitions().size() > 0));
                 if (child.getTransitions().size() > 0) {
-                    featuresBuffer.put(((float) child.uncontrollableTransitions) / child.getTransitions().size());
-                    featuresBuffer.put(((float) child.unexploredTransitions) / child.getTransitions().size());
+                    featuresBuffer.put(((((float) child.uncontrollableTransitions) / child.getTransitions().size()) - 0.5f)*2);
+                    featuresBuffer.put(((((float) child.unexploredTransitions) / child.getTransitions().size()) - 0.5f)*2);
                 } else {
                     featuresBuffer.put(0.0f);
                     featuresBuffer.put(0.0f);
                 }
             } else {
-                featuresBuffer.put((byte) 0);
-                featuresBuffer.put((byte) 0);
-                featuresBuffer.put((byte) 0);
-                featuresBuffer.put((byte) 0);
-                featuresBuffer.put((byte) 1); // si no está explorado, asumimos que no es deadlock
-                featuresBuffer.put(1.0f); // asumimos todas no controlables
-                featuresBuffer.put(1.0f); // todas no exploradas
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f);
             }
-            featuresBuffer.put(1.0f / ((float) state.getDepth() + 1));
-            featuresBuffer.put(((float) state.unexploredTransitions) / state.getTransitions().size());
         }
     }
 
@@ -86,7 +91,8 @@ public class DCSForPythonFF extends DCSForPython {
 
     public static void main(String[] args) {
         // This main is for testing purposes only
-        DCSForPythonFF env = new DCSForPythonFF(ByteBuffer.allocateDirect(10 * 4 * 10000).asFloatBuffer());
+        DCSForPythonFF env = new DCSForPythonFF();
+        env.setFeaturesBuffer(ByteBuffer.allocateDirect(getNumberOfFeatures() * 4 * 10000).asFloatBuffer());
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){

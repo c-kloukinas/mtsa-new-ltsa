@@ -88,8 +88,8 @@ class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
         fail("Subclass responsibility");
     }
 
-    public int getNumberOfFeatures(){
-        return 10;
+    public static int getNumberOfFeatures(){
+        return 11;
     }
 
     public int getPropagations() {
@@ -98,6 +98,10 @@ class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
 
     public static byte toByte(boolean b) {
         return (byte) (b ? 1:0);
+    }
+
+    public static float toFloat(boolean b){
+        return b ? -1.0f : 1.0f;
     }
 
     public Pair<Compostate<Long, String>, HAction<Long, String>> getNextAction(){
