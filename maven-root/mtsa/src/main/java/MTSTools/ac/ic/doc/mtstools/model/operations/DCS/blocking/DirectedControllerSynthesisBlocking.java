@@ -131,8 +131,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         //Sets the minimum level required for messages to be logged
         // SEVERE > WARNING > INFO > CONFIG > FINE > FINER > FINEST
         // we use fine/finer/finest to log exploration info
-        logger.setLevel(Level.FINEST);
-        handler.setLevel(Level.FINEST);
+        logger.setLevel(Level.WARNING);
+        handler.setLevel(Level.WARNING);
 
         //
         this.ltss = ltss;
@@ -176,6 +176,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 //            heuristic = new InteractiveExplorationHeuristic<>(this);
         } else if(mode == HeuristicMode.BFS) {
               heuristic = new FrontierListExplorationHeuristic<>();
+              System.err.println("Heuristic mode: BFS");
         } else if(mode == HeuristicMode.Random) {
             //heuristic = new RandomExplorationHeuristic<>();
         } else if(mode == HeuristicMode.Debugging) {

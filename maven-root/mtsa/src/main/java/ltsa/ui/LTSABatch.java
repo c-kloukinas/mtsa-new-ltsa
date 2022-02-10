@@ -13,6 +13,7 @@ import java.io.PrintStream;
 import java.util.*;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControllerSynthesisBlocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking.HeuristicMode;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
@@ -287,20 +288,28 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		} else {
 			String fileTxt = readFile(filenameValue);
 
-			if (dummyValue != null && dummyValue) // skip synthesis (useful for problem translation).
+			if (dummyValue != null && dummyValue) { // skip synthesis (useful for problem translation).
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Dummy;
-			else if (monotonicValue != null && monotonicValue)
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Dummy;
+			}else if (monotonicValue != null && monotonicValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Monotonic;
-			else if (readyValue != null && readyValue)
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Monotonic;
+			}else if (readyValue != null && readyValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
-			else if (bfsValue != null && bfsValue)
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Ready;
+			}else if (bfsValue != null && bfsValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
-			else if (debuggingValue != null && debuggingValue)
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.BFS;
+			}else if (debuggingValue != null && debuggingValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
-			else if (interactiveValue != null && interactiveValue)
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Debugging;
+			}else if (interactiveValue != null && interactiveValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Interactive;
-			else if (randomValue != null && randomValue)
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Interactive;
+			}else if (randomValue != null && randomValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Random;
+				DirectedControllerSynthesisBlocking.mode = MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode.Random;
+			}
 			process(fileTxt, controllerValue, outputValue);
 
 			System.exit(0);
@@ -395,13 +404,16 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		long endedComposition = System.currentTimeMillis();
 
 		Statistics stats = new Statistics();
+		long startedSynthesis = System.currentTimeMillis();
 		TransitionSystemDispatcher.applyComposition(c, output, stats);
+		long endedSynthesis = System.currentTimeMillis();
 
 		if(stats.getExpandedStates() != 0){
 			//we have stats to output
 			System.out.print(stats.toString());
 		}
-		System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms");
+		System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms \n");
+		System.out.print("Synthesis time aprox: " + (endedSynthesis - startedSynthesis) + " ms");
 		return c;
 	}
 }

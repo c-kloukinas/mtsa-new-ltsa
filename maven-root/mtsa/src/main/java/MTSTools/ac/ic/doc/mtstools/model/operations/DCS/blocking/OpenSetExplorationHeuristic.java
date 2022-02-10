@@ -80,7 +80,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
-                // System.err.println("Heuristic mode: MA");
+                System.err.println("Heuristic mode: MA");
                 for (Integer color : objectivesIndex) {
                     //MA still isn't updated to handle multiple objectives
                     abstractions.put(color, new MonotonicAbstraction<State, Action>(/*color,*/ dcs.ltss, defaultTargets.get(color), dcs.base, dcs.alphabet));
@@ -94,7 +94,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                     opens.put(color, new PriorityQueue<>(new ReadyAbstraction.CompostateRanker<State, Action>(color)));
 
                 }
-                // System.err.println("Heuristic mode: RA");
+                System.err.println("Heuristic mode: RA");
                 break;
             default:
                 logger.severe("Mode desconocido: " + mode);
