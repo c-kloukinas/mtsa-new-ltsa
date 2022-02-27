@@ -50,11 +50,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         open = new PriorityQueue<>(compostateRanker);
     }
 
-    public void expand() {
-        Pair<Compostate<State,Action>, HAction<State,Action>> stateAction = getNextAction();
-        dcs.expand(stateAction.getFirst(), stateAction.getSecond());
-    }
-
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
         Compostate<State,Action> state = getNextState();
         while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){

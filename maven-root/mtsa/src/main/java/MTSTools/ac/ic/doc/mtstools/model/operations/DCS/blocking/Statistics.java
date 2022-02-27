@@ -21,6 +21,15 @@ public class Statistics {
     /** System wall clock in milliseconds at the end of the procedure. */
     private long ended;
 
+    /** System wall clock in milliseconds at the start of the heuristic procedure. */
+    private long started_heuristic;
+
+    /** System wall clock in milliseconds at the end of the heuristic procedure. */
+    private long ended_heuristic;
+
+    /** Execution time in milliseconds of the heuristic procedure. */
+    private long heuristic_time;
+
     /**metrics to detect how well compositional approach works for different test cases*/
     private long findNewGoalsCalls;
     private long findNewErrorsCalls;
@@ -45,6 +54,7 @@ public class Statistics {
         propagateGoalsCalls = other.propagateGoalsCalls;
         propagateErrorsCalls = other.propagateErrorsCalls;
         maxMemoryUsed = other.maxMemoryUsed;
+        heuristic_time = other.heuristic_time;
     }
 
     public void incFindNewGoalsCalls() {
@@ -105,6 +115,14 @@ public class Statistics {
         return isRunning;
     }
 
+    public void startHeuristicTime() {
+        started_heuristic = System.currentTimeMillis();
+    }
+
+    public void endHeuristicTime() {
+        heuristic_time += System.currentTimeMillis() - started_heuristic;
+    }
+
 
     /** Returns the number of expanded states (so far). */
     public int getExpandedStates() {
@@ -142,6 +160,7 @@ public class Statistics {
         propagateGoalsCalls = 0;
         propagateErrorsCalls = 0;
         maxMemoryUsed = 0;
+        heuristic_time = 0;
     }
 
 
@@ -155,7 +174,8 @@ public class Statistics {
                 "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
                 "findNewGoalsCalls: " + findNewGoalsCalls + ", findNewErrorsCalls: " + findNewErrorsCalls + "\n" +
                 "propagateGoalsCalls: " + propagateGoalsCalls + ", propagateErrorsCalls: " + propagateErrorsCalls + "\n" +
-                "maxMemoryUsed: " + formatMemory(maxMemoryUsed) + "\n";
+                "maxMemoryUsed: " + formatMemory(maxMemoryUsed) + "\n" +
+                "heuristicTime: " + heuristic_time + " ms\n";
     }
 
 

@@ -451,6 +451,11 @@
             <artifactId>opencv</artifactId>
             <version>3.2.0-1</version>
         </dependency>
+        <dependency>
+            <groupId>com.microsoft.onnxruntime</groupId>
+            <artifactId>onnxruntime</artifactId>
+            <version>1.10.0</version>
+        </dependency>
     </dependencies>
 
     <reporting>

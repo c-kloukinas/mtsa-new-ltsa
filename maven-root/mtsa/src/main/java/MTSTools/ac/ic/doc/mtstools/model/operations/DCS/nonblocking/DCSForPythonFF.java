@@ -7,7 +7,15 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
+import java.util.Collections;
+import java.util.List;
+import java.util.Map;
 import java.util.Random;
+
+import ai.onnxruntime.OnnxTensor;
+import ai.onnxruntime.OrtEnvironment;
+import ai.onnxruntime.OrtException;
+import ai.onnxruntime.OrtSession;
 
 import static org.junit.Assert.assertTrue;
 
@@ -45,35 +53,33 @@ public class DCSForPythonFF extends DCSForPython {
             Compostate<Long, String> state = stateAction.getFirst();
             HAction<Long, String> action = stateAction.getSecond();
 
-            Compostate<Long, String> child = this.dcs.compostates.get(this.dcs.getChildStates(state, action));
+            List<Long> childStates = this.dcs.getChildStates(state, action);
+            Compostate<Long, String> child = this.dcs.compostates.get(childStates);
 
-            // parent features
+            boolean childMarked = true;
+            for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
+                childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
+
             featuresBuffer.put(toFloat(action.isControllable()));
-            featuresBuffer.put(((1.0f / ((float) state.getDepth() + 1)) - 0.5f)*2);
-            featuresBuffer.put(((((float) state.unexploredTransitions) / state.getTransitions().size()) - 0.5f)*2);
+            featuresBuffer.put(1.0f / ((float) state.getDepth() + 1));
+            featuresBuffer.put(((float) state.unexploredTransitions) / state.getTransitions().size());
             featuresBuffer.put(toFloat(state.marked));
+            featuresBuffer.put(toFloat(childMarked));
 
             if (child != null) {
                 featuresBuffer.put(toFloat(child.isStatus(Status.GOAL)));
                 featuresBuffer.put(toFloat(child.isStatus(Status.ERROR)));
                 featuresBuffer.put(toFloat(child.isStatus(Status.NONE)));
-                featuresBuffer.put(toFloat(child.marked));
-                featuresBuffer.put(toFloat(child.getTransitions().size() > 0));
-                if (child.getTransitions().size() > 0) {
-                    featuresBuffer.put(((((float) child.uncontrollableTransitions) / child.getTransitions().size()) - 0.5f)*2);
-                    featuresBuffer.put(((((float) child.unexploredTransitions) / child.getTransitions().size()) - 0.5f)*2);
-                } else {
-                    featuresBuffer.put(0.0f);
-                    featuresBuffer.put(0.0f);
-                }
+                featuresBuffer.put(toFloat(child.getTransitions().size() == 0));
+                featuresBuffer.put(((float) child.uncontrollableTransitions) / (child.getTransitions().size()+1));
+                featuresBuffer.put(((float) child.unexploredTransitions) / (child.getTransitions().size()+1));
             } else {
                 featuresBuffer.put(0.0f);
                 featuresBuffer.put(0.0f);
                 featuresBuffer.put(0.0f);
-                featuresBuffer.put(0.0f);
-                featuresBuffer.put(0.0f);
-                featuresBuffer.put(0.0f);
-                featuresBuffer.put(0.0f);
+                featuresBuffer.put(0.0f); // we assume that it is not deadlock
+                featuresBuffer.put(0.5f); // we assume that half of the actions are controllable
+                featuresBuffer.put(1.0f); // all actions are unexplored
             }
         }
     }
@@ -89,8 +95,9 @@ public class DCSForPythonFF extends DCSForPython {
         }
     }
 
-    public static void main(String[] args) {
+    public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
+
         DCSForPythonFF env = new DCSForPythonFF();
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(getNumberOfFeatures() * 4 * 10000).asFloatBuffer());
         Random rand = new Random();

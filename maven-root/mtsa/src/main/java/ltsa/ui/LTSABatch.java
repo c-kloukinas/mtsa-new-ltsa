@@ -250,6 +250,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
+		Option model_path = cmdParser.addStringOption('p', "model");
 
 		try {
 			cmdParser.parse(args);
@@ -271,6 +272,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
+		String model_pathValue = (String)cmdParser.getOptionValue(model_path);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -297,9 +299,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
 			else if (debuggingValue != null && debuggingValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
-			else if (interactiveValue != null && interactiveValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Interactive;
-			else if (randomValue != null && randomValue)
+			else if (interactiveValue != null && interactiveValue) {
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.TrainedAgent;
+				DirectedControllerSynthesisNonBlocking.model_path = model_pathValue;
+			} else if (randomValue != null && randomValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Random;
 			process(fileTxt, controllerValue, outputValue);
 

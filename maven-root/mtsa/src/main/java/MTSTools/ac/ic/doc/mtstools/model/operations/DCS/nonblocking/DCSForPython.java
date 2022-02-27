@@ -101,7 +101,7 @@ class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
     }
 
     public static float toFloat(boolean b){
-        return b ? -1.0f : 1.0f;
+        return b ? 1.0f : 0.0f;
     }
 
     public Pair<Compostate<Long, String>, HAction<Long, String>> getNextAction(){

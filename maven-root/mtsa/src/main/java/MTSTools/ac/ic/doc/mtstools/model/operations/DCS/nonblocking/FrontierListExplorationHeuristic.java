@@ -31,24 +31,19 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
     public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
     }
 
-    public void expand() {
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = getNextAction();
+    public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = removeFromFrontier(explorationFrontier.size()-1);
 
         while (!stateAction.getFirst().isStatus(Status.NONE)) {
-            stateAction = getNextAction();
+            stateAction = removeFromFrontier(explorationFrontier.size()-1);
         }
-
-        dcs.expand(stateAction.getFirst(), stateAction.getSecond());
+        return stateAction;
     }
 
     public void updateUnexploredTransitions(Compostate<State, Action> state, HAction<State, Action> action) {
         state.unexploredTransitions--;
         if(!action.isControllable())
             state.uncontrollableUnexploredTransitions--;
-    }
-
-    public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        return this.removeFromFrontier(this.explorationFrontier.size()-1);
     }
 
     public void addActionsToFrontier(Compostate<State, Action> state) {
@@ -94,6 +89,7 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
         state.uncontrollableUnexploredTransitions = 0;
         for(HAction<State,Action> action : state.transitions)
             if(!action.isControllable()) state.uncontrollableUnexploredTransitions ++;
+
         state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
     }
 
@@ -102,7 +98,10 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
 
         Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = efficientRemove(idx);
 
-        this.updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+        if(stateAction.getFirst().isStatus(Status.NONE))
+            this.updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+
+        assert stateAction.getFirst().unexploredTransitions >= 0;
         return stateAction;
     }
 

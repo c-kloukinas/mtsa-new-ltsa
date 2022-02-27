@@ -28,6 +28,4 @@ public interface ExplorationHeuristic<State, Action> {
     boolean hasUncontrollableUnexplored(Compostate<State, Action> state);
 
     void initialize(Compostate<State, Action> state);
-
-    void expand();
 }

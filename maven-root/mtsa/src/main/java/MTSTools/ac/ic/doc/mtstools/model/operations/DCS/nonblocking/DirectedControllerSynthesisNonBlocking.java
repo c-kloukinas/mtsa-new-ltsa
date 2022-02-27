@@ -29,7 +29,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Ready;
+    public static HeuristicMode mode = HeuristicMode.TrainedAgent;
+
+    /** Indicates the path to the model to be used if the heuristic mode is Trained Agent **/
+    public static String model_path = "../../../learningsynthesis/experiments/results/BW_2_2/10m_0/95.onnx";
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -114,8 +117,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
         setupSynthesis(ltss, controllable, reachability, guarantees, assumptions);
 
-        if(mode == HeuristicMode.Interactive){
-            heuristic = new InteractiveExplorationHeuristic<>(this);
+        if(mode == HeuristicMode.TrainedAgent){
+            heuristic = new TrainedAgentExplorationHeuristic<>(this, model_path);
         } else if(mode == HeuristicMode.Random) {
             // heuristic = new FrontierListExplorationHeuristic<>(this);
             heuristic = new RandomExplorationHeuristic<>(this);
@@ -126,7 +129,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         setupInitialState();
 
         while (heuristic.somethingLeftToExplore() && !isFinished()) {
-            heuristic.expand();
+            statistics.startHeuristicTime();
+            Pair<Compostate<State, Action>, HAction<State, Action>> action = heuristic.getNextAction();
+            statistics.endHeuristicTime();
+            expand(action.getFirst(), action.getSecond());
         }
 
         // TODO: makes test suite fail. Check it.
@@ -933,7 +939,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** This enum lists the available abstractions. */
     public enum HeuristicMode {
-        Monotonic, Ready, Dummy, BFS, Debugging, Random, Interactive
+        Monotonic, Ready, Dummy, BFS, Debugging, Random, TrainedAgent
     }
 
 
