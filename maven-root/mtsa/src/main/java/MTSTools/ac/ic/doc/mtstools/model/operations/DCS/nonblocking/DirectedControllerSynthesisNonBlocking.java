@@ -32,7 +32,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     public static HeuristicMode mode = HeuristicMode.TrainedAgent;
 
     /** Indicates the path to the model to be used if the heuristic mode is Trained Agent **/
-    public static String model_path = "../../../learningsynthesis/experiments/results/BW_2_2/10m_0/95.onnx";
+    public static String model_path = "../../../learningsynthesis/experiments/results/AT_2_2/10m_0/95.onnx";
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;

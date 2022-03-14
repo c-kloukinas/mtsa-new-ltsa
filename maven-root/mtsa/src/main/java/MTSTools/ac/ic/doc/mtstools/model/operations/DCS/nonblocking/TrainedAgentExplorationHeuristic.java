@@ -6,99 +6,85 @@ import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
-
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
-import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.Collections;
-import java.util.List;
 
-public class TrainedAgentExplorationHeuristic<State, Action> extends FrontierListExplorationHeuristic<State, Action> {
+
+public class TrainedAgentExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
+
+    ArrayList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
 
     OrtSession session;
-    FloatBuffer input_buffer;
+
     OrtEnvironment ortEnv;
+    DCSWithFeatures<State, Action> dcs;
 
     TrainedAgentExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs, String model_path) {
-        super(dcs);
+        this.dcs = new DCSWithFeatures<>(dcs);
 
-        this.ortEnv = OrtEnvironment.getEnvironment();
-        ByteBuffer bb = ByteBuffer.allocateDirect(11*4*100000);
-        bb.order(ByteOrder.nativeOrder());
-        this.input_buffer = bb.asFloatBuffer();
-
-        try {
-            OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
-            opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT);
-            this.session = ortEnv.createSession(model_path, opts);
-        } catch (OrtException e) {
-            e.printStackTrace();
-        }
-
-    }
-
-    private float toFloat(boolean b) {
-        return b ? 1.0f : 0.0f;
-    }
-
-    private void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
-        Compostate<State, Action> state = stateAction.getFirst();
-        HAction<State, Action> action = stateAction.getSecond();
-
-        List<State> childStates = this.dcs.getChildStates(state, action);
-        Compostate<State, Action> child = this.dcs.compostates.get(childStates);
-
-        boolean childMarked = true;
-        for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
-            childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
-
-        this.input_buffer.put(toFloat(action.isControllable()));
-        this.input_buffer.put(1.0f / ((float) state.getDepth() + 1));
-        this.input_buffer.put(((float) state.unexploredTransitions) / state.getTransitions().size());
-        this.input_buffer.put(toFloat(state.marked));
-        this.input_buffer.put(toFloat(childMarked));
-
-        if (child != null) {
-            this.input_buffer.put(toFloat(child.isStatus(Status.GOAL)));
-            this.input_buffer.put(toFloat(child.isStatus(Status.ERROR)));
-            this.input_buffer.put(toFloat(child.isStatus(Status.NONE)));
-            this.input_buffer.put(toFloat(child.getTransitions().size() == 0));
-            this.input_buffer.put(((float) child.uncontrollableTransitions) / (child.getTransitions().size()+1));
-            this.input_buffer.put(((float) child.unexploredTransitions) / (child.getTransitions().size()+1));
+        if(model_path == null){
+            this.session = null;
+            this.ortEnv = null;
         } else {
-            this.input_buffer.put(0.0f);
-            this.input_buffer.put(0.0f);
-            this.input_buffer.put(0.0f);
-            this.input_buffer.put(0.0f); // we assume that it is not deadlock
-            this.input_buffer.put(0.5f); // we assume that half of the actions are controllable
-            this.input_buffer.put(1.0f); // all actions are unexplored
+            this.ortEnv = OrtEnvironment.getEnvironment();
+            ByteBuffer bb = ByteBuffer.allocateDirect(11*4*100000);
+            bb.order(ByteOrder.nativeOrder());
+            this.dcs.setFeaturesBuffer(bb.asFloatBuffer());
+
+            try {
+                OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
+                opts.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.BASIC_OPT);
+                this.session = ortEnv.createSession(model_path, opts);
+            } catch (OrtException e) {
+                e.printStackTrace();
+            }
         }
+        this.explorationFrontier = new ArrayList<>();
     }
 
-    public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        assert explorationFrontier.size() > 0;
-
-        for (int i = 0; i < explorationFrontier.size();) {
+    void filterFrontier(){
+        for(int i = 0; i < explorationFrontier.size();) {
             if (!explorationFrontier.get(i).getFirst().isStatus(Status.NONE)) {
                 removeFromFrontier(i);
             } else {
                 i++;
             }
         }
+    }
 
-        this.input_buffer.clear();
+    public void setFeaturesBuffer(FloatBuffer input_buffer){
+        this.dcs.setFeaturesBuffer(input_buffer);
+    }
+
+    public void computeFeatures(){
+        filterFrontier();
+        assert explorationFrontier.size() > 0;
+
+        dcs.clear_buffer();
         for (Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier) {
-            getActionFeatures(stateAction);
+            dcs.getActionFeatures(stateAction);
         }
-        this.input_buffer.position(0);
-        this.input_buffer.limit(explorationFrontier.size()*11);
-        FloatBuffer availableActions = this.input_buffer.slice();
+        /*FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
+        for(int i = 0; i < explorationFrontier.size(); i++){
+            for(int j = 0; j < 11; j++){
+                System.out.print(availableActions.get()+" ");
+            }
+            System.out.println();
+        }*/
+    }
+
+
+    public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
+        computeFeatures();
+
+        FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
 
         float[][] values = null;
-        long[] dim = new long[]{explorationFrontier.size(), 11};
         try {
-            OnnxTensor t = OnnxTensor.createTensor(this.ortEnv, availableActions, dim);
+            OnnxTensor t = OnnxTensor.createTensor(this.ortEnv, availableActions, new long[]{explorationFrontier.size(), 11});
 
             OrtSession.Result results = session.run(Collections.singletonMap("X", t));
             values = (float[][]) results.get(0).getValue();
@@ -113,8 +99,92 @@ public class TrainedAgentExplorationHeuristic<State, Action> extends FrontierLis
                 best = i;
             }
         }
-
+        // System.out.println(best);
         return removeFromFrontier(best);
+    }
+
+
+    public void setInitialState(Compostate<State, Action> initial) {
+    }
+
+    public boolean somethingLeftToExplore() {
+        return !explorationFrontier.isEmpty();
+    }
+
+
+    public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
+    }
+
+    public void updateUnexploredTransitions(Compostate<State, Action> state, HAction<State, Action> action) {
+        state.unexploredTransitions--;
+        if(!action.isControllable())
+            state.uncontrollableUnexploredTransitions--;
+    }
+
+    public void addActionsToFrontier(Compostate<State, Action> state) {
+        for (HAction<State, Action> action : state.transitions)
+            if(state.isStatus(Status.NONE)) explorationFrontier.add(new Pair<>(state, action));
+    }
+
+
+    public void notifyExpandingState(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
+
+    }
+
+
+    public void notifyStateIsNone(Compostate<State, Action> state) {
+
+    }
+
+
+    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
+        state.uncontrollableUnexploredTransitions = 0;
+        state.unexploredTransitions = 0;
+    }
+
+    public void newState(Compostate<State, Action> state) {
+        addActionsToFrontier(state);
+    }
+
+    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+
+    }
+
+    public boolean fullyExplored(Compostate<State, Action> state) {
+        return state.unexploredTransitions == 0;
+    }
+
+    public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
+        return state.uncontrollableUnexploredTransitions > 0;
+    }
+
+    public void initialize(Compostate<State, Action> state) {
+        state.unexploredTransitions = state.transitions.size();
+
+        state.uncontrollableUnexploredTransitions = 0;
+        for(HAction<State,Action> action : state.transitions)
+            if(!action.isControllable()) state.uncontrollableUnexploredTransitions ++;
+
+        state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
+    }
+
+    public Pair<Compostate<State, Action>, HAction<State, Action>> removeFromFrontier(int idx) {
+        // removing last element is more efficient
+
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = efficientRemove(idx);
+
+        if(stateAction.getFirst().isStatus(Status.NONE))
+            this.updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+
+        assert stateAction.getFirst().unexploredTransitions >= 0;
+        return stateAction;
+    }
+
+    public Pair<Compostate<State, Action>, HAction<State, Action>> efficientRemove(int idx) {
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.get(idx);
+        explorationFrontier.set(idx, explorationFrontier.get(explorationFrontier.size()-1));
+        explorationFrontier.remove(explorationFrontier.size()-1);
+        return stateAction;
     }
 }
 

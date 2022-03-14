@@ -4,8 +4,6 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
 import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.LinkedList;
 
 /** Exploration heuristic with minimal behavior */
 public class FrontierListExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {

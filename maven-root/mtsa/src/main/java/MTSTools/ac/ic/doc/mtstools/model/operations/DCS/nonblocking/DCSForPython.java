@@ -9,28 +9,26 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
-import java.util.ArrayList;
-import java.util.LinkedList;
 import java.util.Random;
 
+import ai.onnxruntime.OrtException;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
 
-import static java.lang.Integer.max;
 import static org.junit.Assert.*;
 
 /** This class can be used from python with jpype */
-class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
+public class DCSForPython {
 
     int n;
     int k;
     String problem;
-
-    int propagations = 0;
+    private TrainedAgentExplorationHeuristic<Long, String> heuristic;
+    private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
+    private FloatBuffer input_buffer;
 
     public DCSForPython(){
-        super();
     }
 
     /** restarts synthesis for a given fsp */
@@ -61,11 +59,17 @@ class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
         DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c, output);
         if(dcs == null) fail("Could not start DCS for the given fsp");
 
-        this.explorationFrontier = new ArrayList<>();
+        this.heuristic = new TrainedAgentExplorationHeuristic<Long, String>(dcs, null);
         this.dcs = dcs;
-        dcs.heuristic = this;
+        this.dcs.heuristic = this.heuristic;
+        this.heuristic.setFeaturesBuffer(this.input_buffer);
+
         dcs.setupInitialState();
-        this.getActions();
+        this.heuristic.computeFeatures();
+    }
+
+    public void setFeaturesBuffer(FloatBuffer input_buffer){
+        this.input_buffer = input_buffer;
     }
 
     public double getSynthesisTime(){
@@ -81,45 +85,23 @@ class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
     }
 
     public int frontierSize(){
-        return this.explorationFrontier.size();
+        return this.heuristic.explorationFrontier.size();
     }
 
-    public void getActions(){
-        fail("Subclass responsibility");
-    }
-
-    public static int getNumberOfFeatures(){
-        return 11;
-    }
-
-    public int getPropagations() {
-        return propagations;
-    }
-
-    public static byte toByte(boolean b) {
-        return (byte) (b ? 1:0);
-    }
-
-    public static float toFloat(boolean b){
-        return b ? 1.0f : 0.0f;
-    }
-
-    public Pair<Compostate<Long, String>, HAction<Long, String>> getNextAction(){
-        fail("Should not be used");
-        return null;
-    }
-
-    public void expandAction(int idx){
-        propagations = 0;
+    public int getNumberOfFeatures(){
+        return DCSWithFeatures.getNumberOfFeatures();
     }
 
     public boolean isFinished(){
         return dcs.isFinished();
     }
 
-    public void notifyStateSetErrorOrGoal(Compostate<Long, String> state) {
-        super.notifyStateSetErrorOrGoal(state);
-        propagations++;
+    public void expandAction(int idx){
+        Pair<Compostate<Long, String>, HAction<Long, String>> stateAction = heuristic.removeFromFrontier(idx);
+        dcs.expand(stateAction.getFirst(), stateAction.getSecond());
+        if(!dcs.isFinished()){
+            this.heuristic.computeFeatures();
+        }
     }
 
     private static String readFile(String filename) {
@@ -137,6 +119,21 @@ class DCSForPython extends FrontierListExplorationHeuristic<Long, String> {
             System.exit(1);
         }
         return result;
+    }
+
+    public static void main(String[] args) throws OrtException {
+        // This main is for testing purposes only
+
+        DCSForPython env = new DCSForPython();
+        env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
+        Random rand = new Random();
+
+        for(int i = 0; i < 1; i++){
+            env.startSynthesis("AT", 2, 2, "../../../learningsynthesis/");
+            while (!env.isFinished()) {
+                env.expandAction(0);
+            }
+        }
     }
 }
 
