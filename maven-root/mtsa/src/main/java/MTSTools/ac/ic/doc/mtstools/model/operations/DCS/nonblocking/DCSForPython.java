@@ -129,7 +129,7 @@ public class DCSForPython {
         Random rand = new Random();
 
         for(int i = 0; i < 1; i++){
-            env.startSynthesis("AT", 2, 2, "../../../learningsynthesis/");
+            env.startSynthesis("BW", 5, 5, "../../../learningsynthesis/");
             while (!env.isFinished()) {
                 env.expandAction(0);
             }

@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.ReadyAbstraction;
 import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
@@ -11,6 +12,9 @@ import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
+
+import static java.util.Collections.emptyList;
 
 
 public class TrainedAgentExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -22,9 +26,11 @@ public class TrainedAgentExplorationHeuristic<State, Action> implements Explorat
     OrtEnvironment ortEnv;
     DCSWithFeatures<State, Action> dcs;
 
+    ReadyAbstraction<State, Action> ra;
+
     TrainedAgentExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs, String model_path) {
         this.dcs = new DCSWithFeatures<>(dcs);
-
+        this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
         if(model_path == null){
             this.session = null;
             this.ortEnv = null;
@@ -69,11 +75,12 @@ public class TrainedAgentExplorationHeuristic<State, Action> implements Explorat
         }
         /*FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
         for(int i = 0; i < explorationFrontier.size(); i++){
-            for(int j = 0; j < 11; j++){
+            for(int j = 0; j < DCSWithFeatures.getNumberOfFeatures(); j++){
                 System.out.print(availableActions.get()+" ");
             }
             System.out.println();
-        }*/
+        }
+        System.out.println("--------------------------");*/
     }
 
 
@@ -105,6 +112,9 @@ public class TrainedAgentExplorationHeuristic<State, Action> implements Explorat
 
 
     public void setInitialState(Compostate<State, Action> initial) {
+        if (initial.marked)
+            initial.addTargets(initial);
+        ra.evalWithoutRecommendations(initial);
     }
 
     public boolean somethingLeftToExplore() {
@@ -127,8 +137,10 @@ public class TrainedAgentExplorationHeuristic<State, Action> implements Explorat
     }
 
 
-    public void notifyExpandingState(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
-
+    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
+        childCompostate.setTargets(compostate.getTargets());
+        if (childCompostate.marked)
+            childCompostate.addTargets(childCompostate);
     }
 
 
@@ -144,6 +156,7 @@ public class TrainedAgentExplorationHeuristic<State, Action> implements Explorat
 
     public void newState(Compostate<State, Action> state) {
         addActionsToFrontier(state);
+        ra.evalWithoutRecommendations(state);
     }
 
     public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -166,6 +179,10 @@ public class TrainedAgentExplorationHeuristic<State, Action> implements Explorat
             if(!action.isControllable()) state.uncontrollableUnexploredTransitions ++;
 
         state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
+
+        state.estimates = new HashMap<>();
+
+        state.targets = emptyList();
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> removeFromFrontier(int idx) {

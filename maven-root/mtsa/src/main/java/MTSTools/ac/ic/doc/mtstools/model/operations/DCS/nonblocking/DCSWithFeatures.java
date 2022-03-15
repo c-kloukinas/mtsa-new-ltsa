@@ -35,6 +35,8 @@ public class DCSWithFeatures<State, Action> {
         for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
             childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
 
+        // System.out.println(state.estimates.get(action));
+        // this.input_buffer.put(toFloat(state.recommendation != null && state.recommendation.getAction() == action));
         this.input_buffer.put(toFloat(action.isControllable()));
         this.input_buffer.put(1.0f / ((float) state.getDepth() + 1));
         this.input_buffer.put(((float) state.unexploredTransitions) / state.getTransitions().size());
@@ -64,7 +66,7 @@ public class DCSWithFeatures<State, Action> {
 
     public FloatBuffer getAvailableActions(int n){
         this.input_buffer.position(0);
-        this.input_buffer.limit(n*11);
+        this.input_buffer.limit(n*getNumberOfFeatures());
         return this.input_buffer.slice();
     }
 

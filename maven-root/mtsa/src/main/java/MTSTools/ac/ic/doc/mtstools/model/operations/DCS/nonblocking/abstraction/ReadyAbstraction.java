@@ -189,6 +189,15 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         }
     }
 
+    public void evalWithoutRecommendations(Compostate<State, Action> compostate) {
+        if (!compostate.isEvaluated()) {
+            clear();
+            buildRA(compostate);
+            evaluateRA(compostate);
+            extractEstimates(compostate);
+        }
+    }
+
 
     /** Builds the RA by connecting ready events through edges indicating their causal relationship. */
     private void buildRA(Compostate<State, Action> compostate) {
@@ -404,8 +413,20 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         }
         compostate.rankRecommendations();
         compostate.initRecommendations();
+        /* if(compostate.peekRecommendation() != null)
+            System.out.println(compostate.peekRecommendation().getEstimate()); */
     }
 
+
+    /** Extracts estimates for a state from the estimates table (to use as RL feature). */
+    @SuppressWarnings("unchecked")
+    private void extractEstimates(Compostate<State, Action> compostate) {
+        for (HAction<State, Action> action : compostate.getTransitions()) {
+            HEstimate<State, Action> estimate = estimates.get(action);
+            estimate.sortDescending();
+            compostate.addEstimate(action, estimate);
+        }
+    }
 
     /** Populates the actionsToLTS map. */
     private void computeActionsToLTS() {

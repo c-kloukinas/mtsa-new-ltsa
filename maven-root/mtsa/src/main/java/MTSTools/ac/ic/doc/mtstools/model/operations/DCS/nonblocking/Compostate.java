@@ -4,12 +4,9 @@ import static java.util.Collections.emptySet;
 import static java.util.Collections.sort;
 import static org.junit.Assert.assertTrue;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.Iterator;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
+import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -113,6 +110,8 @@ public class Compostate<State, Action> {
 
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
     int uncontrollableUnexploredTransitions;
+
+    HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -390,6 +389,14 @@ public class Compostate<State, Action> {
             return true;
         }
         return false;
+    }
+
+    public void addEstimate(HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        boolean controllableAction = action.isControllable();
+        estimates.put(action, estimate);
+        if(!controllableAction && estimate.isConflict()){
+            this.heuristicStronglySuggestsIsError = true;
+        }
     }
 
     /** Advances the iterator to the next recommendation. */
