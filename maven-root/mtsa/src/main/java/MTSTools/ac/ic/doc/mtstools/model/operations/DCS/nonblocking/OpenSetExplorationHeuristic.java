@@ -118,9 +118,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
-        childCompostate.setTargets(compostate.getTargets());
-        if (childCompostate.marked)
-            childCompostate.addTargets(childCompostate);
+
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {

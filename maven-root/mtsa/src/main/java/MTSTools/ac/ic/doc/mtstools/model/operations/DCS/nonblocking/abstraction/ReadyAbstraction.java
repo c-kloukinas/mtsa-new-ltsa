@@ -413,8 +413,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         }
         compostate.rankRecommendations();
         compostate.initRecommendations();
-        /* if(compostate.peekRecommendation() != null)
-            System.out.println(compostate.peekRecommendation().getEstimate()); */
+        /* if(compostate.peekRecommendation() != null) {
+            System.out.println(compostate.peekRecommendation().getEstimate());
+        }*/
     }
 
 

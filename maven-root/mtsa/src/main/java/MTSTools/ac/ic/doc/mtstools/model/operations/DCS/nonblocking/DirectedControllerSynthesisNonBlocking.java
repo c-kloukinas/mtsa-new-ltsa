@@ -127,7 +127,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         }
 
         setupInitialState();
-
         while (heuristic.somethingLeftToExplore() && !isFinished()) {
             statistics.startHeuristicTime();
             Pair<Compostate<State, Action>, HAction<State, Action>> action = heuristic.getNextAction();
@@ -220,14 +219,19 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  @param states, a list of states with one state per LTS in the
      *         environment, the position of each state in the list (its index)
      *         reflects to which LTS that state belongs. */
-    private Compostate<State, Action> buildCompostate(List<State> states) {
+    private Compostate<State, Action> buildCompostate(List<State> states, Compostate<State, Action> parent) {
         Compostate<State, Action> result = compostates.get(states);
         if (result == null) {
             result = new Compostate<>(this, states);
             compostates.put(states, result);
             statistics.incExpandedStates();
+            if(parent != null) {
+                result.setTargets(parent.getTargets());
+            }
+            if (result.marked)
+                result.addTargets(result);
             heuristic.newState(result);
-            if(result.getStates().contains(-1L) || heuristic.fullyExplored(result)){
+            if (result.getStates().contains(-1L) || heuristic.fullyExplored(result)) {
                 setError(result);
             }
         }
@@ -240,7 +244,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         List<State> states = new ArrayList<>(ltss.size());
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
-        Compostate<State, Action> result = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
+        Compostate<State, Action> result = buildCompostate(states, null); // for non-deterministic LTS I need the tau-closure as a set of initial states
         result.setDepth(0);
         return result;
     }
@@ -250,7 +254,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  Internally this populates the transitions and expanded lists.
      * @return*/
     void expand(Compostate<State, Action> state, HAction<State, Action> action) {
-         Compostate<State, Action> child = buildCompostate(getChildStates(state, action));
+         Compostate<State, Action> child = buildCompostate(getChildStates(state, action), state);
         statistics.incExpandedTransitions();
         state.addChild(action, child);
         child.addParent(action, state);
