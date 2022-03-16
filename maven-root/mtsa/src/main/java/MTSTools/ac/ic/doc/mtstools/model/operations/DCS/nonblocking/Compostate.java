@@ -111,8 +111,6 @@ public class Compostate<State, Action> {
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
     int uncontrollableUnexploredTransitions;
 
-    HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
-
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
         this.dcs = directedControllerSynthesisNonBlocking;
@@ -389,14 +387,6 @@ public class Compostate<State, Action> {
             return true;
         }
         return false;
-    }
-
-    public void addEstimate(HAction<State, Action> action, HEstimate<State, Action> estimate) {
-        boolean controllableAction = action.isControllable();
-        estimates.put(action, estimate);
-        if(!controllableAction && estimate.isConflict()){
-            this.heuristicStronglySuggestsIsError = true;
-        }
     }
 
     /** Advances the iterator to the next recommendation. */

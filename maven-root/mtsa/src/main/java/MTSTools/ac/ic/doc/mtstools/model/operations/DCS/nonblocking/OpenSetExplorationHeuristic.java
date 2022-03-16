@@ -96,11 +96,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void setInitialState(Compostate<State, Action> state) {
-        if (state.marked)
-            state.addTargets(state);
-        newState(state);
-        if(!fullyExplored(state))
-            open(state);
+        open(state);
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
@@ -108,7 +104,12 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             open(state);
     }
 
-    public void newState(Compostate<State, Action> state) {
+    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
+        if(parent != null) {
+            state.setTargets(parent.getTargets());
+        }
+        if (state.marked)
+            state.addTargets(state);
         abstraction.eval(state);
     }
 
@@ -118,7 +119,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
-
+        // todo: should we set targets here too?
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {

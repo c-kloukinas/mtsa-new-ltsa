@@ -245,7 +245,6 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option ready = cmdParser.addBooleanOption('r', "ready");
 		Option dummy = cmdParser.addBooleanOption('d', "dummy");
 		Option interactive = cmdParser.addBooleanOption('e', "interactiveEnv");
-		Option random = cmdParser.addBooleanOption('t', "random");
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
@@ -270,7 +269,6 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
-		Boolean randomValue = (Boolean)cmdParser.getOptionValue(random);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 		String model_pathValue = (String)cmdParser.getOptionValue(model_path);
 
@@ -302,8 +300,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			else if (interactiveValue != null && interactiveValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.TrainedAgent;
 				DirectedControllerSynthesisNonBlocking.model_path = model_pathValue;
-			} else if (randomValue != null && randomValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Random;
+			}
 			process(fileTxt, controllerValue, outputValue);
 
 			System.exit(0);

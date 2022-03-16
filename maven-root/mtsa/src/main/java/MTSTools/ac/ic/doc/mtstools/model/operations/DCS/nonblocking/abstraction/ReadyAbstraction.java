@@ -15,9 +15,7 @@ import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.collections.InitMap.Factory;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Alphabet;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Compostate;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.*;
 
 /** This class implements the Ready Abstraction (RA). */
 public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> {
@@ -189,13 +187,11 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         }
     }
 
-    public void evalWithoutRecommendations(Compostate<State, Action> compostate) {
-        if (!compostate.isEvaluated()) {
-            clear();
-            buildRA(compostate);
-            evaluateRA(compostate);
-            extractEstimates(compostate);
-        }
+    public void evalForHeuristic(Compostate<State, Action> compostate, FeatureBasedExplorationHeuristic<State, Action> heuristic) {
+        clear();
+        buildRA(compostate);
+        evaluateRA(compostate);
+        extractRecommendationsForHeuristic(compostate, heuristic);
     }
 
 
@@ -408,24 +404,21 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         for (HAction<State, Action> action : compostate.getTransitions()) {
             HEstimate<State, Action> estimate = estimates.get(action);
             estimate.sortDescending();
+            // System.out.println(estimate);
             if (compostate.addRecommendation(action, estimate))
                 break;
         }
         compostate.rankRecommendations();
         compostate.initRecommendations();
-        /* if(compostate.peekRecommendation() != null) {
-            System.out.println(compostate.peekRecommendation().getEstimate());
-        }*/
     }
 
 
     /** Extracts estimates for a state from the estimates table (to use as RL feature). */
-    @SuppressWarnings("unchecked")
-    private void extractEstimates(Compostate<State, Action> compostate) {
+    private void extractRecommendationsForHeuristic(Compostate<State, Action> compostate, FeatureBasedExplorationHeuristic<State, Action> heuristic) {
         for (HAction<State, Action> action : compostate.getTransitions()) {
             HEstimate<State, Action> estimate = estimates.get(action);
             estimate.sortDescending();
-            compostate.addEstimate(action, estimate);
+            heuristic.addRecommendation(new Pair<>(compostate, action), estimate);
         }
     }
 

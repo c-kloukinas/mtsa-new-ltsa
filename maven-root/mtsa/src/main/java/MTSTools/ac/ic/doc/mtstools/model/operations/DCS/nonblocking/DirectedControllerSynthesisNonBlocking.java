@@ -31,8 +31,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Indicates the heuristic to use. */
     public static HeuristicMode mode = HeuristicMode.Ready;
 
-    /** Indicates the path to the model to be used if the heuristic mode is Trained Agent **/
-    public static String model_path = "../../../learningsynthesis/experiments/results/AT_2_2/10m_0/95.onnx";
+    /** Indicates the path to the neural network to be used if the heuristic mode is Trained Agent **/
+    public static String model_path = "mock";
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -116,25 +116,17 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             return (LTS<Long,Action>)ltss.get(0);
 
         setupSynthesis(ltss, controllable, reachability, guarantees, assumptions);
-
-        if(mode == HeuristicMode.TrainedAgent){
-            heuristic = new TrainedAgentExplorationHeuristic<>(this, model_path);
-        } else if(mode == HeuristicMode.Random) {
-            // heuristic = new FrontierListExplorationHeuristic<>(this);
-            heuristic = new RandomExplorationHeuristic<>(this);
-        } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
-        }
-
+        setupHeuristic();
         setupInitialState();
+
         while (heuristic.somethingLeftToExplore() && !isFinished()) {
             statistics.startHeuristicTime();
             Pair<Compostate<State, Action>, HAction<State, Action>> action = heuristic.getNextAction();
             statistics.endHeuristicTime();
+
             expand(action.getFirst(), action.getSecond());
         }
 
-        // TODO: makes test suite fail. Check it.
         assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
 
         statistics.end();
@@ -181,6 +173,14 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         defaultTargets = buildDefaultTargets();
     }
 
+    void setupHeuristic(){
+        if(mode == HeuristicMode.TrainedAgent){
+            heuristic = new FeatureBasedExplorationHeuristic<>(this, model_path);
+        } else {
+            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+        }
+    }
+
     void setupInitialState(){
         initial = buildInitialState();
         heuristic.setInitialState(initial);
@@ -225,12 +225,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             result = new Compostate<>(this, states);
             compostates.put(states, result);
             statistics.incExpandedStates();
-            if(parent != null) {
-                result.setTargets(parent.getTargets());
-            }
-            if (result.marked)
-                result.addTargets(result);
-            heuristic.newState(result);
+            heuristic.newState(result, parent);
             if (result.getStates().contains(-1L) || heuristic.fullyExplored(result)) {
                 setError(result);
             }
@@ -943,7 +938,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** This enum lists the available abstractions. */
     public enum HeuristicMode {
-        Monotonic, Ready, Dummy, BFS, Debugging, Random, TrainedAgent
+        Monotonic, Ready, Dummy, BFS, Debugging, TrainedAgent
     }
 
 

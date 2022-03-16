@@ -19,7 +19,7 @@ public interface ExplorationHeuristic<State, Action> {
 
     void notifyStateSetErrorOrGoal(Compostate<State, Action> state);
 
-    void newState(Compostate<State, Action> state);
+    void newState(Compostate<State, Action> state, Compostate<State, Action> parent);
 
     void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child);
 

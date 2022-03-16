@@ -24,7 +24,7 @@ public class DCSForPython {
     int n;
     int k;
     String problem;
-    private TrainedAgentExplorationHeuristic<Long, String> heuristic;
+    private FeatureBasedExplorationHeuristic<Long, String> heuristic;
     private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     private FloatBuffer input_buffer;
 
@@ -59,7 +59,7 @@ public class DCSForPython {
         DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c, output);
         if(dcs == null) fail("Could not start DCS for the given fsp");
 
-        this.heuristic = new TrainedAgentExplorationHeuristic<Long, String>(dcs, null);
+        this.heuristic = new FeatureBasedExplorationHeuristic<Long, String>(dcs, null);
         this.dcs = dcs;
         this.dcs.heuristic = this.heuristic;
         this.heuristic.setFeaturesBuffer(this.input_buffer);
@@ -85,7 +85,7 @@ public class DCSForPython {
     }
 
     public int frontierSize(){
-        return this.heuristic.explorationFrontier.size();
+        return this.heuristic.frontierSize();
     }
 
     public int getNumberOfFeatures(){
@@ -129,7 +129,7 @@ public class DCSForPython {
         Random rand = new Random();
 
         for(int i = 0; i < 1; i++){
-            env.startSynthesis("BW", 5, 5, "../../../learningsynthesis/");
+            env.startSynthesis("BW", 2, 2, "../../../learningsynthesis/");
             while (!env.isFinished()) {
                 env.expandAction(0);
             }
