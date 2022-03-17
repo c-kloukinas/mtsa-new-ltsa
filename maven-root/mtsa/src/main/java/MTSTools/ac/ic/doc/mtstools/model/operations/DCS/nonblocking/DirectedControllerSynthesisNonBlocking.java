@@ -29,10 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Ready;
-
-    /** Indicates the path to the neural network to be used if the heuristic mode is Trained Agent **/
-    public static String model_path = "mock";
+    public static HeuristicMode mode = HeuristicMode.TrainedAgent;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -175,7 +172,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     void setupHeuristic(){
         if(mode == HeuristicMode.TrainedAgent){
-            heuristic = new FeatureBasedExplorationHeuristic<>(this, model_path);
+            heuristic = new FeatureBasedExplorationHeuristic<>(this);
         } else {
             heuristic = new OpenSetExplorationHeuristic<>(this, mode);
         }

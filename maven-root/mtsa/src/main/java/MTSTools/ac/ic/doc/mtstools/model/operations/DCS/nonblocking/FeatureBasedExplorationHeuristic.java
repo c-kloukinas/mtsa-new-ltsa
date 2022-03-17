@@ -6,6 +6,9 @@ import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
+
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
@@ -31,12 +34,15 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     OrtEnvironment ortEnv;
 
     /** Path to the saved neural network **/
-    String model_path;
+    public static String model_path = "mock";
 
-    FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs, String model_path) {
+    /** Indicates the path to the set of labels to be considered as features **/
+    public static String labels_path = "mock";
+
+    FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
+
         this.dcs = new DCSWithFeatures<>(dcs);
         this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
-        this.model_path = model_path;
 
         if(model_path == null){ // for using the class from python
             this.session = null;
@@ -83,7 +89,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
         for(int i = 0; i < explorationFrontier.size(); i++){
             System.out.print(explorationFrontier.get(i).getSecond()+": ");
-            for(int j = 0; j < DCSWithFeatures.getNumberOfFeatures(); j++){
+            for(int j = 0; j < getNumberOfFeatures(); j++){
                 System.out.print(availableActions.get()+" ");
             }
             System.out.println();
@@ -248,6 +254,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         if(stateAction.getFirst().isStatus(Status.NONE)){
             explorationFrontier.add(stateAction);
         }
+    }
+
+    public int getNumberOfFeatures(){
+        return dcs.getNumberOfFeatures();
     }
 }
 

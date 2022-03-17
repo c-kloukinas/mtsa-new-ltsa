@@ -1,6 +1,7 @@
 package ltsa.ui;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.FeatureBasedExplorationHeuristic;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
 
@@ -250,6 +251,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
 		Option model_path = cmdParser.addStringOption('p', "model");
+		Option labels_path = cmdParser.addStringOption('l', "labels");
 
 		try {
 			cmdParser.parse(args);
@@ -271,6 +273,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 		String model_pathValue = (String)cmdParser.getOptionValue(model_path);
+		String labels_pathValue = (String)cmdParser.getOptionValue(model_path);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -299,7 +302,8 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
 			else if (interactiveValue != null && interactiveValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.TrainedAgent;
-				DirectedControllerSynthesisNonBlocking.model_path = model_pathValue;
+				FeatureBasedExplorationHeuristic.model_path = model_pathValue;
+				FeatureBasedExplorationHeuristic.labels_path = labels_pathValue;
 			}
 			process(fileTxt, controllerValue, outputValue);
 

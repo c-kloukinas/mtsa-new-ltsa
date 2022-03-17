@@ -32,7 +32,7 @@ public class DCSForPython {
     }
 
     /** restarts synthesis for a given fsp */
-    public void startSynthesis(String problem, int n, int k, String inputStartingDirectory) {
+    public void startSynthesis(String problem, int n, int k, String inputStartingDirectory, String labels_path) {
         this.n = n;
         this.k = k;
         this.problem = problem;
@@ -59,7 +59,8 @@ public class DCSForPython {
         DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c, output);
         if(dcs == null) fail("Could not start DCS for the given fsp");
 
-        this.heuristic = new FeatureBasedExplorationHeuristic<Long, String>(dcs, null);
+        FeatureBasedExplorationHeuristic.labels_path = inputStartingDirectory + labels_path;
+        this.heuristic = new FeatureBasedExplorationHeuristic<>(dcs);
         this.dcs = dcs;
         this.dcs.heuristic = this.heuristic;
         this.heuristic.setFeaturesBuffer(this.input_buffer);
@@ -129,7 +130,7 @@ public class DCSForPython {
         Random rand = new Random();
 
         for(int i = 0; i < 1; i++){
-            env.startSynthesis("BW", 2, 2, "../../../learningsynthesis/");
+            env.startSynthesis("AT", 2, 2, "../../../learningsynthesis/", "labels/AT.txt");
             while (!env.isFinished()) {
                 env.expandAction(0);
             }
