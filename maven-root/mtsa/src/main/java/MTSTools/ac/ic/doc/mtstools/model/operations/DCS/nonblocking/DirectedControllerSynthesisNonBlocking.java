@@ -219,9 +219,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private Compostate<State, Action> buildCompostate(List<State> states, Compostate<State, Action> parent) {
         Compostate<State, Action> result = compostates.get(states);
         if (result == null) {
+            statistics.incExpandedStates();
             result = new Compostate<>(this, states);
             compostates.put(states, result);
-            statistics.incExpandedStates();
             heuristic.newState(result, parent);
             if (result.getStates().contains(-1L) || heuristic.fullyExplored(result)) {
                 setError(result);
@@ -246,14 +246,18 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  Internally this populates the transitions and expanded lists.
      * @return*/
     void expand(Compostate<State, Action> state, HAction<State, Action> action) {
-         Compostate<State, Action> child = buildCompostate(getChildStates(state, action), state);
         statistics.incExpandedTransitions();
-        state.addChild(action, child);
-        child.addParent(action, state);
+
+        Compostate<State, Action> child = buildCompostate(getChildStates(state, action), state);
         // System.err.println("Expanding "+state+" -> "+action+" -> "+child);
 
+        state.addChild(action, child);
+        child.addParent(action, state);
+
         heuristic.notifyExpandingState(state, action, child);
+
         open(state, action, child);
+
         child.setExpanded();
 
         heuristic.expansionDone(state, action, child);

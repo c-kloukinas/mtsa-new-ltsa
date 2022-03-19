@@ -55,7 +55,9 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
             state = getNextState();
         }
-        return new Pair<>(state, state.nextRecommendation().getAction());
+        Recommendation<State, Action> recommendation = state.nextRecommendation();
+        // System.out.println(recommendation.getEstimate());
+        return new Pair<>(state, recommendation.getAction());
     }
 
     public Compostate<State,Action> getNextState() {
@@ -97,15 +99,11 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public void setInitialState(Compostate<State, Action> state) {
         open(state);
-    }
-
-    public void notifyStateIsNone(Compostate<State, Action> state) {
-        if(!fullyExplored(state))
-            open(state);
+        newState(state, null);
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
-        if(parent != null) {
+        if(parent != null){
             state.setTargets(parent.getTargets());
         }
         if (state.marked)
@@ -113,13 +111,22 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         abstraction.eval(state);
     }
 
+    public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
+        if(state.wasExpanded()){ // todo: understand this, i am copying the behavior of the code pre refactor
+            state.setTargets(parent.getTargets());
+            if (state.marked)
+                state.addTargets(state);
+        }
+    }
+
+    public void notifyStateIsNone(Compostate<State, Action> state) {
+        if(!fullyExplored(state))
+            open(state);
+    }
+
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
         state.clearRecommendations();
-    }
-
-    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<State, Action> action, Compostate<State, Action> childCompostate) {
-        // todo: should we set targets here too?
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {

@@ -188,6 +188,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     }
 
     public void evalForHeuristic(Compostate<State, Action> compostate, FeatureBasedExplorationHeuristic<State, Action> heuristic) {
+        // System.out.println("Evaluating " + compostate);
         clear();
         buildRA(compostate);
         evaluateRA(compostate);
@@ -404,7 +405,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         for (HAction<State, Action> action : compostate.getTransitions()) {
             HEstimate<State, Action> estimate = estimates.get(action);
             estimate.sortDescending();
-            // System.out.println(estimate);
             if (compostate.addRecommendation(action, estimate))
                 break;
         }

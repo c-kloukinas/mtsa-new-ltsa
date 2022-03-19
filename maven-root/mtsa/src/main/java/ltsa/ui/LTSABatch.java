@@ -1,6 +1,7 @@
 package ltsa.ui;
 
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DCSWithFeatures;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.FeatureBasedExplorationHeuristic;
 import jargs.gnu.CmdLineParser;
 import jargs.gnu.CmdLineParser.Option;
@@ -273,7 +274,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
 		String model_pathValue = (String)cmdParser.getOptionValue(model_path);
-		String labels_pathValue = (String)cmdParser.getOptionValue(model_path);
+		String labels_pathValue = (String)cmdParser.getOptionValue(labels_path);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -303,7 +304,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 			else if (interactiveValue != null && interactiveValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.TrainedAgent;
 				FeatureBasedExplorationHeuristic.model_path = model_pathValue;
-				FeatureBasedExplorationHeuristic.labels_path = labels_pathValue;
+				DCSWithFeatures.readLabels(labels_pathValue);
 			}
 			process(fileTxt, controllerValue, outputValue);
 

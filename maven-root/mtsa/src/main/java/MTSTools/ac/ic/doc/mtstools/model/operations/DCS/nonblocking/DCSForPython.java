@@ -21,6 +21,7 @@ import static org.junit.Assert.*;
 /** This class can be used from python with jpype */
 public class DCSForPython {
 
+    private final String inputStartingDirectory;
     int n;
     int k;
     String problem;
@@ -28,11 +29,13 @@ public class DCSForPython {
     private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     private FloatBuffer input_buffer;
 
-    public DCSForPython(){
+    public DCSForPython(String inputStartingDirectory, String labels_path){
+        this.inputStartingDirectory = inputStartingDirectory;
+        DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
     }
 
     /** restarts synthesis for a given fsp */
-    public void startSynthesis(String problem, int n, int k, String inputStartingDirectory, String labels_path) {
+    public void startSynthesis(String problem, int n, int k) {
         this.n = n;
         this.k = k;
         this.problem = problem;
@@ -59,7 +62,6 @@ public class DCSForPython {
         DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c, output);
         if(dcs == null) fail("Could not start DCS for the given fsp");
 
-        FeatureBasedExplorationHeuristic.labels_path = inputStartingDirectory + labels_path;
         this.heuristic = new FeatureBasedExplorationHeuristic<>(dcs);
         this.dcs = dcs;
         this.dcs.heuristic = this.heuristic;
@@ -125,12 +127,12 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython();
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt");
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 
         for(int i = 0; i < 1; i++){
-            env.startSynthesis("AT", 2, 2, "../../../learningsynthesis/", "labels/AT.txt");
+            env.startSynthesis("AT", 2, 2);
             while (!env.isFinished()) {
                 env.expandAction(0);
             }

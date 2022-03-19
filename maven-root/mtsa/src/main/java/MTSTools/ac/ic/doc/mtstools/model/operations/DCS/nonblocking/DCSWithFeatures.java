@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HDist;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HEstimate;
 
 import java.io.File;
@@ -13,9 +14,8 @@ public class DCSWithFeatures<State, Action> {
 
     FloatBuffer input_buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;
-    public static int maxRecommendations = 3;
 
-    public static HashMap<String, Integer> labels_idx = readLabels();
+    public static HashMap<String, Integer> labels_idx;
 
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs){
         this.dcs = dcs;
@@ -42,11 +42,10 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public static int getNumberOfFeatures(){
-        return 12+labels_idx.size();
+        return 13+labels_idx.size();
     }
 
-    public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction,
-                                  LinkedList<Pair<HEstimate<State, Action>, Pair<Compostate<State, Action>, HAction<State, Action>>>> bestActionsRA){
+    public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
         Compostate<State, Action> state = stateAction.getFirst();
         HAction<State, Action> action = stateAction.getSecond();
 
@@ -57,7 +56,7 @@ public class DCSWithFeatures<State, Action> {
         for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
             childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
 
-        addRAFeature(stateAction, bestActionsRA);
+        addRAFeature(state, action);
         addActionLabelFeature(action);
         this.input_buffer.put(toFloat(action.isControllable()));
         this.input_buffer.put(1.0f / ((float) state.getDepth() + 1));
@@ -92,18 +91,10 @@ public class DCSWithFeatures<State, Action> {
         }
     }
 
-    private void addRAFeature(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction, LinkedList<Pair<HEstimate<State, Action>, Pair<Compostate<State, Action>, HAction<State, Action>>>> bestActionsRA) {
-        float rank = maxRecommendations;
-        for(Pair<HEstimate<State, Action>, Pair<Compostate<State, Action>, HAction<State, Action>>> best : bestActionsRA){
-            if(stateAction == best.getSecond()){
-                this.input_buffer.put(rank);
-                break;
-            }
-            rank -= 1.0f;
-        }
-        if(rank == 0){
-            this.input_buffer.put(rank);
-        }
+    private void addRAFeature(Compostate<State, Action> state, HAction<State, Action> action) {
+        HDist estimate = state.getEstimate(action).get(0);
+        this.input_buffer.put(estimate.getFirst());
+        this.input_buffer.put(estimate.getSecond());
     }
 
     public FloatBuffer getAvailableActions(int n){
@@ -112,11 +103,11 @@ public class DCSWithFeatures<State, Action> {
         return this.input_buffer.slice();
     }
 
-    private static HashMap<String, Integer> readLabels(){
+    public static void readLabels(String labels_path){
         LinkedList<String> action_labels = new LinkedList<>();
-        if(!Objects.equals(FeatureBasedExplorationHeuristic.labels_path, "mock")){
+        if(!Objects.equals(labels_path, "mock")){
             try {
-                Scanner reader = new Scanner(new File(FeatureBasedExplorationHeuristic.labels_path));
+                Scanner reader = new Scanner(new File(labels_path));
                 while (reader.hasNextLine()) {
                     String data = reader.nextLine();
                     action_labels.add(data);
@@ -128,14 +119,12 @@ public class DCSWithFeatures<State, Action> {
             }
         }
 
-        HashMap<String, Integer> labels_idx = new HashMap<>();
+        labels_idx = new HashMap<>();
 
         int idx = 0;
         for(String action : action_labels){
             labels_idx.put(action, idx);
             idx += 1;
         }
-
-        return labels_idx;
     }
 }
