@@ -15,7 +15,7 @@ public class DCSWithFeatures<State, Action> {
     FloatBuffer input_buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;
 
-    public static HashMap<String, Integer> labels_idx;
+    public static HashMap<String, Integer> labels_idx = new HashMap<>();
 
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs){
         this.dcs = dcs;
