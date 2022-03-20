@@ -94,7 +94,7 @@ public class DCSWithFeatures<State, Action> {
     private void addRAFeature(Compostate<State, Action> state, HAction<State, Action> action) {
         HDist estimate = state.getEstimate(action).get(0);
         this.input_buffer.put(estimate.getFirst());
-        this.input_buffer.put(estimate.getSecond());
+        this.input_buffer.put(1.0f / ((float) estimate.getSecond()));
     }
 
     public FloatBuffer getAvailableActions(int n){

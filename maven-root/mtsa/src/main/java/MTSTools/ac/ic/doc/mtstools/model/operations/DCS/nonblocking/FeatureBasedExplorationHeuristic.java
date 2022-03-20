@@ -104,7 +104,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             dcs.getActionFeatures(stateAction);
         }
 
-        // printFeatures();
+        printFeatures();
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
