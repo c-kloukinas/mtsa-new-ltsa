@@ -62,6 +62,7 @@ public class DCSForPython {
         DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c, output);
         if(dcs == null) fail("Could not start DCS for the given fsp");
 
+        FeatureBasedExplorationHeuristic.model_path = "mock";
         this.heuristic = new FeatureBasedExplorationHeuristic<>(dcs);
         this.dcs = dcs;
         this.dcs.heuristic = this.heuristic;

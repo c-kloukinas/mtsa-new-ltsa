@@ -31,6 +31,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     /** Path to the saved neural network **/
     public static String model_path = "mock";
+    // public static String model_path = "../../../learningsynthesis/experiments/results/AT_2_2/ra_feature/3.onnx";
+
+    public static boolean debugging = false;
 
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
 
@@ -78,21 +81,28 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     private void printFeatures(){
+        System.out.println("--------------------------");
+        System.out.println(explorationFrontier.size()+" "+getNumberOfFeatures());
         FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
-        for(int i = 0; i < explorationFrontier.size(); i++){
-            System.out.print(explorationFrontier.get(i).getSecond()+": ");
-            for(int j = 0; j < getNumberOfFeatures(); j++){
-                System.out.print(availableActions.get()+" ");
+        for (Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier) {
+            System.out.print(stateAction.getSecond() + " ");
+            for (int j = 0; j < getNumberOfFeatures(); j++) {
+                System.out.print(availableActions.get() + " ");
             }
             System.out.println();
         }
-        System.out.println("--------------------------");
     }
 
     void printFrontier(){
         System.out.println("Frontier: ");
         for(Pair<Compostate<State, Action>, HAction<State, Action>> action : explorationFrontier){
             System.out.println(action);
+        }
+    }
+
+    void printValues(float[][] values){
+        for(int i = 0; i < explorationFrontier.size(); i++){
+            System.out.println(values[i][0]);
         }
     }
 
@@ -104,7 +114,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             dcs.getActionFeatures(stateAction);
         }
 
-        // printFeatures();
+        if(debugging) printFeatures();
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
@@ -129,6 +139,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             } catch (OrtException e) {
                 e.printStackTrace();
             }
+            if(debugging) printValues(values);
 
             int best = 0;
             for(int i = 0; i < explorationFrontier.size(); i++){
@@ -137,7 +148,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                     best = i;
                 }
             }
-
+            if(debugging) System.out.println(best);
             return removeFromFrontier(best);
         }
     }

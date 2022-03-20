@@ -299,13 +299,13 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
 			else if (bfsValue != null && bfsValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
-			else if (debuggingValue != null && debuggingValue)
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
 			else if (interactiveValue != null && interactiveValue) {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.TrainedAgent;
 				FeatureBasedExplorationHeuristic.model_path = model_pathValue;
 				DCSWithFeatures.readLabels(labels_pathValue);
-			}
+				FeatureBasedExplorationHeuristic.debugging = debuggingValue != null && debuggingValue;
+			} else if (debuggingValue != null && debuggingValue)
+				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
 			process(fileTxt, controllerValue, outputValue);
 
 			System.exit(0);
