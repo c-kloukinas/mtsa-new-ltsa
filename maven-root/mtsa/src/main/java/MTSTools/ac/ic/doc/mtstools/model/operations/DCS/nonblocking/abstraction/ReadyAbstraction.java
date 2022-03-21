@@ -418,7 +418,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         for (HAction<State, Action> action : compostate.getTransitions()) {
             HEstimate<State, Action> estimate = estimates.get(action);
             estimate.sortDescending();
-            heuristic.addRecommendation(new Pair<>(compostate, action), estimate);
+            heuristic.addRecommendation(compostate, action, estimate);
         }
     }
 

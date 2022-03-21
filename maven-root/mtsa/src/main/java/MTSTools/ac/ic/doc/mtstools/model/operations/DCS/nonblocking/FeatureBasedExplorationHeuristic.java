@@ -6,13 +6,22 @@ import ai.onnxruntime.OnnxTensor;
 import ai.onnxruntime.OrtEnvironment;
 import ai.onnxruntime.OrtException;
 import ai.onnxruntime.OrtSession;
+import jargs.gnu.CmdLineParser;
+import ltsa.dispatcher.TransitionSystemDispatcher;
+import ltsa.lts.*;
+import ltsa.ui.StandardOutput;
 
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.*;
 
 import static java.util.Collections.emptyList;
+import static org.junit.Assert.fail;
 
 
 public class FeatureBasedExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -31,16 +40,16 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     /** Path to the saved neural network **/
     public static String model_path = "mock";
-    // public static String model_path = "../../../learningsynthesis/experiments/results/AT_2_2/ra_feature/3.onnx";
 
     public static boolean debugging = false;
 
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
 
         this.dcs = new DCSWithFeatures<>(dcs);
-        this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
+        if(DCSWithFeatures.using_ra_feature)
+            this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
 
-        if(model_path == null){ // for using the class from python
+        if(model_path.equals("python")){ // the buffer is created from python
             this.session = null;
             this.ortEnv = null;
         } else {
@@ -157,12 +166,23 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
-        if (parent != null) {
+        if (parent != null)
             state.setTargets(parent.getTargets());
-        }
+
         if (state.marked)
             state.addTargets(state);
-        ra.evalForHeuristic(state, this);
+
+        if(state.isStatus(Status.NONE))
+            addTransitionsToFrontier(state);
+
+        if(DCSWithFeatures.using_ra_feature)
+            ra.evalForHeuristic(state, this);
+    }
+
+    private void addTransitionsToFrontier(Compostate<State, Action> state){
+        for(HAction<State, Action> action : state.getTransitions()){
+            explorationFrontier.add(new Pair<>(state, action));
+        }
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
@@ -231,27 +251,105 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         return stateAction;
     }
 
-    public Pair<Compostate<State, Action>, HAction<State, Action>> efficientRemove(int idx) {
+    private Pair<Compostate<State, Action>, HAction<State, Action>> efficientRemove(int idx) {
         Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.get(idx);
         explorationFrontier.set(idx, explorationFrontier.get(explorationFrontier.size()-1));
         explorationFrontier.remove(explorationFrontier.size()-1);
         return stateAction;
     }
 
-    public void addRecommendation(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction, HEstimate<State, Action> estimate) {
-        boolean controllableAction = stateAction.getSecond().isControllable();
+    public void addRecommendation(Compostate<State, Action> state, HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        boolean controllableAction = action.isControllable();
 
         if(!controllableAction && estimate.isConflict()){
-            stateAction.getFirst().heuristicStronglySuggestsIsError = true;
+            state.heuristicStronglySuggestsIsError = true;
         }
-        if(stateAction.getFirst().isStatus(Status.NONE)){
-            explorationFrontier.add(stateAction);
-        }
-        stateAction.getFirst().addEstimate(stateAction.getSecond(), estimate);
+        state.addEstimate(action, estimate);
     }
 
     public int getNumberOfFeatures(){
         return DCSWithFeatures.getNumberOfFeatures();
+    }
+
+
+    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean debug){
+        Pair<CompositeState, LTSOutput> c = compileFSP(filename);
+
+        DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
+        FeatureBasedExplorationHeuristic.model_path = model_path;
+        DCSWithFeatures.readLabels(labels_path);
+        FeatureBasedExplorationHeuristic.debugging = debug;
+        DCSWithFeatures.using_ra_feature = ra_feature;
+
+        TransitionSystemDispatcher.hcs(c.getFirst(), new LTSOutput() {
+            public void out(String str) {System.out.print(str);}
+            public void outln(String str) { System.out.println(str);}
+            public void clearOutput() {}
+        });
+    }
+
+    public static Pair<CompositeState, LTSOutput> compileFSP(String filename){
+        String currentDirectory = null;
+        try {
+            currentDirectory = (new File(".")).getCanonicalPath();
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+
+        LTSInput input = new LTSInputString(readFile(filename));
+        LTSOutput output = new StandardOutput();
+
+        LTSCompiler compiler = new LTSCompiler(input, output, currentDirectory);
+        compiler.compile();
+        CompositeState c = compiler.continueCompilation("DirectedController");
+
+        TransitionSystemDispatcher.parallelComposition(c, output);
+
+        return new Pair<>(c, output);
+    }
+
+    public static String readFile(String filename) {
+        String result = null;
+        try {
+            BufferedReader file = new BufferedReader(new FileReader(filename));
+            String thisLine;
+            StringBuffer buff = new StringBuffer();
+            while ((thisLine = file.readLine()) != null)
+                buff.append(thisLine+"\n");
+            file.close();
+            result = buff.toString();
+        } catch (Exception e) {
+            System.err.print("Error reading FSP file " + filename + ": " + e);
+            System.exit(1);
+        }
+        return result;
+    }
+
+    public static void main(String[] args) {
+        CmdLineParser cmdParser= new CmdLineParser();
+        CmdLineParser.Option filename = cmdParser.addStringOption('i', "file");
+        CmdLineParser.Option model_path = cmdParser.addStringOption('m', "model");
+        CmdLineParser.Option labels_path = cmdParser.addStringOption('l', "labels");
+        CmdLineParser.Option ra_feature = cmdParser.addBooleanOption('r', "ra_feature");
+        CmdLineParser.Option debug = cmdParser.addBooleanOption('d', "debug");
+
+        try {
+            cmdParser.parse(args);
+        } catch (CmdLineParser.OptionException e) {
+            System.out.println("Invalid option: " + e.getMessage() + "\n");
+            System.exit(0);
+        }
+
+        String filenameValue = (String)cmdParser.getOptionValue(filename);
+        String model_pathValue = (String)cmdParser.getOptionValue(model_path);
+        String labels_pathValue = (String)cmdParser.getOptionValue(labels_path);
+        Boolean ra_featureValue = (Boolean)cmdParser.getOptionValue(ra_feature);
+        Boolean debugValue = (Boolean)cmdParser.getOptionValue(debug);
+
+        assert filenameValue != null;
+        assert model_pathValue != null;
+        assert labels_pathValue != null;
+        synthesize(filenameValue, model_pathValue, labels_pathValue, ra_featureValue != null && ra_featureValue, debugValue != null && debugValue);
     }
 }
 

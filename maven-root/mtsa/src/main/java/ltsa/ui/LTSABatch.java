@@ -246,13 +246,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option monotonic = cmdParser.addBooleanOption('m', "monotonic");
 		Option ready = cmdParser.addBooleanOption('r', "ready");
 		Option dummy = cmdParser.addBooleanOption('d', "dummy");
-		Option interactive = cmdParser.addBooleanOption('e', "interactiveEnv");
 		Option bfs = cmdParser.addBooleanOption('b', "bfs");
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
-		Option model_path = cmdParser.addStringOption('p', "model");
-		Option labels_path = cmdParser.addStringOption('l', "labels");
 
 		try {
 			cmdParser.parse(args);
@@ -271,10 +268,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean debuggingValue = (Boolean)cmdParser.getOptionValue(debugging);
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
-		Boolean interactiveValue = (Boolean)cmdParser.getOptionValue(interactive);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
-		String model_pathValue = (String)cmdParser.getOptionValue(model_path);
-		String labels_pathValue = (String)cmdParser.getOptionValue(labels_path);
 
 		if (helpValue != null && helpValue) {
 			showUsage();
@@ -299,12 +293,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Ready;
 			else if (bfsValue != null && bfsValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.BFS;
-			else if (interactiveValue != null && interactiveValue) {
-				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.TrainedAgent;
-				FeatureBasedExplorationHeuristic.model_path = model_pathValue;
-				DCSWithFeatures.readLabels(labels_pathValue);
-				FeatureBasedExplorationHeuristic.debugging = debuggingValue != null && debuggingValue;
-			} else if (debuggingValue != null && debuggingValue)
+			else if (debuggingValue != null && debuggingValue)
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Debugging;
 			process(fileTxt, controllerValue, outputValue);
 

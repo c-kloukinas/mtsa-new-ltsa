@@ -9,6 +9,7 @@ import java.io.FileReader;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
+import java.util.Objects;
 import java.util.Random;
 
 import ai.onnxruntime.OrtException;
@@ -29,9 +30,13 @@ public class DCSForPython {
     private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     private FloatBuffer input_buffer;
 
-    public DCSForPython(String inputStartingDirectory, String labels_path){
+    public DCSForPython(String inputStartingDirectory, String labels_path, boolean using_ra_feature){
         this.inputStartingDirectory = inputStartingDirectory;
-        DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
+        DCSWithFeatures.using_ra_feature = using_ra_feature;
+        if(Objects.equals(labels_path, "mock"))
+            DCSWithFeatures.readLabels(labels_path);
+        else
+            DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
     }
 
     /** restarts synthesis for a given fsp */
@@ -40,29 +45,14 @@ public class DCSForPython {
         this.k = k;
         this.problem = problem;
 
-        String currentDirectory = null;
-        try {
-            currentDirectory = (new File(".")).getCanonicalPath();
-        } catch (IOException e) {
-            e.printStackTrace();
-        }
-
         String filename = inputStartingDirectory+"fsp/"+problem+"/"+problem+"-"+n+"-"+k+".fsp";
 
-        LTSInput input = new LTSInputString(readFile(filename));
-        LTSOutput output = new StandardOutput();
+        Pair<CompositeState, LTSOutput> c = FeatureBasedExplorationHeuristic.compileFSP(filename);
 
-        LTSCompiler compiler = new LTSCompiler(input, output, currentDirectory);
-        compiler.compile();
-
-        CompositeState c = compiler.continueCompilation("DirectedController");
-
-        TransitionSystemDispatcher.parallelComposition(c, output);
-
-        DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c, output);
+        DirectedControllerSynthesisNonBlocking<Long, String> dcs = TransitionSystemDispatcher.hcsInteractive(c.getFirst(), c.getSecond());
         if(dcs == null) fail("Could not start DCS for the given fsp");
 
-        FeatureBasedExplorationHeuristic.model_path = "mock";
+        FeatureBasedExplorationHeuristic.model_path = "python";
         this.heuristic = new FeatureBasedExplorationHeuristic<>(dcs);
         this.dcs = dcs;
         this.dcs.heuristic = this.heuristic;
@@ -108,34 +98,17 @@ public class DCSForPython {
         }
     }
 
-    private static String readFile(String filename) {
-        String result = null;
-        try {
-            BufferedReader file = new BufferedReader(new FileReader(filename));
-            String thisLine;
-            StringBuffer buff = new StringBuffer();
-            while ((thisLine = file.readLine()) != null)
-                buff.append(thisLine+"\n");
-            file.close();
-            result = buff.toString();
-        } catch (Exception e) {
-            System.err.print("Error reading FSP file " + filename + ": " + e);
-            System.exit(1);
-        }
-        return result;
-    }
-
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt");
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "mock", true);
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 
         for(int i = 0; i < 1; i++){
             env.startSynthesis("AT", 2, 2);
             while (!env.isFinished()) {
-                env.expandAction(0);
+                env.expandAction(rand.nextInt(env.frontierSize()));
             }
         }
     }

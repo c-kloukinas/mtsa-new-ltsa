@@ -3,7 +3,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HDist;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HEstimate;
 
 import java.io.File;
 import java.io.FileNotFoundException;
@@ -12,10 +11,12 @@ import java.util.*;
 
 public class DCSWithFeatures<State, Action> {
 
+    public static boolean using_ra_feature = true;
+    public static HashMap<String, Integer> labels_idx = new HashMap<>();
+
     FloatBuffer input_buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;
 
-    public static HashMap<String, Integer> labels_idx = new HashMap<>();
 
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs){
         this.dcs = dcs;
@@ -42,7 +43,7 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public static int getNumberOfFeatures(){
-        return 13+labels_idx.size();
+        return 11+labels_idx.size() + (using_ra_feature ? 2 : 0);
     }
 
     public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
@@ -56,7 +57,7 @@ public class DCSWithFeatures<State, Action> {
         for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
             childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
 
-        addRAFeature(state, action);
+        if(using_ra_feature) addRAFeature(state, action);
         addActionLabelFeature(action);
         this.input_buffer.put(toFloat(action.isControllable()));
         this.input_buffer.put(1.0f / ((float) state.getDepth() + 1));
@@ -83,6 +84,8 @@ public class DCSWithFeatures<State, Action> {
 
     private void addActionLabelFeature(HAction<State, Action> action){
         if(!labels_idx.isEmpty()){
+            System.out.println(labels_idx);
+            System.out.println(action);
             String label = action.toString().split("\\.")[0];
             int idx = labels_idx.get(label);
             for(int i = 0; i < labels_idx.size(); i++){
