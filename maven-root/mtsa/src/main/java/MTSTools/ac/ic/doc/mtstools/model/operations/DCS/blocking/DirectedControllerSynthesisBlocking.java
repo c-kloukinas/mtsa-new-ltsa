@@ -263,13 +263,13 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *  @param states, a list of states with one state per LTS in the
      *         environment, the position of each state in the list (its index)
      *         reflects to which LTS that state belongs. */
-    private Compostate<State, Action> buildCompostate(List<State> states) {
+    private Compostate<State, Action> buildCompostate(List<State> states, Compostate<State, Action> parent) {
         Compostate<State, Action> result = compostates.get(states);
         if (result == null) {
             result = new Compostate<>(this, states);
             compostates.put(states, result);
             statistics.incExpandedStates();
-            heuristic.newState(result);
+            heuristic.newState(result, parent);
             if(result.getStates().contains(-1L) || heuristic.fullyExplored(result)){
                 setError(result);
             }
@@ -283,7 +283,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         List<State> states = new ArrayList<>(ltss.size());
         for (LTS<State,Action> lts : ltss)
             states.add(lts.getInitialState());
-        Compostate<State, Action> initialComp = buildCompostate(states); // for non-deterministic LTS I need the tau-closure as a set of initial states
+        Compostate<State, Action> initialComp = buildCompostate(states, null); // for non-deterministic LTS I need the tau-closure as a set of initial states
         initialComp.setDepth(0);
 
         if(isError(initialComp)){
@@ -297,7 +297,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Expands a state following a given recommendation from a parent compostate.
      *  Internally this populates the transitions and expanded lists. */
     Compostate<State, Action> expand(Compostate<State, Action> compostate, HAction<Action> action) {
-        Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action));
+        Compostate<State, Action> childCompostate = buildCompostate(getChildStates(compostate, action), compostate);
         statistics.incExpandedTransitions();
         compostate.addChild(action, childCompostate);
         childCompostate.addParent(action, compostate);

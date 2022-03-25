@@ -54,7 +54,7 @@ public class LexicographicExplorationHeuristic<State, Action> implements Explora
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
     }
 
-    public void newState(Compostate<State, Action> state) {
+    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
         addActionsToFrontier(state);
     }
 

@@ -61,7 +61,7 @@ public class FrontierListExplorationHeuristic<State, Action> implements Explorat
 
     }
 
-    public void newState(Compostate<State, Action> state) {
+    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
         addActionsToFrontier(state);
     }
 

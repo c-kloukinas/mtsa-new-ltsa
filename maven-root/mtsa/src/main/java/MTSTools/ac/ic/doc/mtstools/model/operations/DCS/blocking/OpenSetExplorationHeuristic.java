@@ -232,11 +232,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void setInitialState(Compostate<State, Action> state) {
-        state.addTargets(state); //we always call addTargets, if the state is not marked, it will not be added to any list
-
-        newState(state);
-        if(!fullyExplored(state))
-            open(state);
+        open(state);
+        newState(state, null);
     }
 
     public void notifyStateIsNone(Compostate<State, Action> state) {
@@ -244,7 +241,12 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             open(state);
     }
 
-    public void newState(Compostate<State, Action> state) {
+    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
+        if(parent != null){
+            state.setTargets(parent.getTargets());
+        }
+        state.addTargets(state); //we always call addTargets, if the state is not marked, it will not be added to any list
+
         for (Abstraction<State,Action> abstraction : abstractions.values()) {
             abstraction.eval(state);
         }
@@ -284,9 +286,11 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         // state.clearRecommendations();
     }
 
-    public void notifyExpandingState(Compostate<State, Action> compostate, HAction<Action> action, Compostate<State, Action> childCompostate) {
-        childCompostate.setTargets(compostate.getTargets());
-        childCompostate.addTargets(childCompostate); //we always call addTargets, if the state is not marked, it will not be added to any list
+    public void notifyExpandingState(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> state) {
+        if(state.wasExpanded()){ // todo: understand this, i am copying the behavior of the code pre refactor
+            state.setTargets(parent.getTargets());
+            state.addTargets(state); //we always call addTargets, if the state is not marked, it will not be added to any list
+        }
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<Action> action, Compostate<State, Action> child) {
