@@ -21,7 +21,6 @@ import java.nio.FloatBuffer;
 import java.util.*;
 
 import static java.util.Collections.emptyList;
-import static org.junit.Assert.fail;
 
 
 public class FeatureBasedExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -133,7 +132,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
         FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
 
-        if(model_path == "mock"){
+        if(Objects.equals(model_path, "mock")){
             Random rand = new Random();
             int selected = rand.nextInt(explorationFrontier.size());
             // System.out.println("Action selected: "+ selected);
@@ -239,8 +238,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> removeFromFrontier(int idx) {
-        // removing last element is more efficient
-
         Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = efficientRemove(idx);
 
         if(stateAction.getFirst().isStatus(Status.NONE))
@@ -252,6 +249,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     private Pair<Compostate<State, Action>, HAction<State, Action>> efficientRemove(int idx) {
+        // removing last element is more efficient
         Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.get(idx);
         explorationFrontier.set(idx, explorationFrontier.get(explorationFrontier.size()-1));
         explorationFrontier.remove(explorationFrontier.size()-1);

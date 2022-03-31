@@ -188,7 +188,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     }
 
     public void evalForHeuristic(Compostate<State, Action> compostate, FeatureBasedExplorationHeuristic<State, Action> heuristic) {
-        // System.out.println("Evaluating " + compostate);
         clear();
         buildRA(compostate);
         evaluateRA(compostate);

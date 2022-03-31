@@ -17,7 +17,6 @@ public class DCSWithFeatures<State, Action> {
     FloatBuffer input_buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;
 
-
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs){
         this.dcs = dcs;
     }
@@ -96,7 +95,6 @@ public class DCSWithFeatures<State, Action> {
 
     private void addRAFeature(Compostate<State, Action> state, HAction<State, Action> action) {
         HDist estimate = state.getEstimate(action).get(0);
-        this.input_buffer.put(estimate.getFirst());
         this.input_buffer.put(1.0f / ((float) estimate.getSecond()));
     }
 

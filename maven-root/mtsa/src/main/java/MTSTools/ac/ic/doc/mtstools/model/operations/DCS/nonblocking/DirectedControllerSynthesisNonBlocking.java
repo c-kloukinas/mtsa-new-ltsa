@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.TrainedAgent;
+    public static HeuristicMode mode = HeuristicMode.BFS;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;

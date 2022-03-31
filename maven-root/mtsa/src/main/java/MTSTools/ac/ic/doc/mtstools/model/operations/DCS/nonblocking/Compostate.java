@@ -100,7 +100,7 @@ public class Compostate<State, Action> {
     /** Indicates that the state has a uncontrollable conflincting action */
     public boolean heuristicStronglySuggestsIsError = false;
 
-    // Variables for FrontierListExplorationHeuristic --------------------
+    // Variables for FeatureBasedExplorationHeuristic --------------------
 
     /** Number of uncontrollable transitions */
     public int uncontrollableTransitions;
@@ -111,6 +111,7 @@ public class Compostate<State, Action> {
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
     int uncontrollableUnexploredTransitions;
 
+    /** Estimates of transitions, only used when using ra feature **/
     HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
 
     /** Constructor for a Composed State. */
@@ -319,7 +320,9 @@ public class Compostate<State, Action> {
         return estimates.get(action);
     }
 
-    // Methods used by OpenSetExplorationHeuristic -------------------
+    public void addEstimate(HAction<State, Action> action, HEstimate<State, Action> estimate) {
+        estimates.put(action, estimate);
+    }
 
     public HEstimate<State, Action> getEstimate() {
         return estimate;
@@ -393,10 +396,6 @@ public class Compostate<State, Action> {
             return true;
         }
         return false;
-    }
-
-    public void addEstimate(HAction<State, Action> action, HEstimate<State, Action> estimate) {
-        estimates.put(action, estimate);
     }
 
     /** Advances the iterator to the next recommendation. */

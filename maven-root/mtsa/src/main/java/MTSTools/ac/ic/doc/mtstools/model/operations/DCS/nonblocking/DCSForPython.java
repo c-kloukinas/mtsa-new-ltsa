@@ -105,7 +105,7 @@ public class DCSForPython {
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 
-        for(int i = 0; i < 1; i++){
+        for(int i = 0; i < 10; i++){
             env.startSynthesis("AT", 2, 2);
             while (!env.isFinished()) {
                 env.expandAction(rand.nextInt(env.frontierSize()));
