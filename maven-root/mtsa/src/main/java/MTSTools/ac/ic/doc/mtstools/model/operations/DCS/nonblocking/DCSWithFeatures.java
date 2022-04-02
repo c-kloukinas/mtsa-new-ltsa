@@ -42,7 +42,7 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public static int getNumberOfFeatures(){
-        return 11+labels_idx.size() + (using_ra_feature ? 2 : 0);
+        return 12 + labels_idx.size() + (using_ra_feature ? 2 : 0);
     }
 
     public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
@@ -56,29 +56,65 @@ public class DCSWithFeatures<State, Action> {
         for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
             childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
 
+        /* RA feature */
         if(using_ra_feature) addRAFeature(state, action);
+
+        /* Action labels feature */
         addActionLabelFeature(action);
+
+        /* Controllable action feature */
         this.input_buffer.put(toFloat(action.isControllable()));
+
+        /* State depth feature */
         this.input_buffer.put(1.0f / ((float) state.getDepth() + 1));
-        this.input_buffer.put(((float) state.unexploredTransitions) / state.getTransitions().size());
+
+        /* Explored transitions feature */
+        addExploredFeature(state);
+
+        /* Uncontrollable transitions feature */
+        addUncontrollableFeature(state);
+
+        /*  Marked state feature */
         this.input_buffer.put(toFloat(state.marked));
+
+        /* Child marked feature */
         this.input_buffer.put(toFloat(childMarked));
 
-        if (child != null) {
-            this.input_buffer.put(toFloat(child.isStatus(Status.GOAL)));
-            this.input_buffer.put(toFloat(child.isStatus(Status.ERROR)));
-            this.input_buffer.put(toFloat(child.isStatus(Status.NONE)));
-            this.input_buffer.put(toFloat(child.getTransitions().size() == 0));
-            this.input_buffer.put(((float) child.uncontrollableTransitions) / (child.getTransitions().size()+1));
-            this.input_buffer.put(((float) child.unexploredTransitions) / (child.getTransitions().size()+1));
-        } else {
-            this.input_buffer.put(0.0f);
-            this.input_buffer.put(0.0f);
-            this.input_buffer.put(0.0f);
-            this.input_buffer.put(0.0f); // we assume that it is not deadlock
-            this.input_buffer.put(0.5f); // we assume that half of the actions are controllable
-            this.input_buffer.put(1.0f); // all actions are unexplored
+        /* Child goal feature */
+        this.input_buffer.put(toFloat(child != null && child.isStatus(Status.GOAL)));
+
+        /* Child error feature */
+        this.input_buffer.put(toFloat(child != null && child.isStatus(Status.ERROR)));
+
+        /* Child none feature */
+        this.input_buffer.put(toFloat(child != null && child.isStatus(Status.NONE)));
+
+        /* Child deadlock feature */
+        this.input_buffer.put(toFloat(child != null && (child.getTransitions().size() == 0)));
+
+        /* Child controllable feature */
+        addUncontrollableFeature(child);
+
+        /* Child explored feature */
+        addExploredFeature(child);
+    }
+
+    private void addUncontrollableFeature(Compostate<State, Action> state){
+        float v = 0.05f;
+        if(state != null){
+            if(state.getTransitions().size() == 0) v = 1.0f;
+            else v = 1.0f - (float) state.uncontrollableTransitions / state.getTransitions().size();
         }
+        this.input_buffer.put(v);
+    }
+
+    private void addExploredFeature(Compostate<State, Action> state){
+        float v = 0.0f;
+        if(state != null){
+            if(state.getTransitions().size() == 0) v = 1.0f;
+            else v = 1.0f - (float) state.unexploredTransitions / state.getTransitions().size();
+        }
+        this.input_buffer.put(v);
     }
 
     private void addActionLabelFeature(HAction<State, Action> action){
@@ -95,6 +131,7 @@ public class DCSWithFeatures<State, Action> {
 
     private void addRAFeature(Compostate<State, Action> state, HAction<State, Action> action) {
         HDist estimate = state.getEstimate(action).get(0);
+        this.input_buffer.put((float) estimate.getFirst() / 2.0f);
         this.input_buffer.put(1.0f / ((float) estimate.getSecond()));
     }
 

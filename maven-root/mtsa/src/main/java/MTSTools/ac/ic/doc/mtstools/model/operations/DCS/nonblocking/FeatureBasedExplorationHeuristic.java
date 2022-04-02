@@ -95,7 +95,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         for (Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier) {
             System.out.print(stateAction.getSecond() + " ");
             for (int j = 0; j < getNumberOfFeatures(); j++) {
-                System.out.print(availableActions.get() + " ");
+                System.out.printf("%.2f", availableActions.get());
+                System.out.print(" ");
             }
             System.out.println();
         }
