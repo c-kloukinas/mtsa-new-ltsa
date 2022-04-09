@@ -42,7 +42,7 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public static int getNumberOfFeatures(){
-        return 12 + labels_idx.size() + (using_ra_feature ? 2 : 0);
+        return 12 + labels_idx.size() + (using_ra_feature ? 5 : 0);
     }
 
     public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
@@ -130,9 +130,14 @@ public class DCSWithFeatures<State, Action> {
     }
 
     private void addRAFeature(Compostate<State, Action> state, HAction<State, Action> action) {
-        HDist estimate = state.getEstimate(action).get(0);
-        this.input_buffer.put((float) estimate.getFirst() / 2.0f);
-        this.input_buffer.put(1.0f / ((float) estimate.getSecond()));
+        HDist firstEstimate = state.getEstimate(action).get(0);
+        HDist lastEstimate = state.getEstimate(action).get(state.getEstimate(action).size()-1);
+        this.input_buffer.put((float) firstEstimate.getFirst() / 2.0f);
+        this.input_buffer.put(1.0f / ((float) firstEstimate.getSecond()));
+        this.input_buffer.put((float) lastEstimate.getFirst() / 2.0f);
+        this.input_buffer.put(1.0f / ((float) lastEstimate.getSecond()));
+        this.input_buffer.put(toFloat(state.inOpen));
+
     }
 
     public FloatBuffer getAvailableActions(int n){

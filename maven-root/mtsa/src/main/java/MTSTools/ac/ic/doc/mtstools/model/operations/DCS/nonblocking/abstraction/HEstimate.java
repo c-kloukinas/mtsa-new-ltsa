@@ -100,6 +100,10 @@ public class HEstimate<State, Action> implements Comparable<HEstimate<State, Act
         values.addAll(e.values);
     }
 
+    public int size(){
+        return values.size();
+    }
+
     /** Returns the string representation of this estimate. */
     @Override
     public String toString() {

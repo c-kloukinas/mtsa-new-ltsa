@@ -133,11 +133,13 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
         FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
 
+        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction;
+
         if(Objects.equals(model_path, "mock")){
             Random rand = new Random();
             int selected = rand.nextInt(explorationFrontier.size());
             // System.out.println("Action selected: "+ selected);
-            return removeFromFrontier(selected);
+            stateAction = removeFromFrontier(selected);
         } else {
             float[][] values = null;
             try {
@@ -158,11 +160,13 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 }
             }
             if(debugging) System.out.println(best);
-            return removeFromFrontier(best);
+            stateAction = removeFromFrontier(best);
         }
+        return stateAction;
     }
 
     public void setInitialState(Compostate<State, Action> state) {
+        open(state);
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
@@ -197,25 +201,57 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         return !explorationFrontier.isEmpty();
     }
 
-    public void expansionDone(Compostate<State, Action> first, HAction<State, Action> second, Compostate<State, Action> child) {
-    }
-
     public void updateUnexploredTransitions(Compostate<State, Action> state, HAction<State, Action> action) {
         state.unexploredTransitions--;
         if(!action.isControllable())
             state.uncontrollableUnexploredTransitions--;
     }
 
-    public void notifyStateIsNone(Compostate<State, Action> state) {
-    }
-
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
+        state.live = false;
         state.uncontrollableUnexploredTransitions = 0;
         state.unexploredTransitions = 0;
     }
 
+    public void notifyStateIsNone(Compostate<State, Action> state) {
+        if(!fullyExplored(state))
+            open(state);
+    }
+
     public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+        if (!child.isLive() && !fullyExplored(child)) {
+            open(child);
+        }
+    }
+
+    public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
+        if (state.isControlled() && state.isStatus(Status.NONE) && !fullyExplored(state)) {
+            open(state);
+        }
+    }
+
+    /** Adds this state to the open queue (reopening it if was previously closed). */
+    public void open(Compostate<State,Action> state) {
+        // System.err.println("opening" + state);
+        state.live = true;
+        if (!state.inOpen) {
+            if (!state.hasStatusChild(Status.NONE)) {
+                state.inOpen = true;
+            } else { // we are reopening a state, thus we reestablish it's exploredChildren instead
+                boolean openedChild = false;
+                for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : state.getExploredChildren()) {
+                    Compostate<State, Action> child = transition.getSecond();
+                    if (!child.isLive() && child.isStatus(Status.NONE) && !fullyExplored(child)) { // !isGoal(child)
+                        open(child);
+                        openedChild = true;
+                    }
+                }
+                if (!openedChild || state.isControlled()){
+                    state.inOpen = true;
+                }
+            }
+        }
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
@@ -227,6 +263,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public void initialize(Compostate<State, Action> state) {
+        state.live = false;
+        state.inOpen = false;
+
         state.unexploredTransitions = state.transitions.size();
 
         state.uncontrollableUnexploredTransitions = 0;
@@ -246,6 +285,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
         assert stateAction.getFirst().unexploredTransitions >= 0;
 
+        stateAction.getFirst().inOpen = false;
         return stateAction;
     }
 

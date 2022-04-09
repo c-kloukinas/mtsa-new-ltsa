@@ -56,6 +56,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             state = getNextState();
         }
         Recommendation<State, Action> recommendation = state.nextRecommendation();
+        // System.out.println(recommendation.getAction().isControllable());
         // System.out.println(recommendation.getEstimate());
         return new Pair<>(state, recommendation.getAction());
     }
@@ -99,7 +100,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public void setInitialState(Compostate<State, Action> state) {
         open(state);
-        newState(state, null);
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
