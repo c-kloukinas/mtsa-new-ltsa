@@ -21,6 +21,7 @@ import java.nio.FloatBuffer;
 import java.util.*;
 
 import static java.util.Collections.emptyList;
+import static org.junit.Assert.assertTrue;
 
 
 public class FeatureBasedExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -127,7 +128,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        assert explorationFrontier.size() > 0;
+        assertTrue(explorationFrontier.size() > 0);
         // printFrontier();
         computeFeatures();
 
@@ -138,7 +139,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         if(Objects.equals(model_path, "mock")){
             Random rand = new Random();
             int selected = rand.nextInt(explorationFrontier.size());
-            // System.out.println("Action selected: "+ selected);
+            if(debugging)
+                System.out.println("Action selected: "+ selected);
             stateAction = removeFromFrontier(selected);
         } else {
             float[][] values = null;
@@ -165,10 +167,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         return stateAction;
     }
 
-    public void setInitialState(Compostate<State, Action> state) {
-        open(state);
-    }
-
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
         if (parent != null)
             state.setTargets(parent.getTargets());
@@ -176,17 +174,29 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         if (state.marked)
             state.addTargets(state);
 
-        if(state.isStatus(Status.NONE))
-            addTransitionsToFrontier(state);
-
         if(DCSWithFeatures.using_ra_feature)
             ra.evalForHeuristic(state, this);
+
+        if(state.isStatus(Status.NONE))
+            addTransitionsToFrontier(state);
     }
 
     private void addTransitionsToFrontier(Compostate<State, Action> state){
+        state.unexploredTransitions = 0;
+        state.uncontrollableUnexploredTransitions = 0;
         for(HAction<State, Action> action : state.getTransitions()){
-            explorationFrontier.add(new Pair<>(state, action));
+            if(!DCSWithFeatures.using_ra_feature || !state.getEstimate(action).isConflict()) {
+                explorationFrontier.add(new Pair<>(state, action));
+                state.unexploredTransitions ++;
+                if(!action.isControllable()){
+                    state.uncontrollableUnexploredTransitions ++;
+                }
+            }
         }
+        if(DCSWithFeatures.using_ra_feature && state.uncontrollableUnexploredTransitions > 0){
+            state.controlled = false;
+        }
+        state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
@@ -209,26 +219,35 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-        state.live = false;
+        if(DCSWithFeatures.using_ra_feature)
+            state.live = false;
         state.uncontrollableUnexploredTransitions = 0;
         state.unexploredTransitions = 0;
     }
 
-    public void notifyStateIsNone(Compostate<State, Action> state) {
-        if(!fullyExplored(state))
+    public void setInitialState(Compostate<State, Action> state) {
+        if(DCSWithFeatures.using_ra_feature)
             open(state);
     }
 
-    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
-        if (!child.isLive() && !fullyExplored(child)) {
-            open(child);
-        }
+    public void notifyStateIsNone(Compostate<State, Action> state) {
+        if(DCSWithFeatures.using_ra_feature)
+            if(!fullyExplored(state))
+                open(state);
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
-        if (state.isControlled() && state.isStatus(Status.NONE) && !fullyExplored(state)) {
-            open(state);
-        }
+        if(DCSWithFeatures.using_ra_feature)
+            if (state.isControlled() && state.isStatus(Status.NONE) && !fullyExplored(state)) {
+                open(state);
+            }
+    }
+
+    public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+        if(DCSWithFeatures.using_ra_feature)
+            if (!child.isLive() && !fullyExplored(child)) {
+                open(child);
+            }
     }
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
@@ -263,17 +282,13 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public void initialize(Compostate<State, Action> state) {
-        state.live = false;
-        state.inOpen = false;
-
-        state.unexploredTransitions = state.transitions.size();
-
-        state.uncontrollableUnexploredTransitions = 0;
-        for(HAction<State,Action> action : state.transitions)
-            if(!action.isControllable()) state.uncontrollableUnexploredTransitions ++;
+        if(DCSWithFeatures.using_ra_feature){
+            state.live = false;
+            state.inOpen = false;
+            state.controlled = true;
+        }
 
         state.estimates = new HashMap<>();
-        state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
         state.targets = emptyList();
     }
 
