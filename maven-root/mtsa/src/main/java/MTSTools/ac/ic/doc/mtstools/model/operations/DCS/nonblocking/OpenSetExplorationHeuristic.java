@@ -51,13 +51,18 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
+        /*System.out.println("Frontier:");
+        for(Compostate<State, Action> s : open){
+            for(Recommendation<State, Action> a : s.recommendations){
+                System.out.println(s+" "+a);
+            }
+        }*/
         Compostate<State,Action> state = getNextState();
         while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
             state = getNextState();
         }
         Recommendation<State, Action> recommendation = state.nextRecommendation();
-        // System.out.println(recommendation.getAction().isControllable());
-        // System.out.println(recommendation.getEstimate());
+        //System.out.println("Expanding "+state+" -> "+recommendation.getAction());
         return new Pair<>(state, recommendation.getAction());
     }
 
@@ -98,10 +103,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         return open.add(state);
     }
 
-    public void setInitialState(Compostate<State, Action> state) {
-        open(state);
-    }
-
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
         if(parent != null){
             state.setTargets(parent.getTargets());
@@ -119,14 +120,13 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         }
     }
 
+    public void setInitialState(Compostate<State, Action> state) {
+        open(state);
+    }
+
     public void notifyStateIsNone(Compostate<State, Action> state) {
         if(!fullyExplored(state))
             open(state);
-    }
-
-    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-        state.live = false;
-        state.clearRecommendations();
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -139,6 +139,11 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         if (!child.isLive() && !fullyExplored(child)) {
             open(child);
         }
+    }
+
+    public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
+        state.live = false;
+        state.clearRecommendations();
     }
 
     public boolean fullyExplored(Compostate<State, Action> state) {
