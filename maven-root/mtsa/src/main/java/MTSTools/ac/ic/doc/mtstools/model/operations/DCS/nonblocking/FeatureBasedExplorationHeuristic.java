@@ -43,6 +43,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     public static boolean debugging = false;
 
+    /** Only used with mock agent (random agent) **/
+    Random rand = new Random();
+
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
 
         this.dcs = new DCSWithFeatures<>(dcs);
@@ -117,8 +120,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public void computeFeatures(){
-        filterFrontier();
-
         dcs.clearBuffer();
         for (Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier) {
             dcs.getActionFeatures(stateAction);
@@ -129,20 +130,18 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
         assertTrue(explorationFrontier.size() > 0);
+
         // printFrontier();
-        computeFeatures();
-
-        FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
-
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction;
+        filterFrontier();
 
         if(Objects.equals(model_path, "mock")){
-            Random rand = new Random();
             int selected = rand.nextInt(explorationFrontier.size());
             if(debugging)
                 System.out.println("Action selected: "+ selected);
-            stateAction = removeFromFrontier(selected);
+            return removeFromFrontier(selected);
         } else {
+            computeFeatures();
+            FloatBuffer availableActions = dcs.getAvailableActions(explorationFrontier.size());
             float[][] values = null;
             try {
                 OnnxTensor t = OnnxTensor.createTensor(this.ortEnv, availableActions, new long[]{explorationFrontier.size(), getNumberOfFeatures()});
@@ -162,9 +161,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 }
             }
             if(debugging) System.out.println(best);
-            stateAction = removeFromFrontier(best);
+            return removeFromFrontier(best);
         }
-        return stateAction;
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
