@@ -2872,7 +2872,7 @@ public class HPWindow extends JFrame implements Runnable {
                     JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
             textIO.addTab("Manual", mm);
             swapto(textIO.indexOfTab("Manual"));
-            URL man = this.getClass().getResource("doc/User-manual.html");
+            URL man = this.getClass().getClassLoader().getResource("doc/User-manual.html");
             try {
                 manual.setPage(man);
                 // outln("URL: "+man);
@@ -2892,9 +2892,12 @@ public class HPWindow extends JFrame implements Runnable {
             if (e.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
                 JEditorPane pane = (JEditorPane) e.getSource();
                 try {
-                    URL u = e.getURL();
+                    java.net.URL u = e.getURL();
                     // outln("URL: "+u);
-                    pane.setPage(u);
+                    if (u.toString().startsWith("http")) {
+                    	Desktop.getDesktop().browse(u.toURI());
+                    } else
+                    	pane.setPage(u);
                 } catch (Throwable t) {
                     ltsOutput.outln("" + e);
                 }
