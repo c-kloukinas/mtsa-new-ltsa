@@ -10,6 +10,7 @@ import java.nio.FloatBuffer;
 import java.util.*;
 
 import static org.junit.Assert.assertTrue;
+import static org.testng.Assert.assertFalse;
 
 public class DCSWithFeatures<State, Action> {
 
@@ -121,10 +122,15 @@ public class DCSWithFeatures<State, Action> {
 
     private void addActionLabelFeature(HAction<State, Action> action){
         if(!labels_idx.isEmpty()){
-            System.out.println(labels_idx);
-            System.out.println(action);
-            String label = action.toString().split("\\.")[0];
-            int idx = labels_idx.get(label);
+            String label = action.toString().replaceAll("[^a-zA-Z]", "");
+            int idx;
+            try {
+                idx = labels_idx.get(label);
+            } catch(Exception e) {
+                System.out.println("Unknown action label found! "+action);
+                throw e;
+            }
+            // assertFalse(idx == null, "Unknown action label found! "+action);
             for(int i = 0; i < labels_idx.size(); i++){
                 this.input_buffer.put(toFloat(i == idx));
             }

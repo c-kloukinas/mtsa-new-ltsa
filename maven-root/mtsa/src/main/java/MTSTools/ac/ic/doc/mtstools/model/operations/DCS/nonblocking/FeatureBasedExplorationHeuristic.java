@@ -135,9 +135,13 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         filterFrontier();
 
         if(Objects.equals(model_path, "mock")){
+            if(debugging) computeFeatures();
             int selected = rand.nextInt(explorationFrontier.size());
-            if(debugging)
-                System.out.println("Action selected: "+ selected);
+            if(debugging) {
+                for (int i = 0; i < explorationFrontier.size(); i++) System.out.print("0 ");
+                System.out.println();
+                System.out.println(selected);
+            }
             return removeFromFrontier(selected);
         } else {
             computeFeatures();
