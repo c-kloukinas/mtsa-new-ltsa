@@ -682,7 +682,7 @@ public class TransitionSystemDispatcher {
     }
 
     /*stats is meant to be modified with relevant data to output*/
-    public static void hcs(CompositeState compositeState, final LTSOutput output, Statistics... stats) {
+    public static void hcs(CompositeState compositeState, final LTSOutput output, boolean useMonitorThread, Statistics... stats) {
         ControllerGoal<String> goal = compositeState.goal;
 
 		if(!goal.getFaults().isEmpty()){
@@ -799,21 +799,24 @@ public class TransitionSystemDispatcher {
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
         final Statistics statistics = dcs.getStatistics();
-		new Thread() {
-			public void run() {
-				try {
-					int expanded = 0;
-					Thread.sleep(5000);
-					while (statistics.isRunning()) {
-						if (expanded < statistics.getExpandedStates()) {
-							output.outln(statistics.toLive());
-							expanded = statistics.getExpandedStates();
-						}
-						Thread.sleep(5000);
-					}
-				} catch (InterruptedException e) {}
-			}
-		}.start();
+		if(useMonitorThread) {
+            new Thread() {
+                public void run() {
+                    try {
+                        int expanded = 0;
+                        Thread.sleep(5000);
+                        while (statistics.isRunning()) {
+                            if (expanded < statistics.getExpandedStates()) {
+                                output.outln(statistics.toLive());
+                                expanded = statistics.getExpandedStates();
+                            }
+                            Thread.sleep(5000);
+                        }
+                    } catch (InterruptedException e) {
+                    }
+                }
+            }.start();
+        }
 
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);

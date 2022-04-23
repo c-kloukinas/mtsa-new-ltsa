@@ -214,7 +214,7 @@ public class CompositeState{
         	applyHiding();
         }
         if (isHeuristic) {
-        	TransitionSystemDispatcher.hcs(this, output, stats);
+        	TransitionSystemDispatcher.hcs(this, output, true, stats);
         	applyHiding();
         }
 		if (isMonolithicDirector) {

@@ -341,7 +341,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             public void out(String str) {System.out.print(str);}
             public void outln(String str) { System.out.println(str);}
             public void clearOutput() {}
-        });
+        }, false);
     }
 
     public static Pair<CompositeState, LTSOutput> compileFSP(String filename){
@@ -405,7 +405,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         assert filenameValue != null;
         assert model_pathValue != null;
         assert labels_pathValue != null;
+        System.err.println("Started synthesis");
         synthesize(filenameValue, model_pathValue, labels_pathValue, ra_featureValue != null && ra_featureValue, debugValue != null && debugValue);
+        System.err.println("Finished synthesis");
     }
 }
 
