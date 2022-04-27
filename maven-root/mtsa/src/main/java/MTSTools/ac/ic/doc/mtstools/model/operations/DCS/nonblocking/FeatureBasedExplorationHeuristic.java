@@ -99,7 +99,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         for (Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier) {
             System.out.print(stateAction.getSecond() + " ");
             for (int j = 0; j < getNumberOfFeatures(); j++) {
-                System.out.printf("%.2f", availableActions.get());
+                System.out.print(availableActions.get());
                 System.out.print(" ");
             }
             System.out.println();
@@ -160,7 +160,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             int best = 0;
             for(int i = 0; i < explorationFrontier.size(); i++){
                 assert values != null;
-                if(values[i][0] > values[best][0]){
+                if(values[i][0] > values[best][0] + 0.0001){
                     best = i;
                 }
             }
