@@ -160,7 +160,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             int best = 0;
             for(int i = 0; i < explorationFrontier.size(); i++){
                 assert values != null;
-                if(values[i][0] > values[best][0]){
+                if(values[i][0] > values[best][0] + 0.0001){
                     best = i;
                 }
             }

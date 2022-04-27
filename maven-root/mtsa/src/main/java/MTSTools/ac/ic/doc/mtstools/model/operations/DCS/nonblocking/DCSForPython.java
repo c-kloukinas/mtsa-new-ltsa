@@ -3,10 +3,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
-import java.io.BufferedReader;
-import java.io.File;
-import java.io.FileReader;
-import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.nio.FloatBuffer;
 import java.util.Objects;
@@ -15,7 +11,6 @@ import java.util.Random;
 import ai.onnxruntime.OrtException;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
-import ltsa.ui.StandardOutput;
 
 import static org.junit.Assert.*;
 
@@ -59,6 +54,7 @@ public class DCSForPython {
         this.heuristic.setFeaturesBuffer(this.input_buffer);
 
         dcs.setupInitialState();
+        this.heuristic.filterFrontier();
         this.heuristic.computeFeatures();
     }
 
@@ -94,6 +90,7 @@ public class DCSForPython {
         Pair<Compostate<Long, String>, HAction<Long, String>> stateAction = heuristic.removeFromFrontier(idx);
         dcs.expand(stateAction.getFirst(), stateAction.getSecond());
         if(!dcs.isFinished()){
+            this.heuristic.filterFrontier();
             this.heuristic.computeFeatures();
         }
     }

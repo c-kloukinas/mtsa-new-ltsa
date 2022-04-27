@@ -298,7 +298,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  it propagates the goal through the ancestors. If the child is an error
      *  (or closes a loop over non-marked states) it propagates an error. */
     private void open(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
-        assert isNone(parent);  //the parent should be NONE, otherwise exploring is useless
+        assertTrue("Attempted to expand from goal or error state", isNone(parent));
         //System.err.printLn("opening from " + parent.toString() + " using " + action.toString() + " to " + child.toString());
 
         if (isError(child) || child.heuristicStronglySuggestsIsError) {
