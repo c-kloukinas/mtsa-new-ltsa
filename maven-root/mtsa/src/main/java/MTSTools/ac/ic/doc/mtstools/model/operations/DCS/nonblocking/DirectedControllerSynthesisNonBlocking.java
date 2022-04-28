@@ -158,7 +158,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         compostates = new HashMap<>();
         transitions = new ArrayDeque<>(ltss.size());
         visited = new HashSet<>();
-        loop = new HashSet<>();
+        loop = new LinkedHashSet<>();
         probablyWinningStates = new HashSet<>();
         dag = new BidirectionalMap<>();
         auxiliarListStates = new ArrayList<>();
@@ -331,7 +331,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     private void findNewGoals() {
         statistics.incFindNewGoalsCalls();
 
-        Set<Compostate<State, Action>> c = new HashSet<>(loop);
+        Set<Compostate<State, Action>> c = new LinkedHashSet<>(loop);
         //System.err.printLn("we are gatheringGoals with c: " + c);
         int previous_size = 0;
 
@@ -361,6 +361,10 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                             }
                         }
                         if(!hasParentInC){
+                            /* States removed this way are not notifiedAsNone to heuristic because they are not added to open.
+                               This states are added to open later if we have no conclusions for them when propagating the ones
+                               that are forced to leave.
+                            */ // TODO: Check this statement.
                             probablyWinningStates.remove(state);
                             it.remove();
                             removed=true;
@@ -764,7 +768,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  Additionally gathers the marked states in the loop. */
     private void gatherLoopStates(Compostate<State, Action> child) {
         probablyWinningStates.clear();
-        loop = new HashSet<>();
+        loop = new LinkedHashSet<>();
         auxiliarListStates.add(child);
 
         for (int i = 0; i < auxiliarListStates.size(); ++i) {
