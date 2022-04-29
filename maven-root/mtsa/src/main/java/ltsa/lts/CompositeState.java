@@ -131,7 +131,7 @@ public class CompositeState{
 					this.machines.set(j, CompactStateUtils.convertToProbabilistic(cs));
 				}
 			}
-			Analyser a = new Analyser(this, output, null, ignoreAsterisk);
+			Analyser a = new CompositeAnalyser(this, output, null, ignoreAsterisk);
 			composition = a.composeNoHide();
 			this.applyLTSOperations(output);
 		}

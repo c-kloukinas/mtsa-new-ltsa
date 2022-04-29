@@ -14,6 +14,7 @@ import javax.swing.Scrollable;
 import javax.swing.SwingConstants;
 import javax.swing.event.MouseInputAdapter;
 import javax.swing.event.MouseInputListener;
+import ltsa.lts.DrawCompositeMachine;
 
 public class LTSCanvas extends JPanel implements Scrollable {
 
@@ -135,9 +136,31 @@ public class LTSCanvas extends JPanel implements Scrollable {
            drawing[id] = new DrawCompositeMachine
                       (m, this, nameFont, labelFont, displayName, newLabelFormat, SEPARATION,ARCINC);
         }
-        if (singleMode) focus = drawing[id];
+        
+        DrawMachine drawMachine = drawing[id];
+        if (singleMode) focus = drawMachine;
 
-        drawing[id].select(last,current,name);
+        //drawing[id].lastaction = name;
+
+        // Composite behavior
+        if ((drawMachine.selected == 0) && (current == 0)) {
+        	
+        } else {
+          EventState es = drawMachine.mach.states[drawMachine.selected];
+          while (es != null) {
+              if (es.event == current) {
+                  last = drawMachine.selected;
+                  current = es.next;
+                  es = null;
+              } else {
+                  es = es.list;
+              }
+          }
+        }
+
+        
+        
+        drawMachine.select(last,current,name);
         Dimension d = drawing[id].getSize();
         Dimension e = getPreferredSize();
         setPreferredSize
@@ -192,9 +215,29 @@ public class LTSCanvas extends JPanel implements Scrollable {
     public void select(int n, int last[], int current[], String name) {
       if (drawing == null) return;
       for (int i=0; i<n; i++) {
+    	DrawMachine drawMachine = drawing[i];
         if (drawing[i]!=null) {
            int ls = last!=null? last[i]:0;
            int cs = current!=null?current[i]:0;
+           if (drawing[i].getClass() == DrawCompositeMachine.class) {
+        	   
+               if ((drawMachine.selected == 0) && (cs == 0)) {
+               	
+               } else {
+            	   ls = last[i+1];
+            	   cs = current[i+1];
+//                 EventState es = drawMachine.mach.states[drawMachine.selected];
+//                 while (es != null) {
+//                     if (es.event == cs) {
+//                         ls = drawMachine.selected;
+//                         cs = es.next;
+//                         es = null;
+//                     } else {
+//                         es = es.list;
+//                     }
+//                 }
+               }
+           }
            drawing[i].select(ls,cs,name);
         }
       }

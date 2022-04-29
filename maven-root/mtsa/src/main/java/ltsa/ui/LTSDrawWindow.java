@@ -168,6 +168,8 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 		public void valueChanged(ListSelectionEvent e) {
 			if (e.getValueIsAdjusting() && !singleMode)
 				return;
+			if (!e.getValueIsAdjusting())
+				return;
 			int machine = list.getSelectedIndex();
 			if (machine < 0 || machine >= Nmach)
 				return;

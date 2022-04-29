@@ -18,19 +18,26 @@ public class DrawCompositeMachine extends DrawMachine {
         // TODO Auto-generated constructor stub
     }
 
-
-    public void select(int last, int actionId, String actionName) {
-        lastaction = actionName;
-
-        EventState es = this.mach.states[this.selected];
-        while (es != null) {
-            if (es.event == actionId) {
-                lastselected = selected;
-                selected = es.next;
-                es = null;
-            } else {
-                es = es.list;
-            }
-        }
+    public void select(int last, int current, String name) {
+        lastselected = last;
+        selected = current;
+        lastaction = name;
     }
+    
+    
+    
+//    public void select(int last, int actionId, String actionName) {
+//        lastaction = actionName;
+//
+//        EventState es = this.mach.states[this.selected];
+//        while (es != null) {
+//            if (es.event == actionId) {
+//                lastselected = selected;
+//                selected = es.next;
+//                es = null;
+//            } else {
+//                es = es.list;
+//            }
+//        }
+//    }
 }
