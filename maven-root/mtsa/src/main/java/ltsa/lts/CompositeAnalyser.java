@@ -478,20 +478,28 @@ public class CompositeAnalyser extends Analyser {
     	int actionNo = next[Nmach];
     	int currentState = state[Nmach+1];
     	
+    	int nextState = currentState;
+    	
+    	System.out.println("Estado actual: " +  currentState);
+    	System.out.println("Accion: " +  this.actionName[actionNo]);
+
+    	// We need to translate to the composition alphabet
     	if (this.cs.hidden.contains(this.actionName[actionNo])) {
     		actionNo = (int) this.actionMap.get("tau");
-    	}
+    	} else
+        	actionNo = this.cs.composition.alphabetMap().get(this.actionName[actionNo]);
     	
     	EventState es = this.cs.composition.states[currentState];
         while (es != null) {
             if (es.event == actionNo) {
-                return es.next;
+                nextState = es.next;
+                break;
             } else {
                 es = es.list;
             }
         }
-
-        return  actionNo;
+        output.out("## Error while drawing composite action.");
+        return nextState;
 	}
 
 	private void computeTauTransitions(EventState first, int[] state, List v) {
