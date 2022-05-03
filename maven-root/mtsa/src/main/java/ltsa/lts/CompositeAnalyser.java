@@ -459,33 +459,23 @@ public class CompositeAnalyser extends Analyser {
             return mergeAsterisk(transitions, asteriskTransitions);
     }
 
-    /*
-    private int getStateForComposite(int actionNo, int currentState, CompactState composition) {
-        EventState es = composition.states[currentState];
-        while (es != null) {
-            if (es.event == actionNo) {
-                return es.next;
-            } else {
-                es = es.list;
-            }
-        }
-
-        return  actionNo;
-    }
-    */
-
     private int getCompositeState(int[] state, int[] next) {
+    	// these vectors are a mess
+    	// next[0..Nmach-1] : simple machines (sm) state numbers
+    	// next[Nmach]: sm action number
+    	// next[Nmach+1]: Composition state number
     	int actionNo = next[Nmach];
     	int currentState = state[Nmach+1];
     	
     	int nextState = currentState;
-    	
+    	System.out.println("========1");
     	System.out.println("Estado actual: " +  currentState);
     	System.out.println("Accion: " +  this.actionName[actionNo]);
 
-    	// We need to translate to the composition alphabet
+    	// We need to translate the action to the composition alphabet
     	if (this.cs.hidden.contains(this.actionName[actionNo])) {
     		actionNo = (int) this.actionMap.get("tau");
+    		System.out.println("es TAU");
     	} else
         	actionNo = this.cs.composition.alphabetMap().get(this.actionName[actionNo]);
     	
@@ -498,7 +488,7 @@ public class CompositeAnalyser extends Analyser {
                 es = es.list;
             }
         }
-        output.out("## Error while drawing composite action.");
+        System.out.println(Integer.toString(nextState));
         return nextState;
 	}
 

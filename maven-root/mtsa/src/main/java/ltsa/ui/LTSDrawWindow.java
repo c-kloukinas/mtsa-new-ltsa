@@ -176,7 +176,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 
 			if (singleMode)
 			{
-			    if (machine == Nmach -1) {
+			    if (hasC == 1 && machine == Nmach -1) {
 			        // If the machine we are drawing is the composition we use
 			        // a separate logic (for the moment)
 			        
@@ -211,7 +211,8 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 	}
 
 	private int validMachine(int machine, int[] event) {
-		if (event != null && machine < (Nmach - hasC))
+		//if (event != null && machine < (Nmach - hasC))
+		if (event != null)
 			return event[machine];
 		else
 			return 0;
@@ -221,7 +222,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
        // If the machine we are drawing is the composition we use
        // a separate logic (for the moment)
         if (event != null)
-            return event[machine];
+            return event[machine+1];
         else
             return 0;
     }
