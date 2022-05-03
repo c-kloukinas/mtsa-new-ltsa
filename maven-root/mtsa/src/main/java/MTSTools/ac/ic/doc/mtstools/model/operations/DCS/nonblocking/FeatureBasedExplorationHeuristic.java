@@ -22,6 +22,7 @@ import java.util.*;
 
 import static java.util.Collections.emptyList;
 import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.fail;
 
 
 public class FeatureBasedExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
@@ -48,7 +49,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
 
-        this.dcs = new DCSWithFeatures<>(dcs);
+        this.dcs = new DCSWithFeatures<>(dcs, this);
         if(DCSWithFeatures.using_ra_feature)
             this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
 
@@ -173,8 +174,12 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         if (parent != null)
             state.setTargets(parent.getTargets());
 
-        if (state.marked)
+        if (state.marked) {
             state.addTargets(state);
+            if(DCSWithFeatures.using_context_features){
+                dcs.marked_states_found ++;
+            }
+        }
 
         if(DCSWithFeatures.using_ra_feature)
             ra.evalForHeuristic(state, this);
@@ -194,6 +199,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                     state.uncontrollableUnexploredTransitions ++;
                 }
             }
+        }
+
+        if(DCSWithFeatures.using_context_features){
+            dcs.known_transitions += state.unexploredTransitions;
         }
         if(DCSWithFeatures.using_ra_feature && state.uncontrollableUnexploredTransitions > 0){
             state.controlled = false;
@@ -225,6 +234,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             state.live = false;
         state.uncontrollableUnexploredTransitions = 0;
         state.unexploredTransitions = 0;
+        if(DCSWithFeatures.using_context_features && state.isStatus(Status.GOAL)){
+            dcs.goals_found++;
+        }
     }
 
     public void setInitialState(Compostate<State, Action> state) {
@@ -294,6 +306,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         state.targets = emptyList();
     }
 
+    public void notifyClosedPotentiallyWinningLoop() {
+        dcs.closed_potentially_winning_loops ++;
+    }
+
     public Pair<Compostate<State, Action>, HAction<State, Action>> removeFromFrontier(int idx) {
         Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = efficientRemove(idx);
 
@@ -328,7 +344,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
 
-    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean debug){
+    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean debug){
         Pair<CompositeState, LTSOutput> c = compileFSP(filename);
 
         DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
@@ -336,6 +352,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         DCSWithFeatures.readLabels(labels_path);
         FeatureBasedExplorationHeuristic.debugging = debug;
         DCSWithFeatures.using_ra_feature = ra_feature;
+        DCSWithFeatures.using_context_features = context_features;
+        DCSWithFeatures.using_state_labels = state_labels;
 
         TransitionSystemDispatcher.hcs(c.getFirst(), new LTSOutput() {
             public void out(String str) {System.out.print(str);}
@@ -387,6 +405,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option model_path = cmdParser.addStringOption('m', "model");
         CmdLineParser.Option labels_path = cmdParser.addStringOption('l', "labels");
         CmdLineParser.Option ra_feature = cmdParser.addBooleanOption('r', "ra_feature");
+        CmdLineParser.Option context_features = cmdParser.addBooleanOption('c', "context_features");
+        CmdLineParser.Option state_labels = cmdParser.addBooleanOption('s', "state_labels");
         CmdLineParser.Option debug = cmdParser.addBooleanOption('d', "debug");
 
         try {
@@ -400,14 +420,18 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         String model_pathValue = (String)cmdParser.getOptionValue(model_path);
         String labels_pathValue = (String)cmdParser.getOptionValue(labels_path);
         Boolean ra_featureValue = (Boolean)cmdParser.getOptionValue(ra_feature);
+        Boolean context_featuresValue = (Boolean)cmdParser.getOptionValue(context_features);
+        Boolean state_labelsValue = (Boolean)cmdParser.getOptionValue(state_labels);
         Boolean debugValue = (Boolean)cmdParser.getOptionValue(debug);
 
         assert filenameValue != null;
         assert model_pathValue != null;
         assert labels_pathValue != null;
-        System.err.println("Started synthesis");
-        synthesize(filenameValue, model_pathValue, labels_pathValue, ra_featureValue != null && ra_featureValue, debugValue != null && debugValue);
-        System.err.println("Finished synthesis");
+        synthesize(filenameValue, model_pathValue, labels_pathValue,
+                ra_featureValue != null && ra_featureValue,
+                context_featuresValue != null && context_featuresValue,
+                state_labelsValue != null && state_labelsValue,
+                debugValue != null && debugValue);
     }
 }
 

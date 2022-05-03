@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Ready;
+    public static HeuristicMode mode = HeuristicMode.TrainedAgent;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -330,6 +330,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private void findNewGoals() {
         statistics.incFindNewGoalsCalls();
+        heuristic.notifyClosedPotentiallyWinningLoop();
 
         Set<Compostate<State, Action>> c = new LinkedHashSet<>(loop);
         //System.err.printLn("we are gatheringGoals with c: " + c);

@@ -11,25 +11,31 @@ import java.util.*;
 
 import static org.junit.Assert.assertTrue;
 import static org.testng.Assert.assertFalse;
+import static org.testng.Assert.fail;
 
 public class DCSWithFeatures<State, Action> {
 
     public static boolean using_ra_feature = true;
+    public static boolean using_context_features = true;
+    public static boolean using_state_labels = true;
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
 
     FloatBuffer input_buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;
+    FeatureBasedExplorationHeuristic<State, Action> heuristic;
 
-    DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs){
+    public int goals_found = 0;
+    public int marked_states_found = 0;
+    public int known_transitions = 0;
+    public int closed_potentially_winning_loops = 0;
+
+    DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs, FeatureBasedExplorationHeuristic<State, Action> heuristic){
         this.dcs = dcs;
+        this.heuristic = heuristic;
     }
 
     public void setFeaturesBuffer(FloatBuffer featuresBuffer){
         this.input_buffer = featuresBuffer;
-    }
-
-    public void setHeuristic(ExplorationHeuristic<State, Action> heuristic){
-        this.dcs.heuristic = heuristic;
     }
 
     public void clearBuffer(){
@@ -45,7 +51,7 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public static int getNumberOfFeatures(){
-        return 12 + labels_idx.size() + (using_ra_feature ? 3 : 0);
+        return 12 + (using_context_features ? 4 : 0) +  labels_idx.size() + (using_ra_feature ? 3 : 0);
     }
 
     public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
@@ -61,6 +67,12 @@ public class DCSWithFeatures<State, Action> {
 
         /* RA feature */
         if(using_ra_feature) addRAFeature(state, action);
+
+        /* Context features */
+        if(using_context_features) addContextFeatures();
+
+        /* Context features */
+        if(using_state_labels) addStateLabelsFeatures(state, action);
 
         /* Action labels feature */
         addActionLabelFeature(action);
@@ -100,6 +112,24 @@ public class DCSWithFeatures<State, Action> {
 
         /* Child explored feature */
         addExploredFeature(child);
+    }
+
+    private void addStateLabelsFeatures(Compostate<State,Action> state, HAction<State,Action> action) {
+        fail("Not implemented yet!");
+    }
+
+    private float toCategory(int n){
+        if(n == 0) return 0.0f;
+        else if(n > 100) return 1.0f;
+        else if(n > 10) return 0.66f;
+        else return 0.33f;
+    }
+
+    private void addContextFeatures() {
+        this.input_buffer.put(toCategory(this.goals_found));
+        this.input_buffer.put(toCategory(this.marked_states_found));
+        this.input_buffer.put(toCategory(this.closed_potentially_winning_loops));
+        this.input_buffer.put((float) this.heuristic.frontierSize() / (float) this.known_transitions);
     }
 
     private void addUncontrollableFeature(Compostate<State, Action> state){

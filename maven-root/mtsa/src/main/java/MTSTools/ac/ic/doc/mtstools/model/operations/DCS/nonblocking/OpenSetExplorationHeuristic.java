@@ -160,4 +160,8 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         state.controlled = true; // we assume the state is controlled until an uncontrollable recommendation is obtained
         state.targets = emptyList();
     }
+
+    public void notifyClosedPotentiallyWinningLoop() {
+
+    }
 }

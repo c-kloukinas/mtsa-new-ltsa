@@ -25,9 +25,11 @@ public class DCSForPython {
     private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     private FloatBuffer input_buffer;
 
-    public DCSForPython(String inputStartingDirectory, String labels_path, boolean using_ra_feature){
+    public DCSForPython(String inputStartingDirectory, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels){
         this.inputStartingDirectory = inputStartingDirectory;
-        DCSWithFeatures.using_ra_feature = using_ra_feature;
+        DCSWithFeatures.using_ra_feature = ra_feature;
+        DCSWithFeatures.using_context_features = context_features;
+        DCSWithFeatures.using_state_labels = state_labels;
         if(Objects.equals(labels_path, "mock"))
             DCSWithFeatures.readLabels(labels_path);
         else
@@ -98,7 +100,7 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "mock", true);
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "mock", true, true, false);
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 
