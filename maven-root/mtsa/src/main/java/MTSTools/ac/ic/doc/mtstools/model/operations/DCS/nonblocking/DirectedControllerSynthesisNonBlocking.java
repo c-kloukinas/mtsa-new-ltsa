@@ -173,6 +173,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     void setupHeuristic(){
         if(mode == HeuristicMode.TrainedAgent){
             heuristic = new FeatureBasedExplorationHeuristic<>(this);
+        } else if (mode == HeuristicMode.PlainReadyAbstraction) {
+            heuristic = new ReadyAbstractionHeuristic<>(this);
         } else {
             heuristic = new OpenSetExplorationHeuristic<>(this, mode);
         }
@@ -939,7 +941,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     /** This enum lists the available abstractions. */
     public enum HeuristicMode {
-        Monotonic, Ready, Dummy, BFS, Debugging, TrainedAgent
+        Monotonic, Ready, Dummy, BFS, Debugging, TrainedAgent, PlainReadyAbstraction
     }
 
 
