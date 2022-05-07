@@ -31,7 +31,7 @@ public class DCSForPython {
         DCSWithFeatures.using_context_features = context_features;
         DCSWithFeatures.using_state_labels = state_labels;
         if(Objects.equals(labels_path, "mock"))
-            DCSWithFeatures.readLabels(labels_path);
+            DCSWithFeatures.readLabels("mock");
         else
             DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
     }
@@ -100,7 +100,7 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "mock", true, true, false);
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", true, true, true);
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 

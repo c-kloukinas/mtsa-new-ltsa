@@ -216,6 +216,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             if (state.marked)
                 state.addTargets(state);
         }
+        if(DCSWithFeatures.using_state_labels){
+            String label = action.toString().replaceAll("[^a-zA-Z]", "");
+            state.arrivingTransitions.set(DCSWithFeatures.labels_idx.get(label), true);
+        }
     }
 
     public boolean somethingLeftToExplore() {
@@ -300,6 +304,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             state.live = false;
             state.inOpen = false;
             state.controlled = true;
+        }
+        if(DCSWithFeatures.using_state_labels){
+            state.arrivingTransitions = new ArrayList<>();
+            for(int i = 0; i < DCSWithFeatures.labels_idx.size(); i++) state.arrivingTransitions.add(false);
         }
 
         state.estimates = new HashMap<>();

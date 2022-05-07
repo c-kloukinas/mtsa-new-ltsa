@@ -17,7 +17,7 @@ public class DCSWithFeatures<State, Action> {
 
     public static boolean using_ra_feature = true;
     public static boolean using_context_features = true;
-    public static boolean using_state_labels = true;
+    public static boolean using_state_labels = false;
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
 
     FloatBuffer input_buffer;
@@ -51,7 +51,7 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public static int getNumberOfFeatures(){
-        return 12 + (using_context_features ? 4 : 0) +  labels_idx.size() + (using_ra_feature ? 3 : 0);
+        return 12 + (using_context_features ? 4 : 0) +  labels_idx.size() + (using_ra_feature ? 3 : 0) + (using_state_labels ? labels_idx.size() : 0);
     }
 
     public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
@@ -72,7 +72,7 @@ public class DCSWithFeatures<State, Action> {
         if(using_context_features) addContextFeatures();
 
         /* Context features */
-        if(using_state_labels) addStateLabelsFeatures(state, action);
+        if(using_state_labels) addStateLabelsFeatures(state);
 
         /* Action labels feature */
         addActionLabelFeature(action);
@@ -114,8 +114,10 @@ public class DCSWithFeatures<State, Action> {
         addExploredFeature(child);
     }
 
-    private void addStateLabelsFeatures(Compostate<State,Action> state, HAction<State,Action> action) {
-        fail("Not implemented yet!");
+    private void addStateLabelsFeatures(Compostate<State,Action> state) {
+        for(int i = 0; i < state.arrivingTransitions.size(); i++){
+            this.input_buffer.put(toFloat(state.arrivingTransitions.get(i)));
+        }
     }
 
     private float toCategory(int n){
