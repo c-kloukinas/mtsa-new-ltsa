@@ -234,6 +234,9 @@ public class CompositeAnalyser extends Analyser {
             }
         }
 
+        explorerContext.states = new HashMap<int[], Integer>();
+        explorerContext.states.put(new int[2], 0);
+
     }
 
     private MyList compTrans; // list of transitions
@@ -251,9 +254,13 @@ public class CompositeAnalyser extends Analyser {
         long start = System.currentTimeMillis();
         //TODO (for epavese) why this is not being used?
         int ret = newState_compose();
+//        CompactState c = new CompactState(explorerContext.stateCount, cs.name,
+//                compositionEngine.getExploredStates(), compTrans, actionName,
+//                explorerContext.endSequence);
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
                 compositionEngine.getExploredStates(), compTrans, actionName,
-                explorerContext.endSequence);
+                explorerContext.endSequence, explorerContext.states);
+        
         if (dohiding) {
             if (cs.hidden != null) {
                 if (!cs.exposeNotHide)
@@ -276,7 +283,7 @@ public class CompositeAnalyser extends Analyser {
         output.outln("Analysing...");
         System.gc(); // garbage collect before start
         long start = System.currentTimeMillis();
-        
+
         byte[] coder_zero = new byte[sm.length + 1];
         int ret = newState_analyse(true, true, coder_zero, null);
         long finish = System.currentTimeMillis();
@@ -603,6 +610,7 @@ public class CompositeAnalyser extends Analyser {
         boolean deadlockReported = false;
         while (!compositionEngine.getExploredStates().empty()) {
             if (compositionEngine.nextStateIsMarked()) {
+            	output.outln("Estado ya marcado");
                 compositionEngine.removeNextState();
             } else {
                 compositionEngine.processNextState();
@@ -625,6 +633,12 @@ public class CompositeAnalyser extends Analyser {
 
                 }
             }
+        }
+        
+        Iterator<int[]> it = explorerContext.states.keySet().iterator();
+        while(it.hasNext()){
+        	int[] key = it.next();
+        	output.outln("Clave: " + Arrays.toString(key) + " -> Valor: " + explorerContext.states.get(key));
         }
         return LTSConstants.SUCCESS;
     }

@@ -1,6 +1,7 @@
 package ltsa.lts;
 
 import java.util.List;
+import java.util.Arrays;
 import java.util.Iterator;
 
 public class CompositionEngineCommon {
@@ -32,7 +33,7 @@ public class CompositionEngineCommon {
 								  ProbabilisticTransition.composeBundles(nextProbTr.sourceStates, nextProbTr.sourceBundles),
 								  ProbabilisticTransition.composeProbs(nextProbTr.sourceProbs));
 			}
-				
+
 			if (code == null) {
 				int i= 0;
 				while (nextState[i] >= 0)
@@ -45,6 +46,7 @@ public class CompositionEngineCommon {
 				ctx.violated[i]= true;
 			} else if (!analysed.contains(code)) {
 				analysed.add(code);
+				ctx.states.put(Arrays.copyOfRange(nextState, 0, nextState.length-1), ctx.stateCount);
 			}
 		}
 	}

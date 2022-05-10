@@ -8,6 +8,7 @@ import java.awt.Point;
 import java.awt.Rectangle;
 import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
+import java.util.Arrays;
 
 import javax.swing.JPanel;
 import javax.swing.Scrollable;
@@ -204,8 +205,13 @@ public class LTSCanvas extends JPanel implements Scrollable {
                if ((drawMachine.selected == 0) && (cs == 0)) {
                	
                } else {
-            	   ls = last[i+1];
-            	   cs = current[i+1];
+            	   int[] var = Arrays.copyOfRange(last, 0, last.length -2);
+            	   ls = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(var);
+            	   //ls = last[i+1];
+            	   
+            	   var = Arrays.copyOfRange(current, 0, current.length -2);
+            	   //cs = current[i+1];
+            	   cs = ((DrawCompositeMachine) drawMachine).getMachine().getCompositionStateFrom(var);
 
                }
            }
