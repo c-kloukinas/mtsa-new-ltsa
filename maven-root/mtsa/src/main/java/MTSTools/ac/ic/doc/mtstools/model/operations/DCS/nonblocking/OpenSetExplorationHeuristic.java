@@ -169,6 +169,13 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         state.targets = emptyList();
     }
 
+    // ************************************************************** //
+    // ************************************************************** //
+    // ************************************************************** //
+
+    // NOTA: esto es provisorio y auxiliar para hacer una corrida.
+    // Este branch (nico/OpenConBFSNonBlocking) nunca debería mergearse a master
+
     public static void synthesize(String filename){
         Pair<CompositeState, LTSOutput> c = compileFSP(filename);
 
