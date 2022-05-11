@@ -234,8 +234,8 @@ public class CompositeAnalyser extends Analyser {
             }
         }
 
-        explorerContext.states = new HashMap<int[], Integer>();
-        explorerContext.states.put(new int[2], 0);
+        explorerContext.states = new HashMap<String, Integer>();
+        explorerContext.states.put(Arrays.toString(new int[2]), 0);
 
     }
 
@@ -440,7 +440,7 @@ public class CompositeAnalyser extends Analyser {
                     next[Nmach] = actionNo; // next[Nmach] is not a state (like the rest of the array but a transition.
                     
                     // in next[Nmach+1] we will store the composite state
-                    next[Nmach+1] = this.getCompositeState(state, next);
+                    //next[Nmach+1] = this.getCompositeState(state, next);
 
                     while (tr != null) {
                         next[tr.machine] = tr.next;
@@ -471,32 +471,29 @@ public class CompositeAnalyser extends Analyser {
     	// next[0..Nmach-1] : simple machines (sm) state numbers
     	// next[Nmach]: sm action number
     	// next[Nmach+1]: Composition state number
-    	int actionNo = next[Nmach];
-    	int currentState = state[Nmach+1];
-    	
-    	int nextState = currentState;
-    	System.out.println("========1");
-    	System.out.println("Estado actual: " +  currentState);
-    	System.out.println("Accion: " +  this.actionName[actionNo]);
-
-    	// We need to translate the action to the composition alphabet
-    	if (this.cs.hidden.contains(this.actionName[actionNo])) {
-    		actionNo = (int) this.actionMap.get("tau");
-    		System.out.println("es TAU");
-    	} else
-        	actionNo = this.cs.composition.alphabetMap().get(this.actionName[actionNo]);
-    	
-    	EventState es = this.cs.composition.states[currentState];
-        while (es != null) {
-            if (es.event == actionNo) {
-                nextState = es.next;
-                break;
-            } else {
-                es = es.list;
-            }
-        }
-        System.out.println(Integer.toString(nextState));
-        return nextState;
+        return this.cs.composition.getCompositionStateFrom(Arrays.copyOfRange(next, 0, this.sm.length));
+//    	int actionNo = next[Nmach];
+//    	int currentState = state[Nmach+1];
+//    	
+//    	int nextState = currentState;
+//
+//    	// We need to translate the action to the composition alphabet
+//    	if (this.cs.hidden.contains(this.actionName[actionNo])) {
+//    		actionNo = (int) this.actionMap.get("tau");
+//    	} else
+//        	actionNo = this.cs.composition.alphabetMap().get(this.actionName[actionNo]);
+//    	
+//    	EventState es = this.cs.composition.states[currentState];
+//        while (es != null) {
+//            if (es.event == actionNo) {
+//                nextState = es.next;
+//                break;
+//            } else {
+//                es = es.list;
+//            }
+//        }
+//        System.out.println(Integer.toString(nextState));
+//        return nextState;
 	}
 
 	private void computeTauTransitions(EventState first, int[] state, List v) {
@@ -610,7 +607,6 @@ public class CompositeAnalyser extends Analyser {
         boolean deadlockReported = false;
         while (!compositionEngine.getExploredStates().empty()) {
             if (compositionEngine.nextStateIsMarked()) {
-            	output.outln("Estado ya marcado");
                 compositionEngine.removeNextState();
             } else {
                 compositionEngine.processNextState();
@@ -635,11 +631,6 @@ public class CompositeAnalyser extends Analyser {
             }
         }
         
-        Iterator<int[]> it = explorerContext.states.keySet().iterator();
-        while(it.hasNext()){
-        	int[] key = it.next();
-        	output.outln("Clave: " + Arrays.toString(key) + " -> Valor: " + explorerContext.states.get(key));
-        }
         return LTSConstants.SUCCESS;
     }
 
@@ -907,9 +898,9 @@ public class CompositeAnalyser extends Analyser {
     }
 
     public BitSet initialise(Vector menu) {
-    	currentA = new int[this.sm.length+2];
-        choices = eligibleTransitions(currentA); // set
-        //choices = eligibleTransitions(currentA = coder.decode(coder.zero())); // set
+    	//currentA = new int[this.sm.length+2];
+        //choices = eligibleTransitions(currentA); // set
+        choices = eligibleTransitions(currentA = coder.decode(coder.zero())); // set
         // state
         // to
         // 0

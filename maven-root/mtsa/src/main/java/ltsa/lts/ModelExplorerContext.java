@@ -20,5 +20,5 @@ public class ModelExplorerContext {
 	public String[] actionName;
 	
 	public String[] legalityActions;
-	public Map<int[], Integer> states;
+	public Map<String, Integer> states;
 }

@@ -452,21 +452,6 @@ public class Analyser implements Animator, Automata {
             return mergeAsterisk(transitions, asteriskTransitions);
     }
 
-    /*
-    private int getStateForComposite(int actionNo, int currentState, CompactState composition) {
-        EventState es = composition.states[currentState];
-        while (es != null) {
-            if (es.event == actionNo) {
-                return es.next;
-            } else {
-                es = es.list;
-            }
-        }
-
-        return  actionNo;
-    }
-    */
-
     private void computeTauTransitions(EventState first, int[] state, List v) {
         EventState down = first;
         while (down != null) {

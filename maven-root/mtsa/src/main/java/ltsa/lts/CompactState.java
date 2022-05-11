@@ -17,7 +17,7 @@ public class CompactState implements Automata {
 
     /* AMES: Promoted visibility to public. */
     public int endseq = -9999; //number of end of sequence state if any
-	private Map<int[], Integer> compStates;
+	private Map<String, Integer> compStates;
 
     public CompactState() {
     } // null constructor
@@ -48,7 +48,7 @@ public class CompactState implements Automata {
     }
     
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence,
-    		Map<int[], Integer> compStates) {
+            Map<String, Integer> compStates) {
     	this(size, name, statemap, transitions, alphabet, endSequence);
     	this.compStates = compStates;
     	
@@ -1194,7 +1194,7 @@ public class CompactState implements Automata {
     
     
     public int getCompositionStateFrom(int[] simpleMachinesState) {
-    	return this.compStates.get(simpleMachinesState);
+    	return this.compStates.get(Arrays.toString(simpleMachinesState));
     }
     
     

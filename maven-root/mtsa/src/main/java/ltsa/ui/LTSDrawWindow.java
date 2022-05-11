@@ -182,9 +182,9 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 			        
 			        output.draw_composite(
 		                machine, 
-		                sm[machine], 
-		                validMachineComp(machine, prevEvent), 
-		                validMachineComp(machine, lastEvent), 
+		                sm[machine],
+		                prevEvent, 
+		                lastEvent, 
 		                lastName
 			        );
 
@@ -218,13 +218,13 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 			return 0;
 	}
 
-   private int validMachineComp(int machine, int[] event) {
+   private int[] validMachineComp(int machine, int[] event) {
        // If the machine we are drawing is the composition we use
        // a separate logic (for the moment)
         if (event != null)
-            return event[machine+1];
+            return event;
         else
-            return 0;
+            return new int[0];
     }
 	
 	
