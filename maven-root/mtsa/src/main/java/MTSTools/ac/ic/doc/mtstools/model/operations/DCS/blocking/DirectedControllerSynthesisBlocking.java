@@ -185,6 +185,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
         }
 
+        System.out.print("RA initialization ended, we explore now \n");
+
         initial = buildInitialState();
         heuristic.setInitialState(initial);
         initial.setExpanded();

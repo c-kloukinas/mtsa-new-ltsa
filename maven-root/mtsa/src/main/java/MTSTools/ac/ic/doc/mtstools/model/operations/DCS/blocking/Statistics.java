@@ -68,6 +68,9 @@ public class Statistics {
     /** Increments the number of expended states. */
     public void incExpandedStates() {
         expandedStates++;
+        if (expandedStates<10){
+            System.out.print("expanded states to: " + expandedStates + "\n");
+        }
     }
 
     /** Increments the number of expended transitions. */
@@ -200,7 +203,7 @@ public class Statistics {
 
 
     /** Returns memory in human readable format. */
-    private String formatMemory(long memory) {
+    public String formatMemory(long memory) {
         double kilo = 1024;
         double mega = 1024 * kilo;
         double giga = 1024 * mega;

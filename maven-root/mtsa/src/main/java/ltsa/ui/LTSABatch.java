@@ -404,16 +404,25 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		long endedComposition = System.currentTimeMillis();
 
 		Statistics stats = new Statistics();
-		long startedSynthesis = System.currentTimeMillis();
-		TransitionSystemDispatcher.applyComposition(c, output, stats);
-		long endedSynthesis = System.currentTimeMillis();
 
-		if(stats.getExpandedStates() != 0){
-			//we have stats to output
-			System.out.print(stats.toString());
+		System.out.print("Memory used for building components: " + stats.formatMemory(stats.getUsedMemory()) + "\n");
+
+		long startedSynthesis = System.currentTimeMillis();
+		try{
+			TransitionSystemDispatcher.applyComposition(c, output, stats);
+		} catch (OutOfMemoryError e){
+			System.out.print("OutOfMem error during exploration \n");
+			System.out.print(e + "\n");
+		}finally {
+			long endedSynthesis = System.currentTimeMillis();
+
+			if(stats.getExpandedStates() != 0){
+				//we have stats to output
+				System.out.print(stats.toString());
+			}
+			System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms \n");
+			System.out.print("Synthesis time aprox: " + (endedSynthesis - startedSynthesis) + " ms");
 		}
-		System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms \n");
-		System.out.print("Synthesis time aprox: " + (endedSynthesis - startedSynthesis) + " ms");
 		return c;
 	}
 }
