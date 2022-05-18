@@ -89,8 +89,8 @@ public class DCSForPython {
     }
 
     public void expandAction(int idx){
-        Pair<Compostate<Long, String>, HAction<Long, String>> stateAction = heuristic.removeFromFrontier(idx);
-        dcs.expand(stateAction.getFirst(), stateAction.getSecond());
+        ActionWithFeatures<Long, String> stateAction = heuristic.removeFromFrontier(idx);
+        dcs.expand(stateAction.state, stateAction.action);
         if(!dcs.isFinished()){
             this.heuristic.filterFrontier();
             this.heuristic.dcs.computeFeatures();

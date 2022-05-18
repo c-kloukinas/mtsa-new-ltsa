@@ -23,7 +23,6 @@ import java.util.*;
 import static java.util.Collections.emptyList;
 import static org.junit.Assert.assertTrue;
 import static org.junit.Assert.fail;
-import net.sf.javaml.core.kdtree.KDTree;
 
 public class FeatureBasedExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
@@ -31,7 +30,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public final DCSWithFeatures<State, Action> dcs;
 
     /** List of actions available for expanding **/
-    public final ArrayList<Pair<Compostate<State, Action>, HAction<State, Action>>> explorationFrontier;
+    public final ArrayList<ActionWithFeatures<State, Action>> explorationFrontier;
 
     ReadyAbstraction<State, Action> ra;
 
@@ -47,17 +46,15 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     /** Only used with mock agent (random agent) **/
     Random rand = new Random();
 
-    private final KDTree transitionValues;
-
     public static double compfeatures_time = 0;
     public static double getchild_time = 0;
     public static double getmax_time = 0;
     public static double evalnet_time = 0;
+    public static double filterfrontier_time = 0;
 
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
 
         this.dcs = new DCSWithFeatures<>(dcs, this);
-        this.transitionValues = new KDTree(DCSWithFeatures.getNumberOfFeatures());
 
         if(DCSWithFeatures.using_ra_feature)
             this.ra = new ReadyAbstraction<>(dcs.ltss, dcs.defaultTargets, dcs.alphabet);
@@ -90,7 +87,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     void filterFrontier(){
         for(int i = 0; i < explorationFrontier.size();) {
-            if (!explorationFrontier.get(i).getFirst().isStatus(Status.NONE)) {
+            if (!explorationFrontier.get(i).state.isStatus(Status.NONE)) {
                 removeFromFrontier(i);
             } else {
                 i++;
@@ -106,8 +103,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         System.out.println("--------------------------");
         System.out.println(explorationFrontier.size()+" "+getNumberOfFeatures());
         FloatBuffer availableActions = dcs.getActionsAt(0, explorationFrontier.size());
-        for (Pair<Compostate<State, Action>, HAction<State, Action>> stateAction : explorationFrontier) {
-            System.out.print(stateAction.getSecond() + " ");
+        for (ActionWithFeatures<State, Action> stateAction : explorationFrontier) {
+            System.out.print(stateAction.action + " ");
             for (int j = 0; j < getNumberOfFeatures(); j++) {
                 System.out.print(availableActions.get());
                 System.out.print(" ");
@@ -118,7 +115,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     void printFrontier(){
         System.out.println("Frontier: ");
-        for(Pair<Compostate<State, Action>, HAction<State, Action>> action : explorationFrontier){
+        for(ActionWithFeatures<State, Action> action : explorationFrontier){
             System.out.println(action);
         }
     }
@@ -133,7 +130,11 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         assertTrue(explorationFrontier.size() > 0);
 
         // printFrontier();
+
+        double time = System.currentTimeMillis();
         filterFrontier();
+        filterfrontier_time += System.currentTimeMillis() - time;
+        ActionWithFeatures<State, Action> stateAction;
 
         if(Objects.equals(model_path, "mock")){
             if(debugging) dcs.computeFeatures();
@@ -143,9 +144,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 System.out.println();
                 System.out.println(selected);
             }
-            return removeFromFrontier(selected);
+            stateAction = removeFromFrontier(selected);
         } else {
-            double time = System.currentTimeMillis();
+            time = System.currentTimeMillis();
             dcs.computeFeatures();
             compfeatures_time += System.currentTimeMillis() - time;
             FloatBuffer availableActions = dcs.getActionsAt(0, explorationFrontier.size());
@@ -154,9 +155,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 time = System.currentTimeMillis();
                 OnnxTensor t = OnnxTensor.createTensor(this.ortEnv, availableActions, new long[]{explorationFrontier.size(), getNumberOfFeatures()});
                 OrtSession.Result results = session.run(Collections.singletonMap("X", t));
-                evalnet_time += System.currentTimeMillis()-time;
 
                 values = (float[][]) results.get(0).getValue();
+                evalnet_time += System.currentTimeMillis()-time;
             } catch (OrtException e) {
                 e.printStackTrace();
             }
@@ -172,8 +173,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             }
             getmax_time += System.currentTimeMillis() - time;
             if(debugging) System.out.println(best);
-            return removeFromFrontier(best);
+            stateAction = removeFromFrontier(best);
         }
+        return new Pair<>(stateAction.state, stateAction.action);
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
@@ -199,12 +201,11 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         state.uncontrollableUnexploredTransitions = 0;
         for(HAction<State, Action> action : state.getTransitions()){
             if(!DCSWithFeatures.using_ra_feature || !state.getEstimate(action).isConflict()) {
-                explorationFrontier.add(new Pair<>(state, action));
+                state.actionChildStates.put(action, dcs.dcs.getChildStates(state, action));
                 state.unexploredTransitions ++;
                 if(!action.isControllable()){
                     state.uncontrollableUnexploredTransitions ++;
                 }
-                state.actionChildStates.put(action, dcs.dcs.getChildStates(state, action));
             }
         }
 
@@ -215,6 +216,12 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             state.controlled = false;
         }
         state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
+
+        for(HAction<State, Action> action : state.getTransitions()){
+            if(!DCSWithFeatures.using_ra_feature || !state.getEstimate(action).isConflict()) {
+                explorationFrontier.add(new ActionWithFeatures<>(state, action, dcs));
+            }
+        }
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
@@ -326,21 +333,21 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         dcs.closed_potentially_winning_loops ++;
     }
 
-    public Pair<Compostate<State, Action>, HAction<State, Action>> removeFromFrontier(int idx) {
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = efficientRemove(idx);
+    public ActionWithFeatures<State, Action> removeFromFrontier(int idx) {
+        ActionWithFeatures<State, Action> stateAction = efficientRemove(idx);
 
-        if(stateAction.getFirst().isStatus(Status.NONE))
-            this.updateUnexploredTransitions(stateAction.getFirst(), stateAction.getSecond());
+        if(stateAction.state.isStatus(Status.NONE))
+            this.updateUnexploredTransitions(stateAction.state, stateAction.action);
 
-        assert stateAction.getFirst().unexploredTransitions >= 0;
+        assert stateAction.state.unexploredTransitions >= 0;
 
-        stateAction.getFirst().inOpen = false;
+        stateAction.state.inOpen = false;
         return stateAction;
     }
 
-    private Pair<Compostate<State, Action>, HAction<State, Action>> efficientRemove(int idx) {
+    private ActionWithFeatures<State, Action> efficientRemove(int idx) {
         // removing last element is more efficient
-        Pair<Compostate<State, Action>, HAction<State, Action>> stateAction = explorationFrontier.get(idx);
+        ActionWithFeatures<State, Action> stateAction = explorationFrontier.get(idx);
         explorationFrontier.set(idx, explorationFrontier.get(explorationFrontier.size()-1));
         explorationFrontier.remove(explorationFrontier.size()-1);
         return stateAction;
@@ -379,7 +386,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         /*System.out.println("Evalnet "+evalnet_time);
         System.out.println("Getmax "+getmax_time);
         System.out.println("Features "+compfeatures_time);
-        System.out.println("Get child "+getchild_time);*/
+        System.out.println("Filter frontier "+filterfrontier_time);*/
     }
 
     public static Pair<CompositeState, LTSOutput> compileFSP(String filename){
