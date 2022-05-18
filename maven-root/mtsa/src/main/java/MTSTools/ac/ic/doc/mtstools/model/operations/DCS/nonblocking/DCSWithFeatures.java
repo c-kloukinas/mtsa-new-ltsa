@@ -8,6 +8,7 @@ import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.FloatBuffer;
 import java.util.*;
+import java.util.stream.IntStream;
 
 import static org.junit.Assert.assertTrue;
 import static org.testng.Assert.assertFalse;
@@ -21,6 +22,7 @@ public class DCSWithFeatures<State, Action> {
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
 
     FloatBuffer input_buffer;
+    float[] buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;
     FeatureBasedExplorationHeuristic<State, Action> heuristic;
 
@@ -36,6 +38,7 @@ public class DCSWithFeatures<State, Action> {
 
     public void setFeaturesBuffer(FloatBuffer featuresBuffer){
         this.input_buffer = featuresBuffer;
+        this.buffer = new float[featuresBuffer.limit()];
     }
 
     public void clearBuffer(){
@@ -54,70 +57,98 @@ public class DCSWithFeatures<State, Action> {
         return 12 + (using_context_features ? 4 : 0) +  labels_idx.size() + (using_ra_feature ? 3 : 0) + (using_state_labels ? labels_idx.size() : 0);
     }
 
-    public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction){
+    public void computeFeatures(){
+        clearBuffer();
+        if(true) {
+            IntStream.range(0, heuristic.frontierSize()).parallel().forEach(i -> {
+                getActionFeatures(heuristic.explorationFrontier.get(i), i*getNumberOfFeatures());
+            });
+        } else {
+            for(int i = 0; i < heuristic.frontierSize(); i++){
+                getActionFeatures(heuristic.explorationFrontier.get(i), i*getNumberOfFeatures());
+            }
+        }
+        this.input_buffer.put(buffer, 0, heuristic.frontierSize()*getNumberOfFeatures());
+
+        if(FeatureBasedExplorationHeuristic.debugging) heuristic.printFeatures();
+    }
+
+    public void getActionFeatures(Pair<Compostate<State, Action>, HAction<State, Action>> stateAction, int start){
         Compostate<State, Action> state = stateAction.getFirst();
         HAction<State, Action> action = stateAction.getSecond();
 
-        List<State> childStates = this.dcs.getChildStates(state, action);
+        double time = System.currentTimeMillis();
+        List<State> childStates = state.actionChildStates.get(action);
         Compostate<State, Action> child = this.dcs.compostates.get(childStates);
+        FeatureBasedExplorationHeuristic.getchild_time += System.currentTimeMillis() - time;
 
         boolean childMarked = true;
         for (int lts = 0; childMarked && lts < this.dcs.ltssSize; ++lts)
             childMarked = this.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
 
         /* RA feature */
-        if(using_ra_feature) addRAFeature(state, action);
+        if(using_ra_feature) start = addRAFeature(state, action, start);
 
         /* Context features */
-        if(using_context_features) addContextFeatures();
+        if(using_context_features) start = addContextFeatures(start);
 
         /* Context features */
-        if(using_state_labels) addStateLabelsFeatures(state);
+        if(using_state_labels) start = addStateLabelsFeatures(state, start);
 
         /* Action labels feature */
-        addActionLabelFeature(action);
+        start = addActionLabelFeature(action, start);
 
         /* Controllable action feature */
-        this.input_buffer.put(toFloat(action.isControllable()));
+        buffer[start] = toFloat(action.isControllable());
+        start++;
 
         /* State depth feature */
-        this.input_buffer.put(1.0f / ((float) state.getDepth() + 1));
+        buffer[start] = 1.0f / ((float) state.getDepth() + 1);
+        start++;
 
         /* Explored transitions feature */
-        addExploredFeature(state);
+        start = addExploredFeature(state, start);
 
         /* Uncontrollable transitions feature */
-        addUncontrollableFeature(state);
+        start = addUncontrollableFeature(state, start);
 
         /*  Marked state feature */
-        this.input_buffer.put(toFloat(state.marked));
+        buffer[start] = toFloat(state.marked);
+        start++;
 
         /* Child marked feature */
-        this.input_buffer.put(toFloat(childMarked));
+        buffer[start] = toFloat(childMarked);
+        start++;
 
         /* Child goal feature */
-        this.input_buffer.put(toFloat(child != null && child.isStatus(Status.GOAL)));
+        buffer[start] = toFloat(child != null && child.isStatus(Status.GOAL));
+        start++;
 
         /* Child error feature */
-        this.input_buffer.put(toFloat(child != null && child.isStatus(Status.ERROR)));
+        buffer[start] = toFloat(child != null && child.isStatus(Status.ERROR));
+        start++;
 
         /* Child none feature */
-        this.input_buffer.put(toFloat(child != null && child.isStatus(Status.NONE)));
+        buffer[start] = toFloat(child != null && child.isStatus(Status.NONE));
+        start++;
 
         /* Child deadlock feature */
-        this.input_buffer.put(toFloat(child != null && (child.getTransitions().size() == 0)));
+        buffer[start] = toFloat(child != null && (child.getTransitions().size() == 0));
+        start++;
 
         /* Child controllable feature */
-        addUncontrollableFeature(child);
+        start = addUncontrollableFeature(child, start);
 
         /* Child explored feature */
-        addExploredFeature(child);
+        start = addExploredFeature(child, start);
     }
 
-    private void addStateLabelsFeatures(Compostate<State,Action> state) {
+    private int addStateLabelsFeatures(Compostate<State, Action> state, int start) {
         for(int i = 0; i < state.arrivingTransitions.size(); i++){
-            this.input_buffer.put(toFloat(state.arrivingTransitions.get(i)));
+            buffer[start] = (toFloat(state.arrivingTransitions.get(i)));
+            start++;
         }
+        return start;
     }
 
     private float toCategory(int n){
@@ -127,32 +158,39 @@ public class DCSWithFeatures<State, Action> {
         else return 0.33f;
     }
 
-    private void addContextFeatures() {
-        this.input_buffer.put(toCategory(this.goals_found));
-        this.input_buffer.put(toCategory(this.marked_states_found));
-        this.input_buffer.put(toCategory(this.closed_potentially_winning_loops));
-        this.input_buffer.put((float) this.heuristic.frontierSize() / (float) this.known_transitions);
+    private int addContextFeatures(int start) {
+        buffer[start] = (toCategory(this.goals_found));
+        start++;
+        buffer[start] = (toCategory(this.marked_states_found));
+        start++;
+        buffer[start] = (toCategory(this.closed_potentially_winning_loops));
+        start++;
+        buffer[start] = ((float) this.heuristic.frontierSize() / (float) this.known_transitions);
+        start++;
+        return start;
     }
 
-    private void addUncontrollableFeature(Compostate<State, Action> state){
+    private int addUncontrollableFeature(Compostate<State, Action> state, int start){
         float v = 0.05f;
         if(state != null){
             if(state.getTransitions().size() == 0) v = 1.0f;
             else v = 1.0f - (float) state.uncontrollableTransitions / state.getTransitions().size();
         }
-        this.input_buffer.put(v);
+        buffer[start] = v;
+        return start+1;
     }
 
-    private void addExploredFeature(Compostate<State, Action> state){
+    private int addExploredFeature(Compostate<State, Action> state, int start){
         float v = 0.0f;
         if(state != null){
             if(state.getTransitions().size() == 0) v = 1.0f;
             else v = 1.0f - (float) state.unexploredTransitions / state.getTransitions().size();
         }
-        this.input_buffer.put(v);
+        buffer[start] = v;
+        return start+1;
     }
 
-    private void addActionLabelFeature(HAction<State, Action> action){
+    private int addActionLabelFeature(HAction<State, Action> action, int start){
         if(!labels_idx.isEmpty()){
             String label = action.toString().replaceAll("[^a-zA-Z]", "");
             int idx;
@@ -163,21 +201,27 @@ public class DCSWithFeatures<State, Action> {
                 throw e;
             }
             // assertFalse(idx == null, "Unknown action label found! "+action);
-            for(int i = 0; i < labels_idx.size(); i++){
-                this.input_buffer.put(toFloat(i == idx));
+            for(int i = 0; i < labels_idx.size(); i++) {
+                buffer[start] = (toFloat(i == idx));
+                start++;
             }
         }
+        return start;
     }
 
-    private void addRAFeature(Compostate<State, Action> state, HAction<State, Action> action) {
+    private int addRAFeature(Compostate<State, Action> state, HAction<State, Action> action, int start) {
         HDist firstEstimate = state.getEstimate(action).get(0);
-        this.input_buffer.put((float) firstEstimate.getFirst());
-        this.input_buffer.put(1.0f / ((float) firstEstimate.getSecond()));
-        this.input_buffer.put(toFloat(state.inOpen));
+        buffer[start] = ((float) firstEstimate.getFirst());
+        start++;
+        buffer[start] = (1.0f / ((float) firstEstimate.getSecond()));
+        start++;
+        buffer[start] = (toFloat(state.inOpen));
+        start++;
+        return start;
     }
 
-    public FloatBuffer getAvailableActions(int n){
-        this.input_buffer.position(0);
+    public FloatBuffer getActionsAt(int start, int n){
+        this.input_buffer.position(start);
         this.input_buffer.limit(n*getNumberOfFeatures());
         return this.input_buffer.slice();
     }

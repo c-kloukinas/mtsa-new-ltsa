@@ -57,7 +57,7 @@ public class DCSForPython {
 
         dcs.setupInitialState();
         this.heuristic.filterFrontier();
-        this.heuristic.computeFeatures();
+        this.heuristic.dcs.computeFeatures();
     }
 
     public void setFeaturesBuffer(FloatBuffer input_buffer){
@@ -93,7 +93,7 @@ public class DCSForPython {
         dcs.expand(stateAction.getFirst(), stateAction.getSecond());
         if(!dcs.isFinished()){
             this.heuristic.filterFrontier();
-            this.heuristic.computeFeatures();
+            this.heuristic.dcs.computeFeatures();
         }
     }
 

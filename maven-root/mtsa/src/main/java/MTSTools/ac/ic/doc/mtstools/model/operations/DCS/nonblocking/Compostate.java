@@ -111,6 +111,8 @@ public class Compostate<State, Action> {
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
     int uncontrollableUnexploredTransitions;
 
+    Map<HAction<State, Action>, List<State>> actionChildStates;
+
     /** Estimates of transitions, only used when using ra feature **/
     HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
 
