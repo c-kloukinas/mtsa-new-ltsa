@@ -3,6 +3,8 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
+import java.util.List;
+
 public interface ExplorationHeuristic<State, Action> {
 
     void setInitialState(Compostate<State, Action> initial);
@@ -19,7 +21,7 @@ public interface ExplorationHeuristic<State, Action> {
 
     void notifyStateSetErrorOrGoal(Compostate<State, Action> state);
 
-    void newState(Compostate<State, Action> state, Compostate<State, Action> parent);
+    void newState(Compostate<State, Action> state, Compostate<State, Action> parent, List<State> states);
 
     void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child);
 

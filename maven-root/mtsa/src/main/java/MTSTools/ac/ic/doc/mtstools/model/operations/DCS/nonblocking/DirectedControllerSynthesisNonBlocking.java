@@ -223,7 +223,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             statistics.incExpandedStates();
             result = new Compostate<>(this, states);
             compostates.put(states, result);
-            heuristic.newState(result, parent);
+            statistics.startHeuristicTime();
+            heuristic.newState(result, parent, states);
+            statistics.endHeuristicTime();
             if (result.getStates().contains(-1L) || heuristic.fullyExplored(result)) {
                 setError(result);
             }
@@ -255,7 +257,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         state.addChild(action, child);
         child.addParent(action, state);
 
+        statistics.startHeuristicTime();
         heuristic.notifyExpandingState(state, action, child);
+        statistics.endHeuristicTime();
 
         open(state, action, child);
 

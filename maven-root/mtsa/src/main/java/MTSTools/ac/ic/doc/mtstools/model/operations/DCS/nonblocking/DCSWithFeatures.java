@@ -1,24 +1,17 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
-import MTSTools.ac.ic.doc.commons.relations.Pair;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
-import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HDist;
-
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.FloatBuffer;
 import java.util.*;
-import java.util.stream.IntStream;
-
-import static org.junit.Assert.assertTrue;
-import static org.testng.Assert.assertFalse;
-import static org.testng.Assert.fail;
 
 public class DCSWithFeatures<State, Action> {
 
     public static boolean using_ra_feature = true;
     public static boolean using_context_features = true;
     public static boolean using_state_labels = false;
+    public static boolean using_je_feature = true;
+
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
 
     FloatBuffer input_buffer;
@@ -29,6 +22,8 @@ public class DCSWithFeatures<State, Action> {
     public int marked_states_found = 0;
     public int known_transitions = 0;
     public int closed_potentially_winning_loops = 0;
+    public Compostate<State, Action> lastExpandedTo = null;
+    public Compostate<State, Action> lastExpandedFrom = null;
 
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs, FeatureBasedExplorationHeuristic<State, Action> heuristic){
         this.dcs = dcs;
@@ -43,32 +38,30 @@ public class DCSWithFeatures<State, Action> {
         this.input_buffer.clear();
     }
 
-    private static float toFloat(boolean b) {
-        return b ? 1.0f : 0.0f;
-    }
-
     public boolean isFinished(){
         return this.dcs.isFinished();
     }
 
-    public static int getNumberOfFeatures(){
-        return 12 + (using_context_features ? 4 : 0) +  labels_idx.size() + (using_ra_feature ? 3 : 0) + (using_state_labels ? labels_idx.size() : 0);
-    }
-
     public void computeFeatures(){
-        clearBuffer();
+        double time = System.currentTimeMillis();
+
         heuristic.explorationFrontier.parallelStream().forEach(ActionWithFeatures::updateFeatures);
+        clearBuffer();
+        double time2 = System.currentTimeMillis();
+        FeatureBasedExplorationHeuristic.compfeatures_time += time2 - time;
 
         for(ActionWithFeatures<State, Action> action : heuristic.explorationFrontier){
             this.input_buffer.put(action.feature_vector);
         }
+        FeatureBasedExplorationHeuristic.featuresCopy_time += System.currentTimeMillis() - time;
 
         if(FeatureBasedExplorationHeuristic.debugging) heuristic.printFeatures();
+
     }
 
     public FloatBuffer getActionsAt(int start, int n){
         this.input_buffer.position(start);
-        this.input_buffer.limit(n*getNumberOfFeatures());
+        this.input_buffer.limit(n*ActionWithFeatures.nfeatures());
         return this.input_buffer.slice();
     }
 

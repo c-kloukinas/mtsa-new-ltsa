@@ -4,6 +4,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.*;
 
 import java.util.Comparator;
+import java.util.List;
 import java.util.PriorityQueue;
 import java.util.Queue;
 
@@ -103,7 +104,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         return open.add(state);
     }
 
-    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent) {
+    public void newState(Compostate<State, Action> state, Compostate<State, Action> parent, List<State> childStates) {
         if(parent != null){
             state.setTargets(parent.getTargets());
         }
