@@ -63,7 +63,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             this.session = null;
             this.ortEnv = null;
         } else {
-            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures()*4*100000);
+            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures()*4*1000000);
             bb.order(ByteOrder.nativeOrder());
             this.dcs.setFeaturesBuffer(bb.asFloatBuffer());
 
