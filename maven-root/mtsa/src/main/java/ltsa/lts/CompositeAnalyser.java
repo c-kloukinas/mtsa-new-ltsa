@@ -234,9 +234,6 @@ public class CompositeAnalyser extends Analyser {
             }
         }
 
-        explorerContext.states = new HashMap<String, Integer>();
-        explorerContext.states.put(Arrays.toString(new int[2]), 0);
-
     }
 
     private MyList compTrans; // list of transitions
@@ -257,9 +254,13 @@ public class CompositeAnalyser extends Analyser {
 //        CompactState c = new CompactState(explorerContext.stateCount, cs.name,
 //                compositionEngine.getExploredStates(), compTrans, actionName,
 //                explorerContext.endSequence);
+//        CompactState c = new CompactState(explorerContext.stateCount, cs.name,
+//                compositionEngine.getExploredStates(), compTrans, actionName,
+//                explorerContext.endSequence, explorerContext.states);
+
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
                 compositionEngine.getExploredStates(), compTrans, actionName,
-                explorerContext.endSequence, explorerContext.states);
+                explorerContext.endSequence, coder);
         
         if (dohiding) {
             if (cs.hidden != null) {

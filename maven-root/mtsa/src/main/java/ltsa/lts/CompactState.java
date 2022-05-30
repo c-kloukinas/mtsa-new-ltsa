@@ -18,6 +18,8 @@ public class CompactState implements Automata {
     /* AMES: Promoted visibility to public. */
     public int endseq = -9999; //number of end of sequence state if any
 	private Map<String, Integer> compStates;
+	private StateCodec coder;
+	private MyHashStack algo;
 
     public CompactState() {
     } // null constructor
@@ -49,11 +51,23 @@ public class CompactState implements Automata {
     
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence,
             Map<String, Integer> compStates) {
-    	this(size, name, statemap, transitions, alphabet, endSequence);
-    	this.compStates = compStates;
+        this(size, name, statemap, transitions, alphabet, endSequence);
+        this.compStates = compStates;
     	
     }
+    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence,
+            StateCodec coder) {
+        this(size, name, statemap, transitions, alphabet, endSequence);
+        this.coder = coder;
 
+        this.algo = (MyHashStack) statemap;
+        Map maps = algo.getStateMapping();
+        for (byte[] code : (Collection<byte[]>) maps.values()) {
+            System.out.println("code:" + Arrays.toString(code) + "; states: " + Arrays.toString(coder.decode(code)));	
+        }
+
+
+    }
     public void removeAtActions(){
         EventState[] newStates = new EventState[states.length];
         Hashtable<Integer, Integer> oldToNewIndexes = new Hashtable<>();
@@ -1194,7 +1208,10 @@ public class CompactState implements Automata {
     
     
     public int getCompositionStateFrom(int[] simpleMachinesState) {
-    	return this.compStates.get(Arrays.toString(simpleMachinesState));
+        byte[] code = coder.encode(simpleMachinesState);
+        int stateRepr = this.algo.get(code);
+        System.out.println(Arrays.toString(code) + ": " + stateRepr);
+        return stateRepr;
     }
     
     

@@ -46,7 +46,7 @@ public class CompositionEngineCommon {
 				ctx.violated[i]= true;
 			} else if (!analysed.contains(code)) {
 				analysed.add(code);
-				ctx.states.put(Arrays.toString(Arrays.copyOfRange(nextState, 0, nextState.length-1)), ctx.stateCount);
+
 			}
 		}
 	}

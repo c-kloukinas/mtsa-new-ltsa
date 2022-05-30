@@ -166,10 +166,9 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 
 	class PrintAction implements ListSelectionListener {
 		public void valueChanged(ListSelectionEvent e) {
-			if (e.getValueIsAdjusting() && !singleMode)
-				return;
 			if (!e.getValueIsAdjusting())
 				return;
+
 			int machine = list.getSelectedIndex();
 			if (machine < 0 || machine >= Nmach)
 				return;
@@ -179,25 +178,20 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
 			    if (hasC == 1 && machine == Nmach -1) {
 			        // If the machine we are drawing is the composition we use
 			        // a separate logic (for the moment)
-			        
-			        output.draw_composite(
-		                machine, 
-		                sm[machine],
-		                prevEvent, 
-		                lastEvent, 
-		                lastName
-			        );
+			        output.draw_composite(machine, sm[machine], prevEvent, lastEvent, lastName);
 
-			    } else {
+			    } else
 			        output.draw(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);    
-			    }
 
 			}
 			else
 			{
 				if (!machineToDrawSet[machine])
 				{
-					output.draw(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);
+					if (hasC == 1 && machine == Nmach -1)
+						output.draw_composite(machine, sm[machine], prevEvent, lastEvent, lastName);
+					else
+						output.draw(machine, sm[machine], validMachine(machine, prevEvent), validMachine(machine, lastEvent), lastName);
 					machineToDrawSet[machine] = true;
 				}
 				else
