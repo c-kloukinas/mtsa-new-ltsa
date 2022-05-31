@@ -61,13 +61,8 @@ public class CompactState implements Automata {
         this.coder = coder;
 
         this.algo = (MyHashStack) statemap;
-        Map maps = algo.getStateMapping();
-        for (byte[] code : (Collection<byte[]>) maps.values()) {
-            System.out.println("code:" + Arrays.toString(code) + "; states: " + Arrays.toString(coder.decode(code)));	
-        }
-
-
     }
+
     public void removeAtActions(){
         EventState[] newStates = new EventState[states.length];
         Hashtable<Integer, Integer> oldToNewIndexes = new Hashtable<>();

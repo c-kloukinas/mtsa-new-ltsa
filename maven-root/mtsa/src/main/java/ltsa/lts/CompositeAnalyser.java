@@ -251,12 +251,6 @@ public class CompositeAnalyser extends Analyser {
         long start = System.currentTimeMillis();
         //TODO (for epavese) why this is not being used?
         int ret = newState_compose();
-//        CompactState c = new CompactState(explorerContext.stateCount, cs.name,
-//                compositionEngine.getExploredStates(), compTrans, actionName,
-//                explorerContext.endSequence);
-//        CompactState c = new CompactState(explorerContext.stateCount, cs.name,
-//                compositionEngine.getExploredStates(), compTrans, actionName,
-//                explorerContext.endSequence, explorerContext.states);
 
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
                 compositionEngine.getExploredStates(), compTrans, actionName,
@@ -285,8 +279,7 @@ public class CompositeAnalyser extends Analyser {
         System.gc(); // garbage collect before start
         long start = System.currentTimeMillis();
 
-        byte[] coder_zero = new byte[sm.length + 1];
-        int ret = newState_analyse(true, true, coder_zero, null);
+        int ret = newState_analyse(true, true, coder.zero(), null);
         long finish = System.currentTimeMillis();
         if (ret == LTSConstants.DEADLOCK) {
             output.outln("Trace to DEADLOCK:");
@@ -309,8 +302,7 @@ public class CompositeAnalyser extends Analyser {
         output.outln("Analysing...");
         System.gc(); // garbage collect before start
         long start = System.currentTimeMillis();
-        byte[] coder_zero = new byte[sm.length + 1];
-        int ret = newState_analyse(checkDeadlocks, false, coder_zero, null);
+        int ret = newState_analyse(checkDeadlocks, false, coder.zero(), null);
         long finish = System.currentTimeMillis();
         if (ret == LTSConstants.DEADLOCK) {
             output.outln("Trace to DEADLOCK:");
@@ -439,9 +431,6 @@ public class CompositeAnalyser extends Analyser {
                 if (!nonDeterministic) {
                     int[] next = LTSUtils.myclone(state);
                     next[Nmach] = actionNo; // next[Nmach] is not a state (like the rest of the array but a transition.
-                    
-                    // in next[Nmach+1] we will store the composite state
-                    //next[Nmach+1] = this.getCompositeState(state, next);
 
                     while (tr != null) {
                         next[tr.machine] = tr.next;
@@ -466,36 +455,6 @@ public class CompositeAnalyser extends Analyser {
         else
             return mergeAsterisk(transitions, asteriskTransitions);
     }
-
-    private int getCompositeState(int[] state, int[] next) {
-    	// these vectors are a mess
-    	// next[0..Nmach-1] : simple machines (sm) state numbers
-    	// next[Nmach]: sm action number
-    	// next[Nmach+1]: Composition state number
-        return this.cs.composition.getCompositionStateFrom(Arrays.copyOfRange(next, 0, this.sm.length));
-//    	int actionNo = next[Nmach];
-//    	int currentState = state[Nmach+1];
-//    	
-//    	int nextState = currentState;
-//
-//    	// We need to translate the action to the composition alphabet
-//    	if (this.cs.hidden.contains(this.actionName[actionNo])) {
-//    		actionNo = (int) this.actionMap.get("tau");
-//    	} else
-//        	actionNo = this.cs.composition.alphabetMap().get(this.actionName[actionNo]);
-//    	
-//    	EventState es = this.cs.composition.states[currentState];
-//        while (es != null) {
-//            if (es.event == actionNo) {
-//                nextState = es.next;
-//                break;
-//            } else {
-//                es = es.list;
-//            }
-//        }
-//        System.out.println(Integer.toString(nextState));
-//        return nextState;
-	}
 
 	private void computeTauTransitions(EventState first, int[] state, List v) {
         EventState down = first;
@@ -602,8 +561,7 @@ public class CompositeAnalyser extends Analyser {
         compTrans = new MyList();
         explorerContext.compTrans = compTrans;
         explorerContext.stateCount = 0;
-        byte[] coder_zero = new byte[sm.length + 1];
-        compositionEngine.add(coder_zero, 0);
+        compositionEngine.add(coder.zero(), 0);
 
         boolean deadlockReported = false;
         while (!compositionEngine.getExploredStates().empty()) {
@@ -899,8 +857,6 @@ public class CompositeAnalyser extends Analyser {
     }
 
     public BitSet initialise(Vector menu) {
-    	//currentA = new int[this.sm.length+2];
-        //choices = eligibleTransitions(currentA); // set
         choices = eligibleTransitions(currentA = coder.decode(coder.zero())); // set
         // state
         // to

@@ -29,5 +29,6 @@
 			<attribute name="module" value="true"/>
 		</attributes>
 	</classpathentry>
+	<classpathentry kind="lib" path="/home/placiana/.m2/repository/junit/junit/4.13.1/junit-4.13.1.jar"/>
 	<classpathentry kind="output" path="target/classes"/>
 </classpath>
