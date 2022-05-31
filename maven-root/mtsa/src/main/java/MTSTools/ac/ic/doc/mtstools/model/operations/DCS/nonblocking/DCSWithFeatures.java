@@ -11,8 +11,11 @@ public class DCSWithFeatures<State, Action> {
     public static boolean using_context_features = true;
     public static boolean using_state_labels = false;
     public static boolean using_je_feature = true;
+    public static boolean using_nk_feature = true;
 
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
+    public static int problem_n;
+    public static int problem_k;
 
     FloatBuffer input_buffer;
     DirectedControllerSynthesisNonBlocking<State, Action> dcs;

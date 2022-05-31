@@ -16,7 +16,8 @@ public class ActionWithFeatures<State, Action> {
     static int statelabels_idx() { return context_idx() + (DCSWithFeatures.using_context_features ? 4 : 0); }
     static int labelsf_idx() { return statelabels_idx() + (DCSWithFeatures.using_state_labels ? DCSWithFeatures.labels_idx.size() : 0); }
     static int controllable_idx() { return labelsf_idx() + DCSWithFeatures.labels_idx.size(); }
-    static int nfeatures() { return controllable_idx() + 12 + (DCSWithFeatures.using_je_feature ? 2 : 0); }
+    static int nk_idx() {return controllable_idx() + 12 + (DCSWithFeatures.using_je_feature ? 2 : 0); }
+    static int nfeatures() { return nk_idx() + (DCSWithFeatures.using_nk_feature ? 2 : 0); }
 
     float[] feature_vector;
 
@@ -53,6 +54,11 @@ public class ActionWithFeatures<State, Action> {
         feature_vector[controllable_idx()+4] = toFloat(state.marked);
 
         feature_vector[controllable_idx()+5] = toFloat(childMarked);
+
+        if(DCSWithFeatures.using_nk_feature){
+            feature_vector[nk_idx()] = DCSWithFeatures.problem_n;
+            feature_vector[nk_idx()+1] = DCSWithFeatures.problem_k;
+        }
 
         // Setting non constant features
         updateFeatures();
@@ -139,5 +145,16 @@ public class ActionWithFeatures<State, Action> {
         else if(n > 100) return 1.0f;
         else if(n > 10) return 0.66f;
         else return 0.33f;
+    }
+
+    public String toString(){
+        StringBuilder r = new StringBuilder(action.toString());
+        for(float f : feature_vector){
+            r.append(" ").append(f);
+        }
+        /*for(int i = labelsf_idx(); i < controllable_idx(); i++){
+            r.append(" ").append(feature_vector[i]);
+        }*/
+        return r.toString();
     }
 }

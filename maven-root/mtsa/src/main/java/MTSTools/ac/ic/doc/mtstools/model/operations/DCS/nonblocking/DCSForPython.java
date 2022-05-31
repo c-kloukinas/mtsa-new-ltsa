@@ -24,12 +24,13 @@ public class DCSForPython {
     private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     private FloatBuffer input_buffer;
 
-    public DCSForPython(String inputStartingDirectory, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_features){
+    public DCSForPython(String inputStartingDirectory, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_features, boolean nk_features){
         this.inputStartingDirectory = inputStartingDirectory;
         DCSWithFeatures.using_ra_feature = ra_feature;
         DCSWithFeatures.using_context_features = context_features;
         DCSWithFeatures.using_state_labels = state_labels;
         DCSWithFeatures.using_je_feature = je_features;
+        DCSWithFeatures.using_nk_feature = nk_features;
 
         if(Objects.equals(labels_path, "mock"))
             DCSWithFeatures.readLabels("mock");
@@ -42,6 +43,8 @@ public class DCSForPython {
         this.n = n;
         this.k = k;
         this.problem = problem;
+        DCSWithFeatures.problem_n = n;
+        DCSWithFeatures.problem_k = k;
 
         String filename = inputStartingDirectory+"fsp/"+problem+"/"+problem+"-"+n+"-"+k+".fsp";
 
@@ -101,13 +104,16 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", true, true, true, true);
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", true, true, true, true, true);
         env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
             env.startSynthesis("AT", 2, 2);
             while (!env.isFinished()) {
+                for(ActionWithFeatures<Long, String> action : env.heuristic.explorationFrontier){
+                    System.out.println(action);
+                }
                 env.expandAction(rand.nextInt(env.frontierSize()));
             }
         }

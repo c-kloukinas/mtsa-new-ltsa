@@ -113,7 +113,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 System.out.println();
                 System.out.println(selected);
             }
-            stateAction = removeFromFrontier(selected);
+            stateAction = removeFromFrontier(0);
         } else {
             dcs.computeFeatures();
             time = System.currentTimeMillis();
@@ -364,7 +364,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         state.addEstimate(action, estimate);
     }
 
-    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_feature, boolean debug){
+    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_feature, boolean nk_feature, boolean debug){
         Pair<CompositeState, LTSOutput> c = compileFSP(filename);
 
         DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
@@ -375,6 +375,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         DCSWithFeatures.using_context_features = context_features;
         DCSWithFeatures.using_state_labels = state_labels;
         DCSWithFeatures.using_je_feature = je_feature;
+        DCSWithFeatures.using_nk_feature = nk_feature;
 
         TransitionSystemDispatcher.hcs(c.getFirst(), new LTSOutput() {
             public void out(String str) {System.out.print(str);}
@@ -431,14 +432,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public void printFeatures(){
         System.out.println("--------------------------");
         System.out.println(explorationFrontier.size()+" "+ActionWithFeatures.nfeatures());
-        FloatBuffer availableActions = dcs.getActionsAt(0, explorationFrontier.size());
         for (ActionWithFeatures<State, Action> stateAction : explorationFrontier) {
-            System.out.print(stateAction.action + " ");
-            for (int j = 0; j < ActionWithFeatures.nfeatures(); j++) {
-                System.out.print(availableActions.get());
-                System.out.print(" ");
-            }
-            System.out.println();
+            System.out.println(stateAction.toString());
         }
     }
 
@@ -464,8 +459,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option ra_feature = cmdParser.addBooleanOption('r', "ra_feature");
         CmdLineParser.Option context_features = cmdParser.addBooleanOption('c', "context_features");
         CmdLineParser.Option state_labels = cmdParser.addBooleanOption('s', "state_labels");
-        CmdLineParser.Option just_explored_feature = cmdParser.addBooleanOption('j', "just explored");
+        CmdLineParser.Option just_explored_feature = cmdParser.addBooleanOption('j', "just_explored");
         CmdLineParser.Option debug = cmdParser.addBooleanOption('d', "debug");
+        CmdLineParser.Option nk_feature = cmdParser.addBooleanOption('n', "nk");
 
         try {
             cmdParser.parse(args);
@@ -482,6 +478,15 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         Boolean state_labelsValue = (Boolean)cmdParser.getOptionValue(state_labels);
         Boolean debugValue = (Boolean)cmdParser.getOptionValue(debug);
         Boolean just_explored_featureValue = (Boolean)cmdParser.getOptionValue(just_explored_feature);
+        Boolean nk_featureValue = (Boolean)cmdParser.getOptionValue(nk_feature);
+
+        if(nk_featureValue != null && nk_featureValue){
+            String[] s = filenameValue.split("-");
+            int n = Integer.parseInt(s[s.length - 2]);
+            int k = Integer.parseInt(s[s.length -1].split("\\.")[0]);
+            DCSWithFeatures.problem_n = n;
+            DCSWithFeatures.problem_k = k;
+        }
 
         assert filenameValue != null;
         assert model_pathValue != null;
@@ -491,6 +496,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 context_featuresValue != null && context_featuresValue,
                 state_labelsValue != null && state_labelsValue,
                 just_explored_featureValue != null && just_explored_featureValue,
+                nk_featureValue != null && nk_featureValue,
                 debugValue != null && debugValue);
     }
 }
