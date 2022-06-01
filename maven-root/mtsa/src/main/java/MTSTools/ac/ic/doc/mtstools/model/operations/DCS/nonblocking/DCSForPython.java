@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 
 import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
 import java.util.Objects;
 import java.util.Random;
@@ -22,7 +23,7 @@ public class DCSForPython {
     String problem;
     private FeatureBasedExplorationHeuristic<Long, String> heuristic;
     private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
-    private FloatBuffer input_buffer;
+    public FloatBuffer input_buffer;
 
     public DCSForPython(String inputStartingDirectory, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_features, boolean nk_features){
         this.inputStartingDirectory = inputStartingDirectory;
@@ -36,6 +37,10 @@ public class DCSForPython {
             DCSWithFeatures.readLabels("mock");
         else
             DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
+
+        ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures()*4*1000000);
+        bb.order(ByteOrder.nativeOrder());
+        this.input_buffer = bb.asFloatBuffer();
     }
 
     /** restarts synthesis for a given fsp */
@@ -57,6 +62,7 @@ public class DCSForPython {
         this.heuristic = new FeatureBasedExplorationHeuristic<>(dcs);
         this.dcs = dcs;
         this.dcs.heuristic = this.heuristic;
+
         this.heuristic.dcs.setFeaturesBuffer(this.input_buffer);
 
         dcs.setupInitialState();
@@ -64,8 +70,12 @@ public class DCSForPython {
         this.heuristic.dcs.computeFeatures();
     }
 
-    public void setFeaturesBuffer(FloatBuffer input_buffer){
-        this.input_buffer = input_buffer;
+    /*public void setFeaturesBuffer(ByteBuffer input_buffer){
+        input_buffer.order(ByteOrder.nativeOrder());
+        this.input_buffer = input_buffer.asFloatBuffer();
+    }*/
+    public FloatBuffer getBuffer(){
+        return this.input_buffer;
     }
 
     public double getSynthesisTime(){
@@ -105,7 +115,6 @@ public class DCSForPython {
         // This main is for testing purposes only
 
         DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", true, true, true, true, true);
-        env.setFeaturesBuffer(ByteBuffer.allocateDirect(env.getNumberOfFeatures() * 4 * 100000).asFloatBuffer());
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
