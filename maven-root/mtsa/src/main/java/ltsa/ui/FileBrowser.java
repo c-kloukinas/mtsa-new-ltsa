@@ -143,7 +143,8 @@ public class FileBrowser implements Runnable {
 
         private URL extractExamples() throws IOException {
             JarURLConnection connection = (JarURLConnection) fileRoot.openConnection();
-            String destDir = "UnpackagedExamples";
+            //String destDir = "UnpackagedExamples";
+            String destDir = "examples";
             Path examplesDestination = Paths.get(destDir);
             if(!Files.exists(examplesDestination)) {
                 new java.io.File(destDir).mkdir();
