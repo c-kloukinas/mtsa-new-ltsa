@@ -1038,7 +1038,8 @@ public class TransitionSystemDispatcher {
     public static <A> BinaryRelation<?, ?> getRefinement(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName,
                                                          Refinement refinement, LTSOutput ltsOutput) {
 
-        return refinement.getRefinement(refined, refines);
+        //return refinement.getRefinement(refined, refines);
+        return refinement.getRefinement(refines, refined);
     }
 
 
