@@ -17,9 +17,8 @@ public class CompactState implements Automata {
 
     /* AMES: Promoted visibility to public. */
     public int endseq = -9999; //number of end of sequence state if any
-	private Map<String, Integer> compStates;
 	private StateCodec coder;
-	private MyHashStack algo;
+	private MyHashStack algo; // TODO: refactor
 
     public CompactState() {
     } // null constructor
@@ -49,12 +48,6 @@ public class CompactState implements Automata {
         endseq = endSequence;
     }
     
-    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence,
-            Map<String, Integer> compStates) {
-        this(size, name, statemap, transitions, alphabet, endSequence);
-        this.compStates = compStates;
-    	
-    }
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence,
             StateCodec coder) {
         this(size, name, statemap, transitions, alphabet, endSequence);
