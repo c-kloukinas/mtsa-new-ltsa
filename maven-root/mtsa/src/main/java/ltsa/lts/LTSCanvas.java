@@ -140,7 +140,7 @@ public class LTSCanvas extends JPanel implements Scrollable {
         if (singleMode) focus = drawing[id];
         
         int ls = last == null? 0: m.getCompositionStateFrom(last);
-        int cs = current == null ? 0 : m.getCompositionStateFrom(last);
+        int cs = current == null ? 0 : m.getCompositionStateFrom(current);
 
         drawing[id].select(ls, cs, name);
         Dimension d = drawing[id].getSize();
