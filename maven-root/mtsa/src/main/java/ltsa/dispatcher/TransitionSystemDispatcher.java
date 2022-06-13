@@ -2422,7 +2422,7 @@ public class TransitionSystemDispatcher {
         if (MTSUtils.isMTSRepresentation(compositeState)) {
             return new MTSAnimator(compositeState, eventManager);
         } else {
-            Analyser analyser = new CompositeAnalyser(compositeState, output, eventManager);
+            Analyser analyser = new Analyser(compositeState, output, eventManager);
             // DIPI: here we could remove the maybe transitions from the
             // alphabet
             // return new AnimatorDecorator(analyser);

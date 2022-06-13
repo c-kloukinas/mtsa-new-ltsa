@@ -252,7 +252,7 @@ public class Analyser implements Animator, Automata {
         int ret = newState_compose();
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
                 compositionEngine.getExploredStates(), compTrans, actionName,
-                explorerContext.endSequence);
+                explorerContext.endSequence, coder);
         if (dohiding) {
             if (cs.hidden != null) {
                 if (!cs.exposeNotHide)
