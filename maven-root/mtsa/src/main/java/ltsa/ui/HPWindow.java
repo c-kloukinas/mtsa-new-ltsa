@@ -2100,6 +2100,14 @@ public class HPWindow extends JFrame implements Runnable {
         compileIfChange();
         if (current != null) {
             TransitionSystemDispatcher.applyComposition(current, ltsOutput);
+            
+            boolean isControllable = current.composition != null;
+            if (!isControllable) {
+                return;
+                //throw new LTSException("Composition not controllable.");
+                
+            }
+            
             postState(current);
             int[] current_states = new int[current.machines.size() + 1];
             for (int i = 0; i < current.machines.size() + 1; i++)

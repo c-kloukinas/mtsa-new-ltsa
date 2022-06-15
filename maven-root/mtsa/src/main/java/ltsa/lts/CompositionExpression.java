@@ -251,6 +251,11 @@ public class CompositionExpression {
 	                // assert (cs.getCompositionType() != -1);
 	                CompositeState toCompose = cs.clone();
 	                TransitionSystemDispatcher.applyComposition(toCompose, output);
+	                
+	                if (toCompose.composition == null) {
+	                    throw new LTSException("Composition not controllable.");
+	                }
+	                
 	                flatmachines.addElement(toCompose.getComposition());
 	                // } else {
 	                // for (Enumeration ee = cs.machines.elements();

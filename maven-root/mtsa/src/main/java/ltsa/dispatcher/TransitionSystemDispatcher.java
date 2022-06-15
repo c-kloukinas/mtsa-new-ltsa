@@ -199,9 +199,7 @@ public class TransitionSystemDispatcher {
     public static void applyComposition(CompositeState toCompose, LTSOutput ltsOutput, Statistics ...stats) {
         compose(toCompose, ltsOutput);
         toCompose.applyOperations(ltsOutput, stats);
-        
-        if (toCompose.composition== null) throw new LTSException("No composition");
- 
+
         // switch old actions to actions without old after having the winning
         // game
         if (Symbol.UPDATING_CONTROLLER == toCompose.getCompositionType() && toCompose.composition != null) {
