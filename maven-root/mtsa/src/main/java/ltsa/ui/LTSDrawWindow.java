@@ -276,7 +276,7 @@ public class LTSDrawWindow extends JSplitPane implements EventClient {
             for (int i = 0; i < machineHasAction.length; i++)
                 machineHasAction[i] = false;
         } else if (machineHasAction != null) {
-            for (int i = 0; i < sm.length; i++)
+            for (int i = 0; i < sm.length - hasC; i++)
                 machineHasAction[i] = (!label.equals("tau") && sm[i].hasLabel(label));
         }
         list.repaint();
