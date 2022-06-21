@@ -170,6 +170,9 @@ public class LTSCanvas extends JPanel implements Scrollable {
     }    
     
     public void clear(int id) {
+        if (drawing[id] == focus) {
+            focus = null;
+        }
         drawing[id] = null;
         repaint();
     }
