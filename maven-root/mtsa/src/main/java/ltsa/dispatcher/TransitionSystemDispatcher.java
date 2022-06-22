@@ -1825,14 +1825,13 @@ public class TransitionSystemDispatcher {
         // ToDani: return MTSToAutomata.convert(controller);
 
         CompactState c = compositeState.composition;
-
         long initialTime = System.currentTimeMillis();
 
         boolean isMTS = MTSUtils.isMTSRepresentation(c);
 
         if (!isMTS && (c.isNonDeterministic() || c.hasTau())) {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-
+            System.out.println("It is nondeterministic or has tau");
             if (c.hasTau()) {
                 output.outln("Solving the partial observability control problem.");
                 TauRemoval.muAddition(env, "-2", MTSConstants.TAU);
@@ -1894,6 +1893,7 @@ public class TransitionSystemDispatcher {
             }
 
         } else if (!isMTS) {
+
             // ToMarian: add this (most of it?) code to a new class
             // LTSControlProblem
             output.outln("Solving the LTS control problem.");
@@ -1956,6 +1956,7 @@ public class TransitionSystemDispatcher {
 
 
         } else {
+            System.out.println("MTS control");
             // Checking MTS control problem
             if (c.isNonDeterministic()) {
                 Diagnostics

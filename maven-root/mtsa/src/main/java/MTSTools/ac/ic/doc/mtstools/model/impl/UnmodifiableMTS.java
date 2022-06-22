@@ -114,4 +114,8 @@ public class UnmodifiableMTS<State, Action> implements MTS<State, Action> {
   {
     throw new UnsupportedOperationException();
   }
+
+  public int getNumberOfTransitions() {
+		return this.wrappedMts.getNumberOfTransitions();
+  }
 }

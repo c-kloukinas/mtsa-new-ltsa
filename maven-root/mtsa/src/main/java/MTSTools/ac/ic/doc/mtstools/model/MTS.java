@@ -49,6 +49,7 @@ public interface MTS<State, Action> extends TransitionSystem<State, Action>{
 
 		public abstract <State, Action> boolean addTransition(MTS<State, Action> mts, State from, Action label, State to );
 		public abstract <State, Action> boolean removeTransition(MTS<State, Action> mts, State from, Action label, State to );
-		
 	}
+
+	public abstract int getNumberOfTransitions();
 }

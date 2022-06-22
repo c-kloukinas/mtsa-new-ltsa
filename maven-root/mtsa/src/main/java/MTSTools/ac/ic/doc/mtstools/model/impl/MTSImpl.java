@@ -202,4 +202,12 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 			this.removeTransitions(transitions, unreachableStates);
 		}
 	}
+
+	public int getNumberOfTransitions(){
+		int s = 0;
+		for (Map<State, BinaryRelation<Action, State>> v : transitionsByType.values()){
+			s += v.size();
+		}
+		return s;
+	}
 }

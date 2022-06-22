@@ -190,13 +190,17 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         initial = buildInitialState();
         heuristic.setInitialState(initial);
         initial.setExpanded();
-        
+
+        int t = 0;
         while (!isFinished() && heuristic.somethingLeftToExplore()) {
 
             Pair<Compostate<State, Action>, HAction<Action>> stateAction = heuristic.getNextAction();
             Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
             heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond(), child);
+            if(t % 50 == 0) statistics.toLive(); // recording memory usage
+            t++;
         }
+        statistics.toLive(); // recording memory usage
 
         assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
 

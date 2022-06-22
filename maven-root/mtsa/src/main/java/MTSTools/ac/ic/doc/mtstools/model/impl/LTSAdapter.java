@@ -67,4 +67,6 @@ public class LTSAdapter<State, Action> implements LTS<State, Action> {
   {
     mts.setInitialState(state);
   }
+
+  public int getNumberOfTransitions() { return mts.getNumberOfTransitions(); };
 }

@@ -203,7 +203,7 @@ public class Statistics {
 
 
     /** Returns memory in human readable format. */
-    public String formatMemory(long memory) {
+    public static String formatMemory(long memory) {
         double kilo = 1024;
         double mega = 1024 * kilo;
         double giga = 1024 * mega;

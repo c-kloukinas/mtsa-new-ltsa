@@ -112,6 +112,7 @@ public class ControllerUtils {
 		output.outln("Environment states: " + mts.getStates().size());
 		MTS<Long, String> result = ControllerUtils.removeTopStates(mts, goal.getFluents());
 		output.outln("Game states: " + result.getStates().size());
+		output.outln("Game transitions: " + result.getNumberOfTransitions());
 		return result;
 	}
 

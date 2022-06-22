@@ -393,36 +393,39 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	public static CompositeState compileComposite(String modelName, LTSInput input)
 			throws IOException {
-		LTSOutput output = new StandardOutput();
+		LTSOutput output = new LTSOutput() {
+			@Override
+			public void out(String str) { System.out.println(str);}
+			@Override
+			public void outln(String str) { System.out.println(str); }
+			@Override
+			public void clearOutput() {}
+		};
+		LTSOutput ignoreOutput = new EmptyLTSOuput();
+
 		String currentDirectory = (new File(".")).getCanonicalPath();
-		LTSCompiler compiler = new LTSCompiler( input , output , currentDirectory );
+		LTSCompiler compiler = new LTSCompiler( input , ignoreOutput , currentDirectory );
 		//lts.SymbolTable.init();
 		compiler.compile();
-
-		long startedComposition = System.currentTimeMillis();
 		CompositeState c = compiler.continueCompilation(modelName);
-		long endedComposition = System.currentTimeMillis();
-
 		Statistics stats = new Statistics();
 
-		System.out.print("Memory used for building components: " + stats.formatMemory(stats.getUsedMemory()) + "\n");
-
-		long startedSynthesis = System.currentTimeMillis();
 		try{
-			TransitionSystemDispatcher.applyComposition(c, output, stats);
+			if(Objects.equals(modelName, "MonolithicController")) {
+				TransitionSystemDispatcher.applyComposition(c, output, stats);
+			} else {
+				TransitionSystemDispatcher.applyComposition(c, ignoreOutput, stats);
+			}
 		} catch (OutOfMemoryError e){
 			System.out.print("OutOfMem error during exploration \n");
 			System.out.print(e + "\n");
-		}finally {
-			long endedSynthesis = System.currentTimeMillis();
-
-			if(stats.getExpandedStates() != 0){
+		} finally {
+			if (stats.getExpandedStates() != 0) {
 				//we have stats to output
-				System.out.print(stats.toString());
+				System.out.print(stats);
 			}
-			System.out.print("Composition time: " + (endedComposition - startedComposition) + " ms \n");
-			System.out.print("Synthesis time aprox: " + (endedSynthesis - startedSynthesis) + " ms");
 		}
+
 		return c;
 	}
 }
