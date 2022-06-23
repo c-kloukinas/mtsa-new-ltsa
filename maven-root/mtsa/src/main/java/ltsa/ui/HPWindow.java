@@ -2103,7 +2103,12 @@ public class HPWindow extends JFrame implements Runnable {
         ltsOutput.clearOutput();
         compileIfChange();
         if (current != null) {
-            TransitionSystemDispatcher.applyComposition(current, ltsOutput);
+            try {
+                TransitionSystemDispatcher.applyComposition(current, ltsOutput);
+                
+            } catch (LTSCompositionException e) {
+                return;
+            }
             
             boolean isControllable = current.composition != null;
             if (!isControllable) {

@@ -1889,7 +1889,9 @@ public class TransitionSystemDispatcher {
                     compositeState.compose(output);
 
                 } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
-                    composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+                    // Issue #71
+                    //composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+                    throw new LTSCompositionException("No controller");
                 }
             } else {
                 Diagnostics.fatal("The controller must have a goal.");
