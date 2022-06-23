@@ -1955,6 +1955,10 @@ public class HPWindow extends JFrame implements Runnable {
 
             cs = comp.continueCompilation((String) targetChoice.getSelectedItem());
 
+        } catch (LTSCompositionException x) {
+            ltsOutput.outln("Construction of " + targetChoice.getSelectedItem() + " aborted.");
+            cs = null;
+            return cs;
         } catch (LTSException x) {
             cs = null;
             displayError(x, ltsInputString.getMarker());

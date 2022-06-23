@@ -253,7 +253,7 @@ public class CompositionExpression {
 	                TransitionSystemDispatcher.applyComposition(toCompose, output);
 	                
 	                if (toCompose.composition == null) {
-	                    throw new LTSException("Composition not controllable.");
+	                    throw new LTSCompositionException("Composition not controllable.");
 	                }
 	                
 	                flatmachines.addElement(toCompose.getComposition());

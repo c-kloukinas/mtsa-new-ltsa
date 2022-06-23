@@ -1198,7 +1198,6 @@ public class CompactState implements Automata {
     public int getCompositionStateFrom(int[] simpleMachinesState) {
         byte[] code = coder.encode(simpleMachinesState);
         int stateRepr = this.algo.get(code);
-        System.out.println(Arrays.toString(code) + ": " + stateRepr);
         return stateRepr;
     }
     
