@@ -53,6 +53,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public static double featuresCopy_time = 0;
 
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
+        dcs.analyzeReachability();
 
         this.dcs = new DCSWithFeatures<>(dcs, this);
 
@@ -183,12 +184,18 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         state.unexploredTransitions = 0;
         state.uncontrollableUnexploredTransitions = 0;
         for(HAction<State, Action> action : state.getTransitions()){
-            if(!DCSWithFeatures.using_ra_feature || !state.getEstimate(action).isConflict()) {
-                state.actionChildStates.put(action, dcs.dcs.getChildStates(state, action));
+            List<State> childStates = dcs.dcs.getChildStates(state, action);
+            // assertTrue(!dcs.dcs.canReachMarkedFrom(childStates) == state.getEstimate(action).isConflict());
+            if(dcs.dcs.canReachMarkedFrom(childStates)) {
+                state.actionChildStates.put(action, childStates);
                 state.unexploredTransitions ++;
                 if(!action.isControllable()){
                     state.uncontrollableUnexploredTransitions ++;
                 }
+            } else {
+                // action is uncontrollable since we have removed controllable conflicts
+                state.heuristicStronglySuggestsIsError = true;
+                return;
             }
         }
 
@@ -202,11 +209,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
         state.actionsWithFeatures = new ArrayList<>();
         for(HAction<State, Action> action : state.getTransitions()){
-            if(!DCSWithFeatures.using_ra_feature || !state.getEstimate(action).isConflict()) {
-                ActionWithFeatures<State, Action> actionWF = new ActionWithFeatures<>(state, action, dcs);
-                explorationFrontier.add(actionWF);
-                state.actionsWithFeatures.add(actionWF);
-            }
+            ActionWithFeatures<State, Action> actionWF = new ActionWithFeatures<>(state, action, dcs);
+            explorationFrontier.add(actionWF);
+            state.actionsWithFeatures.add(actionWF);
         }
     }
 
@@ -353,15 +358,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         explorationFrontier.set(idx, explorationFrontier.get(explorationFrontier.size()-1));
         explorationFrontier.remove(explorationFrontier.size()-1);
         return stateAction;
-    }
-
-    public void addRecommendation(Compostate<State, Action> state, HAction<State, Action> action, HEstimate<State, Action> estimate) {
-        boolean controllableAction = action.isControllable();
-
-        if(!controllableAction && estimate.isConflict()){
-            state.heuristicStronglySuggestsIsError = true;
-        }
-        state.addEstimate(action, estimate);
     }
 
     public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_feature, boolean nk_feature, boolean debug){

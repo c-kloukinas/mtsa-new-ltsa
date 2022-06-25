@@ -37,9 +37,11 @@ public class ActionWithFeatures<State, Action> {
         for (int lts = 0; childMarked && lts < this.dcs.dcs.ltssSize; ++lts)
             childMarked = this.dcs.dcs.defaultTargets.get(lts).contains(childStates.get(lts));
 
-        HDist firstEstimate = state.getEstimate(action).get(0);
-        feature_vector[0] = ((float) firstEstimate.getFirst());
-        feature_vector[1] = (1.0f / ((float) firstEstimate.getSecond()));
+        if(DCSWithFeatures.using_ra_feature){
+            HDist firstEstimate = state.getEstimate(action).get(0);
+            feature_vector[0] = ((float) firstEstimate.getFirst());
+            feature_vector[1] = (1.0f / ((float) firstEstimate.getSecond()));
+        }
 
         setOpen(0.0f);
 

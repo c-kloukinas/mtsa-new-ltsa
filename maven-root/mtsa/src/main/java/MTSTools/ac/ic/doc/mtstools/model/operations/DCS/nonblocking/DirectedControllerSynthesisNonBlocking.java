@@ -90,6 +90,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     /** Statistic information about the procedure. */
     final public Statistics statistics = new Statistics();
 
+    private List<Set<State>> canReachMarkedInLts;
 
     /** This method starts the directed synthesis of a controller.
      *  @param ltss, a list of MarkedLTSs that compose the environment.
@@ -251,7 +252,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     void expand(Compostate<State, Action> state, HAction<State, Action> action) {
         statistics.incExpandedTransitions();
 
-        Compostate<State, Action> child = buildCompostate(getChildStates(state, action), state);
+        List<State> childStates = getChildStates(state, action);
+        Compostate<State, Action> child = buildCompostate(childStates, state);
         // System.err.println("Expanding "+state+" -> "+action+" -> "+child);
 
         state.addChild(action, child);
@@ -979,5 +981,54 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return result;
     }
 
+    // TODO: This method should always be used, and transitions should be managed by DCS instead of heuristics
+    // This method removes controllable transitions in components that go to states from which it is impossible to reach a marked state
+    // It also computes the sets of states that can reach marked states, to be used with uncontrollable actions during exploration
+    public void analyzeReachability(){
+        canReachMarkedInLts = new ArrayList<>();
+        for (int i = 0; i < ltss.size(); i++) {
+            // Note: We could do only one bfs starting from all marked states, but inverting the LTS is surprisingly expensive.
+            Set<State> canReach = new HashSet<>();
+            for(State src : ltss.get(i).getStates()){
+                Set<State> visited = new HashSet<>();
+                LinkedList<State> q = new LinkedList<>();
+                q.add(src);
+
+                boolean reachedMarked = false;
+                while(!q.isEmpty() && !reachedMarked){
+                    State s = q.getFirst();
+                    q.removeFirst();
+                    for(Pair<Action, State> p : ltss.get(i).getTransitions(s)){
+                        State t = p.getSecond();
+                        if(defaultTargets.get(i).contains(t)) {reachedMarked = true; break; }
+                        if(!visited.contains(t)){
+                            visited.add(t);
+                            q.add(t);
+                        }
+                    }
+                }
+                if(reachedMarked){
+                    canReach.add(src);
+                }
+            }
+            canReachMarkedInLts.add(canReach);
+        }
+        for(int i = 0; i < ltss.size(); i++){
+            for(State s : ltss.get(i).getStates()){
+                int finalI = i;
+                ltss.get(i).getTransitions(s).removeIf(t -> !canReachMarkedInLts.get(finalI).contains(t.getSecond()) && controllable.contains(t.getFirst()));
+            }
+        }
+    }
+
+    public boolean canReachMarkedFrom(List<State> childStates){
+        if(canReachMarkedInLts == null) return true;
+        for(int i = 0; i < childStates.size(); i++){
+            if (!canReachMarkedInLts.get(i).contains(childStates.get(i))) {
+                return false;
+            }
+        }
+        return true;
+    }
 
 }
