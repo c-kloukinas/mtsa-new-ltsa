@@ -487,13 +487,17 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         assert filenameValue != null;
         assert model_pathValue != null;
         assert labels_pathValue != null;
-        synthesize(filenameValue, model_pathValue, labels_pathValue,
-                ra_featureValue != null && ra_featureValue,
-                context_featuresValue != null && context_featuresValue,
-                state_labelsValue != null && state_labelsValue,
-                just_explored_featureValue != null && just_explored_featureValue,
-                nk_featureValue != null && nk_featureValue,
-                debugValue != null && debugValue);
+        try {
+            synthesize(filenameValue, model_pathValue, labels_pathValue,
+                    ra_featureValue != null && ra_featureValue,
+                    context_featuresValue != null && context_featuresValue,
+                    state_labelsValue != null && state_labelsValue,
+                    just_explored_featureValue != null && just_explored_featureValue,
+                    nk_featureValue != null && nk_featureValue,
+                    debugValue != null && debugValue);
+        } catch (OutOfMemoryError e){
+            System.out.println("OutOfMem error during exploration");
+        }
     }
 }
 

@@ -41,9 +41,8 @@ public class ActionWithFeatures<State, Action> {
             HDist firstEstimate = state.getEstimate(action).get(0);
             feature_vector[0] = ((float) firstEstimate.getFirst());
             feature_vector[1] = (1.0f / ((float) firstEstimate.getSecond()));
+            setOpen(0.0f);
         }
-
-        setOpen(0.0f);
 
         for(int i = 0; i < DCSWithFeatures.labels_idx.size(); i++){
             feature_vector[statelabels_idx()+i] = 0.0f;
