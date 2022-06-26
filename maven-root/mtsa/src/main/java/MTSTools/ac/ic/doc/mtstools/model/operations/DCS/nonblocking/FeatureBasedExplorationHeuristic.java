@@ -89,6 +89,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     void filterFrontier(){
         for(int i = 0; i < explorationFrontier.size();) {
             if (!explorationFrontier.get(i).state.isStatus(Status.NONE)) {
+                explorationFrontier.get(i).state.actionsWithFeatures.clear();
                 removeFromFrontier(i);
             } else {
                 i++;
@@ -183,6 +184,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     private void addTransitionsToFrontier(Compostate<State, Action> state){
         state.unexploredTransitions = 0;
         state.uncontrollableUnexploredTransitions = 0;
+        state.actionsWithFeatures = new HashMap<>();
         for(HAction<State, Action> action : state.getTransitions()){
             List<State> childStates = dcs.dcs.getChildStates(state, action);
             // assertTrue(!dcs.dcs.canReachMarkedFrom(childStates) == state.getEstimate(action).isConflict());
@@ -207,11 +209,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         }
         state.uncontrollableTransitions = state.uncontrollableUnexploredTransitions;
 
-        state.actionsWithFeatures = new ArrayList<>();
         for(HAction<State, Action> action : state.getTransitions()){
             ActionWithFeatures<State, Action> actionWF = new ActionWithFeatures<>(state, action, dcs);
             explorationFrontier.add(actionWF);
-            state.actionsWithFeatures.add(actionWF);
+            state.actionsWithFeatures.put(action, actionWF);
         }
     }
 
@@ -222,12 +223,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             if (state.marked)
                 state.addTargets(state);
         }
-        if(DCSWithFeatures.using_state_labels){
-            String label = action.toString().replaceAll("[^a-zA-Z]", "");
-            for(ActionWithFeatures<State, Action> actionWF : state.actionsWithFeatures){
-                actionWF.setStateLabel(DCSWithFeatures.labels_idx.get(label));
-            }
-        }
+        dcs.addActionLabelToState(state, action);
         expandingState_time += System.currentTimeMillis() - time;
     }
 
@@ -270,6 +266,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             }
         dcs.lastExpandedTo = child;
         dcs.lastExpandedFrom = state;
+        state.actionsWithFeatures.remove(action);
     }
 
     public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -304,14 +301,14 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     private void addStateToOpen(Compostate<State, Action> state){
         state.inOpen = true;
-        for(ActionWithFeatures<State, Action> action : state.actionsWithFeatures){
+        for(ActionWithFeatures<State, Action> action : state.actionsWithFeatures.values()){
             action.setOpen(1.0f);
         }
     }
 
     public void removeStateFromOpen(Compostate<State, Action> state) {
         state.inOpen = false;
-        for (ActionWithFeatures<State, Action> action : state.actionsWithFeatures) {
+        for (ActionWithFeatures<State, Action> action : state.actionsWithFeatures.values()) {
             action.setOpen(0.0f);
         }
     }

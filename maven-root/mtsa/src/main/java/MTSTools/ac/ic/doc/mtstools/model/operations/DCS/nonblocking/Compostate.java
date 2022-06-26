@@ -116,7 +116,7 @@ public class Compostate<State, Action> {
     /** Estimates of transitions, only used when using ra feature **/
     HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
 
-    List<ActionWithFeatures<State, Action>> actionsWithFeatures;
+    HashMap<HAction<State, Action>, ActionWithFeatures<State, Action>> actionsWithFeatures;
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {

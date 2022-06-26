@@ -1,5 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
+
 import java.io.File;
 import java.io.FileNotFoundException;
 import java.nio.FloatBuffer;
@@ -47,7 +49,6 @@ public class DCSWithFeatures<State, Action> {
 
     public void computeFeatures(){
         double time = System.currentTimeMillis();
-
         heuristic.explorationFrontier.parallelStream().forEach(ActionWithFeatures::updateFeatures);
         clearBuffer();
         double time2 = System.currentTimeMillis();
@@ -90,6 +91,15 @@ public class DCSWithFeatures<State, Action> {
         for(String action : action_labels){
             labels_idx.put(action, idx);
             idx += 1;
+        }
+    }
+
+    public void addActionLabelToState(Compostate<State, Action> state, HAction<State, Action> action) {
+        if(using_state_labels){
+            String label = action.toString().replaceAll("[^a-zA-Z]", "");
+            for(ActionWithFeatures<State, Action> actionWF : state.actionsWithFeatures.values()){
+                actionWF.setStateLabel(DCSWithFeatures.labels_idx.get(label));
+            }
         }
     }
 }
