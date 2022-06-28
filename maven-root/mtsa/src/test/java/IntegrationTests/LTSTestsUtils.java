@@ -46,9 +46,15 @@ public class LTSTestsUtils {
     public boolean existsExpectedController(boolean expectController, LTSCompiler compiled, List<String> allComposites) {
         LTSOutput output = new TestLTSOuput();
         for (int i = 0; i < allComposites.size(); i++) {
-            CompositeState compositeState = compiled.continueCompilation(allComposites.get(i));
-            TransitionSystemDispatcher.applyComposition(compositeState, output);
-            expectController = expectController || !compositeState.name.contains("#");
+            try {
+                CompositeState compositeState = compiled.continueCompilation(allComposites.get(i));
+                TransitionSystemDispatcher.applyComposition(compositeState, output);
+                expectController = expectController || !compositeState.name.contains("#");
+            } catch (LTSCompositionException e) {
+                System.out.println("LTSCompositionException skipped.");
+            }
+            
+            
         }
         return expectController;
     }
