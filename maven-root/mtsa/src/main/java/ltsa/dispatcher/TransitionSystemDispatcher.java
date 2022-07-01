@@ -1038,7 +1038,8 @@ public class TransitionSystemDispatcher {
     public static <A> BinaryRelation<?, ?> getRefinement(MTS<?, A> refines, String refinesName, MTS<?, A> refined, String refinedName,
                                                          Refinement refinement, LTSOutput ltsOutput) {
 
-        return refinement.getRefinement(refined, refines);
+        //return refinement.getRefinement(refined, refines);
+        return refinement.getRefinement(refines, refined);
     }
 
 
@@ -1888,7 +1889,10 @@ public class TransitionSystemDispatcher {
                     compositeState.compose(output);
 
                 } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
+                    // Issue #71
+                    //throw new LTSCompositionException("No controller");
                     composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+
                 }
             } else {
                 Diagnostics.fatal("The controller must have a goal.");

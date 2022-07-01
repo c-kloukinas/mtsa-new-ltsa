@@ -1,5 +1,7 @@
 package ltsa.lts;
 
+import java.util.HashMap;
+import java.util.Map;
 
 /* MyHash is a speciallized Hashtable/Stack for the composition in the analyser
 * it includes a stack structure through the hash table entries
@@ -26,9 +28,12 @@ public class MyHashStack implements StackCheck, StateMap {
     private int count =0;
     private int depth =0;
     private MyHashStackEntry head = null;
+    
+    private Map stateMappings;
 
     public MyHashStack(int size) {
         table = new MyHashStackEntry[size];
+        stateMappings = new HashMap<>();
     }
 
     // @Override
@@ -97,6 +102,8 @@ public class MyHashStack implements StackCheck, StateMap {
     public void mark(int id) {
     	   head.marked = true;
     	   head.stateNumber = id;
+    	   
+    	   stateMappings.put(id, head.key);
     }
     
     // @Override
@@ -155,6 +162,10 @@ public class MyHashStack implements StackCheck, StateMap {
     
     public int getDepth() {
     	  return depth;
+    }
+    
+    public Map getStateMapping() {
+    	return this.stateMappings;
     }
 
 }

@@ -2136,10 +2136,15 @@ public class LTSCompiler {
     private void processActionSet(ActionSet actionLabels, Set<ActionName> addLabels) {
         ActionSet actionSet = actionLabels;
         for (Iterator<String> it = actionSet.getActions(null, null).iterator(); it.hasNext(); ) {
-            String actionLabel = it.next();
-            actionLabel = getOpositeActionLabel(actionLabel);
+            String actionName = it.next();
+            String name = getMaybeAction(actionName);
+            ActionName tempActionName1 = new ActionName(new Symbol(Symbol.STRING_VALUE, name));
+            //tempActionName1.follower = actionName.follower;
+            addLabels.add(tempActionName1);
+
+            actionName = getOpositeActionLabel(name);
             addLabels.add(new ActionName(new Symbol(Symbol.STRING_VALUE,
-                    actionLabel)));
+                    actionName)));
         }
     }
 

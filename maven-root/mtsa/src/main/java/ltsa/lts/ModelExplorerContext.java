@@ -1,6 +1,7 @@
 package ltsa.lts;
 
 import java.util.BitSet;
+import java.util.Map;
 
 public class ModelExplorerContext {
 	public int Nmach;											// number of machines to be composed
@@ -18,5 +19,5 @@ public class ModelExplorerContext {
 	public boolean[] violated;									// true if this property already violated
 	public String[] actionName;
 	
-	public String[] legalityActions; 
+	public String[] legalityActions;
 }
