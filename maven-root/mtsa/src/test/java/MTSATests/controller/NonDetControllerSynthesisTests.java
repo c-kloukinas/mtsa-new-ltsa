@@ -10,6 +10,7 @@ import java.util.Set;
 
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import ltsa.lts.CompositeState;
+import ltsa.lts.LTSCompositionException;
 
 import org.junit.Test;
 
@@ -40,11 +41,9 @@ import ltsa.dispatcher.TransitionSystemDispatcher;
 public class NonDetControllerSynthesisTests {
 	private MTSCompiler compiler = MTSCompiler.getInstance();
 
-	@Test
+	@Test(expected = LTSCompositionException.class)
 	public void test1() throws Exception {
 		CompositeState model = compiler.compileCompositeState("C", TestConstants.fileFrom("nondet1.lts"));
-		String name = model.getComposition().name;
-		assertTrue(name.contains(ControlConstants.NO_CONTROLLER));
 	}
 	
 	@Test
@@ -79,11 +78,9 @@ public class NonDetControllerSynthesisTests {
 		assertTrue("There is no controller for C", !name.contains(ControlConstants.NO_CONTROLLER));
 	}
 	
-	@Test
+	@Test(expected = LTSCompositionException.class)
 	public void test6() throws Exception {
 		CompositeState model = compiler.compileCompositeState("C", TestConstants.fileFrom("nondet6.lts"));
-		String name = model.getComposition().name;
-		assertTrue("There shouldn't be a controller!!", name.contains(ControlConstants.NO_CONTROLLER));
 	}
 
 	/**

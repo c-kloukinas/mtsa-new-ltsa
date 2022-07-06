@@ -1890,8 +1890,8 @@ public class TransitionSystemDispatcher {
 
                 } else if (!composition.name.contains(ControlConstants.NO_CONTROLLER)) {
                     // Issue #71
-                    //throw new LTSCompositionException("No controller");
-                    composition.name = composition.name + ControlConstants.NO_CONTROLLER;
+                    throw new LTSCompositionException("No controller");
+                    //composition.name = composition.name + ControlConstants.NO_CONTROLLER;
 
                 }
             } else {
