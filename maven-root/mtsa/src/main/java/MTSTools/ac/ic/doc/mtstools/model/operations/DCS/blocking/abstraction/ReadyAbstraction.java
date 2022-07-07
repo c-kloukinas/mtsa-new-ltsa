@@ -199,7 +199,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     @Override
     public void eval(Compostate<State, Action> compostate) {
         if (!compostate.isEvaluated(color)) {
-            clear();
+            clear(compostate);
             buildRA(compostate);
             evaluateRA(compostate);
             extractRecommendations(compostate);
