@@ -186,12 +186,12 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
             // The RA is the same, reuse it
             vertices.clear();
             edges.clear();
+            gapCache.clear();
         }
         estimates.clear();
         shortest.clear();
         fresh.clear();
         readyInLTS.clear();
-        gapCache.clear();
     }
 
 
