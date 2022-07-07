@@ -82,6 +82,9 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** the objetctive the RA aims to */
     private final Integer color;
 
+    /** The last compostate that was evalauted. Used to cache reusable computations. */
+    private Compostate lastCompostate = null;
+
     /** Used to log internal RA calculations for debugging purposes. */
     private static void debugLog(Object log, Object... strFmtArgs) {
         if (DEBUG_LOG) {
@@ -178,9 +181,12 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
 
     /** Clears the RA internal state. */
-    private void clear() {
-        vertices.clear();
-        edges.clear();
+    private void clear(Compostate compostate) {
+        if (compostate != this.lastCompostate) {
+            // The RA is the same, reuse it
+            vertices.clear();
+            edges.clear();
+        }
         estimates.clear();
         shortest.clear();
         fresh.clear();
@@ -197,12 +203,18 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
             buildRA(compostate);
             evaluateRA(compostate);
             extractRecommendations(compostate);
+            this.lastCompostate = compostate;
         }
     }
 
 
     /** Builds the RA by connecting ready events through edges indicating their causal relationship. */
     private void buildRA(Compostate<State, Action> compostate) {
+        if (compostate == this.lastCompostate) {
+            // It's already built
+            return;
+        }
+
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             for (Pair<Action,State> transition : s.getTransitions()) {
