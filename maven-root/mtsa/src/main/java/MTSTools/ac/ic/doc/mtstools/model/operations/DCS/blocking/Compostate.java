@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
+import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelationImpl;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -103,6 +104,17 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
     /** Indicates that the state has a uncontrollable conflincting action */
     public boolean heuristicStronglySuggestsIsError = false;
+
+    /** Set of vertices in the RA graph. */
+    public Set<HAction<Action>> vertices;
+
+    /** Edges in the RA graph. */
+    public BidirectionalMap<HAction<Action>, HAction<Action>> edges;
+
+    /** Cache of gaps between actions. */
+    public Map<HAction<Action>, Map<HAction<Action>, Integer>> gapCache;
+
+    public Map<HAction<Action>, Set<Integer>> readyInLTS;
 
     // Variables for FrontierListExplorationHeuristic --------------------
 
@@ -478,8 +490,7 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
 
     /** Sets up the recommendation list. */
     public void setupRecommendations(Integer color) {
-        if (recommendations.get(color) == null)
-            recommendations.put(color, new ArrayList<>());
+        recommendations.computeIfAbsent(color, k -> new ArrayList<>());
     }
 
     /** Adds a new recommendation to this state and returns whether an
@@ -567,17 +578,20 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
         }
     }
 
-    /** Clears all recommendations from this state. */
-    // NOTE: esto parecería ya no ser necesario.
-    // Las recommendations vacías se usaban para saber si un estado
-    // estaba descartado, pero ahora lo vemos con las explored/discarded actions.
-    // public void clearRecommendations() {
-        // if (isEvaluated()) {
-            // recommendations.clear();
-            // recommendit.clear();
-            // recommendation.clear();
-        // }
-    // }
+    /** Clears all recommendations from this state. **/
+    public void clearRecommendations() {
+        recommendations.clear();
+        recommendit.clear();
+        recommendation.clear();
+    }
+
+    /** Clears RA structure after being evaluated for all colors **/
+    public void clearRA(){
+        vertices.clear();
+        edges.clear();
+        gapCache.clear();
+        readyInLTS.clear();
+    }
 
     /** Returns whether this state is being actively used. */
     public boolean isLive() {

@@ -23,12 +23,6 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.HAction;
 /** This class implements the Ready Abstraction (RA). */
 public class ReadyAbstraction<State, Action> implements Abstraction<State, Action> {
 
-    /** Set of vertices in the RA graph. */
-    private Set<HAction<Action>> vertices;
-
-    /** Edges in the RA graph. */
-    private BidirectionalMap<HAction<Action>, HAction<Action>> edges;
-
     /** Mapping of estimates for actions (the result of evaluating the abstraction). */
     private Map<HAction<Action>, HEstimate> estimates;
 
@@ -37,8 +31,6 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
     /** Fresh states discovered at each iteration. */
     private QueueSet<HAction<Action>> fresh;
-
-    private Map<HAction<Action>, Set<Integer>> readyInLTS;
 
     /** Mapping of actions to LTSs containing them in their alphabets. */
     private Map<HAction<Action>, Set<Integer>> actionsToLTS;
@@ -69,9 +61,6 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Cache of heuristic states used to reduce dynamic allocations. */
     private Map<Integer, HashMap<State, Integer>> cache;
 
-    /** Cache of gaps between actions. */
-    private Map<HAction<Action>, Map<HAction<Action>, Integer>> gapCache;
-
     private final List<LTS<State, Action>> ltss;
     private final Alphabet<Action> alphabet;
     private final List<Set<State>> defaultTargets;
@@ -81,9 +70,6 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
     /** the objetctive the RA aims to */
     private final Integer color;
-
-    /** The last compostate that was evalauted. Used to cache reusable computations. */
-    private Compostate lastCompostate = null;
 
     /** Used to log internal RA calculations for debugging purposes. */
     private static void debugLog(Object log, Object... strFmtArgs) {
@@ -111,6 +97,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
             // FIXME: parece que pueden quedar compostates con recom en null. Hay que
             // investigar.
+            // T: Creo que es por los estados que quedan en los opens de los otros colores al popear de un color
             if (r1 == null)
                 return 1;
             if (r2 == null)
@@ -147,8 +134,6 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
         stash = new ArrayList<>(this.ltss.size());
         cache = new HashMap<>();
 
-        vertices = new HashSet<>();
-        edges = new BidirectionalMap<>();
         estimates = new InitMap<>(new Factory<HEstimate>() {
             @Override
             public HEstimate newInstance() {
@@ -160,13 +145,11 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
         shortest = new InitMap<>(HDist.chasmFactory);
         fresh = new QueueSet<>();
         actionsToLTS = new InitMap<>(HashSet.class);
-        readyInLTS = new InitMap<>(HashSet.class);
         manyStepsReachableStates = new InitMap<>(HashMap.class);
         markedReachableStates = new InitMap<>(HashMap.class);
         manyStepsReachableActions = new InitMap<>(HashMap.class);
         m0Cache = new HashMap<>();
         m1Cache = new HashMap<>();
-        gapCache = new InitMap<>(HashMap.class);
         init();
     }
 
@@ -175,64 +158,54 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     private void init() {
         computeActionsToLTS();
         computeReachableStates();
-        computeMarkedReachableStates();
         computeReachableActions();
+        computeMarkedReachableStates();
     }
 
 
     /** Clears the RA internal state. */
-    private void clear(Compostate compostate) {
-        if (compostate != this.lastCompostate) {
-            // The RA is the same, reuse it
-            vertices.clear();
-            edges.clear();
-            gapCache.clear();
-        }
+    private void clear() {
         estimates.clear();
         shortest.clear();
         fresh.clear();
-        readyInLTS.clear();
     }
 
 
     /** Evaluates the abstraction by building and exploring the RA. */
     @Override
     public void eval(Compostate<State, Action> compostate) {
-        if (!compostate.isEvaluated(color)) {
-            clear(compostate);
-            buildRA(compostate);
-            evaluateRA(compostate);
-            extractRecommendations(compostate);
-            this.lastCompostate = compostate;
-        }
+        clear();
+        buildRA(compostate);
+        evaluateRA(compostate);
+        extractRecommendations(compostate);
     }
 
 
     /** Builds the RA by connecting ready events through edges indicating their causal relationship. */
     private void buildRA(Compostate<State, Action> compostate) {
-        if (compostate == this.lastCompostate) {
+        if (!compostate.edges.isEmpty()) {
             // It's already built
             return;
         }
 
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
-            HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+            HState<State, Action> s = getHState(lts, compostate.getStates().get(lts));
             for (Pair<Action,State> transition : s.getTransitions()) {
                 HAction<Action> action = this.alphabet.getHAction(transition.getFirst());
                 if (!s.state.equals(transition.getSecond())) { // !s.isSelfLoop(action)
-                    readyInLTS.get(action).add(lts);
-                    vertices.add(action);
+                    compostate.readyInLTS.get(action).add(lts);
+                    compostate.vertices.add(action);
                 }
             }
         }
-        for (HAction<Action> t : vertices) {
+        for (HAction<Action> t : compostate.vertices) {
             for (Integer lts : actionsToLTS.get(t)) {
-                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                HState<State, Action> s = getHState(lts, compostate.getStates().get(lts));
                 Map<HAction<Action>, Integer> actionsLeadingToTfromS = manyStepsReachableActions.get(s).get(t);
                 if (actionsLeadingToTfromS != null) {
                     for (HAction<Action> l : actionsLeadingToTfromS.keySet()) {
                         if (!l.equals(t) && s.contains(l) && !s.isSelfLoop(l)) { // we need an efficient s.contains(l) that returns false for self-loops
-                            edges.put(l, t);
+                            compostate.edges.put(l, t);
                         }
                     }
                 }
@@ -245,7 +218,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     /** Evaluates the RA by exploring the graph and populating the estimates table. */
     private void evaluateRA(Compostate<State, Action> compostate) {
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
-            HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+            HState<State, Action> s = getHState(lts, compostate.getStates().get(lts));
             Set<State> markedStates = this.defaultTargets.get(lts);
             Set<State> targetStates = compostate.getTargets(lts);
             Map<HState<State, Action>, Map<HAction<Action>, Integer>> markedReachableStatesFromSource = markedReachableStates.get(s);
@@ -290,11 +263,11 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
         while (!fresh.isEmpty()) {
             HAction<Action> t = fresh.poll();
-            for (HAction<Action> l : edges.getK(t)) {
+            for (HAction<Action> l : compostate.edges.getK(t)) {
                 Integer dtl = gap(compostate, l, t);
                 // debugLog("At comp=%s gap(%s, %s)=%d", compostate, l, t, dtl);
                 for (int lts = 0; lts < this.ltss.size(); ++lts) {
-                    if (readyInLTS.get(l).contains(lts))
+                    if (compostate.readyInLTS.get(l).contains(lts))
                         continue;
                     HDist tDist = estimates.get(t).get(lts);
                     HDist lDist = estimates.get(l).get(lts);
@@ -331,14 +304,14 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
     /** Returns the maximum distance between two actions from the current state of every LTS. */
     private Integer gap(Compostate<State, Action> compostate, HAction<Action> l, HAction<Action> t) {
-        Integer result = gapCache.get(l).get(t);
+        Integer result = compostate.gapCache.get(l).get(t);
         if (result != null)
             return result;
         result = 0;
         for (Integer lts : actionsToLTS.get(l)) {
             if (!actionsToLTS.get(t).contains(lts))
                 continue;
-            HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+            HState<State, Action> s = getHState(lts, compostate.getStates().get(lts));
             if (s.contains(l)) {
                 Map<HAction<Action>, Integer> actionFromSourceToTarget = manyStepsReachableActions.get(s).get(t);
                 Integer dl = actionFromSourceToTarget == null ? null : actionFromSourceToTarget.get(l);
@@ -347,7 +320,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
                     result = dl;
             }
         }
-        gapCache.get(l).put(t, result);
+        compostate.gapCache.get(l).put(t, result);
         return result;
     }
 
@@ -371,7 +344,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
         for (int lts = 0; lts < this.ltss.size(); ++lts) { // this loops sets any missing shortest information
             HDist shortLts = shortest.get(lts);
             if (shortLts == HDist.chasm) {
-                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
+                HState<State, Action> s = getHState(lts, compostate.getStates().get(lts));
                 Map<HState<State, Action>, Map<HAction<Action>, Integer>> markedStatesReachableFroms = markedReachableStates.get(s);
                 for (Entry<HState<State, Action>, Map<HAction<Action>, Integer>> entry : markedStatesReachableFroms.entrySet()) {
                     HState<State, Action> t = entry.getKey();
@@ -392,8 +365,8 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
         for (HAction<Action> l : compostate.getTransitions()) { // this loops fills missing goals with shortest paths
             HEstimate el = estimates.get(l);
             for (int lts = 0; lts < this.ltss.size(); ++lts) {
-                HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
-                if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
+                HState<State, Action> s = getHState(lts, compostate.getStates().get(lts));
+                if (compostate.readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
                     continue;
                 HDist lDist = el.get(lts);
                 if (lDist == HDist.chasm) {
@@ -519,7 +492,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
     private void computeReachableActions() {
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
             for (State state : this.ltss.get(lts).getStates()) { // this loop populates the reachable action with the LTSs' transition relations (one step)
-                HState<State, Action> source = buildHState(lts, state);
+                HState<State, Action> source = getHState(lts, state);
                 Map<HAction<Action>, Map<HAction<Action>, Integer>> reachableActionsFromSource = manyStepsReachableActions.get(source);
                 for (Pair<Action,State> transition : source.getTransitions()) {
                     HAction<Action> label = this.alphabet.getHAction(transition.getFirst());
@@ -530,7 +503,7 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
                 }
             }
             for (State state : this.ltss.get(lts).getStates()) { // this loop extends the reachable actions with the outgoing events from reachable states (many steps)
-                HState<State, Action> source = buildHState(lts, state);
+                HState<State, Action> source = getHState(lts, state);
                 Map<HState<State, Action>, Map<HAction<Action>, Integer>> statesReachableFromSource = manyStepsReachableStates.get(source);
                 Map<HAction<Action>, Map<HAction<Action>, Integer>> actionsReachableFromSource = manyStepsReachableActions.get(source);
                 for (HState<State, Action> destination : statesReachableFromSource.keySet()) {
@@ -551,17 +524,26 @@ public class ReadyAbstraction<State, Action> implements Abstraction<State, Actio
 
     }
 
-    /** Builds (or retrieves from cache) an heuristic state. */
-    public HState<State, Action> buildHState(int lts, State state) {
+    private HState<State, Action> getHState(int lts, State state){
+        // HashMap<State, Integer> a = new HashMap<>(cache.get(lts));
+        HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<>());
+        // HashMap<State, Integer> b = new HashMap<>(cache.get(lts));
+        // assertTrue(a.equals(b)); // FIXME: no tengo idea por qué pero descomentar esto modifica las expandedTransitions en TR-2-2
+        Integer index = table.get(state);
+        return stash.get(index);
+    }
+
+    /** Builds (or retrieves from cache) a heuristic state. */
+    private HState<State, Action> buildHState(int lts, State state) {
         HashMap<State, Integer> table = cache.computeIfAbsent(lts, k -> new HashMap<>());
         Integer index = table.get(state);
-        if (index == null) {
+        if(index == null){
             HState<State, Action> hstate = new HState<State, Action>(
-                lts,
-                state,
-                this.stash.size(),
-                this.defaultTargets.get(lts).contains(state),
-                this.ltss);
+                    lts,
+                    state,
+                    this.stash.size(),
+                    this.defaultTargets.get(lts).contains(state),
+                    this.ltss);
 
             stash.add(hstate);
             index = hstate.hashCode();

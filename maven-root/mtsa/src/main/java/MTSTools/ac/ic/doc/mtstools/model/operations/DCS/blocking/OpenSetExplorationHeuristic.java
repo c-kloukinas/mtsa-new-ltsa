@@ -1,5 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
+import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
+import MTSTools.ac.ic.doc.commons.collections.InitMap;
 import MTSTools.ac.ic.doc.commons.collections.QueueSet;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.HeuristicMode;
@@ -250,6 +252,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         for (Abstraction<State,Action> abstraction : abstractions.values()) {
             abstraction.eval(state);
         }
+        state.clearRA();
         if(currentObjectives == dcs.guarantees){
             for (Integer color : currentObjectives.values()){
                 if (state.peekRecommendation(color) == null){
@@ -283,7 +286,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
         state.live = false;
-        // state.clearRecommendations();
+        state.clearRecommendations();
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<Action> action, Compostate<State, Action> state) {
@@ -308,7 +311,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     public boolean fullyExplored(Compostate<State, Action> state) {
         return (state.getExploredActions().size() + state.getDiscardedActions().size()) >= state.transitions.size();
         //puede ser que este cambio rompa casos si recommendation era null antes de ver todas las transiciones
-        //return state.recommendations == null || state.recommendation == null;
     }
     
     public boolean hasUncontrollableUnexplored(Compostate<State, Action> state) {
@@ -325,5 +327,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             state.inOpen.put(color, false);
         }
         state.targets = emptyList();
+
+        state.vertices = new HashSet<>();
+        state.edges = new BidirectionalMap<>();
+        state.gapCache = new InitMap<>(HashMap.class);
+        state.readyInLTS = new InitMap<>(HashSet.class);
     }
 }
