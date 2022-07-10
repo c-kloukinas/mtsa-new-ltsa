@@ -357,7 +357,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         return stateAction;
     }
 
-    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature, boolean context_features, boolean state_labels, boolean je_feature, boolean nk_feature, boolean debug){
+    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature,
+                                  boolean context_features, boolean state_labels, boolean je_feature,
+                                  boolean nk_feature, boolean prop_feature, boolean debug){
         Pair<CompositeState, LTSOutput> c = compileFSP(filename);
 
         DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
@@ -369,20 +371,13 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         DCSWithFeatures.using_state_labels = state_labels;
         DCSWithFeatures.using_je_feature = je_feature;
         DCSWithFeatures.using_nk_feature = nk_feature;
+        DCSWithFeatures.using_prop_feature = prop_feature;
 
         TransitionSystemDispatcher.hcs(c.getFirst(), new LTSOutput() {
             public void out(String str) {System.out.print(str);}
             public void outln(String str) { System.out.println(str);}
             public void clearOutput() {}
         }, false);
-        /*System.out.println("Evalnet "+evalnet_time);
-        System.out.println("Getmax "+getmax_time);
-        System.out.println("newState "+newState_time);
-        System.out.println("expanding "+expandingState_time);
-        System.out.println("raEval "+raEval_time);
-        System.out.println("Features "+compfeatures_time);
-        System.out.println("Features copy "+filterfrontier_time);
-        System.out.println("Filter frontier "+filterfrontier_time);*/
     }
 
     public static Pair<CompositeState, LTSOutput> compileFSP(String filename){
@@ -455,6 +450,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option just_explored_feature = cmdParser.addBooleanOption('j', "just_explored");
         CmdLineParser.Option debug = cmdParser.addBooleanOption('d', "debug");
         CmdLineParser.Option nk_feature = cmdParser.addBooleanOption('n', "nk");
+        CmdLineParser.Option prop_feature = cmdParser.addBooleanOption('p', "prop");
 
         try {
             cmdParser.parse(args);
@@ -472,6 +468,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         Boolean debugValue = (Boolean)cmdParser.getOptionValue(debug);
         Boolean just_explored_featureValue = (Boolean)cmdParser.getOptionValue(just_explored_feature);
         Boolean nk_featureValue = (Boolean)cmdParser.getOptionValue(nk_feature);
+        Boolean prop_featureValue = (Boolean)cmdParser.getOptionValue(prop_feature);
 
         if(nk_featureValue != null && nk_featureValue){
             String[] s = filenameValue.split("-");
@@ -491,6 +488,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                     state_labelsValue != null && state_labelsValue,
                     just_explored_featureValue != null && just_explored_featureValue,
                     nk_featureValue != null && nk_featureValue,
+                    prop_featureValue != null && prop_featureValue,
                     debugValue != null && debugValue);
         } catch (OutOfMemoryError e){
             System.out.println("OutOfMem error during exploration");

@@ -342,6 +342,19 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         //System.err.printLn("we are gatheringGoals with c: " + c);
         int previous_size = 0;
 
+        if(DirectedControllerSynthesisNonBlocking.mode == HeuristicMode.TrainedAgent && DCSWithFeatures.using_prop_feature) {
+            final Iterator<Compostate<State, Action>> each = c.iterator();
+            while (each.hasNext()) {
+                Compostate<State, Action> s = each.next();
+                s.inLoop = statistics.getExpandedTransitions();
+                if (forcedByEnvironmentToLeave(s, c)) {
+                    s.forcedToLeaveInFindNewGoals = statistics.getExpandedTransitions();
+                    probablyWinningStates.remove(s);
+                    each.remove();
+                }
+            }
+        }
+
         while(previous_size != c.size() && probablyWinningStates.size() > 0){
             previous_size = c.size();
             boolean reached_fixpoint = false;
@@ -510,6 +523,18 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         Set<Compostate<State, Action>> c = new HashSet<>(ancestors);
         int previous_size = 0;
         //System.err.printLn("we are propagatingGoals with newGoals: " + newGoals.toString());
+
+        if(DirectedControllerSynthesisNonBlocking.mode == HeuristicMode.TrainedAgent && DCSWithFeatures.using_prop_feature) {
+            final Iterator<Compostate<State, Action>> each = c.iterator();
+            while (each.hasNext()) {
+                Compostate<State, Action> s = each.next();
+                s.inPropagateGoalAncestors = statistics.getExpandedTransitions();
+                if (forcedByEnvironmentToLeave(s, c)) {
+                    s.forcedToLeavePropagatingLoop = statistics.getExpandedTransitions();
+                    each.remove();
+                }
+            }
+        }
 
         while(previous_size != c.size()) {
             previous_size = c.size();

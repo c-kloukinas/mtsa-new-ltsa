@@ -32,6 +32,10 @@ public class Compostate<State, Action> {
 
     /** Indicates whether this state is a goal (1) or an error (-1) or not yet known (0). */
     public Status status;
+    public int forcedToLeavePropagatingLoop = -1;
+    public int inPropagateGoalAncestors = -1;
+    public int forcedToLeaveInFindNewGoals = -1;
+    public int inLoop = -1;
 
     /** The real distance to the goal state from this state. */
     private int distance;

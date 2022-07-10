@@ -17,7 +17,8 @@ public class ActionWithFeatures<State, Action> {
     static int labelsf_idx() { return statelabels_idx() + (DCSWithFeatures.using_state_labels ? DCSWithFeatures.labels_idx.size() : 0); }
     static int controllable_idx() { return labelsf_idx() + DCSWithFeatures.labels_idx.size(); }
     static int nk_idx() {return controllable_idx() + 12 + (DCSWithFeatures.using_je_feature ? 2 : 0); }
-    static int nfeatures() { return nk_idx() + (DCSWithFeatures.using_nk_feature ? 2 : 0); }
+    static int prop_idx() {return nk_idx() + (DCSWithFeatures.using_nk_feature ? 2 : 0); }
+    static int nfeatures() { return prop_idx() + (DCSWithFeatures.using_prop_feature ? 4 : 0); }
 
     float[] feature_vector;
 
@@ -82,6 +83,11 @@ public class ActionWithFeatures<State, Action> {
         feature_vector[context_idx()+3] = ((float) dcs.heuristic.frontierSize() / (float) dcs.known_transitions);
     }
 
+    public float normalizeStep(int s){
+        if(s == -1) return 0;
+        else return 1.0f / (dcs.dcs.getStatistics().getExpandedTransitions() - s + 1);
+    }
+
     public void updateFeatures(){
         if(DCSWithFeatures.using_context_features) setContextFeatures();
 
@@ -106,6 +112,13 @@ public class ActionWithFeatures<State, Action> {
         if(DCSWithFeatures.using_je_feature){
             feature_vector[controllable_idx()+12] = toFloat(state == dcs.lastExpandedTo);
             feature_vector[controllable_idx()+13] = toFloat(state == dcs.lastExpandedFrom);
+        }
+
+        if(DCSWithFeatures.using_prop_feature){
+            feature_vector[prop_idx()] = normalizeStep(state.inLoop);
+            feature_vector[prop_idx()+1] = normalizeStep(state.forcedToLeaveInFindNewGoals);
+            feature_vector[prop_idx()+2] = normalizeStep(state.inPropagateGoalAncestors);
+            feature_vector[prop_idx()+3] = normalizeStep(state.forcedToLeavePropagatingLoop);
         }
     }
 

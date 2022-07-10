@@ -14,6 +14,7 @@ public class DCSWithFeatures<State, Action> {
     public static boolean using_state_labels = false;
     public static boolean using_je_feature = true;
     public static boolean using_nk_feature = true;
+    public static boolean using_prop_feature = true;
 
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
     public static int problem_n;
