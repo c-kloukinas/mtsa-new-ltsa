@@ -336,24 +336,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
 
     private void findNewGoals() {
         statistics.incFindNewGoalsCalls();
-        heuristic.notifyClosedPotentiallyWinningLoop();
+        heuristic.notifyClosedPotentiallyWinningLoop(loop);
 
         Set<Compostate<State, Action>> c = new LinkedHashSet<>(loop);
         //System.err.printLn("we are gatheringGoals with c: " + c);
         int previous_size = 0;
-
-        if(DirectedControllerSynthesisNonBlocking.mode == HeuristicMode.TrainedAgent && DCSWithFeatures.using_prop_feature) {
-            final Iterator<Compostate<State, Action>> each = c.iterator();
-            while (each.hasNext()) {
-                Compostate<State, Action> s = each.next();
-                s.inLoop = statistics.getExpandedTransitions();
-                if (forcedByEnvironmentToLeave(s, c)) {
-                    s.forcedToLeaveInFindNewGoals = statistics.getExpandedTransitions();
-                    probablyWinningStates.remove(s);
-                    each.remove();
-                }
-            }
-        }
 
         while(previous_size != c.size() && probablyWinningStates.size() > 0){
             previous_size = c.size();
@@ -528,9 +515,9 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             final Iterator<Compostate<State, Action>> each = c.iterator();
             while (each.hasNext()) {
                 Compostate<State, Action> s = each.next();
-                s.inPropagateGoalAncestors = statistics.getExpandedTransitions();
+                s.inPropagateGoalAncestors = (int) statistics.getPropagateGoalsCalls();
                 if (forcedByEnvironmentToLeave(s, c)) {
-                    s.forcedToLeavePropagatingLoop = statistics.getExpandedTransitions();
+                    s.forcedToLeavePropagatingLoop = (int) statistics.getPropagateGoalsCalls();
                     each.remove();
                 }
             }
@@ -705,7 +692,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         return targetsAncestors;
     }
 
-    private boolean forcedByEnvironmentToLeave(Compostate<State, Action> state, Set<Compostate<State, Action>> targets) {
+    public boolean forcedByEnvironmentToLeave(Compostate<State, Action> state, Set<Compostate<State, Action>> targets) {
         if(heuristic.hasUncontrollableUnexplored(state)){
             heuristic.notifyStateIsNone(state);
             return true;

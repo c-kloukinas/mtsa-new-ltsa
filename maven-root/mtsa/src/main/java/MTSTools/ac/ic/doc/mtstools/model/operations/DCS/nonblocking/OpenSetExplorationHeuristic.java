@@ -3,10 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.*;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.PriorityQueue;
-import java.util.Queue;
+import java.util.*;
 
 import static java.util.Collections.emptyList;
 
@@ -162,7 +159,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         state.targets = emptyList();
     }
 
-    public void notifyClosedPotentiallyWinningLoop() {
+    public void notifyClosedPotentiallyWinningLoop(Set<Compostate<State, Action>> loop) {
 
     }
 }

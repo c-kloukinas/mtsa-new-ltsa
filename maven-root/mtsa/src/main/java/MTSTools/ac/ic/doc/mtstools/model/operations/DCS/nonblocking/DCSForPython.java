@@ -27,7 +27,7 @@ public class DCSForPython {
 
     public DCSForPython(String inputStartingDirectory, String labels_path, int max_frontier, boolean ra_feature,
                         boolean context_features, boolean state_labels, boolean je_features, boolean nk_features,
-                        boolean prop_feature){
+                        boolean prop_feature, boolean visits_feature){
         this.inputStartingDirectory = inputStartingDirectory;
         DCSWithFeatures.using_ra_feature = ra_feature;
         DCSWithFeatures.using_context_features = context_features;
@@ -35,13 +35,15 @@ public class DCSForPython {
         DCSWithFeatures.using_je_feature = je_features;
         DCSWithFeatures.using_nk_feature = nk_features;
         DCSWithFeatures.using_prop_feature = prop_feature;
+        DCSWithFeatures.using_visits_feature = visits_feature;
+        DCSWithFeatures.set_features();
 
         if(Objects.equals(labels_path, "mock"))
             DCSWithFeatures.readLabels("mock");
         else
             DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
 
-        ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures()*4*max_frontier);
+        ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*max_frontier);
         bb.order(ByteOrder.nativeOrder());
         this.input_buffer = bb.asFloatBuffer();
     }
@@ -98,7 +100,7 @@ public class DCSForPython {
     }
 
     public int getNumberOfFeatures(){
-        return ActionWithFeatures.nfeatures();
+        return ActionWithFeatures.nfeatures;
     }
 
     public boolean isFinished(){
@@ -117,15 +119,15 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", 10000, true, true, true, true, true, true);
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", 10000, true, true, true, true, true, true, true);
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
             env.startSynthesis("AT", 2, 2);
             while (!env.isFinished()) {
-                for(ActionWithFeatures<Long, String> action : env.heuristic.explorationFrontier){
+                /*for(ActionWithFeatures<Long, String> action : env.heuristic.explorationFrontier){
                     System.out.println(action);
-                }
+                }*/
                 env.expandAction(rand.nextInt(env.frontierSize()));
             }
         }

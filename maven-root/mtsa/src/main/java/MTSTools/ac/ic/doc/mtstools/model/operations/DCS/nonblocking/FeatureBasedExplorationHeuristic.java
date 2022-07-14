@@ -43,15 +43,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     /** Only used with mock agent (random agent) **/
     Random rand = new Random();
 
-    public static double compfeatures_time = 0;
-    public static double expandingState_time = 0;
-    public static double newState_time = 0;
-    public static double getmax_time = 0;
-    public static double evalnet_time = 0;
-    public static double filterfrontier_time = 0;
-    public static double raEval_time = 0;
-    public static double featuresCopy_time = 0;
-
     FeatureBasedExplorationHeuristic(DirectedControllerSynthesisNonBlocking<State, Action> dcs) {
         dcs.analyzeReachability();
 
@@ -64,7 +55,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             this.session = null;
             this.ortEnv = null;
         } else {
-            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures()*4*1000000);
+            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*1000000);
             bb.order(ByteOrder.nativeOrder());
             this.dcs.setFeaturesBuffer(bb.asFloatBuffer());
 
@@ -100,11 +91,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
         assertTrue(explorationFrontier.size() > 0);
 
-        // printFrontier();
-
-        double time = System.currentTimeMillis();
         filterFrontier();
-        filterfrontier_time += System.currentTimeMillis() - time;
         ActionWithFeatures<State, Action> stateAction;
 
         if(Objects.equals(model_path, "mock")){
@@ -118,21 +105,18 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             stateAction = removeFromFrontier(0);
         } else {
             dcs.computeFeatures();
-            time = System.currentTimeMillis();
             FloatBuffer availableActions = dcs.getActionsAt(0, explorationFrontier.size());
             FloatBuffer values = null;
             try {
-                OnnxTensor t = OnnxTensor.createTensor(this.ortEnv, availableActions, new long[]{explorationFrontier.size(), ActionWithFeatures.nfeatures()});
+                OnnxTensor t = OnnxTensor.createTensor(this.ortEnv, availableActions, new long[]{explorationFrontier.size(), ActionWithFeatures.nfeatures});
                 OrtSession.Result results = session.run(Collections.singletonMap("X", t));
                 OnnxTensor v = (OnnxTensor) results.get(0);
                 values = v.getFloatBuffer();
             } catch (OrtException e) {
                 e.printStackTrace();
             }
-            evalnet_time += System.currentTimeMillis()-time;
             assert values != null;
 
-            time = System.currentTimeMillis();
             int best = 0;
             float bestValue = values.get();
             for(int i = 1; i < explorationFrontier.size(); i++){
@@ -147,13 +131,11 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 System.out.println(best);
             }
             stateAction = removeFromFrontier(best);
-            getmax_time += System.currentTimeMillis() - time;
         }
         return new Pair<>(stateAction.state, stateAction.action);
     }
 
     public void newState(Compostate<State, Action> state, Compostate<State, Action> parent, List<State> childStates) {
-        double time = System.currentTimeMillis();
         if (parent != null)
             state.setTargets(parent.getTargets());
 
@@ -164,11 +146,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             }
         }
 
-        double time2 = System.currentTimeMillis();
         if(DCSWithFeatures.using_ra_feature)
             ra.evalForHeuristic(state, this);
-        raEval_time += System.currentTimeMillis() - time2;
-        newState_time -= System.currentTimeMillis() - time2;
 
         if(state.isStatus(Status.NONE))
             addTransitionsToFrontier(state);
@@ -178,7 +157,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 action.child = state;
             }
         }
-        newState_time += System.currentTimeMillis() - time;
     }
 
     private void addTransitionsToFrontier(Compostate<State, Action> state){
@@ -217,14 +195,12 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
-        double time = System.currentTimeMillis();
         if(state.wasExpanded()){ // todo: understand this, i am copying the behavior of the code pre refactor
             state.setTargets(parent.getTargets());
             if (state.marked)
                 state.addTargets(state);
         }
         dcs.addActionLabelToState(state, action);
-        expandingState_time += System.currentTimeMillis() - time;
     }
 
     public boolean somethingLeftToExplore() {
@@ -267,6 +243,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         dcs.lastExpandedTo = child;
         dcs.lastExpandedFrom = state;
         state.actionsWithFeatures.remove(action);
+        if(DCSWithFeatures.using_visits_feature){
+            dcs.addVisit(child);
+        }
     }
 
     public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -333,8 +312,42 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         state.targets = emptyList();
     }
 
-    public void notifyClosedPotentiallyWinningLoop() {
+    public void notifyClosedPotentiallyWinningLoop(Set<Compostate<State, Action>> loop) {
         dcs.closed_potentially_winning_loops ++;
+
+        if(DCSWithFeatures.using_prop_feature) {
+            int fng_calls = (int) dcs.dcs.statistics.getFindNewGoalsCalls();
+            Queue<Compostate<State, Action>> q = new LinkedList<>();
+            for(Compostate<State, Action> s : loop){
+                s.inLoop = fng_calls;
+                if(dcs.dcs.forcedByEnvironmentToLeave(s, loop)){
+                    s.forcedToLeaveInFindNewGoals = fng_calls;
+                    if(!hasUncontrollableUnexplored(s)){
+                        s.inExploredUncontrollableClausure = fng_calls;
+                        q.add(s);
+                    }
+                }
+            }
+            while(!q.isEmpty()) {
+                Compostate<State, Action> s = q.poll();
+                Set<Compostate<State, Action>> children1 = s.getChildrenExploredThroughUncontrollable();
+                Set<Compostate<State, Action>> children2 = s.getChildrenExploredThroughControllable();
+                if (s.inExploredUncontrollableClausure != fng_calls && s.uncontrollableTransitions == 0){
+                    for (Compostate<State, Action> t : children1) {
+                        if (t.inExploredUncontrollableClausure != fng_calls && t.isStatus(Status.NONE)) {
+                            q.add(t);
+                            t.inExploredUncontrollableClausure = fng_calls;
+                        }
+                    }
+                }
+                for (Compostate<State, Action> t : children2) {
+                    if(t.inExploredUncontrollableClausure != fng_calls && t.isStatus(Status.NONE)){
+                        q.add(t);
+                        t.inExploredUncontrollableClausure = fng_calls;
+                    }
+                }
+            }
+        }
     }
 
     public ActionWithFeatures<State, Action> removeFromFrontier(int idx) {
@@ -357,21 +370,12 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         return stateAction;
     }
 
-    public static void synthesize(String filename, String model_path, String labels_path, boolean ra_feature,
-                                  boolean context_features, boolean state_labels, boolean je_feature,
-                                  boolean nk_feature, boolean prop_feature, boolean debug){
+    public static void synthesize(String filename, String model_path, String labels_path){
         Pair<CompositeState, LTSOutput> c = compileFSP(filename);
 
         DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
         FeatureBasedExplorationHeuristic.model_path = model_path;
         DCSWithFeatures.readLabels(labels_path);
-        FeatureBasedExplorationHeuristic.debugging = debug;
-        DCSWithFeatures.using_ra_feature = ra_feature;
-        DCSWithFeatures.using_context_features = context_features;
-        DCSWithFeatures.using_state_labels = state_labels;
-        DCSWithFeatures.using_je_feature = je_feature;
-        DCSWithFeatures.using_nk_feature = nk_feature;
-        DCSWithFeatures.using_prop_feature = prop_feature;
 
         TransitionSystemDispatcher.hcs(c.getFirst(), new LTSOutput() {
             public void out(String str) {System.out.print(str);}
@@ -419,7 +423,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     public void printFeatures(){
         System.out.println("--------------------------");
-        System.out.println(explorationFrontier.size()+" "+ActionWithFeatures.nfeatures());
+        System.out.println(explorationFrontier.size()+" "+ActionWithFeatures.nfeatures);
         for (ActionWithFeatures<State, Action> stateAction : explorationFrontier) {
             System.out.println(stateAction.toString());
         }
@@ -439,6 +443,11 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         }
     }
 
+    private static boolean optToBool(CmdLineParser cmdParser, CmdLineParser.Option opt){
+        Boolean b = (Boolean)cmdParser.getOptionValue(opt);
+        return b != null && b;
+    }
+
     public static void main(String[] args) {
         CmdLineParser cmdParser= new CmdLineParser();
         CmdLineParser.Option filename = cmdParser.addStringOption('i', "file");
@@ -451,6 +460,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option debug = cmdParser.addBooleanOption('d', "debug");
         CmdLineParser.Option nk_feature = cmdParser.addBooleanOption('n', "nk");
         CmdLineParser.Option prop_feature = cmdParser.addBooleanOption('p', "prop");
+        CmdLineParser.Option visits_feature = cmdParser.addBooleanOption('v', "visits_feature");
 
         try {
             cmdParser.parse(args);
@@ -462,15 +472,18 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         String filenameValue = (String)cmdParser.getOptionValue(filename);
         String model_pathValue = (String)cmdParser.getOptionValue(model_path);
         String labels_pathValue = (String)cmdParser.getOptionValue(labels_path);
-        Boolean ra_featureValue = (Boolean)cmdParser.getOptionValue(ra_feature);
-        Boolean context_featuresValue = (Boolean)cmdParser.getOptionValue(context_features);
-        Boolean state_labelsValue = (Boolean)cmdParser.getOptionValue(state_labels);
-        Boolean debugValue = (Boolean)cmdParser.getOptionValue(debug);
-        Boolean just_explored_featureValue = (Boolean)cmdParser.getOptionValue(just_explored_feature);
-        Boolean nk_featureValue = (Boolean)cmdParser.getOptionValue(nk_feature);
-        Boolean prop_featureValue = (Boolean)cmdParser.getOptionValue(prop_feature);
 
-        if(nk_featureValue != null && nk_featureValue){
+        DCSWithFeatures.using_ra_feature = optToBool(cmdParser, ra_feature);
+        DCSWithFeatures.using_context_features = optToBool(cmdParser, context_features);
+        DCSWithFeatures.using_state_labels = optToBool(cmdParser, state_labels);
+        DCSWithFeatures.using_je_feature = optToBool(cmdParser, just_explored_feature);
+        DCSWithFeatures.using_nk_feature = optToBool(cmdParser, nk_feature);
+        DCSWithFeatures.using_prop_feature = optToBool(cmdParser, prop_feature);
+        DCSWithFeatures.using_visits_feature = optToBool(cmdParser, visits_feature);
+        DCSWithFeatures.set_features();
+        FeatureBasedExplorationHeuristic.debugging = optToBool(cmdParser, debug);
+
+        if(DCSWithFeatures.using_nk_feature){
             String[] s = filenameValue.split("-");
             int n = Integer.parseInt(s[s.length - 2]);
             int k = Integer.parseInt(s[s.length -1].split("\\.")[0]);
@@ -482,14 +495,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         assert model_pathValue != null;
         assert labels_pathValue != null;
         try {
-            synthesize(filenameValue, model_pathValue, labels_pathValue,
-                    ra_featureValue != null && ra_featureValue,
-                    context_featuresValue != null && context_featuresValue,
-                    state_labelsValue != null && state_labelsValue,
-                    just_explored_featureValue != null && just_explored_featureValue,
-                    nk_featureValue != null && nk_featureValue,
-                    prop_featureValue != null && prop_featureValue,
-                    debugValue != null && debugValue);
+            synthesize(filenameValue, model_pathValue, labels_pathValue);
         } catch (OutOfMemoryError e){
             System.out.println("OutOfMem error during exploration");
         }

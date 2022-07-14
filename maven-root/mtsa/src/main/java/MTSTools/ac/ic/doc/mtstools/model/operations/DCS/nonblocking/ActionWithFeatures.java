@@ -12,13 +12,14 @@ public class ActionWithFeatures<State, Action> {
     List<State> childStates;
     DCSWithFeatures<State, Action> dcs;
 
-    static int context_idx() { return DCSWithFeatures.using_ra_feature ? 3 : 0; }
-    static int statelabels_idx() { return context_idx() + (DCSWithFeatures.using_context_features ? 4 : 0); }
-    static int labelsf_idx() { return statelabels_idx() + (DCSWithFeatures.using_state_labels ? DCSWithFeatures.labels_idx.size() : 0); }
-    static int controllable_idx() { return labelsf_idx() + DCSWithFeatures.labels_idx.size(); }
-    static int nk_idx() {return controllable_idx() + 12 + (DCSWithFeatures.using_je_feature ? 2 : 0); }
-    static int prop_idx() {return nk_idx() + (DCSWithFeatures.using_nk_feature ? 2 : 0); }
-    static int nfeatures() { return prop_idx() + (DCSWithFeatures.using_prop_feature ? 4 : 0); }
+    static int context_idx;
+    static int statelabels_idx;
+    static int labelsf_idx;
+    static int controllable_idx;
+    static int nk_idx;
+    static int prop_idx;
+    static int visits_idx;
+    static int nfeatures;
 
     float[] feature_vector;
 
@@ -27,7 +28,7 @@ public class ActionWithFeatures<State, Action> {
     }
 
     ActionWithFeatures(Compostate<State, Action> state, HAction<State, Action> action, DCSWithFeatures<State, Action> dcs){
-        feature_vector = new float[nfeatures()];
+        feature_vector = new float[nfeatures];
         this.dcs = dcs;
         this.state = state;
         this.childStates = state.actionChildStates.get(action);
@@ -46,20 +47,20 @@ public class ActionWithFeatures<State, Action> {
         }
 
         for(int i = 0; i < DCSWithFeatures.labels_idx.size(); i++){
-            feature_vector[statelabels_idx()+i] = 0.0f;
+            feature_vector[statelabels_idx+i] = 0.0f;
         }
 
         if(!DCSWithFeatures.labels_idx.isEmpty()) addActionLabelFeature();
 
-        feature_vector[controllable_idx()] = toFloat(action.isControllable());
+        feature_vector[controllable_idx] = toFloat(action.isControllable());
 
-        feature_vector[controllable_idx()+4] = toFloat(state.marked);
+        feature_vector[controllable_idx+4] = toFloat(state.marked);
 
-        feature_vector[controllable_idx()+5] = toFloat(childMarked);
+        feature_vector[controllable_idx+5] = toFloat(childMarked);
 
         if(DCSWithFeatures.using_nk_feature){
-            feature_vector[nk_idx()] = DCSWithFeatures.problem_n;
-            feature_vector[nk_idx()+1] = DCSWithFeatures.problem_k;
+            feature_vector[nk_idx] = DCSWithFeatures.problem_n;
+            feature_vector[nk_idx+1] = DCSWithFeatures.problem_k;
         }
 
         // Setting non constant features
@@ -73,53 +74,82 @@ public class ActionWithFeatures<State, Action> {
     }
 
     public void setStateLabel(int i){
-        feature_vector[statelabels_idx()+i] = 1.0f;
+        feature_vector[statelabels_idx+i] = 1.0f;
     }
 
     private void setContextFeatures() {
-        feature_vector[context_idx()] = (toCategory(dcs.goals_found));
-        feature_vector[context_idx()+1] = (toCategory(dcs.marked_states_found));
-        feature_vector[context_idx()+2] = (toCategory(dcs.closed_potentially_winning_loops));
-        feature_vector[context_idx()+3] = ((float) dcs.heuristic.frontierSize() / (float) dcs.known_transitions);
+        feature_vector[context_idx] = (toCategory(dcs.goals_found));
+        feature_vector[context_idx+1] = (toCategory(dcs.marked_states_found));
+        feature_vector[context_idx+2] = (toCategory(dcs.closed_potentially_winning_loops));
+        feature_vector[context_idx+3] = ((float) dcs.heuristic.frontierSize() / (float) dcs.known_transitions);
     }
 
-    public float normalizeStep(int s){
+    public float normalizeStep(int s, long timestamp){
         if(s == -1) return 0;
-        else return 1.0f / (dcs.dcs.getStatistics().getExpandedTransitions() - s + 1);
+        else return 1.0f / (timestamp - s + 1);
     }
 
     public void updateFeatures(){
         if(DCSWithFeatures.using_context_features) setContextFeatures();
 
-        feature_vector[controllable_idx()+1] = 1.0f / ((float) state.getDepth() + 1);
+        feature_vector[controllable_idx+1] = 1.0f / ((float) state.getDepth() + 1);
 
-        setExploredFeature(state, controllable_idx()+2);
+        setExploredFeature(state, controllable_idx+2);
 
-        setUncontrollableFeature(state, controllable_idx()+3);
+        setUncontrollableFeature(state, controllable_idx+3);
 
-        feature_vector[controllable_idx()+6] = toFloat(child != null && child.isStatus(Status.GOAL));
+        feature_vector[controllable_idx+6] = toFloat(child != null && child.isStatus(Status.GOAL));
 
-        feature_vector[controllable_idx()+7] = toFloat(child != null && child.isStatus(Status.ERROR));
+        feature_vector[controllable_idx+7] = toFloat(child != null && child.isStatus(Status.ERROR));
 
-        feature_vector[controllable_idx()+8] = toFloat(child != null && child.isStatus(Status.NONE));
+        feature_vector[controllable_idx+8] = toFloat(child != null && child.isStatus(Status.NONE));
 
-        feature_vector[controllable_idx()+9] = toFloat(child != null && (child.getTransitions().size() == 0));
+        feature_vector[controllable_idx+9] = toFloat(child != null && (child.getTransitions().size() == 0));
 
-        setUncontrollableFeature(child, controllable_idx()+10);
+        setUncontrollableFeature(child, controllable_idx+10);
 
-        setExploredFeature(child, controllable_idx()+11);
+        setExploredFeature(child, controllable_idx+11);
 
         if(DCSWithFeatures.using_je_feature){
-            feature_vector[controllable_idx()+12] = toFloat(state == dcs.lastExpandedTo);
-            feature_vector[controllable_idx()+13] = toFloat(state == dcs.lastExpandedFrom);
+            feature_vector[controllable_idx+12] = toFloat(state == dcs.lastExpandedTo);
+            feature_vector[controllable_idx+13] = toFloat(state == dcs.lastExpandedFrom);
         }
 
+        int fng_calls = (int) dcs.dcs.getStatistics().getFindNewGoalsCalls();
+        int pg_calls = (int) dcs.dcs.getStatistics().getPropagateGoalsCalls();
         if(DCSWithFeatures.using_prop_feature){
-            feature_vector[prop_idx()] = normalizeStep(state.inLoop);
-            feature_vector[prop_idx()+1] = normalizeStep(state.forcedToLeaveInFindNewGoals);
-            feature_vector[prop_idx()+2] = normalizeStep(state.inPropagateGoalAncestors);
-            feature_vector[prop_idx()+3] = normalizeStep(state.forcedToLeavePropagatingLoop);
+            feature_vector[prop_idx] = normalizeStep(state.inLoop, fng_calls);
+            feature_vector[prop_idx+1] = normalizeStep(state.forcedToLeaveInFindNewGoals, fng_calls);
+            if(child != null){
+                feature_vector[prop_idx+2] = normalizeStep(child.inLoop, fng_calls);
+                feature_vector[prop_idx+3] = normalizeStep(child.forcedToLeaveInFindNewGoals, fng_calls);
+            } else {
+                feature_vector[prop_idx+2] = 0;
+                feature_vector[prop_idx+3] = 0;
+            }
+            feature_vector[prop_idx+4] = normalizeStep(state.inPropagateGoalAncestors, pg_calls);
+            feature_vector[prop_idx+5] = normalizeStep(state.forcedToLeavePropagatingLoop, pg_calls);
+            feature_vector[prop_idx+6] = normalizeStep(state.inExploredUncontrollableClausure, fng_calls);
         }
+
+        if(DCSWithFeatures.using_visits_feature){
+            feature_vector[visits_idx] = dcs.explorationPercentage;
+            feature_vector[visits_idx+1] = getStateVisitedFeature(state);
+            feature_vector[visits_idx+2] = getStateVisitedFeature(child);
+        }
+    }
+
+    private float getStateVisitedFeature(Compostate<State,Action> state) {
+        if(state == null) return 0;
+        int exp_trans = dcs.dcs.getStatistics().getExpandedTransitions();
+        float s = exp_trans;
+        if(exp_trans != 0){
+            for(int i = 0; i < dcs.dcs.ltssSize; i++){
+                s = Float.min(dcs.visitCounts.get(i).getOrDefault(state.getStates().get(i), 0), s);
+            }
+            s /= exp_trans;
+        }
+        return s;
     }
 
     private void addActionLabelFeature(){
@@ -132,7 +162,7 @@ public class ActionWithFeatures<State, Action> {
             throw e;
         }
         for(int i = 0; i < DCSWithFeatures.labels_idx.size(); i++) {
-            feature_vector[labelsf_idx()+i] = (toFloat(i == idx));
+            feature_vector[labelsf_idx+i] = (toFloat(i == idx));
         }
     }
 
@@ -162,11 +192,11 @@ public class ActionWithFeatures<State, Action> {
     }
 
     public String toString(){
-        StringBuilder r = new StringBuilder(action.toString());
+        StringBuilder r = new StringBuilder(state.toString()+" "+action.toString());
         for(float f : feature_vector){
             r.append(" ").append(f);
         }
-        /*for(int i = labelsf_idx(); i < controllable_idx(); i++){
+        /*for(int i = prop_idx(); i < nfeatures(); i++){
             r.append(" ").append(feature_vector[i]);
         }*/
         return r.toString();

@@ -15,6 +15,7 @@ public class DCSWithFeatures<State, Action> {
     public static boolean using_je_feature = true;
     public static boolean using_nk_feature = true;
     public static boolean using_prop_feature = true;
+    public static boolean using_visits_feature = true;
 
     public static HashMap<String, Integer> labels_idx = new HashMap<>();
     public static int problem_n;
@@ -30,10 +31,26 @@ public class DCSWithFeatures<State, Action> {
     public int closed_potentially_winning_loops = 0;
     public Compostate<State, Action> lastExpandedTo = null;
     public Compostate<State, Action> lastExpandedFrom = null;
+    List<HashMap<State, Integer>> visitCounts;
+    public float explorationPercentage = 0;
+
+    public static void set_features(){
+        ActionWithFeatures.context_idx = DCSWithFeatures.using_ra_feature ? 3 : 0;
+        ActionWithFeatures.statelabels_idx = ActionWithFeatures.context_idx + (DCSWithFeatures.using_context_features ? 4 : 0);
+        ActionWithFeatures.labelsf_idx = ActionWithFeatures.statelabels_idx + (DCSWithFeatures.using_state_labels ? DCSWithFeatures.labels_idx.size() : 0);
+        ActionWithFeatures.controllable_idx = ActionWithFeatures.labelsf_idx + DCSWithFeatures.labels_idx.size();
+        ActionWithFeatures.nk_idx = ActionWithFeatures.controllable_idx + 12 + (DCSWithFeatures.using_je_feature ? 2 : 0);
+        ActionWithFeatures.prop_idx = ActionWithFeatures.nk_idx + (DCSWithFeatures.using_nk_feature ? 2 : 0);
+        ActionWithFeatures.visits_idx = ActionWithFeatures.prop_idx + (DCSWithFeatures.using_prop_feature ? 7 : 0);
+        ActionWithFeatures.nfeatures =  ActionWithFeatures.visits_idx + (DCSWithFeatures.using_visits_feature ? 3 : 0);
+    }
 
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs, FeatureBasedExplorationHeuristic<State, Action> heuristic){
+        DCSWithFeatures.set_features();
         this.dcs = dcs;
         this.heuristic = heuristic;
+        this.visitCounts = new ArrayList<>();
+        for(int i = 0; i < dcs.ltssSize; i++) this.visitCounts.add(new HashMap<>());
     }
 
     public void setFeaturesBuffer(FloatBuffer featuresBuffer){
@@ -49,16 +66,12 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public void computeFeatures(){
-        double time = System.currentTimeMillis();
         heuristic.explorationFrontier.parallelStream().forEach(ActionWithFeatures::updateFeatures);
         clearBuffer();
-        double time2 = System.currentTimeMillis();
-        FeatureBasedExplorationHeuristic.compfeatures_time += time2 - time;
 
         for(ActionWithFeatures<State, Action> action : heuristic.explorationFrontier){
             this.input_buffer.put(action.feature_vector);
         }
-        FeatureBasedExplorationHeuristic.featuresCopy_time += System.currentTimeMillis() - time;
 
         if(FeatureBasedExplorationHeuristic.debugging) heuristic.printFeatures();
 
@@ -66,7 +79,7 @@ public class DCSWithFeatures<State, Action> {
 
     public FloatBuffer getActionsAt(int start, int n){
         this.input_buffer.position(start);
-        this.input_buffer.limit(n*ActionWithFeatures.nfeatures());
+        this.input_buffer.limit(n*ActionWithFeatures.nfeatures);
         return this.input_buffer.slice();
     }
 
@@ -102,5 +115,18 @@ public class DCSWithFeatures<State, Action> {
                 actionWF.setStateLabel(DCSWithFeatures.labels_idx.get(label));
             }
         }
+    }
+
+    public void addVisit(Compostate<State, Action> s) {
+        List<State> states = s.getStates();
+        this.explorationPercentage = 0;
+        int totalStates = 0;
+        for(int i = 0; i < dcs.ltssSize; i++){
+            int c = this.visitCounts.get(i).getOrDefault(states.get(i), 0);
+            this.visitCounts.get(i).put(states.get(i), c+1);
+            this.explorationPercentage += this.visitCounts.get(i).size();
+            totalStates += dcs.ltss.get(i).getStates().size();
+        }
+        this.explorationPercentage /= totalStates;
     }
 }

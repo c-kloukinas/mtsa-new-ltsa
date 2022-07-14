@@ -36,6 +36,7 @@ public class Compostate<State, Action> {
     public int inPropagateGoalAncestors = -1;
     public int forcedToLeaveInFindNewGoals = -1;
     public int inLoop = -1;
+    public int inExploredUncontrollableClausure = -1;
 
     /** The real distance to the goal state from this state. */
     private int distance;

@@ -4,6 +4,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
 import java.util.List;
+import java.util.Set;
 
 public interface ExplorationHeuristic<State, Action> {
 
@@ -31,5 +32,5 @@ public interface ExplorationHeuristic<State, Action> {
 
     void initialize(Compostate<State, Action> state);
 
-    void notifyClosedPotentiallyWinningLoop();
+    void notifyClosedPotentiallyWinningLoop(Set<Compostate<State, Action>> loop);
 }
