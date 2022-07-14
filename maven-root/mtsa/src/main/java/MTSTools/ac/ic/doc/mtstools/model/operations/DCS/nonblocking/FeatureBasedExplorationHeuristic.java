@@ -330,17 +330,17 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             }
             while(!q.isEmpty()) {
                 Compostate<State, Action> s = q.poll();
-                Set<Compostate<State, Action>> children1 = s.getChildrenExploredThroughUncontrollable();
-                Set<Compostate<State, Action>> children2 = s.getChildrenExploredThroughControllable();
-                if (s.inExploredUncontrollableClausure != fng_calls && s.uncontrollableTransitions == 0){
-                    for (Compostate<State, Action> t : children1) {
+                if (s.uncontrollableTransitions == 0){
+                    Set<Compostate<State, Action>> controllable_children = s.getChildrenExploredThroughControllable();
+                    for (Compostate<State, Action> t : controllable_children) {
                         if (t.inExploredUncontrollableClausure != fng_calls && t.isStatus(Status.NONE)) {
                             q.add(t);
                             t.inExploredUncontrollableClausure = fng_calls;
                         }
                     }
                 }
-                for (Compostate<State, Action> t : children2) {
+                Set<Compostate<State, Action>> uncontrollable_children = s.getChildrenExploredThroughUncontrollable();
+                for (Compostate<State, Action> t : uncontrollable_children) {
                     if(t.inExploredUncontrollableClausure != fng_calls && t.isStatus(Status.NONE)){
                         q.add(t);
                         t.inExploredUncontrollableClausure = fng_calls;
