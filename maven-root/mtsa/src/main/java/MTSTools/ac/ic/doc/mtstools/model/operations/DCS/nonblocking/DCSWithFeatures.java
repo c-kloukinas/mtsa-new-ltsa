@@ -153,9 +153,9 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public void addActionLabelToState(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> parent) {
-        String label = action.toString().replaceAll("[^a-zA-Z]", "");
-        int a_idx = DCSWithFeatures.labels_idx.get(label);
         if(state_labels_n > 0){
+            String label = action.toString().replaceAll("[^a-zA-Z]", "");
+            int a_idx = DCSWithFeatures.labels_idx.get(label);
             if(parent.arrivingPaths.isEmpty()) {
                 LinkedList<Integer> new_path = new LinkedList<>();
                 new_path.add(a_idx);
