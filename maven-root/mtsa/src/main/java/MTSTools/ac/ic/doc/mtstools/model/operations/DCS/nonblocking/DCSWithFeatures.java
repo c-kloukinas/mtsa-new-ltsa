@@ -1,5 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 
 import java.io.File;
@@ -11,7 +12,7 @@ public class DCSWithFeatures<State, Action> {
 
     public static boolean using_ra_feature = true;
     public static boolean using_context_features = true;
-    public static boolean using_state_labels = false;
+    public static int state_labels_n = 0;
     public static boolean using_je_feature = true;
     public static boolean using_nk_feature = true;
     public static boolean using_prop_feature = true;
@@ -37,12 +38,17 @@ public class DCSWithFeatures<State, Action> {
     public static void set_features(){
         ActionWithFeatures.context_idx = DCSWithFeatures.using_ra_feature ? 3 : 0;
         ActionWithFeatures.statelabels_idx = ActionWithFeatures.context_idx + (DCSWithFeatures.using_context_features ? 4 : 0);
-        ActionWithFeatures.labelsf_idx = ActionWithFeatures.statelabels_idx + (DCSWithFeatures.using_state_labels ? DCSWithFeatures.labels_idx.size() : 0);
+        int nfeatures_state_labels = 0;
+        if(DCSWithFeatures.state_labels_n > 0){
+            nfeatures_state_labels = (int) Math.pow(DCSWithFeatures.labels_idx.size(), DCSWithFeatures.state_labels_n);
+        }
+        ActionWithFeatures.labelsf_idx = ActionWithFeatures.statelabels_idx + nfeatures_state_labels;
         ActionWithFeatures.controllable_idx = ActionWithFeatures.labelsf_idx + DCSWithFeatures.labels_idx.size();
         ActionWithFeatures.nk_idx = ActionWithFeatures.controllable_idx + 12 + (DCSWithFeatures.using_je_feature ? 2 : 0);
         ActionWithFeatures.prop_idx = ActionWithFeatures.nk_idx + (DCSWithFeatures.using_nk_feature ? 2 : 0);
         ActionWithFeatures.visits_idx = ActionWithFeatures.prop_idx + (DCSWithFeatures.using_prop_feature ? 7 : 0);
-        ActionWithFeatures.nfeatures =  ActionWithFeatures.visits_idx + (DCSWithFeatures.using_visits_feature ? 3 : 0);
+        ActionWithFeatures.nfeatures = ActionWithFeatures.visits_idx + (DCSWithFeatures.using_visits_feature ? 3 : 0);
+
     }
 
     DCSWithFeatures(DirectedControllerSynthesisNonBlocking<State, Action> dcs, FeatureBasedExplorationHeuristic<State, Action> heuristic){
@@ -108,11 +114,54 @@ public class DCSWithFeatures<State, Action> {
         }
     }
 
-    public void addActionLabelToState(Compostate<State, Action> state, HAction<State, Action> action) {
-        if(using_state_labels){
-            String label = action.toString().replaceAll("[^a-zA-Z]", "");
-            for(ActionWithFeatures<State, Action> actionWF : state.actionsWithFeatures.values()){
-                actionWF.setStateLabel(DCSWithFeatures.labels_idx.get(label));
+    private void parentPathAdded(LinkedList<Integer> path, HAction<State, Action> action, Compostate<State, Action> state){
+        String label = action.toString().replaceAll("[^a-zA-Z]", "");
+        int a_idx = DCSWithFeatures.labels_idx.get(label);
+        LinkedList<Integer> childp = new LinkedList<>(path);
+        childp.addLast(a_idx);
+        if(childp.size() > state_labels_n) childp.removeFirst();
+        boolean new_path = state.arrivingPaths.add(childp);
+        if(new_path){
+            for(Pair<HAction<State, Action>, Compostate<State, Action>> child : state.getExploredChildren()){
+                parentPathAdded(childp, child.getFirst(), child.getSecond());
+            }
+        }
+    }
+
+    private void updatePaths(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child){
+        String label = action.toString().replaceAll("[^a-zA-Z]", "");
+        int a_idx = DCSWithFeatures.labels_idx.get(label);
+        boolean fixed = false;
+        while(!fixed) {
+            List<LinkedList<Integer>> new_paths = new LinkedList<>();
+            for (List<Integer> p : state.arrivingPaths) {
+                LinkedList<Integer> childp = new LinkedList<>(p);
+                childp.addLast(a_idx);
+                if (childp.size() > state_labels_n) childp.removeFirst();
+                if (!child.arrivingPaths.contains(childp)) {
+                    new_paths.add(childp);
+                }
+            }
+            fixed = new_paths.isEmpty();
+            for (LinkedList<Integer> path : new_paths) {
+                child.arrivingPaths.add(path);
+                for (Pair<HAction<State, Action>, Compostate<State, Action>> child2 : child.getExploredChildren()) {
+                    parentPathAdded(path, child2.getFirst(), child2.getSecond());
+                }
+            }
+        }
+    }
+
+    public void addActionLabelToState(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> parent) {
+        String label = action.toString().replaceAll("[^a-zA-Z]", "");
+        int a_idx = DCSWithFeatures.labels_idx.get(label);
+        if(state_labels_n > 0){
+            if(parent.arrivingPaths.isEmpty()) {
+                LinkedList<Integer> new_path = new LinkedList<>();
+                new_path.add(a_idx);
+                state.arrivingPaths.add(new_path);
+            } else {
+                updatePaths(parent, action, state);
             }
         }
     }

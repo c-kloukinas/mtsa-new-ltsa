@@ -55,7 +55,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             this.session = null;
             this.ortEnv = null;
         } else {
-            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*1000000);
+            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*100000);
             bb.order(ByteOrder.nativeOrder());
             this.dcs.setFeaturesBuffer(bb.asFloatBuffer());
 
@@ -200,7 +200,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             if (state.marked)
                 state.addTargets(state);
         }
-        dcs.addActionLabelToState(state, action);
+        dcs.addActionLabelToState(state, action, parent);
     }
 
     public boolean somethingLeftToExplore() {
@@ -310,6 +310,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         state.actionChildStates = new HashMap<>();
         state.estimates = new HashMap<>();
         state.targets = emptyList();
+        state.arrivingPaths = new HashSet<>();
     }
 
     public void notifyClosedPotentiallyWinningLoop(Set<Compostate<State, Action>> loop) {
@@ -367,6 +368,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
         FeatureBasedExplorationHeuristic.model_path = model_path;
         DCSWithFeatures.readLabels(labels_path);
+        DCSWithFeatures.set_features();
 
         TransitionSystemDispatcher.hcs(c.getFirst(), new LTSOutput() {
             public void out(String str) {System.out.print(str);}
@@ -446,7 +448,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option labels_path = cmdParser.addStringOption('l', "labels");
         CmdLineParser.Option ra_feature = cmdParser.addBooleanOption('r', "ra_feature");
         CmdLineParser.Option context_features = cmdParser.addBooleanOption('c', "context_features");
-        CmdLineParser.Option state_labels = cmdParser.addBooleanOption('s', "state_labels");
+        CmdLineParser.Option state_labels = cmdParser.addIntegerOption('s', "state_labels");
         CmdLineParser.Option just_explored_feature = cmdParser.addBooleanOption('j', "just_explored");
         CmdLineParser.Option debug = cmdParser.addBooleanOption('d', "debug");
         CmdLineParser.Option nk_feature = cmdParser.addBooleanOption('n', "nk");
@@ -466,12 +468,11 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
         DCSWithFeatures.using_ra_feature = optToBool(cmdParser, ra_feature);
         DCSWithFeatures.using_context_features = optToBool(cmdParser, context_features);
-        DCSWithFeatures.using_state_labels = optToBool(cmdParser, state_labels);
+        DCSWithFeatures.state_labels_n = (Integer) cmdParser.getOptionValue(state_labels);
         DCSWithFeatures.using_je_feature = optToBool(cmdParser, just_explored_feature);
         DCSWithFeatures.using_nk_feature = optToBool(cmdParser, nk_feature);
         DCSWithFeatures.using_prop_feature = optToBool(cmdParser, prop_feature);
         DCSWithFeatures.using_visits_feature = optToBool(cmdParser, visits_feature);
-        DCSWithFeatures.set_features();
         FeatureBasedExplorationHeuristic.debugging = optToBool(cmdParser, debug);
 
         if(DCSWithFeatures.using_nk_feature){

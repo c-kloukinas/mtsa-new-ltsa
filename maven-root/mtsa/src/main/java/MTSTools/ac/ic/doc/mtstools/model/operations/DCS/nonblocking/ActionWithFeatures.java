@@ -3,6 +3,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HDist;
 
+import java.util.LinkedList;
 import java.util.List;
 
 public class ActionWithFeatures<State, Action> {
@@ -73,8 +74,23 @@ public class ActionWithFeatures<State, Action> {
         feature_vector[2] = b;
     }
 
-    public void setStateLabel(int i){
-        feature_vector[statelabels_idx+i] = 1.0f;
+    public static int path2idx(LinkedList<Integer> p){
+        int b = DCSWithFeatures.labels_idx.size();
+        int s = 0;
+        int pow = 1;
+        for (Integer a : p) {
+            s += a * pow;
+            pow *= b;
+        }
+        return s;
+    }
+
+    private void setStateLabels(){
+        for(LinkedList<Integer> p : state.arrivingPaths){
+            if(p.size() == DCSWithFeatures.state_labels_n){
+                feature_vector[statelabels_idx+path2idx(p)] = 1.0f;
+            }
+        }
     }
 
     private void setContextFeatures() {
@@ -137,6 +153,8 @@ public class ActionWithFeatures<State, Action> {
             feature_vector[visits_idx+1] = getStateVisitedFeature(state);
             feature_vector[visits_idx+2] = getStateVisitedFeature(child);
         }
+
+        setStateLabels();
     }
 
     private float getStateVisitedFeature(Compostate<State,Action> state) {
@@ -196,7 +214,7 @@ public class ActionWithFeatures<State, Action> {
         for(float f : feature_vector){
             r.append(" ").append(f);
         }
-        /*for(int i = prop_idx(); i < nfeatures(); i++){
+        /*for(int i = statelabels_idx; i < labelsf_idx; i++){
             r.append(" ").append(feature_vector[i]);
         }*/
         return r.toString();

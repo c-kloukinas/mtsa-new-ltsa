@@ -26,22 +26,23 @@ public class DCSForPython {
     public FloatBuffer input_buffer;
 
     public DCSForPython(String inputStartingDirectory, String labels_path, int max_frontier, boolean ra_feature,
-                        boolean context_features, boolean state_labels, boolean je_features, boolean nk_features,
+                        boolean context_features, int state_labels, boolean je_features, boolean nk_features,
                         boolean prop_feature, boolean visits_feature){
         this.inputStartingDirectory = inputStartingDirectory;
         DCSWithFeatures.using_ra_feature = ra_feature;
         DCSWithFeatures.using_context_features = context_features;
-        DCSWithFeatures.using_state_labels = state_labels;
+        DCSWithFeatures.state_labels_n = state_labels;
         DCSWithFeatures.using_je_feature = je_features;
         DCSWithFeatures.using_nk_feature = nk_features;
         DCSWithFeatures.using_prop_feature = prop_feature;
         DCSWithFeatures.using_visits_feature = visits_feature;
-        DCSWithFeatures.set_features();
 
         if(Objects.equals(labels_path, "mock"))
             DCSWithFeatures.readLabels("mock");
         else
             DCSWithFeatures.readLabels(inputStartingDirectory + labels_path);
+
+        DCSWithFeatures.set_features();
 
         ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*max_frontier);
         bb.order(ByteOrder.nativeOrder());
@@ -119,7 +120,7 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/AT.txt", 10000, true, true, true, true, true, true, true);
+        DCSForPython env = new DCSForPython("../../../learningsynthesis/", "labels/TA.txt", 10000, false, true, 1, true, false, true, true);
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
