@@ -36,6 +36,7 @@ public class DCSForPython {
         DCSWithFeatures.using_nk_feature = nk_features;
         DCSWithFeatures.using_prop_feature = prop_feature;
         DCSWithFeatures.using_visits_feature = visits_feature;
+        FeatureBasedExplorationHeuristic.max_frontier = max_frontier;
 
         if(Objects.equals(labels_path, "mock"))
             DCSWithFeatures.readLabels("mock");

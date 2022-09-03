@@ -8,6 +8,8 @@ import java.io.FileNotFoundException;
 import java.nio.FloatBuffer;
 import java.util.*;
 
+import static org.junit.Assert.assertTrue;
+
 public class DCSWithFeatures<State, Action> {
 
     public static boolean using_ra_feature = true;
@@ -72,6 +74,11 @@ public class DCSWithFeatures<State, Action> {
     }
 
     public void computeFeatures(){
+        assertTrue("Frontier is empty. The synthesis algorithm has failed.",
+                heuristic.explorationFrontier.size() > 0);
+        assertTrue("Frontier did not fit in the buffer. Size was "+heuristic.explorationFrontier.size(),
+                heuristic.explorationFrontier.size() <= FeatureBasedExplorationHeuristic.max_frontier);
+
         heuristic.explorationFrontier.parallelStream().forEach(ActionWithFeatures::updateFeatures);
         clearBuffer();
 

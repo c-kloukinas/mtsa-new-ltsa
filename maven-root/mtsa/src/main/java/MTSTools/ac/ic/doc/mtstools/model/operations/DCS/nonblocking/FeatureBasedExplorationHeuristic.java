@@ -40,6 +40,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     /** If true, prints features observed and values of the model at each step **/
     public static boolean debugging = false;
 
+    public static int max_frontier = 1000000;
+
     /** Only used with mock agent (random agent) **/
     Random rand = new Random();
 
@@ -55,7 +57,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             this.session = null;
             this.ortEnv = null;
         } else {
-            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*100000);
+            ByteBuffer bb = ByteBuffer.allocateDirect(ActionWithFeatures.nfeatures*4*max_frontier);
             bb.order(ByteOrder.nativeOrder());
             this.dcs.setFeaturesBuffer(bb.asFloatBuffer());
 
@@ -89,8 +91,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        assertTrue(explorationFrontier.size() > 0);
-
         filterFrontier();
         ActionWithFeatures<State, Action> stateAction;
 
@@ -454,6 +454,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option nk_feature = cmdParser.addBooleanOption('n', "nk");
         CmdLineParser.Option prop_feature = cmdParser.addBooleanOption('p', "prop");
         CmdLineParser.Option visits_feature = cmdParser.addBooleanOption('v', "visits_feature");
+        CmdLineParser.Option max_frontier = cmdParser.addIntegerOption('f', "max_frontier");
 
         try {
             cmdParser.parse(args);
@@ -474,6 +475,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         DCSWithFeatures.using_prop_feature = optToBool(cmdParser, prop_feature);
         DCSWithFeatures.using_visits_feature = optToBool(cmdParser, visits_feature);
         FeatureBasedExplorationHeuristic.debugging = optToBool(cmdParser, debug);
+        FeatureBasedExplorationHeuristic.max_frontier = (Integer) cmdParser.getOptionValue(max_frontier);
 
         if(DCSWithFeatures.using_nk_feature){
             String[] s = filenameValue.split("-");
