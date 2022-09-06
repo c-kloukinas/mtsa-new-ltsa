@@ -9,6 +9,7 @@ import static java.util.Collections.emptyList;
 
 public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
+    private final DirectedControllerSynthesisNonBlocking.HeuristicMode mode;
     /** Queue of open states, the most promising state should be expanded first. */
     Queue<Compostate<State, Action>> open;
 
@@ -17,14 +18,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     DirectedControllerSynthesisNonBlocking<State,Action> dcs;
 
-    public OpenSetExplorationHeuristic(
-            DirectedControllerSynthesisNonBlocking<State,Action> dcs,
-            DirectedControllerSynthesisNonBlocking.HeuristicMode mode) {
-
-        Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
+    public void startSynthesis(DirectedControllerSynthesisNonBlocking<State, Action> dcs){
         this.dcs = dcs;
+        Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
 
-        //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
         switch (mode){
             case Monotonic:
                 abstraction = new MonotonicAbstraction<>(dcs);
@@ -46,6 +43,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         }
 
         open = new PriorityQueue<>(compostateRanker);
+    }
+
+    public OpenSetExplorationHeuristic(DirectedControllerSynthesisNonBlocking.HeuristicMode mode) {
+        this.mode = mode;
     }
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
@@ -160,6 +161,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyClosedPotentiallyWinningLoop(Set<Compostate<State, Action>> loop) {
+
+    }
+
+    public void notifyPropagatingGoal(Set<Compostate<State, Action>> ancestors){
 
     }
 }

@@ -29,7 +29,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.TrainedAgent;
+    public static HeuristicMode mode = HeuristicMode.Ready;
 
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
@@ -114,7 +114,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             return (LTS<Long,Action>)ltss.get(0);
 
         setupSynthesis(ltss, controllable, reachability, guarantees, assumptions);
-        setupHeuristic();
+        heuristic.startSynthesis(this);
         setupInitialState();
 
         while (heuristic.somethingLeftToExplore() && !isFinished()) {
@@ -171,11 +171,17 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         defaultTargets = buildDefaultTargets();
     }
 
-    void setupHeuristic(){
-        if(mode == HeuristicMode.TrainedAgent){
-            heuristic = new FeatureBasedExplorationHeuristic<>(this);
+    public void setHeuristic(ExplorationHeuristic<State, Action> heuristic){
+        if(heuristic == null) {
+            System.out.println("Heuristic was null, creating new heuristic.");
+            if (mode == HeuristicMode.TrainedAgent) {
+                DCSFeatures<State, Action> featureMaker = new DCSFeatures<>("mock", 10000, true, true, 0, true, true, true, true);
+                this.heuristic = new FeatureBasedExplorationHeuristic<>("mock", featureMaker, false);
+            } else {
+                this.heuristic = new OpenSetExplorationHeuristic<>(mode);
+            }
         } else {
-            heuristic = new OpenSetExplorationHeuristic<>(this, mode);
+            this.heuristic = heuristic;
         }
     }
 
@@ -511,17 +517,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         int previous_size = 0;
         //System.err.printLn("we are propagatingGoals with newGoals: " + newGoals.toString());
 
-        if(DirectedControllerSynthesisNonBlocking.mode == HeuristicMode.TrainedAgent && DCSWithFeatures.using_prop_feature) {
-            final Iterator<Compostate<State, Action>> each = c.iterator();
-            while (each.hasNext()) {
-                Compostate<State, Action> s = each.next();
-                s.inPropagateGoalAncestors = (int) statistics.getPropagateGoalsCalls();
-                if (forcedByEnvironmentToLeave(s, c)) {
-                    s.forcedToLeavePropagatingLoop = (int) statistics.getPropagateGoalsCalls();
-                    each.remove();
-                }
-            }
-        }
+        heuristic.notifyPropagatingGoal(c);
 
         while(previous_size != c.size()) {
             previous_size = c.size();

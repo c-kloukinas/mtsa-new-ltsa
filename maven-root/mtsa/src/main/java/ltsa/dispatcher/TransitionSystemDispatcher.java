@@ -30,6 +30,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControl
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.ExplorationHeuristic;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -682,7 +683,7 @@ public class TransitionSystemDispatcher {
     }
 
     /*stats is meant to be modified with relevant data to output*/
-    public static void hcs(CompositeState compositeState, final LTSOutput output, boolean useMonitorThread, Statistics... stats) {
+    public static void hcs(ExplorationHeuristic<Long, String> heuristic, CompositeState compositeState, final LTSOutput output, boolean useMonitorThread, Statistics... stats) {
         ControllerGoal<String> goal = compositeState.goal;
 
 		if(!goal.getFaults().isEmpty()){
@@ -817,6 +818,8 @@ public class TransitionSystemDispatcher {
                 }
             }.start();
         }
+
+        dcs.setHeuristic(heuristic);
 
 		LTS<Long,String> controller = dcs.synthesize(
 			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);

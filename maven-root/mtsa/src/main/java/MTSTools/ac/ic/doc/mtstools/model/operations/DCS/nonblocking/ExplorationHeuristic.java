@@ -33,4 +33,8 @@ public interface ExplorationHeuristic<State, Action> {
     void initialize(Compostate<State, Action> state);
 
     void notifyClosedPotentiallyWinningLoop(Set<Compostate<State, Action>> loop);
+
+    void notifyPropagatingGoal(Set<Compostate<State, Action>> ancestors);
+
+    void startSynthesis(DirectedControllerSynthesisNonBlocking<State, Action> dcs);
 }

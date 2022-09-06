@@ -45,7 +45,7 @@ public class CompositeState{
 	public boolean isHeuristic = false;
 	public boolean isMonolithicDirector = false;
 	public Vector<String> actionsToErrorSet;
-	
+
 	public Hashtable<String,Object> controlStackEnvironments;
 	public int controlStackSpecificTier = -1;
 	public List<String> enactmentControlled;
@@ -214,7 +214,7 @@ public class CompositeState{
         	applyHiding();
         }
         if (isHeuristic) {
-        	TransitionSystemDispatcher.hcs(this, output, true, stats);
+        	TransitionSystemDispatcher.hcs(null, this, output, true, stats);
         	applyHiding();
         }
 		if (isMonolithicDirector) {

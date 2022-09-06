@@ -7,6 +7,7 @@ import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.ExplorationHeuristic;
 
 import java.util.*;
 
@@ -1235,5 +1236,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
             map.put(key, value);
         }
         return result;
+    }
+
+    public void setHeuristic(ExplorationHeuristic<State, Action> heuristic){
+
     }
 }
