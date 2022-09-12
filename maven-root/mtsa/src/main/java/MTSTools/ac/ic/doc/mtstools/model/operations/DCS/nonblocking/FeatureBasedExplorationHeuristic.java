@@ -559,6 +559,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option nk_feature_opt = cmdParser.addBooleanOption('n', "nk");
         CmdLineParser.Option prop_feature_opt = cmdParser.addBooleanOption('p', "prop");
         CmdLineParser.Option visits_feature_opt = cmdParser.addBooleanOption('v', "visits_feature");
+        CmdLineParser.Option only_boolean_opt = cmdParser.addBooleanOption('b', "only_boolean");
         CmdLineParser.Option max_frontier_opt = cmdParser.addIntegerOption('f', "max_frontier");
 
         try {
@@ -580,6 +581,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         boolean nk_features = optToBool(cmdParser, nk_feature_opt);
         boolean prop_feature = optToBool(cmdParser, prop_feature_opt);
         boolean visits_feature = optToBool(cmdParser, visits_feature_opt);
+        boolean only_boolean = optToBool(cmdParser, only_boolean_opt);
         boolean debugging = optToBool(cmdParser, debug_opt);
         int max_frontier = (Integer) cmdParser.getOptionValue(max_frontier_opt);
 
@@ -588,7 +590,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
             DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
 
-            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature);
+            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, only_boolean);
             FeatureBasedExplorationHeuristic<Long, String> heuristic = new FeatureBasedExplorationHeuristic<>(model_path, featureMaker, debugging);
 
             TransitionSystemDispatcher.hcs(heuristic, c.getFirst(), new LTSOutput() {
