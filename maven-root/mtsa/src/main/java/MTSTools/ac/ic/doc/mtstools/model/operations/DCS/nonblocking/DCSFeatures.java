@@ -48,7 +48,7 @@ public class DCSFeatures<State, Action> {
         if(state_labels_n > 0) methodFeatures.add(this.state_labels_feature);
         if(labels_idx.size() > 0) methodFeatures.add(this.action_labels_feature);
         methodFeatures.add(this.controllable_feature);
-        methodFeatures.add(this.depth_feature); // depth is added even if only_boolean == true
+        if(!only_boolean) methodFeatures.add(this.depth_feature); // depth is added even if only_boolean == true
         methodFeatures.add(this.state_explored_feature);
         methodFeatures.add(this.state_uncontrollable_feature);
         methodFeatures.add(this.marked_feature);
@@ -109,7 +109,6 @@ public class DCSFeatures<State, Action> {
                 a.feature_vector[i] = toFloat(h.goals_found > 0);
                 a.feature_vector[i+1] = toFloat(h.marked_states_found > 0);
                 a.feature_vector[i+2] = toFloat(h.closed_potentially_winning_loops > 0);
-                a.feature_vector[i+3] = (float) h.frontierSize() / (float) h.known_transitions;
             } else {
                 a.feature_vector[i] = toCategory(h.goals_found);
                 a.feature_vector[i+1] = toCategory(h.marked_states_found);
@@ -117,7 +116,7 @@ public class DCSFeatures<State, Action> {
                 a.feature_vector[i+3] = (float) h.frontierSize() / (float) h.known_transitions;
             }
         }
-        public int size() {return only_boolean ? 4 : 4;}
+        public int size() {return only_boolean ? 3 : 4;}
         public boolean requiresUpdate() { return true; }
     };
 

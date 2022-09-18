@@ -224,7 +224,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 System.out.println();
                 System.out.println(selected);
             }
-            stateAction = removeFromFrontier(0);
+            stateAction = removeFromFrontier(selected);
         } else {
             computeFeatures();
             FloatBuffer availableActions = getActionsAt(0, explorationFrontier.size());
