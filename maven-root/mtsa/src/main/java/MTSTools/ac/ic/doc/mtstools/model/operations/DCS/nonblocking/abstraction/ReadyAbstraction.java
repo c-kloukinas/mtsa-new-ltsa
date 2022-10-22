@@ -201,6 +201,13 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
     /** Builds the RA by connecting ready events through edges indicating their causal relationship. */
     private void buildRA(Compostate<State, Action> compostate) {
+        if (compostate.vertices != null) {
+            // TODO: consider freeing this once the state is goal/error
+            this.vertices = compostate.vertices;
+            this.readyInLTS = compostate.readyInLTS;
+            this.edges = compostate.edges;
+            return;
+        }
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             for (Pair<Action,State> transition : s.getTransitions()) {
@@ -224,6 +231,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 }
             }
         }
+        compostate.vertices = this.vertices;
+        compostate.readyInLTS = this.readyInLTS;
+        compostate.edges = this.edges;
         // debugLog("Built RA: %s", edges);
     }
 

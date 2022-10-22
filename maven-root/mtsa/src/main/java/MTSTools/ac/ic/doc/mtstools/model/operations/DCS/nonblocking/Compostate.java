@@ -39,7 +39,13 @@ public class Compostate<State, Action> {
     /** Depth at which this state has been expanded. */
     private int depth;
 
+    // RA cache
     public Integer seq = -1; // TODO: document
+    /** Set of vertices in the RA graph. */
+    public Set<HAction<State, Action>> vertices;
+    /** Edges in the RA graph. */
+    public BidirectionalMap<HAction<State, Action>, HAction<State, Action>> edges;
+    public Map<HAction<State, Action>, Set<Integer>> readyInLTS;
 
     /** Indicates whether the state is marked, that is, every contained state is marked. */
     final boolean marked;
