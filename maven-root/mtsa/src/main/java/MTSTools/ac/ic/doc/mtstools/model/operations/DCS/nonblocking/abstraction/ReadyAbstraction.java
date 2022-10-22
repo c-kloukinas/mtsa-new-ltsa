@@ -134,6 +134,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         cache = new HashMap<>();
 
         vertices = new HashSet<>();
+        readyInLTS = new InitMap<>(HashSet.class);
         edges = new BidirectionalMap<>();
         estimates = new InitMap<>(new Factory<HEstimate<State, Action>>() {
             @Override
@@ -146,7 +147,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         shortest = new InitMap<>(HDist.chasmFactory);
         fresh = new QueueSet<>();
         actionsToLTS = new InitMap<>(HashSet.class);
-        readyInLTS = new InitMap<>(HashSet.class);
         manyStepsReachableStates = new InitMap<>(HashMap.class);
         markedReachableStates = new InitMap<>(HashMap.class);
         manyStepsReachableActions = new InitMap<>(HashMap.class);
@@ -168,12 +168,12 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
     /** Clears the RA internal state. */
     private void clear() {
-        vertices.clear();
-        edges.clear();
+        vertices = new HashSet<>();
+        readyInLTS = new InitMap<>(HashSet.class);
+        edges = new BidirectionalMap<>();
         estimates.clear();
         shortest.clear();
         fresh.clear();
-        readyInLTS.clear();
         gapCache.clear();
     }
 
