@@ -128,7 +128,7 @@ public class Compostate<State, Action> {
         this.bestControllableChild = new Pair<>(-1,null);
         boolean marked = true;
         for (int lts = 0; marked && lts < this.dcs.ltssSize; ++lts)
-            marked = this.dcs.defaultTargets.get(lts).contains(states.get(lts));
+            marked &= this.dcs.defaultTargets.get(lts).contains(states.get(lts));
         this.marked = marked;
         this.transitions = buildTransitions();
         dcs.heuristic.initialize(this);
