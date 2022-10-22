@@ -39,6 +39,8 @@ public class Compostate<State, Action> {
     /** Depth at which this state has been expanded. */
     private int depth;
 
+    public Integer seq = -1; // TODO: document
+
     /** Indicates whether the state is marked, that is, every contained state is marked. */
     final boolean marked;
 

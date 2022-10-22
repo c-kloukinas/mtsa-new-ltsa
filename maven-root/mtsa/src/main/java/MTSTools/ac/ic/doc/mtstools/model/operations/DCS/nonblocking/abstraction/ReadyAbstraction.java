@@ -72,6 +72,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final List<LTS<State, Action>> ltss;
     private final Alphabet<State, Action> alphabet;
     private final List<Set<State>> defaultTargets;
+    private List<Set<State>> knownMarked;
 
     /** Whether the debug log is activated or not. */
     private final static Boolean DEBUG_LOG = false;
@@ -178,8 +179,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
     /** Evaluates the abstraction by building and exploring the RA. */
     @Override
-    public void eval(Compostate<State, Action> compostate) {
+    public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked) {
         if (!compostate.isEvaluated()) {
+            this.knownMarked = knownMarked;
             clear();
             buildRA(compostate);
             evaluateRA(compostate);
@@ -229,7 +231,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         for (int lts = 0; lts < this.ltss.size(); ++lts) {
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             Set<State> markedStates = this.defaultTargets.get(lts);
-            Set<State> targetStates = compostate.getTargets(lts);
+            Set<State> knownMarked  = this.knownMarked.get(lts);
             Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedReachableStatesFromSource = markedReachableStates.get(s);
             for (Pair<Action,State> transitions : s.getTransitions()) {
                 HAction<State, Action> l = this.alphabet.getHAction(transitions.getFirst());
@@ -238,14 +240,14 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     continue;
                 Integer mt = 2, dt = DirectedControllerSynthesisNonBlocking.INF;
                 if (markedStates.contains(t)) {
-                    mt = targetStates.contains(t) ? 0 : 1;
+                    mt = knownMarked.contains(t) ? 0 : 1;
                     dt = 1;
                 }
-                if (!(mt == 0 || (mt == 1 && targetStates.isEmpty()))) { // already best, skip search
+                if (!(mt == 0 || (mt == 1 && knownMarked.isEmpty()))) { // already best, skip search
                     if (s.state.equals(t)) // a self-loop
                         continue;
                     for (HState<State, Action> g : markedReachableStatesFromSource.keySet()) { // search for best
-                        Integer mg = targetStates.contains(g.state) ? 0 : 1;
+                        Integer mg = knownMarked.contains(g.state) ? 0 : 1;
                         Integer dg = markedReachableStatesFromSource.get(g).get(l);
                         if (dg == null)
                             continue;
@@ -357,7 +359,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedStatesReachableFroms = markedReachableStates.get(s);
                 for (Entry<HState<State, Action>, Map<HAction<State, Action>, Integer>> entry : markedStatesReachableFroms.entrySet()) {
                     HState<State, Action> t = entry.getKey();
-                    Integer m = compostate.getTargets(lts).contains(t.state) ? 0 : 1;
+                    Integer m = this.knownMarked.get(lts).contains(t.state) ? 0 : 1;
                     if (m < shortLts.getFirst()) {
                         for (HAction<State, Action> a : entry.getValue().keySet()) {
                             Integer d = entry.getValue().get(a);
@@ -383,7 +385,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                         // CASES 4/5
                         // Current state is marked and 'l' is either not in the component's alphabet or a self-loop,
                         // so taking 'l' means staying at a marked state.
-                        Integer m = compostate.getTargets(lts).contains(s.state) ? 0 : 1;
+                        Integer m = this.knownMarked.contains(s.state) ? 0 : 1;
                         el.set(lts, getHDist(m, 1));
                         // debugLog("Current is marked for lts=%s and l=%s is either not in alphabet or a self-loop: (%d, 1)", lts, l, m);
                     } else {

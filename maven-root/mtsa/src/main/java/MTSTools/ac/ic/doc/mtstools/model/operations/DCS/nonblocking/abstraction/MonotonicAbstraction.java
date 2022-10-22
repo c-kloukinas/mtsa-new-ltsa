@@ -95,7 +95,7 @@ public class MonotonicAbstraction<State, Action> extends Abstraction<State, Acti
 
     /** Performs the heuristic evaluation by building the MA. */
     @Override
-    public void eval(Compostate<State, Action> compostate) {
+    public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked) {
         if (!compostate.isEvaluated()) {
             clear();
             buildMA(compostate);
