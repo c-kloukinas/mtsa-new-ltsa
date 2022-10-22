@@ -26,6 +26,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     private final Comparator<Compostate<State, Action>> compostateRanker;
     
     private List<Set<State>> knownMarked;
+    private List<Set<State>> goals;
     public Integer seq = 0; // TODO: document
 
     public OpenSetExplorationHeuristic(
@@ -35,8 +36,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         Comparator<Compostate<State, Action>> compostateRanker = new DefaultCompostateRanker<>();
         this.dcs = dcs;
         this.knownMarked = new ArrayList<>(dcs.ltssSize);
+        this.goals = new ArrayList<>(dcs.ltssSize);
         for (int lts = 0; lts < dcs.ltssSize; ++lts){
             this.knownMarked.add(new HashSet<>());
+            this.goals.add(new HashSet<>());
         }
 
         //FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
@@ -98,7 +101,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 if (state.seq < this.seq) {
                     state.clearRecommendations();
                     state.recommendations = null;
-                    abstraction.eval(state, this.knownMarked);
+                    abstraction.eval(state, this.knownMarked, this.goals);
                     state.seq = this.seq; 
                 }
                 newOpen.add(state);
@@ -152,7 +155,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             for (int lts = 0; lts < dcs.ltssSize; ++lts)
                 this.knownMarked.get(lts).add(state.getStates().get(lts));
         }
-        abstraction.eval(state, this.knownMarked);
+        abstraction.eval(state, this.knownMarked, this.goals);
         state.seq = this.seq; 
     }
 
@@ -170,8 +173,13 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-        state.live = false;
+        state.live = false; 
         state.clearRecommendations();
+        if (state.isStatus(Status.GOAL)) {
+            this.seq++;
+            for (int lts = 0; lts < dcs.ltssSize; ++lts)
+                this.goals.get(lts).add(state.getStates().get(lts));
+        }
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {

@@ -18,7 +18,7 @@ public class DebuggingAbstraction<State, Action> extends Abstraction<State, Acti
     }
 
     @Override
-    public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked) {
+    public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked, List<Set<State>> goals) {
         //this needs to set "recommendations", "recommendations", "recommendit" so the compostate can work as usual
         if (!compostate.isEvaluated()) {
             compostate.setupRecommendations(); //initiliazing recommendations, necesary for compostates
