@@ -106,6 +106,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
                 }
                 newOpen.add(state);
             }
+            this.open = newOpen;
         }
     }
 
