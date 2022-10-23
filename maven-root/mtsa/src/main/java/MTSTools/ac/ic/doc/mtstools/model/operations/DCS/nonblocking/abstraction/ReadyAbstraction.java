@@ -443,7 +443,16 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     @SuppressWarnings("unchecked")
     private void extractRecommendations(Compostate<State, Action> compostate) {
         compostate.setupRecommendations();
+        // TODO: maybe move this 'explored' to a method in compostate
+        HashSet<HAction<State, Action>> explored = new HashSet<>();
+        for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : compostate.getExploredChildren()) {
+            HAction<State, Action> action = transition.getFirst();
+            explored.add(action);
+        }
         for (HAction<State, Action> action : compostate.getTransitions()) {
+            if (explored.contains(action)) {
+                continue;
+            }
             HEstimate<State, Action> estimate = estimates.get(action);
             estimate.sortDescending();
             if (compostate.addRecommendation(action, estimate))
