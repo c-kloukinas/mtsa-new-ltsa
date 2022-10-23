@@ -121,6 +121,8 @@ public class Compostate<State, Action> {
 
     /** Estimates of transitions, only used when using ra feature **/
     HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
+    public final Integer uncontrollablesCount;
+
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -140,6 +142,7 @@ public class Compostate<State, Action> {
         this.marked = marked;
         this.transitions = buildTransitions();
         dcs.heuristic.initialize(this);
+        this.uncontrollablesCount = countUncontrollables();
     }
 
     /** Returns the states that conform this composed state. */
@@ -452,4 +455,17 @@ public class Compostate<State, Action> {
     public boolean isControlled() {
         return controlled;
     }
+
+    private Integer countUncontrollables() {
+        Integer result = 0;
+        for (HAction<State, Action> a : this.transitions) {
+            if (!a.isControllable()) result++;
+        }
+        return result;
+    }
+
+    public Integer getControllablesExpandedCount() {
+        return childrenExploredThroughControllable.size();
+    }
+        
 }
