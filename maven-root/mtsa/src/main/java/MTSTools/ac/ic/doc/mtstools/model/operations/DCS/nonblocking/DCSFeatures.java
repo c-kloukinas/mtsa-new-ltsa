@@ -1,5 +1,8 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HDist;
 
 import java.io.File;
@@ -10,6 +13,7 @@ import static org.junit.Assert.assertFalse;
 
 public class DCSFeatures<State, Action> {
     public int n_features;
+    public boolean using_labelsThatReach_feature;
 
     boolean using_ra_feature;
     boolean using_context_features;
@@ -19,12 +23,16 @@ public class DCSFeatures<State, Action> {
     boolean using_prop_feature;
     boolean using_visits_feature;
     boolean only_boolean;
+
+
     public int max_frontier;
     public LinkedList<ComputeFeature<State, Action>> methodFeatures;
 
     public HashMap<String, Integer> labels_idx = new HashMap<>();
 
-    DCSFeatures(String labels_path, int max_frontier, boolean ra_feature, boolean context_features, int state_labels, boolean je_features, boolean nk_features, boolean prop_feature, boolean visits_feature, boolean only_boolean){
+    public HashMap<String,HashSet<String>> labelsThatReach;
+
+    DCSFeatures(String labels_path, int max_frontier, boolean ra_feature, boolean context_features, int state_labels, boolean je_features, boolean nk_features, boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature,boolean only_boolean){
         if(Objects.equals(labels_path, "mock"))
             readLabels("mock");
         else
@@ -39,7 +47,7 @@ public class DCSFeatures<State, Action> {
         this.using_visits_feature = visits_feature;
         this.only_boolean = only_boolean;
         this.max_frontier = max_frontier;
-
+        this.using_labelsThatReach_feature = using_labelsThatReach_feature;
         this.methodFeatures = new LinkedList<>();
 
         /* this order is maintained for backward compatibility */
@@ -47,6 +55,7 @@ public class DCSFeatures<State, Action> {
         if(using_context_features) methodFeatures.add(this.context_feature);
         if(state_labels_n > 0) methodFeatures.add(this.state_labels_feature);
         if(labels_idx.size() > 0) methodFeatures.add(this.action_labels_feature);
+
         methodFeatures.add(this.controllable_feature);
         if(!only_boolean) methodFeatures.add(this.depth_feature); // depth is added even if only_boolean == true
         methodFeatures.add(this.state_explored_feature);
@@ -66,12 +75,36 @@ public class DCSFeatures<State, Action> {
             assertFalse("Not only boolean", only_boolean); // todo: make it boolean
             methodFeatures.add(this.visits_feature);
         }
-
+        if(using_labelsThatReach_feature) {
+            labelsThatReach = new HashMap<String,HashSet<String>>();
+            methodFeatures.add(labelsThatReach_feature);
+        }
         int s = 0;
         for (ComputeFeature<State, Action> f : methodFeatures) {
             s += f.size();
         }
         this.n_features = s;
+    }
+
+    public void update_child_labelsThatReach(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
+        if(labelsThatReach.get(child.toString())==null) labelsThatReach.put(child.toString(),new HashSet<String>());
+        labelsThatReach.get(child.toString()).add(action.getAction().toString());
+        labelsThatReach.get(child.toString()).addAll(labelsThatReach.get(state.toString()));
+        HashSet<String> alreadyPropagated = new HashSet<String>();
+        propagateLabelsThatReachFrom(child, alreadyPropagated);
+    }
+
+    private void propagateLabelsThatReachFrom(Compostate<State,Action> state, HashSet<String> alreadyPropagated) {
+        BinaryRelation<HAction<State, Action>, Compostate<State, Action>> children = state.getExploredChildren();
+        if(children.size()==0 || alreadyPropagated.contains(state.toString())) return;
+        alreadyPropagated.add(state.toString());
+        for(Pair<HAction<State, Action>, Compostate<State, Action>> childRelation : children){
+            labelsThatReach.get(childRelation.getSecond().toString()).addAll(labelsThatReach.get(state.toString()));
+        }
+        for(Pair<HAction<State, Action>, Compostate<State, Action>> childRelation : children){
+            propagateLabelsThatReachFrom(childRelation.getSecond(), alreadyPropagated);
+        }
+
     }
 
     interface ComputeFeature<State, Action> {
@@ -253,7 +286,23 @@ public class DCSFeatures<State, Action> {
         public int size() {return 2;}
         public boolean requiresUpdate() { return false; }
     };
+    private final ComputeFeature<State,Action> labelsThatReach_feature = new ComputeFeature<State, Action>() {
+        @Override
+        public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx) {
+            HashSet labels = h.getLabelsThatReach(a.state);
+            a.feature_vector[start_idx] = toFloat(labels.contains(a.action.toString()));
+        }
 
+        @Override
+        public int size() {
+            return 1;
+        }
+
+        @Override
+        public boolean requiresUpdate() {
+            return true;
+        }
+    };
     private final ComputeFeature<State, Action> propagation_feature = new ComputeFeature<>() {
         private float normalizeStep(int s, long timestamp){
             if(s == -1) return 0;

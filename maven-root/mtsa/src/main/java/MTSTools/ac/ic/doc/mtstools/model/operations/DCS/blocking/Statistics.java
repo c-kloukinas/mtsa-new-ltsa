@@ -27,9 +27,11 @@ public class Statistics {
     /** System wall clock in milliseconds at the end of the heuristic procedure. */
     private long ended_heuristic;
 
+    /** Indicate if budget was exceeded, if established**/
+    private boolean exceededBudget = false;
     /** Execution time in milliseconds of the heuristic procedure. */
     private long heuristic_time;
-
+    private String budgetExceededMessage = "";
     /**metrics to detect how well compositional approach works for different test cases*/
     private long findNewGoalsCalls;
     private long findNewErrorsCalls;
@@ -55,6 +57,7 @@ public class Statistics {
         propagateErrorsCalls = other.propagateErrorsCalls;
         maxMemoryUsed = other.maxMemoryUsed;
         heuristic_time = other.heuristic_time;
+        exceededBudget = other.isExceededBudget();
     }
 
     public void incFindNewGoalsCalls() {
@@ -107,6 +110,8 @@ public class Statistics {
     public void end() {
         isRunning = false;
         ended = System.currentTimeMillis();
+        if(exceededBudget) budgetExceededMessage = "Expansion budget exceeded.";
+
     }
 
 
@@ -128,7 +133,12 @@ public class Statistics {
     public int getExpandedStates() {
         return expandedStates;
     }
-
+    public boolean isExceededBudget(){
+        return exceededBudget;
+    }
+    public void informExceededBudget(){
+        exceededBudget = true;
+    }
     /** Returns the number of expanded transitions (so far). */
     public int getExpandedTransitions() {
         return expandedTransitions;
@@ -167,6 +177,8 @@ public class Statistics {
     /** Returns a string with the statistic data. */
     @Override
     public String toString() {
+
+
         return  "ExpandedStates: " + expandedStates + "\n" +
                 "UsedStates: " + controllerUsedStates + "\n" +
                 "ExpandedTransitions: " + expandedTransitions + "\n" +
@@ -175,7 +187,9 @@ public class Statistics {
                 "findNewGoalsCalls: " + findNewGoalsCalls + ", findNewErrorsCalls: " + findNewErrorsCalls + "\n" +
                 "propagateGoalsCalls: " + propagateGoalsCalls + ", propagateErrorsCalls: " + propagateErrorsCalls + "\n" +
                 "maxMemoryUsed: " + formatMemory(maxMemoryUsed) + "\n" +
-                "heuristicTime: " + heuristic_time + " ms\n";
+                "heuristicTime: " + heuristic_time + " ms\n" +
+                "expansionBudgetExceeded: " + isExceededBudget() +"\n";
+
     }
 
 

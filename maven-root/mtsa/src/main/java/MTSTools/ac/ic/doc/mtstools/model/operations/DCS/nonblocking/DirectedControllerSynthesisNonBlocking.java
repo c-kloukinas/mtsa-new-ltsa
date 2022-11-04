@@ -29,8 +29,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     static final int UNDEF = -1;
 
     /** Indicates the heuristic to use. */
-    public static HeuristicMode mode = HeuristicMode.Ready;
-
+    public static HeuristicMode mode = HeuristicMode.TrainedAgent;
+    public static int expansion_budget = -1;
     /** List of LTS that compose the environment. */
     public List<LTS<State,Action>> ltss;
 
@@ -104,11 +104,11 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *      uncontrollable actions. Or null if no such controller exists. */
     @SuppressWarnings("unchecked")
     public LTS<Long,Action> synthesize(
-        List<LTS<State, Action>> ltss,
-        Set<Action> controllable,
-        boolean reachability,
-        HashMap<Integer, Integer> guarantees,
-        HashMap<Integer, Integer> assumptions)
+            List<LTS<State, Action>> ltss,
+            Set<Action> controllable,
+            boolean reachability,
+            HashMap<Integer, Integer> guarantees,
+            HashMap<Integer, Integer> assumptions)
     {
         if (mode == HeuristicMode.Dummy)
             return (LTS<Long,Action>)ltss.get(0);
@@ -123,6 +123,15 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             statistics.endHeuristicTime();
 
             expand(action.getFirst(), action.getSecond());
+
+            //expansion_budget = -1 significa que no se limita la cantidad de expansiones
+            if(expansion_budget==0) {
+                statistics.informExceededBudget();
+                statistics.end();
+                return null;
+            }
+            else if (expansion_budget>0) expansion_budget--;
+
         }
 
         assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
@@ -175,7 +184,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if(heuristic == null) {
             System.out.println("Heuristic was null, creating new heuristic.");
             if (mode == HeuristicMode.TrainedAgent) {
-                DCSFeatures<State, Action> featureMaker = new DCSFeatures<>("mock", 10000, false, true, 0, true, false, false, false, true);
+                DCSFeatures<State, Action> featureMaker = new DCSFeatures<>("mock", 10000, false, true, 0, true, false, false, false, true, true);
                 this.heuristic = new FeatureBasedExplorationHeuristic<>("mock", featureMaker, false);
             } else {
                 this.heuristic = new OpenSetExplorationHeuristic<>(mode);
@@ -310,6 +319,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  it propagates the goal through the ancestors. If the child is an error
      *  (or closes a loop over non-marked states) it propagates an error. */
     private void open(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
+
         assertTrue("Attempted to expand from goal or error state", isNone(parent));
         //System.err.printLn("opening from " + parent.toString() + " using " + action.toString() + " to " + child.toString());
 
@@ -485,8 +495,8 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
                     Compostate<State, Action> parent = p.getSecond();
                     HAction<State, Action> action = p.getFirst();
                     if(goalsToUpdate.contains(parent) && parent.getBestControllable().getFirst() == -1){
-                    //as explained in huang-kumar2008, if parent has controllable way of reaching alreadyChecked, that is the bestChild
-                    //otherwise any controllable leading to Goal is valid
+                        //as explained in huang-kumar2008, if parent has controllable way of reaching alreadyChecked, that is the bestChild
+                        //otherwise any controllable leading to Goal is valid
                         toCheck.add(parent);
                         if(action.isControllable() && (parent.getBestControllable().getFirst() == -1 || parent.getBestControllable().getFirst() > s.getBestControllable().getFirst())){
                             parent.setBestControllable(s.getBestControllable().getFirst()+1,s);

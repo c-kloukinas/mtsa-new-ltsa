@@ -19,13 +19,13 @@ import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 
 public class LTSABatch
-implements LTSManager, LTSInput, LTSOutput, LTSError {
+		implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	CompositeState current = null;
 	Set<String> compositeNames = new HashSet<String>();
 	String currentDirectory = System.getProperty("user.dir");
 	Hashtable<String,LabelSet> labelSetConstants = null;
-//	SETCompositionalBatch compositionBatch = null;
+	//	SETCompositionalBatch compositionBatch = null;
 	String model = "";
 	int fPos = -1;
 	String fSrc = "\n";
@@ -101,7 +101,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	private CompositeState docompile() {
 		fPos = -1;
-        fSrc = model;
+		fSrc = model;
 		CompositeState cs=null;
 		LTSCompiler comp=new LTSCompiler(this,this,currentDirectory);
 		try {
@@ -122,7 +122,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	private void doparse(Hashtable cs, Hashtable ps) {
 		fPos = -1;
-        fSrc = model;
+		fSrc = model;
 		LTSCompiler comp = new LTSCompiler(this,this,currentDirectory);
 		try {
 			comp.parse(cs,ps,null);
@@ -164,7 +164,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	public CompositeState compile(String name) {
 		fPos = -1;
-        fSrc = model;
+		fSrc = model;
 		CompositeState cs=null;
 		LTSCompiler comp = new LTSCompiler(this,this,currentDirectory);
 		try {
@@ -222,15 +222,15 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 	private static void showUsage() {
 		String usage= "MTSA usage:\n" +
-			"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g] \n\n" +
-			"Options:\n\n" +
-			"-c <CONTROLLER>: Specifies the controller goal in use. \n\n" +
-			"-o <OUTPUT FILE>: Specifies the output format (*.aut for Aldebaran, " +
-			"*.pddl for Planning Domain Definition Language, " +
-			"*.xml for a Supremica project, *.smv for MBP, and *.py for Party-elli).\n\n" +
-			"-m: Use monotonic abstraction during directed synthesis (ready abstraction by default).\n\n" +
-			"-d: Skips synthesis during compositional translation.\n\n" +
-			"-g: Launches the IDE.\n\n";
+				"\tmtsa.jar -i <FSP FILE> -c <CONTROLLER> -o <OUTPUT FILE> [-m|-d|-g] \n\n" +
+				"Options:\n\n" +
+				"-c <CONTROLLER>: Specifies the controller goal in use. \n\n" +
+				"-o <OUTPUT FILE>: Specifies the output format (*.aut for Aldebaran, " +
+				"*.pddl for Planning Domain Definition Language, " +
+				"*.xml for a Supremica project, *.smv for MBP, and *.py for Party-elli).\n\n" +
+				"-m: Use monotonic abstraction during directed synthesis (ready abstraction by default).\n\n" +
+				"-d: Skips synthesis during compositional translation.\n\n" +
+				"-g: Launches the IDE.\n\n";
 		System.out.print(usage);
 	}
 
@@ -249,7 +249,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Option debugging = cmdParser.addBooleanOption('a', "debugging");
 		Option gui = cmdParser.addBooleanOption('g', "gui");
 		Option help = cmdParser.addBooleanOption('h', "help");
-
+		Option expansion_budget = cmdParser.addIntegerOption('e',"expbud");
 		try {
 			cmdParser.parse(args);
 		} catch (CmdLineParser.OptionException e) {
@@ -268,7 +268,7 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 		Boolean guiValue = (Boolean)cmdParser.getOptionValue(gui);
 		Boolean dummyValue = (Boolean)cmdParser.getOptionValue(dummy);
 		Boolean helpValue = (Boolean)cmdParser.getOptionValue(help);
-
+		Integer expansionBudgetValue = (Integer)cmdParser.getOptionValue(expansion_budget);
 		if (helpValue != null && helpValue) {
 			showUsage();
 			System.exit(0);
@@ -283,7 +283,10 @@ implements LTSManager, LTSInput, LTSOutput, LTSError {
 
 		} else {
 			String fileTxt = readFile(filenameValue);
+			if(expansionBudgetValue != null) {
+				DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue;
 
+			}
 			if (dummyValue != null && dummyValue) // skip synthesis (useful for problem translation).
 				DirectedControllerSynthesisNonBlocking.mode = HeuristicMode.Dummy;
 			else if (monotonicValue != null && monotonicValue)

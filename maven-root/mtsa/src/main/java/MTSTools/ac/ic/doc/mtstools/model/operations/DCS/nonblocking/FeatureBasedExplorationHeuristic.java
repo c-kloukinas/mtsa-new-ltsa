@@ -266,7 +266,11 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 marked_states_found ++;
             }
         }
-
+        if(featureMaker.using_labelsThatReach_feature){
+            HashSet<String> newHash = new HashSet<String>();
+            if(parent!=null)newHash.addAll(getLabelsThatReach(parent));
+            featureMaker.labelsThatReach.put(state.toString(), newHash);
+        }
         if(featureMaker.using_ra_feature)
             ra.evalForHeuristic(state, this);
 
@@ -278,6 +282,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 action.child = state;
             }
         }
+    }
+
+    public HashSet<String> getLabelsThatReach(Compostate<State, Action> parent) {
+        return featureMaker.labelsThatReach.get(parent.toString());
     }
 
     private void addTransitionsToFrontier(Compostate<State, Action> state){
@@ -322,6 +330,9 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 state.addTargets(state);
         }
         addActionLabelToState(state, action, parent);
+        if(featureMaker.using_labelsThatReach_feature){
+            featureMaker.update_child_labelsThatReach(parent,action,state);
+        }
     }
 
     public boolean somethingLeftToExplore() {
@@ -368,6 +379,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 }
             }
         }
+
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -381,6 +393,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         if(featureMaker.using_visits_feature){
             addVisit(child);
         }
+
     }
 
     public void notifyExpansionDidntFindAnything(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
@@ -388,6 +401,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             if (!child.isLive() && !fullyExplored(child)) {
                 open(child);
             }
+
     }
 
     /** Adds this state to the open queue (reopening it if was previously closed). */
@@ -561,6 +575,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option visits_feature_opt = cmdParser.addBooleanOption('v', "visits_feature");
         CmdLineParser.Option only_boolean_opt = cmdParser.addBooleanOption('b', "only_boolean");
         CmdLineParser.Option max_frontier_opt = cmdParser.addIntegerOption('f', "max_frontier");
+        CmdLineParser.Option expansion_budget = cmdParser.addIntegerOption('e',"expbud");
+        CmdLineParser.Option labelsThatReach_opt = cmdParser.addBooleanOption('t',"labelsThatReach");
 
         try {
             cmdParser.parse(args);
@@ -583,14 +599,15 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         boolean visits_feature = optToBool(cmdParser, visits_feature_opt);
         boolean only_boolean = optToBool(cmdParser, only_boolean_opt);
         boolean debugging = optToBool(cmdParser, debug_opt);
+        boolean labelsThatReach = optToBool(cmdParser, labelsThatReach_opt);
         int max_frontier = (Integer) cmdParser.getOptionValue(max_frontier_opt);
-
+        Integer expansionBudgetValue = (Integer)cmdParser.getOptionValue(expansion_budget);
         try {
             Pair<CompositeState, LTSOutput> c = compileFSP(filename);
 
             DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
-
-            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, only_boolean);
+            if(expansionBudgetValue!=null) DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue;
+            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, labelsThatReach ,only_boolean);
             FeatureBasedExplorationHeuristic<Long, String> heuristic = new FeatureBasedExplorationHeuristic<>(model_path, featureMaker, debugging);
 
             TransitionSystemDispatcher.hcs(heuristic, c.getFirst(), new LTSOutput() {
