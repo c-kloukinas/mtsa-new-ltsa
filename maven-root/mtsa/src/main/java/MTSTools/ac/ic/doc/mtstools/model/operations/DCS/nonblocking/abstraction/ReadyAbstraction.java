@@ -225,10 +225,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
             for (Pair<Action,State> transition : s.getTransitions()) {
                 HAction<State, Action> action = this.alphabet.getHAction(transition.getFirst());
-                if (!s.state.equals(transition.getSecond())) { // !s.isSelfLoop(action)
+                // if (!s.state.equals(transition.getSecond())) { // !s.isSelfLoop(action)
                     readyInLTS.get(action).add(lts);
                     vertices.add(action);
-                }
+                // }
             }
         }
         for (HAction<State, Action> t : vertices) {
@@ -237,7 +237,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 Map<HAction<State, Action>, Integer> actionsLeadingToTfromS = manyStepsReachableActions.get(s).get(t);
                 if (actionsLeadingToTfromS != null) {
                     for (HAction<State, Action> l : actionsLeadingToTfromS.keySet()) {
-                        if (!l.equals(t) && s.contains(l) && !s.isSelfLoop(l)) { // we need an efficient s.contains(l) that returns false for self-loops
+                        if (!l.equals(t) /* && s.contains(l) && !s.isSelfLoop(l) */ ) { // we need an efficient s.contains(l) that returns false for self-loops
                             edges.put(l, t);
                         }
                     }
@@ -276,8 +276,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     dt = 1;
                 }
                 if (!(mt == -1 || (mt == 1 && goals.isEmpty() && knownMarked.isEmpty()))) { // already best, skip search
-                    if (s.state.equals(t)) // a self-loop
-                        continue;
+                    // if (s.state.equals(t)) // a self-loop
+                    //     continue;
                     for (HState<State, Action> g : markedReachableStatesFromSource.keySet()) { // search for best
                         Integer mg;
                         if (goals.contains(g.state)) {
@@ -423,11 +423,11 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             HEstimate<State, Action> el = estimates.get(l);
             for (int lts = 0; lts < this.ltss.size(); ++lts) {
                 HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
-                if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
-                    continue;
+                // if (readyInLTS.get(l).contains(lts) && !s.isSelfLoop(l))
+                //     continue;
                 HDist lDist = el.get(lts);
                 if (lDist == HDist.chasm) {
-                    if (s.marked && (!actionsToLTS.get(l).contains(lts) || s.isSelfLoop(l))) {
+                    if (s.marked && (!actionsToLTS.get(l).contains(lts) /*|| s.isSelfLoop(l) */)) {
                         // CASES 4/5
                         // Current state is marked and 'l' is either not in the component's alphabet or a self-loop,
                         // so taking 'l' means staying at a marked state.
