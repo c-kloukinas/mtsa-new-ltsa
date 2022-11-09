@@ -121,7 +121,6 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
             statistics.startHeuristicTime();
             Pair<Compostate<State, Action>, HAction<State, Action>> action = heuristic.getNextAction();
             statistics.endHeuristicTime();
-
             expand(action.getFirst(), action.getSecond());
 
             //expansion_budget = -1 significa que no se limita la cantidad de expansiones

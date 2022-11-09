@@ -214,17 +214,19 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-        filterFrontier();
+            filterFrontier();
         ActionWithFeatures<State, Action> stateAction;
         if(Objects.equals(model_path, "mock")){
             if(debugging) computeFeatures();
             int selected = rand.nextInt(explorationFrontier.size());
             if(debugging) {
+
                 for (int i = 0; i < explorationFrontier.size(); i++) System.out.print("0 ");
                 System.out.println();
                 System.out.println(selected);
             }
             stateAction = removeFromFrontier(selected);
+
         } else {
             computeFeatures();
             FloatBuffer availableActions = getActionsAt(0, explorationFrontier.size());
@@ -266,11 +268,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 marked_states_found ++;
             }
         }
-        if(featureMaker.using_labelsThatReach_feature){
-            HashSet<String> newHash = new HashSet<String>();
-            if(parent!=null)newHash.addAll(getLabelsThatReach(parent));
-            featureMaker.labelsThatReach.put(state.toString(), newHash);
-        }
+
         if(featureMaker.using_ra_feature)
             ra.evalForHeuristic(state, this);
 
@@ -284,9 +282,6 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         }
     }
 
-    public HashSet<String> getLabelsThatReach(Compostate<State, Action> parent) {
-        return featureMaker.labelsThatReach.get(parent.toString());
-    }
 
     private void addTransitionsToFrontier(Compostate<State, Action> state){
         state.unexploredTransitions = 0;
@@ -330,10 +325,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 state.addTargets(state);
         }
         addActionLabelToState(state, action, parent);
-        if(featureMaker.using_labelsThatReach_feature){
-            featureMaker.update_child_labelsThatReach(parent,action,state);
-        }
+        if(featureMaker.using_labelsThatReach_feature) featureMaker.update_child_labelsThatReach(parent,action,state);
+
     }
+
 
     public boolean somethingLeftToExplore() {
         return !explorationFrontier.isEmpty();
@@ -604,9 +599,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         Integer expansionBudgetValue = (Integer)cmdParser.getOptionValue(expansion_budget);
         try {
             Pair<CompositeState, LTSOutput> c = compileFSP(filename);
-
+            if(expansionBudgetValue!=null) DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue.intValue();;
             DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
-            if(expansionBudgetValue!=null) DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue;
             DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, labelsThatReach ,only_boolean);
             FeatureBasedExplorationHeuristic<Long, String> heuristic = new FeatureBasedExplorationHeuristic<>(model_path, featureMaker, debugging);
 

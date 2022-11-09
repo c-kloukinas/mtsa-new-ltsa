@@ -30,7 +30,7 @@ public class DCSFeatures<State, Action> {
 
     public HashMap<String, Integer> labels_idx = new HashMap<>();
 
-    public HashMap<String,HashSet<String>> labelsThatReach;
+    public HashMap<Compostate,HashSet<String>> labelsThatReach;
 
     DCSFeatures(String labels_path, int max_frontier, boolean ra_feature, boolean context_features, int state_labels, boolean je_features, boolean nk_features, boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature,boolean only_boolean){
         if(Objects.equals(labels_path, "mock"))
@@ -76,7 +76,7 @@ public class DCSFeatures<State, Action> {
             methodFeatures.add(this.visits_feature);
         }
         if(using_labelsThatReach_feature) {
-            labelsThatReach = new HashMap<String,HashSet<String>>();
+            labelsThatReach = new HashMap<Compostate,HashSet<String>>();
             methodFeatures.add(labelsThatReach_feature);
         }
         int s = 0;
@@ -87,19 +87,34 @@ public class DCSFeatures<State, Action> {
     }
 
     public void update_child_labelsThatReach(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
-        if(labelsThatReach.get(child.toString())==null) labelsThatReach.put(child.toString(),new HashSet<String>());
-        labelsThatReach.get(child.toString()).add(action.getAction().toString());
-        labelsThatReach.get(child.toString()).addAll(labelsThatReach.get(state.toString()));
-        HashSet<String> alreadyPropagated = new HashSet<String>();
+        inherit(state, child);
+        labelsThatReach.get(child).add(action.getAction().toString());
+        HashSet<Compostate> alreadyPropagated = new HashSet<Compostate>();
         propagateLabelsThatReachFrom(child, alreadyPropagated);
+        alreadyPropagated = null;
+    }
+    private void inherit(Compostate<State, Action> parent, Compostate<State, Action> state) {
+
+        HashSet<String> labels =this.labelsThatReach.get(state) ;
+        if(labels==null) {
+            labels = new HashSet<String>();
+            this.labelsThatReach.put(state, labels);
+        }
+        HashSet<String> inheritance = getLabelsThatReach(parent);
+        if(parent !=null && inheritance!=null)labels.addAll(inheritance);
+    }
+    public HashSet<String> getLabelsThatReach(Compostate<State, Action> parent) {
+        return this.labelsThatReach.get(parent);
     }
 
-    private void propagateLabelsThatReachFrom(Compostate<State,Action> state, HashSet<String> alreadyPropagated) {
+    private void propagateLabelsThatReachFrom(Compostate<State,Action> state, HashSet<Compostate> alreadyPropagated) {
         BinaryRelation<HAction<State, Action>, Compostate<State, Action>> children = state.getExploredChildren();
-        if(children.size()==0 || alreadyPropagated.contains(state.toString())) return;
-        alreadyPropagated.add(state.toString());
+        if(children.size()==0 || alreadyPropagated.contains(state)) return;
+        alreadyPropagated.add(state);
         for(Pair<HAction<State, Action>, Compostate<State, Action>> childRelation : children){
-            labelsThatReach.get(childRelation.getSecond().toString()).addAll(labelsThatReach.get(state.toString()));
+            HashSet<String> labelsThatReachPrevious = labelsThatReach.get(state);
+            HashSet<String> labelsThatReachNext = labelsThatReach.get(childRelation.getSecond());
+            labelsThatReachNext.addAll(labelsThatReachPrevious);
         }
         for(Pair<HAction<State, Action>, Compostate<State, Action>> childRelation : children){
             propagateLabelsThatReachFrom(childRelation.getSecond(), alreadyPropagated);
@@ -289,8 +304,21 @@ public class DCSFeatures<State, Action> {
     private final ComputeFeature<State,Action> labelsThatReach_feature = new ComputeFeature<State, Action>() {
         @Override
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx) {
-            HashSet labels = h.getLabelsThatReach(a.state);
-            a.feature_vector[start_idx] = toFloat(labels.contains(a.action.toString()));
+
+
+            if(h.debugging) {
+                System.out.println("action");
+                System.out.println(a.action.toString());
+
+                System.out.println("labels that reach it:");
+            }
+            HashSet labels = getLabelsThatReach(a.state);
+
+            if(h.debugging)System.out.println(labels);
+
+            if(labels!=null)          a.feature_vector[start_idx] = toFloat(labels.contains(a.action.toString()));
+            else a.feature_vector[start_idx] = 0;
+            if(h.debugging)System.out.println("result: " + a.feature_vector[start_idx]);
         }
 
         @Override
