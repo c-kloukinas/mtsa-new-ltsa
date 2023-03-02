@@ -183,7 +183,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         if(heuristic == null) {
             System.out.println("Heuristic was null, creating new heuristic.");
             if (mode == HeuristicMode.TrainedAgent) {
-                DCSFeatures<State, Action> featureMaker = new DCSFeatures<>("mock", 10000, false, true, 0, true, false, false, false, true, true);
+                DCSFeatures<State, Action> featureMaker = new DCSFeatures<>("mock", 10000, false, true, 0, true, false, false, false, true, true, null);
                 this.heuristic = new FeatureBasedExplorationHeuristic<>("mock", featureMaker, false);
             } else {
                 this.heuristic = new OpenSetExplorationHeuristic<>(mode);

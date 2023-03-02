@@ -572,7 +572,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         CmdLineParser.Option max_frontier_opt = cmdParser.addIntegerOption('f', "max_frontier");
         CmdLineParser.Option expansion_budget = cmdParser.addIntegerOption('e',"expbud");
         CmdLineParser.Option labelsThatReach_opt = cmdParser.addBooleanOption('t',"labelsThatReach");
-
+        CmdLineParser.Option components_by_state_opt = cmdParser.addBooleanOption('z',"components_by_state");
         try {
             cmdParser.parse(args);
         } catch (CmdLineParser.OptionException e) {
@@ -597,11 +597,14 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         boolean labelsThatReach = optToBool(cmdParser, labelsThatReach_opt);
         int max_frontier = (Integer) cmdParser.getOptionValue(max_frontier_opt);
         Integer expansionBudgetValue = (Integer)cmdParser.getOptionValue(expansion_budget);
+        boolean components_by_state = optToBool(cmdParser, components_by_state_opt);
+
         try {
             Pair<CompositeState, LTSOutput> c = compileFSP(filename);
             if(expansionBudgetValue!=null) DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue.intValue();;
+
             DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
-            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, labelsThatReach ,only_boolean);
+            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, labelsThatReach ,only_boolean, components_by_state ? c.getFirst() : null);
             FeatureBasedExplorationHeuristic<Long, String> heuristic = new FeatureBasedExplorationHeuristic<>(model_path, featureMaker, debugging);
 
             TransitionSystemDispatcher.hcs(heuristic, c.getFirst(), new LTSOutput() {

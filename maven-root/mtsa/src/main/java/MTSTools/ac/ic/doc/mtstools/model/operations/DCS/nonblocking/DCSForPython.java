@@ -22,9 +22,9 @@ public class DCSForPython {
 
     public DCSForPython(String labels_path, int max_frontier, boolean ra_feature,
                         boolean context_features, int state_labels, boolean je_features, boolean nk_features,
-                        boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature, boolean only_boolean){
+                        boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature, boolean only_boolean, CompositeState ltss_init){
 
-        this.featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, using_labelsThatReach_feature, only_boolean);
+        this.featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, using_labelsThatReach_feature, only_boolean, ltss_init);
         ByteBuffer bb = ByteBuffer.allocateDirect(featureMaker.n_features*4*max_frontier);
         bb.order(ByteOrder.nativeOrder());
         this.input_buffer = bb.asFloatBuffer();
@@ -97,13 +97,14 @@ public class DCSForPython {
     }
 
     public static void main(String[] args) throws OrtException {
+        String FSP_path = "../../../Learning-Synthesis/fsp/DP/DP-2-2.fsp";
         // This main is for testing purposes only
-
-        DCSForPython env = new DCSForPython("../../../Learning-Synthesis/labels/TA.txt", 10000, false, true, 1, true, false, true, true, false, false);
+        CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
+        DCSForPython env = new DCSForPython("../../../Learning-Synthesis/labels/DP.txt", 10000, false, true, 1, true, false, true, true, false, false, ltss_init);
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
-            env.startSynthesis("../../../Learning-Synthesis/fsp/TA/TA-2-2.fsp");
+            env.startSynthesis(FSP_path);
             while (!env.isFinished()) {
                 /*for(ActionWithFeatures<Long, String> action : env.heuristic.explorationFrontier){
                     System.out.println(action);

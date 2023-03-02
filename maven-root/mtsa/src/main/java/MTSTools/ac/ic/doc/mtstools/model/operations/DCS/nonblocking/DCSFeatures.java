@@ -4,9 +4,12 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HAction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.HDist;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
 
 import java.io.File;
 import java.io.FileNotFoundException;
+import java.nio.FloatBuffer;
 import java.util.*;
 
 import static org.junit.Assert.assertFalse;
@@ -32,7 +35,44 @@ public class DCSFeatures<State, Action> {
 
     public HashMap<Compostate,HashSet<String>> labelsThatReach;
 
-    DCSFeatures(String labels_path, int max_frontier, boolean ra_feature, boolean context_features, int state_labels, boolean je_features, boolean nk_features, boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature,boolean only_boolean){
+    public ComponentWiseFeatures component_wise_features;
+
+    public int philosopher_num_states;
+
+    public class ComponentWiseFeatures{
+        HashMap<String, Integer> machine_name_to_dcs_state_index;
+        HashMap<Integer, String> dcs_state_index_to_machine_name;
+        HashMap<String, Integer> machine_name_to_node_size;
+
+        HashMap<String, CompactState> machine_name_to_machine;
+
+        HashMap<String, Vector<Float>> components_by_state_feature;
+
+        ComponentWiseFeatures(CompositeState compiled){
+
+            machine_name_to_dcs_state_index = new HashMap<String, Integer>();
+            dcs_state_index_to_machine_name = new HashMap<Integer, String>();
+            machine_name_to_node_size = new HashMap<String, Integer>();
+            machine_name_to_machine = new HashMap<String, CompactState>();
+            components_by_state_feature = new HashMap<String, Vector<Float>>();
+            for(int i = 0 ; i < compiled.machines.size() ; ++i){
+                CompactState machine = compiled.machines.get(i);
+                machine_name_to_dcs_state_index.put(machine.name, i+1);
+                dcs_state_index_to_machine_name.put(i+1,machine.name);
+                machine_name_to_node_size.put(machine.name, machine.states.length);
+                machine_name_to_machine.put(machine.name, machine);
+                Vector<Float> components_by_state = new Vector<Float>(machine.states.length);
+                for(int j = 0 ; j < machine.states.length ; ++j) components_by_state.add(0.0f);
+                components_by_state_feature.put(machine.name, components_by_state);
+
+            }
+        }
+        ComponentWiseFeatures(){}
+    };
+
+    DCSFeatures(String labels_path, int max_frontier, boolean ra_feature, boolean context_features, int state_labels, boolean je_features, boolean nk_features,
+                boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature,
+                boolean only_boolean, CompositeState componentwise_info){
         if(Objects.equals(labels_path, "mock"))
             readLabels("mock");
         else
@@ -79,12 +119,26 @@ public class DCSFeatures<State, Action> {
             labelsThatReach = new HashMap<Compostate,HashSet<String>>();
             methodFeatures.add(labelsThatReach_feature);
         }
+        if(componentwise_info != null){
+            component_wise_features = new ComponentWiseFeatures(componentwise_info);
+
+            for(String name : component_wise_features.components_by_state_feature.keySet()){
+
+                if(name.contains("Philosopher")){
+                    philosopher_num_states = component_wise_features.components_by_state_feature.get(name).size();
+                    methodFeatures.add(philosopher_components_by_state);
+                    break;
+                }
+
+            }
+        }
         int s = 0;
         for (ComputeFeature<State, Action> f : methodFeatures) {
             s += f.size();
         }
         this.n_features = s;
     }
+
 
     public void update_child_labelsThatReach(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
         inherit(state, child);
@@ -379,6 +433,31 @@ public class DCSFeatures<State, Action> {
         public int size() {return 3;}
         public boolean requiresUpdate() { return true; }
     };
+
+    private final ComputeFeature<State, Action> philosopher_components_by_state = new ComputeFeature<>(){
+        public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx){
+            if(h.debugging)System.out.println(a.state.toString());
+            List<State> childStates = h.dcs.getChildStates(a.state,a.action);
+            if(h.debugging)System.out.println("TO");
+            if(h.debugging)System.out.println(childStates.toString());
+            for (int i = 1 ; i < childStates.size() ; ++i){
+                String machine_name = component_wise_features.dcs_state_index_to_machine_name.get(i);
+                if(machine_name.contains("Philosopher")){
+                    Integer state_number = Math.toIntExact((Long) childStates.get(i));
+                    a.feature_vector[start_idx + state_number] = 1.0f;
+                }
+            }
+
+            if(h.debugging)System.out.print("Componentwise: ");
+            if(h.debugging)for(int i = start_idx ; i < start_idx + size() ; ++i) System.out.print(((Float)a.feature_vector[i]).toString() + " ");
+            if(h.debugging)System.out.println("Next transition");
+        }
+        public int size(){
+            return philosopher_num_states;
+        }
+        public boolean requiresUpdate(){ return false;}
+    };
+
 
     private void setUncontrollableFeature(ActionWithFeatures<State, Action> a, Compostate<State, Action> state, int idx){
         if(only_boolean){
