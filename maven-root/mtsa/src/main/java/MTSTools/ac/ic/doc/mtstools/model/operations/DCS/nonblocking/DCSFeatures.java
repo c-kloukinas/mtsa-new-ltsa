@@ -37,7 +37,7 @@ public class DCSFeatures<State, Action> {
 
     public ComponentWiseFeatures component_wise_features;
 
-    public int philosopher_num_states;
+    public int philosopher_num_states = 0;
 
     public class ComponentWiseFeatures{
         HashMap<String, Integer> machine_name_to_dcs_state_index;
@@ -47,14 +47,17 @@ public class DCSFeatures<State, Action> {
         HashMap<String, CompactState> machine_name_to_machine;
 
         HashMap<String, Vector<Float>> components_by_state_feature;
+        HashMap<String,Integer> component_indices;
 
+        HashMap<String, Integer> component_types_size;
         ComponentWiseFeatures(CompositeState compiled){
-
+            component_types_size = new HashMap<String, Integer>();
             machine_name_to_dcs_state_index = new HashMap<String, Integer>();
             dcs_state_index_to_machine_name = new HashMap<Integer, String>();
             machine_name_to_node_size = new HashMap<String, Integer>();
             machine_name_to_machine = new HashMap<String, CompactState>();
             components_by_state_feature = new HashMap<String, Vector<Float>>();
+            component_indices = new HashMap<String,Integer>();
             for(int i = 0 ; i < compiled.machines.size() ; ++i){
                 CompactState machine = compiled.machines.get(i);
                 machine_name_to_dcs_state_index.put(machine.name, i+1);
@@ -66,7 +69,21 @@ public class DCSFeatures<State, Action> {
                 components_by_state_feature.put(machine.name, components_by_state);
 
             }
+
+            for(String name : machine_name_to_node_size.keySet()){
+                String type = getComponentType(name);
+                component_types_size.put(type,machine_name_to_node_size.get(name));
+            }
+            int t = 0;
         }
+
+        private String getComponentType(String name) {
+            int k = 0;
+            while(k < name.length() && name.charAt(k)!='(') k++;
+            String type = name.substring(0,k);
+            return type;
+        }
+
         ComponentWiseFeatures(){}
     };
 
@@ -121,22 +138,25 @@ public class DCSFeatures<State, Action> {
         }
         if(componentwise_info != null){
             component_wise_features = new ComponentWiseFeatures(componentwise_info);
+            HashSet<String> already_added_types = new HashSet<>();
+            for(String name : component_wise_features.component_types_size.keySet()){
 
-            for(String name : component_wise_features.components_by_state_feature.keySet()){
+                if(!already_added_types.contains(name)) {
+                    component_wise_features.component_indices.put(name, philosopher_num_states);
+                    philosopher_num_states += component_wise_features.component_types_size.get(name);
+                    already_added_types.add(name);
+                    component_wise_features.component_indices.put(name + "_finish", philosopher_num_states);
 
-                if(name.contains("Philosopher")){
-                    philosopher_num_states = component_wise_features.components_by_state_feature.get(name).size();
-                    methodFeatures.add(philosopher_components_by_state);
-                    break;
                 }
-
             }
+            methodFeatures.add(philosopher_components_by_state);
         }
         int s = 0;
         for (ComputeFeature<State, Action> f : methodFeatures) {
             s += f.size();
         }
         this.n_features = s;
+
     }
 
 
@@ -436,21 +456,32 @@ public class DCSFeatures<State, Action> {
 
     private final ComputeFeature<State, Action> philosopher_components_by_state = new ComputeFeature<>(){
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx){
-            if(h.debugging)System.out.println(a.state.toString());
+            System.out.println(a.state.toString());
             List<State> childStates = h.dcs.getChildStates(a.state,a.action);
-            if(h.debugging)System.out.println("TO");
-            if(h.debugging)System.out.println(childStates.toString());
+            System.out.println("TO");
+            System.out.println(childStates.toString());
+            for(int i = 1 ; i < childStates.size(); ++i){
+                System.out.print(component_wise_features.dcs_state_index_to_machine_name.get(i)+ " : " + childStates.get(i) + ", ");
+            }
+            System.out.print("\n");
             for (int i = 1 ; i < childStates.size() ; ++i){
                 String machine_name = component_wise_features.dcs_state_index_to_machine_name.get(i);
-                if(machine_name.contains("Philosopher")){
-                    Integer state_number = Math.toIntExact((Long) childStates.get(i));
-                    a.feature_vector[start_idx + state_number] = 1.0f;
-                }
+                String machine_type = component_wise_features.getComponentType(machine_name);
+                int u = component_wise_features.component_types_size.get(component_wise_features.getComponentType(machine_name));
+                Integer state_number = Math.toIntExact((Long) childStates.get(i));
+                a.feature_vector[start_idx + state_number + component_wise_features.component_indices.get(machine_type)] = 1.0f;
             }
 
-            if(h.debugging)System.out.print("Componentwise: ");
-            if(h.debugging)for(int i = start_idx ; i < start_idx + size() ; ++i) System.out.print(((Float)a.feature_vector[i]).toString() + " ");
-            if(h.debugging)System.out.println("Next transition");
+            for(String type : component_wise_features.component_indices.keySet()){
+                if(!type.contains("_finish")) System.out.print("Componentwise " + type + ": ");
+                for(int i = start_idx + component_wise_features.component_indices.get(type) ; !type.contains("_finish") && i < start_idx + component_wise_features.component_indices.get(type+"_finish") ; ++i){
+
+                    System.out.print(((Float)a.feature_vector[i]).toString() + " ");
+                }
+                if(!type.contains("_finish")) System.out.print("\n");
+            }
+
+            System.out.println("Next transition");
         }
         public int size(){
             return philosopher_num_states;

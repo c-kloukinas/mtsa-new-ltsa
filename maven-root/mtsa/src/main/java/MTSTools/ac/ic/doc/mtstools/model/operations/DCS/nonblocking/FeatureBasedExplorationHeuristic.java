@@ -214,7 +214,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     }
 
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
-            filterFrontier();
+        filterFrontier();
         ActionWithFeatures<State, Action> stateAction;
         if(Objects.equals(model_path, "mock")){
             if(debugging) computeFeatures();

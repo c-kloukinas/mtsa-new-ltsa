@@ -97,10 +97,10 @@ public class DCSForPython {
     }
 
     public static void main(String[] args) throws OrtException {
-        String FSP_path = "../../../Learning-Synthesis/fsp/DP/DP-2-2.fsp";
+        String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/TL/TL-2-2.fsp";
         // This main is for testing purposes only
         CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
-        DCSForPython env = new DCSForPython("../../../Learning-Synthesis/labels/DP.txt", 10000, false, true, 1, true, false, true, true, false, false, ltss_init);
+        DCSForPython env = new DCSForPython("/home/marco/Desktop/Learning-Synthesis/labels/TL.txt", 10000, false, true, 1, true, false, true, true, false, false, ltss_init);
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
