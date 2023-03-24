@@ -50,6 +50,8 @@ public class DCSFeatures<State, Action> {
         HashMap<String,Integer> component_indices;
 
         HashMap<String, Integer> component_types_size;
+
+        HashSet<String> n_variable_components;
         ComponentWiseFeatures(CompositeState compiled){
             component_types_size = new HashMap<String, Integer>();
             machine_name_to_dcs_state_index = new HashMap<String, Integer>();
@@ -58,10 +60,13 @@ public class DCSFeatures<State, Action> {
             machine_name_to_machine = new HashMap<String, CompactState>();
             components_by_state_feature = new HashMap<String, Vector<Float>>();
             component_indices = new HashMap<String,Integer>();
+            n_variable_components = new HashSet<String>(Arrays.asList("Plant.ResponseMonitor", "Plant.RampMonitor", "Plant.HeightMonitor", "Plant.Document", "Plant.Service"));
+
             for(int i = 0 ; i < compiled.machines.size() ; ++i){
                 CompactState machine = compiled.machines.get(i);
-                machine_name_to_dcs_state_index.put(machine.name, i+1);
                 dcs_state_index_to_machine_name.put(i+1,machine.name);
+                machine_name_to_dcs_state_index.put(machine.name, i+1);
+                if(n_variable_components.contains(this.getComponentType(machine.name))) continue;
                 machine_name_to_node_size.put(machine.name, machine.states.length);
                 machine_name_to_machine.put(machine.name, machine);
                 Vector<Float> components_by_state = new Vector<Float>(machine.states.length);
@@ -456,32 +461,34 @@ public class DCSFeatures<State, Action> {
 
     private final ComputeFeature<State, Action> philosopher_components_by_state = new ComputeFeature<>(){
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx){
-            System.out.println(a.state.toString());
+            if(h.debugging)System.out.println(a.state.toString());
             List<State> childStates = h.dcs.getChildStates(a.state,a.action);
-            System.out.println("TO");
-            System.out.println(childStates.toString());
+            if(h.debugging)System.out.println("TO");
+            if(h.debugging)System.out.println(childStates.toString());
             for(int i = 1 ; i < childStates.size(); ++i){
-                System.out.print(component_wise_features.dcs_state_index_to_machine_name.get(i)+ " : " + childStates.get(i) + ", ");
+                if(h.debugging)System.out.print(component_wise_features.dcs_state_index_to_machine_name.get(i)+ " : " + childStates.get(i) + ", ");
             }
-            System.out.print("\n");
+            if(h.debugging)System.out.print("\n");
             for (int i = 1 ; i < childStates.size() ; ++i){
+
                 String machine_name = component_wise_features.dcs_state_index_to_machine_name.get(i);
                 String machine_type = component_wise_features.getComponentType(machine_name);
+                if(component_wise_features.n_variable_components.contains(machine_type)) continue;
                 int u = component_wise_features.component_types_size.get(component_wise_features.getComponentType(machine_name));
                 Integer state_number = Math.toIntExact((Long) childStates.get(i));
                 a.feature_vector[start_idx + state_number + component_wise_features.component_indices.get(machine_type)] = 1.0f;
             }
 
             for(String type : component_wise_features.component_indices.keySet()){
-                if(!type.contains("_finish")) System.out.print("Componentwise " + type + ": ");
-                for(int i = start_idx + component_wise_features.component_indices.get(type) ; !type.contains("_finish") && i < start_idx + component_wise_features.component_indices.get(type+"_finish") ; ++i){
+                if(!type.contains("_finish") && h.debugging) System.out.print("Componentwise " + type + ": ");
+                for(int i = start_idx + component_wise_features.component_indices.get(type) ; !type.contains("_finish") && h.debugging && i < start_idx + component_wise_features.component_indices.get(type+"_finish") ; ++i){
 
                     System.out.print(((Float)a.feature_vector[i]).toString() + " ");
                 }
-                if(!type.contains("_finish")) System.out.print("\n");
+                if(!type.contains("_finish") && h.debugging) System.out.print("\n");
             }
 
-            System.out.println("Next transition");
+            if(h.debugging)System.out.println("Next transition");
         }
         public int size(){
             return philosopher_num_states;
