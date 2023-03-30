@@ -243,7 +243,7 @@ public class CompositionExpression {
                 flatmachines.addElement((CompactState) o);
             else {
                 CompositeState cs = (CompositeState) o;
-                if (isHeuristic) { // avoid computing the parallel composition in heuristic analysis
+                if (isHeuristic || isPartialOrderReduction) { // avoid computing the parallel composition in heuristic analysis or when using partial order reduction
 					flatmachines.addAll(cs.getMachines());
 				} else {
 	                // if (MTSUtils.isMTSRepresentation(cs)) {
