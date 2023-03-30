@@ -223,6 +223,7 @@ public class CompositeState{
 			applyHiding();
 		}
 		if (isPartialOrderReduction) {
+			TransitionSystemDispatcher.partialOrderReductionSynthesis(this, output, stats);
 			//invocar a mi funcion de sintesis que usa POR
 			applyHiding();
 		}
