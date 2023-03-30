@@ -515,6 +515,7 @@ public class LTSCompiler {
                         || current.kind == Symbol.RTC_ANALYSIS_CONTROLLER
                         || current.kind == Symbol.HEURISTIC
                         || current.kind == Symbol.MONOLITHIC_DIRECTOR
+                        || current.kind == Symbol.PARTIAL_ORDER_REDUCTION
                         ) {
                     // TODO: refactor needed. Some of the operations can be combined, however
                     // the parser does not allow some valid combinations. Also the order of the operations
@@ -541,6 +542,7 @@ public class LTSCompiler {
                     boolean makeControlledDet = false;
                     boolean isHeuristic = false;
                     boolean isMonolithicDirector = false;
+                    boolean isPartialOrderReduction = false;
                     Symbol controlledActions = null;
                     LabelSet actionsToErrorSet = null;
 
@@ -624,6 +626,10 @@ public class LTSCompiler {
                         isMonolithicDirector = true;
                         next_symbol();
                     }
+                    if (current.kind == Symbol.PARTIAL_ORDER_REDUCTION) {
+                        isPartialOrderReduction = true;
+                        next_symbol();
+                    }
                     if (current.kind == Symbol.ENACTMENT) {
                         isEnactment = true;
                         next_symbol();
@@ -696,6 +702,7 @@ public class LTSCompiler {
                         c.isControlledDet = makeControlledDet;
                         c.isHeuristic = isHeuristic;
                         c.isMonolithicDirector = isMonolithicDirector;
+                        c.isPartialOrderReduction = isPartialOrderReduction;
                         c.setMakeComponent(makeComponent);
                         c.compositionType = compositionType;
 
