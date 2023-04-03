@@ -683,7 +683,7 @@ public class TransitionSystemDispatcher {
 
     public static void partialOrderReductionSynthesis(CompositeState compositeState, final LTSOutput output,
                                                       Statistics... stats){
-        
+
     }
 
     /*stats is meant to be modified with relevant data to output*/
