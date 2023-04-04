@@ -711,7 +711,6 @@ public class TransitionSystemDispatcher {
         }
 
         Set<String> controllables = new HashSet<>(goal.getControllableActions());
-        Set<String> disturbances = new HashSet<>(goal.getDisturbances());
 
         DirectedControllerSynthesisPartialOrderReduction<Long,String> dcs = new DirectedControllerSynthesisPartialOrderReduction<Long,String>();
 
@@ -735,7 +734,7 @@ public class TransitionSystemDispatcher {
             }
         }.start();
 
-        LTS<Long,String> controller = dcs.synthesize(ltss, controllables, disturbances);
+        LTS<Long,String> controller = dcs.synthesize(ltss, controllables);
         if (stats.length > 0){ //if the optional parameter was used, save statistics values there
             stats[0].copyValues(statistics);
         }

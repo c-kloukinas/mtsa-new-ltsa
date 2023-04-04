@@ -11,7 +11,6 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     List<MarkedWithIllegalLTSImpl<State, Action>> ltss;
 
     Set<Action> controllables;
-    Set<Action> disturbances;
 
     //result
     MarkedWithIllegalLTSImpl<Long,Action> director;
@@ -20,9 +19,15 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
 
     public LTS<Long,Action> synthesize(
             List<MarkedWithIllegalLTSImpl<State, Action>> inputLTSs,
-            Set<Action> inputControllable,
-            Set<Action> inputDisturbances){
+            Set<Action> inputControllable){
+        ltss = inputLTSs;
+        controllables = inputControllable;
 
+        //armar MarkedWithIllegalLTSImpl planta compacta
+
+        //resolver en la compacta
+
+        //expandir la compacta para obtener el director posta (usando isomorfismos encontrados al principio)
 
         return director;
     }
