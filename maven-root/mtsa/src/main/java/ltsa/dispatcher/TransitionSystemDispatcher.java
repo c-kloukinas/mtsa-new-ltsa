@@ -30,6 +30,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControl
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction.DirectedControllerSynthesisPartialOrderReduction;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -683,6 +684,77 @@ public class TransitionSystemDispatcher {
 
     public static void partialOrderReductionSynthesis(CompositeState compositeState, final LTSOutput output,
                                                       Statistics... stats){
+        ControllerGoal<String> goal = compositeState.goal;
+
+        if (!goal.getGuarantees().isEmpty() || !goal.getAssumptions().isEmpty()) {
+            output.outln("partial order reduction director implements a nonblocking director for marked states, not goals and" +
+                    "assumptions as in GR1");
+            return;
+        }
+
+        // ltss
+        List<MarkedWithIllegalLTSImpl<Long, String>> ltss = new ArrayList<>();
+        Set<String> actions = new HashSet<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            actions.addAll(lts.getActions());
+            MarkedWithIllegalLTSImpl<Long, String> markedWithIllegalLTS = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
+            markedWithIllegalLTS.addActions(lts.getActions());
+            markedWithIllegalLTS.addStates(lts.getStates());
+            for (Long s : lts.getStates()){
+                for (Pair<String, Long> trans : lts.getTransitions(s)){
+                    markedWithIllegalLTS.addTransition(s, trans.getFirst(), trans.getSecond());
+                }
+            }
+            ltss.add(markedWithIllegalLTS);
+        }
+
+        Set<String> controllables = new HashSet<>(goal.getControllableActions());
+        Set<String> disturbances = new HashSet<>(goal.getDisturbances());
+
+        DirectedControllerSynthesisPartialOrderReduction<Long,String> dcs = new DirectedControllerSynthesisPartialOrderReduction<Long,String>();
+
+        output.outln("***********************************************************************************");
+        output.outln("Synthesizing controller by DCS...");
+        @SuppressWarnings("rawtypes")
+        final Statistics statistics = dcs.getStatistics();
+        new Thread() {
+            public void run() {
+                try {
+                    int expanded = 0;
+                    Thread.sleep(5000);
+                    while (statistics.isRunning()) {
+                        if (expanded < statistics.getExpandedStates()) {
+                            output.outln(statistics.toLive());
+                            expanded = statistics.getExpandedStates();
+                        }
+                        Thread.sleep(5000);
+                    }
+                } catch (InterruptedException e) {}
+            }
+        }.start();
+
+        LTS<Long,String> controller = dcs.synthesize(ltss, controllables, disturbances);
+        if (stats.length > 0){ //if the optional parameter was used, save statistics values there
+            stats[0].copyValues(statistics);
+        }
+        if (controller != null) {
+            CompactState compState = MTSToAutomataConverter.getInstance().convert(
+                    new MTSAdapter<Long, String>(controller), compositeState.getName());
+
+            Vector<CompactState> result = new Vector<>(); //replace environment with controller.
+            result.add(compState);
+            compositeState.setMachines(result);
+            compositeState.compose(output);
+
+            output.outln("Controller [" + controller.getStates().size() + "] generated successfully.");
+            output.outln(statistics.toString());
+        } else {
+            compositeState.composition = null;
+            output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+            output.outln(statistics.toString());
+        }
 
     }
 
