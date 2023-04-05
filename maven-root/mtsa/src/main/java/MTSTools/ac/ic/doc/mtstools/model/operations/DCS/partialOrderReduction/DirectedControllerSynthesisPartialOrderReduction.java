@@ -6,10 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
-import java.util.HashSet;
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
+import java.util.*;
 
 public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     List<MarkedWithIllegalLTSImpl<State, Action>> ltss;
@@ -34,7 +31,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         for(MarkedWithIllegalLTSImpl<State, Action> lts : ltss) alphabet.addAll(lts.getActions());
 
         //computar isomorfismos
-        areIsomorphic(1,2);
+        //areIsomorphic(2,3);
 
         //armar MarkedWithIllegalLTSImpl planta compacta
 
@@ -50,8 +47,39 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     private boolean areIsomorphic(int i, int j){
         if(!satisfyEasyToCheckNecessaryConditionsForIsomorphism(i,j)) return false;
         Set<Pair<Action,Action>> haveSameEffectInOtherComponents = computePairsOfActionsThathaveSameEffectInOtherComponents(i,j);
-        //iterar sobre biyecciones de (A_E_i - A_E_j) en (A_E_j - A_E_i) a ver si alguna sirve
 
+        //iterar sobre biyecciones de (A_E_i - A_E_j) en (A_E_j - A_E_i) a ver si alguna sirve
+        MarkedWithIllegalLTSImpl<State, Action> E_i = ltss.get(i), E_j= ltss.get(j);
+        Set<Action> left = new HashSet<>(E_i.getActions()); left.removeAll(E_j.getActions());
+        Set<Action> right = new HashSet<>(E_j.getActions()); right.removeAll(E_i.getActions());
+        return aBiyectiveFunctionForActionsExist(haveSameEffectInOtherComponents,E_i,E_j,i,j,left,right);
+    }
+
+    private boolean aBiyectiveFunctionForActionsExist(Set<Pair<Action,Action>> haveSameEffectInOtherComponents, MarkedWithIllegalLTSImpl<State, Action> E_i, MarkedWithIllegalLTSImpl<State, Action> E_j, int i, int j, Set<Action> left,Set<Action> right){
+        if(left.isEmpty()) {
+            Set<Pair<State,State>> f_s = new HashSet<>();
+            Set<Pair<State,State>> f_s_inverse = new HashSet<>();
+            return areEquivalent(E_i,E_i.getInitialState(),E_j,E_j.getInitialState(),f_s,f_s_inverse);
+        }
+        Action a1 = left.iterator().next();
+        left.remove(a1);
+        List<Action> possible = new ArrayList<>();
+        for(Action a2 : right){
+            if(controllables.contains(a1) != controllables.contains(a2)) continue;
+            if(!haveSameEffectInOtherComponents.contains(Pair.create(a1,a2))) continue;
+            possible.add(a2);
+        }
+        for(Action a2 : possible) {
+            right.remove(a2);
+            f_a.get(j).putIfAbsent(a1,a2);
+            if(aBiyectiveFunctionForActionsExist(haveSameEffectInOtherComponents,E_i,E_j,i,j,left,right)) return true;
+            right.add(a2);
+        }
+        left.add(a1);
+        return false;
+    }
+
+    private boolean areEquivalent(MarkedWithIllegalLTSImpl<State, Action> E_i, State i0, MarkedWithIllegalLTSImpl<State, Action> E_j, State j0, Set<Pair<State,State>> f_s, Set<Pair<State,State>> f_s_inverse){
         return false;
     }
 
@@ -89,10 +117,10 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         //tmb chequear que los grados de los estados sean iguales?
         if(E_i.getActions().size() != E_j.getActions().size()) return false;
         Set<Action> leftControllable = new HashSet<>(E_i.getActions());
-        leftControllable.removeAll(E_j.getActions()); //chequear si no modifica las acciones de E_i
+        leftControllable.removeAll(E_j.getActions());
         leftControllable.retainAll(controllables);
         Set<Action> rightControllable = new HashSet<>(E_j.getActions());
-        rightControllable.removeAll(E_i.getActions()); //chequear si no modifica las acciones de E_j
+        rightControllable.removeAll(E_i.getActions());
         rightControllable.retainAll(controllables);
         if(leftControllable.size() != rightControllable.size()) return false;
 
