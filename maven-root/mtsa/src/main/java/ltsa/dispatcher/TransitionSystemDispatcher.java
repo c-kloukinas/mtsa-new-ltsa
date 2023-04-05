@@ -707,8 +707,28 @@ public class TransitionSystemDispatcher {
                     markedWithIllegalLTS.addTransition(s, trans.getFirst(), trans.getSecond());
                 }
             }
+            for(Long s : markedWithIllegalLTS.getStates()) markedWithIllegalLTS.mark(s);
+            if(markedWithIllegalLTS.getStates().contains(-1L)) markedWithIllegalLTS.makeIllegal(-1L);
             ltss.add(markedWithIllegalLTS);
         }
+
+        //goal
+        FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
+        LTS<Long,String> formulaLTS;
+        Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
+        for (String action : actions)
+            (goal.getMarking().contains(action) ? initiating : terminating).add(new SingleSymbol(action));
+        formulaLTS = ftm.translate(new FluentPropositionalVariable(new FluentImpl("Goal", initiating, terminating, false)));
+        MarkedWithIllegalLTSImpl<Long, String> markedWithIllegalLTS = new MarkedWithIllegalLTSImpl<>(formulaLTS.getInitialState());
+        markedWithIllegalLTS.addActions(formulaLTS.getActions());
+        markedWithIllegalLTS.addStates(formulaLTS.getStates());
+        for (Long s : formulaLTS.getStates()){
+            for (Pair<String, Long> trans : formulaLTS.getTransitions(s)){
+                markedWithIllegalLTS.addTransition(s, trans.getFirst(), trans.getSecond());
+            }
+        }
+        markedWithIllegalLTS.mark(1L);
+        ltss.add(0,markedWithIllegalLTS);
 
         Set<String> controllables = new HashSet<>(goal.getControllableActions());
 
