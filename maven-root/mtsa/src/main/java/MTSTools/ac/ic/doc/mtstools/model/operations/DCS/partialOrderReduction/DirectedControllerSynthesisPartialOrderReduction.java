@@ -1,15 +1,19 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
 public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     List<MarkedWithIllegalLTSImpl<State, Action>> ltss;
+    Set<Action> alphabet;
     Set<Action> controllables;
     //result
     MarkedWithIllegalLTSImpl<Long,Action> director;
@@ -26,6 +30,11 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             Set<Action> inputControllable){
         ltss = inputLTSs;
         controllables = inputControllable;
+        alphabet = new HashSet<>();
+        for(MarkedWithIllegalLTSImpl<State, Action> lts : ltss) alphabet.addAll(lts.getActions());
+
+        //computar isomorfismos
+        areIsomorphic(1,2);
 
         //armar MarkedWithIllegalLTSImpl planta compacta
 
@@ -40,10 +49,34 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     //In case they are it computes the renaming function for the actions and renames the states of E_j to satisfy that equivalent states are represented with the same number in both components
     private boolean areIsomorphic(int i, int j){
         if(!satisfyEasyToCheckNecessaryConditionsForIsomorphism(i,j)) return false;
-
+        Set<Pair<Action,Action>> haveSameEffectInOtherComponents = computePairsOfActionsThathaveSameEffectInOtherComponents(i,j);
         //iterar sobre biyecciones de (A_E_i - A_E_j) en (A_E_j - A_E_i) a ver si alguna sirve
 
         return false;
+    }
+
+    private Set<Pair<Action,Action>> computePairsOfActionsThathaveSameEffectInOtherComponents(int i, int j){
+        Set<Pair<Action,Action>> sameEffect = new HashSet<Pair<Action,Action>>();
+        for(Action a1 : alphabet) for(Action a2 : alphabet) sameEffect.add(Pair.create(a1,a2));
+        for(int k = 0; k < ltss.size(); k++){
+            if(k == i || k == j) continue;
+            removePairWithDifferentEffect(sameEffect,ltss.get(k));
+        }
+        return sameEffect;
+    }
+
+    private void removePairWithDifferentEffect(Set<Pair<Action,Action>> sameEffect, MarkedWithIllegalLTSImpl<State, Action> lts){
+        for(Action a1 : alphabet) for(Action a2 : alphabet) {
+            if(!sameEffect.contains(Pair.create(a1,a2))) continue;
+            for(State s : lts.getStates()){
+                BinaryRelation<Action, State> trans = lts.getTransitions(s);
+                if(!trans.getImage(a1).equals(trans.getImage(a2))){
+                    sameEffect.remove(Pair.create(a1,a2));
+                    sameEffect.remove(Pair.create(a2,a1));
+                    break;
+                }
+            }
+        }
     }
 
     private boolean satisfyEasyToCheckNecessaryConditionsForIsomorphism(int i, int j){
@@ -55,10 +88,10 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         if(E_i.getTransitionsNumber() != E_j.getTransitionsNumber()) return false;
         //tmb chequear que los grados de los estados sean iguales?
         if(E_i.getActions().size() != E_j.getActions().size()) return false;
-        Set<Action> leftControllable = E_i.getActions();
+        Set<Action> leftControllable = new HashSet<>(E_i.getActions());
         leftControllable.removeAll(E_j.getActions()); //chequear si no modifica las acciones de E_i
         leftControllable.retainAll(controllables);
-        Set<Action> rightControllable = E_j.getActions();
+        Set<Action> rightControllable = new HashSet<>(E_j.getActions());
         rightControllable.removeAll(E_i.getActions()); //chequear si no modifica las acciones de E_j
         rightControllable.retainAll(controllables);
         if(leftControllable.size() != rightControllable.size()) return false;
