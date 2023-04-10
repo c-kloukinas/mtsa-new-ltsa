@@ -5,11 +5,13 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import org.apache.struts.taglib.logic.GreaterThanTag;
 
+import javax.accessibility.AccessibleIcon;
 import java.util.*;
 
 public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
-    List<MarkedWithIllegalLTSImpl<State, Action>> ltss;
+    List<MarkedWithIllegalLTSImpl<Long, Action>> ltss;
     Set<Action> alphabet;
     Set<Action> controllables;
     //result
@@ -22,7 +24,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
 
     private Statistics statistics = new Statistics();
 
-    private class isomorphismComputator {
+    private class IsomorphismComputator {
 
         public void computeIsomorphism(){
             for(int j = 0; j < ltss.size(); j++){
@@ -51,15 +53,15 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             Set<Pair<Action,Action>> haveSameEffectInOtherComponents = computePairsOfActionsThathaveSameEffectInOtherComponents(i,j);
 
             //iterar sobre biyecciones de (A_E_i - A_E_j) en (A_E_j - A_E_i) a ver si alguna sirve
-            MarkedWithIllegalLTSImpl<State, Action> E_i = ltss.get(i), E_j= ltss.get(j);
+            MarkedWithIllegalLTSImpl<Long, Action> E_i = ltss.get(i), E_j= ltss.get(j);
             Set<Action> left = new HashSet<>(E_i.getActions()); left.removeAll(E_j.getActions());
             Set<Action> right = new HashSet<>(E_j.getActions()); right.removeAll(E_i.getActions());
             return aBiyectiveFunctionForActionsExist(haveSameEffectInOtherComponents,E_i,E_j,i,j,left,right);
         }
 
-        private boolean aBiyectiveFunctionForActionsExist(Set<Pair<Action,Action>> haveSameEffectInOtherComponents, MarkedWithIllegalLTSImpl<State, Action> E_i, MarkedWithIllegalLTSImpl<State, Action> E_j, int i, int j, Set<Action> left,Set<Action> right){
+        private boolean aBiyectiveFunctionForActionsExist(Set<Pair<Action,Action>> haveSameEffectInOtherComponents, MarkedWithIllegalLTSImpl<Long, Action> E_i, MarkedWithIllegalLTSImpl<Long, Action> E_j, int i, int j, Set<Action> left,Set<Action> right){
             if(left.isEmpty()) {
-                Map<State,State> f_s_inverse = new HashMap<>();
+                Map<Long,Long> f_s_inverse = new HashMap<>();
                 if(areEquivalent(E_i,E_i.getInitialState(),E_j,E_j.getInitialState(),new HashMap<>(),f_s_inverse, j)){
                     renameStates(E_j,f_s_inverse);
                     return true;
@@ -85,21 +87,21 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             return false;
         }
 
-        private void renameStates(MarkedWithIllegalLTSImpl<State, Action> E, Map<State,State> f_s){
+        private void renameStates(MarkedWithIllegalLTSImpl<Long, Action> E, Map<Long,Long> f_s){
 
         }
 
-        private boolean areEquivalent(MarkedWithIllegalLTSImpl<State, Action> E_i, State ei, MarkedWithIllegalLTSImpl<State, Action> E_j, State ej, Map<State,State> f_s, Map<State,State> f_s_inverse, int j){
+        private boolean areEquivalent(MarkedWithIllegalLTSImpl<Long, Action> E_i, Long ei, MarkedWithIllegalLTSImpl<Long, Action> E_j, Long ej, Map<Long,Long> f_s, Map<Long,Long> f_s_inverse, int j){
             if(f_s.containsKey(ei) && f_s.get(ei) == ej) return true;
             if(f_s.containsKey(ei) || f_s_inverse.containsKey(ej)) return false;
             if(E_i.isIllegal(ei) != E_j.isIllegal(ej)) return false;
             if(E_i.isMarked(ei) != E_j.isMarked(ej)) return false;
             f_s.putIfAbsent(ei,ej);
             f_s_inverse.putIfAbsent(ej,ei);
-            BinaryRelation<Action,State> trans_ei = E_i.getTransitions(ei);
-            BinaryRelation<Action,State> trans_ej = E_j.getTransitions(ej);
-            for(Pair<Action,State> step : trans_ei){
-                Action l = step.getFirst(); State ep = step.getSecond();
+            BinaryRelation<Action,Long> trans_ei = E_i.getTransitions(ei);
+            BinaryRelation<Action,Long> trans_ej = E_j.getTransitions(ej);
+            for(Pair<Action,Long> step : trans_ei){
+                Action l = step.getFirst(); Long ep = step.getSecond();
                 Action fl = f_a.get(j).get(l); if(fl == null) fl = l;
                 if(trans_ej.getImage(fl).isEmpty()) return false;
                 if(!areEquivalent(E_i,ep,E_j,trans_ej.getImage(fl).iterator().next(),f_s,f_s_inverse,j)) return false;
@@ -117,11 +119,11 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             return sameEffect;
         }
 
-        private void removePairWithDifferentEffect(Set<Pair<Action,Action>> sameEffect, MarkedWithIllegalLTSImpl<State, Action> lts){
+        private void removePairWithDifferentEffect(Set<Pair<Action,Action>> sameEffect, MarkedWithIllegalLTSImpl<Long, Action> lts){
             for(Action a1 : alphabet) for(Action a2 : alphabet) {
                 if(!sameEffect.contains(Pair.create(a1,a2))) continue;
-                for(State s : lts.getStates()){
-                    BinaryRelation<Action, State> trans = lts.getTransitions(s);
+                for(Long s : lts.getStates()){
+                    BinaryRelation<Action, Long> trans = lts.getTransitions(s);
                     if(!trans.getImage(a1).equals(trans.getImage(a2))){
                         sameEffect.remove(Pair.create(a1,a2));
                         sameEffect.remove(Pair.create(a2,a1));
@@ -132,7 +134,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         }
 
         private boolean satisfyEasyToCheckNecessaryConditionsForIsomorphism(int i, int j){
-            MarkedWithIllegalLTSImpl<State, Action> E_i = ltss.get(i), E_j= ltss.get(j);
+            MarkedWithIllegalLTSImpl<Long, Action> E_i = ltss.get(i), E_j= ltss.get(j);
 
             if(E_i.getStates().size() != E_j.getStates().size()) return false;
             if(E_i.getIllegalStates().size() != E_j.getIllegalStates().size()) return false;
@@ -153,18 +155,74 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
 
     }
 
+    private class CompositionalState {
+        public List<Long> state = new ArrayList<>();
+
+        public boolean enabled(Action l){
+            for(int i = 0; i < ltss.size(); i++){
+                MarkedWithIllegalLTSImpl<Long, Action> lts = ltss.get(i);
+                Long ei = state.get(i);
+                if(lts.getActions().contains(l) && lts.getTransitions(ei).getImage(l).isEmpty()) return false;
+            }
+            return true;
+        }
+
+        public CompositionalState destination(Action l){
+            CompositionalState ep = new CompositionalState();
+            ep.state = new ArrayList<>(state);
+            for(int i = 0; i < ltss.size(); i++){
+                MarkedWithIllegalLTSImpl<Long, Action> lts = ltss.get(i);
+                Long ei = state.get(i);
+                if(!lts.getTransitions(ei).getImage(l).isEmpty()) ep.state.set(i,lts.getTransitions(ei).getImage(l).iterator().next());
+            }
+            return ep;
+        }
+
+        public CompositionalState representator(){
+            for(int i = 0; i < state.size(); i++){
+                for(int j = i+1; j < state.size(); j++){
+                    if(isomorphismGroup.get(i).equals(isomorphismGroup.get(j))){
+                        if(state.get(i) > state.get(j)) {
+                            Long temp = state.get(i);
+                            state.set(i,state.get(j));
+                            state.set(j,temp);
+                        }
+                    }
+                }
+            }
+            return this;
+        }
+
+        public boolean shouldBeMarked(){
+            for(int i = 0; i < state.size(); i++){
+                Long ei = state.get(i);
+                if(!ltss.get(i).isMarked(ei)) return false;
+            }
+            return true;
+        }
+
+        public boolean shouldBeIllegal(){
+            for(int i = 0; i < state.size(); i++){
+                Long ei = state.get(i);
+                if(ltss.get(i).isIllegal(ei)) return true;
+            }
+            return false;
+        }
+    }
+
     public LTS<Long,Action> synthesize(
-            List<MarkedWithIllegalLTSImpl<State, Action>> inputLTSs,
+            List<MarkedWithIllegalLTSImpl<Long, Action>> inputLTSs,
             Set<Action> inputControllable){
         ltss = inputLTSs;
         controllables = inputControllable;
         alphabet = new HashSet<>();
-        for(MarkedWithIllegalLTSImpl<State, Action> lts : ltss) alphabet.addAll(lts.getActions());
+        for(MarkedWithIllegalLTSImpl<Long, Action> lts : ltss) alphabet.addAll(lts.getActions());
 
         //computar isomorfismos
-        new isomorphismComputator().computeIsomorphism();
+        new IsomorphismComputator().computeIsomorphism();
 
         //armar MarkedWithIllegalLTSImpl planta compacta
+        MarkedWithIllegalLTSImpl<Long,Action> plant = partialOrderReductionParallelComposition();
 
         //resolver en la compacta
 
@@ -173,6 +231,40 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         return director;
     }
 
+    private MarkedWithIllegalLTSImpl<Long,Action> partialOrderReductionParallelComposition(){
+        MarkedWithIllegalLTSImpl<Long,Action> plant = new MarkedWithIllegalLTSImpl<>(0L);
+        plant.addActions(alphabet);
+        Set<CompositionalState> processing = new HashSet<>(); processing.add(compositionInitial());
+        Map<List<Long>,Long> id = new HashMap<>(); id.put(compositionInitial().state,0L);
+        Long states = 1L;
+        while(!processing.isEmpty()){
+            CompositionalState e = processing.iterator().next();
+            processing.remove(e);
+
+            for(Action l : alphabet){
+                if(e.enabled(l)) {
+                    CompositionalState ep = e.destination(l).representator();
+                    if(!id.containsKey(ep.state)){
+                        plant.addState(states);
+                        if(ep.shouldBeMarked()) plant.mark(states);
+                        if(ep.shouldBeIllegal()) plant.makeIllegal(states);
+                        id.put(ep.state,states);
+                        states++;
+                        processing.add(ep);
+                    }
+                    plant.addTransition(id.get(e.state),l,id.get(ep.state));
+                }
+            }
+        }
+
+        return plant;
+    }
+
+    private CompositionalState compositionInitial(){
+        CompositionalState e0 = new CompositionalState();
+        for(int i = 0 ; i < ltss.size(); i++) e0.state.add(ltss.get(i).getInitialState());
+        return e0;
+    }
 
     public Statistics getStatistics() {
         return statistics;
