@@ -5,6 +5,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import org.apache.struts.taglib.logic.GreaterThanTag;
 
 import javax.accessibility.AccessibleIcon;
@@ -225,6 +226,8 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         MarkedWithIllegalLTSImpl<Long,Action> plant = partialOrderReductionParallelComposition();
 
         //resolver en la compacta
+        DirectedControllerSynthesisMonolithicDirector<Long,Action> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,Action>();
+        LTS<Long,Action> compactDirector = dcs.synthesize(plant,controllables,new HashSet<Action>());
 
         //expandir la compacta para obtener el director posta (usando isomorfismos encontrados al principio)
 
