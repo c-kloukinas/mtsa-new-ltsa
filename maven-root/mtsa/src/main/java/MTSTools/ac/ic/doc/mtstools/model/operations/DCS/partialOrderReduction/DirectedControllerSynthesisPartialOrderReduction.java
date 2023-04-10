@@ -15,10 +15,10 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     //result
     MarkedWithIllegalLTSImpl<Long,Action> director;
     //For each j: min i such that E_i and E_j are isomorphic
-    List<Integer> isomorphismGroup;
+    List<Integer> isomorphismGroup = new ArrayList<>();;
     //For each j: if j != isomorphismGroup[j] = i: f_a[j] contains a biyective function that shows that E_i and E_j are isomorphic
-    List<Map<Action,Action>> f_a;
-    List<Map<Action,Action>> f_a_inverse;
+    List<Map<Action,Action>> f_a = new ArrayList<>();;
+    List<Map<Action,Action>> f_a_inverse = new ArrayList<>();;
 
     private Statistics statistics = new Statistics();
 
@@ -31,7 +31,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         for(MarkedWithIllegalLTSImpl<State, Action> lts : ltss) alphabet.addAll(lts.getActions());
 
         //computar isomorfismos
-        //areIsomorphic(2,3);
+        computeIsomorphism();
 
         //armar MarkedWithIllegalLTSImpl planta compacta
 
@@ -40,6 +40,26 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         //expandir la compacta para obtener el director posta (usando isomorfismos encontrados al principio)
 
         return director;
+    }
+
+    private void computeIsomorphism(){
+        for(int j = 0; j < ltss.size(); j++){
+            isomorphismGroup.add(j);
+            f_a.add(new HashMap<>());
+            f_a_inverse.add(new HashMap<>());
+            for(int i = 0; i < j; i++){
+                if(isomorphismGroup.get(i).equals(i) && areIsomorphic(i,j)) {
+                    isomorphismGroup.set(j,i);
+                    for(Action l1 : alphabet){
+                        if(f_a.get(j).containsKey(l1)) {
+                            Action l2 = f_a.get(j).get(l1);
+                            f_a_inverse.get(j).put(l2,l1);
+                        }
+                    }
+                    break;
+                }
+            }
+        }
     }
 
     //Decides if components E_i and E_j are isomorphic
@@ -57,9 +77,12 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
 
     private boolean aBiyectiveFunctionForActionsExist(Set<Pair<Action,Action>> haveSameEffectInOtherComponents, MarkedWithIllegalLTSImpl<State, Action> E_i, MarkedWithIllegalLTSImpl<State, Action> E_j, int i, int j, Set<Action> left,Set<Action> right){
         if(left.isEmpty()) {
-            Set<Pair<State,State>> f_s = new HashSet<>();
-            Set<Pair<State,State>> f_s_inverse = new HashSet<>();
-            return areEquivalent(E_i,E_i.getInitialState(),E_j,E_j.getInitialState(),f_s,f_s_inverse);
+            Map<State,State> f_s_inverse = new HashMap<>();
+            if(areEquivalent(E_i,E_i.getInitialState(),E_j,E_j.getInitialState(),new HashMap<>(),f_s_inverse, j)){
+                renameStates(E_j,f_s_inverse);
+                return true;
+            }
+            return false;
         }
         Action a1 = left.iterator().next();
         left.remove(a1);
@@ -73,14 +96,33 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             right.remove(a2);
             f_a.get(j).putIfAbsent(a1,a2);
             if(aBiyectiveFunctionForActionsExist(haveSameEffectInOtherComponents,E_i,E_j,i,j,left,right)) return true;
+            f_a.get(j).remove(a1);
             right.add(a2);
         }
         left.add(a1);
         return false;
     }
 
-    private boolean areEquivalent(MarkedWithIllegalLTSImpl<State, Action> E_i, State i0, MarkedWithIllegalLTSImpl<State, Action> E_j, State j0, Set<Pair<State,State>> f_s, Set<Pair<State,State>> f_s_inverse){
-        return false;
+    private void renameStates(MarkedWithIllegalLTSImpl<State, Action> E, Map<State,State> f_s){
+
+    }
+
+    private boolean areEquivalent(MarkedWithIllegalLTSImpl<State, Action> E_i, State ei, MarkedWithIllegalLTSImpl<State, Action> E_j, State ej, Map<State,State> f_s, Map<State,State> f_s_inverse, int j){
+        if(f_s.containsKey(ei) && f_s.get(ei) == ej) return true;
+        if(f_s.containsKey(ei) || f_s_inverse.containsKey(ej)) return false;
+        if(E_i.isIllegal(ei) != E_j.isIllegal(ej)) return false;
+        if(E_i.isMarked(ei) != E_j.isMarked(ej)) return false;
+        f_s.putIfAbsent(ei,ej);
+        f_s_inverse.putIfAbsent(ej,ei);
+        BinaryRelation<Action,State> trans_ei = E_i.getTransitions(ei);
+        BinaryRelation<Action,State> trans_ej = E_j.getTransitions(ej);
+        for(Pair<Action,State> step : trans_ei){
+            Action l = step.getFirst(); State ep = step.getSecond();
+            Action fl = f_a.get(j).get(l); if(fl == null) fl = l;
+            if(trans_ej.getImage(fl).isEmpty()) return false;
+            if(!areEquivalent(E_i,ep,E_j,trans_ej.getImage(fl).iterator().next(),f_s,f_s_inverse,j)) return false;
+        }
+        return true;
     }
 
     private Set<Pair<Action,Action>> computePairsOfActionsThathaveSameEffectInOtherComponents(int i, int j){
