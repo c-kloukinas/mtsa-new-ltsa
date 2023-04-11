@@ -289,6 +289,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     }
 
     private Action swappingBiyectiveFunction(int i, int j, Action l){
+        if(i == j) return l;
         if(i != isomorphismGroup.get(i)){
             if(f_a.get(i).containsKey(l)) l = f_a.get(i).get(l);
             else if(f_a_inverse.get(i).containsKey(l)) l = f_a_inverse.get(i).get(l);
@@ -296,7 +297,12 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         if(j != isomorphismGroup.get(j)){
             if(f_a.get(j).containsKey(l)) l = f_a.get(j).get(l);
             else if(f_a_inverse.get(j).containsKey(l)) l = f_a_inverse.get(j).get(l);
+            if(i != isomorphismGroup.get(i)){
+                if(f_a.get(i).containsKey(l)) l = f_a.get(i).get(l);
+                else if(f_a_inverse.get(i).containsKey(l)) l = f_a_inverse.get(i).get(l);
+            }
         } //Dudoso! No me falta swappear una vez mas? Pensar...
+
         return l;
     }
 
