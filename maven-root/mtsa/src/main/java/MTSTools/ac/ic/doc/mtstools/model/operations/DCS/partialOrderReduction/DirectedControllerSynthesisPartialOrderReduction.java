@@ -66,7 +66,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             if(left.isEmpty()) {
                 Map<Long,Long> f_s_inverse = new HashMap<>();
                 if(areEquivalent(E_i,E_i.getInitialState(),E_j,E_j.getInitialState(),new HashMap<>(),f_s_inverse, j)){
-                    renameStates(E_j,f_s_inverse);
+                    renameStates(E_j,j,f_s_inverse);
                     return true;
                 }
                 return false;
@@ -90,8 +90,21 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             return false;
         }
 
-        private void renameStates(MarkedWithIllegalLTSImpl<Long, Action> E, Map<Long,Long> f_s){
-
+        private void renameStates(MarkedWithIllegalLTSImpl<Long, Action> E, int j, Map<Long,Long> f_s){
+            Long initial = f_s.get(E.getInitialState());
+            MarkedWithIllegalLTSImpl<Long, Action> Ep = new MarkedWithIllegalLTSImpl<Long, Action>(initial);
+            Ep.addStates(E.getStates());
+            for(Long s : E.getMarkedStates()) Ep.mark(s);
+            for(Long s : E.getIllegalStates()) Ep.makeIllegal(s);
+            Ep.addActions(E.getActions());
+            for(Long s1 : E.getStates()){
+                for(Pair<Action,Long> trans : E.getTransitions(s1)){
+                    Action l = trans.getFirst();
+                    Long s2 = trans.getSecond();
+                    Ep.addTransition(f_s.get(s1),l,f_s.get(s2));
+                }
+            }
+            ltss.set(j,Ep);
         }
 
         private boolean areEquivalent(MarkedWithIllegalLTSImpl<Long, Action> E_i, Long ei, MarkedWithIllegalLTSImpl<Long, Action> E_j, Long ej, Map<Long,Long> f_s, Map<Long,Long> f_s_inverse, int j){
