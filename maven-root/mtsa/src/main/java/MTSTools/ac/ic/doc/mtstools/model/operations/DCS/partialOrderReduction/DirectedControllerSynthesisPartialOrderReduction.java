@@ -3,12 +3,11 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
-import org.apache.struts.taglib.logic.GreaterThanTag;
 
-import javax.accessibility.AccessibleIcon;
 import java.util.*;
 
 public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
@@ -240,6 +239,9 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         alphabet = new HashSet<>();
         for(MarkedWithIllegalLTSImpl<Long, Action> lts : ltss) alphabet.addAll(lts.getActions());
 
+        statistics.clear();
+        statistics.start();
+
         //computar isomorfismos
         new IsomorphismComputator().computeIsomorphism();
 
@@ -250,8 +252,14 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         DirectedControllerSynthesisMonolithicDirector<Long,Action> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,Action>();
         LTS<Long,Action> compactDirector = dcs.synthesize(plant,controllables,new HashSet<Action>());
 
+        statistics.end();
+
         //expandir la compacta para obtener el director posta (usando isomorfismos encontrados al principio)
-        if(compactDirector != null) expand(compactDirector);
+        if(compactDirector != null){
+            expand(compactDirector);
+            statistics.setControllerUsedStates(director.getStates().size());
+            statistics.setControllerUsedTransitions(director.getTransitionsNumber());
+        }
 
         return director;
     }
@@ -325,6 +333,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         Set<CompositionalState> processing = new HashSet<>(); processing.add(compositionInitial());
         compactId = new HashMap<>(); compactId.put(compositionInitial().state,0L);
         Long states = 1L;
+        statistics.incExpandedStates();
         while(!processing.isEmpty()){
             CompositionalState e = processing.iterator().next();
             processing.remove(e);
@@ -339,8 +348,10 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
                         compactId.put(ep.state,states);
                         states++;
                         processing.add(ep);
+                        statistics.incExpandedStates();
                     }
                     plant.addTransition(compactId.get(e.state),l,compactId.get(ep.state));
+                    statistics.incExpandedTransitions();
                 }
             }
         }
