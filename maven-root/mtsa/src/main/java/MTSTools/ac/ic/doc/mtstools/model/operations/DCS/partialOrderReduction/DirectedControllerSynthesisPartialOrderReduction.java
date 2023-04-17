@@ -3,14 +3,23 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.partialOrderReduction;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedWithIllegalLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.lts.CompositeState;
+import ltsa.lts.LTSOutput;
 
 import java.util.*;
 
+import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertTrue;
+
 public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
+
     List<MarkedWithIllegalLTSImpl<Long, Action>> ltss;
     Set<Action> alphabet;
     Set<Action> controllables;
@@ -171,6 +180,12 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     }
 
     private class CompositionalState {
+
+        CompositionalState(){}
+        CompositionalState(List<Long> _state){
+            state = new ArrayList<>(_state);
+        }
+
         public List<Long> state = new ArrayList<>();
 
         public boolean enabled(Action l){
@@ -183,8 +198,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         }
 
         public CompositionalState destination(Action l){
-            CompositionalState ep = new CompositionalState();
-            ep.state = new ArrayList<>(state);
+            CompositionalState ep = new CompositionalState(state);
             for(int i = 0; i < ltss.size(); i++){
                 MarkedWithIllegalLTSImpl<Long, Action> lts = ltss.get(i);
                 Long ei = state.get(i);
@@ -194,8 +208,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         }
 
         public CompositionalState representator(){
-            CompositionalState er = new CompositionalState();
-            er.state = new ArrayList<>(state);
+            CompositionalState er = new CompositionalState(state);
             for(int i = 0; i < state.size(); i++){
                 for(int j = i+1; j < state.size(); j++){
                     if(isomorphismGroup.get(i).equals(isomorphismGroup.get(j))){
@@ -259,6 +272,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
             expand(compactDirector);
             statistics.setControllerUsedStates(director.getStates().size());
             statistics.setControllerUsedTransitions(director.getTransitionsNumber());
+            assertGoodDirector();
         }
 
         return director;
@@ -282,7 +296,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
                         if(!id.containsKey(ep.state)){
                             director.addState(states);
                             if(ep.shouldBeMarked()) director.mark(states);
-                            if(ep.shouldBeIllegal()) director.makeIllegal(states);
+                            assertFalse("Adding illegal state to de director",ep.shouldBeIllegal());
                             id.put(ep.state,states);
                             states++;
                             processing.add(ep);
@@ -295,8 +309,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
     }
 
     private Action rename(CompositionalState _e, Action l){
-        CompositionalState e = new CompositionalState();
-        e.state = new ArrayList<>(_e.state);
+        CompositionalState e = new CompositionalState(_e.state);
         for(int i = 0; i < e.state.size(); i++){
             int minpos = i;
             for(int j = i+1; j < e.state.size(); j++){
@@ -363,6 +376,118 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         CompositionalState e0 = new CompositionalState();
         for(int i = 0 ; i < ltss.size(); i++) e0.state.add(ltss.get(i).getInitialState());
         return e0;
+    }
+
+    private void assertGoodDirector(){
+        System.err.println("Director check is enabled and could be slowing down the solution");
+        assertDirector();
+        assertSolution();
+    }
+
+    private void assertDirector(){
+        assertTrue("Computed director is not controllable",isControllable());
+        assertTrue("we returned a Supervisor, not a Director (>1 controllable action)",isDirected());
+        assertEager();
+    }
+
+    private boolean isControllable(){
+        Set<Pair<Long,List<Long>>> visited = new HashSet<>();
+        Set<Pair<Long,List<Long>>> queue = new HashSet<>();
+        queue.add(Pair.create(director.getInitialState(),compositionInitial().state));
+        while(!queue.isEmpty()){
+            Pair<Long,List<Long>> p = queue.iterator().next();
+            queue.remove(p);
+            visited.add(p);
+
+            Long e1 = p.getFirst();
+            CompositionalState e2 = new CompositionalState(p.getSecond());
+            for(Action l : alphabet){
+                if(!controllables.contains(l) && e2.enabled(l) && director.getTransitions(e1).getImage(l).isEmpty())
+                    return false;
+                if(!director.getTransitions(e1).getImage(l).isEmpty()){
+                    assertTrue("Director has a transition that does not exist in the parallel composition",e2.enabled(l));
+                    Long e1p = director.getTransitions(e1).getImage(l).iterator().next();
+                    CompositionalState e2p = e2.destination(l);
+                    Pair<Long,List<Long>> pp = Pair.create(e1p,e2p.state);
+                    if(!queue.contains(pp) && !visited.contains(pp)) queue.add(pp);
+                }
+            }
+        }
+        return true;
+    }
+
+    private boolean isDirected(){
+        for(Long s : director.getStates()) {
+            int c = 0;
+            for (Pair<Action, Long> trans : director.getTransitions(s)) {
+                if (controllables.contains(trans.getFirst())) ++c;
+            }
+            if(c > 1) return false;
+        }
+        return true;
+    }
+
+    private void assertEager(){
+
+    }
+
+    private void assertSolution(){
+        assertTrue("Computed director is not safe",isSafe());
+        assertTrue("Computed director does not satisfy nonblocking property", isNonBlocking());
+    }
+
+    private boolean isSafe(){
+        Set<Pair<Long,List<Long>>> visited = new HashSet<>();
+        Set<Pair<Long,List<Long>>> queue = new HashSet<>();
+        queue.add(Pair.create(director.getInitialState(),compositionInitial().state));
+        while(!queue.isEmpty()){
+            Pair<Long,List<Long>> p = queue.iterator().next();
+            queue.remove(p);
+            visited.add(p);
+
+            Long e1 = p.getFirst();
+            CompositionalState e2 = new CompositionalState(p.getSecond());
+            if(e2.shouldBeIllegal()) return false;
+
+            for(Pair<Action,Long> trans : director.getTransitions(e1)){
+                Action l = trans.getFirst();
+                Long e1p = trans.getSecond();
+                CompositionalState e2p = e2.destination(l);
+                Pair<Long,List<Long>> pp = Pair.create(e1p,e2p.state);
+                if(!queue.contains(pp) && !visited.contains(pp)) queue.add(pp);
+            }
+        }
+        return true;
+    }
+
+    private boolean isNonBlocking(){
+        MarkedWithIllegalLTSImpl<Long,Action> reversedDirector = computeReversedLTS(director);
+        Set<Long> processing = new HashSet<>(director.getMarkedStates());
+        Set<Long> canReachMarked = new HashSet<>();
+        while(!processing.isEmpty()){
+            Long e = processing.iterator().next();
+            processing.remove(e);
+            canReachMarked.add(e);
+
+            for(Pair<Action,Long> trans : reversedDirector.getTransitions(e)){
+                Long parent = trans.getSecond();
+                if(!processing.contains(parent) && !canReachMarked.contains(parent))
+                    processing.add(parent);
+            }
+        }
+        return canReachMarked.equals(director.getStates());
+    }
+
+    private MarkedWithIllegalLTSImpl<Long,Action> computeReversedLTS(MarkedWithIllegalLTSImpl<Long,Action> lts){
+        MarkedWithIllegalLTSImpl<Long,Action> reverse = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
+        reverse.addStates(lts.getStates());
+        reverse.addActions(lts.getActions());
+        for (Long s : lts.getStates()){
+            for(Pair<Action, Long> child : lts.getTransitions(s)){
+                reverse.addTransition(child.getSecond(), child.getFirst(), s);
+            }
+        }
+        return reverse;
     }
 
     public Statistics getStatistics() {
