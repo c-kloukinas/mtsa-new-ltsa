@@ -107,7 +107,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         }
 
         private boolean areEquivalent(MarkedWithIllegalLTSImpl<Long, Action> E_i, Long ei, MarkedWithIllegalLTSImpl<Long, Action> E_j, Long ej, Map<Long,Long> f_s, Map<Long,Long> f_s_inverse, int j){
-            if(f_s.containsKey(ei) && f_s.get(ei) == ej) return true;
+            if(f_s.containsKey(ei) && f_s.get(ei).equals(ej)) return true;
             if(f_s.containsKey(ei) || f_s_inverse.containsKey(ej)) return false;
             if(E_i.isIllegal(ei) != E_j.isIllegal(ej)) return false;
             if(E_i.isMarked(ei) != E_j.isMarked(ej)) return false;
