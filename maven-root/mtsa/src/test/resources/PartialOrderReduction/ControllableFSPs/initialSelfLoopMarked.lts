@@ -9,4 +9,4 @@ marking = {a}
 nonblocking
 }
 
-heuristic ||DirectedController = Plant~{Goal}.
+partialOrderReduction ||DirectedController = Plant~{Goal}.

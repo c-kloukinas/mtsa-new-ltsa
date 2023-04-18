@@ -54,8 +54,6 @@ Cat(Cid=0) = Next[0],
 
 /*****************************************************************************/
 
-||Plant = (
-  forall [m:0..Mice-1] Mouse(m) || forall [c:0..Cats-1] Cat(c)).
 
 controllerSpec Goal = {
   controllable = {mouse[0..Mice-1].move[Area]}
@@ -63,6 +61,6 @@ controllerSpec Goal = {
   nonblocking
 }
 
-partialOrderReduction ||MonolithicController = Plant~{Goal}.
+partialOrderReduction ||MonolithicController = (forall [m:0..Mice-1] Mouse(m) || forall [c:0..Cats-1] Cat(c))~{Goal}.
 
 

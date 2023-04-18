@@ -255,19 +255,15 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
         statistics.clear();
         statistics.start();
 
-        //computar isomorfismos
         new IsomorphismComputator().computeIsomorphism();
 
-        //armar MarkedWithIllegalLTSImpl planta compacta
         MarkedWithIllegalLTSImpl<Long,Action> plant = partialOrderReductionParallelComposition();
 
-        //resolver en la compacta
         DirectedControllerSynthesisMonolithicDirector<Long,Action> dcs = new DirectedControllerSynthesisMonolithicDirector<Long,Action>();
         LTS<Long,Action> compactDirector = dcs.synthesize(plant,controllables,new HashSet<Action>());
 
         statistics.end();
 
-        //expandir la compacta para obtener el director posta (usando isomorfismos encontrados al principio)
         if(compactDirector != null){
             expand(compactDirector);
             statistics.setControllerUsedStates(director.getStates().size());
