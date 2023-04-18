@@ -331,7 +331,7 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
                 if(f_a.get(i).containsKey(l)) l = f_a.get(i).get(l);
                 else if(f_a_inverse.get(i).containsKey(l)) l = f_a_inverse.get(i).get(l);
             }
-        } //Dudoso! No me falta swappear una vez mas? Pensar...
+        }
 
         return l;
     }
