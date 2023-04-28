@@ -33,7 +33,7 @@ public class DCSFeatures<State, Action> {
 
     public HashMap<String, Integer> labels_idx = new HashMap<>();
 
-    public HashMap<Compostate,HashSet<String>> labelsThatReach;
+    public HashMap<Compostate<State, Action>,HashSet<String>> labelsThatReach;
 
     public ComponentWiseFeatures component_wise_features;
 
@@ -92,24 +92,29 @@ public class DCSFeatures<State, Action> {
         ComponentWiseFeatures(){}
     };
 
-    DCSFeatures(String labels_path, int max_frontier, boolean ra_feature, boolean context_features, int state_labels, boolean je_features, boolean nk_features,
-                boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature,
-                boolean only_boolean, CompositeState componentwise_info){
-        if(Objects.equals(labels_path, "mock"))
-            readLabels("mock");
-        else
-            readLabels(labels_path);
+    DCSFeatures(String features_path, String labels_path, int max_frontier, CompositeState componentwise_info){
+        HashMap<String, Integer> feature_values = null;
+        if(features_path != null){
+            feature_values = readFeatures(features_path);
+            if(labels_path != null){
+                readLabels(labels_path);
+            }
+        }
+        this.using_ra_feature = feature_values != null && feature_values.get("ra") == 1;
+        this.using_context_features = feature_values != null && feature_values.get("context") == 1;
+        this.state_labels_n = feature_values != null ? feature_values.get("state_labels") : 0;
+        this.using_je_feature = feature_values != null && feature_values.get("je") == 1;
+        this.using_nk_feature = feature_values != null && feature_values.get("nk") == 1;
+        this.using_prop_feature = feature_values != null && feature_values.get("prop") == 1;
+        this.using_visits_feature = feature_values != null && feature_values.get("visits") == 1;
+        this.only_boolean = feature_values != null && feature_values.get("boolean") == 1;
+        this.using_labelsThatReach_feature = feature_values != null && feature_values.get("ltr") == 1;
 
-        this.using_ra_feature = ra_feature;
-        this.using_context_features = context_features;
-        this.state_labels_n = state_labels;
-        this.using_je_feature = je_features;
-        this.using_nk_feature = nk_features;
-        this.using_prop_feature = prop_feature;
-        this.using_visits_feature = visits_feature;
-        this.only_boolean = only_boolean;
+        if(feature_values == null || feature_values.get("cbs") != 1){
+            componentwise_info = null;
+        }
+
         this.max_frontier = max_frontier;
-        this.using_labelsThatReach_feature = using_labelsThatReach_feature;
         this.methodFeatures = new LinkedList<>();
 
         /* this order is maintained for backward compatibility */
@@ -138,7 +143,7 @@ public class DCSFeatures<State, Action> {
             methodFeatures.add(this.visits_feature);
         }
         if(using_labelsThatReach_feature) {
-            labelsThatReach = new HashMap<Compostate,HashSet<String>>();
+            labelsThatReach = new HashMap<>();
             methodFeatures.add(labelsThatReach_feature);
         }
         if(componentwise_info != null){
@@ -384,20 +389,20 @@ public class DCSFeatures<State, Action> {
         @Override
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx) {
 
-
-            if(h.debugging) {
+            /* if(h.debugging) {
                 System.out.println("action");
                 System.out.println(a.action.toString());
 
                 System.out.println("labels that reach it:");
-            }
+            } */
+
             HashSet labels = getLabelsThatReach(a.state);
 
-            if(h.debugging)System.out.println(labels);
+            // if(h.debugging)System.out.println(labels);
 
             if(labels!=null)          a.feature_vector[start_idx] = toFloat(labels.contains(a.action.toString()));
             else a.feature_vector[start_idx] = 0;
-            if(h.debugging)System.out.println("result: " + a.feature_vector[start_idx]);
+            // if(h.debugging)System.out.println("result: " + a.feature_vector[start_idx]);
         }
 
         @Override
@@ -461,14 +466,14 @@ public class DCSFeatures<State, Action> {
 
     private final ComputeFeature<State, Action> philosopher_components_by_state = new ComputeFeature<>(){
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx){
-            if(h.debugging)System.out.println(a.state.toString());
+            // if(h.debugging)System.out.println(a.state.toString());
             List<State> childStates = h.dcs.getChildStates(a.state,a.action);
-            if(h.debugging)System.out.println("TO");
-            if(h.debugging)System.out.println(childStates.toString());
-            for(int i = 1 ; i < childStates.size(); ++i){
-                if(h.debugging)System.out.print(component_wise_features.dcs_state_index_to_machine_name.get(i)+ " : " + childStates.get(i) + ", ");
-            }
-            if(h.debugging)System.out.print("\n");
+            // if(h.debugging)System.out.println("TO");
+            // if(h.debugging)System.out.println(childStates.toString());
+            // for(int i = 1 ; i < childStates.size(); ++i){
+            //     if(h.debugging)System.out.print(component_wise_features.dcs_state_index_to_machine_name.get(i)+ " : " + childStates.get(i) + ", ");
+            // }
+            // if(h.debugging)System.out.print("\n");
             for (int i = 1 ; i < childStates.size() ; ++i){
 
                 String machine_name = component_wise_features.dcs_state_index_to_machine_name.get(i);
@@ -488,7 +493,7 @@ public class DCSFeatures<State, Action> {
                 if(!type.contains("_finish") && h.debugging) System.out.print("\n");
             }
 
-            if(h.debugging)System.out.println("Next transition");
+            // if(h.debugging)System.out.println("Next transition");
         }
         public int size(){
             return philosopher_num_states;
@@ -522,6 +527,23 @@ public class DCSFeatures<State, Action> {
             }
         }
         a.feature_vector[idx] = v;
+    }
+
+    public HashMap<String, Integer> readFeatures(String features_path){
+        HashMap<String, Integer> feature_values = new HashMap<>();
+        try {
+            Scanner reader = new Scanner(new File(features_path));
+            while (reader.hasNextLine()) {
+                String data = reader.nextLine();
+                String[] values = data.split(" ");
+                feature_values.put(values[0], Integer.parseInt(values[1]));
+            }
+            reader.close();
+        } catch (FileNotFoundException e) {
+            System.out.println("Could not open features file.");
+            e.printStackTrace();
+        }
+        return feature_values;
     }
 
     public void readLabels(String labels_path){

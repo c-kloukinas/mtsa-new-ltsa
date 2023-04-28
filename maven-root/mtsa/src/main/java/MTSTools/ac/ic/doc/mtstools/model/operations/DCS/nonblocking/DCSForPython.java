@@ -20,11 +20,9 @@ public class DCSForPython {
     public FloatBuffer input_buffer;
     DCSFeatures<Long, String> featureMaker;
 
-    public DCSForPython(String labels_path, int max_frontier, boolean ra_feature,
-                        boolean context_features, int state_labels, boolean je_features, boolean nk_features,
-                        boolean prop_feature, boolean visits_feature, boolean using_labelsThatReach_feature, boolean only_boolean, CompositeState ltss_init){
+    public DCSForPython(String features_path, String labels_path, int max_frontier, CompositeState ltss_init){
 
-        this.featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, using_labelsThatReach_feature, only_boolean, ltss_init);
+        this.featureMaker = new DCSFeatures<>(features_path, labels_path, max_frontier, ltss_init);
         ByteBuffer bb = ByteBuffer.allocateDirect(featureMaker.n_features*4*max_frontier);
         bb.order(ByteOrder.nativeOrder());
         this.input_buffer = bb.asFloatBuffer();
@@ -100,7 +98,7 @@ public class DCSForPython {
         String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/TL/TL-2-2.fsp";
         // This main is for testing purposes only
         CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
-        DCSForPython env = new DCSForPython("/home/marco/Desktop/Learning-Synthesis/labels/TL.txt", 10000, false, true, 1, true, false, true, true, false, false, ltss_init);
+        DCSForPython env = new DCSForPython(null, null,10000, ltss_init);
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){

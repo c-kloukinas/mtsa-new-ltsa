@@ -150,7 +150,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     public int max_frontier = 1000000;
 
-    /** Only used with mock agent (random agent) **/
+    /** Only used with random agent **/
     Random rand = new Random();
 
     public DCSFeatures<State, Action> featureMaker;
@@ -181,7 +181,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             bb.order(ByteOrder.nativeOrder());
             this.setFeaturesBuffer(bb.asFloatBuffer());
 
-            if(!model_path.equals("mock")) {
+            if(!model_path.equals("random")) {
                 this.ortEnv = OrtEnvironment.getEnvironment();
                 try {
                     OrtSession.SessionOptions opts = new OrtSession.SessionOptions();
@@ -216,11 +216,10 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public Pair<Compostate<State, Action>, HAction<State, Action>> getNextAction() {
         filterFrontier();
         ActionWithFeatures<State, Action> stateAction;
-        if(Objects.equals(model_path, "mock")){
+        if(Objects.equals(model_path, "random")){
             if(debugging) computeFeatures();
             int selected = rand.nextInt(explorationFrontier.size());
             if(debugging) {
-
                 for (int i = 0; i < explorationFrontier.size(); i++) System.out.print("0 ");
                 System.out.println();
                 System.out.println(selected);
@@ -557,22 +556,15 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     public static void main(String[] args) {
         CmdLineParser cmdParser= new CmdLineParser();
-        CmdLineParser.Option filename_opt = cmdParser.addStringOption('i', "file");
+        CmdLineParser.Option fsp_path_opt = cmdParser.addStringOption('i', "file");
         CmdLineParser.Option model_path_opt = cmdParser.addStringOption('m', "model");
+        CmdLineParser.Option features_path_opt = cmdParser.addStringOption('c', "features");
         CmdLineParser.Option labels_path_opt = cmdParser.addStringOption('l', "labels");
-        CmdLineParser.Option ra_feature_opt = cmdParser.addBooleanOption('r', "ra_feature");
-        CmdLineParser.Option context_features_opt = cmdParser.addBooleanOption('c', "context_features");
-        CmdLineParser.Option state_labels_opt = cmdParser.addIntegerOption('s', "state_labels");
-        CmdLineParser.Option just_explored_feature_opt = cmdParser.addBooleanOption('j', "just_explored");
-        CmdLineParser.Option debug_opt = cmdParser.addBooleanOption('d', "debug");
-        CmdLineParser.Option nk_feature_opt = cmdParser.addBooleanOption('n', "nk");
-        CmdLineParser.Option prop_feature_opt = cmdParser.addBooleanOption('p', "prop");
-        CmdLineParser.Option visits_feature_opt = cmdParser.addBooleanOption('v', "visits_feature");
-        CmdLineParser.Option only_boolean_opt = cmdParser.addBooleanOption('b', "only_boolean");
+
         CmdLineParser.Option max_frontier_opt = cmdParser.addIntegerOption('f', "max_frontier");
         CmdLineParser.Option expansion_budget = cmdParser.addIntegerOption('e',"expbud");
-        CmdLineParser.Option labelsThatReach_opt = cmdParser.addBooleanOption('t',"labelsThatReach");
-        CmdLineParser.Option components_by_state_opt = cmdParser.addBooleanOption('z',"components_by_state");
+        CmdLineParser.Option debug_opt = cmdParser.addBooleanOption('d', "debug");
+
         try {
             cmdParser.parse(args);
         } catch (CmdLineParser.OptionException e) {
@@ -580,31 +572,21 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             System.exit(0);
         }
 
-        String filename = (String)cmdParser.getOptionValue(filename_opt);
+        String fsp_path = (String)cmdParser.getOptionValue(fsp_path_opt);
         String model_path = (String)cmdParser.getOptionValue(model_path_opt);
+        String features_path = (String)cmdParser.getOptionValue(features_path_opt);
         String labels_path = (String)cmdParser.getOptionValue(labels_path_opt);
 
-
-        boolean ra_feature = optToBool(cmdParser, ra_feature_opt);
-        boolean context_features = optToBool(cmdParser, context_features_opt);
-        int state_labels = (Integer) cmdParser.getOptionValue(state_labels_opt);
-        boolean je_features = optToBool(cmdParser, just_explored_feature_opt);
-        boolean nk_features = optToBool(cmdParser, nk_feature_opt);
-        boolean prop_feature = optToBool(cmdParser, prop_feature_opt);
-        boolean visits_feature = optToBool(cmdParser, visits_feature_opt);
-        boolean only_boolean = optToBool(cmdParser, only_boolean_opt);
-        boolean debugging = optToBool(cmdParser, debug_opt);
-        boolean labelsThatReach = optToBool(cmdParser, labelsThatReach_opt);
-        int max_frontier = (Integer) cmdParser.getOptionValue(max_frontier_opt);
+        Integer max_frontier = (Integer)cmdParser.getOptionValue(max_frontier_opt);
         Integer expansionBudgetValue = (Integer)cmdParser.getOptionValue(expansion_budget);
-        boolean components_by_state = optToBool(cmdParser, components_by_state_opt);
+        boolean debugging = optToBool(cmdParser, debug_opt);
 
         try {
-            Pair<CompositeState, LTSOutput> c = compileFSP(filename);
-            if(expansionBudgetValue!=null) DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue.intValue();;
+            Pair<CompositeState, LTSOutput> c = compileFSP(fsp_path);
+            if(expansionBudgetValue!=null) DirectedControllerSynthesisNonBlocking.expansion_budget = expansionBudgetValue;
 
             DirectedControllerSynthesisNonBlocking.mode = DirectedControllerSynthesisNonBlocking.HeuristicMode.TrainedAgent;
-            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(labels_path, max_frontier, ra_feature, context_features, state_labels, je_features, nk_features, prop_feature, visits_feature, labelsThatReach ,only_boolean, components_by_state ? c.getFirst() : null);
+            DCSFeatures<Long, String> featureMaker = new DCSFeatures<>(features_path, labels_path, max_frontier, c.getFirst());
             FeatureBasedExplorationHeuristic<Long, String> heuristic = new FeatureBasedExplorationHeuristic<>(model_path, featureMaker, debugging);
 
             TransitionSystemDispatcher.hcs(heuristic, c.getFirst(), new LTSOutput() {
