@@ -28,6 +28,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public int closed_potentially_winning_loops = 0;
     public Compostate<State, Action> lastExpandedTo = null;
     public Compostate<State, Action> lastExpandedFrom = null;
+
+    ActionWithFeatures<Long, String> lastExpandedStateAction = null;
     List<HashMap<State, Integer>> visitCounts;
     public float explorationPercentage = 0;
     public int problem_n, problem_k;

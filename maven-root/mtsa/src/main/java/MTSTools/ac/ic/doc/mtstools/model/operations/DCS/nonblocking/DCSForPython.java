@@ -92,6 +92,24 @@ public class DCSForPython {
             this.heuristic.filterFrontier();
             this.heuristic.computeFeatures();
         }
+        this.heuristic.lastExpandedStateAction = stateAction;
+    }
+
+    public int[] lastExpandedHashes(){
+        int[] hashes= {this.heuristic.lastExpandedFrom.hashCode(),
+                this.heuristic.lastExpandedStateAction.action.hashCode(),
+                this.heuristic.lastExpandedTo.hashCode(),
+                this.heuristic.lastExpandedTo.marked? 1:0};
+
+        return hashes;
+    }
+    public String[] lastExpandedStringIdentifiers(){
+        String[] hashes= {this.heuristic.lastExpandedFrom.toString(),
+                this.heuristic.lastExpandedStateAction.action.toString(),
+                this.heuristic.lastExpandedTo.toString(),
+                this.heuristic.lastExpandedTo.marked? "1":"0"};
+
+        return hashes;
     }
 
     public static void main(String[] args) throws OrtException {
