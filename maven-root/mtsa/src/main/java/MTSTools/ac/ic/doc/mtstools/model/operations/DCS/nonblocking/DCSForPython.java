@@ -5,11 +5,15 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
+import java.util.HashMap;
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 
 import ai.onnxruntime.OrtException;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
+import org.junit.Test;
 
 import static org.junit.Assert.*;
 
@@ -20,12 +24,15 @@ public class DCSForPython {
     public FloatBuffer input_buffer;
     DCSFeatures<Long, String> featureMaker;
 
+    public boolean started_synthesis;
     public DCSForPython(String features_path, String labels_path, int max_frontier, CompositeState ltss_init){
 
         this.featureMaker = new DCSFeatures<>(features_path, labels_path, max_frontier, ltss_init);
         ByteBuffer bb = ByteBuffer.allocateDirect(featureMaker.n_features*4*max_frontier);
         bb.order(ByteOrder.nativeOrder());
         this.input_buffer = bb.asFloatBuffer();
+        this.started_synthesis = false;
+
     }
 
     /** restarts synthesis for a given fsp */
@@ -51,6 +58,7 @@ public class DCSForPython {
         this.dcs.setupInitialState();
         this.heuristic.filterFrontier();
         this.heuristic.computeFeatures();
+        this.started_synthesis = false;
     }
 
     public FloatBuffer getBuffer(){
@@ -85,6 +93,15 @@ public class DCSForPython {
         return dcs.isFinished();
     }
 
+    public Set<String> all_transition_labels(){
+        if(!started_synthesis) System.out.println("Transition labels not computed yet, synthesis pending.");
+
+        return (Set<String>) this.dcs.alphabet.actions;
+
+    }
+    public Set<String> all_transition_types(){
+        return this.featureMaker.labels_idx.keySet();
+    }
     public void expandAction(int idx){
         ActionWithFeatures<Long, String> stateAction = heuristic.removeFromFrontier(idx);
         dcs.expand(stateAction.state, stateAction.action);
@@ -93,13 +110,16 @@ public class DCSForPython {
             this.heuristic.computeFeatures();
         }
         this.heuristic.lastExpandedStateAction = stateAction;
+        int o = 0;
     }
 
     public int[] lastExpandedHashes(){
         int[] hashes= {this.heuristic.lastExpandedFrom.hashCode(),
                 this.heuristic.lastExpandedStateAction.action.hashCode(),
                 this.heuristic.lastExpandedTo.hashCode(),
-                this.heuristic.lastExpandedTo.marked? 1:0};
+                this.heuristic.lastExpandedTo.marked? 1:0,
+                this.heuristic.lastExpandedStateAction.action.isControllable()? 1:0
+        };
 
         return hashes;
     }
@@ -107,7 +127,8 @@ public class DCSForPython {
         String[] hashes= {this.heuristic.lastExpandedFrom.toString(),
                 this.heuristic.lastExpandedStateAction.action.toString(),
                 this.heuristic.lastExpandedTo.toString(),
-                this.heuristic.lastExpandedTo.marked? "1":"0"};
+                this.heuristic.lastExpandedTo.marked? "1":"0",
+                this.heuristic.lastExpandedStateAction.action.isControllable()? "1":"0"};
 
         return hashes;
     }
@@ -117,6 +138,7 @@ public class DCSForPython {
         // This main is for testing purposes only
         CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
         DCSForPython env = new DCSForPython(null, null,10000, ltss_init);
+
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
