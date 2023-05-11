@@ -65,8 +65,8 @@ public class DirectedControllerSynthesisPartialOrderReduction<State, Action> {
 
             //iterar sobre biyecciones de (A_E_i - A_E_j) en (A_E_j - A_E_i) a ver si alguna sirve
             MarkedWithIllegalLTSImpl<Long, Action> E_i = ltss.get(i), E_j= ltss.get(j);
-            Set<Action> left = new HashSet<>(E_i.getActions()); left.removeAll(E_j.getActions());
-            Set<Action> right = new HashSet<>(E_j.getActions()); right.removeAll(E_i.getActions());
+            Set<Action> left = new TreeSet<>(E_i.getActions()); left.removeAll(E_j.getActions());
+            Set<Action> right = new TreeSet<>(E_j.getActions()); right.removeAll(E_i.getActions());
             return aBiyectiveFunctionForActionsExist(haveSameEffectInOtherComponents,E_i,E_j,i,j,left,right);
         }
 
