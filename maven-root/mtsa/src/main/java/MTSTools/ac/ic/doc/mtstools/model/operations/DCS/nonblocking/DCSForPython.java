@@ -105,12 +105,11 @@ public class DCSForPython {
     public void expandAction(int idx){
         ActionWithFeatures<Long, String> stateAction = heuristic.removeFromFrontier(idx);
         dcs.expand(stateAction.state, stateAction.action);
-        if(!dcs.isFinished()){
-            this.heuristic.filterFrontier();
+        if(this.frontierSize()>0){
+            //this.heuristic.filterFrontier();
             this.heuristic.computeFeatures();
         }
         this.heuristic.lastExpandedStateAction = stateAction;
-        int o = 0;
     }
 
     public int[] lastExpandedHashes(){
@@ -134,7 +133,7 @@ public class DCSForPython {
     }
 
     public static void main(String[] args) throws OrtException {
-        String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/TL/TL-2-2.fsp";
+        String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/BW/BW-3-3.fsp";
         // This main is for testing purposes only
         CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
         DCSForPython env = new DCSForPython(null, null,10000, ltss_init);
@@ -143,12 +142,13 @@ public class DCSForPython {
 
         for(int i = 0; i < 10; i++){
             env.startSynthesis(FSP_path);
-            while (!env.isFinished()) {
+            while (env.frontierSize()>0) {
                 /*for(ActionWithFeatures<Long, String> action : env.heuristic.explorationFrontier){
                     System.out.println(action);
                 }*/
                 env.expandAction(rand.nextInt(env.frontierSize()));
             }
+            int y = 0;
         }
     }
 }

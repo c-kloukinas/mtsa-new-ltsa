@@ -12,7 +12,7 @@ public abstract class DirectedControllerSynthesis<State, Action> {
     public abstract void setHeuristic(ExplorationHeuristic<State, Action> heuristic);
 
     @SuppressWarnings("unchecked")
-    public abstract LTS<Long, Action> synthesize(
+    public abstract LTS<Long, Action>   synthesize(
         List<LTS<State, Action>> ltss,
         Set<Action> controllable,
         boolean reachability,

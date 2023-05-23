@@ -277,7 +277,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         heuristic.notifyExpandingState(state, action, child);
         statistics.endHeuristicTime();
 
-        open(state, action, child);
+        //open(state, action, child);
 
         child.setExpanded();
 
@@ -319,7 +319,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
      *  (or closes a loop over non-marked states) it propagates an error. */
     private void open(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> child) {
 
-        assertTrue("Attempted to expand from goal or error state", isNone(parent));
+        //assertTrue("Attempted to expand from goal or error state", isNone(parent));
         //System.err.printLn("opening from " + parent.toString() + " using " + action.toString() + " to " + child.toString());
 
         if (isError(child) || child.heuristicStronglySuggestsIsError) {
