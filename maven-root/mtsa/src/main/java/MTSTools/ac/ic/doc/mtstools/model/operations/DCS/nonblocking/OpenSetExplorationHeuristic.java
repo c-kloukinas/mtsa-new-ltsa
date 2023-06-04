@@ -130,7 +130,10 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void expansionDone(Compostate<State, Action> state, HAction<State, Action> action, Compostate<State, Action> child) {
-        if (state.isControlled() && state.isStatus(Status.NONE) && !fullyExplored(state)) {
+        if (/*state.isControlled() && */ // si no me equivoco, comentar esto hace que
+        // siempre se re-agregue el padre al open; es decir, el open actua como una
+        // simple cola de prioridad de toda la exploración
+         state.isStatus(Status.NONE) && !fullyExplored(state)) {
             open(state);
         }
     }
