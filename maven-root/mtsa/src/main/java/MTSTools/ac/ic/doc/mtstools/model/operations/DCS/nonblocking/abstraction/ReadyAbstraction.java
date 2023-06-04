@@ -93,6 +93,15 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
         @Override
         public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
+            // Esto intenta simular lo que hace el open, que es no re-abrir los estados no controllables
+            // La idea es pirorizar los estados controlables acá, así se puede meter todo en el open.
+            if (c1.isControlled() && !c2.isControlled()) {
+                return -1;
+            }
+            if (!c1.isControlled() && c2.isControlled()) {
+                return 1;
+            }
+
             Recommendation<State, Action> r1 = c1.peekRecommendation();
             Recommendation<State, Action> r2 = c2.peekRecommendation();
 
