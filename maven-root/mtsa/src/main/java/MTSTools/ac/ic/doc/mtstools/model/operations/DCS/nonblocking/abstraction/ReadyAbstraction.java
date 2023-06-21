@@ -72,11 +72,17 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final List<LTS<State, Action>> ltss;
     private final Alphabet<State, Action> alphabet;
     private final List<Set<State>> defaultTargets;
+    private final List<Set<State>> dummyEmptyGoals;
     private List<Set<State>> knownMarked;
     private List<Set<State>> goals;
 
     /** Whether the debug log is activated or not. */
     private final static Boolean DEBUG_LOG = false;
+
+    // Variantes de experimentación
+    private final static Boolean CONSIDERAR_GOALS = true;
+    private final static Boolean CONSIDERAR_ESTRUCTURA = true;
+    private final static Boolean INTENTA_SIMULAR_OPEN = false;
 
     /** Used to log internal RA calculations for debugging purposes. */
     private static void debugLog(Object log, Object... strFmtArgs) {
@@ -93,13 +99,15 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
         @Override
         public int compare(Compostate<State, Action> c1, Compostate<State, Action> c2) {
-            // Esto intenta simular lo que hace el open, que es no re-abrir los estados no controllables
-            // La idea es pirorizar los estados controlables acá, así se puede meter todo en el open.
-            if (c1.isControlled() && !c2.isControlled()) {
-                return -1;
-            }
-            if (!c1.isControlled() && c2.isControlled()) {
-                return 1;
+            if (INTENTA_SIMULAR_OPEN) {
+                // Esto intenta simular lo que hace el open, que es no re-abrir los estados no controllables
+                // La idea es pirorizar los estados controlables acá, así se puede meter todo en el open.
+                if (c1.isControlled() && !c2.isControlled()) {
+                    return -1;
+                }
+                if (!c1.isControlled() && c2.isControlled()) {
+                    return 1;
+                }
             }
 
             Recommendation<State, Action> r1 = c1.peekRecommendation();
@@ -117,18 +125,22 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             int controllable2 = r2.getAction().isControllable() ? 1 : 0;
             int result = controllable1 - controllable2;
 
-            
+
             if (result == 0 && controllable1 == 0) { // If both uncontrollable
                 result = r2.compareTo(r1);
             } else if (result == 0 && controllable1 == 1) { //  If both controllable
-                if (c1.uncontrollablesCount == 0 && c2.uncontrollablesCount > 0) {
-                    result = -1;
-                } else if (c2.uncontrollablesCount == 0 && c1.uncontrollablesCount > 0) {
-                    result = 1;
-                } else if (c1.getControllablesExpandedCount() == 0 && c2.getControllablesExpandedCount() > 0) {
+                if (CONSIDERAR_ESTRUCTURA) {
+                    if (c1.uncontrollablesCount == 0 && c2.uncontrollablesCount > 0) {
                         result = -1;
-                } else if (c2.getControllablesExpandedCount() == 0 && c1.getControllablesExpandedCount() > 0) {
+                    } else if (c2.uncontrollablesCount == 0 && c1.uncontrollablesCount > 0) {
                         result = 1;
+                    } else if (c1.getControllablesExpandedCount() == 0 && c2.getControllablesExpandedCount() > 0) {
+                            result = -1;
+                    } else if (c2.getControllablesExpandedCount() == 0 && c1.getControllablesExpandedCount() > 0) {
+                            result = 1;
+                    } else {
+                        result = r1.compareTo(r2);
+                    }
                 } else {
                     result = r1.compareTo(r2);
                 }
@@ -152,6 +164,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         this.ltss = ltss;
         this.alphabet = alphabet;
         this.defaultTargets = defaultTargets;
+        this.dummyEmptyGoals = new ArrayList<>(this.ltss.size());
+        for (int i = 0; i < this.ltss.size(); ++i) {
+            this.dummyEmptyGoals.add(new HashSet<>());
+        }
         stash = new ArrayList<>(this.ltss.size());
         cache = new HashMap<>();
 
@@ -205,7 +221,11 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked, List<Set<State>> goals) {
         if (!compostate.isEvaluated()) {
             this.knownMarked = knownMarked;
-            this.goals = goals;
+            if (!CONSIDERAR_GOALS) {
+                this.goals = dummyEmptyGoals;
+            } else {
+                this.goals = goals;
+            }
             clear();
             buildRA(compostate);
             evaluateRA(compostate);
@@ -466,6 +486,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private void extractRecommendations(Compostate<State, Action> compostate) {
         compostate.setupRecommendations();
         // TODO: maybe move this 'explored' to a method in compostate
+        // TODO: optimizable, tener las exploradas precomputadas en el compostate
         HashSet<HAction<State, Action>> explored = new HashSet<>();
         for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : compostate.getExploredChildren()) {
             HAction<State, Action> action = transition.getFirst();

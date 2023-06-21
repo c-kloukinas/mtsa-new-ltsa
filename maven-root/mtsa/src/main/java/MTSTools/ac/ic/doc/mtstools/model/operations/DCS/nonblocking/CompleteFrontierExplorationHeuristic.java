@@ -30,6 +30,9 @@ public class CompleteFrontierExplorationHeuristic<State, Action> implements Expl
     private List<Set<State>> goals;
     public Integer seq = 0; // TODO: document
 
+    // Variantes de experimentación
+    private final static Boolean RECOMPUTAR_ESTIMATES = true;
+
     public CompleteFrontierExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
             DirectedControllerSynthesisNonBlocking.HeuristicMode mode) {
@@ -77,6 +80,7 @@ public class CompleteFrontierExplorationHeuristic<State, Action> implements Expl
     }
 
     private void recomputeEstimates() {
+        if (!RECOMPUTAR_ESTIMATES) return;
         boolean update = false;
         for (Compostate<State,Action> state : this.frontier) {
             if (state.seq < this.seq) {
