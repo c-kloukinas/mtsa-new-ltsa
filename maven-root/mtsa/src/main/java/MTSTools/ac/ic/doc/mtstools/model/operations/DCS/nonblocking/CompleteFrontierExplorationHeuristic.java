@@ -31,7 +31,7 @@ public class CompleteFrontierExplorationHeuristic<State, Action> implements Expl
     public Integer seq = 0; // TODO: document
 
     // Variantes de experimentación
-    private final static Boolean RECOMPUTAR_ESTIMATES = true;
+    private final static Boolean RECOMPUTAR_ESTIMATES = false;
 
     public CompleteFrontierExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
