@@ -80,8 +80,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final static Boolean DEBUG_LOG = false;
 
     // Variantes de experimentación
-    private final static Boolean CONSIDERAR_GOALS = true;
-    private final static Boolean CONSIDERAR_ESTRUCTURA = false;
+    private final static Boolean CONSIDERAR_GOALS = false;
+    private final static Boolean CONSIDERAR_ESTRUCTURA = true;
     private final static Boolean INTENTA_SIMULAR_OPEN = false;
 
     /** Used to log internal RA calculations for debugging purposes. */
