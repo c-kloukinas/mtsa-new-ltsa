@@ -45,10 +45,10 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<State, Action>, Integer>>> manyStepsReachableStates;
 
     /** Subset of the manyStepsReachableState map, containing only which
-     *  marked states can be reached from a given source. This map keeps
+     *  marked or "goal" states can be reached from a given source. This map keeps
      *  aliasing/sharing with the other and it is used only to speed up
      *  iteration while looking for marked states to reach. */
-    private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<State, Action>, Integer>>> markedReachableStates;
+    private Map<HState<State, Action>, Map<HState<State, Action>, Map<HAction<State, Action>, Integer>>> markedOrGoalReachableStates;
 
     /** Maps for each state which actions can be reached.
      *  It also stores which actions lead from source to desired action and in how many local steps. */
@@ -72,7 +72,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final List<LTS<State, Action>> ltss;
     private final Alphabet<State, Action> alphabet;
     private final List<Set<State>> defaultTargets;
-    private final List<Set<State>> dummyEmptyGoals;
     private List<Set<State>> knownMarked;
     private List<Set<State>> goals;
 
@@ -80,7 +79,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private final static Boolean DEBUG_LOG = false;
 
     // Variantes de experimentación
-    private final static Boolean CONSIDERAR_GOALS = false;
+    private final static Boolean CONSIDERAR_GOALS = true;
     private final static Boolean CONSIDERAR_ESTRUCTURA = true;
     private final static Boolean INTENTA_SIMULAR_OPEN = false;
 
@@ -164,9 +163,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         this.ltss = ltss;
         this.alphabet = alphabet;
         this.defaultTargets = defaultTargets;
-        this.dummyEmptyGoals = new ArrayList<>(this.ltss.size());
+        this.goals = new ArrayList<>(this.ltss.size());
         for (int i = 0; i < this.ltss.size(); ++i) {
-            this.dummyEmptyGoals.add(new HashSet<>());
+            this.goals.add(new HashSet<>());
         }
         stash = new ArrayList<>(this.ltss.size());
         cache = new HashMap<>();
@@ -186,7 +185,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
         fresh = new QueueSet<>();
         actionsToLTS = new InitMap<>(HashSet.class);
         manyStepsReachableStates = new InitMap<>(HashMap.class);
-        markedReachableStates = new InitMap<>(HashMap.class);
+        markedOrGoalReachableStates = new InitMap<>(HashMap.class);
         manyStepsReachableActions = new InitMap<>(HashMap.class);
         m0Cache = new HashMap<>();
         m1Cache = new HashMap<>();
@@ -199,7 +198,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     private void init() {
         computeActionsToLTS();
         computeReachableStates();
-        computeMarkedReachableStates();
+        computeMarkedOrGoalReachableStates();
         computeReachableActions();
     }
 
@@ -221,10 +220,9 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked, List<Set<State>> goals) {
         if (!compostate.isEvaluated()) {
             this.knownMarked = knownMarked;
-            if (!CONSIDERAR_GOALS) {
-                this.goals = dummyEmptyGoals;
-            } else {
+            if (CONSIDERAR_GOALS) {
                 this.goals = goals;
+                computeMarkedOrGoalReachableStates();
             }
             clear();
             buildRA(compostate);
@@ -287,7 +285,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             Set<State> markedStates = this.defaultTargets.get(lts);
             Set<State> knownMarked  = this.knownMarked.get(lts);
             Set<State> goals  = this.goals.get(lts);
-            Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedReachableStatesFromSource = markedReachableStates.get(s);
+            Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedOrGoalReachableStatesFromSource = markedOrGoalReachableStates.get(s);
             for (Pair<Action,State> transitions : s.getTransitions()) {
                 HAction<State, Action> l = this.alphabet.getHAction(transitions.getFirst());
                 State t = transitions.getSecond();
@@ -307,7 +305,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                 if (!(mt == -1 || (mt == 1 && goals.isEmpty() && knownMarked.isEmpty()))) { // already best, skip search
                     if (s.state.equals(t)) // a self-loop
                         continue;
-                    for (HState<State, Action> g : markedReachableStatesFromSource.keySet()) { // search for best
+                    for (HState<State, Action> g : markedOrGoalReachableStatesFromSource.keySet()) { // search for best
                         Integer mg;
                         if (goals.contains(g.state)) {
                             mg = -1;
@@ -316,7 +314,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                         } else {
                             mg = 1;
                         }
-                        Integer dg = markedReachableStatesFromSource.get(g).get(l);
+                        Integer dg = markedOrGoalReachableStatesFromSource.get(g).get(l);
                         if (dg == null)
                             continue;
                         if (mg < mt || (mg == mt && dg < dt)) {
@@ -424,7 +422,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             HDist shortLts = shortest.get(lts);
             if (shortLts == HDist.chasm) {
                 HState<State, Action> s = buildHState(lts, compostate.getStates().get(lts));
-                Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedStatesReachableFroms = markedReachableStates.get(s);
+                Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedStatesReachableFroms = markedOrGoalReachableStates.get(s);
                 for (Entry<HState<State, Action>, Map<HAction<State, Action>, Integer>> entry : markedStatesReachableFroms.entrySet()) {
                     HState<State, Action> t = entry.getKey();
                     Integer m;
@@ -587,14 +585,18 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     }
 
 
-    /** Computes for each state in each LTS which other *marked* states can reach and in how many steps. */
-    private void computeMarkedReachableStates() {
+    /** Computes for each state in each LTS which other *marked* or *goal* states can reach and in how many steps. */
+    private void computeMarkedOrGoalReachableStates() {
+        markedOrGoalReachableStates = new InitMap<>(HashMap.class);
         for (HState<State, Action> source : manyStepsReachableStates.keySet()) {
-            Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedStatesFromSource = markedReachableStates.get(source);
+            Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> markedOrGoalStatesFromSource = markedOrGoalReachableStates.get(source);
             Map<HState<State, Action>, Map<HAction<State, Action>, Integer>> reachableStatesFromSource = manyStepsReachableStates.get(source);
             for (HState<State, Action> destination : reachableStatesFromSource.keySet()) {
-                if (destination.marked/*isMarked()*/)
-                    markedStatesFromSource.put(destination, reachableStatesFromSource.get(destination));
+                if (
+                    destination.marked ||
+                    (!destination.state.equals(-1L) && this.goals.get(destination.lts).contains(destination.state))
+                )
+                    markedOrGoalStatesFromSource.put(destination, reachableStatesFromSource.get(destination));
             }
         }
     }
