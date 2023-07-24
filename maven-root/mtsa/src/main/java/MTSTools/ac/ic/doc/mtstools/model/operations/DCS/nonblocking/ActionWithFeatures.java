@@ -4,14 +4,14 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.abstraction.
 import java.util.List;
 
 public class ActionWithFeatures<State, Action> {
-    HAction<State, Action> action;
-    Compostate<State, Action> state;
-    Compostate<State, Action> child;
-    List<State> childStates;
-    FeatureBasedExplorationHeuristic<State, Action> heuristic;
-    boolean childMarked;
+    public HAction<State, Action> action;
+    public Compostate<State, Action> state;
+    public Compostate<State, Action> child;
+    public List<State> childStates;
+    public FeatureBasedExplorationHeuristic<State, Action> heuristic;
+    public boolean childMarked;
 
-    float[] feature_vector;
+    public float[] feature_vector;
 
     ActionWithFeatures(Compostate<State, Action> state, HAction<State, Action> action, FeatureBasedExplorationHeuristic<State, Action> heuristic) {
 

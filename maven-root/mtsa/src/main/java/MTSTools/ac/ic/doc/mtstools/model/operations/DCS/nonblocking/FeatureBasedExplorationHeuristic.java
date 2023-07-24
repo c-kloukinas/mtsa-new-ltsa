@@ -29,7 +29,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
     public Compostate<State, Action> lastExpandedTo = null;
     public Compostate<State, Action> lastExpandedFrom = null;
 
-    ActionWithFeatures<Long, String> lastExpandedStateAction = null;
+    public ActionWithFeatures<Long, String> lastExpandedStateAction = null;
     List<HashMap<State, Integer>> visitCounts;
     public float explorationPercentage = 0;
     public int problem_n, problem_k;

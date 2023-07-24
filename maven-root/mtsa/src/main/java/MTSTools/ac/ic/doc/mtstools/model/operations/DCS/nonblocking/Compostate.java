@@ -114,7 +114,7 @@ public class Compostate<State, Action> {
     public int unexploredTransitions;
 
     /** Number of uncontrollable transitions that were not yet expanded by DCS */
-    int uncontrollableUnexploredTransitions;
+    public int uncontrollableUnexploredTransitions;
 
     Map<HAction<State, Action>, List<State>> actionChildStates;
 

@@ -19,8 +19,8 @@ import static org.junit.Assert.*;
 
 /** This class can be used from python with jpype */
 public class DCSForPython {
-    private FeatureBasedExplorationHeuristic<Long, String> heuristic;
-    private DirectedControllerSynthesisNonBlocking<Long, String> dcs;
+    public FeatureBasedExplorationHeuristic<Long, String> heuristic;
+    public DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     public FloatBuffer input_buffer;
     DCSFeatures<Long, String> featureMaker;
 
@@ -110,7 +110,6 @@ public class DCSForPython {
             this.heuristic.computeFeatures();
         }
         this.heuristic.lastExpandedStateAction = stateAction;
-        int o = 0;
     }
 
     public int[] lastExpandedHashes(){
@@ -134,9 +133,10 @@ public class DCSForPython {
     }
 
     public static void main(String[] args) throws OrtException {
-        String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/TL/TL-2-2.fsp";
+        String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/AT/AT-2-2.fsp";
         // This main is for testing purposes only
         CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
+
         DCSForPython env = new DCSForPython(null, null,10000, ltss_init);
 
         Random rand = new Random();

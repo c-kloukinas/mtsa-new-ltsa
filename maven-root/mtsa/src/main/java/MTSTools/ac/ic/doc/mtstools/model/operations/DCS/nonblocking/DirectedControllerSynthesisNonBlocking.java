@@ -85,7 +85,7 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
     public List<Set<State>> defaultTargets;
 
     /** Initial state. */
-    private Compostate<State, Action> initial;
+    public Compostate<State, Action> initial;
 
     /** Statistic information about the procedure. */
     final public Statistics statistics = new Statistics();
