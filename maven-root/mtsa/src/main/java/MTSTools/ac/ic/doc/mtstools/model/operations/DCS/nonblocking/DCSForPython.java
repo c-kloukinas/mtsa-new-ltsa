@@ -22,7 +22,7 @@ public class DCSForPython {
     public FeatureBasedExplorationHeuristic<Long, String> heuristic;
     public DirectedControllerSynthesisNonBlocking<Long, String> dcs;
     public FloatBuffer input_buffer;
-    DCSFeatures<Long, String> featureMaker;
+    public DCSFeatures<Long, String> featureMaker;
 
     public boolean started_synthesis;
     public DCSForPython(String features_path, String labels_path, int max_frontier, CompositeState ltss_init){
@@ -92,7 +92,10 @@ public class DCSForPython {
     public boolean isFinished(){
         return dcs.isFinished();
     }
-
+    public void set_initial_as_none(){
+        this.dcs.initial.setStatus(Status.NONE);
+        return;
+    }
     public Set<String> all_transition_labels(){
         if(!started_synthesis) System.out.println("Transition labels not computed yet, synthesis pending.");
 

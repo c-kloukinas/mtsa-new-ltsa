@@ -137,7 +137,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
 
     /** List of actions available for expanding **/
     public ArrayList<ActionWithFeatures<State, Action>> explorationFrontier;
-
+    public ArrayList<ActionForPython<State, Action>> allActionsWFNoFrontier;
     ReadyAbstraction<State, Action> ra;
 
     /** Environment for running the neural network of the agent **/
@@ -195,6 +195,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             }
         }
         this.explorationFrontier = new ArrayList<>();
+        this.allActionsWFNoFrontier = new ArrayList<>();
 
         this.visitCounts = new ArrayList<>();
         for(int i = 0; i < dcs.ltssSize; i++) this.visitCounts.add(new HashMap<>());
@@ -326,7 +327,8 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
                 state.addTargets(state);
         }
         addActionLabelToState(state, action, parent);
-        if(featureMaker.using_labelsThatReach_feature) featureMaker.update_child_labelsThatReach(parent,action,state);
+        ActionForPython<State, Action> actionNoFeatures = new ActionForPython<State, Action>(parent, action, this);
+        allActionsWFNoFrontier.add(actionNoFeatures);
 
     }
 

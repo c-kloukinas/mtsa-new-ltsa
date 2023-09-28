@@ -100,6 +100,7 @@ public class DCSFeatures<State, Action> {
                 readLabels(labels_path);
             }
         }
+
         this.using_ra_feature = feature_values != null && feature_values.get("ra") == 1;
         this.using_context_features = feature_values != null && feature_values.get("context") == 1;
         this.state_labels_n = feature_values != null ? feature_values.get("state_labels") : 0;
@@ -177,6 +178,22 @@ public class DCSFeatures<State, Action> {
         propagateLabelsThatReachFrom(child, alreadyPropagated);
         alreadyPropagated = null;
     }
+    public Float[] alfComputeSlice(ActionWithFeatures<State, Action> a){
+        //action_labels_feature sliced version
+        Float[] slice = new Float[this.labels_idx.size()];
+        for(int j = 0; j < slice.length; j++) slice[j] = new Float(0);
+        String label = a.action.toString().replaceAll("[^a-zA-Z]", "");
+        int idx;
+        try {
+            idx = this.labels_idx.get(label);
+        } catch(Exception e) {
+            System.out.println("Unknown action label found! "+a.action);
+            throw e;
+        }
+        slice[idx]= new Float(1.0);
+
+        return slice;
+    }
     private void inherit(Compostate<State, Action> parent, Compostate<State, Action> state) {
 
         HashSet<String> labels =this.labelsThatReach.get(state) ;
@@ -224,7 +241,7 @@ public class DCSFeatures<State, Action> {
     }
 
     // todo: test whether ra feature still works after refactor, and possibly adapt it to only boolean version
-    private final ComputeFeature<State, Action> ra_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> ra_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             HDist firstEstimate = a.state.getEstimate(a.action).get(0);
             a.feature_vector[i] = ((float) firstEstimate.getFirst());
@@ -235,7 +252,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> context_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> context_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             if(only_boolean){
                 a.feature_vector[i] = toFloat(h.goals_found > 0);
@@ -252,7 +269,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> state_labels_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> state_labels_feature = new ComputeFeature<>() {
         private int path2idx(LinkedList<Integer> p){
             int b = labels_idx.size();
             int s = 0;
@@ -275,7 +292,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> action_labels_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> action_labels_feature = new ComputeFeature<State,Action>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             String label = a.action.toString().replaceAll("[^a-zA-Z]", "");
             int idx;
@@ -289,11 +306,12 @@ public class DCSFeatures<State, Action> {
                 a.feature_vector[i+j] = (toFloat(j == idx));
             }
         }
+
         public int size() {return labels_idx.size();}
         public boolean requiresUpdate() { return false; }
     };
 
-    private final ComputeFeature<State, Action> controllable_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> controllable_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = toFloat(a.action.isControllable());
         }
@@ -301,7 +319,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return false; }
     };
 
-    private final ComputeFeature<State, Action> depth_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> depth_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = 1.0f - 1.0f / ((float) a.state.getDepth() + 1);
         }
@@ -309,7 +327,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> state_explored_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> state_explored_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             setExploredFeature(a, a.state, i);
         }
@@ -317,7 +335,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> state_uncontrollable_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> state_uncontrollable_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             setUncontrollableFeature(a, a.state, i);
         }
@@ -325,7 +343,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return false; }
     };
 
-    private final ComputeFeature<State, Action> marked_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> marked_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = toFloat(a.state.marked);
             a.feature_vector[i+1] = toFloat(a.childMarked);
@@ -334,7 +352,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> child_status_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> child_status_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = toFloat(a.child != null && a.child.isStatus(Status.GOAL));
             a.feature_vector[i+1] = toFloat(a.child != null && a.child.isStatus(Status.ERROR));
@@ -344,7 +362,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> child_deadlock_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> child_deadlock_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = toFloat(a.child != null && (a.child.getTransitions().size() == 0));
         }
@@ -352,7 +370,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> child_explored_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> child_explored_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             setExploredFeature(a, a.child, i);
         }
@@ -360,7 +378,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> child_uncontrollable_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> child_uncontrollable_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             setUncontrollableFeature(a, a.child, i);
         }
@@ -368,7 +386,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> just_explored_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> just_explored_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = toFloat(a.state == h.lastExpandedTo);
             a.feature_vector[i + 1] = toFloat(a.state == h.lastExpandedFrom);
@@ -377,7 +395,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> nk_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> nk_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = h.problem_n;
             a.feature_vector[i + 1] = h.problem_k;
@@ -385,7 +403,7 @@ public class DCSFeatures<State, Action> {
         public int size() {return 2;}
         public boolean requiresUpdate() { return false; }
     };
-    private final ComputeFeature<State,Action> labelsThatReach_feature = new ComputeFeature<State, Action>() {
+    public final ComputeFeature<State,Action> labelsThatReach_feature = new ComputeFeature<State, Action>() {
         @Override
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx) {
 
@@ -415,7 +433,7 @@ public class DCSFeatures<State, Action> {
             return true;
         }
     };
-    private final ComputeFeature<State, Action> propagation_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> propagation_feature = new ComputeFeature<>() {
         private float normalizeStep(int s, long timestamp){
             if(s == -1) return 0;
             else return 1.0f / (timestamp - s + 1);
@@ -441,7 +459,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> visits_feature = new ComputeFeature<>() {
+    public final ComputeFeature<State, Action> visits_feature = new ComputeFeature<>() {
         private float getStateVisitedFeature(FeatureBasedExplorationHeuristic<State, Action> h, Compostate<State,Action> state) {
             if(state == null) return 0;
             int exp_trans = h.dcs.getStatistics().getExpandedTransitions();
@@ -464,7 +482,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() { return true; }
     };
 
-    private final ComputeFeature<State, Action> philosopher_components_by_state = new ComputeFeature<>(){
+    public final ComputeFeature<State, Action> philosopher_components_by_state = new ComputeFeature<>(){
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx){
             // if(h.debugging)System.out.println(a.state.toString());
             List<State> childStates = h.dcs.getChildStates(a.state,a.action);
@@ -562,6 +580,31 @@ public class DCSFeatures<State, Action> {
             }
         }
 
+        labels_idx = new HashMap<>();
+
+        int idx = 0;
+        for(String action : action_labels){
+            labels_idx.put(action, idx);
+            idx += 1;
+        }
+    }
+    public void readLabelsOrdered(String labels_path){
+        LinkedList<String> action_labels = new LinkedList<>();
+        if(!Objects.equals(labels_path, "mock")){
+            try {
+                Scanner reader = new Scanner(new File(labels_path));
+                while (reader.hasNextLine()) {
+                    String data = reader.nextLine();
+                    action_labels.add(data);
+                }
+                reader.close();
+            } catch (FileNotFoundException e) {
+                System.out.println("Could not open labels file.");
+                e.printStackTrace();
+            }
+        }
+
+        Collections.sort(action_labels);
         labels_idx = new HashMap<>();
 
         int idx = 0;

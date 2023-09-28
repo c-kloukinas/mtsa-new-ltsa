@@ -6,7 +6,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.Alphabet;
  *  Internally it is represented simply by its hash value.
  *  Together with the alphabet allows for a high-performance
  *  representation of transitions. */
-public class HAction<State, Action> implements Comparable<HAction<State, Action>> {
+public class    HAction<State, Action> implements Comparable<HAction<State, Action>> {
 
     private final Alphabet<State, Action> alphabet;
 
