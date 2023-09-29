@@ -206,7 +206,7 @@ public class DCSFeatures<State, Action> {
     }
 
     public Float[] slfComputeSlice(ActionWithFeatures<State, Action> a){
-
+        //state_labels_feature sliced version
         Float[] slice = new Float[this.labels_idx.size()];
         for(int j = 0; j < slice.length; j++) slice[j] = 0.0f;
         for (LinkedList<Integer> p : a.state.arrivingPaths) {
@@ -217,6 +217,122 @@ public class DCSFeatures<State, Action> {
         return slice;
     }
 
+    public Float[] isControllableComputeSlice(ActionWithFeatures<State, Action> a) {
+        //controllable_feature sliced version
+        Float[] res = new Float[1];
+        res[0] = toFloat(a.action.isControllable());
+        return res;
+        }
+
+
+    public Float[] isMarkedComputeSlice(ActionWithFeatures<State, Action> a) {
+        //marked_feature sliced version
+        Float[] res = new Float[2];
+        res[0] = toFloat(a.state.marked);
+        res[1] = toFloat(a.childMarked);
+        return res;
+    }
+
+    public Float[] contextComputeSlice(ActionWithFeatures<State, Action> a) {
+        // renamed as CurrentPhase in MTSApy
+
+        Float[] res = new Float[3];
+        res[0] = toFloat(a.heuristic.goals_found > 0);
+        res[1] = toFloat(a.heuristic.marked_states_found > 0);
+        res[2] = toFloat(a.heuristic.closed_potentially_winning_loops > 0);
+        return res;
+    }
+
+
+    public Float[] childStatusComputeSlice(ActionWithFeatures<State, Action> a) {
+        // child_status_feature sliced version
+        Float[] res = new Float[3];
+        res[0] = toFloat(a.child != null && a.child.isStatus(Status.GOAL));
+        res[1] = toFloat(a.child != null && a.child.isStatus(Status.ERROR));
+        res[2] = toFloat(a.child != null && a.child.isStatus(Status.NONE));
+        return res;
+    }
+
+    public Float[] stateUncontrollableComputeSlice(ActionWithFeatures<State, Action> a){
+        Float[] res = new Float[2];
+        res[0] = toFloat(a.state == null || a.state.uncontrollableUnexploredTransitions > 0);
+        res[1] = toFloat(a.state == null || a.state.uncontrollableTransitions > 0);
+        return res;
+    }
+
+
+    public Float[] childUncontrollableComputeSlice(ActionWithFeatures<State, Action> a){
+        Float[] res = new Float[2];
+        res[0] = toFloat(a.child == null || a.child.uncontrollableUnexploredTransitions > 0);
+        res[1] = toFloat(a.child == null || a.child.uncontrollableTransitions > 0);
+        return res;
+    }
+    public Float[] uncontrollableComputeSlice(ActionWithFeatures<State, Action> a) {
+
+        Float[] statef = stateUncontrollableComputeSlice(a);
+        Float[] childf = childUncontrollableComputeSlice(a);
+        int len1 = statef.length;
+        int len2 = childf.length;
+        Float[] result = new Float[len1 + len2];
+
+        System.arraycopy(statef, 0, result, 0, len1);
+        System.arraycopy(childf, 0, result, len1, len2);
+
+        return result;
+    }
+    public Float[] exploredStateComputeSlice(ActionWithFeatures<State, Action> a){
+        Float[] res = new Float[1];
+        float v = 0.0f;
+        if(a.state != null){
+            if(only_boolean){
+                v = toFloat(a.state.unexploredTransitions != a.state.getTransitions().size());
+            } else {
+                if (a.state.getTransitions().size() == 0) v = 1.0f;
+                else v = 1.0f - (float) a.state.unexploredTransitions / a.state.getTransitions().size();
+            }
+        }
+        res[0] = v;
+        return res;
+    }
+
+    public Float[] exploredChildComputeSlice(ActionWithFeatures<State, Action> a){
+        Float[] res = new Float[1];
+        float v = 0.0f;
+        if(a.child != null){
+            if(only_boolean){
+                v = toFloat(a.child.unexploredTransitions != a.child.getTransitions().size());
+            } else {
+                if (a.state.getTransitions().size() == 0) v = 1.0f;
+                else v = 1.0f - (float) a.child.unexploredTransitions / a.child.getTransitions().size();
+            }
+        }
+        res[0] = v;
+        return res;
+    }
+
+    public Float[] exploredComputeSlice(ActionWithFeatures<State, Action> a) {
+
+
+        Float[] statef = exploredStateComputeSlice(a);
+        Float[] childf = exploredChildComputeSlice(a);
+        int len1 = statef.length;
+        int len2 = childf.length;
+        Float[] result = new Float[len1 + len2];
+
+        System.arraycopy(statef, 0, result, 0, len1);
+        System.arraycopy(childf, 0, result, len1, len2);
+
+        return result;
+    }
+
+    public Float[] justExploredComputeSlice(ActionWithFeatures<State, Action> a) {
+        // renamed as IsLastExpanded in MTSApy
+        Float[] res = new Float[2];
+        res[0] = toFloat(a.state == a.heuristic.lastExpandedTo);
+        res[1] = toFloat(a.state == a.heuristic.lastExpandedFrom);
+        return res;
+
+    }
     private void inherit(Compostate<State, Action> parent, Compostate<State, Action> state) {
 
         HashSet<String> labels =this.labelsThatReach.get(state) ;
