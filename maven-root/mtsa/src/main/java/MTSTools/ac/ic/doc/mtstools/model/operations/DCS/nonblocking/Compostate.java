@@ -123,7 +123,7 @@ public class Compostate<State, Action> {
 
     HashMap<HAction<State, Action>, ActionWithFeatures<State, Action>> actionsWithFeatures;
 
-    HashSet<LinkedList<Integer>> arrivingPaths;
+    public HashSet<LinkedList<Integer>> arrivingPaths;
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {

@@ -20,7 +20,7 @@ public class DCSFeatures<State, Action> {
 
     boolean using_ra_feature;
     boolean using_context_features;
-    int state_labels_n;
+    public int state_labels_n;
     boolean using_je_feature;
     boolean using_nk_feature;
     boolean using_prop_feature;
@@ -178,10 +178,20 @@ public class DCSFeatures<State, Action> {
         propagateLabelsThatReachFrom(child, alreadyPropagated);
         alreadyPropagated = null;
     }
+    public int path2idx(LinkedList<Integer> p){
+        int b = labels_idx.size();
+        int s = 0;
+        int pow = 1;
+        for (Integer a : p) {
+            s += a * pow;
+            pow *= b;
+        }
+        return s;
+    }
     public Float[] alfComputeSlice(ActionWithFeatures<State, Action> a){
         //action_labels_feature sliced version
         Float[] slice = new Float[this.labels_idx.size()];
-        for(int j = 0; j < slice.length; j++) slice[j] = new Float(0);
+        for(int j = 0; j < slice.length; j++) slice[j] = 0.0f;
         String label = a.action.toString().replaceAll("[^a-zA-Z]", "");
         int idx;
         try {
@@ -190,10 +200,23 @@ public class DCSFeatures<State, Action> {
             System.out.println("Unknown action label found! "+a.action);
             throw e;
         }
-        slice[idx]= new Float(1.0);
+        slice[idx]= 1.0f;
 
         return slice;
     }
+
+    public Float[] slfComputeSlice(ActionWithFeatures<State, Action> a){
+
+        Float[] slice = new Float[this.labels_idx.size()];
+        for(int j = 0; j < slice.length; j++) slice[j] = 0.0f;
+        for (LinkedList<Integer> p : a.state.arrivingPaths) {
+            if (p.size() == state_labels_n) {
+                slice[path2idx(p)] = 1.0f;
+            }
+        }
+        return slice;
+    }
+
     private void inherit(Compostate<State, Action> parent, Compostate<State, Action> state) {
 
         HashSet<String> labels =this.labelsThatReach.get(state) ;
@@ -285,6 +308,7 @@ public class DCSFeatures<State, Action> {
             for (LinkedList<Integer> p : a.state.arrivingPaths) {
                 if (p.size() == state_labels_n) {
                     a.feature_vector[i + path2idx(p)] = 1.0f;
+                    System.out.println( a.feature_vector[i + path2idx(p)]);
                 }
             }
         }
@@ -589,6 +613,7 @@ public class DCSFeatures<State, Action> {
         }
     }
     public void readLabelsOrdered(String labels_path){
+        System.out.println("Label alphabetical order changes feature order, computing features with this order is not usable on old-trained NNs");
         LinkedList<String> action_labels = new LinkedList<>();
         if(!Objects.equals(labels_path, "mock")){
             try {
