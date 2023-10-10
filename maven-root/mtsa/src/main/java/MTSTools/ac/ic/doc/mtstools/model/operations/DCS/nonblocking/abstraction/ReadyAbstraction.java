@@ -80,7 +80,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
 
     // Variantes de experimentación
     private final static Boolean CONSIDERAR_GOALS = true;
-    private final static Boolean CONSIDERAR_ESTRUCTURA = false;
+    private final static Boolean CONSIDERAR_ESTRUCTURA = true;
     private final static Boolean INTENTA_SIMULAR_OPEN = false;
 
     /** Used to log internal RA calculations for debugging purposes. */
@@ -138,7 +138,15 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     } else if (c2.getControllablesExpandedCount() == 0 && c1.getControllablesExpandedCount() > 0) {
                             result = 1;
                     } else {
-                        result = r1.compareTo(r2);
+                        boolean pending1 = c1.hasControllableNone();
+                        boolean pending2 = c2.hasControllableNone();
+                        if (pending1 && !pending2) {
+                            result = 1;
+                        } else if (pending2 && !pending1) {
+                            return -1;
+                        } else {
+                            result = r1.compareTo(r2);
+                        }
                     }
                 } else {
                     result = r1.compareTo(r2);

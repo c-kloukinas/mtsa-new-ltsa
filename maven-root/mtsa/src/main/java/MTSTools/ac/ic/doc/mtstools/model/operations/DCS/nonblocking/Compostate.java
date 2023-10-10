@@ -204,6 +204,12 @@ public class Compostate<State, Action> {
         return false;
     }
 
+    public boolean hasControllableNone() {
+        for (Pair<HAction<State, Action>,Compostate<State, Action>> transition : getExploredChildren())
+            if (transition.getFirst().isControllable() && transition.getSecond().isStatus(Status.NONE)) return true;
+        return false;
+    }
+
     /** Returns the set of actions enabled from this composed state. */
     public Set<HAction<State, Action>> getTransitions() {
         return transitions;
@@ -467,5 +473,5 @@ public class Compostate<State, Action> {
     public Integer getControllablesExpandedCount() {
         return childrenExploredThroughControllable.size();
     }
-        
+
 }
