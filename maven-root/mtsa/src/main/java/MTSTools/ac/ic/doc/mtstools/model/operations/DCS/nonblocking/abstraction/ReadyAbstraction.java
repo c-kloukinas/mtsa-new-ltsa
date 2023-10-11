@@ -133,10 +133,6 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                         result = -1;
                     } else if (c2.uncontrollablesCount == 0 && c1.uncontrollablesCount > 0) {
                         result = 1;
-                    } else if (c1.getControllablesExpandedCount() == 0 && c2.getControllablesExpandedCount() > 0) {
-                            result = -1;
-                    } else if (c2.getControllablesExpandedCount() == 0 && c1.getControllablesExpandedCount() > 0) {
-                            result = 1;
                     } else {
                         boolean pending1 = c1.hasControllableNone();
                         boolean pending2 = c2.hasControllableNone();
