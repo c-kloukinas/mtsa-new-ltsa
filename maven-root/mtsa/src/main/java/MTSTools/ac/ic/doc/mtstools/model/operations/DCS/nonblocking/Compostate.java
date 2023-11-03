@@ -45,7 +45,7 @@ public class Compostate<State, Action> {
     private int depth;
 
     /** Indicates whether the state is marked, that is, every contained state is marked. */
-    final boolean marked;
+    public final boolean marked;
 
     /** Children states expanded following a recommendation of this state. */
     private final BinaryRelation<HAction<State, Action>, Compostate<State, Action>> exploredChildren;

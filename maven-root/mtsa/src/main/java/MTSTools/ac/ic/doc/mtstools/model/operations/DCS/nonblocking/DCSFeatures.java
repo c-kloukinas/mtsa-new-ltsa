@@ -424,7 +424,7 @@ public class DCSFeatures<State, Action> {
             for (LinkedList<Integer> p : a.state.arrivingPaths) {
                 if (p.size() == state_labels_n) {
                     a.feature_vector[i + path2idx(p)] = 1.0f;
-                    System.out.println( a.feature_vector[i + path2idx(p)]);
+                    //System.out.println( a.feature_vector[i + path2idx(p)]);
                 }
             }
         }

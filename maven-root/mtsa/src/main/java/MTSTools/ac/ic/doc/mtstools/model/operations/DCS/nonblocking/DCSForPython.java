@@ -106,9 +106,10 @@ public class DCSForPython {
         return this.featureMaker.labels_idx.keySet();
     }
     public void expandAction(int idx){
+
         ActionWithFeatures<Long, String> stateAction = heuristic.removeFromFrontier(idx);
         dcs.expand(stateAction.state, stateAction.action);
-        if(!dcs.isFinished()){
+        if(!dcs.isFinished() && this.frontierSize()>0){
             this.heuristic.filterFrontier();
             this.heuristic.computeFeatures();
         }
