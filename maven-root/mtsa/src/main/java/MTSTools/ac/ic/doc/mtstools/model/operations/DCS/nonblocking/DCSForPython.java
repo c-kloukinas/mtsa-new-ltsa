@@ -96,6 +96,10 @@ public class DCSForPython {
         this.dcs.initial.setStatus(Status.NONE);
         return;
     }
+    public void set_compostate_as_none(Compostate c){
+        c.setStatus(Status.NONE);
+        return;
+    }
     public Set<String> all_transition_labels(){
         if(!started_synthesis) System.out.println("Transition labels not computed yet, synthesis pending.");
 
