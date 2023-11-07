@@ -57,7 +57,7 @@ public class DCSForPython {
 
         this.dcs.setupInitialState();
         this.heuristic.filterFrontier();
-        this.heuristic.computeFeatures();
+        //this.heuristic.computeFeatures();
         this.started_synthesis = false;
     }
 
@@ -115,7 +115,7 @@ public class DCSForPython {
         dcs.expand(stateAction.state, stateAction.action);
         if(!dcs.isFinished() && this.frontierSize()>0){
             this.heuristic.filterFrontier();
-            this.heuristic.computeFeatures();
+            //this.heuristic.computeFeatures();
         }
         this.heuristic.lastExpandedStateAction = stateAction;
     }
