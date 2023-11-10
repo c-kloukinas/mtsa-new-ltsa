@@ -81,6 +81,8 @@ public class DCSFeatures<State, Action> {
         }
         int s = 0;
         for (ComputeFeature<State, Action> f : methodFeatures) {
+            System.out.println(f.getName());
+            System.out.println(f.size());
             s += f.size();
         }
         this.n_features = s;
@@ -126,6 +128,7 @@ public class DCSFeatures<State, Action> {
         void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int start_idx);
         int size();
         boolean requiresUpdate();
+        String getName();
     }
 
     private static float toFloat(boolean b) {
@@ -149,6 +152,8 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 3;}
         public boolean requiresUpdate() { return true; }
+
+        public String getName(){return "ra_feature";}
     };
 
     private final ComputeFeature<State, Action> context_feature = new ComputeFeature<>() {
@@ -166,6 +171,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return only_boolean ? 3 : 4;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "context_feature";}
     };
 
     private final ComputeFeature<State, Action> state_labels_feature = new ComputeFeature<>() {
@@ -189,6 +195,8 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return (int) Math.pow(labels_idx.size(), state_labels_n);}
         public boolean requiresUpdate() { return true; }
+
+        public String getName(){return "state_labels";}
     };
 
     private final ComputeFeature<State, Action> action_labels_feature = new ComputeFeature<>() {
@@ -207,6 +215,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return labels_idx.size();}
         public boolean requiresUpdate() { return false; }
+        public String getName(){return "action_labels_feature";}
     };
 
     private final ComputeFeature<State, Action> controllable_feature = new ComputeFeature<>() {
@@ -215,6 +224,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 1;}
         public boolean requiresUpdate() { return false; }
+        public String getName(){return "controllable_feature";}
     };
 
     private final ComputeFeature<State, Action> depth_feature = new ComputeFeature<>() {
@@ -223,6 +233,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 1;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "depth_feature";}
     };
 
     private final ComputeFeature<State, Action> state_explored_feature = new ComputeFeature<>() {
@@ -231,6 +242,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 1;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "state_explored_feature";}
     };
 
     private final ComputeFeature<State, Action> state_uncontrollable_feature = new ComputeFeature<>() {
@@ -239,6 +251,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return only_boolean ? 2 : 1;}
         public boolean requiresUpdate() { return false; }
+        public String getName(){return "state_uncontrollable_feature";}
     };
 
     private final ComputeFeature<State, Action> marked_feature = new ComputeFeature<>() {
@@ -248,6 +261,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 2;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "marked_feature";}
     };
 
     private final ComputeFeature<State, Action> child_status_feature = new ComputeFeature<>() {
@@ -258,6 +272,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 3;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "child_status_feature";}
     };
 
     private final ComputeFeature<State, Action> child_deadlock_feature = new ComputeFeature<>() {
@@ -266,6 +281,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 1;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "child_deadlock_feature";}
     };
 
     private final ComputeFeature<State, Action> child_explored_feature = new ComputeFeature<>() {
@@ -274,6 +290,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 1;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "child_explored_feature";}
     };
 
     private final ComputeFeature<State, Action> child_uncontrollable_feature = new ComputeFeature<>() {
@@ -282,15 +299,18 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return only_boolean ? 2 : 1;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "child_uncontrollable_feature";}
     };
 
     private final ComputeFeature<State, Action> just_explored_feature = new ComputeFeature<>() {
         public void compute(FeatureBasedExplorationHeuristic<State, Action> h, ActionWithFeatures<State, Action> a, int i) {
             a.feature_vector[i] = toFloat(a.state == h.lastExpandedTo);
             a.feature_vector[i + 1] = toFloat(a.state == h.lastExpandedFrom);
+
         }
         public int size() {return 2;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "just_explored_feature";}
     };
 
     private final ComputeFeature<State, Action> nk_feature = new ComputeFeature<>() {
@@ -300,6 +320,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 2;}
         public boolean requiresUpdate() { return false; }
+        public String getName(){return "nk_feature";}
     };
     private final ComputeFeature<State,Action> labelsThatReach_feature = new ComputeFeature<State, Action>() {
         @Override
@@ -330,6 +351,7 @@ public class DCSFeatures<State, Action> {
         public boolean requiresUpdate() {
             return true;
         }
+        public String getName(){return "labelsThatReach_feature";}
     };
     private final ComputeFeature<State, Action> propagation_feature = new ComputeFeature<>() {
         private float normalizeStep(int s, long timestamp){
@@ -355,6 +377,7 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 7;}
         public boolean requiresUpdate() { return true; }
+        public String getName(){return "propagation_feature";}
     };
 
     private final ComputeFeature<State, Action> visits_feature = new ComputeFeature<>() {
@@ -378,6 +401,8 @@ public class DCSFeatures<State, Action> {
         }
         public int size() {return 3;}
         public boolean requiresUpdate() { return true; }
+
+        public String getName(){return "visits_feature";}
     };
 
     private void setUncontrollableFeature(ActionWithFeatures<State, Action> a, Compostate<State, Action> state, int idx){
@@ -392,6 +417,7 @@ public class DCSFeatures<State, Action> {
             }
             a.feature_vector[idx] = v;
         }
+
     }
 
     private void setExploredFeature(ActionWithFeatures<State, Action> a, Compostate<State, Action> state, int idx){

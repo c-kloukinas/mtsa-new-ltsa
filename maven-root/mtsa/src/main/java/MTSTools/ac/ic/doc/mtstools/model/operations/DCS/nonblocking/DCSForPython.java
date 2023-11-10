@@ -99,11 +99,11 @@ public class DCSForPython {
     public static void main(String[] args) throws OrtException {
         // This main is for testing purposes only
 
-        DCSForPython env = new DCSForPython("../../../Learning-Synthesis/labels/TA.txt", 10000, false, true, 1, true, false, true, true, false, false);
+        DCSForPython env = new DCSForPython("/home/marco/Desktop/MTSApy/fsp/labels/TA.txt", 10000, false, true, 1, true, false, true, true, false, false);
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){
-            env.startSynthesis("../../../Learning-Synthesis/fsp/TA/TA-2-2.fsp");
+            env.startSynthesis("/home/marco/Desktop/MTSApy/fsp/TA/TA-2-2.fsp");
             while (!env.isFinished()) {
                 /*for(ActionWithFeatures<Long, String> action : env.heuristic.explorationFrontier){
                     System.out.println(action);
