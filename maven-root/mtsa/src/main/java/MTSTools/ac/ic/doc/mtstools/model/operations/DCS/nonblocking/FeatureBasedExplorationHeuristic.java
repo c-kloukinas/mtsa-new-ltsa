@@ -220,7 +220,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
         filterFrontier();
         ActionWithFeatures<State, Action> stateAction;
         if(Objects.equals(model_path, "random")){
-            if(debugging) computeFeatures();
+            //if(debugging) computeFeatures();
             int selected = rand.nextInt(explorationFrontier.size());
             if(debugging) {
                 for (int i = 0; i < explorationFrontier.size(); i++) System.out.print("0 ");
@@ -230,7 +230,7 @@ public class FeatureBasedExplorationHeuristic<State, Action> implements Explorat
             stateAction = removeFromFrontier(selected);
 
         } else {
-            computeFeatures();
+            //computeFeatures();
             FloatBuffer availableActions = getActionsAt(0, explorationFrontier.size());
             FloatBuffer values = null;
             try {
