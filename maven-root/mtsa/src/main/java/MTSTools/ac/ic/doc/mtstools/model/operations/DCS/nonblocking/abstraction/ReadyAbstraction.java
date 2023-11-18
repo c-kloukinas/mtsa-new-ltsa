@@ -435,6 +435,8 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                     }
                     if (m < shortLts.getFirst()) {
                         for (HAction<State, Action> a : entry.getValue().keySet()) {
+                            if (!readyInLTS.get(a).contains(lts))
+                                continue;
                             Integer d = entry.getValue().get(a);
                             if (d < shortLts.getSecond()) {
                                 shortLts = getHDist(m, d);
