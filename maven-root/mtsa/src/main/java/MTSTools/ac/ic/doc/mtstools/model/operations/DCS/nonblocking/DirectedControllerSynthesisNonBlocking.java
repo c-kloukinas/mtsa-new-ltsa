@@ -284,6 +284,27 @@ public class DirectedControllerSynthesisNonBlocking<State, Action> extends Direc
         heuristic.expansionDone(state, action, child);
     }
 
+    void expandNoSolution(Compostate<State, Action> state, HAction<State, Action> action) {
+        statistics.incExpandedTransitions();
+
+        List<State> childStates = getChildStates(state, action);
+        Compostate<State, Action> child = buildCompostate(childStates, state);
+        // System.err.println("Expanding "+state+" -> "+action+" -> "+child);
+
+        state.addChild(action, child);
+        child.addParent(action, state);
+
+        statistics.startHeuristicTime();
+        heuristic.notifyExpandingState(state, action, child);
+        statistics.endHeuristicTime();
+
+        //open(state, action, child);
+
+        child.setExpanded();
+
+        heuristic.expansionDone(state, action, child);
+    }
+
     List<State> getChildStates(Compostate<State, Action> state, HAction<State, Action> action) {
         List<State> parentStates = state.getStates();
         int size = parentStates.size();

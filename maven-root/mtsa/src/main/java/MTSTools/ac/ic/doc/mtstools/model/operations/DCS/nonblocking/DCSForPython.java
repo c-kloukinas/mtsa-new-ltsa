@@ -5,10 +5,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.FloatBuffer;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Random;
-import java.util.Set;
+import java.util.*;
 
 import ai.onnxruntime.OrtException;
 import ltsa.dispatcher.TransitionSystemDispatcher;
@@ -119,6 +116,16 @@ public class DCSForPython {
         }
         this.heuristic.lastExpandedStateAction = stateAction;
     }
+    public void expandActionNoSolution(int idx){
+
+        ActionWithFeatures<Long, String> stateAction = heuristic.removeFromFrontier(idx);
+        dcs.expandNoSolution(stateAction.state, stateAction.action);
+        if(!dcs.isFinished() && this.frontierSize()>0){
+            this.heuristic.filterFrontier();
+            //this.heuristic.computeFeatures();
+        }
+        this.heuristic.lastExpandedStateAction = stateAction;
+    }
 
     public int[] lastExpandedHashes(){
         int[] hashes= {this.heuristic.lastExpandedFrom.hashCode(),
@@ -141,12 +148,31 @@ public class DCSForPython {
     }
 
     public static void main(String[] args) throws OrtException {
-        String FSP_path = "/home/marco/Desktop/Learning-Synthesis/fsp/AT/AT-2-2.fsp";
+        String problem = "AT";
+        String FSP_path = String.format("/home/marco/Desktop/Learning-Synthesis/fsp/%s/%s-2-2.fsp", problem,problem);
         // This main is for testing purposes only
         CompositeState ltss_init = FeatureBasedExplorationHeuristic.compileFSP(FSP_path).getFirst();
 
-        DCSForPython env = new DCSForPython(null, null,10000, ltss_init);
+        DCSForPython env = new DCSForPython("/home/marco/Desktop/MTSApy/src/deleteme_featureset.txt", String.format("/home/marco/Desktop/MTSApy/fsp/labels/%s.txt",problem),10000, ltss_init);
+        env.startSynthesis(String.format("/home/marco/Desktop/MTSApy/fsp/%s/%s-2-2.fsp", problem,problem));
+        env.heuristic.debugging = false;
+        env.set_initial_as_none();
+        int j = 0;
+        while (env.frontierSize()>0){
+            env.set_initial_as_none();
+            if (j>=75){
+                int o = 0;
+            }
+            env.expandActionNoSolution(0);
+            var nonfront = env.heuristic.allActionsWFNoFrontier;
+            var lastexp = env.heuristic.lastExpandedStateAction;
+            j++;
+            System.out.println(j);
+            env.set_compostate_as_none(lastexp.state);
 
+
+
+        }
         Random rand = new Random();
 
         for(int i = 0; i < 10; i++){

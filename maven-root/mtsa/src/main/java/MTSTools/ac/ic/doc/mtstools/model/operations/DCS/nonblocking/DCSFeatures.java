@@ -188,6 +188,14 @@ public class DCSFeatures<State, Action> {
         }
         return s;
     }
+
+    public Float[] childDeadlockComputeSlice(ActionWithFeatures<State, Action> a) {
+        Float[] slice = new Float[1];
+        slice[0] = toFloat(a.child != null && (a.child.getTransitions().size() == 0));
+
+        return slice;
+    };
+
     public Float[] alfComputeSlice(ActionWithFeatures<State, Action> a){
         //action_labels_feature sliced version
         Float[] slice = new Float[this.labels_idx.size()];
