@@ -434,13 +434,13 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
                         m = 1;
                     }
                     if (m < shortLts.getFirst()) {
-                        for (HAction<State, Action> a : entry.getValue().keySet()) {
-                            if (!readyInLTS.get(a).contains(lts))
-                                continue;
-                            Integer d = entry.getValue().get(a);
-                            if (d < shortLts.getSecond()) {
-                                shortLts = getHDist(m, d);
-                                // debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, d, a.getAction());
+                        for (HAction<State, Action> action : entry.getValue().keySet()) {
+                            // Consider this transition only if enabled in the composition
+                            if (compostate.getTransitions().contains(action.getAction())) {
+                                Integer d = entry.getValue().get(action);
+                                if (d < shortLts.getSecond())
+                                    shortLts = getHDist(m, d);
+                                    // debugLog("New shortest for lts=%d at comp=%s is d=%d using l=%s", lts, compostate, d, a.getAction());
                             }
                         }
                     }
