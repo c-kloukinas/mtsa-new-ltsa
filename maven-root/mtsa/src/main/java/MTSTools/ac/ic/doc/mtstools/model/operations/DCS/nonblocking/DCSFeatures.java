@@ -213,7 +213,7 @@ public class DCSFeatures<State, Action> {
         return slice;
     }
 
-    public Float[] slfComputeSlice(ActionWithFeatures<State, Action> a){
+        public Float[] slfComputeSlice(ActionWithFeatures<State, Action> a){
         //state_labels_feature sliced version
         Float[] slice = new Float[this.labels_idx.size()];
         for(int j = 0; j < slice.length; j++) slice[j] = 0.0f;
@@ -318,6 +318,18 @@ public class DCSFeatures<State, Action> {
         return res;
     }
 
+    public Float[] exploredStateChildComputeSlice(ActionWithFeatures<State, Action> a){
+        Float[] res = new Float[2];
+        float v1 = 0.0f;
+        float v2 = 0.0f;
+        if(a.state != null) v1 = toFloat(a.state.unexploredTransitions != a.state.getTransitions().size());
+        if(a.child != null) v2 = toFloat(a.child.unexploredTransitions != a.child.getTransitions().size());
+
+        res[0] = v1;
+        res[1] = v2;
+
+        return res;
+    }
     public Float[] exploredComputeSlice(ActionWithFeatures<State, Action> a) {
 
 
