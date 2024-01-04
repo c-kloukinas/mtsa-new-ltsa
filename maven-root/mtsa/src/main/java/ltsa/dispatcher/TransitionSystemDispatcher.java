@@ -1,5 +1,7 @@
 package ltsa.dispatcher;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra.translate2Spectra;
+
 import MTSSynthesis.ac.ic.doc.distribution.DistributionFacade;
 import MTSSynthesis.ac.ic.doc.distribution.model.AlphabetDistribution;
 import MTSSynthesis.ac.ic.doc.distribution.model.DistributionFeedbackItem;
@@ -31,6 +33,7 @@ import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.DirectedControl
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.Statistics;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.monolithicDirector.DirectedControllerSynthesisMonolithicDirector;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.nonblocking.DirectedControllerSynthesisNonBlocking;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.translate2Spectra.translate2Spectra;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.MTSPropertyToBuchiConverter;
 import MTSTools.ac.ic.doc.mtstools.model.operations.impl.WeakAlphabetMergeBuilder;
 import MTSTools.ac.ic.doc.mtstools.model.predicates.IsDeterministicMTSPredicate;
@@ -55,8 +58,10 @@ import org.apache.commons.collections15.CollectionUtils;
 import org.apache.commons.collections15.ListUtils;
 import org.apache.commons.lang.Validate;
 
+import java.io.File;
 import java.util.*;
 import java.util.Map.Entry;
+
 
 import static org.junit.Assert.fail;
 
@@ -69,6 +74,7 @@ import static org.junit.Assert.fail;
  * other directly, they do it through this class.
  */
 public class TransitionSystemDispatcher {
+
 
     /**
      * Given a CompactState model returns the optimistic version of it.
@@ -205,6 +211,7 @@ public class TransitionSystemDispatcher {
         if (Symbol.UPDATING_CONTROLLER == toCompose.getCompositionType() && toCompose.composition != null) {
             UpdatingControllersUtils.removeOldTransitions(toCompose);
         }
+
     }
 
     private static void compose(CompositeState toCompose, LTSOutput ltsOutput) {
@@ -622,6 +629,11 @@ public class TransitionSystemDispatcher {
         // get machines has the plant already composed, not the separate components
         LTS<Long, String> lts = new LTSAdapter<>(
                 AutomataToMTSConverter.getInstance().convert(compositeState.getMachines().get(0)), TransitionType.REQUIRED);
+
+//        translate2Spectra translate = new translate2Spectra();
+//        translate.translateComposedPlant((MTS<Long, String>) lts, goal);
+
+
         MarkedWithIllegalLTSImpl<Long, String> plant = new MarkedWithIllegalLTSImpl<>(lts.getInitialState());
         plant.addActions(lts.getActions());
         plant.addStates(lts.getStates());
@@ -712,23 +724,109 @@ public class TransitionSystemDispatcher {
 		// goal (marked or blocking)
 		FormulaToMarkedLTS ftm = new FormulaToMarkedLTS();
 		LTS<Long,String> formulaLTS;
+
+        /** HalfWay Variables Init **/
+        HashMap<Integer, List<LTS<Long, String>>> ltssForHW = new HashMap<>(); // HashMap < IdxInLtss, ListOfLtssForHW >
+        HashMap<Integer, HashMap<Integer, Integer>> guaranteesByLts = new HashMap<>(); // HashMap <IdxInLtss, < guaranteeNumber, ltsIndexInltssForHW >>
+        HashMap<Integer, Set<String>> newControlablesByLts = new HashMap<>(); // HashMap <IdxInLtss, newControllablesByLTS>
+
+        Integer idxLtss = 0;
+        for(LTS<Long,String> ltsToAddForHW : ltss){
+            List<LTS<Long, String>> listOfLTS = new ArrayList<>();
+            listOfLTS.add(ltsToAddForHW);
+            ltssForHW.put(idxLtss, listOfLTS);
+
+            guaranteesByLts.put(idxLtss, new HashMap<>());
+
+            // new controllables by lts
+            Set<String> newControllableActions = new HashSet<>(ltsToAddForHW.getActions());
+            Set<String> outerActions = new HashSet<>();
+            Set<String> localControllables = new HashSet<>(goal.getControllableActions());
+            localControllables.retainAll(ltsToAddForHW.getActions());
+
+            for(LTS<Long, String> ltsToCheckUncontrollables : ltss) {
+                /* don't check same LTS and don't check markedLTS either */
+                if(!ltsToAddForHW.equals(ltsToCheckUncontrollables) && !ltsToCheckUncontrollables.getClass().getSimpleName().equals("MarkedLTSImpl")){
+                    outerActions.addAll(ltsToCheckUncontrollables.getActions());
+                }
+            }
+            newControllableActions.retainAll(outerActions); // Keep shared actions
+            newControllableActions.addAll(localControllables); // adding original controllable actions
+            newControlablesByLts.put(idxLtss, newControllableActions);
+
+            // update index
+            idxLtss++;
+
+        }
+        /**--- HalfWay Variables Init ---**/
+
         HashMap<Integer, Integer> guarantees = new HashMap<>(); // HashMap < guaranteeNumber, ltsIndexInLtss >
         HashMap<Integer, Integer> assumptions = new HashMap<>(); // HashMap < assumptionNumber, ltsIndexInLtss >
+
+        HashSet<Formula> formulasAss = new HashSet<>();
+        HashSet<Formula> formulasGar = new HashSet<>();
 
 		if (!goal.getGuarantees().isEmpty()) { // blocking
             for(int ai = 0; ai<goal.getAssumptions().size(); ai++){
                 Formula a = goal.getAssumptions().get(ai);
                 NotFormula notA = new NotFormula(a);
+                formulasAss.add(a);
                 formulaLTS = ftm.translate(notA); //states that negate an assumption are winning states
                 ltss.add(formulaLTS);
                 assumptions.put(ai, ltss.size()-1);
             }
 		    for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
                 Formula g = goal.getGuarantees().get(gi);
+                formulasGar.add(g);
                 formulaLTS = ftm.translate(g);
                 ltss.add(formulaLTS);
                 guarantees.put(gi, ltss.size()-1);
             }
+            for(int gi = 0; gi<goal.getGuarantees().size(); gi++){
+                Formula g = goal.getGuarantees().get(gi);
+                // formulasGar.add(g);
+                formulaLTS = ftm.translate(g);
+
+                String initiatingActionFluent=null;
+                for(Pair<String, Long> outgoingInitialStateTransition : formulaLTS.getTransitions(Long.valueOf(0))){
+                    if(outgoingInitialStateTransition.getSecond()==1){
+                        // marked transition
+                        initiatingActionFluent = outgoingInitialStateTransition.getFirst();
+                    }
+                }
+                /** guaranteesByLts has the fluent-guarantees corresponding to that LTS **/
+                Integer idxLTS=0;
+                for(LTS<Long, String> lts : ltss){
+
+                    if(!lts.getClass().getSimpleName().equals("MarkedLTSImpl")) {
+
+                        Set<String> LTSActions = lts.getActions();
+                        if (LTSActions.contains(initiatingActionFluent)) {
+                            List<LTS<Long, String>> newLTSSForHW = ltssForHW.get(idxLTS);
+
+                            Set<String> actionsToCheck = new HashSet<>(formulaLTS.getActions());
+                            for(String actionToCheck : actionsToCheck){
+                                if(!lts.getActions().contains(actionToCheck)){
+                                    formulaLTS.removeAction(actionToCheck);
+                                }
+                            }
+                            newLTSSForHW.add(formulaLTS);
+
+                            HashMap<Integer, Integer> gByLts = guaranteesByLts.get(idxLTS);
+                            gByLts.put(0, newLTSSForHW.size() - 1);
+                            guaranteesByLts.put(idxLTS, gByLts);
+
+                            ltssForHW.put(idxLTS, newLTSSForHW);
+                        }
+
+
+                        idxLTS++;
+                    }
+                }
+
+            }
+
+
 		} else { // non blocking
 			Set<MTSSynthesis.ar.dc.uba.model.language.Symbol> initiating = new HashSet<>(), terminating = new HashSet<>();
 			for (String action : actions)
@@ -795,6 +893,20 @@ public class TransitionSystemDispatcher {
             dcs = new DirectedControllerSynthesisBlocking<>();
         }
 
+        List<LTS<Long,String>> halfWayControllers = new ArrayList<>();
+        for(Entry<Integer, List<LTS<Long, String>>> ltsForHW : ltssForHW.entrySet()){
+            Integer originalLtssIdx = ltsForHW.getKey();
+            List<LTS<Long, String>> listOfLTSToHW = ltsForHW.getValue();
+            HashMap<Integer, Integer> guaranteeForHW = guaranteesByLts.get(originalLtssIdx);
+            Set<String> controllablesForHW = newControlablesByLts.get(originalLtssIdx);
+
+            dcs = new DirectedControllerSynthesisBlocking<>();
+            LTS<Long, String> HWLts = dcs.synthesizeHW(
+                listOfLTSToHW, controllablesForHW, false, guaranteeForHW, assumptions
+            );
+            halfWayControllers.add(HWLts);
+        }
+
 		output.outln("***********************************************************************************");
 		output.outln("Synthesizing controller by DCS...");
 		@SuppressWarnings("rawtypes")
@@ -815,8 +927,34 @@ public class TransitionSystemDispatcher {
 			}
 		}.start();
 
-		LTS<Long,String> controller = dcs.synthesize(
-			ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+        /**  Translate to Spectra
+        translate2Spectra translate = new translate2Spectra<>();
+        translate.translate(ltss, goal.getControllableActions(), formulasAss, formulasGar);
+         **/
+
+
+        /** adding MarkedLTS again to haldWayControllers list **/
+        for(LTS<Long, String> markedLTS : ltss){
+            if(markedLTS.getClass().getSimpleName().equals("MarkedLTSImpl")) {
+                halfWayControllers.add(markedLTS);
+            }
+        }
+        dcs = new DirectedControllerSynthesisBlocking<>();
+        LTS<Long,String> controller = dcs.synthesize(
+                halfWayControllers, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+
+
+        //LTS<Long,String> controller = dcs.synthesize(
+        //        ltss, goal.getControllableActions(), goal.isReachability(), guarantees, assumptions);
+
+
+
+
+
+
+
+
+
         if (stats.length > 0){ //if the optional parameter was used, save statistics values there
             stats[0].copyValues(statistics);
         }
@@ -1903,6 +2041,9 @@ public class TransitionSystemDispatcher {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
             MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
+            //translate2Spectra translate = new translate2Spectra();
+            //translate.translateComposedPlant(env, goal);
+
             // If we are solving BGR
             if (goal.getBuchi().size() > 0) {
                 BGRControlProblem<Long, String> cp = new BGRControlProblem<>(plant, goal);
@@ -2493,6 +2634,7 @@ public class TransitionSystemDispatcher {
     public static CompactState synthesiseControlStack(CompositeState cStackDef, LTSOutput output) {
         return ControlStackSynthesiser.synthesiseControlStack(cStackDef, output);
     }
+
 
     /*
      * public static void makeProperty(CompositeState cs, LTSOutput output) {

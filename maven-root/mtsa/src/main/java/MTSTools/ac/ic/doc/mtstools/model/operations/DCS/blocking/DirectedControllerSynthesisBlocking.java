@@ -1,15 +1,16 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
 import MTSTools.ac.ic.doc.commons.collections.BidirectionalMap;
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.LTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.LTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.LTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MarkedLTSImpl;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.DirectedControllerSynthesis;
 import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking.abstraction.*;
 
 import java.util.*;
-
 import static java.util.Collections.*;
 import static org.junit.Assert.*;
 
@@ -102,6 +103,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     /** Logger */
     private final Logger logger = Logger.getLogger(DirectedControllerSynthesisBlocking.class.getName());
 
+    private HashSet<LTS<State, Action>> halfWayControllersList = new HashSet<>();
 
     /** This method starts the directed synthesis of a controller.
      *  @param ltss, a list of MarkedLTSs that compose the environment.
@@ -114,11 +116,11 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
      *      enabling or disabling controllable actions and monitoring
      *      uncontrollable actions. Or null if no such controller exists. */
     public LTS<Long,Action> synthesize(
-        List<LTS<State, Action>> ltss,
-        Set<Action> controllable,
-        boolean reachability,
-        HashMap<Integer, Integer> guarantees,
-        HashMap<Integer, Integer> assumptions)
+            List<LTS<State, Action>> ltss,
+            Set<Action> controllable,
+            boolean reachability,
+            HashMap<Integer, Integer> guarantees,
+            HashMap<Integer, Integer> assumptions)
     {
 
         //LOGGER
@@ -138,6 +140,8 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         this.ltss = ltss;
         this.ltssSize = ltss.size();
         this.controllable = controllable;
+
+
         /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
 
         statistics.clear();
@@ -156,7 +160,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         base = new TransitionSet<>(ltss, alphabet);
         this.guarantees = guarantees;
         this.assumptions = assumptions;
-        checkGuarantees();
+        //checkGuarantees();
         allowed = base.clone();
         markedStates = buildMarkedStates();
         composByGuarantee = new ArrayList<>();
@@ -175,13 +179,14 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(mode == HeuristicMode.Interactive){
 //            heuristic = new InteractiveExplorationHeuristic<>(this);
         } else if(mode == HeuristicMode.BFS) {
-              heuristic = new FrontierListExplorationHeuristic<>();
-              System.err.println("Heuristic mode: BFS");
+            heuristic = new FrontierListExplorationHeuristic<>();
+            System.err.println("Heuristic mode: BFS");
         } else if(mode == HeuristicMode.Random) {
             //heuristic = new RandomExplorationHeuristic<>();
         } else if(mode == HeuristicMode.Debugging) {
             heuristic = new LexicographicExplorationHeuristic<>();
         } else {
+            //heuristic = new FrontierListExplorationHeuristic<>();
             heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
         }
 
@@ -193,7 +198,6 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         int t = 0;
         while (!isFinished() && heuristic.somethingLeftToExplore()) {
-
             Pair<Compostate<State, Action>, HAction<Action>> stateAction = heuristic.getNextAction();
             Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
             heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond(), child);
@@ -206,6 +210,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
 
         statistics.end();
 
+
         LTS<Long,Action> result;
 
         if(isGoal(initial)){
@@ -217,10 +222,264 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
+    public void HWSynthesis(List<LTS<State, Action>> ltss, Set<Action> controllable, boolean reachability, HashMap<Integer, Integer> guarantees, HashMap<Integer, Integer> assumptions) {
+        /** list of process lts **/
+        List<LTS<State, Action>> ltssProcess = new ArrayList<>();
+
+
+        /** fill process lts list **/
+        for (LTS<State, Action> ltsToCheckMarked : ltss) {
+            if (!ltsToCheckMarked.getClass().getSimpleName().equals("MarkedLTSImpl")) {
+                ltssProcess.add(ltsToCheckMarked);
+            }
+        }
+
+        /** for each process lts, apply HWSynt **/
+        for(LTS<State, Action> ltsToHW : ltssProcess) {
+
+            /** list of marked lts representing Fluents **/
+            List<LTS<State, Action>> ltssMarked = new ArrayList<>();
+            for (LTS<State, Action> ltsToCheckMarked : ltss) {
+                if (ltsToCheckMarked.getClass().getSimpleName().equals("MarkedLTSImpl")) {
+                    ltssMarked.add(ltsToCheckMarked);
+                }
+            }
+
+            List<LTS<State, Action>> ltsToHalfWaySynt = new ArrayList<>();
+            List<LTS<State, Action>> ltssMarkedToCheck = new ArrayList<>(ltssMarked);
+            List<LTS<State, Action>> ltssMarkedToEraseFromLtss = new ArrayList<>();
+
+            List<Integer> ltssMarkedIndexesToErase = new ArrayList<>();
+
+
+            /** for each lts-fluent, check which is necessary to remove **/
+            for(LTS<State, Action> ltsMarked : ltssMarkedToCheck){
+
+                boolean addMarked = true;
+
+                /** adding marked LTS if and only if refers to Guarantee formula present in P_i LTS **/
+                for(Map.Entry<State, BinaryRelation<Action, State>> markedTransition : ltsMarked.getTransitions().entrySet()){
+                    for(Pair<Action, State> outgoingTransitions : markedTransition.getValue()){
+                        if(((Long) outgoingTransitions.getSecond() == 1) && !ltsToHW.getActions().contains(outgoingTransitions.getFirst())){
+                            addMarked = false;
+                            ltssMarkedToEraseFromLtss.add(ltsMarked);
+                            break;
+                        }
+                    }
+                    if(!addMarked) break;
+                }
+
+                if(!addMarked){
+                    ltssMarked.remove(ltsMarked);
+                    Integer indexToRemove = 0;
+                    for(LTS<State, Action> ltsMarkedErasedCheck : ltss) {
+                        if(ltsMarkedErasedCheck.getTransitions().equals(ltsMarked.getTransitions())){
+                            ltssMarkedIndexesToErase.add(indexToRemove);
+                        }
+                        indexToRemove++;
+                    }
+                }
+
+            }
+
+            /* remaining marked lts shouldn't have any unknown action */
+            for(LTS<State, Action> ltsMarked : ltssMarked){
+                Set<Action> actionsToCheck = new HashSet<>(ltsMarked.getActions());
+                for(Action actionToCheck : actionsToCheck){
+                    if(!ltsToHW.getActions().contains(actionToCheck)){
+                        ltsMarked.removeAction(actionToCheck);
+                    }
+                }
+            }
+
+            /* add P_1 lts for HWSynt */
+            ltsToHalfWaySynt.add(ltsToHW);
+            /* add all marked lts for HWSynt */
+            ltsToHalfWaySynt.addAll(ltssMarked);
+
+
+            /* build new controllable set using previous controllable actions and shared uncontrollable */
+            Set<Action> newControllableActions = new HashSet<>(ltsToHW.getActions());
+            Set<Action> outerActions = new HashSet<>();
+            Set<Action> localControllables = new HashSet<>(controllable);
+            localControllables.retainAll(ltsToHW.getActions());
+
+            for(LTS<State, Action> ltsToCheckUncontrollables : ltss) {
+                /* don't check same LTS and don't check markedLTS either */
+                if(!ltsToHW.equals(ltsToCheckUncontrollables) && !ltsToCheckUncontrollables.getClass().getSimpleName().equals("MarkedLTSImpl")){
+                    outerActions.addAll(ltsToCheckUncontrollables.getActions());
+                }
+            }
+            newControllableActions.retainAll(outerActions); // Keep shared actions
+            newControllableActions.addAll(localControllables); // adding original controllable actions
+
+            /** Fixing indexes of guarantees **/
+            HashMap<Integer, Integer> guaranteesToCheck = new HashMap<Integer, Integer>(guarantees);
+            for(Map.Entry<Integer,Integer> guaranteeEntry : guaranteesToCheck.entrySet()){
+                Integer indexToErase = 0;
+                if(ltssMarkedIndexesToErase.contains(guaranteeEntry.getValue())){
+                    guarantees.remove(guaranteeEntry.getKey());
+                }
+
+            }
+            for(Map.Entry<Integer,Integer> guaranteeEntry : guarantees.entrySet()) {
+                Integer ltsMarked = guaranteeEntry.getValue();
+                guaranteeEntry.setValue(ltsMarked - ltssProcess.size() + 1);
+            }
+            /** END Fixing indexes of guarantees **/
+
+            halfWayControllersList.add(this.synthesizeHW(ltsToHalfWaySynt, newControllableActions, reachability, guarantees, assumptions));
+        }
+    }
+
+    public LTS<State, Action> synthesizeHW(List<LTS<State,Action>> ltsToHalfWaySynt, Set<Action> newControllableActions, boolean reachability, HashMap<Integer, Integer> guarantees, HashMap<Integer, Integer> assumptions) {
+        this.ltss = ltsToHalfWaySynt;
+        this.ltssSize = ltsToHalfWaySynt.size();
+        this.controllable = newControllableActions;
+
+
+        /** Indicates whether the procedure tries to reach a goal state (by default we look for live controllers). */
+
+        statistics.clear();
+        statistics.start();
+
+        compostates = new HashMap<>();
+        transitions = new ArrayDeque<>(ltss.size());
+        visited = new HashSet<>();
+        loop = new HashSet<>();
+        dag = new BidirectionalMap<>();
+        auxiliarListStates = new ArrayList<>();
+        /** List of descendants of an state (used to close unnecessary descendants). */
+        Deque<Compostate<State, Action>> descendants = new ArrayDeque<>();
+
+        alphabet = new Alphabet<>(this, ltss);
+        base = new TransitionSet<>(ltss, alphabet);
+        this.guarantees = guarantees;
+        this.assumptions = assumptions;
+        //checkGuarantees();
+        allowed = base.clone();
+        markedStates = buildMarkedStates();
+        composByGuarantee = new ArrayList<>();
+        for (int i = 0; i < guarantees.size(); i++) {
+            composByGuarantee.add(new HashSet<>());
+        }
+        notComposByAssumption = new ArrayList<>();
+        for (int i = 0; i < assumptions.size(); i++) {
+            notComposByAssumption.add(new HashSet<>());
+        }
+        loopID = 1;
+        stratY = new HashMap<>();
+        stratX = new HashMap<>();
+
+        // FIXME, this is only done here until it can be chosen from the FSP instead of hardcoded
+        if(mode == HeuristicMode.Interactive){
+//            heuristic = new InteractiveExplorationHeuristic<>(this);
+        } else if(mode == HeuristicMode.BFS) {
+            heuristic = new FrontierListExplorationHeuristic<>();
+            System.err.println("Heuristic mode: BFS");
+        } else if(mode == HeuristicMode.Random) {
+            //heuristic = new RandomExplorationHeuristic<>();
+        } else if(mode == HeuristicMode.Debugging) {
+            heuristic = new LexicographicExplorationHeuristic<>();
+        } else {
+            heuristic = new FrontierListExplorationHeuristic<>();
+            //heuristic = new OpenSetExplorationHeuristic<State, Action>(this, mode);
+        }
+
+        System.out.print("FINAL PROCCESS \n");
+        System.out.print("RA initialization ended, we explore now \n");
+
+        initial = buildInitialState();
+        heuristic.setInitialState(initial);
+        initial.setExpanded();
+
+        int t = 0;
+        while (!isFinished() && heuristic.somethingLeftToExplore()) {
+            Pair<Compostate<State, Action>, HAction<Action>> stateAction = heuristic.getNextAction();
+            Compostate<State, Action> child = expand(stateAction.getFirst(), stateAction.getSecond());
+            heuristic.expansionDone(stateAction.getFirst(), stateAction.getSecond(), child);
+            if(t % 50 == 0) statistics.toLive(); // recording memory usage
+            t++;
+        }
+        statistics.toLive(); // recording memory usage
+
+        assertTrue("Finished because there was nothing left to explore, shouldn't be the case", isFinished());
+
+        statistics.end();
+        LTS<Long,Action> result;
+
+        /** saving LTSAdapter to list of partial HW Synt **/
+        LTS<State, Action> HWLts = winStatesToLTS();
+        return HWLts;
+    }
+
+    private LTS<State,Action> winStatesToLTS() {
+
+        Long initialState = Long.valueOf(0);
+        LTSAdapter<State, Action> result = new LTSAdapter<State, Action>(initialState);
+
+        Deque<Compostate> descendants = new ArrayDeque<>();
+
+        result.addActions(alphabet.getActions());
+
+        if(initial.isStatus(Status.GOAL)) {
+            descendants.add(initial);
+        }
+
+        HashMap<Compostate<State, Action>, Set<HAction<Action>>>  transitionsForEachWinningCompostate = new HashMap<>();
+        Set<Compostate<State,Action>> visitedStates = new HashSet<>();
+        visitedStates.add(initial);
+
+        while (!descendants.isEmpty()) {
+            Compostate<State, Action> successor = descendants.remove();
+            visitedStates.add(successor);
+
+            for (Pair<HAction<Action>, Compostate<State, Action>> transition : successor.getExploredChildren()) {
+                Compostate<State, Action> childrenCompostate = transition.getSecond();
+
+                if(!visitedStates.contains(childrenCompostate)) {
+                    result.addState(childrenCompostate.getStates().get(0));
+                }
+                result.addTransition(successor.getStates().get(0), transition.getFirst().getAction(), childrenCompostate.getStates().get(0));
+
+
+                if(transitionsForEachWinningCompostate.containsKey(successor)){
+                    Set<HAction<Action>> newTransitionsSet = new HashSet<>(transitionsForEachWinningCompostate.get(successor));
+                    newTransitionsSet.add(transition.getFirst());
+                    transitionsForEachWinningCompostate.put(successor, newTransitionsSet);
+                }else{
+                    transitionsForEachWinningCompostate.put(successor, new HashSet<>(singleton(transition.getFirst())));
+                }
+
+                if(!visitedStates.contains(childrenCompostate)){
+                    descendants.add(childrenCompostate);
+                    visitedStates.add(childrenCompostate);
+                }
+            }
+        }
+
+        /** add transitions to "error" state **/
+        State errorState = (State) Long.valueOf(-1);
+        result.addState(errorState);
+
+        for (Map.Entry<List<State>, Compostate<State, Action>> compostateEntry : compostates.entrySet()) {
+            Compostate<State, Action> innerComp = compostateEntry.getValue();
+            for(HAction<Action> eachTransition : innerComp.getTransitions()){
+                if(transitionsForEachWinningCompostate.containsKey(innerComp)){
+                    if(!transitionsForEachWinningCompostate.get(innerComp).contains(eachTransition) && !controllable.contains(eachTransition.getAction())){
+                        result.addTransition(innerComp.getStates().get(0), eachTransition.getAction(), errorState);
+                    }
+                }
+            }
+        }
+
+        return result;
+    }
+
     public boolean isFinished(){
         return !isNone(initial);
     }
-    
+
     private void checkGuarantees(){
         for(Integer gIndex : guarantees.values()){
             LTS<State, Action> lts = ltss.get(gIndex);
@@ -311,7 +570,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         heuristic.notifyExpandingState(compostate, action, childCompostate);
         explore(compostate, action, childCompostate);
         childCompostate.setExpanded();
-        
+
         if (isError(childCompostate)){
             logger.finer("Expanding child compostate " + childCompostate.toString() + " is an error");
         }
@@ -473,9 +732,9 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
     }
 
     private Set<Compostate<State, Action>> playerCanForceSetIn1Step(Set<Compostate<State, Action>> c,
-                                                     Set<Compostate<State, Action>> target,
-                                                     boolean allowNones,
-                                                     Set<Compostate<State, Action>> presentLoop){
+                                                                    Set<Compostate<State, Action>> target,
+                                                                    boolean allowNones,
+                                                                    Set<Compostate<State, Action>> presentLoop){
         Set<Compostate<State, Action>> result = new HashSet<>();
         for (Compostate<State, Action> state : c){
             if (playerCanForce(state,target,allowNones,presentLoop)) result.add(state);
@@ -485,11 +744,68 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         return result;
     }
 
+
+    private Set<Compostate<State, Action>> gatherTargetAncestors(Set<Compostate<State, Action>> c, Set<Compostate<State, Action>> targets) {
+        Set<Compostate<State, Action>> targetsAncestors = new HashSet<>(targets);
+
+        auxiliarListStates.addAll(targets);
+        //agarro los ancestros de todos los targets, no agrego los goals, errores y paro al salir de c
+        for (int i = 0; i < auxiliarListStates.size(); ++i) {
+            Compostate<State, Action> state = auxiliarListStates.get(i);
+
+            for (Pair<HAction<Action>, Compostate<State, Action>> predecesorActionAndState : state.getParents()) {
+                Compostate<State, Action> parent = predecesorActionAndState.getSecond();
+
+                if (!isNone(parent) || !c.contains(parent)) continue;
+
+                if (targetsAncestors.add(parent)) {
+                    auxiliarListStates.add(parent);
+                }
+            }
+        }
+        auxiliarListStates.clear();
+        return targetsAncestors;
+    }
+
+    private boolean forcedByEnvironmentToLeave(Compostate<State, Action> state, Set<Compostate<State, Action>> targets) {
+        if(heuristic.hasUncontrollableUnexplored(state)){
+            heuristic.notifyStateIsNone(state);
+            return true;
+        }
+        boolean existsOneThatStays = false;
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughUncontrollable()) {
+            if(!(targets.contains(child) || isGoal(child))){
+                heuristic.notifyStateIsNone(state);
+                return true;
+            } else{
+                existsOneThatStays = true;
+            }
+        }
+
+        if(existsOneThatStays) return false; //hay al menos una U que lo deja
+
+        for (Compostate<State, Action> child : state.getChildrenExploredThroughControllable()) {
+            if(targets.contains(child) || isGoal(child)) return false;
+        }
+
+        heuristic.notifyStateIsNone(state);
+        return true;
+    }
+
     private Set<Compostate<State, Action>> findNewGoals() {
         logger.finest("we are gatheringGoals with c: " + loop.toString());
         statistics.incFindNewGoalsCalls();
 
-        Set<Compostate<State, Action>> newGoals = tripleFixPoint(loop, true, false);
+        Set<Compostate<State, Action>> newGoals = new HashSet<>();
+
+        if(true){
+            //statistics.incTripleFixPointCalls();
+            newGoals = tripleFixPoint(loop, true, false);
+            for (Compostate<State, Action> state:loop){
+                if(!newGoals.contains(state) && !heuristic.fullyExplored(state)) heuristic.notifyStateIsNone(state);
+            }
+        }
+
         logger.finest("newGoals: " + newGoals.toString());
         for(Compostate<State, Action> state:newGoals){
             setGoal(state, null);
@@ -500,9 +816,7 @@ public class DirectedControllerSynthesisBlocking<State, Action> extends Directed
         if(newGoals.size()!=0){
             ++loopID;
         }
-        for (Compostate<State, Action> state:loop){
-            if(!newGoals.contains(state) && !heuristic.fullyExplored(state)) heuristic.notifyStateIsNone(state);
-        }
+
         return newGoals;
     }
 
