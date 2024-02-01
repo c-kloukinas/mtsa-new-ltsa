@@ -109,6 +109,7 @@ public class CompositionalApproach<State, Action> {
             }
         }
         env.removeUnreachableStates();
+        return env;
     }
 
     private Vector<Vector<String>> getAlphabetOfEachMachine(Vector<CompactState> machines) {
