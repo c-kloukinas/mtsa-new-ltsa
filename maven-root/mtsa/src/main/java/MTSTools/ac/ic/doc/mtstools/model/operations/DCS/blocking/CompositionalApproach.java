@@ -6,6 +6,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
@@ -22,27 +23,33 @@ public class CompositionalApproach<State, Action> {
     public CompactState synthesize(CompositeState compositeState)
     {
 
-
         ControllerGoal<String> goal = compositeState.goal;
         if (checkCorrectGoal(goal)) return null;
 
         Vector<CompactState> machines = compositeState.getMachines();
         Vector<Vector<String>> alphabetOfEachMachine = this.getAlphabetOfEachMachine(machines);
-        Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.getMachinesToCompose(machines, 2);
 
 
-        /** now we compose the selected machines **/
-        CompositeState compState = new CompositeState();
-        LTSOutput output = new EmptyLTSOuput();
-        compState.setMachines(machinesToCompose.getFirst());
-        compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
-        compState.compose(output);
+        while(machines.size()>1){
 
-        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.getMachinesToCompose(machines, 2);
+            machines.removeAll(machinesToCompose.getFirst());
+            /** now we compose the selected machines **/
+            CompositeState compState = new CompositeState();
+            LTSOutput output = new EmptyLTSOuput();
+            compState.setMachines(machinesToCompose.getFirst());
+            compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
+            compState.compose(output);
 
-        MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
+            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
 
-        CompactState controller = TransitionSystemDispatcher.synthesise(compState, goal, output);
+            MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
+
+            machines.add(MTSToAutomataConverter.getInstance().convert(envMinimized, "machineComposed", false));
+        }
+
+
+
 
 
         //CompactState compactito = MTSToAutomataConverter.getInstance().convert(ltssToCompose.get(0), "prueba");
@@ -60,9 +67,7 @@ public class CompositionalApproach<State, Action> {
         Deque<Long> statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
 
 
-
-
-        while(visitedStates.size()<env.getStates().size()){
+        while(statesToVisit.size()>0){
 
             Long stateToCheck = statesToVisit.pop();
             BinaryRelation<String, Long> transitionsFromState = env.getTransitions(stateToCheck, MTS.TransitionType.REQUIRED);
@@ -72,25 +77,38 @@ public class CompositionalApproach<State, Action> {
                 String label = transitionFromState.getFirst();
                 Long stateTo = transitionFromState.getSecond();
 
+                if(!visitedStates.contains(stateTo)) statesToVisit.add(stateTo);
                 /** if label is local it should be reduced **/
                 if(localLabels.contains(label) && !visitedStates.contains(stateTo)){
+                    Set<String> labelsGoingToStateTo = new HashSet<>();
+                    boolean allTransitionsLocal = true;
+                    for(Pair<String, Long> anotherTransitionFromState : transitionsFromState) {
+                        if(anotherTransitionFromState.getSecond().equals(stateTo)){
+                            labelsGoingToStateTo.add(anotherTransitionFromState.getFirst());
+                        }
+                    }
+                    boolean anotherSharedTransitionGoesToStateTo = !localLabels.containsAll(labelsGoingToStateTo);
+
+                    // if allTransitionsLocal is false means that label is a local transition to stateTo but there is another shared transition to same state
+                    if(!anotherSharedTransitionGoesToStateTo){
+                        // we have to minimise transition (stateToCheck, label, stateTo).
+
+                        BinaryRelation<String, Long> outgoingTransitions = env.getTransitions(stateTo, MTS.TransitionType.REQUIRED);
+                        // reconnect transitions
+                        for(Pair<String, Long> outTransition : outgoingTransitions){
+                            env.addTransition(stateToCheck, outTransition.getFirst(), outTransition.getSecond(), MTS.TransitionType.REQUIRED);
+                        }
+                        for(String labelToMinimise : labelsGoingToStateTo){
+                            env.removeRequired(stateToCheck, labelToMinimise, stateTo);
+                        }
+                    }
 
 
-
+                    visitedStates.add(stateToCheck);
                 }
-
-
-
-
-
-
             }
-
-
-
         }
-
-        return null;
+        env.removeUnreachableStates();
     }
 
     private Vector<Vector<String>> getAlphabetOfEachMachine(Vector<CompactState> machines) {
