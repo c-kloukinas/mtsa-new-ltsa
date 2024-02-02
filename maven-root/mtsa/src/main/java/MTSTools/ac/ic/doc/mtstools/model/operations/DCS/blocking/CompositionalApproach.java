@@ -20,6 +20,10 @@ public class CompositionalApproach<State, Action> {
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     private Set<Action> controllable;
 
+    /** mapping path in composed plant where we have to insert minimised local strategy **/
+    private HashMap<Vector<String>, Vector<String>> strategyByPath = new HashMap<>();
+    private HashMap<Long, HashSet<Vector<String>>> ancestorsPathByState = new HashMap<>();
+
     public CompactState synthesize(CompositeState compositeState)
     {
 
@@ -67,6 +71,9 @@ public class CompositionalApproach<State, Action> {
         Deque<Long> statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
 
 
+        populateAncestors(env, visitedStates, statesToVisit);
+
+        statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
         while(statesToVisit.size()>0){
 
             Long stateToCheck = statesToVisit.pop();
@@ -102,14 +109,72 @@ public class CompositionalApproach<State, Action> {
                             env.removeRequired(stateToCheck, labelToMinimise, stateTo);
                         }
                     }
-
-
                     visitedStates.add(stateToCheck);
                 }
             }
         }
         env.removeUnreachableStates();
         return env;
+    }
+
+    private void populateAncestors(MTS<Long, String> env, Set<Long> visitedStates, Deque<Long> statesToVisit) {
+        while(statesToVisit.size()>0) {
+
+            Long stateToCheck = statesToVisit.pop();
+            BinaryRelation<String, Long> transitionsFromState = env.getTransitions(stateToCheck, MTS.TransitionType.REQUIRED);
+
+            for (Pair<String, Long> transitionFromState : transitionsFromState) {
+
+                String label = transitionFromState.getFirst();
+                Long stateTo = transitionFromState.getSecond();
+
+                if(!visitedStates.contains(stateToCheck)){
+                    visitedStates.add(stateToCheck);
+                }
+                if(!visitedStates.contains(stateTo)){
+                    statesToVisit.add(stateTo);
+                }
+
+
+                /** adding ancestors **/
+                // private HashMap<Vector<String>, HashSet<Vector<String>>> ancestorsPathByState = new HashMap<>();
+                // private HashMap<Vector<String>, Vector<String>> strategyByPath = new HashMap<>();
+
+                if (!ancestorsPathByState.containsKey(stateToCheck))
+                    ancestorsPathByState.put(stateToCheck, new HashSet<>());
+
+                HashSet<Vector<String>> ancestorsOfStateFrom = ancestorsPathByState.get(stateToCheck);
+                if (ancestorsPathByState.containsKey(stateTo)) {
+                    HashSet<Vector<String>> ancestorsOfStateTo = ancestorsPathByState.get(stateTo);
+
+                    Set<Vector<String>> removeOldAncestors = new HashSet<>();
+                    for (Vector<String> ancestorsPath : ancestorsOfStateFrom) {
+                        Vector<String> newAncestorOfStateTo = new Vector<>(ancestorsPath);
+                        newAncestorOfStateTo.add(label);
+                        ancestorsOfStateTo.add(newAncestorOfStateTo);
+                        // removeOldAncestors.add(ancestorsPath);
+                    }
+                    ancestorsPathByState.put(stateTo, ancestorsOfStateTo);
+
+                    // ancestorsOfStateFrom.removeAll(removeOldAncestors);
+                } else {
+                    // stateTo has not ancestor list yet
+                    HashSet<Vector<String>> ancestorsOfStateTo = new HashSet<>();
+                    if(ancestorsOfStateFrom.size()>0){
+                        for (Vector<String> ancestorsPath : ancestorsOfStateFrom) {
+                            Vector<String> newAncestorOfStateTo = new Vector<>(ancestorsPath);
+                            newAncestorOfStateTo.add(label);
+                            ancestorsOfStateTo.add(newAncestorOfStateTo);
+                        }
+                    }else{
+                        Vector<String> newAncestorOfStateTo = new Vector<>(Collections.singleton(label));
+                        ancestorsOfStateTo.add(newAncestorOfStateTo);
+                    }
+                    ancestorsPathByState.put(stateTo, ancestorsOfStateTo);
+
+                }
+            }
+        }
     }
 
     private Vector<Vector<String>> getAlphabetOfEachMachine(Vector<CompactState> machines) {
