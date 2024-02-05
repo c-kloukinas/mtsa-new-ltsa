@@ -1,5 +1,11 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
+import MTSSynthesis.ar.dc.uba.model.condition.AndFormula;
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSSynthesis.controller.ControllerSynthesisFacade;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -7,11 +13,13 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.util.ControllerUtils;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.EmptyLTSOuput;
 import ltsa.lts.LTSOutput;
+import ltsa.ui.StandardOutput;
 
 import java.util.*;
 
@@ -39,11 +47,7 @@ public class CompositionalApproach<State, Action> {
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.getMachinesToCompose(machines, 2);
             machines.removeAll(machinesToCompose.getFirst());
             /** now we compose the selected machines **/
-            CompositeState compState = new CompositeState();
-            LTSOutput output = new EmptyLTSOuput();
-            compState.setMachines(machinesToCompose.getFirst());
-            compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
-            compState.compose(output);
+            CompositeState compState = getCompositeState(machinesToCompose);
 
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
 
@@ -53,6 +57,23 @@ public class CompositionalApproach<State, Action> {
         }
 
 
+        /** synthesise final composed plant **/
+        if(machines.size()!=1) throw new RuntimeException("Machines vector should have only one element.");
+        CompactState machineToControl = machines.get(0);
+
+        //TODO: Goal formula projection
+        ControllerGoal<String> projectedGoal = projectGoal(goal, machineToControl);
+
+        MTS<StrategyState<Long, Integer>, String> synthesised = null;
+        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(machineToControl);
+        LTSOutput ltsOutput = new StandardOutput();
+        MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, ltsOutput);
+        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+        synthesised = facade.synthesiseController(plant, goal);
+
+
+
+        /** add saved strategy **/
 
 
 
@@ -60,6 +81,39 @@ public class CompositionalApproach<State, Action> {
 
 
         return null;
+    }
+
+    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl) {
+
+        /** using only one fluent in a single Formula **/
+        /** TODO: extend this function **/
+
+        Vector<String> machineAlphabet = machineToControl.getAlphabetV();
+        Set<Fluent> goalFluents = goal.getFluents();
+        Set<Fluent> projectedFluents = new HashSet<>();
+        boolean fluentHasInitiatingAction = false;
+
+        for(Fluent goalFluent : goalFluents){
+            Set<Symbol> fluentInitiatingActions = goalFluent.getInitiatingActions();
+
+            for(Symbol fluentInitiatingAction : fluentInitiatingActions){
+                if(machineAlphabet.contains(fluentInitiatingAction.toString()))
+                    fluentHasInitiatingAction=true;
+            }
+        }
+
+        if(!fluentHasInitiatingAction) return null;
+
+        return goal;
+    }
+
+    private static CompositeState getCompositeState(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose) {
+        CompositeState compState = new CompositeState();
+        LTSOutput output = new EmptyLTSOuput();
+        compState.setMachines(machinesToCompose.getFirst());
+        compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
+        compState.compose(output);
+        return compState;
     }
 
     private MTS<Long, String> minimiseWithLocalEvents(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels) {
@@ -73,7 +127,7 @@ public class CompositionalApproach<State, Action> {
 
         populateAncestors(env, visitedStates, statesToVisit);
 
-        statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
+        statesToVisit = new ArrayDeque<>(env.getStates());
         while(statesToVisit.size()>0){
 
             Long stateToCheck = statesToVisit.pop();
@@ -84,9 +138,9 @@ public class CompositionalApproach<State, Action> {
                 String label = transitionFromState.getFirst();
                 Long stateTo = transitionFromState.getSecond();
 
-                if(!visitedStates.contains(stateTo)) statesToVisit.add(stateTo);
+                //if(!visitedStates.contains(stateTo)) statesToVisit.add(stateTo);
                 /** if label is local it should be reduced **/
-                if(localLabels.contains(label) && !visitedStates.contains(stateTo)){
+                if(localLabels.contains(label)){
                     Set<String> labelsGoingToStateTo = new HashSet<>();
                     boolean allTransitionsLocal = true;
                     for(Pair<String, Long> anotherTransitionFromState : transitionsFromState) {
@@ -102,8 +156,13 @@ public class CompositionalApproach<State, Action> {
 
                         BinaryRelation<String, Long> outgoingTransitions = env.getTransitions(stateTo, MTS.TransitionType.REQUIRED);
                         // reconnect transitions
+
                         for(Pair<String, Long> outTransition : outgoingTransitions){
-                            env.addTransition(stateToCheck, outTransition.getFirst(), outTransition.getSecond(), MTS.TransitionType.REQUIRED);
+
+                            if(!stateToCheck.equals(outTransition.getSecond())){
+                                env.addTransition(stateToCheck, outTransition.getFirst(), outTransition.getSecond(), MTS.TransitionType.REQUIRED);
+                            }
+
                         }
                         for(String labelToMinimise : labelsGoingToStateTo){
                             env.removeRequired(stateToCheck, labelToMinimise, stateTo);
@@ -132,7 +191,7 @@ public class CompositionalApproach<State, Action> {
                     visitedStates.add(stateToCheck);
                 }
                 if(!visitedStates.contains(stateTo)){
-                    statesToVisit.add(stateTo);
+                    //statesToVisit.add(stateTo);
                 }
 
 
@@ -200,17 +259,26 @@ public class CompositionalApproach<State, Action> {
         Set<String> sharedAlphabet = new HashSet<>();
         Set<String> localAlphabet = new HashSet<>();
 
-        Integer countMachines = 0;
-        for(CompactState machine : machines){
-            if(countMachines < i){
-                machinesToCompose.add(machine);
+        /** last machines to compose **/
+        if(machines.size()<=i){
+            machinesToCompose.addAll(machines);
+            for(CompactState machine : machines){
                 sharedAlphabet.addAll(List.of(machine.getAlphabet()));
-                localAlphabet.addAll(List.of(machine.getAlphabet()));
-                countMachines++;
-            }else{
-                localAlphabet.removeAll(List.of(machine.getAlphabet()));
+            }
+        }else{
+            Integer countMachines = 0;
+            for(CompactState machine : machines){
+                if(countMachines < i){
+                    machinesToCompose.add(machine);
+                    sharedAlphabet.addAll(List.of(machine.getAlphabet()));
+                    localAlphabet.addAll(List.of(machine.getAlphabet()));
+                    countMachines++;
+                }else{
+                    localAlphabet.removeAll(List.of(machine.getAlphabet()));
+                }
             }
         }
+
         Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
         Vector<String> localAlphabetV = new Vector<>(localAlphabet);
         Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToComposeWithAlphabet = new Pair<>(machinesToCompose, new Pair<>(sharedAlphabetV, localAlphabetV));

@@ -1,0 +1,22 @@
+P1 = (a -> b -> P1).
+P2 = (c -> a -> b -> P2).
+
+||Plant = (P1 || P2).
+
+set All = {a,b,c}
+
+fluent F1 = <a, All\{a}>
+fluent F2 = <b, All\{b}>
+assert S1 = F1
+assert S2 = F2 
+assert S = (F1)
+
+controllerSpec Goal = {
+liveness = {S}
+controllable = {All}
+}
+
+heuristic ||DirectedController = Plant~{Goal}.
+assert Check = ([]<>S1)
+
+||Sys = (DirectedController || Plant).
