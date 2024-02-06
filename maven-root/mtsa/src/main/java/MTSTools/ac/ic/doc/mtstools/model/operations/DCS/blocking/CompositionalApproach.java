@@ -1,8 +1,6 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
-import MTSSynthesis.ar.dc.uba.model.condition.AndFormula;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
 import MTSSynthesis.controller.gr.StrategyState;
@@ -10,11 +8,9 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
-import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.EmptyLTSOuput;
@@ -25,6 +21,7 @@ import java.util.*;
 
 public class CompositionalApproach<State, Action> {
 
+    private final Map<Long, List<List<String>>> labelTraces = new HashMap<>();
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     private Set<Action> controllable;
 
@@ -74,13 +71,17 @@ public class CompositionalApproach<State, Action> {
 
 
         /** add saved strategy **/
-
-
-
-        //CompactState compactito = MTSToAutomataConverter.getInstance().convert(ltssToCompose.get(0), "prueba");
+        addLocalStrategy(synthesised);
 
 
         return null;
+    }
+
+    private void addLocalStrategy(MTS<StrategyState<Long, Integer>, String> synthesised) {
+
+
+
+
     }
 
     private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl) {
@@ -159,9 +160,10 @@ public class CompositionalApproach<State, Action> {
 
                         for(Pair<String, Long> outTransition : outgoingTransitions){
 
-                            if(!stateToCheck.equals(outTransition.getSecond())){
+                            // consider self-loop?
+                            //if(!stateToCheck.equals(outTransition.getSecond())){
                                 env.addTransition(stateToCheck, outTransition.getFirst(), outTransition.getSecond(), MTS.TransitionType.REQUIRED);
-                            }
+                            //}
 
                         }
                         for(String labelToMinimise : labelsGoingToStateTo){
@@ -176,11 +178,41 @@ public class CompositionalApproach<State, Action> {
         return env;
     }
 
-    private void populateAncestors(MTS<Long, String> env, Set<Long> visitedStates, Deque<Long> statesToVisit) {
-        while(statesToVisit.size()>0) {
+    private void dfs(Long currentState, List<String> currentTrace, List<List<String>> allTraces, Set<Long> visited, MTS<Long, String> env) {
+        visited.add(currentState);
+        for (Pair<String,Long> transition : env.getTransitions(currentState, MTS.TransitionType.REQUIRED)) {
+            Long nextState = transition.getSecond();
+            String label = transition.getFirst();
+            allTraces = labelTraces.get(nextState);
+
+            List<String> newTrace = new ArrayList<>(currentTrace);
+            newTrace.add(label);
+            allTraces.add(newTrace);
+
+            if (!visited.contains(nextState)) {
+                dfs(nextState, newTrace, labelTraces.get(nextState), visited, env);
+            }
+        }
+
+        visited.remove(currentState); // Backtrack to explore other paths
+    }
+
+    private Map<Long, List<List<String>>> populateAncestors(MTS<Long, String> env, Set<Long> visitedStates, Deque<Long> statesToVisit) {
+
+        Set<Long> visited = new HashSet<>();
+        for (Long initialState : env.getStates()) {
+            labelTraces.put(initialState, new ArrayList<>());
+        }
+        Long initialState = env.getInitialState();
+        dfs(initialState, new ArrayList<>(), labelTraces.get(initialState), visited, env);
+
+        return labelTraces;
+
+        /* while(statesToVisit.size()>0) {
 
             Long stateToCheck = statesToVisit.pop();
             BinaryRelation<String, Long> transitionsFromState = env.getTransitions(stateToCheck, MTS.TransitionType.REQUIRED);
+            Map<Long, BinaryRelation<String, Long>> transitions = env.getTransitions(MTS.TransitionType.REQUIRED);
 
             for (Pair<String, Long> transitionFromState : transitionsFromState) {
 
@@ -195,9 +227,6 @@ public class CompositionalApproach<State, Action> {
                 }
 
 
-                /** adding ancestors **/
-                // private HashMap<Vector<String>, HashSet<Vector<String>>> ancestorsPathByState = new HashMap<>();
-                // private HashMap<Vector<String>, Vector<String>> strategyByPath = new HashMap<>();
 
                 if (!ancestorsPathByState.containsKey(stateToCheck))
                     ancestorsPathByState.put(stateToCheck, new HashSet<>());
@@ -233,7 +262,7 @@ public class CompositionalApproach<State, Action> {
 
                 }
             }
-        }
+        } */
     }
 
     private Vector<Vector<String>> getAlphabetOfEachMachine(Vector<CompactState> machines) {
