@@ -9,12 +9,8 @@ import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
-import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
-import ltsa.lts.CompactState;
-import ltsa.lts.CompositeState;
-import ltsa.lts.EmptyLTSOuput;
-import ltsa.lts.LTSOutput;
+import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
 
 import java.util.*;
@@ -28,6 +24,9 @@ public class CompositionalApproach<State, Action> {
     /** mapping path in composed plant where we have to insert minimised local strategy **/
     private HashMap<Vector<String>, Vector<String>> strategyByPath = new HashMap<>();
     private HashMap<Long, HashSet<Vector<String>>> ancestorsPathByState = new HashMap<>();
+    private Map<Pair<Long, Long>, List<List<String>>> pathsMap;
+    private HashMap<Long, Set<Long>> splitList;
+    private HashMap<Long, Long> referenceStateToClass;
 
     public CompactState synthesize(CompositeState compositeState)
     {
@@ -48,9 +47,12 @@ public class CompositionalApproach<State, Action> {
 
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
 
-            MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
+            // List<Set<State>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
+            findPaths(env);
+            env.removeUnreachableStates();
+            // MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
 
-            machines.add(MTSToAutomataConverter.getInstance().convert(envMinimized, "machineComposed", false));
+            //machines.add(MTSToAutomataConverter.getInstance().convert(envMinimized, "machineComposed", false));
         }
 
 
@@ -70,18 +72,109 @@ public class CompositionalApproach<State, Action> {
 
 
 
-        /** add saved strategy **/
-        addLocalStrategy(synthesised);
-
 
         return null;
     }
 
-    private void addLocalStrategy(MTS<StrategyState<Long, Integer>, String> synthesised) {
+    private List<Pair<List<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions) throws Exception {
+        Vector<String> allLabels = labels.getFirst();
+        Vector<String> localLabels = labels.getSecond();
+
+        // partition = List < (splitlist, states) >
+        List<Pair<List<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<List<Long>, Set<Long>>(new ArrayList<>(), (new HashSet<>(env.getStates())))));
+        Set<String> alphabet = env.getActions();
+        boolean stablePartitionReached = false;
+
+        // map state -> equivalence class
+        referenceStateToClass = new HashMap<>();
+        // initializing
+        for(Long state : env.getStates()){
+            referenceStateToClass.put(state, Long.valueOf(0));
+        }
 
 
 
+        while(!stablePartitionReached){
+            for(Pair<List<Long>, Set<Long>> splitter : partition){
+                for(String action : alphabet){
+                    SplitOn(partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
+                }
+            }
+        }
 
+        return partition;
+    }
+
+    private void SplitOn(List<Pair<List<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+
+
+        Set<String> uncontrollableActions = new HashSet<>(envActions);
+        uncontrollableActions.removeAll(controllableActions);
+
+        if(uncontrollableActions.contains(action)){
+
+            for(Long end : splitter){
+                // lines 3 to 5 algorithm2
+                Set<Long> sources = getSourcesOf(end);
+                for(Long source : sources){
+                    Pair<Long, Long> sourceEndStates = new Pair<Long, Long>(source, end);
+                    if(pathsMap.keySet().contains(sourceEndStates)){
+                        List<List<String>> paths = pathsMap.get(sourceEndStates);
+                        for(List<String> path : paths){ // want to check if path = t1 P_shared(action) t2 with t1, t2 "local uncontrollable" path.
+                            boolean addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels);
+                            if(addSrc){
+                                // line 4 of algorithm
+                                // 4: move src to split list in [src]
+                                Pair<List<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
+                                equivalenceClassOfSrc.getFirst().add(source);
+                            }
+                        }
+
+                    }
+                }
+            }
+        }else{
+            // lines 8 to 11
+            for(Long end : splitter){
+                BS(action, end);
+            }
+
+        }
+
+
+    }
+
+    private boolean checkUncontrollablePath(List<String> path, String actionTaken, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+
+        if(path.isEmpty()) throw new Exception("Path cannot be empty");
+
+        String firstAction = path.get(0);
+        if(controllableActions.contains(firstAction)){
+            return false;
+        }
+
+        boolean sharedActionAlreadyTaken = false;
+        for(String action : path){
+            if(action.equals(actionTaken)) sharedActionAlreadyTaken=true;
+            if(!sharedActionAlreadyTaken && (controllableActions.contains(action) || !localLabels.contains(action))) return false;
+            if(sharedActionAlreadyTaken && !action.equals(actionTaken)){
+                if(controllableActions.contains(action) || !localLabels.contains(action)) return false;
+            }
+        }
+        return true;
+    }
+
+    private Set<Long> getSourcesOf(Long end) {
+        HashSet<Long> sources = new HashSet<Long>();
+        for(Pair<Long, Long> pairStates : pathsMap.keySet()){
+            if(pairStates.getSecond().equals(end)){
+                sources.add(pairStates.getFirst());
+            }
+        }
+        return sources;
+    }
+
+    private void BS(String action, Long end) {
     }
 
     private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl) {
@@ -126,7 +219,7 @@ public class CompositionalApproach<State, Action> {
         Deque<Long> statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
 
 
-        populateAncestors(env, visitedStates, statesToVisit);
+        populateAncestors(env);
 
         statesToVisit = new ArrayDeque<>(env.getStates());
         while(statesToVisit.size()>0){
@@ -178,92 +271,44 @@ public class CompositionalApproach<State, Action> {
         return env;
     }
 
-    private void dfs(Long currentState, List<String> currentTrace, List<List<String>> allTraces, Set<Long> visited, MTS<Long, String> env) {
-        visited.add(currentState);
-        for (Pair<String,Long> transition : env.getTransitions(currentState, MTS.TransitionType.REQUIRED)) {
-            Long nextState = transition.getSecond();
-            String label = transition.getFirst();
-            allTraces = labelTraces.get(nextState);
 
-            List<String> newTrace = new ArrayList<>(currentTrace);
-            newTrace.add(label);
-            allTraces.add(newTrace);
+    public Map<Pair<Long, Long>, List<List<String>>> findPaths(MTS<Long, String> env) {
+        pathsMap = new HashMap<>();
+        Set<Long> allStates = env.getStates();
 
-            if (!visited.contains(nextState)) {
-                dfs(nextState, newTrace, labelTraces.get(nextState), visited, env);
+        for (Long start : allStates) {
+            for (Long end : allStates) {
+                if (start != end) { // Avoid looping paths
+                    Set<Long> visited = new HashSet<>();
+                    List<String> currentTransitions = new ArrayList<>();
+                    List<List<String>> finalTransitions = new ArrayList<>();
+                    dfs(start, end, visited, currentTransitions, finalTransitions, env);
+                    pathsMap.put(new Pair<Long, Long>(start, end), finalTransitions);
+                }
             }
         }
 
-        visited.remove(currentState); // Backtrack to explore other paths
+        return pathsMap;
     }
 
-    private Map<Long, List<List<String>>> populateAncestors(MTS<Long, String> env, Set<Long> visitedStates, Deque<Long> statesToVisit) {
-
-        Set<Long> visited = new HashSet<>();
-        for (Long initialState : env.getStates()) {
-            labelTraces.put(initialState, new ArrayList<>());
-        }
-        Long initialState = env.getInitialState();
-        dfs(initialState, new ArrayList<>(), labelTraces.get(initialState), visited, env);
-
-        return labelTraces;
-
-        /* while(statesToVisit.size()>0) {
-
-            Long stateToCheck = statesToVisit.pop();
-            BinaryRelation<String, Long> transitionsFromState = env.getTransitions(stateToCheck, MTS.TransitionType.REQUIRED);
-            Map<Long, BinaryRelation<String, Long>> transitions = env.getTransitions(MTS.TransitionType.REQUIRED);
-
-            for (Pair<String, Long> transitionFromState : transitionsFromState) {
-
-                String label = transitionFromState.getFirst();
-                Long stateTo = transitionFromState.getSecond();
-
-                if(!visitedStates.contains(stateToCheck)){
-                    visitedStates.add(stateToCheck);
-                }
-                if(!visitedStates.contains(stateTo)){
-                    //statesToVisit.add(stateTo);
-                }
-
-
-
-                if (!ancestorsPathByState.containsKey(stateToCheck))
-                    ancestorsPathByState.put(stateToCheck, new HashSet<>());
-
-                HashSet<Vector<String>> ancestorsOfStateFrom = ancestorsPathByState.get(stateToCheck);
-                if (ancestorsPathByState.containsKey(stateTo)) {
-                    HashSet<Vector<String>> ancestorsOfStateTo = ancestorsPathByState.get(stateTo);
-
-                    Set<Vector<String>> removeOldAncestors = new HashSet<>();
-                    for (Vector<String> ancestorsPath : ancestorsOfStateFrom) {
-                        Vector<String> newAncestorOfStateTo = new Vector<>(ancestorsPath);
-                        newAncestorOfStateTo.add(label);
-                        ancestorsOfStateTo.add(newAncestorOfStateTo);
-                        // removeOldAncestors.add(ancestorsPath);
-                    }
-                    ancestorsPathByState.put(stateTo, ancestorsOfStateTo);
-
-                    // ancestorsOfStateFrom.removeAll(removeOldAncestors);
-                } else {
-                    // stateTo has not ancestor list yet
-                    HashSet<Vector<String>> ancestorsOfStateTo = new HashSet<>();
-                    if(ancestorsOfStateFrom.size()>0){
-                        for (Vector<String> ancestorsPath : ancestorsOfStateFrom) {
-                            Vector<String> newAncestorOfStateTo = new Vector<>(ancestorsPath);
-                            newAncestorOfStateTo.add(label);
-                            ancestorsOfStateTo.add(newAncestorOfStateTo);
-                        }
-                    }else{
-                        Vector<String> newAncestorOfStateTo = new Vector<>(Collections.singleton(label));
-                        ancestorsOfStateTo.add(newAncestorOfStateTo);
-                    }
-                    ancestorsPathByState.put(stateTo, ancestorsOfStateTo);
-
+    private void dfs(Long current, Long target, Set<Long> visited, List<String> currentTransitions, List<List<String>> finalTransitions, MTS<Long, String> env) {
+        visited.add(current);
+        if (current == target) {
+            finalTransitions.add(new ArrayList(currentTransitions));
+        } else {
+            for(Pair<String, Long> transition : env.getTransitions(current, MTS.TransitionType.REQUIRED)){
+                Long neighbor = transition.getSecond();
+                String label = transition.getFirst();
+                if (!visited.contains(neighbor)) {
+                    currentTransitions.add(label);
+                    dfs2(neighbor, target, visited, currentTransitions, finalTransitions, env);
+                    currentTransitions.remove(currentTransitions.size() - 1);
                 }
             }
-        } */
+        }
+        visited.remove(current);
     }
+
 
     private Vector<Vector<String>> getAlphabetOfEachMachine(Vector<CompactState> machines) {
 
