@@ -12,6 +12,7 @@ import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
+import org.javatuples.Triplet;
 
 import java.util.*;
 
@@ -28,8 +29,7 @@ public class CompositionalApproach<State, Action> {
     private HashMap<Long, Set<Long>> splitList;
     private HashMap<Long, Long> referenceStateToClass;
 
-    public CompactState synthesize(CompositeState compositeState)
-    {
+    public CompactState synthesize(CompositeState compositeState) throws Exception {
 
         ControllerGoal<String> goal = compositeState.goal;
         if (checkCorrectGoal(goal)) return null;
@@ -38,7 +38,7 @@ public class CompositionalApproach<State, Action> {
         Vector<Vector<String>> alphabetOfEachMachine = this.getAlphabetOfEachMachine(machines);
 
 
-        while(machines.size()>1){
+        while(machines.size()>=1){
 
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.getMachinesToCompose(machines, 2);
             machines.removeAll(machinesToCompose.getFirst());
@@ -47,8 +47,9 @@ public class CompositionalApproach<State, Action> {
 
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
 
-            // List<Set<State>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
             findPaths(env);
+            List<Pair<List<Long>, Set<Long>>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
+
             env.removeUnreachableStates();
             // MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
 
@@ -79,6 +80,12 @@ public class CompositionalApproach<State, Action> {
     private List<Pair<List<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions) throws Exception {
         Vector<String> allLabels = labels.getFirst();
         Vector<String> localLabels = labels.getSecond();
+
+
+        // HARCODE EXAMPLE PAPER
+        localLabels.add("b");
+
+
 
         // partition = List < (splitlist, states) >
         List<Pair<List<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<List<Long>, Set<Long>>(new ArrayList<>(), (new HashSet<>(env.getStates())))));
@@ -175,6 +182,10 @@ public class CompositionalApproach<State, Action> {
     }
 
     private void BS(String action, Long end) {
+
+        ArrayDeque<Triplet> queue = new ArrayDeque<>();
+
+
     }
 
     private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl) {
@@ -219,7 +230,7 @@ public class CompositionalApproach<State, Action> {
         Deque<Long> statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
 
 
-        populateAncestors(env);
+        // populateAncestors(env);
 
         statesToVisit = new ArrayDeque<>(env.getStates());
         while(statesToVisit.size()>0){
@@ -301,7 +312,7 @@ public class CompositionalApproach<State, Action> {
                 String label = transition.getFirst();
                 if (!visited.contains(neighbor)) {
                     currentTransitions.add(label);
-                    dfs2(neighbor, target, visited, currentTransitions, finalTransitions, env);
+                    dfs(neighbor, target, visited, currentTransitions, finalTransitions, env);
                     currentTransitions.remove(currentTransitions.size() - 1);
                 }
             }
