@@ -48,7 +48,7 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
 
             findPaths(env);
-            List<Pair<List<Long>, Set<Long>>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
+            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
 
             env.removeUnreachableStates();
             // MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
@@ -77,18 +77,17 @@ public class CompositionalApproach<State, Action> {
         return null;
     }
 
-    private List<Pair<List<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions) throws Exception {
+    private List<Pair<Set<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions) throws Exception {
         Vector<String> allLabels = labels.getFirst();
         Vector<String> localLabels = labels.getSecond();
 
 
         // HARCODE EXAMPLE PAPER
-        localLabels.add("b");
 
 
 
         // partition = List < (splitlist, states) >
-        List<Pair<List<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<List<Long>, Set<Long>>(new ArrayList<>(), (new HashSet<>(env.getStates())))));
+        List<Pair<Set<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<Set<Long>, Set<Long>>(new HashSet<>(), (new HashSet<>(env.getStates())))));
         Set<String> alphabet = env.getActions();
         boolean stablePartitionReached = false;
 
@@ -99,27 +98,29 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
+        int i = 20;
 
+        while(i>0){
 
-        while(!stablePartitionReached){
-            for(Pair<List<Long>, Set<Long>> splitter : partition){
+            for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    SplitOn(partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
+                    stablePartitionReached = SplitOn(partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
                 }
             }
+            i--;
         }
+
 
         return partition;
     }
 
-    private void SplitOn(List<Pair<List<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+    private boolean SplitOn(List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
 
 
         Set<String> uncontrollableActions = new HashSet<>(envActions);
         uncontrollableActions.removeAll(controllableActions);
 
         if(uncontrollableActions.contains(action)){
-
             for(Long end : splitter){
                 // lines 3 to 5 algorithm2
                 Set<Long> sources = getSourcesOf(end);
@@ -132,22 +133,55 @@ public class CompositionalApproach<State, Action> {
                             if(addSrc){
                                 // line 4 of algorithm
                                 // 4: move src to split list in [src]
-                                Pair<List<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
+                                Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
                                 equivalenceClassOfSrc.getFirst().add(source);
                             }
                         }
-
                     }
                 }
             }
         }else{
             // lines 8 to 11
             for(Long end : splitter){
-                BS(action, end);
+                // BS(action, end);
             }
 
         }
 
+
+        /** lines 12-16 of SplitOn paper's algorithm **/
+        int idx = 0;
+        boolean partitionChangeHappens = false;
+
+        for( Pair<Set<Long>, Set<Long>> equivalenceClass : new ArrayList<>(partition) ){
+
+            Set<Long> equivalenceSplitList = equivalenceClass.getFirst();
+            Set<Long> equivalenceStates = equivalenceClass.getSecond();
+
+            boolean emptySplitList = equivalenceSplitList.isEmpty();
+            boolean fullSplitList = (equivalenceSplitList.size()== equivalenceStates.size());
+            boolean hasTrivialSplitList = ( emptySplitList | fullSplitList);
+
+            if(!hasTrivialSplitList){
+                // line 14 of algorithm
+                Pair<Set<Long>, Set<Long>> actualPartition = partition.get(idx);
+                Pair<Set<Long>, Set<Long>> newClass = new Pair<>(new HashSet<>(), new HashSet<>(actualPartition.getFirst()));
+                for(Long statesToChangeClass : actualPartition.getFirst()){
+                    referenceStateToClass.put(statesToChangeClass, Long.valueOf(partition.size()));
+                }
+
+                Set<Long> splittedActualStates = actualPartition.getSecond();
+                splittedActualStates.removeAll(actualPartition.getFirst());
+                actualPartition.getFirst().clear();
+
+
+                partition.add(newClass);
+                partitionChangeHappens=true;
+            }
+            idx++;
+        }
+
+        return partitionChangeHappens;
 
     }
 
@@ -175,7 +209,7 @@ public class CompositionalApproach<State, Action> {
         HashSet<Long> sources = new HashSet<Long>();
         for(Pair<Long, Long> pairStates : pathsMap.keySet()){
             if(pairStates.getSecond().equals(end)){
-                sources.add(pairStates.getFirst());
+                if(!pathsMap.get(pairStates).isEmpty())  sources.add(pairStates.getFirst());
             }
         }
         return sources;
@@ -184,6 +218,24 @@ public class CompositionalApproach<State, Action> {
     private void BS(String action, Long end) {
 
         ArrayDeque<Triplet> queue = new ArrayDeque<>();
+
+        // BS Algorithm uses triple structure in a queue
+        // triple --> < currentState, searchInSecondPartOfThePath, startClass >
+        Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, (long) -1);
+        queue.add(queueTriple);
+
+        while(!queue.isEmpty()){ // main loop 3rd line of algorithm
+
+            Triplet currentTriple = queue.pop();
+            Long currentState = (Long) currentTriple.getValue0();
+            Boolean searchInSecondPartOfThePath = (Boolean) currentTriple.getValue1();
+            Long startClass = (Long) currentTriple.getValue2();
+
+
+
+            
+
+        }
 
 
     }
