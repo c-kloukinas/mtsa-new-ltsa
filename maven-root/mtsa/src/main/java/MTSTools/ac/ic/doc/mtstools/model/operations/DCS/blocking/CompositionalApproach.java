@@ -83,7 +83,8 @@ public class CompositionalApproach<State, Action> {
 
 
         // HARCODE EXAMPLE PAPER
-
+        localLabels.add("a");
+        localLabels.add("b");
 
 
         // partition = List < (splitlist, states) >
@@ -104,7 +105,7 @@ public class CompositionalApproach<State, Action> {
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    stablePartitionReached = SplitOn(partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
+                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
                 }
             }
             i--;
@@ -114,7 +115,7 @@ public class CompositionalApproach<State, Action> {
         return partition;
     }
 
-    private boolean SplitOn(List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+    private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
 
 
         Set<String> uncontrollableActions = new HashSet<>(envActions);
@@ -143,7 +144,7 @@ public class CompositionalApproach<State, Action> {
         }else{
             // lines 8 to 11
             for(Long end : splitter){
-                // BS(action, end);
+                BS(action, end, partition, localLabels, env);
             }
 
         }
@@ -169,12 +170,9 @@ public class CompositionalApproach<State, Action> {
                 for(Long statesToChangeClass : actualPartition.getFirst()){
                     referenceStateToClass.put(statesToChangeClass, Long.valueOf(partition.size()));
                 }
-
                 Set<Long> splittedActualStates = actualPartition.getSecond();
                 splittedActualStates.removeAll(actualPartition.getFirst());
                 actualPartition.getFirst().clear();
-
-
                 partition.add(newClass);
                 partitionChangeHappens=true;
             }
@@ -215,13 +213,14 @@ public class CompositionalApproach<State, Action> {
         return sources;
     }
 
-    private void BS(String action, Long end) {
+    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env) {
 
         ArrayDeque<Triplet> queue = new ArrayDeque<>();
+        Long noneStartClass = Long.valueOf(-1);
 
         // BS Algorithm uses triple structure in a queue
         // triple --> < currentState, searchInSecondPartOfThePath, startClass >
-        Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, (long) -1);
+        Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, noneStartClass);
         queue.add(queueTriple);
 
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
@@ -230,6 +229,80 @@ public class CompositionalApproach<State, Action> {
             Long currentState = (Long) currentTriple.getValue0();
             Boolean searchInSecondPartOfThePath = (Boolean) currentTriple.getValue1();
             Long startClass = (Long) currentTriple.getValue2();
+
+
+            if(!searchInSecondPartOfThePath){ // line 5 of algorithm
+
+                boolean startClassIsNone = startClass.equals(noneStartClass);
+                Long currentStateClass = referenceStateToClass.get(currentState);
+                boolean startClassEqualsCurrentStateClass = startClass.equals(currentStateClass);
+
+                if(startClassIsNone || startClassEqualsCurrentStateClass){ // line 6 of BS Algorithm
+                    // Line7: move currentState to split list in [currentState]
+                    Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(currentState)));
+                    equivalenceClassOfSrc.getFirst().add(currentState);
+                }
+
+                // for of line9
+                Set<Long> sources = getSourcesOf(currentState);
+                for(Long source : sources){
+
+                    Pair<Long, Long> sourceCurrent = new Pair<>(source, currentState);
+                    List<List<String>> paths = pathsMap.get(sourceCurrent);
+
+                    boolean hasSpecialTransition = false;
+                    String specialLabel = null;
+
+                    for(List<String> path : paths){
+                        if(path.size()==1 && localLabels.contains( path.get(0) )){
+                            specialLabel = path.get(0);
+                            hasSpecialTransition = true;
+                        }
+                    }
+
+                    if(hasSpecialTransition){
+                        Triplet<Long, Boolean, Long> addedTriple;
+                        if(!controllable.contains(specialLabel)){
+                            // line 11
+                            addedTriple = new Triplet<Long, Boolean, Long>(source, false, startClass);
+                        }else{
+                            // line 13
+                            addedTriple = new Triplet<Long, Boolean, Long>(source, false, referenceStateToClass.get(currentState));
+                        }
+                        queue.add(addedTriple);
+                    }
+
+                }
+
+
+
+
+            }else{ // line 16 of algorithm
+
+                // TODO LINE 17 TO 40
+                Set<Long> sources = getSourcesOf(currentState);
+                for(Long source : sources) {
+                    BinaryRelation<String, Long> sourceTransitions = env.getTransitions(source, MTS.TransitionType.REQUIRED);
+
+                    for(Pair<String, Long> sourceTransition : sourceTransitions){
+
+                        String label = sourceTransition.getFirst();
+                        Long dstState = sourceTransition.getSecond();
+
+                        if(dstState.equals(currentState) && localLabels.contains(label)){
+                            boolean controllable = true;
+
+
+
+                        }
+                    }
+
+
+                }
+
+
+
+            }
 
 
 
