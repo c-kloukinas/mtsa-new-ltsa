@@ -29,6 +29,10 @@ public class CompositionalApproach<State, Action> {
     private HashMap<Long, Set<Long>> splitList;
     private HashMap<Long, Long> referenceStateToClass;
 
+
+    /** this field indicates if we do Weak SOE or just SOE **/
+    private boolean weak = false;
+
     public CompactState synthesize(CompositeState compositeState) throws Exception {
 
         ControllerGoal<String> goal = compositeState.goal;
@@ -70,10 +74,6 @@ public class CompositionalApproach<State, Action> {
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, ltsOutput);
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
         synthesised = facade.synthesiseController(plant, goal);
-
-
-
-
         return null;
     }
 
@@ -83,8 +83,8 @@ public class CompositionalApproach<State, Action> {
 
 
         // HARCODE EXAMPLE PAPER
-        localLabels.add("a");
         localLabels.add("b");
+        localLabels.add("self");
 
 
         // partition = List < (splitlist, states) >
@@ -99,7 +99,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 20;
+        int i = 4;
 
         while(i>0){
 
@@ -144,7 +144,7 @@ public class CompositionalApproach<State, Action> {
         }else{
             // lines 8 to 11
             for(Long end : splitter){
-                BS(action, end, partition, localLabels, env);
+                BS(action, end, partition, localLabels, env, controllableActions);
             }
 
         }
@@ -213,7 +213,7 @@ public class CompositionalApproach<State, Action> {
         return sources;
     }
 
-    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env) {
+    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions) {
 
         ArrayDeque<Triplet> queue = new ArrayDeque<>();
         Long noneStartClass = Long.valueOf(-1);
@@ -262,14 +262,15 @@ public class CompositionalApproach<State, Action> {
 
                     if(hasSpecialTransition){
                         Triplet<Long, Boolean, Long> addedTriple;
-                        if(!controllable.contains(specialLabel)){
+                        if(!controllableActions.contains(specialLabel)){
                             // line 11
                             addedTriple = new Triplet<Long, Boolean, Long>(source, false, startClass);
-                        }else{
+                            queue.add(addedTriple);
+                        }else if(startClassIsNone || startClassEqualsCurrentStateClass){
                             // line 13
                             addedTriple = new Triplet<Long, Boolean, Long>(source, false, referenceStateToClass.get(currentState));
+                            queue.add(addedTriple);
                         }
-                        queue.add(addedTriple);
                     }
 
                 }
@@ -279,38 +280,136 @@ public class CompositionalApproach<State, Action> {
 
             }else{ // line 16 of algorithm
 
-                // TODO LINE 17 TO 40
-                Set<Long> sources = getSourcesOf(currentState);
-                for(Long source : sources) {
-                    BinaryRelation<String, Long> sourceTransitions = env.getTransitions(source, MTS.TransitionType.REQUIRED);
+                if(weak){
+                    // TODO LINE 17 TO 40
+                    Set<Long> sources = getSourcesOf(currentState);
+                    for(Long source : sources) {
+                        BinaryRelation<String, Long> sourceTransitions = env.getTransitions(source, MTS.TransitionType.REQUIRED);
+                        boolean controllable = true;
 
-                    for(Pair<String, Long> sourceTransition : sourceTransitions){
+                        for (Pair<String, Long> sourceTransition : sourceTransitions) {
 
-                        String label = sourceTransition.getFirst();
-                        Long dstState = sourceTransition.getSecond();
+                            String label = sourceTransition.getFirst();
+                            Long dstState = sourceTransition.getSecond();
 
-                        if(dstState.equals(currentState) && localLabels.contains(label)){
-                            boolean controllable = true;
+                            if (dstState.equals(currentState) && localLabels.contains(label)) {
+                                controllable = true;
+
+                                Set<Long> succesors = getUncontrollableLocalsDstOf(source, controllableActions, localLabels);
+
+                                Long classOfSrc = referenceStateToClass.get(source);
+                                Long classOfCurrent = referenceStateToClass.get(currentState);
+                                Long classOfEnd = referenceStateToClass.get(end);
+
+                                for (Long succ : succesors) {
+                                    if (!referenceStateToClass.get(succ).equals(classOfSrc)
+                                            || !referenceStateToClass.get(succ).equals(classOfCurrent)
+                                            || !referenceStateToClass.get(succ).equals(classOfEnd)) {
+                                        controllable = false;
+                                    } else {
+                                        // line 23
+                                        BinaryRelation<String, Long> succStateTransitions = env.getTransitions(succ, MTS.TransitionType.REQUIRED);
+                                        HashSet<Long> succStateSuccessors = new HashSet<Long>();
+                                        for (Pair<String, Long> succStateTrans : succStateTransitions) {
+                                            if (!localLabels.contains(succStateTrans.getFirst()) && !controllableActions.contains(succStateTrans.getFirst())) {
+                                                // line 24-26
+                                                succStateSuccessors.add(succStateTrans.getSecond());
+                                            }
+                                        }
+
+                                        // 24: if not [end ] γ ⇒u [succ′] then
+                                        for (Long succStateSuccesor : succStateSuccessors) {
+                                            if (!classGetsAnotherThroughUncontrollable(end, succStateSuccesor, localLabels, env, partition, controllableActions))
+                                                controllable = false;
+                                        }
+                                    }
+
+                                }
+                            }
+                        }
 
 
-
+                        // line 30
+                        if (controllable) {
+                            // line 31
+                            queue.add(new Triplet(source, true, noneStartClass));
                         }
                     }
 
+                } // end for of line 33
 
+                if(localLabels.contains(action)){ // line 34
+                    queue.add(new Triplet(currentState, false, noneStartClass));
+                }else{
+                    //lines 34-39
+                    Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
+                    for(Long sourceOfCurrent : sourcesOfCurrent){
+                        List<List<String>> paths = pathsMap.get(new Pair<>(sourceOfCurrent, currentState));
+                        for(List<String> path : paths){
+                            if(path.size()==1 && path.get(0).equals(action)){
+                                queue.add(new Triplet(sourceOfCurrent, false, noneStartClass));
+                            }
+                        }
+                    }
+
+                } // end if line 40
+            } // end if line 41
+        } // end while line 42
+    }
+
+    private boolean classGetsAnotherThroughUncontrollable(Long end, Long succStateSuccessor, Vector<String> localLabels, MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<String> controllableActions) {
+
+        Long classOfSucc = referenceStateToClass.get(succStateSuccessor);
+        Long classOfEnd = referenceStateToClass.get(end);
+
+        Set<Long> statesOfClassSucc = partition.get(Math.toIntExact(classOfSucc)).getSecond();
+        Set<Long> statesOfClassEnd = partition.get(Math.toIntExact(classOfEnd)).getSecond();
+
+        for(Long stateOfClassSucc : statesOfClassSucc){
+            Set<Long> sources = getSourcesOf(stateOfClassSucc);
+            sources.retainAll(statesOfClassEnd);
+            for(Long source : sources){
+                for(Pair<String, Long> transitionsOfSource : env.getTransitions(source, MTS.TransitionType.REQUIRED)){
+                    String label = transitionsOfSource.getFirst();
+                    Long dstState = transitionsOfSource.getSecond();
+                    if(localLabels.contains(label) && !controllableActions.contains(label) && statesOfClassSucc.contains(dstState)){
+                        return true;
+                    }
                 }
-
-
-
             }
-
-
-
-            
-
         }
 
+        return false;
 
+    }
+
+    private Set<Long> getUncontrollableLocalsDstOf(Long source, Set<String> controllableActions, Vector<String> localLabels) {
+
+        Set<Long> succ = new HashSet<>();
+        // for all src u → succ with u ∈ (Σu ∩ Υ)∗ do
+
+        for( Pair<Long, Long> paths : pathsMap.keySet() ){
+
+            if(paths.getFirst().equals(source)){
+                List<List<String>> completePaths = pathsMap.get(paths);
+                for(List<String> eachCompletePath : completePaths){
+                    if(uncontrollableAndLocalPath(eachCompletePath, controllableActions, localLabels)){
+                        succ.add(paths.getSecond());
+                    }
+                }
+            }
+        }
+        return succ;
+    }
+
+    // checks if path ∈ (Σu ∩ Υ)∗
+    private boolean uncontrollableAndLocalPath(List<String> path, Set<String> controllableActions, Vector<String> local) {
+        if(path.isEmpty()) return true;
+        for(String label : path){
+            if(!local.contains(label)) return false;
+            if(controllableActions.contains(label)) return false;
+        }
+        return true;
     }
 
     private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl) {
@@ -344,67 +443,6 @@ public class CompositionalApproach<State, Action> {
         compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
         compState.compose(output);
         return compState;
-    }
-
-    private MTS<Long, String> minimiseWithLocalEvents(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels) {
-
-        Vector<String> allLabels = labels.getFirst();
-        Vector<String> localLabels = labels.getSecond();
-
-        Set<Long> visitedStates = new HashSet<>();
-        Deque<Long> statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
-
-
-        // populateAncestors(env);
-
-        statesToVisit = new ArrayDeque<>(env.getStates());
-        while(statesToVisit.size()>0){
-
-            Long stateToCheck = statesToVisit.pop();
-            BinaryRelation<String, Long> transitionsFromState = env.getTransitions(stateToCheck, MTS.TransitionType.REQUIRED);
-
-            for(Pair<String, Long> transitionFromState : transitionsFromState){
-
-                String label = transitionFromState.getFirst();
-                Long stateTo = transitionFromState.getSecond();
-
-                //if(!visitedStates.contains(stateTo)) statesToVisit.add(stateTo);
-                /** if label is local it should be reduced **/
-                if(localLabels.contains(label)){
-                    Set<String> labelsGoingToStateTo = new HashSet<>();
-                    boolean allTransitionsLocal = true;
-                    for(Pair<String, Long> anotherTransitionFromState : transitionsFromState) {
-                        if(anotherTransitionFromState.getSecond().equals(stateTo)){
-                            labelsGoingToStateTo.add(anotherTransitionFromState.getFirst());
-                        }
-                    }
-                    boolean anotherSharedTransitionGoesToStateTo = !localLabels.containsAll(labelsGoingToStateTo);
-
-                    // if allTransitionsLocal is false means that label is a local transition to stateTo but there is another shared transition to same state
-                    if(!anotherSharedTransitionGoesToStateTo){
-                        // we have to minimise transition (stateToCheck, label, stateTo).
-
-                        BinaryRelation<String, Long> outgoingTransitions = env.getTransitions(stateTo, MTS.TransitionType.REQUIRED);
-                        // reconnect transitions
-
-                        for(Pair<String, Long> outTransition : outgoingTransitions){
-
-                            // consider self-loop?
-                            //if(!stateToCheck.equals(outTransition.getSecond())){
-                                env.addTransition(stateToCheck, outTransition.getFirst(), outTransition.getSecond(), MTS.TransitionType.REQUIRED);
-                            //}
-
-                        }
-                        for(String labelToMinimise : labelsGoingToStateTo){
-                            env.removeRequired(stateToCheck, labelToMinimise, stateTo);
-                        }
-                    }
-                    visitedStates.add(stateToCheck);
-                }
-            }
-        }
-        env.removeUnreachableStates();
-        return env;
     }
 
 
