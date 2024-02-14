@@ -1,9 +1,15 @@
-P1 = (a -> b -> P1).
-P2 = (c -> a -> b -> P2).
+Q0 = ( u -> Q1 | v -> Q2 ),
+Q1 = ( a -> Q3 | b -> Q6),
+Q2 = ( a -> Q4 ),
+Q3 = ( b -> Q6 | v -> Q5 ),
+Q4 = ( b -> Q7 | v -> Q5 ),
+Q5 = (self -> Q5),
+Q6 = (self -> Q6),
+Q7 = (self -> Q7).
 
-||Plant = (P1 || P2).
+||Plant = (Q0).
 
-set All = {a,b,c}
+set All = {u,v,a,b,self}
 
 fluent F1 = <a, All\{a}>
 fluent F2 = <b, All\{b}>
@@ -13,7 +19,7 @@ assert S = (F1)
 
 controllerSpec Goal = {
 liveness = {S}
-controllable = {All}
+controllable = {self}
 }
 
 heuristic ||DirectedController = Plant~{Goal}.
