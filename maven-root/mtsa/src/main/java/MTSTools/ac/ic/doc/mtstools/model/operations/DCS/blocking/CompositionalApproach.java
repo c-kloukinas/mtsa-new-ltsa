@@ -8,13 +8,17 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
+import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
 import org.javatuples.Triplet;
 
 import java.util.*;
+
+import static ltsa.dispatcher.TransitionSystemDispatcher.getWinningStatesFromEnv;
 
 public class CompositionalApproach<State, Action> {
 
@@ -29,31 +33,72 @@ public class CompositionalApproach<State, Action> {
     private HashMap<Long, Set<Long>> splitList;
     private HashMap<Long, Long> referenceStateToClass;
 
+
+    /** this field indicates if we do Weak SOE or just SOE **/
+    private boolean weak = false;
+
     public CompactState synthesize(CompositeState compositeState) throws Exception {
 
         ControllerGoal<String> goal = compositeState.goal;
         if (checkCorrectGoal(goal)) return null;
 
-        Vector<CompactState> machines = compositeState.getMachines();
-        Vector<Vector<String>> alphabetOfEachMachine = this.getAlphabetOfEachMachine(machines);
+        Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
+        Vector<CompactState> controlled = new Vector<>();
+        Vector<HashMap<String, String>> renames = new Vector<>();
 
+
+        Vector<Vector<String>> alphabetOfEachMachine = this.getAlphabetOfEachMachine(machines);
 
         while(machines.size()>=1){
 
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.getMachinesToCompose(machines, 2);
+            /**  TODO: SelfLoop Removal ?? **/
+
+            /** Selecting sybsystem **/
+            // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
+            // subsys is the total LTS list to Compose
+            // alphabetOfMachines is the total alphabet of the LTS list
+            // localAlphabetOfMachines is the local alphabet of the LTS list
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
+
+            // G = G \ subsys
+            machines.removeAll(subsys.getFirst());
+
+            /** Composing the selected machines **/
+            CompositeState composedSubSys = getCompositeState(subsys);
+            MTS<Long, String> composedSubSysMTS = AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
+
+            /** Applying Local Synthesis **/
+            CompactState localController = localSynthesis(composedSubSys, goal, compositeState.getComponentAlphabet());
+            machines.add(localController);
+            controlled.add(localController);
+
+
+            /*
+
+            findPaths(env);
+            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(env, subsys.getSecond(), goal.getControllableActions());
+            MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, env);
+            machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+
+            env.removeUnreachableStates();
+            // MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, subsys.getSecond());
+
+            //machines.add(MTSToAutomataConverter.getInstance().convert(envMinimized, "machineComposed", false));
+
+            */
+        }
+
+        if(machines.size()==1){
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.selectSubSystem(machines, 2);
             machines.removeAll(machinesToCompose.getFirst());
-            /** now we compose the selected machines **/
             CompositeState compState = getCompositeState(machinesToCompose);
 
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
 
             findPaths(env);
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
-
-            env.removeUnreachableStates();
-            // MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, machinesToCompose.getSecond());
-
-            //machines.add(MTSToAutomataConverter.getInstance().convert(envMinimized, "machineComposed", false));
+            MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, env);
+            machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
         }
 
 
@@ -62,7 +107,7 @@ public class CompositionalApproach<State, Action> {
         CompactState machineToControl = machines.get(0);
 
         //TODO: Goal formula projection
-        ControllerGoal<String> projectedGoal = projectGoal(goal, machineToControl);
+        //ControllerGoal<String> projectedGoal = projectGoal(goal, machineToControl);
 
         MTS<StrategyState<Long, Integer>, String> synthesised = null;
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(machineToControl);
@@ -70,11 +115,53 @@ public class CompositionalApproach<State, Action> {
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, ltsOutput);
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
         synthesised = facade.synthesiseController(plant, goal);
-
-
-
-
         return null;
+    }
+
+    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> goal, Vector<String> globalAlphabet) {
+
+
+        ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, globalAlphabet);
+        if(adaptedGoal==null)
+            return composedSubSys.composition;
+
+        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, goal.getControllableActions(), new EmptyLTSOuput());
+        return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
+    }
+
+    private MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition, MTS<Long, String> env) {
+
+        MTS<Long, String> result = new MTSImpl<Long, String>(0L);
+        result.addActions(env.getActions());
+        for(int i=0; i<partition.size(); i++ ) result.addState(Long.valueOf(i));
+
+        Long classIndex= Long.valueOf(0);
+        Long initialState = Long.valueOf(-1);
+
+        for(Pair<Set<Long>, Set<Long>> equivalenceClass : partition){
+
+            Set<Long> statesInClass = equivalenceClass.getSecond();
+            if(statesInClass.contains(Long.valueOf(0))) initialState = classIndex;
+
+            for(Long state : statesInClass){
+                BinaryRelation<String, Long> stateEnvTransitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
+                for(Pair<String, Long> transition : stateEnvTransitions){
+                    String label = transition.getFirst();
+                    Long dstState = transition.getSecond();
+
+                    Long dstClass = referenceStateToClass.get(dstState);
+
+                    result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                }
+            }
+
+            classIndex++;
+        }
+
+        if(initialState!=-1) result.setInitialState(Long.valueOf(initialState));
+
+        return result;
     }
 
     private List<Pair<Set<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions) throws Exception {
@@ -83,8 +170,7 @@ public class CompositionalApproach<State, Action> {
 
 
         // HARCODE EXAMPLE PAPER
-
-
+        localLabels.add("b");
 
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<Set<Long>, Set<Long>>(new HashSet<>(), (new HashSet<>(env.getStates())))));
@@ -98,13 +184,13 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 20;
+        int i = 15;
 
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    stablePartitionReached = SplitOn(partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
+                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
                 }
             }
             i--;
@@ -114,7 +200,7 @@ public class CompositionalApproach<State, Action> {
         return partition;
     }
 
-    private boolean SplitOn(List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+    private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
 
 
         Set<String> uncontrollableActions = new HashSet<>(envActions);
@@ -129,12 +215,17 @@ public class CompositionalApproach<State, Action> {
                     if(pathsMap.keySet().contains(sourceEndStates)){
                         List<List<String>> paths = pathsMap.get(sourceEndStates);
                         for(List<String> path : paths){ // want to check if path = t1 P_shared(action) t2 with t1, t2 "local uncontrollable" path.
+
+
                             boolean addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels);
+                            if(source==1)
+                                break;
                             if(addSrc){
                                 // line 4 of algorithm
                                 // 4: move src to split list in [src]
                                 Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
                                 equivalenceClassOfSrc.getFirst().add(source);
+
                             }
                         }
                     }
@@ -143,7 +234,7 @@ public class CompositionalApproach<State, Action> {
         }else{
             // lines 8 to 11
             for(Long end : splitter){
-                // BS(action, end);
+                BS(action, end, partition, localLabels, env, controllableActions);
             }
 
         }
@@ -169,12 +260,9 @@ public class CompositionalApproach<State, Action> {
                 for(Long statesToChangeClass : actualPartition.getFirst()){
                     referenceStateToClass.put(statesToChangeClass, Long.valueOf(partition.size()));
                 }
-
                 Set<Long> splittedActualStates = actualPartition.getSecond();
                 splittedActualStates.removeAll(actualPartition.getFirst());
                 actualPartition.getFirst().clear();
-
-
                 partition.add(newClass);
                 partitionChangeHappens=true;
             }
@@ -190,7 +278,7 @@ public class CompositionalApproach<State, Action> {
         if(path.isEmpty()) throw new Exception("Path cannot be empty");
 
         String firstAction = path.get(0);
-        if(controllableActions.contains(firstAction)){
+        if(controllableActions.contains(firstAction) || !localLabels.contains(firstAction)){
             return false;
         }
 
@@ -202,7 +290,9 @@ public class CompositionalApproach<State, Action> {
                 if(controllableActions.contains(action) || !localLabels.contains(action)) return false;
             }
         }
-        return true;
+
+        if(sharedActionAlreadyTaken) return true;
+        return false;
     }
 
     private Set<Long> getSourcesOf(Long end) {
@@ -215,13 +305,14 @@ public class CompositionalApproach<State, Action> {
         return sources;
     }
 
-    private void BS(String action, Long end) {
+    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions) {
 
         ArrayDeque<Triplet> queue = new ArrayDeque<>();
+        Long noneStartClass = Long.valueOf(-1);
 
         // BS Algorithm uses triple structure in a queue
         // triple --> < currentState, searchInSecondPartOfThePath, startClass >
-        Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, (long) -1);
+        Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, noneStartClass);
         queue.add(queueTriple);
 
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
@@ -232,34 +323,212 @@ public class CompositionalApproach<State, Action> {
             Long startClass = (Long) currentTriple.getValue2();
 
 
+            if(!searchInSecondPartOfThePath){ // line 5 of algorithm
 
-            
+                boolean startClassIsNone = startClass.equals(noneStartClass);
+                Long currentStateClass = referenceStateToClass.get(currentState);
+                boolean startClassEqualsCurrentStateClass = startClass.equals(currentStateClass);
 
+                if(startClassIsNone || startClassEqualsCurrentStateClass){ // line 6 of BS Algorithm
+                    // Line7: move currentState to split list in [currentState]
+                    Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(currentState)));
+                    equivalenceClassOfSrc.getFirst().add(currentState);
+                }
+
+                // for of line9
+                Set<Long> sources = getSourcesOf(currentState);
+                for(Long source : sources){
+
+                    Pair<Long, Long> sourceCurrent = new Pair<>(source, currentState);
+                    List<List<String>> paths = pathsMap.get(sourceCurrent);
+
+                    boolean hasSpecialTransition = false;
+                    String specialLabel = null;
+
+                    for(List<String> path : paths){
+                        if(path.size()==1 && localLabels.contains( path.get(0) )){
+                            specialLabel = path.get(0);
+                            hasSpecialTransition = true;
+                        }
+                    }
+
+                    if(hasSpecialTransition){
+                        Triplet<Long, Boolean, Long> addedTriple;
+                        if(!controllableActions.contains(specialLabel)){
+                            // line 11
+                            addedTriple = new Triplet<Long, Boolean, Long>(source, false, startClass);
+                            queue.add(addedTriple);
+                        }else if(startClassIsNone || startClassEqualsCurrentStateClass){
+                            // line 13
+                            addedTriple = new Triplet<Long, Boolean, Long>(source, false, referenceStateToClass.get(currentState));
+                            queue.add(addedTriple);
+                        }
+                    }
+
+                }
+
+
+
+
+            }else{ // line 16 of algorithm
+
+                if(weak){
+                    // TODO LINE 17 TO 40
+                    Set<Long> sources = getSourcesOf(currentState);
+                    for(Long source : sources) {
+                        BinaryRelation<String, Long> sourceTransitions = env.getTransitions(source, MTS.TransitionType.REQUIRED);
+                        boolean controllable = true;
+
+                        for (Pair<String, Long> sourceTransition : sourceTransitions) {
+
+                            String label = sourceTransition.getFirst();
+                            Long dstState = sourceTransition.getSecond();
+
+                            if (dstState.equals(currentState) && localLabels.contains(label)) {
+                                controllable = true;
+
+                                Set<Long> succesors = getUncontrollableLocalsDstOf(source, controllableActions, localLabels);
+
+                                Long classOfSrc = referenceStateToClass.get(source);
+                                Long classOfCurrent = referenceStateToClass.get(currentState);
+                                Long classOfEnd = referenceStateToClass.get(end);
+
+                                for (Long succ : succesors) {
+                                    if (!referenceStateToClass.get(succ).equals(classOfSrc)
+                                            || !referenceStateToClass.get(succ).equals(classOfCurrent)
+                                            || !referenceStateToClass.get(succ).equals(classOfEnd)) {
+                                        controllable = false;
+                                    } else {
+                                        // line 23
+                                        BinaryRelation<String, Long> succStateTransitions = env.getTransitions(succ, MTS.TransitionType.REQUIRED);
+                                        HashSet<Long> succStateSuccessors = new HashSet<Long>();
+                                        for (Pair<String, Long> succStateTrans : succStateTransitions) {
+                                            if (!localLabels.contains(succStateTrans.getFirst()) && !controllableActions.contains(succStateTrans.getFirst())) {
+                                                // line 24-26
+                                                succStateSuccessors.add(succStateTrans.getSecond());
+                                            }
+                                        }
+
+                                        // 24: if not [end ] γ ⇒u [succ′] then
+                                        for (Long succStateSuccesor : succStateSuccessors) {
+                                            if (!classGetsAnotherThroughUncontrollable(end, succStateSuccesor, localLabels, env, partition, controllableActions))
+                                                controllable = false;
+                                        }
+                                    }
+
+                                }
+                            }
+                        }
+
+
+                        // line 30
+                        if (controllable) {
+                            // line 31
+                            queue.add(new Triplet(source, true, noneStartClass));
+                        }
+                    }
+
+                } // end for of line 33
+
+                if(localLabels.contains(action)){ // line 34
+                    queue.add(new Triplet(currentState, false, noneStartClass));
+                }else{
+                    //lines 34-39
+                    Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
+                    for(Long sourceOfCurrent : sourcesOfCurrent){
+                        List<List<String>> paths = pathsMap.get(new Pair<>(sourceOfCurrent, currentState));
+                        for(List<String> path : paths){
+                            if(path.size()==1 && path.get(0).equals(action)){
+                                queue.add(new Triplet(sourceOfCurrent, false, noneStartClass));
+                            }
+                        }
+                    }
+
+                } // end if line 40
+            } // end if line 41
+        } // end while line 42
+    }
+
+    private boolean classGetsAnotherThroughUncontrollable(Long end, Long succStateSuccessor, Vector<String> localLabels, MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<String> controllableActions) {
+
+        Long classOfSucc = referenceStateToClass.get(succStateSuccessor);
+        Long classOfEnd = referenceStateToClass.get(end);
+
+        Set<Long> statesOfClassSucc = partition.get(Math.toIntExact(classOfSucc)).getSecond();
+        Set<Long> statesOfClassEnd = partition.get(Math.toIntExact(classOfEnd)).getSecond();
+
+        for(Long stateOfClassSucc : statesOfClassSucc){
+            Set<Long> sources = getSourcesOf(stateOfClassSucc);
+            sources.retainAll(statesOfClassEnd);
+            for(Long source : sources){
+                for(Pair<String, Long> transitionsOfSource : env.getTransitions(source, MTS.TransitionType.REQUIRED)){
+                    String label = transitionsOfSource.getFirst();
+                    Long dstState = transitionsOfSource.getSecond();
+                    if(localLabels.contains(label) && !controllableActions.contains(label) && statesOfClassSucc.contains(dstState)){
+                        return true;
+                    }
+                }
+            }
         }
 
+        return false;
 
     }
 
-    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl) {
+    private Set<Long> getUncontrollableLocalsDstOf(Long source, Set<String> controllableActions, Vector<String> localLabels) {
+
+        Set<Long> succ = new HashSet<>();
+        // for all src u → succ with u ∈ (Σu ∩ Υ)∗ do
+
+        for( Pair<Long, Long> paths : pathsMap.keySet() ){
+
+            if(paths.getFirst().equals(source)){
+                List<List<String>> completePaths = pathsMap.get(paths);
+                for(List<String> eachCompletePath : completePaths){
+                    if(uncontrollableAndLocalPath(eachCompletePath, controllableActions, localLabels)){
+                        succ.add(paths.getSecond());
+                    }
+                }
+            }
+        }
+        return succ;
+    }
+
+    // checks if path ∈ (Σu ∩ Υ)∗
+    private boolean uncontrollableAndLocalPath(List<String> path, Set<String> controllableActions, Vector<String> local) {
+        if(path.isEmpty()) return true;
+        for(String label : path){
+            if(!local.contains(label)) return false;
+            if(controllableActions.contains(label)) return false;
+        }
+        return true;
+    }
+
+    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> globalAlphabet) {
 
         /** using only one fluent in a single Formula **/
         /** TODO: extend this function **/
 
         Vector<String> machineAlphabet = machineToControl.getAlphabetV();
         Set<Fluent> goalFluents = goal.getFluents();
-        Set<Fluent> projectedFluents = new HashSet<>();
-        boolean fluentHasInitiatingAction = false;
+
+        boolean fluentHasAction = true;
 
         for(Fluent goalFluent : goalFluents){
             Set<Symbol> fluentInitiatingActions = goalFluent.getInitiatingActions();
+            Set<Symbol> fluentTerminatingActions = goalFluent.getTerminatingActions();
 
             for(Symbol fluentInitiatingAction : fluentInitiatingActions){
-                if(machineAlphabet.contains(fluentInitiatingAction.toString()))
-                    fluentHasInitiatingAction=true;
+                if(!machineAlphabet.contains(fluentInitiatingAction.toString()))
+                    fluentHasAction=false;
             }
         }
 
-        if(!fluentHasInitiatingAction) return null;
+        if(!fluentHasAction) return null;
+
+
+        /**  I want to set new controllable actions **/
+
 
         return goal;
     }
@@ -271,67 +540,6 @@ public class CompositionalApproach<State, Action> {
         compState.setComponentAlphabet(machinesToCompose.getSecond().getFirst());
         compState.compose(output);
         return compState;
-    }
-
-    private MTS<Long, String> minimiseWithLocalEvents(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels) {
-
-        Vector<String> allLabels = labels.getFirst();
-        Vector<String> localLabels = labels.getSecond();
-
-        Set<Long> visitedStates = new HashSet<>();
-        Deque<Long> statesToVisit = new ArrayDeque<>(Collections.singleton(env.getInitialState()));
-
-
-        // populateAncestors(env);
-
-        statesToVisit = new ArrayDeque<>(env.getStates());
-        while(statesToVisit.size()>0){
-
-            Long stateToCheck = statesToVisit.pop();
-            BinaryRelation<String, Long> transitionsFromState = env.getTransitions(stateToCheck, MTS.TransitionType.REQUIRED);
-
-            for(Pair<String, Long> transitionFromState : transitionsFromState){
-
-                String label = transitionFromState.getFirst();
-                Long stateTo = transitionFromState.getSecond();
-
-                //if(!visitedStates.contains(stateTo)) statesToVisit.add(stateTo);
-                /** if label is local it should be reduced **/
-                if(localLabels.contains(label)){
-                    Set<String> labelsGoingToStateTo = new HashSet<>();
-                    boolean allTransitionsLocal = true;
-                    for(Pair<String, Long> anotherTransitionFromState : transitionsFromState) {
-                        if(anotherTransitionFromState.getSecond().equals(stateTo)){
-                            labelsGoingToStateTo.add(anotherTransitionFromState.getFirst());
-                        }
-                    }
-                    boolean anotherSharedTransitionGoesToStateTo = !localLabels.containsAll(labelsGoingToStateTo);
-
-                    // if allTransitionsLocal is false means that label is a local transition to stateTo but there is another shared transition to same state
-                    if(!anotherSharedTransitionGoesToStateTo){
-                        // we have to minimise transition (stateToCheck, label, stateTo).
-
-                        BinaryRelation<String, Long> outgoingTransitions = env.getTransitions(stateTo, MTS.TransitionType.REQUIRED);
-                        // reconnect transitions
-
-                        for(Pair<String, Long> outTransition : outgoingTransitions){
-
-                            // consider self-loop?
-                            //if(!stateToCheck.equals(outTransition.getSecond())){
-                                env.addTransition(stateToCheck, outTransition.getFirst(), outTransition.getSecond(), MTS.TransitionType.REQUIRED);
-                            //}
-
-                        }
-                        for(String labelToMinimise : labelsGoingToStateTo){
-                            env.removeRequired(stateToCheck, labelToMinimise, stateTo);
-                        }
-                    }
-                    visitedStates.add(stateToCheck);
-                }
-            }
-        }
-        env.removeUnreachableStates();
-        return env;
     }
 
 
@@ -389,7 +597,7 @@ public class CompositionalApproach<State, Action> {
 
 
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
-    private Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> getMachinesToCompose(Vector<CompactState> machines, int i) {
+    private Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystem(Vector<CompactState> machines, int i) {
 
         /**TODO: heuristic to get machines combinations using alphabet **/
         Vector<CompactState> machinesToCompose = new Vector<>();
