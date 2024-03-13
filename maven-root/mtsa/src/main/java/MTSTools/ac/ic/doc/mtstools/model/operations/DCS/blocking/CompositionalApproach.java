@@ -1,21 +1,20 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
 
+import MTSSynthesis.ar.dc.uba.model.condition.AndFormula;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
-import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
-import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
-import ltsa.control.util.ControllerUtils;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
-import ltsa.ui.StandardOutput;
 import org.javatuples.Triplet;
 
 import java.util.*;
@@ -82,7 +81,9 @@ public class CompositionalApproach<State, Action> {
 
             //composedSubSys.composition.alphabet = totalAlphabet.toArray(new String[0]);
             /** Applying Local Synthesis **/
-            CompactState localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond());
+            CompactState localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
+            goal = (ControllerGoal<String>) originalGoal.clone();
+
             machines.add(localController);
             controlled.add(localController);
 
@@ -133,10 +134,10 @@ public class CompositionalApproach<State, Action> {
         }
     }
 
-    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> goal, Vector<String> localAlphabet) {
+    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> goal, Vector<String> localAlphabet, Vector<String> totalAlphabet, LTSOutput output) {
 
 
-        ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, localAlphabet);
+        ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, localAlphabet, totalAlphabet, output);
         if(adaptedGoal==null)
             return composedSubSys.composition;
 
@@ -521,40 +522,87 @@ public class CompositionalApproach<State, Action> {
         return true;
     }
 
-    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> localAlphabet) {
+    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> localAlphabet, Vector<String> totalAlphabet, LTSOutput output) {
 
-        /** using only one fluent in a single Formula **/
         /** TODO: extend this function **/
 
-        String[] machineAlphabetString = machineToControl.getAlphabet();
-        HashSet<String> machineAlphabet = new HashSet<String>(List.of(machineToControl.getAlphabet()));
+        /** Input: **/
+        // goal:
+        // machineToControl:
 
-        Set<Fluent> goalFluents = goal.getFluents();
+        List<Formula> projectedGuarantees = new ArrayList<>();
 
-        boolean fluentHasAction = true;
+        for(Formula guarantee : goal.getGuarantees()){
+            Formula projectedFormula = projectFormula(guarantee, machineToControl, localAlphabet, totalAlphabet, goal, output);
+            projectedGuarantees.add(projectedFormula);
+        }
 
-        for(Fluent goalFluent : goalFluents){
-            Set<Symbol> fluentInitiatingActions = goalFluent.getInitiatingActions();
-            Set<Symbol> fluentTerminatingActions = goalFluent.getTerminatingActions();
+        goal.setGuarantees(projectedGuarantees);
 
-            for(Symbol fluentInitiatingAction : fluentInitiatingActions){
-                if(!machineAlphabet.contains(fluentInitiatingAction.toString()))
-                    fluentHasAction=false;
+        Set<Fluent> projectedFluents = new HashSet<>();
+        for(Fluent fluent : goal.getFluents()){
+            for(Formula guarantee : projectedGuarantees){
+                if(guarantee.getClass().getSimpleName().equals("FluentPropositionalVariable")){
+                    if(((FluentPropositionalVariable) guarantee).getFluent().equals(fluent)){
+                        projectedFluents.add(fluent);
+                    }
+                }
             }
         }
 
-        if(!fluentHasAction) return null;
+        for(Fluent fluent : projectedFluents){
+            Set<Symbol> actionsToErase = new HashSet<>();
+            Set<Symbol> terminatingActions = fluent.getTerminatingActions();
+            for(Symbol terminatingAction : terminatingActions){
+                if(!totalAlphabet.contains(terminatingAction.toString()))
+                    actionsToErase.add(terminatingAction);
+            }
+            terminatingActions.removeAll(actionsToErase);
 
+        }
+        goal.setFluents(projectedFluents);
 
         /**  I want to set new controllable actions **/
         Set<String> newControllableActions = new HashSet<String>(goal.getControllableActions());
-        newControllableActions.addAll(localAlphabet);
+        Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
+        sharedAlphabet.removeAll(localAlphabet);
+
+        newControllableActions.addAll(sharedAlphabet);
         goal.setControllableActions(newControllableActions);
 
-
-
-
         return goal;
+    }
+
+    private Formula projectFormula(Formula formula, CompactState machineToControl, Vector<String> localAlphabet, Vector<String> totalAlphabet, ControllerGoal<String> goal, LTSOutput output) {
+
+        if(formula.getClass().getSimpleName().equals("AndFormula")) {
+            Formula leftFormula = projectFormula(((AndFormula) formula).getLeftFormula(), machineToControl, localAlphabet, totalAlphabet, goal, output);
+            Formula rightFormula = projectFormula(((AndFormula) formula).getRightFormula(), machineToControl, localAlphabet, totalAlphabet, goal, output);
+            return new AndFormula(leftFormula, rightFormula);
+        }else{
+
+            if(formula.getClass().getSimpleName().equals("FluentPropositionalVariable")) {
+                Fluent atomicFluent = ((FluentPropositionalVariable) formula).getFluent();
+                boolean fluentHasAction = true;
+
+                Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
+                Set<Symbol> fluentTerminatingActions = atomicFluent.getTerminatingActions();
+
+                for(Symbol fluentInitiatingAction : fluentInitiatingActions){
+                    if(!totalAlphabet.contains(fluentInitiatingAction.toString()))
+                        fluentHasAction=false;
+                }
+
+
+                if(!fluentHasAction)
+                    return Formula.TRUE_FORMULA;
+
+                return formula;
+            }else{
+                return Formula.TRUE_FORMULA;
+            }
+
+        }
     }
 
     private static CompositeState getCompositeState(Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose) {

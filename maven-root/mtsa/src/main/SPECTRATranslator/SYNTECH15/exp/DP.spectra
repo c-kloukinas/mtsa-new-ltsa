@@ -1,0 +1,35 @@
+import "DwyerPatterns.spectra"
+spec DiningPhilosophers     
+
+type State = {FREE, LEFT, RIGHT};
+define N := 2;
+env boolean[N] hungry;
+sys State[N] forks;
+
+predicate hasTwoForks(Int(0..(N-1)) i):
+	forks[i%N] = RIGHT & forks[(i+1)%N] = LEFT;
+	
+predicate hasNoForks(Int(0..(N-1)) i):
+	forks[i%N] = FREE & forks[(i+1)%N] = FREE;
+
+
+asm initialNoHungry: ini forall i in Int(0..(N-1)) . !hungry[i];
+
+asm keepBeingHungry: always forall i in Int(0..(N-1)) . (hungry[i] & !hasTwoForks(i)) -> next(hungry[i]);
+
+asm stopsEating{Int(0..(N-1)) i}: S_responds_to_P_globally(!hungry[i], hasTwoForks(i));
+
+gar initialForksFree: ini forall i in Int(0..(N-1)) . forks[i] = FREE;
+
+gar alwaysKeepForksWhileEating: always forall i in Int(0..(N-1)) . 
+(hasTwoForks(i) & hungry[i]) -> (next(hasTwoForks(i)));
+
+gar neverGiveLeftAndRightTogether: always forall i in Int(0..(N-1)) . (hasNoForks(i) -> next((!hasTwoForks(i))));
+
+gar always forall i in Int(0..(N-1)) . hasTwoForks(i) -> next(!hasNoForks(i)); 
+ 
+
+gar mustPutDownFork: always forall i in Int(0..(N-1)) . (forks[i] = LEFT -> next(forks[i]) != RIGHT) & (forks[i] = RIGHT -> next(forks[i]) != LEFT);
+
+
+gar eventuallyEats{Int(0..(N-1)) i}: S_responds_to_P_globally(hasTwoForks(i), hungry[i]);

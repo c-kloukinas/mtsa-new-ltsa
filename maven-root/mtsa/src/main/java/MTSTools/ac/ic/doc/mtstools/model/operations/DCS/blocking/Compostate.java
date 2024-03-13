@@ -602,4 +602,8 @@ public class Compostate<State, Action> implements Comparable<Compostate<State, A
     public boolean isControlled() {
         return controlled;
     }
+
+    public Pair<Action, Set<Compostate<State,Action>>>[] getExploredChildrenActions() {
+        return null;
+    }
 }

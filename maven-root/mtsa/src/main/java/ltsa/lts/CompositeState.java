@@ -214,8 +214,12 @@ public class CompositeState{
         	applyHiding();
         }
         if (isHeuristic) {
-			TransitionSystemDispatcher.CompositionalApproach(this);
-        	// TransitionSystemDispatcher.hcs(this, output, stats);
+			try {
+				TransitionSystemDispatcher.CompositionalApproach(this, output);
+			} catch (Exception e) {
+				throw new RuntimeException(e);
+			}
+			// TransitionSystemDispatcher.hcs(this, output, stats);
         	applyHiding();
         }
 		if (isMonolithicDirector) {

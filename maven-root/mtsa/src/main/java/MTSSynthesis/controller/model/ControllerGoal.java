@@ -157,6 +157,9 @@ public class ControllerGoal<Action> implements Cloneable {
 	public Set<Fluent> getFluents() {
 		return this.fluents;
 	}
+	public void setFluents(Set<Fluent> fluents) {
+		 this.fluents = fluents;
+	}
 
 	public boolean addAllActivityFluents(Set<Fluent> fluents){
 		return this.activityFluents.addAll(fluents);
@@ -182,6 +185,8 @@ public class ControllerGoal<Action> implements Cloneable {
 	public List<Formula> getGuarantees() {
 		return guarantees;
 	}
+	public void setGuarantees(List<Formula> guarantees) { this.guarantees = guarantees; }
+
 
 	public List<Formula> getBuchi() {
 		return buchi;
@@ -195,6 +200,8 @@ public class ControllerGoal<Action> implements Cloneable {
 	{
 		this.controllableActions = controllableActions;
 	}
+
+
 
 	public void addAllControllableActions(Set<Action> controllableActions) {
 		this.controllableActions.addAll(controllableActions);

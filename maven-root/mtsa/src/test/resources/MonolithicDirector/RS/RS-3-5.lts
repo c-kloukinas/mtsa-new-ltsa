@@ -1,0 +1,57 @@
+//Robot Scalable
+
+const MaxLoc = 5 //Number of locations per room (k)
+const MaxRoom = 3 //Number of rooms (N)
+
+const MinLoc = 1
+const MinRoom = 1
+range Rooms = 1..MaxRoom
+range Locations = 1..MaxLoc
+set Controllables = {go[Rooms][Locations],sense}
+set Alphabet = {arrived[Rooms][Locations],yes.person,no.person}
+
+//Fixed
+Room(Id=MinRoom) = Elem[MinLoc],
+Elem[i:Locations] = (when (i<MaxLoc) go[Id][i+1] -> arrived[Id][i+1] -> Elem[i+1] |
+                                     when (i>MinLoc) go[Id][i-1] -> arrived[Id][i-1] -> Elem[i-1]).
+
+//Fixed
+MovementModel = (go[i:Rooms][j:Locations] -> GoModel[i][j]),
+GoModel[i:Rooms][j:Locations] = (arrived[i][j] -> MovementModel).
+
+//Adjacency relations, CHANGE TO SCALE
+Adjacency = InRoom[MinRoom], //Start in room MinRoom
+InRoom[i:Rooms] = (go[(i%MaxRoom)+1][Locations] -> InRoom[(i%MaxRoom)+1]).
+
+PersonSensor = (sense -> Sensing),
+Sensing = ({yes.person,no.person} -> PersonSensor).
+
+//This one can be seperated into a bunch of safety formulas
+ltl_property SenseAtEachLoc = [](arrived[Rooms][Locations] -> (!go[Rooms][Locations] W {yes.person,no.person}))
+
+||Environment = (forall[id:Rooms] Room(id) || MovementModel || Adjacency || PersonSensor || SenseAtEachLoc).
+
+
+fluent WentLocRoom[j:Rooms][i:Locations] = <arrived[j][i],yes.person>
+fluent FoundPerson = <yes.person,Alphabet\{yes.person}>
+
+assert VisitedAllOrFound = ((forall[j:Rooms] forall[i:Locations] WentLocRoom[j][i]) || FoundPerson)
+assert VisitedAllOrFound1 = ((forall[i:Locations] WentLocRoom[1][i]) || FoundPerson)
+assert VisitedAllOrFound2 = ((forall[i:Locations] WentLocRoom[2][i]) || FoundPerson)
+assert VisitedAllOrFound3 = ((forall[i:Locations] WentLocRoom[3][i]) || FoundPerson)
+assert VisitedAllOrFound4 = ((forall[i:Locations] WentLocRoom[4][i]) || FoundPerson)
+assert VisitedAllOrFound5 = ((forall[i:Locations] WentLocRoom[5][i]) || FoundPerson)
+assert VisitedAllOrFound6 = ((forall[i:Locations] WentLocRoom[6][i]) || FoundPerson)
+assert VisitedAllOrFound7 = ((forall[i:Locations] WentLocRoom[7][i]) || FoundPerson)
+assert VisitedAllOrFound8 = ((forall[i:Locations] WentLocRoom[8][i]) || FoundPerson)
+
+controllerSpec ControlSpec = {
+        safety = {}
+        assumption = {}
+        liveness = {VisitedAllOrFound1, VisitedAllOrFound2, VisitedAllOrFound3}
+        controllable = {Controllables}
+}
+
+
+heuristic ||DirectedController = Environment~{ControlSpec}.
+controller ||MonolithicController = Environment~{ControlSpec}.

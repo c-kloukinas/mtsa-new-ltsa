@@ -1,0 +1,98 @@
+//Delivery UAV Grid With Assumption Scalable
+
+//Matrix Size
+const M = 5 // Max Rows/Col   
+range Rows = 1..M       
+range Cols = 1..M       
+
+//Packages
+const P = 2// Max Package
+range Packages = 1..P
+
+
+
+//Robot initial position
+const InitRow = 1 
+const InitCol = 1
+
+set Controllables = {go[i:Rows][j:Cols],grab[Packages],release[Packages]}
+set Alphabet = {Controllables,arrived[i:Rows][j:Packages],fail}
+
+Matrix = Elem[InitRow][InitCol],
+Elem[i:Rows][j:Cols] = (when (i<M) go[i+1][j] -> (arrived[i+1][j] -> Elem[i+1][j] | fail -> Elem[i][j]) |
+                        when (i>1) go[i-1][j] -> (arrived[i-1][j] -> Elem[i-1][j] | fail -> Elem[i][j]) |
+                        when (j<M) go[i][j+1] -> (arrived[i][j+1] -> Elem[i][j+1] | fail -> Elem[i][j]) |
+                        when (j>1) go[i][j-1] -> (arrived[i][j-1] -> Elem[i][j-1] | fail -> Elem[i][j])).
+
+Packet(N=0) = (grab[N] -> release[N] -> Packet).
+
+//PackageLocations
+constraint LocOf(I=1) = [](grab[I] -> At[(I*7)%M+1][(I*9)%M+1])
+
+
+Robot = (go[1..M][1..M] -> InTravel | grab[1..P] -> Robot | release[1..P] -> Robot),
+InTravel = (arrived[1..M][1..M] -> Robot | fail -> Robot).
+
+
+
+//Define the model for the environment
+||Environment = (Matrix || Robot || forall [i:Packages] LocOf(i) || forall [i:Packages] Packet(i) || forall [i:Packages] Take(i)).
+
+fluent Released[i:Packages] = <release[i],Alphabet\{release[i]}>
+fluent At[i:Rows][j:Cols] = <arrived[i][j] ,{go[ni:Rows][nj:Cols]}> initially (i==InitRow && j==InitCol)
+fluent Moving = <go[Rows][Cols],{arrived[Rows][Cols],fail}>
+fluent With[i:Packages] = <grab[i],release[i]>
+
+constraint Take(I=1) = []((Released[I] -> At[(I+1)%M+1][(I+1)%M+1]) && ((With[I] && At[(I+1)%M+1][(I+1)%M+1]) -> (!Moving W release[I])) && (With[I] -> (!arrived[(I+1)%M+1][(I+1)%M+1])))
+
+
+//Transport limitations
+
+ltl_property NeverTogether = []!(With[1] && With[2])
+fluent Arrival = <{arrived[Rows][Cols]},Alphabet\{arrived[Rows][Cols]} >
+ltl_property MoveOnlyWithPacket = [](Moving -> (With[1] || With[2] || With[3]))
+
+
+assert Released1 = Released[1]
+assert Released2 = Released[2]
+assert Released3 = Released[3]
+assert Released4 = Released[4]
+assert Released5 = Released[5]
+assert Released6 = Released[6]
+assert Released7 = Released[7]
+assert Released8 = Released[8]
+assert Released9 = Released[9]
+assert Released10 = Released[10]
+assert Released11 = Released[11]
+assert Released12 = Released[12]
+assert Released13 = Released[13]
+assert Released14 = Released[14]
+assert Released15 = Released[15]
+assert Released16 = Released[16]
+assert Released17 = Released[17]
+assert Released18 = Released[18]
+assert Released19 = Released[19]
+assert Released20 = Released[20]
+assert Released21 = Released[21]
+assert Released22 = Released[22]
+assert Released23 = Released[23]
+assert Released24 = Released[24]
+assert Released25 = Released[25]
+assert Released26 = Released[26]
+assert Released27 = Released[27]
+assert Released28 = Released[28]
+assert Released29 = Released[29]
+assert Arrives = (Arrival)
+
+
+//Definition of the controller synthesis problem
+controllerSpec ControlSpec = {
+        safety = {}
+        assumption = {Arrives}
+        liveness = {Released1, Released2}
+        //Change liveness to SCALE, should have as many ReleaseX as number P of packages
+        controllable = {Controllables}
+}
+
+controller ||MonolithicController = Environment~{ControlSpec}.
+heuristic ||DirectedController = Environment~{ControlSpec}.
