@@ -8,10 +8,12 @@ import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSAdapter;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
+import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
 import ltsa.ui.StandardOutput;
 import org.javatuples.Triplet;
@@ -37,10 +39,17 @@ public class CompositionalApproach<State, Action> {
     /** this field indicates if we do Weak SOE or just SOE **/
     private boolean weak = false;
 
-    public CompactState synthesize(CompositeState compositeState) throws Exception {
+    public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
 
         ControllerGoal<String> goal = compositeState.goal;
-        if (checkCorrectGoal(goal)) return null;
+        ControllerGoal<String> originalGoal = (ControllerGoal<String>) goal.clone();
+
+        CompositeState originalCompositeState = compositeState.clone();
+
+        if (checkCorrectGoal(goal)) {
+            output.outln("Not correct goal.");
+            return;
+        };
 
         Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
         Vector<CompactState> controlled = new Vector<>();
@@ -48,8 +57,12 @@ public class CompositionalApproach<State, Action> {
 
 
         Vector<Vector<String>> alphabetOfEachMachine = this.getAlphabetOfEachMachine(machines);
+        HashSet<String> totalAlphabet = new HashSet<>();
+        for(Vector<String> machineAlphabet : alphabetOfEachMachine){
+            totalAlphabet.addAll(machineAlphabet);
+        }
 
-        while(machines.size()>=1){
+        while(machines.size()>1){
 
             /**  TODO: SelfLoop Removal ?? **/
 
@@ -67,8 +80,9 @@ public class CompositionalApproach<State, Action> {
             CompositeState composedSubSys = getCompositeState(subsys);
             MTS<Long, String> composedSubSysMTS = AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
 
+            //composedSubSys.composition.alphabet = totalAlphabet.toArray(new String[0]);
             /** Applying Local Synthesis **/
-            CompactState localController = localSynthesis(composedSubSys, goal, compositeState.getComponentAlphabet());
+            CompactState localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond());
             machines.add(localController);
             controlled.add(localController);
 
@@ -88,45 +102,48 @@ public class CompositionalApproach<State, Action> {
             */
         }
 
-        if(machines.size()==1){
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToCompose = this.selectSubSystem(machines, 2);
-            machines.removeAll(machinesToCompose.getFirst());
-            CompositeState compState = getCompositeState(machinesToCompose);
-
-            MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(compState.composition);
-
-            findPaths(env);
-            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(env, machinesToCompose.getSecond(), goal.getControllableActions());
-            MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, env);
-            machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
-        }
-
-
         /** synthesise final composed plant **/
         if(machines.size()!=1) throw new RuntimeException("Machines vector should have only one element.");
         CompactState machineToControl = machines.get(0);
 
         //TODO: Goal formula projection
         //ControllerGoal<String> projectedGoal = projectGoal(goal, machineToControl);
-
-        MTS<StrategyState<Long, Integer>, String> synthesised = null;
+/*
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(machineToControl);
         LTSOutput ltsOutput = new StandardOutput();
-        MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, ltsOutput);
-        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-        synthesised = facade.synthesiseController(plant, goal);
-        return null;
+        MTS<Long, String> plant = ControllerUtils.embedFluents(env, originalGoal, ltsOutput);
+        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>(); */
+
+        compositeState.setMachines(new Vector<CompactState>(Collections.singleton(machineToControl)));
+        compositeState.compose(output);
+        CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
+
+
+        if (synthesised != null) {
+            Vector<CompactState> result = new Vector<>(); //replace environment with controller.
+            result.add(synthesised);
+            compositeState.setMachines(result);
+            compositeState.compose(output);
+
+            output.outln("Controller [" + synthesised.states.length + "] generated successfully.");
+            //output.outln(statistics.toString());
+        } else {
+            output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
+            //output.outln(statistics.toString());
+        }
     }
 
-    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> goal, Vector<String> globalAlphabet) {
+    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> goal, Vector<String> localAlphabet) {
 
 
-        ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, globalAlphabet);
+        ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, localAlphabet);
         if(adaptedGoal==null)
             return composedSubSys.composition;
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+
         MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, goal.getControllableActions(), new EmptyLTSOuput());
+
         return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
     }
 
@@ -504,12 +521,14 @@ public class CompositionalApproach<State, Action> {
         return true;
     }
 
-    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> globalAlphabet) {
+    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> localAlphabet) {
 
         /** using only one fluent in a single Formula **/
         /** TODO: extend this function **/
 
-        Vector<String> machineAlphabet = machineToControl.getAlphabetV();
+        String[] machineAlphabetString = machineToControl.getAlphabet();
+        HashSet<String> machineAlphabet = new HashSet<String>(List.of(machineToControl.getAlphabet()));
+
         Set<Fluent> goalFluents = goal.getFluents();
 
         boolean fluentHasAction = true;
@@ -528,6 +547,11 @@ public class CompositionalApproach<State, Action> {
 
 
         /**  I want to set new controllable actions **/
+        Set<String> newControllableActions = new HashSet<String>(goal.getControllableActions());
+        newControllableActions.addAll(localAlphabet);
+        goal.setControllableActions(newControllableActions);
+
+
 
 
         return goal;

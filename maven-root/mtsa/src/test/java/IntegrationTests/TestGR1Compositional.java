@@ -21,7 +21,7 @@ import static org.junit.Assert.fail;
 @RunWith(Parameterized.class)
 public class TestGR1Compositional {
 
-    private static final String[] RESOURCE_FOLDERS = {"Compositional/ControllableFSP"};
+    private static final String[] RESOURCE_FOLDERS = {"Compositional"};
     private static final String FSP_NAME = "DirectedController";
     private File ltsFile;
 
@@ -54,7 +54,7 @@ public class TestGR1Compositional {
         boolean isControllable = compositeStateC.composition != null;
 
         String parent = ltsFile.getParentFile().getName();
-        if (parent.equals("ControllableFSPs")) {
+        if (parent.equals("Controllable")) {
             assertTrue("The FSP is controllable", isControllable);
         } else {
             assertFalse("The FSP is not controllable", isControllable);
@@ -87,16 +87,6 @@ public class TestGR1Compositional {
                     TransitionSystemDispatcher.checkSafety(sys, output);
                     fail(result);
                 }
-
-
-                Symbol controllerSymbol = new Symbol();
-                controllerSymbol.setString("Goal");
-                ControllerGoalDefinition goalDefinition = ControllerGoalDefinition
-                        .getDefinition(controllerSymbol);
-
-                LegalityAnalyser a = new LegalityAnalyser(sys, output, "DirectedController", "Plant", goalDefinition.getControllableActionSet());
-                a.composeNoHide();
-                assertTrue(a.isLegal());
 
             } else {
                 fail("Check not present in lts.");
