@@ -95,8 +95,8 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
 
-            //machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
-            machines.add(localController);
+            machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+            //machines.add(localControllerMTS);
 
             compositeState.setMachines(machines);
             compositeState.compose(output);
