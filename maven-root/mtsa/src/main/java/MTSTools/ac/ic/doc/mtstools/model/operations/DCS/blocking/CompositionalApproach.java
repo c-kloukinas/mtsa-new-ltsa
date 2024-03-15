@@ -61,10 +61,11 @@ public class CompositionalApproach<State, Action> {
             totalAlphabet.addAll(machineAlphabet);
         }
 
-        while(machines.size()>1){
-
-            /**  TODO: SelfLoop Removal ?? **/
-
+        int k=0;
+        // while(machines.size()>1){
+        while(k==0){
+            /**  TODO: ¿¿SelfLoop Removal??  **/
+            k++;
             /** Selecting sybsystem **/
             // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
             // subsys is the total LTS list to Compose
@@ -79,19 +80,31 @@ public class CompositionalApproach<State, Action> {
             CompositeState composedSubSys = getCompositeState(subsys);
             MTS<Long, String> composedSubSysMTS = AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
 
-            //composedSubSys.composition.alphabet = totalAlphabet.toArray(new String[0]);
             /** Applying Local Synthesis **/
             CompactState localController = localSynthesis(composedSubSys, originalGoal, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-            machines.add(localController);
             controlled.add(localController);
 
 
+            /** Applying reduction by synthesis equivalence **/
+            MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
+
+            findPaths(localControllerMTS);
+            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions());
+            MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
+            minimisedEnv.removeUnreachableStates();
+
+            //machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
+            machines.add(localController);
+
+            compositeState.setMachines(machines);
+            compositeState.compose(output);
+            CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
+
             /*
 
-            findPaths(env);
-            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(env, subsys.getSecond(), goal.getControllableActions());
+
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, env);
             machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
 
@@ -104,7 +117,7 @@ public class CompositionalApproach<State, Action> {
         }
 
         /** synthesise final composed plant **/
-        if(machines.size()!=1) throw new RuntimeException("Machines vector should have only one element.");
+//        if(machines.size()!=1) throw new RuntimeException("Machines vector should have only one element.");
         CompactState machineToControl = machines.get(0);
 
         //TODO: Goal formula projection
@@ -115,10 +128,11 @@ public class CompositionalApproach<State, Action> {
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, originalGoal, ltsOutput);
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>(); */
 
-        compositeState.setMachines(new Vector<CompactState>(Collections.singleton(machineToControl)));
+      /*  compositeState.setMachines(new Vector<CompactState>(Collections.singleton(machineToControl)));
         compositeState.compose(output);
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
-
+*/
+        CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
 
         if (synthesised != null) {
             Vector<CompactState> result = new Vector<>(); //replace environment with controller.
