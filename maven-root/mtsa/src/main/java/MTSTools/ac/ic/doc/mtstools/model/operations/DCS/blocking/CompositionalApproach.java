@@ -81,7 +81,7 @@ public class CompositionalApproach<State, Action> {
 
             //composedSubSys.composition.alphabet = totalAlphabet.toArray(new String[0]);
             /** Applying Local Synthesis **/
-            CompactState localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
+            CompactState localController = localSynthesis(composedSubSys, originalGoal, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
             goal = (ControllerGoal<String>) originalGoal.clone();
 
             machines.add(localController);
@@ -134,7 +134,7 @@ public class CompositionalApproach<State, Action> {
         }
     }
 
-    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> goal, Vector<String> localAlphabet, Vector<String> totalAlphabet, LTSOutput output) {
+    private CompactState localSynthesis(CompositeState composedSubSys, ControllerGoal<String> originalGoal, ControllerGoal<String> goal, Vector<String> localAlphabet, Vector<String> totalAlphabet, LTSOutput output) {
 
 
         ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, localAlphabet, totalAlphabet, output);
@@ -143,7 +143,7 @@ public class CompositionalApproach<State, Action> {
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
 
-        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, goal.getControllableActions(), new EmptyLTSOuput());
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, originalGoal.getControllableActions(), new EmptyLTSOuput());
 
         return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
     }

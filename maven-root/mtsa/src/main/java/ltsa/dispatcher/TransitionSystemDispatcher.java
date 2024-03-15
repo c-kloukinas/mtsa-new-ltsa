@@ -862,6 +862,8 @@ public class TransitionSystemDispatcher {
         MTSImpl<Long, String> result = new MTSImpl<>(env.getInitialState());
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+
+        goal.setPermissive(true);
         synthesised = facade.synthesiseController(plant, goal);
 
         if(synthesised!=null){
