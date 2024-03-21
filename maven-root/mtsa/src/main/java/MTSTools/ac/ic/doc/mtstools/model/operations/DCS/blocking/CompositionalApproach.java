@@ -62,8 +62,8 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-        // while(machines.size()>1){
-        while(k==0){
+        while(machines.size()>1){
+        //while(k==0){
             /**  TODO: ¿¿SelfLoop Removal??  **/
             k++;
             /** Selecting sybsystem **/
@@ -94,26 +94,15 @@ public class CompositionalApproach<State, Action> {
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
-
+            selfLoopRemoval(minimisedEnv);
             machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
-            //machines.add(localControllerMTS);
 
+            /*
             compositeState.setMachines(machines);
             compositeState.compose(output);
             CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
-
-            /*
-
-
-            MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, env);
-            machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
-
-            env.removeUnreachableStates();
-            // MTS<Long, String> envMinimized = this.minimiseWithLocalEvents(env, subsys.getSecond());
-
-            //machines.add(MTSToAutomataConverter.getInstance().convert(envMinimized, "machineComposed", false));
-
             */
+
         }
 
         /** synthesise final composed plant **/
@@ -137,6 +126,7 @@ public class CompositionalApproach<State, Action> {
         if (synthesised != null) {
             Vector<CompactState> result = new Vector<>(); //replace environment with controller.
             result.add(synthesised);
+            result.addAll(compositeState.machines);
             compositeState.setMachines(result);
             compositeState.compose(output);
 
@@ -145,6 +135,23 @@ public class CompositionalApproach<State, Action> {
         } else {
             output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
             //output.outln(statistics.toString());
+        }
+    }
+
+    private void selfLoopRemoval(MTS<Long, String> minimisedEnv) {
+        HashSet<Triplet<Long, String, Long>> deletedTransitions = new HashSet<>();
+
+        for( Long state : minimisedEnv.getStates() ){
+            for(Pair<String, Long> transition : minimisedEnv.getTransitions(state, MTS.TransitionType.REQUIRED)){
+                if(state.equals(transition.getSecond())){
+                    Triplet<Long,String,Long> transitionToDelete = new Triplet<Long, String, Long>(state, transition.getFirst(), transition.getSecond());
+                    deletedTransitions.add(transitionToDelete);
+                }
+            }
+        }
+
+        for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
+            minimisedEnv.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
         }
     }
 
