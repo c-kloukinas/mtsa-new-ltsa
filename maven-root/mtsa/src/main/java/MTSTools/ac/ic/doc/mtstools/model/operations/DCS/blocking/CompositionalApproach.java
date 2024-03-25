@@ -37,6 +37,8 @@ public class CompositionalApproach<State, Action> {
 
     /** this field indicates if we do Weak SOE or just SOE **/
     private boolean weak = false;
+    private HashSet<Pair<Long, String>> nonDeterministicTransitionsAfterReduce;
+    private HashMap<Long, Set<String>> statesToBeFixed;
 
     public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
 
@@ -95,6 +97,11 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
             selfLoopRemoval(minimisedEnv);
+
+
+            Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher = makeDistinguisher(minimisedEnv, localControllerMTS);
+
+
             machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
 
             /*
@@ -138,16 +145,89 @@ public class CompositionalApproach<State, Action> {
         }
     }
 
+    private Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> makeDistinguisher(MTS<Long, String> minimised, MTS<Long, String> original) {
+
+        HashMap<String, String> translator = new HashMap<>();
+        Set<Long> originalStates = original.getStates();
+        Set<Long> minimisedStates = minimised.getStates();
+
+        MTSImpl<Long, String> renamedMinimised = new MTSImpl<>(minimised.getInitialState());
+        renamedMinimised.addActions(minimised.getActions());
+        renamedMinimised.addStates(minimisedStates);
+
+        for(Long stateOfMinimised : minimisedStates){
+            fixNonDeterministic(stateOfMinimised, minimised, renamedMinimised, translator);
+        }
+
+        Triplet<HashMap<String, String>, MTS<Long,String>, MTS<Long,String>> result = new Triplet<HashMap<String, String>, MTS<Long,String>, MTS<Long,String>>(translator,
+                renamedMinimised,
+                renamedMinimised);
+
+        return result;
+    }
+
+    private void fixNonDeterministic(Long stateOfMinimised, MTS<Long, String> minimised, MTS<Long, String> renamed, HashMap<String, String> translator) {
+
+        BinaryRelation<String, Long> transitionsFromState = minimised.getTransitions(stateOfMinimised, MTS.TransitionType.REQUIRED);
+
+        if(statesToBeFixed.keySet().contains(stateOfMinimised)) {
+            Set<String> transitionsToRename = statesToBeFixed.get(stateOfMinimised);
+
+            Integer k=0;
+
+            for(Pair<String, Long> transitionToRename : transitionsFromState){
+                String label = transitionToRename.getFirst();
+                Long dstState = transitionToRename.getSecond();
+
+                if(transitionsToRename.contains(label)){
+                    String renamedLabel = label + "_" + k;
+                    renamed.addAction(renamedLabel);
+                    renamed.addTransition(stateOfMinimised, renamedLabel, dstState, MTS.TransitionType.REQUIRED);
+
+                    translator.put(renamedLabel, label);
+                }else{
+                    renamed.addTransition(stateOfMinimised, label, dstState, MTS.TransitionType.REQUIRED);
+                }
+                k++;
+            }
+        }else{
+            for(Pair<String, Long> transitionToRename : transitionsFromState) {
+                renamed.addTransition(stateOfMinimised, transitionToRename.getFirst(), transitionToRename.getSecond(), MTS.TransitionType.REQUIRED);
+            }
+        }
+
+
+    }
+
     private void selfLoopRemoval(MTS<Long, String> minimisedEnv) {
         HashSet<Triplet<Long, String, Long>> deletedTransitions = new HashSet<>();
+        nonDeterministicTransitionsAfterReduce = new HashSet<Pair<Long,String>>();
+        statesToBeFixed = new HashMap<Long, Set<String>>();
 
         for( Long state : minimisedEnv.getStates() ){
+            Set<String> repeatedTransitions = new HashSet<>();
+
             for(Pair<String, Long> transition : minimisedEnv.getTransitions(state, MTS.TransitionType.REQUIRED)){
                 if(state.equals(transition.getSecond())){
                     Triplet<Long,String,Long> transitionToDelete = new Triplet<Long, String, Long>(state, transition.getFirst(), transition.getSecond());
                     deletedTransitions.add(transitionToDelete);
+                }else{
+                    /* stores which transitions are non-deterministic and should be renamed */
+                    if(repeatedTransitions.contains(transition.getFirst())){
+                        if(!statesToBeFixed.containsKey(state)){
+                            statesToBeFixed.put(state, new HashSet<String>(Collections.singleton(transition.getFirst())));
+                        }else{
+                            Set<String> repeatedFromState = statesToBeFixed.get(state);
+                            repeatedFromState.add(transition.getFirst());
+                            statesToBeFixed.put(state, new HashSet<String>(repeatedFromState));
+                        }
+                        nonDeterministicTransitionsAfterReduce.add(new Pair<>(state, transition.getFirst()));
+                    }
+                    repeatedTransitions.add(transition.getFirst());
                 }
             }
+
+
         }
 
         for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
@@ -170,6 +250,7 @@ public class CompositionalApproach<State, Action> {
     }
 
     private MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition, MTS<Long, String> env) {
+        
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
         result.addActions(env.getActions());
@@ -183,18 +264,20 @@ public class CompositionalApproach<State, Action> {
             Set<Long> statesInClass = equivalenceClass.getSecond();
             if(statesInClass.contains(Long.valueOf(0))) initialState = classIndex;
 
+
             for(Long state : statesInClass){
                 BinaryRelation<String, Long> stateEnvTransitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
                 for(Pair<String, Long> transition : stateEnvTransitions){
                     String label = transition.getFirst();
                     Long dstState = transition.getSecond();
-
                     Long dstClass = referenceStateToClass.get(dstState);
 
                     result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+
+
+
                 }
             }
-
             classIndex++;
         }
 
