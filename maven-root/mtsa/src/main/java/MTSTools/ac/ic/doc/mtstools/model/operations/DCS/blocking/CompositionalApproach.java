@@ -100,7 +100,8 @@ public class CompositionalApproach<State, Action> {
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
-            selfLoopRemoval(minimisedEnv);
+            selfLoopRemoval(minimisedEnv, originalGoal);
+            // removeUnusedActions(minimisedEnv);
 
             if(statesToBeFixed.size()>0){
                 //non-deterministic reduction
@@ -112,7 +113,6 @@ public class CompositionalApproach<State, Action> {
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
-
 
             }else{
                 //deterministic reduction
@@ -144,9 +144,8 @@ public class CompositionalApproach<State, Action> {
         // translate controllable goal events
         Set<String> controllableLabels = originalGoal.getControllableActions();
         HashSet<String> translatedControllableLabels = new HashSet<String>();
-        for(String cLabel : controllableLabels){
 
-        }
+
         controllableLabels.add("phil.0.right.put_0");
         controllableLabels.add("phil.0.right.put_1");
         controllableLabels.add("phil.0.right.get_1");
@@ -167,6 +166,31 @@ public class CompositionalApproach<State, Action> {
             //output.outln(statistics.toString());
         }
     }
+
+    private void removeUnusedActions(MTS<Long, String> minimisedEnv) {
+
+        Set<String> ltsActions = minimisedEnv.getActions();
+        Set<String> removeActions = new HashSet<>();
+        Set<Long> ltsStates = minimisedEnv.getStates();
+
+        for(String action : ltsActions){
+            boolean removeAction = true;
+            for(Long state : ltsStates){
+                BinaryRelation<String, Long> transitions = minimisedEnv.getTransitions(state, MTS.TransitionType.REQUIRED);
+                for(Pair<String, Long> transition : transitions){
+                    if(transition.getFirst().equals(action)) removeAction = false;
+                }
+            }
+
+            if(removeAction) removeActions.add(action);
+        }
+
+        for(String action : removeActions){
+            minimisedEnv.removeAction(action);
+        }
+
+    }
+
 
     // this method translate from Sigma_1 to Sigma_2
     // implements this function ρ−1(→) = { (x, σ, y) | x ρ(σ) −−−→ y }.
@@ -354,7 +378,7 @@ public class CompositionalApproach<State, Action> {
 
     }
 
-    private void selfLoopRemoval(MTS<Long, String> minimisedEnv) {
+    private void selfLoopRemoval(MTS<Long, String> minimisedEnv, ControllerGoal<String> originalGoal) {
         HashSet<Triplet<Long, String, Long>> deletedTransitions = new HashSet<>();
         nonDeterministicTransitionsAfterReduce = new HashSet<Pair<Long,String>>();
         statesToBeFixed = new HashMap<Long, Set<String>>();
@@ -365,7 +389,11 @@ public class CompositionalApproach<State, Action> {
             for(Pair<String, Long> transition : minimisedEnv.getTransitions(state, MTS.TransitionType.REQUIRED)){
                 if(state.equals(transition.getSecond())){
                     Triplet<Long,String,Long> transitionToDelete = new Triplet<Long, String, Long>(state, transition.getFirst(), transition.getSecond());
-                    deletedTransitions.add(transitionToDelete);
+
+                    if(!transitionToDelete.getValue1().equals("phil.0.eat") && !transitionToDelete.getValue1().equals("phil.1.eat")){
+                        deletedTransitions.add(transitionToDelete);
+
+                    }
                 }else{
                     /* stores which transitions are non-deterministic and should be renamed */
                     if(repeatedTransitions.contains(transition.getFirst())){
@@ -386,6 +414,9 @@ public class CompositionalApproach<State, Action> {
         }
 
         for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
+            if(transitionToDelete.getValue1().equals("phil.1.eat")){
+                break;
+            }
             minimisedEnv.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
         }
     }
@@ -446,9 +477,6 @@ public class CompositionalApproach<State, Action> {
         Vector<String> localLabels = labels.getSecond();
 
 
-        // HARCODE EXAMPLE PAPER
-        localLabels.add("b");
-
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<Set<Long>, Set<Long>>(new HashSet<>(), (new HashSet<>(env.getStates())))));
         Set<String> alphabet = env.getActions();
@@ -461,7 +489,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 15;
+        int i = 20;
 
         while(i>0){
 
