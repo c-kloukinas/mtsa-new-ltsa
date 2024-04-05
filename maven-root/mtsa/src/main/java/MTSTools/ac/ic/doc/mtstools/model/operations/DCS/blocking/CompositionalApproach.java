@@ -67,7 +67,7 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-        while(machines.size()>1){
+        while(machines.size()>2){
         //while(k==0){
             /**  TODO: ¿¿SelfLoop Removal??  **/
             k++;
@@ -97,7 +97,7 @@ public class CompositionalApproach<State, Action> {
             /** Applying reduction by synthesis equivalence **/
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
             findPaths(localControllerMTS);
-            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions());
+            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions(), goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
             selfLoopRemoval(minimisedEnv, originalGoal);
@@ -150,6 +150,18 @@ public class CompositionalApproach<State, Action> {
         controllableLabels.add("phil.0.right.put_1");
         controllableLabels.add("phil.0.right.get_1");
         controllableLabels.add("phil.0.right.get_2");
+
+        controllableLabels.add("phil.1.right.get_3");
+        controllableLabels.add("phil.1.right.get_4");
+        controllableLabels.add("phil.1.right.get_4_4");
+        controllableLabels.add("phil.1.right.get_4_5");
+        controllableLabels.add("phil.1.right.get_5");
+        controllableLabels.add("phil.1.right.get_5_1");
+        controllableLabels.add("phil.1.right.get_5_0");
+        controllableLabels.add("phil.1.right.get_3_3");
+        controllableLabels.add("phil.1.right.get_3_2");
+
+
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
 
         if (synthesised != null) {
@@ -472,10 +484,18 @@ public class CompositionalApproach<State, Action> {
         return result;
     }
 
-    private List<Pair<Set<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions) throws Exception {
+    private List<Pair<Set<Long>, Set<Long>>> WSOE(MTS<Long, String> env, Pair<Vector<String>, Vector<String>> labels, Set<String> controllableActions, Set<Fluent> fluents) throws Exception {
         Vector<String> allLabels = labels.getFirst();
         Vector<String> localLabels = labels.getSecond();
 
+        //
+        HashSet<String> allInitiatingActions = new HashSet<>();
+        for(Fluent fluent : fluents){
+            for(Symbol initiatingAction : fluent.getInitiatingActions()){
+                String stringAction = initiatingAction.toString();
+                allInitiatingActions.add(stringAction);
+            }
+        }
 
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition = new ArrayList(Collections.singleton(new Pair<Set<Long>, Set<Long>>(new HashSet<>(), (new HashSet<>(env.getStates())))));
@@ -495,7 +515,7 @@ public class CompositionalApproach<State, Action> {
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels);
+                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
             i--;
@@ -505,7 +525,7 @@ public class CompositionalApproach<State, Action> {
         return partition;
     }
 
-    private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+    private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels, HashSet<String> allInitiatingActions) throws Exception {
 
 
         Set<String> uncontrollableActions = new HashSet<>(envActions);
@@ -520,9 +540,7 @@ public class CompositionalApproach<State, Action> {
                     if(pathsMap.keySet().contains(sourceEndStates)){
                         List<List<String>> paths = pathsMap.get(sourceEndStates);
                         for(List<String> path : paths){ // want to check if path = t1 P_shared(action) t2 with t1, t2 "local uncontrollable" path.
-
-
-                            boolean addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels);
+                            boolean addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels, allInitiatingActions);
                             if(source==1)
                                 break;
                             if(addSrc){
@@ -538,8 +556,10 @@ public class CompositionalApproach<State, Action> {
             }
         }else{
             // lines 8 to 11
-            for(Long end : splitter){
-                BS(action, end, partition, localLabels, env, controllableActions);
+            if(!allInitiatingActions.contains(action)){
+                for(Long end : splitter){
+                    BS(action, end, partition, localLabels, env, controllableActions, allInitiatingActions);
+                }
             }
 
         }
@@ -578,9 +598,14 @@ public class CompositionalApproach<State, Action> {
 
     }
 
-    private boolean checkUncontrollablePath(List<String> path, String actionTaken, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels) throws Exception {
+    private boolean checkUncontrollablePath(List<String> path, String actionTaken, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels, HashSet<String> allInitiatingActions) throws Exception {
 
         if(path.isEmpty()) throw new Exception("Path cannot be empty");
+
+        for(String initiatingAction : allInitiatingActions){
+            if(path.contains(initiatingAction))
+                return false;
+        }
 
         String firstAction = path.get(0);
         if(controllableActions.contains(firstAction) || !localLabels.contains(firstAction)){
@@ -610,7 +635,7 @@ public class CompositionalApproach<State, Action> {
         return sources;
     }
 
-    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions) {
+    private void BS(String action, Long end, List<Pair<Set<Long>, Set<Long>>> partition, Vector<String> localLabels, MTS<Long, String> env, Set<String> controllableActions, HashSet<String> allInitiatingActions) {
 
         ArrayDeque<Triplet> queue = new ArrayDeque<>();
         Long noneStartClass = Long.valueOf(-1);
@@ -651,6 +676,18 @@ public class CompositionalApproach<State, Action> {
                     String specialLabel = null;
 
                     for(List<String> path : paths){
+
+                        boolean hasToBreak=false;
+                        for(String initiatingAction : allInitiatingActions){
+                            if(path.contains(initiatingAction)){
+                                hasToBreak=true;
+                            }
+                        }
+                        if(hasToBreak){
+                            hasSpecialTransition=false;
+                            break;
+                        }
+
                         if(path.size()==1 && localLabels.contains( path.get(0) )){
                             specialLabel = path.get(0);
                             hasSpecialTransition = true;
@@ -743,6 +780,15 @@ public class CompositionalApproach<State, Action> {
                     for(Long sourceOfCurrent : sourcesOfCurrent){
                         List<List<String>> paths = pathsMap.get(new Pair<>(sourceOfCurrent, currentState));
                         for(List<String> path : paths){
+                            boolean hasToBreak=false;
+                            for(String initiatingAction : allInitiatingActions){
+                                if(path.contains(initiatingAction)){
+                                    hasToBreak=true;
+                                }
+                            }
+                            if(hasToBreak){
+                                break;
+                            }
                             if(path.size()==1 && path.get(0).equals(action)){
                                 queue.add(new Triplet(sourceOfCurrent, false, noneStartClass));
                             }
