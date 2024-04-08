@@ -42,6 +42,7 @@ public class CompositionalApproach<State, Action> {
     private HashMap<Long, Set<String>> statesToBeFixed;
     private HashMap<String, String> actualTranslator = new HashMap<>();
     private Vector<HashMap<String, String>> totalTranslator = new Vector<>();
+    private Set<Triplet> preventDuplicates = new HashSet();
 
     public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
 
@@ -509,7 +510,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 20;
+        int i = 15;
 
         while(i>0){
 
@@ -527,7 +528,6 @@ public class CompositionalApproach<State, Action> {
 
     private boolean SplitOn(MTS<Long, String> env, List<Pair<Set<Long>, Set<Long>>> partition, Set<Long> splitter, String action, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels, HashSet<String> allInitiatingActions) throws Exception {
 
-
         Set<String> uncontrollableActions = new HashSet<>(envActions);
         uncontrollableActions.removeAll(controllableActions);
 
@@ -540,14 +540,15 @@ public class CompositionalApproach<State, Action> {
                     if(pathsMap.keySet().contains(sourceEndStates)){
                         List<List<String>> paths = pathsMap.get(sourceEndStates);
                         for(List<String> path : paths){ // want to check if path = t1 P_shared(action) t2 with t1, t2 "local uncontrollable" path.
+
                             boolean addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels, allInitiatingActions);
-                            if(source==1)
-                                break;
+
                             if(addSrc){
                                 // line 4 of algorithm
                                 // 4: move src to split list in [src]
                                 Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
                                 equivalenceClassOfSrc.getFirst().add(source);
+                                addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels, allInitiatingActions);
 
                             }
                         }
@@ -603,26 +604,35 @@ public class CompositionalApproach<State, Action> {
         if(path.isEmpty()) throw new Exception("Path cannot be empty");
 
         for(String initiatingAction : allInitiatingActions){
-            if(path.contains(initiatingAction))
-                return false;
+            if(path.contains(initiatingAction)) return false;
         }
 
-        String firstAction = path.get(0);
-        if(controllableActions.contains(firstAction) || !localLabels.contains(firstAction)){
+        // path should not have any controllable action
+        for(String controllableAction : controllableActions){
+            if(path.contains(controllableAction)) return false;
+        }
+
+        // check if actionTaken is local or shared
+        boolean isActionTakenLocal = localLabels.contains(actionTaken);
+
+        if(isActionTakenLocal) {
+            for (String action : path) {
+                if ((controllableActions.contains(action) || !localLabels.contains(action))) return false;
+            }
+            return true;
+        }else{
+            boolean sharedActionAlreadyTaken = false;
+            for(String action : path){
+                if(action.equals(actionTaken)) sharedActionAlreadyTaken=true;
+                if(!sharedActionAlreadyTaken && (controllableActions.contains(action) || !localLabels.contains(action))) return false;
+                if(sharedActionAlreadyTaken && !action.equals(actionTaken)){
+                    if(controllableActions.contains(action) || !localLabels.contains(action)) return false;
+                }
+            }
+
+            if(sharedActionAlreadyTaken) return true;
             return false;
         }
-
-        boolean sharedActionAlreadyTaken = false;
-        for(String action : path){
-            if(action.equals(actionTaken)) sharedActionAlreadyTaken=true;
-            if(!sharedActionAlreadyTaken && (controllableActions.contains(action) || !localLabels.contains(action))) return false;
-            if(sharedActionAlreadyTaken && !action.equals(actionTaken)){
-                if(controllableActions.contains(action) || !localLabels.contains(action)) return false;
-            }
-        }
-
-        if(sharedActionAlreadyTaken) return true;
-        return false;
     }
 
     private Set<Long> getSourcesOf(Long end) {
@@ -677,6 +687,7 @@ public class CompositionalApproach<State, Action> {
 
                     for(List<String> path : paths){
 
+                        /*
                         boolean hasToBreak=false;
                         for(String initiatingAction : allInitiatingActions){
                             if(path.contains(initiatingAction)){
@@ -686,7 +697,7 @@ public class CompositionalApproach<State, Action> {
                         if(hasToBreak){
                             hasSpecialTransition=false;
                             break;
-                        }
+                        } */
 
                         if(path.size()==1 && localLabels.contains( path.get(0) )){
                             specialLabel = path.get(0);
@@ -774,12 +785,14 @@ public class CompositionalApproach<State, Action> {
 
                 if(localLabels.contains(action)){ // line 34
                     queue.add(new Triplet(currentState, false, noneStartClass));
+                    preventDuplicates.add(new Triplet(currentState, false, noneStartClass));
                 }else{
                     //lines 34-39
                     Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
                     for(Long sourceOfCurrent : sourcesOfCurrent){
                         List<List<String>> paths = pathsMap.get(new Pair<>(sourceOfCurrent, currentState));
                         for(List<String> path : paths){
+                            /*
                             boolean hasToBreak=false;
                             for(String initiatingAction : allInitiatingActions){
                                 if(path.contains(initiatingAction)){
@@ -788,9 +801,10 @@ public class CompositionalApproach<State, Action> {
                             }
                             if(hasToBreak){
                                 break;
-                            }
+                            } */
                             if(path.size()==1 && path.get(0).equals(action)){
                                 queue.add(new Triplet(sourceOfCurrent, false, noneStartClass));
+                                preventDuplicates.add(new Triplet(sourceOfCurrent, false, noneStartClass));
                             }
                         }
                     }
