@@ -68,7 +68,7 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-        while(machines.size()>2){
+        while(machines.size()>1){
         //while(k==0){
             /**  TODO: ¿¿SelfLoop Removal??  **/
             k++;
@@ -89,14 +89,18 @@ public class CompositionalApproach<State, Action> {
             MTS<Long, String> composedSubSysMTS = AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
 
             /** Applying Local Synthesis **/
-            // CompactState localController = localSynthesis(composedSubSys, originalGoal, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
+            CompactState localController = localSynthesis(composedSubSys, originalGoal, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
+            if(localController==null){
+                output.outln("There is no solution for local Controller");
+                return;
+            }
+
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-            // controlled.add(localController);
-
+            controlled.add(localController);
 
             /** Applying reduction by synthesis equivalence **/
-            MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(composedSubSys.composition);
+            MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             findPaths(localControllerMTS);
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions(), goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
@@ -443,7 +447,12 @@ public class CompositionalApproach<State, Action> {
 
         ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
 
-        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, originalGoal.getControllableActions(), new EmptyLTSOuput());
+        output.outln("Building winning states from Local Synthesis ..");
+        MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, originalGoal.getControllableActions(), output);
+
+        output.outln("Building winning states from Local Synthesis ..");
+        if(winningStatesFromEnv==null)
+            return null;
 
         return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
     }
@@ -510,13 +519,14 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 15;
+        int i = 20;
 
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
+                    if(!allInitiatingActions.contains(action))
+                        stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
             i--;
@@ -593,6 +603,10 @@ public class CompositionalApproach<State, Action> {
                 partitionChangeHappens=true;
             }
             idx++;
+        }
+
+        for(Pair<Set<Long>, Set<Long>> classPartition : partition){
+            classPartition.getFirst().clear();
         }
 
         return partitionChangeHappens;
@@ -699,7 +713,7 @@ public class CompositionalApproach<State, Action> {
                             break;
                         } */
 
-                        if(path.size()==1 && localLabels.contains( path.get(0) )){
+                        if(path.size()==1 && localLabels.contains( path.get(0) ) && !allInitiatingActions.contains(path.get(0))){
                             specialLabel = path.get(0);
                             hasSpecialTransition = true;
                         }
