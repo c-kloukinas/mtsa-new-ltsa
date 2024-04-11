@@ -151,27 +151,12 @@ public class CompositionalApproach<State, Action> {
         HashSet<String> translatedControllableLabels = new HashSet<String>();
 
 
-        controllableLabels.add("phil.0.right.put_0");
-        controllableLabels.add("phil.0.right.put_1");
-        controllableLabels.add("phil.0.right.get_1");
-        controllableLabels.add("phil.0.right.get_2");
-
-        controllableLabels.add("phil.1.right.get_3");
-        controllableLabels.add("phil.1.right.get_4");
-        controllableLabels.add("phil.1.right.get_4_4");
-        controllableLabels.add("phil.1.right.get_4_5");
-        controllableLabels.add("phil.1.right.get_5");
-        controllableLabels.add("phil.1.right.get_5_1");
-        controllableLabels.add("phil.1.right.get_5_0");
-        controllableLabels.add("phil.1.right.get_3_3");
-        controllableLabels.add("phil.1.right.get_3_2");
-
-
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
 
         if (synthesised != null) {
             Vector<CompactState> result = new Vector<>(); //replace environment with controller.
             result.add(synthesised);
+            controlled.add(synthesised);
             result.addAll(compositeState.machines);
             compositeState.setMachines(result);
             compositeState.compose(output);
