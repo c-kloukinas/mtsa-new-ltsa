@@ -77,7 +77,7 @@ public class CompositionalApproach<State, Action> {
             // subsys is the total LTS list to Compose
             // alphabetOfMachines is the total alphabet of the LTS list
             // localAlphabetOfMachines is the local alphabet of the LTS list
-            if(k==3) break;
+            //if(k==3) break;
 
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
 
