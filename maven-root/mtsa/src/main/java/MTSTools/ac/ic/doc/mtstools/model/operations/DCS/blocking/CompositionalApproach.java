@@ -68,7 +68,7 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-        while(machines.size()>1){
+        while(machines.size()>=1){
         //while(k==0){
             /**  TODO: ¿¿SelfLoop Removal??  **/
             k++;
@@ -80,6 +80,7 @@ public class CompositionalApproach<State, Action> {
             //if(k==3) break;
 
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
+            subsys.getSecond().getSecond().add("b");
 
             // G = G \ subsys
             machines.removeAll(subsys.getFirst());
@@ -90,14 +91,23 @@ public class CompositionalApproach<State, Action> {
 
             /** Applying Local Synthesis **/
             CompactState localController = localSynthesis(composedSubSys, originalGoal, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
+<<<<<<< HEAD
             if(localController==null){
                 output.outln("There is no solution for local Controller");
                 return;
             }
+=======
+            MTS<Long, String> solvedLocalControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
+
+>>>>>>> 71f238db (fix wsoe)
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
             controlled.add(localController);
+<<<<<<< HEAD
+=======
+
+>>>>>>> 71f238db (fix wsoe)
 
             /** Applying reduction by synthesis equivalence **/
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
@@ -151,6 +161,22 @@ public class CompositionalApproach<State, Action> {
         HashSet<String> translatedControllableLabels = new HashSet<String>();
 
 
+<<<<<<< HEAD
+=======
+        controllableLabels.add("phil.0.right.put_0");
+        controllableLabels.add("phil.0.right.put_1");
+        controllableLabels.add("phil.0.right.get_1");
+        controllableLabels.add("phil.0.right.get_2");
+
+        controllableLabels.add("assign.0_0");
+        controllableLabels.add("assign.0_1");
+        controllableLabels.add("assign.0_2");
+        controllableLabels.add("assign.0_6");
+        controllableLabels.add("assign.0_7");
+        controllableLabels.add("assign.0_5");
+        controllableLabels.add("assign.0_4");
+        controllableLabels.add("assign.0_3");
+>>>>>>> 71f238db (fix wsoe)
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
 
         if (synthesised != null) {
@@ -590,8 +616,14 @@ public class CompositionalApproach<State, Action> {
             idx++;
         }
 
+<<<<<<< HEAD
         for(Pair<Set<Long>, Set<Long>> classPartition : partition){
             classPartition.getFirst().clear();
+=======
+        // clean all split lists of partition
+        for(Pair<Set<Long>, Set<Long>> partitionClass : partition){
+            partitionClass.getFirst().clear();
+>>>>>>> 71f238db (fix wsoe)
         }
 
         return partitionChangeHappens;
