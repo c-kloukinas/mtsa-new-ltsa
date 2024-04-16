@@ -6,6 +6,7 @@ import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
 import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
 import MTSSynthesis.controller.ControllerSynthesisFacade;
+import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
@@ -13,17 +14,20 @@ import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
+import ltsa.control.util.ControllerUtils;
 import ltsa.dispatcher.TransitionSystemDispatcher;
 import ltsa.lts.*;
+import ltsa.lts.util.MTSUtils;
 import org.javatuples.Triplet;
 
 import java.util.*;
 
-import static ltsa.dispatcher.TransitionSystemDispatcher.getWinningStatesFromEnv;
 import static org.testng.Assert.assertTrue;
 
 public class CompositionalApproach<State, Action> {
 
+    private  Map<Long, Set<Long>> sourcesOf = new HashMap<>();
+    private  HashSet<Long> alreadyCheckedSource = new HashSet<>();
     private final Map<Long, List<List<String>>> labelTraces = new HashMap<>();
     /** List of LTS that compose the environment. Note that the marked ltss are a prefix of the list! */
     private Set<Action> controllable;
@@ -68,8 +72,8 @@ public class CompositionalApproach<State, Action> {
         }
 
         int k=0;
-        while(machines.size()>=1){
-        //while(k==0){
+        while(machines.size()>1){
+            //while(k==0){
             /**  TODO: ¿¿SelfLoop Removal??  **/
             k++;
             /** Selecting sybsystem **/
@@ -80,7 +84,6 @@ public class CompositionalApproach<State, Action> {
             //if(k==3) break;
 
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
-            subsys.getSecond().getSecond().add("b");
 
             // G = G \ subsys
             machines.removeAll(subsys.getFirst());
@@ -91,23 +94,14 @@ public class CompositionalApproach<State, Action> {
 
             /** Applying Local Synthesis **/
             CompactState localController = localSynthesis(composedSubSys, originalGoal, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), output);
-<<<<<<< HEAD
             if(localController==null){
                 output.outln("There is no solution for local Controller");
                 return;
             }
-=======
-            MTS<Long, String> solvedLocalControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
-
->>>>>>> 71f238db (fix wsoe)
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
             controlled.add(localController);
-<<<<<<< HEAD
-=======
-
->>>>>>> 71f238db (fix wsoe)
 
             /** Applying reduction by synthesis equivalence **/
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
@@ -161,22 +155,6 @@ public class CompositionalApproach<State, Action> {
         HashSet<String> translatedControllableLabels = new HashSet<String>();
 
 
-<<<<<<< HEAD
-=======
-        controllableLabels.add("phil.0.right.put_0");
-        controllableLabels.add("phil.0.right.put_1");
-        controllableLabels.add("phil.0.right.get_1");
-        controllableLabels.add("phil.0.right.get_2");
-
-        controllableLabels.add("assign.0_0");
-        controllableLabels.add("assign.0_1");
-        controllableLabels.add("assign.0_2");
-        controllableLabels.add("assign.0_6");
-        controllableLabels.add("assign.0_7");
-        controllableLabels.add("assign.0_5");
-        controllableLabels.add("assign.0_4");
-        controllableLabels.add("assign.0_3");
->>>>>>> 71f238db (fix wsoe)
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
 
         if (synthesised != null) {
@@ -469,7 +447,7 @@ public class CompositionalApproach<State, Action> {
     }
 
     private MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition, MTS<Long, String> env) {
-        
+
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
         result.addActions(env.getActions());
@@ -530,13 +508,13 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 20;
+        int i = 30;
 
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    if(!allInitiatingActions.contains(action))
+                    //if(!allInitiatingActions.contains(action))
                         stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
@@ -554,6 +532,9 @@ public class CompositionalApproach<State, Action> {
 
         if(uncontrollableActions.contains(action)){
             for(Long end : splitter){
+                if(action.equals("phil.0.eat") && end==12){
+                    System.currentTimeMillis();
+                }
                 // lines 3 to 5 algorithm2
                 Set<Long> sources = getSourcesOf(end);
                 for(Long source : sources){
@@ -616,14 +597,8 @@ public class CompositionalApproach<State, Action> {
             idx++;
         }
 
-<<<<<<< HEAD
         for(Pair<Set<Long>, Set<Long>> classPartition : partition){
             classPartition.getFirst().clear();
-=======
-        // clean all split lists of partition
-        for(Pair<Set<Long>, Set<Long>> partitionClass : partition){
-            partitionClass.getFirst().clear();
->>>>>>> 71f238db (fix wsoe)
         }
 
         return partitionChangeHappens;
@@ -634,9 +609,7 @@ public class CompositionalApproach<State, Action> {
 
         if(path.isEmpty()) throw new Exception("Path cannot be empty");
 
-        for(String initiatingAction : allInitiatingActions){
-            if(path.contains(initiatingAction)) return false;
-        }
+
 
         // path should not have any controllable action
         for(String controllableAction : controllableActions){
@@ -1092,5 +1065,127 @@ public class CompositionalApproach<State, Action> {
     }
 
 
+    public MTS<Long, String> getWinningStatesFromEnv(CompositeState compositeState, ControllerGoal<String> goal, Set<String> generalControllables, LTSOutput output) {
+        CompactState c = compositeState.composition;
+        long initialTime = System.currentTimeMillis();
+
+        boolean isMTS = MTSUtils.isMTSRepresentation(c);
+
+
+        MTS<StrategyState<Long, Integer>, String> synthesised = null;
+        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
+        MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
+
+        /** result mtsimpl**/
+        MTSImpl<Long, String> result = new MTSImpl<>(env.getInitialState());
+
+        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
+
+        goal.setPermissive(true);
+        synthesised = facade.synthesiseController(plant, goal);
+
+        if(synthesised!=null){
+            // get both initial states
+            Long initialLTS = env.getInitialState();
+            StrategyState<Long, Integer> initialStrategy = synthesised.getInitialState();
+
+            Deque<Pair<StrategyState<Long, Integer>, Long>> toVisitStrategy = new ArrayDeque<>();
+            toVisitStrategy.add(new Pair<>(initialStrategy, initialLTS));
+            HashMap<Long, HashSet<String>> enabledLTSTransitions = new HashMap<>();
+
+            Long actualLTSState = initialLTS;
+            StrategyState<Long, Integer> actualStrategyState = initialStrategy;
+            HashSet<StrategyState<Long, Integer>> visitedStrategyStates = new HashSet<>();
+
+            // while keeps strategy states to visit
+            while(!toVisitStrategy.isEmpty()){
+
+                Pair<StrategyState<Long, Integer>, Long> toCheck = toVisitStrategy.remove();
+                actualLTSState = toCheck.getSecond();
+                actualStrategyState = toCheck.getFirst();
+
+                BinaryRelation<String, StrategyState<Long, Integer>> actualStrategyTransitions
+                        = synthesised.getTransitions(actualStrategyState, MTS.TransitionType.REQUIRED);
+
+                for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions){
+
+                    if(enabledLTSTransitions.containsKey(actualLTSState)){
+                        HashSet<String> currentEnabledTransitions = enabledLTSTransitions.get(actualLTSState);
+                        currentEnabledTransitions.add(strategyTransition.getFirst());
+                        enabledLTSTransitions.put(actualLTSState, currentEnabledTransitions);
+                    }else{
+                        enabledLTSTransitions.put(actualLTSState, new HashSet(Collections.singleton(strategyTransition.getFirst())));
+                    }
+
+                    if(!visitedStrategyStates.contains(strategyTransition.getSecond())){
+                        BinaryRelation<String, Long> transitionsFromActualLTSState = env.getTransitions(actualLTSState, MTS.TransitionType.REQUIRED);
+                        for(Long destStateLTS : transitionsFromActualLTSState.getImage(strategyTransition.getFirst())){
+                            toVisitStrategy.add(new Pair<>(strategyTransition.getSecond(), destStateLTS));
+                        }
+                        visitedStrategyStates.add(strategyTransition.getSecond());
+
+                    }
+                }
+            }
+
+            // rebuild MTSImpl result with a reduced LTS
+            result.addActions(env.getActions());
+            for(Long originalState : env.getStates()){
+                if(enabledLTSTransitions.containsKey(originalState)){
+                    result.addState(originalState);
+                    BinaryRelation<String, Long> transitionsFromOriginalState = env.getTransitions(originalState, MTS.TransitionType.REQUIRED);
+                    HashSet<String> enabledTransitionsOfState = enabledLTSTransitions.get(originalState);
+                    for(Pair<String, Long> transitionFromOriginalState : transitionsFromOriginalState){
+                        String transitionLabelToAdd = transitionFromOriginalState.getFirst();
+                        Long destinationState = transitionFromOriginalState.getSecond();
+
+                        if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
+                            result.addState(destinationState);
+                            result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
+                            addSourcesOf(originalState, destinationState, result);
+                        }else{
+                            boolean checkSelfLoop = (originalState.equals(destinationState));
+                            if(!checkSelfLoop && !generalControllables.contains(transitionLabelToAdd)){
+                                Long errorState = Long.valueOf(-1);
+                                result.addState(errorState);
+                                result.addTransition(originalState, transitionLabelToAdd, errorState, MTS.TransitionType.REQUIRED);
+                            }
+                            if(checkSelfLoop){
+                                result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
+                                addSourcesOf(originalState, destinationState, result);
+                            }
+                        }
+                    }
+                }
+            }
+            return result;
+
+        }
+        return null;
+    }
+
+    private void addSourcesOf(Long originalState, Long destinationState, MTSImpl<Long, String> result) {
+
+        Set<Long> actualSources = sourcesOf.computeIfAbsent(destinationState, k -> new HashSet<>());
+        actualSources.add(originalState);
+
+        // add originalSources to destinationSources
+        Set<Long> originalSources = sourcesOf.computeIfAbsent(originalState, k -> new HashSet<>());
+        actualSources.addAll(originalSources);
+
+        // update forward
+        BinaryRelation<String, Long> destinationTransitions = result.getTransitions(destinationState, MTS.TransitionType.REQUIRED);
+
+
+        for(Pair<String, Long> transition : destinationTransitions){
+            if(!alreadyCheckedSource.contains(transition.getSecond())){
+                alreadyCheckedSource.add(transition.getSecond());
+                addSourcesOf(destinationState, transition.getSecond(), result);
+            }
+        }
+
+
+
+    }
 
 }

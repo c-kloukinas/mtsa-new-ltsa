@@ -74,6 +74,7 @@ import static org.junit.Assert.fail;
 public class TransitionSystemDispatcher {
 
 
+
     /**
      * Given a CompactState model returns the optimistic version of it.
      *
@@ -847,107 +848,6 @@ public class TransitionSystemDispatcher {
         }
     }
 
-    public static MTS<Long, String> getWinningStatesFromEnv(CompositeState compositeState, ControllerGoal<String> goal, Set<String> generalControllables, LTSOutput output) {
-
-        CompactState c = compositeState.composition;
-        long initialTime = System.currentTimeMillis();
-
-        boolean isMTS = MTSUtils.isMTSRepresentation(c);
-
-
-        MTS<StrategyState<Long, Integer>, String> synthesised = null;
-        MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
-        MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
-        /** result mtsimpl**/
-        MTSImpl<Long, String> result = new MTSImpl<>(env.getInitialState());
-
-        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-
-        goal.setPermissive(true);
-        synthesised = facade.synthesiseController(plant, goal);
-
-        if(synthesised!=null){
-            // get both initial states
-            Long initialLTS = env.getInitialState();
-            StrategyState<Long, Integer> initialStrategy = synthesised.getInitialState();
-
-            Deque<Pair<StrategyState<Long, Integer>, Long>> toVisitStrategy = new ArrayDeque<>();
-            toVisitStrategy.add(new Pair<>(initialStrategy, initialLTS));
-            HashMap<Long, HashSet<String>> enabledLTSTransitions = new HashMap<>();
-
-            Long actualLTSState = initialLTS;
-            StrategyState<Long, Integer> actualStrategyState = initialStrategy;
-            HashSet<StrategyState<Long, Integer>> visitedStrategyStates = new HashSet<>();
-
-            // while keeps strategy states to visit
-            while(!toVisitStrategy.isEmpty()){
-
-                Pair<StrategyState<Long, Integer>, Long> toCheck = toVisitStrategy.remove();
-                actualLTSState = toCheck.getSecond();
-                actualStrategyState = toCheck.getFirst();
-
-                BinaryRelation<String, StrategyState<Long, Integer>> actualStrategyTransitions
-                        = synthesised.getTransitions(actualStrategyState, TransitionType.REQUIRED);
-
-                for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions){
-
-                    if(enabledLTSTransitions.containsKey(actualLTSState)){
-                        HashSet<String> currentEnabledTransitions = enabledLTSTransitions.get(actualLTSState);
-                        currentEnabledTransitions.add(strategyTransition.getFirst());
-                        enabledLTSTransitions.put(actualLTSState, currentEnabledTransitions);
-                    }else{
-                        enabledLTSTransitions.put(actualLTSState, new HashSet(Collections.singleton(strategyTransition.getFirst())));
-                    }
-
-
-                    if(!visitedStrategyStates.contains(strategyTransition.getSecond())){
-                        BinaryRelation<String, Long> transitionsFromActualLTSState = env.getTransitions(actualLTSState, TransitionType.REQUIRED);
-
-
-                        for(Long destStateLTS : transitionsFromActualLTSState.getImage(strategyTransition.getFirst())){
-                            toVisitStrategy.add(new Pair<>(strategyTransition.getSecond(), destStateLTS));
-                        }
-                        visitedStrategyStates.add(strategyTransition.getSecond());
-
-                    }
-                }
-            }
-
-            // rebuild MTSImpl result with a reduced LTS
-            result.addActions(env.getActions());
-            for(Long originalState : env.getStates()){
-                if(enabledLTSTransitions.containsKey(originalState)){
-                    result.addState(originalState);
-                    BinaryRelation<String, Long> transitionsFromOriginalState = env.getTransitions(originalState, TransitionType.REQUIRED);
-                    HashSet<String> enabledTransitionsOfState = enabledLTSTransitions.get(originalState);
-                    for(Pair<String, Long> transitionFromOriginalState : transitionsFromOriginalState){
-                        String transitionLabelToAdd = transitionFromOriginalState.getFirst();
-                        Long destinationState = transitionFromOriginalState.getSecond();
-
-                        if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
-                            result.addState(destinationState);
-                            result.addTransition(originalState, transitionLabelToAdd, destinationState, TransitionType.REQUIRED);
-                        }else{
-                            boolean checkSelfLoop = (originalState.equals(destinationState));
-                            if(!checkSelfLoop && !generalControllables.contains(transitionLabelToAdd)){
-                                Long errorState = Long.valueOf(-1);
-                                result.addState(errorState);
-                                result.addTransition(originalState, transitionLabelToAdd, errorState, TransitionType.REQUIRED);
-                            }
-                            if(checkSelfLoop){
-                                result.addTransition(originalState, transitionLabelToAdd, destinationState, TransitionType.REQUIRED);
-                            }
-                        }
-                    }
-                }
-            }
-            return result;
-
-
-
-        }
-        return null;
-    }
 
     public static boolean isLTSRefinement(CompactState refines, CompactState refined, LTSOutput output) {
         LTSSimulationSemantics ss = new LTSSimulationSemantics(); // previously
