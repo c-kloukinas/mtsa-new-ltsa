@@ -105,12 +105,20 @@ public class CompositionalApproach<State, Action> {
 
             /** Applying reduction by synthesis equivalence **/
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
-            findPaths(localControllerMTS);
+
+
+            output.outln("Starting findPaths method");
+            long started = System.currentTimeMillis();
+            Map<Long, HashMap<Long, Set<Vector<String>>>> pathsFloyd = floydWarshall(localControllerMTS);
+            long end = System.currentTimeMillis();
+//            findPaths(localControllerMTS);
+            output.outln("findPaths method finishes in " + (end-started) + "ms");
+
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), goal.getControllableActions(), goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
             selfLoopRemoval(minimisedEnv, originalGoal);
-            // removeUnusedActions(minimisedEnv);
+            //removeUnusedActions(minimisedEnv);
 
             if(statesToBeFixed.size()>0){
                 //non-deterministic reduction
@@ -121,15 +129,13 @@ public class CompositionalApproach<State, Action> {
                 controlled = inverseRenaming(controlled, actualTranslator);
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
             }else{
                 //deterministic reduction
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
             }
-
-
-
 
         }
 
@@ -255,10 +261,32 @@ public class CompositionalApproach<State, Action> {
 
         for(Long stateOfMinimised : minimisedStates){
             fixNonDeterministic(stateOfMinimised, minimised, renamedMinimised, actualTranslator);
-            totalTranslator.add(actualTranslator);
+            if(!totalTranslator.contains(actualTranslator))
+                totalTranslator.add(actualTranslator);
         }
 
 
+        // if another state has a translated label without non-deterministic issues
+        // we have to rename label
+        HashSet<Triplet<Long, String, Long>> erasedTransitions = new HashSet<>();
+        for(Long state : minimisedStates){
+            BinaryRelation<String, Long> transitions = renamedMinimised.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                String label = transition.getFirst();
+                if(actualTranslator.containsValue(label)){
+                    for(Map.Entry<String, String> translation : actualTranslator.entrySet()){
+                        if(translation.getValue().equals(label)){
+                            renamedMinimised.addRequired(state, label, transition.getSecond());
+                            erasedTransitions.add(new Triplet<>(state, label, transition.getSecond()));
+                        }
+                    }
+                }
+            }
+        }
+
+        for(Triplet<Long, String, Long> toErase : erasedTransitions){
+            renamedMinimised.removeRequired(toErase.getValue0(), toErase.getValue1(), toErase.getValue2());
+        }
 
         // we will use translator to build translated original LTS
         MTS<Long,String> translatedOriginal = translate(original, actualTranslator, renamedMinimised);
@@ -420,10 +448,8 @@ public class CompositionalApproach<State, Action> {
         }
 
         for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
-            if(transitionToDelete.getValue1().equals("phil.1.eat")){
-                break;
-            }
-            minimisedEnv.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
+
+            //minimisedEnv.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
         }
     }
 
@@ -439,7 +465,6 @@ public class CompositionalApproach<State, Action> {
         output.outln("Building winning states from Local Synthesis ..");
         MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, originalGoal.getControllableActions(), output);
 
-        output.outln("Building winning states from Local Synthesis ..");
         if(winningStatesFromEnv==null)
             return null;
 
@@ -508,7 +533,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 30;
+        int i = 50;
 
         while(i>0){
 
@@ -919,6 +944,16 @@ public class CompositionalApproach<State, Action> {
         sharedAlphabet.removeAll(localAlphabet);
 
         newControllableActions.addAll(sharedAlphabet);
+
+        // translating controllable actions
+        for(String controllableAction : new HashSet<>(newControllableActions)){
+            if(actualTranslator.containsValue(controllableAction)){
+                for(Map.Entry<String, String> translate : actualTranslator.entrySet()){
+                    if(translate.getValue().equals(controllableAction)) newControllableActions.add(translate.getKey());
+                }
+            }
+        }
+
         goal.setControllableActions(newControllableActions);
 
         return goal;
@@ -966,6 +1001,59 @@ public class CompositionalApproach<State, Action> {
     }
 
 
+    public static Map<Long, HashMap<Long, Set<Vector<String>>>> floydWarshall(MTS<Long, String> env) {
+        // Initialize the shortest paths with the labels of direct edges
+        Map<Long, HashMap<Long, Set<Vector<String>>>> paths = new HashMap<>();
+        Set<Long> states = env.getStates();
+        for (Long source : states) {
+            paths.put(source, new HashMap<>());
+            for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
+                Vector<String> firstPath = new Vector<>(Collections.singleton(edge.getFirst()));
+                Set<Vector<String>> firstSet = new HashSet<Vector<String>>(Collections.singleton(firstPath));
+                paths.get(source).put(edge.getSecond(), firstSet);
+            }
+        }
+
+        for (Long k : states) {
+            for (Long i : states) {
+                for (Long j : states) {
+                    if (paths.get(i).containsKey(k) && paths.get(k).containsKey(j)) {
+                        Set<Vector<String>> pathIK = paths.get(i).get(k);
+                        Set<Vector<String>> pathKJ = paths.get(k).get(j);
+                        Set<Vector<String>> pathIJ = paths.get(i).get(j);
+
+                        for(Vector<String> pathsIK : new HashSet<>(pathIK)){
+                            for(Vector<String> pathsKJ : new HashSet<>(pathKJ)){
+                                Vector<String> newPathIJ = new Vector<>(pathsIK);
+                                newPathIJ.addAll(pathsKJ);
+                                if(paths.get(i).containsKey(j)){
+                                    paths.get(i).get(j).add(newPathIJ);
+                                }else{
+                                    HashSet<Vector<String>> newSetToAdd = new HashSet<>();
+                                    newSetToAdd.add(newPathIJ);
+                                    paths.get(i).put(j, newSetToAdd);
+
+                                }
+                            }
+                        }
+
+                        /* if (!shortestPaths.get(i).containsKey(j) || (pathIK.size() + pathKJ.size()) < pathIJ.size()) {
+
+                            pathIK.addAll(pathKJ);
+                            shortestPaths.get(i).put(j, pathIK);
+                        } */
+                    }
+                }
+            }
+        }
+
+        // Handle paths from a node to itself
+        for (Long node : states) {
+            paths.get(node).put(node, new HashSet<>());
+        }
+
+        return paths;
+    }
     public Map<Pair<Long, Long>, List<List<String>>> findPaths(MTS<Long, String> env) {
         pathsMap = new HashMap<>();
         Set<Long> allStates = env.getStates();
@@ -981,7 +1069,6 @@ public class CompositionalApproach<State, Action> {
                 }
             }
         }
-
         return pathsMap;
     }
 
