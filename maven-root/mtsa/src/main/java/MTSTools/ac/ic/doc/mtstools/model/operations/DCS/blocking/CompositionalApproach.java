@@ -47,6 +47,7 @@ public class CompositionalApproach<State, Action> {
     private HashMap<String, String> actualTranslator = new HashMap<>();
     private Vector<HashMap<String, String>> totalTranslator = new Vector<>();
     private Set<Triplet> preventDuplicates = new HashSet();
+    private Map<Long, HashMap<Long, Set<Vector<String>>>> pathsFloyd;
 
     public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
 
@@ -109,7 +110,7 @@ public class CompositionalApproach<State, Action> {
 
             output.outln("Starting findPaths method");
             long started = System.currentTimeMillis();
-            Map<Long, HashMap<Long, Set<Vector<String>>>> pathsFloyd = floydWarshall(localControllerMTS);
+            pathsFloyd = floydWarshall(localControllerMTS);
             long end = System.currentTimeMillis();
 //            findPaths(localControllerMTS);
             output.outln("findPaths method finishes in " + (end-started) + "ms");
@@ -557,16 +558,14 @@ public class CompositionalApproach<State, Action> {
 
         if(uncontrollableActions.contains(action)){
             for(Long end : splitter){
-                if(action.equals("phil.0.eat") && end==12){
-                    System.currentTimeMillis();
-                }
                 // lines 3 to 5 algorithm2
                 Set<Long> sources = getSourcesOf(end);
                 for(Long source : sources){
                     Pair<Long, Long> sourceEndStates = new Pair<Long, Long>(source, end);
                     if(pathsMap.keySet().contains(sourceEndStates)){
-                        List<List<String>> paths = pathsMap.get(sourceEndStates);
-                        for(List<String> path : paths){ // want to check if path = t1 P_shared(action) t2 with t1, t2 "local uncontrollable" path.
+                        Set<Vector<String>> paths = pathsFloyd.get(source).get(end);
+                        //List<List<String>> paths = pathsMap.get(sourceEndStates);
+                        for(Vector<String> path : paths){ // want to check if path = t1 P_shared(action) t2 with t1, t2 "local uncontrollable" path.
 
                             boolean addSrc = checkUncontrollablePath(path, action, envActions, controllableActions, localLabels, allInitiatingActions);
 
@@ -1017,31 +1016,29 @@ public class CompositionalApproach<State, Action> {
         for (Long k : states) {
             for (Long i : states) {
                 for (Long j : states) {
+
                     if (paths.get(i).containsKey(k) && paths.get(k).containsKey(j)) {
                         Set<Vector<String>> pathIK = paths.get(i).get(k);
                         Set<Vector<String>> pathKJ = paths.get(k).get(j);
                         Set<Vector<String>> pathIJ = paths.get(i).get(j);
 
-                        for(Vector<String> pathsIK : new HashSet<>(pathIK)){
-                            for(Vector<String> pathsKJ : new HashSet<>(pathKJ)){
+                        HashSet<Vector<String>> pathsToAdd = new HashSet<Vector<String>>();
+                        for(Vector<String> pathsIK : pathIK){
+                            for(Vector<String> pathsKJ : pathKJ){
                                 Vector<String> newPathIJ = new Vector<>(pathsIK);
                                 newPathIJ.addAll(pathsKJ);
-                                if(paths.get(i).containsKey(j)){
-                                    paths.get(i).get(j).add(newPathIJ);
-                                }else{
-                                    HashSet<Vector<String>> newSetToAdd = new HashSet<>();
-                                    newSetToAdd.add(newPathIJ);
-                                    paths.get(i).put(j, newSetToAdd);
-
-                                }
+                                pathsToAdd.add(newPathIJ);
                             }
                         }
 
-                        /* if (!shortestPaths.get(i).containsKey(j) || (pathIK.size() + pathKJ.size()) < pathIJ.size()) {
+                        if(paths.containsKey(i) && paths.get(i).containsKey(j)){
+                            Set<Vector<String>> actualPaths = paths.get(i).get(j);
+                            actualPaths.addAll(pathsToAdd);
+                            // paths.get(i).put(j, actualPaths);
+                        }else{
+                            paths.get(i).put(j, new HashSet<>(pathsToAdd));
+                        }
 
-                            pathIK.addAll(pathKJ);
-                            shortestPaths.get(i).put(j, pathIK);
-                        } */
                     }
                 }
             }
