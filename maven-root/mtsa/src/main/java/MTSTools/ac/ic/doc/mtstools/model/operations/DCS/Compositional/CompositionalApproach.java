@@ -64,16 +64,14 @@ public class CompositionalApproach<State, Action> {
 
         ControllerGoal<String> goal = compositeState.goal;
         ControllerGoal<String> originalGoal = (ControllerGoal<String>) goal.clone();
+        HashSet<String> translatedControllableLabels = new HashSet<String>();
+        Set<String> controllableLabels = originalGoal.getControllableActions();
+        translatedControllableLabels.addAll(controllableLabels);
 
         if (checkCorrectGoal(output, goal)) return;
 
         /* Statistics */
         statistics.getCompositeStates(compositeState);
-        compositeState.compose(new EmptyLTSOuput());
-        writer.print("\n");
-        writer.print("--------");
-        writer.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
-
 
         /* Initializing machines and controlled sets */
         Vector<CompactState> machines = new Vector<>(compositeState.getMachines());
@@ -95,7 +93,7 @@ public class CompositionalApproach<State, Action> {
             // subsys is the total LTS list to Compose
             // alphabetOfMachines is the total alphabet of the LTS list
             // localAlphabetOfMachines is the local alphabet of the LTS list
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 3);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
 
             /* Statistics */
             writer.print("\n\n");
@@ -139,7 +137,7 @@ public class CompositionalApproach<State, Action> {
             output.outln("Starting findPaths method with " + localControllerMTS.getStates().size() + " states.");
             long started = System.currentTimeMillis();
             // transitiveClosure(localControllerMTS);
-            pathsFloyd = floydWarshall(localControllerMTS, goal.getControllableActions(), subsys, output);
+            pathsFloyd = floydWarshall(localControllerMTS, translatedControllableLabels, output);
             long end = System.currentTimeMillis();
             // findPaths(localControllerMTS);
             output.outln("findPaths method finishes in " + (end-started) + "ms");
@@ -163,8 +161,18 @@ public class CompositionalApproach<State, Action> {
                 controlled = inverseRenaming(controlled, actualTranslator);
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
-
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
+
+                // translate controllable goal events
+                for(String contLabel : controllableLabels){
+                    for(HashMap<String, String> translatorDict : totalTranslator){
+                        for(Map.Entry<String, String> translate : translatorDict.entrySet()){
+                            if(contLabel.equals(translate.getValue())){
+                                translatedControllableLabels.add(translate.getKey());
+                            }
+                        }
+                    }
+                }
 
             }else{
                 //deterministic reduction
@@ -186,19 +194,6 @@ public class CompositionalApproach<State, Action> {
         compositeState.setMachines(machinesToSynthesize);
         compositeState.compose(output);
 
-        // translate controllable goal events
-        Set<String> controllableLabels = originalGoal.getControllableActions();
-        HashSet<String> translatedControllableLabels = new HashSet<String>();
-        for(String contLabel : controllableLabels){
-            for(HashMap<String, String> translatorDict : totalTranslator){
-                for(Map.Entry<String, String> translate : translatorDict.entrySet()){
-                    if(contLabel.equals(translate.getValue())){
-                        translatedControllableLabels.add(translate.getKey());
-                    }
-                }
-            }
-        }
-        translatedControllableLabels.addAll(controllableLabels);
 
         originalGoal.setControllableActions(translatedControllableLabels);
 
@@ -1075,54 +1070,72 @@ public class CompositionalApproach<State, Action> {
     }
 
 
-    public static Map<Long, HashMap<Long, Set<Vector<String>>>> floydWarshall(MTS<Long, String> env, Set<String> controllableActions, Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys, LTSOutput output) {
-        Vector<String> localLabels = subsys.getSecond().getSecond();
-
+    public static Map<Long, HashMap<Long, Set<Vector<String>>>> floydWarshall(MTS<Long, String> env, Set<String> controllableLabels, LTSOutput output) {
         // Initialize the shortest paths with the labels of direct edges
         Map<Long, HashMap<Long, Set<Vector<String>>>> paths = new HashMap<>();
         Set<Long> states = env.getStates();
         for (Long source : states) {
             paths.put(source, new HashMap<>());
             for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
-                Vector<String> firstPath = new Vector<>(Collections.singleton(edge.getFirst()));
-                Set<Vector<String>> firstSet = new HashSet<Vector<String>>(Collections.singleton(firstPath));
-                paths.get(source).put(edge.getSecond(), firstSet);
+                if(!controllableLabels.contains(edge.getFirst())){
+                    Vector<String> firstPath = new Vector<>(Collections.singleton(edge.getFirst()));
+                    Set<Vector<String>> firstSet = new HashSet<Vector<String>>(Collections.singleton(firstPath));
+                    paths.get(source).put(edge.getSecond(), firstSet);
+                }
             }
         }
 
-        HashSet<Vector<String>> pathsToAdd = new HashSet<Vector<String>>();
-        Vector<String> newPathIJ = new Vector<>();
+
 
         for (Long k : states) {
             for (Long i : states) {
                 for (Long j : states) {
 
                     if (paths.get(i).containsKey(k) && paths.get(k).containsKey(j)) {
-
                         Set<Vector<String>> pathIK = paths.get(i).get(k);
                         Set<Vector<String>> pathKJ = paths.get(k).get(j);
                         Set<Vector<String>> pathIJ = paths.get(i).get(j);
 
-
-
-                        if(pathIK.size()>20 || pathKJ.size()>20)
+                        if(pathIK.size()>15 || pathKJ.size()>15)
                             System.currentTimeMillis();
 
-                        pathsToAdd.clear();
+                        HashSet<Vector<String>> pathsToAdd = new HashSet<Vector<String>>();
+                        boolean hasControllable = false;
+
                         for(Vector<String> pathsIK : pathIK){
-                                for(Vector<String> pathsKJ : pathKJ){
-                                        newPathIJ.clear();
-                                        newPathIJ.addAll(pathsIK);
-                                        newPathIJ.addAll(pathsKJ);
-                                        pathsToAdd.add(newPathIJ);
+                            for(String label : pathsIK){
+                                if(controllableLabels.contains(label)){
+                                    // has controllables
+                                    hasControllable=true;
+                                    break;
                                 }
+                            }
+                            if(!hasControllable) {
+                                for (Vector<String> pathsKJ : pathKJ) {
+                                    for(String label : pathsKJ){
+                                        if(controllableLabels.contains(label)){
+                                            // has controllables
+                                            hasControllable=true;
+                                            break;
+                                        }
+                                    }
+                                    if(!hasControllable){
+                                        Vector<String> newPathIJ = new Vector<>(pathsIK);
+                                        newPathIJ.addAll(pathsKJ);
+                                        if (true) {
+                                            pathsToAdd.add(newPathIJ);
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         if(paths.containsKey(i) && paths.get(i).containsKey(j)){
                             Set<Vector<String>> actualPaths = paths.get(i).get(j);
                             actualPaths.addAll(pathsToAdd);
                         }else{
-                            paths.get(i).put(j, new HashSet<>(pathsToAdd));
+                            if(!pathsToAdd.isEmpty())
+                                paths.get(i).put(j, new HashSet<>(pathsToAdd));
                         }
 
                     }
@@ -1138,77 +1151,24 @@ public class CompositionalApproach<State, Action> {
         return paths;
     }
 
-    private static boolean isLoopPath(Vector<String> pathsIK, MTS<Long, String> env, Long src, Long dst, Set<String> controllableActions, Vector<String> localLabels) {
-        // Check if the last node in pathsIK is equal to src or if src is equal to dst
-        if (pathsIK.isEmpty() || pathsIK.lastElement().equals(src) || src.equals(dst)) {
-            return true;
-        }
+    private static boolean isLoopPath(Vector<String> path, MTS<Long, String> env, Long src, Long dst) {
 
-        for(String label : pathsIK){
-            if(controllableActions.contains(label))
-                return true;
-        }
-
-        // Create a set to store visited nodes
-        Set<Long> visited = new HashSet<>();
-        visited.add(src);
-
-        Long current = src;
-
-        // Traverse through pathsIK and check if it creates a loop
-        for (String label : pathsIK) {
-            // Get the next state based on the current state and the transition label
-            Long nextState=null;
-            BinaryRelation<String, Long> transitions = env.getTransitions(current, MTS.TransitionType.REQUIRED);
-            for(Pair<String,Long> transition : transitions ){
-                if(transition.getFirst().equals(label)){
-                    nextState = transition.getSecond();
-                    break;
-                }
-            }
-
-            // If nextState is null, it means there's no transition available, indicating a loop
-            if (nextState == null) {
-                return true;
-            }
-
-            // If the nextState is equal to dst, it creates a loop
-            if (nextState.equals(dst)) {
-                return !pathsIK.get(pathsIK.size()-1).equals(label);
-            }
-
-            // If the nextState has been visited before, it creates a loop
-            if (!visited.add(nextState)) {
-                return true;
-            }
-
-            // Update the current state
-            current = nextState;
-        }
-
-        return false;
-
-
-        /*
         BinaryRelation<String, Long> transitionsFromSrc = env.getTransitions(src, MTS.TransitionType.REQUIRED);
         Long stateCheck = src;
         int pathIdx = 0;
         Set<Long> visitedStates = new HashSet<Long>();
+
+
         while (!stateCheck.equals(dst)) {
 
-            if (visitedStates.contains(stateCheck))
-                if(stateCheck!=src && stateCheck!=dst)
-                    return true;
-
-            if(stateCheck.equals(dst))
-                return false;
 
             transitionsFromSrc = env.getTransitions(stateCheck, MTS.TransitionType.REQUIRED);
             for (Pair<String, Long> transFromSrc : transitionsFromSrc) {
-                if(pathsIK.size()<pathIdx+1)
-                    System.currentTimeMillis();
-                if (transFromSrc.getFirst().equals(pathsIK.get(pathIdx))) {
+                if (transFromSrc.getFirst().equals(path.get(pathIdx))) {
                     stateCheck = transFromSrc.getSecond();
+                    if (visitedStates.contains(stateCheck))
+                        if(stateCheck!=src && stateCheck!=dst)
+                            return true;
                     visitedStates.add(stateCheck);
                     pathIdx++;
                     break;
@@ -1217,7 +1177,12 @@ public class CompositionalApproach<State, Action> {
             }
         }
 
-        return false; */
+        if(stateCheck.equals(dst)){
+            // it has to be the last state of the path
+            return pathIdx!=path.size();
+        }
+
+        return false;
     }
 
     public Map<Pair<Long, Long>, List<List<String>>> findPaths(MTS<Long, String> env) {
@@ -1320,10 +1285,8 @@ public class CompositionalApproach<State, Action> {
 
     public MTS<Long, String> getWinningStatesFromEnv(CompositeState compositeState, ControllerGoal<String> goal, Set<String> generalControllables, Vector<String> localAlphabet, LTSOutput output) {
 
-        Long addedStates = Long.valueOf(1);
+        Long addedStates = Long.valueOf(0);
         HashMap<Long, Long> mapOldToNewStates = new HashMap<Long, Long>();
-        mapOldToNewStates.put(0L, 0L);
-
         CompactState c = compositeState.composition;
 
         MTS<StrategyState<Long, Integer>, String> synthesised = null;
@@ -1387,11 +1350,10 @@ public class CompositionalApproach<State, Action> {
             for(Long originalState : env.getStates()){
                 if(enabledLTSTransitions.containsKey(originalState)){
 
-                    if(!result.getStates().contains(originalState)) {
+                    if(!result.getStates().contains(originalState))
                         result.addState(originalState);
                         mapOldToNewStates.put(originalState, addedStates);
                         addedStates++;
-                    }
 
                     BinaryRelation<String, Long> transitionsFromOriginalState = env.getTransitions(originalState, MTS.TransitionType.REQUIRED);
                     HashSet<String> enabledTransitionsOfState = enabledLTSTransitions.get(originalState);
@@ -1423,12 +1385,12 @@ public class CompositionalApproach<State, Action> {
                             if(!checkSelfLoop && !generalControllables.contains(transitionLabelToAdd)){
                                 Long errorState = Long.valueOf(-1);
                                 result.addState(errorState);
-                                addedStates++;
                                 result.addTransition(originalState, transitionLabelToAdd, errorState, MTS.TransitionType.REQUIRED);
                             }
                             if(checkSelfLoop){
                                 result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                                 // addSourcesOf(originalState, destinationState, result);
+
                             }
                         }
                     }
