@@ -1,4 +1,4 @@
-package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.blocking;
+package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSSynthesis.ar.dc.uba.model.condition.AndFormula;
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
@@ -58,7 +58,7 @@ public class CompositionalApproach<State, Action> {
 
         ControllerGoal<String> goal = compositeState.goal;
         ControllerGoal<String> originalGoal = (ControllerGoal<String>) goal.clone();
-        
+
         // translate controllable goal events
         Set<String> controllableLabels = originalGoal.getControllableActions();
         HashSet<String> translatedControllableLabels = new HashSet<String>();
@@ -593,7 +593,7 @@ public class CompositionalApproach<State, Action> {
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
                     //if(!allInitiatingActions.contains(action))
-                        stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
+                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
             i--;
@@ -761,24 +761,24 @@ public class CompositionalApproach<State, Action> {
                             Triplet<Long, Boolean, Long> addedTriple;
                             Set<Long> sourceStates = source.getValue();
 
-                                if( !controllableActions.contains(sourceLabel)){
-                                    // line 11
-                                    for(Long sourceState : sourceStates){
-                                        addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, startClass);
-                                        if(!repeatedTriplets.contains(addedTriple))
-                                            queue.add(addedTriple);
-                                        repeatedTriplets.add(addedTriple);
-                                    }
-
-                                }else if(startClassIsNone || startClassEqualsCurrentStateClass){
-                                    // line 13
-                                    for(Long sourceState : sourceStates) {
-                                        addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, referenceStateToClass.get(currentState));
-                                        if(!repeatedTriplets.contains(addedTriple))
-                                            queue.add(addedTriple);
-                                        repeatedTriplets.add(addedTriple);
-                                    }
+                            if( !controllableActions.contains(sourceLabel)){
+                                // line 11
+                                for(Long sourceState : sourceStates){
+                                    addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, startClass);
+                                    if(!repeatedTriplets.contains(addedTriple))
+                                        queue.add(addedTriple);
+                                    repeatedTriplets.add(addedTriple);
                                 }
+
+                            }else if(startClassIsNone || startClassEqualsCurrentStateClass){
+                                // line 13
+                                for(Long sourceState : sourceStates) {
+                                    addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, referenceStateToClass.get(currentState));
+                                    if(!repeatedTriplets.contains(addedTriple))
+                                        queue.add(addedTriple);
+                                    repeatedTriplets.add(addedTriple);
+                                }
+                            }
 
                         }
                     }
@@ -851,7 +851,7 @@ public class CompositionalApproach<State, Action> {
                     Triplet addedTriple = new Triplet(currentState, false, noneStartClass);
                     if(!repeatedTriplets.contains(addedTriple))
                         queue.add(addedTriple);
-                        repeatedTriplets.add(addedTriple);
+                    repeatedTriplets.add(addedTriple);
                 }else{
                     //lines 34-39
 
@@ -1112,8 +1112,8 @@ public class CompositionalApproach<State, Action> {
             paths.put(source, new HashMap<>());
             for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
                 String label = edge.getFirst();
-                if(!controllableLabels.contains(label)){
-                //if(true){
+                //if(!controllableLabels.contains(label)){
+                if(true){
                     Vector<String> firstPath = new Vector<>(Collections.singleton(label));
                     Set<Vector<String>> firstSet = new HashSet<Vector<String>>(Collections.singleton(firstPath));
                     paths.get(source).put(edge.getSecond(), firstSet);
@@ -1132,12 +1132,12 @@ public class CompositionalApproach<State, Action> {
 
                         HashSet<Vector<String>> pathsToAdd = new HashSet<Vector<String>>();
                         for(Vector<String> pathsIK : pathIK){
-                                for(Vector<String> pathsKJ : pathKJ){
-                                        Vector<String> newPathIJ = new Vector<>(pathsIK);
-                                        newPathIJ.addAll(pathsKJ);
-                                        if(!isLoopPath(newPathIJ, env, i, j))
-                                            pathsToAdd.add(newPathIJ);
-                                }
+                            for(Vector<String> pathsKJ : pathKJ){
+                                Vector<String> newPathIJ = new Vector<>(pathsIK);
+                                newPathIJ.addAll(pathsKJ);
+                                if(!isLoopPath(newPathIJ, env, i, j))
+                                    pathsToAdd.add(newPathIJ);
+                            }
 
                         }
 
