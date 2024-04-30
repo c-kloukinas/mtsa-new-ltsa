@@ -71,6 +71,10 @@ public class CompositionalApproach<State, Action> {
         if (checkCorrectGoal(output, goal)) return;
 
         /* Statistics */
+        compositeState.compose(new EmptyLTSOuput());
+        writer.print("\n");
+        writer.print("--------");
+        writer.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
         statistics.getCompositeStates(compositeState);
 
         /* Initializing machines and controlled sets */
@@ -93,7 +97,7 @@ public class CompositionalApproach<State, Action> {
             // subsys is the total LTS list to Compose
             // alphabetOfMachines is the total alphabet of the LTS list
             // localAlphabetOfMachines is the local alphabet of the LTS list
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 4);
 
             /* Statistics */
             writer.print("\n\n");
@@ -134,11 +138,18 @@ public class CompositionalApproach<State, Action> {
             /** Applying reduction by synthesis equivalence **/
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
 
-            output.outln("Starting findPaths method with " + localControllerMTS.getStates().size() + " states.");
+            output.outln("controllable path paths method with " + localControllerMTS.getStates().size() + " states.");
             long started = System.currentTimeMillis();
+            sourceWithLocalLabel = getPredecessors(localControllerMTS, translatedControllableLabels, output);
+            long end = System.currentTimeMillis();
+            output.outln("controllable path method finishes in " + (end-started) + "ms");
+
+            output.outln("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states.");
+            started = System.currentTimeMillis();
+
             // transitiveClosure(localControllerMTS);
             pathsFloyd = floydWarshall(localControllerMTS, translatedControllableLabels, output);
-            long end = System.currentTimeMillis();
+            end = System.currentTimeMillis();
             // findPaths(localControllerMTS);
             output.outln("findPaths method finishes in " + (end-started) + "ms");
 
@@ -213,6 +224,32 @@ public class CompositionalApproach<State, Action> {
             output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
             //output.outln(statistics.toString());
         }
+    }
+
+    private HashMap<Long, HashMap<String, Long>> getPredecessors(MTS<Long, String> lts, HashSet<String> controllables, LTSOutput output) {
+
+        HashMap<Long, HashMap<String, Long>> sourceLocal = new HashMap<Long, HashMap<String, Long>>();
+        Set<Long> states = lts.getStates();
+
+        for(Long state : states){
+
+            sourceLocal.putIfAbsent(state, new HashMap<>());
+            BinaryRelation<String, Long> transitions = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
+
+            for(Pair<String, Long> transition : transitions){
+                String label = transition.getFirst();
+                Long dst = transition.getSecond();
+
+                HashMap<String, Long> innerHashmap = sourceLocal.computeIfAbsent(dst, k -> new HashMap<String, Long>());
+                innerHashmap.put(label, state);
+
+            }
+
+
+        }
+
+        return sourceLocal;
+
     }
 
     private void transitiveClosure(MTS<Long, String> localControllerMTS) {
@@ -746,6 +783,8 @@ public class CompositionalApproach<State, Action> {
 
                 if(startClassIsNone || startClassEqualsCurrentStateClass){ // line 6 of BS Algorithm
                     // Line7: move currentState to split list in [currentState]
+                    if(referenceStateToClass.get(currentState)==null)
+                        System.currentTimeMillis();
                     Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(currentState)));
                     equivalenceClassOfSrc.getFirst().add(currentState);
                 }
@@ -756,20 +795,26 @@ public class CompositionalApproach<State, Action> {
 
                 if(sourcesOfCurrent!=null){
                     for(Map.Entry<String, Long> source : sourcesOfCurrent.entrySet()){
-                        Triplet<Long, Boolean, Long> addedTriple;
-                        if(!controllableActions.contains(source.getKey())){
-                            // line 11
-                            addedTriple = new Triplet<Long, Boolean, Long>(source.getValue(), false, startClass);
-                            if(!repeatedTriplets.contains(addedTriple))
-                                queue.add(addedTriple);
-                            repeatedTriplets.add(addedTriple);
+                        if(localLabels.contains(source.getKey())){
+                            Triplet<Long, Boolean, Long> addedTriple;
 
-                        }else if(startClassIsNone || startClassEqualsCurrentStateClass){
-                            // line 13
-                            addedTriple = new Triplet<Long, Boolean, Long>(source.getValue(), false, referenceStateToClass.get(currentState));
-                            if(!repeatedTriplets.contains(addedTriple))
-                                queue.add(addedTriple);
-                            repeatedTriplets.add(addedTriple);
+                            if(referenceStateToClass.get(source.getValue())!=null){
+                                if( !controllableActions.contains(source.getKey())){
+                                    // line 11
+                                    addedTriple = new Triplet<Long, Boolean, Long>(source.getValue(), false, startClass);
+                                    if(!repeatedTriplets.contains(addedTriple))
+                                        queue.add(addedTriple);
+                                    repeatedTriplets.add(addedTriple);
+
+                                }else if(startClassIsNone || startClassEqualsCurrentStateClass){
+                                    // line 13
+                                    addedTriple = new Triplet<Long, Boolean, Long>(source.getValue(), false, referenceStateToClass.get(currentState));
+                                    if(!repeatedTriplets.contains(addedTriple))
+                                        queue.add(addedTriple);
+                                    repeatedTriplets.add(addedTriple);
+                                }
+                            }
+
                         }
                     }
                 }
@@ -874,20 +919,25 @@ public class CompositionalApproach<State, Action> {
                 } // end for of line 33
 
                 if(localLabels.contains(action)){ // line 34
+
                     Triplet addedTriple = new Triplet(currentState, false, noneStartClass);
-                    if(!repeatedTriplets.contains(addedTriple))
+                    if(!repeatedTriplets.contains(addedTriple) && referenceStateToClass.containsKey(currentState)){
                         queue.add(addedTriple);
                         repeatedTriplets.add(addedTriple);
+                    }
+
                 }else{
                     //lines 34-39
                     HashMap<String, Long> sourcesOfCurrent = sourceWithLocalLabel.computeIfAbsent(currentState, k -> null);
 
                     if(sourcesOfCurrent!=null){
                         if(sourceWithLocalLabel.get(currentState).containsKey(action)){
-                            Triplet addedTriple = new Triplet(sourceWithLocalLabel.get(currentTriple).get(action), false, noneStartClass);
-                            if(!repeatedTriplets.contains(addedTriple))
+
+                            Triplet addedTriple = new Triplet(sourceWithLocalLabel.get(currentState).get(action), false, noneStartClass);
+                            if(!repeatedTriplets.contains(addedTriple) && referenceStateToClass.containsKey(currentState)){
                                 queue.add(addedTriple);
                                 repeatedTriplets.add(addedTriple);
+                            }
                         }
                     }
 
@@ -1103,31 +1153,14 @@ public class CompositionalApproach<State, Action> {
                         boolean hasControllable = false;
 
                         for(Vector<String> pathsIK : pathIK){
-                            for(String label : pathsIK){
-                                if(controllableLabels.contains(label)){
-                                    // has controllables
-                                    hasControllable=true;
-                                    break;
-                                }
-                            }
-                            if(!hasControllable) {
                                 for (Vector<String> pathsKJ : pathKJ) {
-                                    for(String label : pathsKJ){
-                                        if(controllableLabels.contains(label)){
-                                            // has controllables
-                                            hasControllable=true;
-                                            break;
-                                        }
-                                    }
-                                    if(!hasControllable){
+
+                                    if(true){
                                         Vector<String> newPathIJ = new Vector<>(pathsIK);
                                         newPathIJ.addAll(pathsKJ);
-                                        if (true) {
-                                            pathsToAdd.add(newPathIJ);
-                                        }
+                                        pathsToAdd.add(newPathIJ);
                                     }
                                 }
-                            }
                         }
 
                         if(paths.containsKey(i) && paths.get(i).containsKey(j)){
@@ -1288,6 +1321,8 @@ public class CompositionalApproach<State, Action> {
         Long addedStates = Long.valueOf(0);
         HashMap<Long, Long> mapOldToNewStates = new HashMap<Long, Long>();
         CompactState c = compositeState.composition;
+        mapOldToNewStates.put(0L, 0L);
+        addedStates++;
 
         MTS<StrategyState<Long, Integer>, String> synthesised = null;
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
@@ -1344,16 +1379,20 @@ public class CompositionalApproach<State, Action> {
                     }
                 }
             }
-
             // rebuild MTSImpl result with a reduced LTS
             result.addActions(env.getActions());
-            for(Long originalState : env.getStates()){
-                if(enabledLTSTransitions.containsKey(originalState)){
 
-                    if(!result.getStates().contains(originalState))
+            for(Long originalState : env.getStates()){
+
+                if(enabledLTSTransitions.containsKey(originalState)){
+                    if(!sourceWithLocalLabel.containsKey(originalState))
+                        sourceWithLocalLabel.put(originalState, new HashMap<>());
+
+                    if(!result.getStates().contains(originalState)){
                         result.addState(originalState);
                         mapOldToNewStates.put(originalState, addedStates);
                         addedStates++;
+                    }
 
                     BinaryRelation<String, Long> transitionsFromOriginalState = env.getTransitions(originalState, MTS.TransitionType.REQUIRED);
                     HashSet<String> enabledTransitionsOfState = enabledLTSTransitions.get(originalState);
@@ -1361,24 +1400,26 @@ public class CompositionalApproach<State, Action> {
                         String transitionLabelToAdd = transitionFromOriginalState.getFirst();
                         Long destinationState = transitionFromOriginalState.getSecond();
 
-                        if(!sourceWithLocalLabel.containsKey(mapOldToNewStates.get(originalState)))
-                            sourceWithLocalLabel.put(mapOldToNewStates.get(originalState), new HashMap<>());
 
                         if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
                             // result.addState(destinationState);
 
-                            if(!result.getStates().contains(destinationState))
+                            if(!result.getStates().contains(destinationState)){
                                 result.addState(destinationState);
                                 mapOldToNewStates.put(destinationState, addedStates);
                                 addedStates++;
-                                if(!sourceWithLocalLabel.containsKey(mapOldToNewStates.get(destinationState)))
-                                    sourceWithLocalLabel.put(mapOldToNewStates.get(destinationState), new HashMap<>());
+                                /* if(!sourceWithLocalLabel.containsKey(mapOldToNewStates.get(destinationState)))
+                                    sourceWithLocalLabel.put(mapOldToNewStates.get(destinationState), new HashMap<>()); */
+                            }
+
 
                             result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                             // addSourcesOf(originalState, destinationState, result);
-                            if(localAlphabet.contains(transitionLabelToAdd)){
-                                sourceWithLocalLabel.get(mapOldToNewStates.get(destinationState)).put(transitionLabelToAdd, mapOldToNewStates.get(originalState));
-                            }
+                            if(!sourceWithLocalLabel.containsKey(destinationState))
+                                sourceWithLocalLabel.put(destinationState, new HashMap<>());
+                            sourceWithLocalLabel.get(destinationState).put(transitionLabelToAdd, originalState);
+                                //sourceWithLocalLabel.get(mapOldToNewStates.get(destinationState)).put(transitionLabelToAdd, mapOldToNewStates.get(originalState));
+
 
                         }else{
                             boolean checkSelfLoop = (originalState.equals(destinationState));
@@ -1390,7 +1431,6 @@ public class CompositionalApproach<State, Action> {
                             if(checkSelfLoop){
                                 result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                                 // addSourcesOf(originalState, destinationState, result);
-
                             }
                         }
                     }
