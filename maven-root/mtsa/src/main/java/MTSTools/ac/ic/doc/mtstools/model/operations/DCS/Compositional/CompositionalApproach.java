@@ -855,50 +855,20 @@ public class CompositionalApproach<State, Action> {
                 }else{
                     //lines 34-39
 
-                    Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
-                    HashMap<String, Set<Long>> sourcesOfCurrent2 = sourceWithLabel.computeIfAbsent(currentState, k -> null);
+                    //Set<Long> sourcesOfCurrent = getSourcesOf(currentState);
+                    HashMap<String, Set<Long>> sourcesOfCurrent = sourceWithLabel.computeIfAbsent(currentState, k -> null);
 
-                    for(Long sourceOfCurrent : sourcesOfCurrent){
+                    for(Map.Entry<String, Set<Long>> source : sourcesOfCurrent.entrySet()){
 
-                        //List<List<String>> paths = pathsMap.get(new Pair<>(sourceOfCurrent, currentState));
-                        Set<Vector<String>> paths = pathsFloyd.get(sourceOfCurrent).get(currentState);
-                        for(List<String> path : paths){
-                            if(path.size()==1 && path.get(0).equals(action)){
-
-                                Triplet addedTriple = new Triplet(sourceOfCurrent, false, noneStartClass);
+                        if(source.getKey().equals(action)){
+                            for(Long sourceState : source.getValue()){
+                                Triplet addedTriple = new Triplet(sourceState, false, noneStartClass);
                                 if(!repeatedTriplets.contains(addedTriple))
                                     queue.add(addedTriple);
                                 repeatedTriplets.add(addedTriple);
                             }
                         }
                     }
-
-                    /*
-                    HashMap<String, Long> sourcesOfCurrent = sourceWithLabel.computeIfAbsent(currentState, k -> null);
-
-                    for(Map.Entry<String, Long> source : sourcesOfCurrent.entrySet()){
-
-                        if(source.getKey().equals(action)){
-                            Triplet addedTriple = new Triplet(source.getValue(), false, noneStartClass);
-                            if(!repeatedTriplets.contains(addedTriple))
-                                queue.add(addedTriple);
-                            repeatedTriplets.add(addedTriple);
-                        }
-                        /*
-                        //List<List<String>> paths = pathsMap.get(new Pair<>(sourceOfCurrent, currentState));
-                        Set<Vector<String>> paths = pathsFloyd.get(sourceOfCurrent).get(currentState);
-                        for(List<String> path : paths){
-                            if(path.size()==1 && path.get(0).equals(action)){
-                                Triplet addedTriple = new Triplet(sourceOfCurrent, false, noneStartClass);
-                                if(!repeatedTriplets.contains(addedTriple))
-                                    queue.add(addedTriple);
-                                repeatedTriplets.add(addedTriple);
-                            }
-                        }
-
-                         */
-                    //}
-
                 } // end if line 40
             } // end if line 41
         } // end while line 42
@@ -1112,8 +1082,8 @@ public class CompositionalApproach<State, Action> {
             paths.put(source, new HashMap<>());
             for (Pair<String, Long> edge : env.getTransitions(source, MTS.TransitionType.REQUIRED)) {
                 String label = edge.getFirst();
-                //if(!controllableLabels.contains(label)){
-                if(true){
+                if(!controllableLabels.contains(label)){
+                //if(true){
                     Vector<String> firstPath = new Vector<>(Collections.singleton(label));
                     Set<Vector<String>> firstSet = new HashSet<Vector<String>>(Collections.singleton(firstPath));
                     paths.get(source).put(edge.getSecond(), firstSet);
@@ -1170,17 +1140,21 @@ public class CompositionalApproach<State, Action> {
         Set<Long> visitedStates = new HashSet<Long>();
         while (!stateCheck.equals(dst)) {
 
-            if (visitedStates.contains(stateCheck))
-                if(stateCheck!=src && stateCheck!=dst)
-                    return true;
+            if(pathIdx>=pathsIK.size())
+                System.currentTimeMillis();
 
-            if(stateCheck.equals(dst))
-                return false;
+            if(stateCheck==dst){
+                return pathIdx!=pathsIK.size();
+            }
 
             transitionsFromSrc = env.getTransitions(stateCheck, MTS.TransitionType.REQUIRED);
             for (Pair<String, Long> transFromSrc : transitionsFromSrc) {
                 if (transFromSrc.getFirst().equals(pathsIK.get(pathIdx))) {
                     stateCheck = transFromSrc.getSecond();
+                    if (visitedStates.contains(stateCheck)){
+                        if(stateCheck!=src && stateCheck!=dst)
+                            return true;
+                    }
                     visitedStates.add(stateCheck);
                     pathIdx++;
                     break;
