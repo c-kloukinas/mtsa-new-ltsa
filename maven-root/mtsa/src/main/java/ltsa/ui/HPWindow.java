@@ -1258,6 +1258,7 @@ public class HPWindow extends JFrame implements Runnable {
 					case ".slugs": translator = new SlugsTranslator(); break;
 					case ".py":    translator = new CTLPYTranslator(); break;
 					case ".pddl":  translator = new PDDLTranslator(); break;
+                    case ".fsp":   translator = new FSPTranslator(); break;
 				}
 				if (translator != null)
 					translator.translate(current, myOutput);
@@ -1376,10 +1377,8 @@ public class HPWindow extends JFrame implements Runnable {
     class ExportFileAction implements ActionListener {
         public void actionPerformed(ActionEvent e) {
             String pp = textIO.getTitleAt(textIO.getSelectedIndex());
-            if (pp.equals("Edit"))
+            if (pp.equals("Edit") || pp.equals("Transitions"))
                 exportFile();
-            else if (pp.equals("Transitions"))
-                prints.saveFile(currentDirectory, ".aut");
         }
     }
 
