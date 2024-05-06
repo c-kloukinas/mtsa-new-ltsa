@@ -111,7 +111,7 @@ public class PrintTransitions {
           if (current == null) {
             if (i < sm.maxStates - 1) fsp.append("),\n");
             else {
-              fsp.append(").");
+              fsp.append(")");
               Set<String> remainingLabelsSet = new HashSet<>();
               Arrays.stream(sm.getAlphabet())
                       .filter(label -> !sm.usesLabel(label))
@@ -126,8 +126,8 @@ public class PrintTransitions {
                 }
                 Alphabet remaining = new Alphabet(alphabetArray);
                 fsp.append(remaining.toString());
-                fsp.append("}.");
               }
+              fsp.append(".");
             }
           } else {
             fsp.append("\n\t\t  |");
