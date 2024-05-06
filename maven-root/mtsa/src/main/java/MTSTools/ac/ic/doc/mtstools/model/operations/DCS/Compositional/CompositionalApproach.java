@@ -98,7 +98,7 @@ public class CompositionalApproach<State, Action> {
             // subsys is the total LTS list to Compose
             // alphabetOfMachines is the total alphabet of the LTS list
             // localAlphabetOfMachines is the local alphabet of the LTS list
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 4);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
 
             /* Statistics */
             writer.print("\n\n");
@@ -180,6 +180,7 @@ public class CompositionalApproach<State, Action> {
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
+
 
             }else{
                 //deterministic reduction
@@ -484,20 +485,14 @@ public class CompositionalApproach<State, Action> {
                 String transitionLabel = transition.getFirst();
                 if(state.equals(transition.getSecond())){
                     Triplet<Long,String,Long> transitionToDelete = new Triplet<Long, String, Long>(state, transitionLabel, transition.getSecond());
-
-                    if(!transitionToDelete.getValue1().equals("phil.0.eat") && !transitionToDelete.getValue1().equals("phil.1.eat")){
-                        deletedTransitions.add(transitionToDelete);
-                    }
-                    repeatedTransitions.add(transitionLabel);
+                    //repeatedTransitions.add(transitionLabel);
                 }
                     /* stores which transitions are non-deterministic and should be renamed */
                     if(repeatedTransitions.contains(transitionLabel)){
                         if(!statesToBeFixed.containsKey(state)){
                             statesToBeFixed.put(state, new HashSet<String>(Collections.singleton(transitionLabel)));
                         }else{
-                            Set<String> repeatedFromState = statesToBeFixed.get(state);
-                            repeatedFromState.add(transitionLabel);
-                            statesToBeFixed.put(state, new HashSet<String>(repeatedFromState));
+                            statesToBeFixed.get(state).add(transitionLabel);
                         }
                         nonDeterministicTransitionsAfterReduce.add(new Pair<>(state, transitionLabel));
                     }
@@ -509,7 +504,6 @@ public class CompositionalApproach<State, Action> {
         }
 
         for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
-
             //minimisedEnv.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
         }
     }
@@ -604,7 +598,7 @@ public class CompositionalApproach<State, Action> {
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    if(!allInitiatingActions.contains(action))
+                    //if(!allInitiatingActions.contains(action))
                         stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
@@ -640,7 +634,8 @@ public class CompositionalApproach<State, Action> {
             }
         }else{
             // lines 8 to 11
-            if(!allInitiatingActions.contains(action)){
+            if(true){
+                //if(!allInitiatingActions.contains(action)){
                 repeatedTriplets = new HashSet<Triplet>();
                 for(Long end : splitter){
                     BS(action, end, partition, localLabels, env, controllableActions, allInitiatingActions);
