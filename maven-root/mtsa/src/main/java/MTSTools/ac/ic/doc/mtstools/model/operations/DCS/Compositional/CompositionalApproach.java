@@ -181,8 +181,6 @@ public class CompositionalApproach<State, Action> {
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
-
-
             }else{
                 //deterministic reduction
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
@@ -555,7 +553,6 @@ public class CompositionalApproach<State, Action> {
             Set<Long> statesInClass = equivalenceClass.getSecond();
             if(statesInClass.contains(Long.valueOf(0))) initialState = classIndex;
 
-
             for(Long state : statesInClass){
                 BinaryRelation<String, Long> stateEnvTransitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
                 for(Pair<String, Long> transition : stateEnvTransitions){
@@ -563,9 +560,9 @@ public class CompositionalApproach<State, Action> {
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
 
+                    if(classIndex.equals(dstClass) && (label.equals("agency.succ") || label.equals("agency.fail")))
+                        System.currentTimeMillis();
                     result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-
-
 
                 }
             }
@@ -607,8 +604,8 @@ public class CompositionalApproach<State, Action> {
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    //if(!allInitiatingActions.contains(action))
-                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
+                    if(!allInitiatingActions.contains(action))
+                        stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
             i--;
@@ -1113,7 +1110,6 @@ public class CompositionalApproach<State, Action> {
                         if(paths.containsKey(i) && paths.get(i).containsKey(j)){
                             Set<Vector<String>> actualPaths = paths.get(i).get(j);
                             actualPaths.addAll(pathsToAdd);
-                            // paths.get(i).put(j, actualPaths);
                         }else{
                             paths.get(i).put(j, new HashSet<>(pathsToAdd));
                         }
