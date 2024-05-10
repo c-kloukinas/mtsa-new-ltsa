@@ -1387,7 +1387,7 @@ public class CompositionalApproach<State, Action> {
             }
         }
 
-        return false;
+        return pathIdx!=pathsIK.size();
     }
 
     private Vector<Vector<String>> getAlphabetOfEachMachine(Vector<CompactState> machines) {
