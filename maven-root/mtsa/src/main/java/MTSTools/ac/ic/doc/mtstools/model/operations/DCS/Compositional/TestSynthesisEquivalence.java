@@ -1,5 +1,7 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.*;
 import org.junit.Test;
@@ -8,8 +10,8 @@ import ltsa.lts.LTSOutput;
 import java.io.File;
 import java.util.*;
 
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.CompositionalApproach;
 import static org.junit.Assert.assertTrue;
-
 
 
 public class TestSynthesisEquivalence {
@@ -45,9 +47,18 @@ public class TestSynthesisEquivalence {
 
         LTSOutput output = new EmptyLTSOuput();
         HashSet<String> controllableLabels = new HashSet<>();
-        controllableLabels.add("a");
+        // controllableLabels.add("a");
 
 
+        Vector<String> allLabels = new Vector<>(actions);
+        Vector<String> localLabels = new Vector<>();
+        localLabels.add("a");
+        localLabels.add("c");
+        Pair<Vector<String>, Vector<String>> labels = new Pair<Vector<String>, Vector<String>>(allLabels, localLabels);
+
+        CompositionalApproach compositionalapproach = new CompositionalApproach();
+
+        System.currentTimeMillis();
         return;
 
 
