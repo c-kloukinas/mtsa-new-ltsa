@@ -164,13 +164,16 @@ public class CompositionalApproach<State, Action> {
 
 
 
-            List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents());
+            /* List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
-            selfLoopRemoval(minimisedEnv, originalGoal);
+            selfLoopRemoval(minimisedEnv, originalGoal); */
+            MTS<Long, String> minimisedEnv = localControllerMTS;
 
             writer.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
+            machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
 
+            /*
             if(statesToBeFixed.size()>0){
                 //non-deterministic reduction
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher = makeDistinguisher(minimisedEnv, localControllerMTS, partition);
@@ -186,25 +189,26 @@ public class CompositionalApproach<State, Action> {
             }else{
                 //deterministic reduction
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
-            }
+            } */
 
         }
 
         writer.close();
 
         /** synthesise final composed plant **/
-//        if(machines.size()!=1) throw new RuntimeException("Machines vector should have only one element.");
-        // CompactState machineToControl = machines.get(0);
+        if(machines.size()>1) throw new RuntimeException("Machines vector should have only one element.");
 
 
         MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(machines.get(0));
         removeUnusedActions(machineMTS);
 
         // translate controllable goal events
-        for(String contLabel : controllableLabels){
+        translatedControllableLabels = new HashSet<String>(controllableLabels);
+
+        for(String controllableLabel : controllableLabels){
             for(HashMap<String, String> translatorDict : totalTranslator){
                 for(Map.Entry<String, String> translate : translatorDict.entrySet()){
-                    if(contLabel.equals(translate.getValue()) || translatedControllableLabels.contains(translate.getValue())){
+                    if(translatedControllableLabels.contains(translate.getValue())){
                         translatedControllableLabels.add(translate.getKey());
                     }
                 }

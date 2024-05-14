@@ -1,0 +1,25 @@
+spec ExampleConflictingRules
+
+define N:=4;
+
+env boolean disaster;
+sys Int(0..(N-1)) robotPosition; 
+
+
+gar ini robotPosition = 0;
+
+
+gar ifDisasterRobotCantMove: always forall i in Int(0..(N-1)) .  
+									disaster and robotPosition=i -> next(robotPosition=i);
+
+gar movesAlwaysOneStepForward: 
+	alw forall i in Int(0..(N-1)) . 
+		robotPosition=i -> next(robotPosition=i) or next(robotPosition=(i+1)%N);
+
+//gar alw next(robotPosition!=0);
+
+gar
+  alwEv robotPosition=N-1;
+
+//gar
+//  alwEv robotPosition=0;  
