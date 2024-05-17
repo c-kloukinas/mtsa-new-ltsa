@@ -14,14 +14,17 @@ import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.ac.ic.doc.mtstools.util.fsp.MTSToAutomataConverter;
 import ltsa.control.util.ControllerUtils;
 import ltsa.dispatcher.TransitionSystemDispatcher;
-import ltsa.lts.*;
+import ltsa.lts.CompactState;
+import ltsa.lts.CompositeState;
+import ltsa.lts.LTSOutput;
+import ltsa.lts.PrintTransitions;
 import org.javatuples.Triplet;
 
 import java.io.PrintWriter;
 import java.util.*;
 
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPaths;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
-import static org.testng.Assert.assertTrue;
 
 public class CompositionalApproach<State, Action> {
 
@@ -47,9 +50,11 @@ public class CompositionalApproach<State, Action> {
     private Vector<HashMap<String, String>> totalTranslator = new Vector<>();
     private Set<Triplet> preventDuplicates = new HashSet();
     private Map<Long, HashMap<Long, Set<List<String>>>> pathsFloyd;
+
     private HashSet<Triplet> repeatedTriplets = new HashSet<>();
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private CompactState finishController;
+    private Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath;
 
     public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
 
@@ -111,6 +116,7 @@ public class CompositionalApproach<State, Action> {
 
             // G = G \ subsys
             machines.removeAll(subsys.getFirst());
+            boolean lastIteration = machines.size()==0;
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = getCompositeState(subsys, output);
@@ -121,23 +127,28 @@ public class CompositionalApproach<State, Action> {
 
             /** Applying Local Synthesis **/
             // translate controllable goal events
-            for(String contLabel : controllableLabels){
-                for(HashMap<String, String> translatorDict : totalTranslator){
+            translatedControllableLabels = new HashSet<String>();
+            translatedControllableLabels.addAll(controllableLabels);
+            HashSet<String> translatesToAdd = new HashSet<String>();
+            for(HashMap<String, String> translatorDict : totalTranslator){
+                translatesToAdd.clear();
+                for(String contLabel : translatedControllableLabels){
                     for(Map.Entry<String, String> translate : translatorDict.entrySet()){
                         if(contLabel.equals(translate.getValue())){
-                            translatedControllableLabels.add(translate.getKey());
+                            translatesToAdd.add(translate.getKey());
                         }
                     }
                 }
+                translatedControllableLabels.addAll(translatesToAdd);
             }
 
-            boolean lastIteration = machines.size()==0;
-            if(lastIteration)
-                System.currentTimeMillis();
-            CompactState localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, output);
+
+            CompactState localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, lastIteration, output);
             if(localController==null){
+
                 PrintTransitions transitions = new PrintTransitions(composedSubSys.composition);
                 String fsp = transitions.getFSP(9000);
+
                 output.outln("There is no solution for local Controller");
                 return;
             }
@@ -166,7 +177,15 @@ public class CompositionalApproach<State, Action> {
 
             output.outln("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states.");
             started = System.currentTimeMillis();
-            pathsFloyd = floydWarshall(localControllerMTS, translatedControllableLabels, output);
+            //pathsFloyd = floydWarshall(localControllerMTS, translatedControllableLabels, output);
+
+
+            // i want to check uncontrollable and local paths between states
+            Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
+            allowedLabels.removeAll(translatedControllableLabels);
+            existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
+
+
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
 
@@ -177,6 +196,8 @@ public class CompositionalApproach<State, Action> {
             minimisedEnv.removeUnreachableStates();
 
             selfLoopRemoval(minimisedEnv, lastIteration);
+
+            output.outln("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
 
             writer.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
 
@@ -226,86 +247,18 @@ public class CompositionalApproach<State, Action> {
         originalGoal.setControllableActions(translatedControllableLabels);
 
 
-        if(true){
-            /** adjusting goal for translated labels **/
-
-            List<Formula> projectedGuarantees = new ArrayList<>();
-            Set<Fluent> projectedFluents = new HashSet<>();
-
-            for(Fluent fluent : goal.getFluents()){
-
-                Set<String> translatedInitiatingActions = new HashSet<String>();
-                Set<String> initiatingActions = symbolToString(fluent.getInitiatingActions());
-                for(String initAction : initiatingActions){
-                    translatedInitiatingActions.addAll(translateFromOriginal(initAction.toString(), totalTranslator));
-                }
-                translatedInitiatingActions.retainAll(machineMTS.getActions());
-
-                Set<String> translatedTerminantingActions = new HashSet<String>();
-                Set<String> terminatingActions = symbolToString(fluent.getTerminatingActions());
-                for(String termAction : terminatingActions){
-                    translatedTerminantingActions.addAll(translateFromOriginal(termAction.toString(), totalTranslator));
-                }
-                translatedTerminantingActions.retainAll(machineMTS.getActions());
-                translatedTerminantingActions.addAll(machineMTS.getActions());
-                translatedTerminantingActions.removeAll(translatedInitiatingActions);
-
-                if(translatedTerminantingActions.isEmpty() && translatedTerminantingActions.isEmpty()){
-                    projectedFluents.add(fluent);
-                }else{
-                    Fluent translatedFluent = new FluentPropositionalVariable(new FluentImpl(fluent.getName(), stringToSymbol(translatedInitiatingActions), stringToSymbol(translatedTerminantingActions), false)).getFluent();
-                    projectedFluents.add(translatedFluent);
-                }
-
-            }
-            originalGoal.setFluents(projectedFluents);
-
-            for(Formula guarantee : goal.getGuarantees()){
-                Fluent fluentOfGuarantee = ((FluentPropositionalVariable) guarantee).getFluent();
+        renameGoal(goal, originalGoal, machineMTS);
 
 
-                Set<String> translatedInitiatingActions = new HashSet<String>();
-                Set<String> initiatingActions = symbolToString(fluentOfGuarantee.getInitiatingActions());
-                for(String initAction : initiatingActions){
-                    translatedInitiatingActions.addAll(translateFromOriginal(initAction.toString(), totalTranslator));
-
-                }
-                translatedInitiatingActions.retainAll(machineMTS.getActions());
-
-                Set<String> translatedTerminantingActions = new HashSet<String>();
-                Set<String> terminatingActions = symbolToString(fluentOfGuarantee.getTerminatingActions());
-                for(String termAction : terminatingActions){
-                    translatedTerminantingActions.addAll(translateFromOriginal(termAction.toString(), totalTranslator));
-
-                }
-                translatedTerminantingActions.retainAll(machineMTS.getActions());
-                translatedTerminantingActions.addAll(machineMTS.getActions());
-                translatedTerminantingActions.removeAll(translatedInitiatingActions);
-
-                if(translatedTerminantingActions.isEmpty() && translatedTerminantingActions.isEmpty()){
-                    projectedGuarantees.add(guarantee);
-                }else{
-                    Formula translatedGuarantee = new FluentPropositionalVariable(new FluentImpl(fluentOfGuarantee.getName(), stringToSymbol(translatedInitiatingActions), stringToSymbol(translatedTerminantingActions), false));
-                    projectedGuarantees.add(translatedGuarantee);
-                }
-
-            }
-
-            originalGoal.setGuarantees(projectedGuarantees);
-
-            /****/
-
-        }
 
         Vector<CompactState> machinesToSynthesize = new Vector<>();
 
-        machinesToSynthesize.add(finishController);
+        machinesToSynthesize.add(MTSToAutomataConverter.getInstance().convert(machineMTS, "machineComposed", false));
         compositeState.setMachines(machinesToSynthesize);
         compositeState.compose(output);
 
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
-        PrintTransitions transitions = new PrintTransitions(machines.get(0));
-        String fsp = transitions.getFSP(9000);
+
         if (synthesised != null) {
 
             Vector<CompactState> newControlled = new Vector<CompactState>();
@@ -329,6 +282,72 @@ public class CompositionalApproach<State, Action> {
             output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
             //output.outln(statistics.toString());
         }
+    }
+
+    private void renameGoal(ControllerGoal<String> goal, ControllerGoal<String> originalGoal, MTS<Long, String> machineMTS) {
+        List<Formula> projectedGuarantees = new ArrayList<>();
+        Set<Fluent> projectedFluents = new HashSet<>();
+
+        for(Fluent fluent : goal.getFluents()){
+
+            Set<String> translatedInitiatingActions = new HashSet<String>();
+            Set<String> initiatingActions = symbolToString(fluent.getInitiatingActions());
+            for(String initAction : initiatingActions){
+                translatedInitiatingActions.addAll(translateFromOriginal(initAction.toString(), totalTranslator));
+            }
+            translatedInitiatingActions.retainAll(machineMTS.getActions());
+
+            Set<String> translatedTerminantingActions = new HashSet<String>();
+            Set<String> terminatingActions = symbolToString(fluent.getTerminatingActions());
+            for(String termAction : terminatingActions){
+                translatedTerminantingActions.addAll(translateFromOriginal(termAction.toString(), totalTranslator));
+            }
+            translatedTerminantingActions.retainAll(machineMTS.getActions());
+            translatedTerminantingActions.addAll(machineMTS.getActions());
+            translatedTerminantingActions.removeAll(translatedInitiatingActions);
+
+            if(translatedTerminantingActions.isEmpty() && translatedTerminantingActions.isEmpty()){
+                projectedFluents.add(fluent);
+            }else{
+                Fluent translatedFluent = new FluentPropositionalVariable(new FluentImpl(fluent.getName(), stringToSymbol(translatedInitiatingActions), stringToSymbol(translatedTerminantingActions), false)).getFluent();
+                projectedFluents.add(translatedFluent);
+            }
+
+        }
+        originalGoal.setFluents(projectedFluents);
+
+        for(Formula guarantee : goal.getGuarantees()){
+            Fluent fluentOfGuarantee = ((FluentPropositionalVariable) guarantee).getFluent();
+
+
+            Set<String> translatedInitiatingActions = new HashSet<String>();
+            Set<String> initiatingActions = symbolToString(fluentOfGuarantee.getInitiatingActions());
+            for(String initAction : initiatingActions){
+                translatedInitiatingActions.addAll(translateFromOriginal(initAction.toString(), totalTranslator));
+
+            }
+            translatedInitiatingActions.retainAll(machineMTS.getActions());
+
+            Set<String> translatedTerminantingActions = new HashSet<String>();
+            Set<String> terminatingActions = symbolToString(fluentOfGuarantee.getTerminatingActions());
+            for(String termAction : terminatingActions){
+                translatedTerminantingActions.addAll(translateFromOriginal(termAction.toString(), totalTranslator));
+
+            }
+            translatedTerminantingActions.retainAll(machineMTS.getActions());
+            translatedTerminantingActions.addAll(machineMTS.getActions());
+            translatedTerminantingActions.removeAll(translatedInitiatingActions);
+
+            if(translatedTerminantingActions.isEmpty() && translatedTerminantingActions.isEmpty()){
+                projectedGuarantees.add(guarantee);
+            }else{
+                Formula translatedGuarantee = new FluentPropositionalVariable(new FluentImpl(fluentOfGuarantee.getName(), stringToSymbol(translatedInitiatingActions), stringToSymbol(translatedTerminantingActions), false));
+                projectedGuarantees.add(translatedGuarantee);
+            }
+
+        }
+
+        originalGoal.setGuarantees(projectedGuarantees);
     }
 
     private Integer countTransitions(MTS<Long, String> lts) {
@@ -673,7 +692,7 @@ public class CompositionalApproach<State, Action> {
             }
         }
 
-        if(true){
+        if(!lastIteration){
             for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
                 minimisedEnv.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
             }
@@ -685,21 +704,24 @@ public class CompositionalApproach<State, Action> {
                                         Vector<String> localAlphabet,
                                         Vector<String> totalAlphabet,
                                         HashSet<String> translatedControllableLabels,
-                                        LTSOutput output) {
+                                        boolean lastIteration, LTSOutput output) {
 
+        Object newGoal;
+        try {
+            newGoal = goal.clone();
+        } catch (CloneNotSupportedException e) {
+            throw new RuntimeException(e);
+        }
+        ControllerGoal<String> adaptedGoal = projectGoal((ControllerGoal<String>) newGoal, composedSubSys.composition, localAlphabet, totalAlphabet, translatedControllableLabels, lastIteration, output);
 
-        ControllerGoal<String> adaptedGoal = projectGoal(goal, composedSubSys.composition, localAlphabet, totalAlphabet, translatedControllableLabels, output);
-        if(adaptedGoal==null)
+        if (adaptedGoal == null)
             return composedSubSys.composition;
-
-        ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
 
         output.outln("Building winning states from Local Synthesis ..");
         MTS<Long, String> winningStatesFromEnv = getWinningStatesFromEnv(composedSubSys, adaptedGoal, translatedControllableLabels, output);
 
-        if(winningStatesFromEnv==null){
+        if (winningStatesFromEnv == null)
             return null;
-        }
 
         return MTSToAutomataConverter.getInstance().convert(winningStatesFromEnv, "machineComposed", false);
     }
@@ -769,7 +791,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 5;
+        int i = 3;
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
@@ -795,9 +817,17 @@ public class CompositionalApproach<State, Action> {
         if(uncontrollableActions.contains(action)){
             for(Long end : splitter){
                 // lines 3 to 5 algorithm2
-                Set<Long> sources = getSourcesOf(end);
-                for(Long source : sources){
+                //Set<Long> sources = getSourcesOf(end);
+                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath(end, action, isLocalAction);
+                for(Long source : sourcesByUncontrollableLocalPath){
+                    // line 4 of algorithm
+                    // 4: move src to split list in [src]
+                    Pair<Set<Long>, Set<Long>> equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
+                    equivalenceClassOfSrc = partition.get(Math.toIntExact(referenceStateToClass.get(source)));
+                    equivalenceClassOfSrc.getFirst().add(source);
 
+                    /** PREVIOUS CODE **/
+                    /*
                     // I get all uncontrollable paths, not all paths are correct.
                     Set<List<String>> paths = pathsFloyd.get(source).get(end);
 
@@ -819,6 +849,8 @@ public class CompositionalApproach<State, Action> {
                             equivalenceClassOfSrc.getFirst().add(source);
                         }
                     }
+
+                     */
                 }
             }
         }else{
@@ -868,6 +900,53 @@ public class CompositionalApproach<State, Action> {
 
         return partitionChangeHappens;
 
+    }
+
+    private Set<Long> getSourcesByUncontrollableLocalPath(Long end, String action, boolean isLocalAction) {
+
+        /** we have two options:
+         * 1) if isLocalAction, the sources will be all local/uncontrollable paths
+         * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
+         */
+
+        Set<Long> sources = new HashSet<>();
+        if(isLocalAction){
+            // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
+            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
+                    sources.add(sourceByLocalUncontrollable.getKey());
+                }
+            }
+        }else{
+            // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
+            HashSet<Long> intermediateSources = new HashSet<Long>();
+            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
+                    intermediateSources.add(sourceByLocalUncontrollable.getKey());
+                }
+            }
+
+            // now we want to check if intermediateSources have a predecessor taking "action" label
+            for(Long intermediateSource : intermediateSources){
+                if(sourceWithLabel.get(intermediateSource).containsKey(action)){
+                    sources.addAll(sourceWithLabel.get(intermediateSource).get(action));
+                }
+            }
+
+            // now i want to add all sources of actual sources by unc/loc paths
+
+            Set<Long> finalSources = new HashSet<Long>();
+            for(Long source : sources){
+                for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                    if(sourceByLocalUncontrollable.getValue().containsKey(source)){
+                        finalSources.add(sourceByLocalUncontrollable.getKey());
+                    }
+                }
+            }
+            sources.addAll(finalSources);
+        }
+
+        return sources;
     }
 
     private boolean checkUncontrollablePath(List<String> path, String actionTaken, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels, HashSet<String> allInitiatingActions, boolean isLocalAction, Long source, Long end) throws Exception {
@@ -1120,7 +1199,7 @@ public class CompositionalApproach<State, Action> {
         return true;
     }
 
-    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> localAlphabet, Vector<String> totalAlphabet, HashSet<String> translatedControllableLabels, LTSOutput output) {
+    private ControllerGoal<String> projectGoal(ControllerGoal<String> goal, CompactState machineToControl, Vector<String> localAlphabet, Vector<String> totalAlphabet, HashSet<String> translatedControllableLabels, boolean lastIteration, LTSOutput output) {
 
         /** TODO: extend this function **/
 
@@ -1163,15 +1242,19 @@ public class CompositionalApproach<State, Action> {
         }
         goal.setFluents(projectedFluents);
 
-        /**  I want to set new controllable actions **/
         Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
-        Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
-        sharedAlphabet.removeAll(localAlphabet);
+        if(!lastIteration){
+            /**  I want to set new controllable actions **/
+            Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
+            sharedAlphabet.removeAll(localAlphabet);
+            newControllableActions.addAll(sharedAlphabet);
 
-        newControllableActions.addAll(sharedAlphabet);
-
+        }
         // translating controllable actions
+        newControllableActions.retainAll(machineToControl.getAlphabetV());
         goal.setControllableActions(newControllableActions);
+
+
 
         return goal;
     }
@@ -1189,14 +1272,25 @@ public class CompositionalApproach<State, Action> {
                 boolean fluentHasAction = true;
 
                 Set<Symbol> fluentInitiatingActions = atomicFluent.getInitiatingActions();
-                Set<Symbol> renamedInitiatingActions = new HashSet<>(fluentInitiatingActions);
 
+                Set<String> fluentInitiatingActionsStr = symbolToString(fluentInitiatingActions);
+                Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, totalTranslator);
+
+                Vector<String> actionsOfLTS = machineToControl.getAlphabetV();
+
+                for(String transInitAction : translatedInitiatingActions){
+                    if(!actionsOfLTS.contains(transInitAction)) {
+                        fluentHasAction = false;
+                        break;
+                    }
+                }
 
                 if(!fluentHasAction)
                     return Formula.TRUE_FORMULA;
 
-
-                return new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(), renamedInitiatingActions, ((FluentPropositionalVariable) formula).getFluent().getTerminatingActions(), false));
+                return new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
+                        stringToSymbol(translatedInitiatingActions),
+                        ((FluentPropositionalVariable) formula).getFluent().getTerminatingActions(), false));
 
             }else{
                 return Formula.TRUE_FORMULA;

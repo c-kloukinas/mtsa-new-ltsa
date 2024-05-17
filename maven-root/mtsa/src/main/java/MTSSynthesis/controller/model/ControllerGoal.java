@@ -1,12 +1,14 @@
 package MTSSynthesis.controller.model;
 
+import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
+import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
+import MTSSynthesis.ar.dc.uba.model.condition.Formula;
+
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
 
 /**
  * This Goal represents the goal as defined in the model.
@@ -63,9 +65,25 @@ public class ControllerGoal<Action> implements Cloneable {
 		ControllerGoal<Action> clone = new ControllerGoal<>();
 		clone.faults = this.faults;
 		clone.assumptions = this.assumptions;
-		clone.guarantees = this.guarantees;
+
+		// we have to copy each fluentPropVar
+		List<Formula> newFluents = new ArrayList<>();
+		Set<Fluent> newFluentss = new HashSet<>();
+		for(Formula guarantee : this.guarantees){
+			Formula newFluent = new FluentPropositionalVariable(
+					new FluentImpl(((FluentPropositionalVariable) guarantee).getName(),
+							new HashSet<>( ((FluentPropositionalVariable) guarantee).getFluent().getInitiatingActions()),
+							new HashSet<>( ((FluentPropositionalVariable) guarantee).getFluent().getTerminatingActions()),
+							false)
+			);
+			newFluents.add(newFluent);
+			newFluentss.add(((FluentPropositionalVariable)newFluent).getFluent());
+		}
+		clone.guarantees = newFluents;
+		clone.fluents = newFluentss;
+
 		clone.buchi = this.buchi;
-		clone.fluents = this.fluents;
+
 		clone.controllableActions = this.controllableActions;
 		clone.concurrencyFluents = this.concurrencyFluents;
 		clone.activityFluents = this.activityFluents;
@@ -79,6 +97,8 @@ public class ControllerGoal<Action> implements Cloneable {
 		clone.disturbances = this.disturbances;
 		return clone;
 	}
+
+
 	
 	public ControllerGoal<Action> cloneWithAssumptionsAsGoals(){
 		ControllerGoal<Action> reducedGoal;
@@ -87,7 +107,7 @@ public class ControllerGoal<Action> implements Cloneable {
 			reducedGoal.guarantees = reducedGoal.assumptions;
 			reducedGoal.assumptions = new ArrayList<Formula>();
 			reducedGoal.assumptions.add(Formula.TRUE_FORMULA);
-			
+
 		} catch (CloneNotSupportedException e) {
 			// TODO Auto-generated catch block
 			reducedGoal = this;
