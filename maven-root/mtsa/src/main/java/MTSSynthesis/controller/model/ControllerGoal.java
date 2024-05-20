@@ -84,7 +84,7 @@ public class ControllerGoal<Action> implements Cloneable {
 
 		clone.buchi = this.buchi;
 
-		clone.controllableActions = this.controllableActions;
+		clone.controllableActions = new HashSet<>(this.controllableActions);
 		clone.concurrencyFluents = this.concurrencyFluents;
 		clone.activityFluents = this.activityFluents;
 		clone.lazyness = this.lazyness;
