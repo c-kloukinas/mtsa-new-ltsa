@@ -96,7 +96,7 @@ public class CompositionalApproach<State, Action> {
         while(machines.size()>1){
 
 
-            //machines = selfLoopRemoval(machines);
+            machines = selfLoopRemoval(machines);
 
             /** Selecting sybsystem
             // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
@@ -138,6 +138,8 @@ public class CompositionalApproach<State, Action> {
                 output.outln("There is no solution for local Controller");
                 return;
             }
+            PrintTransitions transitions = new PrintTransitions(localController);
+            String fsp = transitions.getFSP(9000);
             if(lastIteration)
                 finishController = localController;
             /* Statistics */
@@ -168,17 +170,12 @@ public class CompositionalApproach<State, Action> {
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
             existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
-
-
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
-
-
 
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS);
             minimisedEnv.removeUnreachableStates();
-
             checkStatesToBeFixedForNonDeterminism(minimisedEnv);
 
             output.outln("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
@@ -200,6 +197,8 @@ public class CompositionalApproach<State, Action> {
                 //deterministic reduction
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
             }
+
+
 
         }
 
@@ -641,7 +640,7 @@ public class CompositionalApproach<State, Action> {
                 Long dstState = transitionToRename.getSecond();
 
                 if(transitionsToRename.contains(label)){
-                    String renamedLabel = label + "_" + k;
+                    String renamedLabel = "r_" + k + label;
                     renamed.addAction(renamedLabel);
                     renamed.addTransition(stateOfMinimised, renamedLabel, dstState, MTS.TransitionType.REQUIRED);
                     translator.put(renamedLabel, label);
@@ -666,6 +665,7 @@ public class CompositionalApproach<State, Action> {
         for(CompactState envCompact : machines ){
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(envCompact);
             deletedTransitions.clear();
+            selfLoopOnlyLabels.clear();
             selfLoopOnlyLabels.addAll(env.getActions());
             for( Long state : env.getStates() ){
 
@@ -674,9 +674,10 @@ public class CompositionalApproach<State, Action> {
                     if(state.equals(transition.getSecond())){
                         Triplet<Long,String,Long> transitionToDelete = new Triplet<Long, String, Long>(state, transitionLabel, transition.getSecond());
                         deletedTransitions.add(transitionToDelete);
-                        selfLoopOnlyLabels.add(transitionLabel);
+                        //selfLoopOnlyLabels.add(transitionLabel);
                     }else{
-                        selfLoopOnlyLabels.remove(transitionLabel);
+                        if(selfLoopOnlyLabels.contains(transitionLabel))
+                            selfLoopOnlyLabels.remove(transitionLabel);
                     }
                 }
             }
@@ -799,7 +800,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 3;
+        int i = 5;
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
@@ -942,7 +943,6 @@ public class CompositionalApproach<State, Action> {
             }
 
             // now i want to add all sources of actual sources by unc/loc paths
-
             Set<Long> finalSources = new HashSet<Long>();
             for(Long source : sources){
                 for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
@@ -1258,7 +1258,8 @@ public class CompositionalApproach<State, Action> {
             newControllableActions.addAll(sharedAlphabet);
         }
         // translating controllable actions
-        newControllableActions.retainAll(machineToControl.getAlphabetV());
+
+        newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
         goal.setControllableActions(newControllableActions);
 
     }
@@ -1280,10 +1281,13 @@ public class CompositionalApproach<State, Action> {
                 Set<String> fluentInitiatingActionsStr = symbolToString(fluentInitiatingActions);
                 Set<String> translatedInitiatingActions = Utils.translateFromOriginalSet(fluentInitiatingActionsStr, totalTranslator);
 
-                Vector<String> actionsOfLTS = machineToControl.getAlphabetV();
+
+                Set<String> transitionsLabels = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl));
+
+               // Vector<String> actionsOfLTS = machineToControl.getAlphabetV();
 
                 for(String transInitAction : translatedInitiatingActions){
-                    if(!actionsOfLTS.contains(transInitAction)) {
+                    if(!transitionsLabels.contains(transInitAction)) {
                         fluentHasAction = false;
                         break;
                     }
@@ -1301,6 +1305,21 @@ public class CompositionalApproach<State, Action> {
             }
 
         }
+    }
+
+    private Set<String> getLabelsOfActiveTransitions(MTS<Long, String> env) {
+
+        Set<String> labels = new HashSet<String>();
+        Set<Long> toConvertStates = env.getStates();
+
+        for(Long state : toConvertStates){
+            BinaryRelation<String, Long> transitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                labels.add(transition.getFirst());
+            }
+        }
+
+        return labels;
     }
 
     // This method returns label -string- translation from newest alphabet to original one
@@ -1599,13 +1618,13 @@ public class CompositionalApproach<State, Action> {
                             result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                         }else{
                             boolean checkSelfLoop = (originalState.equals(destinationState));
-                            if(!checkSelfLoop && !generalControllables.contains(transitionLabelToAdd)){
+                            if(!generalControllables.contains(transitionLabelToAdd)){
                                 Long errorState = Long.valueOf(-1);
                                 result.addState(errorState);
                                 result.addTransition(originalState, transitionLabelToAdd, errorState, MTS.TransitionType.REQUIRED);
                             }
                             if(checkSelfLoop){
-                                result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
+                                //result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                             }
                         }
                     }

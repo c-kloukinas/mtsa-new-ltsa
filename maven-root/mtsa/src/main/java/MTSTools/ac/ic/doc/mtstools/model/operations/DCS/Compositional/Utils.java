@@ -13,7 +13,7 @@ public class Utils {
             translatesToAdd.clear();
             for(String toTranslateActions : translatedActions){
                 if(translate.values().contains(toTranslateActions)){ /** this translate has a translation for label */
-                    translatesToAdd.addAll(getTranslationsForLabel(label, translate));
+                    translatesToAdd.addAll(getTranslationsForLabel(toTranslateActions, translate));
                 }
             }
             translatedActions.addAll(translatesToAdd);
