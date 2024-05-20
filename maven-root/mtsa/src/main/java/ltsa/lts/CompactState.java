@@ -13,6 +13,7 @@ public class CompactState implements Automata {
     public int maxStates;
     public String[] alphabet;
     public EventState[] states; // each state is to a vector of <event, nextstate>
+    public HashMap<Integer, String> stateToSubmachine;
     private String mtsControlProblemAnswer;
 
     /* AMES: Promoted visibility to public. */
@@ -494,6 +495,7 @@ public class CompactState implements Automata {
         System.arraycopy(alphabet, 0, m.alphabet, 0, alphabet.length);
         m.maxStates = maxStates;
         //   m.states = states.clone();
+        m.stateToSubmachine = new HashMap<>(stateToSubmachine);
 
         m.states = new EventState[maxStates];
 //        for (int i = 0; i < states.length; i++) {
