@@ -3,6 +3,8 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 import ltsa.lts.CompositeState;
 import ltsa.lts.EmptyLTSOuput;
 
+import java.io.PrintWriter;
+
 /** This class holds statistic information about the heuristic procedure. */
 public class Statistics {
 
@@ -25,6 +27,9 @@ public class Statistics {
     private long maxMemoryUsed;
 
     private boolean isRunning = false;
+    private long endedTransitiveClosure;
+    private long startedTransitiveClosure;
+    private long accumTransitiveClosure = 0;
 
     public void copyValues(Statistics other) {
         controllerUsedStates = other.controllerUsedStates;
@@ -32,6 +37,8 @@ public class Statistics {
         controllerUsedTransitions = other.controllerUsedTransitions;
         started = other.started;
         ended = other.ended;
+        startedTransitiveClosure = other.startedTransitiveClosure;
+        endedTransitiveClosure=other.endedTransitiveClosure;
         isRunning = other.isRunning;
         maxMemoryUsed = other.maxMemoryUsed;
     }
@@ -57,11 +64,23 @@ public class Statistics {
         started = System.currentTimeMillis();
     }
 
-
     /** Marks the end of the procedure to measure elapsed time. */
     public void end() {
         isRunning = false;
         ended = System.currentTimeMillis();
+    }
+
+    /** Marks the start of the procedure to measure elapsed time. */
+    public void startTransitiveClosure() {
+        isRunning = true;
+        startedTransitiveClosure = System.currentTimeMillis();
+    }
+
+    /** Marks the end of the procedure to measure elapsed time. */
+    public void endTransitiveClosure() {
+        isRunning = false;
+        endedTransitiveClosure = System.currentTimeMillis();
+        accumTransitiveClosure+=(endedTransitiveClosure-startedTransitiveClosure);
     }
 
 
@@ -102,13 +121,12 @@ public class Statistics {
 
 
     /** Returns a string with the statistic data. */
-    @Override
-    public String toString() {
-        return  "UsedStates: " + controllerUsedStates + "\n" +
-                "ExpandedTransitions: " + expandedTransitions + "\n" +
-                "UsedTransitions: " + controllerUsedTransitions + "\n" +
+    public String toString(PrintWriter writer) {
+        writer.write("\n\n");
+        writer.write(
                 "Elapsed in Synthesis: " + (ended - started) + " ms\n" +
-                "maxMemoryUsed: " + formatMemory(maxMemoryUsed) + "\n";
+                "Elapsed in Transitive Closure: " + accumTransitiveClosure + " ms\n");
+        return "";
     }
 
 
@@ -168,9 +186,4 @@ public class Statistics {
         System.out.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
     }
 
-    public void startTransitiveClosure() {
-    }
-
-    public void endTransitiveClosure() {
-    }
 }

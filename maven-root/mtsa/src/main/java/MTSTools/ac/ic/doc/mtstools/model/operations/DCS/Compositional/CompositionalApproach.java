@@ -25,6 +25,7 @@ import java.io.PrintWriter;
 import java.util.*;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPaths;
+import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 
 public class CompositionalApproach<State, Action> {
@@ -171,13 +172,12 @@ public class CompositionalApproach<State, Action> {
 
             output.outln("Starting uncontrollable paths method with " + localControllerMTS.getStates().size() + " states.");
             started = System.currentTimeMillis();
-            //pathsFloyd = floydWarshall(localControllerMTS, translatedControllableLabels, output);
 
 
             // i want to check uncontrollable and local paths between states
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
-            existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
+            //existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
@@ -238,9 +238,7 @@ public class CompositionalApproach<State, Action> {
         translatedControllableLabels.retainAll(machineMTS.getActions());
         originalGoal.setControllableActions(translatedControllableLabels);
 
-
         renameGoal(goal, originalGoal, machineMTS);
-
 
 
         Vector<CompactState> machinesToSynthesize = new Vector<>();
@@ -254,11 +252,13 @@ public class CompositionalApproach<State, Action> {
         statistics.end();
 
         //statistics.toString(writer);
-        writer.close();
+        statistics.toString(writer);
 
         if(synthesised==null){
             writer.write("FALLO");
         }
+        writer.close();
+
         if (synthesised != null) {
             return;
             /*
@@ -709,8 +709,10 @@ public class CompositionalApproach<State, Action> {
             }
 
             if(!selfLoopOnlyLabels.isEmpty()){
+                if(selfLoopOnlyLabels.contains("safe"))
+                    System.currentTimeMillis();
                 for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
-                    if(selfLoopOnlyLabels.contains(transitionToDelete.getValue1()))
+                    if(selfLoopOnlyLabels.contains(transitionToDelete.getValue1()) && !transitionToDelete.getValue1().equals("safe"))
                         env.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
                 }
                 removeUnusedActions(env, labelsWithoutTransitions);
@@ -858,7 +860,7 @@ public class CompositionalApproach<State, Action> {
             for(Long end : splitter){
                 // lines 3 to 5 algorithm2
                 //Set<Long> sources = getSourcesOf(end);
-                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath(end, action, isLocalAction);
+                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath2(end, action, isLocalAction);
                 for(Long source : sourcesByUncontrollableLocalPath){
                     // line 4 of algorithm
                     // 4: move src to split list in [src]
@@ -1006,21 +1008,22 @@ public class CompositionalApproach<State, Action> {
             for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
                 if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
                     if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
-                        sources2.add(Long.valueOf(possibleSources));
+                        sources.add(Long.valueOf(possibleSources));
                     }else{
-                        sources2.add(Long.valueOf(-1));
+                        sources.add(Long.valueOf(-1));
                     }
                 }
             }
 
+            /*
             for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
                 if(sourceByLocalUncontrollable.getValue().containsKey(end)){
-                    sources.add(sourceByLocalUncontrollable.getKey());
+                    sources2.add(sourceByLocalUncontrollable.getKey());
                 }
             }
 
             if(!sources.equals(sources2))
-                System.currentTimeMillis();
+                System.currentTimeMillis();*/
         }else{
             // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
             HashSet<Long> intermediateSources = new HashSet<Long>();
@@ -1037,16 +1040,16 @@ public class CompositionalApproach<State, Action> {
                 }
             }
 
-
+            /*
             for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
                 if(sourceByLocalUncontrollable.getValue().containsKey(end)){
                     intermediateSources2.add(sourceByLocalUncontrollable.getKey());
                 }
-            }
+            }*/
 
 
             // now we want to check if intermediateSources have a predecessor taking "action" label
-            for(Long intermediateSource : intermediateSources2){
+            for(Long intermediateSource : intermediateSources){
                 Long adaptedIntermediateSource = intermediateSource;
 
                 if(sourceWithLabel.get(adaptedIntermediateSource).containsKey(action)){
@@ -1063,21 +1066,20 @@ public class CompositionalApproach<State, Action> {
             for(Long source : sources){
                 for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
                     if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(source))>0 && source!= possibleSources){
-                        finalSources2.add(Long.valueOf(possibleSources));
+                        finalSources.add(Long.valueOf(possibleSources));
                     }
                 }
             }
 
-
+/*
             for(Long source : sources){
                 for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
                     if(sourceByLocalUncontrollable.getValue().containsKey(source) && source!= sourceByLocalUncontrollable.getKey()){
-                        finalSources.add(sourceByLocalUncontrollable.getKey());
+                        finalSources2.add(sourceByLocalUncontrollable.getKey());
                     }
                 }
-            }
-            if(!finalSources.equals(finalSources2))
-                System.currentTimeMillis();
+            } */
+
             sources.addAll(finalSources);
         }
 
