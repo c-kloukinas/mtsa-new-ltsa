@@ -18,6 +18,7 @@ import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
 import ltsa.lts.PrintTransitions;
+import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
 import java.io.PrintWriter;
@@ -55,11 +56,15 @@ public class CompositionalApproach<State, Action> {
     private HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel;
     private CompactState finishController;
     private Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath;
+    private DMatrixRMaj existUncontrollableLocalPathMatrix;
 
     public void synthesize(CompositeState compositeState, LTSOutput output) throws Exception {
 
 
         PrintWriter writer = new PrintWriter("/home/hernan/Escritorio/output.txt");
+        Statistics statistics = new Statistics();
+
+        statistics.start();
 
         ControllerGoal<String> goal = compositeState.goal;
         ControllerGoal<String> originalGoal = (ControllerGoal<String>) goal.clone();
@@ -75,11 +80,11 @@ public class CompositionalApproach<State, Action> {
         };
 
         /* Statistics */
-        compositeState.compose(output);
+        //compositeState.compose(output);
 
         writer.print("\n\n");
         writer.print("--------");
-        writer.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
+        //writer.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
         /* Statistics */
 
 
@@ -101,10 +106,10 @@ public class CompositionalApproach<State, Action> {
             machines = selfLoopRemoval(machines);
 
             /** Selecting sybsystem
-            // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
-            // subsys is the total LTS list to Compose
-            // alphabetOfMachines is the total alphabet of the LTS list
-            // localAlphabetOfMachines is the local alphabet of the LTS list **/
+             // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
+             // subsys is the total LTS list to Compose
+             // alphabetOfMachines is the total alphabet of the LTS list
+             // localAlphabetOfMachines is the local alphabet of the LTS list **/
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
 
             /* Statistics */
@@ -157,6 +162,7 @@ public class CompositionalApproach<State, Action> {
             Integer countTransitions = countTransitions(localControllerMTS);
 
 
+            statistics.startTransitiveClosure();
             output.outln("controllable path paths method with " + localControllerMTS.getStates().size() + " states and "+ countTransitions + " transitions.");
             long started = System.currentTimeMillis();
             sourceWithLabel = getPredecessors(localControllerMTS, translatedControllableLabels, output);
@@ -172,8 +178,10 @@ public class CompositionalApproach<State, Action> {
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
             existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
+            existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
+            statistics.endTransitiveClosure();
 
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS, subsys.getSecond().getSecond());
@@ -191,19 +199,21 @@ public class CompositionalApproach<State, Action> {
                 // apply inverse renaming to machines and controlled set
                 machines = inverseRenaming(machines, distinguisher.getValue0());
                 controlled = inverseRenaming(controlled, distinguisher.getValue0());
-
+                if(!distinguisher.getValue1().getActions().contains("safe"))
+                    System.currentTimeMillis();
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
 
             }else{
                 //deterministic reduction
+                if(!minimisedEnv.getActions().contains("safe"))
+                    System.currentTimeMillis();
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
             }
 
         }
 
-        writer.close();
 
         /** synthesise final composed plant **/
         if(machines.size()>1) throw new RuntimeException("Machines vector should have only one element.");
@@ -222,7 +232,7 @@ public class CompositionalApproach<State, Action> {
                         translatedControllableLabels.add(translate.getKey());
                     }
                 }
-            }   
+            }
         }
 
         translatedControllableLabels.retainAll(machineMTS.getActions());
@@ -240,14 +250,18 @@ public class CompositionalApproach<State, Action> {
         compositeState.compose(output);
 
         CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
-        PrintTransitions transitions2 = new PrintTransitions(compositeState.composition);
-        String fsp2 = transitions2.getFSP(9000);
+
+        statistics.end();
+
+        //statistics.toString(writer);
+        writer.close();
 
         if(synthesised==null){
             writer.write("FALLO");
         }
         if (synthesised != null) {
-
+            return;
+            /*
             Vector<CompactState> newControlled = new Vector<CompactState>();
             for(CompactState controlledAutomata : controlled){
                 MTS<Long, String> toRemoveTransitions = AutomataToMTSConverter.getInstance().convert(controlledAutomata);
@@ -265,6 +279,8 @@ public class CompositionalApproach<State, Action> {
 
             output.outln("Controller [" + synthesised.states.length + "] generated successfully.");
             //output.outln(statistics.toString());
+
+             */
         } else {
             output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
             //output.outln(statistics.toString());
@@ -820,7 +836,7 @@ public class CompositionalApproach<State, Action> {
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    if(!allInitiatingActions.contains(action))
+                    //if(!allInitiatingActions.contains(action))
                         stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
@@ -968,6 +984,103 @@ public class CompositionalApproach<State, Action> {
             }
             sources.addAll(finalSources);
         }
+
+        return sources;
+    }
+    private Set<Long> getSourcesByUncontrollableLocalPath2(Long end, String action, boolean isLocalAction) {
+
+        /** we have two options:
+         * 1) if isLocalAction, the sources will be all local/uncontrollable paths
+         * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
+         */
+
+        Long adjustedEnd=end;
+        if(end==-1)
+            adjustedEnd= Long.valueOf(existUncontrollableLocalPathMatrix.getNumRows()-1);
+
+
+        Set<Long> sources = new HashSet<>();
+        Set<Long> sources2 = new HashSet<>();
+        if(isLocalAction){
+            // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
+            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+                if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
+                    if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
+                        sources2.add(Long.valueOf(possibleSources));
+                    }else{
+                        sources2.add(Long.valueOf(-1));
+                    }
+                }
+            }
+
+            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
+                    sources.add(sourceByLocalUncontrollable.getKey());
+                }
+            }
+
+            if(!sources.equals(sources2))
+                System.currentTimeMillis();
+        }else{
+            // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
+            HashSet<Long> intermediateSources = new HashSet<Long>();
+            HashSet<Long> intermediateSources2 = new HashSet<Long>();
+
+
+            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+                if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
+                    if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
+                        intermediateSources.add(Long.valueOf(possibleSources));
+                    }else{
+                        intermediateSources.add(Long.valueOf(-1));
+                    }
+                }
+            }
+
+
+            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
+                    intermediateSources2.add(sourceByLocalUncontrollable.getKey());
+                }
+            }
+
+
+            // now we want to check if intermediateSources have a predecessor taking "action" label
+            for(Long intermediateSource : intermediateSources2){
+                Long adaptedIntermediateSource = intermediateSource;
+
+                if(sourceWithLabel.get(adaptedIntermediateSource).containsKey(action)){
+                    sources.addAll(sourceWithLabel.get(adaptedIntermediateSource).get(action));
+                }
+            }
+
+
+            // now i want to add all sources of actual sources by unc/loc paths
+            Set<Long> finalSources = new HashSet<Long>();
+            Set<Long> finalSources2 = new HashSet<Long>();
+
+
+            for(Long source : sources){
+                for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+                    if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(source))>0 && source!= possibleSources){
+                        finalSources2.add(Long.valueOf(possibleSources));
+                    }
+                }
+            }
+
+
+            for(Long source : sources){
+                for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                    if(sourceByLocalUncontrollable.getValue().containsKey(source) && source!= sourceByLocalUncontrollable.getKey()){
+                        finalSources.add(sourceByLocalUncontrollable.getKey());
+                    }
+                }
+            }
+            if(!finalSources.equals(finalSources2))
+                System.currentTimeMillis();
+            sources.addAll(finalSources);
+        }
+
 
         return sources;
     }
@@ -1301,7 +1414,7 @@ public class CompositionalApproach<State, Action> {
 
                 Set<String> transitionsLabels = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl));
 
-               // Vector<String> actionsOfLTS = machineToControl.getAlphabetV();
+                // Vector<String> actionsOfLTS = machineToControl.getAlphabetV();
 
                 for(String transInitAction : translatedInitiatingActions){
                     if(!transitionsLabels.contains(transInitAction)) {
@@ -1391,17 +1504,17 @@ public class CompositionalApproach<State, Action> {
                 Long dst = transition.getSecond();
 
                 //if(dst!=state){
-                    if(!sourceLocal.containsKey(dst)){
-                        sourceLocal.put(dst, new HashMap<String, Set<Long>>());
-                        sourceLocal.get(dst).put(label, new HashSet<>(Collections.singleton(state)));
+                if(!sourceLocal.containsKey(dst)){
+                    sourceLocal.put(dst, new HashMap<String, Set<Long>>());
+                    sourceLocal.get(dst).put(label, new HashSet<>(Collections.singleton(state)));
+                }else{
+                    HashMap<String, Set<Long>> innerHashmap = sourceLocal.get(dst);
+                    if(innerHashmap.containsKey(label)){
+                        innerHashmap.get(label).add(state);
                     }else{
-                        HashMap<String, Set<Long>> innerHashmap = sourceLocal.get(dst);
-                        if(innerHashmap.containsKey(label)){
-                            innerHashmap.get(label).add(state);
-                        }else{
-                            innerHashmap.put(label, new HashSet<>(Collections.singleton(state)));
-                        }
+                        innerHashmap.put(label, new HashSet<>(Collections.singleton(state)));
                     }
+                }
                 // }
             }
         }

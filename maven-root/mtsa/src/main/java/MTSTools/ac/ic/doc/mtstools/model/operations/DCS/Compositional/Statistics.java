@@ -167,4 +167,10 @@ public class Statistics {
         System.out.print("--------");
         System.out.print("Total composition: " + compositeState.getComposition().maxStates + "\n");
     }
+
+    public void startTransitiveClosure() {
+    }
+
+    public void endTransitiveClosure() {
+    }
 }
