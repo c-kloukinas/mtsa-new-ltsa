@@ -111,7 +111,7 @@ public class CompositionalApproach<State, Action> {
              // subsys is the total LTS list to Compose
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list **/
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 3);
 
             /* Statistics */
             writer.print("\n\n");
@@ -148,8 +148,13 @@ public class CompositionalApproach<State, Action> {
             }
             transitions = new PrintTransitions(localController);
             fsp = transitions.getFSP(9000);
-            if(lastIteration)
+            if(lastIteration){
                 finishController = localController;
+                controlled.add(finishController);
+                //localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, lastIteration, output);
+
+                break;
+            }
             /* Statistics */
             writer.print("Local Controller: " + localController.maxStates + " states" + "\n");
             /* Statistics */
@@ -177,7 +182,7 @@ public class CompositionalApproach<State, Action> {
             // i want to check uncontrollable and local paths between states
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
-            //existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
+            // existUncontrollableLocalPath = searchPaths(localControllerMTS, allowedLabels, output);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
@@ -199,16 +204,13 @@ public class CompositionalApproach<State, Action> {
                 // apply inverse renaming to machines and controlled set
                 machines = inverseRenaming(machines, distinguisher.getValue0());
                 controlled = inverseRenaming(controlled, distinguisher.getValue0());
-                if(!distinguisher.getValue1().getActions().contains("safe"))
-                    System.currentTimeMillis();
+
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
 
             }else{
                 //deterministic reduction
-                if(!minimisedEnv.getActions().contains("safe"))
-                    System.currentTimeMillis();
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
             }
 
@@ -219,8 +221,7 @@ public class CompositionalApproach<State, Action> {
         if(machines.size()>1) throw new RuntimeException("Machines vector should have only one element.");
 
 
-        MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(machines.get(0));
-        removeUnusedActions(machineMTS, new HashSet<>());
+        MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(finishController);
 
         // translate controllable goal events
         translatedControllableLabels = new HashSet<String>(controllableLabels);
@@ -243,6 +244,7 @@ public class CompositionalApproach<State, Action> {
 
         Vector<CompactState> machinesToSynthesize = new Vector<>();
 
+        //machinesToSynthesize.add(finishController);
         machinesToSynthesize.add(MTSToAutomataConverter.getInstance().convert(machineMTS, "machineComposed", false));
         compositeState.setMachines(machinesToSynthesize);
         compositeState.compose(output);
@@ -325,6 +327,7 @@ public class CompositionalApproach<State, Action> {
             translatedTerminantingActions.retainAll(machineMTS.getActions());
             translatedTerminantingActions.addAll(machineMTS.getActions());
             translatedTerminantingActions.removeAll(translatedInitiatingActions);
+            translatedTerminantingActions.remove("tau");
 
             if(translatedTerminantingActions.isEmpty() && translatedTerminantingActions.isEmpty()){
                 projectedFluents.add(fluent);
@@ -708,11 +711,10 @@ public class CompositionalApproach<State, Action> {
                 }
             }
 
+            selfLoopOnlyLabels.remove("tau");
             if(!selfLoopOnlyLabels.isEmpty()){
-                if(selfLoopOnlyLabels.contains("safe"))
-                    System.currentTimeMillis();
                 for(Triplet<Long,String,Long> transitionToDelete : deletedTransitions){
-                    if(selfLoopOnlyLabels.contains(transitionToDelete.getValue1()) && !transitionToDelete.getValue1().equals("safe"))
+                    if(selfLoopOnlyLabels.contains(transitionToDelete.getValue1()))
                         env.removeRequired(transitionToDelete.getValue0(), transitionToDelete.getValue1(),transitionToDelete.getValue2());
                 }
                 removeUnusedActions(env, labelsWithoutTransitions);
@@ -833,7 +835,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 5;
+        int i = 20;
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
@@ -1381,7 +1383,7 @@ public class CompositionalApproach<State, Action> {
         goal.setFluents(projectedFluents);
 
         Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
-        if(true){
+        if(!lastIteration){
             /**  I want to set new controllable actions **/
             Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
             Set<String> uncontrollableLocalAlphabet = new HashSet<>(localAlphabet);
