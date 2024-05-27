@@ -28,6 +28,7 @@ import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Tra
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 
+
 public class CompositionalApproach<State, Action> {
 
     private  Map<Long, Set<Long>> sourcesOf = new HashMap<>();
@@ -111,7 +112,9 @@ public class CompositionalApproach<State, Action> {
              // subsys is the total LTS list to Compose
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list **/
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys2 = this.selectSubSystem(machines, 3);
+
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystem(machines, "minS");
 
             /* Statistics */
             writer.print("\n\n");
@@ -144,6 +147,8 @@ public class CompositionalApproach<State, Action> {
                 transitions = new PrintTransitions(composedSubSys.composition);
                 fsp = transitions.getFSP(9000);
                 output.outln("There is no solution for local Controller");
+                localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, lastIteration, output);
+
                 return;
             }
             transitions = new PrintTransitions(localController);
