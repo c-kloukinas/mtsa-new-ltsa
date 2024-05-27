@@ -111,7 +111,7 @@ public class CompositionalApproach<State, Action> {
              // subsys is the total LTS list to Compose
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list **/
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 3);
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = this.selectSubSystem(machines, 2);
 
             /* Statistics */
             writer.print("\n\n");
@@ -166,6 +166,7 @@ public class CompositionalApproach<State, Action> {
             /** Applying reduction by synthesis equivalence **/
             MTS<Long, String> localControllerMTS = AutomataToMTSConverter.getInstance().convert(localController);
             Integer countTransitions = countTransitions(localControllerMTS);
+            localControllerMTS.removeAction("tau");
 
 
             statistics.startTransitiveClosure();
@@ -188,16 +189,21 @@ public class CompositionalApproach<State, Action> {
             output.outln("findPaths method finishes in " + (end-started) + "ms");
             statistics.endTransitiveClosure();
 
+
+
             List<Pair<Set<Long>, Set<Long>>> partition = WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents());
             MTS<Long, String> minimisedEnv = minimiseWithPartition(partition, localControllerMTS, subsys.getSecond().getSecond());
             minimisedEnv.removeUnreachableStates();
             checkStatesToBeFixedForNonDeterminism(minimisedEnv);
 
 
+
             output.outln("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
             writer.print("Minimized by local events: " + minimisedEnv.getStates().size() + " states" + "\n");
 
             if(statesToBeFixed.size()>0){
+
+
                 //non-deterministic reduction
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher = makeDistinguisher(minimisedEnv, localControllerMTS, partition);
 
@@ -213,6 +219,9 @@ public class CompositionalApproach<State, Action> {
                 //deterministic reduction
                 machines.add(MTSToAutomataConverter.getInstance().convert(minimisedEnv, "machineComposed", false));
             }
+
+
+
 
         }
 
@@ -262,6 +271,7 @@ public class CompositionalApproach<State, Action> {
         writer.close();
 
         if (synthesised != null) {
+
             return;
             /*
             Vector<CompactState> newControlled = new Vector<CompactState>();
@@ -434,6 +444,7 @@ public class CompositionalApproach<State, Action> {
         Vector<CompactState> renamedMachines = new Vector<>();
         for(CompactState machine : machines){
             MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(machine);
+            Set<String> actionsWithoutTransitions = new HashSet<>(machineMTS.getActions());
 
             MTSImpl<Long, String> renamed = new MTSImpl<>(machineMTS.getInitialState());
             for(String originalAction : machineMTS.getActions()){
@@ -447,6 +458,7 @@ public class CompositionalApproach<State, Action> {
                     renamed.addAction(originalAction);
                 }
             }
+
             renamed.addStates(machineMTS.getStates());
 
             for(Long originalState : machineMTS.getStates()){
@@ -454,6 +466,7 @@ public class CompositionalApproach<State, Action> {
                 for(Pair<String,Long> transition : transitionsOfMachineMTS){
                     String label = transition.getFirst();
                     Long dstState = transition.getSecond();
+                    actionsWithoutTransitions.remove(label);
                     if(translator.containsValue(label)){
                         for(Map.Entry<String, String> elemTranslator : translator.entrySet()){
                             if(elemTranslator.getValue().equals(label)){
@@ -465,8 +478,8 @@ public class CompositionalApproach<State, Action> {
                     }
                 }
             }
-            removeUnusedActions(renamed, new HashSet<>());
-            renamedMachines.add(MTSToAutomataConverter.getInstance().convert(renamed, "inverseRenamed", false));
+            removeUnusedActions(renamed, actionsWithoutTransitions);
+            renamedMachines.add(MTSToAutomataConverter.getInstance().convert(renamed, "r_"+machine.getName(), false));
         }
 
         return renamedMachines;
@@ -484,7 +497,7 @@ public class CompositionalApproach<State, Action> {
         HashMap<String, String> translator = new HashMap<>();
 
         // this method updates renamedMinimised only adding non-deterministic fixed transitions
-        // important: updates translator variable!
+        // important: builds translator variable!
         for(Long stateOfMinimised : minimisedStates){
             fixNonDeterministic(stateOfMinimised, minimised, renamedMinimised, translator);
         }
@@ -518,14 +531,17 @@ public class CompositionalApproach<State, Action> {
                     String label = transition.getFirst();
 
                     // if label has no translation
-                    if(translator.values().contains(label) && !statesToBeFixed.get(stateOfMinimised).contains(label)){
+                    if(translator.values().contains(label) ){
                         // label has a translation
                         for(Map.Entry<String, String> translation : translator.entrySet()){
-                            if(translation.getValue().equals(label)){
+                            if(translation.getValue().equals(label) && !statesToBeFixed.get(stateOfMinimised).contains(label)){
                                 renamedMinimised.addAction(translation.getKey());
                                 renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
                             }
                         }
+                    }else{
+                        renamedMinimised.addAction(label);
+                        renamedMinimised.addRequired(stateOfMinimised, label, transition.getSecond());
                     }
                 }
             }
@@ -840,8 +856,7 @@ public class CompositionalApproach<State, Action> {
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
-                    //if(!allInitiatingActions.contains(action))
-                        stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
+                    stablePartitionReached = SplitOn(env, partition, splitter.getSecond(), action, env.getActions(), controllableActions, localLabels, allInitiatingActions);
                 }
             }
             i--;
@@ -901,7 +916,6 @@ public class CompositionalApproach<State, Action> {
             // lines 8 to 11
             if(true){
                 //if(!allInitiatingActions.contains(action)){
-                repeatedTriplets = new HashSet<Triplet>();
                 for(Long end : splitter){
                     BS(action, end, partition, localLabels, env, controllableActions, allInitiatingActions);
                 }
@@ -1089,39 +1103,7 @@ public class CompositionalApproach<State, Action> {
         return sources;
     }
 
-    private boolean checkUncontrollablePath(List<String> path, String actionTaken, Set<String> envActions, Set<String> controllableActions, Vector<String> localLabels, HashSet<String> allInitiatingActions, boolean isLocalAction, Long source, Long end) throws Exception {
 
-        /* this is the case when you have an empty path and is representing e-> action (when you stay in same state) */
-        if(path.isEmpty()) return isLocalAction && source.equals(end);
-
-        // path should not have any controllable action
-        for(String controllableAction : controllableActions){
-            if(path.contains(controllableAction))
-                return false;
-        }
-
-        // check if actionTaken is local or shared
-        boolean isActionTakenLocal = localLabels.contains(actionTaken);
-
-        if(isActionTakenLocal) {
-            for (String action : path) {
-                if ((controllableActions.contains(action) || !localLabels.contains(action))) return false;
-            }
-            return true;
-        }else{
-            boolean sharedActionAlreadyTaken = false;
-            for(String action : path){
-                if(action.equals(actionTaken)) sharedActionAlreadyTaken=true;
-                if(!sharedActionAlreadyTaken && (controllableActions.contains(action) || !localLabels.contains(action))) return false;
-                if(sharedActionAlreadyTaken && !action.equals(actionTaken)){
-                    if(controllableActions.contains(action) || !localLabels.contains(action)) return false;
-                }
-            }
-
-            if(sharedActionAlreadyTaken) return true;
-            return false;
-        }
-    }
 
     private Set<Long> getSourcesOf(Long end) {
         HashSet<Long> sources = new HashSet<Long>();
