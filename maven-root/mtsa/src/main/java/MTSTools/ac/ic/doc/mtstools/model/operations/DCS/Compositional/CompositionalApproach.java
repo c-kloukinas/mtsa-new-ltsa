@@ -128,6 +128,8 @@ public class CompositionalApproach<State, Action> {
             // G = G \ subsys
             machines.removeAll(subsys.getFirst());
             boolean lastIteration = machines.size()==0;
+            if(lastIteration)
+                subsys.getSecond().getSecond().clear();
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = getCompositeState(subsys, output);
@@ -156,8 +158,6 @@ public class CompositionalApproach<State, Action> {
             if(lastIteration){
                 finishController = localController;
                 controlled.add(finishController);
-                //localController = localSynthesis(composedSubSys, goal, subsys.getSecond().getSecond(), subsys.getSecond().getFirst(), translatedControllableLabels, lastIteration, output);
-
                 break;
             }
             /* Statistics */
@@ -208,7 +208,6 @@ public class CompositionalApproach<State, Action> {
 
             if(statesToBeFixed.size()>0){
 
-
                 //non-deterministic reduction
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher = makeDistinguisher(minimisedEnv, localControllerMTS, partition);
 
@@ -218,7 +217,6 @@ public class CompositionalApproach<State, Action> {
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
-
 
             }else{
                 //deterministic reduction
@@ -1378,6 +1376,7 @@ public class CompositionalApproach<State, Action> {
             sharedAlphabet.removeAll(uncontrollableLocalAlphabet);
             newControllableActions.addAll(sharedAlphabet);
         }
+
         // translating controllable actions
 
         newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
