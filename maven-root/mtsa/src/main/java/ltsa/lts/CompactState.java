@@ -495,7 +495,9 @@ public class CompactState implements Automata {
         System.arraycopy(alphabet, 0, m.alphabet, 0, alphabet.length);
         m.maxStates = maxStates;
         //   m.states = states.clone();
-        m.stateToSubmachine = new HashMap<>(stateToSubmachine);
+        if(stateToSubmachine != null)
+            m.stateToSubmachine = new HashMap<>(stateToSubmachine);
+        else m.stateToSubmachine = null;
 
         m.states = new EventState[maxStates];
 //        for (int i = 0; i < states.length; i++) {
