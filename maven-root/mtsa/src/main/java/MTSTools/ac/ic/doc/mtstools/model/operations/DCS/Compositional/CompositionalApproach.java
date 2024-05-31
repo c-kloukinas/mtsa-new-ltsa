@@ -24,7 +24,6 @@ import org.javatuples.Triplet;
 import java.io.PrintWriter;
 import java.util.*;
 
-import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPaths;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.TransitiveClosureUtils.searchPathsWithMatrix;
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
 
@@ -112,7 +111,7 @@ public class CompositionalApproach<State, Action> {
              // subsys is the total LTS list to Compose
              // alphabetOfMachines is the total alphabet of the LTS list
              // localAlphabetOfMachines is the local alphabet of the LTS list **/
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys2 = this.selectSubSystem(machines, 3);
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = this.selectSubSystem(machines, 2);
 
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystem(machines, "minS");
 
@@ -209,14 +208,22 @@ public class CompositionalApproach<State, Action> {
             if(statesToBeFixed.size()>0){
 
                 //non-deterministic reduction
-                Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher = makeDistinguisher(minimisedEnv, localControllerMTS, partition);
+
+                Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher = makeDistinguisher(minimisedEnv, localControllerMTS, partition, output);
+
+                output.outln("Finish distinguisher" + "\n");
 
                 // apply inverse renaming to machines and controlled set
-                machines = inverseRenaming(machines, distinguisher.getValue0());
-                controlled = inverseRenaming(controlled, distinguisher.getValue0());
+                machines = inverseRenaming(machines, distinguisher.getValue0(), output);
+                controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
+
+                output.outln("Finish renaming" + "\n");
+
+
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
+
 
             }else{
                 //deterministic reduction
@@ -442,10 +449,12 @@ public class CompositionalApproach<State, Action> {
 
     // this method translate from Sigma_1 to Sigma_2
     // implements this function ρ−1(→) = { (x, σ, y) | x ρ(σ) −−−→ y }.
-    private Vector<CompactState> inverseRenaming(Vector<CompactState> machines, HashMap<String, String> translator) {
+    private Vector<CompactState> inverseRenaming(Vector<CompactState> machines, HashMap<String, String> translator, LTSOutput output) {
         // MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(machineToControl);
         Vector<CompactState> renamedMachines = new Vector<>();
         for(CompactState machine : machines){
+            output.outln(machine.getName());
+            output.outln(String.valueOf(machines.size()));
             MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(machine);
             Set<String> actionsWithoutTransitions = new HashSet<>(machineMTS.getActions());
 
@@ -463,7 +472,7 @@ public class CompositionalApproach<State, Action> {
             }
 
             renamed.addStates(machineMTS.getStates());
-
+            output.outln("first chk");
             for(Long originalState : machineMTS.getStates()){
                 BinaryRelation<String, Long> transitionsOfMachineMTS = machineMTS.getTransitions(originalState, MTS.TransitionType.REQUIRED);
                 for(Pair<String,Long> transition : transitionsOfMachineMTS){
@@ -481,6 +490,8 @@ public class CompositionalApproach<State, Action> {
                     }
                 }
             }
+            output.outln("snd chk");
+
             removeUnusedActions(renamed, actionsWithoutTransitions);
             renamedMachines.add(MTSToAutomataConverter.getInstance().convert(renamed, "r_"+machine.getName(), false));
         }
@@ -488,7 +499,7 @@ public class CompositionalApproach<State, Action> {
         return renamedMachines;
     }
 
-    private Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> makeDistinguisher(MTS<Long, String> minimised, MTS<Long, String> original, List<Pair<Set<Long>, Set<Long>>> partition) {
+    private Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> makeDistinguisher(MTS<Long, String> minimised, MTS<Long, String> original, List<Pair<Set<Long>, Set<Long>>> partition, LTSOutput output) {
 
         Set<Long> originalStates = original.getStates();
         Set<Long> minimisedStates = minimised.getStates();
@@ -549,6 +560,7 @@ public class CompositionalApproach<State, Action> {
                 }
             }
         }
+
 
         if(!totalTranslator.contains(translator))
             totalTranslator.add(translator);
@@ -1375,6 +1387,8 @@ public class CompositionalApproach<State, Action> {
             uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);
             sharedAlphabet.removeAll(uncontrollableLocalAlphabet);
             newControllableActions.addAll(sharedAlphabet);
+        }else{
+            System.currentTimeMillis();
         }
 
         // translating controllable actions
@@ -1630,13 +1644,15 @@ public class CompositionalApproach<State, Action> {
         }else{
             Integer countMachines = 0;
             for(CompactState machine : machines){
+                Set<String> machineActiveAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+
                 if(countMachines < i){
                     machinesToCompose.add(machine);
-                    sharedAlphabet.addAll(List.of(machine.getAlphabet()));
-                    localAlphabet.addAll(List.of(machine.getAlphabet()));
+                    sharedAlphabet.addAll(machineActiveAlphabet);
+                    localAlphabet.addAll(machineActiveAlphabet);
                     countMachines++;
                 }else{
-                    localAlphabet.removeAll(List.of(machine.getAlphabet()));
+                    localAlphabet.removeAll(machineActiveAlphabet);
                 }
             }
         }

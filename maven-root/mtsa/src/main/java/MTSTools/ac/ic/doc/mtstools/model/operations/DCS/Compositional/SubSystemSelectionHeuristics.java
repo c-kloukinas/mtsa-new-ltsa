@@ -16,7 +16,7 @@ public class SubSystemSelectionHeuristics {
         Set<CompactState> minCandidate=null;
         if(heuristic=="minS"){
 
-            int minStatesOfCandidate = -1;
+            long minStatesOfCandidate = -1;
 
             for(Set<CompactState> candidate : candidates){
 
@@ -26,8 +26,26 @@ public class SubSystemSelectionHeuristics {
                     minStatesOfCandidate=1;
                     minStatesOfCandidate = getStatesOfCompositionCandidate(candidate);
                 }else{
-                    int possibleMin = getStatesOfCompositionCandidate(candidate);
-                    if(possibleMin<minStatesOfCandidate){
+                    long possibleMin = getStatesOfCompositionCandidate(candidate);
+                    if(possibleMin<minStatesOfCandidate && possibleMin>0){
+                        minStatesOfCandidate = possibleMin;
+                        minCandidate = candidate;
+                    }
+                }
+            }
+        }else if(heuristic=="maxL"){
+            long minStatesOfCandidate = -1;
+
+            for(Set<CompactState> candidate : candidates){
+
+                if(minStatesOfCandidate==-1){
+                    // first check
+                    minCandidate = candidate;
+                    minStatesOfCandidate=1;
+                    minStatesOfCandidate = getLocalEventsNumberOfCompositionCandidate(candidate, machines);
+                }else{
+                    long possibleMin = getStatesOfCompositionCandidate(candidate);
+                    if(possibleMin<minStatesOfCandidate && possibleMin>0){
                         minStatesOfCandidate = possibleMin;
                         minCandidate = candidate;
                     }
@@ -36,9 +54,9 @@ public class SubSystemSelectionHeuristics {
         }
 
         // now i have to extract localLabels from minStatesOfCandidate
-        Vector<String> totalAlphabet = new Vector<>();
-        Vector<String> sharedAlphabet = new Vector<>();
-        Vector<String> localAlphabet = new Vector<>();
+        Set<String> totalAlphabet = new HashSet<>();
+        Set<String> sharedAlphabet = new HashSet<>();
+        Set<String> localAlphabet = new HashSet<>();
 
         for(CompactState machine : minCandidate){
             sharedAlphabet.addAll(List.of(machine.getAlphabet()));
@@ -54,8 +72,34 @@ public class SubSystemSelectionHeuristics {
         totalAlphabet.addAll(sharedAlphabet);
         totalAlphabet.addAll(localAlphabet);
 
-        return new Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>(new Vector<>(minCandidate), new Pair(totalAlphabet, localAlphabet));
+        Vector<String> totalAlphabetV = new Vector<>(totalAlphabet);
+        Vector<String> localAlphabetV = new Vector<>(localAlphabet);
 
+        return new Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>(new Vector<>(minCandidate), new Pair(totalAlphabetV, localAlphabetV));
+
+    }
+
+    private static long getLocalEventsNumberOfCompositionCandidate(Set<CompactState> candidates, Vector<CompactState> machines) {
+        // now i have to extract localLabels from minStatesOfCandidate
+        Set<String> totalAlphabet = new HashSet<>();
+        Set<String> sharedAlphabet = new HashSet<>();
+        Set<String> localAlphabet = new HashSet<>();
+
+        for(CompactState machine : candidates){
+            sharedAlphabet.addAll(List.of(machine.getAlphabet()));
+            localAlphabet.addAll(List.of(machine.getAlphabet()));
+        }
+
+        for(CompactState machine : machines){
+            if(!candidates.contains(machine)){
+                localAlphabet.removeAll(machine.getAlphabetV());
+            }
+        }
+        sharedAlphabet.removeAll(localAlphabet);
+        totalAlphabet.addAll(sharedAlphabet);
+        totalAlphabet.addAll(localAlphabet);
+
+        return localAlphabet.size();
     }
 
     private static int getStatesOfCompositionCandidate(Set<CompactState> candidate) {
