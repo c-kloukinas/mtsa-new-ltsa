@@ -113,7 +113,7 @@ public class CompositionalApproach<State, Action> {
              // localAlphabetOfMachines is the local alphabet of the LTS list **/
             //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = this.selectSubSystem(machines, 2);
 
-            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystem(machines, "minS");
+            Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystem(machines, "maxL");
 
             /* Statistics */
             writer.print("\n\n");
@@ -866,7 +866,7 @@ public class CompositionalApproach<State, Action> {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 20;
+        int i = 5;
         while(i>0){
 
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){

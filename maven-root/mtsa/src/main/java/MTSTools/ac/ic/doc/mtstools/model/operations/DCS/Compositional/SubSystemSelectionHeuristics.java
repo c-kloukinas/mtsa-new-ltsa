@@ -1,6 +1,9 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
+import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import ltsa.ac.ic.doc.mtstools.util.fsp.AutomataToMTSConverter;
 import ltsa.lts.CompactState;
 
 import java.util.*;
@@ -11,7 +14,7 @@ public class SubSystemSelectionHeuristics {
     static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystem(Vector<CompactState> machines,
                                                                                             String heuristic){
 
-        Set<Set<CompactState>> candidates = selectCandidates(machines, "mustL");
+        Set<Set<CompactState>> candidates = selectCandidates(machines, "maxS");
         /** minS. Choose the candidate for which the product of the number of states in the automata is smallest **/
         Set<CompactState> minCandidate=null;
         if(heuristic=="minS"){
@@ -44,8 +47,8 @@ public class SubSystemSelectionHeuristics {
                     minStatesOfCandidate=1;
                     minStatesOfCandidate = getLocalEventsNumberOfCompositionCandidate(candidate, machines);
                 }else{
-                    long possibleMin = getStatesOfCompositionCandidate(candidate);
-                    if(possibleMin<minStatesOfCandidate && possibleMin>0){
+                    long possibleMin = getLocalEventsNumberOfCompositionCandidate(candidate, machines);
+                    if(minStatesOfCandidate<possibleMin && possibleMin>0){
                         minStatesOfCandidate = possibleMin;
                         minCandidate = candidate;
                     }
@@ -85,20 +88,22 @@ public class SubSystemSelectionHeuristics {
         Set<String> sharedAlphabet = new HashSet<>();
         Set<String> localAlphabet = new HashSet<>();
 
+
         for(CompactState machine : candidates){
-            sharedAlphabet.addAll(List.of(machine.getAlphabet()));
-            localAlphabet.addAll(List.of(machine.getAlphabet()));
+            Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+            sharedAlphabet.addAll(machineAlphabet);
+            localAlphabet.addAll(machineAlphabet);
         }
 
         for(CompactState machine : machines){
             if(!candidates.contains(machine)){
-                localAlphabet.removeAll(machine.getAlphabetV());
+                Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+                localAlphabet.removeAll(machineAlphabet);
             }
         }
         sharedAlphabet.removeAll(localAlphabet);
         totalAlphabet.addAll(sharedAlphabet);
         totalAlphabet.addAll(localAlphabet);
-
         return localAlphabet.size();
     }
 
@@ -110,15 +115,37 @@ public class SubSystemSelectionHeuristics {
         return minStatesOfCandidate;
     }
 
+    private static Set<CompactState> getAutomatasWithMostStates(Vector<CompactState> machines){
+
+        Set<CompactState> result = new HashSet<CompactState>();
+        int maxStates = -1;
+        for(CompactState machine : machines){
+            if(machine.maxStates>maxStates){
+                result.clear();
+                result.add(machine);
+                maxStates = machine.maxStates;
+            }else if(machine.maxStates==maxStates){
+                result.add(machine);
+            }
+        }
+        return result;
+    }
 
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
+    /**
+     *
+     * minT. Candidates are all automata pairs containing the automaton with the fewest transitions.
+     * maxS. Candidates are all automata pairs containing the automaton with the most states.
+     * mustL. For each event there is a candidate, which is the set of automata using that particular event.
+     *
+     * **/
+
     public static Set<Set<CompactState>> selectCandidates(Vector<CompactState> machines, String heuristic) {
 
         Set<Set<CompactState>> candidates = new HashSet<Set<CompactState>>();
-        HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
 
         if(heuristic=="mustL"){
-
+            HashMap<String, Set<CompactState>> automatasWithLabel = new HashMap<>();
             for(CompactState machine : machines){
                 for(String label : machine.getAlphabetV()){
                     if(!label.equals("tau") && !label.equals("tau?"))
@@ -128,36 +155,43 @@ public class SubSystemSelectionHeuristics {
             automatasWithLabel.entrySet().removeIf(value -> value.getValue().size() < 2);
             candidates.addAll(automatasWithLabel.values());
         }
+        else if(heuristic=="maxS"){
+
+            for(CompactState fstCandidate : getAutomatasWithMostStates(machines)){
+                for(CompactState sndCandidate : machines){
+                    if(!fstCandidate.equals(sndCandidate)) {
+                        Set<CompactState> actualPair = new HashSet<>();
+                        actualPair.add(fstCandidate);
+                        actualPair.add(sndCandidate);
+                        candidates.add(actualPair);
+                    }
+                }
+            }
+
+        }
+        else if(heuristic=="minT"){
+
+        }
 
         return candidates;
 
-        /** last machines to compose
-        if(machines.size()<=i){
-            machinesToCompose.addAll(machines);
-            for(CompactState machine : machines){
-                sharedAlphabet.addAll(List.of(machine.getAlphabet()));
-            }
-        }else{
-            Integer countMachines = 0;
-            for(CompactState machine : machines){
-                if(countMachines < i){
-                    machinesToCompose.add(machine);
-                    sharedAlphabet.addAll(List.of(machine.getAlphabet()));
-                    localAlphabet.addAll(List.of(machine.getAlphabet()));
-                    countMachines++;
-                }else{
-                    localAlphabet.removeAll(List.of(machine.getAlphabet()));
-                }
+
+    }
+
+    private static Set<String> getLabelsOfActiveTransitions(MTS<Long, String> env) {
+
+        Set<String> labels = new HashSet<String>();
+        Set<Long> toConvertStates = env.getStates();
+
+        for(Long state : toConvertStates){
+            BinaryRelation<String, Long> transitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                labels.add(transition.getFirst());
             }
         }
 
-        Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
-        Vector<String> localAlphabetV = new Vector<>(localAlphabet);
-
-        if(machines.size()<=i){
-            //localAlphabetV.addAll(sharedAlphabetV);
-        }
-        Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> machinesToComposeWithAlphabet = new Pair<>(machinesToCompose, new Pair<>(sharedAlphabetV, localAlphabetV));
-        return machinesToComposeWithAlphabet;**/
+        return labels;
     }
 }
+
+
