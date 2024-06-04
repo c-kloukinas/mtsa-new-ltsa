@@ -95,6 +95,9 @@ public class CompleteFrontierExplorationHeuristic<State, Action> implements Expl
 
     private void recomputeEstimates() {
         if (!RECOMPUTE_ESTIMATES_ON_CHANGE) return;
+        // TODO: creo que se puede optimizar esto, y no usar el .seq para nada.
+        // Tener un field bool "dirty" que se setea en "true" al encontrar un marked/goal,
+        // y se setean en "false" al final de este método.
         boolean update = false;
         for (Compostate<State,Action> state : this.frontier) {
             if (state.seq < this.seq) {
