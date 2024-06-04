@@ -24,10 +24,9 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
 
     DirectedControllerSynthesisNonBlocking<State,Action> dcs;
     private final Comparator<Compostate<State, Action>> compostateRanker;
-    
+
     private List<Set<State>> knownMarked;
     private List<Set<State>> goals;
-    public Integer seq = 0; // TODO: document
 
     public OpenSetExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
@@ -67,7 +66,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public Pair<Compostate<State,Action>, HAction<State,Action>> getNextAction() {
-        updateOpen();
         Compostate<State,Action> state = getNextState();
         while(fullyExplored(state) || !state.isLive()/* || state.getStates() == null*/){
             state = getNextState();
@@ -81,33 +79,6 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
         Compostate<State,Action> state = open.remove();
         state.inOpen = false;
         return state;
-    }
-
-    private void updateOpen() {
-        boolean update = false;
-        for (Compostate<State,Action> state : this.open) {
-            if (state.seq < this.seq) {
-                update = true;
-                break;
-            }
-        }
-
-        if (update) {
-            Queue<Compostate<State, Action>> newOpen = new PriorityQueue<>(this.compostateRanker);
-            for (Compostate<State,Action> state : this.open) {
-                if (fullyExplored(state) || !state.isLive()) {
-                    continue;
-                }
-                if (state.seq < this.seq) {
-                    state.clearRecommendations();
-                    state.recommendations = null;
-                    abstraction.eval(state, this.knownMarked, this.goals);
-                    state.seq = this.seq; 
-                }
-                newOpen.add(state);
-            }
-            this.open = newOpen;
-        }
     }
 
     public boolean somethingLeftToExplore() {
@@ -151,13 +122,11 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
             state.setTargets(parent.getTargets());
         }
         if (state.marked) {
-            this.seq++;
             state.addTargets(state);
             for (int lts = 0; lts < dcs.ltssSize; ++lts)
                 this.knownMarked.get(lts).add(state.getStates().get(lts));
         }
         abstraction.eval(state, this.knownMarked, this.goals);
-        state.seq = this.seq; 
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
@@ -174,10 +143,9 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyStateSetErrorOrGoal(Compostate<State, Action> state) {
-        state.live = false; 
+        state.live = false;
         state.clearRecommendations();
         if (state.isStatus(Status.GOAL)) {
-            this.seq++;
             for (int lts = 0; lts < dcs.ltssSize; ++lts)
                 this.goals.get(lts).add(state.getStates().get(lts));
         }
