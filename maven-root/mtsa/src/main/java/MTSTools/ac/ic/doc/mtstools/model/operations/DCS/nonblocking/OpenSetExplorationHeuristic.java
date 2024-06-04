@@ -130,7 +130,7 @@ public class OpenSetExplorationHeuristic<State, Action> implements ExplorationHe
     }
 
     public void notifyExpandingState(Compostate<State, Action> parent, HAction<State, Action> action, Compostate<State, Action> state) {
-        if(state.wasExpanded()){ // todo: understand this, i am copying the bstate.getStates()ehavior of the code pre refactor
+        if(state.wasExpanded()){ // todo: understand this, i am copying the behavior of the code pre refactor
             state.setTargets(parent.getTargets());
             if (state.marked)
                 state.addTargets(state);
