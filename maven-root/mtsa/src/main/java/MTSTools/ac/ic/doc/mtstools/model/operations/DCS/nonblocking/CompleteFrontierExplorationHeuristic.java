@@ -16,9 +16,16 @@ import java.util.ArrayList;
 
 import static java.util.Collections.emptyList;
 
+/**
+ * This class implements ExplorationHeuristic by completely relying on the underlying heuristic
+ * to rank the states/transitions of the entire frontier. In contrast to OpenSetExplorationHeuristic,
+ * it does not restrict the states of the frontier in any way.
+ */
 public class CompleteFrontierExplorationHeuristic<State, Action> implements ExplorationHeuristic<State, Action> {
 
+    /** All the states of the frontier (only NONE, of course), ranked by the heursitic abstraction. */
     Queue<Compostate<State, Action>> frontier;
+
     /** Abstraction used to rank the transitions from a state. */
     Abstraction<State,Action> abstraction;
 
@@ -28,10 +35,17 @@ public class CompleteFrontierExplorationHeuristic<State, Action> implements Expl
 
     private List<Set<State>> knownMarked;
     private List<Set<State>> goals;
-    public Integer seq = 0; // TODO: document
 
-    // Variantes de experimentación
-    private final static Boolean RECOMPUTAR_ESTIMATES = true;
+    /** If true, the estimates for a state are recomputed every time they may change: when a new marked state or goal is found. */
+    // Ver Tesis de Nico Pazos para más detalles, capítulo "Mejoras propuestas"
+    private final static Boolean RECOMPUTE_ESTIMATES_ON_CHANGE = true;
+
+    /** seq (as in 'sequence') is a number that is incremented every time a marked state or a goal is reached.
+     * When the estimates for a state are computed, the seq is stored in the state; if at some point a state's
+     * seq is lower than the current seq, it means that the state's estimates are outdated and need to be recomputed.
+     */
+    public Integer seq = 0;
+    
 
     public CompleteFrontierExplorationHeuristic(
             DirectedControllerSynthesisNonBlocking<State,Action> dcs,
@@ -80,7 +94,7 @@ public class CompleteFrontierExplorationHeuristic<State, Action> implements Expl
     }
 
     private void recomputeEstimates() {
-        if (!RECOMPUTAR_ESTIMATES) return;
+        if (!RECOMPUTE_ESTIMATES_ON_CHANGE) return;
         boolean update = false;
         for (Compostate<State,Action> state : this.frontier) {
             if (state.seq < this.seq) {

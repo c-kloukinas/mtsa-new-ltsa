@@ -38,9 +38,11 @@ public class Compostate<State, Action> {
 
     /** Depth at which this state has been expanded. */
     private int depth;
+   
+    /** An identifier used by CompleteFrontierExplorationHeuristic to know how old the values of the estimates are, and whether they need to be recomputed */
+    public Integer seq = -1;
 
-    // RA cache
-    public Integer seq = -1; // TODO: document
+    // These 3 fields are used by the Ready Abstraction as a cache, to avoid recomputing the graph every time
     /** Set of vertices in the RA graph. */
     public Set<HAction<State, Action>> vertices;
     /** Edges in the RA graph. */

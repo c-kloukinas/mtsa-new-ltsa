@@ -78,9 +78,11 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     /** Whether the debug log is activated or not. */
     private final static Boolean DEBUG_LOG = false;
 
-    // Variantes de experimentación
-    private final static Boolean CONSIDERAR_GOALS = true;
-    private final static Boolean CONSIDERAR_ESTRUCTURA = true;
+    /** Whether to consider "goal" states apart from marked states when estimating shortest paths. */
+    private final static Boolean CONSIDER_GOALS = true;
+    /** Whether to attempt to consider the plant's "structure" when comparing Compostates. */
+    private final static Boolean CONSIDER_STRUCTURE = true;
+    // Ver Tesis de Nico Pazos para más detalles de esto de arriba, capítulo "Mejoras propuestas"
 
     /** Used to log internal RA calculations for debugging purposes. */
     private static void debugLog(Object log, Object... strFmtArgs) {
@@ -116,7 +118,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
             if (result == 0 && controllable1 == 0) { // If both uncontrollable
                 result = r2.compareTo(r1);
             } else if (result == 0 && controllable1 == 1) { //  If both controllable
-                if (CONSIDERAR_ESTRUCTURA) {
+                if (CONSIDER_STRUCTURE) {
                     if (c1.uncontrollablesCount == 0 && c2.uncontrollablesCount > 0) {
                         result = -1;
                     } else if (c2.uncontrollablesCount == 0 && c1.uncontrollablesCount > 0) {
@@ -208,7 +210,7 @@ public class ReadyAbstraction<State, Action> extends Abstraction<State, Action> 
     public void eval(Compostate<State, Action> compostate, List<Set<State>> knownMarked, List<Set<State>> goals) {
         if (!compostate.isEvaluated()) {
             this.knownMarked = knownMarked;
-            if (CONSIDERAR_GOALS) {
+            if (CONSIDER_GOALS) {
                 this.goals = goals;
                 computeMarkedOrGoalReachableStates();
             }
