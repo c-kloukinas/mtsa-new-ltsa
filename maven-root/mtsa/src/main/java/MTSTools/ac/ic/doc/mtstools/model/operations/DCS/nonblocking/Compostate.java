@@ -38,6 +38,16 @@ public class Compostate<State, Action> {
 
     /** Depth at which this state has been expanded. */
     private int depth;
+   
+    /** An identifier used by CompleteFrontierExplorationHeuristic to know how old the values of the estimates are, and whether they need to be recomputed */
+    public Integer seq = -1;
+
+    // These 3 fields are used by the Ready Abstraction as a cache, to avoid recomputing the graph every time
+    /** Set of vertices in the RA graph. */
+    public Set<HAction<State, Action>> vertices;
+    /** Edges in the RA graph. */
+    public BidirectionalMap<HAction<State, Action>, HAction<State, Action>> edges;
+    public Map<HAction<State, Action>, Set<Integer>> readyInLTS;
 
     /** Indicates whether the state is marked, that is, every contained state is marked. */
     final boolean marked;
@@ -113,6 +123,8 @@ public class Compostate<State, Action> {
 
     /** Estimates of transitions, only used when using ra feature **/
     HashMap<HAction<State, Action>, HEstimate<State, Action>> estimates;
+    public final Integer uncontrollablesCount;
+
 
     /** Constructor for a Composed State. */
     public Compostate(DirectedControllerSynthesisNonBlocking<State, Action> directedControllerSynthesisNonBlocking, List<State> states) {
@@ -132,6 +144,7 @@ public class Compostate<State, Action> {
         this.marked = marked;
         this.transitions = buildTransitions();
         dcs.heuristic.initialize(this);
+        this.uncontrollablesCount = countUncontrollables();
     }
 
     /** Returns the states that conform this composed state. */
@@ -444,4 +457,17 @@ public class Compostate<State, Action> {
     public boolean isControlled() {
         return controlled;
     }
+
+    private Integer countUncontrollables() {
+        Integer result = 0;
+        for (HAction<State, Action> a : this.transitions) {
+            if (!a.isControllable()) result++;
+        }
+        return result;
+    }
+
+    public Integer getControllablesExpandedCount() {
+        return childrenExploredThroughControllable.size();
+    }
+        
 }
