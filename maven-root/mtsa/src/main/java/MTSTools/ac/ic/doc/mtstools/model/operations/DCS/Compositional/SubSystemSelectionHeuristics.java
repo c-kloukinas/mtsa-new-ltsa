@@ -11,7 +11,45 @@ import java.util.*;
 public class SubSystemSelectionHeuristics {
 
     /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
-    static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystem(Vector<CompactState> machines,
+    public static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>>
+        selectSubSystemSimple(Vector<CompactState> machines, int i) {
+
+        Vector<CompactState> machinesToCompose = new Vector<>();
+        Set<String> sharedAlphabet = new HashSet<>();
+        Set<String> localAlphabet = new HashSet<>();
+
+        /** last machines to compose **/
+        if(machines.size()<=i){
+            machinesToCompose.addAll(machines);
+            for(CompactState machine : machines){
+                sharedAlphabet.addAll(machine.getAlphabetV());
+                localAlphabet.addAll(machine.getAlphabetV());
+            }
+        }else{
+            int countMachines = 0;
+            for(CompactState machine : machines){
+                //Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+                Vector<String> machineAlphabet = machine.getAlphabetV();
+
+                if(countMachines < i){
+                    machinesToCompose.add(machine);
+                    sharedAlphabet.addAll(machineAlphabet);
+                    localAlphabet.addAll(machineAlphabet);
+                    countMachines++;
+                }else{
+                    localAlphabet.removeAll(machineAlphabet);
+                }
+            }
+        }
+
+        Vector<String> sharedAlphabetV = new Vector<>(sharedAlphabet);
+        Vector<String> localAlphabetV = new Vector<>(localAlphabet);
+
+        return new Pair<>(machinesToCompose, new Pair<>(sharedAlphabetV, localAlphabetV));
+    }
+
+    /** returns < machinesToCompose, <alphabetOfMachines, localAlphabetOfMachines> > */
+    static Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> selectSubSystemWithHeuristic(Vector<CompactState> machines,
                                                                                             String heuristic){
 
         Set<Set<CompactState>> candidates = selectCandidates(machines, "maxS");

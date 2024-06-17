@@ -1,11 +1,13 @@
 package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
+import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import ltsa.lts.LTSOutput;
 import org.ejml.data.DMatrixRMaj;
 import org.ejml.dense.row.CommonOps_DDRM;
 import org.ejml.dense.row.MatrixFeatures_DDRM;
+import static org.junit.Assert.*;
 
 import java.util.*;
 
@@ -163,12 +165,30 @@ public class TransitiveClosureUtils {
         return paths;
     }
 
-    private static void fillMatrixWithVectors(DMatrixRMaj matrix, int[]... vectors) {
-        for (int col = 0; col < vectors.length; col++) {
-            int[] vector = vectors[col];
-            for (int row = 0; row < vector.length; row++) {
-                matrix.set(row, col, vector[row]);
+    /**
+     * Returns a Hashmap with === state -> (label1 -> <pred1, pred2, pred3>, label2 -> <pred4, pred2>) **
+     **/
+    public static HashMap<Long, HashMap<String, Set<Long>>> getPredecessors(MTS<Long, String> lts) {
+
+        HashMap<Long, HashMap<String, Set<Long>>> sourceLocal = new HashMap<Long, HashMap<String, Set<Long>>>();
+        Set<Long> states = lts.getStates();
+
+        for(Long state : states){
+            sourceLocal.putIfAbsent(state, new HashMap<String, Set<Long>>());
+            BinaryRelation<String, Long> transitions
+                    = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
+
+            for(Pair<String, Long> transition : transitions){
+                String label = transition.getFirst();
+                Long dst = transition.getSecond();
+
+                sourceLocal.putIfAbsent(dst, new HashMap<>());
+                HashMap<String, Set<Long>> innerHashMap = sourceLocal.get(dst);
+                innerHashMap.putIfAbsent(label, new HashSet<>());
+                innerHashMap.get(label).add(state);
             }
         }
+        assertEquals(sourceLocal.keySet(), lts.getStates());
+        return sourceLocal;
     }
 }
