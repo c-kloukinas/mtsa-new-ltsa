@@ -2,6 +2,7 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
+import MTSTools.ac.ic.doc.commons.collections.HierarchicalMap;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -24,13 +25,15 @@ public class SyntEquivalence {
     private DMatrixRMaj existUncontrollableLocalPathMatrix;
     private HashSet<Triplet> repeatedTriplets = new HashSet<>();
     private boolean weak = false;
+    private Map<Long, Map<Long, Boolean>>  existUncontrollableLocalPath;
 
 
     public SyntEquivalence(Vector<HashMap<String, String>> totalTranslator,
                            HashMap<Long, HashMap<String, Set<Long>>> sourceWithLabel,
-                           DMatrixRMaj existUncontrollableLocalPathMatrix, LTSOutput output) {
+                           DMatrixRMaj existUncontrollableLocalPathMatrix, Map<Long, Map<Long, Boolean>> existUncontrollableLocalPath, LTSOutput output) {
         this.totalTranslator = totalTranslator;
         this.sourceWithLabel = sourceWithLabel;
+        this.existUncontrollableLocalPath = existUncontrollableLocalPath;
         this.existUncontrollableLocalPathMatrix = existUncontrollableLocalPathMatrix;
     }
 
@@ -115,8 +118,8 @@ public class SyntEquivalence {
         if(isUncontrollableAction){
             for(Long end : splitter){
                 // lines 3 to 5 algorithm2
-                //Set<Long> sources = sourceWithLabel.get(end).getOrDefault(action, new HashSet<>());
-                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath2(end, action, isLocalAction);
+                Set<Long> sourcesByUncontrollableLocalPath = sourceWithLabel.get(end).getOrDefault(action, new HashSet<>());
+                // Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath2(end, action, isLocalAction);
                 for(Long source : sourcesByUncontrollableLocalPath){
                     // line 4 of algorithm
                     // 4: move src to split list in [src]
@@ -318,6 +321,7 @@ public class SyntEquivalence {
         } // end while line 42
     }
 
+
     /*
     private Set<Long> getSourcesByUncontrollableLocalPath(Long end, String action, boolean isLocalAction) {
 
@@ -363,8 +367,53 @@ public class SyntEquivalence {
         }
 
         return sources;
+    } */
+
+    private Set<Long> getSourcesByUncontrollableLocalPath(Long end, String action, boolean isLocalAction) {
+
+        /** we have two options:
+         * 1) if isLocalAction, the sources will be all local/uncontrollable paths
+         * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
+         */
+
+        Set<Long> sources = new HashSet<>();
+        if(isLocalAction){
+            // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
+            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
+                    sources.add(sourceByLocalUncontrollable.getKey());
+                }
+            }
+        }else{
+            // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
+            HashSet<Long> intermediateSources = new HashSet<Long>();
+            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
+                    intermediateSources.add(sourceByLocalUncontrollable.getKey());
+                }
+            }
+
+            // now we want to check if intermediateSources have a predecessor taking "action" label
+            for(Long intermediateSource : intermediateSources){
+                if(sourceWithLabel.get(intermediateSource).containsKey(action)){
+                    sources.addAll(sourceWithLabel.get(intermediateSource).get(action));
+                }
+            }
+
+            // now i want to add all sources of actual sources by unc/loc paths
+            Set<Long> finalSources = new HashSet<Long>();
+            for(Long source : sources){
+                for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
+                    if(sourceByLocalUncontrollable.getValue().containsKey(source) && source!= sourceByLocalUncontrollable.getKey()){
+                        finalSources.add(sourceByLocalUncontrollable.getKey());
+                    }
+                }
+            }
+            sources.addAll(finalSources);
+        }
+
+        return sources;
     }
-    */
 
     private Set<Long> getSourcesByUncontrollableLocalPath2(Long end, String action, boolean isLocalAction) {
 
@@ -375,14 +424,14 @@ public class SyntEquivalence {
 
         Long adjustedEnd=end;
         if(end==-1)
-            adjustedEnd= Long.valueOf(existUncontrollableLocalPathMatrix.getNumRows()-1);
+            adjustedEnd= Long.valueOf(existUncontrollableLocalPathMatrix.getNumCols()-1);
 
 
         Set<Long> sources = new HashSet<>();
         Set<Long> sources2 = new HashSet<>();
         if(isLocalAction){
             // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
-            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows()-1; possibleSources++){
                 if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
                     if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
                         sources.add(Long.valueOf(possibleSources));
@@ -405,7 +454,7 @@ public class SyntEquivalence {
             HashSet<Long> intermediateSources2 = new HashSet<Long>();
 
 
-            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+            for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows()-1; possibleSources++){
                 if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
                     if(possibleSources!=existUncontrollableLocalPathMatrix.getNumRows()-1){
                         intermediateSources.add(Long.valueOf(possibleSources));
@@ -413,12 +462,6 @@ public class SyntEquivalence {
                 }
             }
 
-            /*
-            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
-                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
-                    intermediateSources2.add(sourceByLocalUncontrollable.getKey());
-                }
-            }*/
 
 
             // now we want to check if intermediateSources have a predecessor taking "action" label
@@ -437,7 +480,7 @@ public class SyntEquivalence {
 
 
             for(Long source : sources){
-                for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows(); possibleSources++){
+                for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows()-1; possibleSources++){
                     if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(source))>0 && source!= possibleSources){
                         finalSources.add(Long.valueOf(possibleSources));
                     }
@@ -462,12 +505,12 @@ public class SyntEquivalence {
 
 
     public MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
-                                                   MTS<Long, String> env) {
+                                                   MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels) {
 
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
-        result.addActions(env.getActions());
         for(int i=0; i<partition.size(); i++ ) result.addState((long) i);
+
 
         Long classIndex= 0L;
         Long initialState = (long) -1;
@@ -483,7 +526,19 @@ public class SyntEquivalence {
                     String label = transition.getFirst();
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
-                    result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+
+                    if(!classIndex.equals(dstClass)){
+                        result.addAction(label);
+                        result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                    }else{
+                        if(!localAlphabet.contains(label) && !translatedControllableLabels.contains(label) && dstState!=state){
+                            System.currentTimeMillis();
+                        }
+                        if(!localAlphabet.contains(label)){
+                            result.addAction(label);
+                            result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                        }
+                    }
                 }
             }
             classIndex++;

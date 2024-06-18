@@ -28,7 +28,7 @@ public class SubSystemSelectionHeuristics {
         }else{
             int countMachines = 0;
             for(CompactState machine : machines){
-                //Set<String> machineAlphabet = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
+                Set<String> machineAlphabetActive = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
                 Vector<String> machineAlphabet = machine.getAlphabetV();
 
                 if(countMachines < i){

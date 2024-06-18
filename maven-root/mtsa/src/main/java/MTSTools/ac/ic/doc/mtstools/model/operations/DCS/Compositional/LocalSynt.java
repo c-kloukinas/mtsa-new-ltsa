@@ -115,7 +115,7 @@ public class LocalSynt {
         uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);
         sharedAlphabet.removeAll(uncontrollableLocalAlphabet);
         newControllableActions.addAll(sharedAlphabet);
-        // newControllableActions.remove("control.all");
+
         // translating controllable actions
         newControllableActions.retainAll(machineToControl.getAlphabetV());
         goal.setControllableActions(newControllableActions);
@@ -214,7 +214,7 @@ public class LocalSynt {
 
             Long actualLTSState = initialLTS;
             StrategyState<Long, Integer> actualStrategyState = initialStrategy;
-            HashSet<StrategyState<Long, Integer>> visitedStrategyStates = new HashSet<>();
+            HashSet<Pair<StrategyState<Long, Integer>, Long>> visitedStrategyStates = new HashSet<>();
 
             // while keeps strategy states to visit
             while(!toVisitStrategy.isEmpty()){
@@ -226,7 +226,23 @@ public class LocalSynt {
                 BinaryRelation<String, StrategyState<Long, Integer>> actualStrategyTransitions
                         = synthesised.getTransitions(actualStrategyState, MTS.TransitionType.REQUIRED);
 
-                for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions){
+                for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions) {
+                    enabledLTSTransitions
+                            .computeIfAbsent(actualLTSState, k -> new HashSet<>())
+                            .add(strategyTransition.getFirst());
+
+                    Set<Long> dstLTSStates = env.getTransitions(actualLTSState, MTS.TransitionType.REQUIRED).getImage(strategyTransition.getFirst());
+
+                    for(Long dstLTSState : dstLTSStates){
+                        Pair<StrategyState<Long, Integer>, Long> toVisit = new Pair<>(strategyTransition.getSecond(), dstLTSState);
+                        if(!visitedStrategyStates.contains(toVisit)){
+                            toVisitStrategy.add(toVisit);
+                            visitedStrategyStates.add(toVisit);
+                        }
+                    }
+
+                }
+                /* for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions){
 
                     HashSet<String> currentEnabledTransitions = enabledLTSTransitions.getOrDefault(actualLTSState, new HashSet<>());
                     currentEnabledTransitions.add(strategyTransition.getFirst());
@@ -239,13 +255,12 @@ public class LocalSynt {
                         }
                         visitedStrategyStates.add(strategyTransition.getSecond());
                     }
-                }
+                } */
             }
 
             assertTrue(enabledLTSTransitions.containsKey(env.getInitialState()));
 
             // rebuild MTSImpl result with a reduced LTS
-            result.addActions(env.getActions());
             for(Long originalState : env.getStates()){
                 if(enabledLTSTransitions.containsKey(originalState)){
                     result.addState(originalState);
@@ -260,11 +275,13 @@ public class LocalSynt {
 
                         if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
                             result.addState(destinationState);
+                            result.addAction(transitionLabelToAdd);
                             result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                         }else{
                             if(!generalControllables.contains(transitionLabelToAdd)){
                                 Long errorState = (long) -1;
                                 result.addState(errorState);
+                                result.addAction(transitionLabelToAdd);
                                 result.addTransition(originalState, transitionLabelToAdd, errorState, MTS.TransitionType.REQUIRED);
                             }
                         }

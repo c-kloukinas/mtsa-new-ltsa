@@ -20,7 +20,8 @@ public class TransitiveClosureUtils {
 
         // First, i have to prepare graph of transitions
         Set<Long> states = env.getStates();
-        DMatrixRMaj graph = new DMatrixRMaj(states.size()+1, states.size()+1);
+
+        DMatrixRMaj graph = new DMatrixRMaj(states.size(), states.size());
         double valueone= 1;
         for (Long source : states) {
             // i have to consider if -1 is a state
@@ -28,17 +29,18 @@ public class TransitiveClosureUtils {
                 String label = edge.getFirst();
                 Long dst = edge.getSecond();
 
-                if(source==-1)
-                    source= Long.valueOf(states.size());
                 if(dst==-1)
-                    dst= Long.valueOf(states.size());
+                    dst= (long) (states.size() - 1);
 
                 if (allowedLabels.contains(label)) {
                     graph.set(Math.toIntExact(source), Math.toIntExact(dst), valueone);
                 }
             }
-            if(source!=-1 && source!=Long.valueOf(states.size()))
+            if(source!=-1){
                 graph.set(source.intValue(), source.intValue(), 1);
+            }else{
+                graph.set((states.size() - 1), (states.size() - 1), 1);
+            }
 
         }
 
@@ -191,4 +193,6 @@ public class TransitiveClosureUtils {
         assertEquals(sourceLocal.keySet(), lts.getStates());
         return sourceLocal;
     }
+
+
 }

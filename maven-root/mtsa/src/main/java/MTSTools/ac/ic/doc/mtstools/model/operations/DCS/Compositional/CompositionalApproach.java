@@ -100,7 +100,7 @@ public class CompositionalApproach<State, Action> {
         while(machines.size()>1){
 
             k++;
-            machines = selfLoopRemoval2(machines);
+            machines = selfLoopRemoval(machines);
 
             /** Selecting sybsystem
              // subsys will return  < subsys, <alphabetOfMachines, localAlphabetOfMachines> >
@@ -110,7 +110,7 @@ public class CompositionalApproach<State, Action> {
              **/
             Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys  = SubSystemSelectionHeuristics.selectSubSystemSimple(machines, 2);
 
-            // Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
+            //Pair<Vector<CompactState>, Pair<Vector<String>, Vector<String>>> subsys = SubSystemSelectionHeuristics.selectSubSystemWithHeuristic(machines, "maxL");
 
             /* Statistics */
             writer.print("\n\n");
@@ -153,10 +153,7 @@ public class CompositionalApproach<State, Action> {
 
             goal = (ControllerGoal<String>) originalGoal.clone();
 
-            if(lastIteration){
-                controlled.add(localController);
-                break;
-            }
+
             controlled.add(localController);
             // machines.add(localController);
 
@@ -182,17 +179,16 @@ public class CompositionalApproach<State, Action> {
             // i want to check uncontrollable and local paths between states
             Set<String> allowedLabels = new HashSet<>(subsys.getSecond().getSecond());
             allowedLabels.removeAll(translatedControllableLabels);
-            //existUncontrollableLocalPathMatrix = new DMatrixRMaj(1,1);
             existUncontrollableLocalPathMatrix = searchPathsWithMatrix(localControllerMTS, allowedLabels, output);
             end = System.currentTimeMillis();
             output.outln("findPaths method finishes in " + (end-started) + "ms");
             statistics.endTransitiveClosure();
 
 
-            SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, output);
+            SyntEquivalence syntEq = new SyntEquivalence(totalTranslator, sourceWithLabel, existUncontrollableLocalPathMatrix, existUncontrollableLocalPath, output);
             List<Pair<Set<Long>, Set<Long>>> partition = syntEq.WSOE(localControllerMTS, subsys.getSecond(), translatedControllableLabels, goal.getFluents(), output);
             referenceStateToClass = syntEq.getReferenceStateToClass();
-            MTS<Long, String> minimisedEnv = syntEq.minimiseWithPartition(partition, localControllerMTS);
+            MTS<Long, String> minimisedEnv = syntEq.minimiseWithPartition(partition, localControllerMTS, subsys.getSecond().getSecond(), translatedControllableLabels);
             minimisedEnv.removeUnreachableStates();
             statesToBeFixed = NonDeterministicUtils.checkStatesToBeFixedForNonDeterminism(minimisedEnv);
 
@@ -205,13 +201,14 @@ public class CompositionalApproach<State, Action> {
                 Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> distinguisher
                         = NonDeterministicUtils.makeDistinguisher(minimisedEnv, localControllerMTS, partition, statesToBeFixed, totalTranslator, referenceStateToClass, output);
 
+                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+                controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
+
                 // apply inverse renaming to machines and controlled set
                 machines = inverseRenaming(machines, distinguisher.getValue0(), output);
                 controlled = inverseRenaming(controlled, distinguisher.getValue0(), output);
 
 
-                machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
-                controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
 
             }else{
@@ -226,7 +223,7 @@ public class CompositionalApproach<State, Action> {
         /** synthesise final composed plant **/
         if(machines.size()>1) throw new RuntimeException("Machines vector should have only one element.");
 
-/*
+
         MTS<Long, String> machineMTS = AutomataToMTSConverter.getInstance().convert(machines.get(0));
 
         // translate controllable goal events
@@ -245,31 +242,47 @@ public class CompositionalApproach<State, Action> {
         compositeState.compose(output);
 
         CompactState lastWinning = LocalSynt.localSynthesis(compositeState, originalGoal, new Vector<>(), compositeState.composition.getAlphabetV(), translatedControllableLabels, totalTranslator, output);
-        MTS<Long, String> lastWinningStates = LocalSynt.getWinningStatesFromEnv(compositeState, originalGoal, translatedControllableLabels, compositeState.composition.getAlphabetV(), output);
+        // MTS<Long, String> lastWinningStates = LocalSynt.getWinningStatesFromEnv(compositeState, originalGoal, translatedControllableLabels, compositeState.composition.getAlphabetV(), output);
 
 
-        if(lastWinningStates==null){
+        if(lastWinning==null){
             writer.write("FALLO");
             statistics.end();
             statistics.toString(writer);
             writer.close();
-        } */
+        }
+
+        statistics.end();
+        statistics.toString(writer);
+        writer.close();
+        return;
+
+            /*
 
 
 
         if (true) {
 
+            // check translations
+            for(CompactState controlledAutomata : controlled){
+                for(HashMap<String, String> translator : totalTranslator){
+                    for(String alphabetElem : controlledAutomata.getAlphabetV()){
+                        if(translator.containsValue(alphabetElem)){
+                            System.currentTimeMillis();
+                        }
+                    }
+                }
+            }
 
-
-            Vector<CompactState> newControlled = new Vector<CompactState>(controlled);
+            Vector<CompactState> newControlled = new Vector<CompactState>();
             for(CompactState controlledAutomata : controlled){
                 MTS<Long, String> toRemoveTransitions = AutomataToMTSConverter.getInstance().convert(controlledAutomata);
-                removeUnusedActions(toRemoveTransitions, new HashSet<>());
+                // removeUnusedActions(toRemoveTransitions, new HashSet<>());
                 newControlled.add(MTSToAutomataConverter.getInstance().convert(toRemoveTransitions, "machineComposed", false));
             }
 
 
-            // removeUnusedActions(lastWinningStates, new HashSet<>());
+
             // newControlled.add(lastWinning);
             compositeState.setMachines(newControlled);
             compositeState.compose(output);
@@ -280,9 +293,12 @@ public class CompositionalApproach<State, Action> {
             for(HashMap<String, String> translatorDict : totalTranslator){
                 translatedControllableLabels.addAll(NonDeterministicUtils.translateActions(translatedControllableLabels, translatorDict));
             }
+            translatedControllableLabels.retainAll(compositeState.composition.getAlphabetV());
             originalGoal.setControllableActions(translatedControllableLabels);
             renameGoal(goal, originalGoal, AutomataToMTSConverter.getInstance().convert(compositeState.composition));
 
+            PrintTransitions transitions = new PrintTransitions(compositeState.composition);
+            String fsp = transitions.getFSP(9000);
             CompactState synthesised = TransitionSystemDispatcher.synthesise(compositeState, originalGoal, output);
             // CompactState synthesised = null;
             // assertNotNull(synthesised);
@@ -298,12 +314,14 @@ public class CompositionalApproach<State, Action> {
 
 
             output.outln("Controller [" + synthesised.states.length + "] generated successfully.");
+
             //output.outln(statistics.toString());
 
         } else {
             output.outln("There is no controller for model " + compositeState.name + " for the given setting.");
             //output.outln(statistics.toString());
         }
+             */
     }
 
     private Vector<CompactState> selfLoopRemoval2(Vector<CompactState> machines) {
@@ -493,107 +511,6 @@ public class CompositionalApproach<State, Action> {
         return renamedMachines;
     }
 
-    private Triplet<HashMap<String, String>, MTS<Long, String>, MTS<Long, String>> makeDistinguisher(MTS<Long, String> minimised, MTS<Long, String> original, List<Pair<Set<Long>, Set<Long>>> partition, LTSOutput output) {
-
-        Set<Long> originalStates = original.getStates();
-        Set<Long> minimisedStates = minimised.getStates();
-
-        // renamedMinimised will be minimised automaton after non-deterministic fix and right renaming
-        MTSImpl<Long, String> renamedMinimised = new MTSImpl<>(minimised.getInitialState());
-        renamedMinimised.addStates(minimisedStates);
-
-        HashMap<String, String> translator = new HashMap<>();
-
-        // this method updates renamedMinimised only adding non-deterministic fixed transitions
-        // important: builds translator variable!
-        for(Long stateOfMinimised : minimisedStates){
-            fixNonDeterministic(stateOfMinimised, minimised, renamedMinimised, translator);
-        }
-
-        // now i have to update possible translation of deterministic transitions of all states
-        for(Long stateOfMinimised : minimisedStates){
-            if(!statesToBeFixed.keySet().contains(stateOfMinimised)){
-                BinaryRelation<String, Long> transitionsFromState = minimised.getTransitions(stateOfMinimised, MTS.TransitionType.REQUIRED);
-
-                for(Pair<String, Long> transition : transitionsFromState){
-                    String label = transition.getFirst();
-
-                    // if label has no translation
-                    if(!translator.values().contains(label)){
-                        renamedMinimised.addAction(label);
-                        renamedMinimised.addRequired(stateOfMinimised, label, transition.getSecond());
-                    }else{
-                        // label has a translation
-                        for(Map.Entry<String, String> translation : translator.entrySet()){
-                            if(translation.getValue().equals(label)){
-                                renamedMinimised.addAction(translation.getKey());
-                                renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
-                            }
-                        }
-                    }
-                }
-            }else{
-                BinaryRelation<String, Long> transitionsFromState = minimised.getTransitions(stateOfMinimised, MTS.TransitionType.REQUIRED);
-
-                for(Pair<String, Long> transition : transitionsFromState){
-                    String label = transition.getFirst();
-
-                    // if label has no translation
-                    if(translator.values().contains(label) ){
-                        // label has a translation
-                        for(Map.Entry<String, String> translation : translator.entrySet()){
-                            if(translation.getValue().equals(label) && !statesToBeFixed.get(stateOfMinimised).contains(label)){
-                                renamedMinimised.addAction(translation.getKey());
-                                renamedMinimised.addRequired(stateOfMinimised, translation.getKey(), transition.getSecond());
-                            }
-                        }
-                    }else{
-                        renamedMinimised.addAction(label);
-                        renamedMinimised.addRequired(stateOfMinimised, label, transition.getSecond());
-                    }
-                }
-            }
-        }
-
-
-        if(!totalTranslator.contains(translator))
-            totalTranslator.add(translator);
-
-
-        // if another state has a translated label without non-deterministic issues
-        // we have to rename label
-        HashSet<Triplet<Long, String, Long>> erasedTransitions = new HashSet<>();
-        for(Long state : minimisedStates){
-            BinaryRelation<String, Long> transitions = renamedMinimised.getTransitions(state, MTS.TransitionType.REQUIRED);
-            for(Pair<String, Long> transition : transitions){
-                String label = transition.getFirst();
-                if(translator.containsValue(label)){
-                    for(Map.Entry<String, String> translation : translator.entrySet()){
-                        if(translation.getValue().equals(label)){
-                            renamedMinimised.addRequired(state, translation.getKey(), transition.getSecond());
-                            erasedTransitions.add(new Triplet<>(state, label, transition.getSecond()));
-                        }
-                    }
-                }
-            }
-        }
-
-        for(Triplet<Long, String, Long> toErase : erasedTransitions){
-            renamedMinimised.removeRequired(toErase.getValue0(), toErase.getValue1(), toErase.getValue2());
-        }
-
-        removeUnusedActions(renamedMinimised, new HashSet<>());
-
-        // we will use translator to build translated original LTS
-        MTS<Long,String> translatedOriginal = translate(original, translator, renamedMinimised);
-        removeUnusedActions(translatedOriginal, new HashSet<>());
-
-        Triplet<HashMap<String, String>, MTS<Long,String>, MTS<Long,String>> result = new Triplet<HashMap<String, String>, MTS<Long,String>, MTS<Long,String>>(translator,
-                renamedMinimised,
-                translatedOriginal);
-
-        return result;
-    }
 
 
     // this method translates original LTS alphabet Sigma_1 to renamed alphabet Sigma_2
