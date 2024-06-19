@@ -2,7 +2,6 @@ package MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional;
 
 import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
 import MTSSynthesis.ar.dc.uba.model.language.Symbol;
-import MTSTools.ac.ic.doc.commons.collections.HierarchicalMap;
 import MTSTools.ac.ic.doc.commons.relations.BinaryRelation;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
@@ -26,6 +25,7 @@ public class SyntEquivalence {
     private HashSet<Triplet> repeatedTriplets = new HashSet<>();
     private boolean weak = false;
     private Map<Long, Map<Long, Boolean>>  existUncontrollableLocalPath;
+
 
 
     public SyntEquivalence(Vector<HashMap<String, String>> totalTranslator,
@@ -70,7 +70,7 @@ public class SyntEquivalence {
         }
 
         localLabels.removeAll(allInitiatingActions);
-        localLabels.removeAll(uncontrollableLabels);
+        // localLabels.removeAll(uncontrollableLabels);
 
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition
@@ -118,8 +118,8 @@ public class SyntEquivalence {
         if(isUncontrollableAction){
             for(Long end : splitter){
                 // lines 3 to 5 algorithm2
-                Set<Long> sourcesByUncontrollableLocalPath = sourceWithLabel.get(end).getOrDefault(action, new HashSet<>());
-                // Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath2(end, action, isLocalAction);
+                //Set<Long> sourcesByUncontrollableLocalPath = sourceWithLabel.get(end).getOrDefault(action, new HashSet<>());
+                Set<Long> sourcesByUncontrollableLocalPath = getSourcesByUncontrollableLocalPath2(end, action, isLocalAction);
                 for(Long source : sourcesByUncontrollableLocalPath){
                     // line 4 of algorithm
                     // 4: move src to split list in [src]
@@ -505,12 +505,11 @@ public class SyntEquivalence {
 
 
     public MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
-                                                   MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels) {
+                                                   MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
 
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
         for(int i=0; i<partition.size(); i++ ) result.addState((long) i);
-
 
         Long classIndex= 0L;
         Long initialState = (long) -1;
@@ -537,6 +536,19 @@ public class SyntEquivalence {
                         if(!localAlphabet.contains(label)){
                             result.addAction(label);
                             result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                        }else{
+                            if(translatorControllable.keySet().contains(label)){
+                                String translatedLabel = "c_" + label;
+                                translatorControllable.put(translatedLabel, translatorControllable.get(label));
+                                result.addAction(translatedLabel);
+                                result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
+                            }else{
+                                String translatedLabel = "c_" + label;
+                                translatorControllable.put(translatedLabel, label);
+                                result.addAction(translatedLabel);
+                                result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
+                            }
+
                         }
                     }
                 }
