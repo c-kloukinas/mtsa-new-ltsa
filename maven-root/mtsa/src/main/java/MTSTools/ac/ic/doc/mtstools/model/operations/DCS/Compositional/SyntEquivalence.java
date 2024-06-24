@@ -13,8 +13,7 @@ import org.javatuples.Triplet;
 import java.util.*;
 
 import static MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.Utils.translateFromOriginal;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import static org.junit.Assert.*;
 
 public class SyntEquivalence {
 
@@ -70,7 +69,6 @@ public class SyntEquivalence {
         }
 
         localLabels.removeAll(allInitiatingActions);
-        // localLabels.removeAll(uncontrollableLabels);
 
         // partition = List < (splitlist, states) >
         List<Pair<Set<Long>, Set<Long>>> partition
@@ -462,8 +460,6 @@ public class SyntEquivalence {
                 }
             }
 
-
-
             // now we want to check if intermediateSources have a predecessor taking "action" label
             for(Long intermediateSource : intermediateSources){
                 Long adaptedIntermediateSource = intermediateSource;
@@ -520,6 +516,7 @@ public class SyntEquivalence {
             if(statesInClass.contains(Long.valueOf(0))) initialState = classIndex;
 
             for(Long state : statesInClass){
+                // classIndex = referenceStateToClass.get(state);
                 BinaryRelation<String, Long> stateEnvTransitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
                 for(Pair<String, Long> transition : stateEnvTransitions){
                     String label = transition.getFirst();
@@ -530,25 +527,18 @@ public class SyntEquivalence {
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else{
-                        if(!localAlphabet.contains(label) && !translatedControllableLabels.contains(label) && dstState!=state){
-                            System.currentTimeMillis();
-                        }
                         if(!localAlphabet.contains(label)){
                             result.addAction(label);
                             result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-                        }else{
-                            if(translatorControllable.keySet().contains(label)){
-                                String translatedLabel = "c_" + label;
-                                translatorControllable.put(translatedLabel, translatorControllable.get(label));
-                                result.addAction(translatedLabel);
-                                result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
-                            }else{
-                                String translatedLabel = "c_" + label;
-                                translatorControllable.put(translatedLabel, label);
-                                result.addAction(translatedLabel);
-                                result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
-                            }
-
+                            if(translatedControllableLabels.contains(label))
+                                System.currentTimeMillis();
+                        }else if(!translatedControllableLabels.contains(label)){
+                            // is an uncontrollable local label
+                            assertFalse(translatorControllable.containsKey(label));
+                            String translatedLabel = "c_" + label;
+                            translatorControllable.put(translatedLabel, label);
+                            result.addAction(translatedLabel);
+                            result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
                         }
                     }
                 }

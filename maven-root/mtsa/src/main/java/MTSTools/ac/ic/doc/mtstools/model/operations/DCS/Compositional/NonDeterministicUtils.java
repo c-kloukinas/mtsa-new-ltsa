@@ -71,8 +71,6 @@ public class NonDeterministicUtils {
             fixNonDeterministic(stateOfMinimised, minimised, renamedMinimised, translator, statesToBeFixed);
         }
 
-
-
         // now i have to update possible translation of deterministic transitions of all states
         for(Long stateOfMinimised : minimisedStatesDeterministic){
             assertFalse(statesToBeFixed.containsKey(stateOfMinimised));
@@ -103,34 +101,11 @@ public class NonDeterministicUtils {
             totalTranslator.add(translator);
 
 
-        // if another state has a translated label without non-deterministic issues
-        // we have to rename label
-        /* HashSet<Triplet<Long, String, Long>> erasedTransitions = new HashSet<>();
-        for(Long state : minimisedStates){
-            BinaryRelation<String, Long> transitions = renamedMinimised.getTransitions(state, MTS.TransitionType.REQUIRED);
-            for(Pair<String, Long> transition : transitions){
-                String label = transition.getFirst();
-                if(translator.containsValue(label)){
-                    for(Map.Entry<String, String> translation : translator.entrySet()){
-                        if(translation.getValue().equals(label)){
-                            renamedMinimised.addRequired(state, translation.getKey(), transition.getSecond());
-                            erasedTransitions.add(new Triplet<>(state, label, transition.getSecond()));
-                        }
-                    }
-                }
-            }
-        }
-
-        for(Triplet<Long, String, Long> toErase : erasedTransitions){
-            renamedMinimised.removeRequired(toErase.getValue0(), toErase.getValue1(), toErase.getValue2());
-        } */
-
-        Utils.removeUnusedActions(renamedMinimised, new HashSet<>());
+        // Utils.removeUnusedActions(renamedMinimised, new HashSet<>());
 
         // we will use translator to build translated original LTS
         MTS<Long,String> translatedOriginal = translate(original, translator, renamedMinimised, referenceStateToClass);
         Utils.removeUnusedActions(translatedOriginal, new HashSet<>());
-
 
         return new Triplet<HashMap<String, String>, MTS<Long,String>, MTS<Long,String>>(translator,
                 renamedMinimised,

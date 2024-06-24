@@ -19,6 +19,7 @@ import ltsa.lts.LTSOutput;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class LocalSynt {
 
@@ -110,6 +111,7 @@ public class LocalSynt {
 
         Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
         /**  I want to set new controllable actions **/
+        totalAlphabet.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
         Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
         Set<String> uncontrollableLocalAlphabet = new HashSet<>(localAlphabet);
         uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);
@@ -117,9 +119,24 @@ public class LocalSynt {
         newControllableActions.addAll(sharedAlphabet);
 
         // translating controllable actions
-        newControllableActions.retainAll(machineToControl.getAlphabetV());
+        newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
         goal.setControllableActions(newControllableActions);
 
+    }
+
+    private static Set<String> getLabelsOfActiveTransitions(MTS<Long, String> env) {
+
+        Set<String> labels = new HashSet<String>();
+        Set<Long> toConvertStates = env.getStates();
+
+        for(Long state : toConvertStates){
+            BinaryRelation<String, Long> transitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                labels.add(transition.getFirst());
+            }
+        }
+
+        return labels;
     }
 
     /**
@@ -162,9 +179,18 @@ public class LocalSynt {
                 if(!fluentHasAction)
                     return Formula.TRUE_FORMULA;
 
+
+                Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
+                Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, totalTranslator);
+                // Filter the set to include only strings that start with "c_"
+                Set<String> filteredStrings = totalAlphabet.stream()
+                        .filter(s -> s.startsWith("c_"))
+                        .collect(Collectors.toSet());
+                translatedTerminatingActions.addAll(filteredStrings);
+
                 return new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
                         Utils.stringToSymbol(translatedInitiatingActions),
-                        ((FluentPropositionalVariable) formula).getFluent().getTerminatingActions(), false));
+                        Utils.stringToSymbol(translatedTerminatingActions), false));
 
             }else{
                 return Formula.TRUE_FORMULA;

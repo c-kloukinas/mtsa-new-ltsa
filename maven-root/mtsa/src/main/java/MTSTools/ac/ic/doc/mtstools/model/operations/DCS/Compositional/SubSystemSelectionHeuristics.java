@@ -33,11 +33,11 @@ public class SubSystemSelectionHeuristics {
 
                 if(countMachines < i){
                     machinesToCompose.add(machine);
-                    sharedAlphabet.addAll(machineAlphabet);
-                    localAlphabet.addAll(machineAlphabet);
+                    sharedAlphabet.addAll(machineAlphabetActive);
+                    localAlphabet.addAll(machineAlphabetActive);
                     countMachines++;
                 }else{
-                    localAlphabet.removeAll(machineAlphabet);
+                    localAlphabet.removeAll(machineAlphabetActive);
                 }
             }
         }
