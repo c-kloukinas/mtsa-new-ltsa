@@ -85,6 +85,9 @@ public class DFSCompositionEngine implements CompositionEngine {
 		int[] state = coder.decode(getNextState());
 		analysed.markNextState(ctx.stateCount++);
 
+		// add information for ROLES feature of ML to context
+		ctx.addStateToComponentSubmachines(ctx.stateCount - 1, state, ctx.sm);
+
 		// determine eligible transitions
 		List transitions = ModelExplorer.eligibleTransitions(ctx, state);
 		if (transitions == null) {

@@ -1879,6 +1879,14 @@ public class TransitionSystemDispatcher {
     }
 
     public static void synthesise(CompositeState compositeState, LTSOutput output) {
+        List<LTS<Long, String>> ltss = new ArrayList<>();
+        for (CompactState automata : compositeState.getMachines()) {
+            LTS<Long, String> lts = new LTSAdapter<>(
+                    AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
+            ((LTSAdapter<Long, String>) lts).stateToSubmachine = automata.stateToSubmachine;
+            ltss.add(lts);
+        }
+
         CompactState composition = compositeState.getComposition();
         if (composition != null) {
             if (compositeState.goal != null) {

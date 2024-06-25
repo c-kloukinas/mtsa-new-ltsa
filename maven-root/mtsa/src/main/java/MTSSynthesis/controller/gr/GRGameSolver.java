@@ -79,8 +79,6 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
     /**
      * @param state           , is the state we're evaluating
      * @param succ
-     * @param guaranteeId
-     * @param nextGuaranteeId
      * @param mayIncrease
      * @return
      */
@@ -144,30 +142,23 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
         Set<S> winningStates = this.getWinningStates();
 
         for (S state : winningStates) {
-            for (int guaranteeId = 1; guaranteeId <= getGRGoal()
-                    .getGuaranteesQuantity(); guaranteeId++) {
-                StrategyState<S, Integer> source = new StrategyState<S, Integer>(
-                        state, guaranteeId);
+            for (int guaranteeId = 1; guaranteeId <= getGRGoal().getGuaranteesQuantity(); guaranteeId++) {
+                StrategyState<S, Integer> source = new StrategyState<>(state, guaranteeId);
 
-                int nextMemoryToConsider = this.getNextGuaranteeStrategy(
-                        guaranteeId, state);
+                int nextMemoryToConsider = this.getNextGuaranteeStrategy(guaranteeId, state);
 
                 // If either a guarantee or a failure was just visited then it
                 // is ok for the successor of state to have higher rank.
-                boolean rankMayIncrease = getGRGoal().getGuarantee(guaranteeId)
-                        .contains(state)
+                boolean rankMayIncrease = getGRGoal().getGuarantee(guaranteeId).contains(state)
                         || getGRGoal().getFailures().contains(state);
 
-                Set<StrategyState<S, Integer>> successors = new HashSet<StrategyState<S, Integer>>();
+                Set<StrategyState<S, Integer>> successors = new HashSet<>();
 
-                this.addUncontrollableSuccesors(state, source,
-                        nextMemoryToConsider, rankMayIncrease, successors);
+                this.addUncontrollableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors);
 
-                this.addControllableSuccesors(state, source,
-                        nextMemoryToConsider, rankMayIncrease, successors);
+                this.addControllableSuccesors(state, source, nextMemoryToConsider, rankMayIncrease, successors);
 
-                Validate.notEmpty(successors, "\n State:" + source
-                        + " should have at least one successor.");
+                Validate.notEmpty(successors, "\n State:" + source + " should have at least one successor.");
                 result.addSuccessors(source, successors);
             }
         }
@@ -178,12 +169,9 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
                                               StrategyState<S, Integer> source, int nextMemoryToConsider,
                                               boolean rankMayIncrease, Set<StrategyState<S, Integer>> successors) {
         for (S succ : this.getGame().getUncontrollableSuccessors(state)) {
-            Validate.isTrue(this.isBetterThan(source,
-                    new StrategyState<S, Integer>(succ, nextMemoryToConsider),
-                    rankMayIncrease), "State: " + succ
-                    + " must have a better rank than state: " + state);
-            StrategyState<S, Integer> target = new StrategyState<S, Integer>(
-                    succ, nextMemoryToConsider);
+            StrategyState<S, Integer> target = new StrategyState<>(succ, nextMemoryToConsider);
+            Validate.isTrue(this.isBetterThan(source, target, rankMayIncrease),
+                    "State: " + succ + " must have a better rank than state: " + state);
             successors.add(target);
         }
     }
@@ -192,21 +180,14 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
                                             StrategyState<S, Integer> source, int nextMemoryToConsider,
                                             boolean rankMayIncrease, Set<StrategyState<S, Integer>> successors) {
         for (S succ : this.getGame().getControllableSuccessors(state)) {
-            if (this.isBetterThan(source, new StrategyState<S, Integer>(succ,
-                    nextMemoryToConsider), rankMayIncrease)) {
-                Validate.isTrue(this.isWinning(succ), "state: " + succ
-                        + " it's not winning.");
-                StrategyState<S, Integer> target = new StrategyState<S, Integer>(
-                        succ, nextMemoryToConsider);
+            StrategyState<S, Integer> target = new StrategyState<>(succ, nextMemoryToConsider);
+
+            if (this.isBetterThan(source, target, rankMayIncrease)) {
+                Validate.isTrue(this.isWinning(succ), "state: " + succ + " it's not winning.");
                 successors.add(target);
-            } else if (getGRGoal().buildPermissiveStrategy()
-                    && this.isWinning(succ)) {
-                StrategyState<S, Integer> target = new StrategyState<S, Integer>(
-                        succ, nextMemoryToConsider);
+            } else if (getGRGoal().buildPermissiveStrategy() && this.isWinning(succ)) {
                 successors.add(target);
-                this.getWorseRank()
-                        .add(new Pair<StrategyState<S, Integer>, StrategyState<S, Integer>>(
-                                source, target));
+                this.getWorseRank().add(new Pair<>(source, target));
             }
         }
     }
@@ -223,10 +204,8 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
         // TODO: getNExtGuarantee should get a strategy state?
         GRRank bestRank = this.getBestFromSuccessors(state, guarantee);
 
-        if (getGRGoal().getGuarantee(guarantee).contains(state)
-                || getGRGoal().getFailures().contains(state)) {
-            GRRankContext initialGuaranteeContext = this.getRankSystem()
-                    .getContext(strategyState);
+        if (getGRGoal().getGuarantee(guarantee).contains(state) || getGRGoal().getFailures().contains(state)) {
+            GRRankContext initialGuaranteeContext = this.getRankSystem().getContext(strategyState);
 
             // In this case, the infinity value of bestRank and returnRank may
             // be different.
@@ -239,8 +218,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
                 // for this guaranteeId the rank is "zero"
                 return new GRRank(initialGuaranteeContext);
             }
-        } else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(
-                state)) {
+        } else if (getGRGoal().getAssumption(bestRank.getAssume()).contains(state)) {
             bestRank.increase();
         }
 
@@ -262,7 +240,7 @@ public abstract class GRGameSolver<S> extends RankBasedGameSolver<S, Integer> {
     }
 
     @Override
-    protected Rank getRank(StrategyState<S, Integer> strategyState) {
+    public Rank getRank(StrategyState<S, Integer> strategyState) {
         return this.getRankSystem().getRank(strategyState);
     }
 

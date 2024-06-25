@@ -28,6 +28,9 @@ public class CompositionEngineCommon {
 			// TODO compTrans is only nondeterministic, need to create some probabilistic transitions
 			if (next instanceof int[]) {
 				ctx.compTrans.add(ctx.stateCount - 1, code, nextState[ctx.Nmach]);
+
+				// information for ROLES features for ML
+				ctx.addStateToComponentSubmachines(ctx.stateCount - 1, nextState, ctx.sm);
 			} else {
 				ctx.compTrans.add(ctx.stateCount - 1, code, nextState[ctx.Nmach],
 								  ProbabilisticTransition.composeBundles(nextProbTr.sourceStates, nextProbTr.sourceBundles),

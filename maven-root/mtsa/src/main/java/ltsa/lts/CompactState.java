@@ -13,12 +13,20 @@ public class CompactState implements Automata {
     public int maxStates;
     public String[] alphabet;
     public EventState[] states; // each state is to a vector of <event, nextstate>
+
+    // information for ROLES feature for ML //TODO refactor ------------------
     public HashMap<Integer, String> stateToSubmachine;
+    // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
+    public Map<Integer, String[]> statesToComponentsSubmachines;
+    public CompactState[] components;
+    public Map<Integer, int[]> statesToComponentStates;
+    //-------------------------------------------------------------------------
+
     private String mtsControlProblemAnswer;
 
     /* AMES: Promoted visibility to public. */
     public int endseq = -9999; //number of end of sequence state if any
-	private StateCodec coder;
+    private StateCodec coder;
 	private MyHashStack stateMap; // TODO: refactor
 
     public CompactState() {
@@ -55,6 +63,15 @@ public class CompactState implements Automata {
         this.coder = coder;
 
         this.stateMap = (MyHashStack) statemap;
+    }
+
+    public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence, StateCodec coder,
+                        Map<Integer, int[]> statesToComponentStates, Map<Integer, String[]> statesToComponentsSubmachines,
+                        CompactState[] components) {
+        this(size, name, statemap, transitions, alphabet, endSequence, coder);
+        this.statesToComponentStates = statesToComponentStates;
+        this.statesToComponentsSubmachines = statesToComponentsSubmachines;
+        this.components = components;
     }
 
     public void removeAtActions(){

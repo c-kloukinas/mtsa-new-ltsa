@@ -18,6 +18,28 @@ public class ModelExplorerContext {
 	public MyList compTrans;									// list of transitions
 	public boolean[] violated;									// true if this property already violated
 	public String[] actionName;
-	
+
+	// information for ROLES feature for ML //TODO refactor
+	// here component refers to the Plant's submachines and
+	// submachines refers to the Process' names on the specification for each machine
+	// ex. Philosopher = IDLE, ... (IDLE would be a "submachine" and the Philosopher one of the Plant's components)
+	public Map<Integer, String[]> statesToComponentsSubmachines = new java.util.HashMap<>();
+	// plant state numbers to component state numbers
+	public Map<Integer, int[]> statesToComponentStates = new java.util.HashMap<>();
+	public void addStateToComponentSubmachines(int state, int[] componentStates, CompactState[] components) {
+		// the last index of componentStates is the action number so we don't want to include it
+		componentStates = java.util.Arrays.copyOf(componentStates, componentStates.length - 1);
+		if (!statesToComponentStates.containsKey(state)){
+			statesToComponentStates.put(state, componentStates);
+
+			String[] submachineNames = new String[components.length];
+			for (int i = 0; i < componentStates.length; i++) {
+				CompactState component = components[i];
+				submachineNames[i] = component.stateToSubmachine.get(componentStates[i]);
+			}
+			statesToComponentsSubmachines.put(state, submachineNames);
+		}
+	}
+
 	public String[] legalityActions;
 }

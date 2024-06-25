@@ -1,7 +1,8 @@
 package MTSSynthesis.controller;
 
-import java.util.HashSet;
-import java.util.Set;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -59,13 +60,23 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 			MTS<StrategyState<S, Integer>, A> result = GameStrategyToMTSBuilder.getInstance().buildMTSFrom(plant, strategy, worseRank, maxLazyness);
 			
 			result.removeUnreachableStates();
+
+			// Feature calculator for NN learning
+			// save rank information of each state for NN training
+			HashMap<StrategyState<S, Integer>, GRRank> rankMap = new HashMap<>();
+			for (StrategyState<S, Integer> state : strategy.getStates()) {
+				GRRank stateRank = (GRRank) grSolver.getRank(state);
+				rankMap.put(state, stateRank);
+			}
+			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<S, A>(plant, goal, rankMap);
+			featureCalculator.outputCsvWithFeatures();
+
 			return result;
 		} else {
 			return null;
 		}
 	}
 
-	
 
 	/* (non-Javadoc)
 	 * @see controller.LTSControllerSynthesiser#checkAssumptionsCompatibility(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)
