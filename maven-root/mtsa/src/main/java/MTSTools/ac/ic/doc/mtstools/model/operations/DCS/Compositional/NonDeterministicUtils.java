@@ -14,7 +14,7 @@ import static org.junit.Assert.*;
 public class NonDeterministicUtils {
 
 
-    public static HashMap<Long, Set<String>> checkStatesToBeFixedForNonDeterminism(MTS<Long, String> env) {
+    public static HashMap<Long, Set<String>> checkStatesToBeFixedForNonDeterminism(MTS<Long, String> env, Map<String, String> translatorControllable) {
         HashMap<Long, Set<String>> statesToBeFixed = new HashMap<Long, Set<String>>();
         Set<String> repeatedTransitions = new HashSet<>();
 
@@ -25,7 +25,9 @@ public class NonDeterministicUtils {
                 if (repeatedTransitions.contains(transitionLabel)) {
                     statesToBeFixed.computeIfAbsent(state, k -> new HashSet<>()).add(transitionLabel);
                 }
+
                 repeatedTransitions.add(transitionLabel);
+
             }
         }
 

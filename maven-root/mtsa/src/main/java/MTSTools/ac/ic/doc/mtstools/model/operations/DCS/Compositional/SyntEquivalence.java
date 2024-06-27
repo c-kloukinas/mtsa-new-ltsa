@@ -504,8 +504,8 @@ public class SyntEquivalence {
     }
 
 
-    public MTS<Long, String> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
-                                                   MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
+    public Pair<MTS<Long, String>, MTS<Long, String>> minimiseWithPartition(List<Pair<Set<Long>, Set<Long>>> partition,
+                                                                            MTS<Long, String> env, Vector<String> localAlphabet, HashSet<String> translatedControllableLabels, Map<String, String> translatorControllable) {
 
 
         MTS<Long, String> result = new MTSImpl<Long, String>(0L);
@@ -513,6 +513,8 @@ public class SyntEquivalence {
 
         Long classIndex= 0L;
         Long initialState = (long) -1;
+
+        boolean minimizationBy;
 
         for(Pair<Set<Long>, Set<Long>> equivalenceClass : partition){
 
@@ -526,29 +528,16 @@ public class SyntEquivalence {
                     Long dstState = transition.getSecond();
                     Long dstClass = referenceStateToClass.get(dstState);
 
-                    if(!classIndex.equals(dstClass)){
+                    if(!classIndex.equals(dstClass) || !localAlphabet.contains(label) || translatedControllableLabels.contains(label)){
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else{
-                        if(!localAlphabet.contains(label) && !translatedControllableLabels.contains(label) && dstState!=state){
-                            System.currentTimeMillis();
-                        }
-                        if(!localAlphabet.contains(label)){
+                        if(false){
+                        //if(!classHasOutgoingTransition(statesInClass, classIndex, label, env)){
+                            String translatedLabel = "c_" + label;
+                            translatorControllable.put(translatedLabel, label);
                             result.addAction(label);
                             result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
-                        }else{
-                            if(translatorControllable.keySet().contains(label)){
-                                String translatedLabel = "c_" + label;
-                                translatorControllable.put(translatedLabel, translatorControllable.get(label));
-                                result.addAction(translatedLabel);
-                                result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
-                            }else{
-                                String translatedLabel = "c_" + label;
-                                translatorControllable.put(translatedLabel, label);
-                                result.addAction(translatedLabel);
-                                result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
-                            }
-
                         }
                     }
                 }
@@ -556,9 +545,27 @@ public class SyntEquivalence {
             classIndex++;
         }
 
+        // if there is a class with no-determinism problem, i must delete self-loop transition
+        
+
         if(initialState!=-1) result.setInitialState(Long.valueOf(initialState));
 
-        return result;
+        return new Pair<>(result, null);
+    }
+
+    private boolean classHasOutgoingTransition(Set<Long> statesInClass, Long srcClass, String label, MTS<Long, String> env) {
+
+        for(Long state : statesInClass){
+            BinaryRelation<String, Long> stateEnvTransitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : stateEnvTransitions){
+                String labelTransition = transition.getFirst();
+                Long dstState = transition.getSecond();
+                Long dstClass = referenceStateToClass.get(dstState);
+                if(labelTransition.equals(label) && !dstClass.equals(srcClass))
+                    return true;
+            }
+        }
+        return false;
     }
 
     private Set<Long> getUncontrollableLocalsDstOf(Long source, Set<String> controllableActions, Vector<String> localLabels) {
