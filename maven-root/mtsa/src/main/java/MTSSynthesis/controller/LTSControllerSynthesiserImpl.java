@@ -1,7 +1,5 @@
 package MTSSynthesis.controller;
 
-import java.io.FileWriter;
-import java.io.IOException;
 import java.util.*;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -23,10 +21,12 @@ import MTSSynthesis.controller.util.GRGameBuilder;
 import MTSSynthesis.controller.util.GameStrategyToMTSBuilder;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+import ltsa.lts.CompactState;
 
 public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesiser<S,A> {
 
-  private GRGame<S> game;
+	public CompactState controller;
+	private GRGame<S> game;
   
 	/* (non-Javadoc)
 	 * @see controller.LTSControllerSynthesiser#synthesise(ac.ic.doc.mtstools.model.MTS, controller.model.ControllerGoal)
@@ -68,7 +68,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 				GRRank stateRank = (GRRank) grSolver.getRank(state);
 				rankMap.put(state, stateRank);
 			}
-			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<S, A>(plant, goal, rankMap);
+			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<S, A>(plant, goal, rankMap, controller);
 			featureCalculator.outputCsvWithFeatures();
 
 			return result;

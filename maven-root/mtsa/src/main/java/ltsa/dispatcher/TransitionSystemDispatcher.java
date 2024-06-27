@@ -1883,7 +1883,12 @@ public class TransitionSystemDispatcher {
         for (CompactState automata : compositeState.getMachines()) {
             LTS<Long, String> lts = new LTSAdapter<>(
                     AutomataToMTSConverter.getInstance().convert(automata), TransitionType.REQUIRED);
-            ((LTSAdapter<Long, String>) lts).stateToSubmachine = automata.stateToSubmachine;
+
+            // for ROLES feature for ML //TODO refactor
+            LTSAdapter<Long, String> lts_adapter = ((LTSAdapter<Long, String>) lts);
+            lts_adapter.stateToSubmachine = automata.stateToSubmachine;
+            //------------------------------------------------------------------------
+
             ltss.add(lts);
         }
 
@@ -2037,6 +2042,8 @@ public class TransitionSystemDispatcher {
             MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
             MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
+
+
             // If we are solving BGR
             if (goal.getBuchi().size() > 0) {
                 BGRControlProblem<Long, String> cp = new BGRControlProblem<>(plant, goal);
@@ -2064,7 +2071,8 @@ public class TransitionSystemDispatcher {
                 }
             } else {
                 ControllerSynthesisFacade<Long, String, Integer> facade = new ControllerSynthesisFacade<>();
-                synthesised = facade.synthesiseController(plant, goal);
+                synthesised = facade.synthesiseControllerWithPlantInformation(plant, goal, c);
+                // TODO move the feature calculation here and remove method synthesiseControllerWithPlantInformation
 
                 if (synthesised == null) {
                     output.outln("There is no controller for model " + compositeState.name + " for the given setting.");

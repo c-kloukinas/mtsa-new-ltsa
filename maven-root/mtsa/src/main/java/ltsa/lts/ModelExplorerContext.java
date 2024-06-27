@@ -29,13 +29,28 @@ public class ModelExplorerContext {
 	public void addStateToComponentSubmachines(int state, int[] componentStates, CompactState[] components) {
 		// the last index of componentStates is the action number so we don't want to include it
 		componentStates = java.util.Arrays.copyOf(componentStates, componentStates.length - 1);
+
+		if (components.length == 1 && components[0].statesToComponentStates != null) {
+			// this is already a composition, the information of statesToComponentStates is already there
+			return;
+		}
+		if(components.length>0 && components[0].name.equals(" ")){
+			// this is composition with fluents from ltsa.control.util.ControllerUtils.embedFluents
+			// TODO here is where we need to add the goal hints?
+			return;
+		}
+
 		if (!statesToComponentStates.containsKey(state)){
 			statesToComponentStates.put(state, componentStates);
 
 			String[] submachineNames = new String[components.length];
 			for (int i = 0; i < componentStates.length; i++) {
 				CompactState component = components[i];
-				submachineNames[i] = component.stateToSubmachine.get(componentStates[i]);
+				if(component.stateToSubmachine == null) {
+					System.err.println("WARNING: stateToSubmachine for component " + component.name + " is null.");
+				} else {
+					submachineNames[i] = component.stateToSubmachine.get(componentStates[i]);
+				}
 			}
 			statesToComponentsSubmachines.put(state, submachineNames);
 		}

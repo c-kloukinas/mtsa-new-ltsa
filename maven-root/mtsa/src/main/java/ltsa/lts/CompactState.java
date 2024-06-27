@@ -512,9 +512,20 @@ public class CompactState implements Automata {
         System.arraycopy(alphabet, 0, m.alphabet, 0, alphabet.length);
         m.maxStates = maxStates;
         //   m.states = states.clone();
+
+        // information for ROLES feature for ML
         if(stateToSubmachine != null)
             m.stateToSubmachine = new HashMap<>(stateToSubmachine);
         else m.stateToSubmachine = null;
+
+        // information for ROLES feature for ML, when the CompactState is a composition of components
+        if(statesToComponentsSubmachines != null){
+            m.statesToComponentsSubmachines = new HashMap<>(statesToComponentsSubmachines);
+            m.components = components;
+            m.statesToComponentStates = new HashMap<>(statesToComponentStates);
+        }
+        else m.statesToComponentsSubmachines = null;
+
 
         m.states = new EventState[maxStates];
 //        for (int i = 0; i < states.length; i++) {

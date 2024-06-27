@@ -6,6 +6,7 @@ import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControlProblem;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSSynthesis.controller.model.gr.GRGame;
+import ltsa.lts.CompactState;
 
 public class ControllerSynthesisFacade<S, A, M> {
 	//TODO Dependency Injection
@@ -14,7 +15,15 @@ public class ControllerSynthesisFacade<S, A, M> {
 	public MTS<StrategyState<S, Integer>, A> synthesiseController(MTS<S, A> mts, ControllerGoal<A> goal) {
 		MTS<StrategyState<S, Integer>, A> synthesised = synthesiser.synthesiseGR(mts, goal);
 		return synthesised;
-	}	
+	}
+
+	public MTS<StrategyState<S, Integer>, A> synthesiseControllerWithPlantInformation(MTS<S, A> mts,
+																					  ControllerGoal<A> goal,
+																					  CompactState controller){
+		synthesiser.controller = controller;
+		MTS<StrategyState<S, Integer>, A> synthesised = synthesiser.synthesiseGR(mts, goal);
+		return synthesised;
+	}
 
 	public boolean checkAssumptionsCompatibility(MTS<S, A> mts, ControllerGoal<A> goal) {
 		return synthesiser.checkGRAssumptionsCompatibility(mts, goal);
