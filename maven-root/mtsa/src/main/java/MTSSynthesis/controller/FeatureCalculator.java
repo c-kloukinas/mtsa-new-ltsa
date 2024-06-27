@@ -15,19 +15,22 @@ public class FeatureCalculator<S, A> {
 
     private final MTS<S, A> plant;
     private final ControllerGoal<A> goal;
-    private final HashMap<StrategyState<S, Integer>, GRRank> rankMap;
-    private final Set<StrategyState<S, Integer>> states;
     private final Map<Integer, String[]> plantStatesToComponentsSubmachines;
     private final CompactState[] plantComponents;
     private final Map<Integer, int[]> plantStatesToComponentStates;
+    private final HashMap<S, GRRank> plantStatesToRanking;
+    private final List<List<String>> outputInfo;
 
     private List<String> features = new ArrayList<>();
 
     public FeatureCalculator(MTS<S, A> plant, ControllerGoal<A> goal, HashMap<StrategyState<S, Integer>, GRRank> rankMap, CompactState controller) {
         this.plant = plant;
         this.goal = goal;
-        this.rankMap = rankMap;
-        this.states = rankMap.keySet(); // TODO encontrar la manera de relacionar StrategyState con estados de la planta
+
+        this.plantStatesToRanking = new HashMap<>();
+        for (StrategyState<S, Integer> strategyState : rankMap.keySet()) {
+            this.plantStatesToRanking.put(strategyState.getState(), rankMap.get(strategyState));
+        }
 
         assert controller.components.length > 0; // controller should have at least one component
         //controller.components[0] == "Plant"
@@ -36,38 +39,45 @@ public class FeatureCalculator<S, A> {
         this.plantStatesToComponentStates = controller.statesToComponentStates;
 
         // queremos armar una tabla
-        // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_succ (roles) | feature1 | feature2 | ... | featureN |
+        // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_child (roles) | feature1 | feature2 | ... | featureN |
         List<List<String>> rows = new ArrayList<>();
-        for (StrategyState<S, Integer> state : states) { // TODO ojo, state tiene que ser estado de la planta, no de la estrategia?
-            for (Pair<A, S> transition : plant.getTransitions(state.getState(), MTS.TransitionType.REQUIRED)) {
+
+        for (S state : plant.getStates()){
+            for (Pair<A, S> transition : plant.getTransitions(state, MTS.TransitionType.REQUIRED)) {
                 List<String> row = new ArrayList<>();
-                row.add(state.getState().toString());
+                row.add(state.toString());
 
                 A action = transition.getFirst();
                 S child = transition.getSecond();
                 row.add(action.toString());
                 row.add(child.toString());
 
-                GRRank rank = rankMap.get(state); // TODO es el ranking del state o del child? como obtenemos el StrategyState del child?
+                GRRank rank = plantStatesToRanking.get(state);
                 row.add(rank.toString());
-                rows.add(row);
 
-                // TODO ROLES, para obtener los roles necesitamos que sea desde un estado de la planta, no de la estrategia
+                String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
+                row.add(Arrays.toString(stateRoles));
+
+                // TODO abstract the action (remove index if any)
+                row.add(action.toString());
+
+                String[] childRoles = plantStatesToComponentsSubmachines.get(child.hashCode());
+                row.add(Arrays.toString(childRoles));
+
+                rows.add(row);
             }
         }
+
+        this.outputInfo = rows;
     }
 
     public void outputCsvWithFeatures() {
-        // output to a file for now
-        try (FileWriter writer = new FileWriter("out/ranking.csv")) { // TODO nombre temporal
-            writer.append("state;rank\n");
-            for (Map.Entry<StrategyState<S, Integer>, GRRank> entry : rankMap.entrySet()) {
-                StrategyState<S, Integer> state = entry.getKey();
-                GRRank rank = entry.getValue();
-                writer.append(state.getState().toString())
-                        .append(';')
-                        .append(rank.toString())
-                        .append('\n');
+        // output to a csv file for now
+        try (FileWriter writer = new FileWriter("features.csv")) {
+            writer.append("state,action,child,rank,abstract_state,abstract_action,abstract_child");
+            for (List<String> row : outputInfo) {
+                writer.write(String.join(",", row));
+                writer.write("\n");
             }
         } catch (IOException e) {
             e.printStackTrace();
