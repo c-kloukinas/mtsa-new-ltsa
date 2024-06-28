@@ -68,7 +68,7 @@ public class LTSControllerSynthesiserImpl<S,A> implements LTSControllerSynthesis
 				GRRank stateRank = (GRRank) grSolver.getRank(state);
 				rankMap.put(state, stateRank);
 			}
-			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<S, A>(plant, goal, rankMap, controller);
+			FeatureCalculator<S, A> featureCalculator = new FeatureCalculator<>(plant, goal, rankMap, controller);
 			featureCalculator.outputCsvWithFeatures();
 
 			return result;

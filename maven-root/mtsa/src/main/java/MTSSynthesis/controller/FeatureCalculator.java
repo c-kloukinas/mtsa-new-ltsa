@@ -34,9 +34,10 @@ public class FeatureCalculator<S, A> {
 
         assert controller.components.length > 0; // controller should have at least one component
         //controller.components[0] == "Plant"
-        this.plantStatesToComponentsSubmachines = controller.components[0].statesToComponentsSubmachines;
-        this.plantComponents = controller.components;
-        this.plantStatesToComponentStates = controller.statesToComponentStates;
+        CompactState plant_compactState = controller.components[0];
+        this.plantStatesToComponentsSubmachines = plant_compactState.statesToComponentsSubmachines;
+        this.plantComponents = plant_compactState.components;
+        this.plantStatesToComponentStates = plant_compactState.statesToComponentStates;
 
         // queremos armar una tabla
         // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_child (roles) | feature1 | feature2 | ... | featureN |
@@ -53,16 +54,19 @@ public class FeatureCalculator<S, A> {
                 row.add(child.toString());
 
                 GRRank rank = plantStatesToRanking.get(state);
-                row.add(rank.toString());
+                row.add("\""+rank.toString()+"\"");
 
                 String[] stateRoles = plantStatesToComponentsSubmachines.get(state.hashCode());
-                row.add(Arrays.toString(stateRoles));
+                row.add("\""+Arrays.toString(stateRoles)+"\"");
 
                 // TODO abstract the action (remove index if any)
                 row.add(action.toString());
 
                 String[] childRoles = plantStatesToComponentsSubmachines.get(child.hashCode());
-                row.add(Arrays.toString(childRoles));
+                row.add("\""+Arrays.toString(childRoles)+"\"");
+
+                row.add("\""+Arrays.toString(plantStatesToComponentStates.get(state.hashCode()))+"\"");
+                row.add("\""+Arrays.toString(plantStatesToComponentStates.get(child.hashCode()))+"\"");
 
                 rows.add(row);
             }
@@ -74,7 +78,8 @@ public class FeatureCalculator<S, A> {
     public void outputCsvWithFeatures() {
         // output to a csv file for now
         try (FileWriter writer = new FileWriter("features.csv")) {
-            writer.append("state,action,child,rank,abstract_state,abstract_action,abstract_child");
+            writer.append("state,action,child,rank,abstract_state,abstract_action,abstract_child," +
+                    "state_comp_states,child_comp_states\n");
             for (List<String> row : outputInfo) {
                 writer.write(String.join(",", row));
                 writer.write("\n");
