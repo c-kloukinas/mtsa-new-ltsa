@@ -124,6 +124,8 @@ public class CompositionalApproach<State, Action> {
             machines.removeAll(subsys.getFirst());
 
             boolean lastIteration = machines.isEmpty();
+            if(lastIteration)
+                System.currentTimeMillis();
 
             /** Composing the selected machines **/
             CompositeState composedSubSys = Utils.getCompositeState(subsys, output);
@@ -215,6 +217,9 @@ public class CompositionalApproach<State, Action> {
                         = NonDeterministicUtils.makeDistinguisher(minimisedEnv, localControllerMTS, partition, statesToBeFixed, totalTranslator, referenceStateToClass, output);
 
                 machines.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+
+                transitions = new PrintTransitions(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue1(), "machineComposed", false));
+                fsp = transitions.getFSP(9000);
                 controlled.add(MTSToAutomataConverter.getInstance().convert(distinguisher.getValue2(), "distinguisher", false));
 
                 // apply inverse renaming to machines and controlled set
@@ -282,14 +287,32 @@ public class CompositionalApproach<State, Action> {
             }
 
             Vector<CompactState> newControlled = new Vector<CompactState>();
-            int j = 0;
             for(CompactState controlledAutomata : controlled){
-                MTS<Long, String> controlledMTS = AutomataToMTSConverter.getInstance().convert(controlledAutomata);
-                // removeUnusedActions(toRemoveTransitions, new HashSet<>());
-                if(j>0)
-                    setMaxPermissiveController(controlledMTS, goal.getControllableActions());
-                j++;
-                newControlled.add(MTSToAutomataConverter.getInstance().convert(controlledMTS, "machineComposed", false));
+                MTS<Long, String> toRemoveTransitions = AutomataToMTSConverter.getInstance().convert(controlledAutomata);
+                for(String actionToRename : translatorControllable.keySet()){
+                    if(toRemoveTransitions.getActions().contains(actionToRename)){
+                        toRemoveTransitions.removeAction(actionToRename);
+                        toRemoveTransitions.addAction(translatorControllable.get(actionToRename));
+                        Map<Long, BinaryRelation<String, Long>> transitions = toRemoveTransitions.getTransitions(MTS.TransitionType.REQUIRED);
+                        for(Map.Entry<Long, BinaryRelation<String, Long>> transition : transitions.entrySet()){
+                            Long stateFrom = transition.getKey();
+                            Iterator<Pair<String, Long>> transitionsFromState = transition.getValue().iterator();
+                            while(transitionsFromState.hasNext()){
+                                Pair<String, Long> transitionFromState = transitionsFromState.next();
+                                Long stateDst = transitionFromState.getSecond();
+                                if(transitionFromState.getFirst().equals(actionToRename)){
+                                    transitionsFromState.remove();
+                                    toRemoveTransitions.addTransition(stateFrom, translatorControllable.get(actionToRename), stateDst, MTS.TransitionType.REQUIRED);
+                                    if(transition.getValue().getImage(translatorControllable.get(actionToRename)).isEmpty()){
+                                        transitionsFromState.remove();
+                                        toRemoveTransitions.addTransition(stateFrom, translatorControllable.get(actionToRename), stateDst, MTS.TransitionType.REQUIRED);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                newControlled.add(MTSToAutomataConverter.getInstance().convert(toRemoveTransitions, "machineComposed", false));
             }
 
 
@@ -333,27 +356,6 @@ public class CompositionalApproach<State, Action> {
 
     }
 
-    private void setMaxPermissiveController(MTS<Long, String> lts, Set<String> controllableActions) {
-
-        Set<Long> states = lts.getStates();
-        Set<String> transitionsToAdd = new HashSet<>();
-
-        for(Long state : states){
-            transitionsToAdd.clear();
-            transitionsToAdd.addAll(lts.getActions());
-            transitionsToAdd.removeAll(controllableActions);
-
-            BinaryRelation<String, Long> transitions = lts.getTransitions(state, MTS.TransitionType.REQUIRED);
-            for(Pair<String, Long> transition : transitions){
-                transitionsToAdd.remove(transition.getFirst());
-            }
-            transitionsToAdd.remove("tau");
-            for(String transitionToAdd : transitionsToAdd){
-                lts.addRequired(state, transitionToAdd, state);
-            }
-        }
-
-    }
 
     private Vector<CompactState> selfLoopRemoval2(Vector<CompactState> machines) {
 

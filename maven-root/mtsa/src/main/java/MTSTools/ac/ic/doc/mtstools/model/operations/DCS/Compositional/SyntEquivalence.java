@@ -7,6 +7,7 @@ import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
 import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.LTSOutput;
+import org.codehaus.plexus.personality.plexus.lifecycle.phase.Suspendable;
 import org.ejml.data.DMatrixRMaj;
 import org.javatuples.Triplet;
 
@@ -85,7 +86,7 @@ public class SyntEquivalence {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 20;
+        int i = 100;
         while(i>0){
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
@@ -514,7 +515,6 @@ public class SyntEquivalence {
         Long classIndex= 0L;
         Long initialState = (long) -1;
 
-        boolean minimizationBy;
 
         for(Pair<Set<Long>, Set<Long>> equivalenceClass : partition){
 
@@ -532,12 +532,12 @@ public class SyntEquivalence {
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else{
-                        if(false){
+                        if(true){
                         //if(!classHasOutgoingTransition(statesInClass, classIndex, label, env)){
                             String translatedLabel = "c_" + label;
                             translatorControllable.put(translatedLabel, label);
-                            result.addAction(label);
-                            result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
+                            result.addAction(translatedLabel);
+                            result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
                         }
                     }
                 }

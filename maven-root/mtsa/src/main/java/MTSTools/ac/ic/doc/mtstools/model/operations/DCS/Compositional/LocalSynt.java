@@ -15,6 +15,7 @@ import ltsa.control.util.ControllerUtils;
 import ltsa.lts.CompactState;
 import ltsa.lts.CompositeState;
 import ltsa.lts.LTSOutput;
+import ltsa.lts.PrintTransitions;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
@@ -191,6 +192,11 @@ public class LocalSynt {
 
         CompactState c = compositeState.composition;
 
+        for(CompactState m : compositeState.getMachines()){
+            PrintTransitions transitions = new PrintTransitions(m);
+            String fsp = transitions.getFSP(9000);
+            System.currentTimeMillis();
+        }
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
@@ -272,12 +278,15 @@ public class LocalSynt {
                     for(Pair<String, Long> transitionFromOriginalState : transitionsFromOriginalState){
                         String transitionLabelToAdd = transitionFromOriginalState.getFirst();
                         Long destinationState = transitionFromOriginalState.getSecond();
-
+                        if(transitionLabelToAdd.contains("air.crash"))
+                            System.currentTimeMillis();
                         if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
                             result.addState(destinationState);
                             result.addAction(transitionLabelToAdd);
                             result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                         }else{
+                            if(transitionLabelToAdd.contains("air.crash"))
+                                System.currentTimeMillis();
                             if(!generalControllables.contains(transitionLabelToAdd)){
                                 Long errorState = (long) -1;
                                 result.addState(errorState);
