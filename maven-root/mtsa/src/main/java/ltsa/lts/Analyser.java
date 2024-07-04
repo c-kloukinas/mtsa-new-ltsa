@@ -250,10 +250,25 @@ public class Analyser implements Animator, Automata {
         long start = System.currentTimeMillis();
         //TODO (for epavese) why this is not being used?
         int ret = newState_compose();
+
+        // information for ROLES feature for ML  # TODO refactor
+        Map<Integer, String[]> statesToComponentsSubmachines;
+        Map<Integer, int[]> statesToComponentStates;
+        CompactState[] components;
+        if (explorerContext.statesToComponentsSubmachines == null || explorerContext.statesToComponentsSubmachines.isEmpty()) {
+            //it's a composition of one machine (entire Plant), the info is lost we need to recover it from the Plant
+            statesToComponentsSubmachines = cs.env.statesToComponentsSubmachines;
+            statesToComponentStates = cs.env.statesToComponentStates;
+            components = cs.env.components;
+        } else {
+            statesToComponentsSubmachines = explorerContext.statesToComponentsSubmachines;
+            statesToComponentStates = explorerContext.statesToComponentStates;
+            components = explorerContext.sm;
+        }
+
         CompactState c = new CompactState(explorerContext.stateCount, cs.name,
-                compositionEngine.getExploredStates(), compTrans, actionName,
-                explorerContext.endSequence, coder, explorerContext.statesToComponentStates,
-                explorerContext.statesToComponentsSubmachines, explorerContext.sm);
+                compositionEngine.getExploredStates(), compTrans, actionName, explorerContext.endSequence, coder,
+                statesToComponentStates, statesToComponentsSubmachines, components);
         if (dohiding) {
             if (cs.hidden != null) {
                 if (!cs.exposeNotHide)

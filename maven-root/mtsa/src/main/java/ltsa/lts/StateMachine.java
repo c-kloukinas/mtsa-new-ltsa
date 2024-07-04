@@ -79,6 +79,7 @@ class StateMachine {
         spec.transition(this);
 
         // states to submachine map
+        // information for ROLES feature for ML //TODO refactor!
         // TODO maybe move to another place, ex. when the transitions are added, to make it more efficient
         //for each key, value in the explicit states, add the value to the stateToSubmachine map with key as the value
         for (String key : explicit_states.keySet()) {
