@@ -47,10 +47,18 @@ public class ModelExplorerContext {
 			String[] submachineNames = new String[components.length];
 			for (int i = 0; i < componentStates.length; i++) {
 				CompactState component = components[i];
-				if(component.getStateToSubmachine() == null) {
-					System.err.println("WARNING: stateToSubmachine for component " + component.name + " is null.");
-				} else {
+				if(component.getStateToSubmachine() != null) {
 					submachineNames[i] = component.getStateToSubmachine().get(componentStates[i]);
+				} else if (component.statesToComponentsSubmachines != null) {
+					// this is a composition
+					String[] submachines = component.statesToComponentsSubmachines.get(componentStates[i]);
+					// TODO resolver para cuando es una composicion de mas de 2 maquinas
+					if (submachines != null) {
+						submachineNames[i] = submachines[0];
+					}
+				}
+				else {
+//					System.err.println("WARNING: stateToSubmachine for component " + component.name + " is null.");
 				}
 			}
 			statesToComponentsSubmachines.put(state, submachineNames);
