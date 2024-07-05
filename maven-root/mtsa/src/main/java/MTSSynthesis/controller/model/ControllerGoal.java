@@ -1,10 +1,7 @@
 package MTSSynthesis.controller.model;
 
-import MTSSynthesis.ar.dc.uba.model.condition.Fluent;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentImpl;
-import MTSSynthesis.ar.dc.uba.model.condition.FluentPropositionalVariable;
-import MTSSynthesis.ar.dc.uba.model.condition.Formula;
-
+import MTSSynthesis.ar.dc.uba.model.condition.*;
+import MTSTools.ac.ic.doc.mtstools.model.operations.DCS.Compositional.FormulaUtils;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -69,7 +66,16 @@ public class ControllerGoal<Action> implements Cloneable {
 		// we have to copy each fluentPropVar
 		List<Formula> newFluents = new ArrayList<>();
 		Set<Fluent> newFluentss = new HashSet<>();
+
+		/*
+			DEBUG FOR CLONE
+		*/
+
+		// we need to
+
 		for(Formula guarantee : this.guarantees){
+			Formula newFormula = FormulaUtils.copyFormula(guarantee);
+
 			Formula newFluent = new FluentPropositionalVariable(
 					new FluentImpl(((FluentPropositionalVariable) guarantee).getName(),
 							new HashSet<>( ((FluentPropositionalVariable) guarantee).getFluent().getInitiatingActions()),
