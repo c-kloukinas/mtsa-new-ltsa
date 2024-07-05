@@ -257,7 +257,7 @@ public class Analyser implements Animator, Automata {
         CompactState[] components;
         if (explorerContext.statesToComponentsSubmachines == null || explorerContext.statesToComponentsSubmachines.isEmpty()) {
             //it's a composition of one machine (entire Plant), the info is lost we need to recover it from the Plant
-            statesToComponentsSubmachines = cs.env.statesToComponentsSubmachines;
+            statesToComponentsSubmachines = cs.env.getStatesToComponentsSubmachines();
             statesToComponentStates = cs.env.statesToComponentStates;
             components = cs.env.components;
         } else {

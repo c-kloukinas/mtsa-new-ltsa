@@ -78,9 +78,11 @@ public class MTSToAutomataConverter {
 
 		// information for ROLES feature for ML //TODO refactor
 		MTSImpl<?, ?> mtsImpl = (MTSImpl<?, ?>) mts;
-		result.statesToComponentsSubmachines = mtsImpl.statesToComponentsSubmachines;
-		result.components = mtsImpl.components;
-		result.statesToComponentStates = mtsImpl.statesToComponentStates;
+		if (mtsImpl.statesToComponentsSubmachines != null && mtsImpl.statesToComponentsSubmachines.size() > 0) {
+			result.setStatesToComponentsSubmachines(mtsImpl.statesToComponentsSubmachines);
+			result.components = mtsImpl.components;
+			result.statesToComponentStates = mtsImpl.statesToComponentStates;
+		}
 
 		return result;
 	}

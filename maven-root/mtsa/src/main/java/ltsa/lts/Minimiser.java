@@ -209,8 +209,7 @@ public class Minimiser {
                 if (E[i].get(j)) oldtonew.put(new Integer(j),newIndex);
             }
         }
-        CompactState m = new CompactState();
-        m.name = machine.name;
+        CompactState m = new CompactState(machine.name);
         m.maxStates = newtoold.size();
         m.alphabet = machine.alphabet;
         m.states = new EventState[m.maxStates];

@@ -131,8 +131,9 @@ class StateMachine {
     }
 
     public CompactState makeCompactState() {
-        CompactState c = new CompactState();
-        c.name = kludgeName;
+        // state to submachine map for ROLES feature definitions for ML
+        CompactState c = new CompactState(kludgeName, stateToSubmachine);
+
         c.maxStates = stateLabel.lastLabel().intValue();
         Integer ii = (Integer) explicit_states.get("END");
         if (ii != null) c.endseq = ii.intValue();
@@ -144,9 +145,6 @@ class StateMachine {
             if (s.equals("@")) s = "@" + c.name;
             c.alphabet[j] = s;
         }
-
-        // state to submachine map for rol feature definitions
-        c.setStateToSubmachine(stateToSubmachine);
 
         if (!isProperty) {
             c.alphabet = getAlphabetWithMaybes(c.getTransitionsLabels());

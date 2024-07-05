@@ -5,6 +5,7 @@ import MTSSynthesis.controller.gr.StrategyState;
 import MTSSynthesis.controller.model.ControllerGoal;
 import MTSTools.ac.ic.doc.commons.relations.Pair;
 import MTSTools.ac.ic.doc.mtstools.model.MTS;
+import MTSTools.ac.ic.doc.mtstools.model.impl.MTSImpl;
 import ltsa.lts.CompactState;
 
 import java.io.FileWriter;
@@ -13,7 +14,7 @@ import java.util.*;
 
 public class FeatureCalculator<S, A> {
 
-    private final MTS<S, A> plant;
+    private final MTSImpl<S, A> plant;
     private final ControllerGoal<A> goal;
     private final Map<Integer, String[]> plantStatesToComponentsSubmachines;
     private final CompactState[] plantComponents;
@@ -23,8 +24,8 @@ public class FeatureCalculator<S, A> {
 
     private List<String> features = new ArrayList<>();
 
-    public FeatureCalculator(MTS<S, A> plant, ControllerGoal<A> goal, HashMap<StrategyState<S, Integer>, GRRank> rankMap, CompactState controller) {
-        this.plant = plant;
+    public FeatureCalculator(MTS<S, A> plant_mts, ControllerGoal<A> goal, HashMap<StrategyState<S, Integer>, GRRank> rankMap, CompactState controller) {
+        this.plant = (MTSImpl<S, A>) plant_mts;
         this.goal = goal;
 
         this.plantStatesToRanking = new HashMap<>();
@@ -32,12 +33,9 @@ public class FeatureCalculator<S, A> {
             this.plantStatesToRanking.put(strategyState.getState(), rankMap.get(strategyState));
         }
 
-        assert controller.components.length > 0; // controller should have at least one component
-        //controller.components[0] == "Plant"
-        CompactState plant_compactState = controller.components[0];
-        this.plantStatesToComponentsSubmachines = plant_compactState.statesToComponentsSubmachines;
-        this.plantComponents = plant_compactState.components;
-        this.plantStatesToComponentStates = plant_compactState.statesToComponentStates;
+        this.plantStatesToComponentsSubmachines = plant.statesToComponentsSubmachines;
+        this.plantComponents = plant.components;
+        this.plantStatesToComponentStates = plant.statesToComponentStates;
 
         // queremos armar una tabla
         // | state | action | child | rank | abstract_state (roles) | abstract_action (no index) | abstract_child (roles) | feature1 | feature2 | ... | featureN |

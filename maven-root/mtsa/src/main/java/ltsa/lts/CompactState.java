@@ -16,8 +16,9 @@ public class CompactState implements Automata {
 
     // information for ROLES feature for ML //TODO refactor ------------------
     private HashMap<Integer, String> stateToSubmachine;
+
     // for ROLES feature in Monolithic (receives a Plant that is a composition of "components"):
-    public HashMap<Integer, String[]> statesToComponentsSubmachines;
+    private HashMap<Integer, String[]> statesToComponentsSubmachines;
     public CompactState[] components;
     public HashMap<Integer, int[]> statesToComponentStates;
     //-------------------------------------------------------------------------
@@ -30,13 +31,24 @@ public class CompactState implements Automata {
 	private MyHashStack stateMap; // TODO: refactor
 
     public CompactState() {
-    } // null constructor
+    }
+
+    public CompactState(String name) {
+        this.name = name;
+    }
+
+    public CompactState(String name, HashMap<Integer, String> stateToSubmachine){
+        this.name = name;
+        this.stateToSubmachine = stateToSubmachine;
+    }
 
     public CompactState(int size, String name, StateMap statemap, MyList transitions, String[] alphabet, int endSequence) {
         this.mtsControlProblemAnswer = "";
         this.alphabet = alphabet;
         this.name = name;
         maxStates = size;
+
+        stateToSubmachine = new HashMap<>();
 
         initStates(transitions);
         while (!transitions.empty()) {
@@ -52,8 +64,13 @@ public class CompactState implements Automata {
             } else {
                 states[fromState] = EventStateUtils.add(states[fromState], new EventState(transitions.getAction(), toState));
             }
+
+            // info for ROLES feature for ML, there are no explicit submachines because it's an automatically generated CompactState
+            stateToSubmachine.put(fromState, name + "_s" + fromState);
+
             transitions.next();
         }
+
         endseq = endSequence;
     }
     
@@ -71,6 +88,7 @@ public class CompactState implements Automata {
         this(size, name, statemap, transitions, alphabet, endSequence, coder);
         this.statesToComponentStates = statesToComponentStates;
         this.statesToComponentsSubmachines = statesToComponentsSubmachines;
+        this.stateToSubmachine = null; // this is a composition // TODO refactor to one logic to rule them all
         this.components = components;
     }
 
@@ -78,8 +96,13 @@ public class CompactState implements Automata {
         return stateToSubmachine;
     }
 
-    public void setStateToSubmachine(HashMap<Integer, String> stateToSubmachine) {
-        this.stateToSubmachine = stateToSubmachine;
+    public HashMap<Integer, String[]> getStatesToComponentsSubmachines() {
+        return statesToComponentsSubmachines;
+    }
+
+    public void setStatesToComponentsSubmachines(HashMap<Integer, String[]> statesToComponentsSubmachines) {
+        this.statesToComponentsSubmachines = statesToComponentsSubmachines;
+        this.stateToSubmachine = null; // this is a composition // TODO refactor to one logic to rule them all
     }
 
     public void removeAtActions(){
@@ -512,8 +535,7 @@ public class CompactState implements Automata {
     }
 
     public CompactState myclone() {
-        CompactState m = new CompactState();
-        m.name = name;
+        CompactState m = new CompactState(name);
         m.endseq = endseq;
         m.prop = prop;
         m.alphabet = new String[alphabet.length];

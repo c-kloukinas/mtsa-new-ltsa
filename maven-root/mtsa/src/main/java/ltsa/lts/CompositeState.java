@@ -494,8 +494,7 @@ public class CompositeState{
 	 * initialise the alphaStop process
 	 */
 	protected void initAlphaStop() {
-    alphaStop = new CompactState();
-    alphaStop.name = name;
+    alphaStop = new CompactState(name);
     alphaStop.maxStates = 1;
     alphaStop.states = new EventState[alphaStop.maxStates]; // statespace for STOP process
     alphaStop.states[0] = null;
