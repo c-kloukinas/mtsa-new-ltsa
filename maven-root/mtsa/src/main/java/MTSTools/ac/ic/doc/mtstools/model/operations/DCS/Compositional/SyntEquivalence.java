@@ -86,7 +86,7 @@ public class SyntEquivalence {
             referenceStateToClass.put(state, Long.valueOf(0));
         }
 
-        int i = 100;
+        int i = 5;
         while(i>0){
             for(Pair<Set<Long>, Set<Long>> splitter : new ArrayList<>(partition)){
                 for(String action : alphabet){
@@ -99,6 +99,7 @@ public class SyntEquivalence {
                                     controllableActions,
                                     localLabels,
                                     allInitiatingActions);
+
                 }
             }
             i--;
@@ -184,13 +185,14 @@ public class SyntEquivalence {
         Triplet<Long, Boolean, Long> queueTriple = new Triplet<Long, Boolean, Long>(end, true, noneStartClass);
         queue.add(queueTriple);
 
+        repeatedTriplets.clear();
+
         while(!queue.isEmpty()){ // main loop 3rd line of algorithm
 
             Triplet currentTriple = queue.pop();
             Long currentState = (Long) currentTriple.getValue0();
             Boolean searchInSecondPartOfThePath = (Boolean) currentTriple.getValue1();
             Long startClass = (Long) currentTriple.getValue2();
-
 
             if(!searchInSecondPartOfThePath){ // line 5 of algorithm
 
@@ -218,8 +220,9 @@ public class SyntEquivalence {
                             // line 11
                             for(Long sourceState : sourceStates){
                                 addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, startClass);
-                                if(!repeatedTriplets.contains(addedTriple))
+                                if(!repeatedTriplets.contains(addedTriple)){
                                     queue.add(addedTriple);
+                                }
                                 repeatedTriplets.add(addedTriple);
                             }
 
@@ -227,8 +230,9 @@ public class SyntEquivalence {
                             // line 13
                             for(Long sourceState : sourceStates) {
                                 addedTriple = new Triplet<Long, Boolean, Long>(sourceState, false, referenceStateToClass.get(currentState));
-                                if(!repeatedTriplets.contains(addedTriple))
+                                if(!repeatedTriplets.contains(addedTriple)){
                                     queue.add(addedTriple);
+                                }
                                 repeatedTriplets.add(addedTriple);
                             }
                         }
@@ -298,8 +302,9 @@ public class SyntEquivalence {
 
                 if(localLabels.contains(action)){ // line 34
                     Triplet addedTriple = new Triplet(currentState, false, noneStartClass);
-                    if(!repeatedTriplets.contains(addedTriple))
+                    if(!repeatedTriplets.contains(addedTriple)){
                         queue.add(addedTriple);
+                    }
                     repeatedTriplets.add(addedTriple);
                 }else{
                     //lines 34-39
@@ -311,8 +316,9 @@ public class SyntEquivalence {
                         if(source.getKey().equals(action)){
                             for(Long sourceState : source.getValue()){
                                 Triplet addedTriple = new Triplet(sourceState, false, noneStartClass);
-                                if(!repeatedTriplets.contains(addedTriple))
+                                if(!repeatedTriplets.contains(addedTriple)){
                                     queue.add(addedTriple);
+                                }
                                 repeatedTriplets.add(addedTriple);
                             }
                         }
@@ -429,7 +435,7 @@ public class SyntEquivalence {
 
 
         Set<Long> sources = new HashSet<>();
-        Set<Long> sources2 = new HashSet<>();
+
         if(isLocalAction){
             // * 1) if isLocalAction, the sources will be all local/uncontrollable paths
             for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows()-1; possibleSources++){
@@ -440,20 +446,9 @@ public class SyntEquivalence {
                 }
             }
 
-            /*
-            for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
-                if(sourceByLocalUncontrollable.getValue().containsKey(end)){
-                    sources2.add(sourceByLocalUncontrollable.getKey());
-                }
-            }
-
-            if(!sources.equals(sources2))
-                System.currentTimeMillis();*/
         }else{
             // * 2) if is not a local action, the sources will have  unc/loc paths before and after action.
             HashSet<Long> intermediateSources = new HashSet<Long>();
-            HashSet<Long> intermediateSources2 = new HashSet<Long>();
-
 
             for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows()-1; possibleSources++){
                 if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(adjustedEnd))>0){
@@ -463,39 +458,24 @@ public class SyntEquivalence {
                 }
             }
 
-
-
             // now we want to check if intermediateSources have a predecessor taking "action" label
             for(Long intermediateSource : intermediateSources){
                 Long adaptedIntermediateSource = intermediateSource;
-
                 if(sourceWithLabel.get(adaptedIntermediateSource).containsKey(action)){
                     sources.addAll(sourceWithLabel.get(adaptedIntermediateSource).get(action));
                 }
             }
 
-
             // now i want to add all sources of actual sources by unc/loc paths
             Set<Long> finalSources = new HashSet<Long>();
-            Set<Long> finalSources2 = new HashSet<Long>();
-
 
             for(Long source : sources){
                 for(int possibleSources = 0; possibleSources < existUncontrollableLocalPathMatrix.getNumRows()-1; possibleSources++){
-                    if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(source))>0 && source!= possibleSources){
+                    if(existUncontrollableLocalPathMatrix.get(possibleSources, Math.toIntExact(source))>0){
                         finalSources.add(Long.valueOf(possibleSources));
                     }
                 }
             }
-
-/*
-            for(Long source : sources){
-                for(Map.Entry<Long, Map<Long, Boolean>> sourceByLocalUncontrollable : existUncontrollableLocalPath.entrySet()) {
-                    if(sourceByLocalUncontrollable.getValue().containsKey(source) && source!= sourceByLocalUncontrollable.getKey()){
-                        finalSources2.add(sourceByLocalUncontrollable.getKey());
-                    }
-                }
-            } */
 
             sources.addAll(finalSources);
         }
@@ -515,7 +495,6 @@ public class SyntEquivalence {
         Long classIndex= 0L;
         Long initialState = (long) -1;
 
-
         for(Pair<Set<Long>, Set<Long>> equivalenceClass : partition){
 
             Set<Long> statesInClass = equivalenceClass.getSecond();
@@ -532,13 +511,10 @@ public class SyntEquivalence {
                         result.addAction(label);
                         result.addTransition(classIndex, label, dstClass, MTS.TransitionType.REQUIRED);
                     }else{
-                        if(true){
-                        //if(!classHasOutgoingTransition(statesInClass, classIndex, label, env)){
-                            String translatedLabel = "c_" + label;
-                            translatorControllable.put(translatedLabel, label);
-                            result.addAction(translatedLabel);
-                            result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
-                        }
+                        String translatedLabel = "c_" + label;
+                        translatorControllable.put(translatedLabel, label);
+                        result.addAction(translatedLabel);
+                        result.addTransition(classIndex, translatedLabel, dstClass, MTS.TransitionType.REQUIRED);
                     }
                 }
             }

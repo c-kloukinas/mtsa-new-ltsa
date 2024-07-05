@@ -29,15 +29,15 @@ public class SubSystemSelectionHeuristics {
             int countMachines = 0;
             for(CompactState machine : machines){
                 Set<String> machineAlphabetActive = getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machine));
-                Vector<String> machineAlphabet = machine.getAlphabetV();
+                //Vector<String> machineAlphabetActive = machine.getAlphabetV();
 
                 if(countMachines < i){
                     machinesToCompose.add(machine);
-                    sharedAlphabet.addAll(machineAlphabet);
-                    localAlphabet.addAll(machineAlphabet);
+                    sharedAlphabet.addAll(machineAlphabetActive);
+                    localAlphabet.addAll(machineAlphabetActive);
                     countMachines++;
                 }else{
-                    localAlphabet.removeAll(machineAlphabet);
+                    localAlphabet.removeAll(machineAlphabetActive);
                 }
             }
         }

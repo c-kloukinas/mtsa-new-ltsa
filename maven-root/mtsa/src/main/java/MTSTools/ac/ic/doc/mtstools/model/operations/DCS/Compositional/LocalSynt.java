@@ -20,6 +20,7 @@ import ltsa.lts.PrintTransitions;
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertTrue;
 import java.util.*;
+import java.util.stream.Collectors;
 
 public class LocalSynt {
 
@@ -111,6 +112,7 @@ public class LocalSynt {
 
         Set<String> newControllableActions = new HashSet<String>(translatedControllableLabels);
         /**  I want to set new controllable actions **/
+        totalAlphabet.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
         Set<String> sharedAlphabet = new HashSet<>(totalAlphabet);
         Set<String> uncontrollableLocalAlphabet = new HashSet<>(localAlphabet);
         uncontrollableLocalAlphabet.removeAll(translatedControllableLabels);
@@ -118,9 +120,24 @@ public class LocalSynt {
         newControllableActions.addAll(sharedAlphabet);
 
         // translating controllable actions
-        newControllableActions.retainAll(machineToControl.getAlphabetV());
+        newControllableActions.retainAll(getLabelsOfActiveTransitions(AutomataToMTSConverter.getInstance().convert(machineToControl)));
         goal.setControllableActions(newControllableActions);
 
+    }
+
+    private static Set<String> getLabelsOfActiveTransitions(MTS<Long, String> env) {
+
+        Set<String> labels = new HashSet<String>();
+        Set<Long> toConvertStates = env.getStates();
+
+        for(Long state : toConvertStates){
+            BinaryRelation<String, Long> transitions = env.getTransitions(state, MTS.TransitionType.REQUIRED);
+            for(Pair<String, Long> transition : transitions){
+                labels.add(transition.getFirst());
+            }
+        }
+
+        return labels;
     }
 
     /**
@@ -163,9 +180,18 @@ public class LocalSynt {
                 if(!fluentHasAction)
                     return Formula.TRUE_FORMULA;
 
+
+                Set<String> fluentTerminatingActionsStr = Utils.symbolToString(atomicFluent.getTerminatingActions());
+                Set<String> translatedTerminatingActions = Utils.translateFromOriginalSet(fluentTerminatingActionsStr, totalTranslator);
+                // Filter the set to include only strings that start with "c_"
+                Set<String> filteredStrings = totalAlphabet.stream()
+                        .filter(s -> s.startsWith("c_"))
+                        .collect(Collectors.toSet());
+                translatedTerminatingActions.addAll(filteredStrings);
+
                 return new FluentPropositionalVariable(new FluentImpl(((FluentPropositionalVariable) formula).getName(),
                         Utils.stringToSymbol(translatedInitiatingActions),
-                        ((FluentPropositionalVariable) formula).getFluent().getTerminatingActions(), false));
+                        Utils.stringToSymbol(translatedTerminatingActions), false));
 
             }else{
                 return Formula.TRUE_FORMULA;
@@ -192,11 +218,6 @@ public class LocalSynt {
 
         CompactState c = compositeState.composition;
 
-        for(CompactState m : compositeState.getMachines()){
-            PrintTransitions transitions = new PrintTransitions(m);
-            String fsp = transitions.getFSP(9000);
-            System.currentTimeMillis();
-        }
         MTS<Long, String> env = AutomataToMTSConverter.getInstance().convert(c);
         MTS<Long, String> plant = ControllerUtils.embedFluents(env, goal, output);
 
@@ -213,6 +234,8 @@ public class LocalSynt {
             // get both initial states
             Long initialLTS = env.getInitialState();
             StrategyState<Long, Integer> initialStrategy = synthesised.getInitialState();
+
+            result.addActions(synthesised.getActions());
 
             Deque<Pair<StrategyState<Long, Integer>, Long>> toVisitStrategy = new ArrayDeque<>();
             toVisitStrategy.add(new Pair<>(initialStrategy, initialLTS));
@@ -248,20 +271,6 @@ public class LocalSynt {
                     }
 
                 }
-                /* for(Pair<String, StrategyState<Long, Integer>> strategyTransition : actualStrategyTransitions){
-
-                    HashSet<String> currentEnabledTransitions = enabledLTSTransitions.getOrDefault(actualLTSState, new HashSet<>());
-                    currentEnabledTransitions.add(strategyTransition.getFirst());
-                    enabledLTSTransitions.put(actualLTSState, currentEnabledTransitions);
-
-                    if(!visitedStrategyStates.contains(strategyTransition.getSecond())){
-                        BinaryRelation<String, Long> transitionsFromActualLTSState = env.getTransitions(actualLTSState, MTS.TransitionType.REQUIRED);
-                        for(Long destStateLTS : transitionsFromActualLTSState.getImage(strategyTransition.getFirst())){
-                            toVisitStrategy.add(new Pair<>(strategyTransition.getSecond(), destStateLTS));
-                        }
-                        visitedStrategyStates.add(strategyTransition.getSecond());
-                    }
-                } */
             }
 
             assertTrue(enabledLTSTransitions.containsKey(env.getInitialState()));
@@ -278,15 +287,11 @@ public class LocalSynt {
                     for(Pair<String, Long> transitionFromOriginalState : transitionsFromOriginalState){
                         String transitionLabelToAdd = transitionFromOriginalState.getFirst();
                         Long destinationState = transitionFromOriginalState.getSecond();
-                        if(transitionLabelToAdd.contains("air.crash"))
-                            System.currentTimeMillis();
                         if(enabledTransitionsOfState.contains(transitionLabelToAdd)){
                             result.addState(destinationState);
                             result.addAction(transitionLabelToAdd);
                             result.addTransition(originalState, transitionLabelToAdd, destinationState, MTS.TransitionType.REQUIRED);
                         }else{
-                            if(transitionLabelToAdd.contains("air.crash"))
-                                System.currentTimeMillis();
                             if(!generalControllables.contains(transitionLabelToAdd)){
                                 Long errorState = (long) -1;
                                 result.addState(errorState);

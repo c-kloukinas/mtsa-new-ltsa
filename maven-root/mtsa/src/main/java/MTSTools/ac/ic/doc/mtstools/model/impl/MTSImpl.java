@@ -152,7 +152,7 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 	}
 
 	protected BinaryRelation<Action, State> getTransitionsFrom(State state) {
-		return getTransitions(state, TransitionType.POSSIBLE);
+		return getTransitions(state, TransitionType.REQUIRED);
 	}
 
 	public void removeAction(Action action) {
@@ -162,7 +162,7 @@ public class MTSImpl<State, Action> extends AbstractTransitionSystem<State, Acti
 
 	}
 
-	private boolean hasTransitionOn(Action action) {
+	public boolean hasTransitionOn(Action action) {
 		for (State state : getStates()) {
 			if (!getTransitionsFrom(state).getImage(action).isEmpty()) {
 				return true;

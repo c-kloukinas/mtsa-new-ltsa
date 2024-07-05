@@ -38,10 +38,7 @@ public class TransitiveClosureUtils {
             }
             if(source!=-1){
                 graph.set(source.intValue(), source.intValue(), 1);
-            }else{
-                graph.set((states.size() - 1), (states.size() - 1), 1);
             }
-
         }
 
         // Function to compute the transitive closure using matrix multiplication
